@@ -19,5 +19,8 @@ public interface ClientCoordinatorService {
 	Integer checkIsClientOnboardedToStudioPlus(Integer clientId) throws Exception;
 
 	List<StudioPlusClientCoordinatorDto> getStudioPlusClientCoordinatorList(Integer clientCoordinatorId) throws Exception;
+	
+	ClientCoordinatorDto saveOrUpdaeStudioPlusCoordinators(Integer clientId, String clientName, Integer updateUser, ClientCoordinatorDto clientCoordinatorDto) throws Exception;
 
+	void sendEmailToCoordinators(StudioPlusClientCoordinatorDto coordinator, String clientName);
 }

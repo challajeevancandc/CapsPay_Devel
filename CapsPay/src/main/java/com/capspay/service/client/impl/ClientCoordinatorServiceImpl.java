@@ -1,25 +1,39 @@
 package com.capspay.service.client.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.util.Date;
 import java.util.List;
+import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
+import com.capspay.dto.client.ClientDto;
+import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.UserClientCoordinatorComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientCoordinator;
 import com.capspay.model.security.User;
+import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.client.ClientCoordinatorService;
+import com.capspay.service.client.ClientService;
+import com.capspay.upload.studioplus.StudioPlusPermisionEnum;
+import com.capspay.upload.studioplus.StudioPlusUserService;
+import com.capspay.upload.studioplus.vo.AddMemberToOrgResponse;
+import com.capspay.upload.studioplus.vo.RemoveMemberToOrgResponse;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.EmailService;
 
 @Service(value = "clientCoordinatorService")
 @Transactional
@@ -29,6 +43,19 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 
 	@Autowired
 	ClientCoordinatorDao clientCoordinatorDao;
+	
+	@Autowired
+	EmailService emailService;
+	
+	@Autowired
+	Environment environment;
+	
+	@Autowired
+	private ClientService clientService;
+	
+	@Autowired
+	StudioPlusUserService studioPlusUserService;
+		
 
 	@Override
 	public List<ClientCoordinatorDto> getClientCoordinatorList(final Integer clientId) throws Exception {
@@ -124,5 +151,143 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 			throws Exception {
 		return clientCoordinatorDao.getStudioPlusClientCoordinatorList(securityUserId);
 	}
-
+	
+	@Override
+	public ClientCoordinatorDto saveOrUpdaeStudioPlusCoordinators(Integer clientId, String clientName, Integer updateUser, ClientCoordinatorDto clientCoordinatorDto) throws Exception {
+		Integer isClientOnboardedToStudioPlus = 0;
+		isClientOnboardedToStudioPlus = this.checkIsClientOnboardedToStudioPlus(clientId);
+		try {
+			if(isClientOnboardedToStudioPlus != null && isClientOnboardedToStudioPlus.intValue() == 1) {
+				List<ProjectDto> projectList = clientService.getOnboardedToStudioPlusProjectsForClient(clientId);
+				FileDataVO fileDataVO = new FileDataVO();
+				fileDataVO.setClientId(clientId);
+				List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getStudioPlusUserPermisionList(clientId);
+				List<StudioPlusClientCoordinatorDto> addcoordinatorList = coordinatorList.stream().filter(e -> e.getIsAdd()==1)
+																				.collect(Collectors.toList());
+				List<StudioPlusClientCoordinatorDto> removecoordinatorList = coordinatorList.stream().filter(e -> e.getIsRemove()==1)
+																				.collect(Collectors.toList());
+				AddMemberToOrgResponse addMemberToOrgResponse =  null;
+				RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
+				StringBuilder message = new StringBuilder();
+				int counter = 0;
+				
+				for(StudioPlusClientCoordinatorDto coordinator : addcoordinatorList) {
+					for(ProjectDto project : projectList) {
+						counter+=1;
+						fileDataVO.setProjectId(project.getProjectId());
+						fileDataVO.setProjectName(project.getProjectName());
+						logger.info("Add User Provision to the folder in Studio+");
+						if(counter%30 == 0) {
+							fileDataVO.setStudioPlusToken(null);
+						}
+						try {
+							addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
+							if(addMemberToOrgResponse == null || addMemberToOrgResponse.getErrors() != null){
+								message.setLength(0);
+								message.append("Error while adding coordinators to folders of the client "+clientName+" for below reason/n");
+								for(int i=0; i<removeMemberToOrgResponse.getErrors().length; i++) {
+									message.append("-  "+removeMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
+									logger.error(removeMemberToOrgResponse.getErrors()[i].getMessage());
+								}
+								throw new Exception("Error while adding coordinators to the folders for client "+clientName);
+							}else {
+								clientService.insertStudioPlusUserPermision(fileDataVO,coordinator,updateUser,StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
+							}
+						}catch (Exception e) {
+							logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
+							this.sendErrorEmail("Error adding coordinators to Studio+ folder", message.toString());
+							throw new Exception("Error while adding coordinators - '"+coordinator.getEmail()+", to folders of the client '"+clientName+"'.");
+						}
+			
+					}
+					this.sendEmailToCoordinators(coordinator, clientName);
+				}
+				
+				counter=0;
+				for(StudioPlusClientCoordinatorDto coordinator : removecoordinatorList) {
+					for(ProjectDto project : projectList) {
+						counter+=1;
+						fileDataVO.setProjectId(project.getProjectId());
+						fileDataVO.setProjectName(project.getProjectName());
+						logger.info("Remove User Provision to the folder in Studio+");
+						if(counter%30 == 0) {
+							fileDataVO.setStudioPlusToken(null);
+						}
+						try {
+							removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
+							if(removeMemberToOrgResponse == null || removeMemberToOrgResponse.getErrors()!=null) {
+								message.setLength(0);
+								message.append("Error while removing coordinators from folders of the client "+clientName+" for below reason \n");
+								for(int i=0; i<removeMemberToOrgResponse.getErrors().length; i++) {
+									message.append("-  "+removeMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
+									logger.error(removeMemberToOrgResponse.getErrors()[i].getMessage());
+								}
+								throw new Exception("Error while removing coordinators from the folders for client "+clientName);
+							}else {
+								clientService.updateStudioPlusUserPermision(fileDataVO,coordinator,updateUser,StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
+							}
+						}catch (Exception e) {
+							logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
+							this.sendErrorEmail("Error removing coordinators from Studio+ folder", message.toString());
+							throw new Exception("Error while removing coordinator - '"+coordinator.getEmail()+"', from folders of the client - '"+clientName+"'.");
+						}
+						
+					}
+					this.sendEmailToCoordinators(coordinator, clientName);
+				}
+			}
+			return clientCoordinatorDto;
+		}catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public void sendEmailToCoordinators(StudioPlusClientCoordinatorDto coordinator, String clientName) {
+		String toAddress = coordinator.getEmail();
+		String ccAddress = EMPTY_STRING;
+		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		String serverEnvironment = resource.getString("serverEnvironment");
+		String environmentName = "";
+		if (!"PROD".equals(serverEnvironment)) {
+			environmentName = " in "+serverEnvironment;
+		}
+		String subject = "Studio+ Folder Access"+environmentName;
+		StringBuilder message = new StringBuilder();
+		if(coordinator.getIsAdd()!=null && coordinator.getIsAdd()==1) {
+			message.append("Hi,\n\nYou have granted access to the below client folder and all project folders under this client" );
+			//message.append("\n"+coordinator.getEmail());
+		}else if(coordinator.getIsRemove()!=null && coordinator.getIsRemove()==1) {
+			subject = "Studio+ Folder Access Removed"+environmentName;
+			message.append("Hi,\n\nStudio+ Folder Access Removed for below client folder and all project folders under this client" );
+			//message.append("\n"+coordinator.getEmail());
+		}
+		if (environment.getProperty("SKIP_NONPROD_EMAIL") != null
+				&& environment.getProperty("NON_PROD_EMAILS") != null
+				&& environment.getProperty("SKIP_NONPROD_EMAIL").equalsIgnoreCase("Y")) {
+			toAddress = environment.getProperty("NON_PROD_EMAILS");
+		}
+		message.append("\nClient: ").append(clientName);
+		message.append("\n\nThanks\nCapsPay Team");
+		emailService.sendEmail(toAddress, ccAddress, subject, message.toString());
+		
+	}
+	
+	
+	public void sendErrorEmail(String sub, String message) {
+		String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
+		String ccAddresses = EMPTY_STRING;
+		StringBuilder msg = new StringBuilder();
+		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		String serverEnvironment = resource.getString("serverEnvironment");
+		String environmentName = "";
+		if (!"PROD".equals(serverEnvironment)) {
+			environmentName = " in "+serverEnvironment;
+		}
+		String subject = sub+environmentName;
+		msg.append("Hi,\n\n" ).append(message);
+		msg.append("\n\nThanks\nCapsPay Team");
+		emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
+	}
 }
