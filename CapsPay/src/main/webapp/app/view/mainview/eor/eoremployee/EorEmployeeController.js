@@ -3001,6 +3001,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.prevW4Federal = null;
 		me.prevCurrentW4Federal = null;
 		me.eorEmployeeDataDetail = null;
+		me.prevLOIData = null;
 		me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
 		me.lookupReference('tbDeleteBtn').setDisabled(true);
 		me.getStore('eorEmployeeDataNoteList').removeAll();
