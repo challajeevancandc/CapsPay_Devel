@@ -28,6 +28,8 @@ public class InvoiceDataVO {
 	private String batchEntryRptName;
 	
 	private String clientBatchEntryRptName;
+	
+	private String clientCoordinatorName;
 
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -109,4 +111,12 @@ public class InvoiceDataVO {
 		this.clientBatchEntryRptName = clientBatchEntryRptName;
 	}
 
+	public String getClientCoordinatorName() {
+		return clientCoordinatorName;
+	}
+
+	public void setClientCoordinatorName(String clientCoordinatorName) {
+		this.clientCoordinatorName = clientCoordinatorName;
+	}
+	
 }
