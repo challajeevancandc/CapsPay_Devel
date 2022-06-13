@@ -33,7 +33,7 @@ VALUES
 (   
 	'CO SICK TIME',    -- Rule_Name - varchar(100)
     'CO',    -- State - varchar(20)
-    NULL,    -- City - varchar(50)
+    '',    -- City - varchar(50)
     '2021-01-01',    -- Effective_Date - date
     0, -- Employee_Min_Work_Hours - int
     0, -- Employee_Min_Work_Days - int
