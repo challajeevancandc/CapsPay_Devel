@@ -38,7 +38,7 @@ CREATE TABLE [CapsPay].[Hg_Contract]
 [Fringe_Notes] [VARCHAR](250) NULL,
 [Contract_Expiration_Date] [date] NULL,
 [Is_At_Scale] [bit] NOT NULL DEFAULT ((0)),
-[Is_MDR_Applies] NOT NULL CONSTRAINT [DF_Hg_Contract_Is_MDR_Applies] DEFAULT ((0))
+[Is_MDR_Applies] [bit] NOT NULL CONSTRAINT [DF_Hg_Contract_Is_MDR_Applies] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Contract] ADD CONSTRAINT [PK_Hg_Contract] PRIMARY KEY CLUSTERED ([Contract_Id]) ON [PRIMARY]
