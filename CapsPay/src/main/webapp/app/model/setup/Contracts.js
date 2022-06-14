@@ -128,5 +128,8 @@ Ext.define('CapsPay.model.setup.Contracts', {
 	}, {
 		name : 'contractExpirationDate',
 		type : 'string'
+	}, {
+		name : 'isScaleWarning',
+		type : 'int'
 	}]
 });

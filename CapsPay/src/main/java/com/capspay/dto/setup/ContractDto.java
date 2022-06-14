@@ -58,6 +58,7 @@ public class ContractDto implements Serializable {
 	private String ruleNotes;
 	private String fringeNotes;
 	private String contractExpirationDate;
+	private Integer isScaleWarning;
 
 	public Integer getContractId() {
 		return contractId;
@@ -393,5 +394,13 @@ public class ContractDto implements Serializable {
 
 	public void setContractExpirationDate(String contractExpirationDate) {
 		this.contractExpirationDate = contractExpirationDate;
+	}
+
+	public Integer getIsScaleWarning() {
+		return isScaleWarning;
+	}
+
+	public void setIsScaleWarning(Integer isScaleWarning) {
+		this.isScaleWarning = isScaleWarning;
 	}
 }
