@@ -1,9 +1,9 @@
 CREATE PROCEDURE [CapsPay].[rp_production_tax_credit_state] @P_Res_State          VARCHAR(50),
                                                            @P_Work_State         VARCHAR(50),
                                                            @P_Office             TINYINT,
-                                                           @P_Client_Ids         VARCHAR(Max),
-                                                           @P_Project_Ids        VARCHAR(Max),
-                                                           @P_Job_Numbers        VARCHAR(Max),
+                                                           @P_Client_Ids         VARCHAR(MAX),
+                                                           @P_Project_Ids        VARCHAR(MAX),
+                                                           @P_Job_Numbers        VARCHAR(MAX),
                                                            @P_Invoice_Group_From BIGINT,
                                                            @P_Invoice_Group_To   BIGINT,
                                                            @P_Invoice_From       BIGINT,
@@ -26,7 +26,7 @@ AS
       -- Development
       DECLARE @V_Office_Id VARCHAR(8000)
       DECLARE @V_Sql NVARCHAR(Max);
-
+	  DROP TABLE IF EXISTS #tmp_client_id
       CREATE TABLE #tmp_client_id
         (
            client_id INT
@@ -37,7 +37,7 @@ AS
 
       EXEC sp_executesql
         @V_Sql
-
+		DROP TABLE IF EXISTS #tmp_project_id
       CREATE TABLE #tmp_project_id
         (
            project_id INT
@@ -48,7 +48,7 @@ AS
 
       EXEC sp_executesql
         @V_Sql
-
+		DROP TABLE IF EXISTS #tmp_job_numbers
       CREATE TABLE #tmp_job_numbers
         (
            job_number VARCHAR(15)
@@ -90,7 +90,7 @@ AS
                           FROM   Capspay.Ax_Office
                           WHERE  office_id = @P_Office
                                  AND is_deleted = 0)
-
+		DROP TABLE IF EXISTS #tmptax
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
@@ -684,7 +684,7 @@ AS
              JOIN #tmpkeys keys ON tcg.idtimecard_header = keys.idtimecard_header
                                    AND tcg.idscheduleoccupation = keys.idscheduleoccupation
       WHERE  isnull(Tcg.idunionlocal, 0) = 0
-
+	  DROP TABLE IF EXISTS #tmp_work_states_1
       SELECT DISTINCT
              proj_name,
              work_state
@@ -730,6 +730,26 @@ AS
       INTO   #tmpworkedstates
       FROM   #tmp_work_states_1 AS o
 
+
+
+	  SELECT DISTINCT #tmpkeys.idscheduleoccupation,
+				#tmpkeys.idtimecard_header,
+                 SUM(ISNULL(emp_tax.amount, 0)) AS state_tax
+	  INTO #tmptax
+	  FROM #tmpkeys 
+	  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id=#tmpkeys.idtimecard_header
+													AND tch.Is_Deleted=0
+	  INNER JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.timecard_header_id = #tmpkeys.idtimecard_header
+                                               AND emp_tax.is_deleted = 0 AND EMP_TAX.Is_Employee_Tax=1
+	WHERE  --    (@P_Work_State IS NULL
+ --                      OR (emp_tax.state IN (SELECT work_state
+ --                                            FROM   #tmpworkedstates)))
+				 --AND
+				 emp_tax.State IS NOT NULL
+	 GROUP BY #tmpkeys.idtimecard_header,
+	  #tmpkeys.idscheduleoccupation
+				 --emp_tax.state
+				
       --  ----------------------------
       --  billed taxes
       --  ----------------------------
@@ -1337,7 +1357,8 @@ AS
            work_end_date      DATE,
            logo_path          VARCHAR(100),
            order_by_1         VARCHAR(150),
-           order_by_2         VARCHAR(150)
+           order_by_2         VARCHAR(150),
+		   state_tax		  DECIMAL (18,2)
         )
 
       INSERT #tresult
@@ -1378,7 +1399,8 @@ AS
                  MAX(Pcgross.work_end_date) AS Work_end_date,
                  isnull(CONVERT(VARCHAR, Eor.logo_path), '') AS Logo_path,
                  #fragg.aggregate_by_value AS Order_by_1,
-                 #tmpkeys.payee AS Order_by_2
+                 #tmpkeys.payee AS Order_by_2,
+				 SUM(tax.state_tax) AS state_tax
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpkeys.idtimecard_header = Tch.timecard_header_id
                                                    AND Tch.is_deleted = 0
@@ -1448,6 +1470,7 @@ AS
       INNER JOIN #tmpinvoice ON Inv.invoice_id = #tmpinvoice.idinvoice
       LEFT JOIN  #fragg ON Inv_grp.client_id = #fragg.idclient
                            AND Proj.proj_name = #fragg.aggregate_by_value
+		LEFT JOIN #tmptax tax ON tax.idscheduleoccupation = #tmpkeys.idscheduleoccupation AND tax.idtimecard_header = #tmpkeys.idtimecard_header
       GROUP      BY
         Cli.client_id,
         #fragg.aggregate_by_value,
@@ -1507,7 +1530,8 @@ AS
                  NULL,
                  isnull(CONVERT(VARCHAR, Eor.logo_path), '') AS Logo_path,
                  Billing.aggregate_by_value AS Order_by_1,
-                 'ZZZZ' AS Order_by_2
+                 'ZZZZ' AS Order_by_2,
+				 0 AS state_tax
       FROM       (SELECT Billing.idinvoice,
                          Billing.idclient_prod_job_num,
                          Billing.aggregate_by AS Aggregate_by,
@@ -1562,6 +1586,7 @@ AS
         order_by_1,
         order_by_2
 
+		
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
