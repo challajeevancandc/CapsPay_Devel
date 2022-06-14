@@ -21,6 +21,7 @@ import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.quartz.schedule.CreateOrgService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
+import com.capspay.service.projects.BatchService;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.ResponseList;
 
@@ -47,6 +48,9 @@ public class ProjectController extends ErrorHandlingController {
 	
 	@Autowired
 	private ClientService clientService;
+	
+	@Autowired
+	private BatchService batchService;
 	
 	@Autowired
 	EmailService emailService;
@@ -138,6 +142,11 @@ public class ProjectController extends ErrorHandlingController {
 			Integer isNewProject = 0;
 			if(projectDto.getProjectId() == null) {
 				isNewProject = 1;
+			}
+			Integer isClientActive = batchService.getClientActiveStatus(projectDto.getProjectId(),projectDto.getClientId());
+			if(isClientActive == 0) {
+				projectDto.setMessage("Client is Inactive.");
+				return projectDto;
 			}
 			projectDto = projectService.saveOrUpdateProject(projectDto);
 			if(projectDto.getIsOnboardedToStudioPlus() == null) {

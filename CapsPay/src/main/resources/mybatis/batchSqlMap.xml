@@ -133,11 +133,12 @@
                 t2.Loc_Name;
 	</select>
 	
-	<select id="getClientStatus" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+	<select id="getClientActiveStatus" parameterType="java.util.Map" resultType="java.lang.Integer">
 	  SELECT TOP 1 cl.Is_Active AS isActive
-		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+	  FROM CapsPay.Cl_Project proj WITH (NOLOCK)
 		JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
-		WHERE proj.Project_Id=#{projectId} AND proj.Is_Deleted=0
+	  WHERE (#{projectId} IS NULL OR proj.Project_Id=#{projectId}) AND proj.Is_Deleted=0
+		AND (#{clientId} IS NULL OR cl.Client_Id=#{clientId})
 	</select>
 </mapper>
 
