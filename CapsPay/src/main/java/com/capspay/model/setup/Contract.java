@@ -144,6 +144,9 @@ public class Contract implements Serializable {
 	
 	@Column(name = "Contract_Expiration_Date")
 	private String contractExpirationDate;
+	
+	@Column(name = "Is_At_Scale")
+	private Integer isScaleWarning;
 
 	public Integer getContractId() {
 		return contractId;
@@ -442,4 +445,12 @@ public class Contract implements Serializable {
 		this.contractExpirationDate = contractExpirationDate;
 	}
 
+	public Integer getIsScaleWarning() {
+		return isScaleWarning;
+	}
+
+	public void setIsScaleWarning(Integer isScaleWarning) {
+		this.isScaleWarning = isScaleWarning;
+	}
+	
 }

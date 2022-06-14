@@ -167,6 +167,9 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 						format : Helper.getDefaultDateFormat(),
 						name : 'contractExpirationDate',
 						reference : 'contractExpirationDate'
+					}, {
+						fieldLabel : 'At Scale Warning',
+						name : 'isScaleWarning'
 					}]
 				}, {
 					columnWidth : 0.5,
