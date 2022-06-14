@@ -17,11 +17,11 @@ CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office_Id                 VARCHA
                                             @P_Work_State             VARCHAR(50),
                                             @P_Res_State              VARCHAR(50),
                                             @P_Aggregate_By           VARCHAR(50),
-                                            @P_Eor                    BIGINT,
-                                            @P_User_Id                BIGINT,
-											@p_Report_id              INT --1 for Fringe Recap Report (Fringe Totals by Employee)
+                                            @P_Eor                    BIGINT=1,
+                                            @P_User_Id                BIGINT=10347,
+											@p_Report_id              INT=0 --1 for Fringe Recap Report (Fringe Totals by Employee)
 																		  --0 for Fringe Recap Report														
-AS
+--AS
 
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -1659,9 +1659,7 @@ AS
 				 THEN 
 				 #fragg.proj_name
 				 ELSE
-                 IIF((SELECT DISTINCT COUNT(proj_name) FROM #fragg) =1,#fragg.proj_name,
-				 stuff((SELECT ','+ #fragg.proj_name FROM #fragg
-				 FOR XML PATH ('')), 1, 1, '' )) 
+                 (SELECT STRING_AGG(#fragg.proj_name,',') WITHIN GROUP ( ORDER BY #fragg.proj_name ASC) FROM #fragg)
 				 END  AS proj_name,
                  #fragg.job_number,
                  MIN(#fragg.min_work_date) AS inv_min_work_date,
@@ -1865,9 +1863,7 @@ AS
 				 THEN
                  #fragg.proj_name
 				 ELSE
-                 IIF((SELECT DISTINCT COUNT(proj_name) FROM #fragg) =1,#fragg.proj_name,
-				 stuff((SELECT ','+ #fragg.proj_name FROM #fragg
-				 FOR XML PATH ('')), 1, 1, '' )) 
+                 (SELECT STRING_AGG(#fragg.proj_name,',') WITHIN GROUP ( ORDER BY #fragg.proj_name ASC) FROM #fragg)
 				 END  AS proj_name,
                  #fragg.job_number,
                  MIN(#fragg.min_work_date) AS inv_min_work_date,
