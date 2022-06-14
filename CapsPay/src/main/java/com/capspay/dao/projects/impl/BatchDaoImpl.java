@@ -292,8 +292,11 @@ public class BatchDaoImpl implements BatchDao {
 	}
 	
 	@Override
-	public Integer getClientStatus(int projectId) {
+	public Integer getClientActiveStatus(Integer projectId, Integer clientId) {
 		logger.info("BatchDaoImpl -> getClientStatus");
-		return sessionTemplate.selectOne("batchSqlMap.getClientStatus", projectId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("clientId", clientId);
+		return sessionTemplate.selectOne("batchSqlMap.getClientActiveStatus", params);
 	}
 }

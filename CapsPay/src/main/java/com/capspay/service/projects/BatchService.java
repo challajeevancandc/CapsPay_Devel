@@ -33,5 +33,5 @@ public interface BatchService {
 	
 	Long automateSaveOrUpdateBatch(Long payrollId, Integer userId) throws Exception;
 	
-	Integer getClientStatus(int projectId);
+	Integer getClientActiveStatus(Integer projectId, Integer clientId);
 }

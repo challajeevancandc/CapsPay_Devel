@@ -18,6 +18,7 @@ public class BatchDto implements Serializable {
 
 	private Long batchId;
 	private Integer projectId;
+	private Integer clientId;
 	private Integer officeId;
 	private Integer officeInvoiceId;
 	private Integer locationId;
@@ -115,6 +116,14 @@ public class BatchDto implements Serializable {
 
 	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
+	}
+
+	public Integer getClientId() {
+		return clientId;
+	}
+
+	public void setClientId(Integer clientId) {
+		this.clientId = clientId;
 	}
 
 	public Integer getOfficeId() {
