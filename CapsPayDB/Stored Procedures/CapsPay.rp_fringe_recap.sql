@@ -21,7 +21,7 @@ CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office_Id                 VARCHA
                                             @P_User_Id                BIGINT=10347,
 											@p_Report_id              INT=0 --1 for Fringe Recap Report (Fringe Totals by Employee)
 																		  --0 for Fringe Recap Report														
---AS
+AS
 
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
