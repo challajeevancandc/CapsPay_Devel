@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON;
-SET ANSI_NULLS ON;
-
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair]
 AS
@@ -608,7 +608,10 @@ AS
                 t.union_local_id,
                 t.eor_employee_id,
                 t.work_start_date,
-                t.work_end_date,
+                CASE WHEN YEAR(t.work_start_date) <> YEAR(t.work_end_date) AND t.work_start_date <= DATEADD(YEAR,t.work_end_date,-1)
+				 THEN DATEADD(YEAR,t.work_end_date,-1)
+				 ELSE t.work_end_date
+				END AS work_end_date,
                 dg.prev_work_end_date AS prev_work_end_date,
                 dg.daysgap AS daysgap,
                 dg.rownum AS rownum,
