@@ -608,10 +608,10 @@ AS
                 t.union_local_id,
                 t.eor_employee_id,
                 t.work_start_date,
-                CASE WHEN YEAR(t.work_start_date) <> YEAR(t.work_end_date) AND t.work_start_date <= DATEADD(YEAR,t.work_end_date,-1)
-				 THEN DATEADD(YEAR,t.work_end_date,-1)
-				 ELSE t.work_end_date
-				END AS work_end_date,
+                CASE WHEN YEAR(t.Work_Start_Date) <> YEAR(t.Work_End_Date) AND t.Work_Start_Date <= DATEADD(YEAR,-1,t.Work_End_Date)
+					      THEN DATEADD(YEAR,-1,t.Work_End_Date) 
+					      ELSE t.Work_Start_Date
+					      END AS work_end_date,
                 dg.prev_work_end_date AS prev_work_end_date,
                 dg.daysgap AS daysgap,
                 dg.rownum AS rownum,
