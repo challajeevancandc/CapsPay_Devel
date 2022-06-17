@@ -1078,7 +1078,10 @@ AS
                  work_state,
                  CONVERT(DATE, NULL) AS Prev_Work_End_Date,
                  work_start_date,
-                 work_end_date,
+                 CASE WHEN YEAR(Work_Start_Date) <> YEAR(Work_End_Date) AND Work_Start_Date <= DATEADD(YEAR,-1,Work_End_Date)
+					          THEN DATEADD(YEAR,-1,Work_End_Date) 
+					        ELSE Work_Start_Date
+					      END AS work_end_date,
                  SUM(a.sick_time_hours) AS Sick_Time_Hours,
                  SUM(CASE
                        WHEN is_sick_time_processed = 0 THEN
