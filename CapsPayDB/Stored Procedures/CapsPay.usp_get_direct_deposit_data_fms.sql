@@ -1,4 +1,4 @@
-CREATE PROCEDURE CapsPay.usp_get_direct_deposit_data_fms
+Create PROCEDURE CapsPay.usp_get_direct_deposit_data_fms
 (@P_SSN VARCHAR(20))
 WITH RECOMPILE
 AS
@@ -63,7 +63,7 @@ BEGIN
            ISNULL(ePay.Limit_Amount, 0) AS limitAmount,
            ISNULL(ePay.Percent_Amount, 0) AS percentAmount,
            ISNULL(ePay.Is_Paperless_Check_Stub, 0) AS isPaperlessCheckStub,
-           ISNULL(eo.Is_Direct_Deposit, 0) AS isDirectDeposit,
+		   1 AS isDirectDeposit,
            ePay.Split_By AS splitBy,
            IIF(@msg IS NOT NULL, 1, 0) AS isComplex,
 		   IIF(eo.Employee_Type_Id=1,'I',IIF(eo.Employee_Type_Id=2,'C','O')) as forCorps
