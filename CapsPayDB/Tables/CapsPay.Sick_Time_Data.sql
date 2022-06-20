@@ -19,8 +19,10 @@ CREATE TABLE [CapsPay].[Sick_Time_Data]
         [Pay_Date]                         [DATE]          NULL,
         [Pay_Year]                         [INT]           NULL,
         [Last_Run_Date]                    [DATE]          NULL,
-        [Is_Deleted]                       BIT             NOT NULL
-            DEFAULT ((0))
+        [Is_Deleted]                       BIT             NOT NULL CONSTRAINT [DF_Sick_Time_Data_Is_Deleted]
+            DEFAULT ((0)),
+		[Is_Processed]                       BIT             NOT NULL CONSTRAINT [DF_Sick_Time_Data_Is_Processed]
+            DEFAULT ((0)),	
     ) ON [PRIMARY];
 
 ALTER TABLE [CapsPay].[Sick_Time_Data]
