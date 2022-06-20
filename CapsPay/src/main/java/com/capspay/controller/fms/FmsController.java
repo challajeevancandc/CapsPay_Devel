@@ -191,15 +191,9 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
 				eorEmployeeDataDto.setDeleted(0);
 				eorEmployeeDataDto.setPayFrequency("W");
-				if(eorEmployeeDataDto.getCorpType()!= null && !eorEmployeeDataDto.getCorpType().equalsIgnoreCase("F")) {
+				if(eorEmployeeDataDto.getCorpType()!= null) {
 					eorEmployeeDataDto.setCitizenStatus("C");
 				}
-				else if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getCorpType().equalsIgnoreCase("F")) {
-					eorEmployeeDataDto.setCitizenStatus("N");
-				}
-//				if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
-//					eorEmployeeDataDto.setEmployeeStatus("P");
-//				}
 				if(eorEmployeeDataDto.getIsLOIReceivedDate() != null) {
 					Calendar cal = Calendar.getInstance();
 					cal.setTime(DateUtil.parseDate(eorEmployeeDataDto.getIsLOIReceivedDate()));
