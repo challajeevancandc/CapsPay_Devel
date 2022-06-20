@@ -1,4 +1,5 @@
-
+IF NOT EXISTS(SELECT 1 FROM CapsPay.Sick_Time_Accrual_Rule WHERE rule_name='CO SICK TIME')
+BEGIN
 INSERT INTO CapsPay.Sick_Time_Accrual_Rule
 (
     Rule_Name,
@@ -59,6 +60,11 @@ VALUES
     180, -- Rehired_Days - int
     NULL  -- Is_Show_Last_Pay_Period_Balance - bit
     )
+END
+ELSE
+BEGIN
+PRINT 'Record already exist'
+END
 
 /*
 
