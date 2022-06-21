@@ -69,4 +69,9 @@
 				AND Isnull(su.Last_Name, '') != ''
 				AND Isnull(su.Email, '') != ''
    </select>
+   
+    <select id="getStudioPlusCoordinatorsList" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT DISTINCT Security_User_Id FROM CapsPay.Studio_Plus_User_Permissions
+		WHERE Client_Id=#{clientId} AND Is_Deleted=0
+ 	</select>
 </mapper>

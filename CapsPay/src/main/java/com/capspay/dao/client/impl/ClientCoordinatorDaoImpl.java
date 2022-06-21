@@ -120,5 +120,13 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 		logger.info("ClientDaoImpl -> getStudioPlusClientCoordinatorList");
 		return sessionTemplate.selectList("clientCoordinatorSqlMap.getStudioPlusClientCoordinatorList", securityUserId);
 	}
+	
+	@Override
+	public List<Integer> getStudioPlusCoordinatorsList(Integer clientId){
+		logger.info("ClientCoordinatorsDaoImpl -> getStudioPlusCoordinatorsList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		return sessionTemplate.selectList("clientCoordinatorSqlMap.getStudioPlusCoordinatorsList", params);	
+	}
 
 }

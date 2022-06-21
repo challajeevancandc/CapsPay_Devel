@@ -25,6 +25,7 @@ import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.UserClientCoordinatorComboDto;
+import com.capspay.dto.security.UserDto;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.client.ClientCoordinatorService;
 import com.capspay.service.client.ClientService;
@@ -84,7 +85,21 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 		try {
 			clientCoordinatorDto = encodeClass(ClientCoordinatorDto.class, clientCoordinatorDto);
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
-				clientCoordinatorDto = clientCoordinatorService.saveOrUpdaeStudioPlusCoordinators(clientCoordinatorDto.getClientId(), clientCoordinatorDto.getClientName(), clientCoordinatorDto.getUpdateUser(), clientCoordinatorDto);
+				StudioPlusClientCoordinatorDto currentCoordinator = new StudioPlusClientCoordinatorDto();
+				UserDto user = clientCoordinatorService.getUserDetailsById(clientCoordinatorDto.getSecurityUserId());
+				currentCoordinator.setUserId(user.getSecurityUserId());
+				currentCoordinator.setEmail(user.getEmail());
+				currentCoordinator.setFirstName(user.getFirstName());
+				currentCoordinator.setLastName(user.getLastName());
+				if(clientCoordinatorDto.getDeleted()!=null && clientCoordinatorDto.getDeleted()!=1) {
+					currentCoordinator.setIsAdd(1);
+					currentCoordinator.setIsRemove(0);
+				}else {
+					currentCoordinator.setIsAdd(0);
+					currentCoordinator.setIsRemove(1);
+				}
+				
+				clientCoordinatorDto = clientCoordinatorService.saveOrUpdaeStudioPlusCoordinators(clientCoordinatorDto.getClientId(), clientCoordinatorDto.getClientName(), clientCoordinatorDto.getUpdateUser(), clientCoordinatorDto, currentCoordinator);
 			}else {
 			logger.info("Studio Plus Properties are not configured");
 			}

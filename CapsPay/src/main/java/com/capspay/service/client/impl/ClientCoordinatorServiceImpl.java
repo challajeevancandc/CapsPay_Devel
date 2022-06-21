@@ -18,16 +18,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
-import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.UserClientCoordinatorComboDto;
+import com.capspay.dto.security.UserDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientCoordinator;
 import com.capspay.model.security.User;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.client.ClientCoordinatorService;
 import com.capspay.service.client.ClientService;
+import com.capspay.service.security.UserService;
 import com.capspay.upload.studioplus.StudioPlusPermisionEnum;
 import com.capspay.upload.studioplus.StudioPlusUserService;
 import com.capspay.upload.studioplus.vo.AddMemberToOrgResponse;
@@ -55,6 +56,9 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	
 	@Autowired
 	StudioPlusUserService studioPlusUserService;
+	
+	@Autowired
+	UserService userService;
 		
 
 	@Override
@@ -153,7 +157,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	}
 	
 	@Override
-	public ClientCoordinatorDto saveOrUpdaeStudioPlusCoordinators(Integer clientId, String clientName, Integer updateUser, ClientCoordinatorDto clientCoordinatorDto) throws Exception {
+	public ClientCoordinatorDto saveOrUpdaeStudioPlusCoordinators(Integer clientId, String clientName, Integer updateUser, ClientCoordinatorDto clientCoordinatorDto, StudioPlusClientCoordinatorDto currentCoordinator) throws Exception {
 		Integer isClientOnboardedToStudioPlus = 0;
 		isClientOnboardedToStudioPlus = this.checkIsClientOnboardedToStudioPlus(clientId);
 		try {
@@ -162,6 +166,14 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 				FileDataVO fileDataVO = new FileDataVO();
 				fileDataVO.setClientId(clientId);
 				List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getStudioPlusUserPermisionList(clientId);
+				
+				if(currentCoordinator != null) {
+					List<Integer> currentCoordinators = clientCoordinatorDao.getStudioPlusCoordinatorsList(clientId);
+					if(!currentCoordinators.contains(currentCoordinator.getUserId()) ||
+							(currentCoordinators.contains(currentCoordinator.getUserId()) && clientCoordinatorDto.getDeleted()==1)) {
+						coordinatorList.add(currentCoordinator);
+					}
+				}
 				List<StudioPlusClientCoordinatorDto> addcoordinatorList = coordinatorList.stream().filter(e -> e.getIsAdd()==1)
 																				.collect(Collectors.toList());
 				List<StudioPlusClientCoordinatorDto> removecoordinatorList = coordinatorList.stream().filter(e -> e.getIsRemove()==1)
@@ -184,10 +196,11 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 							addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
 							if(addMemberToOrgResponse == null || addMemberToOrgResponse.getErrors() != null){
 								message.setLength(0);
-								message.append("Error while adding coordinators to folders of the client "+clientName+" for below reason/n");
-								for(int i=0; i<removeMemberToOrgResponse.getErrors().length; i++) {
-									message.append("-  "+removeMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
-									logger.error(removeMemberToOrgResponse.getErrors()[i].getMessage());
+								message.append(addMemberToOrgResponse == null ? "Error contacting Studio+. 400 Error."
+										: "Error while adding coordinators to folders of the client "+clientName+" for below reason\n");
+								for(int i=0; i<addMemberToOrgResponse.getErrors().length; i++) {
+									message.append("-  "+addMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
+									logger.error(addMemberToOrgResponse.getErrors()[i].getMessage());
 								}
 								throw new Exception("Error while adding coordinators to the folders for client "+clientName);
 							}else {
@@ -217,7 +230,8 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 							removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
 							if(removeMemberToOrgResponse == null || removeMemberToOrgResponse.getErrors()!=null) {
 								message.setLength(0);
-								message.append("Error while removing coordinators from folders of the client "+clientName+" for below reason \n");
+								message.append(addMemberToOrgResponse == null ? "Error contacting Studio+. 400 Error."
+										: "Error while removing coordinators from folders of the client "+clientName+" for below reason \n");
 								for(int i=0; i<removeMemberToOrgResponse.getErrors().length; i++) {
 									message.append("-  "+removeMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
 									logger.error(removeMemberToOrgResponse.getErrors()[i].getMessage());
@@ -274,6 +288,11 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 		
 	}
 	
+	
+	@Override
+	public UserDto getUserDetailsById(Integer userId) throws Exception {
+		return userService.getUserDetailsById(userId);
+	}
 	
 	public void sendErrorEmail(String sub, String message) {
 		String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");

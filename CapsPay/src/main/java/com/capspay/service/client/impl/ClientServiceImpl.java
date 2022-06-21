@@ -467,7 +467,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	@Override
 	public ClientDto addUserProvisionToFolders(ClientDto clientDto) throws Exception {
-		coordinatorService.saveOrUpdaeStudioPlusCoordinators(clientDto.getClientId(), clientDto.getClientName(), clientDto.getUpdateUser(), null);
+		coordinatorService.saveOrUpdaeStudioPlusCoordinators(clientDto.getClientId(), clientDto.getClientName(), clientDto.getUpdateUser(), null, null);
 		return clientDto;
 	}
 	
