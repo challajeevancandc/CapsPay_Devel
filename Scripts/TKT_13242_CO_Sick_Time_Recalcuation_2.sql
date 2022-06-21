@@ -1,6 +1,3 @@
-USE Caps_Pay_Payroll_Dev_Redesign
-GO
-
 DECLARE @sickruleid INT =
         (
             SELECT Rule_Id
@@ -31,7 +28,6 @@ DECLARE @endDate DATE
 PRINT @endDate;
 IF OBJECT_ID('tempdb..#report') IS NOT NULL
     DROP TABLE #report;
---DROP TABLE IF EXISTS #report
 SELECT IIF(ig.Eor_Id = 1, 'CAPS', 'PAI') AS EOR,
        cl.Am_Customer_Num,
        LEFT(ps.Ssn, 4) AS Last4SSN,
@@ -80,11 +76,11 @@ GROUP BY IIF(ig.Eor_Id = 1, 'CAPS', 'PAI'),
          ps.Eor_Employee_Id,
          cl.Client_Sick_Time_Pool_Id;
 
-TRUNCATE TABLE CapsPay.Sick_Time_Accrual_Caps_Weekly_Data_Repair;
-TRUNCATE TABLE CapsPay.Sick_Time_Accrual_Processed_Data_Repair;
-TRUNCATE TABLE CapsPay.Sick_Time_Accrual_Processed_History_Data_Repair;
-TRUNCATE TABLE CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair;
-TRUNCATE TABLE CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data_Repair;
+DELETE FROM  CapsPay.Sick_Time_Accrual_Caps_Weekly_Data_Repair;
+DELETE FROM  CapsPay.Sick_Time_Accrual_Processed_Data_Repair;
+DELETE FROM  CapsPay.Sick_Time_Accrual_Processed_History_Data_Repair;
+DELETE FROM  CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair;
+DELETE FROM  CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data_Repair;
 
 --SELECT COUNT(*) FROM  CapsPay.Sick_Time_Accrual_Caps_Weekly_Data_Repair;
 --SELECT COUNT(*) FROM  CapsPay.Sick_Time_Accrual_Processed_Data_Repair;
@@ -92,14 +88,6 @@ TRUNCATE TABLE CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data_Repair;
 --SELECT COUNT(*) FROM  CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair;
 --SELECT COUNT(*) FROM  CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data_Repair;
 
-
---SELECT * FROM #report
-
---SELECT COUNT(*) FROM  CapsPay.Sick_Time_Accrual_Caps_Weekly_Data_Repair;
---SELECT COUNT(*) FROM  CapsPay.Sick_Time_Accrual_Processed_Data_Repair;
---SELECT COUNT(*) FROM  CapsPay.Sick_Time_Accrual_Processed_History_Data_Repair;
---SELECT COUNT(*) FROM  CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair;
---SELECT COUNT(*) FROM  CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data_Repair;
 
 IF OBJECT_ID('tempdb..#tmp_impcated_gross_ids') IS NOT NULL
     DROP TABLE #tmp_impcated_gross_ids;
@@ -108,7 +96,7 @@ SELECT DISTINCT
        Client_Sick_Time_Pool_Id,
        Client_Id,
        Eor_Employee_Id,
-       31 AS rule_id
+       @sickruleid AS rule_id
 INTO #tmp_impcated_gross_ids
 FROM #report;
 
