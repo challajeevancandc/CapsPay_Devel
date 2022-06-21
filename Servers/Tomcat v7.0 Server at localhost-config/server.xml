@@ -18,13 +18,12 @@
      define subcomponents such as "Valves" at this level.
      Documentation at /docs/config/server.html
  --><Server port="8005" shutdown="SHUTDOWN">
+  <Listener className="org.apache.catalina.startup.VersionLoggerListener"/>
   <!-- Security listener. Documentation at /docs/config/listeners.html
   <Listener className="org.apache.catalina.security.SecurityListener" />
   -->
   <!--APR library loader. Documentation at /docs/apr.html -->
   <Listener SSLEngine="on" className="org.apache.catalina.core.AprLifecycleListener"/>
-  <!--Initialize Jasper prior to webapps are loaded. Documentation at /docs/jasper-howto.html -->
-  <Listener className="org.apache.catalina.core.JasperListener"/>
   <!-- Prevent memory leaks due to use of particular java/javax APIs-->
   <Listener className="org.apache.catalina.core.JreMemoryLeakPreventionListener"/>
   <Listener className="org.apache.catalina.mbeans.GlobalResourcesLifecycleListener"/>
@@ -33,30 +32,46 @@
   <!-- Global JNDI resources
        Documentation at /docs/jndi-resources-howto.html
   -->
-  <GlobalNamingResources>
-    <!-- Editable user database that can also be used by
-         UserDatabaseRealm to authenticate users
-    -->
-    <Resource auth="Container" description="User database that can be updated and saved" factory="org.apache.catalina.users.MemoryUserDatabaseFactory" name="UserDatabase" pathname="conf/tomcat-users.xml" type="org.apache.catalina.UserDatabase"/>
-	<Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver"
-		global="jdbc/capspayAdmin" maxActive="100" maxIdle="20" maxWait="10000"
-		minIdle="5" name="jdbc/capspayAdmin" password="CastandCrew@9999" type="javax.sql.DataSource"
-		url="jdbc:jtds:sqlserver://CHQWVDCPSQL01;instance=Capspay;DatabaseName=Caps_Pay_Payroll_Dev_Redesign"
-		username="CapsPayBURB" />
+<GlobalNamingResources>
+<!-- Editable user database that can also be used by
+UserDatabaseRealm to authenticate users
+-->
 
-	<Resource auth="Contaikiner" driverClassName="net.sourceforge.jtds.jdbc.Driver"
-		global="jdbc/capspayReport" maxActive="100" maxIdle="20" maxWait="10000"
-		minIdle="5" name="jdbc/capspayReport" password="CastandCrew@9999" type="javax.sql.DataSource"
-		url="jdbc:jtds:sqlserver://CHQWVDCPSQL01;instance=Capspay;DatabaseName=Caps_Pay_Payroll_Dev_Redesign"
-		username="CapsPayBURB" />
-		
-	<Resource auth="Contaikiner" driverClassName="net.sourceforge.jtds.jdbc.Driver"
-		global="jdbc/capspaySubmitReport" maxActive="100" maxIdle="20" maxWait="10000"
-		minIdle="5" name="jdbc/capspaySubmitReport" password="CastandCrew@9999" type="javax.sql.DataSource"
-		url="jdbc:jtds:sqlserver://CHQWVDCPSQL01;instance=Capspay;DatabaseName=Caps_Pay_Payroll_Dev_Redesign"
-		username="CapsPayBURB" />
-				
-  </GlobalNamingResources>
+<!-- TEST
+<Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" global="jdbc/capspayAdmin" logAbandoned="true" maxIdle="20" maxTotal="1000" maxWait="10000" minIdle="5" name="jdbc/capspayAdmin" password="CastandCrew@99" removeAbandonedOnBorrow="true" removeAbandonedOnMaintenance="true" removeAbandonedTimeout="600" testWhileIdle="true" timeBetweenEvictionRunsMillis="300000" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://AWSWVQCPASSQL1;DatabaseName=Caps_Pay_Payroll_Test" username="CapsPayBURB" validationQuery="SELECT 1"/>
+ 
+<Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" global="jdbc/capspayReport" logAbandoned="true" maxIdle="20" maxTotal="1000" maxWait="10000" minIdle="5" name="jdbc/capspayReport" password="CastandCrew@99" removeAbandonedOnBorrow="true" removeAbandonedOnMaintenance="true" removeAbandonedTimeout="600" testWhileIdle="true" timeBetweenEvictionRunsMillis="300000" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://AWSWVQCPASSQL1;DatabaseName=Caps_Pay_Payroll_Test" username="CapsPayBURB" validationQuery="SELECT 1"/>
+
+<Resource auth="Container" defaultTransactionIsolation="READ_UNCOMMITTED" driverClassName="net.sourceforge.jtds.jdbc.Driver" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" global="jdbc/capspaySubmitReport" logAbandoned="true" maxIdle="50" maxTotal="1500" maxWait="10000" minIdle="20" name="jdbc/capspaySubmitReport" password="CastandCrew@99" removeAbandonedOnBorrow="true" removeAbandonedOnMaintenance="true" removeAbandonedTimeout="600" testWhileIdle="true" timeBetweenEvictionRunsMillis="300000" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://AWSWVQCPASSQL1;DatabaseName=Caps_Pay_Payroll_Test" username="CapsPayBURB" validationQuery="SELECT 1"/> 
+
+--> 
+
+<!-- DEV
+<Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" global="jdbc/capspayAdmin" logAbandoned="true" maxIdle="20" maxTotal="1000" maxWait="10000" minIdle="5" name="jdbc/capspayAdmin" password="CastandCrew@99" removeAbandonedOnBorrow="true" removeAbandonedOnMaintenance="true" removeAbandonedTimeout="600" testWhileIdle="true" timeBetweenEvictionRunsMillis="300000" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://AWSWVDCAPSSQL1;DatabaseName=Caps_Pay_Payroll_Dev_Redesign" username="CapsPayBURB" validationQuery="SELECT 1"/>
+ 
+<Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" global="jdbc/capspayReport" logAbandoned="true" maxIdle="20" maxTotal="1000" maxWait="10000" minIdle="5" name="jdbc/capspayReport" password="CastandCrew@99" removeAbandonedOnBorrow="true" removeAbandonedOnMaintenance="true" removeAbandonedTimeout="600" testWhileIdle="true" timeBetweenEvictionRunsMillis="300000" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://AWSWVDCAPSSQL1;DatabaseName=Caps_Pay_Payroll_Dev_Redesign" username="CapsPayBURB" validationQuery="SELECT 1"/>
+
+<Resource auth="Container" defaultTransactionIsolation="READ_UNCOMMITTED" driverClassName="net.sourceforge.jtds.jdbc.Driver" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" global="jdbc/capspaySubmitReport" logAbandoned="true" maxIdle="50" maxTotal="1500" maxWait="10000" minIdle="20" name="jdbc/capspaySubmitReport" password="CastandCrew@99" removeAbandonedOnBorrow="true" removeAbandonedOnMaintenance="true" removeAbandonedTimeout="600" testWhileIdle="true" timeBetweenEvictionRunsMillis="300000" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://AWSWVDCAPSSQL1;DatabaseName=Caps_Pay_Payroll_Dev_Redesign" username="CapsPayBURB" validationQuery="SELECT 1"/> 
+
+-->
+
+<!-- STAGE
+<Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" global="jdbc/capspayAdmin" logAbandoned="true" maxIdle="20" maxTotal="1000" maxWait="10000" minIdle="5" name="jdbc/capspayAdmin" password="CastandCrew@99" removeAbandonedOnBorrow="true" removeAbandonedOnMaintenance="true" removeAbandonedTimeout="600" testWhileIdle="true" timeBetweenEvictionRunsMillis="300000" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://AWSWVSCPASSQL1;DatabaseName=Caps_Pay_Payroll_Stage" username="CapsPayBURB" validationQuery="SELECT 1"/>
+ 
+<Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" global="jdbc/capspayReport" logAbandoned="true" maxIdle="20" maxTotal="1000" maxWait="10000" minIdle="5" name="jdbc/capspayReport" password="CastandCrew@99" removeAbandonedOnBorrow="true" removeAbandonedOnMaintenance="true" removeAbandonedTimeout="600" testWhileIdle="true" timeBetweenEvictionRunsMillis="300000" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://AWSWVSCPASSQL1;DatabaseName=Caps_Pay_Payroll_Stage" username="CapsPayBURB" validationQuery="SELECT 1"/>
+
+<Resource auth="Container" defaultTransactionIsolation="READ_UNCOMMITTED" driverClassName="net.sourceforge.jtds.jdbc.Driver" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" global="jdbc/capspaySubmitReport" logAbandoned="true" maxIdle="50" maxTotal="1500" maxWait="10000" minIdle="20" name="jdbc/capspaySubmitReport" password="CastandCrew@99" removeAbandonedOnBorrow="true" removeAbandonedOnMaintenance="true" removeAbandonedTimeout="600" testWhileIdle="true" timeBetweenEvictionRunsMillis="300000" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://AWSWVSCPASSQL1;DatabaseName=Caps_Pay_Payroll_Stage" username="CapsPayBURB" validationQuery="SELECT 1"/> 
+
+-->
+
+<Resource auth="Container" description="User database that can be updated and saved" factory="org.apache.catalina.users.MemoryUserDatabaseFactory" name="UserDatabase" pathname="conf/tomcat-users.xml" type="org.apache.catalina.UserDatabase"/>
+
+<Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" global="jdbc/capspayAdmin" logAbandoned="true" maxIdle="20" maxTotal="1000" maxWait="10000" minIdle="5" name="jdbc/capspayAdmin" password="CastandCrew@99" removeAbandonedOnBorrow="true" removeAbandonedOnMaintenance="true" removeAbandonedTimeout="600" testWhileIdle="true" timeBetweenEvictionRunsMillis="300000" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://AWSWVQCPASSQL1;DatabaseName=Caps_Pay_Payroll_Test" username="CapsPayBURB" validationQuery="SELECT 1"/>
+ 
+<Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" global="jdbc/capspayReport" logAbandoned="true" maxIdle="20" maxTotal="1000" maxWait="10000" minIdle="5" name="jdbc/capspayReport" password="CastandCrew@99" removeAbandonedOnBorrow="true" removeAbandonedOnMaintenance="true" removeAbandonedTimeout="600" testWhileIdle="true" timeBetweenEvictionRunsMillis="300000" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://AWSWVQCPASSQL1;DatabaseName=Caps_Pay_Payroll_Test" username="CapsPayBURB" validationQuery="SELECT 1"/>
+
+<Resource auth="Container" defaultTransactionIsolation="READ_UNCOMMITTED" driverClassName="net.sourceforge.jtds.jdbc.Driver" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" global="jdbc/capspaySubmitReport" logAbandoned="true" maxIdle="50" maxTotal="1500" maxWait="10000" minIdle="20" name="jdbc/capspaySubmitReport" password="CastandCrew@99" removeAbandonedOnBorrow="true" removeAbandonedOnMaintenance="true" removeAbandonedTimeout="600" testWhileIdle="true" timeBetweenEvictionRunsMillis="300000" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://AWSWVQCPASSQL1;DatabaseName=Caps_Pay_Payroll_Test" username="CapsPayBURB" validationQuery="SELECT 1"/>
+</GlobalNamingResources>
 
   <!-- A "Service" is a collection of one or more "Connectors" that share
        a single "Container" Note:  A "Service" is not itself a "Container",
@@ -85,12 +100,14 @@
 
     <!-- A "Connector" represents an endpoint by which requests are received
          and responses are returned. Documentation at :
-         Java HTTP Connector: /docs/config/http.html (blocking & non-blocking)
+         Java HTTP Connector: /docs/config/http.html
          Java AJP  Connector: /docs/config/ajp.html
          APR (HTTP/AJP) Connector: /docs/apr.html
-         Define a non-SSL HTTP/1.1 Connector on port 8080
+         Define a non-SSL/TLS HTTP/1.1 Connector on port 8080
     -->
-    <Connector connectionTimeout="20000" port="9090" protocol="HTTP/1.1" redirectPort="8443"/>
+    <!-- <Connector connectionTimeout="20000" port="9090" protocol="HTTP/1.1" redirectPort="8443" /> -->
+    <Connector connectionTimeout="20000" port="9090" protocol="HTTP/1.1" redirectPort="8443"
+relaxedQueryChars="&#x5B;&#x5D;&#x7C;&#x7B;&#x7D;&#x5E;&#x5C;&#x60;&#x22;&#x3C;&#x3E;" />
     <!-- A "Connector" using the shared thread pool-->
     <!--
     <Connector executor="tomcatThreadPool"
@@ -98,19 +115,49 @@
                connectionTimeout="20000"
                redirectPort="8443" />
     -->
-    <!-- Define a SSL HTTP/1.1 Connector on port 8443
-         This connector uses the JSSE configuration, when using APR, the
-         connector should be using the OpenSSL style configuration
-         described in the APR documentation -->
+    <!-- Define an SSL/TLS HTTP/1.1 Connector on port 8443
+         This connector uses the NIO implementation. The default
+         SSLImplementation will depend on the presence of the APR/native
+         library and the useOpenSSL attribute of the
+         AprLifecycleListener.
+         Either JSSE or OpenSSL style configuration may be used regardless of
+         the SSLImplementation selected. JSSE style configuration is used below.
+    -->
     <!--
-    <Connector port="8443" protocol="HTTP/1.1" SSLEnabled="true"
-               maxThreads="150" scheme="https" secure="true"
-               clientAuth="false" sslProtocol="TLS" />
+    <Connector port="8443" protocol="org.apache.coyote.http11.Http11NioProtocol"
+               maxThreads="150" SSLEnabled="true">
+        <SSLHostConfig>
+            <Certificate certificateKeystoreFile="conf/localhost-rsa.jks"
+                         type="RSA" />
+        </SSLHostConfig>
+    </Connector>
+    -->
+    <!-- Define an SSL/TLS HTTP/1.1 Connector on port 8443 with HTTP/2
+         This connector uses the APR/native implementation which always uses
+         OpenSSL for TLS.
+         Either JSSE or OpenSSL style configuration may be used. OpenSSL style
+         configuration is used below.
+    -->
+    <!--
+    <Connector port="8443" protocol="org.apache.coyote.http11.Http11AprProtocol"
+               maxThreads="150" SSLEnabled="true" >
+        <UpgradeProtocol className="org.apache.coyote.http2.Http2Protocol" />
+        <SSLHostConfig>
+            <Certificate certificateKeyFile="conf/localhost-rsa-key.pem"
+                         certificateFile="conf/localhost-rsa-cert.pem"
+                         certificateChainFile="conf/localhost-rsa-chain.pem"
+                         type="RSA" />
+        </SSLHostConfig>
+    </Connector>
     -->
 
     <!-- Define an AJP 1.3 Connector on port 8009 -->
-    <Connector port="8009" protocol="AJP/1.3" redirectPort="8443"/>
-
+    <!--
+    <Connector protocol="AJP/1.3"
+               address="::1"
+               port="8009"
+               redirectPort="8443" />
+    -->
 
     <!-- An Engine represents the entry point (within Catalina) that processes
          every request.  The Engine implementation for Tomcat stand alone
@@ -151,8 +198,8 @@
         <!-- Access log processes all example.
              Documentation at: /docs/config/valve.html
              Note: The pattern used is equivalent to using pattern="common" -->
-        <Valve className="org.apache.catalina.valves.AccessLogValve" directory="logs" pattern="%h %l %u %t &quot;%r&quot; %s %b" prefix="localhost_access_log." suffix=".txt"/>
-      
+        <Valve className="org.apache.catalina.valves.AccessLogValve" directory="logs" pattern="%h %l %u %t &quot;%r&quot; %s %b" prefix="localhost_access_log" suffix=".txt"/>
+
       <Context docBase="CapsPay" path="/CapsPay" reloadable="true" source="org.eclipse.jst.j2ee.server:CapsPay"/></Host>
     </Engine>
   </Service>
