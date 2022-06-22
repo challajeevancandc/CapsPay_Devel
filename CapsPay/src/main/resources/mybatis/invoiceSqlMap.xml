@@ -307,8 +307,7 @@
 	
 	<select id="getReportNameByInvoiceGrpId" parameterType="java.util.Map" 
 	      resultType="com.capspay.dto.setup.InvoiceReportNamesVO" >
-		select TOP 1 
-		       Invoice_Rpt_Name AS invoiceReportName,
+		select Invoice_Rpt_Name AS invoiceReportName,
 		       Batch_Entry_Rpt_Name AS batchEntryReportName, 
 		       Cl_Batch_Entry_Rpt_Name AS clientBatchEntryReportName
 		FROM CapsPay.Pr_Invoice_Group WITH (NOLOCK)
