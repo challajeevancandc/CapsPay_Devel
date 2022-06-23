@@ -1813,7 +1813,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		boolean isEdit = invoiceGroup.getIsFinalized()==1?false:true;
 		// update invoice group status if it is generate report from the application
 		
-		if (!isAutomated) {
+		if (!isAutomated && preInvoiceAudit.getIsSubmitReport() == 0) {
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.RUNNING);
 		}
 	
