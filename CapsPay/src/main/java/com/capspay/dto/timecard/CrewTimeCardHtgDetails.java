@@ -209,6 +209,8 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private Date prevWorkDate;
 	
 	private int consecutiveDayNum;
+	
+	private Integer isAtScale;
 
 	public int getIsCommercialCard() {
 		return isCommercialCard;
@@ -1239,6 +1241,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setConsecutiveDayNum(int consecutiveDayNum) {
 		this.consecutiveDayNum = consecutiveDayNum;
+	}
+
+	public Integer getIsAtScale() {
+		return isAtScale;
+	}
+
+	public void setIsAtScale(Integer isAtScale) {
+		this.isAtScale = isAtScale;
 	}
 	
 }
