@@ -1595,6 +1595,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		tch.setContractUnionScheduleOccupationId(crewTimeCardHtgDetails.getScheduleOccupationId());
 		tch.setContractUnionId(crewTimeCardHtgDetails.getUnionContractId());
 		
+		if(tch.getRateUnit() != null && tch.getRateUnit().equalsIgnoreCase("H") && crewTimeCardHtgDetails.getIsAtScale()==1 &&
+				crewTimeCardHtgDetails.getHourlyScaleRate().compareTo(crewTimeCardHtgDetails.getScaleRate())==0) {
+			tch.getMessageList().add(new MessageDto(0, "This contract has conditions for employees being paid at scale. Please be sure to adhere to these conditions or reach out to System Support if needed."));
+		}
+		
 		if (crewTimeCardHtgDetails.getHourlyScaleOtRate() != null && crewTimeCardHtgDetails.getHourlyScaleOtRate().compareTo(BigDecimal.ZERO) > 0) {
 			tch.setScaleOtRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
 			if (tch.getTimecardHeaderId() == null || tch.getTimecardHeaderId() < 1) {
