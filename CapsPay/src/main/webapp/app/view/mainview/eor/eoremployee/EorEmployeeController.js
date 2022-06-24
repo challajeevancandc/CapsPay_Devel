@@ -3029,15 +3029,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		var re = /^[0-9]{8}$/;
 		var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();
-
 		var nowDate = new Date();
 		var past = new Date(birthDate);
 		var nowYear = nowDate.getFullYear();
 		var pastYear = past.getFullYear();
 		var age = nowYear - pastYear;
-
 		var dayCount = 0;
-
+		var pastHundred = nowDate.getFullYear() - 100;
+		if(birthDate.getFullYear() < pastHundred){
+			Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
+			return;
+		}
 		while (nowDate >= past) {
 			dayCount++;
 			past.setDate(past.getDate() + 1);
@@ -3100,9 +3102,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var nowYear = nowDate.getFullYear();
 		var pastYear = past.getFullYear();
 		var age = nowYear - pastYear;
-
 		var dayCount = 0;
-
+		var pastHundred = nowDate.getFullYear() - 100;
+		if(birthDate.getFullYear() < pastHundred){
+			Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
+			return;
+		}
 		while (nowDate >= past) {
 			dayCount++;
 			past.setDate(past.getDate() + 1);
