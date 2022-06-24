@@ -2065,5 +2065,6 @@ AS
             JOIN
                 #Sick_Time_Data        tsp
                     ON tsp.Timecard_Gross_Id = sp.Timecard_Gross_Id;
+					
 
     END;
