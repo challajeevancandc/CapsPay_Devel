@@ -74,6 +74,7 @@ import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 
 /**
@@ -2157,7 +2158,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		if(StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
 			errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;		  
-		}
+		}else {
+			Date dOfBirth =DateUtil.parseDate(eorEmployeeDataDto.getBirthDate()); 
+			Date currentDate = new Date();
+			int currentYear = DateUtil.getYear(DateUtil.getCurrentDate());
+			int dobYear = DateUtil.getYear(eorEmployeeDataDto.getBirthDate());
+			if(dOfBirth.after(currentDate) || currentYear-dobYear>100) {
+				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
+			}
+		}		
 //		try {
 //			if(ft.parse(eorEmployeeDataDto.getBirthDate()).after(eorEmployeeDataDto.getEorHireDate())) {
 //				errorMsg += errorMsg.length()>0 ? " | Hire date should not be before Birth date" : "Hire date should not be before Birth date"; 
