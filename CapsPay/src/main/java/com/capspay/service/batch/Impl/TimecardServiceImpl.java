@@ -434,7 +434,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			report.setIsTcReport(1);
 			report.setIsCrystal(0);
 			report.setIsKodakReport(0);
-			return buildJasperReportForEtc(report, parameters);
+			byte[] jsReport = buildJasperReportForEtc(report, parameters);
+			logger.info("Jasper report has generated");
+			return jsReport;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
