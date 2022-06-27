@@ -202,6 +202,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			}
 
 			File reportFile = new File(reportFileName);
+			logger.info("Report File : " + reportFile);
 			if (!reportFile.exists()) {
 				String message = "File " + reportFileName + " not found. The report design must be compiled first.";
 				return message.getBytes();
@@ -252,6 +253,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 		}
 		
 		if (jasperPrint == null) {
+			logger.info("Jasper report is null");
 			return "Error: the filled report was null.".getBytes();
 		}
 
@@ -259,6 +261,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			// export report to pdf and stream back to browser
 			byte[] pdfasbytes = JasperExportManager.exportReportToPdf(jasperPrint);
+			logger.info("Exported jasper report to Pdf");
 			return pdfasbytes;
 		} catch (JRException e) {
 			e.printStackTrace();
