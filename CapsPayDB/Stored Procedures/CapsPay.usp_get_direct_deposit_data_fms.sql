@@ -63,7 +63,7 @@ BEGIN
            ISNULL(ePay.Limit_Amount, 0) AS limitAmount,
            ISNULL(ePay.Percent_Amount, 0) AS percentAmount,
            ISNULL(ePay.Is_Paperless_Check_Stub, 0) AS isPaperlessCheckStub,
-		   1 AS isDirectDeposit,
+		   CONVERT(BIT,1) AS isDirectDeposit,
            ePay.Split_By AS splitBy,
            IIF(@msg IS NOT NULL, 1, 0) AS isComplex,
 		   IIF(eo.Employee_Type_Id=1,'I',IIF(eo.Employee_Type_Id=2,'C','O')) as forCorps
