@@ -785,6 +785,67 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
           WHERE      ISNULL(tcg.Work_State,'')!=ISNULL(loc.Loc_State,'')
 		  AND loc.Country='US'
           
+    
+	INSERT INTO CapsPay.Pr_Invoice_Messages (   Invoice_Id ,
+										Invoice_Sheet_Id ,
+										Message_Type , -- AS Process_Type,
+										[Message] ,    -- AS compute_msg,
+										Is_Deleted ,   -- AS Deleted,
+										Created_On ,
+										Created_By ,
+										Invoice_Group_Id ,
+										Severity
+									)
+     SELECT NULL AS Invoice_id ,
+								   NULL AS Invoice_sheet_id ,
+								   'GTN' AS Message_type ,
+								CONCAT('xxx-xx-', RIGHT(empm.ssn, 4), ' ', empm.First_Name,' ', empm.Last_Name, ' : ',' Non-US Resident location.(',addr.Country,') SUI state not specified.' 
+                      ) AS [Message]  ,
+								   0 AS Deleted ,
+								   GETDATE() AS Created_on ,
+								   @P_User_Id AS Created_by ,
+								   @P_Invoice_Group_Id as Invoice_Group_Id ,
+								   'E' AS Severity
+          FROM CapsPay.Pr_Invoice_Group AS ing
+              JOIN CapsPay.Pr_Invoice AS Inv
+                  ON Inv.Invoice_Group_Id = ing.Invoice_Group_Id
+                     AND Inv.Is_Deleted = 0
+              JOIN CapsPay.Pa_Batch AS pb
+                  ON pb.Invoice_Id = Inv.Invoice_Id
+                     AND pb.Is_Deleted = 0
+              JOIN CapsPay.Cl_Project AS proj
+                  ON proj.Project_Id = pb.Project_Id
+                     AND proj.Is_Deleted = 0
+              JOIN CapsPay.Cl_Client AS cl
+                  ON cl.Client_Id = proj.Client_Id
+                     AND cl.Is_Deleted = 0
+              JOIN CapsPay.Tc_Timecard_Header AS tch
+                  ON tch.Batch_Id = pb.Batch_Id
+                     AND tch.Is_Deleted = 0
+              JOIN CapsPay.Eo_Eor_Employee AS emp
+                  ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
+                     AND emp.Is_Deleted = 0
+              JOIN CapsPay.Eo_Eor_Employee_Master AS empm
+                  ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+                     AND empm.Is_Deleted = 0
+              JOIN CapsPay.Eo_Eor_Employee_Address AS addr
+                  ON addr.Eor_Employee_Id = emp.Eor_Employee_Id
+                     AND addr.Is_Deleted = 0
+                     AND addr.Addr_Type = 'P'
+                     AND addr.Is_Latest = 1
+                     AND ISNULL(addr.Country, '') != 'US'
+              JOIN CapsPay.Eo_Eor_Employee_W4_Fed AS w4fed
+                  ON w4fed.Eor_Employee_Id = emp.Eor_Employee_Id
+                     AND w4fed.Is_Deleted = 0
+                     AND w4fed.Is_Latest = 1
+                     AND w4fed.Is_Current_W4_Federal = 1
+          WHERE  (
+                    ISNULL(w4fed.Is_Sui_Res_State, 0) =1
+                    OR ISNULL(cl.Is_Force_Sui_On_Res, 0) =1
+                )
+				    AND   ISNULL(w4fed.Sui_State, '') = ''
+				    AND   ing.Invoice_Group_Id = @P_Invoice_Group_Id;
+
           -- Check Invalid cc_prodco/cc_project
           INSERT INTO Capspay.Pr_Invoice_Messages
                       (invoice_id,
