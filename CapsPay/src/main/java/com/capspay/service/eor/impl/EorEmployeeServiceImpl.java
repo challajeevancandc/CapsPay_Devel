@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -74,7 +75,6 @@ import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
-import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 
 /**
@@ -2159,11 +2159,16 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		if(StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
 			errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;		  
 		}else {
-			Date dOfBirth =DateUtil.parseDate(eorEmployeeDataDto.getBirthDate()); 
-			Date currentDate = new Date();
-			int currentYear = DateUtil.getYear(DateUtil.getCurrentDate());
-			int dobYear = DateUtil.getYear(eorEmployeeDataDto.getBirthDate());
-			if(dOfBirth.after(currentDate) || currentYear-dobYear>100) {
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+			Date dob =sdf.parse(eorEmployeeDataDto.getBirthDate()); 
+			String dOfBirth=sdf.format(dob);			
+			String currentDate = sdf.format(new Date());
+			LocalDate today=LocalDate.parse(currentDate);
+			LocalDate birthday = LocalDate.parse(dOfBirth);
+			Period p = Period.between(birthday, today);
+			if(p.getYears()>100 || (p.getYears()==100 && (p.getMonths()>0||p.getDays()>0))) {
+				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
+			} else if(birthday.isAfter(today)) {
 				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
 			}
 		}		
