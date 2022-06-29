@@ -2077,7 +2077,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var w4FederalIsLatest = false;
 			var currentW4FederalIsLatest = false;
 			var eorId = Helper.getEorId();
-
+			var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();
+			var nowDate = new Date();
+			var years = me.diffBetweenYears(nowDate,birthDate);
+			if(years[0]>100 || (years[0]===100 && (years[1]>0||years[2]>0))){
+	        	Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
+				return;
+	   		 }
 			// check whether permanent address is modified or not
 			var permanentAddressList = me.lookupReference('eorEmployeeDataPRForm').getValues();
 			if (me.prevPermanentAddress != null) {
@@ -3035,11 +3041,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var pastYear = past.getFullYear();
 		var age = nowYear - pastYear;
 		var dayCount = 0;
-		var pastHundred = nowDate.getFullYear() - 100;
-		if(birthDate.getFullYear() < pastHundred){
-			Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
-			return;
-		}
+		
 		while (nowDate >= past) {
 			dayCount++;
 			past.setDate(past.getDate() + 1);
@@ -3103,11 +3105,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var pastYear = past.getFullYear();
 		var age = nowYear - pastYear;
 		var dayCount = 0;
-		var pastHundred = nowDate.getFullYear() - 100;
-		if(birthDate.getFullYear() < pastHundred){
-			Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
-			return;
-		}
 		while (nowDate >= past) {
 			dayCount++;
 			past.setDate(past.getDate() + 1);
@@ -6793,5 +6790,74 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			loiExpiryDate.setValue('');
 			loiExpiryDate.disable();
 		}
-	}
+	},
+	
+	checkDaysInMonth : function(year,month){
+	   var yr=year;
+       var mon=month;
+       var feb=28;
+       var dd=0;
+       
+	    if(mon===2 && yr%4===0)feb++;
+	    
+	    switch(mon)
+	    {
+			case 1: dd=31;
+			break;
+			case 2:dd=feb;
+			break;
+			case 3:dd=31;
+			break;
+			case 4:dd=30;
+			break;
+			case 5:dd=31;
+			break;
+			case 6:dd=30;
+			break;
+			case 7:dd=31;
+			break;
+			case 8:dd=31;
+			break;
+			case 9:dd=30;
+			break;
+			case 10:dd=31;
+			break;
+			case 11:dd=30;
+			break;
+			case 12:dd=31;
+			break;
+		}
+	    return dd;    
+	},
+	
+	   diffBetweenYears: function(d1, d2){
+		var me = this;
+		var dt1=d1;
+		var day1=dt1.getDate();
+		var month1=dt1.getMonth()+1;
+		var year1=dt1.getFullYear();
+		
+		var dt2=new Date(d2);
+		var day2=dt2.getDate();
+		var month2=dt2.getMonth()+1;
+		var year2=dt2.getFullYear();
+		
+		if(day1<day2)
+		{
+		    day1=day1+me.checkDaysInMonth(year1,month1);
+			month1=month1-1;
+	    }
+		if(month1<month2)
+		{
+			month1=month1+12;
+			year1=year1-1;
+		}
+		
+		var diffOfYYYY=year1-year2;
+		var diffOfMM=month1-month2;
+		var diffOfDD=day1-day2;
+		
+		return [diffOfYYYY,diffOfMM,diffOfDD];
+	}    
+	
 });
