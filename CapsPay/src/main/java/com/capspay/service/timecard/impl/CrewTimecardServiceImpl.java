@@ -1595,11 +1595,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		tch.setContractUnionScheduleOccupationId(crewTimeCardHtgDetails.getScheduleOccupationId());
 		tch.setContractUnionId(crewTimeCardHtgDetails.getUnionContractId());
 		
-		if(tch.getRateUnit() != null && tch.getRateUnit().equalsIgnoreCase("H") && "CREW".equalsIgnoreCase(tch.getTimecardType())
-				&& crewTimeCardHtgDetails.getIsAtScale()==1 &&
-				crewTimeCardHtgDetails.getHourlyScaleRate().compareTo(crewTimeCardHtgDetails.getScaleRate())==0) {
-			tch.getMessageList().add(new MessageDto(0, "This contract has conditions for employees being paid at scale. Please be sure to adhere to these conditions or reach out to System Support if needed."));
-		}
+		
 		
 		if (crewTimeCardHtgDetails.getHourlyScaleOtRate() != null && crewTimeCardHtgDetails.getHourlyScaleOtRate().compareTo(BigDecimal.ZERO) > 0) {
 			tch.setScaleOtRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
@@ -1656,6 +1652,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		
+		String scaleRateWarning = "This contract has conditions for employees being paid at scale. Please be sure to adhere to these conditions or reach out to System Support if needed.";
+		Boolean isScaleRateWarning = false;
 		// Check for Day level occupations and validation
 		if (tch.getTimecardDayList() != null && !tch.getTimecardDayList().isEmpty()) {
 			for (CrewTimecardDayDto tcd : tch.getTimecardDayList()) {
@@ -1716,9 +1714,43 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						tcd.setHourlyOtRate(tch.getHourlyOTRate());
 					}
 					
+					if(tch.getRateUnit() != null && tch.getRateUnit().equalsIgnoreCase("H") 
+							&& ("CREW".equalsIgnoreCase(tch.getTimecardType()) || "CREW2".equalsIgnoreCase(tch.getTimecardType())) 
+							&& crewTimeCardHtgDetails.getIsAtScale()==1 
+							&& tcd.getPayRate().compareTo(BigDecimal.ZERO)>0 && tcd.getPayRate().compareTo(dayScheduleRate.getHourlyScaleRate())==0) {
+						if(tch.getMessageList().size()>0) {
+							for(MessageDto msg : tch.getMessageList()) {
+								if(!msg.getMessage().equalsIgnoreCase(scaleRateWarning)) {
+									isScaleRateWarning=true;
+								}
+							}	
+						}else {
+							isScaleRateWarning=true;
+						}			
+					}
 				}
 			}
 		}
+		
+		if(!isScaleRateWarning && tch.getRateUnit() != null && tch.getRateUnit().equalsIgnoreCase("H") 
+				&& ("CREW".equalsIgnoreCase(tch.getTimecardType()) || "CREW2".equalsIgnoreCase(tch.getTimecardType())) 
+				&& crewTimeCardHtgDetails.getIsAtScale()==1 
+				&& crewTimeCardHtgDetails.getHourlyScaleRate().compareTo(crewTimeCardHtgDetails.getHourlyScaleRate())==0) {
+			tch.getTimecardDayList().get(2).getHourlyPayRate();
+			if(tch.getMessageList().size()>0) {
+				for(MessageDto msg : tch.getMessageList()) {
+					if(!msg.getMessage().equalsIgnoreCase(scaleRateWarning)) {
+						isScaleRateWarning=true;
+					}
+				}	
+			}else {
+				isScaleRateWarning=true;
+			}
+		}
+		if(isScaleRateWarning) {
+			tch.getMessageList().add(new MessageDto(0, scaleRateWarning));
+		}
+		
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
