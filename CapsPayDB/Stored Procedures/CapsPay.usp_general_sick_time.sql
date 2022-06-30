@@ -629,12 +629,12 @@ BEGIN
            CASE
                WHEN csr.Is_Balance_Carry_Over = 1
                     AND ISNULL(csr.Balance_Carry_Over_Cap, 0) > 0 THEN
-                   IIF(((sh.previous_year_Worked_Hours * csr.Accrual_Rate) / csr.Accrual_Min_Hours) <= COALESCE(
+                  IIF(((sh.previous_year_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate)) / COALESCE(csr.Accrual_Min_Hours,sr.Accrual_Min_Hours)) <= COALESCE(
                                                                                                                    csr.Balance_Carry_Over_Cap,
                                                                                                                    sr.Balance_Carry_Over_Cap
                                                                                                                ),
-                       ((sh.previous_year_Worked_Hours * csr.Accrual_Rate) / csr.Accrual_Min_Hours),
-                       ISNULL(csr.Balance_Carry_Over_Cap, csr.Balance_Carry_Over_Cap))
+                       ((sh.previous_year_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate)) / csr.Accrual_Min_Hours),
+                       ISNULL(csr.Balance_Carry_Over_Cap,sr.Balance_Carry_Over_Cap))
                ELSE
                    0
            END AS prevyearsicktimeavailable,
@@ -691,7 +691,7 @@ BEGIN
                                                        ISNULL(csr.Balance_Carry_Over_Cap, 0),
                                                        ((sp.prev_year_sick_time_available
                                                          + ach.prevyearsicktimeavailable
-                                                        ) - sh.Sick_Taken_Hours
+                                                        )
                                                        ))
                                            END
     FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
