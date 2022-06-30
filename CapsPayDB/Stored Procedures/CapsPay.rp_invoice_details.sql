@@ -476,7 +476,7 @@ AS
       INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
                                                      AND inv_grp.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
-                                                     AND batch.is_deleted = 0
+                                                     AND tcHed.is_deleted = 0
       INNER JOIN Capspay.Cl_Client clc ON inv_grp.client_id = clc.client_id
       INNER JOIN Capspay.Cl_Project proj ON inv_grp.project_id = proj.project_id
       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
