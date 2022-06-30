@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_general_sick_time
+create PROCEDURE CapsPay.usp_general_sick_time
 (
     @P_Start_Date DATE,
     @P_End_Date DATE
@@ -109,26 +109,6 @@ BEGIN
               AND std.Timecard_Gross_Id = tcg.Timecard_Gross_Id
     );
 
-    DROP TABLE IF EXISTS #tmprehiredgrossline;
-    SELECT sp.Client_Id,
-           sp.Eor_Employee_Id,
-           MAX(sp.Timecard_Gross_Id) AS Timecard_Gross_Id
-    INTO #tmprehiredgrossline
-    FROM CapsPay.Sick_Time_Data sp
-        JOIN #tmp_main_sick_accrual_rule sr
-            ON 1 = 1
-    WHERE sp.Days_Gap > sr.Rehired_Days
-          AND sp.Is_Expired = 0
-    GROUP BY sp.Client_Id,
-             sp.Eor_Employee_Id;
-    UPDATE sp
-    SET sp.Is_Expired = 1
-    FROM CapsPay.Sick_Time_Data sp
-        JOIN #tmprehiredgrossline rcg
-            ON rcg.Client_Id = sp.Client_Id
-               AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
-               AND rcg.Timecard_Gross_Id >= sp.Timecard_Gross_Id;
-
     DROP TABLE IF EXISTS #Dayworkstart;
     SELECT sp.Client_Id,
            sp.Eor_Employee_Id,
@@ -164,8 +144,6 @@ BEGIN
     GROUP BY sp.Client_Id,
              sp.Eor_Employee_Id;
 
-
-
     UPDATE sp
     SET sp.Day_Work_Start = dws.Day_Work_start
     FROM CapsPay.Sick_Time_Data sp
@@ -174,20 +152,17 @@ BEGIN
                AND dws.Eor_Employee_Id = sp.Eor_Employee_Id
     WHERE sp.Day_Work_Start IS NULL;
 
-    DROP TABLE IF EXISTS #Sick_Time_Data;
+    DROP TABLE IF EXISTS #Sick_Time_Data_details;
     SELECT std.*,
            NULL AS Rule_Id,
            NULL AS Client_Sick_Time_Rule_Id,
            NULL AS Client_Employee_Sick_Time_Accrual_Id
-    INTO #Sick_Time_Data
+    INTO #Sick_Time_Data_details
     FROM CapsPay.Sick_Time_Data std
     WHERE std.Is_Expired = 0
           AND std.Is_Deleted = 0
           AND std.Is_Processed = 0
           AND std.Client_Sick_Time_Pool_Id IS NULL;
-
-
-
 
     -- Client Sick Accrual
     DROP TABLE IF EXISTS #tmp_client_sick_accrual_rule;
@@ -215,7 +190,7 @@ BEGIN
            cl_rle.Is_Force_Eligibility,
            cl_rle.Client_Sick_Time_Accrual_Rule_Id
     INTO #tmp_client_sick_accrual_rule
-    FROM #Sick_Time_Data std
+    FROM #Sick_Time_Data_details std
         INNER JOIN CapsPay.Client_Sick_Time_Accrual_Rule cl_rle
             ON cl_rle.Client_Id = std.Client_Id
                AND cl_rle.Is_Deleted = 0
@@ -236,7 +211,7 @@ BEGIN
            ce_rle.Is_Force_Eligibility,
            ce_rle.Client_Employee_Sick_Time_Accrual_Id
     INTO #tmp_client_employee_sick_accrual_rule
-    FROM #Sick_Time_Data std
+    FROM #Sick_Time_Data_details std
         INNER JOIN CapsPay.Client_Employee_Sick_Time_Accrual ce_rle
             ON ce_rle.Client_Id = std.Client_Id
                AND ce_rle.Eor_Employee_Id = std.Eor_Employee_Id
@@ -372,19 +347,19 @@ BEGIN
             LEFT JOIN #tmp_client_sick_accrual_rule csrle
                 ON cerle.Sick_Time_Rule_Id = csrle.Sick_Time_Rule_Id
                    AND csrle.Client_Id = cerle.Client_Id
-            LEFT JOIN #Sick_Time_Data STD
+            LEFT JOIN #Sick_Time_Data_details STD
                 ON STD.Client_Id = cerle.Client_Id
                    AND STD.Eor_Employee_Id = cerle.Eor_Employee_Id
     ) AS a;
     UPDATE sp
     SET sp.Rule_Id = sr.Rule_Id
-    FROM #Sick_Time_Data sp
+    FROM #Sick_Time_Data_details sp
         JOIN #tmp_sick_accrual_rule sr
             ON 1 = 1
                AND sr.Record_type = 'Standard';
     UPDATE sp
     SET sp.Client_Employee_Sick_Time_Accrual_Id = sr.Client_Employee_Sick_Time_Accrual_Id
-    FROM #Sick_Time_Data sp
+    FROM #Sick_Time_Data_details sp
         JOIN #tmp_sick_accrual_rule sr
             ON sp.Rule_Id = sr.Rule_Id
                AND sr.client_id = sp.Client_Id
@@ -393,19 +368,53 @@ BEGIN
 
     UPDATE sp
     SET sp.Client_Sick_Time_Rule_Id = sr.Client_Sick_Time_Rule_Id
-    FROM #Sick_Time_Data sp
+    FROM #Sick_Time_Data_details sp
         JOIN #tmp_sick_accrual_rule sr
             ON sp.Rule_Id = sr.Rule_Id
                AND sr.client_id = sp.Client_Id
                AND sr.Record_type = 'Client';
 
+ DROP TABLE IF EXISTS #tmprehiredgrossline;
+    SELECT sp.Client_Id,
+           sp.Eor_Employee_Id,
+           MAX(sp.Timecard_Gross_Id) AS Timecard_Gross_Id
+    INTO #tmprehiredgrossline
+    FROM #Sick_Time_Data_details  sp
+          JOIN #tmp_sick_accrual_rule sr
+            ON sr.Record_type = 'Standard'
+               AND sr.Rule_Id = sp.Rule_Id
+        LEFT JOIN #tmp_sick_accrual_rule csr
+            ON csr.Record_type = 'client'
+               AND csr.Client_Sick_Time_Rule_Id = sp.Client_Sick_Time_Rule_Id
+    WHERE sp.Days_Gap > COALESCE(IIF(csr.Is_Carry_On_Rehire=1,csr.Rehired_Days,NULL),IIF(csr.Is_Carry_On_Rehire=1,sr.Rehired_Days,9999))
+          AND sp.Is_Expired = 0
+    GROUP BY sp.Client_Id,
+             sp.Eor_Employee_Id;
+		
+    UPDATE sp
+    SET sp.Is_Expired = 1
+    FROM CapsPay.Sick_Time_Data sp
+        JOIN #tmprehiredgrossline rcg
+            ON rcg.Client_Id = sp.Client_Id
+               AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
+               AND rcg.Timecard_Gross_Id > sp.Timecard_Gross_Id;
 
+	 UPDATE sp
+    SET sp.Is_Expired = 1
+    FROM #Sick_Time_Data_details sp
+        JOIN #tmprehiredgrossline rcg
+            ON rcg.Client_Id = sp.Client_Id
+               AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
+               AND rcg.Timecard_Gross_Id > sp.Timecard_Gross_Id;
 
-
-
-
-
-
+	DROP TABLE IF EXISTS #Sick_Time_Data;
+    SELECT std.*
+    INTO #Sick_Time_Data
+    FROM #Sick_Time_Data_details std
+    WHERE std.Is_Expired = 0
+          AND std.Is_Deleted = 0
+          AND std.Is_Processed = 0
+          AND std.Client_Sick_Time_Pool_Id IS NULL;
 
     DROP TABLE IF EXISTS #work_Dates;
     SELECT DISTINCT
@@ -422,7 +431,6 @@ BEGIN
           AND std.Is_Expired = 0
           AND std.Is_Deleted = 0;
 
-
     DROP TABLE IF EXISTS #work_Days;
     SELECT DISTINCT
            wd.Client_Id,
@@ -433,7 +441,6 @@ BEGIN
            wd.Client_Employee_Sick_Time_Accrual_Id
     INTO #work_Days
     FROM #work_Dates wd;
-
 
     DROP TABLE IF EXISTS #sum_Days;
     SELECT DISTINCT
@@ -450,7 +457,6 @@ BEGIN
              wd.Rule_Id,
              wd.Client_Sick_Time_Rule_Id,
              wd.Client_Employee_Sick_Time_Accrual_Id;
-
 
     DROP TABLE IF EXISTS #mini_workdays_qualified_list;
     SELECT DISTINCT
@@ -528,8 +534,6 @@ BEGIN
              std.Client_Sick_Time_Rule_Id,
              std.Client_Employee_Sick_Time_Accrual_Id;
 
-
-
     DROP TABLE IF EXISTS #wait_period_qualified_list;
     SELECT DISTINCT
            std.Client_Id,
@@ -546,8 +550,6 @@ BEGIN
             ON csr.Record_type = 'client'
                AND csr.Client_Sick_Time_Rule_Id = std.Client_Sick_Time_Rule_Id
     WHERE DATEDIFF(DAY, std.Day_work_start, GETDATE()) >= COALESCE(csr.Wait_Period_Days, sr.Wait_Period_Days);
-
-
 
     DROP TABLE IF EXISTS #eligile_list;
     SELECT DISTINCT
@@ -609,7 +611,6 @@ BEGIN
     );
 
     DROP TABLE IF EXISTS #accrual_hours;
-
     SELECT DISTINCT
            sh.Client_Id,
            sh.Eor_Employee_Id,
@@ -651,14 +652,11 @@ BEGIN
         LEFT JOIN #tmp_sick_accrual_rule cesr
             ON cesr.Record_type = 'Client_Employee'
                AND cesr.isforceeligibility = 1
-               AND cesr.Client_Employee_Sick_Time_Accrual_Id = sh.Client_Employee_Sick_Time_Accrual_Id;
-    SELECT *
-    FROM #accrual_hours;
-
-    SELECT *
-    FROM #tmp_sick_accrual_rule;
+               AND cesr.Client_Employee_Sick_Time_Accrual_Id = sh.Client_Employee_Sick_Time_Accrual_Id
+			
     UPDATE sp
-    SET sp.Total_Worked_Hours = sh.Total_Worked_Hours,
+    SET 
+	sp.Total_Worked_Hours = sh.Total_Worked_Hours,
         sp.Total_Sick_Time_Availble = IIF(
                                           sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable >= COALESCE(
                                                                                                                   cesr.Max_Accrual_Per_Year,
@@ -670,7 +668,7 @@ BEGIN
                                                       csr.Max_Accrual_Per_Year,
                                                       sr.Max_Accrual_Per_Year
                                                   ),
-                                          sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable),
+                                          sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable)-sh.Sick_Taken_Hours,
         sp.Total_Sick_Time_Taken = sh.Sick_Taken_Hours,
         sp.Is_Eligible = IIF(elig.Eor_Employee_Id IS NOT NULL, 1, 0),
         sp.Last_Worked_Date = sh.lastworkdate,
@@ -755,7 +753,7 @@ BEGIN
            sr.State AS Work_State,
            sr.City AS City,
            sh.Total_Worked_Hours,
-           ach.totalsicktimeavailable AS Total_Sick_Time_Available,
+           IIF(sh.Sick_Taken_Hours>0,(ach.totalsicktimeavailable-sh.Sick_Taken_Hours),ach.totalsicktimeavailable) AS Total_Sick_Time_Available,
            sh.Sick_Taken_Hours AS Total_Sick_Time_Taken,
            sh.lastworkdate AS Last_Worked_Date,
            sh.lastpaydate AS Last_Paid_Date,
@@ -866,3 +864,7 @@ BEGIN
             ON tsp.Timecard_Gross_Id = sp.Timecard_Gross_Id;
 
 END;
+
+
+
+
