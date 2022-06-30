@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.URLConstants;
 
 @Service
@@ -42,28 +43,7 @@ public class FMSAPIRequestUtil {
 		builder.setCharset(Consts.UTF_8);
 		builder.addBinaryBody("file", file, contentType, file.getName());
 		HttpEntity multipart = builder.build();
-		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-		String serverEnvironment = resource.getString("serverEnvironment");
-		String appName = "";
-		switch(serverEnvironment) {
-		  case "DEV":
-			  appName = "capspay-dev";
-		    break;
-		  case "TEST":
-			  appName = "capspay-test";
-		    break ;
-		  case "UAT":
-			  appName = "capspay-uat";
-		    break;
-		  case "STAGE":
-			  appName = "capspay-stage";
-		    break;
-		  case "PROD":
-			  appName = "capspay-prod";
-		    break;
-		  default:
-			  appName = " ";
-		}
+		String appName=CommonUtil.appName();
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
 
 		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
@@ -93,28 +73,7 @@ public class FMSAPIRequestUtil {
 		builder.setCharset(Consts.UTF_8);
 		builder.addBinaryBody("file", file, contentType, file.getName());
 		HttpEntity multipart = builder.build();
-		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-		String serverEnvironment = resource.getString("serverEnvironment");
-		String appName = "";
-		switch(serverEnvironment) {
-		  case "DEV":
-			  appName = "capspay-dev";
-		    break;
-		  case "TEST":
-			  appName = "capspay-test";
-		    break ;
-		  case "UAT":
-			  appName = "capspay-uat";
-		    break;
-		  case "STAGE":
-			  appName = "capspay-stage";
-		    break;
-		  case "PROD":
-			  appName = "capspay-prod";
-		    break;
-		  default:
-			  appName = " ";
-		}
+		String appName=CommonUtil.appName();
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
 		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null ? String.valueOf(fileDataVO.getProjectOrganizationId()) : environment.getProperty("INVOICE_ORGANIZATION_ID"))

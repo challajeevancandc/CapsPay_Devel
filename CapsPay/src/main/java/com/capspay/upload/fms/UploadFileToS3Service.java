@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
 import java.nio.file.Files;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -28,11 +27,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.amazonaws.services.s3.Headers;
 import com.capspay.dao.eor.UploadAPIDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
-import com.capspay.model.gtn.UploadFileDetails;
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.GeneratePreSignedURLResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -59,12 +58,14 @@ public class UploadFileToS3Service {
 
 	private  GeneratePreSignedURLResponseVO uploadStep1API(String token) throws Exception {
 		Map<String, String> headers = new HashMap<String,String>();
+		String appName=CommonUtil.appName();
 		ResponseVO responseVO = null;
 		GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO = null;
 		try {
 			//headers.put("Abp.TenantId", environment.getProperty("TENANT_ID") );
 			headers.put("Authorization", "Bearer " + token);
 			headers.put("Accept", "application/json");
+			headers.put("appName", appName);
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_NEWFILE_PRE_SIGNED_URL, headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
 
@@ -73,7 +74,7 @@ public class UploadFileToS3Service {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			LOGGER.info(objectMapper.writeValueAsString(responseVO));
 			generatePreSignedURLResponseVO = objectMapper.convertValue(responseVO.getResult(), GeneratePreSignedURLResponseVO.class);
-			Map<String, String> headersFromFms = this.getFMSHeaders(httpResponse.getAllHeaders()); 
+			Map<String, String> headersFromFms = this.getFMSHeaders(httpResponse.getAllHeaders());
 			generatePreSignedURLResponseVO.setHeaders(headersFromFms);
 		} catch (Exception e) {
 			System.err.println("Error occurred in API : " + e.getMessage());
@@ -102,13 +103,17 @@ public class UploadFileToS3Service {
 				URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
 				// Create the connection and use it to upload the new object using the pre-signed URL.
 				HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
+				String appName=CommonUtil.appName();
+				//generatePreSignedURLResponseVO.getHeaders().put("appName", appName);
 				putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq);
 				putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
 							this.getFileContentType(file)));
+				putreq.addHeader("appName", appName);
 				
 				putreq.setEntity(new FileEntity(file));
 				CloseableHttpClient httpclient = HttpClients.createDefault();
 				CloseableHttpResponse response = httpclient.execute(putreq);
+				
 				
 				int status  = response.getStatusLine().getStatusCode();
 				if(status == 200 ) {
