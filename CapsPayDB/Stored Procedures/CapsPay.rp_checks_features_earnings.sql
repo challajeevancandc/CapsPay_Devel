@@ -83,7 +83,8 @@ AS
 		 [pension_hours] decimal(9, 2) NULL,
 		 [scale] decimal(16, 4) NULL,
 		 [pay_sheet_id] bigint NULL,
-		 [is_hide_rate] bit
+		 [is_hide_rate] BIT,
+		 [expense_definition_id] INT null
 		 );
       --SELECT *
       INSERT INTO   #tmp_gross_lineserf
@@ -111,7 +112,8 @@ AS
                              tcg.g_pension_hours AS pension_hours,
                              tcg.scale,
                              tch.pay_sheet_id,
-                             tcg.is_hide_rate
+                             tcg.is_hide_rate,
+							 NULL AS expense_definition_id
              FROM            CapsPay.Ps_Pay_Sheet ps
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
@@ -155,7 +157,8 @@ AS
                              tcg.g_pension_hours AS pension_hours,
                              tcg.scale,
                              tch.pay_sheet_id,
-                             tcg.is_hide_rate
+                             tcg.is_hide_rate,
+							 NULL AS expense_definition_id
              FROM            CapsPay.Ps_Pay_Sheet ps
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
@@ -198,7 +201,8 @@ AS
                              IIF(tce.is_fringeable = 1, IIF(tce.expense_quantity = 0, 1.0, tce.expense_quantity), 0) AS pension_hours,
                              scale AS scale,
                              tch.pay_sheet_id,
-                             0 AS is_hide_rate
+                             0 AS is_hide_rate,
+							 tce.Expense_Definition_Id
              FROM            CapsPay.Ps_Pay_Sheet ps
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
@@ -242,7 +246,8 @@ AS
                               IIF(tco.is_fringeable = 1, IIF(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0) AS pension_hours,
                               scale AS scale,
                               tch.pay_sheet_id,
-                              0 AS is_hide_rate
+                              0 AS is_hide_rate,
+							  NULL AS expense_definition_id
              FROM            CapsPay.Ps_Pay_Sheet ps
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
               INNER JOIN      Capspay.Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
@@ -441,20 +446,20 @@ AS
                    cost_group_id,
                    pay_card_gross_tk1_val,
                    is_negative_adjustment)
-      SELECT     DISTINCT
-                 tcg.pay_sheet_id,
+				   
+      SELECT     tcg.pay_sheet_id,
                  tcg.timecard_gross_id,
                  tcg.work_start_date,
                  tcg.work_end_date,
-                 union_id AS Union_number,
+                 tcg.union_id AS Union_number,
                  loc.loc_code AS Work_state,
                  szip.city AS City,
                  pt.sort_order,
                  CONCAT(RTRIM(tcg.occ_desc), '-', pt.description) AS Earnings_description,
                  '' AS Tk1_name,
                  '' AS Tk1_val,
-                 tcg.pay_units AS Units,
-                 tcg.pension_hours AS Pen_units,
+                 SUM(tcg.pay_units) AS Units,
+                 SUM(tcg.pension_hours) AS Pen_units,
                  (CASE
                     WHEN tcg.scale = 1 THEN
                       tcg.calc_rate
@@ -462,7 +467,7 @@ AS
                       (tcg.calc_rate * tcg.scale)
                   END) AS Rate,
                  tcg.is_hide_rate,
-                 tcg.pay_amount AS Earnings_amount,
+                 SUM(tcg.pay_amount) AS Earnings_amount,
                  cl.check_stub_detail AS Client_check_stub_detail,
                  ig.eor_id,
                  cl.cost_group_id,
@@ -482,11 +487,8 @@ AS
                                            AND pt.is_deleted = 0
       LEFT JOIN  Capspay.Su_Tracking_Key_Set tk_set ON tk_set.tracking_key_set_id = cl.tracking_key_set_id
                                                        AND tk_set.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Expense tce ON tce.timecard_header_id = tcg.timecard_header_id
-                                           AND tce.is_deleted = 0
-                                           AND tce.expense_definition_id IS NOT NULL
       LEFT JOIN  Capspay.As_Expense_Definition exp_def ON exp_def.am_pay_code = tcg.pay_type
-                                                          AND tce.expense_definition_id = exp_def.expense_definition_id
+                                                          AND tcg.expense_definition_id = exp_def.expense_definition_id
                                                           AND exp_def.is_deleted = 0
                                                           AND tcg.timecard_expense_id IS NOT NULL
       LEFT JOIN  Capspay.Su_Location Loc ON Tcg.location_id = Loc.location_id
@@ -508,7 +510,28 @@ AS
                            AND NOT (exp_def.is_allow_pay_sep_check = 1
                                     AND tcg.is_taxable = 0))
                        OR (@V_Is_Separate_Expense_Check = 0
-                           AND exp_def.is_allow_pay_sep_check IS NULL));
+                           AND exp_def.is_allow_pay_sep_check IS NULL))
+		GROUP BY                  tcg.pay_sheet_id,
+                 tcg.timecard_gross_id,
+                 tcg.work_start_date,
+                 tcg.work_end_date,
+                 tcg.union_id,
+                 loc.loc_code,
+                 szip.city,
+                 pt.sort_order,
+                 CONCAT(RTRIM(tcg.occ_desc), '-', pt.description),
+                 (CASE
+                    WHEN tcg.scale = 1 THEN
+                      tcg.calc_rate
+                    ELSE
+                      (tcg.calc_rate * tcg.scale)
+                  END) ,
+                 tcg.is_hide_rate,
+                 cl.check_stub_detail,
+                 ig.eor_id,
+                 cl.cost_group_id,
+                 tcg.tk1_val,
+                 tcha.is_negative_adjustment;
 
       IF EXISTS (SELECT 1
                  FROM   #tWorkingerf
