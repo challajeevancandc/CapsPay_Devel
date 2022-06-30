@@ -44,6 +44,7 @@ import com.capspay.quartz.schedule.vo.Metadata;
 import com.capspay.quartz.schedule.vo.MetadataResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.upload.fms.UploadFileToS3Service;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
 import com.capspay.utils.UploadTypeEnum;
@@ -437,28 +438,7 @@ public class UploadAPIService {
 			builder.setCharset(Consts.UTF_8);
 			builder.addBinaryBody("file", file, contentType, file.getName());
 			HttpEntity multipart = builder.build();
-			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-			String serverEnvironment = resource.getString("serverEnvironment");
-			String appName = "";
-			switch(serverEnvironment) {
-			  case "DEV":
-				  appName = "capspay-dev";
-			    break;
-			  case "TEST":
-				  appName = "capspay-test";
-			    break ;
-			  case "UAT":
-				  appName = "capspay-uat";
-			    break;
-			  case "STAGE":
-				  appName = "capspay-stage";
-			    break;
-			  case "PROD":
-				  appName = "capspay-prod";
-			    break;
-			  default:
-				  appName = " ";
-			}
+			String appName=CommonUtil.appName();
 			URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.addParameter("parentBinaryObjectId", fileDataVO.getFileRefId())
@@ -473,15 +453,6 @@ public class UploadAPIService {
 				String refId = String.valueOf(responseVO.getResult());
 				LOGGER.info("File Ref Id: " + refId);
 				LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
-//				UploadFileDetails uploadFileDetails = new UploadFileDetails();
-//				uploadFileDetails.setUploadFileId(null);
-//				uploadFileDetails.setFileName(fileDataVO.getFileName());
-//				uploadFileDetails.setFileReferenceId(refId);
-//				uploadFileDetails.setInvoiceGroupId(fileDataVO.getInvoiceGroupId().intValue());
-//				uploadFileDetails.setCreatedBy(fileDataVO.getCreatedBy());
-//				uploadFileDetails.setFileScanStatus("P");
-//				uploadFileDetails.setCreatedOn(new Date());
-//				uploadAPIDao.saveUploadFileDetails(uploadFileDetails);
 				return refId;
 			} else {
 				throw new Exception("Upload failed from FMS");
