@@ -1472,7 +1472,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				tcd.getTimeOut().compareTo(BigDecimal.ZERO)== 0)
 			{
 				if(!"TRVD".equalsIgnoreCase(tcd.getWorkStatus().trim())) {
-					crewTimecardDto.setIsCalcError(1);					
+					tch.setIsCalcError(1);					
 					tch.getMessageList().add(new MessageDto(0, "PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES"));					
 					return crewTimeCardHtgDetails;
 				}
