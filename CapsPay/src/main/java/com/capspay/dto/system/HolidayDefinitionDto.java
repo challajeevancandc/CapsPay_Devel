@@ -13,7 +13,7 @@ public class HolidayDefinitionDto implements Serializable {
 	private String holidayGroup;
 	private Integer deleted;
 	private Integer updateCount = 0;
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
 

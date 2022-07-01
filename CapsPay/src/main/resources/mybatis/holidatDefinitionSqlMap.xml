@@ -12,6 +12,7 @@
                 t1.holiday_group AS holidayGroup,
                 t1.is_deleted AS deleted,
                 t1.update_count AS updateCount,
+                t1.Updated_On AS updateDatetime,
                 t2.user_id AS userId
       FROM      capspay.su_holiday_def t1
       LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
