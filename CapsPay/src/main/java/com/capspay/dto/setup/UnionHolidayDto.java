@@ -13,7 +13,7 @@ public class UnionHolidayDto implements Serializable {
 	private Integer unionLocalId;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 	private Integer updateUser;
 	private String holidayCode;
 	private String holidayName;
