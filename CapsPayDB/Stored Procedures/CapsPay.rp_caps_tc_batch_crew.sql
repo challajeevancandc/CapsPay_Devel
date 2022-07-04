@@ -260,7 +260,7 @@ fringe_PF As
                       pb.pay_date,
                       pb.work_start_date,
                       pb.am_transaction_num,
-					  concat((isnull(concat(cl_emp.last_name, ', '), '')), isnull(cl_emp.first_name, '')) AS EmployeeName,
+					  CONCAT((ISNULL(CONCAT(cl_emp.last_name, ', '), '')), ISNULL(cl_emp.first_name, ''),IIF(corp.Eor_Loan_Out_Corp_Id IS NOT NULL,CONCAT(CHAR(10),corp.Corp_Name,' - ',corp.Fed_Id),' ')) AS EmployeeName,
                       concat('xxx-xx-', SUBSTRING(cl_emp.ssn, 6, 4)) AS SSN,
                       cl_emp.is_corp_ind,
                       proj_emp.wcomp_type_code AS wcomp_type_code,
@@ -389,6 +389,10 @@ fringe_PF As
                                               AND CH.is_deleted = 0
       LEFT JOIN       Capspay.Ax_Office NY ON NY.office_id = 3 --office_abrev='NY'
                                               AND NY.is_deleted = 0
+      LEFT JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
+												AND emp.Is_Deleted=0
+	    LEFT JOIN  CapsPay.Eo_Eor_Loan_Out_Corp corp ON  corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+												AND corp.Is_Deleted=0                                        
       WHERE           (pb.batch_id = @P_Batch_Id)
                       AND (@P_Timecard_Header_Id IS NULL
                             OR tch.timecard_header_id = @P_Timecard_Header_Id)

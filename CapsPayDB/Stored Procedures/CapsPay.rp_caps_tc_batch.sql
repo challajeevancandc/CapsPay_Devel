@@ -326,7 +326,7 @@ AS
                 pb.Pay_Date,
                 pb.Work_Start_Date,
                 pb.Am_Transaction_Num,
-                CONCAT((ISNULL(CONCAT(cl_emp.Last_Name, ', '), '')), ISNULL(cl_emp.First_Name, '')) AS EmployeeName,
+               CONCAT((ISNULL(CONCAT(cl_emp.last_name, ', '), '')), ISNULL(cl_emp.first_name, ''),IIF(corp.Eor_Loan_Out_Corp_Id IS NOT NULL,CONCAT(CHAR(10),corp.Corp_Name,' - ',corp.Fed_Id),' ')) AS EmployeeName,
                 CONCAT('xxx-xx-', SUBSTRING(cl_emp.Ssn, 6, 4))                                      AS SSN,
                 cl_emp.Is_Corp_Ind,
                 proj_emp.Wcomp_Type_Code                                                            AS wcomp_type_code,
@@ -568,6 +568,11 @@ AS
                 CapsPay.Ax_Office              NY
                     ON NY.Office_Id = 3 --office_abrev'NY'
                        AND NY.Is_Deleted = 0
+	  LEFT JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
+												AND emp.Is_Deleted=0
+	    LEFT JOIN  CapsPay.Eo_Eor_Loan_Out_Corp corp ON  corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+												AND corp.Is_Deleted=0   
+  
         WHERE
                 (
                     pb.Batch_Id = @P_Batch_Id

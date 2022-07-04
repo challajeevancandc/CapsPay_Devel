@@ -155,6 +155,7 @@ AS
 				   INNER JOIN CapsPay.Sys_Security_User usr ON usr.Security_User_Id=coor.Coordinator_User_Id
 															   AND usr.Office_Id = pb.Office_Id
             WHERE  pb.Is_Deleted = 0
+			AND Client_Name NOT LIKE 'TEST%'
                    AND cl.Eor_Id = @P_Eor_Id
 				   AND (@P_Updated_By IS NULL
                         OR pb.Updated_By = @P_Updated_By )

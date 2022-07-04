@@ -1186,40 +1186,11 @@
 
 
 			UPDATE tc
-			SET tc.contractUnionScheduleOccupationId = schedocc.Schedule_Occupation_Id,
-				tc.jobTitle = schedocc.Description
-			FROM #timecard_details tc
-				JOIN #defaultUnions def
-					ON tc.timecardTrackingId = def.timecardTrackingId
-				JOIN CapsPay.Hg_Schedule_Occupation schedocc
-					ON schedocc.Schedule_Id = def.Schedule_Id
-					   AND schedocc.Is_Deleted = 0
-			WHERE (
-					  tc.occupationCode = schedocc.Occ_Code
-					  OR tc.occupationCode = schedocc.Description
-				  )
-				  AND tc.unionLocalId = def.unionLocalId;
-
-			UPDATE tc
-			SET tc.contractUnionScheduleOccupationId = schedocc.Schedule_Occupation_Id,
-				tc.jobTitle = schedocc.Description
-			FROM #timecard_details tc
-				JOIN #defaultUnions def
-					ON tc.timecardTrackingId = def.timecardTrackingId
-				JOIN CapsPay.Hg_Schedule_Occupation schedocc
-					ON schedocc.Schedule_Id = def.Schedule_Id
-					   AND schedocc.Is_Deleted = 0
-			WHERE (
-					  REPLACE(tc.occupationCode, ' ', '') = REPLACE(schedocc.Occ_Code, ' ', '')
-					  OR REPLACE(tc.occupationCode, ' ', '') = REPLACE(schedocc.Description, ' ', '')
-				  )
-				  AND tc.unionLocalId = def.unionLocalId;
-
-			UPDATE tc
 			SET tc.employeeId = clemp.Employee_Id,
 				tc.firstName = clemp.First_Name,
 				tc.lastName = clemp.Last_Name,
-				tc.projectEmployeeId = projemp.Project_Employee_Id
+				tc.projectEmployeeId = projemp.Project_Employee_Id,
+				tc.eorEmployeeId = clemp.Eor_Employee_Id
 			FROM #timecard_details tc
 				JOIN CapsPay.Em_Employee clemp
 					ON tc.clientId = clemp.Client_Id
@@ -1230,7 +1201,8 @@
 							   tc.taxId IS NOT NULL
 							   AND clemp.Is_Corp_Ind = 1
 						   )
-						   OR tc.taxId IS NULL
+						   OR ( tc.taxId IS NULL
+						   AND clemp.Is_Corp_Ind = 0)
 					   )
 					   AND clemp.Is_Deleted = 0
 				JOIN CapsPay.Em_Project_Employee projemp
@@ -1310,6 +1282,7 @@
                        (
                            tc.taxId IS NULL
                            OR ISNULL(tc.taxId, '') = 'N/A'
+						   AND clemp.Is_Corp_Ind = 0
                        )
                    )
                    AND clemp.Is_Deleted = 0
@@ -1321,6 +1294,59 @@
                   tc.projectEmployeeId IS NULL
                   OR tc.employeeId IS NULL
               );
+			       	  UPDATE tc
+			SET tc.contractUnionScheduleOccupationId = em.Schedule_Occupation_Id,
+				tc.jobTitle = schedocc.Description
+				--SELECT schedocc.*
+			FROM #timecard_details tc
+				JOIN #defaultUnions def
+					ON tc.timecardTrackingId = def.timecardTrackingId
+				JOIN CapsPay.Hg_Schedule_Occupation schedocc
+					ON schedocc.Schedule_Id = def.Schedule_Id
+					   AND schedocc.Is_Deleted = 0
+                JOIN CapsPay.Em_Occupation em
+				ON em.Project_Employee_Id=tc.projectEmployeeId
+		AND em.Schedule_Occupation_Id = schedocc.Schedule_Occupation_Id
+				  AND em.Is_Deleted=0
+     
+			WHERE (
+					  tc.occupationCode = schedocc.Occ_Code
+					 or  tc.occupationCode = schedocc.Description
+				  )
+				  AND tc.unionLocalId = def.unionLocalId;
+
+			UPDATE tc
+			SET tc.contractUnionScheduleOccupationId = schedocc.Schedule_Occupation_Id,
+				tc.jobTitle = schedocc.Description
+			FROM #timecard_details tc
+				JOIN #defaultUnions def
+					ON tc.timecardTrackingId = def.timecardTrackingId
+				JOIN CapsPay.Hg_Schedule_Occupation schedocc
+					ON schedocc.Schedule_Id = def.Schedule_Id
+					   AND schedocc.Is_Deleted = 0
+			WHERE (
+					  tc.occupationCode = schedocc.Occ_Code
+					  OR tc.occupationCode = schedocc.Description
+				  )
+				  AND tc.unionLocalId = def.unionLocalId
+				  AND tc.contractUnionScheduleOccupationId IS NULL;
+				  
+			UPDATE tc
+			SET tc.contractUnionScheduleOccupationId = schedocc.Schedule_Occupation_Id,
+				tc.jobTitle = schedocc.Description
+			FROM #timecard_details tc
+				JOIN #defaultUnions def
+					ON tc.timecardTrackingId = def.timecardTrackingId
+				JOIN CapsPay.Hg_Schedule_Occupation schedocc
+					ON schedocc.Schedule_Id = def.Schedule_Id
+					   AND schedocc.Is_Deleted = 0
+			WHERE (
+					  REPLACE(tc.occupationCode, ' ', '') = REPLACE(schedocc.Occ_Code, ' ', '')
+					  OR REPLACE(tc.occupationCode, ' ', '') = REPLACE(schedocc.Description, ' ', '')
+				  )
+				  AND tc.unionLocalId = def.unionLocalId
+				   AND tc.contractUnionScheduleOccupationId IS NULL;
+				   
         UPDATE tc
 			SET tc.isErrored = 1,
 				tc.defaultMsgs = CONCAT(defaultMsgs, 'Union details defaulted; '),
