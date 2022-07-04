@@ -673,7 +673,7 @@ BEGIN
                                                                csr.Max_Accrual_Per_Year,
                                                                sr.Max_Accrual_Per_Year
                                                            ),
-                                                   sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable) > sh.Sick_Taken_Hours THEN
+                                                   sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable) < sh.Sick_Taken_Hours THEN
                                               0
                                           ELSE
                                               IIF(
