@@ -1608,7 +1608,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			tch.setScaleOtRate(BigDecimal.ZERO);
 		}
 		tch.setDistantHourlyOtRate(crewTimeCardHtgDetails.getDistantScheduleScaleOtRate());
-		
+		tch.setIsContractAtScale(crewTimeCardHtgDetails.getIsAtScale());
 		tch.setHourlyScaleRate(crewTimeCardHtgDetails.getHourlyScaleRate());
 		tch.setScaleRate(crewTimeCardHtgDetails.getScaleRate());
 		tch.setIsNdbAllowed(crewTimeCardHtgDetails.getIsNdbAllowed());
@@ -1713,42 +1713,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					} else if (!StringUtils.isNotBlank(tcd.getOccupationCode()) && tcd.getHourlyOtRate().compareTo(BigDecimal.ZERO) == 0) {
 						tcd.setHourlyOtRate(tch.getHourlyOTRate());
 					}
-					
-					if(tch.getRateUnit() != null && tch.getRateUnit().equalsIgnoreCase("H") 
-							&& ("CREW".equalsIgnoreCase(tch.getTimecardType()) || "CREW2".equalsIgnoreCase(tch.getTimecardType())) 
-							&& crewTimeCardHtgDetails.getIsAtScale()==1 
-							&& tcd.getPayRate().compareTo(BigDecimal.ZERO)>0 && tcd.getPayRate().compareTo(dayScheduleRate.getHourlyScaleRate())==0) {
-						if(tch.getMessageList().size()>0) {
-							for(MessageDto msg : tch.getMessageList()) {
-								if(!msg.getMessage().equalsIgnoreCase(scaleRateWarning)) {
-									isScaleRateWarning=true;
-								}
-							}	
-						}else {
-							isScaleRateWarning=true;
-						}			
-					}
 				}
 			}
-		}
-		
-		if(!isScaleRateWarning && tch.getRateUnit() != null && tch.getRateUnit().equalsIgnoreCase("H") 
-				&& ("CREW".equalsIgnoreCase(tch.getTimecardType()) || "CREW2".equalsIgnoreCase(tch.getTimecardType())) 
-				&& crewTimeCardHtgDetails.getIsAtScale()==1 
-				&& crewTimeCardHtgDetails.getHourlyScaleRate().compareTo(crewTimeCardHtgDetails.getHourlyScaleRate())==0) {
-			tch.getTimecardDayList().get(2).getHourlyPayRate();
-			if(tch.getMessageList().size()>0) {
-				for(MessageDto msg : tch.getMessageList()) {
-					if(!msg.getMessage().equalsIgnoreCase(scaleRateWarning)) {
-						isScaleRateWarning=true;
-					}
-				}	
-			}else {
-				isScaleRateWarning=true;
-			}
-		}
-		if(isScaleRateWarning) {
-			tch.getMessageList().add(new MessageDto(0, scaleRateWarning));
 		}
 		
 		} catch (Exception e) {

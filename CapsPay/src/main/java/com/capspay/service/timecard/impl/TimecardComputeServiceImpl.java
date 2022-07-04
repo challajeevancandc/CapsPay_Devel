@@ -1557,6 +1557,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				BigDecimal minimumStateRate = BigDecimal.ZERO;
 				BigDecimal dailyPayRate = BigDecimal.ZERO;
 				Integer locationId = 0;
+				String payType="";
 				
 				if (minimumWages != null && !minimumWages.isEmpty()) {
 					for (HtgStateMinimumWage htgStateMinimumWage : minimumWages) {
@@ -1573,9 +1574,31 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}
 					if (originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_DAY) || originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_WEEK)) {
 						dailyPayRate = (timecardDay.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) ? timecardDay.getHourlyPayRate() : originalTch.getHourlyPayRate();
+						payType = (timecardDay.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) ? "TD" : "TH";
 					} else if (originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_HOUR)) {
 						dailyPayRate = (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0) ? timecardDay.getPayRate() : originalTch.getNegotiationRate();
+						payType = (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0) ? "TD" : "TH";
 					}
+					
+					String scaleRateWarning = "This contract has conditions for employees being paid at scale. Please be sure to adhere to these conditions or reach out to System Support if needed.";
+					Boolean isScaleRateWarning = false;
+					if(("CREW".equalsIgnoreCase(tch.getTimecardType()) || "CREW2".equalsIgnoreCase(tch.getTimecardType())) && originalTch.getIsContractAtScale()==1 
+							&& ((payType.equals("TD") && dailyPayRate.compareTo(timecardDay.getHourlyScaleRate())==0)
+									|| (payType.equals("TH") && dailyPayRate.compareTo(originalTch.getHourlyScaleRate())==0))) {
+						if(tch.getMessageList().size()>0) {
+							for(MessageDto msg : tch.getMessageList()) {
+								if(!msg.getMessage().equalsIgnoreCase(scaleRateWarning)) {
+									isScaleRateWarning=true;
+								}
+							}	
+						}else {
+							isScaleRateWarning=true;
+						}			
+					}
+					if(isScaleRateWarning) {
+						tch.getMessageList().add(new MessageDto(0, scaleRateWarning));
+					}
+					
 					if (timecardDay.getIsRateLessThanStateMinWage() == 0) {
 						if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (dailyPayRate.compareTo(minimumFederalHourlyRate) < 0)) {
 							timecardDay.setIsRateLessThanStateMinWage(1);

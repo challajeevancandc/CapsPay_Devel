@@ -475,6 +475,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private Integer payrollSourceId;
 	
 	private String timeCardTrackingId;
+	
+	private Integer isContractAtScale;
 
 	public int getIsMinWageError() {
 		return isMinWageError;
@@ -1091,6 +1093,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setDistantGuaranteeDays(int distantGuaranteeDays) {
 		this.distantGuaranteeDays = distantGuaranteeDays;
+	}
+
+	public Integer getIsContractAtScale() {
+		return isContractAtScale;
+	}
+
+	public void setIsContractAtScale(Integer isContractAtScale) {
+		this.isContractAtScale = isContractAtScale;
 	}
 
 	public BigDecimal getDistantGuaranteeHours() {
