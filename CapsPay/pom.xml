@@ -561,8 +561,14 @@
 		    <artifactId>amazon-sqs-java-messaging-lib</artifactId>
 		    <version>1.0.8</version>
 		</dependency>
+
 				<!-- New relic -->
 	 	<!-- newrelic dependency replace in pipeline-->
+	 	<!-- <dependency>
+		    <groupId>com.newrelic.logging</groupId>
+		    <artifactId>log4j1</artifactId>
+		    <version>2.4.0</version>
+		 </dependency> -->
 		 
 		 <dependency>
   			<groupId>org.apache.maven.plugins</groupId>
