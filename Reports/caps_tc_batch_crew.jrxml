@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.6105100000000008"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="80"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -179,10 +179,10 @@ $P{only_having_notes}]]>
 	<group name="Timecard" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{idTimecard_header}]]></groupExpression>
 		<groupHeader>
-			<band height="134">
+			<band height="136">
 				<elementGroup>
 					<rectangle>
-						<reportElement uuid="b224e771-c17f-41a6-917d-37b343e95bca" key="rectangle-3" x="20" y="51" width="733" height="81"/>
+						<reportElement uuid="b224e771-c17f-41a6-917d-37b343e95bca" key="rectangle-3" x="20" y="51" width="733" height="85"/>
 						<graphicElement>
 							<pen lineWidth="0.5"/>
 						</graphicElement>
@@ -206,7 +206,7 @@ $P{only_having_notes}]]>
 				<elementGroup/>
 				<elementGroup>
 					<staticText>
-						<reportElement uuid="618ff9c2-5a34-4f57-ae3b-e4ffebba0f36" key="staticText-2" x="24" y="94" width="131" height="15"/>
+						<reportElement uuid="618ff9c2-5a34-4f57-ae3b-e4ffebba0f36" key="staticText-2" x="24" y="92" width="131" height="14"/>
 						<box>
 							<topPen lineWidth="0.0" lineColor="#000000"/>
 							<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -221,7 +221,7 @@ $P{only_having_notes}]]>
 				</elementGroup>
 				<elementGroup>
 					<staticText>
-						<reportElement uuid="80789b0f-828b-403e-bb23-ba3753940e01" key="staticText-12" x="300" y="94" width="110" height="15"/>
+						<reportElement uuid="80789b0f-828b-403e-bb23-ba3753940e01" key="staticText-12" x="316" y="94" width="116" height="15"/>
 						<box>
 							<topPen lineWidth="0.0" lineColor="#000000"/>
 							<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -230,6 +230,7 @@ $P{only_having_notes}]]>
 						</box>
 						<textElement>
 							<font fontName="Arial" size="8" pdfFontName="Helvetica"/>
+							<paragraph leftIndent="2"/>
 						</textElement>
 						<text><![CDATA[SOCIAL SECURITY NUMBER]]></text>
 					</staticText>
@@ -253,7 +254,7 @@ $P{only_having_notes}]]>
 						</graphicElement>
 					</line>
 					<line>
-						<reportElement uuid="a21afae0-a654-4e85-aa3a-d0e5739ab70e" key="line-2" x="294" y="0" width="1" height="132"/>
+						<reportElement uuid="a21afae0-a654-4e85-aa3a-d0e5739ab70e" key="line-2" x="315" y="0" width="1" height="136"/>
 						<graphicElement>
 							<pen lineWidth="0.25"/>
 						</graphicElement>
@@ -261,7 +262,7 @@ $P{only_having_notes}]]>
 				</elementGroup>
 				<elementGroup>
 					<staticText>
-						<reportElement uuid="a44fc214-1647-4a22-a4d6-27e51c2b41c4" key="staticText-16" x="298" y="54" width="109" height="15"/>
+						<reportElement uuid="a44fc214-1647-4a22-a4d6-27e51c2b41c4" key="staticText-16" x="319" y="54" width="109" height="15"/>
 						<box>
 							<topPen lineWidth="0.0" lineColor="#000000"/>
 							<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -287,7 +288,7 @@ $P{only_having_notes}]]>
 						<textFieldExpression><![CDATA[$F{loc_name}]]></textFieldExpression>
 					</textField>
 					<staticText>
-						<reportElement uuid="079e3405-f753-4914-aa33-8a944fd29ab9" key="staticText-17" x="415" y="94" width="71" height="15"/>
+						<reportElement uuid="079e3405-f753-4914-aa33-8a944fd29ab9" key="staticText-17" x="435" y="94" width="41" height="15"/>
 						<box>
 							<topPen lineWidth="0.0" lineColor="#000000"/>
 							<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -300,7 +301,7 @@ $P{only_having_notes}]]>
 						<text><![CDATA[RATE]]></text>
 					</staticText>
 					<staticText>
-						<reportElement uuid="aedf5738-ff5d-487a-a6f6-c6492a70c3ca" key="staticText-18" x="504" y="54" width="68" height="16"/>
+						<reportElement uuid="aedf5738-ff5d-487a-a6f6-c6492a70c3ca" key="staticText-18" x="510" y="54" width="68" height="16"/>
 						<box>
 							<topPen lineWidth="0.0" lineColor="#000000"/>
 							<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -313,19 +314,19 @@ $P{only_having_notes}]]>
 						<text><![CDATA[UNION]]></text>
 					</staticText>
 					<line>
-						<reportElement uuid="9741bde4-544a-4644-993e-f3b7d61bce90" key="line-3" x="500" y="51" width="1" height="80"/>
+						<reportElement uuid="9741bde4-544a-4644-993e-f3b7d61bce90" key="line-3" x="506" y="51" width="1" height="85"/>
 						<graphicElement>
 							<pen lineWidth="0.25"/>
 						</graphicElement>
 					</line>
 					<line>
-						<reportElement uuid="004fff50-f518-433b-b1bf-17afa6fd3135" key="line-4" x="411" y="92" width="1" height="39"/>
+						<reportElement uuid="004fff50-f518-433b-b1bf-17afa6fd3135" key="line-4" x="431" y="92" width="1" height="44"/>
 						<graphicElement>
 							<pen lineWidth="0.25"/>
 						</graphicElement>
 					</line>
 					<textField isBlankWhenNull="true">
-						<reportElement uuid="e09e0859-60fd-4af3-bf6e-f25c523a296c" key="textField" x="511" y="67" width="87" height="24"/>
+						<reportElement uuid="e09e0859-60fd-4af3-bf6e-f25c523a296c" key="textField" x="517" y="67" width="83" height="24"/>
 						<box>
 							<topPen lineWidth="0.0" lineColor="#000000"/>
 							<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -351,7 +352,7 @@ $P{only_having_notes}]]>
 						<textFieldExpression><![CDATA[$F{occ_description}]]></textFieldExpression>
 					</textField>
 					<textField pattern="###0.0000" isBlankWhenNull="true">
-						<reportElement uuid="40cec398-35db-48ef-b1d4-6baffdd9af0e" key="textField" x="419" y="108" width="80" height="24"/>
+						<reportElement uuid="40cec398-35db-48ef-b1d4-6baffdd9af0e" key="textField" x="438" y="108" width="66" height="24"/>
 						<box>
 							<topPen lineWidth="0.0" lineColor="#000000"/>
 							<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -365,7 +366,7 @@ $P{only_having_notes}]]>
 					</textField>
 				</elementGroup>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="6e2ebc86-dab6-448d-a00c-7c74a65802eb" key="textField-1" x="305" y="67" width="194" height="24"/>
+					<reportElement uuid="6e2ebc86-dab6-448d-a00c-7c74a65802eb" key="textField-1" x="324" y="67" width="183" height="24"/>
 					<box>
 						<topPen lineWidth="0.0" lineColor="#000000"/>
 						<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -377,8 +378,8 @@ $P{only_having_notes}]]>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{Proj_Name}]]></textFieldExpression>
 				</textField>
-				<textField isBlankWhenNull="true">
-					<reportElement uuid="a16633e4-e9fc-40db-8466-39c5f5482942" key="textField-2" x="30" y="108" width="265" height="24"/>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement uuid="a16633e4-e9fc-40db-8466-39c5f5482942" key="textField-2" x="25" y="103" width="290" height="30"/>
 					<box>
 						<topPen lineWidth="0.0" lineColor="#000000"/>
 						<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -386,7 +387,7 @@ $P{only_having_notes}]]>
 						<rightPen lineWidth="0.0" lineColor="#000000"/>
 					</box>
 					<textElement>
-						<font fontName="Arial" isBold="true" pdfFontName="Helvetica"/>
+						<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica" pdfEncoding="Cp1250"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{EmployeeName}]]></textFieldExpression>
 				</textField>
@@ -424,20 +425,20 @@ $P{only_having_notes}]]>
 					<text><![CDATA[CREW TIME CARD]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="79e386ac-07bc-4b19-85e5-1fca7437398f" key="textField" x="305" y="107" width="105" height="24"/>
+					<reportElement uuid="79e386ac-07bc-4b19-85e5-1fca7437398f" key="textField" x="321" y="107" width="105" height="24"/>
 					<textElement>
 						<font fontName="Arial" isBold="true" pdfFontName="Helvetica"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{SSN}]]></textFieldExpression>
 				</textField>
 				<line>
-					<reportElement uuid="36f0a5d4-ca53-460f-b97a-6176a061045c" key="line-18" x="600" y="51" width="1" height="80"/>
+					<reportElement uuid="36f0a5d4-ca53-460f-b97a-6176a061045c" key="line-18" x="600" y="51" width="1" height="85"/>
 					<graphicElement>
 						<pen lineWidth="0.25"/>
 					</graphicElement>
 				</line>
 				<staticText>
-					<reportElement uuid="5c733d4a-71d6-40f8-a439-355b5497f509" key="staticText-51" x="504" y="93" width="94" height="15"/>
+					<reportElement uuid="5c733d4a-71d6-40f8-a439-355b5497f509" key="staticText-51" x="510" y="93" width="90" height="15"/>
 					<box>
 						<topPen lineWidth="0.0" lineColor="#000000"/>
 						<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -450,7 +451,7 @@ $P{only_having_notes}]]>
 					<text><![CDATA[GUARANTEED HOURS]]></text>
 				</staticText>
 				<textField pattern="###0.00;(###0.00)" isBlankWhenNull="true">
-					<reportElement uuid="a62f6919-5bc5-47f8-8b50-0c17a3d1ddf7" key="textField-16" x="524" y="108" width="43" height="13">
+					<reportElement uuid="a62f6919-5bc5-47f8-8b50-0c17a3d1ddf7" key="textField-16" x="530" y="108" width="43" height="13">
 						<printWhenExpression><![CDATA[new Boolean($F{guarantee_hours}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
 					</reportElement>
 					<box>
@@ -1011,9 +1012,9 @@ $]]></text>
 		</band>
 	</columnHeader>
 	<detail>
-		<band height="42">
+		<band height="41">
 			<subreport isUsingCache="true">
-				<reportElement uuid="fcdac8b0-f1b9-47d8-ae64-72cc6113bcf0" key="subreport-1" positionType="Float" x="32" y="2" width="300" height="36"/>
+				<reportElement uuid="fcdac8b0-f1b9-47d8-ae64-72cc6113bcf0" key="subreport-1" positionType="Float" x="32" y="1" width="300" height="36"/>
 				<subreportParameter name="detail_header_key">
 					<subreportParameterExpression><![CDATA[$F{idTimecard_header}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -1021,7 +1022,7 @@ $]]></text>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"caps_tc_detail_1_crew.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport isUsingCache="true">
-				<reportElement uuid="de1df832-dc1a-4a92-b181-09db6df0c603" key="subreport-2" positionType="Float" x="330" y="2" width="423" height="36"/>
+				<reportElement uuid="de1df832-dc1a-4a92-b181-09db6df0c603" key="subreport-2" positionType="Float" x="330" y="1" width="423" height="36"/>
 				<subreportParameter name="detail_header_key">
 					<subreportParameterExpression><![CDATA[$F{idTimecard_header}]]></subreportParameterExpression>
 				</subreportParameter>

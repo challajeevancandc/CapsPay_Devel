@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.6105100000000008"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="85"/>
+	<property name="ireport.y" value="36"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -190,7 +190,7 @@ $P{only_having_notes}]]>
 				</elementGroup>
 				<elementGroup>
 					<textField isBlankWhenNull="true">
-						<reportElement uuid="518039ff-8c89-4001-b567-e0f7177acd62" key="textField" x="10" y="69" width="283" height="27"/>
+						<reportElement uuid="518039ff-8c89-4001-b567-e0f7177acd62" key="textField" x="10" y="67" width="283" height="24"/>
 						<box>
 							<topPen lineWidth="0.0" lineColor="#000000"/>
 							<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -206,7 +206,7 @@ $P{only_having_notes}]]>
 				<elementGroup/>
 				<elementGroup>
 					<staticText>
-						<reportElement uuid="030bee7b-5111-4052-bc4f-b4ea6d7fddaf" key="staticText-2" x="4" y="99" width="131" height="15"/>
+						<reportElement uuid="030bee7b-5111-4052-bc4f-b4ea6d7fddaf" key="staticText-2" x="4" y="92" width="131" height="14"/>
 						<box>
 							<topPen lineWidth="0.0" lineColor="#000000"/>
 							<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -221,7 +221,7 @@ $P{only_having_notes}]]>
 				</elementGroup>
 				<elementGroup>
 					<staticText>
-						<reportElement uuid="774dafe3-7286-496b-a5a1-42b621ba8cc8" key="staticText-12" x="300" y="99" width="110" height="15"/>
+						<reportElement uuid="774dafe3-7286-496b-a5a1-42b621ba8cc8" key="staticText-12" x="300" y="94" width="110" height="15"/>
 						<box>
 							<topPen lineWidth="0.0" lineColor="#000000"/>
 							<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -247,7 +247,7 @@ $P{only_having_notes}]]>
 						<text><![CDATA[PRODUCTION CO.]]></text>
 					</staticText>
 					<line>
-						<reportElement uuid="c84c6db5-c4b8-4b88-8d2a-857060a86e9a" key="line-1" x="0" y="96" width="771" height="1"/>
+						<reportElement uuid="c84c6db5-c4b8-4b88-8d2a-857060a86e9a" key="line-1" x="0" y="91" width="771" height="1"/>
 						<graphicElement>
 							<pen lineWidth="0.25"/>
 						</graphicElement>
@@ -274,7 +274,7 @@ $P{only_having_notes}]]>
 						<text><![CDATA[JOB NAME/NUMBER]]></text>
 					</staticText>
 					<textField isBlankWhenNull="true">
-						<reportElement uuid="e9d5a697-eab7-43d1-bc21-ce29f3408c90" key="textField" x="607" y="113" width="162" height="25"/>
+						<reportElement uuid="e9d5a697-eab7-43d1-bc21-ce29f3408c90" key="textField" x="607" y="108" width="162" height="25"/>
 						<box>
 							<topPen lineWidth="0.0" lineColor="#000000"/>
 							<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -287,7 +287,7 @@ $P{only_having_notes}]]>
 						<textFieldExpression><![CDATA[$F{loc_name}]]></textFieldExpression>
 					</textField>
 					<staticText>
-						<reportElement uuid="20e3d390-db19-44c6-856d-fb942c058f64" key="staticText-17" x="415" y="99" width="71" height="15"/>
+						<reportElement uuid="20e3d390-db19-44c6-856d-fb942c058f64" key="staticText-17" x="415" y="94" width="71" height="15"/>
 						<box>
 							<topPen lineWidth="0.0" lineColor="#000000"/>
 							<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -325,7 +325,7 @@ $P{only_having_notes}]]>
 						</graphicElement>
 					</line>
 					<textField isBlankWhenNull="true">
-						<reportElement uuid="d1ef5ac9-5036-4f5b-afcf-27c1785bc142" key="textField" x="511" y="68" width="68" height="27"/>
+						<reportElement uuid="d1ef5ac9-5036-4f5b-afcf-27c1785bc142" key="textField" x="511" y="68" width="68" height="24"/>
 						<box>
 							<topPen lineWidth="0.0" lineColor="#000000"/>
 							<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -351,7 +351,7 @@ $P{only_having_notes}]]>
 						<textFieldExpression><![CDATA[$F{occ_description}]]></textFieldExpression>
 					</textField>
 					<textField pattern="###0.0000" isBlankWhenNull="true">
-						<reportElement uuid="c87cb6e9-c441-4835-952b-343f9a082377" key="textField" x="419" y="114" width="80" height="24"/>
+						<reportElement uuid="c87cb6e9-c441-4835-952b-343f9a082377" key="textField" x="419" y="108" width="80" height="24"/>
 						<box>
 							<topPen lineWidth="0.0" lineColor="#000000"/>
 							<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -365,7 +365,7 @@ $P{only_having_notes}]]>
 					</textField>
 				</elementGroup>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="df1a46fe-302b-426e-a3fe-061ff9790e0f" key="textField-1" x="305" y="69" width="194" height="26"/>
+					<reportElement uuid="df1a46fe-302b-426e-a3fe-061ff9790e0f" key="textField-1" x="305" y="67" width="194" height="24"/>
 					<box>
 						<topPen lineWidth="0.0" lineColor="#000000"/>
 						<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -378,7 +378,7 @@ $P{only_having_notes}]]>
 					<textFieldExpression><![CDATA[$F{Proj_Name}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="38f2b9c4-a73c-4026-b5e8-4224e984037d" key="textField-2" x="10" y="114" width="283" height="26"/>
+					<reportElement uuid="38f2b9c4-a73c-4026-b5e8-4224e984037d" key="textField-2" x="10" y="103" width="283" height="35"/>
 					<box>
 						<topPen lineWidth="0.0" lineColor="#000000"/>
 						<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -404,7 +404,7 @@ $P{only_having_notes}]]>
 					<text><![CDATA[JOB TITLE]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="a972e278-9709-4bb2-8a97-b6dd7a207014" key="staticText-34" x="603" y="99" width="123" height="15"/>
+					<reportElement uuid="a972e278-9709-4bb2-8a97-b6dd7a207014" key="staticText-34" x="603" y="94" width="123" height="15"/>
 					<box>
 						<topPen lineWidth="0.0" lineColor="#000000"/>
 						<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -424,7 +424,7 @@ $P{only_having_notes}]]>
 					<text><![CDATA[CREW TIME CARD]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="01b777b1-517e-4df0-8c4a-ea0bb030618f" key="textField" x="305" y="113" width="105" height="27"/>
+					<reportElement uuid="01b777b1-517e-4df0-8c4a-ea0bb030618f" key="textField" x="305" y="108" width="105" height="27"/>
 					<textElement>
 						<font fontName="Arial" isBold="true" pdfFontName="Helvetica"/>
 					</textElement>
@@ -437,7 +437,7 @@ $P{only_having_notes}]]>
 					</graphicElement>
 				</line>
 				<staticText>
-					<reportElement uuid="e5c3d0b3-25da-4e74-9e45-e697f9b45ba4" key="staticText-51" x="504" y="99" width="94" height="15"/>
+					<reportElement uuid="e5c3d0b3-25da-4e74-9e45-e697f9b45ba4" key="staticText-51" x="504" y="94" width="94" height="15"/>
 					<box>
 						<topPen lineWidth="0.0" lineColor="#000000"/>
 						<leftPen lineWidth="0.0" lineColor="#000000"/>
@@ -450,7 +450,7 @@ $P{only_having_notes}]]>
 					<text><![CDATA[GUARANTEED HOURS]]></text>
 				</staticText>
 				<textField pattern="###0.00;(###0.00)" isBlankWhenNull="true">
-					<reportElement uuid="e5ea34e2-16dd-48b5-bff0-bcd38ab784fd" key="textField-16" x="524" y="114" width="43" height="13">
+					<reportElement uuid="e5ea34e2-16dd-48b5-bff0-bcd38ab784fd" key="textField-16" x="524" y="108" width="43" height="13">
 						<printWhenExpression><![CDATA[new Boolean($F{guarantee_hours}.compareTo(new BigDecimal("0.00")) != 0)]]></printWhenExpression>
 					</reportElement>
 					<box>

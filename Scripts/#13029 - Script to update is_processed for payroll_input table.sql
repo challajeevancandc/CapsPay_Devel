@@ -1,0 +1,1 @@
+UPDATE CapsPay.Payroll_Input SET is_processed=1
