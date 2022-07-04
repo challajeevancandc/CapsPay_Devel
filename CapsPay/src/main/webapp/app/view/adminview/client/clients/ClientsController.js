@@ -51,8 +51,13 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		// code to show hide sick time accrual field
 		if (Permission.getIsMasterAdmin()) {
 			me.lookupReference('sickTimeAccrualField').show();
+			me.lookupReference('isAutoSendInvoice').show();
+			me.lookupReference('autoInvoiceReportGroupId').show();
+			me.lookupReference('autoInvoiceReportGroupId').disable();
 		} else {
 			me.lookupReference('sickTimeAccrualField').hide();
+			me.lookupReference('isAutoSendInvoice').hide();
+			me.lookupReference('autoInvoiceReportGroupId').hide();
 		}
 
 	},
@@ -291,7 +296,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			}
 			formFieldValues.clientTrainingTrustLimitMetDtoList = clientTrainingTrustLimitMetDtoList;
 		}
-
+		
+		if(me.lookupReference('isAutoSendInvoice').getValue()==1 && me.lookupReference('autoInvoiceReportGroupId').getValue()==null){
+			Ext.Msg.alert('Warning','\'Auto Invoice Report Group\' is a required field');
+			return;
+		}
+		
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false, true);
@@ -444,5 +454,21 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		}
 
 		return true;
+	},
+	
+	onAutoSendInvoiceCheck : function() {
+		var me = this;
+		me.currentForm = me.lookupReference('clientsForm');
+		me.currentGrid = me.lookupReference('clientsGrid');
+		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		if(me.lookupReference('isAutoSendInvoice').getValue()==0){
+			me.lookupReference('autoInvoiceReportGroupId').disable();
+		}else{
+			me.lookupReference('autoInvoiceReportGroupId').enable();
+			if(me.lookupReference('autoInvoiceReportGroupId').getValue()==null){
+				me.lookupReference('autoInvoiceReportGroupId').setValue(selectedRecord.reportGroupId);
+			}
+		}
+		
 	}
 });

@@ -234,6 +234,13 @@ public class Client implements Serializable {
 	@Column(name = "Is_Volume_Based_Rebate")
 	private Integer isVolumeBasedRebate;
 	
+	@Column(name = "Is_Auto_Send_Invoice")
+	private Integer isAutoSendInvoice;
+	
+	@Column(name = "Auto_Invoice_Report_Group_Id")
+	private Integer autoInvoiceReportGroupId;
+	
+	
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -793,6 +800,22 @@ public class Client implements Serializable {
 
 	public void setIsVolumeBasedRebate(Integer isVolumeBasedRebate) {
 		this.isVolumeBasedRebate = isVolumeBasedRebate;
+	}
+
+	public Integer getIsAutoSendInvoice() {
+		return isAutoSendInvoice;
+	}
+
+	public void setIsAutoSendInvoice(Integer isAutoSendInvoice) {
+		this.isAutoSendInvoice = isAutoSendInvoice;
+	}
+
+	public Integer getAutoInvoiceReportGroupId() {
+		return autoInvoiceReportGroupId;
+	}
+
+	public void setAutoInvoiceReportGroupId(Integer autoInvoiceReportGroupId) {
+		this.autoInvoiceReportGroupId = autoInvoiceReportGroupId;
 	}
 	
 	

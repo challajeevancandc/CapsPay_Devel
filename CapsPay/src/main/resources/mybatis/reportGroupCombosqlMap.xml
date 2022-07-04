@@ -5,6 +5,7 @@
 <mapper namespace="reportGroupCombosqlMap">    
     <select id="getReportGroupComboWithDetailList" resultType="com.capspay.dto.combo.ReportGroupComboDto">
 		   SELECT   t1.report_group_id AS reportGroupId,
+		   			t1.report_group_id AS autoInvoiceReportGroupId,
 		            t1.report_group_code AS reportGroupCode,
 		            t1.is_deleted AS deleted,
 		            t1.update_count AS updateCount,

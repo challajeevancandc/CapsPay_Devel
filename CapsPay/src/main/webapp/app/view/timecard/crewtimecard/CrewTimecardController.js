@@ -347,7 +347,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('hireLocationCombo').show();
 			me.lookupReference('jobTitleCombo').setReadOnly(true);// .hide();
 		}
-
+		
 		// navigation buttons start
 		if (Helper.isInternalUser() || Helper.getClientType() == "VENUE") {
 			if (!Helper.isInternalUser()) {
@@ -372,8 +372,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('lastButton').hide();
 			me.lookupReference('saveTKButton').hide();
 			me.lookupReference('allocationPrintButton').hide();
+			me.lookupReference('timecardEntryButton').hide();
 			me.lookupReference('arrowNext').hide();
-			me.lookupReference('arrowPrev').hide();
+			me.lookupReference('arrowPrev').hide(); 
 			me.lookupReference('crewTimecardGrid').setHeight(395);
 		}
 		// navigation buttons end
@@ -1465,8 +1466,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 											timecardDay.set("workStatusDescription", "SHOOT");
 											timecardDay.set("workZone", records[j].get('workZone'));
 											timecardDay.set("isNdb", records[j].get('isNdbFlag'));
-											timecardDay.set("ndbTimeIn", Helper.isClientUser() ? "" : records[j].get('crewCallTime'));
-											timecardDay.set("ndbTimeOut", Helper.isClientUser() ? "" : records[j].get('crewCallTime'));
+											timecardDay.set("ndbTimeIn", records[j].get('crewCallTime'));
+											timecardDay.set("ndbTimeOut", records[j].get('crewCallTime'));
 											timecardDay.set("isWalkingMeal2", records[j].get('isWalkingMeal'));
 											timecardDay.set("isApplyGracePeriod1", records[j].get('isGraceMeal1'));
 											timecardDay.set("isApplyGracePeriod2", records[j].get('isGraceMeal2'));
@@ -2862,9 +2863,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					createdByInfoLbl.setValue("Created By: " + createdId + " On  : " + createdOn);
 					me.lookupReference('createdTabSeperator').show();
 				}
-				if (timecardHeaderRecord.get('timecardHeaderId') > 0) {
+				/*if (timecardHeaderRecord.get('timecardHeaderId') > 0) {
 					me.lookupReference('timecardEntryButton').show();
-				}
+				}*/
 			}
 
 			// show/hide holidaycolumns

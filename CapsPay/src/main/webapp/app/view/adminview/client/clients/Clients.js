@@ -374,6 +374,12 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 	        text : 'Volume Based Rebate',
 		    hidden : true,
 		    dataIndex : 'isVolumeBasedRebate'
+		}, {
+			text : 'Auto Invoice Report Group',
+			minWidth : 150,
+			hidden : true,
+			align : 'center',
+			dataIndex : 'autoInvoiceReportGroupId'
 		}],
 		bind : {
 			store : '{clientList}'

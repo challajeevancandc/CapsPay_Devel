@@ -1215,7 +1215,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			
 			if(selectedRecord[i].get('isAutoMode').startsWith('Y') || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT')){
 				
-				if(!(selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT') || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('PROCESSED-CP(H)')) 
+				if(!(selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT') || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('PROCESSED-CP(H)') || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('SENT TO GL')) 
 				        || !selectedRecord[i].get('isAutoMode').startsWith('Y')){
 					Helper.showMessage('Alert',"Cannot perform check print for Invoice only Approval status and when auto mode is Y", null, Ext.MessageBox.ALERT);
 					return;

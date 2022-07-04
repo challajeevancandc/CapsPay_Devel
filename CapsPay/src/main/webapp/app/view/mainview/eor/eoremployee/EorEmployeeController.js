@@ -2230,7 +2230,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 							currentForm.loiUserId = me.lookupReference('loiUpdatedBy').getValue();
 							currentForm.loiUpdateDatetime = me.lookupReference('loiUpdateDate').getValue();
 						}						
-					}else if(me.prevLOIDATA == null && currentForm.eorEmployeeId == "" && (currentLOIList.isLOIReceived == 1 || currentLOIList.isLOIReceivedDate != null || currentLOIList.isLOIExpiryDate != null)){
+					}else if(me.prevLOIData == null && currentForm.eorEmployeeId == "" && (currentLOIList.isLOIReceived == 1 || currentLOIList.isLOIReceivedDate != null || currentLOIList.isLOIExpiryDate != null)){
 							currentForm.loiUserId = Helper.getLoginUserId();
 							currentForm.loiUpdateDatetime = Ext.util.Format.date(new Date(), Helper.getDefaultDateTimeFormat());
 					}
@@ -2950,6 +2950,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.prevW4Federal = null;
 		me.prevCurrentW4Federal = null;
 		me.eorEmployeeDataDetail = null;
+		me.prevLOIData = null;
 		me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
 		me.lookupReference('tbDeleteBtn').setDisabled(true);
 		me.getStore('eorEmployeeDataNoteList').removeAll();

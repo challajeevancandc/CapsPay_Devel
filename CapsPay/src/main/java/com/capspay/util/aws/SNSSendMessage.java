@@ -15,7 +15,6 @@ import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.amazonaws.services.sns.model.MessageAttributeValue;
 import com.amazonaws.services.sns.model.PublishRequest;
-import com.capspay.controller.gtn.GtnController;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.utils.ApplicationConstants;
@@ -45,13 +44,27 @@ public class SNSSendMessage extends CommonProducer {
 			messageAttributeValue.setDataType(String.class.getSimpleName());
 			messageAttributeValue.setStringValue(type);
 			
-			MessageAttributeValue messageAttributeValueInvGrp = new MessageAttributeValue();
-			messageAttributeValueInvGrp.setDataType(String.class.getSimpleName());
-			messageAttributeValueInvGrp.setStringValue(invoiceGroupId);
-			
 			messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE, messageAttributeValue);
-			messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP, messageAttributeValueInvGrp);
-
+			
+			if(ApplicationConstants.QUEUE_TYPE_TIMECARD.equals(type) && invoiceGroupId.contains("_")) {
+				MessageAttributeValue msgAttrProject = new MessageAttributeValue();
+				msgAttrProject.setDataType(String.class.getSimpleName());
+				msgAttrProject.setStringValue(invoiceGroupId.split("_")[0]);
+				
+				MessageAttributeValue msgAttrPackageTrackingId = new MessageAttributeValue();
+				msgAttrPackageTrackingId.setDataType(String.class.getSimpleName());
+				msgAttrPackageTrackingId.setStringValue(invoiceGroupId.split("_")[1]);
+				
+				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_PROJECT, msgAttrProject);
+				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_PACKAGE_ID, msgAttrPackageTrackingId);
+			}else {
+				MessageAttributeValue messageAttributeValueInvGrp = new MessageAttributeValue();
+				messageAttributeValueInvGrp.setDataType(String.class.getSimpleName());
+				messageAttributeValueInvGrp.setStringValue(invoiceGroupId);
+				
+				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP, messageAttributeValueInvGrp);		
+			}
+			
 			Regions regions = Regions.fromName(region);
 			AmazonSNS awsSNS = AmazonSNSClientBuilder.standard().withCredentials(new DefaultAWSCredentialsProviderChain())
 					.withRegion(regions)

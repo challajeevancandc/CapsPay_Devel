@@ -685,7 +685,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public void saveInvoiceLog(GtnInvoiceLog invoiceLog) {
-		logger.info("GtnCalculationDaoImpl -> invoiceLog" + " Invoice Log " + invoiceLog);
+		logger.info("GtnCalculationDaoImpl -> invoiceLog" + " Invoice Log " + invoiceLog.getInvoiceGroupId());
 		entityManager.persist(invoiceLog);
 		entityManager.flush();
 	}

@@ -470,4 +470,18 @@
 		 <!-- EXEC CapsPay.usp_get_payroll_input_timecard_details #{PayrollInputId}, #{batchId} -->
 		 EXEC Capspay.usp_process_payroll_timecards #{PayrollInputId}, #{batchId}, #{userId};
 	</select>
+	
+	<update id="updatePayrollInputProcessed" parameterType = "java.util.Map">     
+	    UPDATE CapsPay.Payroll_Input SET Is_Processed=#{status} WHERE Payroll_Input_Id= #{payrollInputId}	     
+    </update>
+    
+    <update id="updatePayrollInputErrored" parameterType = "java.util.Map">     
+	    UPDATE CapsPay.Payroll_Input SET Is_Errored=#{status}, Is_Processed=#{status}  WHERE Payroll_Input_Id= #{payrollInputId}	     
+    </update> 
+     
+    
+    <select id="getPayrollInput" parameterType="java.lang.Long" resultType="java.lang.String">
+		 SELECT Payroll_Input FROM CapsPay.Payroll_Input WITH (NOLOCK) 
+			WHERE Payroll_Input=#{payrollInputId}
+	</select>
 </mapper>

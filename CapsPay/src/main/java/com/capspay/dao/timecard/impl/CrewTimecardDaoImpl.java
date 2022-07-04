@@ -13,7 +13,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -174,6 +173,32 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("batchId", batchId);
 		params.put("userId", userId);
 		return sessionTemplate.selectList("crewTimecardSqlMap.getAutomateTimecards", params); 
+	}
+	
+	
+	@Override
+	public void updatePayrollInputProcessed(Long payrollInputId, Integer status) {
+		logger.info("TimecardDaoImpl -> updatePayrollInputProcessed");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("payrollInputId", payrollInputId);
+		params.put("status", status);
+		sessionTemplate.update("crewTimecardSqlMap.updatePayrollInputProcessed", params);
+	}
+	
+	
+	@Override
+	public void updatePayrollInputErrored(Long payrollInputId, Integer status) {
+		logger.info("TimecardDaoImpl -> updatePayrollInputErrored");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("payrollInputId", payrollInputId);
+		params.put("status", status);
+		sessionTemplate.update("crewTimecardSqlMap.updatePayrollInputErrored", params);
+	}
+	
+	@Override
+	public String getPayrollInput(Long payrollInputId) {
+		logger.info("TimecardDaoImpl -> getPayrollInput");
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getPayrollInput", payrollInputId); 
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

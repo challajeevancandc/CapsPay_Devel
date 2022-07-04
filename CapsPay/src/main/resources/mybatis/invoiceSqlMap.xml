@@ -442,4 +442,13 @@
 		JOIN CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
 		WHERE inv.Is_Deleted=0 AND inv.Invoice_Group_Id=#{invoiceGroupId}
 	</select>
+	
+	<select id="getInvoiceReportDto"  resultType="com.capspay.dto.gtn.AutoInvoiceReportDto">
+		EXEC CapsPay.usp_auto_invoice_packet_email_ig_list;
+	</select>
+	
+	<update id="updateAutoInvoiceReportSent" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group SET is_auto_invoice_report_sent= #{status}
+		WHERE Invoice_Group_Id=#{invoiceGroupId}
+	</update>
 </mapper>

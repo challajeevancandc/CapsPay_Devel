@@ -54,15 +54,15 @@ public class FileDataVO {
 	
 	private Map<String, Object> invoiceAuditMetadataMap;
 	private String batchEntryAuditMetadata;
-	private String metadata;
-	private String templateId;
-	private String defaultOrganizationId;
 	private String clientBatchEntryAuditMetadata;
 	private String preInvoiceAuditMetadata;
 	private String costCodeMetadata;
 	private String costCodeAuditFileName;
 	private UploadTypeEnum type;
 	private boolean isStudioPlusRequest;
+	private String metadata;
+	private String templateId;
+	private String defaultOrganizationId;
 	private String studioPlusToken;
 	private Integer destinationSourceId;
 	private boolean isCostCodeUpload;
@@ -300,25 +300,6 @@ public class FileDataVO {
 	public void setBatchEntryAuditMetadata(String batchEntryAuditMetadata) {
 		this.batchEntryAuditMetadata = batchEntryAuditMetadata;
 	}
-	
-	public String getMetadata() {
-		return metadata;
-	}
-	public void setMetadata(String metadata) {
-		this.metadata = metadata;
-	}
-	public String getTemplateId() {
-		return templateId;
-	}
-	public void setTemplateId(String templateId) {
-		this.templateId = templateId;
-	}
-	public String getDefaultOrganizationId() {
-		return defaultOrganizationId;
-	}
-	public void setDefaultOrganizationId(String defaultOrganizationId) {
-		this.defaultOrganizationId = defaultOrganizationId;
-	}
 	public String getClientBatchEntryAuditFileName() {
 		return clientBatchEntryAuditFileName;
 	}
@@ -378,6 +359,24 @@ public class FileDataVO {
 	}
 	public void setStudioPlusRequest(boolean isStudioPlusRequest) {
 		this.isStudioPlusRequest = isStudioPlusRequest;
+	}
+	public String getMetadata() {
+		return metadata;
+	}
+	public void setMetadata(String metadata) {
+		this.metadata = metadata;
+	}
+	public String getTemplateId() {
+		return templateId;
+	}
+	public void setTemplateId(String templateId) {
+		this.templateId = templateId;
+	}
+	public String getDefaultOrganizationId() {
+		return defaultOrganizationId;
+	}
+	public void setDefaultOrganizationId(String defaultOrganizationId) {
+		this.defaultOrganizationId = defaultOrganizationId;
 	}
 	public String getStudioPlusToken() {
 		return studioPlusToken;

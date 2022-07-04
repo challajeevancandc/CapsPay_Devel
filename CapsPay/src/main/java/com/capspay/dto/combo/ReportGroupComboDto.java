@@ -8,6 +8,7 @@ public class ReportGroupComboDto implements Serializable {
 	private static final long serialVersionUID = -431543321004364909L;
 
 	private BigInteger reportGroupId;
+	private Integer autoInvoiceReportGroupId;
 	private String reportGroupCode;
 
 	public BigInteger getReportGroupId() {
@@ -24,6 +25,14 @@ public class ReportGroupComboDto implements Serializable {
 
 	public void setReportGroupCode(String reportGroupCode) {
 		this.reportGroupCode = reportGroupCode;
+	}
+
+	public Integer getAutoInvoiceReportGroupId() {
+		return autoInvoiceReportGroupId;
+	}
+
+	public void setAutoInvoiceReportGroupId(Integer autoInvoiceReportGroupId) {
+		this.autoInvoiceReportGroupId = autoInvoiceReportGroupId;
 	}
 
 }

@@ -40,6 +40,7 @@ import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.service.gtn.impl.GtnServiceHelper;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
+import com.capspay.service.eor.InvoiceService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
@@ -74,6 +75,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	
 	@Autowired
 	EorEmployeeDao eorEmployeeDao;
+	
+	@Autowired
+	InvoiceService invoiceService;
 	
 	@Override
 	public List<GtnCalculatedTaxData> calculateTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
@@ -482,8 +486,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			// Check for EOR SUTA state logic - if eor employee has set up for  - specify SUTA state / SUI resident state  
 			if ((StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00"))  
 					|| gtnData.getIsSuiResState() == 1 || gtnData.getIsForceSuiOnRes() == 1) {
-				// Calculate SUTA/SUI/SDI/FLI taxes based on EOR employee SUTA state
-				calculatedTaxes.addAll(loadSutaBasedTaxes(ste, gtnData));
+				// Calculate SUTA/SUI/SDI/FLI taxes based on EOR employee SUTA state				
+					calculatedTaxes.addAll(loadSutaBasedTaxes(ste, gtnData));
 			}
 			
 			// Check FUTA Supp taxes 
@@ -737,6 +741,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			ste.setMassachusettsPFML(1000, 1000, new Rate(0), new Rate(0), Money.zero(), Money.zero(), false, false);
 			ste.getMassachusettsPFML();
 		}
+
+//		if(gtnData.getResStateCode() == "99") {
+//			String messageType = "GTN";
+//			String message = "Employee - " + gtnData.getFirstName() + " " + gtnData.getLastName()+ " " + " Symmetry tax calculation error, Non-US Resident location.";
+//			try {
+//				invoiceService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), gtnData.getUpdateUser(), messageType, message);
+//			} catch (Exception e) {
+//				// TODO Auto-generated catch block
+//				e.printStackTrace();
+//			}
+//		}
 		
 		ste.setStateParameters(stateCode + DEFAULT_TAX_CODE,
 				stateCode.equals(gtnData.getResLocationCode().substring(0, 2)),   // is Resident

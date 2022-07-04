@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.lang.StringUtils;
 import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -125,10 +124,6 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			String reportNameFromDB = null;
 			String fileName = null;
 			Map<String, String> reportFilesMap = new HashMap<String, String>();
-			String FmsUrl = environment.getProperty("FMS_BASE_URL");
-			String userName = environment.getProperty("FMS_USER_NAME");
-			String pasword = environment.getProperty("FMS_USER_PWD");
-			
 			
 			if (preInvoiceAuditDto.getType() == UploadTypeEnum.PREINVOICE || preInvoiceAuditDto.getType() == UploadTypeEnum.INVOICE) {
 				reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(preInvoiceAuditDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
@@ -181,7 +176,6 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			fileDetailsVo.setStudioPlusRequest(true);
 			fileDetailsVo.setStudioPlusUserRequest(true);
 			
-			
 			// Start of reports upload
 			logger.info("isClientOnboarded - "+projectInfoVO.getIsStudioPlusClientFolderCreated());
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
@@ -209,24 +203,19 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					}
 
 					fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); 
-					
-					if(StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName) && StringUtils.isNotEmpty(pasword)) {
 
-						//Create Org structure on FMS
-						if(fileDetailsVo.getProjectOrganizationId() == null) {
-							logger.info("Creating Org structure on FMS");
-							fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
-						}
-						if(projectInfoVO.getClientOrgId() != null) {
-							logger.info("Update FMS client org - "+preInvoiceAuditDto.getClientId());
-							createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
-						}
-						if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
-							logger.info("Update FMS project org - "+preInvoiceAuditDto.getProjectId());
-							createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
-						}
-					}else {
-						logger.info("FMS Configuration is not available in this environment");
+					//Create Org structure on FMS
+					if(fileDetailsVo.getProjectOrganizationId() == null) {
+						logger.info("Creating Org structure on FMS");
+						fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
+					}
+					if(projectInfoVO.getClientOrgId() != null) {
+						logger.info("Update FMS client org - "+preInvoiceAuditDto.getClientId());
+						createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
+					}
+					if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
+						logger.info("Update FMS project org - "+preInvoiceAuditDto.getProjectId());
+						createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
 					}
 
 					//If files not available on Capspay-directory then below process will re-generate them

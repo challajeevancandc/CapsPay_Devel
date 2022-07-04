@@ -34,6 +34,7 @@ import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ETCProjectAdminDataDto;
 import com.capspay.dto.security.ClientUserEmailDto;
+import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.utils.ApplicationConstants;
 
@@ -519,5 +520,11 @@ public class TimecardDaoImpl implements TimecardDao {
 	public String getPayrollSourcePackageId(Long batchId) {
 		logger.info("TimecardDaoImpl -> getPayrollSourcePackageId");
 		return sessionTemplate.selectOne("timecardSqlMap.getPayrollSourcePackageId", batchId);
+	}
+	
+	@Override
+	public List<AutomationInput> getUnprocessedPayrollIds() {
+		logger.info("TimecardDaoImpl -> getUnprocessedPayrollIds");
+		return sessionTemplate.selectList("timecardSqlMap.getUnprocessedPayrollIds");
 	}
 }

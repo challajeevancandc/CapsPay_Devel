@@ -252,5 +252,11 @@ Ext.define('CapsPay.model.client.Clients', {
 	},{
 		name : 'isVolumeBasedRebate',
 		type : 'int'
+	}, {
+		name : 'autoInvoiceReportGroupId',
+		type : 'int'
+	},{
+		name : 'isAutoSendInvoice',
+		type : 'int'
 	}]
 });
