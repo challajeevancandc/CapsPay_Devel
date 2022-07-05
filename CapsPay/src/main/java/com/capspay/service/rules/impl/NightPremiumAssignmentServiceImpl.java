@@ -39,7 +39,7 @@ public class NightPremiumAssignmentServiceImpl extends ConcurrencyControllServic
 			List<NightPremiumAssignmentDto> nightPremiumAssignmentList = nightPremiumAssignmentDao.getNightPremiumAssignmentList(contractId);
 			return nightPremiumAssignmentList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -96,7 +96,7 @@ public class NightPremiumAssignmentServiceImpl extends ConcurrencyControllServic
 			return nightPremiumAssignmentDto;
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

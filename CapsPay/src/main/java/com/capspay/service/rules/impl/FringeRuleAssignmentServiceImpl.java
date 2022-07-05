@@ -36,7 +36,7 @@ public class FringeRuleAssignmentServiceImpl extends ConcurrencyControllServiceU
 			List<FringeRuleAssignmentDto> fringeRuleAssignmentList = fringeRuleAssignmentDao.getFringeRuleAssignmentList(contractId);
 			return fringeRuleAssignmentList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -88,7 +88,7 @@ public class FringeRuleAssignmentServiceImpl extends ConcurrencyControllServiceU
 			BeanUtils.copyProperties(fringeRuleAssignment,fringeRuleAssignmentDto);
 			return fringeRuleAssignmentDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

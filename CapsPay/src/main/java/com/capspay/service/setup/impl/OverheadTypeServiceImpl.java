@@ -45,7 +45,7 @@ public class OverheadTypeServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			return result;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -78,7 +78,7 @@ public class OverheadTypeServiceImpl extends ConcurrencyControllServiceUtility i
 			BeanUtils.copyProperties(overheadType, overheadTypeDto);
 			return overheadTypeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -90,7 +90,7 @@ public class OverheadTypeServiceImpl extends ConcurrencyControllServiceUtility i
 			List<OverheadTypeComboDto> overheadTypeComboDtoList = overheadTypeDao.getOverheadTypeComboList(eorId);
 			return overheadTypeComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

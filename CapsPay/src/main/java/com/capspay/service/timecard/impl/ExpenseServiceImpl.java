@@ -46,7 +46,7 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 			expenseDtoList = expenseDao.getTimecardExpenseList(timecardHeaderId, isOtherExpenseOnly);		
 			return expenseDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -57,7 +57,7 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			return expenseDao.getContractExpenseScaleRate(contractId, expenseDefinitionId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		
@@ -163,7 +163,7 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 			BeanUtils.copyProperties(expense, expenseDto);
 			return expenseDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -175,7 +175,7 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 			expenseDto = this.expenseDao.updateTimecardHeaderExpenseTotals(expenseDto);
 			return expenseDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -186,7 +186,7 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			return expenseDao.getTotalGross(timecardHeaderId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

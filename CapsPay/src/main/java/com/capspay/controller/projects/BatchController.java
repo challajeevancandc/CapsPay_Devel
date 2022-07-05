@@ -39,7 +39,7 @@ public class BatchController extends ErrorHandlingController {
 		try {
 			batchHeaderComboDtoList = this.batchService.getBatchHeaderComboList(projectId, batchStatus, batchType, isClientUser, userId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return batchHeaderComboDtoList;
@@ -53,7 +53,7 @@ public class BatchController extends ErrorHandlingController {
 		try {
 			batchHeaderComboDtoList = this.batchService.getBatchHeaderComboByBatchNumber(batchId, eorId, clientId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return batchHeaderComboDtoList;
@@ -67,7 +67,7 @@ public class BatchController extends ErrorHandlingController {
 		try {
 			currentBatchDetailByBatchId = this.batchService.getCurrentBatchDetailByBatchId(batchId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return currentBatchDetailByBatchId;
@@ -82,7 +82,7 @@ public class BatchController extends ErrorHandlingController {
 		try {
 			batchDtoList = this.batchService.getBatchList(clientId, projectId, batchStatus, clientUser);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return batchDtoList;
@@ -96,7 +96,7 @@ public class BatchController extends ErrorHandlingController {
 		try {
 			batchDefaultDtoList = this.batchService.getBatchDefaultList(batchId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return batchDefaultDtoList;
@@ -116,7 +116,7 @@ public class BatchController extends ErrorHandlingController {
 			batchDto = batchService.saveOrUpdateBatch(batchDto);
 			return batchDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -129,7 +129,7 @@ public class BatchController extends ErrorHandlingController {
 		try {
 			batchComboDtoList = this.batchService.getBatchComboList(batchId, isOpenDiffProject);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return batchComboDtoList;
@@ -143,7 +143,7 @@ public class BatchController extends ErrorHandlingController {
 		try {
 			payrollSourceDtoList = this.batchService.getPayrollSourceComboList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return payrollSourceDtoList;

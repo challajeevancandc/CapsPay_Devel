@@ -43,7 +43,7 @@ public class PoolSickTimeAccrualRulesServiceImpl implements PoolSickTimeAccrualR
 			List<PoolSickTimeAccrualRulesDto> PoolSickTimeAccrualRulesList = poolSickTimeAccrualRulesDao.getPoolSickTimeAccrualRulesList(eorId);
 			return PoolSickTimeAccrualRulesList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -68,7 +68,7 @@ public class PoolSickTimeAccrualRulesServiceImpl implements PoolSickTimeAccrualR
 			BeanUtils.copyProperties(poolSickTimeAccrualRules, poolSickTimeAccrualRulesDto);
 			return poolSickTimeAccrualRulesDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

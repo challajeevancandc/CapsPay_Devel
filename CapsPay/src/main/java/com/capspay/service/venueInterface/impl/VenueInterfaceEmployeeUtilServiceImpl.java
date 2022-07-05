@@ -31,10 +31,13 @@ import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.service.venueInterface.VenueInterfaceEmployeeUtilService;
 import com.capspay.utils.VenueInterfaceStatusEnum;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 @Service(value = "VenueInterfaceEmployeeUtilService")
 @Transactional
 public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmployeeUtilService {
-	
+
+	private static final Logger logger = LoggerFactory.getLogger(VenueInterfaceEmployeeUtilServiceImpl.class);
 	@Autowired
 	CommonDao commonDao;
 	
@@ -190,7 +193,7 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 				BeanUtils.copyProperties(newEmployee, clientEmployee);
 
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				failedEmp.add(interfaceEmployee.getInterfaceEmployeeId());
 			}
 		}

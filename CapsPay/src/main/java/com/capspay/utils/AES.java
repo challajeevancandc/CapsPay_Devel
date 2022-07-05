@@ -11,9 +11,10 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
 import org.apache.poi.poifs.crypt.HashAlgorithm;
- 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 public class AES {
- 
+	private static final Logger logger = LoggerFactory.getLogger(AES.class);
     private static SecretKeySpec secretKey;
     private static byte[] key;
  
@@ -28,7 +29,7 @@ public class AES {
             secretKey = new SecretKeySpec(key, AES.class.getSimpleName());
         } 
         catch (NoSuchAlgorithmException e) {
-            e.printStackTrace();
+            logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
         } 
         
     }

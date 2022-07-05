@@ -34,7 +34,7 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 		try {
 			return this.projectBenefitGroupDao.getProjectBenefitGroupList(projectId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -45,7 +45,7 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 		try {
 			return this.projectBenefitGroupDao.getProjectBenefitGroupListOnlySAGAFRA(projectId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -89,7 +89,7 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 			BeanUtils.copyProperties(projectBenefitGroup, projectBenefitGroupDto);
 			return projectBenefitGroupDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -99,7 +99,7 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 		try {
 			return this.projectBenefitGroupDao.getXMLContractTypeList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -131,7 +131,7 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 				return xmlContractTypeComboDtos;
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

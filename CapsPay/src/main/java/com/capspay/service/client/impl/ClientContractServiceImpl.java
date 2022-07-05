@@ -39,7 +39,7 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			return this.clientContractDao.getClientContractsList(clientId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -100,7 +100,7 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 				return clientContractDto;
 			}
 		} catch (BeansException e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -123,7 +123,7 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 			}
 			return clientContractDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -150,7 +150,7 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 			}
 			return clientContractDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

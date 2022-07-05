@@ -77,7 +77,7 @@ public class ContractUnionScheduleOccupationScaleController extends ErrorHandlin
 			occupationScaleDtoList = encodeClassList(new TypeReference<List<ContractUnionScheduleOccupationScaleDto>>() {}, occupationScaleDtoList);
 			occupationScaleService.saveImportedScaleRates(occupationScaleDtoList);
 		} catch(Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return "success";

@@ -114,7 +114,7 @@ public class AutomateSendInvoicePacketEmailService {
 						invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
 						
 					} catch (Exception e) {
-						e.printStackTrace();
+						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					}
 				}else {
 					logger.error("OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is empty");
@@ -175,7 +175,7 @@ public class AutomateSendInvoicePacketEmailService {
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.debug(e.toString(), e);
 			ReportEvent reportError = new ReportEvent("'" + inputFilename + "' CLIENT OUTPUT ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
@@ -183,7 +183,7 @@ public class AutomateSendInvoicePacketEmailService {
 				resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
 			} catch (Exception ex) {
 				logger.error(ex.toString(), ex);
-				ex.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 			}
 		} finally {
 			if (logger.isDebugEnabled()) {

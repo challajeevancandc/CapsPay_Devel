@@ -38,7 +38,7 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 		try {
 			return this.voidAdjustmentDao.getVoidAdjustmentList(eorEmployeeId, clientId, projectId, officeId, bankId, invoiceGroupIdFrom, invoiceGroupIdTo, batchIdFrom, batchIdTo, checkNumberFrom, checkNumberTo, payDateFrom, payDateTo, isReIssuechecks, startIndex, pageSize);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -49,7 +49,7 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 		try {
 			return this.voidAdjustmentDao.getVoidAdjustmentListTotalCount(eorEmployeeId, clientId, projectId, officeId, bankId, invoiceGroupIdFrom, invoiceGroupIdTo, batchIdFrom, batchIdTo, checkNumberFrom, checkNumberTo, payDateFrom, payDateTo, isReIssuechecks);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -60,7 +60,7 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 		try {
 			return this.voidAdjustmentDao.performWageMove(paySheetId, userId, adjustmentType, batchNotes, customerNotes, targetEorEmployeeId, targetSns);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -71,7 +71,7 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 		try {
 			return this.voidAdjustmentDao.performWrongEmployee(batchId, paySheetId, userId, 1, negativeType, adjustmentType, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isForceGarnishmentsRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isNetReturned, voidType, batchNotes, customerNotes, targetEorEmployeeId, targetSsn, isPensionAdjustment, adjustmentReason);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -82,7 +82,7 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 		try {
 			return this.voidAdjustmentDao.getAdjustmentBatchList(projectId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

@@ -33,7 +33,7 @@ public class DeductionTypeServiceImpl extends ConcurrencyControllServiceUtility 
 			List<DeductionTypeDto> deductionTypeList = this.deductionTypeDao.getDeductionTypeList(deductionClassId);
 			return deductionTypeList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -74,7 +74,7 @@ public class DeductionTypeServiceImpl extends ConcurrencyControllServiceUtility 
 			BeanUtils.copyProperties(deductionType, deductionTypeDto);
 			return deductionTypeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -86,7 +86,7 @@ public class DeductionTypeServiceImpl extends ConcurrencyControllServiceUtility 
 			List<DeductionTypeComboDto> deductionTypeComboList = this.deductionTypeDao.getDeductionTypeComboList();
 			return deductionTypeComboList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

@@ -351,7 +351,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			crewTimecardDto = getGridButtonsInformation(crewTimecardDto);
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return crewTimecardDto;
@@ -419,7 +419,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			crewTimecardDto = this.crewTimecardDao.getCrewTimecardDefaultsSettingByBatchId(batchId);
 			return crewTimecardDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -432,7 +432,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardDetailDtos = this.crewTimecardDao.getTimecardDetails(timecardHeaderId, isClientUser);
 			return timecardDetailDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -445,7 +445,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardDayDtos = this.crewTimecardDao.getTimecardGrossList(timecardHeaderId);
 			return timecardDayDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -458,7 +458,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			occupationDtos = this.crewTimecardDao.getProjectEmployeeOccupationComboListForTimecard(projectEmployeeId);
 			return occupationDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -494,7 +494,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		
@@ -640,7 +640,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			return this.crewTimecardDao.getCrewTimecardDayList(timecardHeaderId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -676,7 +676,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			return timecardHeaderDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1714,7 +1714,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return crewTimeCardHtgDetails;
@@ -2138,7 +2138,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				holidayList = crewTimecardDao.getWorkWeeksHolidayList(timecardHeaderId, projectEmployeeId, startOfWeek, endOfWeek);
 			}
 		} catch(Exception e){
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return holidayList;
@@ -2221,7 +2221,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				//logger.info("call to saveOrUpdateCrewTimecard - "+crewTimecardHeaderDto.getTimecardHeaderId());
 				//crewTimecardHeaderDto = saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			}catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				crewTimecardDao.updatePayrollInputErrored(payrollInputId, 1);
 				sendEmail(e.toString()+"\nat\n"+e.getStackTrace()[0], crewTimecardHeaderDto.getTimecardHeaderId());
 			}

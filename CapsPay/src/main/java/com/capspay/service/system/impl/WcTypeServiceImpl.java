@@ -41,7 +41,7 @@ public class WcTypeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			List<WcTypeDto> wcTypesList = wcTypeDao.getAllWcTypeList(contractType);
 			return wcTypesList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -72,7 +72,7 @@ public class WcTypeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			BeanUtils.copyProperties(wcType, wcTypeDto);
 			return wcTypeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -86,7 +86,7 @@ public class WcTypeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			wcTypeComboDtoList = wcTypeDao.getWcTypeComboListByContractType(contractType);
 			return wcTypeComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 

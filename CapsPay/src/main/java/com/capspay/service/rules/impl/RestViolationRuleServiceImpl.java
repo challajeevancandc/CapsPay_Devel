@@ -60,7 +60,7 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 			}
 			return restViolationRulesComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -75,7 +75,7 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 			logger.info("RestViolationRulesServiceImpl -> getRestViolationRuleList");
 			return this.restViolationRuleDao.getRestViolationRuleList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -87,7 +87,7 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 			List<RulesEffectiveDateComboDto> effectiveDateList = restViolationRuleDao.geRestViolationRuleEffectiveDateList(restViolationRuleId);
 			return effectiveDateList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -106,7 +106,7 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 			RestViolationRuleDetailDto restViolationRuleDetailDto = this.restViolationRuleDao.getRestViolationRuleDetail(restViolationRuleId, dbEffectiveDate);
 			return restViolationRuleDetailDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -149,7 +149,7 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 			BeanUtils.copyProperties(restViolationRule, restViolationRuleDto);
 			return restViolationRuleDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

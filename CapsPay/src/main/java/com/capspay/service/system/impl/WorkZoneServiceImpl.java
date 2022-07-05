@@ -42,7 +42,7 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 			}*/
 			return workZoneDao.getWorkZoneList(contractType, unionLocalId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -78,7 +78,7 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 			BeanUtils.copyProperties(workZone, workZoneDto);
 			return workZoneDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -98,7 +98,7 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 			WorkZoneDtoList = workZoneDao.getWorkZoneComboList(contractType, unionLocalId);
 			return WorkZoneDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 
@@ -119,7 +119,7 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 			workZoneDtoList = workZoneDao.getWorkZoneComboListByUnionId(contractType, unionId);
 			return workZoneDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

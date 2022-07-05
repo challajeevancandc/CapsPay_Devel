@@ -47,7 +47,7 @@ public class WcGroupServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			return result;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -76,7 +76,7 @@ public class WcGroupServiceImpl extends ConcurrencyControllServiceUtility implem
 			BeanUtils.copyProperties(wcGroup, wcGroupDto);
 			return wcGroupDto;
 		} catch (BeansException e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -88,7 +88,7 @@ public class WcGroupServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			wcGroupComboList = this.wcGroupDao.getWcGroupComboList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return wcGroupComboList;

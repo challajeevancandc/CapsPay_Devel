@@ -42,7 +42,7 @@ public class PoolSickTimeAccrualRulesDaoImpl implements PoolSickTimeAccrualRules
 		try {
 			poolSickTimeAccrualRulesList = sessionTemplate.selectList("poolSickTimeAccrualRuleSqlMap.getPoolSickTimeAccrualRulesList", eorId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return poolSickTimeAccrualRulesList;
@@ -57,7 +57,7 @@ public class PoolSickTimeAccrualRulesDaoImpl implements PoolSickTimeAccrualRules
 		try {
 			poolSickTimeAccrualRules = entityManager.merge(poolSickTimeAccrualRules);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return poolSickTimeAccrualRules;

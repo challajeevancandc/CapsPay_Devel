@@ -133,7 +133,7 @@ public class UploadFileToS3Service {
 		} catch (Exception e) {
 			// The call was transmitted successfully, but Amazon S3 couldn't process 
 			// it, so it returned an error response.
-			e.printStackTrace();
+			LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return false;
 		} 
 		return false;

@@ -738,7 +738,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			}
 		} catch (Exception e) {
 			logger.error(e.getLocalizedMessage());
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-TAX", ApplicationConstants.ERROR,  updateUser, "Error while processing adjustment. Please unconslidate and redo adjustment.");
 			throw e;
 		}
@@ -912,7 +912,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			try {
 				Thread.sleep(500);
 			} catch (InterruptedException e) {
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 		}
 		if (updatedRows == 1) {

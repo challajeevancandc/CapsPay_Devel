@@ -460,7 +460,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return false;
 		} finally {
 			if (ste != null) {

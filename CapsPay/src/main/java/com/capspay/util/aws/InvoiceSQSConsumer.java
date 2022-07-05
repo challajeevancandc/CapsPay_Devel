@@ -10,7 +10,8 @@ import javax.jms.Connection;
 import javax.jms.JMSException;
 import javax.jms.MessageConsumer;
 import javax.jms.Session;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.capspay.queue.rabbit.ConsumerProcessService;
 /**	
  * This class is used to consume GTN (Invoicing and pre-invoice) requests
@@ -18,6 +19,7 @@ import com.capspay.queue.rabbit.ConsumerProcessService;
  *	
  */	
 public class InvoiceSQSConsumer {	
+	private static final Logger logger = LoggerFactory.getLogger(InvoiceSQSConsumer.class);
 	private Connection connection;
 	private String queueName;
 	private ConsumerProcessService consumerProcessService;
@@ -40,7 +42,7 @@ public class InvoiceSQSConsumer {
 						connection.close();
 					} catch (JMSException e) {
 						// TODO Auto-generated catch block
-						e.printStackTrace();
+						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					}
 		        }
 		    });

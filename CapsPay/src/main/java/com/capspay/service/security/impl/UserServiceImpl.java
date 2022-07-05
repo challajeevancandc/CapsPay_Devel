@@ -88,7 +88,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			}
 			return userDao.getUserList(isShowClientUser, startIndex, pageSize, sortColumn + " " + sortOrder, filter);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -103,7 +103,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		try {
 			return userDao.getUserRoleList(securityUserId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -225,7 +225,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			
 			return securityUserDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

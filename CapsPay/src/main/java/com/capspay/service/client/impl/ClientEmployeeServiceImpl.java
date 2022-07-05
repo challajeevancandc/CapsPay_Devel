@@ -33,7 +33,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			return this.clientEmployeeDao.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -44,7 +44,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			return this.clientEmployeeDao.getTotalClientEmployees(clientId, lastName, filter);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -95,7 +95,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 			}
 			return clientEmployeeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -106,7 +106,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			return this.clientEmployeeDao.getClientEmployeeSearchList(clientId, projectId, lastName, firstName, sscn, eorId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

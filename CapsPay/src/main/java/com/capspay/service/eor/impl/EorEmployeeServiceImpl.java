@@ -116,7 +116,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					corporation, corporationFedId, firstName, page, startIndex, pageSize, sortColumn, sortDirection,
 					filter);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -144,7 +144,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 			return eorEmployeeDao.getEorEmployeeSearchByParams(eorId, searchType, searchBy, startIndex, pageSize, sortParams.toString(), 0);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -155,7 +155,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return eorEmployeeDao.getEorEmployeeExternalSearch(eorId, clientId, SSCN);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -166,7 +166,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return eorEmployeeDao.getEorEmployeeDataDetails(eorId, eorEmployeeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -177,7 +177,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return eorEmployeeDao.getEorEmployeeClientRehireList(eorId, clientId, eorEmployeeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -209,7 +209,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			return cncAddressDto;
 		}
 		catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	} 
@@ -976,7 +976,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			return eorEmployeeDataDto;
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1012,7 +1012,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			eorEmployeeResultDto.setDeleted(deleted);
 			return eorEmployeeResultDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1023,7 +1023,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return eorEmployeeDao.getEorEmployeeClientByEorEmployeeId(eorEmployeeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1034,7 +1034,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return eorEmployeeDao.getEorEmployeeDeductionByEorEmployeeId(eorEmployeeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1105,7 +1105,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	
 			return eorEmployeeDeductionDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1116,7 +1116,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return this.eorEmployeeDao.getEorEmployeeDirectDepositListByEorEmployeeId(eorEmployeeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1161,7 +1161,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}*/
 			return eorEmployeeDirectDepositListDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1177,7 +1177,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			return null;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1188,7 +1188,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return this.eorEmployeeDao.getGarnishmentTypeCombo();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1199,7 +1199,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return this.eorEmployeeDao.getEorEmployeeGarnishmentListByEorEmployeeId(eorEmployeeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1247,7 +1247,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			BeanUtils.copyProperties(eorEmployeeGarnishment, eorEmployeeGarnishmentDto);
 			return eorEmployeeGarnishmentDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1259,7 +1259,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return this.eorEmployeeDao.getEorEmployeeMinorTrustFundListByEorEmployeeId(eorEmployeeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1302,7 +1302,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			BeanUtils.copyProperties(eorEmployeeMinorTrustFund, eorEmployeeMinorTrustFundDto);
 			return eorEmployeeMinorTrustFundDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1313,7 +1313,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return this.eorEmployeeDao.getMinorTrustComboList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1324,7 +1324,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return this.eorEmployeeDao.getEorEmployeeCorporationById(eorEmployeeCorporationId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1335,7 +1335,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return this.eorEmployeeDao.getEorEmployeeCorporationStateListById(eorEmployeeCorporationId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1346,7 +1346,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return this.eorEmployeeDao.getDocumentsList(listType);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1357,7 +1357,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return eorEmployeeDao.getW4StateComboList(eorEmployeeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1372,7 +1372,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			List<EorEmployeeW4StateParamDto> stateParamList = eorEmployeeDao.getW4StateParamsList(state, effectiveDate, eorEmployeeId);
 			return stateParamList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1408,7 +1408,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			return w4StateParamDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1434,7 +1434,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			corporationDto.setEorEmployeeCorporationStateDtoList(states);
 			return corporationDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1458,7 +1458,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			sscn = sscn != null ? sscn + "%" : "%";
 			return eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1469,7 +1469,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return this.eorEmployeeDao.getEorEmployeeHeadTaxOptOutList(eorEmployeeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1505,7 +1505,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			BeanUtils.copyProperties(eorEmployeeHeadTaxOptOut, eorEmployeeHeadTaxOptOutDto);
 			return eorEmployeeHeadTaxOptOutDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1922,7 +1922,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			return eorEmployeeDataDto;
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -2039,7 +2039,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			return null;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -2207,7 +2207,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 //				errorMsg += errorMsg.length()>0 ? " | Hire date should not be before Birth date" : "Hire date should not be before Birth date"; 
 //			}
 //		} catch (java.text.ParseException e) {
-//			e.printStackTrace();
+//			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 //		}
 		
 		//Validation for corp
@@ -2589,7 +2589,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			List<FMSW4StateParamDto> stateParamList = eorEmployeeDao.getFmsW4StateParamsList(state, effectiveDate, eorEmployeeId, userId);
 			return stateParamList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

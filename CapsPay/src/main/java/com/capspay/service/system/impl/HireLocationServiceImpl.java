@@ -44,7 +44,7 @@ public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility i
 			List<HireLocationDto> hireLocationList = hireLocationDao.getAllHireLocationsDetails();
 			return hireLocationList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 
@@ -72,7 +72,7 @@ public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility i
 			BeanUtils.copyProperties(hireLocation, hireLocationDto);
 			return hireLocationDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -93,7 +93,7 @@ public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			return hireLocationComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -107,7 +107,7 @@ public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility i
 			hireLocationComboDtoList = hireLocationDao.getHireLocationComboListForTimecard(clientId, projectId, locationId, unionId);
 			return hireLocationComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

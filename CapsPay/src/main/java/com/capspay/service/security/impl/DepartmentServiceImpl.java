@@ -38,7 +38,7 @@ public class DepartmentServiceImpl extends ConcurrencyControllServiceUtility imp
 		try {
 			return departmentDao.getDepartmentList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -76,7 +76,7 @@ public class DepartmentServiceImpl extends ConcurrencyControllServiceUtility imp
 			BeanUtils.copyProperties(department, departmentDto);
 			return departmentDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -87,7 +87,7 @@ public class DepartmentServiceImpl extends ConcurrencyControllServiceUtility imp
 		try {
 			return departmentDao.getUserNameList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -98,7 +98,7 @@ public class DepartmentServiceImpl extends ConcurrencyControllServiceUtility imp
 		try {
 			return departmentDao.getSupervisorList(securityUserId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -109,7 +109,7 @@ public class DepartmentServiceImpl extends ConcurrencyControllServiceUtility imp
 		try {
 			return departmentDao.getTitleList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

@@ -165,7 +165,7 @@ public class LoginServiceImpl implements LoginService {
         return usersdataList;
 		}
 		catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -250,7 +250,7 @@ public class LoginServiceImpl implements LoginService {
 		try {
 			return loginDao.getSystemSecurityQuestionList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -269,7 +269,7 @@ public class LoginServiceImpl implements LoginService {
 				return userSecurityQuestionList.get(ran.nextInt(3));
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return null;

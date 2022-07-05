@@ -35,7 +35,7 @@ public class ReportGroupDetailServiceImpl extends ConcurrencyControllServiceUtil
 			resultList = reportGroupDetailDao.getReportComboList();
             return resultList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -47,7 +47,7 @@ public class ReportGroupDetailServiceImpl extends ConcurrencyControllServiceUtil
 			List<ReportGroupDetailDto> reportGroupDetailList = reportGroupDetailDao.getReportGroupDetailList(reportGroupId);
 			return reportGroupDetailList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -78,7 +78,7 @@ public class ReportGroupDetailServiceImpl extends ConcurrencyControllServiceUtil
 			BeanUtils.copyProperties(reportGroupDetail, reportGroupDetailDto);
 			return reportGroupDetailDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

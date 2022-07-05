@@ -3,9 +3,10 @@ package com.capspay.utils;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 public class PasswordEncryptionService {
-
+	private static final Logger logger = LoggerFactory.getLogger(PasswordEncryptionService.class);
 	// Encrypt password using salt.
 	public static String getSHA512SecurePassword(String passwordToHash, String salt) throws NoSuchAlgorithmException {
 		String generatedPassword = null;
@@ -20,7 +21,7 @@ public class PasswordEncryptionService {
 			}
 			generatedPassword = sb.toString();
 		} catch (NoSuchAlgorithmException e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return generatedPassword;

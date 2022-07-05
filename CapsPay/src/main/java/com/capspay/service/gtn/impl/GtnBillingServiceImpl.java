@@ -472,7 +472,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				}
 			}
 		} catch (BeansException e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return false;
 		}
 		logger.info("processFeeOnGross - Completed");

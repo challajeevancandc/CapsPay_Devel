@@ -39,7 +39,7 @@ public class ProjectAccruedServiceImpl implements ProjectAccruedService {
 			projectAccruedDtoList = projectAccruedDao.getProjectProjectAccruedList(projectId, startOfWeekFrom, startOfWeekTo, fringeTypeId, showPendingBatches, filter, sortParam, sortDirection, pageOffset, pageLimit);
 			return projectAccruedDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}	
 	}

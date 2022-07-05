@@ -706,7 +706,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 					"Employee - " + employeeName + " SSN " + ssn + " - System Generated 1-Time Offsetting Deduction for previously Cashed amount for Invoice Group " + invoiceGroupId);
 			return true;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
 					"Employee - " + employeeName + " SSN " + ssn + " - Exception in insertOffsettingDeductions for Invoice Group " + invoiceGroupId);
 		}
@@ -782,7 +782,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			return true;
 		
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
 					"Employee - " + employeeName + " SSN " + ssn + " - Exception in insertRecoupAndOffsettingDeductions for Invoice Group " + invoiceGroupId);
 		}
@@ -843,7 +843,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 				deductionService.saveOrUpdateBillingDeduction(billingDeduction);
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
 					"Employee - " + employeeName + " SSN " + ssn + " - Exception in updatePaySheetZeroNetDeduction for Invoice Group " + invoiceGroupId);
 		}

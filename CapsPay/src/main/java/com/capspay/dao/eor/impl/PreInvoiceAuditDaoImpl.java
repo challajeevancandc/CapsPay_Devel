@@ -170,7 +170,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			
 			returnCode = Integer.parseInt(params.get("returnCode").toString());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
 			returnCode = -1;
 		}
@@ -227,7 +227,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			}
 			
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
 		}
 		return postGtnDto;
@@ -268,7 +268,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			}
 			
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
 		}
 		return postGtnDto;

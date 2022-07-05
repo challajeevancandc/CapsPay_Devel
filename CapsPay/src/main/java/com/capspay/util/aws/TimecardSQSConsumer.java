@@ -3,7 +3,8 @@
  */
 package com.capspay.util.aws;
 
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.util.concurrent.Executors;
 
 import javax.jms.Connection;
@@ -18,6 +19,7 @@ import com.capspay.queue.rabbit.ConsumerProcessService;
  *	
  */	
 public class TimecardSQSConsumer {	
+	private static final Logger logger = LoggerFactory.getLogger(TimecardSQSConsumer.class);
 	private Connection connection;
 	private String queueName;
 	private ConsumerProcessService consumerProcessService;
@@ -40,7 +42,7 @@ public class TimecardSQSConsumer {
 						connection.close();
 					} catch (JMSException e) {
 						// TODO Auto-generated catch block
-						e.printStackTrace();
+						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					}
 		        }
 		    });

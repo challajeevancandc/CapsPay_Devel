@@ -104,7 +104,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 			ResponseList<List<EorEmployeeSearchDto>> responseEorEmployeeList = new ResponseList<List<EorEmployeeSearchDto>>(employeeSearchList, totalRecords, null);
 			return responseEorEmployeeList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return new ResponseList<List<EorEmployeeSearchDto>>(null, 0, null);
 		}
 	}

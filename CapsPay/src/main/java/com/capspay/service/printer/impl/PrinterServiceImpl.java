@@ -117,14 +117,14 @@ public class PrinterServiceImpl implements PrinterService {
 			} catch (PrintException e) {
 				printJob.setErrorMessage(e.toString());
 				printJob.setPrintStatus(PrintStatus.ERRORED);
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 			
 			logger.debug("printerName " + printerName);
 		} catch (Exception e) {
 			printJob.setErrorMessage(e.toString());
 			printJob.setPrintStatus(PrintStatus.ERRORED);
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		} finally {
 			//if (printJob.getPrintType().equals(PrintType.CHECK))
 				//FileUtils.deleteQuietly(file);

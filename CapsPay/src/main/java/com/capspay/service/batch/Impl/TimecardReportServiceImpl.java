@@ -105,13 +105,13 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			JasperFillManager.fillReportToFile(reportFileName, destinationFile, parameters, connection);
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		} finally {
 			if (connection != null) {
 				try {
 					connection.close();
 				} catch (SQLException e) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
 		}
@@ -160,13 +160,13 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			JasperFillManager.fillReportToFile(reportFileName, destinationFile, params, connection);
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		} finally {
 			if (connection != null) {
 				try {
 					connection.close();
 				} catch (SQLException e) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
 		}
@@ -241,13 +241,13 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			jasperPrint = JasperFillManager.fillReport(reportFileName, parameters, connection);
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		} finally {
 			if (connection != null) {
 				try {
 					connection.close();
 				} catch (SQLException e) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
 		}
@@ -264,14 +264,14 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			logger.info("Exported jasper report to Pdf");
 			return pdfasbytes;
 		} catch (JRException e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return e.getMessage().getBytes();
 		} finally {
 			if (ouputStream != null) {
 				try {
 					ouputStream.close();
 				} catch (IOException ex) {
-					ex.printStackTrace();
+					logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 				}
 			}
 		}

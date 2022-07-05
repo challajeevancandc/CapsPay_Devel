@@ -46,7 +46,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		try {
 			countryList =  this.entityManager.createNamedQuery(Country.GET_COUNTRY_LIST).getResultList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return countryList;
@@ -64,7 +64,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		try {
 			stateList = sessionTemplate.selectList("employeeTypeComboSqlMap.getStateList", isEorGarnishment);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return stateList;
@@ -81,7 +81,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		try {
 			deductionClassComboList = this.entityManager.createNamedQuery(DeductionClass.GET_DEDUCTION_CLASS_COMBO_LIST).getResultList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return deductionClassComboList;

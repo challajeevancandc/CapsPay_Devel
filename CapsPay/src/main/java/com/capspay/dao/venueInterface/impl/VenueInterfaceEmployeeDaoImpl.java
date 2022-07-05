@@ -16,11 +16,12 @@ import com.capspay.dao.venueInterface.VenueInterfaceEmployeeDao;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceEmployeeDto;
 import com.capspay.utils.VenueInterfaceStatusEnum;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 @Repository
 public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao {
 
-	
+	private static final Logger logger = LoggerFactory.getLogger(VenueInterfaceEmployeeDaoImpl.class);
 	@PersistenceContext
 	private EntityManager entityManager;
 	
@@ -33,7 +34,7 @@ public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao 
 		venueInterfaceEmployeeDto = sessionTemplate.selectList("venueInterfaceEmployeeSqlMap.getVenueInterfaceEmployeeById", interfaceBatchId);
 		}
 		catch(Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return venueInterfaceEmployeeDto;

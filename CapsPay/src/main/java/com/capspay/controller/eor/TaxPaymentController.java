@@ -50,7 +50,7 @@ public class TaxPaymentController extends ErrorHandlingController {
 			results =  taxPaymentService.getTaxPaymentList(eorId, state, taxYear, taxQuarter);
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return results;
@@ -70,7 +70,7 @@ public class TaxPaymentController extends ErrorHandlingController {
 			logger.info("TaxPaymentController -> saveOrUpdateTaxPayment");
 			savedTaxPaymentList = taxPaymentService.saveOrUpdateTaxPayment(taxPaymentList);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return savedTaxPaymentList;

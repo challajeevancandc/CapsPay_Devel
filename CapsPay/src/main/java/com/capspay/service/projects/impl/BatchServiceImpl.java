@@ -46,7 +46,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			List<BatchHeaderComboDto> batchDefaultsComboDtoList = batchDao.getBatchHeaderComboList(projectId, batchStatus, batchType, isClientUser, userId);
 			return batchDefaultsComboDtoList;
 		} catch(Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -58,7 +58,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			List<BatchHeaderComboDto> batchDefaultsComboDtoList = batchDao.getBatchHeaderComboByBatchNumber(batchId, eorId, clientId);
 			return batchDefaultsComboDtoList;
 		} catch(Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -69,7 +69,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		try {
 			return batchDao.getCurrentBatchDetailByBatchId(batchId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -84,7 +84,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			List<BatchDto> batchDtoList = batchDao.getBatchList(clientId, projectId, batchStatus, clientUser);
 			return batchDtoList;
 		} catch(Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -96,7 +96,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			List<BatchDefaultDto> batchDefaultDtoList = batchDao.getBatchDefaultList(batchId);
 			return batchDefaultDtoList;
 		} catch(Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -230,7 +230,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						try {
 							comboDesc = comboDesc + " - " + batchDto.getWorkStartDate() + " - " + leftStr(batchDto.getBatchDescription(), 10);
 						} catch (Exception e) {
-							e.printStackTrace();
+							logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 						}
 						batchDto.setComboDesc(comboDesc);
 					}
@@ -300,7 +300,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 			return batchDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -312,7 +312,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			List<BatchComboDto> batchComboDtoList = batchDao.getBatchComboList(batchId, isOpenDiffProject);
 			return batchComboDtoList;
 		} catch(Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -326,7 +326,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				try {
 					tempStr = s.substring(0, n);
 				} catch (Exception e) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
 		} 
@@ -340,7 +340,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			List<PayrollSourceDto> payrollSourceDtoList = batchDao.getPayrollSourceComboList();
 			return payrollSourceDtoList;
 		} catch(Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

@@ -203,7 +203,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			reportComboList = this.submitReportDao.getSubmitReportComboList();
 			return reportComboList;
 		} catch (BeansException e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -215,7 +215,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			reportParamDtoList = this.submitReportDao.getSubmitReportParams(reportCode);
 		} catch (BeansException e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return reportParamDtoList;
@@ -228,7 +228,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			paramsComboDtoList = this.submitReportDao.populateReportParamCombo(sourceTable, sourceDisplayValue, sourceReportValue, reportCode, filter, searchValue, parameterId, eorId);
 		} catch (BeansException e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return paramsComboDtoList;
@@ -241,7 +241,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			return reportDto;
 		} catch (BeansException e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -277,7 +277,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		} catch (Exception ex) {
 			logger.info(ex.getLocalizedMessage());
-			ex.printStackTrace();
+			logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 		}
 
 		return reports;
@@ -379,7 +379,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			} catch (Exception e) {
 				logger.error(e.getLocalizedMessage(), e);
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				results.put("ERROR", "An Error occurred while creating the directory '" + baseDir.getPath() + "' could not be created!" + "<br/><br/>" + e.toString());
 				return results;
 			}
@@ -431,7 +431,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 				} catch (Exception e) {
 					logger.error(e.getLocalizedMessage(), e);
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					results.put("ERROR", "An Error occurred while creating the directory '" + baseDir.getPath() + "' could not be created!" + "<br/><br/>" + e.toString());
 					return results;
 				}
@@ -526,7 +526,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			} catch (Exception e) {
 				logger.error(e.getLocalizedMessage(), e);
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				results.put("ERROR", "An Error occurred while creating the directory '" + baseDir.getPath() + "' could not be created!" + "<br/><br/>" + e.toString());
 				return results;
 			}
@@ -572,7 +572,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 				} catch (Exception e) {
 					logger.error(e.getLocalizedMessage(), e);
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					results.put("ERROR", "An Error occurred while creating the directory '" + baseDir.getPath() + "' could not be created!" + "<br/><br/>" + e.toString());
 					return results;
 				}
@@ -875,7 +875,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			logger.error(e.getMessage());
 			logger.error(ExceptionUtils.getStackTrace(e));
 			buildStartEvent.setEndTime();
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			ReportEvent reportError = new ReportEvent("'" + reportName + "' BUILD ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
 			if (auditRow != null && auditRow.getReportAuditId() != null) {
@@ -884,7 +884,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			logger.error(e.toString(), e);
 			results.put("ERROR", e.getMessage());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
 			logger.error(ExceptionUtils.getStackTrace(e));
 			buildStartEvent.setEndTime();
@@ -903,7 +903,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} catch (Exception e) {
 				logger.error(e.getMessage());
 				logger.error(ExceptionUtils.getStackTrace(e));
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 			IOUtils.closeQuietly(inputStream);
 			if (logger.isDebugEnabled()) {
@@ -1151,7 +1151,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						try {
 							parameterFieldController.setCurrentValue("", pName, " ");
 						} catch (Exception exc) {
-							ex.printStackTrace();
+							logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 						}
 							
 					}
@@ -1227,7 +1227,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			logger.error(e.getMessage());
 			logger.error(ExceptionUtils.getStackTrace(e));
 			buildStartEvent.setEndTime();
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			ReportEvent reportError = new ReportEvent("'" + reportName + "' BUILD ERROR", new DateTime(),
 					new DateTime());
 			reportEvents.add(reportError);
@@ -1237,7 +1237,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			logger.error(e.toString(), e);
 			results.put("ERROR", e.getMessage());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
 			logger.error(ExceptionUtils.getStackTrace(e));
 			buildStartEvent.setEndTime();
@@ -1257,7 +1257,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} catch (Exception e) {
 				logger.error(e.getMessage());
 				logger.error(ExceptionUtils.getStackTrace(e));
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 			IOUtils.closeQuietly(inputStream);
 			IOUtils.closeQuietly(fos);
@@ -1482,7 +1482,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 				}
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 			fileWrite.setEndTime();
 			buildStart.setEndTime();
@@ -1503,7 +1503,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		  catch (Exception e) {
 			buildStart.setEndTime();
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			ReportEvent reportError = new ReportEvent("'" + rptName + "' BUILD ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
 			String msg = e.getMessage() == null ? "Error caused by " + e.toString() : e.getMessage();
@@ -1513,14 +1513,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				try {
 					cs.close();
 				} catch (Exception e) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
 			if (con != null) {
 				try {
 					con.close();
 				} catch (Exception e) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
 			IOUtils.closeQuietly(bfw);
@@ -1596,7 +1596,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.debug(e.toString(), e);
 			ReportEvent reportError = new ReportEvent("'" + inputFilename + "' CLIENT OUTPUT ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
@@ -1604,7 +1604,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
 			} catch (Exception ex) {
 				logger.error(ex.toString(), ex);
-				ex.printStackTrace();
+				logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 			}
 		} finally {
 			if (logger.isDebugEnabled()) {
@@ -1678,7 +1678,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.debug(e.toString(), e);
 			ReportEvent reportError = new ReportEvent("'" + inputFilename + "' CLIENT OUTPUT ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
@@ -1686,7 +1686,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
 			} catch (Exception ex) {
 				logger.error(ex.toString(), ex);
-				ex.printStackTrace();
+				logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 			}
 		} finally {
 			if (logger.isDebugEnabled()) {
@@ -1808,7 +1808,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
 			} catch (Exception ex) {
 				logger.error(ex.toString(), ex);
-				ex.printStackTrace();
+				logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 			}
 		} finally {
 			if (logger.isDebugEnabled()) {
@@ -2052,7 +2052,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										}
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
-										e.printStackTrace();
+										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										logger.info(e.getLocalizedMessage());
 										continue;
 									}
@@ -2076,7 +2076,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										preInvoiceAudit.setBatchEntryRpName(rpName);
 									}
 								} catch (Exception e) {
-									e.printStackTrace();
+									logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 									logger.info(e.getLocalizedMessage());
 									continue;
 								}
@@ -2099,7 +2099,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 												fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated, false);
 												finalReports.put(reportOrder + fileName, invoiceGroupReport);
 											} catch (Exception e) {
-												e.printStackTrace();
+												logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 												logger.info(e.getLocalizedMessage());
 												continue;
 											}
@@ -2131,7 +2131,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
-										e.printStackTrace();
+										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										logger.info(e.getLocalizedMessage());
 										continue;
 									}
@@ -2247,7 +2247,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								}
 							}
 						} catch (Exception e) {
-							e.printStackTrace();
+							logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 						}
 					}
 				}
@@ -2414,7 +2414,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 										}
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
-										e.printStackTrace();
+										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										logger.info(e.getLocalizedMessage());
 										continue;
 									}
@@ -2440,7 +2440,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 												fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated, false);
 												finalReports.put(reportOrder + fileName, invoiceGroupReport);
 											} catch (Exception e) {
-												e.printStackTrace();
+												logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 												logger.info(e.getLocalizedMessage());
 												continue;
 											}
@@ -2472,7 +2472,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
-										e.printStackTrace();
+										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										logger.info(e.getLocalizedMessage());
 										continue;
 									}
@@ -2710,7 +2710,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 				String msg = e.toString() + " during JasperFillManager.fillReportToFile() for report " + report.getReportName() + " in idReportGroup " + report.getReportGroupId();
 				logger.error("************************* JASPER FILL MANAGER ERROR !!! ****************************");
 				logger.error(msg);
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw new RuntimeException(msg);
 			}
 
@@ -2764,7 +2764,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			} catch (Exception e) {
 				logger.error(e.getMessage());
 				logger.error(ExceptionUtils.getStackTrace(e));
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 
 			buildStart.setEndTime();
@@ -2920,13 +2920,13 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 				outputPdf.setEndTime();
 
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Exception in class "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			} finally {
 				IOUtils.closeQuietly(fos);
 			}
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 
 		return uniqFilename + ".pdf";
@@ -2950,7 +2950,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 				outputStream.close();
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
 		}
 		return pointZeroFile;
@@ -3031,10 +3031,10 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			return copy;
 		} catch (InstantiationException e) {
 			logger.error(e.getLocalizedMessage(), e);
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		} catch (IllegalAccessException e) {
 			logger.error(e.getLocalizedMessage(), e);
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		return null;
 	}
@@ -3278,7 +3278,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 						}
 						
 					} catch (IOException e) {
-						e.printStackTrace();
+						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					}
 				}
 		}
@@ -3525,7 +3525,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			}
 		  catch (Exception e) {
 			buildStart.setEndTime();
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			ReportEvent reportError = new ReportEvent("'" + rptName + "' BUILD ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
 			String msg = e.getMessage() == null ? "Error caused by " + e.toString() : e.getMessage();
@@ -3535,14 +3535,14 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 				try {
 					cs.close();
 				} catch (Exception e) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
 			if (con != null) {
 				try {
 					con.close();
 				} catch (Exception e) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
 		}
@@ -3637,7 +3637,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 				}
 				files.add(resultFile.getName());
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				logger.error("Error while generating/fetching file");
 			}			
 		}

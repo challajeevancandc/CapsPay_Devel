@@ -40,7 +40,7 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 			}*/
 			return clientBillingSuiDao.getClientBillingSuiList(eorId, clientId, year);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -71,7 +71,7 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 			BeanUtils.copyProperties(clientBillingSui, clientBillingSuiDto);
 			return clientBillingSuiDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -82,7 +82,7 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 		try {
 			return clientBillingSuiDao.getClientBillingSuiYearComboList(eorId, filterParam);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

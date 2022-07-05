@@ -41,7 +41,7 @@ public class TrackingKeySetServiceImpl extends ConcurrencyControllServiceUtility
 			List<TrackingKeySetDto> trackingKeySetList = trackingKeySetDao.getTrackingKeySetList();
 			return trackingKeySetList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -98,7 +98,7 @@ public class TrackingKeySetServiceImpl extends ConcurrencyControllServiceUtility
 			BeanUtils.copyProperties(trackingKeySet, trackingKeySetDto);
 			return trackingKeySetDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -111,7 +111,7 @@ public class TrackingKeySetServiceImpl extends ConcurrencyControllServiceUtility
 			List<TrackingKeySetDto> trackingKeySetList = trackingKeySetDao.getCurrentTrackingKeySetDetailByTrackingKeySetId(trackingKeySetId);
 			return trackingKeySetList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -124,7 +124,7 @@ public class TrackingKeySetServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			trackingKeySetComboList = trackingKeySetDao.getTrackingKeySetComboList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return trackingKeySetComboList;

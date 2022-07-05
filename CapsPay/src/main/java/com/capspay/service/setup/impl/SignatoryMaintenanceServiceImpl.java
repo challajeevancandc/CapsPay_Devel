@@ -36,7 +36,7 @@ public class SignatoryMaintenanceServiceImpl extends ConcurrencyControllServiceU
 			List<SignatoryMaintenanceDto> signatoryMaintenanceDtoList =  signatoryMaintenanceDao.getSignatoryMaintenanceList(eorId);
 			return signatoryMaintenanceDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -65,7 +65,7 @@ public class SignatoryMaintenanceServiceImpl extends ConcurrencyControllServiceU
 			BeanUtils.copyProperties(signatoryMaintenance,signatoryMaintenanceDto);
 			return signatoryMaintenanceDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

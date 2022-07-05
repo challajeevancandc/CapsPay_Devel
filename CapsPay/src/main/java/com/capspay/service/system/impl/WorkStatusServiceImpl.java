@@ -43,7 +43,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 		try {
 			return workStatusDao.getWorkStatusList(contractType, unionLocalId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -77,7 +77,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 			BeanUtils.copyProperties(workStatus, workStatusDto);
 			return workStatusDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -90,7 +90,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 		try {
 			workStatusComboDtoDistinctList = workStatusDao.getWorkStatusComboListByDistinctStatus(filterParam);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return workStatusComboDtoDistinctList;
@@ -104,7 +104,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 		try {
 			workStatusComboDtoList = workStatusDao.getWorkStatusComboListForDayType();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return workStatusComboDtoList;
@@ -154,7 +154,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 			workStatusComboDtoList.add(new WorkStatusComboDto("SOH", "SOH - Spread of Hours"));
 			
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return workStatusComboDtoList;
@@ -170,7 +170,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 			return this.workStatusDao.getWorkStatusComboListByStatus(contractType, workStatus);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -185,7 +185,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 			return this.workStatusDao.getWorkStatusComboListByUnionId(contractType, unionId, isInternalUser);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

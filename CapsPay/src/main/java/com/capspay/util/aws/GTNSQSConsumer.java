@@ -31,10 +31,11 @@ import com.sun.xml.internal.bind.annotation.OverrideAnnotationOf;*/
  *	
  */	
 
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 public class GTNSQSConsumer {
 	
-	
+	private static final Logger logger = LoggerFactory.getLogger(GTNSQSConsumer.class);
 	private Connection connection;
 	private String queueName;
 	private ConsumerProcessService consumerProcessService;
@@ -82,7 +83,7 @@ public class GTNSQSConsumer {
 						connection.close();
 					} catch (JMSException e) {
 						// TODO Auto-generated catch block
-						e.printStackTrace();
+						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					}
 		        }
 		    });

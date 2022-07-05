@@ -22,10 +22,12 @@ import org.w3c.dom.Element;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.service.reports.SagEcFileService;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 @Service(value = "sagEcFileService")
 @Transactional
 public class SagEcFileServiceImpl implements SagEcFileService {
-	
+	private static final Logger logger = LoggerFactory.getLogger(SagEcFileServiceImpl.class);
 	@Autowired
 	SubmitReportDao submitReportDao;
 
@@ -390,7 +392,7 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 			System.out.println("File saved Successfully!");
 			
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 	}
 

@@ -82,7 +82,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			List<PreInvoiceAuditDto> invoiceList = invoiceDao.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, showAutoMode, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit, isFMSRequest);
 			return invoiceList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -134,7 +134,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			
 			result = invoiceDao.unFinalizeInvoice(executiveInvoiceGrp, nonExecutiveInvoiceGrp, unfinalizeInvoiceList.get(0).getUserId());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return result;
@@ -146,7 +146,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		try {
 			result = invoiceDao.updateInvoiceGroupOnHold(invoiceGroups, isOnHold);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		return result;
 	}
@@ -157,7 +157,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		try {
 			return invoiceDao.updateAchDebit(invoiceGroupId, status);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -168,7 +168,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		try {
 			return invoiceDao.achDebitApprove(invoiceGroupId, updateUser);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		
@@ -180,7 +180,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		try {
 			return invoiceDao.remapFringes(invoiceGroupId, updateUser);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -192,7 +192,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		try {
 			result = invoiceDao.checkACHDebitToConfirmOrNot(invoiceGroups);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return result;
@@ -266,7 +266,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			}
 			return 1;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -334,7 +334,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			}
 			return "Success";
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -346,7 +346,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		try {
 			result = invoiceDao.checkInvoiceGroupPreGtnErrorMessage(invoiceGroupId, eorId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return result;

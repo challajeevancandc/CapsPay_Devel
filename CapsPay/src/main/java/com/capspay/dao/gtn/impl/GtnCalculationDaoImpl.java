@@ -739,7 +739,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 			sessionTemplate.selectOne("gtnCalculationSqlMap.processPensionAdjustments", params);
 			result = "Processed";
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 			/*result = "Errored";*/
 		}

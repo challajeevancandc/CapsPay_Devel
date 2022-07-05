@@ -76,7 +76,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			
 					return projectEmployeeList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -88,7 +88,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			List<ProjectEmployeeDto> projectEmployeeSearchByLookUp = projectEmployeeDao.getProjectEmployeeSearchByLookUp(projectId, clientEmployeeId);
 			return projectEmployeeSearchByLookUp;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -100,7 +100,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			List<ProjectEmployeeExpenseDto> projectEmployeeExpenseList = projectEmployeeDao.getProjectEmployeeExpenseList(projectEmployeeId, contractUnionScheduleOccupationId);
 			return projectEmployeeExpenseList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -134,7 +134,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			BeanUtils.copyProperties(projectEmployeeExpense, projectEmployeeExpenseDto);
 			return projectEmployeeExpenseDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -146,7 +146,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			List<ProjectEmployeeOccupationDto> projectEmployeeOccupationList = projectEmployeeDao.getProjectEmployeeOccupationList(projectEmployeeId);
 			return projectEmployeeOccupationList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -460,7 +460,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			return projectEmployeeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -601,7 +601,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 	}
 
@@ -674,7 +674,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 		try {
 			return projectEmployeeDao.getExpenseOccupationComboList(projectEmployeeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

@@ -35,7 +35,7 @@ public class ProductionFeeAssignmentDaoImpl implements ProductionFeeAssignmentDa
 		try {
 			productionFeeAssignmentList = sessionTemplate.selectList("productionFeeAssignmentSqlMap.getProductionFeeAssignmentList", contractId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return productionFeeAssignmentList;
@@ -50,7 +50,7 @@ public class ProductionFeeAssignmentDaoImpl implements ProductionFeeAssignmentDa
 		try {
 			productionFeeAssignment = entityManager.merge(productionFeeAssignment);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return productionFeeAssignment;

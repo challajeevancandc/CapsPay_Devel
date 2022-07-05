@@ -82,7 +82,7 @@ public class AutomatePositivePayService {
 			}
 		} catch (Exception e) {
 			logger.error("Error occurred processPositivePayDataAutomation");
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 
 	}

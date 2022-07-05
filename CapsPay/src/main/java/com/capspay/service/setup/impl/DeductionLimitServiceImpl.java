@@ -31,7 +31,7 @@ public class DeductionLimitServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			return deductionLimitDao.getDeductionLimitList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -62,7 +62,7 @@ public class DeductionLimitServiceImpl extends ConcurrencyControllServiceUtility
 			BeanUtils.copyProperties(deductionLimit, deductionLimitDto);
 			return deductionLimitDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

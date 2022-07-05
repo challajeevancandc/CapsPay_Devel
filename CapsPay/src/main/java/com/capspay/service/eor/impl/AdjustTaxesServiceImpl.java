@@ -65,7 +65,7 @@ public class AdjustTaxesServiceImpl  extends ConcurrencyControllServiceUtility i
 			eorTaxEmployeeList = this.adjustTaxesDao.getAdjustEorEmployeeList(invoiceGroupId);
 			return eorTaxEmployeeList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -78,7 +78,7 @@ public class AdjustTaxesServiceImpl  extends ConcurrencyControllServiceUtility i
 			eorTaxResultList = this.adjustTaxesDao.getAdjustEorTaxList(invoiceGroupId, eorEmployeeId);
 			return eorTaxResultList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -204,7 +204,7 @@ public class AdjustTaxesServiceImpl  extends ConcurrencyControllServiceUtility i
 				checkForPayments(invoiceGroupId, paySheet.getEorEmployeeId().intValue(), paySheetId, paySheet.getCheckNumber(), 0, paySheet.getNetAmount(), updateUser);
 				
 			} catch (BeansException e) {
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;
 			}
 		}

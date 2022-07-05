@@ -39,7 +39,7 @@ public class AccruedFringeServiceImpl implements AccruedFringeService {
 			accruedFringeDtoList = accruedFringeDao.getAccruedFringeList(eorId, clientId, showAllClients, fringeTypeId, showPendingBatches, filter, sortColumn, sortDirection, pageOffset, pageLimit);
 			return accruedFringeDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}		
 	}

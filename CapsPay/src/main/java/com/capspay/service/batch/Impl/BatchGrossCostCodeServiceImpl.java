@@ -34,7 +34,7 @@ public class BatchGrossCostCodeServiceImpl extends ConcurrencyControllServiceUti
 			batchGrossCostCodeDtoList = batchGrossCostCodeDao.getBatchGrossCostCodeList(batchId);
 			return batchGrossCostCodeDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -76,7 +76,7 @@ public class BatchGrossCostCodeServiceImpl extends ConcurrencyControllServiceUti
 			BeanUtils.copyProperties(batchGrossCostCode, batchGrossCostCodeDto);
 			return batchGrossCostCodeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
