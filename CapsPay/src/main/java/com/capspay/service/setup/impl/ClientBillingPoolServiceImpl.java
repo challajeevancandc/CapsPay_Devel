@@ -79,7 +79,7 @@ public class ClientBillingPoolServiceImpl extends
 	    }
 	    return clientBillingPoolDto;
 	} catch (BeansException e) {
-	    e.printStackTrace();
+	    logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 	    throw e;
 	}
 
@@ -93,7 +93,7 @@ public class ClientBillingPoolServiceImpl extends
 	    clientBillingPoolComboList = this.clientBillingPoolDao.getClientBillingPoolComboList(eorId);
 	} catch (Exception e) {
 	    logger.error(e.getMessage());
-	    e.printStackTrace();
+	    logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 	    throw e;
 	}
 	return clientBillingPoolComboList;
@@ -106,7 +106,7 @@ public class ClientBillingPoolServiceImpl extends
 	    return clientBillingPoolDao.getSubscribedClientList(clientBillingPoolId, eorId);
 	} catch (Exception e) {
 	    logger.error(e.getMessage());
-	    e.printStackTrace();
+	    logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 	    throw e;
 	}
     }
@@ -118,7 +118,7 @@ public class ClientBillingPoolServiceImpl extends
 	    return clientBillingPoolDao.getUnSubscribedClientList(clientBillingPoolId, eorId);
 	} catch (Exception e) {
 	    logger.error(e.getMessage());
-	    e.printStackTrace();
+	    logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 	    throw e;
 	}
     }

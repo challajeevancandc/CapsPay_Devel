@@ -59,7 +59,7 @@ public class StudioPlusUserService {
 				}
 			return addMemberToOrgResponse;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		return null;
 	}
@@ -94,7 +94,7 @@ public class StudioPlusUserService {
 			return removeMemberToOrgResponse;
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		return null;
 	}

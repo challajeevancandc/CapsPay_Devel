@@ -158,7 +158,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					checkPrintingDtos.add(checkPrintingDto);
 					checkPrintingMaps.put(checkPrintingDto.getInvoiceGroupId(), checkPrintingDto);
 				} catch (Exception e) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					String errorMessage = "InvoiceGroupStatus could not be updated to 'Running'. Please refresh your list and resubmit.";
 					job.setErrorMessage(errorMessage);
 					processedJobs.add(job);
@@ -232,7 +232,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 							job.setInvoiceGroupStatus(GtnConstants.ERRORED);
 						}
 					} catch (Exception e) {
-						e.printStackTrace();
+						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 						logger.error(e.getLocalizedMessage());
 					
 						job.setErrorMessage("Error: " + e.getLocalizedMessage());
@@ -261,7 +261,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					return processedJobs;
 				}
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				logger.error(e.getLocalizedMessage());
 				jobs.get(0).setErrorMessage("Error: " + e.getLocalizedMessage());
 				gtnCalculationService.updateInvoiceGroupStatuses(getInvoiceGroupList(jobs, GtnConstants.PROCESSED));
@@ -286,7 +286,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					}
 				}
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				logger.error(e.getLocalizedMessage());
 				job.setErrorMessage(e.getLocalizedMessage());
 				if(!job.getErrorMessage().contains("Duplicate Check Number")) { 
@@ -458,7 +458,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				job.setErrorMessage(msg);
 			} catch (Exception e) {
 				logger.error(e.toString());
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				job.setErrorMessage(e.toString());
 				throw new RuntimeException(e);
 			} finally {
@@ -474,7 +474,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 							// If isReprintchecks the status needs to be changed back to Processed
 							gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.PROCESSED);
 						} catch (Exception e) {
-							e.printStackTrace();
+							logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 						}
 					}
 
@@ -541,7 +541,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			job.setErrorMessage(msg);
 		} catch (Exception e) {
 			logger.error(e.toString());
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			job.setErrorMessage(e.toString());
 			throw new RuntimeException(e);
 		} finally {
@@ -557,7 +557,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					// If isReprintchecks the status needs to be changed back to Processed
 					gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.PROCESSED);
 				} catch (Exception e) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
 
@@ -619,7 +619,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			job.setErrorMessage(msg);
 		} catch (Exception e) {
 			logger.error(e.toString());
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			job.setErrorMessage(e.toString());
 			throw new RuntimeException(e);
 		} finally {
@@ -686,7 +686,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					connection.close();
 				}
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 			IOUtils.closeQuietly(fileInputStream);
 			FileUtils.deleteQuietly(fillFile);
@@ -772,7 +772,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					submitReportService.generateReports(invoiceData, true);
 					submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
 				} catch (Exception e) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
 			else {

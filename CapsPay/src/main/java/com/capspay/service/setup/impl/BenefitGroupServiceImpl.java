@@ -37,7 +37,7 @@ public class BenefitGroupServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			return benefitGroupDao.getBenefitGroupList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -66,7 +66,7 @@ public class BenefitGroupServiceImpl extends ConcurrencyControllServiceUtility i
 			BeanUtils.copyProperties(benefitGroup, benefitGroupDto);
 			return benefitGroupDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -86,7 +86,7 @@ public class BenefitGroupServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			return benefitGroupComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

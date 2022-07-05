@@ -43,7 +43,7 @@ public class ClientSickTimeAccrualRulesServiceImpl implements ClientSickTimeAccr
 			List<ClientSickTimeAccrualRulesDto> clientSickTimeAccrualRulesList = clientSickTimeAccrualRulesDao.getClientSickTimeAccrualRulesList(clientId);
 			return clientSickTimeAccrualRulesList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -68,7 +68,7 @@ public class ClientSickTimeAccrualRulesServiceImpl implements ClientSickTimeAccr
 			BeanUtils.copyProperties(clientSickTimeAccrualRules, clientSickTimeAccrualRulesDto);
 			return clientSickTimeAccrualRulesDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

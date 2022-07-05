@@ -61,7 +61,7 @@ public class OTLongDayRuleServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			return otLongDayRuleComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 
@@ -72,7 +72,7 @@ public class OTLongDayRuleServiceImpl extends ConcurrencyControllServiceUtility 
 		try {
 			return this.otLongDayRuleDao.getOTLongDayRuleList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -89,7 +89,7 @@ public class OTLongDayRuleServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			return this.otLongDayRuleDao.getOTLongDayRuleDetailList(dbEffectiveDate, otLongDayRuleId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -100,7 +100,7 @@ public class OTLongDayRuleServiceImpl extends ConcurrencyControllServiceUtility 
 		try {
 			return otLongDayRuleDao.getOtLongDayRuleEfectiveDateList(otLongDayRuleId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -142,7 +142,7 @@ public class OTLongDayRuleServiceImpl extends ConcurrencyControllServiceUtility 
 			BeanUtils.copyProperties(otLongDayRule, otLongDayRuleDto);
 			return otLongDayRuleDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

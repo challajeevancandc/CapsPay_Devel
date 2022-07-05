@@ -45,7 +45,7 @@ public class SickTimeAccrualRulesDaoImpl implements SickTimeAccrualRulesDao {
 			Query resultQuery = entityManager.createNamedQuery(SickTimeAccrualRules.GET_SICK_TIME_ACCRUAL_RULES_LIST);
 			sickTimeAccrualRulesList =  resultQuery.getResultList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return sickTimeAccrualRulesList;
@@ -60,7 +60,7 @@ public class SickTimeAccrualRulesDaoImpl implements SickTimeAccrualRulesDao {
 		try {
 			sickTimeAccrualRules = entityManager.merge(sickTimeAccrualRules);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return sickTimeAccrualRules;

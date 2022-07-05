@@ -65,7 +65,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 			}
 			return result;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -122,7 +122,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 			expenseDefinitionDto.setExpenseScaleRateList(expenseScaleRatesDtoList);
 			return expenseDefinitionDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -134,7 +134,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 		try {
 			return expenseDefinitionDao.getExpenseDefinitionComboList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -146,7 +146,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 		try {
 			return expenseDefinitionDao.getExpenseDefinitionComboListForTimecard(isOtherExpenseOnly);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

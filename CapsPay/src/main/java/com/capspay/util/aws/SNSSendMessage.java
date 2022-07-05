@@ -81,7 +81,7 @@ public class SNSSendMessage extends CommonProducer {
 			logger.info("The publish request :" + publishReq);
 			return true;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return false;
 		}
 	}

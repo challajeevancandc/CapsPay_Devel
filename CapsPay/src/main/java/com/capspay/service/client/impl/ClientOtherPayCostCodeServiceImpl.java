@@ -42,7 +42,7 @@ public class ClientOtherPayCostCodeServiceImpl extends ConcurrencyControllServic
 			clientOtherPayCostCodeDto = clientOtherPayCostCodeDao.getClientOtherPayCostCodeList(clientId, contractId);
 			return clientOtherPayCostCodeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -97,7 +97,7 @@ public class ClientOtherPayCostCodeServiceImpl extends ConcurrencyControllServic
 			}*/
 			return clientOtherPayCostCodeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

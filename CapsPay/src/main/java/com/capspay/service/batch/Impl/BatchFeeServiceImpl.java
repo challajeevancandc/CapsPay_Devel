@@ -31,7 +31,7 @@ public class BatchFeeServiceImpl extends ConcurrencyControllServiceUtility imple
 		try {
 			return this.batchFeeDao.getBatchFeeList(batchId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -61,7 +61,7 @@ public class BatchFeeServiceImpl extends ConcurrencyControllServiceUtility imple
 			BeanUtils.copyProperties(batchFee, batchFeeDto);
 			return batchFeeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

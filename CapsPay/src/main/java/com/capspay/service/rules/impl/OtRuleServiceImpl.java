@@ -68,7 +68,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return otRulesComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -91,7 +91,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return otRuleDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -102,7 +102,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 			return otRuleDao.getOtRuleEffectiveDateList(otRuleId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -134,7 +134,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return otRuleHeaderDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -261,7 +261,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 			BeanUtils.copyProperties(otRuleDto, otRule);
 			return otRuleDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

@@ -28,10 +28,11 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.Base64Util;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 @PropertySource("file:///var/capspay/login.properties")
 public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptorAdapter {
-	
+	private static final Logger logger = LoggerFactory.getLogger(AuthenticationTokenProcessingInterceptor.class);
 	@Autowired
 	Environment environment;
 
@@ -223,7 +224,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			}
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			//If Redis services down or any error from Redis it will use below flow
 			status = userService.authorizeUser(userDto.getSecurables(), shortURL, userDto.getSecurityUserId());
 		}

@@ -30,7 +30,7 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 			List<MinimumCallSetupDto> minimumCallSetupList = minimumCallSetupDao.getMinimumCallSetupList(contractId);
 			return minimumCallSetupList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -86,7 +86,7 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 			}*/
 			return minimumCallSetupDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

@@ -31,7 +31,7 @@ public class ProjectContractServiceImpl extends ConcurrencyControllServiceUtilit
 		try {
 			return projectContractDao.getProjectContractList(projectId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -88,7 +88,7 @@ public class ProjectContractServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			return projectContractDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

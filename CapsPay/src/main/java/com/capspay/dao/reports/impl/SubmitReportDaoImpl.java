@@ -59,7 +59,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		return reportParamsList;
 	}
@@ -147,7 +147,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 
@@ -190,7 +190,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 			}
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return report;
@@ -221,7 +221,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 			}
 		} catch (Exception ex) {
 			logger.error(ex.getLocalizedMessage());
-			ex.printStackTrace();
+			logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 			throw ex;
 		}
 		return auditRow;
@@ -234,7 +234,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 			sessionTemplate.update("reportAuditSqlMap.deleteRowById", deleteParams);
 		} catch (Exception ex) {
 			logger.info(ex.getLocalizedMessage());
-			ex.printStackTrace();
+			logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 			throw ex;
 		}
 
@@ -268,7 +268,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		try {
 			automatedReport = sessionTemplate.selectOne("reportSqlMap.getReportGroupAutomationDetailByName", automatedReportName);
 		} catch (Exception e){
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
 			throw e;
 		}

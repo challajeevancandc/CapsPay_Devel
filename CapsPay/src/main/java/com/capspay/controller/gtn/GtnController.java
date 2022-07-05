@@ -313,7 +313,7 @@ public class GtnController  extends ErrorHandlingController {
 					IsFMSFileRefidExist = true;
 				} 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return IsFMSFileRefidExist;
@@ -350,7 +350,7 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			invoiceService.updateFileRefIdByInvoiceGroupID(selectedId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return selectedId;
@@ -463,7 +463,7 @@ public class GtnController  extends ErrorHandlingController {
 						submitReportService.generateReports(invoiceData, true);
 					}
 				} catch (Exception e) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
 			else {
@@ -616,7 +616,7 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			return null;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return null;
 		}
 	}
@@ -790,7 +790,7 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			return fileName;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw new Exception("Error while uploading file");
 		}
 	}
@@ -1017,7 +1017,7 @@ public class GtnController  extends ErrorHandlingController {
 								logger.info("gtnController -> Resume Request after 5 minutes ");
 							}
 						} catch (Exception e) {
-							e.printStackTrace();
+							logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 						}*/
 						submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
 						invGroupIds.clear();

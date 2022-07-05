@@ -63,7 +63,7 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 			StringBuilder filterParams = getFilterParams(filter);
 			return costGroupDao.getCostGroupList(eorId, page, startIndex, pageSize, sortParams.toString(), filterParams.toString());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -75,7 +75,7 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 			StringBuilder filterParams = getFilterParams(filter);
 			return costGroupDao.getTotalCostGroup(eorId, filterParams.toString());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -136,7 +136,7 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 			BeanUtils.copyProperties(costGroup, costGroupDto);
 			return costGroupDto;
 		} catch (BeansException e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -156,7 +156,7 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 			List<CostGroupComboDto> costGroupComboDtoList = this.costGroupDao.getCostGroupComboList(eorId, costGroup, costGroupId);
 			return costGroupComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

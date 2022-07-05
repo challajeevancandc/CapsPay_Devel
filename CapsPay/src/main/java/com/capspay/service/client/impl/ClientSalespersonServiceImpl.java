@@ -31,7 +31,7 @@ public class ClientSalespersonServiceImpl extends ConcurrencyControllServiceUtil
 		try {
 			return clientSalespersonDao.getClientSalespersonList(clientId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -66,7 +66,7 @@ public class ClientSalespersonServiceImpl extends ConcurrencyControllServiceUtil
 			}*/
 			return clientSalespersonDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

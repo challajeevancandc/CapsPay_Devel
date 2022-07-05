@@ -39,7 +39,7 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 			List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationComboListByScheduleId(contractUnionScheduleId);
 			return contractUnionScheduleOccupationComboList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -51,7 +51,7 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 			List<TimecardOccupationComboDto> occupationComboList = contractUnionScheduleOccupationDao.getOccupationComboListForTimecard(clientId,  projectId,  unionId,  locationId,  contractType,  isHRCSchedules);
 			return occupationComboList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -63,7 +63,7 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 			List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationList(contractUnionScheduleId, isActive);
 			return contractUnionScheduleOccupationList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -112,7 +112,7 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 			}
 			return contractUnionScheduleOccupationDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -125,7 +125,7 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 			contractUnionScheduleOccupationListByColumns = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationListByColumns(occupationCode, occupationType);
 			return contractUnionScheduleOccupationListByColumns;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

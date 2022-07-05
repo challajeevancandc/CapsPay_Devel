@@ -140,7 +140,7 @@ public class AutomateCheckStubService {
 								jprintFile.delete();
 							}
 						} catch (Exception e) {
-							e.printStackTrace();
+							logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 							if (e.getMessage() != null && !e.getMessage().isEmpty()) {
 								errorMessagesList.append(e.getMessage()).append(" \n");
 								ScheduleErrorLog fmsErrorLog = new ScheduleErrorLog();
@@ -172,7 +172,7 @@ public class AutomateCheckStubService {
 				return null;
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 			Date date = new Date();
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
@@ -249,7 +249,7 @@ public class AutomateCheckStubService {
 			}
 			//}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		return null;
 	}

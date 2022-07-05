@@ -34,7 +34,7 @@ public class BatchOtherPayCostCodeServiceImpl extends ConcurrencyControllService
 			batchOtherPayCostCodeDtoList = batchOtherPayCostCodeDao.getBatchOtherPayCostCodeList(batchId, contractId);
 			return batchOtherPayCostCodeDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -79,7 +79,7 @@ public class BatchOtherPayCostCodeServiceImpl extends ConcurrencyControllService
 			BeanUtils.copyProperties(batchOtherPayCostCode, batchOtherPayCostCodeDto);
 			return batchOtherPayCostCodeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

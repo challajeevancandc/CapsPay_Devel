@@ -85,7 +85,7 @@ public class ReportUtil {
 			try {
 				date = simpleDateFormat.parse(value);
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 			return date;
 		}
@@ -94,7 +94,7 @@ public class ReportUtil {
 			try {
 				date = simpleDateFormat.parse(value);
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 			Timestamp ts = new Timestamp(date.getTime());
 			return ts;

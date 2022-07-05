@@ -181,7 +181,7 @@ public class UploadAPIService {
 			result = mapper.writeValueAsString(FmsMetaVo);
 			//LOGGER.info(result);
 		} catch (JsonProcessingException e) {
-			e.printStackTrace();
+			LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		return result;
 	}
@@ -487,7 +487,7 @@ public class UploadAPIService {
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return null;
 		}
 
@@ -575,7 +575,7 @@ public class UploadAPIService {
 			}
 					
 		} catch (Exception e) {
-			e.printStackTrace();
+			LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return false;
 		}
 	}
@@ -598,7 +598,7 @@ public class UploadAPIService {
 
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return null;
 		}
 

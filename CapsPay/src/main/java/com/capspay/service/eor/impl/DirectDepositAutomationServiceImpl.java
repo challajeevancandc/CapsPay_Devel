@@ -66,7 +66,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 			List<DirectDepositAutomationDto> directDepositAutomationList = directDepositAutomationDao.getDirectDepositAutomationList(bankId, pageOffset, sortColumn, sortOrder, pageLimit, filterParams.toString(), eorId);
 			return directDepositAutomationList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -258,7 +258,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 					bfw.write(StringUtils.rightPad(directDepositRecordFooterLine3, 94, EMPTY_STRING));
 					isSuccess = true;
 				} catch (IOException e) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				} finally {
 					IOUtils.closeQuietly(bfw);
 				}
@@ -273,7 +273,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 								environment.getProperty("DD_DIRECTORY"), sourceFileName);
 					} catch (Exception e) {
 						isSuccess = false;
-						e.printStackTrace();
+						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					}
 				}*/
 				

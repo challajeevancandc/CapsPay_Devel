@@ -57,7 +57,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility
 	    StringBuilder filterParams = getFilterParams(filter);
 	    return glAccountDao.getGLAccountList(page, startIndex, pageSize, sortParams.toString(), filterParams.toString());
 	} catch (Exception e) {
-	    e.printStackTrace();
+	    logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 	    throw e;
 	}
     }
@@ -91,7 +91,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility
 	    
 	    return glAccountDao.getTotalGLAccount(filterParams.toString());
 	} catch (Exception e) {
-	    e.printStackTrace();
+	    logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 	    throw e;
 	}
     }
@@ -128,7 +128,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility
 	    BeanUtils.copyProperties(glAccount, glAccountDto);
 	    return glAccountDto;
 	} catch (Exception e) {
-	    e.printStackTrace();
+	    logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 	    throw e;
 	}
     }
@@ -149,7 +149,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility
 	    }
 	    return glAccountComboDtoList;
 	} catch (Exception e) {
-	    e.printStackTrace();
+	    logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 	    throw e;
 	}
     }

@@ -69,7 +69,7 @@ public class SickTimeZipCodesDaoImpl implements SickTimeZipCodesDao {
 			sickTimeZipCodes.setEffectiveDate(sickTimeAccrualRules.getEffectiveDate());
 			sickTimeZipCodes = entityManager.merge(sickTimeZipCodes);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return sickTimeZipCodes;

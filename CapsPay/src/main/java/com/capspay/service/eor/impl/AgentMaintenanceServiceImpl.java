@@ -37,7 +37,7 @@ public class AgentMaintenanceServiceImpl extends ConcurrencyControllServiceUtili
 			agentMaintenanceDtoList = agentMaintenanceDao.getAgentMaintenanceList(page, startIndex, pageSize, sortColumn, sortDirection, filterParams.toString());
 			return agentMaintenanceDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -49,7 +49,7 @@ public class AgentMaintenanceServiceImpl extends ConcurrencyControllServiceUtili
 			StringBuilder filterParams = getFilterParams(filter);
 			return agentMaintenanceDao.getTotalAgentMaintenance(filterParams.toString());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -80,7 +80,7 @@ public class AgentMaintenanceServiceImpl extends ConcurrencyControllServiceUtili
 			BeanUtils.copyProperties(agentMaintenance, agentMaintenanceDto);
 			return agentMaintenanceDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

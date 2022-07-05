@@ -40,7 +40,7 @@ public class NightPremiumDetailDaoImpl implements NightPremiumDetailDao {
 			resultQuery.setParameter("nightPremiumId", nightPremiumId);
 			nightPremiumDetailList =  resultQuery.getResultList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return nightPremiumDetailList;
@@ -55,7 +55,7 @@ public class NightPremiumDetailDaoImpl implements NightPremiumDetailDao {
 		try {
 			nightPremiumDetail = entityManager.merge(nightPremiumDetail);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return nightPremiumDetail;

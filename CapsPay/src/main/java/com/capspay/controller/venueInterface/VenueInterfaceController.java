@@ -35,10 +35,13 @@ import com.capspay.service.venueInterface.VenueInterfaceTimecardService;
 import com.capspay.service.venueInterface.VenueInterfaceUtilService;
 import com.capspay.utils.VenueInterfaceStatusEnum;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestController
 public class VenueInterfaceController extends ErrorHandlingController {
-	
+	private static final Logger logger = LoggerFactory.getLogger(VenueInterfaceController.class);
+
 	public static enum ReturnStatus {
 		SUCCESSFUL_SUBMISSION, FAIL_SUBMISSION;
 	}	
@@ -115,7 +118,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			clientHeaderComboDto = clientService.getCurrentClientDetailByClientId(venueInterfaceBatchDto.getClientId()).get(0);
 			BeanUtils.copyProperties(clientDto, clientHeaderComboDto);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		
 		try {
@@ -123,7 +126,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			projectHeaderComboDto = projectService.getCurrentProjectDetailByProjectId(venueInterfaceBatchDto.getProjectId()).get(0);
 			BeanUtils.copyProperties(projectDto, projectHeaderComboDto);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		// Retrieve and initially validate the employees
 		List<VenueInterfaceEmployeeDto> viEmpList = null;
@@ -192,7 +195,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			}
 			return successMessage;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return "Timecards not imported because of Exceptions";
 		}
 		

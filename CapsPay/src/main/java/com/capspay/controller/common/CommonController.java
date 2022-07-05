@@ -48,7 +48,7 @@ public class CommonController extends ErrorHandlingController {
 			logger.info("CommonController -> getCountryList");
 			countryDtoList = this.commonService.getCountryList(filterParam);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 
@@ -70,7 +70,7 @@ public class CommonController extends ErrorHandlingController {
 			logger.info("CommonController -> getStateList");
 			stateDtoList = this.commonService.getStateList(0);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 
@@ -93,7 +93,7 @@ public class CommonController extends ErrorHandlingController {
 			logger.info("CommonController -> getDeductionClassComboList");
 			deductionClassComboDtoList = this.commonService.getDeductionClassComboList(filterParam);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return deductionClassComboDtoList;
@@ -115,7 +115,7 @@ public class CommonController extends ErrorHandlingController {
 			employeeTypeComboList = this.commonService.getEmployeeTypeComboList();
 			return employeeTypeComboList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -128,7 +128,7 @@ public class CommonController extends ErrorHandlingController {
 		try {
 			stateDtoList = this.commonService.getStateList(1);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 

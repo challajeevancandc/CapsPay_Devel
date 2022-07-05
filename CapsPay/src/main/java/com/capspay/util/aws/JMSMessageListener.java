@@ -96,7 +96,7 @@ public class JMSMessageListener implements MessageListener {
 					
 	        		
 				} catch (Exception e ) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 	           // throw new RuntimeException(ex);
 	        }
@@ -126,7 +126,7 @@ public class JMSMessageListener implements MessageListener {
 			}
 			
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.info("Message Id before acknowledging in processonmessage exception" + message.getJMSMessageID());
 			message.acknowledge();
 		}
@@ -160,7 +160,7 @@ public class JMSMessageListener implements MessageListener {
 			Transport.send(jMessage);
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		} 
 	}
 	 

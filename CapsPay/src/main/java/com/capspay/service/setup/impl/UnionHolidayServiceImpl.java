@@ -39,7 +39,7 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 			unionHolidayDtoList = unionHolidayDao.getUnionHolidayList(contractId, unionLocalId);
 			return unionHolidayDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -75,7 +75,7 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			return unionHolidayDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -90,7 +90,7 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 				getUnionHolidayList(contractId, unionLocalId);
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -103,7 +103,7 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 			unionHolidayDtoList = unionHolidayDao.getUnionHolidayCombo(contractId, unionLocalId);
 			return unionHolidayDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

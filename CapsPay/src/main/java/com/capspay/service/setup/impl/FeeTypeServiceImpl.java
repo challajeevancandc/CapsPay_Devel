@@ -70,7 +70,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 			StringBuilder filterParams = getFilterParams(filter);
 			return feeTypeDao.getFeeTypeList(page, startIndex, pageSize, orderCols.toString(), filterParams.toString());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -82,7 +82,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 			StringBuilder filterParams = getFilterParams(filter);
 			return feeTypeDao.getTotalFeeType(filterParams.toString());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -183,7 +183,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			return feeTypeDto;
 		} catch (BeansException e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 
@@ -200,7 +200,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 			isGlBreakdown = 0;
 			feeTypeComboList = feeTypeDao.getFeeTypeComboList(feeType, feeTypeId, isGlBreakdown, isBatchFee);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return feeTypeComboList;
@@ -212,7 +212,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			return feeTypeDao.getFeeWcCompList(feeTypeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

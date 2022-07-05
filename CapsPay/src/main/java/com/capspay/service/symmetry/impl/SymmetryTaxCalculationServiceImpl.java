@@ -119,7 +119,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				try {
 					period = Integer.parseInt((EMPTY_STRING + gtnData.getWorkPeriod()).substring((EMPTY_STRING + gtnData.getWorkPeriod()).length() - 1));
 				} catch (Exception ex) {
-					ex.printStackTrace();
+					logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 					logger.error(ex.getMessage());
 				}
 			}
@@ -538,7 +538,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				try {
 					period = Integer.parseInt((EMPTY_STRING + gtnData.getWorkPeriod()).substring((EMPTY_STRING + gtnData.getWorkPeriod()).length() - 1));
 				} catch (Exception ex) {
-					ex.printStackTrace();
+					logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 					logger.error(ex.getMessage());
 				}
 			}
@@ -750,7 +750,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 //				invoiceService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), gtnData.getUpdateUser(), messageType, message);
 //			} catch (Exception e) {
 //				// TODO Auto-generated catch block
-//				e.printStackTrace();
+//				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 //			}
 //		}
 		
@@ -1878,7 +1878,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		try {
 			year = DateUtil.getYear(gtnData.getPayDate());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
 		}
 		if (gtnData.getStateGrossDetails() != null && !gtnData.getStateGrossDetails().isEmpty()) {
@@ -2950,7 +2950,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		try {
 			year = DateUtil.getYear(gtnData.getPayDate());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
 		}
 		

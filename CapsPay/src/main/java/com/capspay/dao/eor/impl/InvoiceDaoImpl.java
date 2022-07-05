@@ -194,7 +194,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 			postGtnDto.setProcedureReturnCode(Integer.parseInt(params.get("returnCode").toString()));
 			postGtnDto.setErrorMessage(params.get("errorMessage") !=  null ? params.get("errorMessage").toString() : null);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
 		}
 		return postGtnDto;

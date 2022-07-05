@@ -1300,7 +1300,7 @@ public class HtgServiceImpl implements HtgService
 		try {
 			gDate = sdf.parse(tcd.getGridDate());
 		} catch(Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		boolean processDay = true;
@@ -1667,7 +1667,7 @@ public class HtgServiceImpl implements HtgService
 		try {
 			gDate = sdf.parse(tcd.getGridDate());
 		} catch(Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		// Iterate each each punch data and check for meal penalties.
@@ -3401,7 +3401,7 @@ public class HtgServiceImpl implements HtgService
 				BeanUtils.copyProperties(punchData, htgDayPunchData);
 			} catch (Exception e) {
 				// No need to handle. It will never happen
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 			
 			correctPunchList.add(punchData);
@@ -3427,7 +3427,7 @@ public class HtgServiceImpl implements HtgService
 						BeanUtils.copyProperties(newPunchData, htgDayPunchData);
 					} catch (Exception e) {
 						// No need to handle. It will never happen
-						e.printStackTrace();
+						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					}
 					
 					BigDecimal temp = htgDayPunchData.getPunchTime().add(htgDetails.getPrevious1xWeekHours()).subtract(otRule.getWeekOtAfter());
@@ -3474,7 +3474,7 @@ public class HtgServiceImpl implements HtgService
 						BeanUtils.copyProperties(newPunchData, htgDayPunchData);
 					} catch (Exception e) {
 						// No need to handle. It will never happen
-						e.printStackTrace();
+						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					}
 					
 					BigDecimal temp = htgDayPunchData.getPunchTime().add(htgDetails.getPrevious1xWeekWorkHours()).subtract(otRule.getWeekOtAfter());
@@ -3519,7 +3519,7 @@ public class HtgServiceImpl implements HtgService
 						BeanUtils.copyProperties(newPunchData, htgDayPunchData);
 					} catch (Exception e) {
 						// No need to handle. It will never happen
-						e.printStackTrace();
+						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					}
 					
 					BigDecimal temp = htgDayPunchData.getPunchTime().add(htgDetails.getPreviousWeekHours()).subtract(otRule.getWeekOtAfter());
@@ -3567,7 +3567,7 @@ public class HtgServiceImpl implements HtgService
 						BeanUtils.copyProperties(newPunchData, htgDayPunchData);
 					} catch (Exception e) {
 						// No need to handle. It will never happen
-						e.printStackTrace();
+						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					}
 					
 					BigDecimal temp = htgDayPunchData.getPunchTime().add(htgDetails.getPreviousWeekWorkHours()).subtract(otRule.getWeekOtAfter());
@@ -3808,7 +3808,7 @@ public class HtgServiceImpl implements HtgService
 		try {
 			gDate = sdf.parse(timecardDay.getGridDate());
 		} catch(Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
         

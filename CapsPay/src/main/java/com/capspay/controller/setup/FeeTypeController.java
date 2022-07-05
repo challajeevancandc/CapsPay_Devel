@@ -60,7 +60,7 @@ public class FeeTypeController extends ErrorHandlingController {
 			feeTypeDto = encodeClass(FeeTypeDto.class, feeTypeDto);
 			feeTypeDto = this.feeTypeService.saveOrUpdateFeeType(feeTypeDto);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return feeTypeDto;
@@ -76,7 +76,7 @@ public class FeeTypeController extends ErrorHandlingController {
 			feeTypeComboList = feeTypeService.getFeeTypeComboList(feeType, feeTypeId, isGlBreakdown, isBatchFee);
 			return feeTypeComboList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

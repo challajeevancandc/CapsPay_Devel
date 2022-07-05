@@ -51,7 +51,7 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 		try {
 			consecDayPayBandComboList = (List<ConsecDayPayBand>) entityManager.createNamedQuery(ConsecDayPayBand.GET_CONSEC_DAY_PAY_BAND_COMBO_LIST_BY_RULES).getResultList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return consecDayPayBandComboList;

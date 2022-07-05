@@ -32,7 +32,7 @@ public class InvoiceBalanceController extends ErrorHandlingController {
 			logger.info("InvoiceBalanceController -> getInvoiceBalance");			
 			results =  invoiceBalanceService.getInvoiceBalance(invoiceNumber);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		return results;
 	}

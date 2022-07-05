@@ -111,7 +111,7 @@ public class TimecardController extends ErrorHandlingController {
 			ResponseList<List<TimecardDto>> responseTimecardList = new ResponseList<List<TimecardDto>>(timecardsList, totalRecords, true);
 			return responseTimecardList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return new ResponseList<List<TimecardDto>>(null, 0, false);
 		}
 	}
@@ -139,7 +139,7 @@ public class TimecardController extends ErrorHandlingController {
 			ResponseList<List<TimecardDto>> responseTimecardList = new ResponseList<List<TimecardDto>>(timecardsList, totalRecords, true);
 			return responseTimecardList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return new ResponseList<List<TimecardDto>>(null, 0, false);
 		}
 	}
@@ -156,7 +156,7 @@ public class TimecardController extends ErrorHandlingController {
 			lastName = unescapeHtml(lastName);
 			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId);
 		} catch (Exception e){
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
 			throw e;
 		}
@@ -169,7 +169,7 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			return timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projectEmployeeId, clientEmployeeId, newEorEmployeeId, updateUser);
 		} catch (Exception e){
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
 			throw new Exception("Error in match eor employee");
 		}
@@ -182,7 +182,7 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			return timecardService.getTimecardHeaderDetails(batchId, isClientUser);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -195,7 +195,7 @@ public class TimecardController extends ErrorHandlingController {
 			timecardHeaderIds = escapeHtml(timecardHeaderIds);
 			return timecardService.deleteTimecards(updateUser, timecardHeaderIds, isOverriden);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -206,7 +206,7 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			timecardService.saveOrUpdateProjectEmployeeDetails(batchId, projectEmployeeId, occupationId, timecardHeaderId, checkMemo, updateUser);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -223,7 +223,7 @@ public class TimecardController extends ErrorHandlingController {
 			batchIdList.add(batchId);
 			return timecardService.updateBatch(batchIdList.get(0), updateUser, batchStatus, isFlagged, isErrored, isContainTimecards, isZeroGross, action, text);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -235,7 +235,7 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			return this.timecardService.getOccupationCodeList(projectEmployeeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -257,7 +257,7 @@ public class TimecardController extends ErrorHandlingController {
 			}
 			return results;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -320,7 +320,7 @@ public class TimecardController extends ErrorHandlingController {
 			}
 			return results;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -366,7 +366,7 @@ public class TimecardController extends ErrorHandlingController {
 			batchType = escapeHtml(batchType);
 			return timecardService.getTargetBatchList(projectId, lockedClientId, batchType, batchId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -379,7 +379,7 @@ public class TimecardController extends ErrorHandlingController {
 			timecardHeaderIds = escapeHtml(timecardHeaderIds);
 			return timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -392,7 +392,7 @@ public class TimecardController extends ErrorHandlingController {
 			timecardHeaderIds = escapeHtml(timecardHeaderIds);
 			timecardService.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, targetWorkState, updateUser);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -413,7 +413,7 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			timecardService.saveOrUpdateLookupEmployeeDetails(batchId, projectEmployeeId, occupationId, timecardHeaderId, checkMemo, updateUser, contractId, unionLocalId, eorEmployeeId, timecardTypeId, isSickTimeAccrual);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -546,7 +546,7 @@ public class TimecardController extends ErrorHandlingController {
 			}
 			
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		if (isErrored) {
@@ -581,7 +581,7 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			return timecardService.getErrorsListForBatch(batchId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -654,7 +654,7 @@ public class TimecardController extends ErrorHandlingController {
 			} 
 			return null;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return null;
 		}
 	

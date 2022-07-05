@@ -23,7 +23,7 @@ public class ErrorHandlingController {
 	@ResponseStatus(value = HttpStatus.BAD_REQUEST)
 	public String handleAllException(Exception ex) {
 		logger.error("Error message : " + ex.getMessage());
-		ex.printStackTrace();
+		logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 		if(ex.getMessage() == null 
 				|| ex.getMessage().equals("null") 
 				|| ex.getMessage().toLowerCase().contains("exception") 
@@ -78,7 +78,7 @@ public class ErrorHandlingController {
 			T myObjects = mapper.readValue(str, clazz);
 			return myObjects;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		} 
 		return null;
 	}
@@ -91,7 +91,7 @@ public class ErrorHandlingController {
 			T result = mapper.readValue(str, clazz);
 			return result;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		} 
 		return null;
 	}

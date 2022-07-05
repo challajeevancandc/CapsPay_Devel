@@ -35,7 +35,7 @@ public class EmployeeInquiryServiceImpl implements EmployeeInquiryService {
 		try {
 			return this.employeeInquiryDao.getEmployeeInquiryList(eorEmployeeId, clientId, projectId, unionLocalId, occupationCode, payType, batchId, voucherNumber, checkNumber, isAllWorkDates, workStartDateFrom, workStartDateTo, isAllCheckDates, checkDateFrom, checkDateTo, consolidatedBy, paymentStatus, startIndex, sortColumn, sortOrder, pageSize);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -46,7 +46,7 @@ public class EmployeeInquiryServiceImpl implements EmployeeInquiryService {
 		try {
 			return this.employeeInquiryDao.getClientListOfEmployee(eorEmployeeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -56,7 +56,7 @@ public class EmployeeInquiryServiceImpl implements EmployeeInquiryService {
 		try {
 			return this.employeeInquiryDao.getProjectListOfEmployee(eorEmployeeId, clientId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -66,7 +66,7 @@ public class EmployeeInquiryServiceImpl implements EmployeeInquiryService {
 		try {
 			return this.employeeInquiryDao.getBatchListOfEmployee(eorEmployeeId, clientId, projectId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -77,7 +77,7 @@ public class EmployeeInquiryServiceImpl implements EmployeeInquiryService {
 		try {
 			return this.employeeInquiryDao.getUnionComboDetails(contractType, eorEmployeeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -88,7 +88,7 @@ public class EmployeeInquiryServiceImpl implements EmployeeInquiryService {
 		try {
 			return this.employeeInquiryDao.getPerformanceTypeComboDetails(eorEmployeeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -99,7 +99,7 @@ public class EmployeeInquiryServiceImpl implements EmployeeInquiryService {
 		try {
 			return this.employeeInquiryDao.getPayTypeComboDetails(description, eorEmployeeId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

@@ -129,7 +129,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			return hourTimecardDto;
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -816,7 +816,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			return hourTimecardDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -926,7 +926,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			
 			return timecardHeaderDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -937,7 +937,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			return this.hourTimecardDao.getHourTimecardHeaderDetail(timecardHeaderId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

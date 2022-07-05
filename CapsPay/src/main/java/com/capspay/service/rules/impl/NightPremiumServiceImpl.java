@@ -46,7 +46,7 @@ public class NightPremiumServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			return nightPremiumDao.getNightPremiumList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -76,7 +76,7 @@ public class NightPremiumServiceImpl extends ConcurrencyControllServiceUtility i
 			BeanUtils.copyProperties(nightPremium, nightPremiumDto);
 			return nightPremiumDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -101,7 +101,7 @@ public class NightPremiumServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			return nightPremiumComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

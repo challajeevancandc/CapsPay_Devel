@@ -94,7 +94,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return clientDao.getClientHeaderComboList(eorId, clientId, clientName);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -139,7 +139,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			return this.clientDao.getClientList(eorId, clientId, page, startIndex, pageSize, sortParams.toString(), filterParams.toString());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -156,7 +156,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 			return clientDao.getTotalClients(eorId, clientId, filterParams.toString());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -167,7 +167,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 			return clientDao.getCurrentClientDetailByClientId(clientId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -287,7 +287,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 			return clientDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -298,7 +298,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 			return this.clientDao.getClientItemSelectorList(eorId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -310,7 +310,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 			return this.clientDao.getClientParentList(eorId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -329,7 +329,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return clientDao.getClientTkComboList(eorId, clientId, clientName);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -454,7 +454,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			projectDao.updateStudioPlusOrgStatusForClient(clientId, Status);
 			updateCount = projectDao.getUpdateCount(clientId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return updateCount;

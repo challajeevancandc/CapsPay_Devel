@@ -37,7 +37,7 @@ public class RestViolationRuleAssignmentServiceImpl extends ConcurrencyControllS
 		try {
 			return this.restViolationRuleAssignmentDao.getRestViolationRuleAssignmentList(contractId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -86,7 +86,7 @@ public class RestViolationRuleAssignmentServiceImpl extends ConcurrencyControllS
 			BeanUtils.copyProperties(restViolationRuleAssignment, restViolationRuleAssignmentDto);
 			return restViolationRuleAssignmentDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

@@ -79,7 +79,7 @@ public class ClientSickTimePoolServiceImpl extends ConcurrencyControllServiceUti
 			}
 			return clientSickTimePoolDto;
 		} catch (BeansException e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 
@@ -94,7 +94,7 @@ public class ClientSickTimePoolServiceImpl extends ConcurrencyControllServiceUti
 			clientSickTimePoolComboList = this.clientSickTimePoolDao.getClientSickTimePoolComboList(eorId);
 		} catch (Exception e) {
 			logger.error(e.getMessage());
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return clientSickTimePoolComboList;
@@ -108,7 +108,7 @@ public class ClientSickTimePoolServiceImpl extends ConcurrencyControllServiceUti
 			return clientSickTimePoolDao.getSubscribedClientList(clientSickTimePoolId, eorId);
 		} catch (Exception e) {
 			logger.error(e.getMessage());
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -120,7 +120,7 @@ public class ClientSickTimePoolServiceImpl extends ConcurrencyControllServiceUti
 			return clientSickTimePoolDao.getUnSubscribedClientList(clientSickTimePoolId, eorId);
 		} catch (Exception e) {
 			logger.error(e.getMessage());
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

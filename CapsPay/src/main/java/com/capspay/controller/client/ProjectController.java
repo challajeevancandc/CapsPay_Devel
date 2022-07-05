@@ -67,7 +67,7 @@ public class ProjectController extends ErrorHandlingController {
 			projectName = unescapeHtml(projectName);
 			projectHeaderComboDtoList = projectService.getProjectHeaderComboList(clientId, projectId, isClientUser, projectName);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return projectHeaderComboDtoList;
@@ -81,7 +81,7 @@ public class ProjectController extends ErrorHandlingController {
 		try {
 			projectHeaderComboDtoList = projectService.getRecentProjectHeaderComboListByClientId(clientId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return projectHeaderComboDtoList;
@@ -95,7 +95,7 @@ public class ProjectController extends ErrorHandlingController {
 		try {
 			currentProjectDetailByProjectId = projectService.getCurrentProjectDetailByProjectId(projectId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return currentProjectDetailByProjectId;

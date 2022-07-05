@@ -38,7 +38,7 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 			List<CategoryTypeDto> categoryTypeList = categoryTypeDao.getCategoryTypeList(eorId);
 			return categoryTypeList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -71,7 +71,7 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 			BeanUtils.copyProperties(categoryType, categoryTypeDto);
 			return categoryTypeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -83,7 +83,7 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 			List<CategoryTypeComboDto> categoryTypeComboDtoList = categoryTypeDao.getCategoryTypeComboList(ideor);
 			return categoryTypeComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -95,7 +95,7 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 			List<CategoryTypeComboDto> categoryTypeComboDtoList = categoryTypeDao.getCategoryTypeComboListByCostGroup(eorId, costGroupId);
 			return categoryTypeComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

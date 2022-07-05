@@ -38,7 +38,7 @@ public class OTRulesDaoImpl implements OTRulesDao {
 		try {
 			otRulesComboList = entityManager.createNamedQuery(OTRules.GET_OT_RULES_COMBO_LIST_BY_RULES).getResultList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return otRulesComboList;
@@ -62,7 +62,7 @@ public class OTRulesDaoImpl implements OTRulesDao {
 				otRulesArray.add(otRulesObj);
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		return otRulesArray;*/
 	}

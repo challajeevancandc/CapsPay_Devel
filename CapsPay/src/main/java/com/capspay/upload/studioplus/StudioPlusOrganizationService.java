@@ -151,7 +151,7 @@ public class StudioPlusOrganizationService {
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw new Exception(e.getMessage());
 		}
 		return fileUploadFinishResponse;
@@ -196,7 +196,7 @@ public class StudioPlusOrganizationService {
 				throw new Exception("Unable to Put file on Presigned URL Location.");
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw new Exception(e.getMessage());
 		}
 		return fileUploadFinishResponse;
@@ -248,7 +248,7 @@ public class StudioPlusOrganizationService {
 			}	
 		
 		}catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw new Exception(e.getMessage());
 		}
 		

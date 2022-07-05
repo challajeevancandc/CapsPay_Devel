@@ -12,14 +12,15 @@ import javax.jms.MessageConsumer;
 import javax.jms.Session;
 
 import com.capspay.queue.rabbit.ConsumerProcessService;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 /**
  * This class is used to consume Check print data
  * @author vyella
  *
  */
 public class CheckPrintSQSConsumer {
-	
+	private static final Logger logger = LoggerFactory.getLogger(CheckPrintSQSConsumer.class);
 	private Connection connection;
 	private String queueName;
 	private ConsumerProcessService consumerProcessService;
@@ -42,7 +43,7 @@ public class CheckPrintSQSConsumer {
 						connection.close();
 					} catch (JMSException e) {
 						// TODO Auto-generated catch block
-						e.printStackTrace();
+						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					}
 		        }
 		    });

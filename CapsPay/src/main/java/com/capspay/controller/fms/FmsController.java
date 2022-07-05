@@ -576,7 +576,7 @@ public class FmsController extends ErrorHandlingController {
 				ResponseList<List<EorEmployeeSearchDto>> responseEorEmployeeList = new ResponseList<List<EorEmployeeSearchDto>>(employeeSearchList, totalRecords, null);
 				return responseEorEmployeeList;
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				return new ResponseList<List<EorEmployeeSearchDto>>(null, 0, null);
 			}
 		}
@@ -634,7 +634,7 @@ public class FmsController extends ErrorHandlingController {
 			
 		} catch (Exception e) {
 			automationTimecardService.createDefaultBatch(input, payrollInputId);
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}finally {
 			return payrollInputId>0 ? 1 : 0;
 		}

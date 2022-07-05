@@ -56,7 +56,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			List<ProjectLocationDto> projectLocationList = projectLocationDao.getProjectLocationList(projectId, isExternalUser);
 			return projectLocationList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -269,7 +269,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			return projectLocationDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}		
 	}
@@ -317,7 +317,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			List<LocationComboDto> locationComboDto = projectLocationDao.getClientWorkLocationList(clientId, isExternalUser);
 			return locationComboDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -329,7 +329,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			List<ProjectLocationDto> projectLocationDtos = projectLocationDao.getProjectWorkLocationComboList(projectId, isExternalUser);
 			return projectLocationDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -341,7 +341,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			List<ProjectLocationComboDto> projectLocationComboList = projectLocationDao.getProjectLocationComboList(projectId, isExternalUser);
 			return projectLocationComboList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

@@ -43,7 +43,7 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 			timecardBillingTaxList = this.adjustBillingDao.getAdjustBillingList(invoiceGroupId, eorEmployeeId, billingType, billingTypeId);
 			return timecardBillingTaxList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -168,7 +168,7 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			return billingDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -179,7 +179,7 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 		try {
 			return this.adjustBillingDao.getEorEmployeeListByInvoiceGroupId(invoiceGroupId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -190,7 +190,7 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 		try {
 			return this.adjustBillingDao.getBillingTypListByInvoiceGroupId(invoiceGroupId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
