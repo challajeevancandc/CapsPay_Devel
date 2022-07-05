@@ -45,7 +45,7 @@ AS
            employeebankaccountnumber             VARCHAR(20),
            employerbankaccountnumber             VARCHAR(20),
            payee                                 VARCHAR(200),
-           bankname                              VARCHAR(35),
+           bankname                              VARCHAR(50),
            eorid                                 TINYINT,
            corpcode                              VARCHAR(8),
            paymenttypeindication                 VARCHAR(1),
