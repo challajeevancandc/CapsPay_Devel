@@ -637,7 +637,7 @@ BEGIN
                                          sr.Balance_Carry_Over_Cap
                                      ),
                        ((sh.previous_year_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate))
-                        / csr.Accrual_Min_Hours
+                        / COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)
                        ),
                        ISNULL(csr.Balance_Carry_Over_Cap, sr.Balance_Carry_Over_Cap))
                ELSE
@@ -660,7 +660,7 @@ BEGIN
                AND cesr.Client_Employee_Sick_Time_Accrual_Id = sh.Client_Employee_Sick_Time_Accrual_Id;
 
     UPDATE sp
-    SET sp.Total_Worked_Hours = sp.Total_Sick_Time_Taken+sh.Total_Worked_Hours,
+    SET sp.Total_Worked_Hours = sp.Total_Worked_Hours+sh.Total_Worked_Hours,
         sp.Total_Sick_Time_Availble = CASE
                                           WHEN IIF(
                                                    sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable >= COALESCE(
@@ -696,7 +696,7 @@ BEGIN
         sp.Last_Paid_Date = sh.lastpaydate,
         sp.Last_Run_Date = GETDATE(),
         sp.prev_year_sick_time_available = CASE
-                                               WHEN ISNULL(csr.Is_Balance_Carry_Over, sr.Balance_Carry_Over_Cap) = 1
+                                               WHEN ISNULL(csr.Is_Balance_Carry_Over, sr.Is_Balance_Carry_Over) = 1
                                                     AND ISNULL(csr.Balance_Carry_Over_Cap, 0) > 0 THEN
                                                    IIF(((sp.prev_year_sick_time_available
                                                          + ach.prevyearsicktimeavailable
@@ -789,7 +789,7 @@ BEGIN
            GETDATE() AS Last_Run_Date,
            NULL AS Num_Worked_Days,
            IIF(elig.Eor_Employee_Id IS NOT NULL, 1, 0) AS Is_Eligible,
-           ach.prevyearsicktimeavailable AS prev_year_sick_time_available,
+           IIF(ach.prevyearsicktimeavailable IS NULL, 0,ach.prevyearsicktimeavailable) AS prev_year_sick_time_available,
            0 AS Partial_Hours,
            sr.Rule_Id,
            0 AS Is_Deleted,
