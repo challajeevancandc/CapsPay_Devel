@@ -17,6 +17,7 @@ public class HtgConstants {
 
 	public static final BigDecimal MINUTES_IN_HOUR = new BigDecimal(60);
 	
+	public static final BigDecimal HOURS_12 = new BigDecimal(12);
 	public static final BigDecimal HOURS_24 = new BigDecimal(24);
 	public static final BigDecimal HOURS_40 = new BigDecimal(40);
 	
