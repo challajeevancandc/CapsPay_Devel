@@ -71,8 +71,7 @@ public class UploadFileToS3Service {
 			//headers.put("Abp.TenantId", environment.getProperty("TENANT_ID") );
 			headers.put("Authorization", "Bearer " + token);
 			headers.put("Accept", "application/json");
-			headers.put("appName", appName);
-			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_NEWFILE_PRE_SIGNED_URL, headers);
+			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_NEWFILE_PRE_SIGNED_URL+"?sourceAppName="+CommonUtil.appName(), headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
 
 			ObjectMapper objectMapper = new ObjectMapper(); 
@@ -82,6 +81,7 @@ public class UploadFileToS3Service {
 			generatePreSignedURLResponseVO = objectMapper.convertValue(responseVO.getResult(), GeneratePreSignedURLResponseVO.class);
 			Map<String, String> headersFromFms = this.getFMSHeaders(httpResponse.getAllHeaders());
 			generatePreSignedURLResponseVO.setHeaders(headersFromFms);
+			
 		} catch (Exception e) {
 			System.err.println("Error occurred in API : " + e.getMessage());
 			throw e;
@@ -98,6 +98,9 @@ public class UploadFileToS3Service {
 			if(header.getName().contains("x-amz-server-side-encryption")) {
 				headers.put(header.getName(), header.getValue());
 			}
+			if(header.getName().contains("x-amz-meta-appname")) {
+				headers.put(header.getName(),header.getValue());
+			}
 		}
 		return headers;
 	}
@@ -109,17 +112,12 @@ public class UploadFileToS3Service {
 				URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
 				// Create the connection and use it to upload the new object using the pre-signed URL.
 				HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
-				String appName=CommonUtil.appName();
-				//generatePreSignedURLResponseVO.getHeaders().put("appName", appName);
 				putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq);
 				putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
-							this.getFileContentType(file)));
-				putreq.addHeader("appName", appName);
-				
+							this.getFileContentType(file)));				
 				putreq.setEntity(new FileEntity(file));
 				CloseableHttpClient httpclient = HttpClients.createDefault();
 				CloseableHttpResponse response = httpclient.execute(putreq);
-				
 				
 				int status  = response.getStatusLine().getStatusCode();
 				if(status == 200 ) {
