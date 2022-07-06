@@ -43,7 +43,6 @@ public class FMSAPIRequestUtil {
 		builder.setCharset(Consts.UTF_8);
 		builder.addBinaryBody("file", file, contentType, file.getName());
 		HttpEntity multipart = builder.build();
-		String appName=CommonUtil.appName();
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
 
 		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
@@ -54,7 +53,6 @@ public class FMSAPIRequestUtil {
 		.addParameter("fileMetadata", fileDataVO.getMetadata())
 		.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));
 		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
-		headers.put("appName", appName);
 		headers.put("metadefender", "bypass");
 		FMSUploadUtilVO fMSUploadUtilVO = new FMSUploadUtilVO();
 		fMSUploadUtilVO.setBody(multipart);
@@ -73,7 +71,6 @@ public class FMSAPIRequestUtil {
 		builder.setCharset(Consts.UTF_8);
 		builder.addBinaryBody("file", file, contentType, file.getName());
 		HttpEntity multipart = builder.build();
-		String appName=CommonUtil.appName();
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
 		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null ? String.valueOf(fileDataVO.getProjectOrganizationId()) : environment.getProperty("INVOICE_ORGANIZATION_ID"))
@@ -84,7 +81,6 @@ public class FMSAPIRequestUtil {
 			.addParameter("filekey", fileDataVO.getFileRefId());
 		
 		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
-		headers.put("appName", appName);
 		headers.put("metadefender", "bypass");
 		
 		fMSUploadUtilVO.setBody(multipart);

@@ -166,7 +166,7 @@ public class CommonUtil {
               appName = "capspay-prod";
             break;
           default:
-              appName = "LOCAL";
+              appName = " ";
         }
         return appName;
     }
