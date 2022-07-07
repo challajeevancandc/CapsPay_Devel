@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON;
 GO
 
-create PROCEDURE CapsPay.usp_general_sick_time
+CREATE PROCEDURE CapsPay.usp_general_sick_time
 (
     @P_Start_Date DATE,
     @P_End_Date DATE
@@ -381,6 +381,7 @@ BEGIN
     DROP TABLE IF EXISTS #tmprehiredgrossline;
     SELECT sp.Client_Id,
            sp.Eor_Employee_Id,
+           sp.Rule_Id,
            MAX(sp.Timecard_Gross_Id) AS Timecard_Gross_Id
     INTO #tmprehiredgrossline
     FROM #Sick_Time_Data_details sp
@@ -396,7 +397,8 @@ BEGIN
                                 )
           AND sp.Is_Expired = 0
     GROUP BY sp.Client_Id,
-             sp.Eor_Employee_Id;
+             sp.Eor_Employee_Id,
+             sp.Rule_Id;
 
     UPDATE sp
     SET sp.Is_Expired = 1
@@ -413,6 +415,19 @@ BEGIN
             ON rcg.Client_Id = sp.Client_Id
                AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
                AND rcg.Timecard_Gross_Id > sp.Timecard_Gross_Id;
+
+
+    UPDATE sp
+    SET sp.Total_Worked_Hours = 0,
+        sp.Total_Sick_Time_Availble = 0,
+        sp.Total_Sick_Time_Taken = 0,
+        sp.Is_Eligible = 0,
+        sp.prev_year_sick_time_available = 0
+    FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+        JOIN #tmprehiredgrossline rcg
+            ON rcg.Client_Id = sp.Client_Id
+               AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
+               AND rcg.Rule_Id = sp.rule_id;
 
     DROP TABLE IF EXISTS #Sick_Time_Data;
     SELECT std.*
@@ -668,59 +683,70 @@ BEGIN
 
     UPDATE sp
     SET sp.Total_Worked_Hours = sp.Total_Worked_Hours + sh.Total_Worked_Hours,
-        sp.Total_Sick_Time_Availble = CASE
-                                          WHEN IIF(
-                                                   sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable >= COALESCE(
-                                                                                                                           cesr.Max_Accrual_Per_Year,
-                                                                                                                           csr.Max_Accrual_Per_Year,
-                                                                                                                           sr.Max_Accrual_Per_Year
-                                                                                                                       ),
-                                                   COALESCE(
-                                                               cesr.Max_Accrual_Per_Year,
-                                                               csr.Max_Accrual_Per_Year,
-                                                               sr.Max_Accrual_Per_Year
-                                                           ),
-                                                   sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable) < sh.Sick_Taken_Hours THEN
-                                              0
-                                          ELSE
-                                              IIF(
-                                                  sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable >= COALESCE(
-                                                                                                                          cesr.Max_Accrual_Per_Year,
-                                                                                                                          csr.Max_Accrual_Per_Year,
-                                                                                                                          sr.Max_Accrual_Per_Year
-                                                                                                                      ),
-                                                  COALESCE(
-                                                              cesr.Max_Accrual_Per_Year,
-                                                              csr.Max_Accrual_Per_Year,
-                                                              sr.Max_Accrual_Per_Year
-                                                          ),
-                                                  sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable)
-                                                                END,
+        sp.Total_Sick_Time_Availble = IIF(COALESCE(cesr.front_load_hours, csr.front_load_hours) > 0,
+                                          COALESCE(cesr.front_load_hours, csr.front_load_hours),
+                                          CASE
+                                              WHEN IIF(
+                                                       sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable >= COALESCE(
+                                                                                                                               cesr.Max_Accrual_Per_Year,
+                                                                                                                               csr.Max_Accrual_Per_Year,
+                                                                                                                               sr.Max_Accrual_Per_Year
+                                                                                                                           ),
+                                                       COALESCE(
+                                                                   cesr.Max_Accrual_Per_Year,
+                                                                   csr.Max_Accrual_Per_Year,
+                                                                   sr.Max_Accrual_Per_Year
+                                                               ),
+                                                       sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable) < sh.Sick_Taken_Hours THEN
+                                                  0
+                                              ELSE
+                                                  IIF(
+                                                      sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable >= COALESCE(
+                                                                                                                              cesr.Max_Accrual_Per_Year,
+                                                                                                                              csr.Max_Accrual_Per_Year,
+                                                                                                                              sr.Max_Accrual_Per_Year
+                                                                                                                          ),
+                                                      COALESCE(
+                                                                  cesr.Max_Accrual_Per_Year,
+                                                                  csr.Max_Accrual_Per_Year,
+                                                                  sr.Max_Accrual_Per_Year
+                                                              ),
+                                                      sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable)
+                                          END),
         sp.Total_Sick_Time_Taken = sp.Total_Sick_Time_Taken + sh.Sick_Taken_Hours,
-        sp.Is_Eligible = IIF(elig.Eor_Employee_Id IS NOT NULL, 1, 0),
+        sp.Is_Eligible = IIF(COALESCE(cesr.front_load_hours, csr.front_load_hours) > 0,
+                             1,
+                             IIF(elig.Eor_Employee_Id IS NOT NULL, 1, 0)),
         sp.Last_Worked_Date = sh.lastworkdate,
         sp.Last_Paid_Date = sh.lastpaydate,
         sp.Last_Run_Date = GETDATE(),
-        sp.prev_year_sick_time_available = CASE
-                                               WHEN ISNULL(csr.Is_Balance_Carry_Over, sr.Is_Balance_Carry_Over) = 1
-                                                    AND ISNULL(csr.Balance_Carry_Over_Cap,sr.Balance_Carry_Over_Cap) > 0 THEN
-                                                   IIF(((sp.prev_year_sick_time_available
-                                                         + ach.prevyearsicktimeavailable
-                                                        ) - sh.previous_Sick_Taken_Hours
-                                                       ) >= COALESCE(
-                                                                        cesr.Available_Balance_Cap,
-                                                                        csr.Balance_Carry_Over_Cap,
-                                                                        sr.Balance_Carry_Over_Cap
-                                                                    ),
-                                                       COALESCE(
-                                                                   cesr.Available_Balance_Cap,
-                                                                   csr.Balance_Carry_Over_Cap,
-                                                                   sr.Balance_Carry_Over_Cap
-                                                               ),
-                                                       (sp.prev_year_sick_time_available
-                                                        + ach.prevyearsicktimeavailable
-                                                       ) - sh.previous_Sick_Taken_Hours)
-                                           END
+        sp.prev_year_sick_time_available = IIF(COALESCE(cesr.front_load_hours, csr.front_load_hours) > 0,
+                                               0,
+                                               CASE
+                                                   WHEN ISNULL(csr.Is_Balance_Carry_Over, sr.Is_Balance_Carry_Over) = 1
+                                                        AND ISNULL(
+                                                                      csr.Balance_Carry_Over_Cap,
+                                                                      sr.Balance_Carry_Over_Cap
+                                                                  ) > 0 THEN
+                                                       IIF(((sp.prev_year_sick_time_available
+                                                             + ach.prevyearsicktimeavailable
+                                                            )
+                                                            - sh.previous_Sick_Taken_Hours
+                                                           ) >= COALESCE(
+                                                                            cesr.Available_Balance_Cap,
+                                                                            csr.Balance_Carry_Over_Cap,
+                                                                            sr.Balance_Carry_Over_Cap
+                                                                        ),
+                                                           COALESCE(
+                                                                       cesr.Available_Balance_Cap,
+                                                                       csr.Balance_Carry_Over_Cap,
+                                                                       sr.Balance_Carry_Over_Cap
+                                                                   ),
+                                                           (sp.prev_year_sick_time_available
+                                                            + ach.prevyearsicktimeavailable
+                                                           )
+                                                           - sh.previous_Sick_Taken_Hours)
+                                               END)
     FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
         JOIN #sick_hours sh
             ON sh.Client_Id = sp.Client_Id
@@ -744,7 +770,10 @@ BEGIN
             ON cesr.Record_type = 'Client_Employee'
                AND cesr.isforceeligibility = 1
                AND cesr.Client_Employee_Sick_Time_Accrual_Id = sh.Client_Employee_Sick_Time_Accrual_Id
-               where  COALESCE(csr.Effective_Date,sr.Effective_Date) < sh.Day_work_start;
+    WHERE COALESCE(csr.Effective_Date, sr.Effective_Date) < sh.Day_work_start;
+
+
+
     INSERT INTO CapsPay.Sick_Time_Accrual_Processed_Data
     (
         Client_Id,
@@ -780,15 +809,23 @@ BEGIN
            sr.State AS Work_State,
            sr.City AS City,
            sh.Total_Worked_Hours,
-          ISNULL(ach.totalsicktimeavailable,0) AS Total_Sick_Time_Available,
+           IIF(COALESCE(cesr.front_load_hours, csr.front_load_hours) > 0,
+               COALESCE(cesr.front_load_hours, csr.front_load_hours),
+               ISNULL(ach.totalsicktimeavailable, 0)) AS Total_Sick_Time_Available,
            sh.Sick_Taken_Hours AS Total_Sick_Time_Taken,
            sh.lastworkdate AS Last_Worked_Date,
            sh.lastpaydate AS Last_Paid_Date,
            NULL AS Rehire_Date,
            GETDATE() AS Last_Run_Date,
            NULL AS Num_Worked_Days,
-           IIF(elig.Eor_Employee_Id IS NOT NULL, 1, 0) AS Is_Eligible,
-           IIF(ach.prevyearsicktimeavailable IS NULL, 0,ach.prevyearsicktimeavailable-ISNULL(sh.previous_Sick_Taken_Hours,0)) AS prev_year_sick_time_available,
+           IIF(COALESCE(cesr.front_load_hours, csr.front_load_hours) > 0, 1, IIF(elig.Eor_Employee_Id IS NOT NULL, 1, 0)) AS Is_Eligible,
+           IIF(
+               (
+                   COALESCE(cesr.front_load_hours, csr.front_load_hours) > 0
+                   OR ach.prevyearsicktimeavailable IS NULL
+               ),
+               0,
+               ach.prevyearsicktimeavailable - ISNULL(sh.previous_Sick_Taken_Hours, 0)) AS prev_year_sick_time_available,
            0 AS Partial_Hours,
            sr.Rule_Id,
            0 AS Is_Deleted,
@@ -805,7 +842,7 @@ BEGIN
         JOIN #tmp_sick_accrual_rule sr
             ON sr.Rule_Id = sh.Rule_Id
                AND sr.Record_type = 'standard'
-	    LEFT JOIN #tmp_sick_accrual_rule csr
+        LEFT JOIN #tmp_sick_accrual_rule csr
             ON csr.Record_type = 'client'
                AND csr.isforceeligibility = 1
                AND csr.Client_Sick_Time_Rule_Id = sh.Client_Sick_Time_Rule_Id
@@ -813,11 +850,15 @@ BEGIN
             ON elig.Client_Id = sh.Client_Id
                AND elig.Eor_Employee_Id = sh.Eor_Employee_Id
                AND elig.Rule_Id = sh.Rule_Id
+        LEFT JOIN #tmp_sick_accrual_rule cesr
+            ON cesr.Record_type = 'Client_Employee'
+               AND cesr.isforceeligibility = 1
+               AND cesr.Client_Employee_Sick_Time_Accrual_Id = sh.Client_Employee_Sick_Time_Accrual_Id
         JOIN #accrual_hours ach
             ON ach.Client_Id = sh.Client_Id
                AND ach.Eor_Employee_Id = sh.Eor_Employee_Id
                AND ach.Rule_Id = sr.Rule_Id
-			   AND COALESCE(csr.Effective_Date,sr.Effective_Date) < sh.Day_work_start
+               AND COALESCE(csr.Effective_Date, sr.Effective_Date) < sh.Day_work_start
     WHERE NOT EXISTS
     (
         SELECT 1
