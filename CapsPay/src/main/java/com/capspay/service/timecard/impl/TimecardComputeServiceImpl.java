@@ -2792,11 +2792,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			return;
 		}
 
-		//BigDecimal inTime = tcd.getTimeIn();
-		BigDecimal inTime = tcd.getTimeIn().compareTo(HOURS_12)<0 ? tcd.getTimeIn() : tcd.getTimeIn().subtract(HOURS_12);
+		BigDecimal inTime = tcd.getTimeIn();
+		//BigDecimal inTime = tcd.getTimeIn().compareTo(HOURS_12)<0 ? tcd.getTimeIn() : tcd.getTimeIn().subtract(HOURS_12);
 		BigDecimal restTime = BigDecimal.ZERO;
-		//restTime = HOURS_24.subtract(prevDayTimeout); 
-		restTime = prevDayTimeout.compareTo(HOURS_12)>0 ? HOURS_24.subtract(prevDayTimeout) : HOURS_12.subtract(prevDayTimeout); 
+		restTime = HOURS_24.subtract(prevDayTimeout); 
+		//restTime = prevDayTimeout.compareTo(HOURS_12)>0 ? HOURS_24.subtract(prevDayTimeout) : HOURS_12.subtract(prevDayTimeout); 
 		additionalGross = BigDecimal.ZERO;
 		BigDecimal invadedGross = BigDecimal.ZERO;
 
