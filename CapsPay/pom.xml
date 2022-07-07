@@ -26,6 +26,7 @@
         <oktaLogoutUrl>${logoutUrlForOkta}</oktaLogoutUrl>
         <oktaClosingUrlForInternal>${closingUrlForInternal}</oktaClosingUrlForInternal>
         <oktaClosingUrlForExternal>${closingUrlForExternal}</oktaClosingUrlForExternal>
+		<newrelic-version>${newrelic-version}</newrelic-version>
     </properties>
     <dependencies>
         <!-- Jackson -->
