@@ -11,7 +11,7 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Rule]
 [Min_Employees_Count] [int] NULL,
 [Max_Employee_Count] [int] NULL,
 [Accrual_Min_Hours] [int] NULL,
-[Accrual_Rate] [decimal] (4, 2) NULL,
+[Accrual_Rate] [decimal] (6, 4) NULL,
 [Max_Accrual_Per_Year] [int] NULL,
 [Is_Balance_Carry_Over] [bit] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Is_Balance_Carry_Over] DEFAULT ((0)),
 [Is_Payout] [bit] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Is_Payout] DEFAULT ((1)),
