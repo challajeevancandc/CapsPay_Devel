@@ -139,10 +139,10 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 				xtype : 'customnumberfield',
 				fieldLabel : 'Accrual Rate',
 				minValue : 0,
-				decimalPrecision : 2,
+				decimalPrecision : 4,
 				labelWidth : 130,
 				maxWidth : 250,
-				maxLength : 4,
+				maxLength : 6,
 				name : 'accrualRate'
 			}, {
 				xtype : 'checkbox',
