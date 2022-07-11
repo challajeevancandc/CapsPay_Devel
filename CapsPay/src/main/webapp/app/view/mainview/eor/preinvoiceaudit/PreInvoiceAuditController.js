@@ -1465,13 +1465,13 @@ onSaveAutoClick : function() {
 				for(var i=0; i < batchArray.length;i++ ){
 					batchId = batchArray[i];
 					if(batchId && batchCombo &&  batchId == batchCombo.getValue()){
-						timecardController.checkBatchProcessed(invoiceGroupId);
+						timecardController.checkBatchProcessed(invoiceGroupId,batchCombo.getValue());
 					}
 				}
 
 			} else {
 				if(batchId && batchCombo &&  batchId == batchCombo.getValue()){
-					timecardController.checkBatchProcessed(invoiceGroupId);
+					timecardController.checkBatchProcessed(invoiceGroupId,batchCombo.getValue());
 				}
 			}
 		}
