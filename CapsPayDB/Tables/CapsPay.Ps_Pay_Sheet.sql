@@ -48,9 +48,12 @@ CREATE TABLE [CapsPay].[Ps_Pay_Sheet]
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Ps_Pay_Sheet] ADD CONSTRAINT [PK_Ps_Pay_Sheet] PRIMARY KEY CLUSTERED  ([Pay_Sheet_Id]) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Pay_Year_Is_Deleted_Pay_Date] ON [CapsPay].[Ps_Pay_Sheet] (  Pay_Year ASC  , Is_Deleted ASC  , Pay_Date ASC  )   INCLUDE ( Eor_Employee_Id , Invoice_Group_Id )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY ]
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Check_Number_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Check_Number], [Is_Deleted]) INCLUDE ([Eor_Employee_Id], [State_W4_Effective_Date], [Invoice_Group_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Eor_Employee_Id_Is_Error_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] (  Eor_Employee_Id ASC  , Is_Error ASC  , Is_Deleted ASC  )   WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Agent_Id], [Check_Number], [Invoice_Group_Id], [Net_Amount], [Pay_Date], [Pay_Period_Bw], [Pay_Period_M], [Pay_Period_Sa], [Pay_Period_Sm], [Pay_Period_W], [Pay_Sheet_Id], [Pay_Year], [Pay_Year_Month]) ON [PRIMARY]
 GO
