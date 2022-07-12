@@ -3050,7 +3050,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var eorEmployeeTrustFundTab = me.lookupReference('eorEmployeeTrustFundTab');
 		if (dtEmployeeBirthDate.getRawValue().length >= 10) {
 			if (age <= 18 && dayCount < 6575) {
-				Helper.showMessage('Info', 'This person is a minor!', null, null);
+				if(birthDate > nowDate){
+					Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
+				}else{
+					Helper.showMessage('Info', 'This person is a minor!', null, null);
+				}
 				if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) || Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null)) {
 					eorEmployeeTrustFundTab.tab.show();
 
@@ -3069,7 +3073,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		} else if (re.test(dtEmployeeBirthDate.getRawValue()) && dtEmployeeBirthDate.getRawValue().length == 8) {
 			if (age <= 18 && dayCount < 6575) {
 				dtEmployeeBirthDate.focus();
-				Helper.showMessage('Info', 'This person is a minor!', null, null);
+				if(birthDate > nowDate){
+					Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
+				}else{
+					Helper.showMessage('Info', 'This person is a minor!', null, null);
+				}
 				if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) || Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null)) {
 					eorEmployeeTrustFundTab.tab.show();
 
@@ -3114,7 +3122,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (dtEmployeeBirthDate.getRawValue().length == 6) {
 			if (age <= 18 && dayCount < 6575) {
 				dtEmployeeBirthDate.focus();
-				Helper.showMessage('Info', 'This person is a minor!', null, null);
+				if(birthDate > nowDate){
+					Helper.showMessage('Error', 'Please enter a valid Date Of Birth', null, Ext.MessageBox.ERROR);
+				}else{
+					Helper.showMessage('Info', 'This person is a minor!', null, null);
+				}
 				if (Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RW', null) || Permission.isUserAuthorized('EorEmployeeMinorTrustFund_RO', null)) {
 					eorEmployeeTrustFundTab.tab.show();
 
@@ -3130,7 +3142,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					eorEmployeeTrustFundTab.tab.hide();
 				}
 			}
-		}
+		}	
 	},
 
 	onEmployeeStatusComboSelect : function(cmb, record, eOpts) {
