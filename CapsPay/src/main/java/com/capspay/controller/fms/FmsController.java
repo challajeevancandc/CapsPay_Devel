@@ -88,6 +88,10 @@ public class FmsController extends ErrorHandlingController {
 					if (ddSortDto.getDeleted() == 0) {
 						sortEorEmployeeDirectDepositList.add(ddSortDto);
 					}
+					if(ddSortDto.getBankName().length() > 50) 
+					{
+						throw new Exception(ApplicationConstants.DD_BANK_NAME_RANGE);
+					}
 				}
 				
 				//deleting all the DD records
@@ -95,8 +99,9 @@ public class FmsController extends ErrorHandlingController {
 				
 				if (!sortEorEmployeeDirectDepositList.isEmpty()) {
 					if (sortEorEmployeeDirectDepositList.size() > 3) {
-						throw new Exception("Fail, CapsPay cannot allowed to save more than 3 order of payrments");
+						throw new Exception(ApplicationConstants.DD_ORDER_OF_PAYMENTS);
 					}
+					
 					List<EorEmployeeDirectDepositDto> eorEmployeeDDDetails = eorEmployeeService.getEorEmployeeDDDetailsBySSN(eorEmployeeDirectDepositDto.get(0));
 					
 					if (!eorEmployeeDDDetails.isEmpty()) {
