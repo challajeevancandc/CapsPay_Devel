@@ -50,9 +50,9 @@ CREATE TABLE [CapsPay].[Tc_Other_Pay]
 GO
 ALTER TABLE [CapsPay].[Tc_Other_Pay] ADD CONSTRAINT [PK_Tc_Other_Pay] PRIMARY KEY CLUSTERED  ([Timecard_Other_Pay_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [ix_Tc_Other_Pay_Is_Deleted_Is_Compable] ON [CapsPay].[Tc_Other_Pay] (  Is_Deleted ASC  , Is_Compable ASC  )   WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY ]
+CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Is_Deleted_Is_Compable] ON [CapsPay].[Tc_Other_Pay] (  Is_Deleted ASC  , Is_Compable ASC  )   WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY ]
 GO
-CREATE NONCLUSTERED INDEX [ix_Tc_Other_Pay_Is_Deleted_Is_Fringeable] ON [CapsPay].[Tc_Other_Pay] (  Is_Deleted ASC  , Is_Fringeable ASC  )   INCLUDE ( Other_Pay_Total_Gross , Timecard_Header_Id )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY ]
+CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Is_Deleted_Is_Fringeable] ON [CapsPay].[Tc_Other_Pay] (  Is_Deleted ASC  , Is_Fringeable ASC  )   INCLUDE ( Other_Pay_Total_Gross , Timecard_Header_Id )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY ]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Is_Deleted] ON [CapsPay].[Tc_Other_Pay] ([Is_Deleted]) INCLUDE ([Other_Pay_Date], [Other_Pay_Total_Gross], [Timecard_Header_Id], [Tk2_Val], [Is_Holiday], [Is_Taxable], [Is_Vacation]) ON [PRIMARY]
 GO

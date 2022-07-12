@@ -83,6 +83,8 @@ ALTER TABLE [CapsPay].[Pr_Invoice_Group] ADD CONSTRAINT [PK_Pr_Invoice_Group] PR
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Client_Id_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] (  Client_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Eor_Id , Invoice_Office_Id , Pay_Date )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY ]
 GO
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Deleted_Pay_Date] ON [CapsPay].[Pr_Invoice_Group] (  Is_Deleted ASC  , Pay_Date ASC  )   INCLUDE ( Is_Sent_To_Accounting , Status )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY ]
+GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Client_Id_Is_Finalized_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Client_Id], [Is_Finalized], [Is_Deleted]) INCLUDE ([Eor_Id], [Is_Executive_Pay], [Pay_Date], [Project_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Client_Id_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Client_Id], [Is_Sent_To_Accounting], [Is_Deleted]) INCLUDE ([Invoice_Office_Id], [Pay_Date]) ON [PRIMARY]
