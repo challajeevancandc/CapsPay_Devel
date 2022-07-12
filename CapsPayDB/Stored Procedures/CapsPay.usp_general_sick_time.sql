@@ -18,6 +18,20 @@ BEGIN
           AND sr.Is_Deleted = 0
           AND sr.Is_Active = 1;
 
+	DROP TABLE IF EXISTS #tmp_daysgap
+	SELECT sph.client_id,
+           sph.eor_employee_id,
+           sph.rule_id,
+           MAX(sph.last_worked_date) AS Last_Worked_Date
+    INTO   #tmp_daysgap
+	FROM   CapsPay.Sick_Time_Accrual_Processed_Data sph
+    WHERE  sph.is_deleted = 0 AND sph.Eor_Employee_Id=1870688
+    GROUP  BY
+            sph.client_id,
+            sph.eor_employee_id,
+            sph.rule_id;
+		
+
     INSERT INTO CapsPay.Sick_Time_Data
     (
         Client_Id,
@@ -54,10 +68,10 @@ BEGIN
                    0
            END AS Sick_Taken_Hours,
            ISNULL(tcha.Is_Negative_Adjustment, 0) AS Is_Negative_Adjustment,
-           DATEDIFF(
+          DATEDIFF(
                        DAY,
                        tcg.Work_End_Date,
-                       ISNULL(   LEAD(tcg.Work_Start_Date) OVER (PARTITION BY cl.Client_Id,
+                       COALESCE( td.lasLast_Worked_Date ,LEAD(tcg.Work_Start_Date) OVER (PARTITION BY cl.Client_Id,
                                                                               ps.Eor_Employee_Id
                                                                  ORDER BY tcg.Timecard_Gross_Id
                                                                 ),
@@ -94,6 +108,10 @@ BEGIN
         LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
             ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcha.Is_Deleted = 0
+		JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
+                AND pt.is_deleted = 0 AND pt.Is_Sicktime_Accrual=1
+		LEFT JOIN #tmp_daysgap td ON td.Client_Id = cl.Client_Id
+				AND td.Eor_Employee_Id = tch.Eor_Employee_Id
     WHERE ig.Is_Sent_To_Accounting = 1
           AND cl.Is_Sick_Time_Accrual = 1
           AND ps.Pay_Date >= @P_Start_Date
@@ -704,10 +722,11 @@ BEGIN
                                                                   csr.Max_Accrual_Per_Year,
                                                                   sr.Max_Accrual_Per_Year
                                                               ),
-                                                      sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable)
+                                                      sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable)-sh.Sick_Taken_Hours
                                           END),
         sp.Total_Sick_Time_Taken = sp.Total_Sick_Time_Taken + sh.Sick_Taken_Hours,
-        sp.Is_Eligible = IIF(COALESCE(cesr.front_load_hours, csr.front_load_hours) > 0,
+        sp.Is_Eligible = IIF(COALESCE(cesr.front_load_hours, csr.front_load_hours) > 0
+								OR ISNULL(cesr.isforceeligibility,csr.isforceeligibility)=1,
                              1,
                              IIF(elig.Eor_Employee_Id IS NOT NULL, 1, 0)),
         sp.Last_Worked_Date = sh.lastworkdate,
@@ -735,10 +754,11 @@ BEGIN
                                                                        csr.Balance_Carry_Over_Cap,
                                                                        sr.Balance_Carry_Over_Cap
                                                                    ),
-                                                           (sp.prev_year_sick_time_available
+                                                           IIF(ach.prevyearsicktimeavailable=0,0,
+														   (sp.prev_year_sick_time_available
                                                             + ach.prevyearsicktimeavailable
                                                            )
-                                                           - sh.previous_Sick_Taken_Hours)
+                                                           - sh.previous_Sick_Taken_Hours))
                                                END)
     FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
         JOIN #sick_hours sh
@@ -757,11 +777,9 @@ BEGIN
                AND ach.Rule_Id = sr.Rule_Id
         LEFT JOIN #tmp_sick_accrual_rule csr
             ON csr.Record_type = 'client'
-               AND csr.isforceeligibility = 1
                AND csr.Client_Sick_Time_Rule_Id = sh.Client_Sick_Time_Rule_Id
         LEFT JOIN #tmp_sick_accrual_rule cesr
             ON cesr.Record_type = 'Client_Employee'
-               AND cesr.isforceeligibility = 1
                AND cesr.Client_Employee_Sick_Time_Accrual_Id = sh.Client_Employee_Sick_Time_Accrual_Id
     WHERE COALESCE(csr.Effective_Date, sr.Effective_Date) < sh.Day_work_start;
 
@@ -802,7 +820,8 @@ BEGIN
            sr.State AS Work_State,
            sr.City AS City,
            sh.Total_Worked_Hours,
-           IIF(COALESCE(cesr.front_load_hours, csr.front_load_hours) > 0,
+           IIF(COALESCE(cesr.front_load_hours, csr.front_load_hours) > 0
+		      OR ISNULL(cesr.isforceeligibility,csr.isforceeligibility)=1,
                COALESCE(cesr.front_load_hours, csr.front_load_hours),
                ISNULL(ach.totalsicktimeavailable, 0)) AS Total_Sick_Time_Available,
            sh.Sick_Taken_Hours AS Total_Sick_Time_Taken,
@@ -837,7 +856,6 @@ BEGIN
                AND sr.Record_type = 'standard'
         LEFT JOIN #tmp_sick_accrual_rule csr
             ON csr.Record_type = 'client'
-               AND csr.isforceeligibility = 1
                AND csr.Client_Sick_Time_Rule_Id = sh.Client_Sick_Time_Rule_Id
         LEFT JOIN #eligile_list elig
             ON elig.Client_Id = sh.Client_Id
@@ -845,7 +863,6 @@ BEGIN
                AND elig.Rule_Id = sh.Rule_Id
         LEFT JOIN #tmp_sick_accrual_rule cesr
             ON cesr.Record_type = 'Client_Employee'
-               AND cesr.isforceeligibility = 1
                AND cesr.Client_Employee_Sick_Time_Accrual_Id = sh.Client_Employee_Sick_Time_Accrual_Id
         JOIN #accrual_hours ach
             ON ach.Client_Id = sh.Client_Id
