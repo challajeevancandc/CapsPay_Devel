@@ -11,6 +11,7 @@ AS
   BEGIN
   SET NOCOUNT ON;
   SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+  DROP TABLE IF EXISTS #batches;
       WITH Batch_notes_count(batchid, notes)
            AS (SELECT     Txt.parent_key AS Batchid,
                           COUNT(*) AS Notes
@@ -30,14 +31,7 @@ AS
                           AND Txt.parent_table = 'BAT'
                           AND Proj.client_id = @P_Client_Id
                GROUP      BY
-                Txt.parent_key),
-           Batch_tc_count(batch_id, num_cards)
-           AS (SELECT Tch.batch_id,
-                      COUNT(*) AS Num_cards
-               FROM   Capspay.Tc_Timecard_Header tch
-               WHERE  Tch.is_deleted = 0
-               GROUP  BY
-                Tch.batch_id)
+                Txt.parent_key)
       SELECT          Pb.batch_id AS Batchid,
                       Pb.batch_type AS Batchtype,
                       Pb.batch_description AS Batchdescription,
@@ -87,7 +81,7 @@ AS
                       Pb.is_deleted AS Deleted,
                       Pb.update_count AS Updatecount,
                       Pb.updated_by AS Updateuser,
-                      isnull(Tc.num_cards, 0) AS Numcards,
+                      0 AS Numcards,
                       isnull(Nt.notes, 0) AS Notes,
                       Psr.project_special_rule_id AS Projectspecialruleid,
                       Psr.project_special_rule AS Projectspecialrule,
@@ -141,6 +135,7 @@ AS
 					  END AS arrivalTime,
 					  IIF(pb.Due_Date IS NULL,1,0) AS isDueDateNull,
 					  pb.Payroll_Input_Id AS payrollInputId
+					  INTO #batches
       FROM            Capspay.Pa_Batch pb
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Pb.project_special_rule_id = Psr.project_special_rule_id
                                                              AND Psr.is_deleted = 0
@@ -150,7 +145,7 @@ AS
                                                              AND Cpjn.is_deleted = 0
       left JOIN      Capspay.Sys_Security_User usr ON Usr.security_user_id = Pb.updated_by
 	  left JOIN   Capspay.Sys_Security_User cusr ON cusr.security_user_id =Pb.created_by
-      LEFT OUTER JOIN Batch_tc_count tc ON Tc.batch_id = Pb.batch_id
+      --LEFT OUTER JOIN Batch_tc_count tc ON Tc.batch_id = Pb.batch_id
       LEFT OUTER JOIN Batch_notes_count nt ON Nt.batchid = Pb.batch_id
       LEFT OUTER JOIN Capspay.Pr_Invoice inv ON Pb.invoice_id = Inv.invoice_id
                                                 AND Inv.is_deleted = 0
@@ -179,7 +174,24 @@ AS
                       AND (@P_Is_Client_User = 0
                             OR Pb.is_internal_use = 0)
   ORDER           BY
-    Pb.Batch_id DESC Offset 0 Rows FETCH Next 1000 Rows Only
+    Pb.Batch_id DESC Offset 0 Rows FETCH Next 1000 Rows ONLY
+    
+           ;WITH Batch_tc_count(batch_id, num_cards)
+           AS (SELECT Tch.batch_id,
+                      COUNT(*) AS Num_cards
+               FROM   #batches pb
+			   JOIN Capspay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batchid
+               WHERE  Tch.is_deleted = 0
+               GROUP  BY
+                Tch.batch_id)
+
+				UPDATE pb SET pb.Numcards=tc.num_cards
+				FROM #batches pb
+				JOIN Batch_tc_count tc ON pb.Batchid=tc.batch_id
+
+SELECT *
+FROM #batches
+ORDER BY Batchid DESC
   END
 
 GO
