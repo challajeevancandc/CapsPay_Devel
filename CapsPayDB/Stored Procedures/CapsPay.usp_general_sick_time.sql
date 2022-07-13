@@ -17,19 +17,6 @@ BEGIN
     WHERE sr.Rule_Name = 'GENERAL SICK TIME'
           AND sr.Is_Deleted = 0
           AND sr.Is_Active = 1;
-
-	DROP TABLE IF EXISTS #tmp_daysgap
-	SELECT sph.client_id,
-           sph.eor_employee_id,
-           sph.rule_id,
-           MAX(sph.last_worked_date) AS Last_Worked_Date
-    INTO   #tmp_daysgap
-	FROM   CapsPay.Sick_Time_Accrual_Processed_Data sph
-    WHERE  sph.is_deleted = 0 AND sph.Eor_Employee_Id=1870688
-    GROUP  BY
-            sph.client_id,
-            sph.eor_employee_id,
-            sph.rule_id;
 		
 
     INSERT INTO CapsPay.Sick_Time_Data
@@ -71,7 +58,7 @@ BEGIN
           DATEDIFF(
                        DAY,
                        tcg.Work_End_Date,
-                       COALESCE( td.lasLast_Worked_Date ,LEAD(tcg.Work_Start_Date) OVER (PARTITION BY cl.Client_Id,
+                       COALESCE( LEAD(tcg.Work_Start_Date) OVER (PARTITION BY cl.Client_Id,
                                                                               ps.Eor_Employee_Id
                                                                  ORDER BY tcg.Timecard_Gross_Id
                                                                 ),
@@ -110,8 +97,6 @@ BEGIN
                AND tcha.Is_Deleted = 0
 		JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                 AND pt.is_deleted = 0 AND pt.Is_Sicktime_Accrual=1
-		LEFT JOIN #tmp_daysgap td ON td.Client_Id = cl.Client_Id
-				AND td.Eor_Employee_Id = tch.Eor_Employee_Id
     WHERE ig.Is_Sent_To_Accounting = 1
           AND cl.Is_Sick_Time_Accrual = 1
           AND ps.Pay_Date >= @P_Start_Date
