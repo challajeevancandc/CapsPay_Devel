@@ -1,16 +1,52 @@
-Create Procedure CapsPay.usp_auto_checks_print_schedule_invoice_List
+CREATE PROCEDURE CapsPay.usp_auto_checks_print_schedule_invoice_List
 AS
-SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-SET NOCOUNT ON;
-BEGIN
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+    SET NOCOUNT ON;
+    BEGIN
+        DECLARE @sql NVARCHAR(MAX);
+        DECLARE @halfhour INT = DATEPART(MINUTE, GETDATE());
+        DECLARE @orderby VARCHAR(10) = IIF(@halfhour < 30, 'asc', 'desc');
+        DECLARE @dt DATE = CONVERT(DATE, GETDATE());
 
-	SELECT ig.invoice_group_id as invoiceGroupId, 
+		CREATE TABLE #autoiglist
+		(invoiceGroupId BIGINT, 
+		   eorId TINYINT, 
+		   clientId INT, 
+		   projectId INT, 
+		   isFinalized bit, 
+		   payDate DATE, 
+		   isAutoMode BIT,
+		   approvalStatus BIT, 
+		   checkPrintDate DATE, 
+		   bankId INT, 
+		   officeId INT,
+		   isAchdebitapproved INT,
+		   isAchDebit INT,
+		   creditTerms VARCHAR(15))
+
+        SET @sql
+            = N'insert into #autoiglist
+			(invoiceGroupId, 
+		   eorId, 
+		   clientId, 
+		   projectId, 
+		   isFinalized, 
+		   payDate, 
+		   isAutoMode,
+		   approvalStatus, 
+		   checkPrintDate, 
+		   bankId, 
+		   officeId,
+		   isAchdebitapproved,
+		   isAchDebit,
+		   creditTerms)
+			SELECT ig.invoice_group_id as invoiceGroupId, 
 		   ig.eor_id as eorId, 
 		   ig.client_id as clientId, 
 		   ig.project_id as projectId, 
 		   ig.is_finalized as isFinalized, 
 		   ig.pay_date as payDate, 
-		   IIF(ISNULL(ig.Is_Auto_Mode,0)=1,'Y','N') as isAutoMode, 
+		   IIF(ISNULL(ig.Is_Auto_Mode,0)=1,''Y'',''N'') as isAutoMode,
 		   ig.approval_status as approvalStatus, 
 		   ig.check_Print_Date as checkPrintDate, 
 		   ofc.bank_id as bankId, 
@@ -21,9 +57,47 @@ BEGIN
 	FROM capspay.pr_invoice_group ig with (NOLOCK)
 	INNER JOIN capspay.Office_Bank_Mapping ofc with (NOLOCK) on ig.office_id = ofc.office_id and ig.Eor_Id = ofc.eor_id and ofc.is_deleted=0
 	INNER JOIN capspay.Pr_Invoice inv with (NOLOCK) on ig.invoice_group_id = inv.invoice_group_id and inv.is_deleted=0
-	WHERE ig.Status='PROCESSED' 
-			AND (ISNULL(ig.is_ready_to_print,0)=0)
+	WHERE ig.Status=''PROCESSED'' 
+			AND (IIF(ig.Approval_Status=3,ISNULL(ig.Is_Finalized,0),ISNULL(ig.is_ready_to_print,0))=0)
 			AND ig.Is_Auto_Mode=1
 			AND (ISNULL(ig.Is_Checks_Printed,0)=0)
-			AND ig.check_Print_Date = convert(date,sysdatetime())
-END
+			AND ig.check_Print_Date = ''' + CONVERT(VARCHAR(10), @dt) + N'''
+	ORDER BY ig.invoice_group_id ' + @orderby + N' OFFSET 0 ROWS FETCH NEXT 50 ROWS ONLY';
+	PRINT @sql;
+        EXEC sp_executesql
+            @sql;
+	;WITH employeesinmultiig
+	AS(
+	SELECT ps.Eor_Employee_Id,ps.Invoice_Group_Id
+	FROM #autoiglist ig
+	JOIN CapsPay.Ps_Pay_Sheet ps ON ig.invoiceGroupId=ps.Invoice_Group_Id AND ps.Is_Deleted=0),
+	igaggbyemp
+	AS
+	(SELECT ig.Eor_Employee_Id
+	FROM employeesinmultiig ig
+	GROUP BY ig.Eor_Employee_Id
+	HAVING COUNT(DISTINCT ig.Invoice_Group_Id)>1),
+	igorderby
+	AS(
+	SELECT emp.Invoice_Group_Id,ROW_NUMBER()OVER(PARTITION BY emp.Eor_Employee_Id ORDER BY emp.Invoice_Group_Id) AS rownum
+	FROM igaggbyemp igmult
+	JOIN employeesinmultiig emp ON emp.Eor_Employee_Id = igmult.Eor_Employee_Id)
+
+
+	SELECT invoiceGroupId, 
+		   eorId, 
+		   clientId, 
+		   projectId, 
+		   isFinalized, 
+		   payDate, 
+		   isAutoMode,
+		   approvalStatus, 
+		   checkPrintDate, 
+		   bankId, 
+		   officeId,
+		   isAchdebitapproved,
+		   isAchDebit,
+		   creditTerms
+	FROM #autoiglist
+	WHERE invoiceGroupId NOT IN(SELECT igorderby.Invoice_Group_Id FROM igorderby WHERE igorderby.rownum>1)
+    END;

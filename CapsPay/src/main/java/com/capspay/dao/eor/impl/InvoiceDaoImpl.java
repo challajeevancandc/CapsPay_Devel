@@ -33,6 +33,7 @@ import com.capspay.utils.ApplicationConstants;
 public class InvoiceDaoImpl implements InvoiceDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	private SqlSessionTemplate rptSessionTemplate;
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -79,7 +80,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
 		parameters.put("isFMSRequest", isFMSRequest);
-		List<PreInvoiceAuditDto> invoiceList = sessionTemplate.selectList("invoiceSqlMap.getInvoiceList", parameters);
+		List<PreInvoiceAuditDto> invoiceList = rptSessionTemplate.selectList("invoiceSqlMap.getInvoiceList", parameters);
 		return invoiceList;
 	}
 
