@@ -15,7 +15,7 @@ AS
 		   projectId INT, 
 		   isFinalized bit, 
 		   payDate DATE, 
-		   isAutoMode BIT,
+		   isAutoMode VARCHAR(1),
 		   approvalStatus BIT, 
 		   checkPrintDate DATE, 
 		   bankId INT, 
