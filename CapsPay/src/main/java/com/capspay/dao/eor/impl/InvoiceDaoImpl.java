@@ -33,8 +33,6 @@ import com.capspay.utils.ApplicationConstants;
 public class InvoiceDaoImpl implements InvoiceDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-	
-	@Autowired
 	private SqlSessionTemplate rptSessionTemplate;
 
 	@PersistenceContext
