@@ -120,7 +120,6 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer bankId;
 	private String costCodeRpName;
 	private UploadTypeEnum type;
-	private String clientCoordinatorName;
 	
 	private String batchListType;
 	
