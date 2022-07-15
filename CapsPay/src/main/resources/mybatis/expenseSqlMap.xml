@@ -81,11 +81,17 @@
 	        t1.Expense_Amount;
     </select>
     <select id="getExpenseContractScaleRate" parameterType="java.util.Map" resultType="java.math.BigDecimal">
-	SELECT  Scale_Rate AS scaleRate
-	FROM    CapsPay.As_Expense_Scale_Rate WITH (NOLOCK) 
-	WHERE   Contract_Id = #{contractId}
-	        AND Expense_Definition_Id = #{expenseDefinitionId}
-	        AND Is_Deleted = 0
+    --prod ticket #13837--remove this line before checkin code
+;WITH maxrecord
+AS(
+SELECT MAX(Expense_Scale_Rate_Id) AS Expense_Scale_Rate_Id
+FROM CapsPay.As_Expense_Scale_Rate
+WHERE Contract_Id=#{contractId}
+AND Expense_Definition_Id=#{expenseDefinitionId}
+AND Is_Deleted = 0)
+SELECT expscr.Scale_Rate AS scaleRate
+FROM CapsPay.As_Expense_Scale_Rate expscr
+JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 	</select>
 	
 	<select id="getTotalExpenses" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
