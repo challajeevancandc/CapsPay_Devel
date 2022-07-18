@@ -935,7 +935,7 @@ AS
           SELECT DISTINCT
                  *
           INTO   #pre_employee_work_days2
-          FROM   (SELECT     pd.client_id,
+          FROM   (SELECT     DISTINCT pd.client_id,
                              pd.client_sick_time_pool_id,
                              pd.eor_employee_id,
                              pd.pay_sheet_id,
@@ -958,7 +958,7 @@ AS
                                                                                   OR isnull(zip.city, '') = '')
 																				  AND zip.is_deleted=0
                   UNION ALL
-                  SELECT     pd.client_id AS client_id,
+                  SELECT     DISTINCT pd.client_id AS client_id,
                              pd.client_sick_time_pool_id,
                              pd.eor_employee_id,
                              pd.pay_sheet_id,
