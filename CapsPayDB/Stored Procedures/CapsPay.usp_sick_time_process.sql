@@ -193,7 +193,7 @@ AS
           INTO   #tmp_main_sick_accrual_rule
           FROM   CapsPay.Sick_Time_Accrual_Rule scrle
           WHERE  is_deleted = 0
-		  AND scrle.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE','CA SB 114','CA SB 114 VARIABLE')
+		  AND scrle.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE','CA SB 114','CA SB 114 VARIABLE','CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave')
                  AND is_active = 1
 
           -- Client Sick Accrual
@@ -312,7 +312,7 @@ AS
                   JOIN   CapsPay.Sick_Time_Accrual_Rule sr ON sr.rule_id = csr.sick_time_rule_id
                                                               AND sr.is_deleted = 0
                                                               AND sr.is_active = 1
-				  WHERE sr.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE')
+				  WHERE sr.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE','CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave')
                   UNION ALL
                   SELECT    rule_id,
                             state,
@@ -393,7 +393,7 @@ AS
                                                               AND sr.is_active = 1
                   WHERE  poolsick.is_deleted = 0
                          AND poolsick.is_active = 1
-						 AND sr.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE')) AS a
+						 AND sr.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE','CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave')) AS a
 
           CREATE INDEX IX_#tmp_sick_accrual_rule_work_state
             ON #tmp_sick_accrual_rule(state)
@@ -823,7 +823,7 @@ AS
           INNER JOIN CapsPay.Sick_Time_Accrual_Rule zip ON zip.state = loc.state AND zip.Is_Deleted=0
                                                                     --AND (loc.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                     --      OR isnull(zip.city, '') = '')
-		  AND zip.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE')
+		  AND zip.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE','CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave')
 		  INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                             AND pb.is_deleted = 0
           INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
@@ -893,7 +893,7 @@ AS
                                                                                   OR isnull(zip.city, '') = '')
 																				  AND zip.is_deleted=0
 			      WHERE zip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL
-				  AND sr.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE')) AS a
+				  AND sr.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE','CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave')) AS a
 
           SELECT sw.client_id,
                  sw.eor_employee_id,
