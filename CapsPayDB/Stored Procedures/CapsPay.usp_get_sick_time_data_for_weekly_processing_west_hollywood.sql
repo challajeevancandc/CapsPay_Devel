@@ -28,7 +28,7 @@ AS
       IF OBJECT_ID('tempdb..#tmp_final_rows') IS NOT NULL
         DROP TABLE #tmp_final_rows
 
-      IF isnull(@P_Invoice_Group_Ids, '0') = '0'
+      IF ISNULL(@P_Invoice_Group_Ids, '0') = '0'
           OR @P_Invoice_Group_Ids = ''
         SET @P_Invoice_Group_Ids = NULL;
 
@@ -70,11 +70,11 @@ AS
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
-							   LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping sickzip ON sickzip.sick_rule_id=sickRule.rule_id AND sickzip.is_deleted=0
+							   LEFT JOIN #Sick_Time_City_Zip_Code_Mapping sickzip ON sickzip.sick_rule_id=sickRule.rule_id AND sickzip.is_deleted=0
                                WHERE  sickRule.state = tcg.work_state
                                       AND sickRule.is_deleted = 0
                                       AND sickrule.is_active = 1
-                                      AND (sickzip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL OR sickRule.city = COALESCE(map.city, ''))
+                                      AND (sickzip.state IS NULL OR sickRule.city = COALESCE(map.city, ''))
                                       AND ((sheet.client_id = sickrule.clientid
                                             AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
                                             OR (sheet.eor_employee_id = sickRule.eoremployeeid
@@ -126,7 +126,8 @@ AS
                  NULL AS is_carry_on_rehire,
                  isnull(tcha.is_negative_adjustment, 0) AS is_void,
                  tch.timecard_header_adjusted_from_id,
-                 tcg.timecard_gross_id
+                 tcg.timecard_gross_id,
+				 CONVERT(VARCHAR(10),NULL) AS pay_type
       INTO       #zz_hourly_cards_list
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
@@ -142,12 +143,14 @@ AS
                                            AND cpl.is_deleted = 0
       INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                     AND loc.is_deleted = 0
+	INNER JOIN CapsPay.Su_Location suloc ON suloc.Location_Id = loc.Location_Id AND suloc.Is_Deleted=0
+	AND suloc.Loc_Code='CA-WEHO'
       INNER JOIN CapsPay.Pr_Pay_Type pt WITH ( NOLOCK ) ON pt.pay_type_id = tcg.pay_type_id
                                                            AND pt.is_deleted = 0
       INNER JOIN CapsPay.Em_Occupation eo WITH ( NOLOCK ) ON eo.occupation_id = tch.occupation_id
                                                              AND eo.is_deleted = 0
       INNER JOIN CapsPay.Hg_Schedule_Occupation hso WITH ( NOLOCK ) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
-      LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
+      LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
                                                                                 AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                 AND (tcg.work_start_date >= map.effective_date)
 																				AND map.is_deleted=0
@@ -169,7 +172,7 @@ AS
                                    FROM   #tmp_sick_accrual_rule
                                    WHERE  is_active = 1
                                           AND is_deleted = 0)
-                 AND pt.pay_type NOT IN ('SICK', '91', '432', '328');
+                 AND pt.pay_type NOT IN ('SICK', '91', '432', '328','680','681','682');
 
       INSERT INTO #zz_hourly_cards_list
       SELECT     tcg.timecard_header_id,
@@ -187,11 +190,11 @@ AS
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
-							   LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping sickzip ON sickzip.sick_rule_id=sickRule.rule_id AND sickzip.is_deleted=0
+							   LEFT JOIN #Sick_Time_City_Zip_Code_Mapping sickzip ON sickzip.sick_rule_id=sickRule.rule_id AND sickzip.is_deleted=0
                                WHERE  sickRule.state = tcg.work_state
                                       AND sickRule.is_deleted = 0
                                       AND sickrule.is_active = 1
-                                      AND (sickzip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL OR sickRule.city = COALESCE(map.city, ''))
+                                      AND (sickzip.state IS NULL OR sickRule.city = COALESCE(map.city, ''))
                                       AND ((sheet.client_id = sickrule.clientid
                                             AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
                                             OR (sheet.eor_employee_id = sickRule.eoremployeeid
@@ -237,7 +240,8 @@ AS
                  NULL AS is_carry_on_rehire,
                  isnull(tcha.is_negative_adjustment, 0) AS is_void,
                  tch.timecard_header_adjusted_from_id,
-                 tcg.timecard_gross_id
+                 tcg.timecard_gross_id,
+				 CONVERT(VARCHAR(10),NULL) AS pay_type
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
@@ -260,13 +264,15 @@ AS
                                            AND cpl.is_deleted = 0
       INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                     AND loc.is_deleted = 0
+	INNER JOIN CapsPay.Su_Location suloc ON suloc.Location_Id = loc.Location_Id AND suloc.Is_Deleted=0
+	AND suloc.Loc_Code='CA-WEHO'
       INNER JOIN CapsPay.Pr_Pay_Type pt WITH ( NOLOCK ) ON pt.pay_type_id = tcg.pay_type_id
                                                            AND pt.is_deleted = 0
       INNER JOIN CapsPay.Em_Occupation eo WITH ( NOLOCK ) ON eo.occupation_id = tch.occupation_id
                                                              AND eo.is_deleted = 0
       INNER JOIN CapsPay.Hg_Schedule_Occupation hso WITH ( NOLOCK ) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
                                                                        AND hso.is_deleted = 0
-      LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
+      LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
                                                                                 AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                 AND (tcg.work_start_date >= map.effective_date)
 																				AND map.is_deleted=0
@@ -288,7 +294,7 @@ AS
                                    FROM   #tmp_sick_accrual_rule
                                    WHERE  is_active = 1
                                           AND is_deleted = 0)
-                 AND pt.pay_type NOT IN ('SICK', '91', '432', '328');
+                 AND pt.pay_type NOT IN ('SICK', '91', '432', '328','680','681','682');
 
       INSERT INTO #zz_hourly_cards_list
       SELECT     tcg.timecard_header_id,
@@ -306,11 +312,11 @@ AS
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
-							   LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping sickzip ON sickzip.sick_rule_id=sickRule.rule_id AND sickzip.is_deleted=0
+							   LEFT JOIN #Sick_Time_City_Zip_Code_Mapping sickzip ON sickzip.sick_rule_id=sickRule.rule_id AND sickzip.is_deleted=0
                                WHERE  sickRule.state = tcg.work_state
                                       AND sickRule.is_deleted = 0
                                       AND sickrule.is_active = 1
-                                      AND (sickzip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL OR sickRule.city = COALESCE(map.city, ''))
+                                      AND (sickzip.state IS NULL OR sickRule.city = COALESCE(map.city, ''))
                                       AND ((sheet.client_id = sickrule.clientid
                                             AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
                                             OR (sheet.eor_employee_id = sickRule.eoremployeeid
@@ -357,7 +363,8 @@ AS
                  NULL AS is_carry_on_rehire,
                  isnull(tcha.is_negative_adjustment, 0) AS is_void,
                  tch.timecard_header_adjusted_from_id,
-                 tcg.timecard_gross_id
+                 tcg.timecard_gross_id,
+				 pt.pay_type
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
@@ -372,19 +379,21 @@ AS
                                            AND cpl.is_deleted = 0
       INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                     AND loc.is_deleted = 0
+	INNER JOIN CapsPay.Su_Location suloc ON suloc.Location_Id = loc.Location_Id AND suloc.Is_Deleted=0
+	AND suloc.Loc_Code='CA-WEHO'
       INNER JOIN CapsPay.Pr_Pay_Type pt WITH ( NOLOCK ) ON pt.pay_type_id = tcg.pay_type_id
                                                            AND pt.is_deleted = 0
       INNER JOIN CapsPay.Em_Occupation eo WITH ( NOLOCK ) ON eo.occupation_id = tch.occupation_id
                                                              AND eo.is_deleted = 0
       INNER JOIN CapsPay.Hg_Schedule_Occupation hso WITH ( NOLOCK ) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
                                                                        AND hso.is_deleted = 0
-      LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
+      LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
                                                                                 AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                 AND (tcg.work_start_date >= map.effective_date)
 																				AND map.is_deleted=0
       JOIN       CapsPay.Cl_Client cl ON cl.client_id = cpl.client_id
                                          AND cl.is_deleted = 0
-      WHERE      pt.pay_type IN ('SICK', '91', '432', '328', '004')
+      WHERE      pt.pay_type IN ('680','681','682')
                  AND cl.is_sick_time_accrual = 1
                  AND YEAR(tcg.work_start_date) = (SELECT CASE
                                                            WHEN iteration = 1
@@ -434,7 +443,8 @@ AS
              is_carry_on_rehire,
              is_void,
              timecard_header_adjusted_from_id,
-             timecard_gross_id
+             timecard_gross_id,
+			 pay_type
       FROM   #zz_hourly_cards_list
       WHERE  work_state IN (SELECT DISTINCT
                                    sr.state
@@ -443,7 +453,7 @@ AS
                                                 FROM   CapsPay.Sick_Time_Accrual_Rule
                                                 WHERE  city = '')
                                    AND sr.city != ''
-								   AND sr.Rule_Name IN ('CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave'))
+								   AND sr.Rule_Name IN ('CA West Hollywood Compensated Sick'))
              AND isnull(city, '') != ''
              AND isnull(client_id, 0) != 10057;
 
@@ -581,6 +591,85 @@ AS
              JOIN #zz_hourly_cards_list voidtcg ON tcg.timecard_header_id = voidtcg.timecard_header_adjusted_from_id
       WHERE  voidtcg.is_void = 1
 
+	  INSERT INTO #zz_hourly_cards_list
+	      (
+	          [Timecard_Header_Id] ,
+			  [Batch_Id] ,
+			  [Client_Id] ,
+			  [Client_Sick_Time_Pool_Id] ,
+			  [Project_Id] ,
+			  [Union_Local_Id] ,
+			  [Eor_Employee_Id] ,
+			  [Work_Start_Date] ,
+			  [Work_End_Date] ,
+			  [Schedule_Occupation_Id] ,
+			  [Pay_Type_Code] ,
+			  [Actual_Work_Hours] ,
+			  [worked_hours],
+			  [total_worked_hours] ,
+			  [location_id],
+			  [city],
+			  [Zip] ,
+			  [Work_State] ,
+			  [Pay_Date] ,
+			  [Timecard_Type_Id] ,
+			  [is_worked_hours],
+			  [woe_worked_hours],
+			  [woe_total_worked_hours],
+			  [is_exempt],
+			  [is_adjustment],
+			  [Rule_Id],
+			  [client_sick_time_rule_id],
+			  [client_employee_sick_time_accrual_id],
+			  [Pool_Sick_Time_Accrual_Rule_Id],
+			  [rehired_days],
+			  [is_carry_on_rehire],
+			  [is_void],
+			  [Timecard_Header_Adjusted_From_Id] ,
+			  [Timecard_Gross_Id]  ,
+			  [pay_type]
+	      )
+	 SELECT [Timecard_Header_Id] ,
+			t1.[Batch_Id] ,
+			t1.[Client_Id] ,
+			t1.[Client_Sick_Time_Pool_Id] ,
+			t1.[Project_Id] ,
+			t1.[Union_Local_Id] ,
+			t1.[Eor_Employee_Id] ,
+			t1.[Work_Start_Date] ,
+			t1.[Work_End_Date] ,
+			t1.[Schedule_Occupation_Id] ,
+			t1.[Pay_Type_Code] ,
+			t1.[Actual_Work_Hours] ,
+			t1.[worked_hours],
+			t1.[total_worked_hours] ,
+			t1.[location_id],
+			t1.[city],
+			t1.[Zip] ,
+			t1.[Work_State] ,
+			t1.[Pay_Date] ,
+			t1.[Timecard_Type_Id] ,
+			t1.[is_worked_hours],
+			t1.[woe_worked_hours],
+			t1.[woe_total_worked_hours],
+			t1.[is_exempt],
+			t1.[is_adjustment],
+			sr.[Rule_Id],
+			t1.[client_sick_time_rule_id],
+			t1.[client_employee_sick_time_accrual_id],
+			t1.[Pool_Sick_Time_Accrual_Rule_Id],
+			t1.[rehired_days],
+			t1.[is_carry_on_rehire],
+			t1.[is_void],
+			t1.[Timecard_Header_Adjusted_From_Id] ,
+			t1.[Timecard_Gross_Id]  ,
+			t1.[pay_type]
+	 FROM #zz_hourly_cards_list t1
+	 LEFT JOIN #tmp_main_sick_accrual_rule sr ON t1.Rule_Id!=sr.rule_id
+	 AND sr.state=t1.Work_State
+	 WHERE ISNULL(t1.city,'')!=''
+	 
+
       IF OBJECT_ID('tempdb..#tmp_final_data') IS NOT NULL
         DROP TABLE #tmp_final_data;
 
@@ -660,7 +749,8 @@ AS
                 t.client_sick_time_rule_id,
                 t.client_employee_sick_time_accrual_id,
                 t.pool_sick_time_accrual_rule_id,
-                t.is_void
+                t.is_void,
+				t.pay_type
       INTO      #tmp_final_data
       FROM      #zz_hourly_cards_list t
       LEFT JOIN #tmp_final_prev_daysgap dg ON dg.timecard_gross_id = t.timecard_gross_id
@@ -733,7 +823,12 @@ AS
                  0
              END AS worked_hours,
              CASE
-               WHEN t1.is_worked_hours = 0 THEN
+               WHEN t1.is_worked_hours = 0 
+			   AND ((t1.pay_type='680' AND sr.rule_name='CA West Hollywood Compensated Sick' )
+			   OR (t1.pay_type='681' AND sr.rule_name='CA West Hollywood Compensated PTO' )
+			   OR (t1.pay_type='682' AND sr.rule_name='CA West Hollywood Uncompensated Leave' ))
+			   
+			   THEN
                  t1.worked_hours
                ELSE
                  0
@@ -747,6 +842,7 @@ AS
              t1.pool_sick_time_accrual_rule_id
       INTO   #zz_hrc_list_final
       FROM   #tmp_final_data t1
+	  JOIN #tmp_main_sick_accrual_rule sr ON t1.Rule_Id=sr.rule_id
       WHERE  t1.is_delete = 0
 
       SELECT t1.client_id,
@@ -1288,8 +1384,8 @@ AS
       SELECT client_id,
              eor_employee_id,
              work_state,
-             isnull(city, ''),
-             worked_hours,
+             ISNULL(city, ''),
+             IIF(worked_hours>40 AND Rule_Id!=1,40,worked_hours) AS worked_hours,
              sick_time_applied_hours,
              work_end_date,
              eor_hire_date,
@@ -1310,3 +1406,6 @@ AS
              client_sick_time_pool_id
       FROM   #tmp_sick_time_accrual_caps_weekly_data;
   END; 
+GO
+
+
