@@ -193,7 +193,7 @@ AS
           INTO   #tmp_main_sick_accrual_rule
           FROM   CapsPay.Sick_Time_Accrual_Rule scrle
           WHERE  is_deleted = 0
-		  AND scrle.Rule_Name IN ('CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave')
+		  AND scrle.Rule_Name IN ('CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave','CA SICK TIME')
                  AND is_active = 1
 
           -- Client Sick Accrual
@@ -312,7 +312,7 @@ AS
                   JOIN   CapsPay.Sick_Time_Accrual_Rule sr ON sr.rule_id = csr.sick_time_rule_id
                                                               AND sr.is_deleted = 0
                                                               AND sr.is_active = 1
-				  WHERE sr.Rule_Name IN ('CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave')
+				  WHERE sr.Rule_Name IN ('CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave','CA SICK TIME')
                   UNION ALL
                   SELECT    rule_id,
                             state,
@@ -393,7 +393,7 @@ AS
                                                               AND sr.is_active = 1
                   WHERE  poolsick.is_deleted = 0
                          AND poolsick.is_active = 1
-						 AND sr.Rule_Name IN ('CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave')) AS a
+						 AND sr.Rule_Name IN ('CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave','CA SICK TIME')) AS a
 
           CREATE INDEX IX_#tmp_sick_accrual_rule_work_state
             ON #tmp_sick_accrual_rule(state)
@@ -415,6 +415,92 @@ AS
           --WHERE  am_customer_num = 'warn23'
           --       AND 1 = 2
 
+			DROP TABLE IF EXISTS #Sick_Time_City_Zip_Code_Mapping
+			CREATE TABLE #Sick_Time_City_Zip_Code_Mapping
+			(State VARCHAR(2),	
+			 City VARCHAR(20),
+			 zip_from	VARCHAR(10),
+			 zip_to	VARCHAR(10),
+			 effective_date	DATE,
+			 is_deleted	BIT,
+			 sick_rule_id INT)
+
+			 INSERT INTO #Sick_Time_City_Zip_Code_Mapping
+			 (
+			     State,
+			     City,
+			     zip_from,
+			     zip_to,
+			     effective_date,
+			     is_deleted,
+			     sick_rule_id
+			 )
+			 SELECT   'CA', -- State - varchar(2)
+			     'West Hollywood', -- City - varchar(10)
+			     '90038', -- zip_from - varchar(10)
+			     '90038', -- zip_to - varchar(10)
+			     '07/01/2022', -- effective_date - date
+			     0, -- is_deleted - bit
+			     Rule_Id  -- sick_rule_id - int
+			     FROM #tmp_main_sick_accrual_rule
+
+			 INSERT INTO #Sick_Time_City_Zip_Code_Mapping
+			 (
+			     State,
+			     City,
+			     zip_from,
+			     zip_to,
+			     effective_date,
+			     is_deleted,
+			     sick_rule_id
+			 )
+			 SELECT   'CA', -- State - varchar(2)
+			     'West Hollywood', -- City - varchar(10)
+			     '90046', -- zip_from - varchar(10)
+			     '90046', -- zip_to - varchar(10)
+			     '07/01/2022', -- effective_date - date
+			     0, -- is_deleted - bit
+			     Rule_Id  -- sick_rule_id - int
+			     FROM #tmp_main_sick_accrual_rule
+
+			 INSERT INTO #Sick_Time_City_Zip_Code_Mapping
+			 (
+			     State,
+			     City,
+			     zip_from,
+			     zip_to,
+			     effective_date,
+			     is_deleted,
+			     sick_rule_id
+			 )
+			 SELECT   'CA', -- State - varchar(2)
+			     'West Hollywood', -- City - varchar(10)
+			     '90048', -- zip_from - varchar(10)
+			     '90048', -- zip_to - varchar(10)
+			     '07/01/2022', -- effective_date - date
+			     0, -- is_deleted - bit
+			     Rule_Id  -- sick_rule_id - int
+			     FROM #tmp_main_sick_accrual_rule
+
+			 INSERT INTO #Sick_Time_City_Zip_Code_Mapping
+			 (
+			     State,
+			     City,
+			     zip_from,
+			     zip_to,
+			     effective_date,
+			     is_deleted,
+			     sick_rule_id
+			 )
+			 SELECT   'CA', -- State - varchar(2)
+			     'West Hollywood', -- City - varchar(10)
+			     '90069', -- zip_from - varchar(10)
+			     '90069', -- zip_to - varchar(10)
+			     '07/01/2022', -- effective_date - date
+			     0, -- is_deleted - bit
+			     Rule_Id  -- sick_rule_id - int
+			     FROM #tmp_main_sick_accrual_rule
+
           -----------------------------------------------------------------------------------------------------
           UPDATE tcg
           SET    tcg.Sick_Time_Hours = tcg.g_hours
@@ -426,7 +512,7 @@ AS
                  JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                                                 AND pt.is_deleted = 0
           WHERE  tcg.sick_time_hours = 0
-                 AND isnull(tcg.g_hours, 0) != 0
+                 AND ISNULL(tcg.g_hours, 0) != 0
                  AND (pt.is_sicktime_accrual = 1
                        OR tcg.is_pay_type_sick_time_accrual = 1
                        OR pt.pay_type IN ('SICK', '91', '432', '328', '004'))
@@ -741,7 +827,7 @@ AS
           INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_id = epe.project_id
                                                                         AND loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                         AND loc.is_deleted = 0
-          LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
+          LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
                                                                                     AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                     AND (tcg.work_start_date >= map.effective_date)
 																					AND map.is_deleted = 0
@@ -867,7 +953,7 @@ AS
                              pd.timecard_header_adjusted_from_id,
                              pd.timecard_header_adjusted_to_id
                   FROM       #pre_details pd
-                  INNER JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = pd.state
+                  INNER JOIN #Sick_Time_City_Zip_Code_Mapping zip ON zip.state = pd.state
                                                                             AND (pd.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                                   OR isnull(zip.city, '') = '')
 																				  AND zip.is_deleted=0
@@ -892,11 +978,11 @@ AS
                   FROM       #pre_details pd
                   INNER JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.state = pd.work_state
                                                                   AND sr.is_deleted = 0
-                  LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = sr.state
+                  LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping zip ON zip.state = sr.state
                                                                             AND (pd.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                                   OR isnull(zip.city, '') = '')
 																				  AND zip.is_deleted=0
-			      WHERE zip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL
+			      WHERE zip.State IS NULL
 				  AND sr.Rule_Name IN ('CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave')) AS a
 
           SELECT sw.client_id,
@@ -997,7 +1083,7 @@ AS
                             pd.timecard_header_adjusted_from_id,
                             NULL AS Timecard_Header_Adjusted_To_Id
                   FROM      #pre_details pd
-                  LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = pd.state
+                  LEFT JOIN #Sick_Time_City_Zip_Code_Mapping zip ON zip.state = pd.state
                                                                            AND (pd.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                                  OR isnull(zip.city, '') = '')
 																				 AND zip.is_deleted=0
@@ -1607,7 +1693,7 @@ AS
                                                 FROM   #tmp_for_rehiregapcheck_pool ps
                                                 WHERE  sp.eor_employee_id = ps.eor_employee_id
                                                        AND ps.rule_id = sp.rule_id)
-                                    AND DATEDIFF(DAY, sp.last_worked_date, isnull(iif(YEAR(@P_End_Date) = YEAR(GETDATE()), GETDATE(), @P_End_Date), CONVERT(DATE, GETDATE()))) > sr.rehired_days
+                                    AND DATEDIFF(DAY, sp.last_worked_date, ISNULL(IIF(YEAR(@P_End_Date) = YEAR(GETDATE()), GETDATE(), @P_End_Date), CONVERT(DATE, GETDATE()))) > sr.rehired_days
                                     AND sr.is_carry_on_rehire = 1) AS a ON a.client_sick_time_pool_id = sickproc.client_sick_time_pool_id
                                                                            AND a.eor_employee_id = sickproc.eor_employee_id
                                                                            AND a.rule_id = sickproc.rule_id

@@ -96,7 +96,7 @@ AS
                             INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_id = epe.project_id
                                                                                           AND loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                                           AND loc.is_deleted = 0
-                            LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
+                            LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
                                                                                                       AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                                       AND (tcg.work_start_date >= map.effective_date)
 																									  AND map.is_deleted=0
@@ -155,7 +155,7 @@ AS
               rg.rule_id
 
             UPDATE Prg
-            SET    dg = isnull(DATEDIFF(DAY, last_worked_date, first_start_date), 1)
+            SET    dg = ISNULL(DATEDIFF(DAY, last_worked_date, first_start_date), 1)
             FROM   #tmp_for_rehiregapcheck_pool prg
             WHERE  Prg.is_new = 1
         END;
@@ -3133,9 +3133,9 @@ AS
                    sp.first_worked_date,
                    sp.all_years_worked_hours
             FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
-            WHERE  sp.last_run_date = format(GETDATE(), 'yyyy-MM-dd')
+            WHERE  sp.last_run_date = FORMAT(GETDATE(), 'yyyy-MM-dd')
                    AND sp.is_deleted = 0
-                   AND isnull(sp.tmp_id, 0) = 1
+                   AND ISNULL(sp.tmp_id, 0) = 1
                    AND CASE
                          WHEN EXISTS (SELECT 1
                                       FROM   #tmpyear
