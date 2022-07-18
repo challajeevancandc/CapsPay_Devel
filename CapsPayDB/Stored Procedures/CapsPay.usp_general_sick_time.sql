@@ -706,7 +706,7 @@ BEGIN
                 / COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)
                ),
                COALESCE(cesr.Max_Accrual_Per_Year, csr.Max_Accrual_Per_Year, sr.Max_Accrual_Per_Year)) AS totalsicktimeavailable,
-           ISNULL(CASE
+           CASE
                WHEN COALESCE(csr.Is_Balance_Carry_Over, sr.Is_Balance_Carry_Over) = 1
                     AND COALESCE(csr.Balance_Carry_Over_Cap, sr.Balance_Carry_Over_Cap) > 0 THEN
                    IIF(((sh.previous_year_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate))
@@ -721,7 +721,7 @@ BEGIN
                        ISNULL(csr.Balance_Carry_Over_Cap, sr.Balance_Carry_Over_Cap))
                ELSE
                    0
-           END,0) AS prevyearsicktimeavailable,
+           END AS prevyearsicktimeavailable,
            sh.Client_Sick_Time_Rule_Id,
            sh.Client_Employee_Sick_Time_Accrual_Id
     INTO #accrual_hours
@@ -800,10 +800,12 @@ BEGIN
                                                                        csr.Balance_Carry_Over_Cap,
                                                                        sr.Balance_Carry_Over_Cap
                                                                    ),
-                                                            (ISNULL(sp.prev_year_sick_time_available,0)
+                                                           IIF(ach.prevyearsicktimeavailable = 0,
+                                                               0,
+                                                               (ISNULL(sp.prev_year_sick_time_available,0)
                                                                 + ach.prevyearsicktimeavailable
                                                                )
-                                                               - sh.previous_Sick_Taken_Hours)
+                                                               - sh.previous_Sick_Taken_Hours))
                                                END),0)
     FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
         JOIN #sick_hours sh
