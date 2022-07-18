@@ -191,6 +191,7 @@
             <label><ul><li> </li> </ul></label>
         </div>
     </div>
+    <div type="hidden" name="token" value=${securedToken}/>
     
     <script>
      var searchParams = window.location.search;
@@ -218,9 +219,9 @@
 	    	window.stop();
 	    	window.location.href="about:blank";
 	    }
-		var currentToken = "<%=securedToken%>";
-		
-		
+	 	
+	 var currentToken =  document.getElementByID('token');
+	 			 	
 			// used by okta auth.js
 			var currentHost = window.location.href;
 	      	window.currentHost=currentHost;
