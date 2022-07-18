@@ -191,7 +191,7 @@
             <label><ul><li> </li> </ul></label>
         </div>
     </div>
-    <div type="hidden" name="token" value=${securedToken}/>
+    <div type="hidden" id="token" value=${securedToken}/>
     
     <script>
      var searchParams = window.location.search;
