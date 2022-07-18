@@ -96,10 +96,7 @@ AS
                             INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_id = epe.project_id
                                                                                           AND loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                                           AND loc.is_deleted = 0
-                            LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
-                                                                                                      AND loc.zip BETWEEN map.zip_from AND map.zip_to
-                                                                                                      AND (tcg.work_start_date >= map.effective_date)
-																									  AND map.is_deleted=0
+                            AND loc.Zip IN ('90038','90046','90048','90069')
                             LEFT JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                           AND sickRule.is_deleted = 0
                                                                           AND sickrule.is_active = 1
