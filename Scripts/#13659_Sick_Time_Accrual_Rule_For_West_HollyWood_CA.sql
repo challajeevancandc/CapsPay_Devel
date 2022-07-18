@@ -38,13 +38,13 @@ VALUES
 (   
 	'CA West Hollywood Compensated Sick',    -- Rule_Name - varchar(100)
     'CA',    -- State - varchar(20)
-    '',    -- City - varchar(50)
+    'West Hollywood',    -- City - varchar(50)
     '2022-07-01',    -- Effective_Date - date 
     0, -- Employee_Min_Work_Hours - int
     0, -- Employee_Min_Work_Days - int
     0, -- Employee_Min_Weekly_Work_Hours - int
-    NULL,    -- Min_Employees_Count - int
-    NULL,    -- Max_Employee_Count - int
+    0,    -- Min_Employees_Count - int
+    0,    -- Max_Employee_Count - int
     1,    -- Accrual_Min_Hours - int
     0.0235,    -- Accrual_Rate - decimal(4, 2)
     96,    -- Max_Accrual_Per_Year - int
@@ -52,7 +52,7 @@ VALUES
     0, -- Is_Payout - bit
     1, -- Is_Carry_On_Rehire - bit
     90, -- Wait_Period_Days - int
-    NULL, -- Rule_Order - int
+    0, -- Rule_Order - int
     1, -- Is_Active - bit
     0, -- Is_Deleted - bit
     0, -- is_show_on_check_stub - bit
@@ -62,7 +62,7 @@ VALUES
     10347, -- Updated_By - int
     0, -- Update_Count - int
     365, -- Rehired_Days - int
-    NULL  -- Is_Show_Last_Pay_Period_Balance - bit
+    0  -- Is_Show_Last_Pay_Period_Balance - bit
     )
 
 	/*
@@ -102,13 +102,13 @@ VALUES
 (   
 	'CA West Hollywood Compensated PTO',    -- Rule_Name - varchar(100)
     'CA',    -- State - varchar(20)
-    '',    -- City - varchar(50)
+    'West Hollywood',    -- City - varchar(50)
     '2022-07-01',    -- Effective_Date - date 
     0, -- Employee_Min_Work_Hours - int
     0, -- Employee_Min_Work_Days - int
     0, -- Employee_Min_Weekly_Work_Hours - int
-    NULL,    -- Min_Employees_Count - int
-    NULL,    -- Max_Employee_Count - int
+    0,    -- Min_Employees_Count - int
+    0,    -- Max_Employee_Count - int
     1,    -- Accrual_Min_Hours - int
     0.0235,    -- Accrual_Rate - decimal(4, 2)
     96,    -- Max_Accrual_Per_Year - int
@@ -116,7 +116,7 @@ VALUES
     0, -- Is_Payout - bit
     1, -- Is_Carry_On_Rehire - bit
     90, -- Wait_Period_Days - int
-    NULL, -- Rule_Order - int
+    0, -- Rule_Order - int
     1, -- Is_Active - bit
     0, -- Is_Deleted - bit
     0, -- is_show_on_check_stub - bit
@@ -126,7 +126,7 @@ VALUES
     10347, -- Updated_By - int
     0, -- Update_Count - int
     365, -- Rehired_Days - int
-    NULL  -- Is_Show_Last_Pay_Period_Balance - bit
+    0  -- Is_Show_Last_Pay_Period_Balance - bit
     )
 
 /*
@@ -166,13 +166,13 @@ VALUES
 (   
 	'CA West Hollywood Uncompensated Leave',    -- Rule_Name - varchar(100)
     'CA',    -- State - varchar(20)
-    '',    -- City - varchar(50)
+    'West Hollywood',    -- City - varchar(50)
     '2022-07-01',    -- Effective_Date - date 
     0, -- Employee_Min_Work_Hours - int
     0, -- Employee_Min_Work_Days - int
     0, -- Employee_Min_Weekly_Work_Hours - int
-    NULL,    -- Min_Employees_Count - int
-    NULL,    -- Max_Employee_Count - int
+    0,    -- Min_Employees_Count - int
+    0,    -- Max_Employee_Count - int
     1,    -- Accrual_Min_Hours - int
     0.039,    -- Accrual_Rate - decimal(4, 2)
     80,    -- Max_Accrual_Per_Year - int
@@ -180,7 +180,7 @@ VALUES
     0, -- Is_Payout - bit
     1, -- Is_Carry_On_Rehire - bit
     180, -- Wait_Period_Days - int
-    NULL, -- Rule_Order - int
+    0, -- Rule_Order - int
     1, -- Is_Active - bit
     0, -- Is_Deleted - bit
     0, -- is_show_on_check_stub - bit
@@ -190,7 +190,7 @@ VALUES
     10347, -- Updated_By - int
     0, -- Update_Count - int
     365, -- Rehired_Days - int
-    NULL  -- Is_Show_Last_Pay_Period_Balance - bit
+    0  -- Is_Show_Last_Pay_Period_Balance - bit
     )
 END
 ELSE
