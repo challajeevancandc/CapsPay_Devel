@@ -624,6 +624,7 @@ AS
                  JOIN      #tmp_sick_accrual_rule sr ON sr.state = srls.workstate
 														AND ISNULL(sr.city,'') = ISNULL(srls.city,'')
 														AND sr.record_type='Standard'
+														AND sr.Rule_Id=srls.rule_id
 				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (srls.client_sick_time_pool_id = sickpool.Client_Sick_Time_Pool_Id AND sickpool.state = srls.workstate
 																	 AND ISNULL(sickpool.city,'') = ISNULL(srls.city,'')
                                                                      AND ISNULL(srls.pool_sick_time_accrual_rule_id,0)!=0
