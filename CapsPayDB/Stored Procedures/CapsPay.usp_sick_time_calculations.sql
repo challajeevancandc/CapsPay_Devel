@@ -1457,7 +1457,12 @@ AS
                    OR Aggr.available_balance_cap IS NULL)
 
       UPDATE #tmp_aagrt
-      SET    is_pool = iif(client_sick_time_pool_id IS NOT NULL, 1, 0) WHERE clientId IS NULL
+      SET    is_pool = 1 WHERE clientId IS NULL
+	  AND client_sick_time_pool_id IS NOT NULL
+
+      UPDATE #tmp_aagrt
+      SET    is_pool = 0 WHERE clientId IS NOT NULL
+	  AND client_sick_time_pool_id IS NULL;
 
       SELECT    DISTINCT
                 aggr.employeeaccrualid,
