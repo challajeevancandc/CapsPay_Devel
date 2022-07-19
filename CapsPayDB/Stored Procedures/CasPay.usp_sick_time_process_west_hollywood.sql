@@ -563,7 +563,7 @@ AS
           LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                    AND tcha.is_deleted = 0
           WHERE      (pt.is_sicktime_accrual = 1
-                       OR pt.pay_type IN ('SICK', '91', '432', '328', '004'))
+                       OR pt.pay_type IN ('SICK', '91', '432', '328', '004','680','681','682'))
                      AND pb.is_deleted = 0
                      AND tch.is_sick_time_processed = 0
 
@@ -1883,11 +1883,11 @@ AS
                  AND is_deleted = 0;
 
           -- Make TC as processed
-          UPDATE tch
-          SET    tch.Is_Sick_Time_Processed = 1
-          FROM   CapsPay.Tc_Timecard_Header tch
-                 JOIN #tmp_tch_id ptc ON ptc.timecard_header_id = tch.timecard_header_id
-          WHERE  tch.is_deleted = 0;
+          --UPDATE tch
+          --SET    tch.Is_Sick_Time_Processed = 1
+          --FROM   CapsPay.Tc_Timecard_Header tch
+          --       JOIN #tmp_tch_id ptc ON ptc.timecard_header_id = tch.timecard_header_id
+          --WHERE  tch.is_deleted = 0;
 
           IF OBJECT_ID('tempdb..#tmp_sick_time_accrual_caps_weekly_data') IS NOT NULL
             DROP TABLE #tmp_sick_time_accrual_caps_weekly_data

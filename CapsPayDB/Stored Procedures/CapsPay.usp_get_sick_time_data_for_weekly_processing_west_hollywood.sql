@@ -753,6 +753,7 @@ AS
                                               AND dg.client_id = t.client_id
                                               AND t.work_state = dg.work_state
                                               AND dg.city = t.city
+											  AND dg.Rule_Id = t.Rule_Id
 
       IF OBJECT_ID('tempdb..#empmaxrecord') IS NOT NULL
         DROP TABLE #empmaxrecord;

@@ -325,12 +325,14 @@ AS
                                                                 AND t1.eor_employee_id = t2.eor_employee_id
                                                                 AND t1.work_state = t2.work_state
                                                                 AND COALESCE(t1.city, '') = COALESCE(t2.city, '')
+																AND t1.Rule_Id=t2.rule_id
                                                                 AND t2.last_run_date = (SELECT MAX(t4.last_run_date)
                                                                                         FROM   CapsPay.Sick_Time_Accrual_Processed_Data t4
                                                                                         WHERE  t4.client_id = t2.client_id
                                                                                                AND t4.eor_employee_id = t2.eor_employee_id
                                                                                                AND t4.work_state = t2.work_state
                                                                                                AND COALESCE(t4.city, '') = COALESCE(t2.city, '')
+																							   AND t4.rule_id = t2.Rule_Id
                                                                                                AND t4.is_deleted = 0)
       WHERE      t1.is_processed = 0
                  AND cl.client_sick_time_pool_id IS NULL
@@ -402,12 +404,14 @@ AS
                                                                     AND t1.eor_employee_id = t2.eor_employee_id
                                                                     AND t1.work_state = t2.work_state
                                                                     AND COALESCE(t1.city, '') = COALESCE(t2.city, '')
+																	AND t1.Rule_Id=t2.rule_id
                                                                     AND t2.last_run_date = (SELECT MAX(t4.last_run_date)
                                                                                             FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data t4
                                                                                             WHERE  t4.client_sick_time_pool_id = t2.client_sick_time_pool_id
                                                                                                    AND t4.eor_employee_id = t2.eor_employee_id
                                                                                                    AND t4.work_state = t2.work_state
                                                                                                    AND COALESCE(t4.city, '') = COALESCE(t2.city, '')
+																								   AND t4.rule_id=t2.rule_id
                                                                                                    AND t4.is_deleted = 0)
       WHERE     t1.is_processed = 0
                 AND t1.client_sick_time_pool_id IS NOT NULL
@@ -1455,8 +1459,12 @@ AS
                    OR Aggr.available_balance_cap IS NULL)
 
       UPDATE #tmp_aagrt
-      SET    is_pool = iif(client_sick_time_pool_id IS NOT NULL, 1, 0) WHERE clientId IS NULL
+      SET    is_pool = 1 WHERE clientId IS NULL
+	  AND client_sick_time_pool_id IS NOT NULL
 
+      UPDATE #tmp_aagrt
+      SET    is_pool = 0 WHERE clientId IS NOT NULL
+	  AND client_sick_time_pool_id IS NULL;
       SELECT    DISTINCT
                 aggr.employeeaccrualid,
                 aggr.pool_accrual_id,
