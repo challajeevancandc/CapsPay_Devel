@@ -330,9 +330,9 @@ AS
                         END AS ssn ,
                         s_data.work_state AS workState ,
                          CASE WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED SICK' THEN
-                       'HLWD (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
-					    'HLWD (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
-						THEN 'HLWD (UCL)' ELSE s_data.city END AS city ,
+                       'WEHO (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
+					    'WEHO (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
+						THEN 'WEHO (UCL)' ELSE s_data.city END AS city ,
                         s_data.total_worked_hours AS workedHours ,
                         s_data.total_sick_time_availble AS totalHoursAccrued ,
                         IIF(( ( s_data.prev_year_sick_time_available
@@ -376,9 +376,9 @@ AS
                         END AS ssn ,
                         s_data.work_state AS workState ,
                         CASE WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED SICK' then
-                       'HLWD (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
-					    'HLWD (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
-						THEN 'HLWD (UCL)' ELSE s_data.city END AS city ,
+                       'WEHO (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
+					    'WEHO (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
+						THEN 'WEHO (UCL)' ELSE s_data.city END AS city ,
                         s_data.total_worked_hours AS workedHours ,
                         s_data.total_sick_time_availble AS totalHoursAccrued ,
                         IIF(( ( s_data.prev_year_sick_time_available

@@ -285,9 +285,9 @@ AS
                 END AS ssn ,
                 tmp_sdata.work_state AS workState ,
                  CASE WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED SICK' then
-                       'HLWD (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
-					    'HLWD (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
-						THEN 'HLWD (UCL)' ELSE tmp_sdata.city END AS city ,
+                       'WEHO (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
+					    'WEHO (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
+						THEN 'WEHO (UCL)' ELSE tmp_sdata.city END AS city ,
                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)) AS workedHours ,
                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_availble,
                                               2)) AS totalHoursAccrued ,
@@ -337,9 +337,9 @@ AS
                 END AS ssn ,
                 tmp_sdata.work_state AS workState ,
                  CASE WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED SICK' then
-                       'HLWD (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
-					    'HLWD (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
-						THEN 'HLWD (UCL)' ELSE tmp_sdata.city END AS city ,
+                       'WEHO (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
+					    'WEHO (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
+						THEN 'WEHO (UCL)' ELSE tmp_sdata.city END AS city ,
                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)) AS workedHours ,
                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_availble,
                                               2)) AS totalHoursAccrued ,
