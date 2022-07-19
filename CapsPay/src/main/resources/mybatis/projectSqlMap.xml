@@ -148,5 +148,14 @@
 	<select id="getUpdateCount" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 	    SELECT Update_Count FROM CapsPay.Cl_Client WITH (NOLOCK) WHERE Client_Id=#{clientId}
 	</select>
+	
+	<select id="getStudioPlusProjectUserPermisionList" parameterType="java.util.Map" resultType="com.capspay.dto.client.StudioPlusClientCoordinatorDto">
+		SELECT DISTINCT su.Security_User_Id AS userId, First_Name AS firstName,
+		su.Last_Name AS lastName, su.Email AS email
+		FROM CapsPay.Studio_Plus_User_Permissions sp 
+		JOIN CapsPay.Sys_Security_User su ON sp.Security_User_Id=su.Security_User_Id AND su.Is_Deleted=0
+		WHERE sp.Client_Id=#{clientId} AND sp.Project_Id=#{projectId} AND sp.Is_Deleted=0 		
+	</select>
+	
 </mapper>
 

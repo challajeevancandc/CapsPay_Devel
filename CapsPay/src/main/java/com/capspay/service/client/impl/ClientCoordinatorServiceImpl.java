@@ -230,7 +230,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 							removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
 							if(removeMemberToOrgResponse == null || removeMemberToOrgResponse.getErrors()!=null) {
 								message.setLength(0);
-								message.append(addMemberToOrgResponse == null ? "Error contacting Studio+. 400 Error."
+								message.append(removeMemberToOrgResponse == null ? "Error contacting Studio+. 400 Error."
 										: "Error while removing coordinators from folders of the client "+clientName+" for below reason \n");
 								for(int i=0; i<removeMemberToOrgResponse.getErrors().length; i++) {
 									message.append("-  "+removeMemberToOrgResponse.getErrors()[i].getMessage()+"\n");

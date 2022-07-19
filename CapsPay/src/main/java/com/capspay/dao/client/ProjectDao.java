@@ -3,6 +3,7 @@ package com.capspay.dao.client;
 import java.util.List;
 
 import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
@@ -54,4 +55,6 @@ public interface ProjectDao {
 	void updateStudioPlusOrgStatusforProjects(String projectIds, int status);
 	
 	public Integer getUpdateCount (Integer clientId);
+	
+	List<StudioPlusClientCoordinatorDto> getStudioPlusProjectUserPermisionList(Integer clientId, Integer projectId);
 }

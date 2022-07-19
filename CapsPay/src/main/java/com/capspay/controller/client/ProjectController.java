@@ -160,10 +160,10 @@ public class ProjectController extends ErrorHandlingController {
 						if(projectDto.getDeleted() == 0) {
 							projectDto = projectService.createFolderOnStusioPlus(projectDto);
 						}
-						ClientDto clientDto = new ClientDto();
-						BeanUtils.copyProperties(clientDto, projectDto);
-						//projectDto=projectService.addUserProvisionToFolders(projectDto);
-						clientService.addUserProvisionToFolders(clientDto);
+						projectDto=projectService.addUserProvisionToFolders(projectDto);
+						//ClientDto clientDto = new ClientDto();
+						//BeanUtils.copyProperties(clientDto, projectDto);
+						//clientService.addUserProvisionToFolders(clientDto);
 					}catch (Exception e) {
 						String msg = null;
 						if(StringUtils.isNotBlank(e.getMessage())) {

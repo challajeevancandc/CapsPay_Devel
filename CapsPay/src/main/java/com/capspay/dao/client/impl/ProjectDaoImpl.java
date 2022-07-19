@@ -18,6 +18,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
@@ -221,7 +222,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Override
 	public void updateProjectOrgEditsDetails(Integer projectId, Integer projectOrgEditsId) {
-		logger.info("ClientDaoImpl -> updateProjectOrgEditsDetails");
+		logger.info("projectDaoImpl -> updateProjectOrgEditsDetails");
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
 		param.put("projectOrgEditsId", projectOrgEditsId);
@@ -238,7 +239,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Override
 	public void updateProjectOrgInvoicesDetails(Integer projectId, Integer projectOrgInvoicesId) {
-		logger.info("ClientDaoImpl -> updateProjectOrgInvoicesDetails");
+		logger.info("projectDaoImpl -> updateProjectOrgInvoicesDetails");
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
 		param.put("projectOrgInvoicesId", projectOrgInvoicesId);
@@ -247,7 +248,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Override
 	public void updateStudioPlusOrgStatus(Integer projectId, int status) {
-		logger.info("ClientDaoImpl -> updateStudioPlusOrgStatus");
+		logger.info("projectDaoImpl -> updateStudioPlusOrgStatus");
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
 		param.put("status", status);
@@ -256,7 +257,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Override
 	public void updateStudioPlusOrgStatusforProjects(String projectIds, int status) {
-		logger.info("ClientDaoImpl -> updateStudioPlusOrgStatusforProjects");
+		logger.info("projectDaoImpl -> updateStudioPlusOrgStatusforProjects");
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectIds", projectIds);
 		param.put("status", status);
@@ -265,7 +266,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Override
 	public void updateStudioPlusOrgStatusForClient(Integer clientId, int status) {
-		logger.info("ClientDaoImpl -> updateStudioPlusOrgStatusForClient");
+		logger.info("projectDaoImpl -> updateStudioPlusOrgStatusForClient");
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("clientId", clientId);
 		param.put("status", status);
@@ -274,7 +275,16 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Override
 	public Integer getUpdateCount (Integer clientId) {
-		logger.info("ClientDaoImpl -> getUpdateCount");
+		logger.info("projectDaoImpl -> getUpdateCount");
 		return sessionTemplate.selectOne("projectSqlMap.getUpdateCount", clientId);
+	}
+	
+	@Override
+	public List<StudioPlusClientCoordinatorDto> getStudioPlusProjectUserPermisionList(Integer clientId, Integer projectId) {
+		logger.info("projectDaoImpl -> getStudioPlusProjectUserPermisionList");
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("clientId", clientId);
+		param.put("projectId", projectId);
+		return sessionTemplate.selectList("projectSqlMap.getStudioPlusProjectUserPermisionList", param);
 	}
 }
