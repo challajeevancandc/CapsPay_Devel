@@ -202,9 +202,10 @@ AS
               eor_employee_id INT ,
               available_balance_cap DECIMAL(18, 6) ,
               work_state VARCHAR(50) ,
-              rule_id INT ,
+              rule_id INT,
               city VARCHAR(100) ,
-              is_pool BIT
+              is_pool BIT,
+			  Rule_Name VARCHAR(50)
             );
 
         INSERT  INTO #tmp_bal_cap
@@ -221,7 +222,8 @@ AS
                         sr.work_state ,
                         sr.rule_id ,
                         sr.city ,
-                        sr.is_pool
+                        sr.is_pool,
+						srle.Rule_Name
                 FROM    #tmp_employee_sick_time_data sr
                         JOIN CapsPay.Sick_Time_Accrual_Rule srle ON srle.Rule_Id = sr.rule_id
                                                               AND srle.Is_Deleted = 0
@@ -251,8 +253,9 @@ AS
                         END AS available_balance_cap ,
                         sr.work_state ,
                         sr.rule_id ,
-                        sr.city ,
-                        sr.is_pool
+						 sr.city ,
+                        sr.is_pool,
+						srle.Rule_Name
                 FROM    #tmp_employee_sick_time_data sr
                         JOIN CapsPay.Sick_Time_Accrual_Rule srle ON srle.Rule_Id = sr.rule_id
                                                               AND srle.Is_Deleted = 0
@@ -281,7 +284,10 @@ AS
                      ELSE emp_master.SSN
                 END AS ssn ,
                 tmp_sdata.work_state AS workState ,
-                tmp_sdata.city AS city ,
+                 CASE WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED SICK' then
+                       'HLWD (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
+					    'HLWD (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
+						THEN 'HLWD (LEAVE)' ELSE tmp_sdata.city END AS city ,
                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)) AS workedHours ,
                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_availble,
                                               2)) AS totalHoursAccrued ,
@@ -330,7 +336,10 @@ AS
                      ELSE emp_master.SSN
                 END AS ssn ,
                 tmp_sdata.work_state AS workState ,
-                tmp_sdata.city AS city ,
+                 CASE WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED SICK' then
+                       'HLWD (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
+					    'HLWD (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
+						THEN 'HLWD (LEAVE)' ELSE tmp_sdata.city END AS city ,
                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)) AS workedHours ,
                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_availble,
                                               2)) AS totalHoursAccrued ,

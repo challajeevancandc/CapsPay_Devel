@@ -126,8 +126,7 @@ AS
                         AND cl.Client_Sick_Time_Pool_Id IS NULL
                         AND cl.Is_Deleted = 0
                         AND s_data.is_deleted = 0
-						AND s_data.rule_id NOT IN (SELECT rule_id FROM #tmp_Hollywood_sick_accrual_rule)
-                        AND emp.Eor_Id = @P_Eor_Id
+					    AND emp.Eor_Id = @P_Eor_Id
                         AND ( ( @P_Client_Ids IS NULL
                                 AND @P_Client_Sick_Time_Pool_Ids IS NULL
                               )
@@ -211,7 +210,8 @@ AS
               work_state VARCHAR(50) ,
               rule_id INT ,
               city VARCHAR(100) ,
-              is_pool BIT
+              is_pool BIT,
+			  Rule_Name VARCHAR(50)
             );
 
         INSERT  INTO #tmp_bal_cap
@@ -228,7 +228,8 @@ AS
                         sr.work_state ,
                         sr.rule_id ,
                         sr.city ,
-                        sr.is_pool
+                        sr.is_pool,
+						srle.Rule_Name
                 FROM    #tmp_employee_sick_time_data sr
                         JOIN CapsPay.Sick_Time_Accrual_Rule srle ON srle.Rule_Id = sr.rule_id
                                                               AND srle.Is_Deleted = 0
@@ -258,7 +259,8 @@ AS
                         sr.work_state ,
                         sr.rule_id ,
                         sr.city ,
-                        sr.is_pool
+                        sr.is_pool,
+						srle.Rule_Name
                 FROM    #tmp_employee_sick_time_data sr
                         JOIN CapsPay.Sick_Time_Accrual_Rule srle ON srle.Rule_Id = sr.rule_id
                                                               AND srle.Is_Deleted = 0
@@ -327,7 +329,10 @@ AS
                              ELSE emp_master.SSN
                         END AS ssn ,
                         s_data.work_state AS workState ,
-                        s_data.city AS city ,
+                         CASE WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED SICK' then
+                       'HLWD (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
+					    'HLWD (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
+						THEN 'HLWD (LEAVE)' ELSE s_data.city END AS city ,
                         s_data.total_worked_hours AS workedHours ,
                         s_data.total_sick_time_availble AS totalHoursAccrued ,
                         IIF(( ( s_data.prev_year_sick_time_available
@@ -370,7 +375,10 @@ AS
                              ELSE emp_master.SSN
                         END AS ssn ,
                         s_data.work_state AS workState ,
-                        s_data.city AS city ,
+                        CASE WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED SICK' then
+                       'HLWD (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
+					    'HLWD (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
+						THEN 'HLWD (LEAVE)' ELSE s_data.city END AS city ,
                         s_data.total_worked_hours AS workedHours ,
                         s_data.total_sick_time_availble AS totalHoursAccrued ,
                         IIF(( ( s_data.prev_year_sick_time_available
