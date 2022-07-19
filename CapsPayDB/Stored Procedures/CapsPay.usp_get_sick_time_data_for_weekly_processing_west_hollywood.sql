@@ -822,7 +822,8 @@ AS
                WHEN t1.is_worked_hours = 0 
 			   AND ((t1.pay_type='680' AND sr.rule_name='CA West Hollywood Compensated Sick' )
 			   OR (t1.pay_type='681' AND sr.rule_name='CA West Hollywood Compensated PTO' )
-			   OR (t1.pay_type='682' AND sr.rule_name='CA West Hollywood Uncompensated Leave' ))
+			   OR (t1.pay_type='682' AND sr.rule_name='CA West Hollywood Uncompensated Leave' )
+			   OR (t1.Rule_Id=1))
 			   
 			   THEN
                  t1.worked_hours
