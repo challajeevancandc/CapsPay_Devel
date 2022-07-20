@@ -59,8 +59,8 @@ public class CrewTimecardDayDto implements Serializable {
 	private int isHoliday = 0;
 	private int isTravel = 0;
 
-	private Integer isWaiveMp1;
-	private Integer isWaiveMp2;
+	private Integer isWaiveMp1 = 0;
+	private Integer isWaiveMp2 = 0;
 	/*
 	 * private int isWorkZone; private int isTravelToLeave; private int
 	 * isTravelToArrive; private int isUnPaidTravelHoursTo;
