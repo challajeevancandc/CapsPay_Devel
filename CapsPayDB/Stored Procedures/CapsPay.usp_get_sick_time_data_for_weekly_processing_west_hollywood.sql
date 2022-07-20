@@ -957,7 +957,7 @@ AS
              JOIN #tmp_prev_work_start_date pws ON fempwd.client_id = pws.client_id
                                                    AND fempwd.eor_employee_id = pws.eor_employee_id
                                                    AND fempwd.work_state = pws.work_state
-                                                   AND isnull(fempwd.city, '') = isnull(pws.city, '')
+                                                   AND ISNULL(fempwd.city, '') = ISNULL(pws.city, '')
       WHERE  Pws.work_start_date != fempwd.work_start_date
 
       SELECT client_id,
@@ -968,7 +968,7 @@ AS
              client_sick_time_rule_id,
              rule_id,
              work_state,
-             isnull(city, '') AS city,
+             ISNULL(city, '') AS city,
              SUM(a.numberofworkdays) AS numberOfWorkDays,
              SUM(totalnumberofworkdays) AS totalNumberOfWorkDays,
              SUM(sick_time_hours) AS total_worked_hours
@@ -1016,7 +1016,7 @@ AS
       FROM   #empdays empd
              JOIN (SELECT client_id,
                           eor_employee_id,
-                          --rule_id,
+                          rule_id,
                           work_state,
                           city,
                           SUM(total_worked_hours) AS total_worked_hours
@@ -1024,7 +1024,7 @@ AS
                    GROUP  BY
                     client_id,
                     eor_employee_id,
-                    --rule_id,
+                    rule_id,
                     work_state,
                     city) a ON empd.eor_employee_id = a.eor_employee_id
                                AND empd.client_id = a.client_id
@@ -1033,6 +1033,7 @@ AS
                                AND empd.rule_id=a.rule_id*/
                                AND empd.work_state = a.work_state
                                AND empd.city = a.city
+							   AND a.rule_id=empd.rule_id
 
       UPDATE Empd
              SET empd.numberOfWorkDays = a.numberOfWorkDays,
@@ -1049,7 +1050,7 @@ AS
                    GROUP  BY
                     client_id,
                     eor_employee_id,
-                    --rule_id,
+                    rule_id,
                     work_state,
                     city) a ON empd.eor_employee_id = a.eor_employee_id
                                AND empd.client_id = a.client_id
@@ -1380,7 +1381,7 @@ AS
              eor_employee_id,
              work_state,
              ISNULL(city, ''),
-             IIF(worked_hours>40 AND Rule_Id!=1,40,worked_hours) AS worked_hours,
+             IIF(worked_hours>40 AND Rule_Id!=1,40,IIF(total_worked_hours>40 AND worked_hours<40,(total_worked_hours-40)+worked_hours,worked_hours)) AS worked_hours,
              sick_time_applied_hours,
              work_end_date,
              eor_hire_date,
