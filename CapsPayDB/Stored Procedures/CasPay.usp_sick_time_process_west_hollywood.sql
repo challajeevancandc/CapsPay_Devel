@@ -1021,44 +1021,44 @@ AS
           IF OBJECT_ID('tempdb..#employee_work_days') IS NOT NULL
             DROP TABLE #employee_work_days;
 
-          SELECT client_id,
-                 client_sick_time_pool_id,
-                 eor_employee_id,
+          SELECT a.client_id,
+                 a.client_sick_time_pool_id,
+                 a.eor_employee_id,
                  a.pay_sheet_id,
                  a.pay_date,
-                 batch_id,
-                 timecard_header_id,
-                 work_state,
+                 a.batch_id,
+                 a.timecard_header_id,
+                 a.work_state,
                  CONVERT(DATE, NULL) AS Prev_Work_End_Date,
-                 work_start_date,
-                 work_end_date,
+                 a.work_start_date,
+                 a.work_end_date,
                  SUM(a.sick_time_hours) AS Sick_Time_Hours,
                  SUM(CASE
-                       WHEN is_sick_time_processed = 0 THEN
+                       WHEN a.is_sick_time_processed = 0 THEN
                          CASE
-                           WHEN is_negative_line = 1 THEN
-                             (DATEDIFF(DAY, work_start_date, work_end_date)
+                           WHEN a.is_negative_line = 1 THEN
+                             (DATEDIFF(DAY, a.work_start_date, a.work_end_date)
                               + 1) * -1
                            ELSE
-                             DATEDIFF(DAY, work_start_date, work_end_date)
+                             DATEDIFF(DAY, a.work_start_date, a.work_end_date)
                              + 1
                          END
                        ELSE
                          0
                      END) AS numberOfWorkDays,
                  SUM(CASE
-                       WHEN is_negative_line = 1 THEN
-                         (DATEDIFF(DAY, work_start_date, work_end_date)
+                       WHEN a.is_negative_line = 1 THEN
+                         (DATEDIFF(DAY, a.work_start_date, a.work_end_date)
                           + 1) * -1
                        ELSE
-                         DATEDIFF(DAY, work_start_date, work_end_date)
+                         DATEDIFF(DAY, a.work_start_date, a.work_end_date)
                          + 1
                      END) AS totalNumberOfWorkDays,
-                 city,
+                 a.city,
                  a.timecard_header_adjusted_from_id,
                  a.is_negative_line,
                  a.timecard_header_adjusted_to_id,
-                 NULL AS Rule_Id,
+                 sr.Rule_Id AS Rule_Id,
                  NULL AS Pool_Sick_Time_Accrual_Rule_Id,
                  NULL AS client_employee_sick_time_accrual_id,
                  NULL AS client_sick_time_rule_id,
@@ -1083,7 +1083,7 @@ AS
                             isnull(zip.city, '') AS city,
                             pd.is_sick_time_processed,
                             pd.timecard_header_adjusted_from_id,
-                            NULL AS Timecard_Header_Adjusted_To_Id
+                            NULL AS Timecard_Header_Adjusted_To_Id							
                   FROM      #pre_details pd
                   LEFT JOIN #Sick_Time_City_Zip_Code_Mapping zip ON zip.state = pd.state
                                                                            AND (pd.zip BETWEEN zip.zip_from AND zip.zip_to
@@ -1119,22 +1119,23 @@ AS
                                                                           AND empd2.client_id = sp.client_id
                                                                           AND sp.work_state = empd2.work_state
                                                                           AND sp.city = empd2.city) AS a
+		  JOIN #tmp_sick_accrual_rule sr ON sr.State=a.work_state AND sr.City = a.city
           GROUP  BY
-            client_id,
-            client_sick_time_pool_id,
+            a.client_id,
+            a.client_sick_time_pool_id,
             eor_employee_id,
             a.pay_sheet_id,
             a.pay_date,
-            batch_id,
-            timecard_header_id,
-            work_start_date,
-            work_end_date,
-            work_state,
-            city,
+            a.batch_id,
+            a.timecard_header_id,
+            a.work_start_date,
+            a.work_end_date,
+            a.work_state,
+            a.city,
             a.timecard_header_adjusted_from_id,
             a.is_negative_line,
-            a.timecard_header_adjusted_to_id;
-
+            a.timecard_header_adjusted_to_id,
+			sr.Rule_Id;
           CREATE INDEX IX_#employee_work_days_work_state
             ON #employee_work_days(work_state)
             INCLUDE(city)
@@ -1224,6 +1225,7 @@ AS
                  INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                AND sickRule.is_deleted = 0
                                                                AND sickrule.is_active = 1
+															   AND tcg.Rule_Id=sickRule.Rule_Id
                                                                AND sickRule.city = COALESCE(tcg.city, '')
                                                                AND isnull(tcg.city, '') != ''
 															   AND sickRule.record_type='Standard'
@@ -1260,6 +1262,7 @@ AS
                  INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                AND sickRule.is_deleted = 0
                                                                AND sickrule.is_active = 1
+															   AND tcg.Rule_Id=sickRule.Rule_Id
                                                                AND sickRule.city = COALESCE(tcg.city, '')
                                                                AND isnull(tcg.city, '') = ''
 															   AND sickRule.record_type='Standard'
