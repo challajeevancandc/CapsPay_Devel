@@ -20,11 +20,13 @@ AS
                   (invoice_groups,
                    rerun_start_date,
                    rerun_end_date,
-                   run_on)
+                   run_on,
+				   run_by)
       VALUES      ( @P_Invoice_Group_Ids,-- Invoice_Groups - nvarchar(max)
                     @P_Rerun_Start_Date,-- Rerun_Start_Date - nvarchar(100)
                     @P_Rerun_End_Date,-- Rerun_End_Date - nvarchar(100)
-                    GETDATE() -- Run_On - datetime
+                    GETDATE(), -- Run_On - datetime
+					'2' --1 for regular, 2 for hollywood, 3 for general
       );
 
       BEGIN TRY
