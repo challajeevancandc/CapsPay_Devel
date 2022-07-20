@@ -144,7 +144,7 @@ public class ProjectController extends ErrorHandlingController {
 				isNewProject = 1;
 			}
 			Integer isClientActive = batchService.getClientActiveStatus(projectDto.getProjectId(),projectDto.getClientId());
-			if(isClientActive == 0) {
+			if(isClientActive == null) {
 				projectDto.setMessage("Client is Inactive.");
 				return projectDto;
 			}

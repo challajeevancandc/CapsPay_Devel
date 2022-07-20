@@ -134,11 +134,24 @@
 	</select>
 	
 	<select id="getClientActiveStatus" parameterType="java.util.Map" resultType="java.lang.Integer">
-	  SELECT TOP 1 cl.Is_Active AS isActive
+	  SELECT 1 AS isActive
+		WHERE EXISTS(
+	  SELECT 1 AS isActive
 	  FROM CapsPay.Cl_Project proj WITH (NOLOCK)
-		JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
-	  WHERE (#{projectId} IS NULL OR proj.Project_Id=#{projectId}) AND proj.Is_Deleted=0
-		AND (#{clientId} IS NULL OR cl.Client_Id=#{clientId})
+		JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0 AND cl.Is_Active=1
+	  WHERE #{projectId} IS NOT NULL and proj.Project_Id=#{projectId} AND proj.Is_Deleted=0
+		AND #{clientId} IS NULL
+		UNION all
+	  SELECT 1 AS isActive
+	  FROM CapsPay.Cl_Client cl WITH (NOLOCK)
+	  WHERE (#{projectId} IS NULL AND #{clientId} IS NOT NULL  and cl.Client_Id=#{clientId})
+		AND  cl.Is_Deleted=0 AND cl.Is_Active=1
+		UNION all
+	  SELECT 1 AS isActive
+	  FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+		JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0 AND cl.Is_Active=1
+	  WHERE #{projectId} IS NOT NULL AND #{clientId} IS NOT NULL AND proj.Project_Id=#{projectId} AND proj.Is_Deleted=0
+		) AND (#{clientId} IS NOT NULL OR #{projectId} IS NOT NULL)
 	</select>
 </mapper>
 
