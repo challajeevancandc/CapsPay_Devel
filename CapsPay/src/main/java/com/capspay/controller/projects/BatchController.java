@@ -109,7 +109,7 @@ public class BatchController extends ErrorHandlingController {
 		try {
 			batchDto = encodeClass(BatchDto.class, batchDto);
 			Integer isClientActive = batchService.getClientActiveStatus(batchDto.getProjectId(), batchDto.getClientId());
-			if(isClientActive == 0) {
+			if(isClientActive == null) {
 				batchDto.setMessage("Client is Inactive.");
 				return batchDto;
 			}
