@@ -40,6 +40,24 @@ AS
                      AND YEAR(ps.pay_date) < YEAR(GETDATE())
                      AND ps.is_deleted = 0
 
+			INSERT INTO #pay_sheet_errors_temp
+                      (emp,
+                       ppnet,
+                       psnet)
+         SELECT     TOP(1) concat('**ERROR** invoice group: ',@P_Invoice_Group_Id,' has incorrect bank details. Please provide valid bank details ') AS emp,
+                            0 AS ppNet,
+                            0 AS psNet
+          -- INTO #pay_sheet_errors_temp 
+          FROM       CapsPay.Pr_Invoice_Group ig  
+			INNER JOIN  CapsPay.Office_Bank_Mapping om ON ig.Eor_Id = om.Eor_Id 
+											   AND ig.Office_Id = om.Office_Id  
+											   AND ig.Is_Deleted=0
+			WHERE   ig.Invoice_Group_Id=@P_Invoice_Group_Id  
+					 AND  ISNULL(om.Bank_Id,0)!=ISNULL(ig.Bank_Id,0)
+					 AND ig.Is_Auto_Mode=1
+                     AND ig.is_deleted = 0
+		 
+		 
           INSERT INTO #pay_sheet_errors_temp
                       (emp,
                        ppnet,
