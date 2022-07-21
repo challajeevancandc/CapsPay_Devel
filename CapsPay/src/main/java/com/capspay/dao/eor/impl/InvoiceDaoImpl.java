@@ -80,7 +80,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
 		parameters.put("isFMSRequest", isFMSRequest);
-		List<PreInvoiceAuditDto> invoiceList = rptSessionTemplate.selectList("invoiceSqlMap.getInvoiceList", parameters);
+		List<PreInvoiceAuditDto> invoiceList = sessionTemplate.selectList("invoiceSqlMap.getInvoiceList", parameters);
 		return invoiceList;
 	}
 
