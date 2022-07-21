@@ -86,8 +86,7 @@ public class FmsController extends ErrorHandlingController {
 					if (ddSortDto.getDeleted() == 0) {
 						sortEorEmployeeDirectDepositList.add(ddSortDto);
 					}
-					if(ddSortDto.getBankName().length() > 50) 
-					{
+					if(ddSortDto.getBankName() != null && ddSortDto.getBankName().length() > 50){
 						throw new Exception(ApplicationConstants.DD_BANK_NAME_RANGE);
 					}
 				}
