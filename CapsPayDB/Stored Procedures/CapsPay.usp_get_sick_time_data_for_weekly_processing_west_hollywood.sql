@@ -1381,7 +1381,7 @@ AS
              eor_employee_id,
              work_state,
              ISNULL(city, ''),
-             IIF(worked_hours>40 AND Rule_Id!=1,40,IIF(total_worked_hours>40 AND worked_hours<40,(total_worked_hours-40)+worked_hours,worked_hours)) AS worked_hours,
+             IIF(worked_hours>40 AND Rule_Id!=1,40,worked_hours) AS worked_hours,
              sick_time_applied_hours,
              work_end_date,
              eor_hire_date,
