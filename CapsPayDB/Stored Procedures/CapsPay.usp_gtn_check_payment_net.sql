@@ -40,6 +40,7 @@ AS
                      AND YEAR(ps.pay_date) < YEAR(GETDATE())
                      AND ps.is_deleted = 0
 
+
 			INSERT INTO #pay_sheet_errors_temp
                       (emp,
                        ppnet,
