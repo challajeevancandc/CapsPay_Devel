@@ -10,7 +10,19 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
+	      --Audit
+      INSERT INTO CapsPay.Sick_Time_Audit
+                  (invoice_groups,
+                   rerun_start_date,
+                   rerun_end_date,
+                   run_on,
+				   run_by)
+      VALUES      ( @P_Eor_Employee_Id,-- Invoice_Groups - nvarchar(max)
+                    @P_Start_Date,-- Rerun_Start_Date - nvarchar(100)
+                    @P_End_Date,-- Rerun_End_Date - nvarchar(100)
+                    GETDATE(), -- Run_On - datetime
+					'3' --1 for regular, 2 for hollywood, 3 for general
+      );
     DROP TABLE IF EXISTS #tmp_main_sick_accrual_rule;
     SELECT sr.*
     INTO #tmp_main_sick_accrual_rule
@@ -708,7 +720,7 @@ BEGIN
                 / COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)
                ),
                COALESCE(cesr.Max_Accrual_Per_Year, csr.Max_Accrual_Per_Year, sr.Max_Accrual_Per_Year)) AS totalsicktimeavailable,
-           CASE
+          ISNULL( CASE
                WHEN COALESCE(csr.Is_Balance_Carry_Over, sr.Is_Balance_Carry_Over) = 1
                     AND COALESCE(csr.Balance_Carry_Over_Cap, sr.Balance_Carry_Over_Cap) > 0 THEN
                    IIF(((sh.previous_year_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate))
@@ -723,7 +735,7 @@ BEGIN
                        ISNULL(csr.Balance_Carry_Over_Cap, sr.Balance_Carry_Over_Cap))
                ELSE
                    0
-           END AS prevyearsicktimeavailable,
+           END ,0)AS prevyearsicktimeavailable,
            sh.pool_Sick_Time_Rule_Id,
            sh.Pool_Employee_Sick_Time_Accrual_Id
     INTO #accrual_hours
@@ -800,12 +812,11 @@ BEGIN
                                                                        sr.Balance_Carry_Over_Cap,
                                                                        0
                                                                    ),
-                                                           IIF(ach.prevyearsicktimeavailable = 0,
-                                                               0,
+                                                      
                                                                (sp.prev_year_sick_time_available
                                                                 + ach.prevyearsicktimeavailable
                                                                )
-                                                               - sh.previous_Sick_Taken_Hours))
+                                                               - sh.previous_Sick_Taken_Hours)
                                                END),0)
     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
         JOIN #sick_hours sh
