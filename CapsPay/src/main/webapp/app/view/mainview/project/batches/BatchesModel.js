@@ -229,7 +229,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 				"value" : "Input Complete - All timecards entered"
 			}, {
 				"id" : "Submitted",
-				"value" : "Submitted to CAPS - Sent to CAPS by client "
+				"value" : "Submitted to CAPS - Sent to CAPS by client"
 			}, {
 				"id" : "Approved",
 				"value" : "Review Complete - Waiting to process checks"
@@ -251,6 +251,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			}, {
 				"id" : "InReview",
 				"value" : "In Review"
+			}, {
+				"id" : "Submitted-ING",
+				"value" : "Submitted - Ingestion"
+			}, {
+				"id" : "In Progress-ING",
+				"value" : "In Progress - Ingestion"
+			}, {
+				"id" : "Completed-ING",
+				"value" : "Completed - Ingestion"
+			}, {
+				"id" : "Error-ING",
+				"value" : "Errored - Ingestion"
 			}
 			// ...
 			]
