@@ -24,8 +24,7 @@
         <oktaLogoutUrl>${logoutUrlForOkta}</oktaLogoutUrl>
         <oktaClosingUrlForInternal>${closingUrlForInternal}</oktaClosingUrlForInternal>
         <oktaClosingUrlForExternal>${closingUrlForExternal}</oktaClosingUrlForExternal>
-		<!-- newrel version 999 is mentioned to avoid vulnerable log4j, actual version is replaced in azure pipeline -->
-        <newrelic-version>999</newrelic-version>
+		<newrelic-version>2.5.0</newrelic-version>
     </properties>
     <dependencies>
         <!-- Jackson -->
