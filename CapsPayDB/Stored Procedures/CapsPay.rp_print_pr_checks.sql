@@ -6,7 +6,7 @@ GO
 
 
 
-CREATE PROCEDURE [CapsPay].[rp_print_pr_checks]@P_Eor_Id                TINYINT, 
+ALTER PROCEDURE [CapsPay].[rp_print_pr_checks]@P_Eor_Id                TINYINT, 
                                                 @P_User_Id               INT,
                                                 @P_Client_Id             VARCHAR(MAX),
                                                 @P_Invoice_Group_Id_From BIGINT, 
@@ -2436,7 +2436,7 @@ AS
             WITH Ps_dd_bank_detials ( pay_sheet_id, amount, split )
                  AS (SELECT  t1.pay_sheet_id AS pay_sheet_id,
                             SUM(t1.direct_deposit_amount) AS amount,
-                            STUFF((SELECT CONCAT(t2.dd_bank_name, ' : ', t2.direct_deposit_amount, '<br>')
+                            STUFF((SELECT CONCAT(t2.dd_bank_name, ' : ', t2.direct_deposit_amount, ', ')
                                    FROM   #tworkingclone2 t2
                                    WHERE  t2.pay_sheet_id = t1.pay_sheet_id
                                           AND t2.payment_type = 'D'
@@ -2456,7 +2456,7 @@ AS
                                                 END,
                    direct_deposit_split = CASE
                                             WHEN payment_type = 'C' THEN
-                                              CONCAT(clone.split, 'Net Check: ', #tworking.check_amount, '<br>')
+                                              CONCAT(clone.split, 'Net Check: ', #tworking.check_amount, ', ')
                                             ELSE
                                               clone.split
                                           END
@@ -2468,7 +2468,7 @@ AS
                                          WHEN direct_deposit_memo_amount <> 0 THEN
                                            #tworking.direct_deposit_split
                                          ELSE
-                                           CONCAT('Net Check: ', #tworking.check_amount)
+                                           CONCAT('Net Check: ', #tworking.check_amount,' ')
                                        END);
         END;
 
