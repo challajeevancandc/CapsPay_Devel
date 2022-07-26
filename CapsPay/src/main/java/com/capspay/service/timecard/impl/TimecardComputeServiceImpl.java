@@ -2870,6 +2870,32 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				ruleDurationDaily = rvRule.getDurationDaily1();
 				rulePaymentDaily = rvRule.getPaymentDaily1();
 				flat="flat1";
+
+		//BigDecimal invadedHours = BigDecimal.ZERO;
+		if(!isWeeklyBandApplied) {
+			if(rvRule.getIsMultiBand()==1) {
+				
+			}else {
+				if (rvRule.getDailyBand3().compareTo(BigDecimal.ZERO) > 0 && restTime.compareTo(rvRule.getDailyBand3()) < 0) {
+					ruleDurationDaily = rvRule.getDurationDaily3();
+					rulePaymentDaily = rvRule.getPaymentDaily3();
+					flat="flat3";
+					//invadedHours = rvRule.getDailyBand3().subtract(restTime);
+					band = "dailyBand3";
+					//increment=
+				} else if (rvRule.getDailyBand2().compareTo(BigDecimal.ZERO) > 0 && restTime.compareTo(rvRule.getDailyBand2()) < 0) {
+					ruleDurationDaily = rvRule.getDurationDaily2();
+					rulePaymentDaily = rvRule.getPaymentDaily2();
+					flat="flat2";
+					//invadedHours = rvRule.getDailyBand2().subtract(restTime);
+					band = "dailyBand2";
+				} else if(rvRule.getDailyBand1().compareTo(BigDecimal.ZERO) > 0 && restTime.compareTo(rvRule.getDailyBand1()) < 0){
+					ruleDurationDaily = rvRule.getDurationDaily1();
+					rulePaymentDaily = rvRule.getPaymentDaily1();
+					flat="flat1";
+					//invadedHours = rvRule.getDailyBand1().subtract(restTime);
+					band = "dailyBand1";
+				}
 			}
 			// If rule says no penalty
 			if (STR_NONE.equalsIgnoreCase(ruleDurationDaily) || "N/A".equalsIgnoreCase(ruleDurationDaily)) {
@@ -3058,6 +3084,17 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				if (rvRule.getInterval() > 0 || rvRule.getIsMultiBand() == 1) {
 					if (rvRule.getInterval() > 0) {
 						// Interval specified, calculate based on increments
+					// Interval specified, calculate based on increments
+					if(rvRule.getIsInterval3()==1 && rvRule.getInterval3()>0 && band.contentEquals("dailyBand3")) {
+						increment = new BigDecimal(rvRule.getInterval3()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
+						
+					}else if (rvRule.getIsInterval2()==1 && rvRule.getInterval2()>0 && band.contentEquals("dailyBand2")) {
+						increment = new BigDecimal(rvRule.getInterval2()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
+						
+					}else if (rvRule.getIsInterval1()==1 && rvRule.getInterval1()>0 && band.contentEquals("dailyBand1")) {
+						increment = new BigDecimal(rvRule.getInterval1()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
+						
+					}else if (rvRule.getInterval() > 0) {
 						increment = new BigDecimal(rvRule.getInterval()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
 					} else {
 						increment = BigDecimal.ONE;
@@ -3250,7 +3287,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tcd.setRvHours(crewTimeCardHtgDetails.getWeeklyDuration());
 				tcd.setRvCalculatedHours(crewTimeCardHtgDetails.getWeeklyDuration());
 			} else {
-				tcd.setRvHours(rvRule.getDailyBand1());
+				BigDecimal rvHours = band.equalsIgnoreCase("dailyBand3") ? rvRule.getDailyBand3() :(
+						band.equalsIgnoreCase("dailyBand2") ? rvRule.getDailyBand2() : rvRule.getDailyBand1());
+				tcd.setRvHours(rvHours);
 			}
 
 		} else {
