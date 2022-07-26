@@ -59,7 +59,7 @@ common: &default_settings
   # The maximum number of kbytes to write to any one log file.
   # The log_file_count must be set greater than 1.
   # Default is 0 (no limit).
-  log_limit_in_kbytes: 0
+  log_limit_in_kbytes: 5000000 
   # Override other log rolling configuration and roll the logs daily.
   # Default is false.
   log_daily: false
