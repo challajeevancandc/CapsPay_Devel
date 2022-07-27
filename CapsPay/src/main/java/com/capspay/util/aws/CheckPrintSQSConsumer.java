@@ -24,7 +24,7 @@ public class CheckPrintSQSConsumer {
 	private Connection connection;
 	private String queueName;
 	private ConsumerProcessService consumerProcessService;
-	
+
 	public void processConsumer() throws JMSException, InterruptedException {
 		System.out.println("****************************Inside checksprint listener*****************************************");
 
@@ -36,17 +36,17 @@ public class CheckPrintSQSConsumer {
 	}
 	
 	public void close() {
-		 Executors.newSingleThreadExecutor().execute(new Runnable() {
-		        public void run() {
-		        	try {
-						connection.stop();
-						connection.close();
-					} catch (JMSException e) {
-						// TODO Auto-generated catch block
-						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-					}
-		        }
-		    });
+		Executors.newSingleThreadExecutor().execute(new Runnable() {
+			public void run() {
+				try {
+					connection.stop();
+					connection.close();
+				} catch (JMSException e) {
+					// TODO Auto-generated catch block
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				}
+			}
+		});
 	}
 
 

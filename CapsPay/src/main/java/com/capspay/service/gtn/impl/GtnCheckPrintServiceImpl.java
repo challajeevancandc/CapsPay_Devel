@@ -400,17 +400,17 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				fileServerReportPath = "/var/reports_pay/";
 			}
 			
-			logger.info("fileServerReportPath  " + fileServerReportPath);
+			logger.debug("fileServerReportPath  " + fileServerReportPath);
 			
 			String fileServerOutPath = environment.getProperty("FILESERVER_OUTPATH");
 			if (StringUtils.isBlank(fileServerOutPath)) {
 				fileServerOutPath = "/var/tmp/";
 			}
 			
-			logger.info("fileServerOutPath  " + fileServerOutPath);
+			logger.debug("fileServerOutPath  " + fileServerOutPath);
 			try {
 				if (job.getIsAutoMode().equalsIgnoreCase("Y") || (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch()) && !"NULLPRINTER".equalsIgnoreCase(job.getPrinter().getPrinterName().toString()))) {
-					logger.info("build check report started");
+					logger.debug("build check report started");
 					checkPrintParams.put("pPrintCheck", "true");
 					if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Static Pay Period")) {
 						checkPrintParams.put("pReportId", "1");
@@ -436,7 +436,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						if (job.getIsReprintChecks() == 0) {
 							gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd", invGrpDetails);
 						}
-						logger.info("printing job");
+						logger.debug("printing job");
 						if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
 							isErrored = false;
 							gtnCalculationService.setChecksPrinted(job.getInvoiceGroupId());
@@ -524,7 +524,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			if (job.getIsReprintChecks() == 0) {
 				gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd", invGrpDetails);
 			}
-			logger.info("printing job");
+			logger.debug("printing job");
 			if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
 				isErrored = false;
 				// set the is_ready_to_print =0 , chekcs_printed=1., status=PROCESSED-CP
@@ -755,7 +755,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		}
 		this.updateChecksPrintedDate(invoiceGroupIds);
 		printJobs = this.printChecks(printJobs);
-		logger.info("Re-generating Reports after checks printed");
+		logger.debug("Re-generating Reports after checks printed");
 		for (PrintJobDto job : printJobs) {
 			if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
 				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();

@@ -38,7 +38,7 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 
 	@Override
 	public List<SickTimeZipCodesDto> getSickTimeZipCodesList(Integer sickRuleId) throws Exception {
-		logger.info("Entry into getSickTimeAccrualRulesList method sickRuleId : " + sickRuleId);
+		logger.debug("Entry into getSickTimeAccrualRulesList method sickRuleId : " + sickRuleId);
 		return sickTimeZipCodesDao.getSickTimeZipCodesList(sickRuleId);
 	}
 

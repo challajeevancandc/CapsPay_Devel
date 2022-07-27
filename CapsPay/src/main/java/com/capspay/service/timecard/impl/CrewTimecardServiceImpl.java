@@ -2175,7 +2175,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		for(String trackingId : trackingIds) {
-			logger.info("processing timecards for tracking id - "+trackingId);
+			logger.debug("processing timecards for tracking id - "+trackingId);
 			timecardList = automateTimecards.stream().filter(e->trackingId.equals(e.getTimeCardTrackingId()))
 							.collect(Collectors.toList());
 			System.out.println(timecardList.get(0).getTimecardHeaderId());
@@ -2185,7 +2185,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						timecardList.get(0).getClientId(), timecardList.get(0).getProjectId(), batchId, timecardList.get(0).getSsn(), 
 						timecardList.get(0).getEorEmployeeId(), timecardList.get(0).getTimecardHeaderId(), timecardList.get(0).getTimecardType());
 				
-				logger.info("copying properties to timeCardHeader - "+crewTimecardHeaderDto.getTimecardHeaderId());
+				logger.debug("copying properties to timeCardHeader - "+crewTimecardHeaderDto.getTimecardHeaderId());
 				org.springframework.beans.BeanUtils.copyProperties(timecardList.get(0), crewTimecardHeaderDto, "timecardDayList");
 				crewTimecardHeaderDto.setNotes("Timecard page number "+timecardList.get(0).getTcDocumentPageNumbers()+" in payroll file");
 				crewTimecardHeaderDto.setCreatedOn(strDate);
@@ -2197,7 +2197,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				for(AutomateIngestionTimecardDto tc : timecardList) {
 					for(CrewTimecardDayDto day : crewTimecardHeaderDto.getTimecardDayList()) {
 						if(tc.getGridDate().equals(day.getGridDate())) {
-							logger.info("copying properties to timeCardDay -"+day.getGridDate()+"|"+day.getTimecardDayId());
+							logger.debug("copying properties to timeCardDay -"+day.getGridDate()+"|"+day.getTimecardDayId());
 							org.springframework.beans.BeanUtils.copyProperties(tc, day);
 							day.setDistantProdFeeCap(tc.getDayDistantProdFeeCap());
 							day.setLocationCode(tc.getDayLocationCode());

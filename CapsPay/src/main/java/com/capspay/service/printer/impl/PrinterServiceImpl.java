@@ -57,7 +57,7 @@ public class PrinterServiceImpl implements PrinterService {
 			}
 			
 			String printerName = printJob.getPrinter().getPrinterName();
-			logger.info("printerName " + printerName);
+			logger.debug("printerName " + printerName);
 			int copies = Math.max(1, printJob.getCopies());
 			PrintService printService = null;
 

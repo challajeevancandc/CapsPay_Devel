@@ -123,16 +123,16 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 
 		String reportName = report.getReportName();
 		String reportDir = environment.getProperty("FILESERVER_RPTPATH");
-		logger.info(" Report Directory : " + reportDir);
+		logger.debug(" Report Directory : " + reportDir);
 		Path p = Paths.get(reportName);
 		reportName = p.getFileName().toString();
 		String reportFileName = reportDir + reportName;
-		logger.info(" Report File Name : " + reportFileName);
+		logger.debug(" Report File Name : " + reportFileName);
 		String uniqueFilename = ReportUtil.getUniqueFilename(reportName) + "_" + new SecureRandom().nextInt(1000);
 		String printFile = uniqueFilename + ".jprint";
-		logger.info(" Print File : " + printFile);
+		logger.debug(" Print File : " + printFile);
 		String destinationFile = environment.getProperty("FILESERVER_TMPPATH") + printFile;
-		logger.info(" Destination File : " + destinationFile);
+		logger.debug(" Destination File : " + destinationFile);
 
 		Connection connection = null;
 		Map<String, String> results = new HashMap<String, String>();
@@ -148,7 +148,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			if (!reportFile.exists()) {
 				String message = "File " + reportFileName + " not found. The report design must be compiled first.";
 				results.put("ERROR", message);
-				logger.info(" Results : " + results);
+				logger.debug(" Results : " + results);
 				return results;
 			}
 			results.put("reportName", printFile);
@@ -202,7 +202,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			}
 
 			File reportFile = new File(reportFileName);
-			logger.info("Report File : " + reportFile);
+			logger.debug("Report File : " + reportFile);
 			if (!reportFile.exists()) {
 				String message = "File " + reportFileName + " not found. The report design must be compiled first.";
 				return message.getBytes();
@@ -253,7 +253,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 		}
 		
 		if (jasperPrint == null) {
-			logger.info("Jasper report is null");
+			logger.debug("Jasper report is null");
 			return "Error: the filled report was null.".getBytes();
 		}
 
@@ -261,7 +261,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			// export report to pdf and stream back to browser
 			byte[] pdfasbytes = JasperExportManager.exportReportToPdf(jasperPrint);
-			logger.info("Exported jasper report to Pdf");
+			logger.debug("Exported jasper report to Pdf");
 			return pdfasbytes;
 		} catch (JRException e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

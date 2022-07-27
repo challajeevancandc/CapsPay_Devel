@@ -78,19 +78,19 @@ public class StudioPlusUserService {
 				fileDataVO.setStudioPlusToken(token);
 			}
 			RemoveMemberToOrgResponse removeMemberToOrgResponse = null;
-				//Prepare remove user request
-				Request removeUserRequest = this.prepareRemoveUserRequest(fileDataVO,coordinator);
+			//Prepare remove user request
+			Request removeUserRequest = this.prepareRemoveUserRequest(fileDataVO,coordinator);
 
-				String varString = CommonUtil.convertObjectToStr(removeUserRequest);
-				logger.info("RemoveUserRequest:"+varString);
-				//Call remove user API
-				HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_REMOVE_MEMBER_TO_ORG_SCHEMA"), 
-						varString, token, environment.getProperty("STUDIO_PLUS_URL"));
-				if(entity != null) {
-					ObjectMapper objectMapper = CommonUtil.mapper;
-					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-					removeMemberToOrgResponse   = objectMapper.readValue(entity.getContent(), RemoveMemberToOrgResponse.class);
-				}
+			String varString = CommonUtil.convertObjectToStr(removeUserRequest);
+			logger.info("RemoveUserRequest:"+varString);
+			//Call remove user API
+			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_REMOVE_MEMBER_TO_ORG_SCHEMA"), 
+					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
+			if(entity != null) {
+				ObjectMapper objectMapper = CommonUtil.mapper;
+				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+				removeMemberToOrgResponse   = objectMapper.readValue(entity.getContent(), RemoveMemberToOrgResponse.class);
+			}
 			return removeMemberToOrgResponse;
 		} catch (Exception e) {
 			// TODO Auto-generated catch block

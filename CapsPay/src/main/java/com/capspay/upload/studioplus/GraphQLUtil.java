@@ -51,10 +51,10 @@ public class GraphQLUtil {
 		httpPost.addHeader("Authorization", "Basic " + token);
 		UrlEncodedFormEntity entity  = new UrlEncodedFormEntity(postParameters, Charset.defaultCharset());
 		httpPost.setEntity(entity);
-		logger.info(url);
+		logger.debug(url);
 		CloseableHttpResponse response = client.execute(httpPost);
 		//String responseq =  EntityUtils.toString();
-		logger.info("status - "+response.getStatusLine().getStatusCode()); 
+		logger.debug("status - "+response.getStatusLine().getStatusCode()); 
 		if(response.getStatusLine().getStatusCode() == 200) {
 			return response.getEntity();
 		} else {
@@ -75,10 +75,10 @@ public class GraphQLUtil {
 		request.addHeader(new BasicHeader(Headers.CONTENT_TYPE, Files.probeContentType(file.toPath()) ));
 		request.addHeader(new BasicHeader("Accept", "*/*"));
 	    request.setEntity(entity);
-	    logger.info(urlString);
+	    logger.debug(urlString);
 	    CloseableHttpClient client = HttpClients.createDefault();
 	    HttpResponse response = client.execute(request);
-		logger.info("Status - "+response.getStatusLine().getStatusCode());
+		logger.debug("Status - "+response.getStatusLine().getStatusCode());
 	    if(response.getStatusLine().getStatusCode() == 200) {
 			return response.getEntity();
 		} else {

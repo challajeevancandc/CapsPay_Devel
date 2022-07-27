@@ -274,7 +274,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		} catch (Exception ex) {
-			logger.info(ex.getLocalizedMessage());
+			logger.debug(ex.getLocalizedMessage());
 			logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 		}
 
@@ -803,7 +803,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 //				 }
 
 				exporter.exportReport();
-				logger.info("CSV creation time: {} ms", (System.currentTimeMillis() +"- start"));
+				logger.debug("CSV creation time: {} ms", (System.currentTimeMillis() +"- start"));
 
 				parameters.put("fileExt", "csv");
 				if (auditRow != null) {
@@ -1532,7 +1532,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Override
 	public File displayReport(String reportName, Integer userId, HttpServletResponse response) {
-		logger.info("GtnController -> displayReport" + reportName);
+		logger.info("SubmitReportServiceImpl -> displayReport" + reportName);
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
 		File resultFile = null;
@@ -1548,7 +1548,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				auditRow.setFileExt("pdf");
 			}
 			
-			logger.info("inputFilename ::  " + inputFilename);
+			logger.debug("inputFilename ::  " + inputFilename);
 
 			// Export all .jprint files to PDF if they don't already exist
 			if (auditRow.getFileExt().equals("jprint")) {
@@ -1626,7 +1626,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				inputFilename = reportName;
 				auditRow.setFileExt("pdf");
 			}	
-			logger.info("inputFilename ::  " + inputFilename);
+			logger.debug("inputFilename ::  " + inputFilename);
 			// Export all .jprint files to PDF if they don't already exist
 			if (auditRow.getFileExt().equals("jprint")) {
 				File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), inputFilename);
@@ -1864,7 +1864,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					preInvoiceAudit.setErrorMessage("Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!");
 				} else {
 					// Invoice has report group set up. Execute reports based on order.
-					logger.info("reportGroupId :: " + reportGroupId + " projectId : " +  projectId);
+					logger.debug("reportGroupId :: " + reportGroupId + " projectId : " +  projectId);
 					List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
 					
 					if (automationDetail.size() == 0) {
@@ -2042,7 +2042,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
 										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-										logger.info(e.getLocalizedMessage());
+										logger.debug(e.getLocalizedMessage());
 										continue;
 									}
 									
@@ -2066,7 +2066,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									}
 								} catch (Exception e) {
 									logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-									logger.info(e.getLocalizedMessage());
+									logger.debug(e.getLocalizedMessage());
 									continue;
 								}
 							}
@@ -2089,7 +2089,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 												finalReports.put(reportOrder + fileName, invoiceGroupReport);
 											} catch (Exception e) {
 												logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-												logger.info(e.getLocalizedMessage());
+												logger.debug(e.getLocalizedMessage());
 												continue;
 											}
 											reportOrder++;
@@ -2119,7 +2119,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
 										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-										logger.info(e.getLocalizedMessage());
+										logger.debug(e.getLocalizedMessage());
 										continue;
 									}
 									reportOrder++;
@@ -2197,7 +2197,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						collatedAuditRow.setRemoveDatetime(null);
 						// gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.RUNNING);
 						
-						logger.info("invoiceGroupId : " + invoiceGroupId);
+						logger.debug("invoiceGroupId : " + invoiceGroupId);
 						if (preInvoiceAudit.getIsSubmitReport() == 0) {
 							collatedAuditRow = gtnCalculationService.saveReportAuditRow(collatedAuditRow);
 						} else {
@@ -2280,7 +2280,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 					preInvoiceAudit.setErrorMessage("Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!");
 				} else {
 					// Invoice has report group set up. Execute reports based on order.
-					logger.info("reportGroupId :: " + reportGroupId + " projectId : " +  projectId);
+					logger.debug("reportGroupId :: " + reportGroupId + " projectId : " +  projectId);
 					List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
 					
 					if (automationDetail.size() == 0) {
@@ -2402,7 +2402,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
 										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-										logger.info(e.getLocalizedMessage());
+										logger.debug(e.getLocalizedMessage());
 										continue;
 									}
 									
@@ -2428,7 +2428,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 												finalReports.put(reportOrder + fileName, invoiceGroupReport);
 											} catch (Exception e) {
 												logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-												logger.info(e.getLocalizedMessage());
+												logger.debug(e.getLocalizedMessage());
 												continue;
 											}
 											reportOrder++;
@@ -2458,7 +2458,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
 										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-										logger.info(e.getLocalizedMessage());
+										logger.debug(e.getLocalizedMessage());
 										continue;
 									}
 									reportOrder++;
@@ -2527,7 +2527,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 							buildCollated.setEndTime();
 						}
 						
-						logger.info("invoiceGroupId : " + invoiceGroupId);
+						logger.debug("invoiceGroupId : " + invoiceGroupId);
 					}
 				}
 			}
@@ -2635,7 +2635,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			throw new FileNotFoundException(msg);
 		}
 
-		logger.info("Report Generation started for " + reportName);
+		logger.debug("Report Generation started for " + reportName);
 		Connection con = null;
 		InputStream is = null;
 		try {
@@ -2650,7 +2650,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			JRParameter[] inputParams = jasperReport.getParameters();
 			Map<String, Object> fillParams = new HashMap<String, Object>();
 			
-			logger.info("inputParams : " + inputParams.length);
+			logger.debug("inputParams : " + inputParams.length);
 			for (JRParameter param : inputParams) {
 				if (param.isSystemDefined()) {
 					continue;
@@ -2666,7 +2666,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 				}
 			}
 
-			logger.info("Jasper started for " + reportName);
+			logger.debug("Jasper started for " + reportName);
 			
 			fillParams.put("SUBREPORT_DIR", environment.getProperty("FILESERVER_RPTPATH"));
 			
@@ -2701,7 +2701,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 
 			fillReport.setEndTime();
 			
-			logger.info("Jasper completed for " + reportName);
+			logger.debug("Jasper completed for " + reportName);
 
 			Map<String, String> buildParams = new HashMap<String, String>();
 			buildParams.putAll(parameters);
@@ -2736,7 +2736,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			auditRowDto.setCreatedOn(startPdf.getEndTime().toDate());
 			auditRowDto.setBuildElapTime(new Time(startPdf.elapsedMilliSeconds()));
 
-			logger.info("Report Generation completed for " + reportName);
+			logger.debug("Report Generation completed for " + reportName);
 			// auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
 		} catch (Exception e) {
 			throw new RuntimeException(e);
@@ -2805,7 +2805,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			throw new FileNotFoundException(msg);
 		}
 
-		logger.info("Report Generation started for " + reportName);
+		logger.debug("Report Generation started for " + reportName);
 		Connection con = null;
 		InputStream is = null;
 		ReportClientDocument reportClientDocument = null;
@@ -3082,9 +3082,9 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportNameByInvoiceGrpName+ ".pdf");
 		PreInvoiceAuditDto  preInvoiceAuditDto = null;
 		if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
-			logger.info("File exist with data");
+			logger.debug("File exist with data");
 		} else {
-			logger.info("File not exist *******************" + resultFile);
+			logger.debug("File not exist *******************" + resultFile);
 			List<PreInvoiceAuditDto> dataFromDbForReports1 = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId.longValue());
 			if(!dataFromDbForReports1.isEmpty()) {
 				preInvoiceAuditDto = this.generateReports(dataFromDbForReports1.get(0), true);
@@ -3308,7 +3308,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 					
 				}
 				
-				logger.info("Report file name :::::::::::   " + reportFile.getName());
+				logger.debug("Report file name :::::::::::   " + reportFile.getName());
 				if (reportFile != null && reportFile.canRead()) {
 					
 					List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
@@ -3349,7 +3349,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	}
 	
 	Map<String,String> buildSagXmlFile(Map<String, String> paramsCopy, ReportComboDto report, File baseDir, String eorExportDir, boolean useOutPath) throws Exception {
-		logger.info("SagEcFileController -> buildSagXmlFile");
+		logger.info("SubmitReportServiceImpl -> buildSagXmlFile");
 		
 		Map<String, String> results = new HashMap<String, String>();
 

@@ -1910,7 +1910,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		String ccmails = null;
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 		String serverEnvironment = resource.getString("serverEnvironment");
-		logger.info("EorEmployeeServiceImpl -> Server Environment " + serverEnvironment);
+		logger.debug("EorEmployeeServiceImpl -> Server Environment " + serverEnvironment);
 		
 		String subject = serverEnvironment + " - CapsPay - Geocode Failure Alert";
 		String message = "<html><head>\r\n" + 

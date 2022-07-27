@@ -103,7 +103,7 @@ public class CommonUtil {
         	count = count + 1;
         	try {
 	        	if (count == 1) {
-	        		logger.info("JSCH: Trying to reconnect SSH host after 30 seconds");
+	        		logger.debug("JSCH: Trying to reconnect SSH host after 30 seconds");
 	        		Thread.sleep(30000L);
 	        		session = createSSHSession(hostName, sftpPort, userName, password, count);
 	        	}

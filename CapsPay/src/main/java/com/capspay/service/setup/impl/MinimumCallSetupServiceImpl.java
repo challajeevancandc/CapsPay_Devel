@@ -37,7 +37,7 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 
 	@Override
 	public MinimumCallSetupDto saveOrUpdateMinimumCallSetup(MinimumCallSetupDto minimumCallSetupDto) throws Exception {
-		logger.info("minCallSetup -> saveOrUpdateMinCallSetup");
+		logger.info("MinimumCallSetupServiceImpl -> saveOrUpdateMinCallSetup");
 		try {
 			MinimumCallSetup minimumCallSetup = new MinimumCallSetup();
 			//Concurrency Control
