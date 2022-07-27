@@ -59,7 +59,7 @@ public class ConsecDayRuleAssignmentServiceImpl extends ConcurrencyControllServi
 				checkConcurrencyControl(consecDayRuleAssignment.getUpdateCount(), consecDayRuleAssignmentDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(consecDayRuleAssignmentDto, consecDayRuleAssignment);
-			logger.info("ConsecDayRuleAssignmentServiceImpl -> saveOrUpdateConsecDayRuleAssignment");
+			
 			if (consecDayRuleAssignment.getConsecutiveDayRuleAssignmentId() == null || consecDayRuleAssignment.getConsecutiveDayRuleAssignmentId() <= 0) {
 				consecDayRuleAssignment.setConsecutiveDayRuleAssignmentId(null);
 				consecDayRuleAssignment.setUpdateCount(0);

@@ -71,7 +71,7 @@ public class UploadFileToS3Service {
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			LOGGER.info(objectMapper.writeValueAsString(responseVO));
+			LOGGER.debug(objectMapper.writeValueAsString(responseVO));
 			generatePreSignedURLResponseVO = objectMapper.convertValue(responseVO.getResult(), GeneratePreSignedURLResponseVO.class);
 			Map<String, String> headersFromFms = this.getFMSHeaders(httpResponse.getAllHeaders());
 			generatePreSignedURLResponseVO.setHeaders(headersFromFms);
@@ -202,13 +202,13 @@ public class UploadFileToS3Service {
 			//Step 3 : Initiating Simple file upload
 			HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 
-			LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+			LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
 			if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 				responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 				String refId = String.valueOf(responseVO.getResult());
 				//TODO need to edit for version id
 				String versionId = String.valueOf(responseVO.getResult());
-				LOGGER.info("File Ref Id: " + refId);
+				LOGGER.debug("File Ref Id: " + refId);
 				return fileDataVO.isStudioPlusUserRequest() ? refId+"#"+versionId : refId;
 			}
 			

@@ -336,7 +336,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		Long invoiceGroupId = result.getInvoiceGroupId();
 		Long batchId = batchInfo.getBatchId();
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, RUNNING, 0);
-		logger.info("Invoice Group Status :" + invoiceGroupId);
+		logger.debug("Invoice Group Status :" + invoiceGroupId);
 		if ("Reissue-Checks".equalsIgnoreCase(batchInfo.getBatchType())) {
 			String status = gtnService.reIssueChecks(invoiceGroupId, payDate, updateUser);
 			if (PROCESSED.equalsIgnoreCase(status)) {
@@ -644,7 +644,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
 			try {
 			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
-			logger.info("Finalize: Run gtn completed with status "+ result.getStatus() +" for invoice group id "+ invoiceGroupId);
+			logger.debug("Finalize: Run gtn completed with status "+ result.getStatus() +" for invoice group id "+ invoiceGroupId);
 				if(autoMode != null && autoMode.equalsIgnoreCase("Y") && result.getStatus() != null && result.getStatus().equalsIgnoreCase(ERRORED)) {
 					String subject = EMPTY_STRING;
 					String toAddresses = EMPTY_STRING;
@@ -686,21 +686,21 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		} else {
 			// undelete recoup Deductions
 			if (adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
-				logger.info("Finalize: Starting Recoup Deduction creation for invoice group id "+ invoiceGroupId);
+				logger.debug("Finalize: Starting Recoup Deduction creation for invoice group id "+ invoiceGroupId);
 				preInvoiceAuditDao.createRecoupDeduction(invoiceGroupId, updateUser);
 			}
 			result.setStatus(PROCESSED);
 		}
 		
 		if ((StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) && (autoMode == null || autoMode.equalsIgnoreCase("N") || approveStatus.equalsIgnoreCase("3"))) {
-			logger.info("Finalize: Run reports started for invoice group id "+ invoiceGroupId);
+			logger.debug("Finalize: Run reports started for invoice group id "+ invoiceGroupId);
 			runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
 		}
 		
 		if(!result.getStatus().equalsIgnoreCase(ERRORED)) {
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, PROCESSED);
 		}else {
-			logger.info("Finalize: invoice group id "+ invoiceGroupId+" after run reports");
+			logger.debug("Finalize: invoice group id "+ invoiceGroupId+" after run reports");
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, ERRORED);
 		}
 			
@@ -751,11 +751,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			PreInvoiceAuditDto invGrpDetails = gtnService.getInvoiceGroupDetails(invoiceGroupId);
 
-			logger.info("Starting GTN process for invoice group " + invoiceGroupId);
+			logger.debug("Starting GTN process for invoice group " + invoiceGroupId);
 			// Update timecards By InvoiceGroupId
 			gtnService.updateTimecardsWithPaySheetId(invoiceGroupId, updateUser, invGrpDetails);		//sp
 			
-			logger.info("pre-gtn stored procedure is started for invoice group " + invoiceGroupId);
+			logger.debug("pre-gtn stored procedure is started for invoice group " + invoiceGroupId);
 			int returnCode = gtnService.runPreGtnByInvoiceGroupId(invoiceGroupId, updateUser, isFinalized, invGrpDetails); //sp
 			
 			if (returnCode < 0 ) {
@@ -888,9 +888,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				throw new Exception("POST GTN Error: " + postGtnDto.getErrorMessage());
 			}
 			
-			logger.info("-------------------------------------------------------");
-			logger.info("Completed GTN process for invoice group " + invoiceGroupId);
-			logger.info("-------------------------------------------------------");
+			logger.debug("-------------------------------------------------------");
+			logger.debug("Completed GTN process for invoice group " + invoiceGroupId);
+			logger.debug("-------------------------------------------------------");
 			
 			return PROCESSED;
 		} catch (Exception e) {
@@ -916,7 +916,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 		invoiceMessage.setCreatedDatetime(new Date());
 		this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-		logger.info(invoiceMessage.getMessage());
+		logger.debug(invoiceMessage.getMessage());
 	}
 	
 	@Override

@@ -552,7 +552,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
 			
 			if(projectInfo.getIsStudioPlusClientFolderCreated()!=null && projectInfo.getIsStudioPlusClientFolderCreated()>0) {
-				logger.info("Create Org structure for project on Studio+");
+				logger.debug("Create Org structure for project on Studio+");
 				if(projectInfo.getIsStudioPlusFolderCreated() == null || projectInfo.getIsStudioPlusFolderCreated() == 0) {
 					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
 					if(createOrgResponse.getErrors() == null) {
@@ -629,7 +629,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			
 			
 			for(StudioPlusClientCoordinatorDto coordinator : userPermisionList) {
-				logger.info("Add User Provision to the folder in Studio+");
+				logger.debug("Add User Provision to the folder in Studio+");
 				addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
 				if(addMemberToOrgResponse == null || addMemberToOrgResponse.getErrors() != null){
 					message.setLength(0);
@@ -654,7 +654,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
 			
 			for(StudioPlusClientCoordinatorDto coordinator : userPermisionList) {
-				logger.info("Add User Provision to the folder in Studio+");
+				logger.debug("Add User Provision to the folder in Studio+");
 				removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
 				if(removeMemberToOrgResponse == null || removeMemberToOrgResponse.getErrors()!=null) {
 					message.setLength(0);

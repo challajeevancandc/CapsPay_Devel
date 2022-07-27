@@ -435,7 +435,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			report.setIsCrystal(0);
 			report.setIsKodakReport(0);
 			byte[] jsReport = buildJasperReportForEtc(report, parameters);
-			logger.info("Jasper report has generated");
+			logger.debug("Jasper report has generated");
 			return jsReport;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -914,10 +914,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			FileReferenceVO FileReferenceVO = objectMapper.readValue(responseEntity.getContent(), FileReferenceVO.class);
-			logger.info(FileReferenceVO.getSuccess() + "");
+			logger.debug(FileReferenceVO.getSuccess() + "");
 			return FileReferenceVO.getResult();
 		} catch (Exception e) {
-			logger.info("Error occurred in API : " + e.getMessage());
+			logger.debug("Error occurred in API : " + e.getMessage());
 			throw e;
 		}
 	
@@ -937,19 +937,19 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			input.setContentType("application/json");
 			headers.put("Content-Type", "application/json");
 			headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID"));
-			logger.info( "headers : " + headers + "");
-			logger.info( "input : " + input + "");
-			logger.info( "IPCP_BASE_URL : " + environment.getProperty("IPCP_BASE_URL") + "");
-			logger.info( "AUTHENTICATE_URL : " + URLConstants.AUTHENTICATE_URL + "");
+			logger.debug( "headers : " + headers + "");
+			logger.debug( "input : " + input + "");
+			logger.debug( "IPCP_BASE_URL : " + environment.getProperty("IPCP_BASE_URL") + "");
+			logger.debug( "AUTHENTICATE_URL : " + URLConstants.AUTHENTICATE_URL + "");
 			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("IPCP_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			logger.info( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
+			logger.debug( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
 			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
 		} catch (Exception e) {
-			logger.info( "Error occurred in API : " + e.getMessage());
+			logger.debug( "Error occurred in API : " + e.getMessage());
 			throw e;
 		}
 		return authResponse;

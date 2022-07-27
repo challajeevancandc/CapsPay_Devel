@@ -56,15 +56,16 @@ public class JMSMessageListener implements MessageListener {
 	@Override
 	public void onMessage(Message message) {
 		if (message instanceof TextMessage) {// we set the converter targetType to text
+			
 	        try {
-	        	logger.info("Entry into onMessage " +message.getJMSMessageID());
+	        	logger.debug("Entry into onMessage " +message.getJMSMessageID());
 	            String json = ((TextMessage) message).getText(); 
 	            ObjectMapper mapper = new ObjectMapper();// here you have your event object as json string
 	            MessageVO messageVO = mapper.readValue(json, MessageVO.class); // convert back to event object
 	            messageVO.setMessageId(message.getJMSMessageID());
-	            logger.info("Before calling process on message " +message.getJMSMessageID());
+	            logger.debug("Before calling process on message " +message.getJMSMessageID());
 	            this.processOnMessage(message, messageVO);
-	            logger.info("After calling process on message " +message.getJMSMessageID());
+	            logger.debug("After calling process on message " +message.getJMSMessageID());
 	        }
 	        catch (JMSException | IOException ex) {
 	        	try {
@@ -85,12 +86,12 @@ public class JMSMessageListener implements MessageListener {
 	        		JSONObject queueAttributes = json.getJSONObject("MessageAttributes");
 	        		String queueAttribute = queueAttributes.getJSONObject("queue_type").getString("Value");
 	        		if(ApplicationConstants.QUEUE_TYPE_TIMECARD.equals(queueAttribute)) {
-	        			logger.info("Message Id before consuming process" + message.getJMSMessageID());
+	        			logger.debug("Message Id before consuming process" + message.getJMSMessageID());
 	        			consumerProcessService.processConsumer(queueAttribute, null, message, "", 0);	
-						logger.info("Message Id after consuming process" + message.getJMSMessageID());
+						logger.debug("Message Id after consuming process" + message.getJMSMessageID());
 						//message.acknowledge();
 	        		}else {
-	        			logger.info("Message Id before acknowledging" + message.getJMSMessageID());
+	        			logger.debug("Message Id before acknowledging" + message.getJMSMessageID());
 	        			message.acknowledge();
 	        		}
 					
@@ -115,19 +116,19 @@ public class JMSMessageListener implements MessageListener {
 			if(messageVO.getMessageAttributes().keySet().contains(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP)) {
 				invoiceGroupId = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP).getValue();
 			}
-			logger.info("******************************Invoice started consuming **************************************************" + invoiceGroupId);
+			logger.debug("******************************Invoice started consuming **************************************************" + invoiceGroupId);
 			if(message != null && message.getJMSRedelivered() == false) {
-				logger.info("Message Id before consuming process" + message.getJMSMessageID());
+				logger.debug("Message Id before consuming process" + message.getJMSMessageID());
 				consumerProcessService.processConsumer(queueAttribute, messageVO.getMessage(), message, invoiceGroupId, 0);	
-				logger.info("Message Id after consuming process" + message.getJMSMessageID());
+				logger.debug("Message Id after consuming process" + message.getJMSMessageID());
 			} else {
-				logger.info("Message Id before acknowledging in processonmessage" + message.getJMSMessageID());
+				logger.debug("Message Id before acknowledging in processonmessage" + message.getJMSMessageID());
 				message.acknowledge();
 			}
 			
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			logger.info("Message Id before acknowledging in processonmessage exception" + message.getJMSMessageID());
+			logger.debug("Message Id before acknowledging in processonmessage exception" + message.getJMSMessageID());
 			message.acknowledge();
 		}
 

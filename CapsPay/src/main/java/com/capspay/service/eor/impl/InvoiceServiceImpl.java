@@ -369,7 +369,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		}
 		invoiceMessage.setCreatedDatetime(new Date());
 		invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-		logger.info(invoiceMessage.getMessage());
+		logger.debug(invoiceMessage.getMessage());
 		
 	}
 }

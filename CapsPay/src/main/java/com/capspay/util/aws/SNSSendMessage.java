@@ -39,35 +39,35 @@ public class SNSSendMessage extends CommonProducer {
 	@Override
 	public boolean sendToQueue(String obj, String type, Priority priority, String invoiceGroupId) throws Exception {
 		try {
-			logger.info("Sent To Queue has started ");
+			logger.debug("Sent To Queue has started ");
 			Map<String, MessageAttributeValue> messageAttributes = new HashMap<>();
 			MessageAttributeValue messageAttributeValue = new MessageAttributeValue();
 			messageAttributeValue.setDataType(String.class.getSimpleName());
 			messageAttributeValue.setStringValue(type);
 			
 			messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE, messageAttributeValue);
-			logger.info("The Message Attribute Value :" + messageAttributeValue);
+			logger.debug("The Message Attribute Value :" + messageAttributeValue);
 			if(ApplicationConstants.QUEUE_TYPE_TIMECARD.equals(type) && invoiceGroupId.contains("_")) {
 				MessageAttributeValue msgAttrProject = new MessageAttributeValue();
 				msgAttrProject.setDataType(String.class.getSimpleName());
 				msgAttrProject.setStringValue(invoiceGroupId.split("_")[0]);
-				logger.info("The Message Attribute Project :" + msgAttrProject);
+				logger.debug("The Message Attribute Project :" + msgAttrProject);
 				MessageAttributeValue msgAttrPackageTrackingId = new MessageAttributeValue();
 				msgAttrPackageTrackingId.setDataType(String.class.getSimpleName());
 				msgAttrPackageTrackingId.setStringValue(invoiceGroupId.split("_")[1]);
-				logger.info("The Message Attribute Package ID :" + msgAttrPackageTrackingId);
+				logger.debug("The Message Attribute Package ID :" + msgAttrPackageTrackingId);
 				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_PROJECT, msgAttrProject);
 				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_PACKAGE_ID, msgAttrPackageTrackingId);
 			}else {
 				MessageAttributeValue messageAttributeValueInvGrp = new MessageAttributeValue();
 				messageAttributeValueInvGrp.setDataType(String.class.getSimpleName());
 				messageAttributeValueInvGrp.setStringValue(invoiceGroupId);
-				logger.info("The Message Attribute Invoice Group :" + messageAttributeValueInvGrp);
+				logger.debug("The Message Attribute Invoice Group :" + messageAttributeValueInvGrp);
 				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP, messageAttributeValueInvGrp);		
 			}
 			
 			Regions regions = Regions.fromName(region);
-			logger.info("Region :" + regions);
+			logger.debug("Region :" + regions);
 			AmazonSNS awsSNS = AmazonSNSClientBuilder.standard().withCredentials(new DefaultAWSCredentialsProviderChain())
 					.withRegion(regions)
 					.build();
@@ -78,7 +78,7 @@ public class SNSSendMessage extends CommonProducer {
 					.withTopicArn(topicArn)
 					.withMessage(obj).withMessageAttributes(messageAttributes);
 			awsSNS.publish(publishReq);
-			logger.info("The publish request :" + publishReq);
+			logger.debug("The publish request :" + publishReq);
 			return true;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

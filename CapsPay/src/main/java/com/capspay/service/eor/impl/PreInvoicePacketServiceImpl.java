@@ -165,7 +165,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			}
 			
 			
-			logger.info(preInvoiceAuditDto.getInvoiceGroupId()+"->"+fileName);
+			logger.debug(preInvoiceAuditDto.getInvoiceGroupId()+"->"+fileName);
 			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
 			FileDataVO fileDetailsVo = new FileDataVO();
 			
@@ -185,14 +185,14 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			// Start of reports upload
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 				if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
-					logger.info(preInvoiceAuditDto.getClientId()+" - > Client onboarded");
+					logger.debug(preInvoiceAuditDto.getClientId()+" - > Client onboarded");
 					//Create Org structure on Studio+
 					if(projectInfoVO.getIsStudioPlusFolderCreated() == null || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
-						logger.info(preInvoiceAuditDto.getInvoiceGroupId()+" -> org creation"+preInvoiceAuditDto.getClientId()+"|"+preInvoiceAuditDto.getProjectId());
+						logger.debug(preInvoiceAuditDto.getInvoiceGroupId()+" -> org creation"+preInvoiceAuditDto.getClientId()+"|"+preInvoiceAuditDto.getProjectId());
 						CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
 						if(createOrgResponse.getErrors() == null) {
 							projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
-							logger.info("Folder creation done");
+							logger.debug("Folder creation done");
 							List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(fileDetailsVo.getClientId());
 							for(StudioPlusClientCoordinatorDto coordinator : coordinatorList ) {
 								studioPlusUserService.addUserToOrgProcess(fileDetailsVo, coordinator);
@@ -213,19 +213,19 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 
 						//Create Org structure on FMS
 						if(fileDetailsVo.getProjectOrganizationId() == null) {
-							logger.info("Creating Org structure on FMS");
+							logger.debug("Creating Org structure on FMS");
 							fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 						}
 						if(projectInfoVO.getClientOrgId() != null) {
-							logger.info("Update FMS client org - "+preInvoiceAuditDto.getClientId());
+							logger.debug("Update FMS client org - "+preInvoiceAuditDto.getClientId());
 							createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
 						}
 						if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
-							logger.info("Update FMS project org - "+preInvoiceAuditDto.getProjectId());
+							logger.debug("Update FMS project org - "+preInvoiceAuditDto.getProjectId());
 							createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
 						}
 					}else {
-						logger.info("FMS Configuration is not available in this environment");
+						logger.debug("FMS Configuration is not available in this environment");
 					}
 
 					//If files not available on Capspay-directory then below process will re-generate them
@@ -257,7 +257,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 
 							FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
 							System.out.println(response.toString());
-							logger.info("file uoload status - "+response.getStatus());
+							logger.debug("file uoload status - "+response.getStatus());
 							status = "ok".equalsIgnoreCase(response.getStatus()) ? true : false;
 							fileDetailsVo.setFileUploadedtoStudioPlus(status);
 
@@ -287,7 +287,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					throw new Exception(errorMsg);
 				}
 			}else {
-				logger.info("Studio Plus Properties are not configured");
+				logger.debug("Studio Plus Properties are not configured");
 			}
 			
 		} catch (Exception e) {

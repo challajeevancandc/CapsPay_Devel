@@ -136,7 +136,7 @@ public class ExcelExportService {
         FileOutputStream out = new FileOutputStream(excelFile.getCanonicalPath());
         wb.write(out);
         out.close();
-        logger.info("File is generating successfully in folder " + filePath);
+        logger.debug("File is generating successfully in folder " + filePath);
         
         response.setContentType("application/xls");
 		response.setHeader("Content-Disposition",  "attachment; filename=\"" + fileName);
