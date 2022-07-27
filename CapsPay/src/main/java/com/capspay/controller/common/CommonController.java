@@ -43,9 +43,9 @@ public class CommonController extends ErrorHandlingController {
 	@RequestMapping(value = "/commonController/getCountryList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<CountryDto> getCountryList(String filterParam) {
+		logger.info("CommonController -> getCountryList");
 		List<CountryDto> countryDtoList = null;
 		try {
-			logger.info("CommonController -> getCountryList");
 			countryDtoList = this.commonService.getCountryList(filterParam);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -66,8 +66,9 @@ public class CommonController extends ErrorHandlingController {
 	public @ResponseBody
 	List<StateDto> getStateList(String filterParam) {
 		List<StateDto> stateDtoList = null;
+		logger.info("CommonController -> getStateList");
 		try {
-			logger.info("CommonController -> getStateList");
+			
 			stateDtoList = this.commonService.getStateList(0);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -89,8 +90,9 @@ public class CommonController extends ErrorHandlingController {
 	List<DeductionClassComboDto> getDeductionClassComboList(String filterParam) {
 		
 		List<DeductionClassComboDto> deductionClassComboDtoList = null;
+		logger.info("CommonController -> getDeductionClassComboList");
 		try {
-			logger.info("CommonController -> getDeductionClassComboList");
+			
 			deductionClassComboDtoList = this.commonService.getDeductionClassComboList(filterParam);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

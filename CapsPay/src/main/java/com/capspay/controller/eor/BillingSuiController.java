@@ -67,8 +67,9 @@ public class BillingSuiController extends ErrorHandlingController {
 	@RequestMapping(value = "/billingSuiController/saveOrUpdateBillingSui", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	BillingSuiDto saveOrUpdateBillingSui(@RequestBody BillingSuiDto billingSuiDto) throws Exception {
+		logger.info("BillingSuiController -> saveOrUpdateBillingSui");
 		try {
-			logger.info("BillingSuiController -> saveOrUpdateBillingSui");
+			
 			billingSuiDto = encodeClass(BillingSuiDto.class, billingSuiDto);
 			billingSuiDto = this.billingSuiService.saveOrUpdateBillingSui(billingSuiDto);
 			billingSuiDto.setSuccess(true);
