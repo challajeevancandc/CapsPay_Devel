@@ -143,9 +143,9 @@ public class GtnController  extends ErrorHandlingController {
 		if (queueStatus != null && queueStatus.equals("true")) {
 				invoiceGroupDto.setStatus("QUEUE");
 				submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.RERUNGTN);
-				logger.info("Before Send To Queue Invoice Group Id: " +invoiceGroupDto.getInvoiceGroupId());
+				logger.debug("Before Send To Queue Invoice Group Id: " +invoiceGroupDto.getInvoiceGroupId());
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(invoiceGroupDto),ApplicationConstants.QUEUE_TYPE_RERUNGTN, Priority.HIGH, String.valueOf(invoiceGroupDto.getInvoiceGroupId()));
-				logger.info("After Send To Queue Invoice Group Id: " +invoiceGroupDto.getInvoiceGroupId() +" Status :"+status);
+				logger.debug("After Send To Queue Invoice Group Id: " +invoiceGroupDto.getInvoiceGroupId() +" Status :"+status);
 				if (!status) {
 				invoiceGroupDto = preInvoiceAuditService.performRerunGtnProcess(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 			}
@@ -158,6 +158,7 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(value = "/gtnController/performPreInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public PreInvoiceAuditDto performPreInvoice(Long batchId, Integer updateUser) throws Exception {
+		
 		// preInvoiceAuditService.updateTimecardGrossDefaults(batchId); 
 		int isPensionAdjustment = 0;
 		isPensionAdjustment = preInvoiceAuditService.getPositiveTimecardsByBatch(batchId);
@@ -386,11 +387,11 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		if (queueStatus != null && queueStatus.equals("true") && !(invoiceGroupIds.isEmpty())) {
 			submitReportService.updateInvoiceStatusAsRunning(invoiceGroupIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.CHKPRINT);
-			logger.info("The Updated Invoice Status For Invoice Group Id : " + invoiceGroupIds);
+			logger.debug("The Updated Invoice Status For Invoice Group Id : " + invoiceGroupIds);
 			for(PrintJobDto PrintJobDto : printJobs) {
 				List<PrintJobDto> updatedPrintJobs = Arrays.asList(PrintJobDto);
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(updatedPrintJobs), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, PrintJobDto.getInvoiceGroupId()+"");
-				logger.info("The Message Send Status : " + status);
+				logger.debug("The Message Send Status : " + status);
 				if (!status) {
 					return this.printChecksWhenQueueFail(updatedPrintJobs, queueStatus);
 				}
@@ -439,7 +440,7 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		checkPrintService.updateChecksPrintedDate(invoiceGroupIds);
 		printJobs = checkPrintService.printChecks(printJobs);
-		logger.info("Re-generating Reports after checks printed");
+		logger.debug("Re-generating Reports after checks printed");
 		if (queueStatus != null && queueStatus.equals("true")) {
 			submitReportService.updateInvoiceStatusAsRunning(invoiceGroupIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.RPT);
 		}
@@ -526,7 +527,7 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public String printReports(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> printChecks");
-		logger.info("Re-generating Reports after checks printed");
+		logger.debug("Re-generating Reports after checks printed");
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		for (PrintJobDto job : printJobs) {
 			// Get report Id
@@ -534,7 +535,7 @@ public class GtnController  extends ErrorHandlingController {
 			
 			Map<String, Object> map = submitReportService.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
 				File reportFile = submitReportService.displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), response);
-				logger.info("Report file name :::::::::::   " + reportFile.getName());
+				logger.debug("Report file name :::::::::::   " + reportFile.getName());
 				if (reportFile != null && reportFile.canRead()) {
 					checkPrintService.printInvoiceReports(job, reportFile);
 				}
@@ -653,7 +654,7 @@ public class GtnController  extends ErrorHandlingController {
 		List<String> returnErrorList = new ArrayList<String>();
 
 		if(batchStatus!=null && batchStatus.equals("Approved")) {
-			logger.info("Batch already approved skipping approve process");
+			logger.debug("Batch already approved skipping approve process");
 		}else {
 			errorList = timecardService.approveBatch(batchId, userId);
 		}
@@ -718,7 +719,7 @@ public class GtnController  extends ErrorHandlingController {
 			uploadVO.setInvoiceGroupId(Integer.parseInt(strArr[0].trim()));
 			uploadVO.setBatches(strArr[1]);
 			uploadVO.setReportName(strArr[2]);
-			logger.info("upload start - "+uploadVO.getInvoiceGroupId());
+			logger.debug("upload start - "+uploadVO.getInvoiceGroupId());
 			if(StringUtils.isBlank(strArr[0].trim())) {
 				throw new Exception("Invalid request");
 			}else {
@@ -798,7 +799,7 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(value = "/gtnController/downloadReportToDrive", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	void downloadFileInDisk(String fileName, HttpServletResponse response) throws Exception {
-		logger.info("Inside  downloadFileInDrive");
+		logger.debug("Inside  downloadFileInDrive");
 		if(fileName == null || fileName.isEmpty()) {
 			throw new Exception("Invalid request");
 		}	
@@ -817,7 +818,7 @@ public class GtnController  extends ErrorHandlingController {
 			if (fileName.contains(".zip")) {
 				file.delete();
 			}
-			logger.info("Your file has been generated!");
+			logger.debug("Your file has been generated!");
 		} catch (Exception e) {
 			throw new Exception("Error while uploading file");
 		}
@@ -828,7 +829,7 @@ public class GtnController  extends ErrorHandlingController {
 	public void logout(HttpServletResponse response, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> logout");
 		HttpSession session= request.getSession(false);
-		logger.info("Session from logout : " + session);
+		logger.debug("Session from logout : " + session);
 		if(session != null) {
 			session.invalidate();
 		}
@@ -921,10 +922,10 @@ public class GtnController  extends ErrorHandlingController {
 //					System.out.println("bank id is "+bankId);
 					System.out.println("date is "+ date);
 					if (date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())) {
-						logger.info("gtnController -> inserting into queue");
+						logger.debug("gtnController -> inserting into queue");
 						gtnCalculationService.updateInvoiceGroupStatus(preInvoiceAuditDto.getInvoiceGroupId(), GtnConstants.QUEUE);
 						gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, preInvoiceAuditDto.getInvoiceGroupId()+"");
-						logger.info("gtnController -> after setting msg in the loop");
+						logger.debug("gtnController -> after setting msg in the loop");
 					}
 				}
 			
@@ -959,7 +960,7 @@ public class GtnController  extends ErrorHandlingController {
 		
 		invoiceGroupList.get(0).setInvoiceGroups(invGroups.replaceAll(",$", ""));
 		
-		logger.info("gtnController -> saving auto fields");
+		logger.debug("gtnController -> saving auto fields");
 		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
 		
 		
@@ -1003,7 +1004,7 @@ public class GtnController  extends ErrorHandlingController {
 								&& (preInvoiceAuditDto.getApprovalStatus().equals("1") || preInvoiceAuditDto.getApprovalStatus().equals("2"))
 								&& (date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())))
 						)) {
-						logger.info("gtnController -> inside queue loop before updating status to QUEUE");
+						logger.debug("gtnController -> inside queue loop before updating status to QUEUE");
 						invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
 						/*try {
 							logger.info("gtnController -> Check Invoice Group Pre GTN Error Message");
@@ -1022,7 +1023,7 @@ public class GtnController  extends ErrorHandlingController {
 						submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
 						invGroupIds.clear();
 						gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
-						logger.info("gtnController -> after setting msg in the loop");
+						logger.debug("gtnController -> after setting msg in the loop");
 					}
 				}
 			}	

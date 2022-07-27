@@ -1567,7 +1567,7 @@ public class SubmitReportController extends ErrorHandlingController {
 	public void logout(HttpServletResponse response, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> logout");
 		HttpSession session= request.getSession(false);
-		logger.info("Session from logout : " + session);
+		logger.debug("Session from logout : " + session);
 		if(session != null) {
 			session.invalidate();
 		}

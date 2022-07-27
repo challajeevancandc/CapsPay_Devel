@@ -105,7 +105,7 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 				} 
 
 			} catch (Exception e) {
-				logger.info("File does not exist");
+				logger.debug("File does not exist");
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 			InputStream inputStream = new FileInputStream(file.getCanonicalPath());

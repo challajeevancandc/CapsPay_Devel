@@ -156,8 +156,8 @@ public class EorEmployeeController extends ErrorHandlingController {
     @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+    	logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
 		try {
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 			eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 			return eorEmployeeDataDto;
@@ -169,9 +169,9 @@ public class EorEmployeeController extends ErrorHandlingController {
     @RequestMapping(value = "/eorEmployeeController/deleteEorEmployeeData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDeleteResultDto deleteEorEmployeeData(Integer eorEmployeeId, Integer updateCount, Integer updateUser) throws Exception {
+    	logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
 		try {
 			EorEmployeeDeleteResultDto eorEmployeeDeleteResultDto = new EorEmployeeDeleteResultDto();
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
 			eorEmployeeDeleteResultDto = this.eorEmployeeService.deleteEorEmployeeData(eorEmployeeId, updateCount, updateUser);
 			return eorEmployeeDeleteResultDto;
 		} catch (Exception e) {
@@ -206,8 +206,8 @@ public class EorEmployeeController extends ErrorHandlingController {
     @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeDeduction", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDeductionDto saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
-		try {
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDeduction");
+    	logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDeduction");
+    	try {
 			eorEmployeeDeductionDto = encodeClass(EorEmployeeDeductionDto.class, eorEmployeeDeductionDto);
 			eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
 			return eorEmployeeDeductionDto;
@@ -231,8 +231,8 @@ public class EorEmployeeController extends ErrorHandlingController {
     @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeDirectDeposit", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	List<EorEmployeeDirectDepositDto> saveOrUpdateEorEmployeeDirectDeposit(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
-		try {
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDirectDeposit");
+    	logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDirectDeposit");
+    	try {
 			eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>(){}, eorEmployeeDirectDepositDto);
 			eorEmployeeDirectDepositDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositDto);
 			return eorEmployeeDirectDepositDto;
@@ -295,8 +295,8 @@ public class EorEmployeeController extends ErrorHandlingController {
     @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeGarnishment", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeGarnishmentDto saveOrUpdateEorEmployeeGarnishment(@RequestBody EorEmployeeGarnishmentDto eorEmployeeGarnishmentDto) throws Exception {
+    	logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeGarnishment");
 		try {
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeGarnishment");
 			eorEmployeeGarnishmentDto = encodeClass(EorEmployeeGarnishmentDto.class, eorEmployeeGarnishmentDto);
 			eorEmployeeGarnishmentDto = this.eorEmployeeService.saveOrUpdateEorEmployeeGarnishment(eorEmployeeGarnishmentDto);
 			return eorEmployeeGarnishmentDto;
@@ -321,8 +321,8 @@ public class EorEmployeeController extends ErrorHandlingController {
 	public @ResponseBody
 	EorEmployeeMinorTrustFundDto saveOrUpdateEorEmployeeMinorTrustFund(@RequestBody EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto)
 			throws Exception {
+    	logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeMinorTrustFund");
 		try {
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeMinorTrustFund");
 			eorEmployeeMinorTrustFundDto = encodeClass(EorEmployeeMinorTrustFundDto.class, eorEmployeeMinorTrustFundDto);
 			eorEmployeeMinorTrustFundDto = this.eorEmployeeService
 					.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
@@ -411,8 +411,9 @@ public class EorEmployeeController extends ErrorHandlingController {
 	@RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeW4State", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
+		logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeW4State");
 		try {
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeW4State");
+			
 			eorEmployeeW4StateList = encodeClassList(new TypeReference<List<EorEmployeeW4StateParamDto>>() {}, eorEmployeeW4StateList);
 			eorEmployeeW4StateList = this.eorEmployeeService.saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
 			
@@ -492,8 +493,8 @@ public class EorEmployeeController extends ErrorHandlingController {
     @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeHeadTaxOptOut", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     EorEmployeeHeadTaxOptOutDto saveOrUpdateEorEmployeeHeadTaxOptOut(@RequestBody EorEmployeeHeadTaxOptOutDto eorEmployeeHeadTaxOptOutDto) throws Exception {
-		try {
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeHeadTaxOptOut");
+    	logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeHeadTaxOptOut");
+    	try {
 			eorEmployeeHeadTaxOptOutDto = encodeClass(EorEmployeeHeadTaxOptOutDto.class, eorEmployeeHeadTaxOptOutDto);
 			eorEmployeeHeadTaxOptOutDto = this.eorEmployeeService.saveOrUpdateEorEmployeeHeadTaxOptOut(eorEmployeeHeadTaxOptOutDto);
 			return eorEmployeeHeadTaxOptOutDto;
@@ -505,8 +506,8 @@ public class EorEmployeeController extends ErrorHandlingController {
     @RequestMapping(value = "/eorEmployeeController/getPSDCode", method = RequestMethod.POST)
     public @ResponseBody
     CnCAddressDto getPSDCode(@RequestBody CnCAddressDto cncAddressDto) throws Exception {
+    	logger.info("EorEmployeeController -> getPSDCode");
 		try {
-			logger.info("EorEmployeeController -> getPSDCode");
 			cncAddressDto = encodeClass(CnCAddressDto.class, cncAddressDto);
 			cncAddressDto = this.eorEmployeeService.getPSDcode(cncAddressDto);
 			return cncAddressDto;

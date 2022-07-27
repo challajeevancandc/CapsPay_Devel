@@ -155,7 +155,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 						}
 						coGroupDetailDto = this.costGroupDetailService.saveOrUpdateCostGroupDetail(coGroupDetailDto);
 					} else {
-						logger.info("Duplicate data found");
+						logger.debug("Duplicate data found");
 						CostGroupDetailDto coGroupDetailDto = new CostGroupDetailDto();
 						BeanUtils.copyProperties(costGroupDetailDto, coGroupDetailDto);
 						coGroupDetailDto.setDescription(costGroupDetailDto.getDescription());
@@ -168,7 +168,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 						this.costGroupDetailService.saveOrUpdateCostGroupDetail(coGroupDetailDto);
 					}
 				} else {
-					logger.info("invalid Category data");
+					logger.debug("invalid Category data");
 					invalidCategory = true;
 				}
 			}
@@ -239,7 +239,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			tk1Value = escapeHtml(tk1Value);
 			costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeExportData(eorId, costGroupId, tk1Value, categoryTypeId);
 
-			logger.info("costGroupDetailDtoList    :    " + costGroupDetailDtoList.size());
+			logger.debug("costGroupDetailDtoList    :    " + costGroupDetailDtoList.size());
 			for(int i=0; i < costGroupDetailDtoList.size(); i++) {
 				HSSFRow rowObj = sheet.createRow((short)(i+1));
 				rowObj.createCell(0).setCellValue(costGroupDetailDtoList.get(i).getCostGroup());
@@ -261,7 +261,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 				} 
 
 			} catch (Exception e) {
-				logger.info("File does not exist");
+				logger.debug("File does not exist");
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 
@@ -272,7 +272,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			excelFile.delete();
 			response.flushBuffer();
 			inputStream.close();
-			logger.info("Your excel file has been generated!");
+			logger.debug("Your excel file has been generated!");
 			workbook.close();
 		} catch ( Exception ex ) {
 			logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
@@ -326,7 +326,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 					}
 				} else {
 					invalidOverheadTypes.add(key);
-					logger.info("Bad data");
+					logger.debug("Bad data");
 				}
 			}
 
@@ -422,7 +422,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 				} 
 
 			} catch (Exception e) {
-				logger.info("File does not exist");
+				logger.debug("File does not exist");
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;
 			}
@@ -432,7 +432,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			IOUtils.copy(inputStream, response.getOutputStream());
 			response.flushBuffer();
 			inputStream.close();
-			logger.info("Your excel file has been generated!");
+			logger.debug("Your excel file has been generated!");
 			workbook.close();
 		} catch ( Exception ex ) {
 			logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());

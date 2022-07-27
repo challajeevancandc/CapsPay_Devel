@@ -158,7 +158,7 @@ public class RedisDAOImpl implements RedisDAO {
             RedisConnectionFactory connectionFactory = (RedisConnectionFactory) redisTemplate.getConnectionFactory();
             connectionFactory.getConnection().close();
         }catch (RedisConnectionFailureException e){
-            logger.info("Connection closed already");
+            logger.debug("Connection closed already");
         }
     }
 

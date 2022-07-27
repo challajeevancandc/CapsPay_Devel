@@ -67,12 +67,12 @@ public class AutomateSendInvoicePacketEmailService {
 		String scheduleStatus = environment.getProperty("AUTO_SEND_INVOICE_REPORTS_MAIL");
 		Integer updateUser = Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim());
 		String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
-		logger.info("Entry into Auto Send Invoice reports scheduleStatus : " + scheduleStatus);
+		logger.debug("Entry into Auto Send Invoice reports scheduleStatus : " + scheduleStatus);
 		if(scheduleStatus != null && scheduleStatus.equals("true")) {
 			String scheduleJob = ScheduleErrorLog.AUTO_SEND_INVOICE_REPORTS_MAIL_JOB;
 			isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
 			if (isCheckIntervalEnabled == 0) {
-				logger.info("Auto Invoice reports Job Schedule is not enabled for the Interval : " + interval);
+				logger.debug("Auto Invoice reports Job Schedule is not enabled for the Interval : " + interval);
 			}
 		}
 		if(isCheckIntervalEnabled == 1) {
@@ -130,7 +130,7 @@ public class AutomateSendInvoicePacketEmailService {
 	public File displayReportNew(String tcReportName, Integer userId, String reportName) {
 
 		reportName = StringEscapeUtils.escapeHtml(reportName);
-		logger.info("Entry into displayReportNew " , reportName);
+		logger.debug("Entry into displayReportNew " , reportName);
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
 		File resultFile = null;
@@ -143,7 +143,7 @@ public class AutomateSendInvoicePacketEmailService {
 				inputFilename = reportName;
 				auditRow.setFileExt("pdf");
 			}	
-			logger.info("inputFilename ::  " + inputFilename);
+			logger.debug("inputFilename ::  " + inputFilename);
 			// Export all .jprint files to PDF if they don't already exist
 			if (auditRow.getFileExt().equals("jprint")) {
 				File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), inputFilename);

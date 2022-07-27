@@ -129,7 +129,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public UserDto logout(HttpServletResponse response, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> logout");
 		HttpSession session= request.getSession(false);
-		logger.info("Session from logout : " + session);
+		logger.debug("Session from logout : " + session);
 		if(session != null) {
 			session.invalidate();
 		}
@@ -288,7 +288,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		if(userDto != null && userDto.getSecuredToken() != null) {
 			request.getSession().setAttribute(ApplicationConstants.USER_INFO, userDto);
 		} else {
-			logger.info("Error in request");
+			logger.debug("Error in request");
 		}
 	}
 	

@@ -151,13 +151,13 @@ public class AutomateInvoicePacketsService {
 			}
 			sshPassword = null;
 			
-			logger.info("FMS Invoice Schedule Ended  at "+new Date()+" interval: "+interval);
+			logger.debug("FMS Invoice Schedule Ended  at "+new Date()+" interval: "+interval);
 			if (errorMessagesList.length() > 0) {
 				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 				environmentName = resource.getString("serverEnvironment");
 				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 				Date date = new Date();
-				logger.info("environmentName : " + environmentName);
+				logger.debug("environmentName : " + environmentName);
 				String subject = "Errored: Upload Invoice to FMS - " + environmentName + " "
 						+ format.format(date);
 				emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null,
@@ -165,9 +165,9 @@ public class AutomateInvoicePacketsService {
 			}
 			try {
 				String status = environment.getProperty("PROD_JOB_SERVER");
-				logger.info("Status " + status);
+				logger.debug("Status " + status);
 				if(status != null && status.equals("Y")) {
-					logger.info("before deleting all files");
+					logger.debug("before deleting all files");
 					this.purgeDirectoryFiles();
 				}
 			} catch (Exception e) {
@@ -185,7 +185,7 @@ public class AutomateInvoicePacketsService {
 			if (!"PROD".equals(serverEnvironment)) {
 				environmentName = serverEnvironment;
 			}
-			logger.info("environmentName : " + environmentName);
+			logger.debug("environmentName : " + environmentName);
 			String subject = "Errored: Upload Invoice to FMS - " + environmentName + "" + format.format(date);
 			emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null, subject,
 					"Schedule job failed due to Error : " + e.getLocalizedMessage());
@@ -199,14 +199,14 @@ public class AutomateInvoicePacketsService {
 	private void purgeDirectoryFiles() {
 		File dir = new File(environment.getProperty("FILESERVER_OUTPATH"));
 		if (dir.listFiles() != null) {
-			logger.info("Number of files to delete: " + dir.listFiles().length);
+			logger.debug("Number of files to delete: " + dir.listFiles().length);
 		    for (File file: dir.listFiles()) {
 		        if (!file.isDirectory()) {
 		            file.delete();
 		        }
 		    }
 	    } else {
-	    	logger.info("Number of files to delete: 0");
+	    	logger.debug("Number of files to delete: 0");
 	    }
 	}
 

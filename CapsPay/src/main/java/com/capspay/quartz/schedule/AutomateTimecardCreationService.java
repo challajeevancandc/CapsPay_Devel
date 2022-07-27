@@ -46,17 +46,17 @@ public class AutomateTimecardCreationService {
 		String scheduleStatus = environment.getProperty("AUTOMATION_TIMECARD_CREATION");
 		String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 
-		logger.info("Entry into Automation timecad creation process  scheduleStatus : " + scheduleStatus);
+		logger.debug("Entry into Automation timecad creation process  scheduleStatus : " + scheduleStatus);
 		if(scheduleStatus != null && scheduleStatus.equals("true")) {
 			String scheduleJob = ScheduleErrorLog.AUTO_TC_CREATION_SCHEDULE_JOB;
 			isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
 			if (isCheckIntervalEnabled == 0) {
-				logger.info("Automation timecard creation Job Schedule is not enabled for the Interval : " + interval);
+				logger.debug("Automation timecard creation Job Schedule is not enabled for the Interval : " + interval);
 			}
 		}
 		
 		if(isCheckIntervalEnabled==1) {
-			logger.info("Retrieving payroll Id's to be processed");
+			logger.debug("Retrieving payroll Id's to be processed");
 			List<AutomationInput> AutomationInputs = timecardDao.getUnprocessedPayrollIds();
 			//AutomationInputs.stream().forEach(s -> //System.out.println(s.getPayrollInputId()));
 			
@@ -65,7 +65,7 @@ public class AutomateTimecardCreationService {
 					
 					String attributes = input.getProject()+"_"+input.getPackageTrackingId();
 					try {
-						logger.info("inserting into queue, payroll Id - "+input.getPayrollInputId());
+						logger.debug("inserting into queue, payroll Id - "+input.getPayrollInputId());
 						gtnProducer.sendToQueue(input.getPayrollInputId()+"", ApplicationConstants.QUEUE_TYPE_TIMECARD, Priority.VERYHIGH, attributes);
 					} catch (Exception e) {
 						logger.error("Error message : " + e.getStackTrace());

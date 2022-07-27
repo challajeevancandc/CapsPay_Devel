@@ -125,7 +125,7 @@ public class ProjectAccruedController extends ErrorHandlingController {
 
 			CellStyle cellstyle = workbook.createCellStyle();
 			cellstyle.setDataFormat(workbook.createDataFormat().getFormat("0.00"));
-			logger.info("ProjectAccruedDtoList    :    " + ProjectAccruedDtoList.size());
+			logger.debug("ProjectAccruedDtoList    :    " + ProjectAccruedDtoList.size());
 			for(int i=0; i < ProjectAccruedDtoList.size() - 1; i++) {
 				HSSFRow rowObj = sheet.createRow((short)(i+1));
 				rowObj.createCell(0).setCellValue(ProjectAccruedDtoList.get(i).getProjectId());
@@ -177,7 +177,7 @@ public class ProjectAccruedController extends ErrorHandlingController {
 				} 
 
 			} catch (Exception e) {
-				logger.info("File does not exist");
+				logger.debug("File does not exist");
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 
@@ -188,7 +188,7 @@ public class ProjectAccruedController extends ErrorHandlingController {
 			excelFile.delete();
 			response.flushBuffer();
 			inputStream.close();
-			logger.info("Your excel file has been generated!");
+			logger.debug("Your excel file has been generated!");
 			workbook.close();
 		} catch ( Exception ex ) {
 			logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());

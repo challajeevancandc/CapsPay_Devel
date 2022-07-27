@@ -55,9 +55,9 @@ public class AutomatePositivePayService {
 			logger.info("Entry into processPositivePayDataAutomation  scheduleStatus : " + scheduleStatus);
 			for (EorDto eorDto : eorList) {
 				if(scheduleStatus != null && scheduleStatus.equals("true")) {
-					logger.info("Started process for automate POS " + new Date().toString());
+					logger.debug("Started process for automate POS " + new Date().toString());
 					List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(eorDto.getEorId(), ApplicationConstants.EMPTY_STRING);
-					logger.info("Bank account list size  : " + bankAccountList.size());
+					logger.debug("Bank account list size  : " + bankAccountList.size());
 					if(bankAccountList != null && !bankAccountList.isEmpty()) {
 						for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
 							List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
@@ -67,15 +67,15 @@ public class AutomatePositivePayService {
 									positivePayAutomationFileDto.setBankName(bankAccountComboDto.getBankNumber());
 									updatedPositivePayAutomationFileDtoList.add(positivePayAutomationFileDto);
 								}
-								logger.info("Data pay checks generation  found " + positivePayAutomationFileDtoList.size());
+								logger.debug("Data pay checks generation  found " + positivePayAutomationFileDtoList.size());
 								this.generatePositivePayFile(updatedPositivePayAutomationFileDtoList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail);
 								Thread.sleep(2000);
 							} else {
-								logger.info("Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
+								logger.debug("Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
 							}
 						}
 					} else {
-						logger.info("No Checks found to generate to paychecks");
+						logger.debug("No Checks found to generate to paychecks");
 					}
 				}
 				
@@ -94,7 +94,7 @@ public class AutomatePositivePayService {
 		if (positivePayAutomationFileDto != null) {
 			//update ps_payment
 			int status = directDepositAutomationService.updateChecksAsSentToBank(positivePayAutomationFileDto.getCheckNumbers());
-			logger.info("status :" + status);
+			logger.debug("status :" + status);
 			if(positivePayAutomationFileDto.getGeneratedFileName() != null && status > 0) {
 				String message = "File " + positivePayAutomationFileDto.getGeneratedFileName() + " is generated successfully with " + positivePayAutomationFileDto.getCheckCount() + " no. of Checks and total amount of $" + positivePayAutomationFileDto.getTotalChecksAmount();
 				Date date  = new Date();

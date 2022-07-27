@@ -92,7 +92,7 @@ public class UploadAPIService {
 			if(responseVO == null) {
 				throw new AuthenticationException();
 			}
-			LOGGER.info("Tenant exist in FMS ");
+			LOGGER.debug("Tenant exist in FMS ");
 			AuthResponse authResponse = authenticate();
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
@@ -135,7 +135,7 @@ public class UploadAPIService {
 		if(responseVO == null) {
 			throw new AuthenticationException();
 		}
-		LOGGER.info("Tenant exist in FMS ");
+		LOGGER.debug("Tenant exist in FMS ");
 		AuthResponse authResponse = authenticate();
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
@@ -179,7 +179,7 @@ public class UploadAPIService {
 			FmsMetaVo.setMetadata(FMSMetaList);
 			ObjectMapper mapper = new ObjectMapper();
 			result = mapper.writeValueAsString(FmsMetaVo);
-			//LOGGER.info(result);
+			//LOGGER.debug(result);
 		} catch (JsonProcessingException e) {
 			LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
@@ -227,7 +227,7 @@ public class UploadAPIService {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
 			//LOGGER.info(objectMapper.writeValueAsString(responseVO));
 			//MetadataItems metadataItems = (MetadataItems) responseVO.getResult();
-			LOGGER.info(responseVO.getSuccess());
+			LOGGER.debug(responseVO.getSuccess());
 		} catch (Exception e) {
 			System.err.println("Error occurred in API : " + e.getMessage());
 			throw e;
@@ -254,7 +254,7 @@ public class UploadAPIService {
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			LOGGER.info( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
+			LOGGER.debug( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
 			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
 		} catch (Exception e) {
 			System.err.println("Error occurred in API : " + e.getMessage());
@@ -270,7 +270,7 @@ public class UploadAPIService {
 	 * @throws Exception
 	 */
 	public  String upload(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws Exception {
-		LOGGER.info("Inside uplod method ");
+		LOGGER.debug("Inside uplod method ");
 		if(fileDataVO.getFileName() != null) {
 			String orgId = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"" : environment.getProperty("ORGANIZATION_ID");
 			fileDataVO.setDefaultOrganizationId(orgId);
@@ -286,7 +286,7 @@ public class UploadAPIService {
 			}
 		} else {
 			if(fileDataVO.getFileRefId() != null) 
-				LOGGER.info("File saved already");
+				LOGGER.debug("File saved already");
 		}
 		return null;
 	}
@@ -301,7 +301,7 @@ public class UploadAPIService {
 		file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
 		HttpResponse httpResponse = null;
 		Map<String, String> headers = new HashMap<String,String>();
-		LOGGER.info(file.getName());
+		LOGGER.debug(file.getName());
 		ContentType contentType = ContentType.create("application/pdf");
 
 		MultipartEntityBuilder builder = MultipartEntityBuilder.create();
@@ -316,12 +316,12 @@ public class UploadAPIService {
 		headers.put("Authorization", "Bearer " + token);
 		httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
 
-		LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+		LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
 		if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 			responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 			// Call save IS_OVERRIDE flag to 0
 			gtnCalculationDao.updatePaySheetForFMSIsOverride(fileDataVO.getPaySheetId());
-			LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
+			LOGGER.debug(httpResponse.getStatusLine().getStatusCode() + " ");
 			return null;
 		}
 		return null;
@@ -337,7 +337,7 @@ public class UploadAPIService {
 		} catch (UnsupportedEncodingException e1) {
 			e1.printStackTrace();
 		}
-		LOGGER.info("Tenant exist in FMS ");
+		LOGGER.debug("Tenant exist in FMS ");
 		AuthResponse authResponse = authenticate();
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
@@ -352,7 +352,7 @@ public class UploadAPIService {
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			FileReferenceVO FileReferenceVO = objectMapper.readValue(responseEntity.getContent(), FileReferenceVO.class);
-			LOGGER.info(FileReferenceVO.getSuccess() + "");
+			LOGGER.debug(FileReferenceVO.getSuccess() + "");
 			return FileReferenceVO.getResult();
 		} catch (Exception e) {
 			System.err.println("Error occurred in API : " + e.getMessage());
@@ -368,7 +368,7 @@ public class UploadAPIService {
 	 * @throws Exception
 	 */
 	public  String uploadInvoicePacket(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws Exception {
-		LOGGER.info("Inside uplod method ");
+		LOGGER.debug("Inside uplod method ");
 		if(fileDataVO.getFileName() != null) {
 			// Uploading Invoice packet file
 			fileDataVO.setTemplateId(environment.getProperty("INVOICE_TEMPLATE_ID"));
@@ -404,14 +404,14 @@ public class UploadAPIService {
 			}
 		} else {
 			if(fileDataVO.getFileRefId() != null) 
-				LOGGER.info("File saved already ");
+				LOGGER.debug("File saved already ");
 		}
 
 		return null;
 	}
 
 	public  String uploadInvoiceTabfile(String token, FileDataVO fileDataVO, String meta) throws Exception {
-		LOGGER.info("Inside uplod method ");
+		LOGGER.debug("Inside uplod method ");
 		ResponseVO responseVO = null;
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -424,7 +424,7 @@ public class UploadAPIService {
 			file = this.convertMultiPartToFile(fileDataVO.getFile());//new File(, fileDataVO.getFileName() + ".pdf");
 			HttpResponse httpResponse = null;
 			Map<String, String> headers = new HashMap<String,String>();
-			LOGGER.info(file.getName());
+			LOGGER.debug(file.getName());
 			ContentType contentType = ContentType.create(contentTypeStr);
 
 			MultipartEntityBuilder builder = MultipartEntityBuilder.create();
@@ -438,12 +438,12 @@ public class UploadAPIService {
 			headers.put("Authorization", "Bearer " + token);
 			httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
 
-			LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+			LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
 			if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 				responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 				String refId = String.valueOf(responseVO.getResult());
-				LOGGER.info("File Ref Id: " + refId);
-				LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
+				LOGGER.debug("File Ref Id: " + refId);
+				LOGGER.debug(httpResponse.getStatusLine().getStatusCode() + " ");
 				return refId;
 			} else {
 				throw new Exception("Upload failed from FMS");
@@ -463,7 +463,7 @@ public class UploadAPIService {
     }
 
 	public  String uploadBatchEntryAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
-		LOGGER.info("Inside uploadBatchEntryAuditFile method ");
+		LOGGER.debug("Inside uploadBatchEntryAuditFile method ");
 		String fileRefId = null;
 		try {
 			if(fileDataVO.getBatchEntryAuditFileName() != null) {
@@ -509,7 +509,7 @@ public class UploadAPIService {
 			if(responseVO == null) {
 				throw new AuthenticationException();
 			}
-			LOGGER.info("Tenant exist in FMS ");
+			LOGGER.debug("Tenant exist in FMS ");
 			AuthResponse authResponse = authenticate();
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
@@ -542,7 +542,7 @@ public class UploadAPIService {
 	}
 	
 	public  boolean uploadPreInvoiceAuditFile(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws Exception {
-		LOGGER.info("Inside uploadPreInvoiceAuditFile method ");
+		LOGGER.debug("Inside uploadPreInvoiceAuditFile method ");
 		ResponseVO responseVO = null;
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -556,7 +556,7 @@ public class UploadAPIService {
 				result = res.split("#");
 				fileRefId = result[0];
 				versionId = result[1];
-				LOGGER.info("File Ref Id: " + fileRefId + "/t Version ID" + versionId);
+				LOGGER.debug("File Ref Id: " + fileRefId + "/t Version ID" + versionId);
 				
 				if (fileDataVO.getType() == UploadTypeEnum.PREINVOICE) {
 					invoiceDao.updatePreInvoiceUploadRefId(fileDataVO.getInvoiceGroupId(), fileRefId, versionId);
@@ -579,7 +579,7 @@ public class UploadAPIService {
 	}
 	
 	public  String uploadCostCodeAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
-		LOGGER.info("Inside uploadCostCodeAuditFile method ");
+		LOGGER.debug("Inside uploadCostCodeAuditFile method ");
 		try {
 			if(fileDataVO.getCostCodeAuditFileName() != null) {
 
@@ -612,7 +612,7 @@ public class UploadAPIService {
 		file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
 		HttpResponse httpResponse = null;
 		Map<String, String> headers = new HashMap<String,String>();
-		LOGGER.info(file.getName());
+		LOGGER.debug(file.getName());
 		ContentType contentType = ContentType.create("application/pdf");
 
 		MultipartEntityBuilder builder = MultipartEntityBuilder.create();
@@ -628,7 +628,7 @@ public class UploadAPIService {
 		headers.put("Authorization", "Bearer " + token);
 		httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
 
-		LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+		LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
 		if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 			responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 			String versionId = String.valueOf(responseVO.getResult());

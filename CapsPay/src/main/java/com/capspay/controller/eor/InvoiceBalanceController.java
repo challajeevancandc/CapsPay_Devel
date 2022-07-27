@@ -28,8 +28,8 @@ public class InvoiceBalanceController extends ErrorHandlingController {
 	public @ResponseBody
 	List<InvoiceBalanceDto> getInvoiceBalance(Integer invoiceNumber) {
 		List<InvoiceBalanceDto>  results = new ArrayList<InvoiceBalanceDto>();
+		logger.info("InvoiceBalanceController -> getInvoiceBalance");			
 		try {
-			logger.info("InvoiceBalanceController -> getInvoiceBalance");			
 			results =  invoiceBalanceService.getInvoiceBalance(invoiceNumber);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

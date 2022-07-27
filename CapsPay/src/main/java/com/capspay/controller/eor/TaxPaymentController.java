@@ -43,10 +43,9 @@ public class TaxPaymentController extends ErrorHandlingController {
 	public @ResponseBody
 	List<TaxPaymentDto> getTaxPaymentList(final Integer eorId, String state, final Integer taxYear, final Integer taxQuarter) throws Exception {
 		List<TaxPaymentDto>  results = new ArrayList<TaxPaymentDto>();
+		logger.info("TaxPaymentController -> getTaxPaymentList");
 		try {
 			state = escapeHtml(state);
-			logger.info("TaxPaymentController -> getTaxPaymentList");
-			
 			results =  taxPaymentService.getTaxPaymentList(eorId, state, taxYear, taxQuarter);
 
 		} catch (Exception e) {
@@ -65,9 +64,9 @@ public class TaxPaymentController extends ErrorHandlingController {
 	public @ResponseBody
 	List<TaxPaymentDto> saveOrUpdateTaxPayment(@RequestBody List<TaxPaymentDto> taxPaymentList) throws Exception {
 		List<TaxPaymentDto> savedTaxPaymentList = new ArrayList<TaxPaymentDto>();
+		logger.info("TaxPaymentController -> saveOrUpdateTaxPayment");
 		try {
 			taxPaymentList = encodeClassList(new TypeReference<List<TaxPaymentDto>>() {}, taxPaymentList);
-			logger.info("TaxPaymentController -> saveOrUpdateTaxPayment");
 			savedTaxPaymentList = taxPaymentService.saveOrUpdateTaxPayment(taxPaymentList);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

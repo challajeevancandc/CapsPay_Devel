@@ -78,7 +78,7 @@ public class CreateOrgService {
 
 		if(fileDataVO.getClientOrganizationId() == null 
 				|| fileDataVO.getClientOrganizationId() == 0) {
-			LOGGER.info("Creating Org for client");
+			LOGGER.debug("Creating Org for client");
 			Integer clientOrgId  = null;
 			if(fileDataVO.getClientParentId() != null 
 					&& fileDataVO.getClientParentId() > 0) {
@@ -98,7 +98,7 @@ public class CreateOrgService {
 						  parentClientOrgId = createOrganization(superParent,  parentclientDetails.get(0).getClientName(), token, fileDataVO.getClientParentId());
 						if(parentClientOrgId != null) {
 							addUserInOrganization(parentClientOrgId, userId, token);
-							LOGGER.info("Client org created successfully : " + clientOrgId);
+							LOGGER.debug("Client org created successfully : " + clientOrgId);
 							clientDao.updateClientOrgDetails(fileDataVO.getClientParentId(), parentClientOrgId, null);
 						}
 					} else {
@@ -109,7 +109,7 @@ public class CreateOrgService {
 				if(clientOrgId != null) {
 					clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, parentClientOrgId);
 					addUserInOrganization(clientOrgId, userId, token);
-					LOGGER.info("Client org created successfully : " + clientOrgId);
+					LOGGER.debug("Client org created successfully : " + clientOrgId);
 				}
 			} else {
 				//Create Client Organization
@@ -117,7 +117,7 @@ public class CreateOrgService {
 				if(clientOrgId != null) {
 					clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, null);
 					addUserInOrganization(clientOrgId, userId, token);
-					LOGGER.info("Client org created successfully : " + clientOrgId);
+					LOGGER.debug("Client org created successfully : " + clientOrgId);
 				}
 			}
 			
@@ -125,7 +125,7 @@ public class CreateOrgService {
 		}
 
 		if(fileDataVO.getProjectOrganizationId() == null || fileDataVO.getProjectOrganizationId() == 0) {
-			LOGGER.info("Creating Org for project");
+			LOGGER.debug("Creating Org for project");
 			Integer projectOrgId = projectDao.getProjectOrgIdById(fileDataVO.getProjectId());
 			fileDataVO.setProjectOrganizationId(projectOrgId);
 			if( fileDataVO.getClientOrganizationId() != null && (projectOrgId == null || projectOrgId == 0)) {
@@ -135,7 +135,7 @@ public class CreateOrgService {
 					projectDao.updateProjectOrgDetails(fileDataVO.getProjectId(), projectOrgId);
 					//addUserInOrganization(projectOrgId, userId, token);
 				} else {
-					LOGGER.info("Organization Id is null");
+					LOGGER.debug("Organization Id is null");
 				}
 				fileDataVO.setProjectOrganizationId(projectOrgId);
 			}
@@ -145,7 +145,7 @@ public class CreateOrgService {
 			if(fileDataVO.getFileName().contains("CLIENTAUDIT") || fileDataVO.getFileName().contains("PREINVOICE")) {
 
 				if(fileDataVO.getProjectOrganizationEditsId() == null || fileDataVO.getProjectOrganizationEditsId() == 0) {
-					LOGGER.info("Creating Org for projectedits");
+					LOGGER.debug("Creating Org for projectedits");
 
 					Integer projectOrgEditsId =
 							projectDao.getProjectOrgEditsIdById(fileDataVO.getProjectId());
@@ -158,7 +158,7 @@ public class CreateOrgService {
 							projectDao.updateProjectOrgEditsDetails(fileDataVO.getProjectId(), projectOrgEditsId);
 							addUserInOrganization(projectOrgEditsId, userId, token);
 						} else {
-							LOGGER.info("Organization Id is null");
+							LOGGER.debug("Organization Id is null");
 						}
 						fileDataVO.setProjectOrganizationEditsId(projectOrgEditsId);
 					}
@@ -170,7 +170,7 @@ public class CreateOrgService {
 			if(fileDataVO.getFileName().contains("INVOICE")) {
 
 				if(fileDataVO.getProjectOrganizationInvoicesId() == null || fileDataVO.getProjectOrganizationInvoicesId() == 0) {
-					LOGGER.info("Creating Org for projectinvoices");
+					LOGGER.debug("Creating Org for projectinvoices");
 
 					Integer projectOrgInvoicesId =
 							projectDao.getProjectOrgInvoicesIdById(fileDataVO.getProjectId());
@@ -182,7 +182,7 @@ public class CreateOrgService {
 							projectDao.updateProjectOrgInvoicesDetails(fileDataVO.getProjectId(), projectOrgInvoicesId);
 							addUserInOrganization(projectOrgInvoicesId, userId, token);
 						} else {
-							LOGGER.info("Organization Id is null");
+							LOGGER.debug("Organization Id is null");
 						}
 					}
 					fileDataVO.setProjectOrganizationInvoicesId(projectOrgInvoicesId);
@@ -219,14 +219,14 @@ public class CreateOrgService {
 					previousParentId = createOrganization(null,  clientHeaderComboDtoInternal.getClientName(), token, clientHeaderComboDtoInternal.getClientId());
 					if(previousParentId != null) {
 						addUserInOrganization(previousParentId, userId, token);
-						LOGGER.info("Client org created successfully : " + previousParentId);
+						LOGGER.debug("Client org created successfully : " + previousParentId);
 						clientDao.updateClientOrgDetails(clientHeaderComboDtoInternal.getClientId(), previousParentId, null);
 					}
 				} else {
 					previousParentId = createOrganization(previousParentId,  clientHeaderComboDtoInternal.getClientName(), token, clientHeaderComboDtoInternal.getClientId());
 					if(previousParentId != null) {
 						addUserInOrganization(previousParentId, userId, token);
-						LOGGER.info("Client org created successfully : " + previousParentId);
+						LOGGER.debug("Client org created successfully : " + previousParentId);
 						clientDao.updateClientOrgDetails(clientHeaderComboDtoInternal.getClientId(), previousParentId, null);
 					}
 					
@@ -264,10 +264,10 @@ public class CreateOrgService {
 			displayName = displayName.replaceAll("\\\\\\\\", " ");
 		}
 		if(parentId != null && parentId > 0) {
-			LOGGER.info("creating project org");
+			LOGGER.debug("creating project org");
 			input = new StringEntity("{\"parentId\":" + parentId + " , \"displayName\" : \"" + displayName + "\", \"externalId\":" + externalId  + "}"); 
 		} else {
-			LOGGER.info("creating client org");
+			LOGGER.debug("creating client org");
 			input = new StringEntity("{\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
 		}
 		input.setContentType("application/json");
@@ -296,17 +296,17 @@ public class CreateOrgService {
 	private void addUserInOrganization(Integer organizationUnitId,  Integer userId, String token) throws ClientProtocolException, IOException {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
-		LOGGER.info("adding user to project org");
+		LOGGER.debug("adding user to project org");
 		input = new StringEntity("{\"userIds\":[" + userId + "] , \"organizationUnitId\" : " + organizationUnitId + "}"); 
 		
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + token);
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.ADD_USER_TO_ORG, input, headers);
-		//LOGGER.info(httpResponse.getStatusLine().getStatusCode());
+		//LOGGER.debug(httpResponse.getStatusLine().getStatusCode());
 		
 		if(httpResponse.getStatusLine().getStatusCode() == 200) {
-			LOGGER.info(organizationUnitId + " user  " +userId +" added Successfully ");
+			LOGGER.debug(organizationUnitId + " user  " +userId +" added Successfully ");
 		} 
 	}	
 	/**

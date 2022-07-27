@@ -97,6 +97,7 @@ public class EtcController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/etcController/getGeocodeByAddress", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody AddressVerificationData getGeocodeByAddress(@RequestBody EtcAddressVerficationDto etcAddress) throws STEException {
+		
 		AddressVerificationData avd = new AddressVerificationData();
 		etcAddress = encodeClass(EtcAddressVerficationDto.class, etcAddress);
 		if (StringUtils.isBlank(etcAddress.getCity())) {
@@ -379,7 +380,7 @@ public class EtcController extends ErrorHandlingController {
 		
 		try {
 			byte[] tcReport = timecardService.generateTcReportForEtc(parameters);
-			logger.info("Timecard Report has been generated");
+			logger.debug("Timecard Report has been generated");
 			return tcReport;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -495,8 +496,8 @@ public class EtcController extends ErrorHandlingController {
 	@RequestMapping(value = "/etcController/saveAlternateEmployeeID", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	String saveAlternateEmployeeID(@RequestBody EorEmployeeAlternateClientDto eorEmployeeAlternateClientDto) throws Exception {
+		logger.info("EtcController -> saveAlternateEmployeeID");
 		try {
-			logger.info("EtcController -> saveAlternateEmployeeID");
 			String errorMessage = null;
 			eorEmployeeAlternateClientDto = encodeClass(EorEmployeeAlternateClientDto.class, eorEmployeeAlternateClientDto);
 			if (StringUtils.isEmpty(eorEmployeeAlternateClientDto.getSsn())

@@ -53,15 +53,15 @@ public class AutomateDDService {
 			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
 			String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
 			String ccEmail = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
-			logger.info("Entry into processDirectDepositGeneration scheduleStatus " + scheduleStatus);
+			logger.debug("Entry into processDirectDepositGeneration scheduleStatus " + scheduleStatus);
 			if(scheduleStatus != null && scheduleStatus.equals("true")) {
-				logger.info("Started process for automate DD " + new Date().toString());
+				logger.debug("Started process for automate DD " + new Date().toString());
 				
 				List<EorDto> eorList = eorDao.getEorList();
 				for (EorDto eorDto : eorList) {
 					//Reading Bank Account List For Combo
 					List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(eorDto.getEorId(), ApplicationConstants.EMPTY_STRING);
-					logger.info("Bank account list size  : " + bankAccountList.size());
+					logger.debug("Bank account list size  : " + bankAccountList.size());
 					if(bankAccountList != null && !bankAccountList.isEmpty()) {
 						for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
 							List<DirectDepositAutomationDto> updatedDirectDepositAutomationList = new ArrayList<DirectDepositAutomationDto>();
@@ -74,20 +74,20 @@ public class AutomateDDService {
 								}
 							}
 							if(updatedDirectDepositAutomationList != null && !updatedDirectDepositAutomationList.isEmpty()) {
-								logger.info("Data dd generation  found " + directDepositAutomationList.size());
+								logger.debug("Data dd generation  found " + directDepositAutomationList.size());
 								this.generateDDFile(updatedDirectDepositAutomationList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail, bankAccountComboDto.getBankNumber());
 							} else {
-								logger.info("Data dd generation not found " + directDepositAutomationList.size());
+								logger.debug("Data dd generation not found " + directDepositAutomationList.size());
 							}
 
 						}
 					} else {
-						logger.info("No Checks found to generate to DD");
+						logger.debug("No Checks found to generate to DD");
 					}
 				}
 				
 			} else {
-				logger.info("No schedule");
+				logger.debug("No schedule");
 			}
 			
 		} catch (Exception e) {
@@ -129,7 +129,7 @@ public class AutomateDDService {
 				// update ps_payment
 				 status = directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
 			}
-			logger.info("status :" + status);
+			logger.debug("status :" + status);
 			if(directDepositAutomationDto.getGeneratedFileName() != null && status > 0) {
 				String message = "File " + directDepositAutomationDto.getGeneratedFileName() + " is generated successfully with " + directDepositAutomationDto.getCheckCount() + " no. of Checks and total amount of $" + directDepositAutomationDto.getTotalChecksAmount();
 				Date date  = new Date();

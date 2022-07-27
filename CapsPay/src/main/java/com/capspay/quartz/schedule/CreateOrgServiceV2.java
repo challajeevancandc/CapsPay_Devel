@@ -73,7 +73,7 @@ public class CreateOrgServiceV2 {
 		}
 
 		if(fileDataVO.getClientOrganizationId() == null || fileDataVO.getClientOrganizationId() == 0) {
-			LOGGER.info("Creating Org for client");
+			LOGGER.debug("Creating Org for client");
 			Integer clientOrgId  = null;
 			
 			//Create Client Organization
@@ -83,14 +83,14 @@ public class CreateOrgServiceV2 {
 				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, null);
 				addUserInOrganization(clientOrgId, userId, token);//Duplicate user check not required ?
 				fileDataVO.setClientOrganizationId(clientOrgId);
-				LOGGER.info("Client org created successfully : " + clientOrgId);
+				LOGGER.debug("Client org created successfully : " + clientOrgId);
 			}
 
 			//fileDataVO.setClientOrganizationId(clientOrgId);
 		}
 
 		if(fileDataVO.getProjectOrganizationId() == null || fileDataVO.getProjectOrganizationId() == 0) {
-			LOGGER.info("Creating Org for project");
+			LOGGER.debug("Creating Org for project");
 			Integer projectOrgId = fileDataVO.getProjectOrganizationId();
 			
 			if( fileDataVO.getClientOrganizationId() != null && (projectOrgId == null || projectOrgId == 0)) {
@@ -133,10 +133,10 @@ public class CreateOrgServiceV2 {
 			displayName = displayName.replaceAll("\\\\\\\\", " ");
 		}
 		if(parentId != null && parentId > 0) { //Client org should not happen fist ?
-			LOGGER.info("creating project org");
+			LOGGER.debug("creating project org");
 			input = new StringEntity("{\"parentId\":" + parentId + " , \"displayName\" : \"" + displayName + "\", \"externalId\":" + externalId  + "}"); 
 		} else {
-			LOGGER.info("creating client org");
+			LOGGER.debug("creating client org");
 			input = new StringEntity("{\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
 		}
 		input.setContentType("application/json");
@@ -159,7 +159,7 @@ public class CreateOrgServiceV2 {
 					&& responseVO.getError().getMessage().contains(ApplicationConstants.FMS_DUPLICATE_OR_ERROR)) {
 				
 				//Updating Missing orgid on CapsPay
-				return this.updateMissingOrganizationInfoInCapsPay(externalId, isClient, token, displayName); // -1 implementation ?
+				return this.updateMissingOrganizationdebugInCapsPay(externalId, isClient, token, displayName); // -1 implementation ?
 			}
 			
 		}
@@ -177,17 +177,17 @@ public class CreateOrgServiceV2 {
 	private void addUserInOrganization(Integer organizationUnitId,  Integer userId, String token) throws ClientProtocolException, IOException {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
-		LOGGER.info("adding user to project org");
+		LOGGER.debug("adding user to project org");
 		input = new StringEntity("{\"userIds\":[" + userId + "] , \"organizationUnitId\" : " + organizationUnitId + "}"); 
 
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + token);
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.ADD_USER_TO_ORG, input, headers);
-		//LOGGER.info(httpResponse.getStatusLine().getStatusCode());
+		//LOGGER.debug(httpResponse.getStatusLine().getStatusCode());
 
 		if(httpResponse.getStatusLine().getStatusCode() == 200) {
-			LOGGER.info(organizationUnitId + " user  " +userId +" added Successfully ");
+			LOGGER.debug(organizationUnitId + " user  " +userId +" added Successfully ");
 		} 
 	}	
 	/**
@@ -218,7 +218,7 @@ public class CreateOrgServiceV2 {
 	}
 	
 	
-	private Integer updateMissingOrganizationInfoInCapsPay(Integer externalId, Boolean isClient, String token, String displayName)throws IOException {
+	private Integer updateMissingOrganizationdebugInCapsPay(Integer externalId, Boolean isClient, String token, String displayName)throws IOException {
 		List<GetOrganizationsVO> responseVO = this.getOrganizationsByExternalId(token, externalId);
 		List<GetOrganizationsVO> matchingResponseVO = responseVO.stream()
 				.filter(c -> c.getExternalId() != null && c.getExternalId().equals(String.valueOf(externalId)) && c.getDisplayName().equals(displayName))
@@ -294,7 +294,7 @@ public class CreateOrgServiceV2 {
 			displayName = displayName.replaceAll("\\\\\\\\", " ");
 		}
 		
-		LOGGER.info("updating client org");
+		LOGGER.debug("updating client org");
 		input = new StringEntity("{\"id\" : \""+organizationId+"\",\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
@@ -309,7 +309,7 @@ public class CreateOrgServiceV2 {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			CreateOrgResponse createOrgResponse = objectMapper.convertValue(responseVO.getResult(), CreateOrgResponse.class);
 			return createOrgResponse.getId();
-		} //else condition is not required ? updateMissingOrganizationInfoInCapsPay()
+		} //else condition is not required ? updateMissingOrganizationdebugInCapsPay()
 		return null;
 	}
 	

@@ -62,8 +62,8 @@ public class FmsController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+		logger.info("FmsController -> saveEorEmployeeDraftData");
 		try {
-			logger.info("FmsController -> saveEorEmployeeDraftData");
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 			eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeDraftData(eorEmployeeDataDto);
 			return eorEmployeeDataDto;
@@ -75,8 +75,8 @@ public class FmsController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDirectDeposit", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	String saveOrUpdateEorEmployeeDirectDeposit(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
+		logger.info("FmsController -> saveOrUpdateEorEmployeeDirectDeposit");
 		try {
-			logger.info("FmsController -> saveOrUpdateEorEmployeeDirectDeposit");
 			String errorMessage = "";
 			String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
 			//errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
@@ -174,8 +174,9 @@ public class FmsController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+		logger.info("FMSController -> saveOrUpdateEorEmployeeData");
 		try {
-			logger.info("FMSController -> saveOrUpdateEorEmployeeData");
+			
 			
 			/*
 			 * logger.info("Printing eorEmployeeDataDto obeject values"); ObjectMapper
@@ -492,9 +493,8 @@ public class FmsController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeW4State", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
-		
+		logger.info("FMSController -> saveOrUpdateEorEmployeeW4State");
 		try {
-			logger.info("FMSController -> saveOrUpdateEorEmployeeW4State");
 			eorEmployeeW4StateList = encodeClassList(new TypeReference<List<EorEmployeeW4StateParamDto>>() {}, eorEmployeeW4StateList);
 			eorEmployeeW4StateList = this.eorEmployeeService.saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
 	        if (eorEmployeeW4StateList != null && !eorEmployeeW4StateList.isEmpty()) {
@@ -524,8 +524,8 @@ public class FmsController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDeduction", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	String saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
+		logger.info("FMSController -> saveOrUpdateEorEmployeeDeduction");
 		try {
-			logger.info("FMSController -> saveOrUpdateEorEmployeeDeduction");
 			String errorMessage = null;
 			this.eorEmployeeService.validateEorEmployeeDeductions(eorEmployeeDeductionDto); 
 			eorEmployeeDeductionDto = encodeClass(EorEmployeeDeductionDto.class, eorEmployeeDeductionDto);
@@ -543,8 +543,8 @@ public class FmsController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDD", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     String saveOrUpdateEorEmployeeDD(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
+		logger.info("FmsController -> saveOrUpdateEorEmployeeDD");
 		try {
-			logger.info("FmsController -> saveOrUpdateEorEmployeeDD");
 			String errorMessage = "";
 			eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>(){}, eorEmployeeDirectDepositDto);
 			errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
@@ -589,8 +589,8 @@ public class FmsController extends ErrorHandlingController {
 		public @ResponseBody
 		EorEmployeeMinorTrustFundDto saveOrUpdateEorEmployeeMinorTrustFund(@RequestBody EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto)
 				throws Exception {
+		 logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund");
 			try {
-				logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund");
 				eorEmployeeMinorTrustFundDto = encodeClass(EorEmployeeMinorTrustFundDto.class, eorEmployeeMinorTrustFundDto);
 				eorEmployeeService.validateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 				if(eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() == null || eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() < 1) {
@@ -621,7 +621,7 @@ public class FmsController extends ErrorHandlingController {
 	 @RequestMapping(value = "/fmsController/processAutomationTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
 	 @ResponseBody
 	 public Integer processAutomationPayload(@RequestBody AutomationInput inputJson) {
-		 logger.info("Porcess start for TC creation");
+		 logger.debug("Porcess start for TC creation");
 		 logger.info("fmsController -> processIpcpPayload");
 		 AutomationInput input = null;
 		 ObjectMapper mapper = new ObjectMapper();
