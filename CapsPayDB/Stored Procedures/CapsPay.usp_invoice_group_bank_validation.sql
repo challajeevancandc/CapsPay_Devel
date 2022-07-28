@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-ALTER  PROCEDURE CapsPay.usp_invoice_group_bank_validation
+create PROCEDURE CapsPay.usp_invoice_group_bank_validation
 (@P_Invoice_Group_Id BIGINT)
 AS
 BEGIN
