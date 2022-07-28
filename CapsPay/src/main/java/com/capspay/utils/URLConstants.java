@@ -8,7 +8,7 @@ public interface URLConstants {
 	
 	String AUTHENTICATE_URL = "/api/TokenAuth/Authenticate";
 	
-	String UPLOAD_FILE_URL = "/api/services/app/FileAppServices/UploadSimpleFile";
+	String UPLOAD_FILE_URL = "/api/services/app/FileAppServices/UploadSimpleFile"+"?fileSource=1";
 	
 	String UPLOAD_CHECK_URL = "/api/services/app/FileAppServices/UploadSimpleFileForCapsPayCheck"+"?fileSource=1";
 	
