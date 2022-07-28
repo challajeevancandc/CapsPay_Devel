@@ -4,6 +4,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
+import java.awt.PrintJob;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -429,10 +430,11 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("Invoice Group Id is :" + printJobs.get(0).getInvoiceGroupId());
 		if(!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && !"NULLPRINTER".equalsIgnoreCase(printJobs.get(0).getPrinter().getPrinterName().toString())) {
 			logger.info("Entered Into If Condition" + printJobs.get(0).getInvoiceGroupId());
+			try {
+			
 				for(PrintJobDto printJob : printJobs) {
-					logger.info("Entered Into For Each Loop");
+					if(gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())){
 						printJob.setPrintType(PrintType.CHECK);
-						logger.info("Entering Into ptintAutochecks" + printJob.getInvoiceGroupId());
 						printJob = gtnCheckPrintService.printAutochecks(printJob);
 				}
 		}else {

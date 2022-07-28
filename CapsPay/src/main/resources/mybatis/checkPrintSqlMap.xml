@@ -341,4 +341,8 @@
 				AND DATEDIFF(MINUTE,bnkchknum.Lock_Datetime,GETDATE())>5
 	</select>
 	
+	<select id="isBankMappingValid" parameterType="java.lang.Long" resultType="java.lang.Integer">
+		EXEC CapsPay.usp_invoice_group_bank_validation #{invoiceGroupId}
+	</select>
+	
 </mapper>

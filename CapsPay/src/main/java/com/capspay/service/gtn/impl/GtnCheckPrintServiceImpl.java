@@ -839,5 +839,10 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		String message = checkPrintDao.getLockNotificationEmail(bankId);
 		return message;
 	}
+
+	@Override
+	public Boolean isBankMappingValid(Long invoiceGroupId) {
+		return checkPrintDao.isBankValid(invoiceGroupId)==0 ? true:false;
+	}
 	
 }
