@@ -959,5 +959,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public String getPayrollSourcePackageId(Long batchId) throws Exception {
 		return timecardDao.getPayrollSourcePackageId(batchId);
 	}
-
+	@Override
+	public Integer validateBatch(Long batchId) 
+	{
+		logger.info("TimecardServiceImpl -> validateBatch");
+		return batchDao.validateBatch(batchId);
+	}
 }

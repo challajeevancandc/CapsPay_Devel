@@ -55,4 +55,6 @@ public interface BatchDao {
 	
 	//Long getOpenBatchForProjectId(Integer projectId);
 	Integer getClientActiveStatus(Integer projectId, Integer clientId);
+
+	Integer validateBatch(Long batchId);
 }

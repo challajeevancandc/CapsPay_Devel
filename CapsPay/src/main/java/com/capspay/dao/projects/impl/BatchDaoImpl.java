@@ -298,4 +298,11 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("clientId", clientId);
 		return sessionTemplate.selectOne("batchSqlMap.getClientActiveStatus", params);
 	}
+
+	@Override
+	public Integer validateBatch(Long batchId)
+	{
+		logger.info("BatchDaoImpl -> validateBatch");
+		return sessionTemplate.selectOne("batchSqlMap.getBatchCount", batchId);
+	}
 }
