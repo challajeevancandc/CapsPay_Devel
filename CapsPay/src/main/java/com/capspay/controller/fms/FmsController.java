@@ -700,8 +700,7 @@ public class FmsController extends ErrorHandlingController {
 						 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 							throw e;
 					 }
-					 updateBatchDto.setUpdateStatus("Batch Status updated successfully");
-					 rtnStatus=updateBatchDto.getUpdateStatus();
+					 			rtnStatus = ApplicationConstants.BatchING_Success_Status;
 			}
 				 else 
 								 return ApplicationConstants.BatchING_Status_Error;

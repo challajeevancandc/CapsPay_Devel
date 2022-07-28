@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 	private static final long serialVersionUID = 44461737389102606L;
 
 
-	
+	@JsonProperty("userId")
 	String userId;
 	@JsonProperty("batchId")
 	Long batchId;
