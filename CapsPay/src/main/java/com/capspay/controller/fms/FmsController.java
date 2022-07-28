@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
@@ -37,9 +38,11 @@ import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.BatchINGStatus;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -58,6 +61,9 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	UploadAPIService uploadAPIService;
+	
+	@Autowired
+	TimecardService timecardService;
 		
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -651,5 +657,59 @@ public class FmsController extends ErrorHandlingController {
 			uploadAPIService.updateUploadFileScanStaus(uploadFileDetailsDto);
 			return "Success";
 		}
-	 
+
+
+	 @RequestMapping(value="/fmsController/updateINGBatchStatus",method = RequestMethod.POST, headers = "Accept=application/json")
+				 public @ResponseBody
+				 String updateINGBatchStatus(@RequestBody UpdateBatchDto updateBatchDto ) throws Exception
+		 {			
+		 		logger.info("fmsController->updateINGBatchStatus");
+					
+		 			 Long batchId=updateBatchDto.getBatchId();
+					 String batchStatus=updateBatchDto.getBatchStatus();
+					 String userId=updateBatchDto.getUserId();
+					 String rtnStatus=ApplicationConstants.EMPTY_STRING;
+					 
+			 
+			 if(batchId !=null && (batchStatus !=null && !batchStatus.isEmpty())  && (userId !=null && !userId.isEmpty())) 
+			 {	
+				 Boolean isExisting=false;
+				 BatchINGStatus[] ingStatus=BatchINGStatus.values();
+				 for(BatchINGStatus ibs:ingStatus)
+				 {
+					 if( ibs.getStatus().equalsIgnoreCase(batchStatus)) isExisting=true;	 
+					 
+				 }
+				 Integer batchCount=timecardService.validateBatch(batchId);
+				
+				 if(batchCount==0 ) 
+				 {
+					 return ApplicationConstants.BatchING_Not_Exist;
+				 }
+				 if(isExisting)
+				 {	
+					 try 
+					 {
+						timecardService.updateBatchStatus(batchId,Integer.valueOf(userId), batchStatus);
+					 }
+					 catch(Exception e) 
+					 {	
+						 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+							throw e;
+					 }
+					 updateBatchDto.setUpdateStatus("Batch Status updated successfully");
+					 rtnStatus=updateBatchDto.getUpdateStatus();
+			}
+				 else 
+								 return ApplicationConstants.BatchING_Status_Error;
+					
+			 }
+			 	else 
+				   				return ApplicationConstants.BatchING_Params_NULL;
+			 
+			 					return rtnStatus;
+		 }
+
+
+
 }
