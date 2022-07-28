@@ -4,6 +4,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
+import java.awt.PrintJob;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -410,11 +411,18 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("gtnController -> AutoPrintChecks");
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		
+				
 		if(!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && !"NULLPRINTER".equalsIgnoreCase(printJobs.get(0).getPrinter().getPrinterName().toString())) {
 			try {
+			
 				for(PrintJobDto printJob : printJobs) {
-					printJob.setPrintType(PrintType.CHECK);
-					printJob = gtnCheckPrintService.printAutochecks(printJob);
+					if(gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())){
+						printJob.setPrintType(PrintType.CHECK);
+						printJob = gtnCheckPrintService.printAutochecks(printJob);
+					}else {
+						logger.error("Bank Account Mapping is incorrectly done for record - " + printJob.getInvoiceGroupId());
+					}
+						
 				}
 			}catch (Exception e) {
 				throw new Exception(e.getMessage().contains(":") ? e.getMessage().split(":")[1] : e.getMessage());

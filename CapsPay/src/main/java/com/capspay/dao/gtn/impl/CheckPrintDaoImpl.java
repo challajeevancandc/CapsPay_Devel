@@ -188,5 +188,10 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		logger.info("CheckPrintDaoImpl -> getLockNotificationEmail");
 		return sessionTemplate.selectOne("checkPrintSqlMap.getLockNotificationEmail", bankId);
 	}
-	
+
+	@Override
+	public Integer isBankMappingValid(Long invoiceGroupId) {
+		
+		return  sessionTemplate.selectOne("checkPrintSqlMap.isBankMappingValid", invoiceGroupId);
+	}
 }
