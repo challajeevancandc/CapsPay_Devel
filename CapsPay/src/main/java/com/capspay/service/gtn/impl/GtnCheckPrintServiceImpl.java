@@ -797,7 +797,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 
 	@Override
 	public Boolean isBankMappingValid(Long invoiceGroupId) {
-		return checkPrintDao.isBankValid(invoiceGroupId)==0 ? true:false;
+		return checkPrintDao.isBankMappingValid(invoiceGroupId)==0 ? true:false;
 	}
 	
 }
