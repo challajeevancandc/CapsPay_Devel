@@ -609,14 +609,14 @@ INSERT INTO #taccrual2
                   AND ((stapd.Work_State IN
                       (
                           SELECT DISTINCT SUBSTRING(work_state, 0, 3)FROM #tworking1
-                      )) OR  (sickrule.Rule_Name = 'GENERAL SICK TIME' ))
+                      )) OR  (sickrule.Rule_Name = 'GENERAL SICK TIME' AND  (stapd.Work_State IS NULL OR stapd.Work_State=stapd.Work_State )) )
                   AND
                   (
                       stapd.City IN
                       (
                           SELECT DISTINCT city FROM #tworking1
                       )
-                      OR ISNULL(stapd.City,'') = '' OR sickrule.Rule_Name = 'GENERAL SICK TIME' 
+                      OR (stapd.City = '' OR stapd.City IS NULL)
                   ) 
                   AND cl.Client_Id = stapd.Client_Id
                   AND sheet.Pay_Sheet_Id = @V_Pay_Sheet_Id
@@ -798,18 +798,18 @@ INSERT INTO #taccrual2
             WHERE sheet.Is_Deleted = 0
                   AND ig.Is_Deleted = 0
                   AND stapd.is_deleted = 0
-                    AND ((stapd.Work_State IN
+                  AND (stapd.Work_State IN
                       (
                           SELECT DISTINCT SUBSTRING(work_state, 0, 3)FROM #tworking1
-                      )) OR  (sickrule.Rule_Name = 'GENERAL SICK TIME' ))
+                      ) OR  (sickrule.Rule_Name = 'GENERAL SICK TIME' AND  (stapd.Work_State IS NULL OR stapd.Work_State=stapd.Work_State )) )
                   AND
                   (
                       stapd.City IN
                       (
                           SELECT DISTINCT city FROM #tworking1
                       )
-                      OR ISNULL(stapd.City,'') = '' OR sickrule.Rule_Name = 'GENERAL SICK TIME' 
-                  ) 
+                      OR (stapd.City = '' OR stapd.City IS NULL)
+                  )
                   AND cl.Client_Sick_Time_Pool_Id = stapd.Client_Sick_Time_Pool_Id
                   AND sheet.Pay_Sheet_Id = @V_Pay_Sheet_Id
                   AND stapd.Last_Paid_Date < sheet.Pay_Date
