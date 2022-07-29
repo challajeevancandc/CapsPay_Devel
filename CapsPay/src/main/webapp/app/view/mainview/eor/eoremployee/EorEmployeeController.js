@@ -1212,7 +1212,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			ssn : record.ssn,
 			lastName : record.lastName,
 			firstName : record.firstName,
-			alternateEmployeeID : record.alternateEmployeeID,
+			alternateEmployeeID : record.alternateEmployeeID == "" ? null : record.alternateEmployeeID,
 			clientEmployeeAlternateID : record.clientEmployeeAlternateID,
 			gender : record.gender,
 			birthDate : record.birthDate,

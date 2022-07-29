@@ -19,4 +19,6 @@ public interface GtnCheckPrintService {
 
 	public String getLockNotificationEmail(int bankId);
 	
+	Boolean isBankMappingValid(Long invoiceGroupId);
+	
 }

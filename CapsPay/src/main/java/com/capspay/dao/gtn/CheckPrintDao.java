@@ -58,4 +58,6 @@ public interface CheckPrintDao {
 	void updateFlagForAutoChecksPrint(Long invoiceGroupId, boolean status);
 	
 	String getLockNotificationEmail(int bankId);
+	
+	Integer isBankMappingValid(Long invoiceGroupId);
 }
