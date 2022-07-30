@@ -21,7 +21,7 @@ CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Detail_Cost_Group_Id_Cost_Code_Id_Is
 GO
 CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Detail_Cost_Group_Id_Is_Deleted] ON [CapsPay].[Cc_Cost_Group_Detail] ([Cost_Group_Id], [Is_Deleted]) INCLUDE ([Cat_Type_Id], [Cost_Code_Id], [Cost_Group_Detail_Id], [Description], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Detail_Is_Deleted] ON [CapsPay].[Cc_Cost_Group_Detail] ([Is_Deleted]) INCLUDE ([Cat_Type_Id], [Cost_Code_Id], [Cost_Group_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX IX_Cc_Cost_Group_Detail_Is_Deleted ON CapsPay.Cc_Cost_Group_Detail ( Is_Deleted) INCLUDE ( Cat_Type_Id , Cost_Code_Id , Cost_Group_Id , Description) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cc_Cost_Group_Detail] WITH NOCHECK ADD CONSTRAINT [FK_Cc_Cost_Group_Detail_Cat_Type_Id_Cc_Cat_Type] FOREIGN KEY ([Cat_Type_Id]) REFERENCES [CapsPay].[Cc_Cat_Type] ([Cat_Type_Id])
 GO

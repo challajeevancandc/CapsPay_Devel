@@ -24,7 +24,7 @@ ALTER TABLE [CapsPay].[Cc_Cost_Code] ADD CONSTRAINT [PK_Cc_Cost_Code] PRIMARY KE
 GO
 CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Code_Eor_Id] ON [CapsPay].[Cc_Cost_Code] ([Eor_Id]) INCLUDE ([Acct_Type], [Cost_Code_Id], [Tk1_Val]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Code_Eor_Id_Acct_Type_Is_Deleted] ON [CapsPay].[Cc_Cost_Code] ([Eor_Id], [Acct_Type], [Is_Deleted]) INCLUDE ([Cost_Code_Id], [Tk1_Val]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX IX_Cc_Cost_Code_Eor_Id_Acct_Type_Is_Deleted ON CapsPay.Cc_Cost_Code ( Eor_Id, Acct_Type, Is_Deleted) INCLUDE ( Cost_Code_Id , Description , Tk1_Val , Tk10_Val , Tk2_Val , Tk3_Val , Tk4_Val , Tk5_Val , Tk6_Val , Tk7_Val , Tk8_Val , Tk9_Val) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Code_Eor_Id_Is_Deleted] ON [CapsPay].[Cc_Cost_Code] ([Eor_Id], [Is_Deleted]) INCLUDE ([Cost_Code_Id], [Tk1_Val]) ON [PRIMARY]
 GO
