@@ -2084,7 +2084,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						selectRecord.set('fromCheckNumber', fromCheckNumber);
 						selectRecord.set('toCheckNumber', toCheckNumber);
 						selectRecord.set('invoiceRptName', invoiceRptName);
-						selectRecord.set('invoiceRptName', clientCoordinatorName);
+						selectRecord.set('clientCoordinatorName', clientCoordinatorName);
 						if(ddEffectiveDate && invoiceStatus.toUpperCase() == "PROCESSED-CP(H)"){
 							store.getAt(index).set('ddEffectiveDate', ddEffectiveDate);
 							var invoice = Ext.create('CapsPay.model.eor.Invoice');
@@ -2197,7 +2197,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.checkInvoicesProcessed();
 		}, 10000);
     },
-	
+
 	invokeTimecardTrigger : function(batchId, invoiceGroupId){
 		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 		if (timecardView != undefined) {
