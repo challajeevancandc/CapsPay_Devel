@@ -121,7 +121,7 @@ CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Active_Is_Deleted] ON [CapsPay].[Cl_C
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Allow_Client_Use] ON [CapsPay].[Cl_Client] ([Is_Allow_Client_Use]) INCLUDE ([Client_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted] ON [CapsPay].[Cl_Client] ([Is_Deleted]) INCLUDE ([Am_Customer_Num], [Client_Id], [Client_Name], [Client_Parent_Id], [Eor_Id], [Time_Card_Sow]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted] ON [CapsPay].[Cl_Client] ([Is_Deleted]) INCLUDE ([Am_Customer_Num], [Client_Id], [Client_Name], [Client_Parent_Id], [Eor_Id], [Report_Group_Id], [Time_Card_Sow]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted_CC_ProdCo] ON [CapsPay].[Cl_Client] ([Is_Deleted], [CC_ProdCo]) ON [PRIMARY]
 GO

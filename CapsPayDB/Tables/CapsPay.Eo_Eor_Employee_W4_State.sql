@@ -16,6 +16,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_W4_State]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_W4_State] ADD CONSTRAINT [PK_Eo_Eor_Employee_W4_State] PRIMARY KEY CLUSTERED  ([Eor_Employee_W4_State_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX ix_Eo_Eor_Employee_W4_State_Internal_Param_Name_Value_Is_Deleted ON CapsPay.Eo_Eor_Employee_W4_State ( Internal_Param_Name ASC  , Value ASC  , Is_Deleted ASC )   INCLUDE ( Eor_Employee_Id , State)  ON [PRIMARY ] 
+GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_State_Effective_Date_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_W4_State] ([Effective_Date], [Is_Deleted], [State], [Internal_Param_Name], [Value]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_State_Eor_Employee_Id_Is_Deleted_Internal_Param_Name] ON [CapsPay].[Eo_Eor_Employee_W4_State] ([Eor_Employee_Id], [Is_Deleted], [Internal_Param_Name]) INCLUDE ([Effective_Date], [State], [Value]) ON [PRIMARY]

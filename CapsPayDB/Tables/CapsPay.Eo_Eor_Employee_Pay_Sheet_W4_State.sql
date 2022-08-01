@@ -20,7 +20,7 @@ GO
 SET ANSI_PADDING OFF
 GO
 
-CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Pay_Sheet_W4_State_Is_Deleted ON [CapsPay].[Eo_Eor_Employee_Pay_Sheet_W4_State] ([Is_Deleted]) INCLUDE ([Pay_sheet_id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Pay_Sheet_W4_State_Is_Deleted ON CapsPay.Eo_Eor_Employee_Pay_Sheet_W4_State (Is_Deleted) INCLUDE ( Effective_Date , Pay_sheet_id) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_Pay_Sheet_W4_State_Pay_sheet_id_Is_Deleted ON [CapsPay].[Eo_Eor_Employee_Pay_Sheet_W4_State] ([Pay_sheet_id],[Is_Deleted]) INCLUDE ([Eor_Employee_W4_State_Id],[Eor_Employee_Id],[Internal_Param_Name]) ON [PRIMARY]
 GO
