@@ -2,6 +2,7 @@ package com.capspay.service.timecard.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
+import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
@@ -24,29 +25,39 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.AutomationProjectEmployeeDto;
+import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.setup.Contract;
+import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.client.ClientService;
+import com.capspay.service.eor.PreInvoicePacketService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
+import com.capspay.upload.studioplus.StudioPlusOrganizationService;
+import com.capspay.upload.studioplus.StudioPlusUserService;
+import com.capspay.upload.studioplus.vo.CreateOrgResponse;
+import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
-import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.capspay.utils.FileUploadDestinationEnum;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service(value = "automationTimecardService")
@@ -90,6 +101,21 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	
 	@Autowired
 	TimecardService timecardService;
+	
+	@Autowired
+	StudioPlusOrganizationService studioPlusOrganizationService;
+	
+	@Autowired
+	StudioPlusUserService studioPlusUserService;
+	
+	@Autowired
+	ProjectDao projectDao;
+	
+	@Autowired
+	ClientService clientService;
+	
+	@Autowired
+	PreInvoicePacketService PreInvoicePacketService;
 	
 	public AutomationTimecardServiceImpl() {}
 	
@@ -338,5 +364,76 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			//Implementation when clientEmpId not available
 		}
 		
+	}
+	
+	@Override
+	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception{
+		
+		List<String> filesToUpload = batchDao.getFilesForBatch(batchFileUploadDto.getBatchId());
+		FileDataVO fileDetailsVo = new FileDataVO();
+		fileDetailsVo.setProjectId(batchFileUploadDto.getProjectId());
+		fileDetailsVo.setProjectName(batchFileUploadDto.getProjectName());
+		fileDetailsVo.setClientId(batchFileUploadDto.getClientId());
+		fileDetailsVo.setClientName(batchFileUploadDto.getClientName());
+		//fileDetailsVo.setType(preInvoiceAuditDto.getType());
+		fileDetailsVo.setStudioPlusRequest(true);
+		fileDetailsVo.setStudioPlusUserRequest(true);
+		String errorMsg="";
+		
+		try {
+			for(String fileName : filesToUpload){
+				fileDetailsVo.setFileName(fileName);
+				
+				if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
+					if(batchFileUploadDto.getIsStudioPlusClientFolderCreated() != null && batchFileUploadDto.getIsStudioPlusClientFolderCreated() > 0) {
+						logger.debug(batchFileUploadDto.getClientId()+" - > Client onboarded");
+						//Create Org structure on Studio+
+						if(batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == null || batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == 0) {
+							logger.debug("org creation "+batchFileUploadDto.getClientId()+"|"+batchFileUploadDto.getProjectId());
+							CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
+							if(createOrgResponse.getErrors() == null) {
+								projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
+								logger.debug("Folder creation done");
+								List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(fileDetailsVo.getClientId());
+								for(StudioPlusClientCoordinatorDto coordinator : coordinatorList ) {
+									studioPlusUserService.addUserToOrgProcess(fileDetailsVo, coordinator);
+								}
+							}else {
+								errorMsg = errorMsg+"Error contacting Studio+ for batch ID "+ batchFileUploadDto.getBatchId();
+								logger.error(errorMsg);
+								for(int i=0;i<createOrgResponse.getErrors().length;i++) {
+									logger.error(createOrgResponse.getErrors()[i].getMessage());
+								}
+								throw new Exception(errorMsg);
+							}
+						}
+						
+						fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); 
+						
+						File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
+						if (!resultFile.exists()) {
+							FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
+							System.out.println(response.toString());
+							logger.info("file uoload status - "+response.getStatus());
+							if("ok".equalsIgnoreCase(response.getStatus())) {
+								batchDao.updateFileRefId(fileName, response.getFileReferenceId(), batchFileUploadDto.getBatchId());
+							}
+						}
+							
+					}else {
+							errorMsg = errorMsg.isEmpty() ? errorMsg+"Client not onboarded on studio Plus. Files upload did not initiate for batch ID "+ batchFileUploadDto.getBatchId(): errorMsg;
+							logger.error(errorMsg);
+							throw new Exception(errorMsg);
+						}
+				}else {
+						logger.debug("Studio Plus Properties are not configured");
+					}
+			
+			}
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			errorMsg = errorMsg.isEmpty() ? "Error Processing file upload for batch id " + batchFileUploadDto.getBatchId() +"\n" : errorMsg;
+			throw new Exception(errorMsg);
+		}		
 	}
 }
