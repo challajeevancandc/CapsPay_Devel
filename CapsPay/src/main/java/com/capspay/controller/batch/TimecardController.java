@@ -671,6 +671,7 @@ public class TimecardController extends ErrorHandlingController {
 		automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
 	}
 	
+
 	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Content-Type= multipart/form-data")
 	public @ResponseBody//HttpServletResponse response, 
 	Object uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
@@ -684,5 +685,11 @@ public class TimecardController extends ErrorHandlingController {
 		   }
 	 
 		return "{'success': true, 'msg': ''}";
+	}
+	
+	@RequestMapping(value = "/timecardController/uploadBatchFilesToStudioPlus", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception {
+		automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
 	}
 }

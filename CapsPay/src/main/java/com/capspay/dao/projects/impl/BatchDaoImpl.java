@@ -300,6 +300,7 @@ public class BatchDaoImpl implements BatchDao {
 		return sessionTemplate.selectOne("batchSqlMap.getClientActiveStatus", params);
 	}
 
+
 	@Override
 	public Integer validateBatch(Long batchId)
 	{
