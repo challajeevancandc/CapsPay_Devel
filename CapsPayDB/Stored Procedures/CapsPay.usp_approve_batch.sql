@@ -428,11 +428,31 @@ AS
                             LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sickData ON sickData.eor_employee_id = tmp.eor_employee_id
                                                                                            AND sickData.work_state = tmp.work_state
                                                                                            AND clientid = sickData.client_id
+                            JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sickData.rule_id
+							 AND sr.Is_Deleted=0
                             JOIN      CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = tmp.eor_employee_id
                                                                      AND emp.is_deleted = 0
                             JOIN      CapsPay.Eo_Eor_Employee_Master mstr ON mstr.eor_employee_master_id = emp.eor_employee_master_id
                                                                              AND mstr.is_deleted = 0
-                            WHERE     (ISNULL(sickData.total_sick_time_availble, 0)
+                            WHERE  sr.Rule_Name !='GENERAL SICK TIME' AND (ISNULL(sickData.total_sick_time_availble, 0)
+                                       + ISNULL(sickData.prev_year_sick_time_available, 0)) - (ISNULL(sickData.total_sick_time_taken, 0)
+                                                                                               + tmp.sickhours) < 0
+                            ORDER     BY
+                             CONCAT(',', mstr.ssn)
+                            FOR XML PATH('')), 1, 1, '') AS ssn
+							 UNION SELECT STUFF((SELECT    CONCAT(',', mstr.ssn)
+                            FROM      #tmp_sick_data tmp 
+                            LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sickData ON sickData.eor_employee_id = tmp.eor_employee_id
+                                                                                           --AND sickData.work_state = tmp.work_state
+                                                                                           AND clientid = sickData.client_id
+																					
+                            JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sickData.rule_id
+							 AND sr.Is_Deleted=0
+                            JOIN      CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = tmp.eor_employee_id
+                                                                     AND emp.is_deleted = 0
+                            JOIN      CapsPay.Eo_Eor_Employee_Master mstr ON mstr.eor_employee_master_id = emp.eor_employee_master_id
+                                                                             AND mstr.is_deleted = 0
+                            WHERE   	   sr.Rule_Name='GENERAL SICK TIME' AND   (ISNULL(sickData.total_sick_time_availble, 0)
                                        + ISNULL(sickData.prev_year_sick_time_available, 0)) - (ISNULL(sickData.total_sick_time_taken, 0)
                                                                                                + tmp.sickhours) < 0
                             ORDER     BY
