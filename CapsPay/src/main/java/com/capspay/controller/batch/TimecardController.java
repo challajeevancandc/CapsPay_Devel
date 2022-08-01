@@ -14,6 +14,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.batch.ApproveBatchDto;
@@ -51,7 +53,6 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.commons.lang.StringUtils;
 
 @RestController
 public class TimecardController extends ErrorHandlingController {
@@ -660,5 +661,20 @@ public class TimecardController extends ErrorHandlingController {
 			return null;
 		}
 	
+	}
+	
+	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Content-Type= multipart/form-data")
+	public @ResponseBody//HttpServletResponse response, 
+	Object uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
+		String fileName=file.getOriginalFilename();
+		logger.info("timecardController -> uploadReviewTimecardFile" +file.getContentType()+"  And "+file.getOriginalFilename());
+	
+		  try { timecardService.uploadReviewTimecardFile(fileName,batchId, createdBy);
+		  
+		  } catch (Exception e) {
+		   throw new Exception(""); 
+		   }
+	 
+		return "{'success': true, 'msg': ''}";
 	}
 }

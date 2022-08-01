@@ -5,9 +5,7 @@ import static com.capspay.utils.ApplicationConstants.PERCENT;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 
-import java.io.UnsupportedEncodingException;
 import java.lang.reflect.InvocationTargetException;
-import java.net.URLEncoder;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
@@ -964,5 +962,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	{
 		logger.info("TimecardServiceImpl -> validateBatch");
 		return batchDao.validateBatch(batchId);
+	}
+	
+	@Override
+	public Object uploadReviewTimecardFile(String fileName, Long batchId, Integer createdBy) throws Exception {
+		return timecardDao.uploadReviewTimecardFile(fileName,batchId,createdBy);
 	}
 }

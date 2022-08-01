@@ -233,6 +233,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.client.clientprotocols.ClientProtocols',
               /*Batch*/
               'CapsPay.view.mainview.batch.timecards.Timecard',
+              'CapsPay.view.common.uploadsearch.UploadSearch',
               'CapsPay.view.mainview.batch.batchfee.BatchFee',
               'CapsPay.view.mainview.batch.batchdeductions.BatchDeduction',
               'CapsPay.view.mainview.batch.unclaimedtimecards.UnclaimedTimecardsWin',

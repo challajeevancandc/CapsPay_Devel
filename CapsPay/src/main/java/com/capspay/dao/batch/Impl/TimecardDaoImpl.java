@@ -527,4 +527,17 @@ public class TimecardDaoImpl implements TimecardDao {
 		logger.info("TimecardDaoImpl -> getUnprocessedPayrollIds");
 		return sessionTemplate.selectList("timecardSqlMap.getUnprocessedPayrollIds");
 	}
+	
+	@Override
+	public Object uploadReviewTimecardFile(String fileName, Long batchId, Integer createdBy) {
+		
+		logger.info("TimecardDaoImpl -> uploadReviewTimecardFile");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("fileName", fileName);
+		params.put("batchId", batchId);
+		params.put("createdBy", createdBy);
+		//TO DO handle Exception
+		return sessionTemplate.selectOne("timecardSqlMap.uploadReviewTimecardFile", params);
+	}
+	
 }

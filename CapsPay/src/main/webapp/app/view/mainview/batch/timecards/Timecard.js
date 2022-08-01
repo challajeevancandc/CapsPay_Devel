@@ -109,6 +109,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				fieldLabel : 'Created Date',
 				reference : 'dspCreatedDate'
 			}, {
+				xtype : 'fieldcontainer',
+				layout : 'vbox',
+				fieldLabel : 'dummy',
+				reference : 'searchField',
+				labelStyle : 'visibility:hidden;',
+				items : [{
+					xtype : 'button',
+					text : 'Upload Timecard',
+					iconCls: 'x-fa fa-upload',
+					reference : 'uploadBtn',
+					handler : 'onUploadBtnClick'
+				}]
+			}, {
 				fieldLabel : 'Payroll Source',
 				hidden : true,
 				reference : 'dsppayrollSource'

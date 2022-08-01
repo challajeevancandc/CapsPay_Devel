@@ -731,5 +731,9 @@
 		FROM CapsPay.Payroll_Input WITH (NOLOCK)
 		WHERE is_processed=0 AND Is_Errored=0
      </select>
+     
+    <insert id="uploadReviewTimecardFile" parameterType="java.util.Map" >
+    	INSERT INTO CapsPay.File_Input(File_Name,Batch_Id,Created_By) values(#{fileName},#{batchId},#{createdBy})
+    </insert>
     
 </mapper>

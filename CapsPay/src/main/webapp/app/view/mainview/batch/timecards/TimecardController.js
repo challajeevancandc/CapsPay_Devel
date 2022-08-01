@@ -7,7 +7,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	alias : 'controller.batch-timecard-viewctrl',
 	requires : ['CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindow', 'CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindow', 'CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow',
 			'CapsPay.view.mainview.batch.timecards.TimecardForm', 'CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindow', 'CapsPay.view.mainview.batch.timecards.ErrorWin', 'CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow', 'CapsPay.model.eor.GtnMessage',
-			'CapsPay.view.mainview.batch.timecards.ApproveBatchErrorsWindow', 'CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecard'],
+			'CapsPay.view.mainview.batch.timecards.ApproveBatchErrorsWindow', 'CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecard', 'CapsPay.view.common.uploadsearch.UploadSearch'],
 	processStatus : null,
 	batchStatus : null,
 	myMask : null,
@@ -3729,5 +3729,10 @@ sendAjaxRequestforAutomationIngestionReport : function(serviceUrl, paramsObject)
 				}
 			}
 		});
+	},
+	
+	onUploadBtnClick: function(btn){
+		var me = this;
+		var uploadSearchWindow = Ext.create('CapsPay.view.common.uploadsearch.UploadSearch');
 	}
 });
