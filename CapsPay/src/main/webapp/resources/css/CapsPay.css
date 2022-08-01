@@ -173,6 +173,9 @@ label.info-icon {
     color: #ffa000;
     font-size: 14px;
 }
+.fa-ban:before {
+    color:red !important;	
+}
 
 .compute-icon:before {
     /* background-image: url(../../resources/images/compute.png) !important; e861*/

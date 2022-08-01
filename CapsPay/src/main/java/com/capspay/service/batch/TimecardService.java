@@ -78,5 +78,8 @@ public interface TimecardService {
 	public String getPreSignedURLByFileID(String fileId) throws Exception;
 
 	public String getPayrollSourcePackageId(Long batchId) throws Exception;
+	
 	public Integer validateBatch(Long batchId);
+	
+	public Object uploadReviewTimecardFile(String fileName, Long batchId, Integer createdBy) throws Exception;
 }
