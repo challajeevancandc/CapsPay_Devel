@@ -664,13 +664,6 @@ public class TimecardController extends ErrorHandlingController {
 			return null;
 		}
 	}
-	
-	@RequestMapping(value = "/timecardController/uploadBatchFilesToStudioPlus", method = RequestMethod.POST, headers = "Accept=application/json")
-	@ResponseBody
-	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception {
-		automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
-	}
-	
 
 	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Content-Type= multipart/form-data")
 	public @ResponseBody//HttpServletResponse response, 

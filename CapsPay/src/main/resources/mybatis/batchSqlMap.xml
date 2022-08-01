@@ -158,11 +158,7 @@
 	SELECT COUNT(*) FROM CapsPay.Pa_Batch 
 	WHERE Batch_Id=#{Batch_Id}
 	</select>
-<<<<<<< Updated upstream
-	
-=======
 
->>>>>>> Stashed changes
 	<select id="getFilesForBatch" parameterType="java.lang.Long" resultType="java.lang.String">
 		SELECT File_Name FROM CapsPay.File_Input 
 		WHERE Batch_Id=#{batchId} AND File_Reference_Id IS NULL
@@ -174,9 +170,6 @@
 		File_Reference_Id=#{fileRefId}
 		WHERE Batch_Id=#{batchId} AND File_Name=#{fileName}
 	</update>
-<<<<<<< Updated upstream
-=======
 
->>>>>>> Stashed changes
 </mapper>
 
