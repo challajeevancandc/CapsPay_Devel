@@ -157,5 +157,15 @@
 		WHERE sp.Client_Id=#{clientId} AND sp.Project_Id=#{projectId} AND sp.Is_Deleted=0 		
 	</select>
 	
+	<update id="updateCoordinatorsOnProject" parameterType="java.util.Map">
+	    UPDATE  CapsPay.Cl_Project
+		SET     Is_Studio_Plus_Folder_Created = #{status},
+		        update_count = update_count + 1,
+		        updated_on = GETDATE()
+		WHERE   Project_Id IN (${projectIds})
+				AND ISNULL(Is_Studio_Plus_Folder_Created, 0)=1
+				AND is_deleted = 0;
+	</update>
+	
 </mapper>
 

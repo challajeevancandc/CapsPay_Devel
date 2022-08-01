@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientCoordinatorDao;
+import com.capspay.dao.client.ProjectDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
@@ -59,6 +60,9 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	
 	@Autowired
 	UserService userService;
+	
+	@Autowired
+	ProjectDao projectDao;
 		
 
 	@Override
@@ -182,6 +186,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 				RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
 				StringBuilder message = new StringBuilder();
 				int counter = 0;
+				String projectIds = "";
 				
 				for(StudioPlusClientCoordinatorDto coordinator : addcoordinatorList) {
 					for(ProjectDto project : projectList) {
@@ -205,18 +210,26 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 								throw new Exception("Error while adding coordinators to the folders for client "+clientName);
 							}else {
 								clientService.insertStudioPlusUserPermision(fileDataVO,coordinator,updateUser,StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
+								projectIds = projectIds+project.getProjectId()+",";
 							}
 						}catch (Exception e) {
 							logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
+							if(projectIds.length()>0) {
+								//updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
+							}
 							this.sendErrorEmail("Error adding coordinators to Studio+ folder", message.toString());
 							throw new Exception("Error while adding coordinators - '"+coordinator.getEmail()+", to folders of the client '"+clientName+"'.");
 						}
 			
 					}
+					if(projectIds.length()>0) {
+						//updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
+					}
 					this.sendEmailToCoordinators(coordinator, clientName);
 				}
 				
 				counter=0;
+				projectIds = "";
 				for(StudioPlusClientCoordinatorDto coordinator : removecoordinatorList) {
 					for(ProjectDto project : projectList) {
 						counter+=1;
@@ -239,13 +252,20 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 								throw new Exception("Error while removing coordinators from the folders for client "+clientName);
 							}else {
 								clientService.updateStudioPlusUserPermision(fileDataVO,coordinator,updateUser,StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
+								projectIds = projectIds+project.getProjectId()+",";
 							}
 						}catch (Exception e) {
+							if(projectIds.length()>0) {
+								//updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
+							}
 							logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
 							this.sendErrorEmail("Error removing coordinators from Studio+ folder", message.toString());
 							throw new Exception("Error while removing coordinator - '"+coordinator.getEmail()+"', from folders of the client - '"+clientName+"'.");
 						}
 						
+					}
+					if(projectIds.length()>0) {
+						//updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
 					}
 					this.sendEmailToCoordinators(coordinator, clientName);
 				}
@@ -308,5 +328,18 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 		msg.append("Hi,\n\n" ).append(message);
 		msg.append("\n\nThanks\nCapsPay Team");
 		emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
+	}
+	
+	public Integer updateCoordinatorsOnProject(Integer clientId, Integer Status) throws Exception {
+		
+		Integer updateCount;
+		try {
+			//projectDao.updateCoordinatorsOnProject(clientId, Status);
+			updateCount = projectDao.getUpdateCount(clientId);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+		return updateCount;
 	}
 }
