@@ -57,4 +57,9 @@ public interface BatchDao {
 	Integer getClientActiveStatus(Integer projectId, Integer clientId);
 
 	Integer validateBatch(Long batchId);
+	
+	List<String> getFilesForBatch(Long batchId);
+	
+	void updateFileRefId(String fileName, String fileRefId, Long batchId);
+
 }
