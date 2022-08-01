@@ -440,7 +440,7 @@ AS
                             ORDER     BY
                              CONCAT(',', mstr.ssn)
                             FOR XML PATH('')), 1, 1, '') AS ssn
-							 UNION SELECT STUFF((SELECT  DISTINCT  CONCAT(',', mstr.ssn)
+							 UNION SELECT STUFF((SELECT    CONCAT(',', mstr.ssn)
                             FROM      #tmp_sick_data tmp 
                             LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sickData ON sickData.eor_employee_id = tmp.eor_employee_id
                                                                                            --AND sickData.work_state = tmp.work_state
