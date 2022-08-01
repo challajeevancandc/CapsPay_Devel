@@ -287,4 +287,12 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("projectId", projectId);
 		return sessionTemplate.selectList("projectSqlMap.getStudioPlusProjectUserPermisionList", param);
 	}
+	
+	public void updateCoordinatorsOnProject(Integer clientId, int status) {
+		logger.info("projectDaoImpl -> updateStudioPlusOrgStatusForClient");
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("clientId", clientId);
+		param.put("status", status);
+		sessionTemplate.update("projectSqlMap.updateStudioPlusOrgStatusForClient",param);
+	}
 }
