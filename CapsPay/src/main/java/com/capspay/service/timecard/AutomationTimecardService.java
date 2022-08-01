@@ -1,7 +1,6 @@
 package com.capspay.service.timecard;
 
 import com.capspay.dto.timecard.AutomationInput;
-import com.capspay.dto.timecard.BatchFileUploadDto;
 
 public interface AutomationTimecardService {
 
@@ -12,6 +11,4 @@ public interface AutomationTimecardService {
 	public void sendToQueue(AutomationInput input, String id);
 	
 	public void saveProjectEmployee(Long payrollInputId, Integer UserId) throws Exception;
-	
-	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception;
 }

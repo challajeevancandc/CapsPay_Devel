@@ -300,26 +300,10 @@ public class BatchDaoImpl implements BatchDao {
 		return sessionTemplate.selectOne("batchSqlMap.getClientActiveStatus", params);
 	}
 
-
 	@Override
 	public Integer validateBatch(Long batchId)
 	{
 		logger.info("BatchDaoImpl -> validateBatch");
 		return sessionTemplate.selectOne("batchSqlMap.getBatchCount", batchId);
-	}
-	
-	
-	@Override
-	public List<String> getFilesForBatch(Long batchId){
-		return sessionTemplate.selectList("batchSqlMap.getFilesForBatch", batchId);
-	}
-	
-	@Override
-	public void updateFileRefId(String fileName, String fileRefId, Long batchId) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("fileName", fileName);
-		params.put("fileRefId", fileRefId);
-		params.put("batchId", batchId);
-		sessionTemplate.update("batchSqlMap.updateFileRefId", params);	
 	}
 }
