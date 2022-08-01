@@ -158,5 +158,17 @@
 	SELECT COUNT(*) FROM CapsPay.Pa_Batch 
 	WHERE Batch_Id=#{Batch_Id}
 	</select>
+	
+	<select id="getFilesForBatch" parameterType="java.lang.Long" resultType="java.lang.String">
+		SELECT File_Name FROM CapsPay.File_Input 
+		WHERE Batch_Id=#{batchId} AND File_Reference_Id IS NULL
+		AND Is_Reviewed=0
+    </select>
+    
+	<update id="updateFileRefId" parameterType="java.util.Map">
+		UPDATE CapsPay.File_Input SET
+		File_Reference_Id=#{fileRefId}
+		WHERE Batch_Id=#{batchId} AND File_Name=#{fileName}
+	</update>
 </mapper>
 

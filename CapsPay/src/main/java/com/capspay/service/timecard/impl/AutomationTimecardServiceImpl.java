@@ -2,6 +2,7 @@ package com.capspay.service.timecard.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
+import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -17,24 +18,38 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.AutomationProjectEmployeeDto;
+import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.model.projects.PayrollInput;
+import com.capspay.model.projects.ProjectEmployee;
+import com.capspay.model.setup.Contract;
+import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.client.ClientService;
+import com.capspay.service.eor.PreInvoicePacketService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
+import com.capspay.upload.studioplus.StudioPlusOrganizationService;
+import com.capspay.upload.studioplus.StudioPlusUserService;
+import com.capspay.upload.studioplus.vo.CreateOrgResponse;
+import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
-import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.capspay.utils.FileUploadDestinationEnum;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service(value = "automationTimecardService")
@@ -78,6 +93,21 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	
 	@Autowired
 	TimecardService timecardService;
+	
+	@Autowired
+	StudioPlusOrganizationService studioPlusOrganizationService;
+	
+	@Autowired
+	StudioPlusUserService studioPlusUserService;
+	
+	@Autowired
+	ProjectDao projectDao;
+	
+	@Autowired
+	ClientService clientService;
+	
+	@Autowired
+	PreInvoicePacketService PreInvoicePacketService;
 	
 	public AutomationTimecardServiceImpl() {}
 	
@@ -197,4 +227,206 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	}
 	
 	
+	@Override
+	public void saveProjectEmployee(Long payrollInputId, Integer UserId) throws Exception {
+		
+		String jsonStr = crewTimecardDao.getPayrollInput(payrollInputId);
+		JSONObject payrollInput = new JSONObject(jsonStr);
+		JSONObject packageHeader = payrollInput.getJSONObject("PackageHeader");
+		JSONObject timecards = payrollInput.getJSONObject("Timecards"); 
+		JSONObject employee = timecards.getJSONObject("Employee");
+		JSONArray timecardDetails = timecards.getJSONArray("TimecardDetails");
+		AutomationProjectEmployeeDto ProjEmpDto = new AutomationProjectEmployeeDto();
+		
+		ProjEmpDto.setSsn(employee.getString("Code"));
+		ProjEmpDto.getSsn().replaceAll("-", "").replaceAll("\\s", "");
+		String [] name = employee.getString("Name").split(" ");
+		ProjEmpDto.setLastName(name[name.length-1].trim());
+		List<String> names = Arrays.asList(name);
+		names.remove(names.size()-1);
+		//names.stream().forEach(str -> ProjEmpDto.setFirstName(ProjEmpDto.getFirstName()+str.trim()));
+		
+		String [] projectArr = packageHeader.getString("Project").split("|");
+		ProjEmpDto.setClientId(Integer.parseInt(projectArr[1].trim()));
+		ProjEmpDto.setProjectId(Integer.parseInt(projectArr[2].trim()));
+		ProjEmpDto.setUnion(timecards.getString("Union").trim());
+		ProjEmpDto.setOccCode(timecards.getJSONObject("Occupation").getString("Code").trim());
+		
+		ProjEmpDto.setZip(timecardDetails.getJSONObject(0).getString("Location"));
+		//Check for proj emp.
+		
+		ProjEmpDto = crewTimecardDao.getAutomationProjectEmpDetails(ProjEmpDto);
+		
+		Contract contract = new Contract();
+		CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", ProjEmpDto.getProjectId());
+		params.put("clientId", ProjEmpDto.getClientId());
+		params.put("locationId", ProjEmpDto.getLocationId());
+		params.put("unionLocalId", crewTimecardDto.getUnionLocalId());
+		params.put("scheduleOccCode", ProjEmpDto.getOccCode());
+		params.put("contractType", crewTimecardDto.getContractType());
+		//params.put("hireLocationId", crewTimecardDto.getHireLocationId());
+		params.put("unionId", ProjEmpDto.getContractUnionId());
+		
+		
+		List<Integer> contractIds = null;
+		if (crewTimecardDto.getHireLocationId() != null && crewTimecardDto.getHireLocationId() != 0) {
+			contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);
+		} else {
+			contractIds = htgCalculationDao.getUniqueContractId(params);
+		}
+		
+		if (contractIds == null || contractIds.isEmpty()) {
+			// No Contract Found
+			//tch.setIsSucces(0);
+			//tch.getMessageList().add(new MessageDto(0, "Error - No Active Contract Found, check the Work / Hire Location / Union Id / Job combination or contact System Support - Compute cancelled."));
+		} else if (contractIds.size() > 1) {
+			//	More than one contract found; check for hire location
+			crewTimecardDto.setIsRequiredHireLocation(1);
+			params.put("hireLocationId", crewTimecardDto.getHireLocationId());
+			contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);
+			
+			if (contractIds == null || contractIds.isEmpty()) {
+				// No Contract Found with hire location
+				//tch.getMessageList().add(new MessageDto(0, "Error - More than 1 Contract found for selected Union/Job, contact System Support - Compute cancelled."));
+				
+			} else if (contractIds.size() > 1) {
+				// More than one contract found for same hire location
+				//contract = getEntityById(Contract.class, contractIds.get(0));
+			}
+		}
+		
+		ProjEmpDto.setContractId(contractIds.get(0));
+		
+		if(ProjEmpDto.getClientEmpId()!=null && ProjEmpDto.getClientEmpId()>0) {
+			
+			if(ProjEmpDto.getProjectEmpId()!=null && ProjEmpDto.getProjectEmpId()>0) {
+				
+				ProjectEmployee projectEmployee = new ProjectEmployee();
+				projectEmployee.setIsActive(1);
+				projectEmployee.setClientEmployeeId(ProjEmpDto.getClientEmpId());
+				projectEmployee.setProjectId(ProjEmpDto.getProjectId());
+				projectEmployee.setContractId(ProjEmpDto.getContractId());
+				projectEmployee.setContractUnionId(ProjEmpDto.getContractUnionId());
+				projectEmployee.setContractUnionScheduleId(ProjEmpDto.getContractUnionScheduleId());
+				projectEmployee.setSource(ApplicationConstants.AUTOMATION);
+				projectEmployee.setUpdateDatetime(new Date());
+				projectEmployee.setDeleted(0);
+				projectEmployee.setUpdateDatetime(new Date());
+				if (ProjEmpDto.getHireLocationId() == null || ProjEmpDto.getHireLocationId() == 0) {
+					projectEmployee.setHireLocationId(null);
+				}
+				if (projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0) {
+					projectEmployee.setDepartmentId(null);
+				}
+				
+				projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
+				
+				ProjectEmployeeOccupationDto detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
+				BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, crewTimecardDto);
+				detailProjectEmployeeOccupationDto.setEffectiveDate(crewTimecardDto.getStartOfWeek());
+				detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
+				detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
+				detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
+				//detailProjectEmployeeOccupationDto = timecardIoService.saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
+				
+			}else {
+				ProjectEmployeeOccupationDto detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
+				ProjectEmployeeOccupationDto projectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
+				//projectEmployeeOccupationDto = timecardDao.getOccupationDetail(projectEmployeeForTimecardDto.getProjectEmployeeId(), crewTimecardDto.getContractUnionScheduleOccupationId());
+				
+				BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, crewTimecardDto);
+				detailProjectEmployeeOccupationDto.setEffectiveDate(crewTimecardDto.getStartOfWeek());
+				detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
+				detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
+				detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
+				
+				// Update prod fee details
+				if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
+					detailProjectEmployeeOccupationDto.setProductionFee(projectEmployeeOccupationDto.getProductionFee());
+					detailProjectEmployeeOccupationDto.setProductionFeeCap(projectEmployeeOccupationDto.getProductionFeeCap());
+					detailProjectEmployeeOccupationDto.setProductionFeeUnits(projectEmployeeOccupationDto.getProductionFeeUnits());
+				}
+				
+				//detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
+			}
+			
+		}else {
+			//Implementation when clientEmpId not available
+		}
+		
+	}
+	
+	@Override
+	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception{
+		
+		List<String> filesToUpload = batchDao.getFilesForBatch(batchFileUploadDto.getBatchId());
+		FileDataVO fileDetailsVo = new FileDataVO();
+		fileDetailsVo.setProjectId(batchFileUploadDto.getProjectId());
+		fileDetailsVo.setProjectName(batchFileUploadDto.getProjectName());
+		fileDetailsVo.setClientId(batchFileUploadDto.getClientId());
+		fileDetailsVo.setClientName(batchFileUploadDto.getClientName());
+		//fileDetailsVo.setType(preInvoiceAuditDto.getType());
+		fileDetailsVo.setStudioPlusRequest(true);
+		fileDetailsVo.setStudioPlusUserRequest(true);
+		String errorMsg="";
+		
+		try {
+			for(String fileName : filesToUpload){
+				fileDetailsVo.setFileName(fileName);
+				
+				if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
+					if(batchFileUploadDto.getIsStudioPlusClientFolderCreated() != null && batchFileUploadDto.getIsStudioPlusClientFolderCreated() > 0) {
+						logger.debug(batchFileUploadDto.getClientId()+" - > Client onboarded");
+						//Create Org structure on Studio+
+						if(batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == null || batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == 0) {
+							logger.debug("org creation "+batchFileUploadDto.getClientId()+"|"+batchFileUploadDto.getProjectId());
+							CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
+							if(createOrgResponse.getErrors() == null) {
+								projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
+								logger.debug("Folder creation done");
+								List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(fileDetailsVo.getClientId());
+								for(StudioPlusClientCoordinatorDto coordinator : coordinatorList ) {
+									studioPlusUserService.addUserToOrgProcess(fileDetailsVo, coordinator);
+								}
+							}else {
+								errorMsg = errorMsg+"Error contacting Studio+ for batch ID "+ batchFileUploadDto.getBatchId();
+								logger.error(errorMsg);
+								for(int i=0;i<createOrgResponse.getErrors().length;i++) {
+									logger.error(createOrgResponse.getErrors()[i].getMessage());
+								}
+								throw new Exception(errorMsg);
+							}
+						}
+						
+						fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); 
+						
+						File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
+						if (!resultFile.exists()) {
+							FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
+							System.out.println(response.toString());
+							logger.info("file uoload status - "+response.getStatus());
+							if("ok".equalsIgnoreCase(response.getStatus())) {
+								batchDao.updateFileRefId(fileName, response.getFileReferenceId(), batchFileUploadDto.getBatchId());
+							}
+						}
+							
+					}else {
+							errorMsg = errorMsg.isEmpty() ? errorMsg+"Client not onboarded on studio Plus. Files upload did not initiate for batch ID "+ batchFileUploadDto.getBatchId(): errorMsg;
+							logger.error(errorMsg);
+							throw new Exception(errorMsg);
+						}
+				}else {
+						logger.debug("Studio Plus Properties are not configured");
+					}
+			
+			}
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			errorMsg = errorMsg.isEmpty() ? "Error Processing file upload for batch id " + batchFileUploadDto.getBatchId() +"\n" : errorMsg;
+			throw new Exception(errorMsg);
+		}		
+	}
+>>>>>>> 7bed68657b (#13968 -  Uploading new file to Studio+)
 }

@@ -1,0 +1,69 @@
+package com.capspay.dto.timecard;
+
+import java.util.List;
+
+public class BatchFileUploadDto {
+	
+	private Long batchId;
+	private Integer clientId;
+	private Integer projectId;
+	private String clientName;
+	private String projectName;
+	private Integer isStudioPlusClientFolderCreated;
+	private Integer isStudioPlusProjectFolderCreated;
+	
+	private List<String> fileList;
+	
+	
+	public Long getBatchId() {
+		return batchId;
+	}
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}
+	public Integer getClientId() {
+		return clientId;
+	}
+	public void setClientId(Integer clinetId) {
+		this.clientId = clinetId;
+	}
+	public Integer getProjectId() {
+		return projectId;
+	}
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
+	}
+	public String getClientName() {
+		return clientName;
+	}
+	public void setClientName(String clientName) {
+		this.clientName = clientName;
+	}
+	public String getProjectName() {
+		return projectName;
+	}
+	public void setProjectName(String projectName) {
+		this.projectName = projectName;
+	}
+	public List<String> getFileList() {
+		return fileList;
+	}
+	public void setFileList(List<String> fileList) {
+		this.fileList = fileList;
+	}
+	public Integer getIsStudioPlusClientFolderCreated() {
+		return isStudioPlusClientFolderCreated;
+	}
+	public void setIsStudioPlusClientFolderCreated(Integer isStudioPlusClientFolderCreated) {
+		this.isStudioPlusClientFolderCreated = isStudioPlusClientFolderCreated;
+	}
+	public Integer getIsStudioPlusProjectFolderCreated() {
+		return isStudioPlusProjectFolderCreated;
+	}
+	public void setIsStudioPlusProjectFolderCreated(Integer isStudioPlusProjectFolderCreated) {
+		this.isStudioPlusProjectFolderCreated = isStudioPlusProjectFolderCreated;
+	}
+	
+	
+
+}
