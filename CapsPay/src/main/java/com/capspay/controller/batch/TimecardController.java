@@ -39,14 +39,12 @@ import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
-import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.reports.SubmitReportService;
-import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
@@ -92,9 +90,6 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	HtgService htgService;
-	
-	@Autowired
-	AutomationTimecardService automationTimecardService;
 	
 	@Autowired
 	Environment environment;
@@ -694,10 +689,5 @@ public class TimecardController extends ErrorHandlingController {
 	  }
 		return resp;
 	}
-	
-	@RequestMapping(value = "/timecardController/uploadBatchFilesToStudioPlus", method = RequestMethod.POST, headers = "Accept=application/json")
-	@ResponseBody
-	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception {
-		automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
-	}
+
 }
