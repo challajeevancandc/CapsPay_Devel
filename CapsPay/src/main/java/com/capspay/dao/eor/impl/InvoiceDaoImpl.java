@@ -33,6 +33,8 @@ import com.capspay.utils.ApplicationConstants;
 public class InvoiceDaoImpl implements InvoiceDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@Autowired
 	private SqlSessionTemplate rptSessionTemplate;
 
 	@PersistenceContext
@@ -80,7 +82,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
 		parameters.put("isFMSRequest", isFMSRequest);
-		List<PreInvoiceAuditDto> invoiceList = sessionTemplate.selectList("invoiceSqlMap.getInvoiceList", parameters);
+		List<PreInvoiceAuditDto> invoiceList = rptSessionTemplate.selectList("invoiceSqlMap.getInvoiceList", parameters);
 		return invoiceList;
 	}
 
@@ -110,7 +112,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		int result = 1;
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("checkInvoiceGrpLocked", checkInvoiceGrpLocked);
-		String isLocked = sessionTemplate.selectOne("invoiceSqlMap.checkInvoiceGroupLocked", parameters);
+		String isLocked = rptSessionTemplate.selectOne("invoiceSqlMap.checkInvoiceGroupLocked", parameters);
 		if (isLocked == null) {
 			result = 0;
 		}
@@ -146,13 +148,13 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	@Override
 	public InvoiceGroupDto getInvoiceGroupById(Long invoiceGroupId) {
 		logger.info("InvoiceDaoImpl -> getInvoiceGroupById");
-		return sessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupById", invoiceGroupId);
+		return rptSessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupById", invoiceGroupId);
 	}
 
 	@Override
 	public Integer getReportGroupByProjectId(Integer projectId) {
 		logger.info("InvoiceDaoImpl -> getInvoiceGroupById" + " Project Id " + projectId);
-		return sessionTemplate.selectOne("invoiceSqlMap.getReportGroupByProjectId", projectId);
+		return rptSessionTemplate.selectOne("invoiceSqlMap.getReportGroupByProjectId", projectId);
 	}
 
 	@Override
@@ -260,7 +262,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		String result;
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroups", invoiceGroups);
-		result = sessionTemplate.selectOne("invoiceSqlMap.checkACHDebitToConfirmOrNot", params);
+		result = rptSessionTemplate.selectOne("invoiceSqlMap.checkACHDebitToConfirmOrNot", params);
 		return result;
 	}
 	
@@ -270,7 +272,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		List<String> result;
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroups", invoiceGroups);
-		result = sessionTemplate.selectList("invoiceSqlMap.getInvoiceGroupData", params);
+		result = rptSessionTemplate.selectList("invoiceSqlMap.getInvoiceGroupData", params);
 		return result;
 	}
 
@@ -288,7 +290,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroups", invoiceGroups);
-		result = sessionTemplate.selectList("invoiceSqlMap.getInvoiceDataByInvoiceNumber", params);
+		result = rptSessionTemplate.selectList("invoiceSqlMap.getInvoiceDataByInvoiceNumber", params);
 		return result;
 
 	}
@@ -323,14 +325,14 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		List<ClientCoordinatorEmailDto> result = new ArrayList<ClientCoordinatorEmailDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
-		result = sessionTemplate.selectList("invoiceSqlMap.getClientCoOrdinatorEmailsByInvoiceGroupId", params);
+		result = rptSessionTemplate.selectList("invoiceSqlMap.getClientCoOrdinatorEmailsByInvoiceGroupId", params);
 		return result;
 	}
 	
 	@Override
 	public Long getInvoiceGroupIdByInvoiceNum(Long invoiceNumber) {
 		logger.info("InvoiceDaoImpl -> getInvoiceGroupIdByInvoiceNum" + " Invoice Number " + invoiceNumber);
-		return sessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupIdByInvoiceNum", invoiceNumber);
+		return rptSessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupIdByInvoiceNum", invoiceNumber);
 	}
 
 	@Override

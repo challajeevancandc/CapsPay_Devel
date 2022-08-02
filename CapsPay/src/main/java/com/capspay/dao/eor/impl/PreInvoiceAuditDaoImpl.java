@@ -38,6 +38,9 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 	
+	@Autowired
+	private SqlSessionTemplate rptSessionTemplate;
+	
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) {
 		
@@ -70,7 +73,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
 		
-		List<PreInvoiceAuditDto> preInvoiceList = sessionTemplate.selectList("preInvoiceAuditSqlMap.getPreInvoiceAuditList", parameters);
+		List<PreInvoiceAuditDto> preInvoiceList =rptSessionTemplate.selectList("preInvoiceAuditSqlMap.getPreInvoiceAuditList", parameters);
 		return preInvoiceList;
 	}
 	
@@ -93,7 +96,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("updateUser", updateUser);
 		parameters.put("invoiceGroupId", invoiceGroupId);
 		parameters.put("procedureReturnCode", procedureReturnCode1);
-		sessionTemplate.selectOne("preInvoiceAuditSqlMap.unConsolidateInvoiceGroup", parameters);
+		rptSessionTemplate.selectOne("preInvoiceAuditSqlMap.unConsolidateInvoiceGroup", parameters);
 		return Integer.parseInt(parameters.get("procedureReturnCode").toString());
 	}
 	
@@ -112,13 +115,13 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	@Override
 	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) {
 		logger.info("PreInvoiceAuditDaoImpl -> getMessagesOrWarnings");
-		return sessionTemplate.selectList("preInvoiceAuditSqlMap.getMessagesOrWarnings", invoiceGroupId);
+		return rptSessionTemplate.selectList("preInvoiceAuditSqlMap.getMessagesOrWarnings", invoiceGroupId);
 	}
 	
 	@Override
 	public List<NoteDto> getInvoiceNotes(Long invoiceGroupId) {
 		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceNotes");
-		return sessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceNotes", invoiceGroupId);
+		return rptSessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceNotes", invoiceGroupId);
 	}
 	
 	@Override
@@ -145,12 +148,12 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	
 	@Override
 	public String getCapsInvoiceSequenceNumber() {
-		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.getCapsInvoiceSequenceNumber");
+		return rptSessionTemplate.selectOne("preInvoiceAuditSqlMap.getCapsInvoiceSequenceNumber");
 	}
 
 	@Override
 	public String getPaiInvoiceSequenceNumber() {
-		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.getPaiInvoiceSequenceNumber");
+		return rptSessionTemplate.selectOne("preInvoiceAuditSqlMap.getPaiInvoiceSequenceNumber");
 	}
 	
 	@Override
@@ -163,7 +166,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			params.put("isFinalized", isFinalized);
 			params.put("returnCode", null);
 			
-			sessionTemplate.selectOne("preInvoiceAuditSqlMap.runPreGtnByInvoiceGroupId", params);
+			rptSessionTemplate.selectOne("preInvoiceAuditSqlMap.runPreGtnByInvoiceGroupId", params);
 			
 			returnCode = Integer.parseInt(params.get("returnCode").toString());
 		} catch (Exception e) {
