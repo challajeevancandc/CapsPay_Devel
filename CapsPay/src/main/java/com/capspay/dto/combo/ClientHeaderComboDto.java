@@ -75,6 +75,7 @@ public class ClientHeaderComboDto implements Serializable {
 	private Integer isAllowSpecialCharacterTKValues;
 	private Integer clientOrgId;
 	private Integer parentClientOrgId;
+	private Integer isOnboardedToStudioPlus;
 	
 	
 	public Integer getIsAllowSpecialCharacterTKValues() {
@@ -620,6 +621,13 @@ public class ClientHeaderComboDto implements Serializable {
 	public void setParentClientOrgId(Integer parentClientOrgId) {
 		this.parentClientOrgId = parentClientOrgId;
 	}
-	
+
+	public Integer getIsOnboardedToStudioPlus() {
+		return isOnboardedToStudioPlus;
+	}
+
+	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
+		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
+	}
 	
 }
