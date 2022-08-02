@@ -81,6 +81,16 @@
         <property name="durability" value="true" />
     </bean>
     
+    <bean name="ReviewFilesUploadJobDetails"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
+        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleReviewFilesUpload" />
+        <property name="jobDataMap">
+            <map>
+                <entry key="reviewFilesUploadService" value-ref="reviewFilesUploadService" />
+            </map>
+        </property>
+        <property name="durability" value="true" />
+    </bean>
+    
      <!-- Schedule Job For sending Invoice Packet email -->
     <bean name="AutoSendInvoicePacketEmail"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
         <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleAutoSendInvoicePacketEmail" />
@@ -169,6 +179,12 @@
         <property name="cronExpression" value="0 0/15 * 1/1 * ? *" />
     </bean>
     
+     <!-- Runs every 5 minutes -->
+     <bean id="cronTriggerReviewFilesUpload"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="ReviewFilesUploadJobDetails" />
+        <property name="cronExpression" value="0 0/5 * 1/1 * ? *" />
+    </bean>
+    
     
     <!-- Scheduler factory bean to glue together jobDetails and triggers to Configure Quartz Scheduler -->
     <bean  class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
@@ -182,6 +198,7 @@
                  <ref bean="AutoChecksPrintJobDetails"/>  
                  <ref bean="AutoTimeCardCreationJobDetails"/>
                  <ref bean="AutoSendInvoicePacketEmail"/>
+                 <ref bean="ReviewFilesUploadJobDetails"/>
             </list>
         </property>
  
@@ -199,7 +216,7 @@
                 <ref bean="cronTriggerAutoChecksPrint" />
                 <ref bean="cronTriggerAutoTcCreation" />
                 <ref bean="cronTriggerAutoSendInvoiceEmail"/>
-
+				<ref bean="cronTriggerReviewFilesUpload"/>
             </list>
         </property>
         <property name="quartzProperties">

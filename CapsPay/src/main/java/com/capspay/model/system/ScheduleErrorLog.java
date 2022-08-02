@@ -32,7 +32,9 @@ public class ScheduleErrorLog implements Serializable {
 	
 	//Auto Send Invoice Reports Mail
 	public static final String AUTO_SEND_INVOICE_REPORTS_MAIL_JOB = "Auto_Send_Invoice_Report_Mail";
-
+	
+	//Review Files Upload
+	public static final String REVIEW_FILES_UPLOAD_JOB = "Review_Files_Upload";
 	/**
 	 * 
 	 */
