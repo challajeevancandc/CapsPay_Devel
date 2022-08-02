@@ -118,8 +118,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 					xtype : 'button',
 					text : 'Upload Timecard',
 					iconCls: 'x-fa fa-upload',
-					reference : 'uploadBtn',
-					handler : 'onUploadBtnClick'
+					reference : 'uploadTimecardBtn',
+					handler : 'onUploadTimecardBtnClick'
 				}]
 			}, {
 				fieldLabel : 'Payroll Source',

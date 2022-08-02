@@ -2424,6 +2424,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('btnAutomation').hide();
 						me.lookupReference('btnPayrollBatch').hide();
 					}
+					var studioPlusFlag = Ext.ComponentQuery.query('#headerClientComboItemId')[0].store.data.items[0].data.isOnboardedToStudioPlus;
+					var uploadBtn = me.lookupReference('uploadTimecardBtn');
+					if(studioPlusFlag == 1 && payrollSource != 10){
+						uploadBtn.show();
+					}else{
+						uploadBtn.hide();
+					}
 					var batchStatus = timecardDetail.batchStatus;
 					me.batchStatus = timecardDetail.batchStatus;
 					me.processStatus = timecardDetail.processStatus;
@@ -3731,7 +3738,7 @@ sendAjaxRequestforAutomationIngestionReport : function(serviceUrl, paramsObject)
 		});
 	},
 	
-	onUploadBtnClick: function(btn){
+	onUploadTimecardBtnClick: function(btn){
 		var me = this;
 		var uploadSearchWindow = Ext.create('CapsPay.view.common.uploadsearch.UploadSearch');
 	}

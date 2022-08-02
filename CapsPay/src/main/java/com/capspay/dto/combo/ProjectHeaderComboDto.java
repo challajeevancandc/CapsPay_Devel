@@ -101,6 +101,7 @@ public class ProjectHeaderComboDto implements Serializable {
 	private Integer isAllowSpecialCharacterTKValues;
 	private Integer extrasProjectTypeId;
 	private Integer isTaxIncentiveProject;
+	private Integer isOnboardedToStudioPlus;
 	
 	public String getDescription() {
 		return description;
@@ -852,5 +853,13 @@ public class ProjectHeaderComboDto implements Serializable {
 
 	public void setIsTaxIncentiveProject(Integer isTaxIncentiveProject) {
 		this.isTaxIncentiveProject = isTaxIncentiveProject;
+	}
+
+	public Integer getIsOnboardedToStudioPlus() {
+		return isOnboardedToStudioPlus;
+	}
+
+	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
+		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
 	}
 }

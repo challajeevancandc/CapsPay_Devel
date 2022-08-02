@@ -15,7 +15,9 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
+import org.apache.commons.lang.RandomStringUtils;
 import org.apache.commons.lang.StringUtils;
+import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -680,12 +682,13 @@ public class TimecardController extends ErrorHandlingController {
 	public @ResponseBody 
 	Object uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
 		logger.info("timecardController -> uploadReviewTimecardFile");
-		
-		Object resp = "{'success': true, 'msg': 'Successfully Uploaded'}";
+		JSONObject jsonVo = new JSONObject();
 		String fileName=file.getOriginalFilename();
 		String newFileName = null;
+		String rndchars = RandomStringUtils.randomAlphanumeric(8);
 		if(fileName.indexOf(".")>0){
 			newFileName = fileName.substring(0, fileName.lastIndexOf("."));
+			newFileName+="_"+batchId+"_"+rndchars;
 		}	
 		try { 
 			timecardService.uploadReviewTimecardFile(newFileName,batchId, createdBy);
@@ -693,11 +696,14 @@ public class TimecardController extends ErrorHandlingController {
 			resultFile.createNewFile();
 			FileOutputStream fos = new FileOutputStream(resultFile);
 			fos.write(file.getBytes());
-			fos.close();			  
+			fos.close();
+			jsonVo.put("status", "Success" );
+			jsonVo.put("msg", "Files uploaded successfully for BatchId" + batchId);
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			resp="{'success': false, 'msg':e.getMessage()}";
+			jsonVo.put("status", "Error Uploading File for "+ batchId);
+			jsonVo.put("msg", e.getMessage());
+			throw new Exception("Error while uploading file for "+batchId+"\n"+e.getMessage());
 	  }
-		return resp;
+		return jsonVo;
 	}
 }
