@@ -1,8 +1,11 @@
 package com.capspay.quartz.schedule;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
+import java.util.ResourceBundle;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +18,9 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.service.timecard.AutomationTimecardService;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.BatchStatus;
+import com.capspay.utils.EmailService;
 
 @Component("reviewFilesUploadService")
 public class ReviewFilesUploadService {
@@ -31,34 +37,63 @@ public class ReviewFilesUploadService {
 	@Autowired
 	BatchDao batchDao;
 	
+	@Autowired
+	EmailService emailService;
+	
 	private static final Logger logger = LoggerFactory.getLogger(ReviewFilesUploadService.class);
 	
 	public void uploadFiles() {
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
-		int isCheckIntervalEnabled = 1;
+		int isFileUploadIntervalEnabled = 0;
 		String scheduleStatus = environment.getProperty("REVIEW_FILES_UPLOAD");
 		String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 
 		logger.debug("Entry into Review file upload process  scheduleStatus : " + scheduleStatus);
 		if(scheduleStatus != null && scheduleStatus.equals("true")) {
 			String scheduleJob = ScheduleErrorLog.REVIEW_FILES_UPLOAD_JOB;
-			//isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
-			if (isCheckIntervalEnabled == 0) {
+			isFileUploadIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
+			if (isFileUploadIntervalEnabled == 0) {
 				logger.debug("Review file upload Job Schedule is not enabled for the Interval : " + interval);
 			}
 		}
 		
-		if(isCheckIntervalEnabled==1) {
-			try {
-				List<BatchFileUploadDto> uploadBatchLst = batchDao.getFileUploadBatchDetails();
-				for (BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
+		if(isFileUploadIntervalEnabled==1) {
+			String subject="";
+			List<BatchFileUploadDto> uploadBatchLst = batchDao.getFileUploadBatchDetails();
+			StringBuilder msg = new StringBuilder();
+			
+			for (BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
+				try {
 					automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
-					System.out.println("inside trigger service");
-				}
-			}catch (Exception e) {
-				// TODO: handle exception
-			}
-		}	
+					Boolean response= true; //ipcp call
+					if(response) {
+						batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.SubmittedING.toString(), Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim()));
+					}else {
+						batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErroING.toString(), Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim()));
+					}
+				}catch (Exception e) {
+					subject = "File upload filed for batch - "+batchFileUploadDto.getBatchId();
+		        	msg.append("Hi,\n\nReview files failed to upload on Studio+ for reason mentioned below.").append("\n" );
+		        	msg.append(e.getMessage());
+		        	msg.append("\n\nThanks\nCapsPay Team");
+		        	sendErrorEmail(subject, msg.toString());
+				}	
+			}			
+		}		
+	}
+	
+	
+	void sendErrorEmail(String subject, String message) {
+		String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
+		String ccAddresses = EMPTY_STRING;
+		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		String serverEnvironment = resource.getString("serverEnvironment");
+		String environmentName = "";
+		if (!"PROD".equals(serverEnvironment)) {
+			environmentName = " in "+serverEnvironment;
+		}
+		subject = subject+environmentName;
+		emailService.sendEmail(toAddresses, ccAddresses, subject, message);	
 	}
 
 }
