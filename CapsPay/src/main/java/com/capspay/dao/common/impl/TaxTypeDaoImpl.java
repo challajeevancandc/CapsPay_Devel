@@ -44,30 +44,17 @@ public class TaxTypeDaoImpl implements TaxTypeDao {
 			String state, Integer isState, Integer isLocal,
 			Integer excludeBilling, Integer excludeEor) {
 		logger.info("TaxTypeDaoImpl -> getTaxTypeSearchList");
-		String column = "t1."+paramType;
-		StringBuffer buf = new StringBuffer(" AND ").append(column).append(" LIKE '").append(paramValue).append("%' ");
-		if (isFederal == 1) {
-			buf.append(" AND t1.is_fed = 1 ");
-		}
-		if (isEmployer == 1) {
-			buf.append(" AND t1.is_employer = 1 ");
-		}
-		if (excludeBilling == 1) {
-			buf.append(" AND t1.exclude_billing = 1 ");
-		}
-		if (excludeEor == 1) {
-			buf.append(" AND t1.exclude_eor = 1 ");
-		}
-		if(isState == 1) {
-			buf.append(" AND t1.is_state = 1 AND state = '").append(state).append("' ");
-		}
-
-		if(isLocal == 1) {
-			buf.append(" AND t1.is_local = 1 AND state = '").append(state).append("' ");
-		}
+		
 		Map<String,String> params = new HashMap<String,String>();
-		params.put("column",column);
-		params.put("whereClause",buf.toString());
+		params.put("paramType",paramType);
+		params.put("paramValue",paramValue);
+		params.put("isFederal",isFederal+"");
+		params.put("isEmployer", isEmployer+"");
+		params.put("state", state);
+		params.put("isState", isState+"");
+		params.put("isLocal", isLocal+"");
+		params.put("excludeBilling", excludeBilling+"");
+		params.put("excludeEor",excludeEor+"");
 		return sessionTemplate.selectList("taxTypeSqlMap.getTaxTypeSearchList", params);
 	}
 	

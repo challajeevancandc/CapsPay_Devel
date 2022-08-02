@@ -39,36 +39,8 @@
     </select>
     
     <select id="getTaxTypeSearchList" parameterType="java.util.Map" resultType="com.capspay.dto.common.TaxTypeDto">
-    	
-    	SELECT	t1.tax_type_id AS taxTypeId,
-    			t1.tax_type AS taxType,
-    			t1.description AS description,
-    			t1.Symmetry_Id AS symmetryId,
-    			t1.overhead_type AS overHeadType,
-    			t1.state AS state,
-    			t1.is_employer AS isEmployer,
-    			t1.is_fed AS isFederal,
-    			t1.is_state AS isState,
-				t1.is_local AS isLocal,
-				t1.is_symmetry AS isSymmetry,
-				t1.is_rate_available AS isRateAvailable,
-				t1.is_exclude_billing AS excludeBilling,
-				t1.is_exclude_eor AS excludeEor,
-				t1.sort_order AS sortOrder,
-				t1.rev_gl_acct AS revenueGlAccount,
-				t1.exp_gl_acct AS expenseGlAccount,
-				t1.lia_gl_acct AS liaGlAccount,
-				t1.is_deleted AS deleted,
-				t1.update_count AS updateCount,
-				t1.created_on AS createDatetime,
-				t1.updated_on AS updateDatetime,
-				t1.updated_by AS updateUser,
-				t2.user_id AS userId
-		FROM 	capspay.pr_tax_type t1
-				LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
-		WHERE 	t1.is_deleted = 0
-				${whereClause}
-		ORDER BY ${column}
-				OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY
+    	EXEC CapsPay.usp_get_tax_type_by_search #{paramType},#{paramValue},#{isFederal},#{isEmployer},#{state},#{isState},#{isLocal},
+             #{excludeBilling},#{excludeEor}
+
     </select>
 </mapper>
