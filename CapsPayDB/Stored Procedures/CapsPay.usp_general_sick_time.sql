@@ -471,7 +471,7 @@ BEGIN
         JOIN #tmprehiredgrossline rcg
             ON rcg.Client_Id = sp.Client_Id
                AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
-               AND rcg.Timecard_Gross_Id >= sp.Timecard_Gross_Id;
+               AND rcg.Timecard_Gross_Id > sp.Timecard_Gross_Id;
 
     UPDATE sp
     SET sp.Is_Expired = 1
@@ -479,7 +479,7 @@ BEGIN
         JOIN #tmprehiredgrossline rcg
             ON rcg.Client_Id = sp.Client_Id
                AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
-               AND rcg.Timecard_Gross_Id >= sp.Timecard_Gross_Id;
+               AND rcg.Timecard_Gross_Id > sp.Timecard_Gross_Id;
 
 
     UPDATE sp
