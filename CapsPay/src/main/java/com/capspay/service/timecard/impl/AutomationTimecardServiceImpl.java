@@ -8,7 +8,10 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.ResourceBundle;
-
+import org.apache.commons.beanutils.BeanUtils;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -360,8 +363,6 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	
 	@Override
 	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception{
-		
-		List<String> filesToUpload = batchDao.getFilesForBatch(batchFileUploadDto.getBatchId());
 		FileDataVO fileDetailsVo = new FileDataVO();
 		fileDetailsVo.setProjectId(batchFileUploadDto.getProjectId());
 		fileDetailsVo.setProjectName(batchFileUploadDto.getProjectName());
@@ -370,63 +371,72 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		//fileDetailsVo.setType(preInvoiceAuditDto.getType());
 		fileDetailsVo.setStudioPlusRequest(true);
 		fileDetailsVo.setStudioPlusUserRequest(true);
+		List<String> filesToUpload=null;
 		String errorMsg="";
+		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
+			filesToUpload = batchDao.getFilesForBatch(batchFileUploadDto.getBatchId());
+		}else {
+			logger.debug("Studio Plus Properties are not configured");
+			throw new Exception("Studio Plus Properties are not configured");
+		}
 		
-		try {
-			for(String fileName : filesToUpload){
-				fileDetailsVo.setFileName(fileName);
-				
-				if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
-					if(batchFileUploadDto.getIsStudioPlusClientFolderCreated() != null && batchFileUploadDto.getIsStudioPlusClientFolderCreated() > 0) {
-						logger.debug(batchFileUploadDto.getClientId()+" - > Client onboarded");
-						//Create Org structure on Studio+
-						if(batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == null || batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == 0) {
-							logger.debug("org creation "+batchFileUploadDto.getClientId()+"|"+batchFileUploadDto.getProjectId());
-							CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
-							if(createOrgResponse.getErrors() == null) {
-								projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
-								logger.debug("Folder creation done");
-								List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(fileDetailsVo.getClientId());
-								for(StudioPlusClientCoordinatorDto coordinator : coordinatorList ) {
-									studioPlusUserService.addUserToOrgProcess(fileDetailsVo, coordinator);
-								}
-							}else {
-								errorMsg = errorMsg+"Error contacting Studio+ for batch ID "+ batchFileUploadDto.getBatchId();
-								logger.error(errorMsg);
-								for(int i=0;i<createOrgResponse.getErrors().length;i++) {
-									logger.error(createOrgResponse.getErrors()[i].getMessage());
-								}
-								throw new Exception(errorMsg);
-							}
-						}
-						
-						fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); 
-						
-						File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
-						if (!resultFile.exists()) {
-							FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
-							System.out.println(response.toString());
-							logger.info("file uoload status - "+response.getStatus());
-							if("ok".equalsIgnoreCase(response.getStatus())) {
-								batchDao.updateFileRefId(fileName, response.getFileReferenceId(), batchFileUploadDto.getBatchId());
-							}
-						}
-							
-					}else {
-							errorMsg = errorMsg.isEmpty() ? errorMsg+"Client not onboarded on studio Plus. Files upload did not initiate for batch ID "+ batchFileUploadDto.getBatchId(): errorMsg;
-							logger.error(errorMsg);
-							throw new Exception(errorMsg);
-						}
-				}else {
-						logger.debug("Studio Plus Properties are not configured");
+		for(String fileName : filesToUpload){
+			fileDetailsVo.setFileName(fileName);
+			try {
+				if(batchFileUploadDto.getIsStudioPlusClientFolderCreated() != null && batchFileUploadDto.getIsStudioPlusClientFolderCreated() > 0) {
+					logger.debug(batchFileUploadDto.getClientId()+" - > Client onboarded");
+					if(batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == null || batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == 0) {
+						errorMsg = errorMsg.isEmpty() ? errorMsg+"Project not onboarded on studio Plus. Files upload did not initiate for batch ID "+ batchFileUploadDto.getBatchId(): errorMsg;
+						logger.error(errorMsg);
+						throw new Exception(errorMsg);
 					}
-			
+					
+					fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); 
+					File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
+					if (resultFile.exists()) {
+						fileDetailsVo = prepareUploadMetaData(fileDetailsVo, batchFileUploadDto);
+						FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
+						System.out.println(response.toString());
+						logger.info("file uoload status - "+response.getStatus());
+						if("ok".equalsIgnoreCase(response.getStatus())) {
+							batchDao.updateFileRefId(fileName, response.getFileReferenceId(), batchFileUploadDto.getBatchId());
+						}
+					}		
+				}else {
+					errorMsg = errorMsg.isEmpty() ? errorMsg+"Client not onboarded on studio Plus. Files upload did not initiate for batch ID "+ batchFileUploadDto.getBatchId(): errorMsg;
+					logger.error(errorMsg);
+					throw new Exception(errorMsg);
+				}
+			}catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				errorMsg = errorMsg.isEmpty() ? "Error Processing file upload for batch id " + batchFileUploadDto.getBatchId() +"\n" : errorMsg;
 			}
-		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			errorMsg = errorMsg.isEmpty() ? "Error Processing file upload for batch id " + batchFileUploadDto.getBatchId() +"\n" : errorMsg;
+		}
+				
+		if(errorMsg.length()>0) {
 			throw new Exception(errorMsg);
-		}		
+		}
 	}
->>>>>>> 7bed68657b (#13968 -  Uploading new file to Studio+)
+	
+	FileDataVO prepareUploadMetaData(FileDataVO fileDataVO, BatchFileUploadDto batchFileUploadDto){
+		Calendar cal = Calendar.getInstance();
+		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
+		String day = null;
+		String month = null;
+		Map<String, String> studioPlusMap = new HashMap<>();
+		try {
+			cal.setTime(ft.parse(batchFileUploadDto.getWorkStartDate()));
+			cal.add(Calendar.DATE, cal.get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY  ?  Calendar.FRIDAY - cal.get(Calendar.DAY_OF_WEEK) : 6 );
+			//extracting day & Month of date, Month starts from 0
+			day = cal.get(Calendar.DAY_OF_MONTH) < 10 ? "0"+cal.get(Calendar.DAY_OF_MONTH) : cal.get(Calendar.DAY_OF_MONTH)+"";
+			month = (cal.get(Calendar.MONTH)+1 < 10 ? "0"+(cal.get(Calendar.MONTH)+1) : (cal.get(Calendar.MONTH)+1)+"");
+		} catch (java.text.ParseException e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}
+		studioPlusMap.put("CategoryName", ApplicationConstants.STUDIO_PLUS_CATEGORY);
+		studioPlusMap.put("InvoiceType",ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_AUDIT);
+		studioPlusMap.put("WeekEnding", month+day);
+		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
+		return fileDataVO;
+	}
 }

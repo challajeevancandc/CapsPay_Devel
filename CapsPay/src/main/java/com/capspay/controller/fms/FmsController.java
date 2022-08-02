@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import org.apache.commons.lang.StringUtils;
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -35,6 +36,7 @@ import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.queue.Priority;
 import com.capspay.quartz.schedule.UploadAPIService;
@@ -711,6 +713,22 @@ public class FmsController extends ErrorHandlingController {
 			 
 			 					return rtnStatus;
 		 }
+	 
+	 @Autowired
+	 private SqlSessionTemplate sessionTemplate;
+	 
+	 @RequestMapping(value = "/fmsController/testApis", method = RequestMethod.POST, headers = "Accept=application/json")
+		@ResponseBody
+		public void uploadBatchFilesToStudioPlus() throws Exception {
+		 List<BatchFileUploadDto> uploadBatchLst = sessionTemplate.selectList("batchSqlMap.getFileUploadBatchDetails");
+		 for (BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
+			 if(batchFileUploadDto.getBatchId()==1312487) {
+				 automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
+			 }
+			 
+			}
+			
+		}
 
 
 

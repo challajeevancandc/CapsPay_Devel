@@ -160,7 +160,7 @@
 	</select>
 	
 	<select id="getFilesForBatch" parameterType="java.lang.Long" resultType="java.lang.String">
-		SELECT File_Name FROM CapsPay.File_Input 
+		SELECT Upload_File_Name FROM CapsPay.File_Input 
 		WHERE Batch_Id=#{batchId} AND File_Reference_Id IS NULL
 		AND Is_Reviewed=0
     </select>
@@ -168,7 +168,29 @@
 	<update id="updateFileRefId" parameterType="java.util.Map">
 		UPDATE CapsPay.File_Input SET
 		File_Reference_Id=#{fileRefId}
-		WHERE Batch_Id=#{batchId} AND File_Name=#{fileName}
+		WHERE Batch_Id=#{batchId} AND Upload_File_Name=#{fileName}
 	</update>
+	
+	<select id="getFileUploadBatchDetails" resultType="com.capspay.dto.timecard.BatchFileUploadDto">
+		SELECT TOP 15
+		cl.Client_Id AS clientId,
+		cl.Client_Name AS clientName,
+		ISNULL(cl.Is_Studio_Plus_Folder_Created, 0) AS isStudioPlusClientFolderCreated,
+		pr.Project_Id AS projectId,
+		pr.Proj_Name AS projectName,
+		ISNULL(pr.Is_Studio_Plus_Folder_Created, 0) AS isStudioPlusProjectFolderCreated,
+		b.Batch_Id AS batchId,
+		b.Work_Start_Date AS workStartDate
+		FROM CapsPay.Cl_Client cl
+		INNER JOIN CapsPay.Cl_Project pr ON cl.Client_Id=pr.Client_Id AND pr.Is_Deleted=0
+		INNER JOIN CapsPay.Pa_Batch b ON b.Project_Id=pr.Project_Id AND b.Is_Deleted=0
+		INNER JOIN CapsPay.File_Input fi ON fi.Batch_Id=b.Batch_Id
+		WHERE
+		cl.Is_Deleted=0 AND
+		b.Batch_Id IN (
+			SELECT fin.Batch_Id FROM CapsPay.File_Input fin WHERE fin.File_Reference_Id IS NULL
+			AND ISNULL(fin.Is_Reviewed, 0)=0)
+	</select>
+
 </mapper>
 

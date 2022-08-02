@@ -21,6 +21,7 @@ import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
+import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 
@@ -318,5 +319,10 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("fileRefId", fileRefId);
 		params.put("batchId", batchId);
 		sessionTemplate.update("batchSqlMap.updateFileRefId", params);	
+	}
+	
+	@Override
+	public List<BatchFileUploadDto> getFileUploadBatchDetails(){
+		return sessionTemplate.selectList("batchSqlMap.getFileUploadBatchDetails");
 	}
 }
