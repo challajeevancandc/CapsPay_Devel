@@ -11,7 +11,7 @@ public class BatchFileUploadDto {
 	private String projectName;
 	private Integer isStudioPlusClientFolderCreated;
 	private Integer isStudioPlusProjectFolderCreated;
-	
+	private String workStartDate;
 	private List<String> fileList;
 	
 	
@@ -62,6 +62,12 @@ public class BatchFileUploadDto {
 	}
 	public void setIsStudioPlusProjectFolderCreated(Integer isStudioPlusProjectFolderCreated) {
 		this.isStudioPlusProjectFolderCreated = isStudioPlusProjectFolderCreated;
+	}
+	public String getWorkStartDate() {
+		return workStartDate;
+	}
+	public void setWorkStartDate(String workStartDate) {
+		this.workStartDate = workStartDate;
 	}
 	
 	

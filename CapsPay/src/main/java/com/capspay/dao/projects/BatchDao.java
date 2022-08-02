@@ -8,6 +8,7 @@ import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
+import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 
@@ -57,6 +58,8 @@ public interface BatchDao {
 	Integer getClientActiveStatus(Integer projectId, Integer clientId);
 
 	Integer validateBatch(Long batchId);
+	
+	List<BatchFileUploadDto> getFileUploadBatchDetails();
 	
 	List<String> getFilesForBatch(Long batchId);
 	
