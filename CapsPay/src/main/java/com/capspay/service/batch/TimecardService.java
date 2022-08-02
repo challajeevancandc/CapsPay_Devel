@@ -81,5 +81,5 @@ public interface TimecardService {
 	
 	public Integer validateBatch(Long batchId);
 	
-	public Object uploadReviewTimecardFile(String fileName, Long batchId, Integer createdBy) throws Exception;
+	public Object uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy) throws Exception;
 }
