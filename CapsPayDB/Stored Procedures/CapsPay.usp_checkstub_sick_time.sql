@@ -61,7 +61,8 @@ BEGIN
         Is_Show_Last_Pay_Period_Balance3 BIT NULL,
         Is_Covid_Sick_Time BIT NOT NULL,
         Verbiage1 VARCHAR(100) NULL,
-        Verbiage2 VARCHAR(100) NULL
+        Verbiage2 VARCHAR(100) NULL,
+		rule_id int
     );
 
     DROP TABLE IF EXISTS #taccrual;
@@ -80,7 +81,8 @@ BEGIN
         Is_Covid_Sick_Time BIT NOT NULL
             DEFAULT ((0)),
         pay_sheet_id INT,
-        Verbiage VARCHAR(100) NULL
+        Verbiage VARCHAR(100) NULL,
+		rule_id INT
     );
 
     DROP TABLE IF EXISTS #taccrual2;
@@ -832,7 +834,8 @@ BEGIN
         Is_Show_Last_Pay_Period_Balance,
         Is_Covid_Sick_Time,
         pay_sheet_id,
-        Verbiage
+        Verbiage,
+		rule_id
     )
     SELECT employee_accrual_id,
            work_state,
@@ -843,7 +846,8 @@ BEGIN
            Is_Show_Last_Pay_Period_Balance,
            Is_Covid_Sick_Time,
            pay_sheet_id,
-           Verbiage
+           Verbiage,
+		   rule_id
     FROM #taccrual2
     ORDER BY work_state,
              IIF(Verbiage = 'CA COVID-19 Supp Sick - COVID-19',
@@ -903,7 +907,8 @@ BEGIN
         accrued_hours3,
         Is_Show_Last_Pay_Period_Balance3,
         Is_Covid_Sick_Time,
-        pay_sheet_id
+        pay_sheet_id,
+		rule_id
     )
     SELECT 1,
            a1.work_state,
@@ -922,7 +927,8 @@ BEGIN
            a3.accrued_hours,
            a3.Is_Show_Last_Pay_Period_Balance,
            a1.Is_Covid_Sick_Time,
-           a1.pay_sheet_id
+           a1.pay_sheet_id,
+		   a1.rule_id
     FROM #taccrual a1
         LEFT OUTER JOIN #taccrual a2
             ON a1.table_id = a2.table_id - 1
@@ -960,7 +966,8 @@ BEGIN
         Is_Show_Last_Pay_Period_Balance3,
         Is_Covid_Sick_Time,
         Verbiage1,
-        Verbiage2
+        Verbiage2,
+		rule_id
     )
     SELECT @V_Pay_Sheet_Id AS pay_sheet_id,
            NULL AS work_state,
@@ -984,7 +991,8 @@ BEGIN
            0 AS Is_Show_Last_Pay_Period_Balance3,
            1 AS Is_Covid_Sick_Time,
            'CA COVID-19 Supp Sick - COVID-19' AS Verbiage1,
-           'CA COVID-19 Supp Sick - Covered Reason' AS Verbiage2
+           'CA COVID-19 Supp Sick - Covered Reason' AS Verbiage2,
+		   '' AS rule_id
     WHERE NOT EXISTS
     (
         SELECT 1 FROM #tworking1 WHERE Is_Covid_Sick_Time = 1
@@ -1041,14 +1049,15 @@ BEGIN
         pay_sheet_id INT,
         Verbiage1 VARCHAR(100) NULL,
         Verbiage2 VARCHAR(100) NULL
+		
     );
 
     INSERT INTO #tresultser
-    SELECT is_accrual,
+    SELECT * from(SELECT is_accrual,
            pay_date,
            work_state1,
            city1,
-           hours1,
+          IIF(sr.Rule_Name ='GENERAL SICK TIME',accrued_hours1, hours1) AS hours1,
            accrued_hours1,
            work_state2,
            city2,
@@ -1065,8 +1074,10 @@ BEGIN
            pay_sheet_id,
            Verbiage1,
            Verbiage2
-    FROM #tworking1
-    WHERE is_accrual = 0
+           Verbiage2
+    FROM #tworking1 w1 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
+	 AND sr.Is_Deleted=0
+    WHERE   is_accrual = 0 
           OR
           (
               is_accrual = 1
@@ -1076,7 +1087,40 @@ BEGIN
                   OR work_state1 IS NOT NULL
               )
           )
-    ORDER BY work_state1,
+		   UNION  
+		  SELECT DISTINCT is_accrual,
+           pay_date,
+           work_state1,
+           city1,
+          accrued_hours1 AS hours1,
+           accrued_hours1,
+           work_state2,
+           city2,
+           hours2,
+           accrued_hours2,
+           work_state3,
+           city3,
+           hours3,
+           accrued_hours3,
+           Is_Show_Last_Pay_Period_Balance1,
+           Is_Show_Last_Pay_Period_Balance2,
+           Is_Show_Last_Pay_Period_Balance3,
+           ISNULL(Is_Covid_Sick_Time, 0) AS Is_Covid_Sick_Time,
+           pay_sheet_id,
+           Verbiage1,
+           Verbiage2
+    FROM #tworking1 w1 --JOIN CapsPay.Sick_Time_Accrual_Rule sr ON 1=1
+    WHERE is_accrual = 0 
+          OR
+          (
+              is_accrual = 1
+              AND
+              (
+                  pay_date IS NOT NULL
+                  OR work_state1 IS NOT NULL
+              )
+          ))a
+    ORDER BY a.work_state1,
              IIF(Is_Covid_Sick_Time = 1, 99, is_accrual),
              Is_Covid_Sick_Time OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
     SET @V_Sql = N'Select * From #tresultser';

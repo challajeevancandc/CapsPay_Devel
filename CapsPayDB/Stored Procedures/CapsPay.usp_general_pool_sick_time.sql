@@ -115,7 +115,7 @@ BEGIN
         JOIN CapsPay.Pr_Pay_Type pt
             ON pt.Pay_Type_Id = tcg.Pay_Type_Id
                AND pt.Is_Deleted = 0
-               AND pt.Is_Sicktime_Accrual = 1
+               --AND pt.Is_Sicktime_Accrual = 1
     WHERE ig.Is_Sent_To_Accounting = 1
           AND cl.Is_Sick_Time_Accrual = 1
           AND ps.Pay_Date >= @P_Start_Date
@@ -410,16 +410,16 @@ BEGIN
     DROP TABLE IF EXISTS #recalac_days_gap;
     SELECT std.Client_Sick_Time_Pool_Id,
            std.Eor_Employee_Id,
-           DATEDIFF(
+           ABS( DATEDIFF(
                        DAY,
-                       st.Work_End_Date,
-                       COALESCE(   LEAD(st.Work_Start_Date) OVER (PARTITION BY st.Client_Sick_Time_Pool_Id,
+                       st.Work_Start_Date,
+                       COALESCE(   LAG(st.Work_End_Date) OVER (PARTITION BY st.Client_Id,
                                                                                st.Eor_Employee_Id
-                                                                  ORDER BY st.Timecard_Gross_Id
+                                                                  ORDER BY st.Timecard_Gross_Id 
                                                                  ),
-                                   st.Work_End_Date
+                                   st.Work_Start_Date
                                )
-                   ) AS Days_Gap,
+                   )) AS Days_Gap,
            st.Timecard_Gross_Id
     INTO #recalac_days_gap
     FROM #Sick_Time_Data_details std
@@ -474,7 +474,7 @@ BEGIN
         JOIN #tmprehiredgrossline rcg
             ON rcg.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
                AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
-               AND rcg.Timecard_Gross_Id > sp.Timecard_Gross_Id;
+               AND rcg.Timecard_Gross_Id >= sp.Timecard_Gross_Id;
 
     UPDATE sp
     SET sp.Is_Expired = 1
@@ -482,7 +482,7 @@ BEGIN
         JOIN #tmprehiredgrossline rcg
             ON rcg.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
                AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
-               AND rcg.Timecard_Gross_Id > sp.Timecard_Gross_Id;
+               AND rcg.Timecard_Gross_Id >= sp.Timecard_Gross_Id;
 
     UPDATE sp
     SET sp.Total_Worked_Hours = 0,
