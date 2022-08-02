@@ -529,11 +529,11 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
-	public Object uploadReviewTimecardFile(String fileName, Long batchId, Integer createdBy) {
+	public Object uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy) {
 		
 		logger.info("TimecardDaoImpl -> uploadReviewTimecardFile");
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("fileName", fileName);
+		params.put("newFileName", newFileName);
 		params.put("batchId", batchId);
 		params.put("createdBy", createdBy);
 		//TO DO handle Exception

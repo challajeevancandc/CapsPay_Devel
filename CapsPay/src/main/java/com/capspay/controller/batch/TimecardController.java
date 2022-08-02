@@ -3,6 +3,7 @@ package com.capspay.controller.batch;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -18,6 +19,7 @@ import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -88,6 +90,12 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	HtgService htgService;
+	
+	@Autowired
+	AutomationTimecardService automationTimecardService;
+	
+	@Autowired
+	Environment environment;
 	
 	@RequestMapping(value = "/timecardController/getTimecardsList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -669,17 +677,27 @@ public class TimecardController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Content-Type= multipart/form-data")
-	public @ResponseBody//HttpServletResponse response, 
+	public @ResponseBody 
 	Object uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
+		logger.info("timecardController -> uploadReviewTimecardFile");
+		
+		Object resp = "{'success': true, 'msg': 'Successfully Uploaded'}";
 		String fileName=file.getOriginalFilename();
-		logger.info("timecardController -> uploadReviewTimecardFile" +file.getContentType()+"  And "+file.getOriginalFilename());
-	
-		  try { timecardService.uploadReviewTimecardFile(fileName,batchId, createdBy);
-		  
-		  } catch (Exception e) {
-		   throw new Exception(""); 
-		   }
-	 
-		return "{'success': true, 'msg': ''}";
+		String newFileName = null;
+		if(fileName.indexOf(".")>0){
+			newFileName = fileName.substring(0, fileName.lastIndexOf("."));
+		}	
+		try { 
+			timecardService.uploadReviewTimecardFile(newFileName,batchId, createdBy);
+			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
+			resultFile.createNewFile();
+			FileOutputStream fos = new FileOutputStream(resultFile);
+			fos.write(file.getBytes());
+			fos.close();			  
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			resp="{'success': false, 'msg':e.getMessage()}";
+	  }
+		return resp;
 	}
 }

@@ -965,7 +965,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 	
 	@Override
-	public Object uploadReviewTimecardFile(String fileName, Long batchId, Integer createdBy) throws Exception {
-		return timecardDao.uploadReviewTimecardFile(fileName,batchId,createdBy);
+	public Object uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy) throws Exception {
+		return timecardDao.uploadReviewTimecardFile(newFileName,batchId,createdBy);
 	}
 }
