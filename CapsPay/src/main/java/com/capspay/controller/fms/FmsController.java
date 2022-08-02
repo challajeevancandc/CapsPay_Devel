@@ -44,7 +44,7 @@ import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.BatchINGStatus;
+import com.capspay.utils.BatchStatus;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -676,8 +676,8 @@ public class FmsController extends ErrorHandlingController {
 			 if(batchId !=null && (batchStatus !=null && !batchStatus.isEmpty())  && (userId !=null && !userId.isEmpty())) 
 			 {	
 				 Boolean isExisting=false;
-				 BatchINGStatus[] ingStatus=BatchINGStatus.values();
-				 for(BatchINGStatus ibs:ingStatus)
+				 BatchStatus[] ingStatus=BatchStatus.values();
+				 for(BatchStatus ibs:ingStatus)
 				 {
 					 if( ibs.getStatus().equalsIgnoreCase(batchStatus)) isExisting=true;	 
 					 
@@ -711,22 +711,16 @@ public class FmsController extends ErrorHandlingController {
 			 					return rtnStatus;
 		 }
 	 
-	 @Autowired
+	 /*@Autowired
 	 private SqlSessionTemplate sessionTemplate;
 	 
 	 @RequestMapping(value = "/fmsController/testApis", method = RequestMethod.POST, headers = "Accept=application/json")
 		@ResponseBody
 		public void uploadBatchFilesToStudioPlus() throws Exception {
-		 List<BatchFileUploadDto> uploadBatchLst = sessionTemplate.selectList("batchSqlMap.getFileUploadBatchDetails");
-		 for (BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
-			 if(batchFileUploadDto.getBatchId()==1312487) {
-				 automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
-			 }
-			 
-			}
+		 
 			
 		}
-
+	*/
 
 
 }

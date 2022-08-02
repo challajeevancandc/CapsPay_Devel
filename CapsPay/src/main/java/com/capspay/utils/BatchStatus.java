@@ -1,6 +1,6 @@
 package com.capspay.utils;
 
-public enum BatchINGStatus {
+public enum BatchStatus {
 	
 	Open("Open"),
 	Completed("Completed"),
@@ -19,7 +19,7 @@ public enum BatchINGStatus {
 
 	private String status;
 
-	BatchINGStatus(String status) {
+	BatchStatus(String status) {
 		this.status=status;
 	}
 	public String getStatus() {
@@ -27,7 +27,7 @@ public enum BatchINGStatus {
 	}
 	
 	public static String getPrcessTypeStatusByType(String type) {
-		return BatchINGStatus.valueOf(type).name();
+		return BatchStatus.valueOf(type).name();
 	}
 
 
