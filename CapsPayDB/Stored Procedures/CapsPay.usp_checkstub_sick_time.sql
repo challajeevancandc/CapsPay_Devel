@@ -1424,7 +1424,7 @@ IF EXISTS (SELECT 1 FROM #tworking1 w1  JOIN CapsPay.Sick_Time_Accrual_Rule sr O
               )
           )	  )a
     ORDER BY a.work_state1,
-             IIF(Is_Covid_Sick_Time = 1 , 99, is_accrual),
+             IIF(Is_Covid_Sick_Time = 1, 99, is_accrual),
              Is_Covid_Sick_Time OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
 			 END
           ELSE

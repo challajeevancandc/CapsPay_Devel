@@ -406,16 +406,16 @@ BEGIN
     DROP TABLE IF EXISTS #recalac_days_gap;
     SELECT std.Client_Id,
            std.Eor_Employee_Id,
-           DATEDIFF(
+               ABS( DATEDIFF(
                        DAY,
-                       st.Work_End_Date,
-                       COALESCE(   LEAD(st.Work_Start_Date) OVER (PARTITION BY st.Client_Id,
+                       st.Work_Start_Date,
+                       COALESCE(   LAG(st.Work_End_Date) OVER (PARTITION BY st.Client_Id,
                                                                                st.Eor_Employee_Id
-                                                                  ORDER BY st.Timecard_Gross_Id
+                                                                  ORDER BY st.Timecard_Gross_Id 
                                                                  ),
-                                   st.Work_End_Date
+                                   st.Work_Start_Date
                                )
-                   ) AS Days_Gap,
+                   )) AS Days_Gap,
            st.Timecard_Gross_Id
     INTO #recalac_days_gap
     FROM #Sick_Time_Data_details std
