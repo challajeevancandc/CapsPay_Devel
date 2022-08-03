@@ -1,0 +1,57 @@
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM CapsPay.Schedule_Jobs
+    WHERE Schedule_Job = 'Review_Files_Upload'
+)
+BEGIN
+
+    INSERT INTO CapsPay.Schedule_Jobs
+    (
+        Schedule_Job,
+        Created_On,
+        Created_By,
+        Updated_On,
+        Updated_By,
+        Is_Deleted
+    )
+    VALUES
+    (   'Review_Files_Upload', -- Schedule - varchar(50)
+        GETDATE(),             -- Created_On - datetime
+        10347,                 -- Created_By - int
+        GETDATE(),             -- Updated_On - datetime
+        10347,                 -- Updated_By - int
+        0                      -- Is_Deleted - bit
+        );
+END;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+INSERT INTO CapsPay.Schedule_Interval_Mapping
+(
+    Schedule_Job_Id,
+    ScheduleDay_Id,
+    Schedule_Interval_Id,
+    Is_Enabled,
+    Created_On,
+    Created_By,
+    Updated_On,
+    Updated_By,
+    Is_Deleted
+)
+SELECT Schedule_Job_Id,
+       ScheduleDay_Id,
+       Schedule_Interval_Id,
+       Is_Enabled,
+       GETDATE(),
+       10347,
+       CURRENT_TIMESTAMP,
+       10347,
+       0
+FROM CapsPay.Schedule_Interval_Mapping
+WHERE Schedule_Job_Id =
+(
+    SELECT Schedule_Job_Id
+    FROM CapsPay.Schedule_Jobs
+    WHERE Schedule_Job = 'Auto_Timecard_Creation'
+);
