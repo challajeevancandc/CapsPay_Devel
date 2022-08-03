@@ -510,16 +510,25 @@ BEGIN
     SELECT DISTINCT
            std.Client_Sick_Time_Pool_Id,
            std.Eor_Employee_Id,
-           std.Work_Start_Date,
+           MIN(st.Work_Start_Date) AS Work_Start_Date ,
            std.Work_End_Date,
            std.Rule_Id,
            std.pool_Sick_Time_Rule_Id,
            std.Pool_Employee_Sick_Time_Accrual_Id
     INTO #work_Dates
-    FROM #Sick_Time_Data std
+    FROM #Sick_Time_Data std LEFT JOIN CapsPay.Sick_Time_Data st ON 
+	st.Client_Sick_Time_Pool_Id = std.Client_Sick_Time_Pool_Id
+		AND st.Eor_Employee_Id=std.Eor_Employee_Id 
+		 AND st.Is_Expired = 0 AND st.Is_Deleted = 0
     WHERE std.Is_Negative_Adjustment = 0
           AND std.Is_Expired = 0
-          AND std.Is_Deleted = 0;
+          AND std.Is_Deleted = 0
+		  GROUP BY std.Client_Sick_Time_Pool_Id,
+                 std.Eor_Employee_Id,
+				 std.Work_End_Date,
+                 std.Rule_Id,
+                 std.pool_Sick_Time_Rule_Id,
+                 std.Pool_Employee_Sick_Time_Accrual_Id;
 
     DROP TABLE IF EXISTS #work_Days;
     SELECT DISTINCT
@@ -580,11 +589,14 @@ BEGIN
         SELECT DISTINCT
                std.Client_Sick_Time_Pool_Id,
                std.Eor_Employee_Id,
-               SUM(std.Total_Worked_Hours) AS Total_Worked_Hours,
+               SUM(st.Total_Worked_Hours) AS Total_Worked_Hours,
                std.Rule_Id,
                std.pool_Sick_Time_Rule_Id,
                std.Pool_Employee_Sick_Time_Accrual_Id
-        FROM #Sick_Time_Data std
+       FROM #Sick_Time_Data std LEFT JOIN CapsPay.Sick_Time_Data st ON 
+            st.Client_Sick_Time_Pool_Id = std.Client_Sick_Time_Pool_Id
+		AND st.Eor_Employee_Id=std.Eor_Employee_Id --AND st.rule_id=std.Rule_Id
+		 AND st.Is_Expired = 0 AND st.Is_Deleted = 0
         WHERE std.Is_Expired = 0
               AND std.Is_Deleted = 0
         GROUP BY std.Client_Sick_Time_Pool_Id,
@@ -635,14 +647,14 @@ BEGIN
            std.pool_Sick_Time_Rule_Id,
            std.Pool_Employee_Sick_Time_Accrual_Id
     INTO #wait_period_qualified_list
-    FROM #sick_hours std
+    FROM #work_Dates std
         JOIN #tmp_sick_accrual_rule sr
             ON sr.Record_type = 'Standard'
                AND std.Rule_Id = sr.Rule_Id
         LEFT JOIN #tmp_sick_accrual_rule csr
             ON csr.Record_type = 'Pool'
                AND csr.Pool_Sick_Time_Rule_Id = std.pool_Sick_Time_Rule_Id
-    WHERE DATEDIFF(DAY, std.Day_work_start, GETDATE()) >= COALESCE(csr.Wait_Period_Days, sr.Wait_Period_Days);
+    WHERE DATEDIFF(DAY, std.Work_Start_Date, GETDATE()) >= COALESCE(csr.Wait_Period_Days, sr.Wait_Period_Days);
 
     DROP TABLE IF EXISTS #eligile_list;
     SELECT DISTINCT
@@ -689,7 +701,7 @@ BEGIN
           AND EXISTS
     (
         SELECT 1
-        FROM #wait_period_qualified_list w
+        FROM #min_hours_qualified_list w
         WHERE w.Client_Sick_Time_Pool_Id = a.Client_Sick_Time_Pool_Id
               AND w.Eor_Employee_Id = a.Eor_Employee_Id
               AND w.Rule_Id = a.Rule_Id
