@@ -1,6 +1,6 @@
 CREATE PROCEDURE CapsPay.usp_get_param_values
 (
-    @P_Report_Id INT,
+    @P_Report_Code VARCHAR(100),
     @P_Param_Id INT
 )
 AS
@@ -48,7 +48,7 @@ BEGIN
         JOIN CapsPay.Rp_Report rpt
             ON rpt.Report_Id = rptpar.Report_Id
                AND rpt.Is_Deleted = 0
-    WHERE rpt.Report_Id = @P_Report_Id
+    WHERE rpt.Report_Code = @P_Report_Code
           AND rptpar.Is_Deleted = 0
           AND par.Param_Id = @P_Param_Id;
 
@@ -58,9 +58,10 @@ BEGIN
 
     INSERT INTO #output
     (
-        sourceReportValue,
         sourceDisplayValue,
-        sortOrder
+        sourceReportValue,
+      
+       -
     )
     EXEC sp_executesql @ssql;
 
@@ -73,10 +74,10 @@ BEGIN
 
 
     UPDATE #output
-    SET reportId = @P_Report_Id,
+    SET reportId = @P_Report_Code,
         paramId = @P_Param_Id;
     UPDATE #default
-    SET reportId = @P_Report_Id,
+    SET reportId = @P_Report_Code,
         paramId = @P_Param_Id;
 
 
@@ -88,8 +89,8 @@ BEGIN
                AND dp.paramId = op.paramId
     WHERE dp.defaultValue IS NOT NULL;
 
-    SELECT sourceReportValue,
-           sourceDisplayValue,
+    SELECT  sourceDisplayValue,
+        sourceReportValue,
            defaultValue,
            reportId,
            paramId
