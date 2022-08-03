@@ -64,5 +64,7 @@ public interface BatchDao {
 	List<String> getFilesForBatch(Long batchId);
 	
 	void updateFileRefId(String fileName, String fileRefId, Long batchId);
+	
+	void saveFileReviewLog(String fileInputId, String processType, Long sourceId, String source, Integer updateUser);
 
 }

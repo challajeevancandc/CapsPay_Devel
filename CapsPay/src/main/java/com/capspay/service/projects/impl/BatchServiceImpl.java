@@ -390,4 +390,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public Integer getClientActiveStatus(Integer projectId, Integer clientId) {
 		return batchDao.getClientActiveStatus(projectId, clientId);
 	}
+	
+	@Override
+	public void saveFileReviewLog(String fileInputId, String processType, Long sourceId, String source, Integer updateUser) {
+		batchDao.saveFileReviewLog(fileInputId, processType, sourceId, source, updateUser);
+	}
 }

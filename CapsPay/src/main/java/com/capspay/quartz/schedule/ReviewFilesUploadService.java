@@ -21,6 +21,7 @@ import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.EmailService;
+import com.capspay.utils.FileStatusEnum;
 
 @Component("reviewFilesUploadService")
 public class ReviewFilesUploadService {
@@ -47,6 +48,7 @@ public class ReviewFilesUploadService {
 		int isFileUploadIntervalEnabled = 0;
 		String scheduleStatus = environment.getProperty("REVIEW_FILES_UPLOAD");
 		String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
+		Integer updateUser = Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim());
 
 		logger.debug("Entry into Review file upload process  scheduleStatus : " + scheduleStatus);
 		if(scheduleStatus != null && scheduleStatus.equals("true")) {
@@ -61,15 +63,22 @@ public class ReviewFilesUploadService {
 			String subject="";
 			List<BatchFileUploadDto> uploadBatchLst = batchDao.getFileUploadBatchDetails();
 			StringBuilder msg = new StringBuilder();
+			String response="";
 			
 			for (BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
 				try {
 					automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
-					Boolean response= true; //ipcp call
-					if(response) {
-						batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.SubmittedING.toString(), Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim()));
+					batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.UploadedToStudioPlus.toString(), 
+							batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.toString(), updateUser);
+					response=" "; //ipcp call
+					if(response.length()>0) {
+						batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.SubmittedING.toString(), updateUser);
+						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Submitted_to_IPCP.toString(), 
+								batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.toString(), updateUser);
 					}else {
-						batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErroING.toString(), Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim()));
+						batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErroING.toString(), updateUser);
+						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Errored.toString(), 
+								batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.toString(), updateUser);
 					}
 				}catch (Exception e) {
 					subject = "File upload filed for batch - "+batchFileUploadDto.getBatchId();
