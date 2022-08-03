@@ -12,6 +12,7 @@ public class BatchFileUploadDto {
 	private Integer isStudioPlusClientFolderCreated;
 	private Integer isStudioPlusProjectFolderCreated;
 	private String workStartDate;
+	private String fileInputId;
 	private List<String> fileList;
 	
 	
@@ -69,7 +70,11 @@ public class BatchFileUploadDto {
 	public void setWorkStartDate(String workStartDate) {
 		this.workStartDate = workStartDate;
 	}
+	public String getFileInputId() {
+		return fileInputId;
+	}
+	public void setFileInputId(String fileInputId) {
+		this.fileInputId = fileInputId;
+	}
 	
-	
-
 }

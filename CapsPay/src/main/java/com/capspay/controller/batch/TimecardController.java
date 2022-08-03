@@ -46,6 +46,7 @@ import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.htg.HtgService;
+import com.capspay.service.projects.BatchService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
@@ -54,6 +55,7 @@ import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -98,6 +100,9 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	Environment environment;
+	
+	@Autowired
+	BatchService batchService;
 	
 	@RequestMapping(value = "/timecardController/getTimecardsList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -699,6 +704,7 @@ public class TimecardController extends ErrorHandlingController {
 			fos.close();
 			jsonVo.put("status", "Success" );
 			jsonVo.put("msg", "Files uploaded successfully for BatchId" + batchId);
+			batchService.saveFileReviewLog("", FileStatusEnum.UploadedToCapspay.toString(), batchId, FileStatusEnum.Batch.toString(), createdBy);
 		} catch (Exception e) {
 			jsonVo.put("status", "Error Uploading File for "+ batchId);
 			jsonVo.put("msg", e.getMessage());

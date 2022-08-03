@@ -22,8 +22,10 @@ import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
+import com.capspay.utils.DateUtil;
 
 @Repository
 public class BatchDaoImpl implements BatchDao {
@@ -324,5 +326,18 @@ public class BatchDaoImpl implements BatchDao {
 	@Override
 	public List<BatchFileUploadDto> getFileUploadBatchDetails(){
 		return sessionTemplate.selectList("batchSqlMap.getFileUploadBatchDetails");
+	}
+	
+	@Override
+	public void saveFileReviewLog(String fileInputId, String processType, Long sourceId, String source, Integer updateUser) {
+		FileReviewLog fileReviewLog = new FileReviewLog();
+		fileReviewLog.setFileInputId(fileInputId);
+		fileReviewLog.setProcessType(processType);
+		fileReviewLog.setSourceType(source);
+		fileReviewLog.setSourceId(sourceId);
+		fileReviewLog.setProcessStartTime(DateUtil.getFullDate());
+		fileReviewLog.setUpdateUser(updateUser);
+		entityManager.persist(fileReviewLog);
+		entityManager.flush();
 	}
 }
