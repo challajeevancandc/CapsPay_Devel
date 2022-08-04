@@ -337,4 +337,7 @@
 			WHERE invg.Invoice_Group_Id = #{invoiceGroupId};
 		</foreach>
 	</update>
+<select id="getRptComboData" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ParamsComboDto">
+EXEC CapsPay.usp_get_param_values #{reportCode},#{prmID};
+</select>	
 </mapper>

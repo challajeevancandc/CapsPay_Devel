@@ -1043,10 +1043,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			sourceTable : record.get('sourceTable'),
 			sourceDisplayValue : record.get('sourceDisplayValue'),
 			sourceReportValue : record.get('sourceReportValue'),
-			sourceSql : record.get('sourceSql'),
+			sourceParam : record.get('reportCode'),
 			filter : record.get('filter'),
 			searchValue : '',
-			defaultSql : record.get('defaultSql'),
+			defaultSql : record.get('parameterId'),
 			eorId : Helper.getEorId()
 		}, false);
 
@@ -1639,26 +1639,29 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	},
 
 	populateStore : function(record) {
+
 		var store = Helper.getStoreObject('submitReportController/populateReportParamCombo', 'CapsPay.model.reports.ReportParams', {
 			sourceTable : record.get('sourceTable'),
 			sourceDisplayValue : record.get('sourceDisplayValue'),
 			sourceReportValue : record.get('sourceReportValue'),
-			sourceSql : record.get('sourceSql'),
+			sourceParam : record.get('reportCode'),
 			filter : record.get('filter'),
-			searchValue : '',
+			searchValue : '',			
+			defaultSql : record.get('parameterId'),
 			eorId : Helper.getEorId()
 		}, true);
 		return store;
 	},
 	
 	projectComboList : function(record) {
-		var store = Helper.getStoreObject('submitReportController/populateReportParamCombo', 'CapsPay.model.reports.ReportParams', {
+			var store = Helper.getStoreObject('submitReportController/populateReportParamCombo', 'CapsPay.model.reports.ReportParams', {
 			sourceTable : record.get('sourceTable'),
 			sourceDisplayValue : record.get('sourceDisplayValue'),
 			sourceReportValue : record.get('sourceReportValue'),
-			sourceSql : record.get('sourceSql'),
+			sourceParam : record.get('reportCode'),
 			filter : record.get('filter'),
-			searchValue : '0',
+			searchValue : '0',			
+			defaultSql : record.get('parameterId'),
 			eorId : Helper.getEorId()
 		}, true);
 		return store;

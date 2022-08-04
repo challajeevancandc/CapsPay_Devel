@@ -117,17 +117,17 @@ public class SubmitReportController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/submitReportController/populateReportParamCombo", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql, Integer eorId) throws Exception {
+	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceParam, String filter, String searchValue, String defaultSql, Integer eorId) throws Exception {
 		logger.info("SubmitReportController -> populateReportParamCombo");
 		sourceTable = escapeHtml(sourceTable);
 		defaultSql = escapeHtml(defaultSql);
 		searchValue = escapeHtml(searchValue);
-		sourceSql = escapeHtml(sourceSql);
-		sourceSql = unescapeHtml(sourceSql);
+		sourceParam = escapeHtml(sourceParam);
+		sourceParam = unescapeHtml(sourceParam);
 		filter = escapeHtml(filter);
 		sourceReportValue = escapeHtml(sourceReportValue);
 		sourceDisplayValue = escapeHtml(sourceDisplayValue);
-		List<ParamsComboDto> paramsComboDtos = this.submitReportService.populateReportParamCombo(sourceTable, sourceDisplayValue, sourceReportValue, sourceSql, filter, searchValue, defaultSql, eorId);
+		List<ParamsComboDto> paramsComboDtos = this.submitReportService.populateReportParamCombo(sourceTable, sourceDisplayValue, sourceReportValue, sourceParam, filter, searchValue, defaultSql, eorId);
 		return paramsComboDtos;
 	}
 

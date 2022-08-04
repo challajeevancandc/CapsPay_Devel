@@ -70,6 +70,20 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		List<ParamsComboDto> detailParamsComboDtos = new ArrayList<ParamsComboDto>();
 		String defaultValue = null; 
 		try {
+
+			Map<String,Object> prm=new HashMap<String,Object>();
+			prm.put("reportCode",sourceSql);
+			prm.put("prmID",defaultSql);
+			paramsComboDtos=sessionTemplate.selectList("reportSqlMap.getRptComboData", prm);
+		
+			if(paramsComboDtos.size()>0) 
+			{
+				return paramsComboDtos;
+			}else
+			{
+				sourceSql="";defaultSql="";
+			}
+			
 			if (StringUtils.isBlank(sourceSql)) {
 				String[] displayCols = sourceDisplayValue.split(",");
 				StringBuffer sourceDisplayValueParam = new StringBuffer(" COALESCE(t1.").append(displayCols[0]).append(",'') ");

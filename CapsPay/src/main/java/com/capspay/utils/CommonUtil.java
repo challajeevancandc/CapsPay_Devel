@@ -144,4 +144,40 @@ public class CommonUtil {
         session.disconnect();
         logger.info("JSCH: Closed all SSH connections");
 	}
+	
+	public static String appName() {
+        ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+        String serverEnvironment = resource.getString("serverEnvironment");
+        String appName = "";
+        switch(serverEnvironment) {
+          case "DEV":
+              appName = "capspay-dev";
+            break;
+          case "TEST":
+              appName = "capspay-test";
+            break ;
+          case "UAT":
+              appName = "capspay-uat";
+            break;
+          case "STAGE":
+              appName = "capspay-stage";
+            break;
+          case "PROD":
+              appName = "capspay-prod";
+            break;
+          default:
+              appName = " ";
+        }
+        return appName;
+    }
+	public static String nullCheck(String value) 
+	{
+		return value = value == null ? "" : value == "null" ? "" : value.trim();
+		 
+	}
+	public static Integer nullCheck(Integer value) 
+	{
+		return value = value == null ? 0 : value;
+	
+	}
 }
