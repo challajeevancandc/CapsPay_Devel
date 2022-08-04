@@ -52,6 +52,7 @@ import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.capspay.utils.CommonUtil;
 
 @RestController
 public class FmsController extends ErrorHandlingController {
@@ -664,11 +665,11 @@ public class FmsController extends ErrorHandlingController {
 		}
 
 
-	 @RequestMapping(value="/fmsController/updateINGBatchStatus",method = RequestMethod.POST, headers = "Accept=application/json")
+	 @RequestMapping(value="/fmsController/updateBatchStatus",method = RequestMethod.POST, headers = "Accept=application/json")
 				 public @ResponseBody
-				 String updateINGBatchStatus(@RequestBody UpdateBatchDto updateBatchDto ) throws Exception
+				 String updateBatchStatus(@RequestBody UpdateBatchDto updateBatchDto ) throws Exception
 		 {			
-		 		logger.info("fmsController->updateINGBatchStatus");
+		 		logger.info("fmsController->updateBatchStatus");
 					
 		 			 Long batchId=updateBatchDto.getBatchId();
 					 String batchStatus=updateBatchDto.getBatchStatus();
@@ -687,7 +688,9 @@ public class FmsController extends ErrorHandlingController {
 				 }
 				 Integer batchCount=timecardService.validateBatch(batchId);
 				
-				 if(batchCount==0 ) 
+				 batchCount = CommonUtil.nullCheck(batchCount);
+				 
+				 if(batchCount==0) 
 				 {
 					 return ApplicationConstants.BatchING_Not_Exist;
 				 }
