@@ -876,6 +876,38 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
                      AND invg.is_deleted = 0
                      AND invg.invoice_group_id = @P_Invoice_Group_Id
 
+          ----Check Client Status
+		  INSERT INTO Capspay.Pr_Invoice_Messages
+                      (invoice_id,
+                       invoice_sheet_id,
+                       message_type,-- AS Process_Type,
+                       [message],-- AS compute_msg,
+                       is_deleted,-- AS Deleted,
+                       created_on,
+                       created_by,
+                       invoice_group_id,
+                       severity)
+          SELECT     inv.Invoice_Id AS Invoice_id,
+                     NULL AS Invoice_sheet_id,
+                     'GTN' AS Message_type,
+                     'Client is Inactive - Cannot complete the process' AS [Message],
+                     0 AS Deleted,
+                     GETDATE() AS Created_on,
+                     @P_User_Id AS Created_by,
+                     invoice_group_id,
+                     'E' AS Severity
+          FROM       Capspay.Pr_Invoice inv
+          INNER JOIN Capspay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id
+		             AND pb.Is_Deleted=0
+          INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
+		                AND proj.Is_Deleted=0
+          INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id
+		            AND cl.Is_Deleted=0
+          WHERE     inv.invoice_group_id = @P_Invoice_Group_Id 
+                     AND inv.is_deleted = 0 AND cl.Is_Active=0
+                      
+
+
 			-- Multiple pay-frequencies
 				--IF OBJECT_ID('tempdb..#tmp_multiple_pay_frequencies') IS NOT NULL
 				--	DROP TABLE #tmp_multiple_pay_frequencies;
@@ -1012,7 +1044,12 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
           IF @V_Bad_Rows > 0
             BEGIN
                 SET @P_Proc_Return_Code = -1
-                SET @V_Message = 'Pre GTN Validation Error.'
+                SET @V_Message = 'Pre GTN Validation Error.';
+
+				UPDATE CapsPay.Pr_Invoice_Group
+				SET Is_Finalized=0,Finalized_Date=NULL
+				WHERE Invoice_Group_Id=@P_Invoice_Group_Id
+				AND Is_Finalized=1;
 
                 RETURN
             END
@@ -2875,7 +2912,12 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
           IF @V_Bad_Rows > 0
             BEGIN
                 SET @P_Proc_Return_Code = -1
-                SET @V_Message = 'Pre GTN Validation Error.'
+                SET @V_Message = 'Pre GTN Validation Error.';
+
+				UPDATE CapsPay.Pr_Invoice_Group
+				SET Is_Finalized=0,Finalized_Date=NULL
+				WHERE Invoice_Group_Id=@P_Invoice_Group_Id
+				AND Is_Finalized=1;
 
                 RETURN
             END
