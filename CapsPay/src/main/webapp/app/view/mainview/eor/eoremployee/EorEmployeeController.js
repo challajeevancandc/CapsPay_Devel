@@ -1206,7 +1206,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			isCompletedI9Received : record.isCompletedI9Received,
 			lastW9VerifiedDate : record.lastW9VerifiedDate,
 			paystubNotificationOptIn : record.paystubNotificationOptIn,
-			corpType : record.corpType
+			corpType : record.corpType == "" ? null : record.corpType
 		};
 		//LOI Fields
 		me.prevLOIData = {
