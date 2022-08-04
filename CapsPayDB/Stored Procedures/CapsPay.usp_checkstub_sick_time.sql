@@ -1057,7 +1057,7 @@ BEGIN
            pay_date,
            work_state1,
            city1,
-          IIF(sr.Rule_Name ='GENERAL SICK TIME',accrued_hours1, hours1) AS hours1,
+          accrued_hours1 AS hours1,
            accrued_hours1,
            work_state2,
            city2,
@@ -1076,7 +1076,7 @@ BEGIN
            Verbiage2
            Verbiage2
     FROM #tworking1 w1 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
-	 AND sr.Is_Deleted=0
+	 AND sr.Is_Deleted=0 AND sr.Rule_Name ='GENERAL SICK TIME'
     WHERE   is_accrual = 0 
           OR
           (
@@ -1109,8 +1109,8 @@ BEGIN
            pay_sheet_id,
            Verbiage1,
            Verbiage2
-    FROM #tworking1 w1 --JOIN CapsPay.Sick_Time_Accrual_Rule sr ON 1=1
-    WHERE is_accrual = 0 
+ FROM #tworking1 w1 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
+	 AND sr.Is_Deleted=0  AND sr.Rule_Name !='GENERAL SICK TIME'
           OR
           (
               is_accrual = 1
