@@ -16,9 +16,8 @@ BEGIN
     (
         sourceReportValue VARCHAR(1000),
         sourceDisplayValue VARCHAR(1000),
-        sortOrder VARCHAR(1000),
         defaultValue VARCHAR(1000),
-        reportId INT,
+        reportCode VARCHAR(100),
         paramId INT
     );
 
@@ -26,7 +25,7 @@ BEGIN
     CREATE TABLE #default
     (
         defaultValue VARCHAR(1000),
-        reportId INT,
+        reportCode VARCHAR(100),
         paramId INT
     );
 
@@ -36,7 +35,7 @@ BEGIN
            rpt.Report_Name,
            par.Param_Name,
            rptpar.Report_Param_Id,
-           rpt.Report_Id,
+           rpt.Report_Code,
            par.Param_Id,
            ISNULL(rptpar.Source_Sql, par.Source_Sql) AS sourcesql,
            ISNULL(rptpar.Default_Sql, par.Default_Sql) AS defaultSql
@@ -59,9 +58,8 @@ BEGIN
     INSERT INTO #output
     (
         sourceDisplayValue,
-        sourceReportValue,
-      
-       -
+        sourceReportValue
+
     )
     EXEC sp_executesql @ssql;
 
@@ -71,13 +69,11 @@ BEGIN
     )
     EXEC sp_executesql @dsql;
 
-
-
     UPDATE #output
-    SET reportId = @P_Report_Code,
+    SET reportCode = @P_Report_Code,
         paramId = @P_Param_Id;
     UPDATE #default
-    SET reportId = @P_Report_Code,
+    SET reportCode = @P_Report_Code,
         paramId = @P_Param_Id;
 
 
@@ -85,14 +81,14 @@ BEGIN
     SET op.defaultValue = dp.defaultValue
     FROM #output op
         JOIN #default dp
-            ON dp.reportId = op.reportId
+            ON dp.reportCode = op.reportCode
                AND dp.paramId = op.paramId
     WHERE dp.defaultValue IS NOT NULL;
 
     SELECT  sourceDisplayValue,
         sourceReportValue,
            defaultValue,
-           reportId,
+           reportCode,
            paramId
     FROM #output;
 
