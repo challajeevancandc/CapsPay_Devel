@@ -170,4 +170,14 @@ public class CommonUtil {
         }
         return appName;
     }
+	public static String nullCheck(String value) 
+	{
+		return value = value == null ? "" : value;
+		 
+	}
+	public static Integer nullCheck(Integer value) 
+	{
+		return value = value == null ? 0 : value;
+	
+	}
 }
