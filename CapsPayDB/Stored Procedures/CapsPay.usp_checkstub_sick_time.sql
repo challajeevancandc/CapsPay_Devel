@@ -1111,6 +1111,7 @@ BEGIN
            Verbiage2
  FROM #tworking1 w1 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
 	 AND sr.Is_Deleted=0  AND sr.Rule_Name !='GENERAL SICK TIME'
+	  WHERE   is_accrual = 0 
           OR
           (
               is_accrual = 1
