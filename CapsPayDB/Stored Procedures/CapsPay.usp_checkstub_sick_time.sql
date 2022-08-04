@@ -786,17 +786,17 @@ BEGIN
                   AND ig.Is_Deleted = 0
                   AND stapd.is_deleted = 0
                   AND stapd.Is_Covid_Sick_Time = 1
-                  AND stapd.Work_State IN
+                   AND (stapd.Work_State IN
                       (
                           SELECT DISTINCT SUBSTRING(work_state, 0, 3)FROM #tworking1
-                      )
+                      ) OR  (sickrule.Rule_Name = 'GENERAL SICK TIME' AND  (stapd.Work_State IS NULL OR stapd.Work_State=stapd.Work_State )) )
                   AND
                   (
                       stapd.City IN
                       (
                           SELECT DISTINCT city FROM #tworking1
                       )
-                      OR stapd.City = ''
+                      OR (stapd.City = '' OR stapd.City IS NULL)
                   )
                   AND cl.Am_Customer_Num = stapd.Am_Customer_Num
                   AND sheet.Pay_Sheet_Id = @V_Pay_Sheet_Id
@@ -1092,7 +1092,7 @@ BEGIN
            pay_date,
            work_state1,
            city1,
-          accrued_hours1 AS hours1,
+           hours1,
            accrued_hours1,
            work_state2,
            city2,
