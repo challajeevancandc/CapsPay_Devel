@@ -9,67 +9,65 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 	alias : 'controller.uploadsearch-viewctrl',
 
 	onFileChange : function(filefield, e) {
-		debugger;
 		var me = this, filesObj = [];
 		var files = filefield.fileInputEl.dom.files;     
 		//var newValue = files.value.replace(/^c:\\fakepath\\/i, '');
 		//files.setRawValue(newValue);
-        if (files) {
+        if (files && files[0].type == "application/pdf") {
             for (var i = 0; i < files.length; i++)
             filesObj.push({fileName : files[i].name, file: files[i]});
+        }else{
+			Helper.showMessage('Error', 'Please Upload PDF Files Only', null, Ext.MessageBox.ERROR);
+			return;
         }
         var importGrid = me.lookupReference('uploadSearchGrid');
 		var impStore = importGrid.getStore();
 		impStore.files=files;
 		impStore.loadData(filesObj);
+		importGrid.getSelectionModel().selectAll();
 	},
 	
 	onUploadClicked : function(filefield, e){
 		var me = this, fileList = [];
 		var fileList = me.lookupReference('uploadSearchGrid').getSelectionModel().getSelection();
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-		//Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
-		
-		for(var i=0; i<fileList.length; i++){
-			var xhr = new XMLHttpRequest();
-	        var fd = new FormData();
-	        xhr.open("POST", 'timecardController/uploadReviewTimecardFile', true);
-	      //  xhr.setRequestHeader('Content-Type', 'multipart/form-data');
-	        fd.append('fileList', fileList[i].data.file);
-	        fd.append('batchId', batchId);
-	        fd.append('createdBy', Helper.getLoginUserId());
-	        xhr.onreadystatechange = function (response) {
+		Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
+		if(fileList.length<=3){
+		   for(var i=0; i<fileList.length; i++){
+				var xhr = new XMLHttpRequest();
+		        var fd = new FormData();
+		        xhr.open("POST", 'timecardController/uploadReviewTimecardFile', true);
+		      	//xhr.setRequestHeader('Content-Type', 'multipart/form-data');
+		      	//xhr.setRequestHeader('Accept', 'application/json');
+		        fd.append('fileList', fileList[i].data.file);
+		        fd.append('batchId', batchId);
+		        fd.append('createdBy', Helper.getLoginUserId());
+		        xhr.onreadystatechange = function () {
 	            try {
 	                if ((xhr.readyState === 4 || xhr.readyState === 2) && xhr.status === 200) {						
 	                    //handle the answer, in order to detect any server side error
 	                    if (xhr.responseText) {
 	                        var response = Ext.decode(xhr.responseText);
-	                        if (response && response.success) {
+	                        if (response && response.status == "Success") {
+		                     	me.uploadTimecardBtn.disable();
 								Ext.MessageBox.hide();
-								Ext.Msg.alert('Info', 'File uploaded successfully and scanning is in progress.');
+								Ext.Msg.alert('Info', response.msg);
 	                        }
-	                        else if (response && response.error) {
+	                        else if (response && response.status == "Error") {
 								Ext.MessageBox.hide();
-   								Ext.Msg.alert('', action.response.responseText);
+   								Ext.Msg.alert('Info', response.msg);
 	                        }	
 	                    }
-	                } else if (xhr.readyState === 4 && xhr.status === 404) {
-	
-	                } else if (xhr.readyState === 2 && xhr.status === 500) {
-	
-	                } else if (xhr.status === 500) {
-	
-	                }
-	            } catch (e) {				
+	                } 
+	            } catch (e) { 				
 					Ext.MessageBox.hide();
-					if (e.Message) {
 						Ext.Msg.alert('Status', 'Exception: ' + e.Message);
-					}
+				}
 	          }
-	        };
+	        }
 	        // Initiate a multipart/form-data upload
 	        xhr.send(fd);	
-		}
+		  }
 		me.onCancelClicked();
 	},
 	

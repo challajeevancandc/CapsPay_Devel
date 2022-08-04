@@ -3739,7 +3739,9 @@ sendAjaxRequestforAutomationIngestionReport : function(serviceUrl, paramsObject)
 	},
 	
 	onUploadTimecardBtnClick: function(btn){
-		var me = this;
+		//var me = this;
 		var uploadSearchWindow = Ext.create('CapsPay.view.common.uploadsearch.UploadSearch');
+		var ctlr = uploadSearchWindow.getController();
+		ctlr.uploadTimecardBtn = btn;
 	}
 });

@@ -676,16 +676,10 @@ public class TimecardController extends ErrorHandlingController {
 			return null;
 		}
 	}
-	
-	@RequestMapping(value = "/timecardController/uploadBatchFilesToStudioPlus", method = RequestMethod.POST, headers = "Accept=application/json")
-	@ResponseBody
-	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception {
-		automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
-	}
-	
-	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Content-Type= multipart/form-data")
+
+	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody 
-	Object uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
+	JSONObject uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
 		logger.info("timecardController -> uploadReviewTimecardFile");
 		JSONObject jsonVo = new JSONObject();
 		String fileName=file.getOriginalFilename();
@@ -703,12 +697,11 @@ public class TimecardController extends ErrorHandlingController {
 			fos.write(file.getBytes());
 			fos.close();
 			jsonVo.put("status", "Success" );
-			jsonVo.put("msg", "Files uploaded successfully for BatchId" + batchId);
-			batchService.saveFileReviewLog("", FileStatusEnum.UploadedToCapspay.toString(), batchId, FileStatusEnum.Batch.toString(), createdBy);
+			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
 		} catch (Exception e) {
-			jsonVo.put("status", "Error Uploading File for "+ batchId);
+			jsonVo.put("status", "Error");
 			jsonVo.put("msg", e.getMessage());
-			throw new Exception("Error while uploading file for "+batchId+"\n"+e.getMessage());
+			throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
 	  }
 		return jsonVo;
 	}
