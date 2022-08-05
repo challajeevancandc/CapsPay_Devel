@@ -10,6 +10,23 @@ public enum FileStatusEnum {
 	Received_from_IPCP,
 	Completed,
 	Errored,
-	Cancelled
+	Cancelled,
+	payrollInputType1("TIMECARD"),
+	payrollInputType2("TIMECARD1_REVIEW"),
+	source1("STUDIOPLUS"),
+	source2("CAPSPAY");
+	
+	private Object status;
+	
+	FileStatusEnum(){
+		
+	}
+	FileStatusEnum(Object status) {
+		this.status=status;
+	}
+	
+	public static String getFileStatusByType(String type) {
+		return FileStatusEnum.valueOf(type).name();
+	}
 	
 }
