@@ -26,6 +26,7 @@ import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
 import com.capspay.model.reports.SubmitReportAudit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.utils.ApplicationConstants;
 
 @Repository
 public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility implements SubmitReportDao {
@@ -52,12 +53,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		List<ReportParamsDto> reportParamsList = new ArrayList<ReportParamsDto>();
 		try {
 			reportParamsList = sessionTemplate.selectList("reportSqlMap.getSubmitReportParams", reportCode);
-			for (ReportParamsDto reportParamDto : reportParamsList) {
-				if (reportParamDto.getDefaultSql() != null && !reportParamDto.getDefaultSql().trim().isEmpty()) {
-					String defaultValue = sessionTemplate.selectOne("reportSqlMap.getParamDefaultSqlData", reportParamDto.getDefaultSql());
-					reportParamDto.setDefaultValue(defaultValue);
-				}
-			}
+			
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
@@ -65,23 +61,21 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
-	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql, Integer eorId) throws Exception {
+	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String reportCode, String filter, String searchValue, String parameterId, Integer eorId) throws Exception {
 		List<ParamsComboDto> paramsComboDtos = new ArrayList<ParamsComboDto>();
 		List<ParamsComboDto> detailParamsComboDtos = new ArrayList<ParamsComboDto>();
 		String defaultValue = null; 
 		try {
-
+			String sourceSql=ApplicationConstants.EMPTY_STRING;
+			String defaultSql=ApplicationConstants.EMPTY_STRING;
 			Map<String,Object> prm=new HashMap<String,Object>();
-			prm.put("reportCode",sourceSql);
-			prm.put("prmID",defaultSql);
+			prm.put("reportCode",reportCode);
+			prm.put("prmID",parameterId);
 			paramsComboDtos=sessionTemplate.selectList("reportSqlMap.getRptComboData", prm);
 		
 			if(paramsComboDtos.size()>0) 
 			{
 				return paramsComboDtos;
-			}else
-			{
-				sourceSql="";defaultSql="";
 			}
 			
 			if (StringUtils.isBlank(sourceSql)) {
