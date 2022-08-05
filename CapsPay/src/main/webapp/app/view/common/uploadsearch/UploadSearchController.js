@@ -11,14 +11,17 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 	onFileChange : function(filefield, e) {
 		var me = this, filesObj = [];
 		var files = filefield.fileInputEl.dom.files;     
-		//var newValue = files.value.replace(/^c:\\fakepath\\/i, '');
-		//files.setRawValue(newValue);
-        if (files && files[0].type == "application/pdf") {
-            for (var i = 0; i < files.length; i++)
-            filesObj.push({fileName : files[i].name, file: files[i]});
-        }else{
-			Helper.showMessage('Error', 'Please Upload PDF Files Only', null, Ext.MessageBox.ERROR);
-			return;
+		var newValue = e.replace(/^c:\\fakepath\\/i, '');
+			//files.setRawValue(newValue);
+        if (files) {
+            for (var i = 0; i < files.length; i++){
+				if(files[i].type == "application/pdf"){
+					filesObj.push({fileName : files[i].name, file: files[i]});
+				}else{
+					Helper.showMessage('Error', 'Please Upload PDF Files Only', null, Ext.MessageBox.ERROR);
+					return;
+				}				
+			} 
         }
         var importGrid = me.lookupReference('uploadSearchGrid');
 		var impStore = importGrid.getStore();
@@ -49,7 +52,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 	                    if (xhr.responseText) {
 	                        var response = Ext.decode(xhr.responseText);
 	                        if (response && response.status == "Success") {
-		                     	me.uploadTimecardBtn.disable();
+		                     	if(me.uploadTimecardBtn)me.uploadTimecardBtn.disable();
 								Ext.MessageBox.hide();
 								Ext.Msg.alert('Info', response.msg);
 	                        }

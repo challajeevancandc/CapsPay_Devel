@@ -1263,6 +1263,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('timecardForm').reset();
 						me.selectedRecordId = [];
 						me.getTimecardList();
+						var studioPlusFlag = Ext.ComponentQuery.query('#headerClientComboItemId')[0].store.data.items[0].data.isOnboardedToStudioPlus;
+						var payrollSource = record.payrollSourceId == null ? 0 : record.payrollSourceId;
+						if(studioPlusFlag == 1 && payrollSource != 10 && record.batchStatus == "Submitted"){
+							var uploadSearchWindow = Ext.create('CapsPay.view.common.uploadsearch.UploadSearch');
+							var ctlr = uploadSearchWindow.getController();
+							var buttonUpload =me.lookupReference('uploadTimecardBtn');
+							ctlr.uploadTimecardBtn = buttonUpload;
+						}
 						var batchesView = Ext.ComponentQuery.query('project-batches')[0];
 						if (batchesView != undefined) {
 							var batchesViewController = batchesView.getController();
@@ -1318,6 +1326,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 	onReceivedByCapsBtnClick : function(btn) {
 		var me = this;
+		Ext.Msg.alert('Info', 'File upload is initiated');
 		if (me.checkBatchSelectedOrNot()) {
 			var msg = "";
 			var process = "submit";
@@ -1337,6 +1346,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					icon : Ext.Msg.QUESTION,
 					fn : function(btn) {
 						if (btn === 'yes') {
+							Ext.MessageBox.hide();
 							me.batchStatusUpdate(process, null);
 						} else {
 							return;
@@ -2424,14 +2434,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('btnAutomation').hide();
 						me.lookupReference('btnPayrollBatch').hide();
 					}
+					var batchStatus = timecardDetail.batchStatus;
 					var studioPlusFlag = Ext.ComponentQuery.query('#headerClientComboItemId')[0].store.data.items[0].data.isOnboardedToStudioPlus;
 					var uploadBtn = me.lookupReference('uploadTimecardBtn');
-					if(studioPlusFlag == 1 && payrollSource != 10){
+					if(studioPlusFlag == 1 && payrollSource != 10 && batchStatus == "Submitted"){
 						uploadBtn.show();
 					}else{
 						uploadBtn.hide();
 					}
-					var batchStatus = timecardDetail.batchStatus;
 					me.batchStatus = timecardDetail.batchStatus;
 					me.processStatus = timecardDetail.processStatus;
 					if(timecardDetail.processStatus == "QUEUE"){
