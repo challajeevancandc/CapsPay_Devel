@@ -5,8 +5,11 @@ public class AutomationInput {
 	private String payrollInputStr;
 	private String project;
 	private String packageTrackingId;
-	private String source;
+	private Integer source;
 	private Long payrollInputId;
+	private Integer payrollInputType;
+	private Integer ipcpUser;
+	
 
 	public AutomationInput() {}
 
@@ -42,12 +45,28 @@ public class AutomationInput {
 		this.payrollInputId = payrollInputId;
 	}
 
-	public String getSource() {
+	public Integer getSource() {
 		return source;
 	}
 
-	public void setSource(String source) {
+	public void setSource(Integer source) {
 		this.source = source;
 	}
 
+	public Integer getPayrollInputType() {
+		return payrollInputType;
+	}
+
+	public void setPayrollInputType(Integer payrollInputType) {
+		this.payrollInputType = payrollInputType;
+	}
+
+	public Integer getIpcpUser() {
+		return ipcpUser;
+	}
+
+	public void setIpcpUser(Integer ipcpUser) {
+		this.ipcpUser = ipcpUser;
+	}
+	
 }

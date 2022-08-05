@@ -48,6 +48,7 @@ import com.capspay.service.timecard.impl.AutomationTimecardServiceImpl;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.DateUtil;
+import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -638,13 +639,42 @@ public class FmsController extends ErrorHandlingController {
 		 AutomationInput input = null;
 		 ObjectMapper mapper = new ObjectMapper();
 		 Long payrollInputId = 0L;
+		 String enumSrt="";
+		 String inputType="payrollInputType";
+		 String sourceType="source";
+		 Map<String, Map<Integer, String>> enumMap = new HashMap<String, Map<Integer,String>>();
+		 Map<Integer, String> inputTypeMap = new HashMap<Integer, String>();
+		 Map<Integer, String> sourceMap = new HashMap<Integer, String>();
+		 for(FileStatusEnum en : FileStatusEnum.values()) {
+			enumSrt=en.toString();
+			if(inputType.contains(enumSrt)) {
+				inputTypeMap.put(Integer.parseInt(enumSrt.substring(inputType.length())), FileStatusEnum.getFileStatusByType(enumSrt));
+			}
+			else if (sourceType.contains(enumSrt)) {
+				sourceMap.put(Integer.parseInt(enumSrt.substring(sourceType.length())), FileStatusEnum.getFileStatusByType(enumSrt));
+			}
+		 }
+		 //add inputTypeMap, sourceMap into enummap
 		 try {
-			input = encodeClass(AutomationInput.class, inputJson);
-			System.out.println(inputJson.getPayrollInputStr());
-			System.out.println(inputJson.getPayrollInputStr().length());
-			//mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			PayrollInputDto payrollInput = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
-			payrollInputId = automationTimecardService.saveAutomationPayload(input, 0);
+			 switch (inputJson.getPayrollInputType()) {
+			 	case 1:
+			 		//Create Timecard
+			 		input = encodeClass(AutomationInput.class, inputJson);
+					System.out.println(inputJson.getPayrollInputStr());
+					System.out.println(inputJson.getPayrollInputStr().length());
+					//mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+					PayrollInputDto payrollInput = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
+					payrollInputId = automationTimecardService.saveAutomationPayload(input, 0, inputTypeMap, sourceMap);
+					
+			 		break;
+			
+			 	case 2:
+			 		//Review Timecard
+					break;
+
+			default:
+				break;
+			}
 			
 			//automationTimecardService.sendToQueue(input, payrollInputId+"");
 			

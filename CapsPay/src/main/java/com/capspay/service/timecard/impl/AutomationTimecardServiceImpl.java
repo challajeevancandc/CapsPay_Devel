@@ -52,6 +52,7 @@ import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
+import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.FileUploadDestinationEnum;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -121,11 +122,12 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 
 
 	@Override
-	public Long saveAutomationPayload(AutomationInput input, Integer isErrored) throws Exception {
+	public Long saveAutomationPayload(AutomationInput input, Integer isErrored, Map<Integer, String> inputTypeMap, Map<Integer, String> sourceMap) throws Exception {
 		logger.info("AutomationTimercardService -> saveIpcpPayload");
 		ObjectMapper mapper = new ObjectMapper();
 		PayrollInput payrollIp = null;
 		PayrollInputDto payrollInput = null;
+
 		try {
 			payrollIp = new PayrollInput();
 			if(isErrored==0) {
@@ -134,8 +136,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}
 			payrollIp.setPayrollInput(isErrored==0 ? mapper.writeValueAsString(payrollInput) : input.getPayrollInputStr());
 			payrollIp.setPackageTrackingId(input.getPackageTrackingId());
-			payrollIp.setPayrollInputSource(input.getSource());
-			payrollIp.setCreatedUser(Integer.parseInt(environment.getProperty("IPCP_USER")));
+			payrollIp.setPayrollInputSource(sourceMap.get(input.getSource()));
+			payrollIp.setPayrollInputType(inputTypeMap.get(input.getPayrollInputType()));
+			payrollIp.setCreatedUser(input.getIpcpUser());//Integer.parseInt(environment.getProperty("IPCP_USER"))
 			payrollIp.setIsErrored(isErrored);
 			payrollIp.setIsProcessed(0);
 			payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp);
