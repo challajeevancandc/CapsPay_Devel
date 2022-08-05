@@ -200,10 +200,13 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			resetPasswordDetails.setSecurityAnswer3(strPasswordDetails.getSecurityAnswer3());
 		}
 		
-			UserDto userDto = loginService.changePassword(resetPasswordDetails);
-			userDto1.setErrorMessage(userDto.getErrorMessage());
-			userDto1.setLoginSuccess(userDto.isLoginSuccess());
+		UserDto userDto = loginService.changePassword(resetPasswordDetails);
 		
+		UserDto userDto1 = new UserDto();
+		
+		userDto1.setErrorMessage(userDto.getErrorMessage());
+		userDto1.setLoginSuccess(userDto.isLoginSuccess());
+	
 		return userDto1;
 	}
 	

@@ -103,25 +103,25 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 					}
 
 					if (result.loginSuccess) {
-						Helper.setLoginData(result);
+						//Helper.setLoginData(result);
 						// store secured token
 						//localStorage.setItem('securedToken', result.securedToken);
 						// store user and header information in local storage
-						me.setLocalStorageValue(result);
+						//me.setLocalStorageValue(result);
 						// Helper.setLoginUserId(result.securityUserId);
 						// for permission
-						if (result.userSecurables) {
-							Permission.setUserSecurablesList(result.userSecurables);
-						}
-						if (result.userRoles) {
-							Permission.setUserRolesList(result.userRoles);
+						//if (result.userSecurables) {
+							//Permission.setUserSecurablesList(result.userSecurables);
+						//}
+						//if (result.userRoles) {
+							//Permission.setUserRolesList(result.userRoles);
 							// Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
-						}
-						if (result.admin) {
-							Permission.setIsMasterAdmin(result.admin);
-						} else {
-							Permission.setIsMasterAdmin(false);
-						}
+						//}
+						//if (result.admin) {
+							//Permission.setIsMasterAdmin(result.admin);
+						//} else {
+						//	Permission.setIsMasterAdmin(false);
+						//}
 						// end
 						// Remove Login Window
 						Ext.Msg.show({
