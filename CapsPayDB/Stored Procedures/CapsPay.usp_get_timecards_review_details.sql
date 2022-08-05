@@ -617,7 +617,7 @@ BEGIN
                 INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ
                     ON occ.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id
                        AND sched_occ.Is_Deleted = 0
-            WHERE tch.Batch_Id = @P_Batch_Id AND tcg.Timecard_Gross_Id IN (102663148)
+            WHERE tch.Batch_Id = @P_Batch_Id
             GROUP BY tcd.Timecard_Day_Id,
                      tcg.Timecard_Gross_Id,
                      tcg.Work_Start_Date,
