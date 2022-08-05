@@ -115,7 +115,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		
 		try {
 			clientDto = new ClientDto();
-			clientHeaderComboDto = clientService.getCurrentClientDetailByClientId(venueInterfaceBatchDto.getClientId()).get(0);
+			clientHeaderComboDto = clientService.getCurrentClientDetailByClientId(venueInterfaceBatchDto.getClientId(),Integer.parseInt(venueInterfaceBatchDto.getUserId())).get(0);
 			BeanUtils.copyProperties(clientDto, clientHeaderComboDto);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

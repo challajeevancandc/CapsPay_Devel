@@ -234,7 +234,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			me.getTrackingKeyDetail(Helper.getClientId(), 0, record.get('trackingKeySetId'));
 		} else {
 			// fetches just current client data
-			me.getCurrentClientDetail(Helper.getClientId());
+			me.getCurrentClientDetail(Helper.getClientId(),Helper.getLoginUserId);
 		}
 	},
 	onClientEnter : function(field, e) {
@@ -308,7 +308,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 					me.getTrackingKeyDetail(Helper.getClientId(), Helper.getProjectId(), Helper.getTrackingKeySetId());
 				} else {
 					// fetches just client data
-					me.getCurrentClientDetail(Helper.getClientId());
+					me.getCurrentClientDetail(Helper.getClientId(),Helper.getLoginUserId);
 				}
 			} else {
 				me.getClientList(eorCombo.getValue(), '', 0);
@@ -328,7 +328,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		var me = this;
 		// fetch current client data
 		if (clientId != null && clientId != 0)
-			me.getCurrentClientDetail(clientId);
+			me.getCurrentClientDetail(clientId,Helper.getLoginUserId);
 		// fetch current project data
 		if (projectId != null && projectId != 0)
 			me.getCurrentProjectDetail(projectId);
@@ -373,7 +373,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 
 	getCurrentClientDetail : function(clientId) {
 		var currentClientDataStore = Helper.getStoreObject('clientsController/getCurrentClientDetailByClientId', 'CapsPay.model.client.Clients', {
-			'clientId' : clientId
+			'clientId' : clientId,
+			'userId' :Helper.getLoginUserId()
 		}, false);
 		currentClientDataStore.load(function(records, operation, success) {
 			if (success) {
@@ -383,6 +384,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 						// setting current client data
 						Helper.setCurrentClientData(record);
 						Helper.setClientId(record.clientId);
+						Helper.setLoginUserId(record.userId);
 					}
 				}
 			}

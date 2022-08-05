@@ -83,9 +83,12 @@ public class ClientDaoImpl implements ClientDao {
 	}
 	
 	@Override
-	public List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId) {
+	public List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId,final Integer userId) {
 		logger.info("ClientDaoImpl -> getCurrentClientDetailByClientId");
-		return sessionTemplate.selectList("clientHeaderComboSqlMap.getCurrentClientDetailByClientId", clientId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("userId", userId);
+		return sessionTemplate.selectList("clientHeaderComboSqlMap.getCurrentClientDetailByClientId", params);
 	}
 	
 	@Override

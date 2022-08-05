@@ -15,7 +15,7 @@ public interface ClientService {
 
 	List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName) throws Exception;
 
-	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(Integer clientId)  throws Exception;
+	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(Integer clientId,final Integer userId)  throws Exception;
 	
 	ClientDto saveOrUpdateClient(ClientDto clientDto) throws Exception;
 
