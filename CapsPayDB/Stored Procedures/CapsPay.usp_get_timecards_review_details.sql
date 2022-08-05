@@ -228,7 +228,7 @@ BEGIN
               AND tch.Batch_Id = @P_Batch_Id
     ) a;
 
-	SELECT * FROM #tmp
+	
 	 DECLARE @final_tmp NVARCHAR(MAX) = N'';
     SELECT @final_tmp =
    ( SELECT     timecard.TimecardTrackingId AS "capspayTimecards.capspayTimecardHeader.timecardTrackingId",
