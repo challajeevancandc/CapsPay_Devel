@@ -1,11 +1,9 @@
 CREATE TABLE [CapsPay].[File_Input]
 (
-[File_Input_Id] UNIQUEIDENTIFIER NOT NULL CONSTRAINT [DF_File_Input_File_Input_Id] DEFAULT NEWSEQUENTIALID(),
+[File_Input_Id] INT IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
 [Batch_Id] [BIGINT],
 [Upload_File_Name] [VARCHAR] (300) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [File_Reference_Id] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Sent] [varchar] (MAX) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Reviewed] [varchar] (MAX) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Reviewed] [bit] NOT NULL CONSTRAINT [DF_File_Input_Is_Reviewed] DEFAULT ((0)),
 [File_Type] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Created_On] [datetime] NOT NULL CONSTRAINT [DF_File_Input_Created_On] DEFAULT GETDATE(),
