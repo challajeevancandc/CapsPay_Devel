@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[File_Input]
 (
-[File_Input_Id] INT IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
+[File_Input_Id] BIGINT IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
 [Batch_Id] [BIGINT],
 [Upload_File_Name] [VARCHAR] (300) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [File_Reference_Id] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
