@@ -1043,10 +1043,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			sourceTable : record.get('sourceTable'),
 			sourceDisplayValue : record.get('sourceDisplayValue'),
 			sourceReportValue : record.get('sourceReportValue'),
-			sourceParam : record.get('reportCode'),
+			reportCode : record.get('reportCode'),
 			filter : record.get('filter'),
 			searchValue : '',
-			defaultSql : record.get('parameterId'),
+			parameterId : record.get('parameterId'),
 			eorId : Helper.getEorId()
 		}, false);
 
@@ -1644,10 +1644,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			sourceTable : record.get('sourceTable'),
 			sourceDisplayValue : record.get('sourceDisplayValue'),
 			sourceReportValue : record.get('sourceReportValue'),
-			sourceParam : record.get('reportCode'),
+			reportCode : record.get('reportCode'),
 			filter : record.get('filter'),
 			searchValue : '',			
-			defaultSql : record.get('parameterId'),
+			parameterId : record.get('parameterId'),
 			eorId : Helper.getEorId()
 		}, true);
 		return store;
@@ -1658,10 +1658,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			sourceTable : record.get('sourceTable'),
 			sourceDisplayValue : record.get('sourceDisplayValue'),
 			sourceReportValue : record.get('sourceReportValue'),
-			sourceParam : record.get('reportCode'),
+			reportCode : record.get('reportCode'),
 			filter : record.get('filter'),
 			searchValue : '0',			
-			defaultSql : record.get('parameterId'),
+			parameterId : record.get('parameterId'),
 			eorId : Helper.getEorId()
 		}, true);
 		return store;

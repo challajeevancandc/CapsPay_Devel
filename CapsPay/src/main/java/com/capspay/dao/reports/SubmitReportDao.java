@@ -17,7 +17,7 @@ public interface SubmitReportDao {
 	
 	List<ReportParamsDto> getSubmitReportParams(String reportCode) ;
 	
-	List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql, Integer eorId) throws Exception;
+	List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String reportCode, String filter, String searchValue, String parameterId, Integer eorId) throws Exception;
 	
 	ReportComboDto getReportById(int reportId);
 	
