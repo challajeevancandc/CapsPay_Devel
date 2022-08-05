@@ -185,7 +185,13 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		}
 		
 		UserDto userDto = loginService.changePassword(resetPasswordDetails);
-		return userDto;
+		
+		UserDto userDto1 = new UserDto();
+		
+		userDto1.setErrorMessage(userDto.getErrorMessage());
+		userDto1.setLoginSuccess(userDto.isLoginSuccess());
+	
+		return userDto1;
 	}
 	
 	@RequestMapping(value = "/loginController/getSecurityQuestionsForUser", method = RequestMethod.POST)
