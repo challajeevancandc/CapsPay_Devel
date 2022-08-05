@@ -157,10 +157,10 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
-	public List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId) throws Exception {
+	public List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId,final Integer userId) throws Exception {
 		logger.info("ClientServiceImpl -> getCurrentClientDetailByClientId");
 		try {
-			return clientDao.getCurrentClientDetailByClientId(clientId);
+			return clientDao.getCurrentClientDetailByClientId(clientId,userId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

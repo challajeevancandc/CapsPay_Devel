@@ -18,7 +18,7 @@ public interface ClientDao {
 	
 	List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName);
 
-	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId);
+	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId,final Integer userId);
 	
 	Client saveOrUpdateClient(Client client);
 
