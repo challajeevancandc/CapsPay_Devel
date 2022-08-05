@@ -29,7 +29,7 @@ public class FileReviewLog implements Serializable{
 	private Long SourceId;
 	
 	@Column(name = "File_Input_Id")
-	private String fileInputId;
+	private Integer fileInputId;
 	
 	@Column(name = "Process_type")
 	private String processType;
@@ -66,11 +66,11 @@ public class FileReviewLog implements Serializable{
 		SourceId = sourceId;
 	}
 
-	public String getFileInputId() {
+	public Integer getFileInputId() {
 		return fileInputId;
 	}
 
-	public void setFileInputId(String fileInputId) {
+	public void setFileInputId(Integer fileInputId) {
 		this.fileInputId = fileInputId;
 	}
 

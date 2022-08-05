@@ -329,7 +329,7 @@ public class BatchDaoImpl implements BatchDao {
 	}
 	
 	@Override
-	public void saveFileReviewLog(String fileInputId, String processType, Long sourceId, String source, Integer updateUser) {
+	public void saveFileReviewLog(Integer fileInputId, String processType, Long sourceId, String source, Integer updateUser) {
 		FileReviewLog fileReviewLog = new FileReviewLog();
 		fileReviewLog.setFileInputId(fileInputId);
 		fileReviewLog.setProcessType(processType);

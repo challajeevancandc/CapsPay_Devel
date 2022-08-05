@@ -35,5 +35,5 @@ public interface BatchService {
 	
 	Integer getClientActiveStatus(Integer projectId, Integer clientId);
 	
-	void saveFileReviewLog(String fileInputId, String processType, Long sourceId, String source, Integer updateUser);
+	void saveFileReviewLog(Integer fileInputId, String processType, Long sourceId, String source, Integer updateUser);
 }

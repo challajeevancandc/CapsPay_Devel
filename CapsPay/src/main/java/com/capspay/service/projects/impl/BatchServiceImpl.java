@@ -392,7 +392,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 	
 	@Override
-	public void saveFileReviewLog(String fileInputId, String processType, Long sourceId, String source, Integer updateUser) {
+	public void saveFileReviewLog(Integer fileInputId, String processType, Long sourceId, String source, Integer updateUser) {
 		batchDao.saveFileReviewLog(fileInputId, processType, sourceId, source, updateUser);
 	}
 }

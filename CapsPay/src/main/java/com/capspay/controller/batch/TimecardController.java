@@ -698,6 +698,7 @@ public class TimecardController extends ErrorHandlingController {
 			fos.close();
 			jsonVo.put("status", "Success" );
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
+			batchService.saveFileReviewLog(1, FileStatusEnum.UploadedToCapspay.toString(), batchId, FileStatusEnum.Batch.toString(), createdBy);
 		} catch (Exception e) {
 			jsonVo.put("status", "Error");
 			jsonVo.put("msg", e.getMessage());
