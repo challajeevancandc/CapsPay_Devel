@@ -337,22 +337,10 @@
 			WHERE invg.Invoice_Group_Id = #{invoiceGroupId};
 		</foreach>
 	</update>
-<select id="getRptComboData" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ParamsComboDto">
-EXEC CapsPay.usp_get_param_values #{reportCode},#{prmID};
-</select>	
-<select id="getdefaultSql" parameterType="java.util.Map"  resultType="java.lang.String">
-SELECT 
- COALESCE(rp.default_sql, p.default_sql) AS defaultSql
- FROM    Capspay.rp_report_param rp WITH (NOLOCK)
-		        INNER JOIN Capspay.rp_param p WITH (NOLOCK) ON rp.param_id = p.Param_Id AND p.is_deleted = 0
-		        INNER JOIN Capspay.rp_report r WITH (NOLOCK) ON rp.report_id = r.Report_Id AND r.is_deleted = 0
-		WHERE  r.report_code = #{reportCode}
-		AND rp.Param_Id = #{prmID};
 
-</select>
-<select id="getSourcesql" parameterType="java.util.Map"  resultType="java.lang.String">
+<select id="getSql" parameterType="java.util.Map"  resultType="java.util.List">
 SELECT 
- COALESCE(rp.source_sql, p.source_sql) AS sourceSql 
+ COALESCE(rp.source_sql, p.source_sql) AS sourceSql , COALESCE(rp.default_sql, p.default_sql) AS defaultSql
  FROM    Capspay.rp_report_param rp WITH (NOLOCK)
 		        INNER JOIN Capspay.rp_param p WITH (NOLOCK) ON rp.param_id = p.Param_Id AND p.is_deleted = 0
 		        INNER JOIN Capspay.rp_report r WITH (NOLOCK) ON rp.report_id = r.Report_Id AND r.is_deleted = 0

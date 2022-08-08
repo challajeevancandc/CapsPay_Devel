@@ -39,6 +39,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
 
 	@Override
 	public List<ReportComboDto> getSubmitReportComboList() {
@@ -74,11 +75,14 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 			String sourceSql=ApplicationConstants.EMPTY_STRING;
 			String defaultSql=ApplicationConstants.EMPTY_STRING;
 			
-			sourceSql=sessionTemplate.selectOne("reportSqlMap.getSourcesql", prm);
-			defaultSql =sessionTemplate.selectOne("reportSqlMap.getdefaultSql", prm);
+			List<String[]> sql=sessionTemplate.selectList("reportSqlMap.getSql", prm);
 			
-			sourceSql=CommonUtil.nullCheck(sourceSql);
-			defaultSql=CommonUtil.nullCheck(defaultSql);
+			if(sql.size()>0)
+			{
+				String[] srcdfltSqls=sql.get(0);
+				sourceSql=CommonUtil.nullCheck(srcdfltSqls[0]);
+				defaultSql=CommonUtil.nullCheck(srcdfltSqls[1]);
+			}
 		
 			if (StringUtils.isBlank(sourceSql)) {
 				String[] displayCols = sourceDisplayValue.split(",");
