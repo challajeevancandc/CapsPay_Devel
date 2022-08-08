@@ -39,7 +39,7 @@ INSERT INTO CapsPay.Schedule_Interval_Mapping
     Updated_By,
     Is_Deleted
 )
-SELECT 7 AS Schedule_Job_Id,
+SELECT sjob.Schedule_Job_Id,
        ScheduleDay_Id,
        Schedule_Interval_Id,
        Is_Enabled,
@@ -48,13 +48,14 @@ SELECT 7 AS Schedule_Job_Id,
        NULL,
        NULL,
        0
-FROM CapsPay.Schedule_Interval_Mapping
-WHERE ScheduleDay_Id IN (2,3,4,5,6) AND 
-Schedule_Job_Id =
+FROM CapsPay.Schedule_Interval_Mapping im
+ LEFT JOIN CapsPay.Schedule_Jobs  sjob ON 
+ sjob.Schedule_Job='Review_Files_Upload' AND sjob.Is_Deleted=0
+WHERE im.ScheduleDay_Id IN (2,3,4,5,6) AND 
+im.Schedule_Job_Id =
 (
     SELECT Schedule_Job_Id
     FROM CapsPay.Schedule_Jobs
     WHERE Schedule_Job = 'Auto_Timecard_Creation'
 );
-
 
