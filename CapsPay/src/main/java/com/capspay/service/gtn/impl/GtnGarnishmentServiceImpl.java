@@ -280,7 +280,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								}
 								prevGarnishmentAmount = prevGarnishmentAmount.add(garnishmentAmount);
 							}
-						} else if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "SUPPORT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
+						} else if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "CHILD_SUPPORT".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "SPOUSE_SUPPROT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())||"VEHICLE".equalsIgnoreCase(garnishmentDto.getGarnishmentType())||"EDUCATION".equalsIgnoreCase(garnishmentDto.getGarnishmentType())||"SHERRIFF".equalsIgnoreCase(garnishmentDto.getGarnishmentType())||"DEBT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())){
 							// It is calculated based on work period
 							BigDecimal prevIrsLevyGarnishmentAmount = BigDecimal.ZERO;
 							
