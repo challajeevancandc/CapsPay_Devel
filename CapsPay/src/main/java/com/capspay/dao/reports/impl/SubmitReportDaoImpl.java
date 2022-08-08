@@ -27,6 +27,7 @@ import com.capspay.dto.reports.SubmitReportAuditDto;
 import com.capspay.model.reports.SubmitReportAudit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 
 @Repository
 public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility implements SubmitReportDao {
@@ -66,18 +67,19 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		List<ParamsComboDto> detailParamsComboDtos = new ArrayList<ParamsComboDto>();
 		String defaultValue = null; 
 		try {
-			String sourceSql=ApplicationConstants.EMPTY_STRING;
-			String defaultSql=ApplicationConstants.EMPTY_STRING;
 			Map<String,Object> prm=new HashMap<String,Object>();
 			prm.put("reportCode",reportCode);
 			prm.put("prmID",parameterId);
-			paramsComboDtos=sessionTemplate.selectList("reportSqlMap.getRptComboData", prm);
-		
-			if(paramsComboDtos.size()>0) 
-			{
-				return paramsComboDtos;
-			}
+
+			String sourceSql=ApplicationConstants.EMPTY_STRING;
+			String defaultSql=ApplicationConstants.EMPTY_STRING;
 			
+			sourceSql=sessionTemplate.selectOne("reportSqlMap.getSourcesql", prm);
+			defaultSql =sessionTemplate.selectOne("reportSqlMap.getdefaultSql", prm);
+			
+			sourceSql=CommonUtil.nullCheck(sourceSql);
+			defaultSql=CommonUtil.nullCheck(defaultSql);
+		
 			if (StringUtils.isBlank(sourceSql)) {
 				String[] displayCols = sourceDisplayValue.split(",");
 				StringBuffer sourceDisplayValueParam = new StringBuffer(" COALESCE(t1.").append(displayCols[0]).append(",'') ");
