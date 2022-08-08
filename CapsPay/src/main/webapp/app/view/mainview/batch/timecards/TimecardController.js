@@ -1106,7 +1106,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	},
 	onReOpenBatchBtnClick : function(btn) {
 		var me = this;
-		if (me.checkBatchSelectedOrNot()) {
+		var batchInformation = Helper.getCurrentBatchData();
+		var batchStatus = batchInformation.batchStatus;
+		if(batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING"){
+			Ext.Msg.show({
+			title : 'Warning',
+			msg : 'This batch is under verification, Re-opening the batch will cancel the on-going verification process. Are you sure you want to continue?,',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.MessageBox.WARNING,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized("PaBatchOpenSent")) {
+						process = "ReOpen";
+					} else {
+						process = "reopenApp";
+					}
+					me.enableOrDisableAllButtons(true);
+					me.batchStatusUpdate(process, null);
+				} else {
+					return;
+				}
+			}
+		});
+		}else {
+			if (me.checkBatchSelectedOrNot()) {
 			var process = "ReOpen";
 			if (me.checkStatusToReopen()) {
 				Ext.Msg.show({
@@ -1129,6 +1152,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					}
 				});
 			}
+		  }
 		}
 
 	},
@@ -3145,6 +3169,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var batchInformation = Helper.getCurrentBatchData();
 		if (batchInformation != null) {
 			var batchType = batchInformation.batchType;
+			var batchStatus = batchInformation.batchStatus;
 			if (batchInformation.isEtcBatch == 1 && batchInformation.batchStatus.toUpperCase == "SUBMITTED") {
 				me.lookupReference('reviewBatchBtn').show();
 				return;
@@ -3175,6 +3200,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}
 			if (me.isPensionAdjustment == 1) {
 				me.lookupReference('tbComputeBatchBtn').disable();
+			}
+			if(batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus == "Error-ING"){
+				me.lookupReference('tbReOpenBatchBtn').show();
 			}
 		}
 	},
