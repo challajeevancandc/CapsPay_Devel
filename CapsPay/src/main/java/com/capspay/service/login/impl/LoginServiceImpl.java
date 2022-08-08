@@ -78,17 +78,40 @@ public class LoginServiceImpl implements LoginService {
 				// Assign roles, securables and create user session
 				assignRoles(userDto);
 			}
+			else {
+				userDto = new UserDto();
+				userDto.setLoginSuccess(false);
+				userDto.setErrorMessage(ApplicationConstants.INVALID_CREDENTIALS);
+				return userDto;
+			}
 		} else {
 			userDto = new UserDto();
 			userDto.setLoginSuccess(false);
 			userDto.setErrorMessage(ApplicationConstants.INVALID_CREDENTIALS);
+			return userDto;
 		}
 		
 		userDto.setPwrdHash(ApplicationConstants.EMPTY_STRING);
 		userDto.setSalt(ApplicationConstants.EMPTY_STRING);
 		if (StringUtils.isBlank(userDto.getSystemMessage())) {
 			userDto.setSystemMessage(ApplicationConstants.EMPTY_STRING);
-		}			
+		}
+		
+		if (userDto.isLoginSuccess() && !userDto.isSystemDown()) 
+			{
+		//filter response
+		userDto.setFirstName(ApplicationConstants.EMPTY_STRING);
+		userDto.setLastName(ApplicationConstants.EMPTY_STRING);
+		userDto.setEmail(ApplicationConstants.EMPTY_STRING);
+		userDto.setPhone(ApplicationConstants.EMPTY_STRING);
+		userDto.setSecurityAnswer1(ApplicationConstants.EMPTY_STRING);
+		userDto.setSecurityAnswer2(ApplicationConstants.EMPTY_STRING);
+		userDto.setSecurityAnswer3(ApplicationConstants.EMPTY_STRING);
+		userDto.setSecurityQuestionId1(0);
+		userDto.setSecurityQuestionId2(0);
+		userDto.setSecurityQuestionId3(0);
+			}
+		
 		return userDto;
 	}
 
