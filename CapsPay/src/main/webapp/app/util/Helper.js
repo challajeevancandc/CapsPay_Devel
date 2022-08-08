@@ -974,7 +974,7 @@ getInvoiceStatus : function(invoiceGroupId) {
 				invoiceGroupIds : invoiceGroupIds
 		};
 		Ext.Ajax.request({
-			url : 'invoiceController/getInvoiceDataByIds',
+			url : 'invoiceController/getInvoiceDataById',
 			timeout : 6000000, // 120 seconds
 			method : 'GET',
 			async : false,
