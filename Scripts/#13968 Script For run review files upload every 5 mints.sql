@@ -39,19 +39,22 @@ INSERT INTO CapsPay.Schedule_Interval_Mapping
     Updated_By,
     Is_Deleted
 )
-SELECT Schedule_Job_Id,
+SELECT 7 AS Schedule_Job_Id,
        ScheduleDay_Id,
        Schedule_Interval_Id,
        Is_Enabled,
        GETDATE(),
        10347,
-       CURRENT_TIMESTAMP,
-       10347,
+       NULL,
+       NULL,
        0
 FROM CapsPay.Schedule_Interval_Mapping
-WHERE Schedule_Job_Id =
+WHERE ScheduleDay_Id IN (2,3,4,5,6) AND 
+Schedule_Job_Id =
 (
     SELECT Schedule_Job_Id
     FROM CapsPay.Schedule_Jobs
     WHERE Schedule_Job = 'Auto_Timecard_Creation'
 );
+
+
