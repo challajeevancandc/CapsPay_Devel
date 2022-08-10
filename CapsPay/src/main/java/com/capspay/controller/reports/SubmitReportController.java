@@ -150,6 +150,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		Map<String, String> parameterMap = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>() {
 			// Convert string of parameters to map
 		});
+		parameterMap.put("exportDirectory" , "/var/export_dir");
 		return this.submitReportService.buildReport(parameterMap);
 	}
 	@RequestMapping(value = "/submitReportController/timeSheetReport", method = RequestMethod.POST, headers = "Accept=application/json")
