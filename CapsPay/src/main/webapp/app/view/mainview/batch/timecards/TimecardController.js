@@ -1108,53 +1108,52 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var me = this;
 		var batchInformation = Helper.getCurrentBatchData();
 		var batchStatus = batchInformation.batchStatus;
-		if(batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING"){
-			Ext.Msg.show({
-			title : 'Warning',
-			msg : 'This batch is under verification, Re-opening the batch will cancel the on-going verification process. Are you sure you want to continue?,',
-			buttons : Ext.Msg.YESNO,
-			icon : Ext.MessageBox.WARNING,
-			fn : function(btn) {
-				if (btn === 'yes') {
-					if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized("PaBatchOpenSent")) {
-						process = "ReOpen";
-					} else {
-						process = "reopenApp";
-					}
-					me.enableOrDisableAllButtons(true);
-					me.batchStatusUpdate(process, null);
-				} else {
-					return;
-				}
-			}
-		});
-		}else {
-			if (me.checkBatchSelectedOrNot()) {
+		if (me.checkBatchSelectedOrNot()) {
 			var process = "ReOpen";
-			if (me.checkStatusToReopen()) {
+		if (me.checkStatusToReopen()) {
+			if(batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING"){
 				Ext.Msg.show({
-					title : 'Confirm',
-					msg : 'Are you sure you want to re-open this batch?',
-					buttons : Ext.Msg.YESNO,
-					icon : Ext.Msg.QUESTION,
-					fn : function(btn) {
-						if (btn === 'yes') {
-							if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized("PaBatchOpenSent")) {
-								process = "ReOpen";
-							} else {
-								process = "reopenApp";
-							}
-							me.enableOrDisableAllButtons(true);
-							me.batchStatusUpdate(process, null);
+				title : 'Warning',
+				msg : 'This batch is under verification, Re-opening the batch will cancel the on-going verification process. Are you sure you want to continue?,',
+				buttons : Ext.Msg.YESNO,
+				icon : Ext.MessageBox.WARNING,
+				fn : function(btn) {
+					if (btn === 'yes') {
+						if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized("PaBatchOpenSent")) {
+							process = "ReOpen";
 						} else {
-							return;
+							process = "reopenApp";
 						}
+						me.enableOrDisableAllButtons(true);
+						me.batchStatusUpdate(process, null);
+					} else {
+						return;
 					}
+				}
+			});
+			}else {
+				Ext.Msg.show({
+				title : 'Confirm',
+				msg : 'Are you sure you want to re-open this batch?',
+				buttons : Ext.Msg.YESNO,
+				icon : Ext.Msg.QUESTION,
+				fn : function(btn) {
+					if (btn === 'yes') {
+						if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized("PaBatchOpenSent")) {
+							process = "ReOpen";
+						} else {
+							process = "reopenApp";
+						}
+						me.enableOrDisableAllButtons(true);
+						me.batchStatusUpdate(process, null);
+					 }else {
+						return;
+					 }
+				   }
 				});
-			}
-		  }
+			 }
+		   }
 		}
-
 	},
 
 	batchStatusUpdate : function(process, text) {
