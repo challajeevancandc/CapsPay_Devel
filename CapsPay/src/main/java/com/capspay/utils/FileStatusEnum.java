@@ -1,30 +1,26 @@
 package com.capspay.utils;
 
 public enum FileStatusEnum {
-	Batch,
-	Started,
-	UploadedToCapspay,
-	UploadedToStudioPlus,
-	In_Progress,
-	Submitted_to_IPCP,
-	Received_from_IPCP,
-	Completed,
-	Errored,
-	Cancelled,
-	payrollInputType1("TIMECARD"),
-	payrollInputType2("TIMECARD1_REVIEW"),
-	source1("STUDIOPLUS"),
-	source2("CAPSPAY");
+	Batch("Batch"),
+	Started("Started"),
+	UploadedToCapspay("UploadedToCapspay"),
+	UploadedToStudioPlus("UploadedToStudioPlus"),
+	In_Progress("In_Progress"),
+	Submitted_to_IPCP("Submitted_to_IPCP"),
+	Received_from_IPCP("Received_from_IPCP"),
+	Completed("Completed"),
+	Errored("Errored"),
+	Cancelled("Cancelled");
 	
-	private Object status;
+	private String status;
 	
-	FileStatusEnum(){
-		
-	}
-	FileStatusEnum(Object status) {
+	
+	FileStatusEnum(String status) {
 		this.status=status;
 	}
-	
+	public String getStatus() {
+		return status;
+	}
 	public static String getFileStatusByType(String type) {
 		return FileStatusEnum.valueOf(type).name();
 	}

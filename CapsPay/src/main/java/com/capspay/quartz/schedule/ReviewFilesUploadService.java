@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.projects.BatchDao;
+import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.service.timecard.AutomationTimecardService;
@@ -72,11 +73,17 @@ public class ReviewFilesUploadService {
 							batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.toString(), updateUser);
 					response=" "; //ipcp call
 					if(response.length()>0) {
+						AutomationInput input = new AutomationInput();
+						input.setPackageTrackingId("sample-tracking");
+						input.setPayrollInputStr("Json as string");
+						input.setIpcpUser(updateUser);
+						automationTimecardService.saveAutomationPayload(input, 0);
 						batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.SubmittedING.toString(), updateUser);
 						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Submitted_to_IPCP.toString(), 
 								batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.toString(), updateUser);
+						
 					}else {
-						batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErroING.toString(), updateUser);
+						batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.toString(), updateUser);
 						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Errored.toString(), 
 								batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.toString(), updateUser);
 					}
