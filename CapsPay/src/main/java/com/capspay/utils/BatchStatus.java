@@ -6,7 +6,7 @@ public enum BatchStatus {
 	Completed("Completed"),
 	Submitted("Submitted"),
 	SubmittedING("Submitted-ING"),
-	ErroING("Error-ING"),
+	ErrorING("Error-ING"),
 	InProgressING("In Progress-ING"),
 	CimpletedING("Completed-ING"),
 	Approved("Approved"),

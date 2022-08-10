@@ -54,6 +54,7 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.FileUploadDestinationEnum;
+import com.capspay.utils.ReviewFileUploadUtilEnum;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service(value = "automationTimecardService")
@@ -113,6 +114,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	@Autowired
 	PreInvoicePacketService PreInvoicePacketService;
 	
+	final String inputType="payrollInputType";
+	final String sourceType="source";
+	
 	public AutomationTimecardServiceImpl() {}
 	
 	public AutomationTimecardServiceImpl(Environment environment) {
@@ -122,11 +126,12 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 
 
 	@Override
-	public Long saveAutomationPayload(AutomationInput input, Integer isErrored, Map<Integer, String> inputTypeMap, Map<Integer, String> sourceMap) throws Exception {
+	public Long saveAutomationPayload(AutomationInput input, Integer isErrored) throws Exception {
 		logger.info("AutomationTimercardService -> saveIpcpPayload");
 		ObjectMapper mapper = new ObjectMapper();
 		PayrollInput payrollIp = null;
 		PayrollInputDto payrollInput = null;
+		Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
 
 		try {
 			payrollIp = new PayrollInput();
@@ -136,12 +141,12 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}
 			payrollIp.setPayrollInput(isErrored==0 ? mapper.writeValueAsString(payrollInput) : input.getPayrollInputStr());
 			payrollIp.setPackageTrackingId(input.getPackageTrackingId());
-			payrollIp.setPayrollInputSource(sourceMap.get(input.getSource()));
-			payrollIp.setPayrollInputType(inputTypeMap.get(input.getPayrollInputType()));
-			payrollIp.setCreatedUser(input.getIpcpUser());//Integer.parseInt(environment.getProperty("IPCP_USER"))
+			payrollIp.setPayrollInputSource(enumMap.get(sourceType).get(input.getSource()));
+			payrollIp.setPayrollInputType(enumMap.get(inputType).get(input.getPayrollInputType()));
 			payrollIp.setIsErrored(isErrored);
 			payrollIp.setIsProcessed(0);
-			payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp);
+			
+			payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
 		
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -365,6 +370,27 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	}
 	
 	@Override
+	public Map<String, Map<Integer, String>>  getEnumMap(){
+		String enumSrt="";
+		Map<String, Map<Integer, String>> enumMap = new HashMap<String, Map<Integer,String>>();
+		Map<Integer, String> inputTypeMap = new HashMap<Integer, String>();
+		Map<Integer, String> sourceMap = new HashMap<Integer, String>();
+		
+		for(ReviewFileUploadUtilEnum en : ReviewFileUploadUtilEnum.values()) {
+			enumSrt=en.toString();
+			if(enumSrt.contains(inputType)) {
+				inputTypeMap.put(Integer.parseInt(enumSrt.substring(inputType.length())), en.getStatus());
+			}
+			else if (enumSrt.contains(sourceType)) {
+				sourceMap.put(Integer.parseInt(enumSrt.substring(sourceType.length())), en.getStatus());
+			}
+		 }
+		enumMap.put(inputType, inputTypeMap);
+		enumMap.put(sourceType, sourceMap);
+		return enumMap;
+	}
+	
+	@Override
 	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception{
 		FileDataVO fileDetailsVo = new FileDataVO();
 		fileDetailsVo.setProjectId(batchFileUploadDto.getProjectId());
@@ -384,6 +410,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		}
 		
 		for(String fileName : filesToUpload){
+			//update file name
 			fileDetailsVo.setFileName(fileName);
 			try {
 				if(batchFileUploadDto.getIsStudioPlusClientFolderCreated() != null && batchFileUploadDto.getIsStudioPlusClientFolderCreated() > 0) {
@@ -404,6 +431,8 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 						if("ok".equalsIgnoreCase(response.getStatus())) {
 							batchDao.updateFileRefId(fileName, response.getFileReferenceId(), batchFileUploadDto.getBatchId());
 						}
+					}else {
+						throw new Exception("File : "+fileName+"Not avialable on location :"+environment.getProperty("FILESERVER_OUTPATH"));
 					}		
 				}else {
 					errorMsg = errorMsg.isEmpty() ? errorMsg+"Client not onboarded on studio Plus. Files upload did not initiate for batch ID "+ batchFileUploadDto.getBatchId(): errorMsg;
@@ -441,5 +470,31 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		studioPlusMap.put("WeekEnding", month+day);
 		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
 		return fileDataVO;
+	}
+	
+	@Override
+	public Long updateReviewedPayload(AutomationInput input ) throws Exception{
+		ObjectMapper mapper = new ObjectMapper();
+		PayrollInput payrollIp = null;
+		PayrollInputDto payrollInputDto = null;
+		Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
+
+		try {
+			payrollIp = payrollInputDao.getDetailsByTrackingId(input.getPackageTrackingId());
+			//payrollInputDto = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
+			//payrollIp.setPayrollInput(mapper.writeValueAsString(payrollInputDto));
+			payrollIp.setPayrollInput(input.getPayrollInputStr());
+			payrollIp.setPayrollInputSource(enumMap.get(sourceType).get(input.getSource()));
+			payrollIp.setPayrollInputType(enumMap.get(inputType).get(input.getPayrollInputType()));
+			payrollIp.setIsErrored(0);
+			payrollIp.setIsProcessed(0);
+			payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
+		
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+		
+		return payrollIp.getPayrollInputId();
 	}
 }

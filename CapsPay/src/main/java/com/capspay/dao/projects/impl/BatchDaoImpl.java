@@ -338,6 +338,6 @@ public class BatchDaoImpl implements BatchDao {
 		fileReviewLog.setProcessStartTime(DateUtil.getFullDate());
 		fileReviewLog.setUpdateUser(updateUser);
 		entityManager.persist(fileReviewLog);
-		entityManager.flush();
+		//entityManager.flush();
 	}
 }

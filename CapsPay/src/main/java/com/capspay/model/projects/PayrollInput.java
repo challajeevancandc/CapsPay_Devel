@@ -48,6 +48,15 @@ public class PayrollInput implements Serializable {
 	@Column(name="Is_Processed")
 	private Integer isProcessed;
 	
+	@Column(name = "Payroll_Input_Sent")
+	private String payrollInputSent;
+	
+	@Column(name = "Updated_On")
+	private Date updatedOn;
+	
+	@Column(name = "Updated_By")
+	private Integer updatedBy;
+	
 	
 	public Long getPayrollInputId() {
 		return payrollInputId;
@@ -127,6 +136,30 @@ public class PayrollInput implements Serializable {
 
 	public void setIsProcessed(Integer isProcessed) {
 		this.isProcessed = isProcessed;
+	}
+
+	public String getPayrollInputSent() {
+		return payrollInputSent;
+	}
+
+	public void setPayrollInputSent(String payrollInputSent) {
+		this.payrollInputSent = payrollInputSent;
+	}
+
+	public Date getUpdatedOn() {
+		return updatedOn;
+	}
+
+	public void setUpdatedOn(Date updatedOn) {
+		this.updatedOn = updatedOn;
+	}
+
+	public Integer getUpdatedBy() {
+		return updatedBy;
+	}
+
+	public void setUpdatedBy(Integer updatedBy) {
+		this.updatedBy = updatedBy;
 	}
 	
 }

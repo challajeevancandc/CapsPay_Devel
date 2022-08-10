@@ -5,6 +5,7 @@ import java.util.Date;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,15 +28,33 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 	@Autowired
 	Environment environment;
 	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
 	@Override
-	public PayrollInput saveOrUpdatePayrollInput(PayrollInput payrollInput) {
+	public PayrollInput saveOrUpdatePayrollInput(PayrollInput payrollInput, Integer userId) {
 		logger.info("PayrollInputDaoImpl -> saveOrUpdatePayrollInput");
-		payrollInput.setPayrollInputType("TIMECARD");
+		
+		if(payrollInput.getPayrollInputId()!=null && payrollInput.getPayrollInputId()>0) {
+			payrollInput.setUpdatedBy(userId);
+			payrollInput.setUpdatedOn(new Date());
+		}else {
+			payrollInput.setCreatedUser(userId);
+			payrollInput.setCreateDatetime(new Date());
+		}
 		payrollInput.setDeleted(0);
-		payrollInput.setCreateDatetime(new Date());
 		payrollInput =  entityManager.merge(payrollInput);
 		entityManager.flush();
 		return payrollInput;
 	}
+
+	@Override
+	public PayrollInput getDetailsByTrackingId(String packageTrackingId) {
+		Long inputId=sessionTemplate.selectOne("batchSqlMap.getInputIdForTrackingId", packageTrackingId);
+		PayrollInput payrollInput=entityManager.find(PayrollInput.class, inputId);
+		return payrollInput;
+	}
+	
+	
 
 }

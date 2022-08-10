@@ -7,7 +7,7 @@ import com.capspay.dto.timecard.BatchFileUploadDto;
 
 public interface AutomationTimecardService {
 
-	public Long saveAutomationPayload(AutomationInput input, Integer isErrored, Map<Integer, String> inputTypeMap, Map<Integer, String> sourceMap) throws Exception;
+	public Long saveAutomationPayload(AutomationInput input, Integer isErrored) throws Exception;
 	
 	public void createDefaultBatch(AutomationInput input, Long payrollInputId) throws Exception;
 	
@@ -16,5 +16,9 @@ public interface AutomationTimecardService {
 	public void saveProjectEmployee(Long payrollInputId, Integer UserId) throws Exception;
 
 	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception;
+	
+	public Map<String, Map<Integer, String>>  getEnumMap();
+	
+	public Long updateReviewedPayload(AutomationInput input) throws Exception;
 }
 
