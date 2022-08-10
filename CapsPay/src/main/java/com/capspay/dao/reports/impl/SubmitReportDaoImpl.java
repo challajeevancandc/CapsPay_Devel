@@ -19,6 +19,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
+import com.capspay.dto.reports.DynamicQueries;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.PointZeroDto;
 import com.capspay.dto.reports.ReportAuditDto;
@@ -39,6 +40,10 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@Autowired
+	private SqlSessionTemplate rptSessionTemplate;
+	
 
 	@Override
 	public List<ReportComboDto> getSubmitReportComboList() {
@@ -71,15 +76,22 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 			prm.put("reportCode",reportCode);
 			prm.put("prmID",parameterId);
 
-			String sourceSql=ApplicationConstants.EMPTY_STRING;
-			String defaultSql=ApplicationConstants.EMPTY_STRING;
+			String sourceSql=null;
+			String defaultSql=null;
 			
-			sourceSql=sessionTemplate.selectOne("reportSqlMap.getSourcesql", prm);
-			defaultSql =sessionTemplate.selectOne("reportSqlMap.getdefaultSql", prm);
-			
-			sourceSql=CommonUtil.nullCheck(sourceSql);
-			defaultSql=CommonUtil.nullCheck(defaultSql);
+			List<DynamicQueries> sql=rptSessionTemplate.selectList("reportSqlMap.getSqlQuery", prm);
 		
+			if(sql.get(0)== null)
+			{
+				sourceSql = ApplicationConstants.EMPTY_STRING;
+				defaultSql= ApplicationConstants.EMPTY_STRING;;
+			}
+			else
+			{
+				sourceSql=CommonUtil.nullCheck(sql.get(0).getSourceSql());
+				defaultSql=CommonUtil.nullCheck(sql.get(0).getDefaultSql());
+			}
+			
 			if (StringUtils.isBlank(sourceSql)) {
 				String[] displayCols = sourceDisplayValue.split(",");
 				StringBuffer sourceDisplayValueParam = new StringBuffer(" COALESCE(t1.").append(displayCols[0]).append(",'') ");

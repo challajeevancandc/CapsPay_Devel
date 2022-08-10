@@ -89,15 +89,13 @@
 		        p.param_name AS parameterName ,
 		        p.param_type AS parameterType ,
 		        COALESCE(rp.param_prompt, p.param_prompt) AS parameterPrompt ,
-		        COALESCE(rp.source_sql, p.source_sql) AS sourceSql ,
 		        p.source_table AS sourceTable ,
 		        p.source_display_value AS sourceDisplayValue ,
 		        p.source_report_value AS sourceReportValue ,
 		        p.filter AS filter ,
 		        p.param_dependent AS parameterDependency ,
 		        p.is_fixed_dependent AS isFixedDependent ,
-		        COALESCE(rp.Is_Ignore_If_Empty, p.Is_Ignore_If_Empty) AS isIgnoreIfEmpty ,
-		        COALESCE(rp.default_sql, p.default_sql) AS defaultSql
+		        COALESCE(rp.Is_Ignore_If_Empty, p.Is_Ignore_If_Empty) AS isIgnoreIfEmpty
 		FROM    Capspay.rp_report_param rp WITH (NOLOCK)
 		        INNER JOIN Capspay.rp_param p WITH (NOLOCK) ON rp.param_id = p.Param_Id AND p.is_deleted = 0
 		        INNER JOIN Capspay.rp_report r WITH (NOLOCK) ON rp.report_id = r.Report_Id AND r.is_deleted = 0
@@ -337,22 +335,10 @@
 			WHERE invg.Invoice_Group_Id = #{invoiceGroupId};
 		</foreach>
 	</update>
-<select id="getRptComboData" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ParamsComboDto">
-EXEC CapsPay.usp_get_param_values #{reportCode},#{prmID};
-</select>	
-<select id="getdefaultSql" parameterType="java.util.Map"  resultType="java.lang.String">
-SELECT 
- COALESCE(rp.default_sql, p.default_sql) AS defaultSql
- FROM    Capspay.rp_report_param rp WITH (NOLOCK)
-		        INNER JOIN Capspay.rp_param p WITH (NOLOCK) ON rp.param_id = p.Param_Id AND p.is_deleted = 0
-		        INNER JOIN Capspay.rp_report r WITH (NOLOCK) ON rp.report_id = r.Report_Id AND r.is_deleted = 0
-		WHERE  r.report_code = #{reportCode}
-		AND rp.Param_Id = #{prmID};
 
-</select>
-<select id="getSourcesql" parameterType="java.util.Map"  resultType="java.lang.String">
+<select id="getSqlQuery" parameterType="java.util.Map"  resultType="com.capspay.dto.reports.DynamicQueries">
 SELECT 
- COALESCE(rp.source_sql, p.source_sql) AS sourceSql 
+ COALESCE(rp.source_sql, p.source_sql) AS sourceSql,COALESCE(rp.default_sql, p.default_sql) AS defaultSql
  FROM    Capspay.rp_report_param rp WITH (NOLOCK)
 		        INNER JOIN Capspay.rp_param p WITH (NOLOCK) ON rp.param_id = p.Param_Id AND p.is_deleted = 0
 		        INNER JOIN Capspay.rp_report r WITH (NOLOCK) ON rp.report_id = r.Report_Id AND r.is_deleted = 0

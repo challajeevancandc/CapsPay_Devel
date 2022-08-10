@@ -190,8 +190,12 @@
 		AND fi.File_Reference_Id IS NULL
 		AND ISNULL(fi.Is_Reviewed, 0)=0
 		AND ISNULL(cl.Is_Studio_Plus_Folder_Created, 0)=1
-		AND ISNULL(pr.Is_Studio_Plus_Folder_Created, 0)=1
-				
+		AND ISNULL(pr.Is_Studio_Plus_Folder_Created, 0)=1		
+	</select>
+	
+	<select id="getInputIdForTrackingId" parameterType="java.lang.String" resultType="java.lang.Long">
+		select Payroll_Input_Id from capspay.payroll_input 
+		where Package_Tracking_Id=#{packageTrackingId}
 	</select>
 
 </mapper>

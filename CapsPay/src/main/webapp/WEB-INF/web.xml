@@ -79,6 +79,7 @@
 		<session-timeout>-1</session-timeout>
 		<cookie-config>
             <http-only>true</http-only>
+            <secure>true</secure>
         </cookie-config>
 	</session-config>
 
