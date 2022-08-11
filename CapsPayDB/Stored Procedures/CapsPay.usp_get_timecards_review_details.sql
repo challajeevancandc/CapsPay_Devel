@@ -3,7 +3,7 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE CapsPay.usp_get_timecards_review_details 
- @P_Batch_Id BIGINT=1323374
+ @P_Batch_Id BIGINT
 AS
 BEGIN
     SET NOCOUNT ON;
