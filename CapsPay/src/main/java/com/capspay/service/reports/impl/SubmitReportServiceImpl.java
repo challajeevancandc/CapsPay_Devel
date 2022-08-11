@@ -1567,8 +1567,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					// File not found
 					response.setContentType("application/text");
 					response.setHeader("Content-Disposition", "inline; filename=\"error.pdf\"");
-					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
-				}
+					resultFile=new File("InvalidFile");
+					ReportEvent reportError = new ReportEvent("'" + inputFilename + "' Invalid FileName/Path", new DateTime(), new DateTime());
+					reportEvents.add(reportError);
+						}
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -1646,7 +1648,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					// File not found
 					response.setContentType("application/text");
 					response.setHeader("Content-Disposition", "inline; filename=\"error.pdf\"");
-					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+					resultFile=new File("InvalidFile");
+					ReportEvent reportError = new ReportEvent("'" + inputFilename + "' Invalid FileName/Path", new DateTime(), new DateTime());
+					reportEvents.add(reportError);
+					
 				}
 			}
 		} catch (Exception e) {
