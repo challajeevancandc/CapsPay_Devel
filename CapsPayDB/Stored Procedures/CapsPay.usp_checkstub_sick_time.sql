@@ -478,14 +478,14 @@ BEGIN
                   AND ((stapd.Work_State IN
                       (
                           SELECT DISTINCT SUBSTRING(work_state, 0, 3)FROM #tworking1
-                      )) OR  (sickrule.Rule_Name = 'GENERAL SICK TIME' AND  (stapd.Work_State IS NULL OR stapd.Work_State=stapd.Work_State )) )
+                      )) OR  (sickrule.Rule_Name = 'GENERAL SICK TIME' ))
                   AND
                   (
                       stapd.City IN
                       (
                           SELECT DISTINCT city FROM #tworking1
                       )
-                      OR (stapd.City = '' OR stapd.City IS NULL)
+                      OR ISNULL(stapd.City,'') = '' OR sickrule.Rule_Name = 'GENERAL SICK TIME' 
                   ) 
                   AND cl.Client_Id = stapd.Client_Id
                   AND sheet.Pay_Sheet_Id = @V_Pay_Sheet_Id
@@ -653,18 +653,18 @@ BEGIN
             WHERE sheet.Is_Deleted = 0
                   AND ig.Is_Deleted = 0
                   AND stapd.is_deleted = 0
-                  AND (stapd.Work_State IN
+                    AND ((stapd.Work_State IN
                       (
                           SELECT DISTINCT SUBSTRING(work_state, 0, 3)FROM #tworking1
-                      ) OR  (sickrule.Rule_Name = 'GENERAL SICK TIME' AND  (stapd.Work_State IS NULL OR stapd.Work_State=stapd.Work_State )) )
+                      )) OR  (sickrule.Rule_Name = 'GENERAL SICK TIME' ))
                   AND
                   (
                       stapd.City IN
                       (
                           SELECT DISTINCT city FROM #tworking1
                       )
-                      OR (stapd.City = '' OR stapd.City IS NULL)
-                  )
+                      OR ISNULL(stapd.City,'') = '' OR sickrule.Rule_Name = 'GENERAL SICK TIME' 
+                  ) 
                   AND cl.Client_Sick_Time_Pool_Id = stapd.Client_Sick_Time_Pool_Id
                   AND sheet.Pay_Sheet_Id = @V_Pay_Sheet_Id
                   AND stapd.Last_Paid_Date < sheet.Pay_Date
@@ -786,18 +786,18 @@ BEGIN
                   AND ig.Is_Deleted = 0
                   AND stapd.is_deleted = 0
                   AND stapd.Is_Covid_Sick_Time = 1
-                   AND (stapd.Work_State IN
+                  AND ((stapd.Work_State IN
                       (
                           SELECT DISTINCT SUBSTRING(work_state, 0, 3)FROM #tworking1
-                      ) OR  (sickrule.Rule_Name = 'GENERAL SICK TIME' AND  (stapd.Work_State IS NULL OR stapd.Work_State=stapd.Work_State )) )
+                      )) OR  (sickrule.Rule_Name = 'GENERAL SICK TIME' ))
                   AND
                   (
                       stapd.City IN
                       (
                           SELECT DISTINCT city FROM #tworking1
                       )
-                      OR (stapd.City = '' OR stapd.City IS NULL)
-                  )
+                      OR ISNULL(stapd.City,'') = '' OR sickrule.Rule_Name = 'GENERAL SICK TIME' 
+                  ) 
                   AND cl.Am_Customer_Num = stapd.Am_Customer_Num
                   AND sheet.Pay_Sheet_Id = @V_Pay_Sheet_Id
                   AND stapd.Last_Paid_Date < sheet.Pay_Date
@@ -862,11 +862,13 @@ BEGIN
     (
         is_accrual,
         pay_sheet_id,
-        Is_Covid_Sick_Time
+        Is_Covid_Sick_Time,
+		rule_id
     )
     SELECT 1,
            @V_Pay_Sheet_Id,
-           0
+           0,
+		   rule_id
     FROM #taccrual
     WHERE ISNULL(Is_Covid_Sick_Time, 0) = 0;
 
@@ -875,18 +877,22 @@ BEGIN
         is_accrual,
         pay_sheet_id,
         pay_date,
-        Is_Covid_Sick_Time
+        Is_Covid_Sick_Time,
+		rule_id
     )
     SELECT DISTINCT 1,
            @V_Pay_Sheet_Id,
            ps.Pay_Date,
-           0
+           0,
+		   acc.rule_id
     FROM #taccrual acc
         JOIN CapsPay.Ps_Pay_Sheet AS ps
             ON ps.Pay_Sheet_Id = acc.pay_sheet_id
                AND ps.Is_Deleted = 0
     WHERE ISNULL(Is_Covid_Sick_Time, 0) = 0
           AND ps.Pay_Sheet_Id = @V_Pay_Sheet_Id;
+
+		  
 
     INSERT INTO #tworking1
     (
@@ -992,7 +998,7 @@ BEGIN
            1 AS Is_Covid_Sick_Time,
            'CA COVID-19 Supp Sick - COVID-19' AS Verbiage1,
            'CA COVID-19 Supp Sick - Covered Reason' AS Verbiage2,
-		   '' AS rule_id
+		   0 AS rule_id
     WHERE NOT EXISTS
     (
         SELECT 1 FROM #tworking1 WHERE Is_Covid_Sick_Time = 1
@@ -1087,7 +1093,7 @@ BEGIN
                   OR work_state1 IS NOT NULL
               )
           )
-		   UNION  
+		   UNION
 		  SELECT DISTINCT is_accrual,
            pay_date,
            work_state1,
@@ -1120,11 +1126,49 @@ BEGIN
                   pay_date IS NOT NULL
                   OR work_state1 IS NOT NULL
               )
+          )
+		   UNION
+		  SELECT DISTINCT is_accrual,
+           pay_date,
+           work_state1,
+           city1,
+           hours1,
+           accrued_hours1,
+           work_state2,
+           city2,
+           hours2,
+           accrued_hours2,
+           work_state3,
+           city3,
+           hours3,
+           accrued_hours3,
+           Is_Show_Last_Pay_Period_Balance1,
+           Is_Show_Last_Pay_Period_Balance2,
+           Is_Show_Last_Pay_Period_Balance3,
+           ISNULL(Is_Covid_Sick_Time, 0) AS Is_Covid_Sick_Time,
+           pay_sheet_id,
+           Verbiage1,
+           Verbiage2
+ FROM #tworking1 w1
+	  WHERE   is_accrual = 0 
+	  AND ISNULL(Is_Covid_Sick_Time, 0)=1 AND w1.rule_id=0
+          OR
+          (
+              is_accrual = 1
+              AND
+              (
+                  pay_date IS NOT NULL
+                  OR work_state1 IS NOT NULL
+              )
           ))a
     ORDER BY a.work_state1,
              IIF(Is_Covid_Sick_Time = 1, 99, is_accrual),
              Is_Covid_Sick_Time OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
     SET @V_Sql = N'Select * From #tresultser';
+
+	SELECT * FROM #tworking1
+
+	SELECT * FROM #taccrual
 
     EXEC sp_executesql @Statement = @V_Sql;
 
