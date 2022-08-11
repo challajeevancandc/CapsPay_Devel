@@ -388,7 +388,7 @@ BEGIN
                        CONCAT(cl_emp.Last_Name, '', cl_emp.First_Name) AS empName,
                        ISNULL(corp.Fed_Id, '') AS empTaxId,
                        ISNULL(corp.Corp_Name, '') AS empLoanOut,
-                       ISNULL(empm.Gender, 0) AS empGender,
+                       iif(empm.Gender='M',1,0) AS empGender,
                        ISNULL(empm.Email, '') AS empEmail,
                        IIF(TRY_CONVERT(DATE, tch.Start_Of_Week) IS NOT NULL, DATEADD(DAY, +6, tch.Start_Of_Week), NULL) AS WeekEndingDate,
                        ISNULL(cl.Client_Name,'') AS ProductionCompany,
