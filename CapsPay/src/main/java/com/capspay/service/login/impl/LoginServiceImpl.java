@@ -77,10 +77,21 @@ public class LoginServiceImpl implements LoginService {
 			userDto = validateUser(userDto, password, false);
 			logger.info("LoginServiceImpl -> Before Validate User Credentials");
 			
+			boolean isPasswordChange = userDto.isPasswordChange();
 			if (userDto.isLoginSuccess() && !userDto.isSystemDown()) {
 				// Assign roles, securables and create user session
 				logger.info("LoginServiceImpl -> After Login Success  Assign roles, securables and create user session");
 				assignRoles(userDto);
+			}
+			else{
+				userDto = new UserDto();
+				userDto.setLoginSuccess(false);
+				userDto.setErrorMessage(ApplicationConstants.INVALID_CREDENTIALS);
+				if (isPasswordChange) {
+					userDto.setPasswordChange(isPasswordChange);
+					userDto.setErrorMessage(ApplicationConstants.PWD_EXPIRED);
+				}
+				return userDto;
 			}
 		} else {
 			logger.info("LoginServiceImpl -> User is Null");
