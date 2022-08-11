@@ -2,6 +2,7 @@ package com.capspay.controller.client;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -132,6 +133,10 @@ public class ClientController extends ErrorHandlingController {
 	public @ResponseBody
 	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId,final Integer userId) throws Exception {
 		logger.info("clientController -> getCurrentClientDetailByClientId");
+		if(userId == null) {
+			List<ClientHeaderComboDto> response = new ArrayList<ClientHeaderComboDto>();
+			return response;
+		}
 		return clientService.getCurrentClientDetailByClientId(clientId,userId);
 	}
 
