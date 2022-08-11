@@ -5,7 +5,7 @@ CREATE TABLE [CapsPay].[File_Input]
 [Upload_File_Name] [VARCHAR] (300) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [File_Reference_Id] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Reviewed] [bit] NOT NULL CONSTRAINT [DF_File_Input_Is_Reviewed] DEFAULT ((0)),
-[File_Type] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[File_Type] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Created_On] [datetime] NOT NULL CONSTRAINT [DF_File_Input_Created_On] DEFAULT GETDATE(),
 [Created_by] [int] NULL,
 [Updated_On] [datetime] NULL,
