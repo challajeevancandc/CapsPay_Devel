@@ -2,7 +2,8 @@ SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_get_timecards_review_details @P_Batch_Id BIGINT
+CREATE PROCEDURE CapsPay.usp_get_timecards_review_details 
+ @P_Batch_Id BIGINT=1323374
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -944,10 +945,11 @@ BEGIN
 			   	
 				DECLARE @Basic_tmp NVARCHAR(MAX) = N'';
 				 SELECT @Basic_tmp=
-	(SELECT '' AS isReworkRequired,@P_Batch_Id AS batch_Id,
+	(SELECT iif(tch.Is_Rework_Required='true',1,0) AS isReworkRequired,@P_Batch_Id AS batch_Id,
 	proj.Project_Id AS Project_Id,
 	proj.Client_Id AS client_Id
  FROM CapsPay.Pa_Batch bth
+ JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = bth.Batch_Id AND tch.Is_Deleted=0
 						    INNER JOIN CapsPay.Cl_Project proj
                         ON bth.Project_Id = proj.Project_Id
                            AND proj.Is_Deleted = 0 
