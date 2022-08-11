@@ -54,7 +54,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 	                        if (response && response.status == "Success") {
 		                     	if(me.uploadTimecardBtn)me.uploadTimecardBtn.disable();
 								Ext.MessageBox.hide();
-								Ext.Msg.alert('Info', response.msg);
+								//Ext.Msg.alert('Info', response.msg);
 	                        }
 	                        else if (response && response.status == "Error") {
 								Ext.MessageBox.hide();

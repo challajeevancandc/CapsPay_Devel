@@ -138,7 +138,7 @@
     -->
     <Connector port="8080" protocol="HTTP/1.1"
                connectionTimeout="20000" maxThreads="250"
-               redirectPort="8443" server="***"/>
+               redirectPort="8443" server="AppsServer"/>
     <!-- A "Connector" using the shared thread pool-->
     <!--
     <Connector executor="tomcatThreadPool"
@@ -219,7 +219,7 @@
         <Valve className="org.apache.catalina.valves.AccessLogValve" directory="logs"
                prefix="localhost_access_log" suffix=".txt"
                pattern="%h %l %u %t &quot;%r&quot; %s %b" />
-		<Valve className="org.apache.catalina.valves.ErrorReportValve" showReport="false" showServerInfo="false"/>
+		<Valve className="org.apache.catalina.valves.ErrorReportValve"  showServerInfo="false"/>
 
       </Host>
     </Engine>

@@ -1784,8 +1784,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			currentForm.userName = Helper.getLoginData().userId;
 			currentForm.peor = eorId;
 			currentForm.reportSubmitType = 'UserSubmitted';
-			currentForm.exportDirectory = '/var/export_dir';
-
+			
 			if (currentForm.isCrystal == 1) {
 				if (currentForm.pWorkState_from || currentForm.pWorkState_from == null) {
 					var workState = currentForm.pWorkState_from;
