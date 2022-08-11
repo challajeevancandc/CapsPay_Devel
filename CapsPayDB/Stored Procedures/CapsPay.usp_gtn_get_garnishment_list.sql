@@ -133,7 +133,7 @@ AS
                           garn_type.garnishment_type AS garnishmentType,
                           garn_type.garnishment_type_id AS garnishmentTypeId,
                           CASE
-                            WHEN garn_type.garnishment_type = 'CHILD_SUPPORT' THEN
+                            WHEN garn_type.garnishment_type IN ('CHILD_SUPPORT','SPOUSE_SUPPORT') THEN
                               CONCAT(COALESCE(emp_garn.case_identifier, ''), ' ', COALESCE(emp_garn.order_identifier, ''))
                             ELSE
                               COALESCE(emp_garn.identifier, '')
@@ -160,8 +160,8 @@ AS
                           CASE
                             WHEN COALESCE(emp_garn.pay_cycle, '') > ' ' THEN
                               CASE
-                                WHEN garn_type.garnishment_type_id = 4
-                                      OR garn_type.garnishment_type_id = 3 THEN
+                                WHEN garn_type.garnishment_type_id IN (3,4,7,8,9,10)
+                                  THEN
                                   COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
                                 WHEN emp_garn.pay_cycle = 'W' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 30
@@ -181,8 +181,7 @@ AS
                               END
                             ELSE
                               CASE
-                                WHEN garn_type.garnishment_type_id = 4
-                                      OR garn_type.garnishment_type_id = 3 THEN
+                                WHEN garn_type.garnishment_type_id IN (3,4,7,8,9,10) THEN
                                   COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
                                 WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,cp.pay_frequency), emp.pay_frequency) = 'W' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 30
@@ -203,7 +202,7 @@ AS
                           END AS fedMinWage,
                           CASE
                             WHEN tcd.is_zero_net = 1
-                                 AND garn_type.garnishment_type_id IN(3, 4)THEN
+                                 AND garn_type.garnishment_type_id IN (3,4,7,8,9,10)THEN
                               tcd.amount
                             ELSE
                               ps.net_amount
@@ -247,7 +246,7 @@ AS
                                                                    AND garn_type.is_deleted = 0
           LEFT JOIN       Capspay.Pr_Garnishment_Type credit_garn_type ON credit_garn_type.garnishment_type_id = emp_garn.credit_garnishment_type_id
                                                                           AND credit_garn_type.is_deleted = 0
-                                                                          AND (garn_type.garnishment_type != 'STATE'
+                                                                          AND (garn_type.garnishment_type NOT IN ('STATE','VEHICLE','SHERRIFF','DEBT')
                                                                                 OR emp_garn.amt_due > 0.00) -- Ticket --2368 - Exclude State Levies with Zero Amount Due - PS 1/22/2014
                                                                           AND emp_garn.is_active = 1
                                                                           AND COALESCE(expiry_date, '2099-12-31') > @P_Pay_Date
@@ -257,7 +256,8 @@ AS
           WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
                           AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                           AND ISNULL(garn_type.garnishment_type, '') != 'IRS_LEVY'
-                          AND ISNULL(garn_type.garnishment_type, '') != 'Support'
+                          AND ISNULL(garn_type.garnishment_type, '') NOT IN ('CHILD_SUPPORT','SPOUSE_SUPPORT')
+
                           AND ig.is_deleted = 0
                           AND emp_garn.eor_employee_garnishment_id = (SELECT    TOP(1) emp_Garn2.eor_employee_garnishment_id
                                                                       FROM      Capspay.Eo_Eor_Employee_Garnishment emp_Garn2
@@ -334,8 +334,8 @@ AS
                           CASE
                             WHEN COALESCE(emp_garn.pay_cycle, '') > ' ' THEN
                               CASE
-                                WHEN garn_type.garnishment_type_id = 4
-                                      OR garn_type.garnishment_type_id = 3 THEN
+                                WHEN garn_type.garnishment_type_id IN (3,4,7,8,9,10)
+								THEN
                                   COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
                                 WHEN emp_garn.pay_cycle = 'W' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 30
@@ -355,8 +355,8 @@ AS
                               END
                             ELSE
                               CASE
-                                WHEN garn_type.garnishment_type_id = 4
-                                      OR garn_type.garnishment_type_id = 3 THEN
+                                WHEN garn_type.garnishment_type_id IN (3,4,7,8,9,10) 
+								THEN
                                   COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
                                 WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,cp.pay_frequency), emp.pay_frequency) = 'W' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 30
@@ -413,7 +413,7 @@ AS
                                                                    AND garn_type.is_deleted = 0
           LEFT JOIN       Capspay.Pr_Garnishment_Type credit_garn_type ON credit_garn_type.garnishment_type_id = emp_garn.credit_garnishment_type_id
                                                                           AND credit_garn_type.is_deleted = 0
-                                                                          AND (garn_type.garnishment_type != 'STATE'
+                                                                                    AND (garn_type.garnishment_type NOT IN ('STATE','VEHICLE','SHERRIFF','DEBT')
                                                                                 OR emp_garn.amt_due > 0.00) -- Ticket --2368 - Exclude State Levies with Zero Amount Due - PS 1/22/2014
                                                                           AND emp_garn.is_active = 1
                                                                           AND COALESCE(expiry_date, '2099-12-31') > @P_Pay_Date
@@ -422,7 +422,7 @@ AS
                                                                 AND min_wage.is_deleted = 0
           WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
                           AND ISNULL(tcha.is_negative_adjustment, 0) = 0
-                          AND ISNULL(garn_type.garnishment_type, '') IN ('IRS_LEVY', 'Support')
+						  AND ISNULL(garn_type.garnishment_type, '')  IN ('IRS_LEVY','CHILD_SUPPORT','SPOUSE_SUPPORT')
                           AND ig.is_deleted = 0
                           AND emp_garn.eor_employee_garnishment_id = (SELECT    TOP(1) emp_Garn2.eor_employee_garnishment_id
                                                                       FROM      Capspay.Eo_Eor_Employee_Garnishment emp_Garn2
