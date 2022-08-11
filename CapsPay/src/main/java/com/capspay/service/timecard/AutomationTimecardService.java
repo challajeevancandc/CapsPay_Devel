@@ -3,7 +3,10 @@ package com.capspay.service.timecard;
 import java.util.Map;
 
 import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.AutomationPayrollInputDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.upload.ipcp.vo.SendTcDetailsResponse;
 
 public interface AutomationTimecardService {
 
@@ -20,5 +23,7 @@ public interface AutomationTimecardService {
 	public Map<String, Map<Integer, String>>  getEnumMap();
 	
 	public Long updateReviewedPayload(AutomationInput input) throws Exception;
+	
+	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AutomationPayrollInputDto inputDto, AuthResponse auth) throws Exception; 
 }
 

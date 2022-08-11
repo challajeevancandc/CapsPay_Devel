@@ -9,9 +9,14 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.ResourceBundle;
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.util.EntityUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,9 +32,9 @@ import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
-import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.AutomationPayrollInputDto;
 import com.capspay.dto.timecard.AutomationProjectEmployeeDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
@@ -37,6 +42,7 @@ import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.setup.Contract;
+import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
@@ -46,15 +52,18 @@ import com.capspay.service.eor.PreInvoicePacketService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
+import com.capspay.upload.ipcp.vo.SendTcDetailsResponse;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.StudioPlusUserService;
-import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.ReviewFileUploadUtilEnum;
+import com.capspay.utils.URLConstants;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service(value = "automationTimecardService")
@@ -132,14 +141,22 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		PayrollInput payrollIp = null;
 		PayrollInputDto payrollInput = null;
 		Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
-
+		AutomationPayrollInputDto automationPayrollInputDto=null;
+		
 		try {
 			payrollIp = new PayrollInput();
 			if(isErrored==0) {
 				//mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-				payrollInput = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
+				if(input.getSource()==1) {
+					payrollInput = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
+				}				
 			}
-			payrollIp.setPayrollInput(isErrored==0 ? mapper.writeValueAsString(payrollInput) : input.getPayrollInputStr());
+			if(input.getSource()==1) {
+				payrollIp.setPayrollInput(isErrored==0 ? mapper.writeValueAsString(payrollInput) : input.getPayrollInputStr());
+			}else {
+				payrollIp.setPayrollInputSent(input.getPayrollInputStr());
+			}
+			
 			payrollIp.setPackageTrackingId(input.getPackageTrackingId());
 			payrollIp.setPayrollInputSource(enumMap.get(sourceType).get(input.getSource()));
 			payrollIp.setPayrollInputType(enumMap.get(inputType).get(input.getPayrollInputType()));
@@ -478,7 +495,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		PayrollInput payrollIp = null;
 		PayrollInputDto payrollInputDto = null;
 		Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
-
+		AutomationPayrollInputDto inputDto = mapper.readValue(input.getPayrollInputStr(), AutomationPayrollInputDto.class);
+		Long batchId=inputDto.getCapspayTimecards().get(0).getBatchId();
+		List<Integer> fileInputIds=payrollInputDao.getFileInputIdsForBatch(batchId);
 		try {
 			payrollIp = payrollInputDao.getDetailsByTrackingId(input.getPackageTrackingId());
 			//payrollInputDto = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
@@ -489,6 +508,12 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			payrollIp.setIsErrored(0);
 			payrollIp.setIsProcessed(0);
 			payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
+			
+			for(Integer id : fileInputIds) {
+				batchDao.saveFileReviewLog(id, FileStatusEnum.Received_from_IPCP.toString(), 
+						batchId, FileStatusEnum.Batch.toString(), input.getIpcpUser());
+			}
+			
 		
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -496,5 +521,44 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		}
 		
 		return payrollIp.getPayrollInputId();
+	}
+	
+	
+	@Override
+	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AutomationPayrollInputDto inputDto, AuthResponse auth) throws Exception {
+		if(auth == null || auth.getAccessToken() == null) {
+			auth = timecardService.authenticate();
+		}
+		String url = environment.getProperty("IPCP_BASE_URL")+URLConstants.SEND_BATCH_TIMECARDS_TO_IPCP; 
+		SendTcDetailsResponse responseDetails=null;
+		String jsonStr="";
+		try {
+			CloseableHttpClient client = HttpClients.createDefault();
+			HttpPost httpPost = new HttpPost(url);
+			//headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
+			httpPost.setHeader("Accept", "application/json");
+            httpPost.setHeader("Content-type", "application/json");
+			httpPost.addHeader("Authorization", "Bearer " + auth.getAccessToken());
+			jsonStr=CommonUtil.convertObjectToStr(inputDto);
+			StringEntity stringEntity = new StringEntity(jsonStr);
+            httpPost.setEntity(stringEntity);
+            CloseableHttpResponse response = client.execute(httpPost);
+			logger.debug("status - "+response.getStatusLine().getStatusCode()); 
+			if(response.getStatusLine().getStatusCode() == 200) {
+				if(response.getEntity()!=null) {
+					ObjectMapper objectMapper = CommonUtil.mapper;
+					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+					responseDetails=objectMapper.readValue(EntityUtils.toString(response.getEntity()), SendTcDetailsResponse.class);	
+				}
+				return responseDetails;
+				
+			} else {
+				return null;
+			}
+		} catch (Exception e) {
+			logger.debug("Error occurred in API : " + e.getMessage());
+			throw e;
+		}
+		
 	}
 }

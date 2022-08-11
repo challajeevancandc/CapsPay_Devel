@@ -690,15 +690,15 @@ public class TimecardController extends ErrorHandlingController {
 			newFileName+="_"+batchId+"_"+rndchars;
 		}	
 		try { 
-			timecardService.uploadReviewTimecardFile(newFileName,batchId, createdBy);
 			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
 			resultFile.createNewFile();
 			FileOutputStream fos = new FileOutputStream(resultFile);
 			fos.write(file.getBytes());
 			fos.close();
+			timecardService.uploadReviewTimecardFile(newFileName,batchId, createdBy);
 			jsonVo.put("status", "Success" );
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
-			batchService.saveFileReviewLog(1, FileStatusEnum.UploadedToCapspay.toString(), batchId, FileStatusEnum.Batch.toString(), createdBy);
+			
 		} catch (Exception e) {
 			jsonVo.put("status", "Error");
 			jsonVo.put("msg", e.getMessage());

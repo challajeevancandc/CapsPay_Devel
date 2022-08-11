@@ -32,4 +32,6 @@ public interface URLConstants {
 	
 	String GET_IPCP_PRE_SIGNED_URL="/api/services/app/IncomingFileDetails/GetPresignedUrl";
 	
+	String SEND_BATCH_TIMECARDS_TO_IPCP ="/api/services/app/CapsPay/SubmitTimecardForVerification";
+	
 }

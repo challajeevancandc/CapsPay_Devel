@@ -529,13 +529,16 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
-	public Object uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy) {
+	public Object uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy, String fileType, String sourceType, String processType) {
 		
 		logger.info("TimecardDaoImpl -> uploadReviewTimecardFile");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("newFileName", newFileName);
 		params.put("batchId", batchId);
 		params.put("createdBy", createdBy);
+		params.put("fileType", fileType);
+		params.put("sourceType", sourceType);
+		params.put("processType", processType);
 		//TO DO handle Exception
 		return sessionTemplate.selectOne("timecardSqlMap.uploadReviewTimecardFile", params);
 	}

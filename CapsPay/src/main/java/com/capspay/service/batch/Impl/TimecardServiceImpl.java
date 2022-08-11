@@ -71,9 +71,11 @@ import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
+import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.Filter;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.JsonUtil;
+import com.capspay.utils.ReviewFileUploadUtilEnum;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -926,7 +928,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	 * @return
 	 * @throws Exception
 	 */
-	private  AuthResponse authenticate() throws Exception {
+	@Override
+	public  AuthResponse authenticate() throws Exception {
 		Map<String, String> headers = new HashMap<String,String>();
 		ResponseVO responseVO = null;
 		AuthResponse authResponse = null;
@@ -966,6 +969,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	
 	@Override
 	public Object uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy) throws Exception {
-		return timecardDao.uploadReviewTimecardFile(newFileName,batchId,createdBy);
+		return timecardDao.uploadReviewTimecardFile(newFileName ,batchId ,createdBy
+				, ReviewFileUploadUtilEnum.payrollInputType2.getStatus(), FileStatusEnum.Batch.toString()
+				, FileStatusEnum.UploadedToCapspay.toString());
+		
 	}
 }
