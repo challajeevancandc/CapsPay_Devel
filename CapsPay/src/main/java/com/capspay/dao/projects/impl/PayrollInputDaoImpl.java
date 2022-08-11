@@ -1,6 +1,7 @@
 package com.capspay.dao.projects.impl;
 
 import java.util.Date;
+import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dto.timecard.AutomationPayrollInputDto;
 import com.capspay.model.projects.PayrollInput;
 
 @Repository
@@ -53,6 +55,18 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 		Long inputId=sessionTemplate.selectOne("batchSqlMap.getInputIdForTrackingId", packageTrackingId);
 		PayrollInput payrollInput=entityManager.find(PayrollInput.class, inputId);
 		return payrollInput;
+	}
+
+	@Override
+	public String getJsonforBatchTimecarsds(Long batchId) {
+		//String str=sessionTemplate.selectOne("batchSqlMap.getJsonforBatchTimecarsds", batchId);
+		return sessionTemplate.selectOne("batchSqlMap.getJsonforBatchTimecarsds", batchId);
+	}
+
+	@Override
+	public List<Integer> getFileInputIdsForBatch(Long batchId) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 	
 	

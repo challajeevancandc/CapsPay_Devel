@@ -1,5 +1,7 @@
 package com.capspay.dao.projects;
 
+import java.util.List;
+
 import com.capspay.model.projects.PayrollInput;
 
 public interface PayrollInputDao {
@@ -7,5 +9,9 @@ public interface PayrollInputDao {
 	PayrollInput saveOrUpdatePayrollInput(PayrollInput payrollInput, Integer userId);
 	
 	PayrollInput getDetailsByTrackingId(String packageTrackingId);
+	
+	String getJsonforBatchTimecarsds(Long batchId);
+	
+	List<Integer> getFileInputIdsForBatch(Long batchId);
 
 }

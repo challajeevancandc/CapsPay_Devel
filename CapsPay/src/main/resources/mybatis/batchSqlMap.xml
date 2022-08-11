@@ -194,8 +194,12 @@
 	</select>
 	
 	<select id="getInputIdForTrackingId" parameterType="java.lang.String" resultType="java.lang.Long">
-		select Payroll_Input_Id from capspay.payroll_input 
+		select Payroll_Input_Id from capspay.payroll_input WITH (NOLOCK)
 		where Package_Tracking_Id=#{packageTrackingId}
+	</select>
+	
+	<select id="getJsonforBatchTimecarsds" parameterType="java.lang.Long" resultType="java.lang.String">
+		EXEC CapsPay.usp_get_timecards_review_details #{batchId}
 	</select>
 
 </mapper>
