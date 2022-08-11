@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindowController',
 				refVendorName = 'irsVendorName';
 				refVendorId = 'irsVendorId';
 				refVendorNumber = 'irsVendorNumber';
-			} else if (garnishType == 'SUPPORT') {
+			} else if (garnishType == 'CHILD_SUPPORT' || garnishType == 'SPOUSE_SUPPORT') {
 				refVendorName = 'childVendorName';
 				refVendorId = 'childVendorId';
 				refVendorNumber = 'childVendorNumber';
@@ -44,11 +44,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindowController',
 				refVendorName = 'bankruptcyVendorName';
 				refVendorId = 'bankruptcyVendorId';
 				refVendorNumber = 'bankruptcyVendorNumber';
-			} else if (garnishType == 'STATE') {
+			} else if (garnishType == 'STATE' || garnishType == 'SHERRIFF' || garnishType == 'VEHICLE'  || garnishType == 'DEBT') {
 				refVendorName = 'stateVendorName';
 				refVendorId = 'stateVendorId';
 				refVendorNumber = 'stateVendorNumber';
-			} else if (garnishType == 'OTHERS') {
+			} else if (garnishType == 'OTHERS' || garnishType == 'EDUCATION') {
 				refVendorName = 'otherVendorName';
 				refVendorId = 'otherVendorId';
 				refVendorNumber = 'otherVendorNumber';
