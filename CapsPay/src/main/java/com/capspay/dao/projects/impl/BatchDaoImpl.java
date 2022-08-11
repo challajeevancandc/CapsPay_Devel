@@ -13,6 +13,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchComboDto;
@@ -328,6 +330,7 @@ public class BatchDaoImpl implements BatchDao {
 		return sessionTemplate.selectList("batchSqlMap.getFileUploadBatchDetails");
 	}
 	
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
 	public void saveFileReviewLog(Integer fileInputId, String processType, Long sourceId, String source, Integer updateUser) {
 		FileReviewLog fileReviewLog = new FileReviewLog();
@@ -338,6 +341,6 @@ public class BatchDaoImpl implements BatchDao {
 		fileReviewLog.setProcessStartTime(DateUtil.getFullDate());
 		fileReviewLog.setUpdateUser(updateUser);
 		entityManager.persist(fileReviewLog);
-		//entityManager.flush();
+		entityManager.flush();
 	}
 }
