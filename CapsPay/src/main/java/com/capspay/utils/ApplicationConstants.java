@@ -134,4 +134,6 @@ public class ApplicationConstants {
 	public static final String BatchING_Params_NULL="Either BatchId or UserId or Status is null or empty";
 	public static final String BatchING_Not_Exist="Batch does not exist";
 	public static final String BatchING_Success_Status="Batch Status updated successfully";
+	public static final String STUDIO_PLUS_CATEGORY_REVIEW="Client Uploads";
+	public static final String STUDIO_PLUS_INVOICE_TYPE_CLIENT_UPLOAD="clientUploads";
 }
