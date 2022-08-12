@@ -300,6 +300,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	
 	@RequestMapping(value = "/loginController/getUserDetailsForgotPwd", method = RequestMethod.GET)
 	public ForgotPasswordDto getUserDetailsForUpdatePwd(String data, HttpServletRequest request,HttpSession httpSession) throws Exception {
+			
 			data=CommonUtil.nullCheck(data);
 		logger.info("LoginController -> getUserDetailsForUpdatePwd"+data);
 			String encodedString = URLEncoder.encode(data, StandardCharsets.UTF_8.displayName());
