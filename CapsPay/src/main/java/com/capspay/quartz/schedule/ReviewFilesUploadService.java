@@ -89,7 +89,7 @@ public class ReviewFilesUploadService {
 			
 			for (BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
 				try {
-					//automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
+					automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
 					batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.UploadedToStudioPlus.toString(), 
 							batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.toString(), updateUser);
 					

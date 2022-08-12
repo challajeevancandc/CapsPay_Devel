@@ -482,8 +482,8 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		} catch (java.text.ParseException e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
-		studioPlusMap.put("CategoryName", ApplicationConstants.STUDIO_PLUS_CATEGORY);
-		studioPlusMap.put("InvoiceType",ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_AUDIT);
+		studioPlusMap.put("CategoryName", ApplicationConstants.STUDIO_PLUS_CATEGORY_REVIEW);
+		studioPlusMap.put("InvoiceType",ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_CLIENT_UPLOAD);
 		studioPlusMap.put("WeekEnding", month+day);
 		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
 		return fileDataVO;
