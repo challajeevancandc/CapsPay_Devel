@@ -93,7 +93,7 @@ public class ReviewFilesUploadService {
 					batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.UploadedToStudioPlus.toString(), 
 							batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.toString(), updateUser);
 					
-					//obj=payrollInputDao.getJsonforBatchTimecarsds(batchFileUploadDto.getBatchId());
+					obj=payrollInputDao.getJsonforBatchTimecarsds(batchFileUploadDto.getBatchId());
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 					jsonObj	=objectMapper.readValue(obj, AutomationPayrollInputDto.class);
 					

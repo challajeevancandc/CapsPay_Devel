@@ -36,6 +36,7 @@ import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.AutomationPayrollInputDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.queue.Priority;
@@ -47,13 +48,12 @@ import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.impl.AutomationTimecardServiceImpl;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
-import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.capspay.utils.CommonUtil;
 
 @RestController
 public class FmsController extends ErrorHandlingController {
@@ -675,6 +675,27 @@ public class FmsController extends ErrorHandlingController {
 		}finally {
 			return payrollInputId>0 ? 1 : 0;
 		}
+	 }
+	 
+	 @RequestMapping(value = "/fmsController/updateAutomationTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+	 @ResponseBody
+	 public Integer updateAutomationPayload(@RequestBody AutomationInput inputJson) {
+		 logger.info("fmsController -> updateAutomationPayload");
+		 AutomationInput input = null;
+		 ObjectMapper mapper = new ObjectMapper();
+		 Long payrollInputId = 0L;
+		 
+		 try {
+			input = encodeClass(AutomationInput.class, inputJson);
+			System.out.println(inputJson.getPayrollInputStr());
+			System.out.println(inputJson.getPayrollInputStr().length());
+			payrollInputId = automationTimecardService.updateReviewedPayload(input);
+			
+		 } catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			}finally {
+				return payrollInputId>0 ? 1 : 0;
+			}
 	 }
 	 
 	 @RequestMapping(value = "/fmsController/uploadFileScanStatus", method = RequestMethod.POST, headers = "Accept=application/json")

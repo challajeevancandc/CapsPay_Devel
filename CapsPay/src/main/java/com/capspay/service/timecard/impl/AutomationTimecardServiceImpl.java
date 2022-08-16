@@ -417,6 +417,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		//fileDetailsVo.setType(preInvoiceAuditDto.getType());
 		fileDetailsVo.setStudioPlusRequest(true);
 		fileDetailsVo.setStudioPlusUserRequest(true);
+		fileDetailsVo.setIsReviewFile(true);
 		List<String> filesToUpload=null;
 		String errorMsg="";
 		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
@@ -473,6 +474,12 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		String day = null;
 		String month = null;
 		Map<String, String> studioPlusMap = new HashMap<>();
+		String[]filename=fileDataVO.getFileName().split("_");
+		StringBuffer name = new StringBuffer();
+		for(int i=0; i<filename.length-2; i++) {
+			name.append(i==0 ? filename[i] : "_"+filename[i]);
+		}
+		fileDataVO.setUploadFileName(name.toString());
 		try {
 			cal.setTime(ft.parse(batchFileUploadDto.getWorkStartDate()));
 			cal.add(Calendar.DATE, cal.get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY  ?  Calendar.FRIDAY - cal.get(Calendar.DAY_OF_WEEK) : 6 );
@@ -483,7 +490,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		studioPlusMap.put("CategoryName", ApplicationConstants.STUDIO_PLUS_CATEGORY_REVIEW);
-		studioPlusMap.put("InvoiceType",ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_CLIENT_UPLOAD);
+		studioPlusMap.put("InvoiceType", ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_CLIENT_UPLOAD);
 		studioPlusMap.put("WeekEnding", month+day);
 		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
 		return fileDataVO;

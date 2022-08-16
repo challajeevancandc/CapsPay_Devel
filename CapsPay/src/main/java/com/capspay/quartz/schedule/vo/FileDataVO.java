@@ -71,6 +71,9 @@ public class FileDataVO {
 	private boolean isFileUploadedtoStudioPlus;
 	private Map<String, String> studioPlusMetadataMap;
 	
+	private String uploadFileName;
+	private Boolean isReviewFile;
+	
 	
 	public String getFileName() {
 		return fileName;
@@ -420,6 +423,23 @@ public class FileDataVO {
 	public void setStudioPlusMetadataMap(Map<String, String> studioPlusMetadataMap) {
 		this.studioPlusMetadataMap = studioPlusMetadataMap;
 	}
-	
+	public Integer getCreatedBy() {
+		return createdBy;
+	}
+	public void setCreatedBy(Integer createdBy) {
+		this.createdBy = createdBy;
+	}
+	public String getUploadFileName() {
+		return uploadFileName;
+	}
+	public void setUploadFileName(String uploadFileName) {
+		this.uploadFileName = uploadFileName;
+	}
+	public Boolean getIsReviewFile() {
+		return isReviewFile;
+	}
+	public void setIsReviewFile(Boolean isReviewFile) {
+		this.isReviewFile = isReviewFile;
+	}
 	
 }
