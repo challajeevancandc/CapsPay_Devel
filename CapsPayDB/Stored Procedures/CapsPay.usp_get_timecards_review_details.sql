@@ -3,7 +3,7 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE CapsPay.usp_get_timecards_review_details 
- @P_Batch_Id BIGINT
+  @P_Batch_Id BIGINT
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -752,7 +752,7 @@ BEGIN
 	DECLARE @Batch_tmp NVARCHAR(MAX) = N'';
     SELECT @Batch_tmp=
 	(SELECT @P_Batch_Id AS capspayTrackingId,
-			  JSON_QUERY('['+ISNULL(fi.fileRefernceId ,'')+']') AS fileKeys
+			  JSON_QUERY('["'+ISNULL(fi.fileRefernceId ,'')+'"]') AS fileKeys
 			   FROM  #fileRefenceIds fi FOR JSON PATH)
 			   	
    DECLARE @capspayTimecardDetails NVARCHAR(MAX) = N'';
