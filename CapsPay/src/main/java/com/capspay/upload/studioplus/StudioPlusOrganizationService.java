@@ -163,7 +163,11 @@ public class StudioPlusOrganizationService {
 		
 		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
 		input.setProjectMlId(clientId+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getClientId()+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getProjectId());
-		input.setFileName(fileDataVO.getFileName()+".pdf");
+		if(fileDataVO.getIsReviewFile()!=null && fileDataVO.getIsReviewFile()==true) {
+			input.setFileName(fileDataVO.getUploadFileName()+".pdf");
+		}else {
+			input.setFileName(fileDataVO.getFileName()+".pdf");
+		}
 		input.setCategoryName(fileDataVO.getStudioPlusMetadataMap().get("CategoryName"));
 		input.setWeekEnding(fileDataVO.getStudioPlusMetadataMap().get("WeekEnding"));
 		input.setInvoiceType(fileDataVO.getStudioPlusMetadataMap().get("InvoiceType"));
