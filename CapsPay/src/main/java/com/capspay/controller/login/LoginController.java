@@ -5,6 +5,7 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -19,10 +20,12 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import org.apache.commons.codec.binary.Hex;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,6 +33,9 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.RestTemplate;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.login.AuthDto;
@@ -165,7 +171,16 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@ResponseBody
 	public UserDto changePassword(@RequestBody ResetPasswordStrDto strPasswordDetails) throws Exception {
 		logger.info("LoginController -> resetPassword");
+		UserDto userDto1 = new UserDto();
+		String isPwnedPassword= getPwnedPassword(CommonUtil.Decrypt(strPasswordDetails.getNewPwrd()));
 		
+		if(ApplicationConstants.HVIBEENPWNED_WEAK.equals(isPwnedPassword)) 
+		{
+			userDto1.setErrorMessage(ApplicationConstants.IHVBEENPWNED);
+			userDto1.setLoginSuccess(false);
+			return userDto1;
+		
+		}
 		
 		ResetPasswordDto resetPasswordDetails = new ResetPasswordDto();
 		resetPasswordDetails.setUserId(strPasswordDetails.getUserId());
@@ -185,8 +200,11 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			resetPasswordDetails.setSecurityAnswer3(strPasswordDetails.getSecurityAnswer3());
 		}
 		
-		UserDto userDto = loginService.changePassword(resetPasswordDetails);
-		return userDto;
+			UserDto userDto = loginService.changePassword(resetPasswordDetails);
+			userDto1.setErrorMessage(userDto.getErrorMessage());
+			userDto1.setLoginSuccess(userDto.isLoginSuccess());
+		
+		return userDto1;
 	}
 	
 	@RequestMapping(value = "/loginController/getSecurityQuestionsForUser", method = RequestMethod.POST)
@@ -338,5 +356,67 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			logger.info("LoginController -> getUserDetailsForUpdatePwd : end");
 			return dto;
 	}
+	
+	@RequestMapping(value = "/loginController/getPwnedPassword", method = RequestMethod.GET)
+	public  @ResponseBody 	
+	String getPwnedPassword(@RequestParam("hvibenpwned") String hvibenpwned) throws Exception {
+			logger.info("LoginController -> getPwnedPassword : start");
+		
+		hvibenpwned=CommonUtil.nullCheck(hvibenpwned);
+		
+		String empty=ApplicationConstants.EMPTY_STRING;
+		String hex = empty;
+		String prefixHash = empty;
+		String response = empty;
+	    int count = 0;
+	    
+	    MessageDigest sha1 = MessageDigest.getInstance("SHA-1");
+			 		  sha1.update(hvibenpwned.getBytes("UTF-8"));
+			 		  hex = Hex.encodeHexString(sha1.digest()).toUpperCase();
+			 		  prefixHash = hex.substring(0, 5);
+	 							
+			 			    String url = ApplicationConstants.HVIBEENPWNED + prefixHash;
+			 			    RestTemplate restTemplate = new RestTemplate();		
+			 			  
+	    try {
+	    		response = restTemplate.getForObject(url, String.class);
+	    		response = CommonUtil.nullCheck(response);
+	        
+	    if(!empty.equals(response))
+	    {
+	    String lines[] = response.split("\\r?\\n");
+        for (String line : lines)
+        {
+        	String conn=prefixHash.concat(line);
+        	if (conn.startsWith(hex))
+        		{
+        		count++;
+        		break;
+        		}
+        }
+		}
+		}catch (HttpClientErrorException | HttpServerErrorException httpE)
+		{
+			logger.error("Exception in Class : "+httpE.getStackTrace()[1].getClassName()+" and Method : "+httpE.getStackTrace()[1].getMethodName()+" : "+httpE.getMessage());
+			return	response="Server Exception";
+			
+		}
+		catch(Exception e) 
+		{
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			return	response="Other Exception";
+			
+		}
+		if(count>0)
+	        	response = ApplicationConstants.HVIBEENPWNED_WEAK;
+		
+	        else 
+	        	response = ApplicationConstants.HVIBEENPWNED_STRONG;
+	        
+	    	logger.info("LoginController   -> getPwnedPassword : end");
+	    
+				return response;
+	}
+
 	
 }
