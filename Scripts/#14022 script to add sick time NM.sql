@@ -134,9 +134,9 @@ PRINT @endDate;
 PRINT 'Starting sp..'
 
 EXEC CapsPay.usp_sick_time_process_data_repair @P_Invoice_Group_Ids = NULL,
-                                               @P_Rerun_Start_Date = '07/01/2022',
+                                               @P_Rerun_Start_Date = @startDate,
                                                @P_Rerun_End_Date = @endDate,
-                                               @P_Is_Delete_Data = 0;
+                                               @P_Is_Delete_Data = 1;
 PRINT 'Ending sp..'
 
 --SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_Data_Repair WHERE Work_State = 'NM'
