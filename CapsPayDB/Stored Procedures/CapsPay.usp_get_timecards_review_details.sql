@@ -3,8 +3,8 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE CapsPay.usp_get_timecards_review_details 
-  @P_Batch_Id BIGINT
-AS
+ @P_Batch_Id BIGINT
+ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -424,7 +424,7 @@ BEGIN
                     JOIN CapsPay.Pa_Batch bth
                         ON bth.Batch_Id = fi.Batch_Id
                            AND bth.Is_Deleted = 0
-                    JOIN CapsPay.Tc_Timecard_Header tch
+                  LEFT  JOIN CapsPay.Tc_Timecard_Header tch
                         ON tch.Batch_Id = bth.Batch_Id
                     INNER JOIN CapsPay.Cl_Project proj
                         ON bth.Project_Id = proj.Project_Id
@@ -737,7 +737,7 @@ BEGIN
                        '' AS TimecardExpenseCovidStipendid,
                        tch.Timecard_Header_Id
                 FROM #tmp tmp
-                    JOIN CapsPay.Tc_Timecard_Header tch
+                  LEFT JOIN CapsPay.Tc_Timecard_Header tch
                         ON tch.Timecard_Header_Id = tmp.Timecard_Header_Id
                 WHERE tch.Batch_Id = @P_Batch_Id
                 GROUP BY tmp.Expense_Code,
@@ -908,10 +908,10 @@ BEGIN
                        '' AS Hours,
                        '' AS Total
                 FROM CapsPay.Tc_Timecard_Header tch
-                    JOIN CapsPay.Tc_Timecard_Day tcd
+                    LEFT JOIN CapsPay.Tc_Timecard_Day tcd
                         ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
                            AND tcd.Is_Deleted = 0
-                    JOIN CapsPay.Tc_Timecard_Gross tcg
+                    left JOIN CapsPay.Tc_Timecard_Gross tcg
                         ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                            AND tcg.Is_Deleted = 0
                     INNER JOIN CapsPay.Em_Occupation occ
