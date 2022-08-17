@@ -3,20 +3,17 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE CapsPay.usp_get_timecards_review_details 
-@P_Batch_Id BIGINT
+  @P_Batch_Id BIGINT
 AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	DROP TABLE IF EXISTS #fileRefenceIds
-	SELECT Batch_Id,
-	STRING_AGG(CONCAT('"',ISNULL(File_Reference_Id,''),'"'),',') AS fileRefernceId
+	SELECT Batch_Id,STRING_AGG(File_Reference_Id,',') AS fileRefernceId
 	INTO #fileRefenceIds
 	FROM CapsPay.File_Input 
 	WHERE Batch_Id=@P_Batch_Id
 	GROUP BY Batch_Id;
-
-
 	
     DROP TABLE IF EXISTS #tmp;
     SELECT *
@@ -382,7 +379,7 @@ BEGIN
         --) packageHeader
             --LEFT JOIN
             (
-                SELECT  bth.Batch_Id AS capspayTrackingId
+                SELECT  fi.Batch_Id AS capspayTrackingId
 				,tch.Timecard_Header_Id AS TimecardTrackingId,
                        '' AS TimecardVendorTrackingId,
                        '' AS TcDocumentPageNumbers,
@@ -752,12 +749,11 @@ BEGIN
         FOR JSON PATH,ROOT('capspayTimecards')
     );
 
-		DECLARE @Batch_tmp NVARCHAR(MAX) = N'';
+	DECLARE @Batch_tmp NVARCHAR(MAX) = N'';
     SELECT @Batch_tmp=
-	(SELECT CONVERT(VARCHAR(10),fi.Batch_Id)  AS capspayTrackingId,
-			  JSON_QUERY('['+ISNULL(fi.fileRefernceId ,'')+']') AS fileKeys
+	(SELECT @P_Batch_Id AS capspayTrackingId,
+			  JSON_QUERY('["'+ISNULL(fi.fileRefernceId ,'')+'"]') AS fileKeys
 			   FROM  #fileRefenceIds fi FOR JSON PATH)
-			  
 			   	
    DECLARE @capspayTimecardDetails NVARCHAR(MAX) = N'';
     SELECT @capspayTimecardDetails=
