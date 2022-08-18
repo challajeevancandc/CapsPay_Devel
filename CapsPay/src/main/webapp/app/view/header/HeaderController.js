@@ -374,7 +374,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 	getCurrentClientDetail : function(clientId) {
 		var currentClientDataStore = Helper.getStoreObject('clientsController/getCurrentClientDetailByClientId', 'CapsPay.model.client.Clients', {
 			'clientId' : clientId,
-			'userId' :Helper.getLoginUserId()
+			'userId'   : Helper.getLoginUserId()
 		}, false);
 		currentClientDataStore.load(function(records, operation, success) {
 			if (success) {
@@ -412,7 +412,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		var me = this;
 		var clientDetailStore = me.getStore('currentClientDetailByClientId');
 		clientDetailStore.getProxy().setExtraParams({
-			'clientId' : clientId
+			'clientId' : clientId,
+			'userId'   : Helper.getLoginUserId()
 		});
 		clientDetailStore.load(function(store, records, success) {
 			if (success) {
