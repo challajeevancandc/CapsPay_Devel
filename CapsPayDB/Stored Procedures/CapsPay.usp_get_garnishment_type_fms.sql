@@ -8,8 +8,8 @@ BEGIN
 
     SELECT DISTINCT 
            em.SSN,
-           garnt.Garnishment_Type_Description AS GarnishmentTypeDescription,
-		   eegarn.Effective_Date AS EffectiveDate
+           garnt.Garnishment_Type_Description AS garnishmentTypeDescription,
+		   eegarn.Effective_Date AS effectiveDate
     FROM CapsPay.Eo_Eor_Employee_Master em
         JOIN CapsPay.Eo_Eor_Employee ee
             ON ee.Eor_Employee_Master_Id = em.Eor_Employee_Master_Id
