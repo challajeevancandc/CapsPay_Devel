@@ -30,6 +30,7 @@ CREATE TABLE [CapsPay].[Client_Sick_Time_Accrual_Rule]
 [Is_Show_Last_Pay_Period_Balance] [bit] NULL CONSTRAINT [DF__Client_Sick_Time_Accrual_Rule_Is_Show_Last_Pay_Period_Balance] DEFAULT ((0)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Is_Display_YTD_Sick_Time_Used] [bit] NULL DEFAULT ((0)),
  CONSTRAINT [PK_Client_Sick_Time_Accrual_Rule] PRIMARY KEY CLUSTERED 
 (
 	[Client_Sick_Time_Accrual_Rule_Id] ASC

@@ -31,6 +31,7 @@ CREATE TABLE [CapsPay].[Pool_Sick_Time_Accrual_Rule]
 [Is_Show_Last_Pay_Period_Balance] [bit] NULL CONSTRAINT [DF__Pool_Sick_Time_Accrual_Rule_Is_Show_Last_Pay_Period_Balance] DEFAULT ((0)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Is_Display_YTD_Sick_Time_Used] [bit] NULL DEFAULT ((0)),
  CONSTRAINT [PK_Pool_Sick_Time_Accrual_Rule_Pool_Sick_Time_Accrual_Rule_Id] PRIMARY KEY CLUSTERED 
 (
 	[Pool_Sick_Time_Accrual_Rule_Id] ASC
@@ -49,3 +50,5 @@ ALTER TABLE [CapsPay].[Pool_Sick_Time_Accrual_Rule] WITH NOCHECK ADD CONSTRAINT 
 GO
 ALTER TABLE [CapsPay].[Pool_Sick_Time_Accrual_Rule] WITH NOCHECK ADD CONSTRAINT [FK_Pool_Sick_Time_Accrual_Rule_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
 GO
+
+SELECT TOP 1 * FROM CapsPay.Pool_Sick_Time_Accrual_Rule
