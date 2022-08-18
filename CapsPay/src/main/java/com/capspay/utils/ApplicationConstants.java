@@ -136,4 +136,9 @@ public class ApplicationConstants {
 	public static final String BatchING_Success_Status="Batch Status updated successfully";
 	public static final String STUDIO_PLUS_CATEGORY_REVIEW="Client Uploads";
 	public static final String STUDIO_PLUS_INVOICE_TYPE_CLIENT_UPLOAD="clientUploads";
+	public static final String HVIBEENPWNED="https://api.pwnedpasswords.com/range/";
+	public static final String HVIBEENPWNED_STRONG = "STRONG";
+	public static final String HVIBEENPWNED_WEAK = "WEAK";
+	public static final String IHVBEENPWNED = "It's a Pwned Password";
+	
 }
