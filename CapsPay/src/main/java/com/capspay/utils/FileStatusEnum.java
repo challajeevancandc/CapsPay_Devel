@@ -3,12 +3,12 @@ package com.capspay.utils;
 public enum FileStatusEnum {
 	Batch("Batch"),
 	Started("Started"),
-	UploadedToCapspay("UploadedToCapspay"),
-	UploadedToStudioPlus("UploadedToStudioPlus"),
-	In_Progress("In_Progress"),
-	Submitted_to_IPCP("Submitted_to_IPCP"),
-	Received_from_IPCP("Received_from_IPCP"),
-	Completed("Completed"),
+	UploadedToCapspay("Uploaded To Capspay"),
+	UploadedToStudioPlus("Uploaded To StudioPlus"),
+	In_Progress("In Progress"),
+	Submitted_to_IPCP("Submitted to IPCP"),
+	Received_from_IPCP("Received from IPCP"),
+	Completed("Finished Processing"),
 	Errored("Errored"),
 	Cancelled("Cancelled");
 	

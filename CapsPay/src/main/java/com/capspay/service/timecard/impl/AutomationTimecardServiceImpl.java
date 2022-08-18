@@ -500,7 +500,6 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	public Long updateReviewedPayload(AutomationInput input ) throws Exception{
 		ObjectMapper mapper = new ObjectMapper();
 		PayrollInput payrollIp = null;
-		PayrollInputDto payrollInputDto = null;
 		Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
 		AutomationPayrollInputDto inputDto = mapper.readValue(input.getPayrollInputStr(), AutomationPayrollInputDto.class);
 		Long batchId=inputDto.getCapspayTimecards().get(0).getBatchId();
@@ -521,6 +520,12 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 						batchId, FileStatusEnum.Batch.toString(), input.getIpcpUser());
 			}
 			
+			payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId());
+			
+			for(Integer id : fileInputIds) {
+				batchDao.saveFileReviewLog(id, FileStatusEnum.Completed.getStatus(), 
+						batchId, FileStatusEnum.Batch.toString(), input.getIpcpUser());
+			}
 		
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -560,10 +565,10 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				return responseDetails;
 				
 			} else {
-				return null;
+				throw new Exception(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
 			}
 		} catch (Exception e) {
-			logger.debug("Error occurred in API : " + e.getMessage());
+			logger.debug("Error occurred in API : sendBatchTimecardsToIpcp\n" + e.getMessage());
 			throw e;
 		}
 		
