@@ -1,111 +1,190 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="tjsagpphpsum" pageWidth="612" pageHeight="792" columnWidth="576" leftMargin="18" rightMargin="18" topMargin="0" bottomMargin="18" uuid="7efbe836-1a2f-40a7-8d05-2e5b19b7958e">
-	<property name="ireport.zoom" value="1.5"/>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report1" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="ca760365-af79-43dd-9277-45fa07ec3d41">
+	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
-	<parameter name="pBatch_Id" class="java.lang.String"/>
+	<property name="ireport.y" value="144"/>
+	<subDataset name="New Dataset 1" whenResourceMissingType="Error" uuid="b5b7c53c-e632-4cdd-a965-fb963e24d921">
+		<parameter name="batchid" class="java.lang.String"/>
+		<queryString>
+			<![CDATA[SELECT  a.total,a.category FROM
+(
+SELECT COUNT(Timecard_Header_Id) AS total,'Rework' AS category FROM CapsPay.Tc_Timecard_Header WITH (NOLOCK) WHERE Batch_Id=$P{batchid}
+AND Is_Rework_Required=1 AND Is_Deleted=0
+
+UNION ALL
+SELECT COUNT(Timecard_Header_Id) AS total,'No Rework' AS category FROM CapsPay.Tc_Timecard_Header WITH (NOLOCK) WHERE Batch_Id=$P{batchid}
+and Is_Rework_Required=0 AND Is_Deleted=0
+) AS A]]>
+		</queryString>
+		<field name="total" class="java.lang.Integer"/>
+		<field name="category" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Users\\vgunapati\\Desktop\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batchid" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[EXEC CapsPay.rp_auto_timecard_review_report
-$P{pBatch_Id}]]>
+		<![CDATA[SELECT COUNT(Timecard_Header_Id) AS total,
+            SUM(CONVERT(INT,ISNULL(Is_Rework_Required,0))) rework,
+			CONVERT(DECIMAL(4,2),(CONVERT(DECIMAL(5,2),SUM(CONVERT(INT,ISNULL(Is_Rework_Required,0))))/CONVERT(DECIMAL(5,2),COUNT(Timecard_Header_Id)))*100) AS reworkPercentage
+    FROM CapsPay.Tc_Timecard_Header WITH (NOLOCK)
+    WHERE Batch_Id =$P{batchid}]]>
 	</queryString>
-	<field name="batchId" class="java.lang.Long"/>
-	<field name="Upload_File_Name" class="java.lang.String"/>
-	<field name="step" class="java.lang.String"/>
-	<field name="Process_Start_Time" class="java.sql.Timestamp"/>
-	<field name="process_End_time" class="java.sql.Timestamp"/>
-	<field name="Project_Id" class="java.lang.Integer"/>
-	<field name="Proj_Name" class="java.lang.String"/>
-	<field name="Client_Id" class="java.lang.Integer"/>
-	<field name="Client_Name" class="java.lang.String"/>
-	<field name="elapsedTimeInSec" class="java.lang.Integer"/>
+	<field name="total" class="java.lang.Integer"/>
+	<field name="rework" class="java.lang.Integer"/>
+	<field name="reworkPercentage" class="java.math.BigDecimal"/>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
 	<pageHeader>
-		<band height="78" splitType="Stretch">
-			<textField pattern="M/d/yyyy">
-				<reportElement uuid="412307c4-a354-4e9a-895e-6817d809eaca" x="3" y="14" width="50" height="12"/>
-				<textElement>
-					<font fontName="Times New Roman"/>
-				</textElement>
-				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
-			</textField>
-			<textField pattern="h.mm.ss a">
-				<reportElement uuid="efca9067-4d2e-4821-b34f-c373b6d4028c" x="58" y="14" width="90" height="12"/>
-				<textElement>
-					<font fontName="Times New Roman"/>
-				</textElement>
-				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement uuid="4fe8ede8-d742-4c80-b546-5330f07e2134" x="464" y="14" width="108" height="12"/>
-				<textElement textAlignment="Right">
-					<font fontName="Times New Roman"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
-			</textField>
+		<band height="189" splitType="Stretch">
+			<pieChart>
+				<chart isShowLegend="false">
+					<reportElement uuid="70e00a59-6c2b-4879-8b96-b86e517b06fe" x="66" y="35" width="409" height="148"/>
+					<chartTitle position="Top"/>
+					<chartSubtitle color="#000000"/>
+					<chartLegend textColor="#000000" position="Top">
+						<font fontName="Times New Roman" isUnderline="false"/>
+					</chartLegend>
+				</chart>
+				<pieDataset maxCount="2" minPercentage="1.0">
+					<dataset>
+						<datasetRun subDataset="New Dataset 1" uuid="a61ed507-d750-4e9d-8d53-33fa87a98605">
+							<datasetParameter name="batchid">
+								<datasetParameterExpression><![CDATA[$P{batchid}]]></datasetParameterExpression>
+							</datasetParameter>
+						</datasetRun>
+					</dataset>
+					<keyExpression><![CDATA[$F{category}]]></keyExpression>
+					<valueExpression><![CDATA[$F{total}]]></valueExpression>
+				</pieDataset>
+				<piePlot isShowLabels="true" isCircular="true">
+					<plot>
+						<seriesColor seriesOrder="0" color="#FF3333"/>
+						<seriesColor seriesOrder="1" color="#66FF66"/>
+					</plot>
+					<itemLabel>
+						<font fontName="Arial" size="8" pdfFontName="Times-Roman"/>
+					</itemLabel>
+				</piePlot>
+			</pieChart>
 			<staticText>
-				<reportElement uuid="ad7f938a-617c-4e71-b0b8-2fcfb8fcc49b" x="3" y="67" width="113" height="11"/>
-				<textElement>
-					<font fontName="Times New Roman" size="8" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Signatory ID]]></text>
-			</staticText>
-			<line>
-				<reportElement uuid="256b604a-aa3d-41ab-938f-68679bebaf7a" x="3" y="76" width="477" height="1"/>
-			</line>
-			<staticText>
-				<reportElement uuid="dc08af85-30fe-4f7b-94f1-866c5ee54c7a" x="122" y="67" width="66" height="11"/>
-				<textElement textAlignment="Right">
-					<font fontName="Times New Roman" size="8" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Period End Date]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="a18b950d-0fa2-4207-9af9-fe5e47a8697c" x="204" y="67" width="74" height="11"/>
-				<textElement textAlignment="Right">
-					<font fontName="Times New Roman" size="8" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Total # of Records]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="5fb06ccc-69f1-4fd3-be1e-552fb2d2b4f3" x="282" y="67" width="90" height="11"/>
-				<textElement textAlignment="Right">
-					<font fontName="Times New Roman" size="8" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Total Earnings]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="c7273a5d-8da3-4127-bb50-41a2bd5f86ab" x="390" y="67" width="90" height="11"/>
-				<textElement textAlignment="Right">
-					<font fontName="Times New Roman" size="8" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Total Contributions]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="7fe1dc1c-d4b8-40fc-9625-df88d1d695a0" x="165" y="15" width="299" height="22"/>
+				<reportElement uuid="e1af15a3-7208-4678-b6c1-73c99d333f0f" x="145" y="13" width="289" height="22"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font fontName="Times New Roman" size="14" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
-				<text><![CDATA[TimeCard Review Details]]></text>
+				<text><![CDATA[TimeCard Rework  Percentage]]></text>
 			</staticText>
 		</band>
 	</pageHeader>
-	<detail>
-		<band height="12" splitType="Stretch"/>
-	</detail>
-	<summary>
-		<band height="12" splitType="Stretch">
+	<columnHeader>
+		<band height="13" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="ae444b43-a042-4082-be60-b6c839ed6af9" x="122" y="0" width="66" height="11"/>
-				<textElement textAlignment="Right" markup="none">
-					<font fontName="Times New Roman" size="8" isBold="true"/>
+				<reportElement uuid="1e3afe95-209c-4e90-b1aa-4464ce0b746f" x="66" y="0" width="134" height="11"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8"/>
 				</textElement>
-				<text><![CDATA[Totals:]]></text>
+				<text><![CDATA[Total No Of Timecards]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c94e60a5-17c5-40e4-bc6a-718efa5e2ea0" x="200" y="0" width="131" height="11"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[ Total No of Rework]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="1dfe9f65-3182-4b5b-8761-4721aaa93c2e" x="331" y="0" width="130" height="11"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[Percentage of Rework]]></text>
 			</staticText>
 			<line>
-				<reportElement uuid="83a023d7-b7af-4ec5-af0d-bb7a02c8235c" x="3" y="0" width="477" height="1"/>
+				<reportElement uuid="e93305c0-92f0-49ac-a73f-6d592640e0e7" x="66" y="11" width="409" height="1"/>
 			</line>
 		</band>
+	</columnHeader>
+	<detail>
+		<band height="24" splitType="Stretch">
+			<textField>
+				<reportElement uuid="a4488546-d40b-4c68-9606-4934ab9f425e" x="66" y="0" width="134" height="11"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{total}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="98dd4504-b654-4303-8405-f852314171a2" x="200" y="0" width="131" height="11"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{rework}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="cf8cea86-3d85-4161-9b31-01ab30d5c9ac" x="331" y="0" width="130" height="11"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{reworkPercentage}+"%"]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="1399d51d-94d7-4988-801d-21655f4e9251" x="66" y="11" width="409" height="1"/>
+			</line>
+		</band>
+		<band height="82">
+			<subreport>
+				<reportElement uuid="06068383-5951-453a-aacf-e45189338a34" x="0" y="0" width="555" height="82"/>
+				<subreportParameter name="batchid">
+					<subreportParameterExpression><![CDATA[$P{batchid}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Timecard_Review_log_subreport.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="14" splitType="Stretch">
+			<textField>
+				<reportElement uuid="5e940217-88dd-4f3a-80fb-3217453c8bc7" x="475" y="0" width="108" height="12"/>
+				<textElement textAlignment="Justified" verticalAlignment="Middle">
+					<font fontName="Arial" size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField pattern="M/d/yyyy h.mm.ss a">
+				<reportElement uuid="93b6a3c8-9ed5-4ca2-b95a-c6fb9ff792b0" x="91" y="0" width="86" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="83c1e085-1030-4089-a66f-4acb1977d6a0" x="25" y="0" width="66" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="6"/>
+				</textElement>
+				<text><![CDATA[Report generated on :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="974ff823-b4cc-4fa0-85db-e9c7309ecc55" x="409" y="0" width="66" height="12"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="6"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[Page number :]]></text>
+			</staticText>
+		</band>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
 	</summary>
 </jasperReport>
