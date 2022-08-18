@@ -52,6 +52,7 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 
 	@Override
 	public PayrollInput getDetailsByTrackingId(String packageTrackingId) {
+		logger.debug("PayrollInputDaoImpl -> getDetailsByTrackingId");
 		Long inputId=sessionTemplate.selectOne("batchSqlMap.getInputIdForTrackingId", packageTrackingId);
 		PayrollInput payrollInput=entityManager.find(PayrollInput.class, inputId);
 		return payrollInput;
@@ -59,14 +60,21 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 
 	@Override
 	public String getJsonforBatchTimecarsds(Long batchId) {
+		logger.debug("PayrollInputDaoImpl -> getJsonforBatchTimecarsds");
 		//String str=sessionTemplate.selectOne("batchSqlMap.getJsonforBatchTimecarsds", batchId);
 		return sessionTemplate.selectOne("batchSqlMap.getJsonforBatchTimecarsds", batchId);
 	}
 
 	@Override
 	public List<Integer> getFileInputIdsForBatch(Long batchId) {
-		// TODO Auto-generated method stub
-		return null;
+		logger.debug("PayrollInputDaoImpl -> getFileInputIdsForBatch");
+		return sessionTemplate.selectList("batchSqlMap.getFileInputIdsForBatch", batchId);
+	}
+
+	@Override
+	public List<String> processReviewTimecards(Long payrollInputId) {
+		logger.debug("PayrollInputDaoImpl -> processReviewTimecards");
+		return sessionTemplate.selectList("batchSqlMap.processReviewTimecards", payrollInputId);
 	}
 	
 	

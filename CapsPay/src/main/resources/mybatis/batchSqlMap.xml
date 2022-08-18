@@ -201,6 +201,24 @@
 	<select id="getJsonforBatchTimecarsds" parameterType="java.lang.Long" resultType="java.lang.String">
 		EXEC CapsPay.usp_get_timecards_review_details #{batchId}
 	</select>
+	
+	<select id="processReviewTimecards" parameterType="java.lang.Long" resultType="java.lang.String">
+		EXEC CapsPay.capspay.usp_process_review_timecard #{payrollInputId}
+	</select>
+	
+	<select id="getFileInputIdsForBatch" parameterType="java.lang.Long" resultType="java.lang.Integer">
+		select File_Input_Id from capspay.file_input WITH (NOLOCK) where Batch_Id=#{batchId}
+	</select>
+	
+	<update id="updateReviewBatchDetails" parameterType="java.util.Map">
+ 		UPDATE Capspay.Pa_Batch
+        SET    batch_status = #{batchStatus},
+        	   payroll_input_id=#{payrollInputId},
+               updated_by = #{updateUserId},
+               updated_on = GETDATE(),
+               update_count = update_count + 1
+        WHERE  batch_id = #{batchId} 
+    </update>
 
 </mapper>
 

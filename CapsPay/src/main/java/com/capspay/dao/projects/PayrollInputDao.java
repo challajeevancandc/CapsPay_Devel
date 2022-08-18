@@ -13,5 +13,7 @@ public interface PayrollInputDao {
 	String getJsonforBatchTimecarsds(Long batchId);
 	
 	List<Integer> getFileInputIdsForBatch(Long batchId);
+	
+	List<String> processReviewTimecards(Long payrollInputId);
 
 }
