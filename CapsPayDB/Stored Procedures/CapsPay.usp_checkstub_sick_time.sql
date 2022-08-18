@@ -1166,10 +1166,6 @@ BEGIN
              Is_Covid_Sick_Time OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
     SET @V_Sql = N'Select * From #tresultser';
 
-	SELECT * FROM #tworking1
-
-	SELECT * FROM #taccrual
-
     EXEC sp_executesql @Statement = @V_Sql;
 
 END;
