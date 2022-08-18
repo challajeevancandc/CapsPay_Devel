@@ -3,7 +3,7 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE CapsPay.usp_get_timecards_review_details 
-@P_Batch_Id BIGINT 
+ @P_Batch_Id BIGINT
 
 AS
 BEGIN
@@ -257,8 +257,7 @@ BEGIN
     SELECT @final_tmp
         =
     (
-        SELECT timecard.TimecardTrackingId AS "capspayTimecardHeader.timecardTrackingId",
-               timecard.TimecardVendorTrackingId AS "capspayTimecardHeader.timecardVendorTrackingId",
+        SELECT timecard.TimecardTrackingId AS "capspayTimecardHeader.timecardHeaderId",
                timecard.TcDocumentPageNumbers AS "capspayTimecardHeader.tcDocumentPageNumbers",
                timecard.PayrollCompany AS "capspayTimecardHeader.payrollCompany",
                timecard.empCode AS "capspayTimecardHeader.employee.code",
@@ -280,8 +279,8 @@ BEGIN
                timecard.contrName AS "capspayTimecardHeader.contract.name",
                timecard.Rate AS "capspayTimecardHeader.dealMemo.rate",
                timecard.GuaranteedHours AS "capspayTimecardHeader.dealMemo.guaranteedHours",
-               timecard.GuranteedDays AS "capspayTimecardHeader.dealMemo.guranteedDays",
-               timecard.GuranteedGross AS "capspayTimecardHeader.dealMemo.guranteedGross",
+               timecard.GuranteedDays AS "capspayTimecardHeader.dealMemo.guaranteedDays",
+               timecard.GuranteedGross AS "capspayTimecardHeader.dealMemo.guaranteedGross",
                timecard.Frequency AS "capspayTimecardHeader.dealMemo.frequency",
                JSON_QUERY('[' + timecard.Comment + ']') AS "capspayTimecardHeader.comment",
                timecard.ExpectedTotal AS "capspayTimecardHeader.expectedTotal",
@@ -326,7 +325,7 @@ BEGIN
                ISNULL(Reimbursement.PayRateMileageAdv, 0) AS "capspayTimecardHeader.reimbursement.payRateMileageAdv",
                ISNULL(Reimbursement.TimecardExpenseMealAllowanceId, 0) AS "capspayTimecardHeader.reimbursement.timecardExpenseMealAllowanceId",
                ISNULL(Reimbursement.AcctMealAllowance, '') AS "capspayTimecardHeader.reimbursement.acctMealAllowance",
-               ISNULL(Reimbursement.PayRateMealAllowance, 0) AS "capspayTimecardHeader.reimbursement.aayRateMealAllowance",
+               ISNULL(Reimbursement.PayRateMealAllowance, 0) AS "capspayTimecardHeader.reimbursement.payRateMealAllowance",
                ISNULL(Reimbursement.TimecardExpenseSalAdvId, 0) AS "capspayTimecardHeader.reimbursement.timecardExpenseSalAdvId",
                ISNULL(Reimbursement.AcctSalAdv, '') AS "capspayTimecardHeader.reimbursement.acctSalAdv",
                ISNULL(Reimbursement.PayRateSalAdv, 0) AS "capspayTimecardHeader.reimbursement.payRateSalAdv",
@@ -343,7 +342,7 @@ BEGIN
                ISNULL(Reimbursement.CovidStipend, 0) AS "capspayTimecardHeader.reimbursement.covidStipend.covidStipend",
                ISNULL(Reimbursement.CovidTestDate, '') AS "capspayTimecardHeader.reimbursement.covidStipend.covidTestDate",
                ISNULL(Reimbursement.AICP, '') AS "capspayTimecardHeader.reimbursement.covidStipend.aicp",
-               ISNULL(Reimbursement.TimecardExpenseCovidStipendid, '') AS "capspayTimecardHeader.reimbursement.covidStipend.timecardExpenseCovidStipendid",
+               ISNULL(Reimbursement.TimecardExpenseCovidStipendid, '') AS "capspayTimecardHeader.reimbursement.covidStipend.timecardExpenseCovidStipendId",
                '' AS "capspayTimecardHeader.vacationDetails.paidVacation",
                '' AS "capspayTimecardHeader.vacationDetails.paidHoliday",
                '' AS "capspayTimecardHeader.vacationDetails.otherFringeDetails",
@@ -389,7 +388,6 @@ BEGIN
         (
             SELECT bth.Batch_Id AS capspayTrackingId,
                    tch.Timecard_Header_Id AS TimecardTrackingId,
-                   '' AS TimecardVendorTrackingId,
                    '' AS TcDocumentPageNumbers,
                    '' AS Rework,
                    ISNULL(cl_emp.Client_Id, 0) AS PayrollCompany,
@@ -773,7 +771,7 @@ BEGIN
         SELECT a.TimecardDayId AS timecardDayId,
                a.TimecardGrossId AS timecardGrossId,
                a.EarnedDate AS earnedDate,
-               a.Weekday AS [weekday],
+               a.Weekday AS [weekDay],
                a.Occcode AS [occupation.code],
                a.OccName AS [occupation.name],
                a.Travel AS travel,
@@ -792,19 +790,19 @@ BEGIN
                a.WorkState AS workState,
                a.WorkCity AS workCity,
                a.NDB AS ndb,
-               a.ST AS [grossByPayType.ST],
-               a.[1.5G] AS [grossByPayType.1_5G],
-               a.[1.5X] AS [grossByPayType.1_5X],
-               a.[2X] AS [grossByPayType.2X],
-               a.[2.5X] AS [grossByPayType.2_5X],
-               a.[3X] AS [grossByPayType.3X],
-               a.[4X] AS [grossByPayType.4X],
-               a.[5X] AS [grossByPayType.5X],
-               a.[6X] AS [grossByPayType.6X],
-               a.MPs AS [grossByPayType.mps],
-               a.TurnArround AS [grossByPayType.turnAround],
-               a.GrossTravel AS [grossByPayType.travel],
-               a.other AS [grossByPayType.other],
+               a.ST AS [grossByPayType.gp_st],
+               a.[1.5G] AS [grossByPayType.gp_1_5G],
+               a.[1.5X] AS [grossByPayType.gp_1_5X],
+               a.[2X] AS [grossByPayType.gp_2X],
+               a.[2.5X] AS [grossByPayType.gp_2_5X],
+               a.[3X] AS [grossByPayType.gp_3X],
+               a.[4X] AS [grossByPayType.gp_4X],
+               a.[5X] AS [grossByPayType.gp_5X],
+               a.[6X] AS [grossByPayType.gp_6X],
+               a.MPs AS [grossByPayType.gp_mps],
+               a.TurnArround AS [grossByPayType.gp_turnAround],
+               a.GrossTravel AS [grossByPayType.gp_travel],
+               a.other AS [grossByPayType.gp_other],
                a.Account AS [summerizedTotal.account],
                a.sumRate AS [summerizedTotal.rate],
                a.Type AS [summerizedTotal.type],

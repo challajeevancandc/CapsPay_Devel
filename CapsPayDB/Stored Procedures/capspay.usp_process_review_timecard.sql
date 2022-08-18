@@ -3,7 +3,7 @@ SET ANSI_NULLS ON;
 GO
 
 
-CREATE PROCEDURE capspay.usp_process_review_timecard 
+CREATE PROCEDURE Capspay.usp_process_review_timecard 
 @P_Payroll_Input_Id BIGINT,
         @P_User_Id INT 
 AS
@@ -17,13 +17,21 @@ BEGIN
                     SELECT Payroll_Input
                     FROM CapsPay.Payroll_Input
                     WHERE Payroll_Input_Id = @P_Payroll_Input_Id
+                          AND Is_Deleted = 0
+                          AND Is_Errored = 0
+                          AND Is_Processed = 0
                 );
+
+        SELECT TOP 10
+               *
+        FROM CapsPay.Payroll_Input;
 
         DROP TABLE IF EXISTS #timecard_details;
         SELECT timecardTrackingId AS Timecard_Header_Id,
                isReworkRequired AS Is_Rework_Required,
                comment,
-               tcDocumentPageNumbers AS TcDocumentPageNumbers
+               tcDocumentPageNumbers AS TcDocumentPageNumbers,
+               batchId AS Batch_Id
         INTO #timecard_details
         FROM
             OPENJSON(@json, '$.capspayTimecards')
@@ -31,7 +39,8 @@ BEGIN
             (
                 capspayTimecardHeader NVARCHAR(MAX) '$.capspayTimecardHeader' AS JSON,
                 capspayTimecardDetails NVARCHAR(MAX) '$.capspayTimecardDetails' AS JSON,
-                isReworkRequired VARCHAR(10) '$.isReworkRequired'
+                isReworkRequired VARCHAR(10) '$.isReworkRequired',
+                batchId BIGINT '$.batchId'
             )
             CROSS APPLY
             OPENJSON(capspayTimecardHeader)
@@ -50,8 +59,11 @@ BEGIN
             tch.Updated_By = @P_User_Id
         FROM CapsPay.Tc_Timecard_Header tch
             JOIN #timecard_details tc
-                ON tc.Timecard_Header_Id = tch.Timecard_Header_Id;
-
+                ON tc.Timecard_Header_Id = tch.Timecard_Header_Id
+            JOIN CapsPay.Pa_Batch pb
+                ON pb.Batch_Id = tch.Batch_Id
+                   AND pd.Is_Deleted = 0
+                   AND pb.Batch_Status = 'In Progress-ING';
 
         INSERT INTO CapsPay.Su_Text
         (
@@ -75,11 +87,103 @@ BEGIN
                @P_User_Id
         FROM #timecard_details tc;
 
+        UPDATE pinp
+        SET pinp.Is_Processed = 1,
+            pinp.Updated_By = @P_User_Id,
+            pinp.Updated_On = GETDATE()
+        FROM CapsPay.Payroll_Input pinp
+        WHERE Payroll_Input_Id = @P_Payroll_Input_Id
+              AND pinp.Is_Deleted = 0;
+
+        UPDATE fi
+        SET fi.Is_Reviewed = 1,
+            fi.Updated_By = @P_User_Id,
+            fi.Updated_On = GETDATE()
+        FROM CapsPay.File_Input fi
+            JOIN #timecard_details tc
+                ON tc.Batch_Id = fi.Batch_Id;
+
+
+        UPDATE pb
+        SET pb.Batch_Status = 'Completed-ING',
+            pb.Updated_By = @P_User_Id,
+            pb.Updated_On = GETDATE()
+        FROM CapsPay.Pa_Batch pb
+            JOIN #timecard_details tc
+                ON tc.Batch_Id = pb.Batch_Id;
+
+        INSERT INTO CapsPay.File_Review_Log
+        (
+            Source_Id,
+            Source_Type,
+            File_Input_Id,
+            Process_Type,
+            Process_Start_Time,
+            Updated_By
+        )
+        SELECT tc.Batch_Id,
+               'Batch',
+               fi.File_Input_Id,
+               'Finished Processing',
+               GETDATE(),
+               @P_User_Id
+        FROM #timecard_details tc
+            JOIN CapsPay.File_Input fi
+                ON fi.Batch_Id = tc.Batch_Id;
+
+
+
         COMMIT TRANSACTION timecard;
 
     END TRY
     BEGIN CATCH
         ROLLBACK TRANSACTION timecard;
+
+
+        UPDATE pinp
+        SET pinp.Is_Processed = 0,
+            pinp.Is_Errored = 1,
+            pinp.Updated_By = @P_User_Id,
+            pinp.Updated_On = GETDATE()
+        FROM CapsPay.Payroll_Input pinp
+        WHERE Payroll_Input_Id = @P_Payroll_Input_Id
+              AND pinp.Is_Deleted = 0;
+
+        UPDATE fi
+        SET fi.Is_Reviewed = 1,
+            fi.Updated_By = @P_User_Id,
+            fi.Updated_On = GETDATE()
+        FROM CapsPay.File_Input fi
+            JOIN #timecard_details tc
+                ON tc.Batch_Id = fi.Batch_Id;
+
+        UPDATE pb
+        SET pb.Batch_Status = 'Error-ING',
+            pb.Updated_By = @P_User_Id,
+            pb.Updated_On = GETDATE()
+        FROM CapsPay.Pa_Batch pb
+            JOIN #timecard_details tc
+                ON tc.Batch_Id = pb.Batch_Id;
+
+        INSERT INTO CapsPay.File_Review_Log
+        (
+            Source_Id,
+            Source_Type,
+            File_Input_Id,
+            Process_Type,
+            Process_Start_Time,
+            Updated_By
+        )
+        SELECT tc.Batch_Id,
+               'Batch',
+               fi.File_Input_Id,
+               'Errored',
+               GETDATE(),
+               @P_User_Id
+        FROM #timecard_details tc
+            JOIN CapsPay.File_Input fi
+                ON fi.Batch_Id = tc.Batch_Id;
+
         THROW;
     END CATCH;
 
