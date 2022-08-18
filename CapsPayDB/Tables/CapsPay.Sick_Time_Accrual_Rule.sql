@@ -1,20 +1,20 @@
 CREATE TABLE [CapsPay].[Sick_Time_Accrual_Rule]
 (
-[Rule_Id] [int] NOT NULL IDENTITY(4, 1) NOT FOR REPLICATION,
-[Rule_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[State] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[City] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Effective_Date] [date] NULL,
-[Employee_Min_Work_Hours] [int] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Employee_Min_Work_Hours] DEFAULT ((0)),
-[Employee_Min_Work_Days] [int] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Employee_Min_Work_Days] DEFAULT ((0)),
-[Employee_Min_Weekly_Work_Hours] [int] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Employee_Min_Weekly_Work_Hours] DEFAULT ((0)),
-[Min_Employees_Count] [int] NULL,
-[Max_Employee_Count] [int] NULL,
-[Accrual_Min_Hours] [int] NULL,
-[Accrual_Rate] [decimal] (6, 4) NULL,
-[Max_Accrual_Per_Year] [int] NULL,
-[Is_Balance_Carry_Over] [bit] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Is_Balance_Carry_Over] DEFAULT ((0)),
-[Is_Payout] [bit] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Is_Payout] DEFAULT ((1)),
+[Rule_Id] [INT] NOT NULL IDENTITY(4, 1) NOT FOR REPLICATION,
+[Rule_Name] [VARCHAR] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[State] [VARCHAR] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[City] [VARCHAR] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Effective_Date] [DATE] NULL,
+[Employee_Min_Work_Hours] [INT] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Employee_Min_Work_Hours] DEFAULT ((0)),
+[Employee_Min_Work_Days] [INT] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Employee_Min_Work_Days] DEFAULT ((0)),
+[Employee_Min_Weekly_Work_Hours] [INT] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Employee_Min_Weekly_Work_Hours] DEFAULT ((0)),
+[Min_Employees_Count] [INT] NULL,
+[Max_Employee_Count] [INT] NULL,
+[Accrual_Min_Hours] [INT] NULL,
+[Accrual_Rate] [DECIMAL] (6, 4) NULL,
+[Max_Accrual_Per_Year] [INT] NULL,
+[Is_Balance_Carry_Over] [BIT] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Is_Balance_Carry_Over] DEFAULT ((0)),
+[Is_Payout] [BIT] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Is_Payout] DEFAULT ((1)),
 [Is_Carry_On_Rehire] [bit] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Is_Carry_On_Rehire] DEFAULT ((0)),
 [Wait_Period_Days] [int] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Wait_Period_Days] DEFAULT ((0)),
 [Rule_Order] [int] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Rule_Order] DEFAULT ((0)),
@@ -27,7 +27,8 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Rule]
 [Updated_By] [int] NULL CONSTRAINT [DF__Sick_Time__Updat__402A41EE] DEFAULT (NULL),
 [Update_Count] [int] NOT NULL CONSTRAINT [DF__Sick_Time__Updat__411E6627] DEFAULT ((0)),
 [Rehired_Days] [int] NULL CONSTRAINT [DF__Sick_Time__Rehir__6467A264] DEFAULT (NULL),
-[Is_Show_Last_Pay_Period_Balance] [bit] NULL CONSTRAINT [DF__Sick_Time_Accrual_Rule_Is_Show_Last_Pay_Period_Balance] DEFAULT ((0))
+[Is_Show_Last_Pay_Period_Balance] [bit] NULL CONSTRAINT [DF__Sick_Time_Accrual_Rule_Is_Show_Last_Pay_Period_Balance] DEFAULT ((0)),
+[Is_Display_YTD_Sick_Time_Used] [BIT] NULL DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Rule] ADD CONSTRAINT [PK_Sick_Time_Accrual_Rule] PRIMARY KEY CLUSTERED  ([Rule_Id]) ON [PRIMARY]

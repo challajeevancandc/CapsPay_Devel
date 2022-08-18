@@ -27,7 +27,8 @@ CREATE TABLE [CapsPay].[Client_Sick_Time_Accrual_Rule]
 [Available_Balance_Cap] [int] NOT NULL CONSTRAINT [DF__Client_Si__Avail__2AFA1ADE] DEFAULT ((0)),
 [Front_Load_All_Employees] [int] NULL CONSTRAINT [DF__Client_Si__Front__2BEE3F17] DEFAULT (NULL),
 [Is_Force_Eligibility] [bit] NOT NULL CONSTRAINT [DF__Client_Sick_Time_Accrual_Rule_Is_Force_Eligibility] DEFAULT ((0)),
-[Is_Show_Last_Pay_Period_Balance] [bit] NULL CONSTRAINT [DF__Client_Sick_Time_Accrual_Rule_Is_Show_Last_Pay_Period_Balance] DEFAULT ((0))
+[Is_Show_Last_Pay_Period_Balance] [bit] NULL CONSTRAINT [DF__Client_Sick_Time_Accrual_Rule_Is_Show_Last_Pay_Period_Balance] DEFAULT ((0)),
+[Is_Display_YTD_Sick_Time_Used] [bit] NULL DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Client_Sick_Time_Accrual_Rule] ADD CONSTRAINT [PK_Client_Sick_Time_Accrual_Rule] PRIMARY KEY CLUSTERED  ([Client_Sick_Time_Accrual_Rule_Id]) ON [PRIMARY]
