@@ -509,7 +509,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
 		AutomationPayrollInputDto inputDto = mapper.readValue(input.getPayrollInputStr(), AutomationPayrollInputDto.class);
 		Long batchId=inputDto.getCapspayTimecards().get(0).getBatchId();
-		List<Integer> fileInputIds=null;
+		List<Integer> fileInputIds=payrollInputDao.getFileInputIdsForBatch(batchId);
 		Integer clientId = Integer.parseInt(input.getProject().split("\\|")[1]);
 		Integer projectId = Integer.parseInt(input.getProject().split("\\|")[2]);
 		List<ClientCoordinatorDto> coordList=null;
@@ -528,8 +528,6 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}else {
 				payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
 			}
-			
-			fileInputIds=payrollInputDao.getFileInputIdsForBatch(batchId);
 			
 			for(Integer id : fileInputIds) {
 				batchDao.saveFileReviewLog(id, FileStatusEnum.Received_from_IPCP.toString(), 
