@@ -266,6 +266,17 @@ Ext.define('CapsPay.view.adminview.rules.poolsicktimeaccrualrules.PoolSickTimeAc
 								labelWidth : 130,
 								maxLength : 4,
 								name : 'frontLoadAllEmployees'
+								},{
+								xtype : 'checkbox',
+								fieldLabel : 'Display YTD Sick Time Used',
+								inputValue : 1,
+								uncheckedValue : 0,
+								maxWidth : 250,
+								labelWidth : 130,
+								name : 'isDisplayYTDSickTime',
+								bind : {
+								disabled : '{!isShowOnCheckStub.checked}'
+								},
 							}]
 				}, {
 					columnWidth : 0.25,

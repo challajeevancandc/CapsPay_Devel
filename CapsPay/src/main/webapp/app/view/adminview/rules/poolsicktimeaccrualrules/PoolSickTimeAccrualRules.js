@@ -134,6 +134,11 @@ Ext.define('CapsPay.view.adminview.rules.poolsicktimeaccrualrules.PoolSickTimeAc
 			hidden : true,
 			dataIndex : 'employeeMinimumWeeklyWorkHours'
 		}, {
+			text : 'Display YTD Sick Time Used',
+			minWidth : 160,
+			hidden : true,
+			dataIndex : 'isDisplayYTDSickTime'
+		},{
 			text : 'Display Hrs Accrued Since Last Pay Period',
 			minWidth : 250,
 			hidden : true,

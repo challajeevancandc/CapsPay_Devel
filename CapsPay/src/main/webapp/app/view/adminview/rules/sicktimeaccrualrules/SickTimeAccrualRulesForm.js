@@ -249,9 +249,12 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 				name : 'isShowLastPayPeriodBalance',
 				bind : {
 					disabled : '{!isShowOnCheckStub.checked}'
-				}
-			}]
-		}, {
+				},
+				}]
+				
+		}, 
+		
+		{
 			columnWidth : 0.25,
 			xtype : 'container',
 			maxWidth : 250,
@@ -308,7 +311,18 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 				maxWidth : 250,
 				labelWidth : 150,
 				name : 'isPayout'
-			}]
+			},{
+				xtype : 'checkbox',
+				fieldLabel : 'Display YTD Sick Time Used',
+				inputValue : 1,
+				uncheckedValue : 0,
+				maxWidth : 250,
+				labelWidth : 130,
+				name : 'isDisplayYTDSickTime',
+				bind : {
+					disabled : '{!isShowOnCheckStub.checked}'
+				},
+				}]
 		}]
 	}, {
 		xtype : 'container',

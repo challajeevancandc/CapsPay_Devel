@@ -37,6 +37,15 @@ public class SickTimeAccrualRulesDto implements Serializable {
 	private Integer updateCount;
 	private String userId;
 	private Integer isShowLastPayPeriodBalance = 0;
+	private Integer isDisplayYTDSickTime = 0;
+
+	public Integer getIsDisplayYTDSickTime() {
+		return isDisplayYTDSickTime;
+	}
+
+	public void setIsDisplayYTDSickTime(Integer isDisplayYTDSickTime) {
+		this.isDisplayYTDSickTime = isDisplayYTDSickTime;
+	}
 
 	public Integer getSickTimeAccrualRuleId() {
 		return sickTimeAccrualRuleId;

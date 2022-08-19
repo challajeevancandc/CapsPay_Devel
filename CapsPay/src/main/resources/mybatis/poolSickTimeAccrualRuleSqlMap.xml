@@ -34,7 +34,8 @@
 		        cs.update_count AS updateCount,
 		        su.user_id AS userId,
 		        cs.is_force_eligibility AS isForceEligibility,
-		        cs.is_show_last_pay_period_balance as isShowLastPayPeriodBalance
+		        cs.is_show_last_pay_period_balance as isShowLastPayPeriodBalance,
+		        cs.Is_Display_YTD_Sick_Time_Used as isDisplayYTDSickTime
 		FROM    Capspay.Pool_Sick_Time_Accrual_Rule cs
 		        INNER JOIN CapsPay.Cl_Client_Sick_Time_Pool cl ON cl.client_sick_time_pool_id = cs.client_sick_time_pool_id
 		                                                          AND cl.is_deleted = 0
