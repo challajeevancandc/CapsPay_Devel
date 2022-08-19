@@ -74,12 +74,12 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 	}
 
 	@Override
-	public List<String> processReviewTimecards(Long payrollInputId, Integer userId) {
+	public Integer processReviewTimecards(Long payrollInputId, Integer userId) {
 		logger.debug("PayrollInputDaoImpl -> processReviewTimecards");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("payrollInputId", payrollInputId);
 		params.put("userId", userId);
-		return sessionTemplate.selectList("batchSqlMap.processReviewTimecards", params);
+		return sessionTemplate.selectOne("batchSqlMap.processReviewTimecards", params);
 	}
 	
 	

@@ -515,11 +515,10 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		List<ClientCoordinatorDto> coordList=null;
 		String subject="";
 		StringBuilder msg = new StringBuilder();
+		Integer res=0;
 		
 		try {
 			payrollIp = payrollInputDao.getDetailsByTrackingId(input.getPackageTrackingId());
-			//payrollInputDto = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
-			//payrollIp.setPayrollInput(mapper.writeValueAsString(payrollInputDto));
 			payrollIp.setPayrollInput(input.getPayrollInputStr());
 			payrollIp.setPayrollInputSource(enumMap.get(sourceType).get(input.getSource()));
 			payrollIp.setPayrollInputType(enumMap.get(inputType).get(input.getPayrollInputType()));
@@ -530,24 +529,30 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}
 			
 			for(Integer id : fileInputIds) {
-				batchDao.saveFileReviewLog(id, FileStatusEnum.Received_from_IPCP.toString(), 
-						batchId, FileStatusEnum.Batch.toString(), input.getIpcpUser());
+				batchDao.saveFileReviewLog(id, FileStatusEnum.Received_from_IPCP.getStatus(), 
+						batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
 			}
 			
-			payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser());
+			res=payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser());
 			
-			coordList=coordinatorDao.getClientCoordinatorListForClient(clientId);
-			for(ClientCoordinatorDto coord : coordList) {
-				subject = "File review completed for batch - "+batchId;
-	        	msg.append("Hi "+coord.getClientCoordinatorName()+",\n\nReview of timecards for batch "+batchId+" is completed.").append("\n" );
-	        	msg.append("\n\nThanks\nCapsPay Team");
-	        	sendEmail(coord.getEmail(), subject, msg.toString());
-			}
+			if(res!=null && res>0) {
+				coordList=coordinatorDao.getClientCoordinatorListForClient(clientId);
+				for(ClientCoordinatorDto coord : coordList) {
+					subject = "File review completed for batch - "+batchId;
+		        	msg.append("Hi "+coord.getClientCoordinatorName()+",\n\nReview of timecards for batch "+batchId+" is completed.");
+		        	msg.append("Please perform the needful updates").append("\n" );
+		        	msg.append("\n\nThanks\nCapsPay Team");
+		        	sendEmail(coord.getEmail(), subject, msg.toString());
+		        	msg.setLength(0);
+				}
+			}else {
+				throw new Exception("Error while processing Json");
+			}		
 			
 		} catch (Exception e) {
 			for(Integer id : fileInputIds) {
-				batchDao.saveFileReviewLog(id, FileStatusEnum.Errored.toString(), 
-						batchId, FileStatusEnum.Batch.toString(), input.getIpcpUser());
+				batchDao.saveFileReviewLog(id, FileStatusEnum.Errored.getStatus(), 
+						batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
 			}
 			batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), input.getIpcpUser());
 			payrollIp.setIsErrored(1);
