@@ -970,8 +970,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	public Object uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy) throws Exception {
 		return timecardDao.uploadReviewTimecardFile(newFileName ,batchId ,createdBy
-				, ReviewFileUploadUtilEnum.payrollInputType2.getStatus(), FileStatusEnum.Batch.toString()
-				, FileStatusEnum.UploadedToCapspay.toString());
+				, ReviewFileUploadUtilEnum.payrollInputType2.getStatus(), FileStatusEnum.Batch.getStatus()
+				, FileStatusEnum.UploadedToCapspay.getStatus());
 		
 	}
 }
