@@ -1,7 +1,9 @@
 package com.capspay.dao.projects.impl;
 
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -72,9 +74,12 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 	}
 
 	@Override
-	public List<String> processReviewTimecards(Long payrollInputId) {
+	public List<String> processReviewTimecards(Long payrollInputId, Integer userId) {
 		logger.debug("PayrollInputDaoImpl -> processReviewTimecards");
-		return sessionTemplate.selectList("batchSqlMap.processReviewTimecards", payrollInputId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("payrollInputId", payrollInputId);
+		params.put("userId", userId);
+		return sessionTemplate.selectList("batchSqlMap.processReviewTimecards", params);
 	}
 	
 	

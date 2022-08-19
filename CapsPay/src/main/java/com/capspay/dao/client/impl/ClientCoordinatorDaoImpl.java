@@ -128,5 +128,12 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 		params.put("clientId", clientId);
 		return sessionTemplate.selectList("clientCoordinatorSqlMap.getStudioPlusCoordinatorsList", params);	
 	}
+	
+	
+	@Override
+	public List<ClientCoordinatorDto> getClientCoordinatorListForClient(Integer clientId) {
+		logger.info("ClientCoordinatorDaoIpml -> getClientsComboList");
+		return sessionTemplate.selectList("clientCoordinatorSqlMap.getClientCoordinatorListForClient", clientId);
+	}
 
 }

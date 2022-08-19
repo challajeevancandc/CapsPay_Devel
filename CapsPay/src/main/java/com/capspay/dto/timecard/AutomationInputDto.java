@@ -23,21 +23,22 @@ public class AutomationInputDto {
 	private static class CapspayTimecardHeader {
 		
 		private Long timecardHeaderId;
-		private String TcDocumentPageNumbers;
-		private String PayrollCompany;
-		private String WeekEndingDate;
+		private String tcDocumentPageNumbers;
+		private String payrollCompany;
+		private String weekEndingDate;
 		private String weekStartDate;
-		private String ProductionCompany;
-		private String Project;
-		private String Union;
-		private String Schedule;
-		private String PayRate;
+		private String productionCompany;
+		private String project;
+		private String union;
+		private String schedule;
+		private BigDecimal payRate;
 		private BigDecimal expectedTotal;
 		private String account;
-		private String fringeAcount;
+		private String fringeAccount;
 		private String location;
 		private String onProd;
 		private String offProd;
+		private String contractType;
 		
 		private List<String> comment;
 		private EmployeeDto employee;
@@ -46,9 +47,10 @@ public class AutomationInputDto {
 		private DealMemoDto dealMemo;
 		private ReimbursementDto reimbursement;
 		private VacationDetailsDto vacationDetails;
-		private WorkzoneDto workzone;
+		private WorkZoneDto workZone;
 		
 		public CapspayTimecardHeader() {}
+
 
 		public Long getTimecardHeaderId() {
 			return timecardHeaderId;
@@ -59,27 +61,27 @@ public class AutomationInputDto {
 		}
 
 		public String getTcDocumentPageNumbers() {
-			return TcDocumentPageNumbers;
+			return tcDocumentPageNumbers;
 		}
 
 		public void setTcDocumentPageNumbers(String tcDocumentPageNumbers) {
-			TcDocumentPageNumbers = tcDocumentPageNumbers;
+			this.tcDocumentPageNumbers = tcDocumentPageNumbers;
 		}
 
 		public String getPayrollCompany() {
-			return PayrollCompany;
+			return payrollCompany;
 		}
 
 		public void setPayrollCompany(String payrollCompany) {
-			PayrollCompany = payrollCompany;
+			this.payrollCompany = payrollCompany;
 		}
 
 		public String getWeekEndingDate() {
-			return WeekEndingDate;
+			return weekEndingDate;
 		}
 
 		public void setWeekEndingDate(String weekEndingDate) {
-			WeekEndingDate = weekEndingDate;
+			this.weekEndingDate = weekEndingDate;
 		}
 
 		public String getWeekStartDate() {
@@ -91,43 +93,43 @@ public class AutomationInputDto {
 		}
 
 		public String getProductionCompany() {
-			return ProductionCompany;
+			return productionCompany;
 		}
 
 		public void setProductionCompany(String productionCompany) {
-			ProductionCompany = productionCompany;
+			this.productionCompany = productionCompany;
 		}
 
 		public String getProject() {
-			return Project;
+			return project;
 		}
 
 		public void setProject(String project) {
-			Project = project;
+			this.project = project;
 		}
 
 		public String getUnion() {
-			return Union;
+			return union;
 		}
 
 		public void setUnion(String union) {
-			Union = union;
+			this.union = union;
 		}
 
 		public String getSchedule() {
-			return Schedule;
+			return schedule;
 		}
 
 		public void setSchedule(String schedule) {
-			Schedule = schedule;
+			this.schedule = schedule;
 		}
 
-		public String getPayRate() {
-			return PayRate;
+		public BigDecimal getPayRate() {
+			return payRate;
 		}
 
-		public void setPayRate(String payRate) {
-			PayRate = payRate;
+		public void setPayRate(BigDecimal payRate) {
+			this.payRate = payRate;
 		}
 
 		public BigDecimal getExpectedTotal() {
@@ -146,12 +148,12 @@ public class AutomationInputDto {
 			this.account = account;
 		}
 
-		public String getFringeAcount() {
-			return fringeAcount;
+		public String getFringeAccount() {
+			return fringeAccount;
 		}
 
-		public void setFringeAcount(String fringeAcount) {
-			this.fringeAcount = fringeAcount;
+		public void setFringeAccount(String fringeAccount) {
+			this.fringeAccount = fringeAccount;
 		}
 
 		public String getLocation() {
@@ -229,15 +231,26 @@ public class AutomationInputDto {
 		public VacationDetailsDto getVacationDetails() {
 			return vacationDetails;
 		}
+
 		public void setVacationDetails(VacationDetailsDto vacationDetails) {
 			this.vacationDetails = vacationDetails;
 		}
-		public WorkzoneDto getWorkzone() {
-			return workzone;
+
+		public WorkZoneDto getWorkZone() {
+			return workZone;
 		}
-		public void setWorkzone(WorkzoneDto workzone) {
-			this.workzone = workzone;
-		}	
+
+		public void setWorkZone(WorkZoneDto workZone) {
+			this.workZone = workZone;
+		}
+
+		public String getContractType() {
+			return contractType;
+		}
+
+		public void setContractType(String contractType) {
+			this.contractType = contractType;
+		}
 	}
 	
 	
@@ -245,7 +258,7 @@ public class AutomationInputDto {
 	private static class EmployeeDto {
 		private String code;
 		private String name;
-		private String taxId;
+		private Long taxId;
 		private String loanOut;
 		private Integer gender;
 		private String email;
@@ -264,12 +277,15 @@ public class AutomationInputDto {
 		public void setName(String name) {
 			this.name = name;
 		}
-		public String getTaxId() {
+		
+		public Long getTaxId() {
 			return taxId;
 		}
-		public void setTaxId(String taxId) {
+
+		public void setTaxId(Long taxId) {
 			this.taxId = taxId;
 		}
+
 		public String getLoanOut() {
 			return loanOut;
 		}
@@ -334,44 +350,43 @@ public class AutomationInputDto {
 	
 	
 	private static class DealMemoDto{
-		private String rate;
-		private String guaranteedHours;
-		private String guaranteedDays;
-		private String guaranteedGross;
+		private BigDecimal rate;
+		private BigDecimal guaranteedHours;
+		private Integer guaranteedDays;
+		private BigDecimal guaranteedGross;
 		private String frequency;
 		
 		public DealMemoDto() {}
-		
 
-		public String getRate() {
+		public BigDecimal getRate() {
 			return rate;
 		}
 
-		public void setRate(String rate) {
+		public void setRate(BigDecimal rate) {
 			this.rate = rate;
 		}
 
-		public String getGuaranteedHours() {
+		public BigDecimal getGuaranteedHours() {
 			return guaranteedHours;
 		}
 
-		public void setGuaranteedHours(String guaranteedHours) {
+		public void setGuaranteedHours(BigDecimal guaranteedHours) {
 			this.guaranteedHours = guaranteedHours;
 		}
 
-		public String getGuaranteedDays() {
+		public Integer getGuaranteedDays() {
 			return guaranteedDays;
 		}
 
-		public void setGuaranteedDays(String guaranteedDays) {
+		public void setGuaranteedDays(Integer guaranteedDays) {
 			this.guaranteedDays = guaranteedDays;
 		}
 
-		public String getGuaranteedGross() {
+		public BigDecimal getGuaranteedGross() {
 			return guaranteedGross;
 		}
 
-		public void setGuaranteedGross(String guaranteedGross) {
+		public void setGuaranteedGross(BigDecimal guaranteedGross) {
 			this.guaranteedGross = guaranteedGross;
 		}
 
@@ -800,13 +815,13 @@ public class AutomationInputDto {
 	}
 	
 	
-	private static class WorkzoneDto {
+	private static class WorkZoneDto {
         private String studio;
         private String driveTo;
         private String busTo;
         private String distant;
         
-        public WorkzoneDto() {}
+        public WorkZoneDto() {}
         
 		public String getStudio() {
 			return studio;
@@ -1093,8 +1108,8 @@ public class AutomationInputDto {
 	
 	
 	private static class GrossByPayTypeDto {
-		private BigDecimal st;
-		private BigDecimal mPs;
+		private BigDecimal gp_st;
+		private BigDecimal gp_mps;
 		private BigDecimal gp_1_5G;
 		private BigDecimal gp_1_5X;
 		private BigDecimal gp_2X;
@@ -1103,26 +1118,52 @@ public class AutomationInputDto {
 		private BigDecimal gp_4X;
 		private BigDecimal gp_5X;
 		private BigDecimal gp_6X;
-        private String turnAround;
-        private String travel;
-        private String other;
+        private String gp_turnAround;
+        private String gp_travel;
+        private String gp_other;
         
         public GrossByPayTypeDto() {}
 
-		public BigDecimal getSt() {
-			return st;
+		
+
+		public BigDecimal getGp_st() {
+			return gp_st;
 		}
 
-		public void setSt(BigDecimal st) {
-			this.st = st;
+		public void setGp_st(BigDecimal gp_st) {
+			this.gp_st = gp_st;
 		}
 
-		public BigDecimal getmPs() {
-			return mPs;
+		public BigDecimal getGp_mps() {
+			return gp_mps;
 		}
 
-		public void setmPs(BigDecimal mPs) {
-			this.mPs = mPs;
+		public void setGp_mps(BigDecimal gp_mps) {
+			this.gp_mps = gp_mps;
+		}
+
+		public String getGp_turnAround() {
+			return gp_turnAround;
+		}
+
+		public void setGp_turnAround(String gp_turnAround) {
+			this.gp_turnAround = gp_turnAround;
+		}
+
+		public String getGp_travel() {
+			return gp_travel;
+		}
+
+		public void setGp_travel(String gp_travel) {
+			this.gp_travel = gp_travel;
+		}
+
+		public String getGp_other() {
+			return gp_other;
+		}
+
+		public void setGp_other(String gp_other) {
+			this.gp_other = gp_other;
 		}
 
 		public BigDecimal getGp_1_5G() {
@@ -1188,30 +1229,7 @@ public class AutomationInputDto {
 		public void setGp_6X(BigDecimal gp_6x) {
 			gp_6X = gp_6x;
 		}
-
-		public String getTurnAround() {
-			return turnAround;
-		}
-
-		public void setTurnAround(String turnAround) {
-			this.turnAround = turnAround;
-		}
-
-		public String getTravel() {
-			return travel;
-		}
-
-		public void setTravel(String travel) {
-			this.travel = travel;
-		}
-
-		public String getOther() {
-			return other;
-		}
-
-		public void setOther(String other) {
-			this.other = other;
-		}
+		
 	}
 	
 	

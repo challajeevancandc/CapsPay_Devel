@@ -202,8 +202,8 @@
 		EXEC CapsPay.usp_get_timecards_review_details #{batchId}
 	</select>
 	
-	<select id="processReviewTimecards" parameterType="java.lang.Long" resultType="java.lang.String">
-		EXEC CapsPay.capspay.usp_process_review_timecard #{payrollInputId}
+	<select id="processReviewTimecards" parameterType="java.util.Map" resultType="java.lang.String">
+		EXEC capspay.usp_process_review_timecard #{payrollInputId}, #{userId}
 	</select>
 	
 	<select id="getFileInputIdsForBatch" parameterType="java.lang.Long" resultType="java.lang.Integer">
