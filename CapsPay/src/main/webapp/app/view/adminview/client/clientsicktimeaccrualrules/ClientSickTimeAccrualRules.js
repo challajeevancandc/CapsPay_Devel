@@ -127,6 +127,11 @@ Ext.define('CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickT
 			minWidth : 250,
 			hidden : true,
 			dataIndex : 'isShowLastPayPeriodBalance'
+		},{
+			text : 'Display YTD Sick Time Used',
+			minWidth : 250,
+			hidden : true,
+			dataIndex : 'isDisplayYTDSickTime'
 		}],
 		bind : {
 			store : '{clientSickTimeAccrualRulesList}'

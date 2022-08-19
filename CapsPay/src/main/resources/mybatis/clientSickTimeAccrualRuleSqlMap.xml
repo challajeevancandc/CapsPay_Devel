@@ -43,7 +43,8 @@
 		           cs.update_count AS updateCount,
 		           su.user_id AS userId,
 		           cs.is_force_eligibility AS isForceEligibility,
-		           cs.Is_Show_Last_Pay_Period_Balance as isShowLastPayPeriodBalance
+		           cs.Is_Show_Last_Pay_Period_Balance as isShowLastPayPeriodBalance,
+		           cs.Is_Display_YTD_Sick_Time_Used as isDisplayYTDSickTime
 		FROM       Capspay.Client_Sick_Time_Accrual_Rule cs
 		INNER JOIN Capspay.Sys_Security_User su ON su.security_user_id = cs.updated_by
 		INNER JOIN CapsPay.Sick_Time_Accrual_Rule st ON st.rule_id = cs.sick_time_rule_id

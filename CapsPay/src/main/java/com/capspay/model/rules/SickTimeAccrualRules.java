@@ -116,6 +116,17 @@ public class SickTimeAccrualRules implements Serializable {
 	
 	@Column(name = "Is_Show_Last_Pay_Period_Balance")
 	private Integer isShowLastPayPeriodBalance;
+	
+	@Column(name = "Is_Display_YTD_Sick_Time_Used")
+	private Integer isDisplayYTDSickTime;
+
+	public Integer getIsDisplayYTDSickTime() {
+		return isDisplayYTDSickTime;
+	}
+
+	public void setIsDisplayYTDSickTime(Integer isDisplayYTDSickTime) {
+		this.isDisplayYTDSickTime = isDisplayYTDSickTime;
+	}
 
 	public Integer getSickTimeAccrualRuleId() {
 		return sickTimeAccrualRuleId;
