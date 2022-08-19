@@ -51,4 +51,3 @@ GO
 ALTER TABLE [CapsPay].[Pool_Sick_Time_Accrual_Rule] WITH NOCHECK ADD CONSTRAINT [FK_Pool_Sick_Time_Accrual_Rule_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
 GO
 
-SELECT TOP 1 * FROM CapsPay.Pool_Sick_Time_Accrual_Rule
