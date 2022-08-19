@@ -133,7 +133,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	@Override
 	public List<ClientCoordinatorDto> getClientCoordinatorListForClient(Integer clientId) {
 		logger.info("ClientCoordinatorDaoIpml -> getClientsComboList");
-		return sessionTemplate.selectList("clientCoordinatorSqlMap.getClientCoordinatorList", clientId);
+		return sessionTemplate.selectList("clientCoordinatorSqlMap.getClientCoordinatorListForClient", clientId);
 	}
 
 }
