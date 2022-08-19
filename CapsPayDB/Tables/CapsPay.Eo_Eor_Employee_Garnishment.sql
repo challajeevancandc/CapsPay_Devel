@@ -43,7 +43,27 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Garnishment]
 [Updated_By] [int] NULL,
 [Credit_Garnishment_Type_Id] [tinyint] NULL,
 [Garnishment_Type_Id] [tinyint] NULL,
-[FIPS_Code] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[FIPS_Code] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Pay_Period_Weekly_Amount] DECIMAL(9, 2) NULL,
+[Pay_Period_Bi_Weekly_Amount] DECIMAL(9, 2) NULL,
+[Pay_Period_Semi_Monthly_Amount] DECIMAL(9, 2) NULL,
+[Pay_Period_Monthly_Amount] DECIMAL(9, 2) NULL,
+[Pay_Period_Annual_Amount] DECIMAL(9, 2) NULL,
+[Pay_Period_Weekly_Exempt_Amount] DECIMAL(9, 2) NULL,
+[Pay_Period_Bi_Weekly_Exempt_Amount] DECIMAL(9, 2) NULL,
+[Pay_Period_Semi_Monthly_Exempt_Amount] DECIMAL(9, 2) NULL,
+[Pay_Period_Monthly_Exempt_Amount] DECIMAL(9, 2) NULL,
+[Pay_Period_Annual_Exempt_Amount] DECIMAL(9, 2) NULL,
+[Amount_Due_Weekly] DECIMAL(9, 2) NULL,
+[Amount_Due_Bi_Weekly] DECIMAL(9, 2) NULL,
+[Amount_Due_Semi_Monthly] DECIMAL(9, 2) NULL,
+[Amount_Due_Monthly] DECIMAL(9, 2) NULL,
+[Amount_Due_Annual] DECIMAL(9, 2) NULL,
+[Minimum_Wage_Multiplier_Weekly] INT NULL,
+[Minimum_Wage_Multiplier_Bi_Weekly] INT NULL,
+[Minimum_Wage_Multiplier_Semi_Monthly] INT NULL,
+[Minimum_Wage_Multiplier_Monthly] INT NULL,
+[Minimum_Wage_Multiplier_Annual] INT NULL,
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Garnishment] ADD CONSTRAINT [PK_Eo_Eor_Employee_Garnishment] PRIMARY KEY CLUSTERED  ([Eor_Employee_Garnishment_Id]) ON [PRIMARY]
