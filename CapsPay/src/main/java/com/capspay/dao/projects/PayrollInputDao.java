@@ -14,6 +14,6 @@ public interface PayrollInputDao {
 	
 	List<Integer> getFileInputIdsForBatch(Long batchId);
 	
-	List<String> processReviewTimecards(Long payrollInputId);
+	List<String> processReviewTimecards(Long payrollInputId, Integer userId);
 
 }

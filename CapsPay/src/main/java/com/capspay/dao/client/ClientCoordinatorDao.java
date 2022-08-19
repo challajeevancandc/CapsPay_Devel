@@ -30,4 +30,6 @@ public interface ClientCoordinatorDao {
 	List<StudioPlusClientCoordinatorDto> getStudioPlusClientCoordinatorList(Integer securityUserId) throws Exception;
 	
 	List<Integer> getStudioPlusCoordinatorsList(Integer clientId);
+	
+	List<ClientCoordinatorDto> getClientCoordinatorListForClient(Integer clientId);
 }
