@@ -352,6 +352,6 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("batchStatus", batchStatus);
 		params.put("updateUserId", updateUserId);
 		params.put("payrollInputId", payrollInputId);
-		sessionTemplate.update("batchSqlMap.updateBatchStatus", params);
+		sessionTemplate.update("batchSqlMap.updateReviewBatchDetails", params);
 	}
 }

@@ -26,12 +26,14 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.AutomationPayrollInputDto;
@@ -57,6 +59,7 @@ import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.StudioPlusUserService;
 import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
@@ -122,6 +125,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	
 	@Autowired
 	PreInvoicePacketService PreInvoicePacketService;
+	
+	@Autowired
+	ClientCoordinatorDao coordinatorDao;
 	
 	final String inputType="payrollInputType";
 	final String sourceType="source";
@@ -218,7 +224,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	        		msg.append("Hi,\n\nPayroll file failed to create timecards in capspay application for the file mentioned within the below link. " ).append("\n\n" );
 	        		msg.append(url);
 	        		msg.append("\n\nThanks\nCapsPay Team");
-	        		sendEmail(subject, msg.toString());
+	        		sendEmail(environment.getProperty("AUTOMATION_INGESTION_EMAIL"), subject, msg.toString());
 				}
 			}
 			
@@ -229,8 +235,8 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	}
 	
 	
-	public void sendEmail(String subject, String message) {
-		String toAddresses = environment.getProperty("AUTOMATION_INGESTION_EMAIL");
+	public void sendEmail(String toEmail, String subject, String message) {
+		String toAddresses = toEmail;
 		String ccAddresses = EMPTY_STRING;
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 		String serverEnvironment = resource.getString("serverEnvironment");
@@ -503,7 +509,13 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
 		AutomationPayrollInputDto inputDto = mapper.readValue(input.getPayrollInputStr(), AutomationPayrollInputDto.class);
 		Long batchId=inputDto.getCapspayTimecards().get(0).getBatchId();
-		List<Integer> fileInputIds=payrollInputDao.getFileInputIdsForBatch(batchId);
+		List<Integer> fileInputIds=null;
+		Integer clientId = Integer.parseInt(input.getProject().split("\\|")[1]);
+		Integer projectId = Integer.parseInt(input.getProject().split("\\|")[2]);
+		List<ClientCoordinatorDto> coordList=null;
+		String subject="";
+		StringBuilder msg = new StringBuilder();
+		
 		try {
 			payrollIp = payrollInputDao.getDetailsByTrackingId(input.getPackageTrackingId());
 			//payrollInputDto = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
@@ -511,23 +523,37 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			payrollIp.setPayrollInput(input.getPayrollInputStr());
 			payrollIp.setPayrollInputSource(enumMap.get(sourceType).get(input.getSource()));
 			payrollIp.setPayrollInputType(enumMap.get(inputType).get(input.getPayrollInputType()));
-			payrollIp.setIsErrored(0);
-			payrollIp.setIsProcessed(0);
-			payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
+			if(payrollIp.getIsErrored()!=0 || payrollIp.getIsProcessed()!=0) {
+				throw new Exception("Duplicate Invocation");
+			}else {
+				payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
+			}
+			
+			fileInputIds=payrollInputDao.getFileInputIdsForBatch(batchId);
 			
 			for(Integer id : fileInputIds) {
 				batchDao.saveFileReviewLog(id, FileStatusEnum.Received_from_IPCP.toString(), 
 						batchId, FileStatusEnum.Batch.toString(), input.getIpcpUser());
 			}
 			
-			payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId());
+			payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser());
 			
+			coordList=coordinatorDao.getClientCoordinatorListForClient(clientId);
+			for(ClientCoordinatorDto coord : coordList) {
+				subject = "File review completed for batch - "+batchId;
+	        	msg.append("Hi "+coord.getClientCoordinatorName()+",\n\nReview of timecards for batch "+batchId+" is completed.").append("\n" );
+	        	msg.append("\n\nThanks\nCapsPay Team");
+	        	sendEmail(coord.getEmail(), subject, msg.toString());
+			}
+			
+		} catch (Exception e) {
 			for(Integer id : fileInputIds) {
-				batchDao.saveFileReviewLog(id, FileStatusEnum.Completed.getStatus(), 
+				batchDao.saveFileReviewLog(id, FileStatusEnum.Errored.toString(), 
 						batchId, FileStatusEnum.Batch.toString(), input.getIpcpUser());
 			}
-		
-		} catch (Exception e) {
+			batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), input.getIpcpUser());
+			payrollIp.setIsErrored(1);
+			payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
@@ -544,21 +570,20 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		String url = environment.getProperty("IPCP_BASE_URL")+URLConstants.SEND_BATCH_TIMECARDS_TO_IPCP; 
 		SendTcDetailsResponse responseDetails=null;
 		String jsonStr="";
+		ObjectMapper objectMapper=CommonUtil.mapper;
 		try {
 			CloseableHttpClient client = HttpClients.createDefault();
 			HttpPost httpPost = new HttpPost(url);
 			//headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
-			httpPost.setHeader("Accept", "application/json");
+			httpPost.setHeader("Accept", "*/*");
             httpPost.setHeader("Content-type", "application/json");
 			httpPost.addHeader("Authorization", "Bearer " + auth.getAccessToken());
-			jsonStr=CommonUtil.convertObjectToStr(inputDto);
-			StringEntity stringEntity = new StringEntity(jsonStr);
-            httpPost.setEntity(stringEntity);
+			jsonStr=objectMapper.writeValueAsString(inputDto);
+            httpPost.setEntity(new StringEntity(jsonStr));
             CloseableHttpResponse response = client.execute(httpPost);
 			logger.debug("status - "+response.getStatusLine().getStatusCode()); 
 			if(response.getStatusLine().getStatusCode() == 200) {
 				if(response.getEntity()!=null) {
-					ObjectMapper objectMapper = CommonUtil.mapper;
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 					responseDetails=objectMapper.readValue(EntityUtils.toString(response.getEntity()), SendTcDetailsResponse.class);	
 				}
