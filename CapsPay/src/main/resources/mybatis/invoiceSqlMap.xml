@@ -226,7 +226,7 @@
 				JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
 				JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
 				JOIN CapsPay.Cl_Client_Coordinators co ON co.Client_Id = cl.Client_Id AND co.Is_Deleted=0 AND co.Coordinator_Type='M'
-				JOIN CapsPay.Sys_Security_User usr ON usr.Security_User_Id = co.Coordinator_User_Id AND usr.Is_Deleted=0
+				LEFT JOIN CapsPay.Sys_Security_User usr ON usr.Security_User_Id = co.Coordinator_User_Id AND usr.Is_Deleted=0
 				AND usr.Office_Id=ig.Office_Id
 				GROUP BY ig.invoiceGroupId,ig.status,ig.ddEffectiveDate,ig.processState,ig.bankNo,ig.fromCheckNum,ig.toCheckNum,ig.invoiceRptName,
 				ig.batchEntryRptName,ig.clientBatchEntryRptName
