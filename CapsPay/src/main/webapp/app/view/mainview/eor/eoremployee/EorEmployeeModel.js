@@ -1557,11 +1557,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 		// For Garnishment Pay Cycle Combo List
 		garnishmentPayCycleList : {
 			fields : ['payFrequencyId', 'payFrequencyValue'],
-			data : [{
-				"payFrequencyId" : "D",
-				"payFrequencyValue" : "Daily"
-			}, {
-				"payFrequencyId" : "W",
+			data : [ {"payFrequencyId" : "W",
 				"payFrequencyValue" : "Weekly"
 			}, {
 				"payFrequencyId" : "BW",
@@ -1573,17 +1569,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				"payFrequencyId" : "M",
 				"payFrequencyValue" : "Monthly"
 			}, {
-				"payFrequencyId" : "Q",
-				"payFrequencyValue" : "Quarterly"
-			}, {
-				"payFrequencyId" : "SA",
-				"payFrequencyValue" : "Semi-Annual"
-			}, {
 				"payFrequencyId" : "A",
 				"payFrequencyValue" : "Annual"
 			}]
 		},
-
+		
 		// for Account type Combo list
 		accountTypeList : {
 			fields : ['accType', 'accTypeDesc'],
