@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Production_tax_credit_IL" pageWidth="1188" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="1152" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" scriptletClass="net.sf.jasperreports.engine.JRDefaultScriptlet" uuid="2e936ab1-f466-450d-b9a2-fad78d895c71">
 	<property name="ireport.zoom" value="1.7715610000000184"/>
-	<property name="ireport.x" value="481"/>
+	<property name="ireport.x" value="248"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pWorkState_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
@@ -123,9 +123,7 @@
 	<field name="logo_path" class="java.lang.String"/>
 	<field name="order_by_1" class="java.lang.String"/>
 	<field name="order_by_2" class="java.lang.String"/>
-	<field name="state_tax" class="java.math.BigDecimal">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
+	<field name="state_tax" class="java.lang.String"/>
 	<variable name="projEmpCount" class="java.lang.Integer" resetType="Group" resetGroup="project" calculation="DistinctCount">
 		<variableExpression><![CDATA[$F{ideor_employee}]]></variableExpression>
 	</variable>
@@ -172,22 +170,13 @@
 	<variable name="sumCorpGross" class="java.math.BigDecimal" resetType="Group" resetGroup="project" calculation="Sum">
 		<variableExpression><![CDATA[$F{total_gross}]]></variableExpression>
 	</variable>
-	<variable name="state_tax_1" class="java.lang.Integer" resetType="Group" resetGroup="project" calculation="Count">
-		<variableExpression><![CDATA[$F{state_tax}]]></variableExpression>
-	</variable>
-	<variable name="state_tax_2" class="java.lang.Integer" resetType="Group" resetGroup="project" calculation="Count">
-		<variableExpression><![CDATA[$F{state_tax}]]></variableExpression>
-	</variable>
-	<variable name="sumStateTax" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{state_tax}]]></variableExpression>
-	</variable>
 	<group name="customer">
 		<groupExpression><![CDATA[$F{am_customer_num}]]></groupExpression>
 	</group>
 	<group name="project" isStartNewPage="true" isReprintHeaderOnEachPage="true" keepTogether="true">
 		<groupExpression><![CDATA[$F{Proj_Name}]]></groupExpression>
 		<groupHeader>
-			<band height="112">
+			<band height="111">
 				<textField>
 					<reportElement uuid="ba80612f-193e-4f4f-bc94-9e4b9883d274" x="217" y="6" width="717" height="19"/>
 					<textElement textAlignment="Center" markup="none">
@@ -501,13 +490,6 @@
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumPayUnits}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="a3d6c08a-48bd-4a0b-9877-d9384e373f81" x="702" y="0" width="38" height="13"/>
-					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="Arial" size="8" isBold="true"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{sumStateTax}]]></textFieldExpression>
-				</textField>
 			</band>
 		</groupFooter>
 	</group>
@@ -528,7 +510,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{payee}]]></textFieldExpression>
 			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+			<textField isStretchWithOverflow="true">
 				<reportElement uuid="ef600330-f14d-42d2-93eb-a21ede46794c" mode="Transparent" x="134" y="1" width="142" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
@@ -630,28 +612,28 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{pay_units}]]></textFieldExpression>
 			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+			<textField isStretchWithOverflow="true">
 				<reportElement uuid="f9820b94-8d58-49be-81e4-9e4d40935ac9" mode="Transparent" x="277" y="1" width="45" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[($F{Addr_City} != null && !$F{Addr_City}.isEmpty() ? $F{Addr_City} : "")]]></textFieldExpression>
 			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+			<textField isStretchWithOverflow="true">
 				<reportElement uuid="d82faa3a-d292-4a9a-9d40-1e3e7229983f" mode="Transparent" x="371" y="1" width="50" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[($F{Addr_Zip} != null && !$F{Addr_Zip}.isEmpty() ? $F{Addr_Zip} : "")]]></textFieldExpression>
 			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+			<textField isStretchWithOverflow="true">
 				<reportElement uuid="962ed175-aded-4026-9983-76f87930ee36" mode="Transparent" x="471" y="1" width="71" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{job_desc}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
+			<textField>
 				<reportElement uuid="1c06e065-3bf4-4330-a887-6cb2ad6e6d41" x="321" y="1" width="50" height="12"/>
 				<textElement textAlignment="Center">
 					<font fontName="Arial" size="8" isBold="false"/>
@@ -659,7 +641,7 @@
 				<textFieldExpression><![CDATA[$F{Addr_State}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="e97d2c8c-29d8-4e8e-a101-0dadab93efb1" x="660" y="0" width="42" height="13"/>
+				<reportElement uuid="e97d2c8c-29d8-4e8e-a101-0dadab93efb1" x="661" y="0" width="41" height="13"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
 				</textElement>
@@ -674,7 +656,7 @@
 			</textField>
 			<textField>
 				<reportElement uuid="cae7c9eb-bdf3-450e-8fe3-ad867c9a6679" x="702" y="0" width="38" height="13"/>
-				<textElement textAlignment="Right" verticalAlignment="Middle">
+				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{state_tax}]]></textFieldExpression>
