@@ -1,0 +1,11 @@
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE PROCEDURE CapsPay.usp_validate_user_access_for_eor_employee @P_Eor_Employee_Data VARCHAR(MAX)
+AS BEGIN
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+    PRINT @P_Eor_Employee_Data;
+    SELECT 1 AS isValid;
+END;
