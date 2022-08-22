@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 					hidden : true,
 					text : 'Automation Ingestion Report',
 					reference : 'btnAutomation',
-					handler : 'onAutomationIngestionReportBtnClick'
+					handler : 'onAutomationTimecardReport'
 				}]
 			},{
 				xtype : 'fieldcontainer',
@@ -712,6 +712,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				text : 'Notes Report',
 				handler : 'onNotesReportBtnClick',
 				reference : 'onNotesReportBtn'
+			},{
+				text : 'TC Review Log',
+				handler : 'onAutomationTimecardReport',
+				reference : 'onTCReviewLogBtn'
 			},{
 				text : 'Approve/Pre-Invoice Batch',
 				handler : 'onApproveOrPreInvoiceBatchClick',
