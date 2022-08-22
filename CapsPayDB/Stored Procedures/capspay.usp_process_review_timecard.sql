@@ -4,7 +4,7 @@ GO
 
 
 CREATE PROCEDURE Capspay.usp_process_review_timecard 
-@P_Payroll_Input_Id BIGINT,
+@P_Payroll_Input_Id BIGINT ,
         @P_User_Id INT 
 AS
 BEGIN
@@ -22,18 +22,15 @@ BEGIN
                           AND Is_Processed = 0
                 );
 
-        SELECT TOP 10
-               *
-        FROM CapsPay.Payroll_Input;
 
-        DROP TABLE IF EXISTS #timecard_details;
-        SELECT timecardTrackingId AS Timecard_Header_Id,
+         DROP TABLE IF EXISTS #timecard_details;
+        SELECT timecardHeaderId AS Timecard_Header_Id,
                isReworkRequired AS Is_Rework_Required,
-               comment,
+               REPLACE(REPLACE(comment,'[',''),']','') AS comment,
                tcDocumentPageNumbers AS TcDocumentPageNumbers,
                batchId AS Batch_Id
         INTO #timecard_details
-        FROM
+       FROM
             OPENJSON(@json, '$.capspayTimecards')
             WITH
             (
@@ -46,11 +43,10 @@ BEGIN
             OPENJSON(capspayTimecardHeader)
             WITH
             (
-                timecardTrackingId VARCHAR(100) '$.timecardTrackingId',
-                comment VARCHAR(100) '$.comment',
+                timecardHeaderId VARCHAR(100) '$.timecardHeaderId',
+               comment nVARCHAR(max) '$.comment' AS JSON,
                 tcDocumentPageNumbers VARCHAR(20) '$.tcDocumentPageNumbers'
             );
-
 
         UPDATE tch
         SET tch.Is_Rework_Required = tc.Is_Rework_Required,
@@ -60,9 +56,7 @@ BEGIN
         FROM CapsPay.Tc_Timecard_Header tch
             JOIN #timecard_details tc
                 ON tc.Timecard_Header_Id = tch.Timecard_Header_Id
-            JOIN CapsPay.Pa_Batch pb
-                ON pb.Batch_Id = tch.Batch_Id
-                   AND pd.Is_Deleted = 0
+            JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
                    AND pb.Batch_Status = 'In Progress-ING';
 
         INSERT INTO CapsPay.Su_Text
