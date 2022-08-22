@@ -142,5 +142,6 @@ public class ApplicationConstants {
 	public static final String HVIBEENPWNED_STRONG = "STRONG";
 	public static final String HVIBEENPWNED_WEAK = "WEAK";
 	public static final String IHVBEENPWNED = "Password is not strong enough, please use strong password.";
-	
+	public static final String TJTR="TJ_Timecard_Review";
+	public static final String AIR="Automation_Ingestion_Report";
 }

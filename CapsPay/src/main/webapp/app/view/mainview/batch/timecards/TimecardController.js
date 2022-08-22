@@ -3677,12 +3677,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		grid.getStore().load();
 	},
 	
-	onAutomationIngestionReportBtnClick : function(btn) {
+	onAutomationTimecardReport : function(btn) {
 		var me = this;
 		if (me.checkBatchSelectedOrNot()) {
 			var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 			var paramsObject = {
-				batchId : batchId
+				batchId : batchId,
+				reportCode : btn.text == "TC Review Log" ? "TJ_Timecard_Review" : "Automation_Ingestion_Report"
 			};
 			Ext.Ajax.setTimeout(360000);
 			Ext.Ajax.request({
@@ -3698,7 +3699,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								reportName : result.reportAuditId,
 								userId : Helper.getLoginUserId()
 							};
-							me.sendAjaxRequestforAutomationIngestionReport('timecardController/displayReport', param);
+							me.sendAjaxRequestforAutomationTimecardReport('timecardController/displayReport', param);
 							Ext.MessageBox.hide();
 						}
 					} catch (ex) {
@@ -3718,7 +3719,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 	  },
 
-sendAjaxRequestforAutomationIngestionReport : function(serviceUrl, paramsObject) {
+sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) {
 		window.open(serviceUrl + "?reportName=" + paramsObject.reportName + "&userId=" + paramsObject.userId, "_blank");
 		return;
 		var win = Ext.create('Ext.window.Window', {

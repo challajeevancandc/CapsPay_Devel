@@ -632,7 +632,7 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/automationIngestionReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, String> automationIngestionReport(String batchId) throws Exception {
+	public Map<String, String> automationIngestionReport(String batchId, String reportCode) throws Exception {
 		logger.info("SubmitReportController -> automationIngestionReport");
 		batchId = escapeHtml(batchId);
 		if(batchId != null) {
@@ -640,14 +640,19 @@ public class TimecardController extends ErrorHandlingController {
 		}
 		Integer reportId = 0;
 		Map<String, String> parameters = new LinkedHashMap<String, String>();
-		reportId = submitReportService.getReportId("Automation_Ingestion_Report");
+		if(ApplicationConstants.TJTR.equalsIgnoreCase(reportCode)) {
+			reportId = submitReportService.getReportId(reportCode);
+			parameters.put("reportName", "Auto Timecard Review Report");
+		}else if(ApplicationConstants.AIR.equalsIgnoreCase(reportCode)){
+			reportId = submitReportService.getReportId(reportCode);
+			parameters.put("reportName", "Automation Ingestion Report");
+		}
 		parameters.put("batchId", batchId);
 		parameters.put("reportId", reportId.toString());
 		parameters.put("Rpt_Fmt", "PDF");
 		parameters.put("isCrystal", "0");
 		parameters.put("pdfOnly", "0");
 		parameters.put("userViewable", "1");
-		parameters.put("reportName", "Automation Ingestion Report");
 		return this.submitReportService.buildReport(parameters);
 	}
 	

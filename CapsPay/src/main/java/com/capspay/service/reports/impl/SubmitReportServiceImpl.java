@@ -842,6 +842,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				// TODO: will need to handle user viewerable options.
 				if(uniqueFilename!=null && uniqueFilename.contains("Automation_Ingestion_Report")) {
 					results.put("reportAuditId", uniqueFilename + EMPTY_STRING);
+				}else if(uniqueFilename!=null && uniqueFilename.contains("Auto_Timecard_Review_Report")) {
+					results.put("reportAuditId", uniqueFilename + EMPTY_STRING);
 				}else {
 					results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
 				}
