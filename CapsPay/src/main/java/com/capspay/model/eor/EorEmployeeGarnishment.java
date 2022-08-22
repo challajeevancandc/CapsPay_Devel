@@ -46,8 +46,20 @@ public class EorEmployeeGarnishment implements Serializable {
 	@Column(name = "Account_Number")
 	private String accountNumber;
 	
-	@Column(name = "Pay_Period_Amt")
-	private BigDecimal payPeriodAmount;
+	@Column(name = "Pay_Period_Weekly_Amount")
+	private BigDecimal payWeeklyPeriodAmount;
+	
+	@Column(name = "Pay_Period_Bi_Weekly_Amount")
+	private BigDecimal payBiweeklyPeriodAmount;
+	
+	@Column(name = "Pay_Period_Semi_Monthly_Amount")
+	private BigDecimal paySemiMonthlyPeriodAmount;
+	
+	@Column(name = "Pay_Period_Monthly_Amount")
+	private BigDecimal payMonthlyPeriodAmount;
+	
+	@Column(name = "Pay_Period_Annual_Amount")
+	private BigDecimal payAnnualPeriodAmount;
 	
 	@Column(name = "Doc_Id")
 	private String docId;
@@ -58,14 +70,41 @@ public class EorEmployeeGarnishment implements Serializable {
 	@Column(name = "Amt_Due")
 	private BigDecimal amountDue;
 	
+	@Column(name = "Amount_Due_Weekly")
+	private BigDecimal weeklyAmountDue;
+
+	@Column(name = "Amount_Due_Bi_Weekly")
+	private BigDecimal biweeklyAmountDue;
+	
+	@Column(name = "Amount_Due_Semi_Monthly")
+	private BigDecimal semiMonthlyAmountDue;
+	
+	@Column(name = "Amount_Due_Monthly")
+	private BigDecimal monthlyAmountDue;
+	
+	@Column(name = "Amount_Due_Annual")
+	private BigDecimal annualAmountDue;
+	
 	@Column(name = "Final_Amt")
 	private BigDecimal finalAmount;
 	
 	@Column(name = "Starting_Balance")
 	private BigDecimal startingBalance;
 	
-	@Column(name = "Pay_Period_Exempt_Amt")
-	private BigDecimal payPeriodExemptAmount;
+	@Column(name = "Pay_Period_Weekly_Exempt_Amount")
+	private BigDecimal payWeeklyPeriodExemptAmount;
+	
+	@Column(name = "Pay_Period_Bi_Weekly_Exempt_Amount")
+	private BigDecimal payBiweeklyPeriodExemptAmount;
+	
+	@Column(name = "Pay_Period_Semi_Monthly_Exempt_Amount")
+	private BigDecimal paySemiMonthlyPeriodExemptAmount;
+	
+	@Column(name = "Pay_Period_Monthly_Exempt_Amount")
+	private BigDecimal payMonthlyPeriodExemptAmount;
+	
+	@Column(name = "Pay_Period_Annual_Exempt_Amount")
+	private BigDecimal payAnnualPeriodExemptAmount;
 	
 	@Column(name = "Pay_Cycle")
 	private String payCycle;
@@ -118,8 +157,20 @@ public class EorEmployeeGarnishment implements Serializable {
 	@Column(name = "Is_Min_Wage_X30")
 	private Integer isMinimumWageX30;
 	
-	@Column(name = "Min_Wage_Multiplier")
-	private Integer minimumWageMultiplier;
+	@Column(name = "Minimum_Wage_Multiplier_Weekly")
+	private Integer weeklyMinimumWageMultiplier;
+	
+	@Column(name = "Minimum_Wage_Multiplier_Bi_Weekly")
+	private Integer biweeklyMinimumWageMultiplier;
+	
+	@Column(name = "Minimum_Wage_Multiplier_Semi_Monthly")
+	private Integer semiMonthlyMinimumWageMultiplier;
+	
+	@Column(name = "Minimum_Wage_Multiplier_Monthly")
+	private Integer monthlyMinimumWageMultiplier;
+	
+	@Column(name = "Minimum_Wage_Multiplier_Annual")
+	private Integer annualMinimumWageMultiplier;
 	
 	@Column(name = "Credit_Amt")
 	private BigDecimal creditAmount;
@@ -223,14 +274,6 @@ public class EorEmployeeGarnishment implements Serializable {
 		this.accountNumber = accountNumber;
 	}
 
-	public BigDecimal getPayPeriodAmount() {
-		return payPeriodAmount;
-	}
-
-	public void setPayPeriodAmount(BigDecimal payPeriodAmount) {
-		this.payPeriodAmount = payPeriodAmount;
-	}
-
 	public String getDocId() {
 		return docId;
 	}
@@ -269,14 +312,6 @@ public class EorEmployeeGarnishment implements Serializable {
 
 	public void setStartingBalance(BigDecimal startingBalance) {
 		this.startingBalance = startingBalance;
-	}
-
-	public BigDecimal getPayPeriodExemptAmount() {
-		return payPeriodExemptAmount;
-	}
-
-	public void setPayPeriodExemptAmount(BigDecimal payPeriodExemptAmount) {
-		this.payPeriodExemptAmount = payPeriodExemptAmount;
 	}
 
 	public String getPayCycle() {
@@ -415,14 +450,6 @@ public class EorEmployeeGarnishment implements Serializable {
 		this.isMinimumWageX30 = isMinimumWageX30;
 	}
 
-	public Integer getMinimumWageMultiplier() {
-		return minimumWageMultiplier;
-	}
-
-	public void setMinimumWageMultiplier(Integer minimumWageMultiplier) {
-		this.minimumWageMultiplier = minimumWageMultiplier;
-	}
-
 	public BigDecimal getCreditAmount() {
 		return creditAmount;
 	}
@@ -502,5 +529,167 @@ public class EorEmployeeGarnishment implements Serializable {
 	public void setFipsCode(String fipsCode) {
 		this.fipsCode = fipsCode;
 	}
+
+	public BigDecimal getPayWeeklyPeriodAmount() {
+		return payWeeklyPeriodAmount;
+	}
+
+	public void setPayWeeklyPeriodAmount(BigDecimal payWeeklyPeriodAmount) {
+		this.payWeeklyPeriodAmount = payWeeklyPeriodAmount;
+	}
+
+	public BigDecimal getPayBiweeklyPeriodAmount() {
+		return payBiweeklyPeriodAmount;
+	}
+
+	public void setPayBiweeklyPeriodAmount(BigDecimal payBiweeklyPeriodAmount) {
+		this.payBiweeklyPeriodAmount = payBiweeklyPeriodAmount;
+	}
+
+	public BigDecimal getPaySemiMonthlyPeriodAmount() {
+		return paySemiMonthlyPeriodAmount;
+	}
+
+	public void setPaySemiMonthlyPeriodAmount(BigDecimal paySemiMonthlyPeriodAmount) {
+		this.paySemiMonthlyPeriodAmount = paySemiMonthlyPeriodAmount;
+	}
+
+	public BigDecimal getPayMonthlyPeriodAmount() {
+		return payMonthlyPeriodAmount;
+	}
+
+	public void setPayMonthlyPeriodAmount(BigDecimal payMonthlyPeriodAmount) {
+		this.payMonthlyPeriodAmount = payMonthlyPeriodAmount;
+	}
+
+	public BigDecimal getPayAnnualPeriodAmount() {
+		return payAnnualPeriodAmount;
+	}
+
+	public void setPayAnnualPeriodAmount(BigDecimal payAnnualPeriodAmount) {
+		this.payAnnualPeriodAmount = payAnnualPeriodAmount;
+	}
+
+	public BigDecimal getWeeklyAmountDue() {
+		return weeklyAmountDue;
+	}
+
+	public void setWeeklyAmountDue(BigDecimal weeklyAmountDue) {
+		this.weeklyAmountDue = weeklyAmountDue;
+	}
+
+	public BigDecimal getBiweeklyAmountDue() {
+		return biweeklyAmountDue;
+	}
+
+	public void setBiweeklyAmountDue(BigDecimal biweeklyAmountDue) {
+		this.biweeklyAmountDue = biweeklyAmountDue;
+	}
+
+	public BigDecimal getSemiMonthlyAmountDue() {
+		return semiMonthlyAmountDue;
+	}
+
+	public void setSemiMonthlyAmountDue(BigDecimal semiMonthlyAmountDue) {
+		this.semiMonthlyAmountDue = semiMonthlyAmountDue;
+	}
+
+	public BigDecimal getMonthlyAmountDue() {
+		return monthlyAmountDue;
+	}
+
+	public void setMonthlyAmountDue(BigDecimal monthlyAmountDue) {
+		this.monthlyAmountDue = monthlyAmountDue;
+	}
+
+	public BigDecimal getAnnualAmountDue() {
+		return annualAmountDue;
+	}
+
+	public void setAnnualAmountDue(BigDecimal annualAmountDue) {
+		this.annualAmountDue = annualAmountDue;
+	}
+
+	public BigDecimal getPayWeeklyPeriodExemptAmount() {
+		return payWeeklyPeriodExemptAmount;
+	}
+
+	public void setPayWeeklyPeriodExemptAmount(BigDecimal payWeeklyPeriodExemptAmount) {
+		this.payWeeklyPeriodExemptAmount = payWeeklyPeriodExemptAmount;
+	}
+
+	public BigDecimal getPayBiweeklyPeriodExemptAmount() {
+		return payBiweeklyPeriodExemptAmount;
+	}
+
+	public void setPayBiweeklyPeriodExemptAmount(BigDecimal payBiweeklyPeriodExemptAmount) {
+		this.payBiweeklyPeriodExemptAmount = payBiweeklyPeriodExemptAmount;
+	}
+
+	public BigDecimal getPaySemiMonthlyPeriodExemptAmount() {
+		return paySemiMonthlyPeriodExemptAmount;
+	}
+
+	public void setPaySemiMonthlyPeriodExemptAmount(BigDecimal paySemiMonthlyPeriodExemptAmount) {
+		this.paySemiMonthlyPeriodExemptAmount = paySemiMonthlyPeriodExemptAmount;
+	}
+
+	public BigDecimal getPayMonthlyPeriodExemptAmount() {
+		return payMonthlyPeriodExemptAmount;
+	}
+
+	public void setPayMonthlyPeriodExemptAmount(BigDecimal payMonthlyPeriodExemptAmount) {
+		this.payMonthlyPeriodExemptAmount = payMonthlyPeriodExemptAmount;
+	}
+
+	public BigDecimal getPayAnnualPeriodExemptAmount() {
+		return payAnnualPeriodExemptAmount;
+	}
+
+	public void setPayAnnualPeriodExemptAmount(BigDecimal payAnnualPeriodExemptAmount) {
+		this.payAnnualPeriodExemptAmount = payAnnualPeriodExemptAmount;
+	}
+
+	public Integer getWeeklyMinimumWageMultiplier() {
+		return weeklyMinimumWageMultiplier;
+	}
+
+	public void setWeeklyMinimumWageMultiplier(Integer weeklyMinimumWageMultiplier) {
+		this.weeklyMinimumWageMultiplier = weeklyMinimumWageMultiplier;
+	}
+
+	public Integer getBiweeklyMinimumWageMultiplier() {
+		return biweeklyMinimumWageMultiplier;
+	}
+
+	public void setBiweeklyMinimumWageMultiplier(Integer biweeklyMinimumWageMultiplier) {
+		this.biweeklyMinimumWageMultiplier = biweeklyMinimumWageMultiplier;
+	}
+
+	public Integer getSemiMonthlyMinimumWageMultiplier() {
+		return semiMonthlyMinimumWageMultiplier;
+	}
+
+	public void setSemiMonthlyMinimumWageMultiplier(Integer semiMonthlyMinimumWageMultiplier) {
+		this.semiMonthlyMinimumWageMultiplier = semiMonthlyMinimumWageMultiplier;
+	}
+
+	public Integer getMonthlyMinimumWageMultiplier() {
+		return monthlyMinimumWageMultiplier;
+	}
+
+	public void setMonthlyMinimumWageMultiplier(Integer monthlyMinimumWageMultiplier) {
+		this.monthlyMinimumWageMultiplier = monthlyMinimumWageMultiplier;
+	}
+
+	public Integer getAnnualMinimumWageMultiplier() {
+		return annualMinimumWageMultiplier;
+	}
+
+	public void setAnnualMinimumWageMultiplier(Integer annualMinimumWageMultiplier) {
+		this.annualMinimumWageMultiplier = annualMinimumWageMultiplier;
+	}
+	
+	
 
 }
