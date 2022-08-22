@@ -38,7 +38,19 @@ Ext.define('CapsPay.model.eor.EorEmployeeGarnishment', {
 		name : 'accountNumber',
 		type : 'string'
 	}, {
-		name : 'payPeriodAmount',
+		name : 'payWeeklyPeriodAmount',
+		type : 'float'
+	}, {
+		name : 'payBiweeklyPeriodAmount',
+		type : 'float'
+	}, {
+		name : 'paySemiMonthlyPeriodAmount',
+		type : 'float'
+	}, {
+		name : 'payMonthlyPeriodAmount',
+		type : 'float'
+	}, {
+		name : 'payAnnualPeriodAmount',
 		type : 'float'
 	}, {
 		name : 'docId',
@@ -46,8 +58,23 @@ Ext.define('CapsPay.model.eor.EorEmployeeGarnishment', {
 	}, {
 		name : 'inactiveReason',
 		type : 'string'
-	}, {
+	},{
 		name : 'amountDue',
+		type : 'float'
+	},	 {
+		name : 'weeklyAmountDue',
+		type : 'float'
+	}, {
+		name : 'biweeklyAmountDue',
+		type : 'float'
+	}, {
+		name : 'semiMonthlyAmountDue',
+		type : 'float'
+	}, {
+		name : 'monthlyAmountDue',
+		type : 'float'
+	}, {
+		name : 'annualAmountDue',
 		type : 'float'
 	}, {
 		name : 'finalAmount',
@@ -56,7 +83,19 @@ Ext.define('CapsPay.model.eor.EorEmployeeGarnishment', {
 		name : 'startingBalance',
 		type : 'float'
 	}, {
-		name : 'payPeriodExemptAmount',
+		name : 'payWeeklyPeriodExemptAmount',
+		type : 'float'
+	}, {
+		name : 'payBiweeklyPeriodExemptAmount',
+		type : 'float'
+	}, {
+		name : 'paySemiMonthlyPeriodExemptAmount',
+		type : 'float'
+	}, {
+		name : 'payMonthlyPeriodExemptAmount',
+		type : 'float'
+	}, {
+		name : 'payAnnualPeriodExemptAmount',
 		type : 'float'
 	}, {
 		name : 'payCycle',
@@ -110,7 +149,19 @@ Ext.define('CapsPay.model.eor.EorEmployeeGarnishment', {
 		name : 'isMinimumWageX30',
 		type : 'int'
 	}, {
-		name : 'minimumWageMultiplier',
+		name : 'weeklyMinimumWageMultiplier',
+		type : 'int'
+	},{
+		name : 'biweeklyMinimumWageMultiplier',
+		type : 'int'
+	},{
+		name : 'semiMonthlyMinimumWageMultiplier',
+		type : 'int'
+	},{
+		name : 'monthlyMinimumWageMultiplier',
+		type : 'int'
+	},{
+		name : 'annualMinimumWageMultiplier',
 		type : 'int'
 	}, {
 		name : 'creditAmount',
