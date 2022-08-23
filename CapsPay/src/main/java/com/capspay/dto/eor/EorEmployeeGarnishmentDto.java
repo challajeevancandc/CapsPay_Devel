@@ -17,6 +17,7 @@ public class EorEmployeeGarnishmentDto implements Serializable {
 	private Integer garnishmentTypeId;
 	private String identifier;
 	private String accountNumber;
+	private BigDecimal payPeriodAmount;
 	private BigDecimal payWeeklyPeriodAmount;
 	private BigDecimal payBiweeklyPeriodAmount;
 	private BigDecimal paySemiMonthlyPeriodAmount;
@@ -25,13 +26,9 @@ public class EorEmployeeGarnishmentDto implements Serializable {
 	private String docId;
 	private String inactiveReason;
 	private BigDecimal amountDue;
-	private BigDecimal weeklyAmountDue;
-	private BigDecimal biweeklyAmountDue;
-	private BigDecimal semiMonthlyAmountDue;
-	private BigDecimal monthlyAmountDue;
-	private BigDecimal annualAmountDue;
 	private BigDecimal finalAmount;
 	private BigDecimal startingBalance;//
+	private BigDecimal payPeriodExemptAmount;
 	private BigDecimal payWeeklyPeriodExemptAmount;
 	private BigDecimal payBiweeklyPeriodExemptAmount;
 	private BigDecimal paySemiMonthlyPeriodExemptAmount;
@@ -54,6 +51,7 @@ public class EorEmployeeGarnishmentDto implements Serializable {
 	private BigDecimal maxPeriodPercent;
 	private BigDecimal maxOrderPercent;
 	private Integer isMinimumWageX30;//
+	private Integer minimumWageMultiplier;
 	private Integer weeklyMinimumWageMultiplier;
 	private Integer biweeklyMinimumWageMultiplier;
 	private Integer semiMonthlyMinimumWageMultiplier;
@@ -69,7 +67,6 @@ public class EorEmployeeGarnishmentDto implements Serializable {
 	private Date createDatetime;
 	private Integer updateUser;
 	private String employeeGanishmentDescription;
-
 	private String userId;
 	private String garnishmentType;
 	private String vendorNumber;
@@ -540,45 +537,6 @@ public class EorEmployeeGarnishmentDto implements Serializable {
 		this.payAnnualPeriodAmount = payAnnualPeriodAmount;
 	}
 
-	public BigDecimal getWeeklyAmountDue() {
-		return weeklyAmountDue;
-	}
-
-	public void setWeeklyAmountDue(BigDecimal weeklyAmountDue) {
-		this.weeklyAmountDue = weeklyAmountDue;
-	}
-
-	public BigDecimal getBiweeklyAmountDue() {
-		return biweeklyAmountDue;
-	}
-
-	public void setBiweeklyAmountDue(BigDecimal biweeklyAmountDue) {
-		this.biweeklyAmountDue = biweeklyAmountDue;
-	}
-
-	public BigDecimal getSemiMonthlyAmountDue() {
-		return semiMonthlyAmountDue;
-	}
-
-	public void setSemiMonthlyAmountDue(BigDecimal semiMonthlyAmountDue) {
-		this.semiMonthlyAmountDue = semiMonthlyAmountDue;
-	}
-
-	public BigDecimal getMonthlyAmountDue() {
-		return monthlyAmountDue;
-	}
-
-	public void setMonthlyAmountDue(BigDecimal monthlyAmountDue) {
-		this.monthlyAmountDue = monthlyAmountDue;
-	}
-
-	public BigDecimal getAnnualAmountDue() {
-		return annualAmountDue;
-	}
-
-	public void setAnnualAmountDue(BigDecimal annualAmountDue) {
-		this.annualAmountDue = annualAmountDue;
-	}
 
 	public BigDecimal getPayWeeklyPeriodExemptAmount() {
 		return payWeeklyPeriodExemptAmount;
@@ -659,6 +617,31 @@ public class EorEmployeeGarnishmentDto implements Serializable {
 	public void setAnnualMinimumWageMultiplier(Integer annualMinimumWageMultiplier) {
 		this.annualMinimumWageMultiplier = annualMinimumWageMultiplier;
 	}
+
+	public BigDecimal getPayPeriodAmount() {
+		return payPeriodAmount;
+	}
+
+	public void setPayPeriodAmount(BigDecimal payPeriodAmount) {
+		this.payPeriodAmount = payPeriodAmount;
+	}
+
+	public BigDecimal getPayPeriodExemptAmount() {
+		return payPeriodExemptAmount;
+	}
+
+	public void setPayPeriodExemptAmount(BigDecimal payPeriodExemptAmount) {
+		this.payPeriodExemptAmount = payPeriodExemptAmount;
+	}
+
+	public Integer getMinimumWageMultiplier() {
+		return minimumWageMultiplier;
+	}
+
+	public void setMinimumWageMultiplier(Integer minimumWageMultiplier) {
+		this.minimumWageMultiplier = minimumWageMultiplier;
+	}
+	
 
 	
 	

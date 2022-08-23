@@ -362,31 +362,31 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Weekly Exempt Amount',
 						width : 350,
 						margin : '5 0 0 10',
-						name : 'weeklyAmountDue'
+						name : 'payWeeklyPeriodExemptAmount'
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Biweekly Exempt Amount',
 						width : 350,
 						margin : '5 0 0 10',
-						name : 'biweeklyAmountDue'
+						name : 'payBiweeklyPeriodExemptAmount'
 					},{
 						xtype : 'customnumberfield',
 						fieldLabel : 'Semi- monthly Exempt Amount',
 						width : 350,
 						margin : '5 0 0 10',
-						name : 'semiMonthlyAmountDue'
+						name : 'paySemiMonthlyPeriodExemptAmount'
 					},{
 						xtype : 'customnumberfield',
 						fieldLabel : 'Monthly Exempt Amount',
 						width : 350,
 						margin : '5 0 0 10',
-						name : 'monthlyAmountDue'
+						name : 'payMonthlyPeriodExemptAmount'
 					},{
 						xtype : 'customnumberfield',
 						fieldLabel : 'Annual Exempt Amount',
 						width : 350,
 						margin : '5 0 0 10',
-						name : 'annualAmountDue'
+						name : 'payAnnualPeriodExemptAmount'
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Final Amount',

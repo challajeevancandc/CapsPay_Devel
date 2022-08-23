@@ -46,6 +46,9 @@ public class EorEmployeeGarnishment implements Serializable {
 	@Column(name = "Account_Number")
 	private String accountNumber;
 	
+	@Column(name = "Pay_Period_Amt")
+	private BigDecimal payPeriodAmount;
+	
 	@Column(name = "Pay_Period_Weekly_Amount")
 	private BigDecimal payWeeklyPeriodAmount;
 	
@@ -90,6 +93,9 @@ public class EorEmployeeGarnishment implements Serializable {
 	
 	@Column(name = "Starting_Balance")
 	private BigDecimal startingBalance;
+	
+	@Column(name = "Pay_Period_Exempt_Amt")
+	private BigDecimal payPeriodExemptAmount;
 	
 	@Column(name = "Pay_Period_Weekly_Exempt_Amount")
 	private BigDecimal payWeeklyPeriodExemptAmount;
@@ -156,6 +162,9 @@ public class EorEmployeeGarnishment implements Serializable {
 	
 	@Column(name = "Is_Min_Wage_X30")
 	private Integer isMinimumWageX30;
+	
+	@Column(name = "Min_Wage_Multiplier")
+	private Integer minimumWageMultiplier;
 	
 	@Column(name = "Minimum_Wage_Multiplier_Weekly")
 	private Integer weeklyMinimumWageMultiplier;
@@ -689,6 +698,31 @@ public class EorEmployeeGarnishment implements Serializable {
 	public void setAnnualMinimumWageMultiplier(Integer annualMinimumWageMultiplier) {
 		this.annualMinimumWageMultiplier = annualMinimumWageMultiplier;
 	}
+
+	public BigDecimal getPayPeriodAmount() {
+		return payPeriodAmount;
+	}
+
+	public void setPayPeriodAmount(BigDecimal payPeriodAmount) {
+		this.payPeriodAmount = payPeriodAmount;
+	}
+
+	public BigDecimal getPayPeriodExemptAmount() {
+		return payPeriodExemptAmount;
+	}
+
+	public void setPayPeriodExemptAmount(BigDecimal payPeriodExemptAmount) {
+		this.payPeriodExemptAmount = payPeriodExemptAmount;
+	}
+
+	public Integer getMinimumWageMultiplier() {
+		return minimumWageMultiplier;
+	}
+
+	public void setMinimumWageMultiplier(Integer minimumWageMultiplier) {
+		this.minimumWageMultiplier = minimumWageMultiplier;
+	}
+	
 	
 	
 
