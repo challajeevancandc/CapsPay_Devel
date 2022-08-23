@@ -83,5 +83,5 @@
         </cookie-config>
 	</session-config>
 
-
+<absolute-ordering/>
 </web-app>
