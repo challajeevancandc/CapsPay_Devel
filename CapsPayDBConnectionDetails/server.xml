@@ -226,7 +226,7 @@
                prefix="localhost_access_log" suffix=".txt"
                pattern="%h %l %u %t &quot;%r&quot; %s %b" />
 		<Valve className="org.apache.catalina.valves.ErrorReportValve"  showServerInfo="false"/>
-
+<Context docBase="CapsPay" path="/CapsPay" reloadable="true" source="org.eclipse.jst.jee.server:CapsPay" useHttpOnly="true"/>
       </Host>
     </Engine>
   </Service>
