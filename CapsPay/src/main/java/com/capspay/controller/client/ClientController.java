@@ -52,7 +52,7 @@ public class ClientController extends ErrorHandlingController {
 	 * To get the Clients combo list for Clients page (admin's client section)
 	 */
 
-	@RequestMapping(value = "/clientController/clientHeaderComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientController/clientHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
 		logger.info("ClientController -> getClientHeaderComboList");
@@ -61,7 +61,7 @@ public class ClientController extends ErrorHandlingController {
 		return this.clientService.getClientHeaderComboList(eorId, clientId, clientName);
 	}
 	
-	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<List<ClientDto>> getClientsLists(@RequestParam Integer clientId, @RequestParam Integer eorId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, 
 				@RequestParam String sortColumn, @RequestParam String sortOrder,  String filter) {
@@ -81,7 +81,7 @@ public class ClientController extends ErrorHandlingController {
 	}
 	
 	// For adding/Updating/Deleting(means just update deleted column) Clients data
-	@RequestMapping(value = "/clientsController/saveOrUpdateClients", method = RequestMethod.POST)
+	@RequestMapping(value = "/clientsController/saveOrUpdateClients", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	ClientDto saveOrUpdateClients(@RequestBody ClientDto clientDto)  throws Exception {
 		logger.info("clientController -> saveOrUpdateClients");
@@ -129,7 +129,7 @@ public class ClientController extends ErrorHandlingController {
 		return clientDto;
 	}
 
-	@RequestMapping(value = "/clientsController/getCurrentClientDetailByClientId", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientsController/getCurrentClientDetailByClientId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId,final Integer userId) throws Exception {
 		logger.info("clientController -> getCurrentClientDetailByClientId");
@@ -140,7 +140,7 @@ public class ClientController extends ErrorHandlingController {
 		return clientService.getCurrentClientDetailByClientId(clientId,userId);
 	}
 
-	@RequestMapping(value = "/clientsController/getClientItemSelectorList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientsController/getClientItemSelectorList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ClientComboDto> getClientItemSelectorList(Integer eorId) throws Exception {
 		logger.info("ClientController -> getClientItemSelectorList");
@@ -153,7 +153,7 @@ public class ClientController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/clientsController/getClientParentList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientsController/getClientParentList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ClientComboDto> getClientParentList(Integer eorId) throws Exception {
 		logger.info("ClientController -> getClientParentList");
@@ -166,7 +166,7 @@ public class ClientController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/clientController/clientClientTkComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientController/clientClientTkComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientTKComboDto> getClientTkComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
 		logger.info("ClientController -> getClientTkComboList");

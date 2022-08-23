@@ -36,7 +36,7 @@ public class EmployeeWorkedByStateController extends ErrorHandlingController {
 	@Autowired
 	ExcelExportService excelExportService;
 	
-	@RequestMapping(value = "/employeeWorkedByStateController/getEmployeeWorkedByStateList", method = RequestMethod.GET)
+	@RequestMapping(value = "/employeeWorkedByStateController/getEmployeeWorkedByStateList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<EmployeeWorkedByStateDto> getEmployeeWorkedByStateList(Integer eorEmployeeId, Integer officeId, String searchState, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer allWorkDates, String workDateFrom, String workDateTo, String sortColumn, String sortOrder, Integer consolidateBy,
 			Integer weekStartDay, Integer startIndex, Integer pageSize) throws Exception {

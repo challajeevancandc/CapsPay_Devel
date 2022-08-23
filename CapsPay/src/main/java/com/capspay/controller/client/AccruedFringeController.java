@@ -23,7 +23,7 @@ public class AccruedFringeController extends ErrorHandlingController {
 	@Autowired
 	AccruedFringeService accruedFringeService;
 
-	@RequestMapping(value = "/accruedFringeController/getAccruedFringeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/accruedFringeController/getAccruedFringeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<AccruedFringeDto> getAccruedFringeList(Integer eorId, Integer clientId,  Integer showAllClients,  Integer fringeTypeId,  Integer showPendingBatches, String filter, String sortColumn, String sortDirection, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("AccruedFringeController -> getAccruedFringeList");

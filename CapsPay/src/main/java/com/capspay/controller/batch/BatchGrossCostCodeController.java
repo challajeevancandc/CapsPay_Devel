@@ -25,7 +25,7 @@ public class BatchGrossCostCodeController extends ErrorHandlingController {
 	@Autowired
 	BatchGrossCostCodeService batchGrossCostCodeService;
 
-	@RequestMapping(value = "/batchGrossCostCodeController/getBatchGrossCostCodeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchGrossCostCodeController/getBatchGrossCostCodeList", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchGrossCostCodeDto> getBatchGrossCostCodeList(@RequestParam Long batchId) throws Exception {
 		logger.info("BatchGrossCostCodeController -> getBatchGrossCostCodeList");

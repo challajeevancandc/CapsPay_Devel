@@ -55,7 +55,7 @@ public class EorEmployeeController extends ErrorHandlingController {
     @Autowired
     private EorEmployeeService eorEmployeeService;
 
-    @RequestMapping(value = "/eorEmployeeController/getEorEmpolyeeSearchList", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEorEmpolyeeSearchList", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String sscn, String lastName, Integer employeeId, String phone, String corporation, String corporationFedId, String firstName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmpolyeeSearchList");
@@ -82,7 +82,7 @@ public class EorEmployeeController extends ErrorHandlingController {
      * 
      * @return
      */
-    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeSearchByParams", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeSearchByParams", method = RequestMethod.GET,headers = "Accept=application/json")
     public @ResponseBody
 	ResponseList<List<EorEmployeeSearchDto>> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, Integer clientId) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeSearchByParams");
@@ -107,7 +107,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
     
-    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeExternalSearch", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeExternalSearch", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
     public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSCN) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeExternalSearch");
@@ -121,7 +121,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 
-    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeDataDetails", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeDataDetails", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeDataDetails");
@@ -136,7 +136,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 
-    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeClientRehireList", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeClientRehireList", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeClientRehireList");
@@ -179,7 +179,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 
-    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeClientByEorEmployeeId", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeClientByEorEmployeeId", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<EorEmployeeClientDto> getEorEmployeeClientByEorEmployeeId(Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeClientByEorEmployeeId");
@@ -191,7 +191,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 
-    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeDeductionByEorEmployeeId", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeDeductionByEorEmployeeId", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<EorEmployeeDeductionDto> getEorEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeDeductionByEorEmployeeId");
@@ -216,7 +216,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 
-    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeDirectDepositListByEorEmployeeId", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeDirectDepositListByEorEmployeeId", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<EorEmployeeDirectDepositDto> getEorEmployeeDirectDepositListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeDirectDepositListByEorEmployeeId");
@@ -241,7 +241,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
     
-    @RequestMapping(value = "/eorEmployeeController/checkDirectDepositBankAccountExistOrNot", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/checkDirectDepositBankAccountExistOrNot", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public String checkDirectDepositBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount,String sscnNumber) throws Exception {
 		logger.info("EorEmployeeController -> checkDirectDepositBankAccountExistOrNot");
@@ -255,7 +255,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 
-    @RequestMapping(value = "/eorEmployeeController/getGarnishmentTypeCombo", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getGarnishmentTypeCombo", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<GarnishmentTypeDto> getGarnishmentTypeCombo() throws Exception {
 		logger.info("EorEmployeeController -> getGarnishmentTypeCombo");
@@ -267,7 +267,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
     
-    @RequestMapping(value = "/eorEmployeeController/getDocumentsList", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getDocumentsList", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
     public List<EorEmployeeI9DocumentCombo> getDocumentsList(String  listType) throws Exception {
 		logger.info("EorEmployeeController -> getDocumentsList");
@@ -280,7 +280,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
     }
 
-    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeGarnishmentListByEorEmployeeId", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeGarnishmentListByEorEmployeeId", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<EorEmployeeGarnishmentDto> getEorEmployeeGarnishmentListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeGarnishmentListByEorEmployeeId");
@@ -305,7 +305,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 
-    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeMinorTrustFundListByEorEmployeeId", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeMinorTrustFundListByEorEmployeeId", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeMinorTrustFundListByEorEmployeeId");
@@ -332,7 +332,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 
-    @RequestMapping(value = "/eorEmployeeController/getMinorTrustComboList", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getMinorTrustComboList", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<MinorTrustFundComboDto> getMinorTrustComboList() throws Exception {
 		logger.info("EorEmployeeController -> getMinorTrustComboList");
@@ -344,7 +344,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
     
-    @RequestMapping(value = "/eorEmployeeController/checkMinorTrustFundBankAccountExistOrNot", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/checkMinorTrustFundBankAccountExistOrNot", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public String checkMinorTrustFundBankAccountExistOrNot(Integer eorEmployeeMinorTrustFundId, String bankAccount, String sscnNumber) throws Exception {
 		logger.info("EorEmployeeController -> checkMinorTrustFundBankAccountExistOrNot");
@@ -358,7 +358,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 
-    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeCorporationById", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeCorporationById", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<EorEmployeeCorporationDto> getEorEmployeeCorporationById(Integer eorEmployeeCorporationId) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeCorpById");
@@ -370,7 +370,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 
-    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeCorporationStateListById", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeCorporationStateListById", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<EorEmployeeCorporationStateDto> getEorEmployeeCorporationStateListById(Integer eorEmployeeCorporationId) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeCorporationStateListById");
@@ -382,7 +382,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 
-    @RequestMapping(value = "/eorEmployeeController/getW4StateComboList", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getW4StateComboList", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeController -> getW4StateList");
@@ -394,7 +394,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 
-    @RequestMapping(value = "/eorEmployeeController/getW4StateParamsList", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getW4StateParamsList", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<EorEmployeeW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeController -> getW4StateList");
@@ -441,7 +441,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 
-    @RequestMapping(value = "/eorEmployeeController/fetchEorEmployeeCorpDataByFEIN", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/fetchEorEmployeeCorpDataByFEIN", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public EorEmployeeCorporationDto fetchEorEmployeeCorpDataByFEIN(String fein) throws Exception {
 		logger.info("EorEmployeeController -> fetchEorEmployeeCorpDataByFEIN");
@@ -454,7 +454,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
     
-    @RequestMapping(value = "/eorEmployeeController/getEmployeeI9List", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEmployeeI9List", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public EorEmployeeI9Dto getEmployeeI9List(Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeController -> getEmployeeI9List");
@@ -466,7 +466,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
     
-    @RequestMapping(value = "/eorEmployeeController/getEmployeeEmergencyContactList", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEmployeeEmergencyContactList", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public EorEmployeeEmergencyContactDto getEmployeeEmergencyContactList(Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeController -> getEmployeeEmergencyContactList");
@@ -478,7 +478,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
     
-    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeHeadTaxOptOutList", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeHeadTaxOptOutList", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<EorEmployeeHeadTaxOptOutDto> getEorEmployeeHeadTaxOptOutList(Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeHeadTaxOptOutList");
@@ -503,7 +503,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
     
-    @RequestMapping(value = "/eorEmployeeController/getPSDCode", method = RequestMethod.POST)
+    @RequestMapping(value = "/eorEmployeeController/getPSDCode", method = RequestMethod.POST,headers = "Accept=application/json")
     public @ResponseBody
     CnCAddressDto getPSDCode(@RequestBody CnCAddressDto cncAddressDto) throws Exception {
     	logger.info("EorEmployeeController -> getPSDCode");
@@ -520,7 +520,7 @@ public class EorEmployeeController extends ErrorHandlingController {
     	this.eorEmployeeService = eorEmployeeService;
     }
 
-    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeCustomerNum", method = RequestMethod.GET)
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeCustomerNum", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List <EorEmployeeCustomerNumDto> getEorEmployeeCustomerNum(Integer eorId, String customNum) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeCustomerNum");

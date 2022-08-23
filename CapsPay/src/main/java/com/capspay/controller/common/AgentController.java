@@ -22,7 +22,7 @@ public class AgentController extends ErrorHandlingController {
 	@Autowired
 	AgentService agentService;
 	
-	@RequestMapping(value = "/agentController/getAgentList", method = RequestMethod.GET)
+	@RequestMapping(value = "/agentController/getAgentList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<AgentDto> getAgentList(String param, String paramValue) throws Exception {
 		logger.info("AgentController -> getAgentList");

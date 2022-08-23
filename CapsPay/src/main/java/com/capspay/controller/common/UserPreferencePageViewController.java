@@ -33,7 +33,7 @@ public class UserPreferencePageViewController extends ErrorHandlingController {
 		}
 	}
 
-    @RequestMapping(value = "/userPreferencePageViewController/getUserPreferenceGridColumnsView", method = RequestMethod.GET)
+    @RequestMapping(value = "/userPreferencePageViewController/getUserPreferenceGridColumnsView", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public UserPreferencePageViewDto getUserPreferenceGridColumnsView(Integer eorId, Integer updateUser, String pageViewType, Integer isDefault) throws Exception {
 		logger.info("UserPreferencePageViewController -> getUserPreferenceGridColumnsView");
@@ -47,7 +47,7 @@ public class UserPreferencePageViewController extends ErrorHandlingController {
 		return pageViewDto;
 	}
     
-    @RequestMapping(value = "/userPreferencePageViewController/deleteUserPreferenceGridColumnsView", method = RequestMethod.POST)
+    @RequestMapping(value = "/userPreferencePageViewController/deleteUserPreferenceGridColumnsView", method = RequestMethod.POST,headers = "Accept=application/json")
 	@ResponseBody
 	public void deleteUserPreferenceGridColumnsView(Integer eorId, Integer updateUser, String pageViewType, Integer isDefault) throws Exception {
 		logger.info("UserPreferencePageViewController -> deleteUserPreferenceGridColumnsView");

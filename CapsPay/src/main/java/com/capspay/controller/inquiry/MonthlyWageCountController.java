@@ -36,7 +36,7 @@ public class MonthlyWageCountController extends ErrorHandlingController {
 	@Autowired
 	ExcelExportService excelExportService;
 	
-	@RequestMapping(value = "/monthlyWageCountController/getMonthlyWageCountList", method = RequestMethod.GET)
+	@RequestMapping(value = "/monthlyWageCountController/getMonthlyWageCountList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<MonthlyWageCountDto> getMonthlyWageCountList(Integer eorId, String workStartDate, String workEndDate, Integer isAllWorkDates, String checkDateFrom, String checkDateTo, Integer isAllCheckDates) throws Exception {
 		logger.info("MonthlyWageCountController -> getMonthlyWageCountList");
 		checkDateTo = escapeHtml(checkDateTo);

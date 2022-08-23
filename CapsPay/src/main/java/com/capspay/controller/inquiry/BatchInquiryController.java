@@ -38,7 +38,7 @@ public class BatchInquiryController extends ErrorHandlingController {
 	@Autowired
 	ExcelExportService excelExportService;
 
-	@RequestMapping(value = "/batchInquiryController/getBatchInquiryList", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchInquiryController/getBatchInquiryList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<BatchInquiryDto> getBatchInquiryList(Integer batchId, Integer clientId, Integer projectId, String batchStatus, String invoiceNumber, Integer officeId, Integer allInvoice, String invoiceDateFrom, String invoiceDateTo, Integer allDue, String dueDateFrom, String dueDateTo, Integer allTrans, String transactionDateFrom, String transactionDateTo, String sortColumn, String sortDirection, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("BatchInquiryController -> getBatchInquiryList");
@@ -64,7 +64,7 @@ public class BatchInquiryController extends ErrorHandlingController {
 		return response;
 	}
 
-	@RequestMapping(value = "/batchInquiryController/getProjectComboListByClientId", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchInquiryController/getProjectComboListByClientId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectHeaderComboDto> getProjectComboListByClientId(Integer clientId) throws Exception {
 		logger.info("BatchInquiryController -> getProjectComboListByClientId");

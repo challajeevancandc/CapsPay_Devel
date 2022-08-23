@@ -20,7 +20,7 @@ public class PayrollHistoryController extends ErrorHandlingController {
 	@Autowired
 	private PayrollHistoryService payrollHistoryService;
 	
-	@RequestMapping(value = "/payrollHistoryController/getPayrollHistoryDetails", method = RequestMethod.GET)
+	@RequestMapping(value = "/payrollHistoryController/getPayrollHistoryDetails", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody PayrollHistoryDetailDto getPayrollHistoryDetails(Integer eorEmployeeId, Long paySheetId, Integer checkNumber, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, Integer quarter) throws Exception {
 		logger.info("PayrollHistoryController -> getPayrollHistoryDetails");
 		checkDateFrom = escapeHtml(checkDateFrom);

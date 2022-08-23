@@ -23,7 +23,7 @@ public class DuplicatePaymentController extends ErrorHandlingController {
 	@Autowired
 	private DuplicatePaymentService duplicatePaymentService;
 	
-	@RequestMapping(value = "/duplicatePaymentController/getDuplicatePaymentList", method = RequestMethod.GET)
+	@RequestMapping(value = "/duplicatePaymentController/getDuplicatePaymentList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody ResponseList<List<DuplicatePaymentDto>> getDuplicatePaymentList(Integer clientId, Integer projectId, Long batchId, Integer isCheckPaymentType, Integer isShowAllBatches, Integer isCheckPerformanceType, Integer isCheckCostCode, Integer isCheckCpjn, Integer isShowAllProjects, String workStartDateFrom, String workStartDateTo, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filter) throws Exception {
 		logger.info("DuplicatePaymentController -> getDuplicatePaymentList");
 		workStartDateFrom =  escapeHtml(workStartDateFrom);

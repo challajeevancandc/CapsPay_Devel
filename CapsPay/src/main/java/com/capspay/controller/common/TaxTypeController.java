@@ -28,7 +28,7 @@ public class TaxTypeController extends ErrorHandlingController {
 	@Autowired
 	private TaxTypeService taxTypeService;
 	
-	@RequestMapping(value = "/taxTypeController/getTaxTypeComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/taxTypeController/getTaxTypeComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<TaxTypeDto> getTaxTypeComboList() throws Exception {
 		logger.info("TaxTypeController -> getTaxTypeComboList");
@@ -41,7 +41,7 @@ public class TaxTypeController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/taxTypeController/getTaxTypeSearchList", method = RequestMethod.GET)
+	@RequestMapping(value = "/taxTypeController/getTaxTypeSearchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<TaxTypeDto> getTaxTypeSearchList(String paramType,
 			String paramValue, Integer isFederal, Integer isEmployer,
