@@ -10,7 +10,7 @@
 	
 	<select id="getEorEmployeeListByInvoiceGroupId" resultType="com.capspay.dto.eor.AdjustBillingEmployeeComboDto" parameterType = "java.lang.Long">
 		SELECT  ps.eor_employee_id AS eorEmployeeId,
-		        CONCAT(SUBSTRING(ps.ssn, 1, 3), '-', SUBSTRING(ps.ssn, 4, 2), '-',
+		        CONCAT('xxx-xx-',
 		               SUBSTRING(ps.ssn, 6, 4), '  ', ps.last_name, ', ',
 		               ps.first_name) AS employeeDescription
 		FROM    Capspay.Vw_Timecard_Billing tcb

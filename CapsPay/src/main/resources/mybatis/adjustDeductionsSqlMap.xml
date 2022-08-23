@@ -11,7 +11,7 @@
     <select id="getAdjustEorEmployeeList" parameterType = "java.lang.Long" resultType="com.capspay.dto.eor.AdjustBillingEmployeeComboDto">
 		SELECT  DISTINCT
 				ps.eor_employee_id AS eorEmployeeId,
-				CONCAT(SUBSTRING(ps.ssn, 1, 3), '-', SUBSTRING(ps.ssn, 4, 2), '-',
+				CONCAT('xxx-xx-',
 				        SUBSTRING(ps.ssn, 6, 4), ' ', UPPER(ps.last_name), ', ',
 				        UPPER(ps.first_name)) AS employeeDescription,
 				ps.last_name AS lastName
