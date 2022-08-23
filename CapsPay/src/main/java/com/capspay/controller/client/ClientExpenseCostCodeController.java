@@ -39,7 +39,7 @@ public class ClientExpenseCostCodeController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/clientExpenseCostCodeController/getClientExpenseCostCodeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientExpenseCostCodeController/getClientExpenseCostCodeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientExpenseCostCodeDto> getClientExpenseCostCodeList(@RequestParam Integer clientId, @RequestParam Integer contractId) throws Exception {
 		logger.info("ClientExpenseCostCodeController -> getClientExpenseCostCodeList");

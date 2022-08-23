@@ -24,7 +24,7 @@ public class InvoiceBalanceController extends ErrorHandlingController {
 	@Autowired
 	InvoiceBalanceService invoiceBalanceService;
 	
-	@RequestMapping(value = "/invoiceBalanceController/getInvoiceBalance", method = RequestMethod.GET)
+	@RequestMapping(value = "/invoiceBalanceController/getInvoiceBalance", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<InvoiceBalanceDto> getInvoiceBalance(Integer invoiceNumber) {
 		List<InvoiceBalanceDto>  results = new ArrayList<InvoiceBalanceDto>();

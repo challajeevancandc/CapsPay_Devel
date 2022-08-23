@@ -36,7 +36,7 @@ public class ClientFeesController extends ErrorHandlingController {
 	 * get all Client Fees list of client section(admin)
 	 * @return
 	 */
-	@RequestMapping(value = "/clientFeesController/getClientFeesList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientFeesController/getClientFeesList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientFeesDto> getClientFeesList(@RequestParam("clientId") Integer clientId) throws Exception {
 		logger.info("ClientFeesController -> getClientFeesList");

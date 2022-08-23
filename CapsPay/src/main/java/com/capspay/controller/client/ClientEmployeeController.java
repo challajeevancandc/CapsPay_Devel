@@ -31,7 +31,7 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 	
 	Integer totalNumberOfRecords = 0;
 	
-	@RequestMapping(value = "/clientEmployeeController/getClientEmployeeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientEmployeeController/getClientEmployeeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<List<ClientEmployeeDto>> getClientEmployeeList(final Integer clientId, String lastName, final Integer page, final Integer startIndex, final Integer pageSize, String sortColumn, String sortOrder, String filter) throws Exception {
 		logger.info("ClientEmployeeController -> getClientEmployeeList");
@@ -64,7 +64,7 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 		return this.clientEmployeeService.saveOrUpdateClientEmployee(clientEmployeeDto);
 	}
 
-	@RequestMapping(value = "/clientEmployeeController/getClientEmployeeSearchList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientEmployeeController/getClientEmployeeSearchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<EorClientEmployeeDto> getClientEmployeeSearchList (Integer clientId, Integer projectId, String lastName, String firstName, String sscn, Integer eorId) throws Exception {
 		logger.info("ClientEmployeeController -> getClientEmployeeSearchList");

@@ -33,7 +33,7 @@ public class ClientProdJobNumberController extends ErrorHandlingController {
 	/**
 	 * TO get all Client ProdJobNumber list of Client section
 	 */
-	@RequestMapping(value = "/clientProdJobNumberController/getclientProdJobNumberList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientProdJobNumberController/getclientProdJobNumberList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ClientProdJobNumberDto> getclientProdJobNumberList(final Integer clientId) throws Exception {
 		logger.info("ClientProdJobNumberController -> getClientProdJobNumberList");
@@ -62,7 +62,7 @@ public class ClientProdJobNumberController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/clientProdJobNumberController/getClientProdJobNumberComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientProdJobNumberController/getClientProdJobNumberComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ClientProdJobNumberDto> getClientProdJobNumberComboList(Integer clientId) throws Exception {
 		logger.info("ClientProdJobNumberController -> getClientProdJobNumberComboList");
@@ -75,7 +75,7 @@ public class ClientProdJobNumberController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/clientProdJobNumberController/getClientProdJobNumberComboListForTimecard", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientProdJobNumberController/getClientProdJobNumberComboListForTimecard", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ClientProdJobNumberDto> getClientProdJobNumberComboListForTimecard(Integer clientId, Integer projectId, Integer batchId) throws Exception {
 		logger.info("ClientProdJobNumberController -> getClientProdJobNumberComboList");

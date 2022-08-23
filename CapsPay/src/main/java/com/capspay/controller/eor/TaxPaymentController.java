@@ -39,7 +39,7 @@ public class TaxPaymentController extends ErrorHandlingController {
 	@Autowired
 	TaxPaymentService taxPaymentService;
 	
-	@RequestMapping(value = "/taxPaymentController/getTaxPaymentList", method = RequestMethod.GET)
+	@RequestMapping(value = "/taxPaymentController/getTaxPaymentList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<TaxPaymentDto> getTaxPaymentList(final Integer eorId, String state, final Integer taxYear, final Integer taxQuarter) throws Exception {
 		List<TaxPaymentDto>  results = new ArrayList<TaxPaymentDto>();

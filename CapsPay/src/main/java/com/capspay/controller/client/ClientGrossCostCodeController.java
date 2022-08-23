@@ -35,7 +35,7 @@ public class ClientGrossCostCodeController extends ErrorHandlingController {
 	/**
 	 * get all Client Gross CostCode list of client section(admin)
 	 */
-	@RequestMapping(value = "/clientGrossCostCodeController/getClientGrossCostCodeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientGrossCostCodeController/getClientGrossCostCodeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientGrossCostCodeDto> getClientGrossCostCodeList(@RequestParam Integer clientId) throws Exception {
 		logger.info("ClientGrossCostCodeController -> getClientGrossCostCodeList");

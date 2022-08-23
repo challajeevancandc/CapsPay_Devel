@@ -70,7 +70,7 @@ public class InvoiceController extends ErrorHandlingController {
 	@Autowired
 	UploadAPIDao uploadAPIDao;
 	
-	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET)
+	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public ResponseList<List<PreInvoiceAuditDto>> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer showAutoMode, Integer loginUserId, String searchStartDate, String searchEndDate, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("InvoiceController -> getInvoiceList - START");

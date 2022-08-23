@@ -36,7 +36,7 @@ public class EorController extends ErrorHandlingController {
 	 * 
 	 * @return
 	 */
-	@RequestMapping(value = "/eorController/getEorList", method = RequestMethod.GET)
+	@RequestMapping(value = "/eorController/getEorList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<EorDto> getEorList() throws Exception {
 		logger.info("EorController -> getEorList");
@@ -69,7 +69,7 @@ public class EorController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/eorController/getEorComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/eorController/getEorComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<EorDto> getEorComboList(String filterParam) throws Exception {
 		List<EorDto> eorList = null;
 		logger.info("EorController -> getEorComboList");
@@ -78,7 +78,7 @@ public class EorController extends ErrorHandlingController {
 		return eorList;
 	}
 	
-	@RequestMapping(value = "/eorController/getEorStatusList", method = RequestMethod.GET)
+	@RequestMapping(value = "/eorController/getEorStatusList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<EorStatusDto> getEorStatusList(Integer eorId) throws Exception {
 		List<EorStatusDto> eorStatusList = null;
 		logger.info("EorController -> getEorStatusList");

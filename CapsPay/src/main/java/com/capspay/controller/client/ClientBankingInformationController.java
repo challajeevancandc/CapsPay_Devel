@@ -38,7 +38,7 @@ public class ClientBankingInformationController extends ErrorHandlingController 
 	 * @return
 	 */
 
-	@RequestMapping(value = "/clientBankingInformationController/getClientBankingInformationList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientBankingInformationController/getClientBankingInformationList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ClientBankingInformationDto> getClientBankingInformationList(Integer clientId) throws Exception {
 		logger.info("ClientBankingInformationController -> getClientBankingInformationList");

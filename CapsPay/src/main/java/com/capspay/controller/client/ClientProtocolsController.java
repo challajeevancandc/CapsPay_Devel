@@ -33,13 +33,13 @@ public class ClientProtocolsController extends ErrorHandlingController {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value = "/clientProtocolController/getClientProtocolList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientProtocolController/getClientProtocolList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<ClientProtocolsDto> getReportProtocolDetailList(@RequestParam("clientId") Long clientId) throws Exception {
 		logger.info("ClientProtocolsController -> getReportProtocolDetailList");
 		return clientProtocolsService.getClientProtocolsDetails(clientId);
 	}
 	
-	@RequestMapping(value = "/clientProtocolsController/saveOrUpdateClientProtocols", method = RequestMethod.POST)
+	@RequestMapping(value = "/clientProtocolsController/saveOrUpdateClientProtocols", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody ClientProtocolsDto saveReportProtocolDetails(@RequestBody ClientProtocolsDto clientProtocolsDto) throws Exception {
 		logger.info("ClientProtocolsController -> saveReportProtocolDetailList");
 		clientProtocolsDto = encodeClass(ClientProtocolsDto.class, clientProtocolsDto);

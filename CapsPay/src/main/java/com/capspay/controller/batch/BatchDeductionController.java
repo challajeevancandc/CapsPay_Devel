@@ -25,7 +25,7 @@ public class BatchDeductionController extends ErrorHandlingController {
 	@Autowired
 	private BatchDeductionService batchDeductionService;
 
-	@RequestMapping(value = "/batchDeductionController/getDeductionTypeComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchDeductionController/getDeductionTypeComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<DeductionTypeDto> getDeductionTypeComboList(String lookup,Integer isUnionDeduction, Integer isAllowForBatch, Integer isAllowForTc, Integer isRestrictToClient) throws Exception {
 		logger.info("BatchDeductionController -> getDeductionTypeComboList");
@@ -33,7 +33,7 @@ public class BatchDeductionController extends ErrorHandlingController {
 		return this.batchDeductionService.getDeductionTypeComboList(lookup, isUnionDeduction, isAllowForBatch, isAllowForTc, isRestrictToClient);
 	}
 	
-	@RequestMapping(value = "/batchDeductionController/getBatchDeductionList", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchDeductionController/getBatchDeductionList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchDeductionDto> getBatchDeductionList(@RequestParam Long batchId) throws Exception {
 		logger.info("BatchDeductionController -> getBatchDeductionList");
@@ -48,7 +48,7 @@ public class BatchDeductionController extends ErrorHandlingController {
 		return this.batchDeductionService.saveOrUpdateBatchDeduction(batchDeductionDto);
 	}
 	
-	@RequestMapping(value = "/batchDeductionController/getBatchStatusById", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchDeductionController/getBatchStatusById", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	String getBatchStatusById(@RequestParam Long batchId) throws Exception {
 		logger.info("BatchDeductionController -> getBatchStatusById");

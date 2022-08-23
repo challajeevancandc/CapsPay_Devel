@@ -29,7 +29,7 @@ public class ClientEmployeeSickTimeAccrualController extends ErrorHandlingContro
 	@Autowired
 	private ClientEmployeeSickTimeAccrualService clientEmployeeSickTimeAccrualService;
 	
-	@RequestMapping(value = "/clientEmployeeSickTimeAccrualController/getClientEmployeeSickTimeAccrualList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientEmployeeSickTimeAccrualController/getClientEmployeeSickTimeAccrualList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientEmployeeSickTimeAccrualDto> getClientEmployeeSickTimeAccrualList(Integer clientId) throws Exception {
 		logger.info("ClientEmployeeSickTimeAccrualController -> getClientEmployeeSickTimeAccrualList");

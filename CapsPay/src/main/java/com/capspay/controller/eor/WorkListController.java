@@ -42,7 +42,7 @@ public class WorkListController extends ErrorHandlingController {
     @Autowired
 	ExcelExportService excelExportService;
     
-    @RequestMapping(value = "/workListController/getWorkListDetails", method = RequestMethod.GET)
+    @RequestMapping(value = "/workListController/getWorkListDetails", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public ResponseList<WorkListDto> getWorkListDetails(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId,
 			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, Integer updatedBy, Integer clientParentId) throws Exception {
@@ -408,7 +408,7 @@ public class WorkListController extends ErrorHandlingController {
 		throw new Exception ("Not able to generate file");
 	}
     
-    @RequestMapping(value = "/workListController/getProjectComboListByClientId", method = RequestMethod.GET)
+    @RequestMapping(value = "/workListController/getProjectComboListByClientId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectHeaderComboDto> getProjectComboListByClientId(Integer clientId) throws Exception {
 		logger.info("WorkListController -> getProjectComboListByClientId");
@@ -422,7 +422,7 @@ public class WorkListController extends ErrorHandlingController {
 		return projectHeaderComboDtoList;
 	}
     
-    @RequestMapping(value = "/workListController/getBatchCoverSheetDataByBatchId", method = RequestMethod.GET)
+    @RequestMapping(value = "/workListController/getBatchCoverSheetDataByBatchId", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<BatchCoverSheetDto> getBatchCoverSheetDataByBatchId(Integer batchId, Integer updatedBy) throws Exception {
 		logger.info("workListController -> getBatchCoverSheetDataByBatchId");

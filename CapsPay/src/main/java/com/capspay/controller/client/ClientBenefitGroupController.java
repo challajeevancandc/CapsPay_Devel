@@ -33,7 +33,7 @@ public class ClientBenefitGroupController extends ErrorHandlingController {
 	 * get all Client Benefit Group list of client section(admin)
 	 * @return
 	 */
-	@RequestMapping(value = "/clientBenefitGroupController/getClientBenefitGroupList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientBenefitGroupController/getClientBenefitGroupList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientBenefitGroupDto> getClientBenefitGroupList(Integer clientId) throws Exception {
 		logger.info("ClientBenefitGroupController -> getClientBenefitGroupList");

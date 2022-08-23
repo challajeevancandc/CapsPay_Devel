@@ -158,7 +158,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	}
 	
 	
-	@RequestMapping(value = "/loginController/getSystemSecurityQuestionList", method = RequestMethod.GET)
+	@RequestMapping(value = "/loginController/getSystemSecurityQuestionList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<SystemSecurityQuestionDto> getSystemSecurityQuestionList() throws Exception {
 		logger.info("LoginController -> getSystemSecurityQuestionList");
@@ -206,7 +206,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		return userDto1;
 	}
 	
-	@RequestMapping(value = "/loginController/getSecurityQuestionsForUser", method = RequestMethod.POST)
+	@RequestMapping(value = "/loginController/getSecurityQuestionsForUser", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	SystemSecurityQuestionDto getSecurityQuestionsForUser(@RequestBody ForgotPasswordDto forgotPasswordDto) throws Exception {
 		logger.info("LoginController -> getSystemSecurityQuestionList");
@@ -221,7 +221,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		}
 		return loginService.getSecurityQuestionsForUser(userId);
 	}
-	@RequestMapping(value = "/loginController/generateUpdatePwdLink", method = RequestMethod.POST)
+	@RequestMapping(value = "/loginController/generateUpdatePwdLink", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	String generateForgetPasswordLink(@RequestBody ForgotPasswordDto forgotPasswordDto, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> generateUpdatePwdLink");
@@ -268,7 +268,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		return dto;	
 	}
 	
-	@RequestMapping(value = "/loginController/checkSession", method = RequestMethod.GET)
+	@RequestMapping(value = "/loginController/checkSession", method = RequestMethod.GET,headers = "Accept=application/json")
 	public UserDto auth(HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("LoginController -> checkSession");
 		Map<String, Object> map = new HashMap<String, Object>();
@@ -300,7 +300,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		}
 		return dto;
 	}
-	@RequestMapping(value = "/loginController/addUserInfo", method = RequestMethod.POST)
+	@RequestMapping(value = "/loginController/addUserInfo", method = RequestMethod.POST,headers = "Accept=application/json")
 	public void addUserInfo(@RequestBody UserDto userDto, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("LoginController -> addUserInfo");
 		if(userDto != null && userDto.getSecuredToken() != null) {
@@ -310,7 +310,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		}
 	}
 	
-	@RequestMapping(value = "/loginController/getUserDetailsForgotPwd", method = RequestMethod.GET)
+	@RequestMapping(value = "/loginController/getUserDetailsForgotPwd", method = RequestMethod.GET,headers = "Accept=application/json")
 	public ForgotPasswordDto getUserDetailsForUpdatePwd(String data, HttpServletRequest request,HttpSession httpSession) throws Exception {
 		logger.info("LoginController -> getUserDetailsForUpdatePwd : start");
 			if("".equalsIgnoreCase(CommonUtil.nullCheck(data)))
@@ -348,7 +348,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			return dto;
 	}
 	
-	@RequestMapping(value = "/loginController/getPwnedPassword", method = RequestMethod.GET)
+	@RequestMapping(value = "/loginController/getPwnedPassword", method = RequestMethod.GET,headers = "Accept=application/json")
 	public  @ResponseBody 	
 	String getPwnedPassword(@RequestParam("hvibenpwned") String hvibenpwned) throws Exception {
 			logger.info("LoginController -> getPwnedPassword : start");

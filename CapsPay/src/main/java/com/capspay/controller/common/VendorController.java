@@ -22,7 +22,7 @@ public class VendorController extends ErrorHandlingController {
 	@Autowired
 	VendorService vendorService;
 	
-	@RequestMapping(value = "/vendorController/getVendorList", method = RequestMethod.GET)
+	@RequestMapping(value = "/vendorController/getVendorList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<VendorDto> getVendorList(String vendorName, String vendorNumber, Integer eorId) throws Exception {
 		logger.info("VendorController -> getVendorList");

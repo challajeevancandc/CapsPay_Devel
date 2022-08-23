@@ -26,7 +26,7 @@ public class MessageQueueController extends ErrorHandlingController {
 	private MessageQueueService messageQueueService;
 	
 	
-	@RequestMapping(value = "/messageQueueController/purgeAll", method = RequestMethod.GET)
+	@RequestMapping(value = "/messageQueueController/purgeAll", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	boolean purgeAll(String status) throws Exception {
 		logger.info("MessageQueuController -> purgeAll");
