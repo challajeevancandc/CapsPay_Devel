@@ -66,11 +66,11 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 					Ext.MessageBox.hide();
 						Ext.Msg.alert('Status', 'Exception: ' + e.Message);
 				}
-	          }
-	        }
+	          };
 	        // Initiate a multipart/form-data upload
 	        xhr.send(fd);	
 		  }
+		}
 		me.onCancelClicked();
 	},
 	
