@@ -1,3 +1,15 @@
+UPDATE garn SET garn.Pay_Period_Exempt_Amt= weeklygarn.Amt_Due
+FROM CapsPay.Eo_Eor_Employee_Garnishment garn
+JOIN CapsPay.Eo_Eor_Employee_Garnishment weeklygarn ON weeklygarn.Eor_Employee_Garnishment_Id = garn.Eor_Employee_Garnishment_Id
+AND weeklygarn.Is_Deleted=0
+AND weeklygarn.Garnishment_Type_Id=2
+
+UPDATE garn SET garn.Amt_Due= null
+FROM CapsPay.Eo_Eor_Employee_Garnishment garn
+JOIN CapsPay.Eo_Eor_Employee_Garnishment weeklygarn ON weeklygarn.Eor_Employee_Garnishment_Id = garn.Eor_Employee_Garnishment_Id
+AND weeklygarn.Is_Deleted=0
+AND weeklygarn.Garnishment_Type_Id=2
+
 UPDATE garn SET garn.Pay_Period_Weekly_Amount= weeklygarn.Pay_Period_Amt
 FROM CapsPay.Eo_Eor_Employee_Garnishment garn
 JOIN CapsPay.Eo_Eor_Employee_Garnishment weeklygarn ON weeklygarn.Eor_Employee_Garnishment_Id = garn.Eor_Employee_Garnishment_Id
