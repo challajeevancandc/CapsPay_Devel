@@ -566,6 +566,15 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	
 	
 	@Override
+	public void updatedReviewLogForBatchFiles(Long batchId, String status, Integer userId) {
+		
+		List<Integer> fileInputIds=payrollInputDao.getFileInputIdsForBatch(batchId);
+		for(Integer id : fileInputIds) {
+			batchDao.saveFileReviewLog(id, status, batchId, FileStatusEnum.Batch.getStatus(), userId);
+		}	
+	}
+	
+	@Override
 	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AutomationPayrollInputDto inputDto, AuthResponse auth) throws Exception {
 		if(auth == null || auth.getAccessToken() == null) {
 			auth = timecardService.authenticate();

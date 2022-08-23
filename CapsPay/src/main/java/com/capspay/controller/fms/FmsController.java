@@ -49,6 +49,7 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
+import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -740,6 +741,9 @@ public class FmsController extends ErrorHandlingController {
 					 try 
 					 {
 						timecardService.updateBatchStatus(batchId,Integer.valueOf(userId), batchStatus);
+						automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.In_Progress.getStatus()
+								, Integer.parseInt(userId.trim()));
+						
 					 }
 					 catch(Exception e) 
 					 {	
