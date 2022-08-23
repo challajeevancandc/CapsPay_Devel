@@ -24,7 +24,7 @@ public class ClientRebatesController extends ErrorHandlingController {
 	@Autowired
 	ClientRebatesService clientRebatesService;
 	
-	@RequestMapping(value = "/clientRebatesController/getClientRebatesList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientRebatesController/getClientRebatesList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientRebatesDto> getClientRebatesList(Integer clientId) throws Exception {
 		logger.info("ClientRebatesController -> getClientRebatesList");

@@ -35,7 +35,7 @@ public class ClientOtPremiumMultiplierController extends ErrorHandlingController
 	/**
 	 * get all Client Truck Loading Date list of client section(admin)
 	 */
-	@RequestMapping(value = "/clientOtPremiumMultiplierController/getClientOtPremiumMultiplierList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientOtPremiumMultiplierController/getClientOtPremiumMultiplierList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(Integer clientId, Integer otPremiumBasedOn) throws Exception {
 		logger.info("ClientOtPremiumMultiplierController -> getClientOtPremiumMultiplierList");

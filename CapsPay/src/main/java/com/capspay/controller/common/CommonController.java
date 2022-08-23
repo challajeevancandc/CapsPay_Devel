@@ -40,7 +40,7 @@ public class CommonController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/commonController/getCountryList", method = RequestMethod.GET)
+	@RequestMapping(value = "/commonController/getCountryList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<CountryDto> getCountryList(String filterParam) {
 		List<CountryDto> countryDtoList = null;
@@ -62,7 +62,7 @@ public class CommonController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/commonController/getStateList", method = RequestMethod.GET)
+	@RequestMapping(value = "/commonController/getStateList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<StateDto> getStateList(String filterParam) {
 		List<StateDto> stateDtoList = null;
@@ -84,7 +84,7 @@ public class CommonController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/commonController/getDeductionClassComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/commonController/getDeductionClassComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<DeductionClassComboDto> getDeductionClassComboList(String filterParam) {
 		
@@ -106,7 +106,7 @@ public class CommonController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/commonController/getEmployeeTypeComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/commonController/getEmployeeTypeComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<EmployeeTypeComboDto> getEmployeeTypeComboList() throws Exception {
 		logger.info("CommonController -> getEmployeeTypeComboList");
@@ -120,7 +120,7 @@ public class CommonController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/commonController/eorGarnishmentStateList", method = RequestMethod.GET)
+	@RequestMapping(value = "/commonController/eorGarnishmentStateList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<StateDto> getEorGarnishmentStateList() {
 		logger.info("CommonController -> getEorGarnishmentStateList");

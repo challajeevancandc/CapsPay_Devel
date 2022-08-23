@@ -22,7 +22,7 @@ public class ConsolidateController extends ErrorHandlingController {
 	@Autowired
 	ConsolidateService consolidateService;
 
-	@RequestMapping(value = "/consolidateController/getConsolidatedBatchList", method = RequestMethod.GET)
+	@RequestMapping(value = "/consolidateController/getConsolidatedBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public ResponseList<List<ConsolidateDto>> getConsolidateList(final Integer eorId, final Integer clientId, final Integer officeId, final Integer projectId, final Integer clientParentId, final Integer billingPoolId, final Integer userId, String batchDueDateFrom, String batchDueDateTo, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize) throws Exception {
 		logger.info("ConsolidateController -> getConsolidateList");

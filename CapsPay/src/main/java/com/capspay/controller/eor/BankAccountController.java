@@ -38,7 +38,7 @@ public class BankAccountController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/bankAccountController/getBankAccountList", method = RequestMethod.GET)
+	@RequestMapping(value = "/bankAccountController/getBankAccountList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<BankAccountDto> getBankAccountList(@RequestParam Integer eorId) throws Exception {
 		logger.info("BankAccountController -> getBankAccountList");
 		List<BankAccountDto> bankAccountList = null;
@@ -50,7 +50,7 @@ public class BankAccountController extends ErrorHandlingController {
 		return bankAccountList;
 	}
 	
-	@RequestMapping(value = "/bankAccountController/getBankAccountComboListAP", method = RequestMethod.GET)
+	@RequestMapping(value = "/bankAccountController/getBankAccountComboListAP", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<BankAccountComboDto> getBankAccountComboListAP(Integer eorId, String bankNumber) throws Exception {
 		logger.info("BankAccountController -> getBankAccountComboListAP");
 		bankNumber = escapeHtml(bankNumber);
@@ -63,7 +63,7 @@ public class BankAccountController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/bankAccountController/getBankAccountComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/bankAccountController/getBankAccountComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<BankAccountComboDto> getBankAccountComboList(Integer eorId, String bankNumber) throws Exception {
 		logger.info("BankAccountController -> getBankAccountComboList");
 		bankNumber = escapeHtml(bankNumber);

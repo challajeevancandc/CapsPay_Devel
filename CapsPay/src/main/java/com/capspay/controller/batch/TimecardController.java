@@ -105,15 +105,18 @@ public class TimecardController extends ErrorHandlingController {
 
 	@Autowired
 	TimecardService timecardService;
+	
+	@Autowired
+	BatchService batchService;
 
-	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET)
+	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ApproveBatchDto> approveBatch(Long batchId, String action, Integer userId) throws Exception {
 		logger.info("TimecardController -> approveBatch");
 		return timecardService.approveBatch(batchId, userId);
 	}
 
-	@RequestMapping(produces = "application/pdf", value = "/timecardController/auditReport", method = RequestMethod.GET)
+	@RequestMapping(produces = "application/pdf", value = "/timecardController/auditReport", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public FileSystemResource auditReport(int batchId, int isOnlyFlagged, int userId, HttpServletResponse response)
 			throws Exception {
@@ -206,7 +209,7 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/timecardController/checkTimecardsHasNullEmployeeId", method = RequestMethod.GET)
+	@RequestMapping(value = "/timecardController/checkTimecardsHasNullEmployeeId", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public Integer checkTimecardsHasNullEmployeeId(Long batchId) throws Exception {
 		logger.info("TimecardController -> checkTimecardsHasNullEmployeeId");
@@ -215,7 +218,7 @@ public class TimecardController extends ErrorHandlingController {
 		return hasNullEmployeeId;
 	}
 
-	@RequestMapping(value = "/timecardController/cloneTimecards", method = RequestMethod.POST)
+	@RequestMapping(value = "/timecardController/cloneTimecards", method = RequestMethod.POST,headers = "Accept=application/json")
 	@ResponseBody
 	public String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> cloneSSNTimecard");
@@ -399,7 +402,7 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(produces = "application/pdf", value = "/timecardController/displayReport", method = RequestMethod.GET)
+	@RequestMapping(produces = "application/pdf", value = "/timecardController/displayReport", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public FileSystemResource displayReport(String reportName, Integer userId, HttpServletResponse response)
 			throws Exception {
@@ -457,9 +460,9 @@ public class TimecardController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-
-	@RequestMapping(value = "/timecardController/getErrorsListForBatch", method = RequestMethod.GET)
-	public @ResponseBody List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) throws Exception {
+	@RequestMapping(value = "/timecardController/getErrorsListForBatch", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) throws Exception {
 		logger.info("TimecardController -> getErrorsListForBatch");
 
 		try {
@@ -470,7 +473,7 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/timecardController/getLookupEmployeeSearchList", method = RequestMethod.GET)
+	@RequestMapping(value = "/timecardController/getLookupEmployeeSearchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<LookupEmployeeData> getLookupEmployeeSearchList(String sscn, String lastName,
 			String firstName, final Integer projectId, final int isVenue) throws Exception {
 		logger.info("TimecardController -> getTargetBatchList");
@@ -480,7 +483,7 @@ public class TimecardController extends ErrorHandlingController {
 		return timecardService.getLookupEmployeeSearchList(sscn, lastName, firstName, projectId, isVenue);
 	}
 
-	@RequestMapping(value = "/timecardController/getMessagesOrWarnings", method = RequestMethod.GET)
+	@RequestMapping(value = "/timecardController/getMessagesOrWarnings", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId, Long batchId) throws Exception {
 		logger.info("TimecardController -> getMessagesOrWarnings");
@@ -579,7 +582,7 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET)
+	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName,
 			String sscn, int eorId) throws Exception {
 		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
@@ -597,7 +600,7 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET)
+	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId,
 			String batchType, Long batchId) throws Exception {
 		logger.info("TimecardController -> getTargetBatchList");
@@ -610,7 +613,7 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/timecardController/getTimecardHeaderDetails", method = RequestMethod.GET)
+	@RequestMapping(value = "/timecardController/getTimecardHeaderDetails", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody TimecardDto getTimecardHeaderDetails(Long batchId, Integer isClientUser) throws Exception {
 		logger.info("TimecardController -> getTimecardHeaderDetails");
 		try {
@@ -652,7 +655,7 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/timecardController/getUnmatchedTimecardsList", method = RequestMethod.GET)
+	@RequestMapping(value = "/timecardController/getUnmatchedTimecardsList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody ResponseList<List<TimecardDto>> getUnmatchedTimecardsList(Long batchId, String lastName,
 			Integer eorEmployeeId, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes,
 			Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize)
@@ -687,7 +690,7 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/timecardController/matchEorEmployee", method = RequestMethod.GET)
+	@RequestMapping(value = "/timecardController/matchEorEmployee", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody String matchEorEmployee(int eorId, Long batchId, Long timecardHeaderId,
 			Integer projectEmployeeId, Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser)
 			throws Exception {
@@ -716,7 +719,7 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(produces = "application/xls", value = "/timecardController/pointZeroReport", method = RequestMethod.GET)
+	@RequestMapping(produces = "application/xls", value = "/timecardController/pointZeroReport", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public FileSystemResource pointZeroReport(int batchId, HttpServletResponse response) throws Exception {
 		logger.info("TimecardController -> pointZeroReport");
@@ -754,7 +757,7 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/timecardController/ssnCloneTimecardSearch", method = RequestMethod.GET)
+	@RequestMapping(value = "/timecardController/ssnCloneTimecardSearch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sscn) throws Exception {
 		logger.info("TimecardController -> ssnCloneTimecardSearch");

@@ -26,7 +26,7 @@ public class VoidAdjustmentController extends ErrorHandlingController{
 	@Autowired
 	VoidAdjustmentService voidAdjustmentService;
 	
-	@RequestMapping(value = "/voidAdjustmentController/getVoidAdjustmentList", method = RequestMethod.GET)
+	@RequestMapping(value = "/voidAdjustmentController/getVoidAdjustmentList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 			ResponseList<List<VoidAdjustmentDto>> getVoidAdjustmentList(Integer eorEmployeeId, Integer clientId,
 					Integer projectId, Integer officeId, Integer bankId, Long invoiceGroupIdFrom, Long invoiceGroupIdTo,
@@ -52,7 +52,7 @@ public class VoidAdjustmentController extends ErrorHandlingController{
 		}
 	}
 	
-	@RequestMapping(value = "/voidAdjustmentController/getAdjustmentBatchList", method = RequestMethod.GET)
+	@RequestMapping(value = "/voidAdjustmentController/getAdjustmentBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<AdjustmentBatchComboDto> getAdjustmentBatchList(Integer projectId) throws Exception {
 		logger.info("VoidAdjustmentController -> getAdjustmentBatchList");
@@ -86,7 +86,7 @@ public class VoidAdjustmentController extends ErrorHandlingController{
 		return message;
 	}
 	
-	@RequestMapping(value = "/voidAdjustmentController/performVoidAdjustment", method = RequestMethod.POST)
+	@RequestMapping(value = "/voidAdjustmentController/performVoidAdjustment", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 			String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly,
 					String negativeType, String adjustmentType, Integer isForceGarnishmentsRefund,

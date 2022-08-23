@@ -39,7 +39,7 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	@Autowired
 	PreInvoiceAuditDao preInvoiceAuditDao;
 	
-	@RequestMapping(value = "/preInvoiceAuditController/getPreInvoiceAuditList", method = RequestMethod.GET)
+	@RequestMapping(value = "/preInvoiceAuditController/getPreInvoiceAuditList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public ResponseList<List<PreInvoiceAuditDto>>  getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer startIndex, Integer pageSize, String batchType, String status) throws Exception {
 		logger.info("PreInvoiceAuditController -> getPreInvoiceAuditList");
@@ -72,14 +72,14 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 		return preInvoiceAuditService.unconsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode, process, isAdmin);
 	}
 	
-	@RequestMapping(value = "/preInvoiceAuditController/getMessagesOrWarnings", method = RequestMethod.GET)
+	@RequestMapping(value = "/preInvoiceAuditController/getMessagesOrWarnings", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception {
 		logger.info("PreInvoiceAuditController -> getMessagesOrWarnings");
 		return preInvoiceAuditService.getMessagesOrWarnings(invoiceGroupId);
 	}
 	
-	@RequestMapping(value = "/preInvoiceAuditController/getInvoiceNotes", method = RequestMethod.GET)
+	@RequestMapping(value = "/preInvoiceAuditController/getInvoiceNotes", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<NoteDto> getInvoiceNotes(Long invoiceGroupId) throws Exception {
 		logger.info("PreInvoiceAuditController -> getInvoiceNotes");

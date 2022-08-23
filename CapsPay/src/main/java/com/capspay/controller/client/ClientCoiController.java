@@ -24,7 +24,7 @@ public class ClientCoiController extends ErrorHandlingController {
 	@Autowired
 	ClientCoiService clientCoiService;
 	
-	@RequestMapping(value = "/clientCoiController/getClientCOIList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientCoiController/getClientCOIList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientCoiDto> getClientCOIList(Integer clientId) throws Exception {
 		logger.info("ClientCoiController -> getClientCOIList");

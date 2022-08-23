@@ -55,7 +55,7 @@ public class ProjectController extends ErrorHandlingController {
 	@Autowired
 	EmailService emailService;
 	
-	@RequestMapping(value = "/projectController/getProjectHeaderComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectController/getProjectHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, Integer isClientUser, String projectName) throws Exception {
 		logger.info("ProjectController -> getProjectHeaderComboList");
@@ -71,7 +71,7 @@ public class ProjectController extends ErrorHandlingController {
 		return projectHeaderComboDtoList;
 	}
 	
-	@RequestMapping(value = "/projectController/getRecentProjectHeaderComboListByClientId", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectController/getRecentProjectHeaderComboListByClientId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(Integer clientId) throws Exception {
 		logger.info("ProjectController -> getRecentProjectHeaderComboListByClientId");
@@ -85,7 +85,7 @@ public class ProjectController extends ErrorHandlingController {
 		return projectHeaderComboDtoList;
 	}
 
-	@RequestMapping(value = "/projectController/getCurrentProjectDetailByProjectId", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectController/getCurrentProjectDetailByProjectId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Integer projectId) throws Exception {
 		logger.info("projectController -> getCurrentProjectDetailByProjectId");
@@ -99,7 +99,7 @@ public class ProjectController extends ErrorHandlingController {
 		return currentProjectDetailByProjectId;
 	}
 	
-	@RequestMapping(value = "/projectController/getProjectList", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectController/getProjectList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<List<ProjectDto>> getProjectList(@RequestParam Integer clientId, @RequestParam Integer projectId, @RequestParam Integer isExternalUser, @RequestParam Integer page, 
 			@RequestParam Integer startIndex, @RequestParam String sortColumn, @RequestParam String sortOrder, String filter) throws Exception {

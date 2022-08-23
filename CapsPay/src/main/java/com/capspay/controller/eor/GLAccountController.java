@@ -39,7 +39,7 @@ public class GLAccountController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/glAccountController/getGLAccountList", method = RequestMethod.GET)
+	@RequestMapping(value = "/glAccountController/getGLAccountList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<List<GLAccountDto>> getGLAccountList (
 			@RequestParam Integer page, @RequestParam Integer startIndex,
@@ -90,7 +90,7 @@ public class GLAccountController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/glAccountController/getGLAccountComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/glAccountController/getGLAccountComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<GLAccountComboDto> getGLAccountComboList(String filterParam) throws Exception {
 		logger.info("GLAccountController -> getGLAccountComboList");

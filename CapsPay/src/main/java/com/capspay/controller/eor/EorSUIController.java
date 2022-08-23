@@ -53,7 +53,7 @@ public class EorSUIController extends ErrorHandlingController {
 	 * 
 	 * @return
 	 */
-	@RequestMapping(value = "/eorSUIController/getEorSUIList", method = RequestMethod.GET)
+	@RequestMapping(value = "/eorSUIController/getEorSUIList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<EorSUIDto> getEorSUIList(Integer eorId, Integer year) throws Exception {
 		logger.info("EorSUIController -> getEorSUIList");
@@ -91,7 +91,7 @@ public class EorSUIController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/eorSUIController/getYearComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/eorSUIController/getYearComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<YearDto> getYearComboList(Integer eorId, String filterParam) throws Exception {
 		logger.info("eorSUIController -> getYearComboList");

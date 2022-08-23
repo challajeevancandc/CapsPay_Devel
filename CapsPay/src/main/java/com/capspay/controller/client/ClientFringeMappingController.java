@@ -40,7 +40,7 @@ public class ClientFringeMappingController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/clientFringeMappingController/getAllClientFringeMappingList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientFringeMappingController/getAllClientFringeMappingList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientFringeMappingDto> getAllClientFringeMappingList(@RequestParam Integer clientId, @RequestParam Integer fringeRuleId) throws Exception {
 		logger.info("ClientFringeMappingController -> getAllClientFringeMappingList");
@@ -70,7 +70,7 @@ public class ClientFringeMappingController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/clientFringeMappingController/getFringeLineComboListByFringeRule", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientFringeMappingController/getFringeLineComboListByFringeRule", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<FringeTypeComboDto> getFringeLineComboListByFringeRule(Integer fringeRuleId) throws Exception  {
 		logger.info("ClientFringeMappingController -> getFringeLineComboListByFringeRule");

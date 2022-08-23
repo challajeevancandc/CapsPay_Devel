@@ -29,7 +29,7 @@ public class PositivePayAutomationController  extends ErrorHandlingController {
 	@Autowired
 	DirectDepositAutomationService directDepositAutomationService;
 	
-	@RequestMapping(value = "/positivePayAutomationController/getPositivePayAutomationDataList", method = RequestMethod.GET)
+	@RequestMapping(value = "/positivePayAutomationController/getPositivePayAutomationDataList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public ResponseList<List<PositivePayAutomationFileDto>> getPositivePayAutomationDataList(Integer bankId, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize, String filter, Integer eorId) throws Exception {
 		logger.info("PositivePayAutomationController -> getPositivePayAutomationDataList");

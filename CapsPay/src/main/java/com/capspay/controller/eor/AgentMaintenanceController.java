@@ -26,7 +26,7 @@ public class AgentMaintenanceController extends ErrorHandlingController {
 	@Autowired
 	AgentMaintenanceService agentMaintenanceService;
 
-	@RequestMapping(value = "/agentMaintenanceController/getAgentMaintenanceList", method = RequestMethod.GET)
+	@RequestMapping(value = "/agentMaintenanceController/getAgentMaintenanceList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<List<AgentMaintenanceDto>> getAgentMaintenanceList(
 			@RequestParam Integer page, @RequestParam Integer startIndex,

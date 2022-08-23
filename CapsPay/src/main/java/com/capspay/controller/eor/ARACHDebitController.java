@@ -23,7 +23,7 @@ public class ARACHDebitController extends ErrorHandlingController {
 	@Autowired
 	ARACHDebitService arachDebitService;
 
-	@RequestMapping(value = "/adjustTaxesController/getARACHDebitInvoiceList", method = RequestMethod.GET)
+	@RequestMapping(value = "/adjustTaxesController/getARACHDebitInvoiceList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ARACHDebitsDto> getARACHDebitInvoiceList(Integer clientId, Integer projectId, String invoiceGroupFrom,
 			String invoiceGroupTo, String invoiceNumberFrom, String invoiceNumberTo, String invoiceDateFrom,

@@ -24,7 +24,7 @@ public class BatchFeeController extends ErrorHandlingController {
 	@Autowired
 	BatchFeeService batchFeeService;
 	
-	@RequestMapping(value = "/batchFeeController/getBatchFeeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchFeeController/getBatchFeeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchFeeDto> getBatchFeeList(@RequestParam Long batchId) throws Exception {
 		logger.info("BatchFeeController -> getBatchFeeList");

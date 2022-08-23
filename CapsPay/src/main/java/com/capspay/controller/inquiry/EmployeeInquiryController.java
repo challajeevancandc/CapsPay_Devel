@@ -44,7 +44,7 @@ public class EmployeeInquiryController extends ErrorHandlingController {
 	@Autowired
 	ExcelExportService excelExportService;
 	
-	@RequestMapping(value = "/employeeInquiryController/getEmployeeInquiryList", method = RequestMethod.GET)
+	@RequestMapping(value = "/employeeInquiryController/getEmployeeInquiryList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<EmployeeInquiryDto> getEmployeeInquiryList(Integer eorEmployeeId,
 			Integer clientId, Integer projectId, Integer unionLocalId,
@@ -79,38 +79,38 @@ public class EmployeeInquiryController extends ErrorHandlingController {
 		return employeeInquiryList;
 	}
 	
-	@RequestMapping(value = "/employeeInquiryController/getClientListOfEmployee", method = RequestMethod.GET)
+	@RequestMapping(value = "/employeeInquiryController/getClientListOfEmployee", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<ClientInquiryDto> getClientListOfEmployee(Integer eorEmployeeId) throws Exception {
 		logger.info("EmployeeInquiryController -> getClientListOfEmployee");
 		return this.employeeInquiryService.getClientListOfEmployee(eorEmployeeId);
 	}
 	
-	@RequestMapping(value = "/employeeInquiryController/getProjectListOfEmployee", method = RequestMethod.GET)
+	@RequestMapping(value = "/employeeInquiryController/getProjectListOfEmployee", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<ProjectInquiryDto> getProjectListOfEmployee(Integer eorEmployeeId, Integer clientId) throws Exception {
 		logger.info("EmployeeInquiryController -> getProjectListOfEmployee");
 		return this.employeeInquiryService.getProjectListOfEmployee(eorEmployeeId, clientId);
 	}
 	
-	@RequestMapping(value = "/employeeInquiryController/getBatchListOfEmployee", method = RequestMethod.GET)
+	@RequestMapping(value = "/employeeInquiryController/getBatchListOfEmployee", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<EmployeeBatchInquiryDto> getBatchListOfEmployee(Integer eorEmployeeId, Integer clientId, Integer projectId) throws Exception {
 		logger.info("EmployeeInquiryController -> getBatchListOfEmployee");
 		return this.employeeInquiryService.getBatchListOfEmployee(eorEmployeeId, clientId, projectId);
 	}
 	
-	@RequestMapping(value = "/employeeInquiryController/getUnionComboDetails", method = RequestMethod.GET)
+	@RequestMapping(value = "/employeeInquiryController/getUnionComboDetails", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<UnionComboDto> getUnionComboDetails(String contractType, Integer eorEmployeeId) throws Exception {
 		logger.info("EmployeeInquiryController -> getUnionComboDetails");
 		contractType = escapeHtml(contractType);
 		return this.employeeInquiryService.getUnionComboDetails(contractType, eorEmployeeId);
 	}
 	
-	@RequestMapping(value = "/employeeInquiryController/getPerformanceTypeComboDetails", method = RequestMethod.GET)
+	@RequestMapping(value = "/employeeInquiryController/getPerformanceTypeComboDetails", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer eorEmployeeId) throws Exception {
 		logger.info("EmployeeInquiryController -> getPerformanceTypeComboDetails");
 		return this.employeeInquiryService.getPerformanceTypeComboDetails(eorEmployeeId);
 	}
 	
-	@RequestMapping(value = "/employeeInquiryController/getPayTypeComboDetails", method = RequestMethod.GET)
+	@RequestMapping(value = "/employeeInquiryController/getPayTypeComboDetails", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<PayTypeComboDto> getPayTypeComboDetails(String description, Integer eorEmployeeId) throws Exception {
 		logger.info("EmployeeInquiryController -> getPayTypeComboDetails");
 		description = escapeHtml(description);

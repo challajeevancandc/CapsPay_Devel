@@ -30,7 +30,7 @@ public class AdjustBillingController extends ErrorHandlingController {
 	@Autowired
 	AdjustTaxesService adjustTaxesService;
 
-	@RequestMapping(value = "/adjustBillingController/getAdjustBillingList", method = RequestMethod.GET)
+	@RequestMapping(value = "/adjustBillingController/getAdjustBillingList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<BillingDto> getAdjustBillingList(Long invoiceGroupId, Integer eorEmployeeId, String billingType, Integer billingTypeId) throws Exception {
 		logger.info("AdjustBillingController -> getTimecardBillingTaxList");
@@ -54,7 +54,7 @@ public class AdjustBillingController extends ErrorHandlingController {
 		return timecardBillingDto;
 	}
 	
-	@RequestMapping(value = "/adjustBillingController/getEorEmployeeListByInvoiceGroupId", method = RequestMethod.GET)
+	@RequestMapping(value = "/adjustBillingController/getEorEmployeeListByInvoiceGroupId", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<AdjustBillingEmployeeComboDto> getEorEmployeeListByInvoiceGroupId(Long invoiceGroupId) throws Exception {
 		logger.info("AdjustBillingController -> getEorEmployeeListByInvoiceGroupId");
@@ -63,7 +63,7 @@ public class AdjustBillingController extends ErrorHandlingController {
 		return employeeList;
 	}
 	
-	@RequestMapping(value = "/adjustBillingController/getBillingTypListByInvoiceGroupId", method = RequestMethod.GET)
+	@RequestMapping(value = "/adjustBillingController/getBillingTypListByInvoiceGroupId", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<AdjustBillingTypeComboDto> getBillingTypListByInvoiceGroupId(Long invoiceGroupId) throws Exception {
 		logger.info("AdjustBillingController -> getBillingTypListByInvoiceGroupId");

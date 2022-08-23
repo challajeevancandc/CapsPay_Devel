@@ -25,7 +25,7 @@ public class BatchExpenseCostCodeController extends ErrorHandlingController {
 	@Autowired
 	BatchExpenseCostCodeService batchExpenseCostCodeService;
 
-	@RequestMapping(value = "/batchExpenseCostCodeController/getBatchExpenseCostCodeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchExpenseCostCodeController/getBatchExpenseCostCodeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchExpenseCostCodeDto> getBatchExpenseCostCodeList(@RequestParam Long batchId, @RequestParam Integer contractId) throws Exception {
 		logger.info("BatchExpenseCostCodeController -> getBatchExpenseCostCodeList");

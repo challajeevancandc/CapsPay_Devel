@@ -37,7 +37,7 @@ private static final Logger logger = LoggerFactory.getLogger(EmployeeCheckContro
 	ExcelExportService excelExportService;
 	
 	
-	@RequestMapping(value = "/employeeCheckController/getEmployeeCheckList", method = RequestMethod.GET)
+	@RequestMapping(value = "/employeeCheckController/getEmployeeCheckList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<EmployeeCheckDto> getEmployeeCheckList(Integer eorId, Integer eorEmployeeId, String checkNumber, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, String quarter, String checkStatus, String sortColumn, String sortOrder, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("EmployeeCheckController -> getEmployeeCheckList");
@@ -266,7 +266,7 @@ private static final Logger logger = LoggerFactory.getLogger(EmployeeCheckContro
 		throw new Exception ("Not able to generate file");
 	}
 
-	@RequestMapping(value = "/employeeCheckController/stopPaymentRequest", method = RequestMethod.POST)
+	@RequestMapping(value = "/employeeCheckController/stopPaymentRequest", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	void stopPaymentRequest(String checkNumber, String stopPaymentActionType, Integer userId) throws Exception {
 		logger.info("EmployeeCheckController -> stopPaymentRequest");

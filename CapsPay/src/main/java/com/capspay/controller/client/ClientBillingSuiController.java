@@ -39,7 +39,7 @@ public class ClientBillingSuiController extends ErrorHandlingController {
 	@Autowired
 	ExcelExportService excelExportService;
 	
-	@RequestMapping(value = "/clientBillingSuiController/getClientBillingSuiList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientBillingSuiController/getClientBillingSuiList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientBillingSuiDto> getClientBillingSuiList(final Integer clientId, final Integer eorId, final Integer year) throws Exception {
 		logger.info("ClientBillingSuiController->getClientBillingSuiList");
@@ -55,7 +55,7 @@ public class ClientBillingSuiController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/clientBillingSuiController/getClientBillingSuiYearComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientBillingSuiController/getClientBillingSuiYearComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<YearDto> getClientBillingSuiYearComboList(Integer eorId, String filterParam) throws Exception {
 		logger.info("clientBillingSuiController -> getClientBillingSuiYearComboList");

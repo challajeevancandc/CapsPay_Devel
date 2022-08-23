@@ -29,7 +29,7 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 	@Autowired
 	DirectDepositAutomationService directDepositAutomationService;
 
-	@RequestMapping(value = "/directDepositAutomationController/getDirectDepositAutomationList", method = RequestMethod.GET)
+	@RequestMapping(value = "/directDepositAutomationController/getDirectDepositAutomationList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public ResponseList<List<DirectDepositAutomationDto>> getDirectDepositAutomationList(Integer bankId, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize, String filter, Integer eorId) throws Exception {
 		logger.info("DirectDepositAutomationController -> getDirectDepositAutomationList");

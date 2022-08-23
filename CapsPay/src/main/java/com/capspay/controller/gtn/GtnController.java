@@ -572,7 +572,7 @@ public class GtnController  extends ErrorHandlingController {
 	}
 	
 	
-	@RequestMapping(value = "/gtnController/getReportAuditIdByFuzzyName", method = RequestMethod.GET)
+	@RequestMapping(value = "/gtnController/getReportAuditIdByFuzzyName", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public Map<String, Object> getReportAuditIdByFuzzyName(Integer invoiceGroupId, String invoiceNumber, String batchNumber, Integer isFinalized, String reportName ) throws Exception {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
@@ -650,7 +650,7 @@ public class GtnController  extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/gtnController/getBatchEntryAuditIdByFuzzyName", method = RequestMethod.GET)
+	@RequestMapping(value = "/gtnController/getBatchEntryAuditIdByFuzzyName", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public Map<String, Object> getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName) throws Exception {
 		logger.info("SubmitReportController -> displayBatchEntryAuditReport");
@@ -673,7 +673,7 @@ public class GtnController  extends ErrorHandlingController {
 		}
 	}
 		
-	@RequestMapping(value = "/gtnController/approveOrPreinvoice", method = RequestMethod.GET)
+	@RequestMapping(value = "/gtnController/approveOrPreinvoice", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public PreInvoiceAuditDto approveOrPreinvoiceBatchTimecards(Long batchId, String action, Integer userId) throws Exception {
 		logger.info("TimecardController -> approveOrPreinvoice");

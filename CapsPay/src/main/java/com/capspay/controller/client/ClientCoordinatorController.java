@@ -68,7 +68,7 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/clientCoordinatorController/getClientCoordinatorList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientCoordinatorController/getClientCoordinatorList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientCoordinatorDto> getClientCoordinatorList(@Param("clientId") Integer clientId) throws Exception {
 		logger.info("ClientCoordinatorController -> getClientCoordinatorList");
@@ -191,7 +191,7 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 	 * To get the ClientCoordinator combo list for ClientCoordinator page (admin's Client section)
 	 */
 
-	@RequestMapping(value = "/clientCoordinatorController/getClientCoordinatorComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientCoordinatorController/getClientCoordinatorComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<UserClientCoordinatorComboDto> getClientCoordinatorComboList() throws Exception {
 		logger.info("ClientCoordinatorController -> getClientCoordinatorComboList");
@@ -199,7 +199,7 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 		return clientCoordinatorComboDtoList;
 	}
 	
-	@RequestMapping(value = "/clientCoordinatorController/getClientCoordinatorComboWorkList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientCoordinatorController/getClientCoordinatorComboWorkList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientCoordinatorDto> getClientCoordinatorComboWorkList(final Integer eorId) throws Exception {
 		logger.info("ClientCoordinatorController -> getClientCoordinatorComboWorkList");

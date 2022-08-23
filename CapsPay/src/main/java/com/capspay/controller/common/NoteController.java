@@ -33,7 +33,7 @@ public class NoteController extends ErrorHandlingController {
 	@Autowired
 	EorEmployeeService eorEmployeeService;
 
-	@RequestMapping(value = "/noteController/getNoteList", method = RequestMethod.GET)
+	@RequestMapping(value = "/noteController/getNoteList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<NoteDto> getNoteList(String parentTable, Integer parentKey) throws Exception {
 		logger.info("NoteController -> getNoteList");
