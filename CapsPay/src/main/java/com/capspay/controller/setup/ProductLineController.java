@@ -25,7 +25,7 @@ public class ProductLineController extends ErrorHandlingController {
 	@Autowired
 	private ProductLineService productLineService;
 
-	@RequestMapping(value = "/productLineController/getProductLineList", method = RequestMethod.GET)
+	@RequestMapping(value = "/productLineController/getProductLineList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ProductLineDto> getProductLineList() throws Exception {
 		logger.info("ProductLineController -> getProductLineList");
@@ -46,7 +46,7 @@ public class ProductLineController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/productLineController/getProductLineComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/productLineController/getProductLineComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ProductLineComboDto> getProductLineComboList() throws Exception {
 		logger.info("ProductLineController -> getProductLineComboList");

@@ -50,7 +50,7 @@ public class HourTimecardController extends ErrorHandlingController {
 	@Autowired
 	private TimecardService timecardService;
 	
-	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderDetail", method = RequestMethod.GET)
+	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderDetail", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	TimecardHeaderDto getHourTimecardHeaderDetail(@RequestParam Long timecardHeaderId) throws Exception {
 		logger.info("HourTimecardController -> getHourTimecardHeaderDetail");
@@ -63,7 +63,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderOverrideDetail", method = RequestMethod.GET)
+	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderOverrideDetail", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	TimecardHeaderDto getHourTimecardHeaderOverrideDetail(@RequestParam Long timecardHeaderId) throws Exception {
 		logger.info("HourTimecardController -> getHourTimecardHeaderOverrideDetail");
@@ -211,7 +211,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/hourTimecardController/getEmployeeDetailsBySSN", method = RequestMethod.GET)
+	@RequestMapping(value = "/hourTimecardController/getEmployeeDetailsBySSN", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	HourTimecardDto getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sscn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
 		logger.info("HourTimecardController -> getEmployeeDetailsBySSN");
@@ -225,7 +225,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/hourTimecardController/getFringeErrorsList", method = RequestMethod.GET)
+	@RequestMapping(value = "/hourTimecardController/getFringeErrorsList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<TimeCardMessageDto> getFringeErrorsList(Integer timecardHeaderId) throws Exception {
 		logger.info("HourTimecardController -> getFringeErrorsList");

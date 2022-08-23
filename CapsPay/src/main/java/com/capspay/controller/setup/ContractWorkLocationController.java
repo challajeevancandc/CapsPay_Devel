@@ -24,7 +24,7 @@ public class ContractWorkLocationController extends ErrorHandlingController {
 	@Autowired
 	private ContractWorkLocationService contractWorkLocationService;
 
-	@RequestMapping(value = "/contractWorkLocationController/getContractWorkLocationList", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractWorkLocationController/getContractWorkLocationList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ContractWorkLocationDto> getContractWorkLocationList(Integer contractId, Integer isAddAllLocations, Integer updateUser) throws Exception {
 		logger.info("ContractWorkLocationController -> getContractWorkLocationList");

@@ -38,7 +38,7 @@ public class MPRulesAssignmentController extends ErrorHandlingController {
 	 * @throws Exception 
 	 */
 
-	@RequestMapping(value = "/mpRulesAssignmentController/getMPRuleAssignmentList", method = RequestMethod.GET)
+	@RequestMapping(value = "/mpRulesAssignmentController/getMPRuleAssignmentList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	 List<MPRuleAssignmentDto> getMPRuleAssignmentList(Integer contractId) throws Exception {
 		logger.info("MPRulesAssignmentController -> getMPRuleAssignmentList");

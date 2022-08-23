@@ -61,7 +61,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	@Autowired
 	HtgService htgService;
 	
-	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET)
+	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	CrewTimecardHeaderDto getCrewTimecardHeaderDetail(@RequestParam Long timecardHeaderId, String timecardType) throws Exception {
 		logger.info("CrewTimecardController -> getCrewTimecardHeaderDetail");
@@ -201,7 +201,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		}
 	}
 	
-	@RequestMapping(value = "/crewTimecardController/getCrewTimecardDefaultsSettingByBatchId", method = RequestMethod.GET)
+	@RequestMapping(value = "/crewTimecardController/getCrewTimecardDefaultsSettingByBatchId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	CrewTimecardHeaderDto getCrewTimecardDefaultsSettingByBatchId(Long batchId) throws Exception {
 		logger.info("CrewTimecardController -> getCrewTimecardDefaultsSettingByBatchId");
@@ -214,7 +214,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		}
 	}
 	
-	@RequestMapping(value = "/crewTimecardController/getCrewTimecardDefaultsSettingBySsn", method = RequestMethod.GET)
+	@RequestMapping(value = "/crewTimecardController/getCrewTimecardDefaultsSettingBySsn", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sscn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
 		logger.info("CrewTimecardController -> getCrewTimecardDefaultsSettingBySsn");
@@ -229,7 +229,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		}
 	}
 	
-	@RequestMapping(value = "/crewTimecardController/getTimecardDetails", method = RequestMethod.GET)
+	@RequestMapping(value = "/crewTimecardController/getTimecardDetails", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<TimecardDetailDto> getTimecardDetails(Long timecardHeaderId, Integer isClientUser) throws Exception {
 		logger.info("CrewTimecardController -> getTimecardDetails");
@@ -242,7 +242,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		}
 	}
 	
-	@RequestMapping(value = "/crewTimecardController/getTimecardGrossList", method = RequestMethod.GET)
+	@RequestMapping(value = "/crewTimecardController/getTimecardGrossList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<GrossDto> getTimecardGrossList(Long timecardHeaderId) throws Exception {
 		logger.info("CrewTimecardController -> getTimecardGrossList");
@@ -255,7 +255,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		}
 	}
 	
-	@RequestMapping(value = "/crewTimecardController/getProjectEmployeeOccupationComboListForTimecard", method = RequestMethod.GET)
+	@RequestMapping(value = "/crewTimecardController/getProjectEmployeeOccupationComboListForTimecard", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<TimecardOccupationComboDto> getProjectEmployeeOccupationComboListForTimecard(Long projectEmployeeId) throws Exception {
 		logger.info("CrewTimecardController -> getProjectEmployeeOccupationComboListForTimecard");
@@ -268,7 +268,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		}
 	}
 	
-	@RequestMapping(value = "/crewTimecardController/getHolidayList", method = RequestMethod.POST)
+	@RequestMapping(value = "/crewTimecardController/getHolidayList", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	List<HolidayDateDto> getHolidayList(String clientType, String timecardType, 
 			Integer contractId, String unionId, String startOfWeek, String endOfWeek,
@@ -287,7 +287,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		}
 	}
 	
-	@RequestMapping(value = "/crewTimecardController/getBatchDefaultList", method = RequestMethod.GET)
+	@RequestMapping(value = "/crewTimecardController/getBatchDefaultList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchDefaultDto> getBatchDefaultList(Long batchId, Integer occupationId) throws Exception {
 		logger.info("CrewTimecardController -> getBatchDefaultList");

@@ -26,7 +26,7 @@ public class ReportManagerController extends ErrorHandlingController {
 	@Autowired
 	private ReportManagerService reportManagerService;
 
-	@RequestMapping(value = "/reportManagerController/getReportManagerList", method = RequestMethod.GET)
+	@RequestMapping(value = "/reportManagerController/getReportManagerList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ReportManagerDto> getReportManagerList(Integer userId, String reportInterval, String searchOptional, Integer basedOnId, String reportType, Integer programType,HttpServletRequest request) throws Exception {
 		logger.info("ReportManagerController -> getReportManagerList");

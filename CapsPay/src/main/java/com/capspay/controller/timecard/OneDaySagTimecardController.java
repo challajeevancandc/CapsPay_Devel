@@ -64,7 +64,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	@Autowired
 	HtgService htgService;
 
-	@RequestMapping(value = "/oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", method = RequestMethod.GET)
+	@RequestMapping(value = "/oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	OneDaySagHeaderDto getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sscn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType, Integer isInternalUser) throws Exception {
 		logger.info("OneDaySagTimecardController -> getTimecardDefaultsSettingBySsn");
@@ -138,7 +138,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/oneDaySagTimecardController/getTimecardHeaderDetail", method = RequestMethod.GET)
+	@RequestMapping(value = "/oneDaySagTimecardController/getTimecardHeaderDetail", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	OneDaySagHeaderDto getTimecardHeaderDetail(@RequestParam Long timecardHeaderId, String timecardType, Integer isInternalUser) throws Exception {
 		logger.info("OneDaySagTimecardController -> getTimecardHeaderDetail");

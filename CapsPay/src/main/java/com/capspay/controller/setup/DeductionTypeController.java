@@ -31,7 +31,7 @@ public class DeductionTypeController extends ErrorHandlingController {
 	@Autowired
 	private DeductionTypeService deductionTypeService;
 
-	@RequestMapping(value = "/deductionTypeController/getDeductionTypeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/deductionTypeController/getDeductionTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<DeductionTypeDto> getDeductionTypeList(@Param("deductionClassId") Integer deductionClassId) throws Exception {
 		logger.info("DeductionTypeController -> getDeductionTypeList");
@@ -57,7 +57,7 @@ public class DeductionTypeController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/deductionTypeController/getDeductionTypeComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/deductionTypeController/getDeductionTypeComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<DeductionTypeComboDto> getDeductionTypeComboList() throws Exception {
 		logger.info("DeductionTypeController -> getDeductionTypeComboList");

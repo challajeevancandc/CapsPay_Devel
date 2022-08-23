@@ -30,7 +30,7 @@ public class LocationController extends ErrorHandlingController {
 	@Autowired
 	private LocationService locationService;
 
-	@RequestMapping(value = "/locationController/getAllLocationValues", method = RequestMethod.GET)
+	@RequestMapping(value = "/locationController/getAllLocationValues", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<LocationDto> getAllLocationValues() throws Exception {
 		List<LocationDto> locationDtos = new ArrayList<LocationDto>();
@@ -56,7 +56,7 @@ public class LocationController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/locationController/getLocationComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/locationController/getLocationComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<LocationComboDto> getLocationComboList(String filterParam) throws Exception {
 		List<LocationComboDto> locationComboDtoList = null;

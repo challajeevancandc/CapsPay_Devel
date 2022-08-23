@@ -29,7 +29,7 @@ public class StateMinimumWageController extends ErrorHandlingController {
 	@Autowired
 	private StateMinimumWageService stateMinimumWageService;
 
-	@RequestMapping(value = "/stateMinimumWageController/getStateMinimumWageList", method = RequestMethod.GET)
+	@RequestMapping(value = "/stateMinimumWageController/getStateMinimumWageList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<StateMinimumWageDto> getStateMinimumWageList() throws Exception {
 

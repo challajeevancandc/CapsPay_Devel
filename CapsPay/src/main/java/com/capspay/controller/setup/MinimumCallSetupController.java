@@ -29,7 +29,7 @@ public class MinimumCallSetupController extends ErrorHandlingController {
 	@Autowired
 	private MinimumCallSetupService minimumCallSetupService;
 
-	@RequestMapping(value = "/minimumCallSetupController/getMinimumCallSetupList", method = RequestMethod.GET)
+	@RequestMapping(value = "/minimumCallSetupController/getMinimumCallSetupList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<MinimumCallSetupDto> getMinimumCallSetupList(Integer contractId) throws Exception {
 		logger.info("MinimumCallSetupController -> getMinimumCallSetupList");

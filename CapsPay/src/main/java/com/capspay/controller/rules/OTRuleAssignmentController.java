@@ -32,7 +32,7 @@ public class OTRuleAssignmentController extends ErrorHandlingController {
 	 * @return OTRuleAssignmentDto
 	 * @throws Exception
 	 */
-	@RequestMapping(value = "/otRuleAssignmentController/getOTRuleAssignmentList", method = RequestMethod.GET)
+	@RequestMapping(value = "/otRuleAssignmentController/getOTRuleAssignmentList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<OTRuleAssignmentDto> getOTRuleAssignmentList(Integer contractId) throws Exception {
 		logger.info("OTRuleAssignmentController -> getOTRuleAssignmentList");

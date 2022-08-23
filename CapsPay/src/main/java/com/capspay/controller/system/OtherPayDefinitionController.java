@@ -30,14 +30,14 @@ public class OtherPayDefinitionController extends ErrorHandlingController {
 	@Autowired
 	private OtherPayDefinitionService otherPayDefinitionService;
 
-	@RequestMapping(value = "/otherPayDefinitionController/getOtherPayDefinitionList", method = RequestMethod.GET)
+	@RequestMapping(value = "/otherPayDefinitionController/getOtherPayDefinitionList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<OtherPayDefinitionDto> getOtherPayDefinitionList() throws Exception {
 		logger.info("OtherPayDefinitionController -> getOtherPayDefinitionList");
 		return otherPayDefinitionService.getOtherPayDefinitionList();
 	}
 
-	@RequestMapping(value = "/otherPayDefinitionController/saveOrUpdateOtherPayDefinition", method = RequestMethod.POST)
+	@RequestMapping(value = "/otherPayDefinitionController/saveOrUpdateOtherPayDefinition", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	OtherPayDefinitionDto saveOrUpdateOtherPayDefinition(@RequestBody OtherPayDefinitionDto otherPayDefinitionDto) throws Exception {
 		logger.info("OtherPayDefinitionController -> saveOrUpdateOtherPayDefinition");
@@ -45,7 +45,7 @@ public class OtherPayDefinitionController extends ErrorHandlingController {
 		return this.otherPayDefinitionService.saveOrUpdateOtherPayDefinition(otherPayDefinitionDto);
 	}
 
-	@RequestMapping(value = "/otherPayDefinitionController/getOtherPayDefinitionComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/otherPayDefinitionController/getOtherPayDefinitionComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<OtherPayDefinitionComboDto> getOtherPayDefinitionComboList() throws Exception {
 		logger.info("OtherPayDefinitionServiceImpl -> getOtherPayDefinitionComboList");

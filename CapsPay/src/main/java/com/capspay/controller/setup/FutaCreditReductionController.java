@@ -31,7 +31,7 @@ public class FutaCreditReductionController extends ErrorHandlingController {
 	@Autowired
 	private FutaCreditReductionService futaCreditReductionService;
 
-	@RequestMapping(value = "/futaCreditReductionController/getFutaCreditReductionList", method = RequestMethod.GET)
+	@RequestMapping(value = "/futaCreditReductionController/getFutaCreditReductionList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<FutaCreditReductionDto> getFutaCreditReductionList() throws Exception {
 		logger.info("FutaCreditReductionController -> getFutaCreditReductionList");

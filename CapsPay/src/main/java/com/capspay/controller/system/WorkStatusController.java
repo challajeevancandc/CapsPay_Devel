@@ -31,7 +31,7 @@ public class WorkStatusController extends ErrorHandlingController {
 	@Autowired
 	private WorkStatusService workStatusService;
 
-	@RequestMapping(value = "/workStatusController/getWorkStatusList", method = RequestMethod.GET)
+	@RequestMapping(value = "/workStatusController/getWorkStatusList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<WorkStatusDto> getWorkStatusList(String contractType,  Integer unionLocalId) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusList");
@@ -59,7 +59,7 @@ public class WorkStatusController extends ErrorHandlingController {
 
 	}
 
-	@RequestMapping(value = "/workStatusController/getWorkStatusComboListByDistinctStatus", method = RequestMethod.GET)
+	@RequestMapping(value = "/workStatusController/getWorkStatusComboListByDistinctStatus", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusComboListByDistinctStatus");
@@ -73,7 +73,7 @@ public class WorkStatusController extends ErrorHandlingController {
 		return workStatusComboDtoDistinctList;
 	}
 	
-	@RequestMapping(value = "/workStatusController/getWorkStatusComboListByUnionId", method = RequestMethod.GET)
+	@RequestMapping(value = "/workStatusController/getWorkStatusComboListByUnionId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<TCWorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusComboListByUnionId");
@@ -88,7 +88,7 @@ public class WorkStatusController extends ErrorHandlingController {
 		return workStatusComboDtoList;
 	}
 
-	@RequestMapping(value = "/workStatusController/getWorkStatusComboListForDayType", method = RequestMethod.GET)
+	@RequestMapping(value = "/workStatusController/getWorkStatusComboListForDayType", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<WorkStatusComboDto> getWorkStatusComboListForDayType() throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusComboListForDayType");
@@ -101,7 +101,7 @@ public class WorkStatusController extends ErrorHandlingController {
 		return workStatusComboDtoList;
 	}
 
-	@RequestMapping(value = "/workStatusController/getWorkStatusComboListAddPayCode", method = RequestMethod.GET)
+	@RequestMapping(value = "/workStatusController/getWorkStatusComboListAddPayCode", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusComboListAddPayCode");
@@ -114,7 +114,7 @@ public class WorkStatusController extends ErrorHandlingController {
 		return workStatusComboDtoList;
 	}
 
-	@RequestMapping(value = "/workStatusController/getWorkStatusComboListByStatus", method = RequestMethod.GET)
+	@RequestMapping(value = "/workStatusController/getWorkStatusComboListByStatus", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusComboListByStatus");

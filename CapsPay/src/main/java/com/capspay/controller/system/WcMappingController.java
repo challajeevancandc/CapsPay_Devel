@@ -27,7 +27,7 @@ public class WcMappingController extends ErrorHandlingController {
 	@Autowired
 	private WcMappingService wcMappingService;
 
-	@RequestMapping(value = "/wcMappingController/getAllWcMappingList", method = RequestMethod.GET)
+	@RequestMapping(value = "/wcMappingController/getAllWcMappingList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<WcMappingDto> getAllWcMappingList(Integer workersCompensationId) throws Exception {
 		logger.info("WcMappingController -> getAllWcMappingList");

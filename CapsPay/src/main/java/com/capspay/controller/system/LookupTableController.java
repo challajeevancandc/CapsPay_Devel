@@ -30,7 +30,7 @@ public class LookupTableController extends ErrorHandlingController {
 	@Autowired
 	private LookupService lookupService;
 
-	@RequestMapping(value = "/lookupController/getAllLookupValues", method = RequestMethod.GET)
+	@RequestMapping(value = "/lookupController/getAllLookupValues", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<LookupDto> getAllLookupValues() throws Exception {
 		logger.info("LookupTableController -> getAllLookupValues");
@@ -38,7 +38,7 @@ public class LookupTableController extends ErrorHandlingController {
 		return lookupDtos;
 	}
 
-	@RequestMapping(value = "/lookupController/addLookupValue", method = RequestMethod.POST)
+	@RequestMapping(value = "/lookupController/addLookupValue", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	LookupDto addLookupForm(@RequestBody LookupDto lookupDto) throws Exception {
 		logger.info("LookupTableController -> addLookupForm");
@@ -47,7 +47,7 @@ public class LookupTableController extends ErrorHandlingController {
 		return lookupDto;
 	}
 
-	@RequestMapping(value = "/lookupController/getContractTypeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/lookupController/getContractTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<LookupComboDto> getLookupComboList(String lookupName) throws Exception {
 		logger.info("LookupTableController -> getLookupComboList");

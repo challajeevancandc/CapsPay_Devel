@@ -29,7 +29,7 @@ public class DiskFormatController extends ErrorHandlingController {
 	@Autowired
 	private DiskFormatService diskFormatService;
 
-	@RequestMapping(value = "/diskFormatController/getDiskFormatList", method = RequestMethod.GET)
+	@RequestMapping(value = "/diskFormatController/getDiskFormatList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<DiskFormatDto> getDiskFormatList() throws Exception {
 		logger.info("DiskFormatController -> getDiskFormatList");
@@ -51,7 +51,7 @@ public class DiskFormatController extends ErrorHandlingController {
 	}
 	
 
-	@RequestMapping(value = "/diskFormatController/getDiskFormatComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/diskFormatController/getDiskFormatComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<DiskFormatDto> getDiskFormatComboList() throws Exception {
 		logger.info("DiskFormatController -> getDiskFormatComboList");

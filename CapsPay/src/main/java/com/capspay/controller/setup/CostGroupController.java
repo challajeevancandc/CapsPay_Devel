@@ -33,7 +33,7 @@ public class CostGroupController extends ErrorHandlingController {
 	@Autowired
 	private CostGroupService costGroupService;
 
-	@RequestMapping(value = "/costGroupController/getCostGroupList", method = RequestMethod.GET)
+	@RequestMapping(value = "/costGroupController/getCostGroupList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<List<CostGroupDto>> getCostGroupList(@RequestParam Integer eorId,@RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
 		logger.info("CostGroupController -> getCostGroupList");
@@ -65,7 +65,7 @@ public class CostGroupController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/costGroupController/getCostGroupComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/costGroupController/getCostGroupComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<CostGroupComboDto> getCostGroupComboList(Integer eorId, String costGroup,
 			Integer costGroupId) throws Exception {

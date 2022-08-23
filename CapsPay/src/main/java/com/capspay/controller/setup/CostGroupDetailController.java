@@ -63,7 +63,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 	@Autowired
 	Environment environment;
 
-	@RequestMapping(value = "/costGroupDetailController/getCostGroupCostCodeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/costGroupDetailController/getCostGroupCostCodeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<CostGroupDetailDto> getCostGroupCostCodeList(Integer eorId, Integer costGroupId, String tk1Value, Integer categoryTypeId) {
 		logger.info("CostGroupDetailController -> getCostGroupCostCodeList");
@@ -78,7 +78,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 		return costGroupDetailDtoList;
 	}
 
-	@RequestMapping(value = "/costGroupDetailController/getCostGroupOverheadTypeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/costGroupDetailController/getCostGroupOverheadTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<CostGroupOverHeadDto> getCostGroupOverheadTypeList(Integer costGroupId, Integer eorId, Integer categoryTypeId) {
 		logger.info("CostGroupDetailController -> getCostGroupOverheadTypeList");

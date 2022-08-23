@@ -22,7 +22,7 @@ public class ReportGroupDetailProjectController extends ErrorHandlingController 
 	@Autowired
 	private ReportGroupDetailProjectService reportGroupDetailProjectService;
 	
-	@RequestMapping(value = "/reportGroupDetailProjectController/getReportGroupDetailProjectList", method = RequestMethod.GET)
+	@RequestMapping(value = "/reportGroupDetailProjectController/getReportGroupDetailProjectList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ReportGroupDetailProjectDto> getReportGroupDetailProjectList(Integer projectId) throws Exception {
 		logger.info("ReportGroupDetailProjectController -> getReportGroupDetailProjectList");

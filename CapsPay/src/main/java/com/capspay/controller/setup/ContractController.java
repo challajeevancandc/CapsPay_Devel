@@ -35,7 +35,7 @@ public class ContractController extends ErrorHandlingController {
 	@Autowired
 	private ContractService contractService;
 
-	@RequestMapping(value = "/contractController/getContractsList", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractController/getContractsList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ContractDto> getContractsList() throws Exception {
 		logger.info("ContractController -> getContractsList");
@@ -71,7 +71,7 @@ public class ContractController extends ErrorHandlingController {
 		return contractDto;
 	}
 
-	@RequestMapping(value = "/contractController/getContractComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractController/getContractComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ContractComboDto> getContractComboList() throws Exception {
 		logger.info("ContractController -> getContractComboList");
@@ -79,7 +79,7 @@ public class ContractController extends ErrorHandlingController {
 	}
 
 	
-	@RequestMapping(value = "/contractController/getContractListByContractType", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractController/getContractListByContractType", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ContractComboDto> getContractListByContractType(String contractType) throws Exception {
 		logger.info("ContractController -> getContractListByContractType");
@@ -87,7 +87,7 @@ public class ContractController extends ErrorHandlingController {
 		return this.contractService.getContractListByContractType(contractType);
 	}
 	
-	@RequestMapping(value = "/contractController/getContractComboListForClient", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractController/getContractComboListForClient", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ContractComboDto> getContractComboListForClient(Integer clientId, String contractType, Integer projectId) throws Exception {
 		logger.info("ContractController -> getContractComboListForClient");
@@ -102,7 +102,7 @@ public class ContractController extends ErrorHandlingController {
 		return contractComboDtoList;
 	}
 	
-	@RequestMapping(value = "/contractController/getContractComboListForHourcard", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractController/getContractComboListForHourcard", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ContractComboDto> getContractComboListForHourcard(Integer clientId, String contractType, Integer projectId) throws Exception {
 		logger.info("ContractController -> getContractComboListForHourcard");
@@ -117,7 +117,7 @@ public class ContractController extends ErrorHandlingController {
 		return contractComboDtoList;
 	}
 	
-	@RequestMapping(value = "/contractController/getContractTypeComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractController/getContractTypeComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ContractTypeComboDto> getContractTypeComboList(Integer clientId, Integer projectId) throws Exception {
 		logger.info("ContractController -> getContractTypeComboList");

@@ -33,7 +33,7 @@ public class NonSymmetryTaxController extends ErrorHandlingController {
 	@Autowired
 	NonSymmetryTaxService nonSymmetryTaxService;
 
-	@RequestMapping(value = "/nonSymmetryTaxController/getNonSymmetryTaxList", method = RequestMethod.GET)
+	@RequestMapping(value = "/nonSymmetryTaxController/getNonSymmetryTaxList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<NonSymmetryTaxDto> getNonSymmetryTaxList() throws Exception {
 		logger.info("NonSymmetryTaxController -> getNonSymmetryTaxList");
@@ -47,7 +47,7 @@ public class NonSymmetryTaxController extends ErrorHandlingController {
 		return nonSymmetryTaxDtoList;
 	}
 
-	@RequestMapping(value = "/nonSymmetryTaxController/getNonSymmetryTaxClientListForTax", method = RequestMethod.GET)
+	@RequestMapping(value = "/nonSymmetryTaxController/getNonSymmetryTaxClientListForTax", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Integer nonSymmetryTaxId) throws Exception {
 		logger.info("NonSymmetryTaxController -> getNonSymmetryTaxClientListForTax");
@@ -76,7 +76,7 @@ public class NonSymmetryTaxController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/nonSymmetryTaxController/getHeadTaxComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/nonSymmetryTaxController/getHeadTaxComboList", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
 	public List<HeadTaxComboDto> getHeadTaxComboList() throws Exception {
 		logger.info("NonSymmetryTaxController -> getHeadTaxComboList");

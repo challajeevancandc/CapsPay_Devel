@@ -40,7 +40,7 @@ public class ChangeOfDayController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/changeOfDayController/getChangeOfDayComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/changeOfDayController/getChangeOfDayComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ChangeOfDayComboDto> getChangeOfDayComboList() throws Exception {
 		logger.info("ChangeOfDayController -> getChangeOfDayComboList");
@@ -53,7 +53,7 @@ public class ChangeOfDayController extends ErrorHandlingController {
 	 * @param changeOfDayRuleId
 	 * @return
 	 */
-	@RequestMapping(value = "/changeOfDayController/getChangeOfDayEfectiveDateComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/changeOfDayController/getChangeOfDayEfectiveDateComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<RulesEffectiveDateComboDto> getChangeOfDayEfectiveDateComboList(final Integer changeOfDayRuleId) throws Exception {
 		logger.info("ChangeOfDayController -> getChangeOfDayEfectiveDateComboList");
@@ -61,7 +61,7 @@ public class ChangeOfDayController extends ErrorHandlingController {
 		return changeOfDayRuleDto;
 	}
 	
-	@RequestMapping(value = "/changeOfDayController/getChangeOfDayList", method = RequestMethod.GET)
+	@RequestMapping(value = "/changeOfDayController/getChangeOfDayList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ChangeOfDayDto> getChangeOfDayList() throws Exception {
 		logger.info("ChangeOfDayController -> getChangeOfDayList");
@@ -69,7 +69,7 @@ public class ChangeOfDayController extends ErrorHandlingController {
 		return changeOfDayDtoList;
 	}
 	
-	@RequestMapping(value = "/changeOfDayController/getChangeOfDayRulesDetailsList", method = RequestMethod.GET)
+	@RequestMapping(value = "/changeOfDayController/getChangeOfDayRulesDetailsList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetailsList(final Integer changeOfDayRuleId, String effectiveDate) throws Exception {
 		logger.info("ChangeOfDayController -> getChangeOfDayRulesDetailsList");

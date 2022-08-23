@@ -68,7 +68,7 @@ public class WcGroupController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/wcGroupController/getWcGroupComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/wcGroupController/getWcGroupComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<WcGroupComboDto> getWcGroupComboList(String filterParam) throws Exception {
 		logger.info("WcGroupController -> getWcGroupComboList");

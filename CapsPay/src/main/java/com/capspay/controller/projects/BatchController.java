@@ -29,7 +29,7 @@ public class BatchController extends ErrorHandlingController {
 	@Autowired
 	private BatchService batchService;
 	
-	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, String batchStatus, String batchType, final Integer isClientUser, Integer userId) throws Exception {
 		logger.info("BatchController -> getBatchHeaderComboList");
@@ -45,7 +45,7 @@ public class BatchController extends ErrorHandlingController {
 		return batchHeaderComboDtoList;
 	}
 	
-	@RequestMapping(value = "/batchController/getBatchHeaderComboByBatchNumber", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchController/getBatchHeaderComboByBatchNumber", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Long batchId, final Integer eorId, final Integer clientId) throws Exception {
 		logger.info("BatchController -> getBatchHeaderComboByBatchNumber");
@@ -59,7 +59,7 @@ public class BatchController extends ErrorHandlingController {
 		return batchHeaderComboDtoList;
 	}
 	
-	@RequestMapping(value = "/batchController/getCurrentBatchDetailByBatchId", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchController/getCurrentBatchDetailByBatchId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchHeaderComboDto> getCurrentBatchDetailByBatchId(final Integer batchId) throws Exception {
 		logger.info("batchController -> getCurrentBatchDetailByBatchId");
@@ -73,7 +73,7 @@ public class BatchController extends ErrorHandlingController {
 		return currentBatchDetailByBatchId;
 	}
 
-	@RequestMapping(value = "/batchController/getBatchList", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchController/getBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchDto> getBatchList(Integer clientId, Integer projectId, String batchStatus, Integer clientUser) throws Exception {
 		logger.info("BatchController -> getBatchList");
@@ -88,7 +88,7 @@ public class BatchController extends ErrorHandlingController {
 		return batchDtoList;
 	}
 	
-	@RequestMapping(value = "/batchController/getBatchDefaultList", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchController/getBatchDefaultList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchDefaultDto> getBatchDefaultList(Long batchId) throws Exception {
 		logger.info("BatchController -> getBatchDefaultList");
@@ -121,7 +121,7 @@ public class BatchController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/batchController/getBatchComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchController/getBatchComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchComboDto> getBatchComboList(Long batchId, Boolean isOpenDiffProject) throws Exception {
 		logger.info("BatchController -> getBatchComboList");
@@ -135,7 +135,7 @@ public class BatchController extends ErrorHandlingController {
 		return batchComboDtoList;
 	}
 	
-	@RequestMapping(value = "/batchController/getPayrollSourceComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchController/getPayrollSourceComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<PayrollSourceDto> getPayrollSourceComboList() throws Exception {
 		logger.info("BatchController -> getPayrollSourceComboList");
@@ -149,7 +149,7 @@ public class BatchController extends ErrorHandlingController {
 		return payrollSourceDtoList;
 	}
 	
-	@RequestMapping(value = "/batchController/getWorkListBatchComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchController/getWorkListBatchComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchHeaderComboDto> getWorkListBatchComboList(final Integer projectId) throws Exception {
 		logger.info("BatchController -> getWorkListBatchComboList");
@@ -162,7 +162,7 @@ public class BatchController extends ErrorHandlingController {
 		return batchHeaderComboDtoList;
 	}
 	
-	@RequestMapping(value = "/batchController/getBatchesLastUpdatedByComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchController/getBatchesLastUpdatedByComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchLastUpdatedByDto> getBatchesLastUpdatedByComboList(String updatedBy) throws Exception {
 		logger.info("BatchController -> getBatchesLastUpdatedByComboList");

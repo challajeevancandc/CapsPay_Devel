@@ -29,7 +29,7 @@ public class WorkZoneController extends ErrorHandlingController {
 	@Autowired
 	private WorkZoneService workZoneService;
 
-	@RequestMapping(value = "/workZoneController/getWorkZoneList", method = RequestMethod.GET)
+	@RequestMapping(value = "/workZoneController/getWorkZoneList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<WorkZoneDto> getWorkZoneList( String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkZoneController -> getWorkZoneList");
@@ -58,7 +58,7 @@ public class WorkZoneController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/workZoneController/getWorkZoneComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/workZoneController/getWorkZoneComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<WorkZoneDto> getWorkZoneComboList(String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkZoneController -> getWorkZoneComboList");
@@ -72,7 +72,7 @@ public class WorkZoneController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/workZoneController/getWorkZoneComboListByUnionId", method = RequestMethod.GET)
+	@RequestMapping(value = "/workZoneController/getWorkZoneComboListByUnionId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<WorkZoneDto> getWorkZoneComboListByUnionId(String contractType, String unionId) throws Exception {
 		logger.info("WorkZoneController -> getWorkZoneComboListByUnionId");

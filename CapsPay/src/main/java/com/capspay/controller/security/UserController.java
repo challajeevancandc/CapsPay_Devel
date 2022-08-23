@@ -43,7 +43,7 @@ public class UserController extends ErrorHandlingController {
 	 * To get User List
 	 * @throws Exception
 	 */
-	@RequestMapping(value = "/userController/getUserList", method = RequestMethod.GET)
+	@RequestMapping(value = "/userController/getUserList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public ResponseList<List<UserDto>> getUserList(Integer isShowClientUser, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filter) throws Exception {
 		logger.info("UserController -> getUserList");
@@ -66,7 +66,7 @@ public class UserController extends ErrorHandlingController {
 	 * To get Role List for Users
 	 * @throws Exception
 	 */
-	@RequestMapping(value = "/userController/getUserRoleList", method = RequestMethod.GET)
+	@RequestMapping(value = "/userController/getUserRoleList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<RoleMappingDto> getUserRoleList(final Integer securityUserId) throws Exception {
 		logger.info("UserController -> getUserRoleList");

@@ -31,7 +31,7 @@ public class HolidayDefinitionController extends ErrorHandlingController {
 	@Autowired
 	private HolidayDefinitionService holidayDefinitionService;
 
-	@RequestMapping(value = "/holidayDefinitionController/getAllHolidayList", method = RequestMethod.GET)
+	@RequestMapping(value = "/holidayDefinitionController/getAllHolidayList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<HolidayDefinitionDto> getAllHolidayList() throws Exception {
 		logger.info("HolidayDefinitionController -> getAllHolidayList");
@@ -40,7 +40,7 @@ public class HolidayDefinitionController extends ErrorHandlingController {
 		return holidayDefinitionDtos;
 	}
 
-	@RequestMapping(value = "/holidayDefinitionController/saveOrUpdateHolidayDefinition", method = RequestMethod.POST)
+	@RequestMapping(value = "/holidayDefinitionController/saveOrUpdateHolidayDefinition", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	HolidayDefinitionDto saveOrUpdateHolidayDefinition(@RequestBody HolidayDefinitionDto holidayDefinitionDto) throws Exception {
 		logger.info("HolidayDefinitionController -> saveOrUpdateHolidayDefinition");
@@ -53,7 +53,7 @@ public class HolidayDefinitionController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/holidayDefinitionController/getHolidayDefinitionComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/holidayDefinitionController/getHolidayDefinitionComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(String filterParam) throws Exception {
 		logger.info("HolidayDefinitionController -> getHolidayDefinitionComboList");

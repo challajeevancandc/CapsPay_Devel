@@ -30,7 +30,7 @@ public class DeductionLimitController extends ErrorHandlingController {
 	@Autowired
 	private DeductionLimitService deductionLimitService;
 
-	@RequestMapping(value = "/deductionLimitController/getDeductionLimitList", method = RequestMethod.GET)
+	@RequestMapping(value = "/deductionLimitController/getDeductionLimitList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<DeductionLimitDto> getDeductionLimitList() throws Exception {
 		logger.info("DeductionLimitController -> getDeductionLimitList");

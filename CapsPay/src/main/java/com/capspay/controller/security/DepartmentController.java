@@ -26,7 +26,7 @@ public class DepartmentController extends ErrorHandlingController {
 	@Autowired
 	private DepartmentService departmentService;
 	
-	@RequestMapping(value = "/departmentController/getDepartmentList", method = RequestMethod.GET)
+	@RequestMapping(value = "/departmentController/getDepartmentList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<DepartmentDto> getDepartmentList() throws Exception {
 		logger.info("DepartmentController -> getDepartmentList");
@@ -41,21 +41,21 @@ public class DepartmentController extends ErrorHandlingController {
 		return this.departmentService.saveOrUpdateDepartment(departmentDto);
 	}
 	
-	@RequestMapping(value = "/departmentController/getUserNameList", method = RequestMethod.GET)
+	@RequestMapping(value = "/departmentController/getUserNameList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<UserNameComboDto> getUserNameList() throws Exception {
 		logger.info("DepartmentController -> getUserNameList");
 		return departmentService.getUserNameList();
 	}
 	
-	@RequestMapping(value = "/departmentController/getSupervisorList", method = RequestMethod.GET)
+	@RequestMapping(value = "/departmentController/getSupervisorList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<SupervisorComboDto> getSupervisorList(Integer securityUserId) throws Exception {
 		logger.info("DepartmentController -> getSupervisorList");
 		return departmentService.getSupervisorList(securityUserId);
 	}
 	
-	@RequestMapping(value = "/departmentController/getTitleList", method = RequestMethod.GET)
+	@RequestMapping(value = "/departmentController/getTitleList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<TitleComboDto> getTitleList() throws Exception {
 		logger.info("DepartmentController -> getTitleList");

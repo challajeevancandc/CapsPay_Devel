@@ -35,7 +35,7 @@ public class RoleController extends ErrorHandlingController {
 	 * @return List of RoleDto
 	 * @throws Exception
 	 */
-	@RequestMapping(value = "/roleController/getRolesList", method = RequestMethod.GET)
+	@RequestMapping(value = "/roleController/getRolesList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<RoleDto> getRolesList() throws Exception {
 		logger.info("RoleController -> getRolesList");
@@ -48,7 +48,7 @@ public class RoleController extends ErrorHandlingController {
 	 * @return List of SecurableDto
 	 * @throws Exception
 	 */
-	@RequestMapping(value = "/roleController/getSecurableList", method = RequestMethod.GET)
+	@RequestMapping(value = "/roleController/getSecurableList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<SecurableDto> getSecurableList(Integer securityRoleId) throws Exception {
 		logger.info("RoleController -> getSecurableList");

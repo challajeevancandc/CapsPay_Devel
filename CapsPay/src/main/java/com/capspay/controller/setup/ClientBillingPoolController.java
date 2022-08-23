@@ -31,7 +31,7 @@ public class ClientBillingPoolController extends ErrorHandlingController {
 	@Autowired
 	private ClientBillingPoolService clientBillingPoolService;
 
-	@RequestMapping(value = "/clientBillingPoolController/getClientBillingPoolList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientBillingPoolController/getClientBillingPoolList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientBillingPoolDto> getClientBillingPoolList(Integer eorId) throws Exception {
 		logger.info("ClientBillingPoolController -> getClientBillingPoolList");
@@ -59,21 +59,21 @@ public class ClientBillingPoolController extends ErrorHandlingController {
 		return clientBillingPoolDto;
 	}
 
-	@RequestMapping(value = "/clientBillingPoolController/getSubscribedClientList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientBillingPoolController/getSubscribedClientList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientComboDto> getSubscribedClientList(Integer clientBillingPoolId, Integer eorId) throws Exception {
 		logger.info("ClientBillingPoolController -> getSubscribedAndUnsubscribedClientList");
 		return clientBillingPoolService.getSubscribedClientList(clientBillingPoolId, eorId);
 	}
 	
-	@RequestMapping(value = "/clientBillingPoolController/getUnSubscribedClientList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientBillingPoolController/getUnSubscribedClientList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientComboDto> getUnSubscribedClientList(Integer clientBillingPoolId, Integer eorId) throws Exception {
 		logger.info("ClientBillingPoolController -> getSubscribedAndUnsubscribedClientList");
 		return clientBillingPoolService.getUnSubscribedClientList(clientBillingPoolId, eorId);
 	}
 
-	@RequestMapping(value = "/clientBillingPoolController/getClientBillingPoolComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientBillingPoolController/getClientBillingPoolComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Integer eorId) throws Exception {
 		logger.info("ClientBillingPoolController -> getClientBillingPoolComboList");

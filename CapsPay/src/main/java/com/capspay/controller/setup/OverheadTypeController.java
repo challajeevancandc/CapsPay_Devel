@@ -31,7 +31,7 @@ public class OverheadTypeController extends ErrorHandlingController {
 	@Autowired
 	private OverheadTypeService overheadTypeService;
 
-	@RequestMapping(value = "/overheadTypeController/getOverheadTypeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/overheadTypeController/getOverheadTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<OverheadTypeDto> getOverheadTypeList(Integer eorId) throws Exception {
 		logger.info("OverheadTypeController -> getOverheadTypeList");
@@ -57,7 +57,7 @@ public class OverheadTypeController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/overheadTypeController/getOverheadTypeComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/overheadTypeController/getOverheadTypeComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<OverheadTypeComboDto> getOverheadTypeComboList(Integer eorId) throws Exception {
 		logger.info("OverheadTypeController -> getOverheadTypeComboList");

@@ -41,7 +41,7 @@ public class OtLongDayRuleController extends ErrorHandlingController {
 	 * @throws Exception 
 	 */
 
-	@RequestMapping(value = "/otLongDayRuleController/getOtLongDayRuleComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/otLongDayRuleController/getOtLongDayRuleComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<OtLongDayRuleComboDto> getOTLongDayRuleComboList() throws Exception {
 		logger.info("OTLongDayRuleController -> getOTLongDayRuleComboList");
@@ -49,14 +49,14 @@ public class OtLongDayRuleController extends ErrorHandlingController {
 		return otLongDayRuleComboDtos;
 	}
 	
-	@RequestMapping(value = "/otLongDayRuleController/getOTLongDayRuleList", method = RequestMethod.GET)
+	@RequestMapping(value = "/otLongDayRuleController/getOTLongDayRuleList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<OtLongDayRuleDto> getOTLongDayRuleList() throws Exception {
 		logger.info("OTLongDayRuleController -> getOTLongDayRuleList");
 		return this.otLongDayRuleService.getOTLongDayRuleList();
 	}
 	
-	@RequestMapping(value = "/otLongDayRuleController/getOTLongDayRuleDetailList", method = RequestMethod.GET)
+	@RequestMapping(value = "/otLongDayRuleController/getOTLongDayRuleDetailList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<OtLongDayRuleDetailDto> getOTLongDayRuleDetailList(String effectiveDate, Integer otLongDayRuleId) throws Exception {
 		logger.info("OTLongDayRuleController -> getOTLongDayRuleDetailList");
@@ -65,7 +65,7 @@ public class OtLongDayRuleController extends ErrorHandlingController {
 		
 	}
 	
-	@RequestMapping(value = "/otLongDayRuleController/getOtLongDayRuleEfectiveDateList", method = RequestMethod.GET)
+	@RequestMapping(value = "/otLongDayRuleController/getOtLongDayRuleEfectiveDateList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<RulesEffectiveDateComboDto> getOtLongDayRuleEfectiveDateList(Integer otLongDayRuleId) throws Exception {
 		logger.info("OTLongDayRuleController -> getOtLongDayRuleEfectiveDateList");

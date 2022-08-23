@@ -35,7 +35,7 @@ public class FringeTypeController extends ErrorHandlingController {
 	 * @return
 	 * @throws Exception 
 	 */
-	@RequestMapping(value = "/fringeTypeController/getFringeTypeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/fringeTypeController/getFringeTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<FringeTypeDto> getFringeTypeList() throws Exception {
 		logger.info("FringeTypeController -> getFringeTypeList");
@@ -65,7 +65,7 @@ public class FringeTypeController extends ErrorHandlingController {
 	 * @throws Exception 
 	 */
 
-	@RequestMapping(value = "/fringeTypeController/getFringeTypeComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/fringeTypeController/getFringeTypeComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<FringeTypeComboDto> getFringeTypeComboList() throws Exception {
 		logger.info("FringeTypeController -> getFringeTypeComboList");

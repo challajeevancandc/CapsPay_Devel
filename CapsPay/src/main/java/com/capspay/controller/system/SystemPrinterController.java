@@ -30,7 +30,7 @@ public class SystemPrinterController extends ErrorHandlingController {
 	@Autowired
 	private SystemPrinterService systemPrinterService;
 
-	@RequestMapping(value = "/systemPrinterController/getSystemPrinterList", method = RequestMethod.GET)
+	@RequestMapping(value = "/systemPrinterController/getSystemPrinterList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<SystemPrinterDto> getAllSystemPrintersList() throws Exception {
 		logger.info("SystemPrinterController -> getAllSystemPrintersList");
@@ -57,7 +57,7 @@ public class SystemPrinterController extends ErrorHandlingController {
 
 	}
 
-	@RequestMapping(value = "/systemPrinterController/getCheckPrinterList", method = RequestMethod.GET)
+	@RequestMapping(value = "/systemPrinterController/getCheckPrinterList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<SystemPrinterDto> getCheckPrinterList(int officeId, String printerType) throws Exception {
 		logger.info("SystemPrinterController -> getCheckPrinterList");

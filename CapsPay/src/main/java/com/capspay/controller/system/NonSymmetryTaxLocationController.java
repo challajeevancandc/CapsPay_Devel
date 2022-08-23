@@ -30,7 +30,7 @@ public class NonSymmetryTaxLocationController extends ErrorHandlingController {
 	@Autowired
 	NonSymmetryTaxLocationService nonSymmetryTaxLocationService;
 
-	@RequestMapping(value = "/nonSymmetryTaxLocationController/getNonSymmetryTaxLocationList", method = RequestMethod.GET)
+	@RequestMapping(value = "/nonSymmetryTaxLocationController/getNonSymmetryTaxLocationList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<NonSymmetryTaxLocationDto> getNonSymmetryTaxLocationList() throws Exception {
 		List<NonSymmetryTaxLocationDto> nonSymmetryTaxLocationDtoList = new ArrayList<NonSymmetryTaxLocationDto>();

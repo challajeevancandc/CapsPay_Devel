@@ -34,7 +34,7 @@ public class FeeTypeController extends ErrorHandlingController {
 	@Autowired
 	private FeeTypeService feeTypeService;
 
-	@RequestMapping(value = "/feeTypeController/getFeeTypeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/feeTypeController/getFeeTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<List<FeeTypeDto>> getFeeTypeList(@RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
 		try {
@@ -66,7 +66,7 @@ public class FeeTypeController extends ErrorHandlingController {
 		return feeTypeDto;
 	}
 
-	@RequestMapping(value = "/feeTypeController/getFeeTypeComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/feeTypeController/getFeeTypeComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Integer feeTypeId, Integer isGlBreakdown, Integer isBatchFee) throws Exception {
 		logger.info("FeeTypeController -> getFeeTypeComboList");
@@ -81,7 +81,7 @@ public class FeeTypeController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/feeTypeController/getFeeWcCompList", method = RequestMethod.GET)
+	@RequestMapping(value = "/feeTypeController/getFeeWcCompList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<FeeWorkersCompensationDto> getFeeWcCompList(final Integer feeTypeId) throws Exception {
 		logger.info("FeeTypeController -> getFeeWcCompList");

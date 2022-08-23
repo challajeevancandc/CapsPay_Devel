@@ -30,7 +30,7 @@ public class SignatoryMaintenanceController extends ErrorHandlingController {
 	@Autowired
 	private SignatoryMaintenanceService signatoryMaintenanceService;
 
-	@RequestMapping(value = "/signatoryMaintenanceController/getSignatoryMaintenanceList", method = RequestMethod.GET)
+	@RequestMapping(value = "/signatoryMaintenanceController/getSignatoryMaintenanceList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Integer eorId) throws Exception {
 		logger.info("SignatoryMaintenanceController -> getSignatoryMaintenanceList");

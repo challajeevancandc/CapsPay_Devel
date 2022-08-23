@@ -25,7 +25,7 @@ public class ExpenseController extends ErrorHandlingController  {
 	@Autowired
 	ExpenseService expenseService;
 
-	@RequestMapping(value = "/expenseController/getTimecardExpenseList", method = RequestMethod.GET)
+	@RequestMapping(value = "/expenseController/getTimecardExpenseList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ExpenseDto> getTimecardExpenseList( Long timecardHeaderId, Integer isOtherExpenseOnly) throws Exception {
 		logger.info("ExpenseController -> getTimecardExpenseList");
@@ -38,7 +38,7 @@ public class ExpenseController extends ErrorHandlingController  {
 		}
 	}
 	
-	@RequestMapping(value = "/expenseController/getContractExpenseScaleRate", method = RequestMethod.GET)
+	@RequestMapping(value = "/expenseController/getContractExpenseScaleRate", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	BigDecimal getContractExpenseScaleRate( Integer contractId, Integer expenseDefinitionId) throws Exception {
 		logger.info("ExpenseController -> getContractExpenseScaleRate");
@@ -49,7 +49,7 @@ public class ExpenseController extends ErrorHandlingController  {
 		}
 	}
 	
-	@RequestMapping(value = "/expenseController/saveOrUpdateExpense", method = RequestMethod.POST)
+	@RequestMapping(value = "/expenseController/saveOrUpdateExpense", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	ExpenseDto saveOrUpdateExpense(@RequestBody ExpenseDto expenseDto) throws Exception {
 		logger.info("ExpenseController -> saveOrUpdateExpense");
@@ -69,7 +69,7 @@ public class ExpenseController extends ErrorHandlingController  {
 		}
 	}
 	
-	@RequestMapping(value = "/expenseController/getTotalGross", method = RequestMethod.GET)
+	@RequestMapping(value = "/expenseController/getTotalGross", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	BigDecimal getTotalGross(Long timecardHeaderId) throws Exception {
 		logger.info("ExpenseController -> getTotalGross");

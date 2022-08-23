@@ -35,7 +35,7 @@ public class ClientSickTimeAccrualRulesController  extends ErrorHandlingControll
 	 * @throws Exception 
 	 */
 
-	@RequestMapping(value = "/clientSickTimeAccrualRulesController/getClientSickTimeAccrualRulesList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientSickTimeAccrualRulesController/getClientSickTimeAccrualRulesList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientSickTimeAccrualRulesDto> getClientSickTimeAccrualRulesList(Integer clientId) throws Exception {
 		logger.info("ClientSickTimeAccrualRulesController -> getClientSickTimeAccrualRulesList");

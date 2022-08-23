@@ -38,14 +38,14 @@ public class SOHRulesController extends ErrorHandlingController {
 	 * @return
 	 * @throws Exception 
 	 */
-	@RequestMapping(value = "/sohRulesController/getSOHRuleList", method = RequestMethod.GET)
+	@RequestMapping(value = "/sohRulesController/getSOHRuleList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<SOHRulesDto> getSOHRuleList() throws Exception {
 		logger.info("SOHRulesController -> getSOHRuleList");
 		return this.sohRulesService.getSOHRuleList();
 	}
 	
-	@RequestMapping(value = "/sohRulesController/getSOHRuleEfectiveDateComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/sohRulesController/getSOHRuleEfectiveDateComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<RulesEffectiveDateComboDto> getSOHRuleEfectiveDateComboList(final Integer sohRuleId) throws Exception {
 		logger.info("SOHRulesController -> getSOHRuleEfectiveDateComboList");
@@ -57,7 +57,7 @@ public class SOHRulesController extends ErrorHandlingController {
 	 * Get SOH rules Header
 	 * 
 	 */	
-	@RequestMapping(value = "/sohRulesController/getSOHRuleHeaderList", method = RequestMethod.GET)
+	@RequestMapping(value = "/sohRulesController/getSOHRuleHeaderList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<SOHRulesHeaderDto> getSOHRuleHeaderList(final Integer sohRuleId, String effectiveDate) throws Exception {
 		logger.info("SOHRulesController -> getSOHRuleHeaderList");
@@ -101,7 +101,7 @@ public class SOHRulesController extends ErrorHandlingController {
 		return sohRulesDto;
 	}
 
-	@RequestMapping(value = "/sohRulesController/getSOHRulesComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/sohRulesController/getSOHRulesComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<SOHRulesDto> getSOHRulesComboList() throws Exception {
 		logger.info("SOHRulesController -> getSOHRulesComboList");

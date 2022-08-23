@@ -36,7 +36,7 @@ public class ChangeOfDayAssignmentController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/changeOfDayAssignmentController/getChangeOfDayAssignmentList", method = RequestMethod.GET)
+	@RequestMapping(value = "/changeOfDayAssignmentController/getChangeOfDayAssignmentList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ChangeOfDayAssignmentDto> getChangeOfDayAssignmentList(Integer contractId) throws Exception {
 		logger.info("ChangeOfDayAssignmentController -> getChangeOfDayAssignmentList");
