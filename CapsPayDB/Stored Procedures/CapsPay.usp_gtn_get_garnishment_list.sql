@@ -138,9 +138,37 @@ AS
                             ELSE
                               COALESCE(emp_garn.identifier, '')
                           END AS garnIdentifier,
-                          COALESCE(emp_garn.pay_period_amt, 0) AS payPeriodAmount,
-                          COALESCE(emp_garn.amt_due, 0) AS amountDue,
-                          COALESCE(emp_garn.pay_period_exempt_amt, 0) AS payPeriodExemptAmount,
+						  CASE WHEN  emp_garn.Pay_Cycle='W'
+							THEN COALESCE(emp_garn.Pay_Period_Weekly_Amount, 0)
+							WHEN  emp_garn.Pay_Cycle='BW'
+						  THEN COALESCE(emp_garn.Pay_Period_Bi_Weekly_Amount, 0)
+						  WHEN  emp_garn.Pay_Cycle='SM'
+						  THEN COALESCE(emp_garn.Pay_Period_Semi_Monthly_Amount, 0)
+						  WHEN  emp_garn.Pay_Cycle='M'
+						  THEN COALESCE(emp_garn.Pay_Period_Monthly_Amount, 0)
+						  WHEN  emp_garn.Pay_Cycle='A'
+						  THEN COALESCE(emp_garn.Pay_Period_Annual_Amount, 0)
+						  ELSE
+                          COALESCE(emp_garn.Pay_Period_Amt, 0)
+						  END AS payPeriodAmount,
+                          
+                          --COALESCE(emp_garn.pay_period_amt, 0) AS payPeriodAmount,
+						  COALESCE(emp_garn.amt_due, 0) AS amountDue,
+						    CASE WHEN  emp_garn.Pay_Cycle='W'
+							THEN COALESCE(emp_garn.Pay_Period_Weekly_Exempt_Amount, 0)
+							WHEN  emp_garn.Pay_Cycle='BW'
+						  THEN COALESCE(emp_garn.Pay_Period_Bi_Weekly_Exempt_Amount, 0)
+						  WHEN  emp_garn.Pay_Cycle='SM'
+						  THEN COALESCE(emp_garn.Pay_Period_Semi_Monthly_Exempt_Amount, 0)
+						  WHEN  emp_garn.Pay_Cycle='M'
+						  THEN COALESCE(emp_garn.Pay_Period_Monthly_Exempt_Amount, 0)
+						  WHEN  emp_garn.Pay_Cycle='A'
+						  THEN COALESCE(emp_garn.Pay_Period_Annual_Exempt_Amount, 0)
+						  ELSE
+                          COALESCE(emp_garn.Pay_Period_Exempt_Amt, 0)
+						  END AS payPeriodExemptAmount,
+                          
+                          --COALESCE(emp_garn.pay_period_exempt_amt, 0) AS payPeriodExemptAmount,
                           COALESCE(emp_garn.pay_cycle, '') AS payCycle,
                           emp_garn.received_668d AS received668D,
                           COALESCE(emp_garn.final_amt, 0) AS finalAmount,
@@ -154,7 +182,20 @@ AS
                           COALESCE(emp_garn.is_exclude_401k, 0) AS isExclude401K,
                           COALESCE(emp_garn.max_period_pct, 0) AS maxPeriodPct,
                           COALESCE(emp_garn.max_order_pct, 0) AS maxOrderPct,
-                          COALESCE(emp_garn.min_wage_multiplier, 0) AS minWageMultiplier,
+						  CASE WHEN  emp_garn.Pay_Cycle='W'
+							THEN COALESCE(emp_garn.Minimum_Wage_Multiplier_Weekly, 0)
+						  WHEN  emp_garn.Pay_Cycle='BW'
+						  THEN COALESCE(emp_garn.Minimum_Wage_Multiplier_Bi_Weekly, 0)
+						  WHEN  emp_garn.Pay_Cycle='SM'
+						  THEN COALESCE(emp_garn.Minimum_Wage_Multiplier_Semi_Monthly, 0)
+						  WHEN  emp_garn.Pay_Cycle='M'
+						  THEN COALESCE(emp_garn.Minimum_Wage_Multiplier_Monthly, 0)
+						  WHEN  emp_garn.Pay_Cycle='A'
+						  THEN COALESCE(emp_garn.Minimum_Wage_Multiplier_Annual, 0)
+						  ELSE
+                          COALESCE(emp_garn.Minimum_Wage_Multiplier_Weekly, 0)
+						  END AS minWageMultiplier,
+                          --COALESCE(emp_garn.min_wage_multiplier, 0) AS minWageMultiplier,
                           COALESCE(emp_garn.credit_amt, 0) AS creditAmount,
                           COALESCE(credit_garn_type.garnishment_type, '') AS creditGarnishmentType,
                           CASE
@@ -312,9 +353,35 @@ AS
                             ELSE
                               COALESCE(emp_garn.identifier, '')
                           END AS garnIdentifier,
-                          COALESCE(emp_garn.pay_period_amt, 0) AS payPeriodAmount,
+						    CASE WHEN  emp_garn.Pay_Cycle='W'
+							THEN COALESCE(emp_garn.Pay_Period_Weekly_Amount, 0)
+							WHEN  emp_garn.Pay_Cycle='BW'
+						  THEN COALESCE(emp_garn.Pay_Period_Bi_Weekly_Amount, 0)
+						  WHEN  emp_garn.Pay_Cycle='SM'
+						  THEN COALESCE(emp_garn.Pay_Period_Semi_Monthly_Amount, 0)
+						  WHEN  emp_garn.Pay_Cycle='M'
+						  THEN COALESCE(emp_garn.Pay_Period_Monthly_Amount, 0)
+						  WHEN  emp_garn.Pay_Cycle='A'
+						  THEN COALESCE(emp_garn.Pay_Period_Annual_Amount, 0)
+						  ELSE
+                          COALESCE(emp_garn.Pay_Period_Amt, 0)
+						  END AS payPeriodAmount,
+                          --COALESCE(emp_garn.pay_period_amt, 0) AS payPeriodAmount,
                           COALESCE(emp_garn.amt_due, 0) AS amountDue,
-                          COALESCE(emp_garn.pay_period_exempt_amt, 0) AS payPeriodExemptAmount,
+						    CASE WHEN  emp_garn.Pay_Cycle='W'
+							THEN COALESCE(emp_garn.Pay_Period_Weekly_Exempt_Amount, 0)
+							WHEN  emp_garn.Pay_Cycle='BW'
+						  THEN COALESCE(emp_garn.Pay_Period_Bi_Weekly_Exempt_Amount, 0)
+						  WHEN  emp_garn.Pay_Cycle='SM'
+						  THEN COALESCE(emp_garn.Pay_Period_Semi_Monthly_Exempt_Amount, 0)
+						  WHEN  emp_garn.Pay_Cycle='M'
+						  THEN COALESCE(emp_garn.Pay_Period_Monthly_Exempt_Amount, 0)
+						  WHEN  emp_garn.Pay_Cycle='A'
+						  THEN COALESCE(emp_garn.Pay_Period_Annual_Exempt_Amount, 0)
+						  ELSE
+                          COALESCE(emp_garn.Pay_Period_Exempt_Amt, 0)
+						  END AS payPeriodExemptAmount,
+                          --COALESCE(emp_garn.pay_period_exempt_amt, 0) AS payPeriodExemptAmount,
                           COALESCE(emp_garn.pay_cycle, '') AS payCycle,
                           emp_garn.received_668d AS received668D,
                           COALESCE(emp_garn.final_amt, 0) AS finalAmount,
@@ -328,7 +395,20 @@ AS
                           COALESCE(emp_garn.is_exclude_401k, 0) AS isExclude401K,
                           COALESCE(emp_garn.max_period_pct, 0) AS maxPeriodPct,
                           COALESCE(emp_garn.max_order_pct, 0) AS maxOrderPct,
-                          COALESCE(emp_garn.min_wage_multiplier, 0) AS minWageMultiplier,
+						   CASE WHEN  emp_garn.Pay_Cycle='W'
+							THEN COALESCE(emp_garn.Minimum_Wage_Multiplier_Weekly, 0)
+						  WHEN  emp_garn.Pay_Cycle='BW'
+						  THEN COALESCE(emp_garn.Minimum_Wage_Multiplier_Bi_Weekly, 0)
+						  WHEN  emp_garn.Pay_Cycle='SM'
+						  THEN COALESCE(emp_garn.Minimum_Wage_Multiplier_Semi_Monthly, 0)
+						  WHEN  emp_garn.Pay_Cycle='M'
+						  THEN COALESCE(emp_garn.Minimum_Wage_Multiplier_Monthly, 0)
+						  WHEN  emp_garn.Pay_Cycle='A'
+						  THEN COALESCE(emp_garn.Minimum_Wage_Multiplier_Annual, 0)
+						  ELSE
+                          COALESCE(emp_garn.Minimum_Wage_Multiplier_Weekly, 0)
+						  END AS minWageMultiplier,
+                          --COALESCE(emp_garn.min_wage_multiplier, 0) AS minWageMultiplier,
                           COALESCE(emp_garn.credit_amt, 0) AS creditAmount,
                           COALESCE(credit_garn_type.garnishment_type, '') AS creditGarnishmentType,
                           CASE
