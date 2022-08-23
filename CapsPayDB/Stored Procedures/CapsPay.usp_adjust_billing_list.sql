@@ -57,7 +57,7 @@ AS
                 usr.[user_id] AS userId,
                 ps.first_name AS firstName,
                 ps.last_name AS lastName,
-                ps.ssn AS ssn,
+                CONCAT('xxx-xx-',RIGHT(ps.ssn,4)) AS ssn,
                 COALESCE(sched_occ.[description], '') AS scheduleOccupation,
                 COALESCE(tax_type.[description], '') AS taxTypeDescription,
                 tax_type.tax_type AS taxType,
