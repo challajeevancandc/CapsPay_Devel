@@ -26,7 +26,7 @@ public class DeductionController extends ErrorHandlingController  {
 	@Autowired
 	DeductionService deductionService;
 
-	@RequestMapping(value = "/deductionController/getTimecardDeductionList", method = RequestMethod.GET)
+	@RequestMapping(value = "/deductionController/getTimecardDeductionList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<TimecardDeductionDto> getTimecardDeductionList( Long timecardHeaderId) throws Exception {
 		logger.info("DeductionController -> getTimecardDeductionList");
@@ -39,7 +39,7 @@ public class DeductionController extends ErrorHandlingController  {
 		}
 	}
 	
-	@RequestMapping(value = "/deductionController/getTimecardDeductionTypeComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/deductionController/getTimecardDeductionTypeComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<DeductionTypeComboDto> getTimecardDeductionTypeComboList(String deductionTypeSearch, Integer isBillableDeduction) throws Exception {
 		logger.info("DeductionController -> getTimecardDeductionTypeComboList");

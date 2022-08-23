@@ -40,7 +40,7 @@ public class MpRuleController extends ErrorHandlingController {
 	 * @throws Exception 
 	 */
 
-	@RequestMapping(value = "/mpRulesController/getMPRulesComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/mpRulesController/getMPRulesComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<MPRulesComboDto> getMPRulesComboList() throws Exception {
 		logger.info("MpRulesController -> getMPRulesComboList");
@@ -54,7 +54,7 @@ public class MpRuleController extends ErrorHandlingController {
 	 * @return
 	 * @throws Exception 
 	 */
-	@RequestMapping(value = "/mpRulesController/getMPRulesList", method = RequestMethod.GET)
+	@RequestMapping(value = "/mpRulesController/getMPRulesList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<MpRuleDto> getMPRulesList() throws Exception {
 		logger.info("MpRulesController -> getMPRulesList");
@@ -62,7 +62,7 @@ public class MpRuleController extends ErrorHandlingController {
 		return mpRulesDtos;
 	}
 	
-	@RequestMapping(value = "/mpRulesController/getMPRulesEfectiveDateList", method = RequestMethod.GET)
+	@RequestMapping(value = "/mpRulesController/getMPRulesEfectiveDateList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<RulesEffectiveDateComboDto> getMPRulesEffectiveDates(final Integer mpRuleId) throws Exception {
 		logger.info("MpRulesController -> getOtRuleEffectiveDates");
@@ -71,7 +71,7 @@ public class MpRuleController extends ErrorHandlingController {
 	}
 	
 	
-	@RequestMapping(value = "/mpRulesController/getMPRuleDetailList", method = RequestMethod.GET)
+	@RequestMapping(value = "/mpRulesController/getMPRuleDetailList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	MpRuleHeaderDto getMpHeaderDetailsList(final Integer mpRuleId, String effectiveDate) throws Exception {
 		logger.info("MpRuleController -> getMpHeaderDetailsList");

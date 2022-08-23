@@ -42,7 +42,7 @@ public class FringeRuleController extends ErrorHandlingController {
 	 * @return
 	 * @throws Exception 
 	 */
-	@RequestMapping(value = "/fringeRuleController/getFringeRuleList", method = RequestMethod.GET)
+	@RequestMapping(value = "/fringeRuleController/getFringeRuleList", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody
 	public List<FringeRuleDto> getFringeRuleList() throws Exception {
 		logger.info("FringeRuleController -> getFringeRuleList");
@@ -115,7 +115,7 @@ public class FringeRuleController extends ErrorHandlingController {
 	 * @throws Exception 
 	 */
 
-	@RequestMapping(value = "/fringeRuleController/getFringeRuleComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/fringeRuleController/getFringeRuleComboList", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	List<FringeRuleComboDto> getFringeRuleComboList() throws Exception {
 		logger.info("FringeRuleController -> getFringeRuleComboList");

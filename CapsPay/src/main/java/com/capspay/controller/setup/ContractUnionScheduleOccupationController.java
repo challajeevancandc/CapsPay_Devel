@@ -30,7 +30,7 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 	@Autowired
 	ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
 
-	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationList", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Integer contractUnionScheduleId, final int isActive) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> getContractUnionScheduleOccupationList");
@@ -45,14 +45,14 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 		return contractUnionScheduleOccupationService.saveOrUpdateContractUnionScheduleOccupation(contractUnionScheduleOccupationDto);
 	}
 
-	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationComboListByScheduleId", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationComboListByScheduleId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Integer contractUnionScheduleId) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> getContractUnionScheduleOccupationComboListByScheduleId");
 		return this.contractUnionScheduleOccupationService.getContractUnionScheduleOccupationComboListByScheduleId(contractUnionScheduleId);
 	}
 	
-	@RequestMapping(value = "/contractUnionScheduleOccupationController/getOccupationComboListForTimecard", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractUnionScheduleOccupationController/getOccupationComboListForTimecard", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<TimecardOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> getOccupationComboListForTimecard");
@@ -61,7 +61,7 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 		return this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(clientId, projectId, unionId, locationId, contractType, isHRCSchedules);
 	}
 
-	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationListByColumns", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationListByColumns", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String occupationType) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> getContractUnionScheduleOccupationListByColumns");

@@ -23,7 +23,7 @@ public class CostCodeController extends ErrorHandlingController {
 	@Autowired
 	private CostCodeService costCodeService;
 
-	@RequestMapping(value = "/costCodeController/getCostCodeComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/costCodeController/getCostCodeComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<CostCodeComboDto> getCostCodeComboList(String tk1Value, String tk2Value, String tk3Value, String tk4Value, String tk5Value) throws Exception {
 		List<CostCodeComboDto> costCodeComboDtoList = new ArrayList<CostCodeComboDto>();

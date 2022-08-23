@@ -107,7 +107,7 @@ public class SubmitReportController extends ErrorHandlingController {
 	@Autowired
 	AutomateCheckStubService automateCheckStubService;
 
-	@RequestMapping(value = "/submitReportController/getSubmitReportComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getSubmitReportComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ReportComboDto> getSubmitReportComboList() throws Exception {
 		logger.info("SubmitReportController -> getSubmitReportComboList");
@@ -115,7 +115,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		return reportComboDtos;
 	}
 
-	@RequestMapping(value = "/submitReportController/populateReportParamCombo", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/populateReportParamCombo", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String reportCode, String filter, String searchValue, String parameterId, Integer eorId) throws Exception {
 		logger.info("SubmitReportController -> populateReportParamCombo");
@@ -131,7 +131,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		return paramsComboDtos;
 	}
 
-	@RequestMapping(value = "/submitReportController/getSubmitReportParams", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getSubmitReportParams", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ReportParamsDto> getSubmitReportParams(String reportCode) throws Exception {
 		logger.info("submitReportController -> getSubmitReportParams");
@@ -224,7 +224,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		return this.submitReportService.buildReport(parameters);
 	}
 
-	@RequestMapping(produces = "application/pdf", value = "/submitReportController/displaySubmitReport", method = RequestMethod.GET)
+	@RequestMapping(produces = "application/pdf", value = "/submitReportController/displaySubmitReport", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public FileSystemResource displaySubmitReport(Integer auditReportId, Integer userId, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> displayReport");
@@ -274,7 +274,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		return this.submitReportService.buildReport(params);
 
 	}
-	@RequestMapping(value = "/submitReportController/getReportAuditIdByFuzzyName", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getReportAuditIdByFuzzyName", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public Map<String, Object> getReportAuditIdByFuzzyName(Integer invoiceGroupId, String invoiceNumber, String batchNumber, Integer isFinalized) throws Exception {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
@@ -299,7 +299,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "submitReportController/getBatchEntryAuditIdByFuzzyName", method = RequestMethod.GET)
+	@RequestMapping(value = "submitReportController/getBatchEntryAuditIdByFuzzyName", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public Map<String, Object> getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName, String invoiceNumber) throws Exception {
 		logger.info("SubmitReportController -> displayBatchEntryAuditReport");
@@ -323,7 +323,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		
 	}
 
-	@RequestMapping(value = "/submitReportController/getMonthlyWageCountList", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getMonthlyWageCountList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<MonthlyWageCountDto> getMonthlyWageCountList(Integer eorId, String workStartDate, String workEndDate, Integer isAllWorkDates, String checkDateFrom, String checkDateTo, Integer isAllCheckDates) throws Exception {
 		logger.info("SubmitReportController -> getMonthlyWageCountList");
 		checkDateFrom = escapeHtml(checkDateFrom);
@@ -397,7 +397,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		throw new Exception ("Not able to generate file");
 	}
 	
-	@RequestMapping(value = "/submitReportController/getEmployeeInquiryList", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getEmployeeInquiryList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<EmployeeInquiryDto> getEmployeeInquiryList(Integer eorEmployeeId,
 			Integer clientId, Integer projectId, Integer unionLocalId,
@@ -432,38 +432,38 @@ public class SubmitReportController extends ErrorHandlingController {
 		return employeeInquiryList;
 	}
 	
-	@RequestMapping(value = "/submitReportController/getClientListOfEmployee", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getClientListOfEmployee", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<ClientInquiryDto> getClientListOfEmployee(Integer eorEmployeeId) throws Exception {
 		logger.info("SubmitReportController -> getClientListOfEmployee");
 		return this.employeeInquiryService.getClientListOfEmployee(eorEmployeeId);
 	}
 	
-	@RequestMapping(value = "/submitReportController/getProjectListOfEmployee", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getProjectListOfEmployee", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<ProjectInquiryDto> getProjectListOfEmployee(Integer eorEmployeeId, Integer clientId) throws Exception {
 		logger.info("SubmitReportController -> getProjectListOfEmployee");
 		return this.employeeInquiryService.getProjectListOfEmployee(eorEmployeeId, clientId);
 	}
 	
-	@RequestMapping(value = "/submitReportController/getBatchListOfEmployee", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getBatchListOfEmployee", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<EmployeeBatchInquiryDto> getBatchListOfEmployee(Integer eorEmployeeId, Integer clientId, Integer projectId) throws Exception {
 		logger.info("SubmitReportController -> getBatchListOfEmployee");
 		return this.employeeInquiryService.getBatchListOfEmployee(eorEmployeeId, clientId, projectId);
 	}
 	
-	@RequestMapping(value = "/submitReportController/getUnionComboDetails", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getUnionComboDetails", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<UnionComboDto> getUnionComboDetails(String contractType, Integer eorEmployeeId) throws Exception {
 		logger.info("SubmitReportController -> getUnionComboDetails");
 		contractType = escapeHtml(contractType);
 		return this.employeeInquiryService.getUnionComboDetails(contractType, eorEmployeeId);
 	}
 	
-	@RequestMapping(value = "/submitReportController/getPerformanceTypeComboDetails", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getPerformanceTypeComboDetails", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer eorEmployeeId) throws Exception {
 		logger.info("SubmitReportController -> getPerformanceTypeComboDetails");
 		return this.employeeInquiryService.getPerformanceTypeComboDetails(eorEmployeeId);
 	}
 	
-	@RequestMapping(value = "/submitReportController/getPayTypeComboDetails", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getPayTypeComboDetails", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody List<PayTypeComboDto> getPayTypeComboDetails(String description, Integer eorEmployeeId) throws Exception {
 		logger.info("SubmitReportController -> getPayTypeComboDetails");
 		description = escapeHtml(description);
@@ -794,7 +794,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		throw new Exception ("Not able to generate file");
 	}
 	
-	@RequestMapping(value = "/submitReportController/getBatchInquiryList", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getBatchInquiryList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<BatchInquiryDto> getBatchInquiryList(Integer batchId, Integer clientId, Integer projectId, String batchStatus, String invoiceNumber, Integer officeId, Integer allInvoice, String invoiceDateFrom, String invoiceDateTo, Integer allDue, String dueDateFrom, String dueDateTo, Integer allTrans, String transactionDateFrom, String transactionDateTo, String sortColumn, String sortDirection, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("SubmitReportController -> getBatchInquiryList");
@@ -820,7 +820,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		return response;
 	}
 	
-	@RequestMapping(value = "/submitReportController/getProjectComboListByClientId", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getProjectComboListByClientId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectHeaderComboDto> getProjectComboListByClientId(Integer clientId) throws Exception {
 		logger.info("SubmitReportController -> getProjectComboListByClientId");
@@ -1093,7 +1093,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		throw new Exception ("Not able to generate file");
 	}
 	
-	@RequestMapping(value = "/submitReportController/getEmployeeCheckList", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getEmployeeCheckList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<EmployeeCheckDto> getEmployeeCheckList(Integer eorId, Integer eorEmployeeId, String checkNumber, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, String quarter, String checkStatus, String sortColumn, String sortOrder, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("SubmitReportController -> getEmployeeCheckList");
@@ -1334,7 +1334,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		throw new Exception ("Not able to generate file");
 	}
 	
-	@RequestMapping(value = "/submitReportController/getEmployeeWorkedByStateList", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getEmployeeWorkedByStateList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<EmployeeWorkedByStateDto> getEmployeeWorkedByStateList(Integer eorEmployeeId, Integer officeId, String searchState, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer allWorkDates, String workDateFrom, String workDateTo, String sortColumn, String sortOrder, Integer consolidateBy,
 			Integer weekStartDay, Integer startIndex, Integer pageSize) throws Exception {
@@ -1491,7 +1491,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		throw new Exception ("Not able to generate file");
 	}
 	
-	@RequestMapping(value = "/submitReportController/getDuplicatePaymentList", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getDuplicatePaymentList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody ResponseList<List<DuplicatePaymentDto>> getDuplicatePaymentList(Integer clientId, Integer projectId, Long batchId, Integer isCheckPaymentType, Integer isShowAllBatches, Integer isCheckPerformanceType, Integer isCheckCostCode, Integer isCheckCpjn, Integer isShowAllProjects, String workStartDateFrom, String workStartDateTo, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filter) throws Exception {
 		logger.info("SubmitReportController -> getDuplicatePaymentList");
 		filter = escapeHtml(filter);
@@ -1509,7 +1509,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		return responseDuplicatePaymentList;
 	}
 	
-	@RequestMapping(value = "/submitReportController/getPayrollHistoryDetails", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/getPayrollHistoryDetails", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody PayrollHistoryDetailDto getPayrollHistoryDetails(Integer eorEmployeeId, Long paySheetId, Integer checkNumber, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, Integer quarter) throws Exception {
 		logger.info("SubmitReportController -> getPayrollHistoryDetails");
 		checkDateTo = escapeHtml(checkDateTo);
@@ -1518,7 +1518,7 @@ public class SubmitReportController extends ErrorHandlingController {
 	}
 	
 
-	@RequestMapping(value = "/submitReportController/fetchFileFromFMS", method = RequestMethod.POST)
+	@RequestMapping(value = "/submitReportController/fetchFileFromFMS", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody Map<String, String> fetchFileFromFMS(String checkNumber, Integer clientId, Integer isCheckStub, Integer userId, Integer eorId, String userName, Integer eorEmployeeId, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> fetchFileFromFMS");
 		checkNumber = escapeHtml(checkNumber);

@@ -30,7 +30,7 @@ public class WcCodeController extends ErrorHandlingController {
 	@Autowired
 	private WcCodeService wcCodeService;
 
-	@RequestMapping(value = "/wcCodeController/getWcCodeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/wcCodeController/getWcCodeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<WcCodeDto> getWcCodeList() throws Exception {
 		logger.info("WcCodeController -> getWcCodeList");
@@ -52,7 +52,7 @@ public class WcCodeController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/wcCodeController/getWcCodeComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/wcCodeController/getWcCodeComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<WcCodeComboDto> getWcCodeComboList(String filterParam) throws Exception {
 		logger.info("WcCodeController -> getWcCodeComboList");

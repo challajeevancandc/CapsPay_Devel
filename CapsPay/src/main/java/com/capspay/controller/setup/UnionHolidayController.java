@@ -30,7 +30,7 @@ public class UnionHolidayController extends ErrorHandlingController {
 	@Autowired
 	UnionHolidayService unionHolidayService;
 
-	@RequestMapping(value = "/unionHolidayController/getUnionHolidayList", method = RequestMethod.GET)
+	@RequestMapping(value = "/unionHolidayController/getUnionHolidayList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<UnionHolidayDto> getUnionHolidayList(final Integer contractId, final Integer unionLocalId) throws Exception {
 		logger.info("UnionHolidayController -> getUnionHolidayList");
@@ -69,7 +69,7 @@ public class UnionHolidayController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/unionHolidayController/getUnionHolidayCombo", method = RequestMethod.GET)
+	@RequestMapping(value = "/unionHolidayController/getUnionHolidayCombo", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<UnionHolidayDto> getUnionHolidayCombo(final Integer contractId, final Integer unionLocalId) throws Exception {
 		logger.info("UnionHolidayController -> getUnionHolidayCombo");

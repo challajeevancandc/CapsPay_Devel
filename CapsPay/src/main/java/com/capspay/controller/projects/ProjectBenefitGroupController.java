@@ -25,7 +25,7 @@ public class ProjectBenefitGroupController extends ErrorHandlingController {
 	@Autowired
 	private ProjectBenefitGroupService projectBenefitGroupService;
 	
-	@RequestMapping(value = "/projectBenefitGroupController/getProjectBenefitGroupList", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectBenefitGroupController/getProjectBenefitGroupList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectBenefitGroupDto> getProjectBenefitGroupList(@RequestParam Integer projectId) throws Exception {
 		logger.info("ProjectBenefitGroupController -> getProjectBenefitGroupList");
@@ -40,14 +40,14 @@ public class ProjectBenefitGroupController extends ErrorHandlingController {
 		return projectBenefitGroupService.saveOrUpdateProjectBenefitGroup(projectBenefitGroupDto);
 	}
 	
-	@RequestMapping(value = "/projectBenefitGroupController/getXMLContractTypeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectBenefitGroupController/getXMLContractTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<XMLContractTypeComboDto> getXMLContractTypeList(@RequestParam(value="projectId", defaultValue = "", required=false) Integer projectId) throws Exception {
 		logger.info("ProjectBenefitGroupController -> getXMLContractTypeList");
 		return this.projectBenefitGroupService.getXMLContractTypeList(projectId);
 	}
 	
-	@RequestMapping(value = "/projectBenefitGroupController/getXMLContractTypeSAGANDAFTRAList", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectBenefitGroupController/getXMLContractTypeSAGANDAFTRAList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<XMLContractTypeComboDto> getXMLContractTypeSAGANDAFTRAList(@RequestParam(value="projectId", defaultValue = "", required=false) Integer projectId) throws Exception {
 		logger.info("ProjectBenefitGroupController -> getXMLContractTypeList");

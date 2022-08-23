@@ -37,7 +37,7 @@ public class SickTimeAccrualRulesController  extends ErrorHandlingController {
 	 * @throws Exception 
 	 */
 
-	@RequestMapping(value = "/sickTimeAccrualRulesController/getSickTimeAccrualRulesList", method = RequestMethod.GET)
+	@RequestMapping(value = "/sickTimeAccrualRulesController/getSickTimeAccrualRulesList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<SickTimeAccrualRulesDto> getSickTimeAccrualRulesList() throws Exception {
 		logger.info("SickTimeAccrualRulesController -> getSickTimeAccrualRulesList");
@@ -57,7 +57,7 @@ public class SickTimeAccrualRulesController  extends ErrorHandlingController {
 		return this.sickTimeAccrualRulesService.saveOrUpdateSickTimeAccrualRules(sickTimeAccrualRulesDto);
 	}
 
-	@RequestMapping(value = "/sickTimeAccrualRulesController/getSickTimeAccrualRulesComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/sickTimeAccrualRulesController/getSickTimeAccrualRulesComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<SickTimeAccrualRulesDto> getSickTimeAccrualRulesComboList() throws Exception {
 		logger.info("SickTimeAccrualRulesComboController -> getSickTimeAccrualRulesComboList");

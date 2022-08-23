@@ -40,7 +40,7 @@ public class ConsecDayPayBandController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ConsecDayPayBandComboDto> getConsecDayPayBandComboList() throws Exception {
 		logger.info("ConsecDayPayBandController -> getConsecDayPayBandComboList");
@@ -54,7 +54,7 @@ public class ConsecDayPayBandController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandList", method = RequestMethod.GET)
+	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ConsecDayPayBandDto> getConsecDayPayBandList() throws Exception {
 		logger.info("ConsecDayPayBandController -> getConsecDayPayBandList");
@@ -67,7 +67,7 @@ public class ConsecDayPayBandController extends ErrorHandlingController {
 	 * @return
 	 * @throws Exception 
 	 */
-	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandEfectiveDateComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandEfectiveDateComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<RulesEffectiveDateComboDto> getConsecDayPayBandEfectiveDateComboList(final Integer consecutiveDayPayBandId) throws Exception {
 		logger.info("ConsecDayPayBandController -> getConsecDayPayBandEfectiveDateComboList");
@@ -80,7 +80,7 @@ public class ConsecDayPayBandController extends ErrorHandlingController {
 	 * 
 	 */
 	
-	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandDetailList", method = RequestMethod.GET)
+	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandDetailList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ConsecDayPayBandDetailDto> getConsecDayPayBandDetailList(final Integer consecutiveDayPayBandId, String effectiveDate) throws Exception {
 		logger.info("ConsecDayPayBandController -> getConsecDayPayBandDetailList");

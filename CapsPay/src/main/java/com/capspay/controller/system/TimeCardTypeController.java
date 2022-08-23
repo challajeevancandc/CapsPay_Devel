@@ -22,7 +22,7 @@ public class TimeCardTypeController extends ErrorHandlingController {
 	@Autowired
 	private TimeCardTypeService timeCardTypeService;
 
-	@RequestMapping(value = "/timeCardTypeController/getTimeCardTypeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/timeCardTypeController/getTimeCardTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<TimeCardTypeDto> getTimeCardTypeList() throws Exception {
 		logger.info("TimeCardTypeController -> getTimeCardTypeList");

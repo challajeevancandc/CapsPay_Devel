@@ -29,7 +29,7 @@ public class ContractUnionBenefitController extends ErrorHandlingController {
 	@Autowired
 	private ContractUnionBenefitService contractUnionBenefitService;
 
-	@RequestMapping(value = "/contractUnionBenefitController/getContractUnionBenefitList", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractUnionBenefitController/getContractUnionBenefitList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ContractUnionBenefitDto> getContractUnionBenefitList(final Integer contractUnionId) throws Exception {
 		logger.info("ContractUnionBenefitController -> getContractUnionBenefitList");

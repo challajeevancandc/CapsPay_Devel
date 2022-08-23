@@ -32,7 +32,7 @@ public class OfficeController extends ErrorHandlingController {
 	private OfficeService officeService;
 	
 	
-	@RequestMapping(value = "/officeController/getOfficesList", method = RequestMethod.GET)
+	@RequestMapping(value = "/officeController/getOfficesList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<OfficeDto> getOfficesList(Integer eorId) throws Exception {
 		logger.info("OfficeController -> getOfficesList");
@@ -40,7 +40,7 @@ public class OfficeController extends ErrorHandlingController {
 		return officeDtos;
 	}
 
-	@RequestMapping(value = "/officeController/saveOrUpdateOffice", method = RequestMethod.POST)
+	@RequestMapping(value = "/officeController/saveOrUpdateOffice", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	OfficeDto saveOrUpdateOffice(@RequestBody OfficeDto officeDto) throws Exception {
 		logger.info("OfficeController -> saveOrUpdateOffice");
@@ -50,7 +50,7 @@ public class OfficeController extends ErrorHandlingController {
 		return officeDto;
 	}
     
-	@RequestMapping(value = "/officeController/saveOrUpdateOfficeBankMapping", method = RequestMethod.POST)
+	@RequestMapping(value = "/officeController/saveOrUpdateOfficeBankMapping", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	OfficeDto saveOrUpdateOfficeBankMapping(@RequestBody OfficeDto officeDto) throws Exception {
 		logger.info("OfficeController -> saveOrUpdateOfficeBankMapping");
@@ -62,7 +62,7 @@ public class OfficeController extends ErrorHandlingController {
 		return officeDto;
 	}
 	
-	@RequestMapping(value = "/officeController/getOfficeComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/officeController/getOfficeComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<OfficeComboDto> getOfficeComboList(Integer isVirtualOffice) throws Exception {
 		logger.info("OfficeController -> getOfficeComboList");

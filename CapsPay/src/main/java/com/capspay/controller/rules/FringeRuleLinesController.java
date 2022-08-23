@@ -25,14 +25,14 @@ public class FringeRuleLinesController extends ErrorHandlingController {
 	@Autowired
 	FringeRuleLineService fringeRuleLineService;
 	
-	@RequestMapping(value = "/fringeRuleLinesController/getFringeRuleLineList", method = RequestMethod.GET)
+	@RequestMapping(value = "/fringeRuleLinesController/getFringeRuleLineList", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	List<FringeRuleLineDto> getFringeRuleLineList(final Integer fringeRuleId) throws Exception {
 		logger.info("FringeRuleLinesController -> getFringeRuleLineList");
 		return fringeRuleLineService.getFringeRuleLineList(fringeRuleId);
 	}
 	
-	@RequestMapping(value = "/fringeRuleLinesController/getFringeRuleLineDetails", method = RequestMethod.GET)
+	@RequestMapping(value = "/fringeRuleLinesController/getFringeRuleLineDetails", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	FringeRuleLineDetailDto getFringeRuleLineDetails(final Integer fringeLineId, String effectiveDate) throws Exception {
 		logger.info("FringeRuleLinesController -> getFringeRuleLineDetails");
@@ -40,7 +40,7 @@ public class FringeRuleLinesController extends ErrorHandlingController {
 		return fringeRuleLineService.getFringeRuleLineDetails(fringeLineId, effectiveDate);
 	}
 	
-	@RequestMapping(value = "/fringeRuleLinesController/getOtRuleEffectiveDateList", method = RequestMethod.GET)
+	@RequestMapping(value = "/fringeRuleLinesController/getOtRuleEffectiveDateList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Integer fringeLineId) throws Exception {
 		logger.info("FringeRuleLinesController -> getOtRuleEffectiveDateList");

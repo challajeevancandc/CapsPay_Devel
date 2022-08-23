@@ -30,7 +30,7 @@ public class WcTypeController extends ErrorHandlingController {
 	@Autowired
 	private WcTypeService wcTypeService;
 
-	@RequestMapping(value = "/wcTypeController/getAllWcTypeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/wcTypeController/getAllWcTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<WcTypeDto> getAllWcTypeList(String contractType) throws Exception {
 		logger.info("WcTypeController -> getAllWcTypeList");
@@ -58,7 +58,7 @@ public class WcTypeController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/wcTypeController/getWcTypeComboListByContractType", method = RequestMethod.GET)
+	@RequestMapping(value = "/wcTypeController/getWcTypeComboListByContractType", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<WcTypeComboDto> getWcTypeComboListByContractType(String contractType) throws Exception {
 		logger.info("WcTypeController -> getWcTypeComboListByContractType");

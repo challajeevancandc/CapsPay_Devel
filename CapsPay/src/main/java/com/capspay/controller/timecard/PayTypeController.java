@@ -24,7 +24,7 @@ public class PayTypeController extends ErrorHandlingController {
 	@Autowired
 	PayTypeService payTypeService;
 
-	@RequestMapping(value = "/payTypeController/getPayTypeSearchList", method = RequestMethod.GET)
+	@RequestMapping(value = "/payTypeController/getPayTypeSearchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<PayTypeDto> getPayTypeSearchList(@RequestParam String searchByColumn, @RequestParam String searchByValue, @RequestParam Integer isFringeable) throws Exception {
 		logger.info("PayTypeController -> getPayTypeSearchList");
@@ -40,7 +40,7 @@ public class PayTypeController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/payTypeController/getPayTypeDetailByPayType", method = RequestMethod.GET)
+	@RequestMapping(value = "/payTypeController/getPayTypeDetailByPayType", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<PayTypeDto> getPayTypeDetailByPayType(@RequestParam String payType) throws Exception {
 		logger.info("PayTypeController -> getPayTypeDetailByPayType");
@@ -54,7 +54,7 @@ public class PayTypeController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/payTypeController/getPayTypeDetailByPayTypeId", method = RequestMethod.GET)
+	@RequestMapping(value = "/payTypeController/getPayTypeDetailByPayTypeId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<PayTypeDto> getPayTypeDetailByPayTypeId(@RequestParam Integer payTypeId) throws Exception {
 		logger.info("PayTypeController -> getPayTypeDetailByPayTypeId");

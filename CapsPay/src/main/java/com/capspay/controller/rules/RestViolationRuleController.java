@@ -39,7 +39,7 @@ public class RestViolationRuleController  extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/restViolationRulesController/getRestViolationRulesComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/restViolationRulesController/getRestViolationRulesComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<RestViolationRuleComboDto> getRestViolationRulesComboList() throws Exception{
 		logger.info("RestViolationRulesController -> getRestViolationRuleComboList");
@@ -47,7 +47,7 @@ public class RestViolationRuleController  extends ErrorHandlingController {
 		return restViolationRulesComboDtos;
 	}
 
-	@RequestMapping(value = "/restViolationRuleController/getRestViolationRuleList", method = RequestMethod.GET)
+	@RequestMapping(value = "/restViolationRuleController/getRestViolationRuleList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<RestViolationRuleDto> getRestViolationRuleList() throws Exception {
 		logger.info("RestViolationRuleController -> getRestViolationRuleList");
@@ -55,7 +55,7 @@ public class RestViolationRuleController  extends ErrorHandlingController {
 		return restViolationRuleDto;
 	}
 	
-	@RequestMapping(value = "/restViolationRuleController/getRestViolationRuleEfectiveDateList", method = RequestMethod.GET)
+	@RequestMapping(value = "/restViolationRuleController/getRestViolationRuleEfectiveDateList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<RulesEffectiveDateComboDto> getRestViolationRuleEffectiveDates(final Integer restViolationRuleId) throws Exception {
 		logger.info("RestViolationRuleController -> getRestViolationRuleEffectiveDates");
@@ -63,7 +63,7 @@ public class RestViolationRuleController  extends ErrorHandlingController {
 		return restViolationRuleDtos;
 	}
 	
-	@RequestMapping(value = "/restViolationRuleController/getRestViolationRuleDetails", method = RequestMethod.GET)
+	@RequestMapping(value = "/restViolationRuleController/getRestViolationRuleDetails", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	RestViolationRuleDetailDto getRestViolationRuleDetails(final Integer restViolationRuleId, String effectiveDate) throws Exception {
 		logger.info("RestViolationRuleController -> getOtRuleHeaderDetails");

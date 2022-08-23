@@ -36,14 +36,14 @@ public class PoolEmployeeSickTimeAccrualController  extends ErrorHandlingControl
 	 * @throws Exception 
 	 */
 
-	@RequestMapping(value = "/poolEmployeeSickTimeAccrualController/getPoolEmployeeSickTimeAccrualList", method = RequestMethod.GET)
+	@RequestMapping(value = "/poolEmployeeSickTimeAccrualController/getPoolEmployeeSickTimeAccrualList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<PoolEmployeeSickTimeAccrualDto> getPoolEmployeeSickTimeAccrualList(Integer sickTimeAccrualRuleId) throws Exception {
 		logger.info("PoolEmployeeSickTimeAccrualController -> getPoolEmployeeSickTimeAccrualList");
 		return poolEmployeeSickTimeAccrualService.getPoolEmployeeSickTimeAccrualList(sickTimeAccrualRuleId);
 	}
 	
-	@RequestMapping(value = "/poolEmployeeSickTimeAccrualController/getRuleNameByPoolId", method = RequestMethod.GET)
+	@RequestMapping(value = "/poolEmployeeSickTimeAccrualController/getRuleNameByPoolId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<SickTimeAccrualRulesDto> getRuleNameByPoolId(Integer clientSickTimePoolId) throws Exception {
 		logger.info("poolEmployeeSickTimeAccrualController -> getRuleNameByPoolId");

@@ -30,7 +30,7 @@ public class ExpenseDefinitionController extends ErrorHandlingController {
 	@Autowired
 	private ExpenseDefinitionService expenseDefinitionService;
 
-	@RequestMapping(value = "/expenseDefinitionController/getExpenseDefinitionList", method = RequestMethod.GET)
+	@RequestMapping(value = "/expenseDefinitionController/getExpenseDefinitionList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ExpenseDefinitionDto> getExpenseDefinitionList()  throws Exception {
 		logger.info("ExpenseDefinitionController -> getExpenseDefinitionList");
@@ -45,14 +45,14 @@ public class ExpenseDefinitionController extends ErrorHandlingController {
 		return this.expenseDefinitionService.saveOrUpdateExpenseDefinition(expenseDefinitionDto);
 	}
 	
-	@RequestMapping(value = "/expenseDefinitionController/getExpenseDefinitionComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/expenseDefinitionController/getExpenseDefinitionComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ExpenseDefinitionDto> getExpenseDefinitionComboList() throws Exception {
 		logger.info("ExpenseDefinitionController -> getExpenseDefinitionComboList");
 		return expenseDefinitionService.getExpenseDefinitionComboList();
 	}
 	
-	@RequestMapping(value = "/expenseDefinitionController/getExpenseDefinitionComboListForTimecard", method = RequestMethod.GET)
+	@RequestMapping(value = "/expenseDefinitionController/getExpenseDefinitionComboListForTimecard", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<TimecardExpenseComboDto> getExpenseDefinitionComboListForTimecard(Integer isOtherExpenseOnly) throws Exception {
 		logger.info("ExpenseDefinitionController -> getExpenseDefinitionComboListForTimecard");

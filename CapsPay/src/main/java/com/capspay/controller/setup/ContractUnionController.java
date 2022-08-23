@@ -41,7 +41,7 @@ public class ContractUnionController extends ErrorHandlingController {
 	@Autowired
 	ContractUnionService contractUnionService;
 
-	@RequestMapping(value = "/contractUnionController/getContractUnionList", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractUnionController/getContractUnionList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ContractUnionDto> getContractUnionList(final Integer contractId, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("ContractUnionController -> getContractUnionList");
@@ -94,7 +94,7 @@ public class ContractUnionController extends ErrorHandlingController {
 		return contractUnionDto;
 	}
 
-	@RequestMapping(value = "/contractUnionController/getMissingContractUnionComboListByContractId", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractUnionController/getMissingContractUnionComboListByContractId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ContractUnionComboDto> getMissingContractUnionComboListByContractId(final Integer contractId) throws Exception {
 		logger.info("ContractUnionController -> getMissingContractUnionComboListByContractId");
@@ -126,7 +126,7 @@ public class ContractUnionController extends ErrorHandlingController {
 		return contractUnionDto;
 	}
 
-	@RequestMapping(value = "/contractUnionController/getContractUnionComboListByContractId", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractUnionController/getContractUnionComboListByContractId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ContractUnionComboDto> getContractUnionComboListByContractId(final Integer contractId) throws Exception {
 		logger.info("contractUnionController -> getContractUnionComboListByContractId");
