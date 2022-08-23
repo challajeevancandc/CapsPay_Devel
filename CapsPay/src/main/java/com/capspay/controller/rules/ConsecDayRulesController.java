@@ -41,7 +41,7 @@ public class ConsecDayRulesController extends ErrorHandlingController {
 	 * @throws Exception 
 	 */
 
-	@RequestMapping(value = "/consecDayRulesController/getConsecDayRulesComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/consecDayRulesController/getConsecDayRulesComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ConsecDayRulesComboDto> getConsecDayRulesComboList() throws Exception {
 		logger.info("ConsecDayRulesController -> getConsecDayRulesComboList");
@@ -56,14 +56,14 @@ public class ConsecDayRulesController extends ErrorHandlingController {
 	 * @throws Exception 
 	 */
 
-	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleList", method = RequestMethod.GET)
+	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ConsecDayRuleDto> getConsecDayRuleList() throws Exception {
 		logger.info("ConsecDayRulesController -> getConsecDayRuleList");
 		return this.consecDayRulesService.getConsecDayRuleList();
 	}
 	
-	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleEfectiveDateComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleEfectiveDateComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateComboList(final Integer consecutiveDayRuleId) throws Exception {
 		logger.info("ConsecDayRulesController -> getConsecDayRuleEfectiveDateComboList");
@@ -76,7 +76,7 @@ public class ConsecDayRulesController extends ErrorHandlingController {
 	 * 
 	 */
 	
-	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleHeaderDetailsList", method = RequestMethod.GET)
+	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleHeaderDetailsList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(final Integer consecutiveDayRuleId, String effectiveDate) throws Exception {
 		logger.info("ConsecDayRulesController -> getConsecDayRuleDetails");

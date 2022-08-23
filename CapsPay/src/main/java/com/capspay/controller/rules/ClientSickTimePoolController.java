@@ -31,7 +31,7 @@ public class ClientSickTimePoolController extends ErrorHandlingController {
 	@Autowired
 	private ClientSickTimePoolService clientSickTimePoolService;
 
-	@RequestMapping(value = "/clientSickTimePoolController/getClientSickTimePoolList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientSickTimePoolController/getClientSickTimePoolList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientSickTimePoolDto> getClientSickTimePoolList(Integer eorId) throws Exception {
 		logger.info("ClientSickTimePoolController -> getClientSickTimePoolList");
@@ -59,21 +59,21 @@ public class ClientSickTimePoolController extends ErrorHandlingController {
 		return clientSickTimePoolDto;
 	}
 
-	@RequestMapping(value = "/clientSickTimePoolController/getSubscribedClientList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientSickTimePoolController/getSubscribedClientList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientComboDto> getSubscribedClientList(Integer clientSickTimePoolId, Integer eorId) throws Exception {
 		logger.info("ClientSickTimePoolController -> getSubscribedAndUnsubscribedClientList");
 		return clientSickTimePoolService.getSubscribedClientList(clientSickTimePoolId, eorId);
 	}
 	
-	@RequestMapping(value = "/clientSickTimePoolController/getUnSubscribedClientList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientSickTimePoolController/getUnSubscribedClientList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ClientComboDto> getUnSubscribedClientList(Integer clientSickTimePoolId, Integer eorId) throws Exception {
 		logger.info("ClientSickTimePoolController -> getSubscribedAndUnsubscribedClientList");
 		return clientSickTimePoolService.getUnSubscribedClientList(clientSickTimePoolId, eorId);
 	}
 
-	@RequestMapping(value = "/clientSickTimePoolController/getClientSickTimePoolComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientSickTimePoolController/getClientSickTimePoolComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ClientSickTimePoolComboDto> getClientSickTimePoolComboList(Integer eorId) throws Exception {
 		logger.info("ClientSickTimePoolController -> getClientSickTimePoolComboList");

@@ -25,7 +25,7 @@ public class FringeController extends ErrorHandlingController {
 	@Autowired
 	FringeService fringeService;
 
-	@RequestMapping(value = "/fringeController/getTimecardFringeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/fringeController/getTimecardFringeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<FringeDto> getTimecardFringeList( Long timecardHeaderId, Integer isShowFringesByDay, Integer isShowEmployeeFringes ) throws Exception {
 		logger.info("FringeController -> getTimecardFringeList");

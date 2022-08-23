@@ -30,7 +30,7 @@ public class BenefitGroupController extends ErrorHandlingController {
 	@Autowired
 	private BenefitGroupService benefitGroupService;
 
-	@RequestMapping(value = "/benefitGroupController/getBenefitGroupList", method = RequestMethod.GET)
+	@RequestMapping(value = "/benefitGroupController/getBenefitGroupList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<BenefitGroupDto> getBenefitGroupList() throws Exception {
 		logger.info("BenefitGroupController -> getBenefitGroupList");
@@ -48,7 +48,7 @@ public class BenefitGroupController extends ErrorHandlingController {
 		return benefitGroupDto;
 	}
 
-	@RequestMapping(value = "/benefitGroupController/getBenefitGroupComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/benefitGroupController/getBenefitGroupComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BenefitGroupComboDto> getBenefitGroupComboList(String filterParam) throws Exception {
 		logger.info("BenefitGroupController -> getBenefitGroupComboList");

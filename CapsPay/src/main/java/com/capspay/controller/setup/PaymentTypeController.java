@@ -31,7 +31,7 @@ public class PaymentTypeController extends ErrorHandlingController {
 	@Autowired
 	private PaymentTypeService paymentTypeService;
 
-	@RequestMapping(value = "/paymentTypeController/getPaymentTypeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/paymentTypeController/getPaymentTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<List<PaymentTypeDto>> getPaymentTypeList(@RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
 		logger.info("PaymentTypeController -> getPaymentTypeList");

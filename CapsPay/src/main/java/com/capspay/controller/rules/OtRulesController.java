@@ -41,7 +41,7 @@ public class OtRulesController extends ErrorHandlingController {
 	 * @throws Exception 
 	 */
 
-	@RequestMapping(value = "/otRulesController/getOtRulesComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/otRulesController/getOtRulesComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<OtRuleComboDto> getOtRulesComboList() throws Exception {
 		logger.info("OTRulesController -> getOtRulesComboList");
@@ -49,7 +49,7 @@ public class OtRulesController extends ErrorHandlingController {
 		return otRulesComboDtos;
 	}
 	
-	@RequestMapping(value = "/otRulesController/getOtRuleList", method = RequestMethod.GET)
+	@RequestMapping(value = "/otRulesController/getOtRuleList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<OtRuleDto> getOtRuleList() throws Exception {
 		logger.info("OTRulesController -> getOtRuleList");
@@ -57,7 +57,7 @@ public class OtRulesController extends ErrorHandlingController {
 		return otRuleDtos;
 	}
 	
-	@RequestMapping(value = "/otRulesController/getOtRuleEfectiveDateList", method = RequestMethod.GET)
+	@RequestMapping(value = "/otRulesController/getOtRuleEfectiveDateList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDates(final Integer otRuleId) throws Exception {
 		logger.info("OTRulesController -> getOtRuleEfectiveDateList");
@@ -66,7 +66,7 @@ public class OtRulesController extends ErrorHandlingController {
 		return otRuleDtos;
 	}
 	
-	@RequestMapping(value = "/otRulesController/getOtRuleHeaderDetails", method = RequestMethod.GET)
+	@RequestMapping(value = "/otRulesController/getOtRuleHeaderDetails", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	OtRuleHeaderDto getOtRuleHeaderDetails(final Integer otRuleId, String effectiveDate) throws Exception {
 		logger.info("OTRulesController -> getOtRuleHeaderDetails");

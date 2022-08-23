@@ -44,7 +44,7 @@ public class ProjectAccruedController extends ErrorHandlingController {
 	@Autowired
 	Environment environment;
 
-	@RequestMapping(value = "/projectAccruedController/getProjectAccruedList", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectAccruedController/getProjectAccruedList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	ResponseList<ProjectAccruedDto> getProjectProjectAccruedList(Integer projectId, String startOfWeekFrom, String startOfWeekTo, Integer fringeTypeId, String showPendingBatches, String filter, String sortColumn, String sortDirection, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("ProjectAccruedController -> getProjectProjectAccruedList");

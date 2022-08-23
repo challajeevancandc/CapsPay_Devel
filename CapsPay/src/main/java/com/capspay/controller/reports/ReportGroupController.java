@@ -35,7 +35,7 @@ public class ReportGroupController extends ErrorHandlingController {
 	 * 
 	 * @return
 	 */
-	@RequestMapping(value = "/reportGroupController/getReportGroupList", method = RequestMethod.GET)
+	@RequestMapping(value = "/reportGroupController/getReportGroupList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ReportGroupDto> getReportGroupList() throws Exception {
 		logger.info("ReportGroupController -> getReportGroupList");
@@ -65,7 +65,7 @@ public class ReportGroupController extends ErrorHandlingController {
 	 * @author kshahu
 	 * @return
 	 */
-	@RequestMapping(value = "/reportGroupController/getReportGroupComboWithDetailList", method = RequestMethod.GET)
+	@RequestMapping(value = "/reportGroupController/getReportGroupComboWithDetailList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ReportGroupComboDto> getReportGroupComboWithDetailList() throws Exception {
 		logger.info("reportGroupController -> getReportGroupComboWithDetailList");

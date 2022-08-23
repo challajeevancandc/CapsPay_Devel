@@ -25,7 +25,7 @@ public class ProjectLocationController extends ErrorHandlingController {
 	@Autowired
 	private ProjectLocationService projectLocationService;
 
-	@RequestMapping(value = "/projectLocationController/getProjectLocationList", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectLocationController/getProjectLocationList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser, boolean isCopyLocations, Integer updateUser) throws Exception {
 		logger.info("ProjectLocationController -> getProjectLocationList");
@@ -54,7 +54,7 @@ public class ProjectLocationController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/projectLocationController/getClientWorkLocationList", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectLocationController/getClientWorkLocationList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<LocationComboDto> getClientWorkLocationList(Integer clientId, Integer isExternalUser) throws Exception {
 		logger.info("ProjectLocationController -> getClientWorkLocationList");
@@ -63,7 +63,7 @@ public class ProjectLocationController extends ErrorHandlingController {
 		return locationComboDtoList;
 	}
 	
-	@RequestMapping(value = "/projectLocationController/getProjectWorkLocationComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectLocationController/getProjectWorkLocationComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectLocationDto> getProjectWorkLocationComboList(Integer projectId, Integer isExternalUser) throws Exception {
 		logger.info("ProjectLocationController -> getProjectWorkLocationComboList");
@@ -72,7 +72,7 @@ public class ProjectLocationController extends ErrorHandlingController {
 		return projectLocationComboDtoList;
 	}
 
-	@RequestMapping(value = "/projectLocationController/getProjectLocationComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectLocationController/getProjectLocationComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectLocationComboDto> getProjectLocationComboList(Integer projectId, Integer isExternalUser) throws Exception {
 		logger.info("ProjectLocationController -> getProjectLocationComboList");

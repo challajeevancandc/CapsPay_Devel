@@ -32,7 +32,7 @@ public class ContractUnionScheduleController extends ErrorHandlingController {
 	@Autowired
 	ContractUnionScheduleService contractUnionScheduleService;
 
-	@RequestMapping(value = "/contractUnionScheduleController/getContractUnionScheduleList", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractUnionScheduleController/getContractUnionScheduleList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ContractUnionScheduleDto> getContractUnionScheduleList(final Integer contractUnionId) throws Exception {
 		logger.info("ContractUnionScheduleController -> getContractUnionScheduleList");
@@ -73,7 +73,7 @@ public class ContractUnionScheduleController extends ErrorHandlingController {
 		return contractUnionScheduleDto;
 	}
 
-	@RequestMapping(value = "/contractUnionScheduleController/getContractUnionScheduleComboListByUnionId", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractUnionScheduleController/getContractUnionScheduleComboListByUnionId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Integer contractUnionId) throws Exception {
 		logger.info("contractUnionScheduleController -> getContractUnionScheduleComboListByUnionId");

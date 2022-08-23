@@ -31,7 +31,7 @@ public class TrackingKeySetController extends ErrorHandlingController {
 	@Autowired
 	private TrackingKeySetService trackingKeySetService;
 
-	@RequestMapping(value = "/trackingKeySetController/getTrackingKeySetList", method = RequestMethod.GET)
+	@RequestMapping(value = "/trackingKeySetController/getTrackingKeySetList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<TrackingKeySetDto> getTrackingKeySetList() throws Exception {
 		logger.info("TrackingKeySetController -> getTrackingKeySetList");
@@ -53,7 +53,7 @@ public class TrackingKeySetController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/trackingKeySetController/getCurrentTrackingKeySetDetailByTrackingKeySetId", method = RequestMethod.GET)
+	@RequestMapping(value = "/trackingKeySetController/getCurrentTrackingKeySetDetailByTrackingKeySetId", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(final Integer trackingKeySetId) throws Exception {
 		logger.info("TrackingKeySetController -> getCurrentTrackingKeySetDetailByTrackingKeySetId");
@@ -61,7 +61,7 @@ public class TrackingKeySetController extends ErrorHandlingController {
 		return currentTrackingKeySetDtos;
 	}
 
-	@RequestMapping(value = "/trackingKeySetController/getTrackingKeySetComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/trackingKeySetController/getTrackingKeySetComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<TrackingKeySetComboDto> getTrackingKeySetComboList() throws Exception {
 		logger.info("TrackingKeySetController -> getTrackingKeySetComboList");

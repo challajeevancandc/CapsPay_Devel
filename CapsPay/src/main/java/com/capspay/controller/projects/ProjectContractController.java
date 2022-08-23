@@ -24,7 +24,7 @@ public class ProjectContractController extends ErrorHandlingController {
 	@Autowired
 	private ProjectContractService projectContractService;
 	
-	@RequestMapping(value = "/projectContractController/getProjectContractList", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectContractController/getProjectContractList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectContractDto> getProjectContractList(@RequestParam Integer projectId) throws Exception {
 		logger.info("ProjectContractController -> getProjectContractList");

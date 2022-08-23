@@ -31,7 +31,7 @@ public class HireLocationController extends ErrorHandlingController {
 	@Autowired
 	private HireLocationService hireLocationService;
 
-	@RequestMapping(value = "/hireLocationController/getHireLocationsList", method = RequestMethod.GET)
+	@RequestMapping(value = "/hireLocationController/getHireLocationsList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<HireLocationDto> getHireLocationsList() throws Exception {
 		List<HireLocationDto> hireLocationDtos = new ArrayList<HireLocationDto>();
@@ -44,7 +44,7 @@ public class HireLocationController extends ErrorHandlingController {
 		return hireLocationDtos;
 	}
 
-	@RequestMapping(value = "/hireLocationController/saveOrUpdateHireLocation", method = RequestMethod.POST)
+	@RequestMapping(value = "/hireLocationController/saveOrUpdateHireLocation", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	HireLocationDto saveOrUpdateHireLocation(@RequestBody HireLocationDto hireLocationDto) throws Exception {
 		logger.info("HireLocationController -> saveOrUpdateHireLocation");
@@ -57,7 +57,7 @@ public class HireLocationController extends ErrorHandlingController {
 		return hireLocationDto;
 	}
 
-	@RequestMapping(value = "/hireLocationController/getHireLocationComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/hireLocationController/getHireLocationComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<HireLocationComboDto> getHireLocationComboList(String filterParam) throws Exception {
 		List<HireLocationComboDto> hireLocationComboDtoList = new ArrayList<HireLocationComboDto>();
@@ -71,7 +71,7 @@ public class HireLocationController extends ErrorHandlingController {
 		return hireLocationComboDtoList;
 	}
 	
-	@RequestMapping(value = "/hireLocationController/getHireLocationComboListForTimecard", method = RequestMethod.GET)
+	@RequestMapping(value = "/hireLocationController/getHireLocationComboListForTimecard", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<HireLocationComboDto> getHireLocationComboListForTimecard(Integer clientId, Integer projectId, Integer locationId, String unionId) throws Exception {
 		unionId = escapeHtml(unionId);

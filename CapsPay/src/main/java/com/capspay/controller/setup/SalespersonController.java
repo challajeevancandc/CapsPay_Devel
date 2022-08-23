@@ -31,7 +31,7 @@ public class SalespersonController extends ErrorHandlingController {
 	@Autowired
 	private SalespersonService salespersonService;
 
-	@RequestMapping(value = "/salespersonController/getSalespersonList", method = RequestMethod.GET)
+	@RequestMapping(value = "/salespersonController/getSalespersonList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<SalespersonDto> getSalespersonList() throws Exception {
 		logger.info("SalespersonController -> getSalespersonList");
@@ -57,7 +57,7 @@ public class SalespersonController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/salespersonController/getSalespersonComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/salespersonController/getSalespersonComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<SalespersonComboDto> getSalespersonComboList() throws Exception {
 		logger.info("SalespersonController -> getSalespersonComboList");

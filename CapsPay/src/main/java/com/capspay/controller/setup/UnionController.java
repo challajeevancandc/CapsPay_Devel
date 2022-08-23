@@ -32,7 +32,7 @@ public class UnionController extends ErrorHandlingController {
 	@Autowired
 	private UnionService unionService;
 
-	@RequestMapping(value = "/unionController/getUnionList", method = RequestMethod.GET)
+	@RequestMapping(value = "/unionController/getUnionList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<UnionDto> getUnionList() throws Exception {
 		logger.info("UnionController -> getUnionList");
@@ -68,7 +68,7 @@ public class UnionController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/unionController/getUnionComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/unionController/getUnionComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<UnionComboDto> getUnionComboList(String filterParam) throws Exception {
 		logger.info("UnionController -> getUnionComboList");
@@ -83,7 +83,7 @@ public class UnionController extends ErrorHandlingController {
 
 	}
 
-	@RequestMapping(value = "/unionController/getUnionComboListByContractType", method = RequestMethod.GET)
+	@RequestMapping(value = "/unionController/getUnionComboListByContractType", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<UnionComboDto> getUnionComboListByContractType(String contractType) throws Exception {
 		logger.info("UnionController -> getUnionComboListByContractType");
@@ -98,7 +98,7 @@ public class UnionController extends ErrorHandlingController {
 
 	}
 	
-	@RequestMapping(value = "/unionController/getUnionComboListForDeductions", method = RequestMethod.GET)
+	@RequestMapping(value = "/unionController/getUnionComboListForDeductions", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	 List<UnionComboDto> getUnionComboListForDeductions(String unionId) throws Exception {
 		logger.info("UnionController -> getUnionComboListByContractType");
@@ -112,7 +112,7 @@ public class UnionController extends ErrorHandlingController {
 		}
 
 	}
-	@RequestMapping(value = "/unionController/getUnionLocalComboListForTimecard", method = RequestMethod.GET)
+	@RequestMapping(value = "/unionController/getUnionLocalComboListForTimecard", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<UnionComboDto> getUnionLocalComboListForTimecard(final Integer clientId, final Integer projectId, final Integer locationId, String contractType, final Integer isHRCSchedules) throws Exception {
 		logger.info("UnionController -> getUnionLocalComboListForTimecard");

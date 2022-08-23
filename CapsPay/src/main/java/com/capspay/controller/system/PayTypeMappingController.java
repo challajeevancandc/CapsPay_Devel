@@ -29,7 +29,7 @@ public class PayTypeMappingController extends ErrorHandlingController {
 	@Autowired
 	private PayTypeMappingService payTypeMappingService;
 
-	@RequestMapping(value = "/payTypeMappingController/getPayTypeMappingList", method = RequestMethod.GET)
+	@RequestMapping(value = "/payTypeMappingController/getPayTypeMappingList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<PayTypeMappingDto> getPayTypeMappingList() throws Exception {
 		logger.info("PayTypeMappingController -> getPayTypeMappingList");

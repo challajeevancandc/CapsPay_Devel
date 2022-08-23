@@ -43,7 +43,7 @@ public class ContractUnionScheduleOccupationScaleController extends ErrorHandlin
 	@Autowired
 	ExcelExportService excelExportService;
 
-	@RequestMapping(value = "/contractUnionScheduleOccupationScaleController/getContractUnionScheduleOccupationScaleList", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractUnionScheduleOccupationScaleController/getContractUnionScheduleOccupationScaleList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ContractUnionScheduleOccupationScaleDto> getContractUnionScheduleOccupationScaleList(Integer contractUnionScheduleOccupationId) throws Exception {
 		List<ContractUnionScheduleOccupationScaleDto> occupationScaleDtoList = null;

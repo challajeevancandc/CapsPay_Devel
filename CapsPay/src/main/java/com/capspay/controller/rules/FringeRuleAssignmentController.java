@@ -36,7 +36,7 @@ public class FringeRuleAssignmentController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/fringeRuleAssignmentController/getFringeRuleAssignmentList", method = RequestMethod.GET)
+	@RequestMapping(value = "/fringeRuleAssignmentController/getFringeRuleAssignmentList", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	List<FringeRuleAssignmentDto> getFringeRuleAssignmentList(Integer contractId) throws Exception{
 		logger.info("FringeRuleAssignmentController -> getFringeRuleAssignmentList");

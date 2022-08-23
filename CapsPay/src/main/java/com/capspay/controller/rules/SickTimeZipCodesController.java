@@ -54,14 +54,14 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 	 * @throws Exception 
 	 */
 
-	@RequestMapping(value = "/sickTimeZipCodesController/getSickTimeZipCodesList", method = RequestMethod.GET)
+	@RequestMapping(value = "/sickTimeZipCodesController/getSickTimeZipCodesList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<SickTimeZipCodesDto> getSickTimeAccrualRulesList(@RequestParam(value="sickTimeAccrualRuleId", defaultValue="") Integer sickRuleId) throws Exception {
 		logger.info("sickTimeZipCodesController -> getSickTimeZipCodesList");
 		return sickTimeZipCodesService.getSickTimeZipCodesList(sickRuleId);
 	}
 
-	@RequestMapping(value = "/sickTimeZipCodesController/saveOrUpdateSickTimeZipCodes", method = RequestMethod.POST)
+	@RequestMapping(value = "/sickTimeZipCodesController/saveOrUpdateSickTimeZipCodes", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	SickTimeZipCodesDto saveOrUpdateSicktimeZipCodes(@RequestBody SickTimeZipCodesDto sickTimeZipCodesDto) throws Exception {
 		logger.info("sickTimeZipCodesController -> saveOrUpdateSicktimeZipCodes");
@@ -79,7 +79,7 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 	}
 
 
-	@RequestMapping(value = "/sickTimeZipCodesController/downloadSample", method = RequestMethod.GET)
+	@RequestMapping(value = "/sickTimeZipCodesController/downloadSample", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	void downloadSample(HttpServletResponse response) throws Exception {
 		logger.info("sickTimeZipCodesController -> downloadSample");
@@ -123,7 +123,7 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/sickTimeZipCodesController/importSickTimeZipCodes", method = RequestMethod.POST)
+	@RequestMapping(value = "/sickTimeZipCodesController/importSickTimeZipCodes", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	String readFile(@RequestBody List<SickTimeZipCodesDto> sickTimeZipCodesDtos, @RequestParam(value="sickTimeAccrualRuleId", defaultValue="0") Integer sickRuleId,   HttpServletResponse response) throws Exception {
 		logger.info("sickTimeZipCodesController -> readFile : " + sickRuleId);
