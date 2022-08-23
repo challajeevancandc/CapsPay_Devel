@@ -205,7 +205,7 @@ AS
 				    Pp.check_number AS checkNumber,
 					concat(Ps.last_name, '' '', Ps.first_name, '' '', Ps.middle_initial) AS employeeName,
 				    concat(Ps.last_name, '', '', Ps.first_name) AS empName,
-				    Ps.ssn AS ssn,
+				    Concat(''xxx-xx-'',right(sheet.ssn,4)) AS ssn,
 				    cl.Am_Customer_Num AS amCustomerNumber,
 				    Ig.invoice_group_id AS invoiceGroupId,
 				    '''' AS invoiceIds,
