@@ -71,7 +71,8 @@ AS
            achbatchcontrolrecordtype             VARCHAR(1),
            achbatchcontrolserviceclasscode       VARCHAR(3),
            achfilecontrolrecordtype              VARCHAR(1),
-		   ddEffectiveDate                       DATE
+		   ddEffectiveDate                       DATE,
+		    unmaskedSSN                    VARCHAR(15)
         )
 
       IF ( @P_Payment_Type = 'D' )
@@ -136,7 +137,7 @@ AS
 					   t1.check_number                                                  AS checkNumber,
 					   Concat(sheet.last_name, '' '', sheet.first_name, '' '', sheet.middle_initial) AS employeeName,
 					   Concat(sheet.last_name, '', '', sheet.first_name) AS empName,
-					   sheet.ssn                                                           AS ssn,
+					   Concat(''xxx-xx-'',right(sheet.ssn,4)) AS ssn,
 					   cl.Am_Customer_Num                                               AS amCustomerNumber,
 					   Ig.invoice_group_id                                              AS invoiceGroupId,
 					   ''''                                                               AS invoiceIds,
@@ -172,7 +173,8 @@ AS
 					   bank.Ach_Batch_Control_Record_Type                               AS achBatchControlRecordType,
 					   bank.Ach_Batch_control_Service_Class_Code                        AS achBatchcontrolServiceClassCode,
 					   bank.Ach_file_Control_Record_Type                                AS achFileControlRecordType,
-					   ig.Dd_Effective_Date                                             AS ddEffectiveDate
+					   ig.Dd_Effective_Date                                             AS ddEffectiveDate,
+					   sheet.ssn                                                           AS  unmaskedSSN
 				    FROM #zz_dd_info t1
 				    INNER JOIN CapsPay.Ps_Payment pm ON pm.Check_Number = t1.Check_Number AND COALESCE(pm.Acct_Type, ''C'') = t1.Acct_Type
 				    INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON  sheet.Pay_Sheet_Id = pm.Pay_Sheet_Id
@@ -205,7 +207,7 @@ AS
 				    Pp.check_number AS checkNumber,
 					concat(Ps.last_name, '' '', Ps.first_name, '' '', Ps.middle_initial) AS employeeName,
 				    concat(Ps.last_name, '', '', Ps.first_name) AS empName,
-				    Concat(''xxx-xx-'',right(sheet.ssn,4)) AS ssn,
+				    Concat(''xxx-xx-'',right(ps.ssn,4)) AS ssn,
 				    cl.Am_Customer_Num AS amCustomerNumber,
 				    Ig.invoice_group_id AS invoiceGroupId,
 				    '''' AS invoiceIds,
@@ -241,7 +243,8 @@ AS
 				    bank.Ach_Batch_Control_Record_Type  as achBatchControlRecordType,
 				    bank.Ach_Batch_control_Service_Class_Code as achBatchcontrolServiceClassCode,
 				    bank.Ach_file_Control_Record_Type as achFileControlRecordType,
-					ig.Dd_Effective_Date as ddEffectiveDate
+					ig.Dd_Effective_Date as ddEffectiveDate,
+					ps.ssn                                                           AS  unmaskedSSN
 				    FROM       Capspay.Pr_Invoice_Group ig
 				    INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
 							 AND ps.is_deleted = 0
