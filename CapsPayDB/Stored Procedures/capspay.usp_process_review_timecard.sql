@@ -124,7 +124,7 @@ BEGIN
         FROM #timecard_details tc
             JOIN CapsPay.File_Input fi
                 ON fi.Batch_Id = tc.Batch_Id;
-
+  SELECT 1 AS valid;
 
 
         COMMIT TRANSACTION timecard;
@@ -177,7 +177,7 @@ BEGIN
         FROM #timecard_details tc
             JOIN CapsPay.File_Input fi
                 ON fi.Batch_Id = tc.Batch_Id;
-
+				 SELECT 0 AS valid;
         THROW;
     END CATCH;
 
