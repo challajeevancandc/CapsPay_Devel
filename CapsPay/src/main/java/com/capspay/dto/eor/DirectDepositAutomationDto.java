@@ -57,6 +57,7 @@ public class DirectDepositAutomationDto implements Serializable {
 	private Long psPaymentId;
 	private String errorMessage;
 	private String ddEffectiveDate;
+	private String unmaskedSSN;
 	
 	private List<PaymentRecordUpdateDto> checkNumbers = new ArrayList<PaymentRecordUpdateDto>();;
 	
@@ -454,4 +455,12 @@ public class DirectDepositAutomationDto implements Serializable {
 		this.ddEffectiveDate = ddEffectiveDate;
 	}
 
+	public String getUnmaskedSSN() {
+		return unmaskedSSN;
+	}
+
+	public void setUnmaskedSSN(String unmaskedSSN) {
+		this.unmaskedSSN = unmaskedSSN;
+	}
+	
 }

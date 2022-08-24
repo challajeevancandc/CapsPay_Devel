@@ -51,5 +51,8 @@ Ext.define('CapsPay.model.eor.DirectDepositAutomation', {
 	}, {
 		name : 'psPaymentId',
 		type : 'int'
+	}, {
+		name : 'unmaskedSSN',
+		type : 'string'
 	}]
 });
