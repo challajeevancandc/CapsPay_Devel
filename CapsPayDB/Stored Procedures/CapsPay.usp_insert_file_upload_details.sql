@@ -5,7 +5,7 @@ GO
 CREATE PROCEDURE CapsPay.usp_insert_file_upload_details 
 @P_Batch_Id BIGINT,
 @P_File_Name VARCHAR(300),
-@P_File_Type VARCHAR(10),
+@P_File_Type VARCHAR(50),
 @P_Created_By INT,
 @P_Source_Type VARCHAR(5),
 @P_Process_Type VARCHAR(50)
