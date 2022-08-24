@@ -98,6 +98,13 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			}]
 		}],
 		columns : [{
+			text : 'Unmasked SSN',
+			dataIndex : 'unmaskedSSN',
+			minWidth : 100,
+			hidden : true,
+			hideable: false,
+			flex : 1
+		}, {
 			text : 'Sent',
 			dataIndex : 'isSent',
 			minWidth : 100,

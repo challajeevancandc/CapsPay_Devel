@@ -110,7 +110,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.checkNumber = selectedRecords[i].get('checkNumber');
 				directDepositData.psPaymentId = selectedRecords[i].get('psPaymentId');
 				directDepositData.invoiceId = selectedRecords[i].get('invoiceId');
-				directDepositData.ssn = selectedRecords[i].get('ssn');
+				directDepositData.ssn = selectedRecords[i].get('unmaskedSSN');
 				directDepositData.employeeName = selectedRecords[i].get('employeeName');
 				directDepositData.checkAmount = selectedRecords[i].get('checkAmount');
 				directDepositData.employeeBankRouteNumber = selectedRecords[i].get('employeeBankRouteNumber');
