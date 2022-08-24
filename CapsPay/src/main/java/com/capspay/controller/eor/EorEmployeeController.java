@@ -37,8 +37,10 @@ import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * EOR controller
@@ -158,6 +160,18 @@ public class EorEmployeeController extends ErrorHandlingController {
 	EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
     	logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
 		try {
+			if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) != 0){
+				String eorData=ApplicationConstants.EMPTY_STRING;
+				EorEmployeeDataDto eorDataObj = eorEmployeeDataDto;
+				
+				ObjectMapper mapper = new ObjectMapper();
+			    eorData=mapper.writeValueAsString(eorDataObj);
+				
+			    Integer isValidUser=this.eorEmployeeService.getValidUserAccess(eorData);
+				
+				if(isValidUser == 0)
+					throw new Exception(ApplicationConstants.INVALIDUSERACCESS);
+				}
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 			eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 			return eorEmployeeDataDto;

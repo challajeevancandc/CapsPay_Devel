@@ -857,4 +857,13 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		eorEmployeeCustomerNum = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeCustomerNum", params);
 		return eorEmployeeCustomerNum;
 	}
+
+	@Override
+	public Integer getValidUserAccess(String eorData) 
+	{
+		logger.info("EorEmployeeDaoImpl -> getValidUserAccess");
+		Integer isValidUserAccess=0;
+		isValidUserAccess=sessionTemplate.selectOne("eorEmployeeSqlMap.getValidateUserAccess", eorData);
+		return  isValidUserAccess;
+	}
 }
