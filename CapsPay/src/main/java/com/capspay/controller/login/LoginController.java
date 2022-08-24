@@ -49,9 +49,6 @@ import com.capspay.dto.security.OktaValidateRequest;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.login.LoginService;
 import com.capspay.service.security.UserService;
-import com.capspay.upload.studioplus.StudioPlusOrganizationService;
-import com.capspay.upload.studioplus.StudioPlusUserService;
-import com.capspay.upload.studioplus.vo.Input;
 import com.capspay.utils.AES;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.Base64Util;
@@ -200,13 +197,10 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			resetPasswordDetails.setSecurityAnswer3(strPasswordDetails.getSecurityAnswer3());
 		}
 		
-		UserDto userDto = loginService.changePassword(resetPasswordDetails);
+			UserDto userDto = loginService.changePassword(resetPasswordDetails);
+			userDto1.setErrorMessage(userDto.getErrorMessage());
+			userDto1.setLoginSuccess(userDto.isLoginSuccess());
 		
-		UserDto userDto1 = new UserDto();
-		
-		userDto1.setErrorMessage(userDto.getErrorMessage());
-		userDto1.setLoginSuccess(userDto.isLoginSuccess());
-	
 		return userDto1;
 	}
 	
