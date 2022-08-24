@@ -456,7 +456,8 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 							batchDao.updateFileRefId(fileName, response.getFileReferenceId(), batchFileUploadDto.getBatchId());
 						}
 					}else {
-						throw new Exception("File : "+fileName+"Not avialable on location :"+environment.getProperty("FILESERVER_OUTPATH"));
+						errorMsg="File : "+fileName+".pdf, "+"Not avialable on location :"+environment.getProperty("FILESERVER_OUTPATH");
+						throw new Exception(errorMsg);
 					}		
 				}else {
 					errorMsg = errorMsg.isEmpty() ? errorMsg+"Client not onboarded on studio Plus. Files upload did not initiate for batch ID "+ batchFileUploadDto.getBatchId(): errorMsg;
