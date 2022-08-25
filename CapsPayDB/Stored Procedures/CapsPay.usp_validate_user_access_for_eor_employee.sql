@@ -742,7 +742,10 @@ BEGIN
             SELECT TOP 1 updateUser FROM #newdata
         );
 
-
+		    BEGIN
+            SELECT @Is_Valid AS isValid;
+            RETURN;
+        END;
 
         
         IF EXISTS (SELECT 1 FROM #userrolsecurables WHERE Securable_Name = 'admin')
