@@ -31,7 +31,7 @@ AS
                       ps.invoice_group_id AS invoiceGroupId,
                       ps.eor_employee_id AS eorEmployeeId,
                       ps.pay_date AS payDate,
-                      ps.ssn AS ssn,
+                      CONCAT('xxx-xx-',RIGHT(ps.ssn ,4)) AS ssn,
                       ps.eor_loan_out_corp_id AS eorLoanOutCorpId,
                       ps.last_name AS lastName,
                       ps.first_name AS firstName,
