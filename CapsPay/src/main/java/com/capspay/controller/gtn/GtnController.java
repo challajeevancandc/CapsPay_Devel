@@ -421,20 +421,27 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public List<PrintJobDto> autoPrintChecks(@RequestBody List<PrintJobDto> printJobs) throws Exception {
 		logger.info("gtnController -> AutoPrintChecks");
+		logger.info("autoPrintChecks has started " + printJobs.get(0).getInvoiceGroupId());
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
-		
+		logger.info("Invoice Group Id is :" + printJobs.get(0).getInvoiceGroupId());
 		if(!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && !"NULLPRINTER".equalsIgnoreCase(printJobs.get(0).getPrinter().getPrinterName().toString())) {
-			for(PrintJobDto printJob : printJobs) {
-				printJob.setPrintType(PrintType.CHECK);
-				printJob = gtnCheckPrintService.printAutochecks(printJob);
-			}
+			logger.info("Entered Into If Condition" + printJobs.get(0).getInvoiceGroupId());
+				for(PrintJobDto printJob : printJobs) {
+					logger.info("Entered Into For Each Loop");
+						printJob.setPrintType(PrintType.CHECK);
+						logger.info("Entering Into ptintAutochecks" + printJob.getInvoiceGroupId());
+						printJob = gtnCheckPrintService.printAutochecks(printJob);
+				}
 		}else {
+			logger.info("Entered Into else Condition");
 			for(PrintJobDto printJob : printJobs) {
+				logger.info("updatingInvoiceProcessStatus as 'QUEUE_TYPE_CHKPRINT'" + printJob.getInvoiceGroupId());
 				gtnCalculationService.updateInvoiceProcesStatus(printJob.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
+				logger.info("Entered into updatetFlagsForSkipAutoChecksPrint" + printJob.getInvoiceGroupId());
 				gtnCalculationService.updatetFlagsForSkipAutoChecksPrint(printJob.getInvoiceGroupId());
 			}
 		}
-		
+		logger.info("returning printjobs " + printJobs);
 		return printJobs;
 	}
 	
