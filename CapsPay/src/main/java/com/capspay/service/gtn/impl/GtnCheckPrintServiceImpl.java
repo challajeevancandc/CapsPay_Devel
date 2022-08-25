@@ -510,24 +510,33 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	
 	@Override
 	public PrintJobDto printAutochecks(PrintJobDto job) throws Exception {
+		logger.info("Entered Into printAutochecks block" + job.getInvoiceGroupId());
 		boolean isErrored = true;
 		String fileServerReportPath = environment.getProperty("FILESERVER_RPTPATH");
+		logger.info("Entered Into File Server Report Path" + job.getInvoiceGroupId());
 		String fileServerOutPath = environment.getProperty("FILESERVER_OUTPATH");
+		logger.info("Entered Into File Server Out Path" + job.getInvoiceGroupId());
 		String outputFilename = job.getInvoiceGroupId()+"_Checks"+ ".pdf";
+		logger.info("Output file name :" + outputFilename);
 		File checkFile = new File(fileServerOutPath, outputFilename);
+		logger.info("Entering into invoice group details ");
 		PreInvoiceAuditDto invGrpDetails = gtnService.getInvoiceGroupDetails(job.getInvoiceGroupId());
+		logger.info("Invoice group details are :" + invGrpDetails);
 		job.setFileName(outputFilename);
 		
 		try {
+			logger.info("Entering into printJob service " + job.getInvoiceGroupId());
 			printerService.printJob(job, checkFile);
 			
 			if (job.getIsReprintChecks() == 0) {
+				logger.info("Entering into saveInvoiceLog " + job.getInvoiceGroupId());
 				gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd", invGrpDetails);
 			}
-			logger.debug("printing job");
+			logger.debug("printing job" + job.getInvoiceGroupId());
 			if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
 				isErrored = false;
 				// set the is_ready_to_print =0 , chekcs_printed=1., status=PROCESSED-CP
+				logger.info("Entering into setAutoChecksPrinted " + job.getInvoiceGroupId());
 				gtnCalculationService.setAutoChecksPrinted(job.getInvoiceGroupId());
 			}
 			
@@ -547,14 +556,18 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		} finally {
 			
 			PrinterAudit printerAudit = new PrinterAudit();
+			logger.info("Setting values to printerAudit Object");
 			printerAudit.setError(isErrored);
 			if (isErrored) {
 				//Error implementation
+				logger.info("updating invoice group status as 'ERRORED' " + job.getInvoiceGroupId());
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
+				logger.info("setting error message : " + job.getErrorMessage());
 				printerAudit.setErrorMessage(job.getErrorMessage());
 			} else if (job.getIsReprintChecks() == 1) {
 				try {
 					// If isReprintchecks the status needs to be changed back to Processed
+					logger.info("updating invoice group status as 'PROCESSED' " + job.getInvoiceGroupId());
 					gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.PROCESSED);
 				} catch (Exception e) {
 					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -567,11 +580,13 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			printerAudit.setPrinterName(job.getPrinter().getPrinterName());
 			printerAudit.setReportAuditId((int) job.getReportAuditId());
 			printerAudit.setInvoiceGroupId(job.getInvoiceGroupId());
+			logger.info("Invoice group id : " + printerAudit.getInvoiceGroupId());
 			printerAudit.setOfficeId(job.getOfficeId());
 			printerAudit.setFileName(EMPTY_STRING);
 			printerAudit.setReportNameId(job.getReportName());
 			printerAudit.setReportType(job.getPrintType().name());
 			printerAudit.setUpdatedBy(job.getUserId());
+			logger.info("printer audit values : " + printerAudit);
 			
 			if (printerAudit.getInvoiceGroupId() == null || printerAudit.getInvoiceGroupId() == 0) {
 				printerAudit.setInvoiceGroupId(null);
@@ -582,21 +597,25 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			if (printerAudit.getReportAuditId() == null || printerAudit.getReportAuditId() == 0) {
 				printerAudit.setReportAuditId(null);
 			}
+			logger.info("Entering Into insertPrinterAudit " + printerAudit.getInvoiceGroupId());
 			checkPrintDao.insertPrinterAudit(printerAudit);
 		}
 		
 		try {
+			logger.info("Entered Into try block");
 			if (StringUtils.isBlank(job.getErrorMessage())) {
-				
+				logger.info("updatingInvoiceProcessStatus as 'QUEUE_TYPE_CHKPRINT'" + job.getInvoiceGroupId());
 				gtnCalculationService.updateInvoiceProcesStatus(job.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
 			}else {
 				throw new Exception(job.getErrorMessage());
 			}			
 		} catch (Exception e) {
+			logger.info("Entered Into catch block");
+			logger.info("updatingInvoiceProcessStatus as 'ERRORED'" +job.getInvoiceGroupId());
 			gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 			throw new Exception(e.getMessage());
 		}
-		
+		logger.info("returing job : " + job.getInvoiceGroupId());
 		return job;	
 	}
 	
