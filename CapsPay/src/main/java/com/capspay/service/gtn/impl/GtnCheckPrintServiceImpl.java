@@ -519,7 +519,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		String outputFilename = job.getInvoiceGroupId()+"_Checks"+ ".pdf";
 		logger.info("Output file name :" + outputFilename);
 		File checkFile = new File(fileServerOutPath, outputFilename);
-		logger.info("Entering into invoice group details ");
+		logger.info("Entering into invoice group details " + job.getInvoiceGroupId());
 		PreInvoiceAuditDto invGrpDetails = gtnService.getInvoiceGroupDetails(job.getInvoiceGroupId());
 		logger.info("Invoice group details are :" + invGrpDetails);
 		job.setFileName(outputFilename);
