@@ -122,6 +122,7 @@ public class ReviewFilesUploadService {
 				}catch (Exception e) {
 					batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Errored.getStatus(), 
 							batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), updateUser);
+					batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.getStatus(), updateUser);
 					subject = "File upload failed for batch - "+batchFileUploadDto.getBatchId();
 		        	msg.append("Hi,\n\nReview files upload to Studio+ failed for below mentioned reasons.").append("\n" );
 		        	msg.append(e.getMessage());

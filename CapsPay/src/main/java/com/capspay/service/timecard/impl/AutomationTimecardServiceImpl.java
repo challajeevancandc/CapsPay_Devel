@@ -435,7 +435,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 			filesToUpload = batchDao.getFilesForBatch(batchFileUploadDto.getBatchId());
 		}else {
-			logger.debug("Studio Plus Properties are not configured");
+			logger.error("Studio Plus Properties are not configured");
 			throw new Exception("Studio Plus Properties are not configured");
 		}
 		
@@ -462,7 +462,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 							batchDao.updateFileRefId(fileName, response.getFileReferenceId(), batchFileUploadDto.getBatchId());
 						}
 					}else {
-						errorMsg="File : "+fileName+".pdf, "+"Not avialable on location :"+environment.getProperty("FILESERVER_OUTPATH");
+						errorMsg="File : "+fileName+".pdf, "+"Not avialable on location.";
 						throw new Exception(errorMsg);
 					}		
 				}else {
@@ -541,7 +541,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}
 			
 			res=payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser());
-			
+			System.out.println(res);
 			if(res!=null && res>0) {
 				coordList=coordinatorDao.getClientCoordinatorListForClient(clientId);
 				for(ClientCoordinatorDto coord : coordList) {
