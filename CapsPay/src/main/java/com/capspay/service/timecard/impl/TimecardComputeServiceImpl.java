@@ -2719,7 +2719,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		additionalMultiplier = BigDecimal.ZERO;
 		subtractMultiplier = BigDecimal.ZERO;
+		increment = BigDecimal.ZERO;
 		int previousConsecutiveDay = 0;
+		
 		if (i == 0) {
 			
 			Map<String, Object> params = new HashMap<String, Object>();
