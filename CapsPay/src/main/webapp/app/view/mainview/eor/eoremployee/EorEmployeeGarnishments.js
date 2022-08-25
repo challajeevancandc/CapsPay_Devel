@@ -920,7 +920,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Period Exempt Amount',
 						margin : '5 0 0 10',
 						width : 250,
-						name : 'finalAmount'
+						name : 'payPeriodExemptAmount'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Blank',
