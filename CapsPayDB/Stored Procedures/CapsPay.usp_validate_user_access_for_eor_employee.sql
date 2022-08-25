@@ -21,7 +21,6 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     DECLARE @Eor_Employee_Id INT;
     DECLARE @Is_Valid BIT = 1;
-SELECT * FROM #userrolsecurables
 
     DECLARE @json VARCHAR(MAX);
 
