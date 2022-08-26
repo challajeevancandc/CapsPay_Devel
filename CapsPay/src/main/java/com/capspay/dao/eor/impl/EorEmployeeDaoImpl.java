@@ -859,11 +859,14 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 
 	@Override
-	public Integer getValidUserAccess(String eorData) 
+	public Integer getValidUserAccess(String eorData,String eorTab) 
 	{
 		logger.info("EorEmployeeDaoImpl -> getValidUserAccess");
-		Integer isValidUserAccess=0;
-		isValidUserAccess=sessionTemplate.selectOne("eorEmployeeSqlMap.getValidateUserAccess", eorData);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorData", eorData);
+		params.put("eorTab", eorTab);
+		Integer isValidUserAccess=1;
+		isValidUserAccess=sessionTemplate.selectOne("eorEmployeeSqlMap.getValidateUserAccess",params);
 		return  isValidUserAccess;
 	}
 }

@@ -2652,12 +2652,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 
 	@Override
-	public Integer getValidUserAccess(String eorData) throws Exception 
+	public Integer getValidUserAccess(String eorData,String eorTab) throws Exception 
 	{
 		logger.info("EorEmployeeServiceImpl -> getValidUserAccess");
-		Integer isValidUserAccess = 0;
+		Integer isValidUserAccess = 1;
 		try {
-		isValidUserAccess = eorEmployeeDao.getValidUserAccess(eorData);
+		isValidUserAccess = eorEmployeeDao.getValidUserAccess(eorData,eorTab);
 		}catch (Exception e) {
 			throw e;
 		}

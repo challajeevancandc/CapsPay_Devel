@@ -222,6 +222,6 @@ public interface EorEmployeeDao {
 
 	List<Integer> getEorIdBySsn(String ssn);
 
-	Integer getValidUserAccess(String eorData);
+	Integer getValidUserAccess(String eorData,String eorTab);
 
 	}

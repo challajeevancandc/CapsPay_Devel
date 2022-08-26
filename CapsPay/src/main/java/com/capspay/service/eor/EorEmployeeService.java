@@ -141,6 +141,6 @@ public interface EorEmployeeService {
 	
 	List<Integer> getEorIdBySsn(String ssn) throws Exception;
 
-	Integer getValidUserAccess(String eorData) throws Exception;
+	Integer getValidUserAccess(String eorData,String eorTab) throws Exception;
 
 	}
