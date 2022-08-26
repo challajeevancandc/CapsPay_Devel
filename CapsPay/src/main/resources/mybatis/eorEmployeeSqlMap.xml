@@ -1200,7 +1200,7 @@
 		where am_customer_num like CONCAT(#{customNum},'%') 
 		and Is_Deleted=0 and Is_Active=1 AND eor_id = #{eorId}
 	</select>
-	<select id ="getValidateUserAccess" parameterType="java.lang.String" resultType="java.lang.Integer">
-	EXEC CapsPay.usp_validate_user_access_for_eor_employee #{eorData}
+	<select id ="getValidateUserAccess" parameterType="java.util.Map" resultType="java.lang.Integer">
+	EXEC CapsPay.usp_validate_user_access_for_eor_employee #{eorData},#{eorTab}
 	</select>
 </mapper>

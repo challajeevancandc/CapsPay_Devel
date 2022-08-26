@@ -155,8 +155,19 @@ public class EorEmployeeController extends ErrorHandlingController {
     @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+    	logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
 		try {
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
+			if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) != 0){
+				String eorData=ApplicationConstants.EMPTY_STRING;
+				EorEmployeeDataDto eorDataObj = eorEmployeeDataDto;
+				ObjectMapper mapper = new ObjectMapper();
+			    eorData=mapper.writeValueAsString(eorDataObj);
+				
+			    Integer isValidUser=this.eorEmployeeService.getValidUserAccess(eorData,ApplicationConstants.EOR_TAB);
+				
+				if(isValidUser == 0)
+					throw new Exception(ApplicationConstants.INVALIDUSERACCESS);
+				}
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 			eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 			return eorEmployeeDataDto;
@@ -205,8 +216,22 @@ public class EorEmployeeController extends ErrorHandlingController {
     @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeDeduction", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDeductionDto saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
-		try {
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDeduction");
+    	logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDeduction");
+    	try {
+
+    		if(CommonUtil.nullCheck(eorEmployeeDeductionDto.getEorEmployeeId()) != 0){
+    					String eorData=ApplicationConstants.EMPTY_STRING;
+    					EorEmployeeDeductionDto eorDataObj = eorEmployeeDeductionDto;
+    					
+    					ObjectMapper mapper = new ObjectMapper();
+    				    eorData=mapper.writeValueAsString(eorDataObj);
+    					
+    				    Integer isValidUser=this.eorEmployeeService.getValidUserAccess(eorData,ApplicationConstants.DED_TAB);
+    				   
+    					
+    					if(isValidUser == 0)
+    						throw new Exception(ApplicationConstants.INVALIDUSERACCESS);
+    					}
 			eorEmployeeDeductionDto = encodeClass(EorEmployeeDeductionDto.class, eorEmployeeDeductionDto);
 			eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
 			return eorEmployeeDeductionDto;
@@ -230,8 +255,21 @@ public class EorEmployeeController extends ErrorHandlingController {
     @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeDirectDeposit", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	List<EorEmployeeDirectDepositDto> saveOrUpdateEorEmployeeDirectDeposit(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
-		try {
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDirectDeposit");
+    	logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDirectDeposit");
+    	try {
+
+    		if(CommonUtil.nullCheck(eorEmployeeDirectDepositDto.get(0).getEorEmployeeId()) != 0){
+    					String eorData=ApplicationConstants.EMPTY_STRING;
+    					EorEmployeeDirectDepositDto eorDataObj = eorEmployeeDirectDepositDto.get(0);
+    					
+    					ObjectMapper mapper = new ObjectMapper();
+    				    eorData=mapper.writeValueAsString(eorDataObj);
+    					
+    				    Integer isValidUser=this.eorEmployeeService.getValidUserAccess(eorData,ApplicationConstants.DD_TAB);
+    					
+    					if(isValidUser == 0)
+    						throw new Exception(ApplicationConstants.INVALIDUSERACCESS);
+    					}
 			eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>(){}, eorEmployeeDirectDepositDto);
 			eorEmployeeDirectDepositDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositDto);
 			return eorEmployeeDirectDepositDto;
@@ -295,7 +333,19 @@ public class EorEmployeeController extends ErrorHandlingController {
     public @ResponseBody
 	EorEmployeeGarnishmentDto saveOrUpdateEorEmployeeGarnishment(@RequestBody EorEmployeeGarnishmentDto eorEmployeeGarnishmentDto) throws Exception {
 		try {
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeGarnishment");
+
+			if(CommonUtil.nullCheck(eorEmployeeGarnishmentDto.getEorEmployeeId()) != 0){
+						String eorData=ApplicationConstants.EMPTY_STRING;
+						EorEmployeeGarnishmentDto eorDataObj = eorEmployeeGarnishmentDto;
+						
+						ObjectMapper mapper = new ObjectMapper();
+					    eorData=mapper.writeValueAsString(eorDataObj);
+						
+					    Integer isValidUser=this.eorEmployeeService.getValidUserAccess(eorData,ApplicationConstants.GRNT_TAB);
+						
+						if(isValidUser == 0)
+							throw new Exception(ApplicationConstants.INVALIDUSERACCESS);
+						}
 			eorEmployeeGarnishmentDto = encodeClass(EorEmployeeGarnishmentDto.class, eorEmployeeGarnishmentDto);
 			eorEmployeeGarnishmentDto = this.eorEmployeeService.saveOrUpdateEorEmployeeGarnishment(eorEmployeeGarnishmentDto);
 			return eorEmployeeGarnishmentDto;
@@ -321,7 +371,19 @@ public class EorEmployeeController extends ErrorHandlingController {
 	EorEmployeeMinorTrustFundDto saveOrUpdateEorEmployeeMinorTrustFund(@RequestBody EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto)
 			throws Exception {
 		try {
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeMinorTrustFund");
+
+			if(CommonUtil.nullCheck(eorEmployeeMinorTrustFundDto.getEorEmployeeId()) != 0){
+						String eorData=ApplicationConstants.EMPTY_STRING;
+						EorEmployeeMinorTrustFundDto eorDataObj = eorEmployeeMinorTrustFundDto;
+						
+						ObjectMapper mapper = new ObjectMapper();
+					    eorData=mapper.writeValueAsString(eorDataObj);
+						
+					    Integer isValidUser=this.eorEmployeeService.getValidUserAccess(eorData,ApplicationConstants.TF_TAB);
+						
+						if(isValidUser == 0)
+							throw new Exception(ApplicationConstants.INVALIDUSERACCESS);
+						}
 			eorEmployeeMinorTrustFundDto = encodeClass(EorEmployeeMinorTrustFundDto.class, eorEmployeeMinorTrustFundDto);
 			eorEmployeeMinorTrustFundDto = this.eorEmployeeService
 					.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
@@ -411,7 +473,20 @@ public class EorEmployeeController extends ErrorHandlingController {
 	public @ResponseBody
 	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
 		try {
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeW4State");
+
+			if(CommonUtil.nullCheck(eorEmployeeW4StateList.get(0).getEorEmployeeId()) != 0){
+						String eorData=ApplicationConstants.EMPTY_STRING;
+						EorEmployeeW4StateParamDto eorDataObj = eorEmployeeW4StateList.get(0);
+						
+						ObjectMapper mapper = new ObjectMapper();
+					    eorData=mapper.writeValueAsString(eorDataObj);
+						
+					    Integer isValidUser=this.eorEmployeeService.getValidUserAccess(eorData,ApplicationConstants.SW4_TAB);
+						
+						if(isValidUser == 0)
+							throw new Exception(ApplicationConstants.INVALIDUSERACCESS);
+						}
+					
 			eorEmployeeW4StateList = encodeClassList(new TypeReference<List<EorEmployeeW4StateParamDto>>() {}, eorEmployeeW4StateList);
 			eorEmployeeW4StateList = this.eorEmployeeService.saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
 			

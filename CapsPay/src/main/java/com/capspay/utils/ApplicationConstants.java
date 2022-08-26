@@ -144,4 +144,12 @@ public class ApplicationConstants {
 	public static final String IHVBEENPWNED = "Password is not strong enough, please use strong password.";
 	public static final String TJTR="TJ_Timecard_Review";
 	public static final String AIR="Automation_Ingestion_Report";
+	public static final String INVALIDUSERACCESS = "Invalid User Access";
+	public static final String EOR_TAB="EOR";
+	public static final String SW4_TAB="SW4";
+	public static final String DED_TAB="DED";
+	public static final String DD_TAB="DD";
+	public static final String GRNT_TAB="GRNT";
+	public static final String TF_TAB="TF";	
+	
 }
