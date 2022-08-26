@@ -915,7 +915,7 @@ BEGIN
         (
             SELECT 1
             FROM #userrolsecurables
-            WHERE Securable_Name = 'EorEmployeeGarnishment_RO'
+            WHERE Securable_Name = 'EorEmployeeGarnishment_RW'
         );
     IF @Is_Valid = 0
     BEGIN
@@ -928,7 +928,7 @@ BEGIN
         (
             SELECT 1
             FROM #userrolsecurables
-            WHERE Securable_Name = 'EorEmployeeMinorTrustFund_RO'
+            WHERE Securable_Name = 'EorEmployeeMinorTrustFund_RW'
         );
     IF @Is_Valid = 0
     BEGIN
@@ -941,7 +941,7 @@ BEGIN
         (
             SELECT 1
             FROM #userrolsecurables
-            WHERE Securable_Name = 'EorEmployeeDeduction_RO'
+            WHERE Securable_Name = 'EorEmployeeDeduction_RW'
         );
     IF @Is_Valid = 0
     BEGIN
@@ -954,7 +954,7 @@ BEGIN
         (
             SELECT 1
             FROM #userrolsecurables
-            WHERE Securable_Name = 'EorEmployeePayment_RO'
+            WHERE Securable_Name = 'EorEmployeePayment_RW'
         );
     IF @Is_Valid = 0
     BEGIN
