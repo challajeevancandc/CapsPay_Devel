@@ -595,16 +595,19 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			me.lookupReference('interval1').enable();
 		}else{
 			me.lookupReference('interval1').disable();
+			me.lookupReference('interval1').setValue(0);
 		}
 		if(me.lookupReference('isInterval2').getValue()==1){
 			me.lookupReference('interval2').enable();
 		}else {
 			me.lookupReference('interval2').disable();
+			me.lookupReference('interval2').setValue(0);
 		}
 		if(me.lookupReference('isInterval3').getValue()==1){
 			me.lookupReference('interval3').enable();
 		}else {
 			me.lookupReference('interval3').disable();
+			me.lookupReference('interval3').setValue(0);
 		}
 	}
 });
