@@ -267,6 +267,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		for (PrintJobDto job : jobs) {
 			try {
 				job.setTotalNetAmount(NumberFormat.getCurrencyInstance().format(totalNetAmount));
+				// print check job initiation, printCheckReport 
 					printCheckJob(job, checkNumberDto);
 					processedJobs.add(job);
 
@@ -395,9 +396,11 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			
 			logger.info("fileServerReportPath  " + fileServerReportPath);
 			
-			String fileServerOutPath = environment.getProperty("FILESERVER_OUTPATH");
+			//String fileServerOutPath = environment.getProperty("FILESERVER_OUTPATH");
+			String fileServerOutPath = environment.getProperty("FILESERVER_CHK_OUTPATH");
 			if (StringUtils.isBlank(fileServerOutPath)) {
-				fileServerOutPath = "/var/tmp/";
+				//fileServerOutPath = "/var/tmp/";
+				fileServerOutPath = "/var/chk/";
 			}
 			
 			logger.info("fileServerOutPath  " + fileServerOutPath);
@@ -415,6 +418,12 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						checkPrintParams.put("pReportId","4");
 					}
 					File reportFile = buildJasperCheckPdf(report, checkPrintParams, fileServerReportPath, fileServerOutPath, job.getInvoiceGroupId()+"");
+					if(reportFile.exists()) {
+						gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkFileCreated", invGrpDetails);
+					}else {
+						logger.error("Check File not created" + job.getInvoiceGroupId());
+					}
+					
 					logger.info("build check report completed");
 					if (job.getIsReprintChecks() == 0) {
 						gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintStart", invGrpDetails);
@@ -424,17 +433,26 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						checkPrintDao.updateFlagForAutoChecksPrint(job.getInvoiceGroupId(), true);
 						isErrored = false;
 					}else {
-						printerService.printJob(job, reportFile);
-						
 						if (job.getIsReprintChecks() == 0) {
-							gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd", invGrpDetails);
+							if(reportFile.exists()) {
+								gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintStart", invGrpDetails);
+								printerService.printJob(job, reportFile);
+								gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd", invGrpDetails);
+							}else {
+								logger.error("Check File not created" + job.getInvoiceGroupId());
+							}
 						}
-						logger.info("printing job");
+						
+//						if (job.getIsReprintChecks() == 0) {
+//							gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd", invGrpDetails);
+//						}
+						logger.debug("printing job");
 						if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
 							isErrored = false;
 							gtnCalculationService.setChecksPrinted(job.getInvoiceGroupId());
 						}	
 					}
+					
 					
 				} else {
 					isErrored = false;
@@ -507,7 +525,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		boolean isErrored = true;
 		String fileServerReportPath = environment.getProperty("FILESERVER_RPTPATH");
 		logger.info("Entered Into File Server Report Path" + job.getInvoiceGroupId());
-		String fileServerOutPath = environment.getProperty("FILESERVER_OUTPATH");
+		//String fileServerOutPath = environment.getProperty("FILESERVER_OUTPATH");
+		String fileServerOutPath = environment.getProperty("FILESERVER_CHK_OUTPATH");
 		logger.info("Entered Into File Server Out Path" + job.getInvoiceGroupId());
 		String outputFilename = job.getInvoiceGroupId()+"_Checks"+ ".pdf";
 		logger.info("Output file name :" + outputFilename);
@@ -519,6 +538,12 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		
 		try {
 			logger.info("Entering into printJob service " + job.getInvoiceGroupId());
+			if(checkFile.exists()) {
+				gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "AutoPrintCheckStarted", invGrpDetails);
+				printerService.printJob(job, checkFile);
+			}else {
+				logger.error("CheckFile not exists " + job.getInvoiceGroupId());
+			}
 			printerService.printJob(job, checkFile);
 			
 			if (job.getIsReprintChecks() == 0) {
@@ -677,6 +702,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				}
 			}
 			fillParameters.put("SUBREPORT_DIR", fileServerReportPath);
+//			fillParameters.put("pIsGtnProcess", true);
+//			fillParameters.put("pIsGTN", true);
 
 			Context context = new InitialContext();
 			DataSource dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspayReport");
