@@ -417,7 +417,9 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
 						checkPrintParams.put("pReportId","4");
 					}
+					
 					File reportFile = buildJasperCheckPdf(report, checkPrintParams, fileServerReportPath, fileServerOutPath, job.getInvoiceGroupId()+"");
+					logger.debug("after buildJasperCheckPdf" + job.getInvoiceGroupId());
 					if(reportFile.exists()) {
 						gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkFileCreated", invGrpDetails);
 					}else {
@@ -711,9 +713,12 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			connection = dataSource.getConnection();
 
 			fillFile = new File(fileServerTmpPath, outputFilename + ".jprint");
+			logger.info("Fill file create start"+"-"+invoiceGrpId);
 			JasperFillManager.fillReportToFile(sourceFile.getAbsolutePath(), fillFile.getAbsolutePath(), fillParameters, connection);
+			logger.info("Fill file created"+"-"+invoiceGrpId);
 
 			// ****Do the PDF
+			logger.info("Export to pdf start"+"-"+invoiceGrpId);
 			JasperExportManager.exportReportToPdfFile(fillFile.getAbsolutePath(), outputFile.getAbsolutePath());
 			logger.info(outputFile.getName()+" created on path "+outputFile.getAbsolutePath());
 		} catch (Exception e) {
@@ -727,7 +732,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				e.printStackTrace();
 			}
 			IOUtils.closeQuietly(fileInputStream);
-			FileUtils.deleteQuietly(fillFile);
+			//FileUtils.deleteQuietly(fillFile);
 			logger.debug("******************* ReportAutomatedService.buildJasperPDF EVENTS");
 		}
 		logger.info("buildJasperCheckPDF - Completed");
