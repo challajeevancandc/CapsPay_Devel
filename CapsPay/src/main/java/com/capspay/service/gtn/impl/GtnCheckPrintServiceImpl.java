@@ -114,13 +114,13 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					if(!automatedReports.isEmpty()) {
 						if (StringUtils.isNotBlank(automatedReports.get(0).getStatus()) && (/* automatedReports.get(0).getStatus().equals(GtnConstants.RUNNING)  ||*/ automatedReports.get(0).getStatus().equals(GtnConstants.ERRORED))) { 
 							String errorMessage = "Invoice Group is " + automatedReports.get(0).getStatus() + " and Checks can not be printed at this time.";
-							job.setErrorMessage(errorMessage); logger.error(errorMessage);
+							job.setErrorMessage(errorMessage); logger.error(errorMessage+job.getInvoiceGroupId());
 							processedJobs.add(job); 
 							continue; 
 						}
 					}else {
 						String errorMessage = "ERROR: Print Checks on Invoice Group " + invoiceGroupId + " has failed.  No Report Group found!";
-						job.setErrorMessage(errorMessage); logger.error(errorMessage);
+						job.setErrorMessage(errorMessage); logger.error(errorMessage+"-"+job.getInvoiceGroupId());
 						processedJobs.add(job); 
 						continue; 
 					}
@@ -136,7 +136,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						String errorMessage = "ERROR: No Checks have been cofigured for the Invoice Group: " + invoiceGroupId;
 						job.setErrorMessage(errorMessage);
 						processedJobs.add(job);
-						logger.error(errorMessage);
+						logger.error(errorMessage+"-"+job.getInvoiceGroupId());
 						continue;
 					}
 				
@@ -157,7 +157,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					checkPrintingDtos.add(checkPrintingDto);
 					checkPrintingMaps.put(checkPrintingDto.getInvoiceGroupId(), checkPrintingDto);
 				} catch (Exception e) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage()+"-"+job.getInvoiceGroupId());
 					String errorMessage = "InvoiceGroupStatus could not be updated to 'Running'. Please refresh your list and resubmit.";
 					job.setErrorMessage(errorMessage);
 					processedJobs.add(job);
@@ -185,7 +185,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				gtnService.saveInvoiceLog(jobs.get(0).getInvoiceGroupId(), jobs.get(0).getUserId(), "LockBankCheck", invGrpDetails);
 				checkNumberDto = gtnService.lockBankCheckNumber(jobs.get(0));
 				if (!checkNumberDto.isOk()) {
-					logger.error(checkNumberDto.getErrorMessage());
+					logger.error(checkNumberDto.getErrorMessage()+"-"+invGrpDetails.getInvoiceGroupId());
 					jobs.get(0).setErrorMessage(checkNumberDto.getErrorMessage());
 					updateInvoiceGroupStatus(checkPrintingDtos, GtnConstants.PROCESSED);
 					// update invoice group status 
@@ -225,8 +225,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 							job.setInvoiceGroupStatus(GtnConstants.ERRORED);
 						}
 					} catch (Exception e) {
-						e.printStackTrace();
-						logger.error(e.getLocalizedMessage());
+						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+						logger.error(e.getLocalizedMessage()+"-"+job.getInvoiceGroupId());
 					
 						job.setErrorMessage("Error: " + e.getLocalizedMessage());
 						gtnCalculationService.saveInvoiceMessage(job.getInvoiceGroupId(), "GTN-CHECK", ApplicationConstants.ERROR, job.getUserId(), job.getErrorMessage());
@@ -247,7 +247,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				if (gtnService.updateBankNextCheckNumber(checkNumberDto) != 1) {
 					String errorMessage = "Cannot update the Next Check number for the Bank";
 					jobs.get(0).setErrorMessage(errorMessage);
-					logger.error(errorMessage);
+					logger.error(errorMessage+"-"+invGrpDetails.getInvoiceGroupId());
 					gtnCalculationService.updateInvoiceGroupStatuses(getInvoiceGroupList(jobs, GtnConstants.PROCESSED));
 					processedJobs.add(jobs.get(0));
 					gtnService.unLockBankCheckNumber(checkNumberDto);
@@ -280,8 +280,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					}
 				}
 			} catch (Exception e) {
-				e.printStackTrace();
-				logger.error(e.getLocalizedMessage());
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				logger.error(e.getLocalizedMessage()+"-"+job.getInvoiceGroupId());
 				job.setErrorMessage(e.getLocalizedMessage());
 				if(!job.getErrorMessage().contains("Duplicate Check Number")) { 
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
@@ -332,7 +332,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	}
 
 	public void printCheckJob(PrintJobDto job, BankCheckNumberDto checkNumberDto) throws Exception{
-		logger.info("printCheckJob - Started");
+		logger.info("printCheckJob - Started"+"-"+job.getInvoiceGroupId());
 		String skipUpdatePaydate = environment.getProperty("SKIP_UPDATE_PAY_DATE");
 		
 		if (job.getIsReprintChecks() != 1 && (skipUpdatePaydate == null || !skipUpdatePaydate.equals("Y"))) {
@@ -361,7 +361,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			checkNumberDto = gtnService.assignCheckNumbers(checkNumberDto);
 			
 			if (StringUtils.isNotBlank(checkNumberDto.getErrorMessage())) {
-				logger.error(checkNumberDto.getErrorMessage());
+				logger.error(checkNumberDto.getErrorMessage()+"-"+job.getInvoiceGroupId());
 				job.setErrorMessage(checkNumberDto.getErrorMessage());
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 				job.setInvoiceGroupStatus(GtnConstants.ERRORED);
@@ -379,12 +379,12 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		}
 		//if not auto check print.
 		printCheckReport(job, checkPrintParams, checkNumberDto);
-		logger.info("printCheckJob - Completed");
+		logger.info("printCheckJob - Completed"+"-"+job.getInvoiceGroupId());
 	}
 
 	// print report 
 	private void printCheckReport(PrintJobDto job, Map<String, String> checkPrintParams, BankCheckNumberDto checkNumberDto) throws Exception {
-		logger.info("printCheckReport - Started");
+		logger.info("printCheckReport - Started"+"-"+job.getInvoiceGroupId());
 		boolean isErrored = true;
 		PreInvoiceAuditDto invGrpDetails = gtnService.getInvoiceGroupDetails(job.getInvoiceGroupId());
 		
@@ -421,10 +421,10 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					if(reportFile.exists()) {
 						gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkFileCreated", invGrpDetails);
 					}else {
-						logger.error("Check File not created" + job.getInvoiceGroupId());
+						logger.error("Check File not created"+"-"+job.getInvoiceGroupId());
 					}
 					
-					logger.info("build check report completed");
+					logger.info("build check report completed"+"-"+job.getInvoiceGroupId());
 					if (job.getIsReprintChecks() == 0) {
 						gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintStart", invGrpDetails);
 					}
@@ -461,15 +461,15 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				
 			} catch (FileNotFoundException fnfe) {
 				String msg = "File for report '" + report.getReportName() + "' could not be found on the file system " + fileServerReportPath;
-				logger.error(msg);
+				logger.error(msg+"-"+job.getInvoiceGroupId());
 				job.setErrorMessage(msg);
 			} catch (InvalidPrinterException ipe) {
 				String msg = "The printer '" + job.getPrinter().getPrinterName() + "' could not be found in the list of printers for the system.";
-				logger.error(msg);
+				logger.error(msg+"-"+job.getInvoiceGroupId());
 				job.setErrorMessage(msg);
 			} catch (Exception e) {
-				logger.error(e.toString());
-				e.printStackTrace();
+				logger.error(e.toString()+"-"+job.getInvoiceGroupId());
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				job.setErrorMessage(e.toString());
 				throw new RuntimeException(e);
 			} finally {
@@ -515,7 +515,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				
 			}
 		}
-		logger.info("printCheckReport - Completed");
+		logger.info("printCheckReport - Completed"+"-"+job.getInvoiceGroupId());
 	}
 	
 	
@@ -662,13 +662,14 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		logger.info("printCheckReport - Completed");
 	}
 	private File buildJasperCheckPdf(ReportGroupAutomationDetailDto report, Map<String, String> checkPrintParams, String fileServerReportPath, String fileServerOutPath, String invoiceGrpId) throws FileNotFoundException {
-		logger.info("buildJasperCheckPDF - Started");
+		logger.info("buildJasperCheckPDF - Started"+"-"+invoiceGrpId);
 		//String outputFilename = "." + UUID.randomUUID().toString(); // inv grp id
 		String outputFilename = invoiceGrpId+"_Checks"; // inv grp id
 		String fileServerTmpPath = environment.getProperty("FILESERVER_TMPPATH");
 		fileServerTmpPath = fileServerTmpPath != null && !fileServerTmpPath.isEmpty() ? fileServerTmpPath : "/var/tmp/";
 		File outputFile = new File(fileServerOutPath, outputFilename + ".pdf");
-
+		logger.info(outputFile.getName());
+		
 		String fileName = report.getFileName();
 		String reportName = report.getReportName();
 
@@ -714,6 +715,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 
 			// ****Do the PDF
 			JasperExportManager.exportReportToPdfFile(fillFile.getAbsolutePath(), outputFile.getAbsolutePath());
+			logger.info(outputFile.getName()+" created on path "+outputFile.getAbsolutePath());
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		} finally {
