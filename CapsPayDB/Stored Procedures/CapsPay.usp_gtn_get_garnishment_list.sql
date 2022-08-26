@@ -401,8 +401,8 @@ BEGIN
                    AND COALESCE(
                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = emp_garn.pay_cycle
+                                   emp.pay_frequency,''
+                               ) = ISNULL(emp_garn.pay_cycle,'')
                    AND COALESCE(emp_garn.expiry_date, '2099-12-31') > @P_Pay_Date
             LEFT JOIN Capspay.Pr_Garnishment_Type garn_type
                 ON garn_type.garnishment_type_id = emp_garn.garnishment_type_id
