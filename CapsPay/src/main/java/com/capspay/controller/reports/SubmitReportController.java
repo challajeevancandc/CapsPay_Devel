@@ -224,7 +224,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		return this.submitReportService.buildReport(parameters);
 	}
 
-	@RequestMapping(produces = "application/pdf", value = "/submitReportController/displaySubmitReport", method = RequestMethod.GET,headers = "Accept=application/json")
+	@RequestMapping(produces = "application/pdf", value = "/submitReportController/displaySubmitReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource displaySubmitReport(Integer auditReportId, Integer userId, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> displayReport");
