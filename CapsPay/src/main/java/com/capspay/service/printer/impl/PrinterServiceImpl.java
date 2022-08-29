@@ -47,7 +47,7 @@ public class PrinterServiceImpl implements PrinterService {
 	@Override
 	public void printJob(PrintJobDto printJob, File file) throws InvalidPrinterException, FileNotFoundException {
 		try {
-			logger.info("PrinterServiceImpl -> printJob");
+			logger.info("PrinterServiceImpl -> printJob - "+printJob.getInvoiceGroupId());
 			
 			Map<String, PrintService> printServices = new HashMap<String, PrintService>();
 			PrintService[] cupsPrinters = PrintServiceLookup.lookupPrintServices(null, null);
@@ -57,7 +57,7 @@ public class PrinterServiceImpl implements PrinterService {
 			}
 			
 			String printerName = printJob.getPrinter().getPrinterName();
-			logger.debug("printerName " + printerName);
+			logger.debug("printerName " + printerName +" - "+ printJob.getInvoiceGroupId());
 			int copies = Math.max(1, printJob.getCopies());
 			PrintService printService = null;
 
@@ -78,12 +78,15 @@ public class PrinterServiceImpl implements PrinterService {
 				String errorMessage = "Printer '" + printerName + "' does not exist in the list of printers for this server.";
 				printJob.setErrorMessage(errorMessage);
 				printJob.setPrintStatus(PrintStatus.ERRORED);
+				logger.error("PrinterServiceImpl -> printJob - "+printJob.getInvoiceGroupId()+"| "+errorMessage);
 				throw new InvalidPrinterException(errorMessage);
 			}
+			logger.info(file.getName()+"| file.exists() : "+file.exists()+"|"+" file.canRead() : "+file.canRead());
 			if (!file.exists() || !file.canRead()) {
 				String errorMessage = "File '" + printJob.getFileName() + "' cannot be found or read on the server.  Please 'Regenerate' the reports and retry.";
 				printJob.setErrorMessage(errorMessage);
 				printJob.setPrintStatus(PrintStatus.ERRORED);
+				logger.error("PrinterServiceImpl -> printJob - "+printJob.getInvoiceGroupId()+"| "+errorMessage);
 				throw new FileNotFoundException(errorMessage);
 			}
 			PrintServiceAttributeSet printServiceAttributes = printService.getAttributes();
@@ -91,6 +94,7 @@ public class PrinterServiceImpl implements PrinterService {
 			if (isReady == null || isReady.equals(PrinterIsAcceptingJobs.NOT_ACCEPTING_JOBS)) {
 				printJob.setErrorMessage("Printer " + printService.getName() + " is not currently accepting print jobs.");
 				printJob.setPrintStatus(PrintStatus.REFUSED);
+				logger.error(printJob.getInvoiceGroupId()+"| "+"Printer " + printService.getName() + " is not currently accepting print jobs.");
 				return;
 			}
 
@@ -122,8 +126,8 @@ public class PrinterServiceImpl implements PrinterService {
 			printJob.setPrintStatus(PrintStatus.ERRORED);
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		} finally {
-			if (printJob.getPrintType().equals(PrintType.CHECK))
-				FileUtils.deleteQuietly(file);
+			//if (printJob.getPrintType().equals(PrintType.CHECK))
+				//FileUtils.deleteQuietly(file);
 		}
 	}
 }
