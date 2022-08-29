@@ -546,7 +546,6 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			}else {
 				logger.error("CheckFile not exists " + job.getInvoiceGroupId());
 			}
-			printerService.printJob(job, checkFile);
 			
 			if (job.getIsReprintChecks() == 0) {
 				logger.info("Entering into saveInvoiceLog " + job.getInvoiceGroupId());
