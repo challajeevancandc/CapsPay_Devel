@@ -38,7 +38,7 @@ import com.capspay.utils.PrintType;
 import com.capspay.utils.reports.InvalidPrinterException;
 
 @Service
-@Transactional (readOnly = true)
+//@Transactional (readOnly = true)
 public class PrinterServiceImpl implements PrinterService {
 
 	private static final Logger logger = LoggerFactory.getLogger(PrinterServiceImpl.class);
