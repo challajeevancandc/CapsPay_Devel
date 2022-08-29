@@ -961,7 +961,19 @@ BEGIN
         SELECT @Is_Valid AS isValid;
         RETURN;
     END;
-
+	IF (@P_Tab = 'note')
+        SELECT @Is_Valid = 0
+        WHERE NOT EXISTS
+        (
+            SELECT 1
+            FROM #userrolsecurables
+            WHERE Securable_Name = 'EorEmployeeNotePrivs_RW'
+        );
+    IF @Is_Valid = 0
+    BEGIN
+        SELECT @Is_Valid AS isValid;
+        RETURN;
+    END;
     IF (@P_Tab = 'EMRCNT')
     BEGIN
         SELECT @Is_Valid AS vaild;
