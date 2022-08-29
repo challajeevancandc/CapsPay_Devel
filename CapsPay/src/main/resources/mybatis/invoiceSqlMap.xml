@@ -281,40 +281,45 @@
 	
 	<select id="getInvoiceDataByInvoiceNumber" parameterType="java.util.Map" resultType="com.capspay.dto.setup.InvoiceDataVO">
 				WITH invoicegroupdetails
-				AS(
-				SELECT ig.Invoice_Group_Id AS invoiceGroupId,
-				iif(ig.Status='Processed',
-				iif(ig.Is_Sent_To_Accounting = 1, 'SENT TO GL',
-				iif(ig.Is_checks_printed = 1 AND Is_Sent_To_Accounting = 0 and is_on_hold=1, status + '-cp(H)',
-				iif(ig.Is_checks_printed = 1 AND Is_Sent_To_Accounting = 0 and is_on_hold=0, status + '-cp',
-				iif(ig.Is_Ready_To_Print=1,'READY TO PRINT',status)))),status) AS status,
-				ig.Dd_Effective_Date AS ddEffectiveDate,
-				ig.Process_Status AS processState,
-				ISNULL(bnk.Bank_No,'') as bankNo,
-				ISNULL(chkaud.From_Check_Num,0) as fromCheckNum,
-				ISNULL(chkaud.To_Check_Num,0) as toCheckNum,
-				ig.Invoice_Rpt_Name as invoiceRptName,
-				ig.Batch_Entry_Rpt_Name as batchEntryRptName,
-				ig.Cl_Batch_Entry_Rpt_Name as clientBatchEntryRptName,
-				ig.Office_Id
-				FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
-				LEFT JOIN Capspay.Aa_bank_check_num_audit chkaud ON Chkaud.Invoice_group_id = ig.Invoice_group_id
-				AND Chkaud.Is_deleted = 0
-				LEFT JOIN Capspay.Aa_bank bnk ON Bnk.Bank_id = Chkaud.Bank_id
-				WHERE ig.invoice_group_id IN (${invoiceGroups})
-				AND ig.is_deleted = 0)
-				SELECT ig.invoiceGroupId,ig.status,ig.ddEffectiveDate,ig.processState,ig.bankNo,ig.fromCheckNum,ig.toCheckNum,ig.invoiceRptName,
-				ig.batchEntryRptName,ig.clientBatchEntryRptName,STRING_AGG(CONCAT(usr.last_name, ' ', usr.first_name),', ') AS clientCoordinatorName
-				FROM invoicegroupdetails ig
-				JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.invoiceGroupId AND inv.Is_Deleted=0
-				JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
-				JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
-				JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
-				JOIN CapsPay.Cl_Client_Coordinators co ON co.Client_Id = cl.Client_Id AND co.Is_Deleted=0 AND co.Coordinator_Type='M'
-				JOIN CapsPay.Sys_Security_User usr ON usr.Security_User_Id = co.Coordinator_User_Id AND usr.Is_Deleted=0
-				AND usr.Office_Id=ig.Office_Id
-				GROUP BY ig.invoiceGroupId,ig.status,ig.ddEffectiveDate,ig.processState,ig.bankNo,ig.fromCheckNum,ig.toCheckNum,ig.invoiceRptName,
-				ig.batchEntryRptName,ig.clientBatchEntryRptName
+                     AS(
+                     SELECT ig.Invoice_Group_Id AS invoiceGroupId,
+                     iif(ig.Status='Processed',
+                     iif(ig.Is_Sent_To_Accounting = 1, 'SENT TO GL',
+                     iif(ig.Is_checks_printed = 1 AND Is_Sent_To_Accounting = 0 and is_on_hold=1, status + '-cp(H)',
+                     iif(ig.Is_checks_printed = 1 AND Is_Sent_To_Accounting = 0 and is_on_hold=0, status + '-cp',
+                     iif(ig.Is_Ready_To_Print=1,'READY TO PRINT',status)))),status) AS status,
+                     ig.Dd_Effective_Date AS ddEffectiveDate,
+                     ig.Process_Status AS processState,
+                     ISNULL(bnk.Bank_No,'') as bankNo,
+                     ISNULL(chkaud.From_Check_Num,0) as fromCheckNum,
+                     ISNULL(chkaud.To_Check_Num,0) as toCheckNum,
+                     ig.Invoice_Rpt_Name as invoiceRptName,
+                     ig.Batch_Entry_Rpt_Name as batchEntryRptName,
+                     ig.Cl_Batch_Entry_Rpt_Name as clientBatchEntryRptName,
+                     ig.Office_Id,
+                     ig.Client_Id
+               FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+                     LEFT JOIN Capspay.Aa_bank_check_num_audit chkaud ON Chkaud.Invoice_group_id = ig.Invoice_group_id
+                     AND Chkaud.Is_deleted = 0
+                     LEFT JOIN Capspay.Aa_bank bnk ON Bnk.Bank_id = Chkaud.Bank_id
+               WHERE ig.invoice_group_id IN (${invoiceGroups})
+                     AND ig.is_deleted = 0),
+                     coordinators
+                     AS(
+                     SELECT ig.invoiceGroupId,STRING_AGG(CONCAT(usr.last_name, ' ', usr.first_name),', ') AS clientCoordinatorName
+               FROM invoicegroupdetails ig
+                     JOIN CapsPay.Cl_Client_Coordinators co ON co.Client_Id = ig.Client_Id AND co.Is_Deleted=0 AND co.Coordinator_Type='M'
+                     JOIN CapsPay.Sys_Security_User usr ON usr.Security_User_Id = co.Coordinator_User_Id AND usr.Is_Deleted=0
+                     AND usr.Office_Id=ig.Office_Id
+                     GROUP BY ig.invoiceGroupId)
+                     SELECT ig.invoiceGroupId,ig.status,ig.ddEffectiveDate,ig.processState,ig.bankNo,ig.fromCheckNum,ig.toCheckNum,ig.invoiceRptName,
+                      ig.batchEntryRptName,ig.clientBatchEntryRptName,ISNULL(clientCoordinatorName,'') AS clientCoordinatorName
+               FROM invoicegroupdetails ig
+                     JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.invoiceGroupId AND inv.Is_Deleted=0
+                     JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
+                     JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+                     JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
+                     LEFT JOIN coordinators co ON co.invoiceGroupId = ig.invoiceGroupId
 	</select>
 	
 	<insert id="saveInvoiceMessage" parameterType="java.util.Map">
