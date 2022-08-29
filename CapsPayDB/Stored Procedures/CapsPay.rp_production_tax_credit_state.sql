@@ -1400,7 +1400,7 @@ AS
                  isnull(CONVERT(VARCHAR, Eor.logo_path), '') AS Logo_path,
                  #fragg.aggregate_by_value AS Order_by_1,
                  #tmpkeys.payee AS Order_by_2,
-				 SUM(tax.state_tax) AS state_tax
+				 SUM(ISNULL(tax.state_tax,0)) AS state_tax
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpkeys.idtimecard_header = Tch.timecard_header_id
                                                    AND Tch.is_deleted = 0
