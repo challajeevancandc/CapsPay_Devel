@@ -1293,11 +1293,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('timecardForm').reset();
 						me.selectedRecordId = [];
 						me.getTimecardList();
-						//var studioPlusFlag = Ext.ComponentQuery.query('#headerClientComboItemId')[0].store.data.items[0].data.isOnboardedToStudioPlus;
-						var clientStudioPlusFlag = Ext.ComponentQuery.query('#headerClientComboItemId')[0].valueCollection.items[0].data.isOnboardedToStudioPlus;
-						var projectStudioPlusFlag = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data.isOnboardedToStudioPlus;
+						var studioPlusFlag = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data.isOnboardedToStudioPlus;
 						var payrollSource = record.payrollSourceId == null ? 0 : record.payrollSourceId;
-						if(clientStudioPlusFlag == 1 && projectStudioPlusFlag == 1 && payrollSource != 10 && record.batchStatus == "Submitted"){
+						if(studioPlusFlag == 1 && projectStudioPlusFlag == 1 && payrollSource != 10 && record.batchStatus == "Submitted"){
 							var uploadSearchWindow = Ext.create('CapsPay.view.common.uploadsearch.UploadSearch');
 							var ctlr = uploadSearchWindow.getController();
 							var buttonUpload =me.lookupReference('uploadTimecardBtn');
@@ -2474,11 +2472,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('btnPayrollBatch').hide();
 					}
 					var batchStatus = timecardDetail.batchStatus;
-					//var studioPlusFlag = Ext.ComponentQuery.query('#headerClientComboItemId')[0].store.data.items[0].data.isOnboardedToStudioPlus;
-					var clientStudioPlusFlag = Ext.ComponentQuery.query('#headerClientComboItemId')[0].valueCollection.items[0].data.isOnboardedToStudioPlus;
-					var projectStudioPlusFlag = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data.isOnboardedToStudioPlus;
+					var studioPlusFlag = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data.isOnboardedToStudioPlus;
 					var uploadBtn = me.lookupReference('uploadTimecardBtn');
-					if(clientStudioPlusFlag == 1 && projectStudioPlusFlag == 1 && payrollSource != 10 && batchStatus == "Submitted"){
+					if(studioPlusFlag == 1 && payrollSource != 10 && batchStatus == "Submitted"){
 						uploadBtn.show();
 					}else{
 						uploadBtn.hide();

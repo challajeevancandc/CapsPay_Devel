@@ -8,11 +8,11 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.uploadsearch-viewctrl',
 
-	onFileChange : function(filefield, e) {
+	onFileChange : function(filefield, file, value, e) {
 		var me = this, filesObj = [];
-		var files = filefield.fileInputEl.dom.files;     
-		var newValue = e.replace(/^c:\\fakepath\\/i, '');
-			//files.setRawValue(newValue);
+		var files = filefield.fileInputEl.dom.files;
+		var newValue = file.replace(/^c:\\fakepath\\/i, '');
+		filefield.setRawValue(newValue);
         if (files) {
             for (var i = 0; i < files.length; i++){
 				if(files[i].type == "application/pdf"){
