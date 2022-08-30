@@ -11,3 +11,4 @@ set -e
 [ -d /mnt/fsx/positivepay ] || mkdir /mnt/fsx/positivepay
 [ -d /opt/docs/SymmetryAddressLogs ] || mkdir /opt/docs/SymmetryAddressLogs
 [ -d /opt/docs/SymmetryLogs ] || mkdir /opt/docs/SymmetryLogs
+[ -d /opt/docs/tmp/chk ] || mkdir /opt/docs/tmp/chk
