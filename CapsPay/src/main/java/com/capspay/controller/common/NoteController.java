@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.service.common.NoteService;
-
+import com.capspay.service.eor.EorEmployeeService;
 
 /**
  * @author svangara
@@ -29,6 +29,8 @@ public class NoteController extends ErrorHandlingController {
 	
 	@Autowired
 	private NoteService noteService;
+	@Autowired    
+	EorEmployeeService eorEmployeeService;
 
 	@RequestMapping(value = "/noteController/getNoteList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -42,6 +44,16 @@ public class NoteController extends ErrorHandlingController {
 	@RequestMapping(value = "/noteController/saveOrUpdateNote", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     NoteDto saveOrUpdateNote(@RequestBody NoteDto noteDto) throws Exception {
+		if(CommonUtil.nullCheck(noteDto.getUpdateUser()) != 0)
+{            
+		  String eorData=ApplicationConstants.EMPTY_STRING; 
+           NoteDto eorDataObj = noteDto;   
+           ObjectMapper mapper = new ObjectMapper(); 
+           eorData=mapper.writeValueAsString(eorDataObj);
+           Integer isValidUser=this.eorEmployeeService.getValidUserAccess(eorData,ApplicationConstants.NOTE_TAB);
+            if(isValidUser == 0) 
+             throw new Exception(ApplicationConstants.INVALIDUSERACCESS);
+ }
 		logger.info("NoteController -> saveOrUpdateNote");
 		noteDto = encodeClass(NoteDto.class, noteDto);
 		noteDto = noteService.saveOrUpdateNote(noteDto);
