@@ -124,7 +124,7 @@
 		SELECT #{batchId} AS batchId, 1 AS isTimecardReview
 		WHERE EXISTS
 		(SELECT 1 FROM CapsPay.File_Input WITH (NOLOCK)
-		WHERE Batch_Id=#{batchId})) 
+		WHERE Batch_Id=#{batchId} AND file_type='TIMECARD_REVIEW')) 
 		       SELECT t1.project_id AS projectId,
 		                 t1.batch_id AS batchId,
 		                 t1.batch_type AS batchType,
