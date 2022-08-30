@@ -2,13 +2,8 @@ SET QUOTED_IDENTIFIER ON;
 GO
 SET ANSI_NULLS ON;
 GO
-SET QUOTED_IDENTIFIER ON;
-GO
---DECLARE
 CREATE PROCEDURE CapsPay.usp_validate_user_access_for_eor_employee
     @P_Eor_Employee_Data VARCHAR(MAX),
-    --='{"eorEmployeeId":1870655,"eorEmployeeMasterId":2053311,"eorId":1,"ssn":"789536912","alternateEmployeeID":"","employeeStatus":"a","termDate":null,"lastName":"TESTI","firstName":"TESTINVCV","middleInitial":"","gender":"M","citizenStatus":"C","employeeTypeId":1,"employeeType":"W2","eorEmployeeCorporationId":null,"isAllowFedW4Override":null,"nraExpiryDate":"","birthDate":"1984-12-08","eorHireDate":"2007-12-08","ethnicity":"","email":"","phone1":"","phone2":"","isPayToAgent":0,"agentId":null,"agentName":null,"agentNum":null,"warningMessage":"","payFrequency":"W","isExpenseOnSepCheck":0,"checkMemo":"","source":null,"homeVenue":"","homeDivision":"","homeDepartment":"","clientId":null,"clientName":null,"clientHireDate":"","rehireDate":"","clientTermDate1":"","clientTermDate2":"","isSsnVerified":0,"deleted":0,"employeeDeleted":0,"updateCount":1,"employeeUpdateCount":1,"updateUser":41561,"userId":null,"updateDatetime":null,"clientEmployeeAlternateID":null,"pEorEmployeeAddressId":3282419,"pAddressType":null,"pEffectiveDate":null,"pAddressLine1":"591 GRAND AVE","pAddressLine2":"","pCity":"SAN MARCOS","pState":"CA","pCountry":"US","pZip":"92078-1252","pAddressGeocode":null,"pMunicipalityCode":null,"pSchoolDistrictCode":null,"pTransitDistrictCode":null,"pIsMailingActive":null,"pDeleted":null,"pUpdateCount":null,"pUserId":null,"pUpdateDatetime":null,"permanentAddressIsLatest":0,"mailingEorEmployeeAddressId":null,"mailingAddressType":null,"mailingEffectiveDate":null,"mailingAddressLine1":"","mailingAddressLine2":"","mailingCity":"","mailingState":"","mailingCountry":"US","mailingZip":"","mailingAddressGeocode":null,"mailingMunicipalityCode":null,"mailingSchoolDistrictCode":null,"mailingTransitDistrictCode":null,"mailingIsMailingActive":0,"mailingDeleted":null,"mailingUpdateCount":null,"mailingUserId":null,"mailingUpdateDatetime":null,"mailingAddressIsLatest":0,"eorEmployeeW4FederalId":null,"w4FederalFilingStatus":null,"w4FederalNumAllowances":null,"w4FederalAdditionalWh":null,"w4FederalIsFwtExempt":0,"w4FederalExemptExpiry":"","w4FederalIsSuiResState":0,"w4FederalIsSpecifySuiState":0,"w4FederalSuiState":null,"w4FederalEffectiveDate":null,"w4FederalIsIrsStatusLock":null,"w4FederalDeleted":null,"w4FederalUpdateCount":null,"w4FederalUserId":null,"w4FederalUpdateDatetime":null,"w4FederalIsLatest":0,"eorEmployeeCurrentW4FederalId":2776363,"currentW4FederalFilingStatus":"5","currentW4FederalExtraWithholding":0,"currentW4FederalIsMultipleJobs":0,"currentW4FederalDependentAmounts":0,"currentW4FederalOtherIncome":0,"currentW4FederalDeductions":0,"currentW4FederalIsFwtExempt":0,"currentW4FederalExemptExpiry":"","currentW4FederalIsSuiResState":0,"currentW4FederalIsSpecifySuiState":0,"currentW4FederalSuiState":null,"currentW4FederalEffectiveDate":null,"currentW4FederalIsIrsStatusLock":0,"currentW4FederalDeleted":null,"currentW4FederalUpdateCount":null,"currentW4FederalUserId":null,"currentW4FederalUpdateDatetime":null,"currentW4FederalIsLatest":0,"currentW4FederalJobPensionTotal":0,"eorEmployeeCorporationDto":null,"message":null,"isEmployeePaid":null,"isDirectDeposit":0,"isCompletedI9Received":0,"eorEmployeeEmergencyContactDto":null,"projectId":null,"isEmergencyContactFormEmpty":1,"isW9Received":0,"includeGTLIncomeInFIT":0,"isEmployeeNewRegistration":null,"isW9VerificationSuccess":null,"isEmployeeExistInETC":null,"corpType":null,"lastW9VerifiedDate":null,"inactiveCorpEmployeeId":null,"w2EmployeeId":null,"inactiveEmployeeLOCorpId":null,"paystubNotificationOptIn":0,"isLOIReceived":0,"isLOIReceivedDate":null,"isLOIExpiryDate":null,"loiUserId":null,"loiUpdatedBy":null,"loiUpdateDatetime":null,"newEorEmployee":false}
-    --',
     @P_Tab VARCHAR(10)
 AS
 BEGIN
@@ -961,7 +956,7 @@ BEGIN
         SELECT @Is_Valid AS isValid;
         RETURN;
     END;
-	IF (@P_Tab = 'note')
+    IF (@P_Tab = 'note')
         SELECT @Is_Valid = 0
         WHERE NOT EXISTS
         (
@@ -979,6 +974,5 @@ BEGIN
         SELECT @Is_Valid AS vaild;
         RETURN;
     END;
-
     SELECT @Is_Valid AS isvalid;
 END;
