@@ -13,6 +13,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearch', {
 	gridReference : 'UploadSearchGrid',
 	modal : true,
 	autoShow : true,
+	closable : false, 
 	width : 800,
 	height : 500,
 	title : 'Import File Screen',
