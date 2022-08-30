@@ -338,7 +338,7 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(produces = "application/pdf", value = "/timecardController/displayReport", method = RequestMethod.GET,headers = "Accept=application/json")
+	@RequestMapping(produces = "application/pdf", value = "/timecardController/displayReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource displayReport(String reportName, Integer userId, HttpServletResponse response) throws Exception {
 		logger.info("TimecardController -> displayReport");
@@ -348,7 +348,7 @@ public class TimecardController extends ErrorHandlingController {
 		return new FileSystemResource(report);
 	}
 	
-	@RequestMapping(produces = "application/pdf", value = "/timecardController/auditReport", method = RequestMethod.GET,headers = "Accept=application/json")
+	@RequestMapping(produces = "application/pdf", value = "/timecardController/auditReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource auditReport(int batchId, int isOnlyFlagged, int userId, HttpServletResponse response) throws Exception {
 		logger.info("TimecardController -> auditReport");
@@ -361,7 +361,7 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(produces = "application/xls", value = "/timecardController/pointZeroReport", method = RequestMethod.GET,headers = "Accept=application/json")
+	@RequestMapping(produces = "application/xls", value = "/timecardController/pointZeroReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource pointZeroReport(int batchId, HttpServletResponse response) throws Exception {
 		logger.info("TimecardController -> pointZeroReport");
