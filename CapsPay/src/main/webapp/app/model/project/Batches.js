@@ -238,5 +238,8 @@ Ext.define('CapsPay.model.project.Batches', {
 	}, {
 		name : 'payrollInputId',
 		type : 'int'
+	}, {
+		name : 'isTimecardReview',
+		type : 'int'
 	}]
 });
