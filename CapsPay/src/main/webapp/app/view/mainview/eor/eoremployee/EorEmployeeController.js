@@ -4699,6 +4699,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		var garnishType = cmb.getRawValue();
 		if (garnishType == 'IRS_LEVY') {
+			me.lookupReference('eorEmployeeGarnishmentsIRSLevyForm').reset();		
 			me.lookupReference('rfIRSLevy').show();
 			me.lookupReference('rfChildSupport').hide();
 			me.lookupReference('rfBankruptcy').hide();
@@ -4709,8 +4710,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('rfIRSLevy').hide();
 			me.lookupReference('rfChildSupport').show();
 			if(garnishType == 'SPOUSE_SUPPORT'){
+				me.lookupReference('eorEmployeeGarnishmentsChildSupportForm').reset();
 				me.lookupReference('rfChildSupport').setTitle('Spouse Support');
 			} else{
+				me.lookupReference('eorEmployeeGarnishmentsChildSupportForm').reset();
 				me.lookupReference('rfChildSupport').setTitle('Child Support');
 			}
 			me.lookupReference('rfBankruptcy').hide();
@@ -4718,6 +4721,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('rfOther').hide();
 			
 		} else if (garnishType == 'BANKRUPTCY') {
+			me.lookupReference('eorEmployeeGarnishmentsBankruptcyForm').reset();
 			me.lookupReference('rfIRSLevy').hide();
 			me.lookupReference('rfChildSupport').hide();
 			me.lookupReference('rfBankruptcy').show();
@@ -4730,12 +4734,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('rfBankruptcy').hide();
 			me.lookupReference('rfState').show();
 			if(garnishType == 'SHERRIFF'){
+				me.lookupReference('eorEmployeeGarnishmentsStateForm').reset();
 				me.lookupReference('rfState').setTitle('Sherrif');
 			} else if(garnishType == 'VEHICLE'){
+				me.lookupReference('eorEmployeeGarnishmentsStateForm').reset();
 				me.lookupReference('rfState').setTitle('Vehicle');
 			} else if(garnishType == 'DEBT'){
+				me.lookupReference('eorEmployeeGarnishmentsStateForm').reset();
 				me.lookupReference('rfState').setTitle('Debt');
 			} else{
+				me.lookupReference('eorEmployeeGarnishmentsStateForm').reset();
 				me.lookupReference('rfState').setTitle('State');
 			}
 			me.lookupReference('rfOther').hide();
@@ -4747,8 +4755,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('rfState').hide();
 			me.lookupReference('rfOther').show();
 			if(garnishType == 'EDUCATION'){
+				me.lookupReference('eorEmployeeGarnishmentsOtherForm').reset();
 				me.lookupReference('rfOther').setTitle('Education');
 			} else{
+				me.lookupReference('eorEmployeeGarnishmentsOtherForm').reset();
 				me.lookupReference('rfOther').setTitle('Other');
 			}
 			
