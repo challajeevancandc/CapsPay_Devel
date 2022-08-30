@@ -50,13 +50,16 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 	                if ((xhr.readyState === 4 || xhr.readyState === 2) && xhr.status === 200) {						
 	                    //handle the answer, in order to detect any server side error
 	                    if (xhr.responseText) {
+							var tcReviewLogBtn = Ext.ComponentQuery.query('#tcReviewLogBtn')[0];
 	                        var response = Ext.decode(xhr.responseText);
 	                        if (response && response.status == "Success") {
 		                     	if(me.uploadTimecardBtn)me.uploadTimecardBtn.disable();
+		                     	tcReviewLogBtn.show();
 								Ext.MessageBox.hide();
 								//Ext.Msg.alert('Info', response.msg);
 	                        }
 	                        else if (response && response.status == "Error") {
+								tcReviewLogBtn.show();
 								Ext.MessageBox.hide();
    								Ext.Msg.alert('Info', response.msg);
 	                        }	

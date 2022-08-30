@@ -82,6 +82,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	},
 
 	getCurrentBatchDetail : function(batchId) {
+		var me = this;
 		var currentBatchDataStore = Helper.getStoreObject('batchController/getCurrentBatchDetailByBatchId', 'CapsPay.model.project.Batches', {
 			'batchId' : batchId
 		}, false);
@@ -91,6 +92,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var record = Ext.decode(operation._response.responseText)[0];
 					if (record) {
 						// setting current client data
+						var tcReviewBtn = me.lookupReference('onTCReviewLogBtn');
+						var uploadBtn = me.lookupReference('uploadTimecardBtn');
+						if(record.isTimecardReview == 1){
+							tcReviewBtn.show();
+							uploadBtn.disable();
+						}
 						Helper.setCurrentBatchData(record);
 						Helper.setBatchId(record.batchId);
 					}
