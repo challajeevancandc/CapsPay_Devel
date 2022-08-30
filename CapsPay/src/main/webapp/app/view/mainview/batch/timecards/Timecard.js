@@ -715,7 +715,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			},{
 				text : 'TC Review Log',
 				handler : 'onAutomationTimecardReport',
-				reference : 'onTCReviewLogBtn'
+				reference : 'onTCReviewLogBtn',
+				itemId : 'tcReviewLogBtn',
+				hidden : true
 			},{
 				text : 'Approve/Pre-Invoice Batch',
 				handler : 'onApproveOrPreInvoiceBatchClick',

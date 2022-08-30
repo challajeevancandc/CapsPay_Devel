@@ -376,6 +376,12 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			dataIndex : 'payrollInputId',
 			minWidth : 30,
 			hidden : true
+		},{
+			text : 'Timecard Review',
+			dataIndex : 'isTimecardReview',
+			minWidth : 30,
+			hidden : true,
+			hideable: false
 		}, {
 			text : '',
 			dataIndex : '',
