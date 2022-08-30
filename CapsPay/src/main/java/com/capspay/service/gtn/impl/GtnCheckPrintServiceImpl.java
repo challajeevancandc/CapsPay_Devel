@@ -444,17 +444,17 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					}else {
 						if (job.getIsReprintChecks() == 0) {
 							if(reportFile.exists()) {
-								gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintStart", invGrpDetails);
-								printerService.printJob(job, reportFile);
-								gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd", invGrpDetails);
+								gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintStart", invGrpDetails);		
 							}else {
 								logger.error("Check File not created" + job.getInvoiceGroupId());
 							}
 						}
+
+						printerService.printJob(job, reportFile);
 						
-//						if (job.getIsReprintChecks() == 0) {
-//							gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd", invGrpDetails);
-//						}
+						if (job.getIsReprintChecks() == 0) {
+							gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd", invGrpDetails);
+						}
 						logger.debug("printing job");
 						if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
 							isErrored = false;
