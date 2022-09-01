@@ -1,6 +1,9 @@
 package com.capspay.controller.reports;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import javax.servlet.http.HttpServletRequest;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,7 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.reports.ReportManagerDto;
+import com.capspay.dto.security.UserDto;
 import com.capspay.service.reports.ReportManagerService;
+import com.capspay.utils.ApplicationConstants;
 
 @RestController
 public class ReportManagerController extends ErrorHandlingController {
@@ -23,12 +28,19 @@ public class ReportManagerController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/reportManagerController/getReportManagerList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ReportManagerDto> getReportManagerList(Integer userId, String reportInterval, String searchOptional, Integer basedOnId, String reportType, Integer programType) throws Exception {
+	public List<ReportManagerDto> getReportManagerList(Integer userId, String reportInterval, String searchOptional, Integer basedOnId, String reportType, Integer programType,HttpServletRequest request) throws Exception {
 		logger.info("ReportManagerController -> getReportManagerList");
+		 UserDto userDto = (UserDto)request.getSession().getAttribute(ApplicationConstants.USER_INFO);
+		 Integer loggedInUserId=userDto.getSecurityUserId();
+		 List<ReportManagerDto> reportGroupDtos = new ArrayList<ReportManagerDto>();
+		 if(!loggedInUserId.equals(userId))
+		 {
+			 return reportGroupDtos;
+		 }
 		reportInterval = escapeHtml(reportInterval);
 		searchOptional = escapeHtml(searchOptional);
 		reportType = escapeHtml(reportType);
-		List<ReportManagerDto> reportGroupDtos = this.reportManagerService.getReportManagerList(userId, reportInterval, searchOptional, basedOnId, reportType, programType);
+		reportGroupDtos = this.reportManagerService.getReportManagerList(userId, reportInterval, searchOptional, basedOnId, reportType, programType);
 		return reportGroupDtos;
 	}
 }
