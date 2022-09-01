@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
 
-ALTER PROCEDURE CapsPay.usp_insert_file_upload_details 
+CREATE PROCEDURE CapsPay.usp_insert_file_upload_details 
 @P_Batch_Id BIGINT,
 @P_File_Name VARCHAR(300),
 @P_File_Type VARCHAR(50),
