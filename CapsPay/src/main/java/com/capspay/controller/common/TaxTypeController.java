@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.common.TaxTypeDto;
 import com.capspay.service.common.TaxTypeService;
+import com.capspay.utils.CommonUtil;
 
 
 /**
@@ -49,6 +50,10 @@ public class TaxTypeController extends ErrorHandlingController {
 			Integer excludeBilling, Integer excludeEor) throws Exception {
 		logger.info("TaxTypeController -> getTaxTypeSearchList");
 		List<TaxTypeDto> taxTypeSearchList = new ArrayList<TaxTypeDto>();
+		if(CommonUtil.nullCheck(paramValue).isEmpty())
+		{
+			return taxTypeSearchList;
+		}
 		try {
 			paramType = escapeHtml(paramType);
 			state = escapeHtml(state);
