@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_insert_file_upload_details 
+ALTER PROCEDURE CapsPay.usp_insert_file_upload_details 
 @P_Batch_Id BIGINT,
 @P_File_Name VARCHAR(300),
 @P_File_Type VARCHAR(50),
@@ -27,7 +27,8 @@ INSERT INTO CapsPay.File_Input
     Created_On,
     Created_by,
     Updated_On,
-    Updated_By
+    Updated_By,
+	Is_Deleted
 )
 VALUES
 (   @P_Batch_Id,    -- Batch_Id - bigint
@@ -38,7 +39,8 @@ VALUES
     GETDATE(), -- Created_On - datetime
     @P_Created_By,    -- Created_by - int
     NULL,    -- Updated_On - datetime
-    NULL     -- Updated_By - int
+    NULL,     -- Updated_By - int
+	0     -- Is_Deleted - smallint
     )
 
 COMMIT TRAN fileinput
