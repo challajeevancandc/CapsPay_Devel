@@ -14,6 +14,11 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		var newValue = file.replace(/^c:\\fakepath\\/i, '');
 		filefield.setRawValue(newValue);
         if (files) {
+			if(files.length >= 4){
+				Helper.showMessage('Warning', 'Please select only 3 files', null, Ext.MessageBox.WARNING);
+				filefield.setRawValue("");
+				return;
+			}
             for (var i = 0; i < files.length; i++){
 				if(files[i].type == "application/pdf"){
 					filesObj.push({fileName : files[i].name, file: files[i]});
@@ -33,6 +38,10 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 	onUploadClicked : function(filefield, e){
 		var me = this, fileList = [];
 		var fileList = me.lookupReference('uploadSearchGrid').getSelectionModel().getSelection();
+		if(fileList.length == 0){
+			Helper.showMessage('Warning', 'Please select files before upload', null, Ext.MessageBox.WARNING);
+			return;
+		}		
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
 		if(fileList.length<=3){
