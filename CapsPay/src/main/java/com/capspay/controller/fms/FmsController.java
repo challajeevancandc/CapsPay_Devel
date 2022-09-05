@@ -188,8 +188,14 @@ public class FmsController extends ErrorHandlingController {
     EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("FMSController -> saveOrUpdateEorEmployeeData");
 		try {
+			try {
+				EorEmployeeCorporationDto eorEmployeeCorporationDto = eorEmployeeDataDto.getEorEmployeeCorporationDto();
+				eorEmployeeCorporationDto.setFedId(eorEmployeeCorporationDto.getFedId().trim());
 			
-			
+				eorEmployeeService.validateEorEmployeeCorpData(eorEmployeeCorporationDto);
+			}catch(Exception e) {
+				throw e;
+			}
 			/*
 			 * logger.info("Printing eorEmployeeDataDto obeject values"); ObjectMapper
 			 * objectMapper = new ObjectMapper();
@@ -295,7 +301,7 @@ public class FmsController extends ErrorHandlingController {
 									// if existing corp has to be inactivated, call save or update here
 									List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
 									EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);									
-									eorEmployeeData.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
+									eorEmployeeData.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());					
 									EorEmployeeDataDto inActiveEorEmployeeDataDto = new EorEmployeeDataDto();
 									BeanUtils.copyProperties(eorEmployeeData, inActiveEorEmployeeDataDto);
 									inActiveEorEmployeeDataDto.setDeleted(0);
@@ -328,7 +334,7 @@ public class FmsController extends ErrorHandlingController {
 									eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
 									eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
 									eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
-										eorEmployeeDataDto.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
+									eorEmployeeDataDto.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
 									eorEmployeeDataDto.setDeleted(0);
 								}
 
