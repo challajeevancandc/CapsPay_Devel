@@ -543,4 +543,13 @@ public class TimecardDaoImpl implements TimecardDao {
 		return sessionTemplate.selectOne("timecardSqlMap.uploadReviewTimecardFile", params);
 	}
 	
+	@Override
+	public Integer reOpenCancelledBatch(Long batchId, Integer updateUser) {
+		logger.info("TimecardDaoImpl -> reOpenCancelledBatch");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		return sessionTemplate.update("timecardSqlMap.reOpenCancelledBatch", params);
+	}
+	
 }

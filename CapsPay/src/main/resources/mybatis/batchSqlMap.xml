@@ -160,15 +160,16 @@
 	</select>
 	
 	<select id="getFilesForBatch" parameterType="java.lang.Long" resultType="java.lang.String">
-		SELECT Upload_File_Name FROM CapsPay.File_Input 
+		SELECT Upload_File_Name FROM CapsPay.File_Input WITH (NOLOCK)
 		WHERE Batch_Id=#{batchId} AND File_Reference_Id IS NULL
-		AND Is_Reviewed=0
+		AND Is_Reviewed=0, Is_Deleted=0
     </select>
     
 	<update id="updateFileRefId" parameterType="java.util.Map">
 		UPDATE CapsPay.File_Input SET
 		File_Reference_Id=#{fileRefId}
 		WHERE Batch_Id=#{batchId} AND Upload_File_Name=#{fileName}
+		AND Is_Deleted=0
 	</update>
 	
 	<select id="getFileUploadBatchDetails" resultType="com.capspay.dto.timecard.BatchFileUploadDto">
@@ -207,7 +208,7 @@
 	</select>
 	
 	<select id="getFileInputIdsForBatch" parameterType="java.lang.Long" resultType="java.lang.Integer">
-		select File_Input_Id from capspay.file_input WITH (NOLOCK) where Batch_Id=#{batchId}
+		select File_Input_Id from capspay.file_input WITH (NOLOCK) where Batch_Id=#{batchId} AND Is_Deleted=0
 	</select>
 	
 	<update id="updateReviewBatchDetails" parameterType="java.util.Map">

@@ -1126,11 +1126,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				icon : Ext.MessageBox.WARNING,
 				fn : function(btn) {
 					if (btn === 'yes') {
-						if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized("PaBatchOpenSent")) {
-							process = "ReOpen";
-						} else {
-							process = "reopenApp";
-						}
+						process = "Cancel-ING";
 						me.enableOrDisableAllButtons(true);
 						me.batchStatusUpdate(process, null);
 					} else {
@@ -1295,7 +1291,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.getTimecardList();
 						var studioPlusFlag = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data.isOnboardedToStudioPlus;
 						var payrollSource = record.payrollSourceId == null ? 0 : record.payrollSourceId;
-						if(studioPlusFlag == 1 && projectStudioPlusFlag == 1 && payrollSource != 10 && record.batchStatus == "Submitted"){
+						if(studioPlusFlag == 1 && payrollSource != 10 && record.batchStatus == "Submitted"){
 							var uploadSearchWindow = Ext.create('CapsPay.view.common.uploadsearch.UploadSearch');
 							var ctlr = uploadSearchWindow.getController();
 							var buttonUpload =me.lookupReference('uploadTimecardBtn');
