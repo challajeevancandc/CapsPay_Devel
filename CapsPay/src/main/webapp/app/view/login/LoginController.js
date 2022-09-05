@@ -131,7 +131,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 		var status = false;
 		var timeout = setTimeout(function() {
 			me.checkSession(counter=+1);
-		}, (32*60*1000));//122*60*1000,121*60*1000
+		}, (60*60*1000));//122*60*1000,121*60*1000
 		
 		
 		Ext.Ajax.request({
