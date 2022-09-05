@@ -94,4 +94,6 @@ public interface TimecardDao {
 	
 	public Object uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy, String fileType, String sourceType, String processType) throws Exception;
 	
+	public Integer reOpenCancelledBatch(Long batchId, Integer updateUser);
+	
 }

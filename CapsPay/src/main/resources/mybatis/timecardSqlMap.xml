@@ -758,4 +758,12 @@
     	EXEC CapsPay.usp_insert_file_upload_details #{batchId}, #{newFileName}, #{fileType}, #{createdBy}, #{sourceType}, #{processType}
     </select>
     
+    <update id="reOpenCancelledBatch" parameterType = "java.util.Map">
+      	UPDATE  CapsPay.File_Input
+		SET 	is_deleted = 1,
+				Updated_On = GETDATE(),
+				Updated_By = #{updateUser}
+		WHERE   Batch_Id = #{batchId}
+    </update>
+    
 </mapper>

@@ -67,6 +67,7 @@ import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileReferenceVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
@@ -121,6 +122,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	
 	@Autowired
 	EmailService emailService;
+	
+	@Autowired
+	AutomationTimecardService automationTimecardService;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
@@ -252,6 +256,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			} else if (action.equalsIgnoreCase("ReOpen") || action.equalsIgnoreCase("reopenApp")) {
 				// Reopen Approved Batch
 				timecardDao.reOpenBatch(batchId, updateUser);
+			} else if (action.equalsIgnoreCase("Cancel-ING")) {
+				// Reopen Cancelled Batch
+				timecardDao.reOpenBatch(batchId, updateUser);
+				automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.Cancelled.getStatus(), updateUser);
+				timecardDao.reOpenCancelledBatch(batchId, updateUser);				
 			} else if (action.equalsIgnoreCase("reject")) {
 				if (batch.getIsEtcBatch() == 1) {
 					String subject = EMPTY_STRING;
