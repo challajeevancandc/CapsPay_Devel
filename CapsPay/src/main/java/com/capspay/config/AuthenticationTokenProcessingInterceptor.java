@@ -152,7 +152,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					// Valid session expire time
 					Long currentTime = new Date().getTime();
 					Long timeLogin =((currentTime - (tokenTime == null?0:tokenTime)) / (1000*60));
-					if ( timeLogin.intValue() <= 28) {//120
+					if ( timeLogin.intValue() <= 60) {//120
 						request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
 						validRequest = true;
 					} else {
