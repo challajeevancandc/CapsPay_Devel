@@ -2693,11 +2693,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					}
 				}
 
-				if (Helper.isClientUser()) {
+				if (Helper.isClientUser()&& me.lookupReference('dspTimecards').getValue() >= 1) {
 					batchCompleteBtn.show();
 				} else {
 					batchCompleteBtn.hide();
-					if (batchStatus == "Open" || batchStatus == "Completed") {
+					if ( batchStatus == "Completed") {
 						receivedByCapsBtn.show();
 					} else {
 						receivedByCapsBtn.hide();
