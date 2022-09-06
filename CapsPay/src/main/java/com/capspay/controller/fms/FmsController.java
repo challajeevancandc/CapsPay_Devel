@@ -298,8 +298,9 @@ public class FmsController extends ErrorHandlingController {
 									// if existing corp has to be inactivated, call save or update here
 									List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
 									EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);									
-									eorEmployeeData.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());					
+									eorEmployeeData.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());						
 									EorEmployeeDataDto inActiveEorEmployeeDataDto = new EorEmployeeDataDto();
+									eorEmployeeDataDto.setIsDirectDeposit(eorEmployeeData.getIsDirectDeposit());
 									BeanUtils.copyProperties(eorEmployeeData, inActiveEorEmployeeDataDto);
 									inActiveEorEmployeeDataDto.setDeleted(0);
 									inActiveEorEmployeeDataDto.setEmployeeStatus("I");
@@ -363,6 +364,7 @@ public class FmsController extends ErrorHandlingController {
 							eorEmployeeDataDto.setEorEmployeeId(existingInactiveeorEmployeeId);
 							List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEorEmployeeId());
 							EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
+							eorEmployeeDataDto.setIsDirectDeposit(eorEmployeeData.getIsDirectDeposit());
 							eorEmployeeDataDto.setEorEmployeeMasterId(eorEmployeeData.getEorEmployeeMasterId());
 							eorEmployeeDataDto.setEorEmployeeCorporationId(eorEmployeeData.getEorEmployeeCorporationId());
 							eorEmployeeDataDto.setpEorEmployeeAddressId(eorEmployeeData.getpEorEmployeeAddressId());
