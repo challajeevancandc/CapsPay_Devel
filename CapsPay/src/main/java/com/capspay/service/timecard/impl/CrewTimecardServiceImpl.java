@@ -1466,10 +1466,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 
 		for (CrewTimecardDayDto tcd : timecardDayList) {
-			if (crewTimeCardHtgDetails.getIsExemptIndicator() == 0 && crewTimeCardHtgDetails.getIsOnCallIndicator() == 0 && StringUtils.isNotBlank(tcd.getWorkStatus()) && tcd.getTimeIn().compareTo(BigDecimal.ZERO)==0 && tcd.getTimeOut().compareTo(BigDecimal.ZERO)== 0) {								
-					crewTimecardDto.setIsCalcError(1);					
+			if (crewTimeCardHtgDetails.getIsExemptIndicator() == 0 && crewTimeCardHtgDetails.getIsOnCallIndicator() == 0 ) {
+				if(StringUtils.isNotBlank(tcd.getWorkStatus()) && tcd.getTimeIn().compareTo(BigDecimal.ZERO)==0 && tcd.getTimeOut().compareTo(BigDecimal.ZERO)== 0) {				
+					crewTimecardDto.setIsCalcError(1);
+					//crewTimecardDto.getMessageList().add(new MessageDto(0, "PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES"));
 					tch.getMessageList().add(new MessageDto(0, "PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES"));
-					return crewTimeCardHtgDetails;				
+					return crewTimeCardHtgDetails;
+				}
 			}
 		}
 		if (crewTimeCardHtgDetails.getIsExemptIndicator() == 1) {
