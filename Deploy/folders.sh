@@ -12,5 +12,3 @@ set -e
 [ -d /opt/docs/SymmetryAddressLogs ] || mkdir /opt/docs/SymmetryAddressLogs
 [ -d /opt/docs/SymmetryLogs ] || mkdir /opt/docs/SymmetryLogs
 [ -d /opt/docs/tmp/chk ] || mkdir /opt/docs/tmp/chk
-chown -R tomcat:deploy /opt/docs/tmp
-chown -R tomcat:deploy /opt/docs/tmp/chk
