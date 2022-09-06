@@ -2703,6 +2703,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				if (Helper.isClientUser()) {
 					if(me.lookupReference('dspTimecards').getValue() >= 1){
 						batchCompleteBtn.show();
+					}
 				} else {
 					batchCompleteBtn.hide();
 					if ( batchStatus == "Completed" || batchStatus == "Open") {
