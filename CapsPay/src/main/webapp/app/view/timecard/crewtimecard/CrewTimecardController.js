@@ -5613,11 +5613,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}
 						
 						// load crew timecard
-						if(responseObj.messageList.length == 0){
-							me.loadTimecard(responseObj, "Read");
-						}else if(responseObj.messageList[0].message !== "PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES"){
-							me.loadTimecard(responseObj, "Read");
-						}
+						me.loadTimecard(responseObj, "Read");
 						me.lookupReference('textIdReference').setValue(responseObj.textId);
 						me.loadWorkLocations();  
 						if (me.crewTimecardData.fringeStatus == 'fringeError') {
