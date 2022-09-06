@@ -1370,6 +1370,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		crewTimeCardHtgDetails.setPayPremiumOtType(htgSpecialRuleDto.getPayPremiumOtType());
 		crewTimeCardHtgDetails.setIsIgnorePremiumOt(htgSpecialRuleDto.getIsIgnorePremiumOt());
 		crewTimeCardHtgDetails.setIsAllowWalkingMeal(htgSpecialRuleDto.getIsAllowWalkingMeal());
+
 		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
 		
 
@@ -1463,27 +1464,19 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			
 			crewTimeCardHtgDetails.setOtPremiumMultiplierList(htgCalculationDao.getOtPremiumMultipliers(tch.getClientId(), otPremiumBasedOn));
 		}
-		
+
 		for (CrewTimecardDayDto tcd : timecardDayList) {
-			if (crewTimeCardHtgDetails.getIsExemptIndicator() == 0 && 
-				crewTimeCardHtgDetails.getIsOnCallIndicator() == 0 && 
-				StringUtils.isNotBlank(tcd.getWorkStatus())   && 
-				tcd.getTimeIn().compareTo(BigDecimal.ZERO)==0 && 
-				tcd.getTimeOut().compareTo(BigDecimal.ZERO)== 0)
-			{
-				if(!"TRVD".equalsIgnoreCase(tcd.getWorkStatus().trim())) {
+			if (crewTimeCardHtgDetails.getIsExemptIndicator() == 0 && crewTimeCardHtgDetails.getIsOnCallIndicator() == 0 && StringUtils.isNotBlank(tcd.getWorkStatus()) && tcd.getTimeIn().compareTo(BigDecimal.ZERO)==0 && tcd.getTimeOut().compareTo(BigDecimal.ZERO)== 0) {								
 					crewTimecardDto.setIsCalcError(1);					
-					tch.getMessageList().add(new MessageDto(0, "PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES"));					
-					return crewTimeCardHtgDetails;
-				}
+					tch.getMessageList().add(new MessageDto(0, "PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES"));
+					return crewTimeCardHtgDetails;				
 			}
 		}
-		
 		if (crewTimeCardHtgDetails.getIsExemptIndicator() == 1) {
-			timecardComputeService.processExemptTimecard(tch, crewTimeCardHtgDetails);			
+			timecardComputeService.processExemptTimecard(tch, crewTimeCardHtgDetails);
 		} else {
 			timecardComputeService.processNonExemptTimecard(tch, crewTimeCardHtgDetails);
-		}		
+		}
 		return crewTimeCardHtgDetails;
 	}
 	
