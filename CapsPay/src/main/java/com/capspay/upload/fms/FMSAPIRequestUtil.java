@@ -43,7 +43,7 @@ public class FMSAPIRequestUtil {
 		builder.setCharset(Consts.UTF_8);
 		builder.addBinaryBody("file", file, contentType, file.getName());
 		HttpEntity multipart = builder.build();
-		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
+		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_CHECK_URL);
 
 		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 		.setParameter("organizationId", fileDataVO.getDefaultOrganizationId())
@@ -71,7 +71,7 @@ public class FMSAPIRequestUtil {
 		builder.setCharset(Consts.UTF_8);
 		builder.addBinaryBody("file", file, contentType, file.getName());
 		HttpEntity multipart = builder.build();
-		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
+		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_INVOICE_URL);
 		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null ? String.valueOf(fileDataVO.getProjectOrganizationId()) : environment.getProperty("INVOICE_ORGANIZATION_ID"))
 			.setParameter("fileState",environment.getProperty("FILE_STATE") )

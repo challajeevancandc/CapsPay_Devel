@@ -56,16 +56,23 @@ public class UploadFileToS3Service {
 	UploadAPIDao uploadAPIDao;
 
 
-	private  GeneratePreSignedURLResponseVO uploadStep1API(String token) throws Exception {
+	private  GeneratePreSignedURLResponseVO uploadStep1API(String token, Boolean isInvoice) throws Exception {
 		Map<String, String> headers = new HashMap<String,String>();
 		String appName=CommonUtil.appName();
+		//appName=appName.equals(" ") ? "capspay-dev" : appName;
 		ResponseVO responseVO = null;
 		GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO = null;
+		String url="";
+		if(isInvoice!=null && isInvoice) {
+			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_INVOICE+"?sourceAppName="+appName;
+		}else {
+			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_CHECK+"?sourceAppName="+appName;
+		}
 		try {
 			//headers.put("Abp.TenantId", environment.getProperty("TENANT_ID") );
 			headers.put("Authorization", "Bearer " + token);
 			headers.put("Accept", "application/json");
-			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_NEWFILE_PRE_SIGNED_URL+"?sourceAppName="+CommonUtil.appName(), headers);
+			HttpResponse httpResponse = HttpClientUtil.getAPI(url, headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
 
 			ObjectMapper objectMapper = new ObjectMapper(); 
@@ -174,7 +181,7 @@ public class UploadFileToS3Service {
 		FMSUploadUtilVO fMSUploadUtilVO;
 
 		//Step 1 : Getting PreSigned URL from FMS 
-		GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.uploadStep1API(token);
+		GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.uploadStep1API(token, fileDataVO.isStudioPlusRequest());
 
 		//Step 2 : Upload file into S3
 		if(fileDataVO.getFileName() != null) {

@@ -413,7 +413,7 @@ public class ConsumerProcessService {
 	}
 
 	
-	private void printChecks(List<PrintJobDto> printJobs) throws Exception {
+	public void printChecks(List<PrintJobDto> printJobs) throws Exception {
 		logger.debug("Entered into checks prting into method " + printJobs.get(0).getInvoiceGroupId());
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
