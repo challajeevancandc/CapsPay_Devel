@@ -10,6 +10,10 @@ public interface URLConstants {
 	
 	String UPLOAD_FILE_URL = "/api/services/app/FileAppServices/UploadSimpleFile";
 	
+	String UPLOAD_CHECK_URL = "/api/services/app/FileAppServices/UploadSimpleFileForCapsPayCheck"+"?fileSource=1";
+	
+	String UPLOAD_INVOICE_URL = "/api/services/app/FileAppServices/UploadSimpleFileForCapsPayInvoice"+"?fileSource=1"; 
+	
 	String CREATE_ORG_URL = "/api/services/app/OrganizationUnit/CreateOrganizationUnit";
 	
 	String ADD_USER_TO_ORG = "/api/services/app/OrganizationUnit/AddUsersToOrganizationUnit";
@@ -25,6 +29,10 @@ public interface URLConstants {
 	String REPLACE_FILE_URL = "/api/services/app/FileAppServices/ReplaceFile";
 	
 	String GET_NEWFILE_PRE_SIGNED_URL = "/api/services/app/FileAppServices/GetPresignedURLToUploadFiles";
+	
+	String GET_PRE_SIGNED_URL_FOR_CHECK = "/api/services/app/FileAppServices/GetPresignedURLForCapsPayCheck";
+	
+	String GET_PRE_SIGNED_URL_FOR_INVOICE = "/api/services/app/FileAppServices/GetPresignedURLForCapsPayInvoice";
 	
 	String GET_ORG_LIST_BY_EXTERNAL_ID="/api/services/app/OrganizationUnit/GetOrganizationUnitsByExternalId";
 	
