@@ -2692,12 +2692,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						rejectBatchBtn.hide();
 					}
 				}
-
-				if (Helper.isClientUser()&& me.lookupReference('dspTimecards').getValue() >= 1) {
-					batchCompleteBtn.show();
+		
+				if (Helper.isClientUser()) {
+					if(me.lookupReference('dspTimecards').getValue() >= 1){
+						batchCompleteBtn.show();
 				} else {
 					batchCompleteBtn.hide();
-					if ( batchStatus == "Completed") {
+					if ( batchStatus == "Completed" || batchStatus == "Open") {
 						receivedByCapsBtn.show();
 					} else {
 						receivedByCapsBtn.hide();
