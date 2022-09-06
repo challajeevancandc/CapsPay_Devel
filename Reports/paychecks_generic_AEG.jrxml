@@ -1268,6 +1268,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<reportElement uuid="37eb6be5-88e9-427b-b49e-5335adcc69b3" x="373" y="143" width="168" height="29">
 					<printWhenExpression><![CDATA[($F{payment_type}).equals("C")
  && $F{void_status}.equals(0)
+ && $F{check_page}.equals(1)
 &&( $F{void_watermark_text}== null ||
 !$F{void_watermark_text}.startsWith("Void"))
 && $P{pPrintCheck}.equals(true)
