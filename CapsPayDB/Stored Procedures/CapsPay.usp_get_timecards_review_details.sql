@@ -392,7 +392,7 @@ BEGIN
                    '' AS Rework,
                    ISNULL(cl_emp.Client_Id, 0) AS PayrollCompany,
                    ISNULL(cl_emp.Ssn, '') AS empCode,
-                   CONCAT(cl_emp.Last_Name, '', cl_emp.First_Name) AS empName,
+                   CONCAT(cl_emp.Last_Name, ', ', cl_emp.First_Name) AS empName,
                    ISNULL(corp.Fed_Id, 0) AS empTaxId,
                    ISNULL(corp.Corp_Name, '') AS empLoanOut,
                    IIF(empm.Gender = 'M', 1, 0) AS empGender,
