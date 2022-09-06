@@ -5610,11 +5610,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							}
 						} else {
 							me.showTotalFlag = 1;
-							if(responseObj.messageList.length == 1){
-								if(responseObj.messageList[0].message == "PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES"){
-									me.showTotalFlag = 0;
-								}
-							}
 						}
 						
 						// load crew timecard
