@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Timecard_review_log_subreport" language="java" pageWidth="522" pageHeight="769" whenNoDataType="BlankPage" columnWidth="486" leftMargin="18" rightMargin="18" topMargin="0" bottomMargin="18" uuid="7efbe836-1a2f-40a7-8d05-2e5b19b7958e">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Timecard_Review_log_subreport" pageWidth="522" pageHeight="769" columnWidth="486" leftMargin="18" rightMargin="18" topMargin="0" bottomMargin="18" uuid="7efbe836-1a2f-40a7-8d05-2e5b19b7958e">
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
@@ -145,7 +145,7 @@ ORDER BY fl.File_Review_Log_Id]]>
 				<textFieldExpression><![CDATA[$F{Process_Start_Time}]]></textFieldExpression>
 			</textField>
 			<textField pattern="" isBlankWhenNull="true">
-				<reportElement uuid="f6e024a8-db1a-46db-8986-9392f686550f" x="419" y="0" width="66" height="12" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="f6e024a8-db1a-46db-8986-9392f686550f" x="419" y="0" width="66" height="12"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
