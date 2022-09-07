@@ -862,9 +862,9 @@ BEGIN
                         ON o.eorEmployeeId = n.eorEmployeeId
                     JOIN #userrolsecurables usrsec
                         ON usrsec.Security_User_Id = n.updateUser
-                WHERE n.isLOIExpiryDate != o.isLOIExpiryDate
+                WHERE (n.isLOIExpiryDate != o.isLOIExpiryDate
                       OR n.isLOIReceived != o.isLOIReceived
-                      OR n.isLOIReceived != o.isLOIReceived
+                      OR n.isLOIReceived != o.isLOIReceived)
                          AND NOT EXISTS
                 (
                     SELECT 1
@@ -882,9 +882,9 @@ BEGIN
                         ON o.eorEmployeeId = n.eorEmployeeId
                     JOIN #userrolsecurables usrsec
                         ON usrsec.Security_User_Id = n.updateUser
-                WHERE n.w4FederalIsSuiResState != o.w4FederalIsSuiResState
+                WHERE (n.w4FederalIsSuiResState != o.w4FederalIsSuiResState
                       OR n.w4FederalIsSpecifySuiState != o.w4FederalIsSpecifySuiState
-                      OR n.w4FederalSuiState != o.w4FederalSuiState
+                      OR n.w4FederalSuiState != o.w4FederalSuiState)
                          AND NOT EXISTS
                 (
                     SELECT 1
