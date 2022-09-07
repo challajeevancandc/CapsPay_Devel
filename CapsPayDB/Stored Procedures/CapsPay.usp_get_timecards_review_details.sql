@@ -9,19 +9,15 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-    DROP TABLE IF EXISTS #fileRefenceIds;
-    SELECT Batch_Id,
-           CASE
-               WHEN File_Reference_Id IS NULL THEN
-                   ISNULL(File_Reference_Id, '')
-               ELSE
-                   STRING_AGG(CONCAT('"',File_Reference_Id, '"'), ',')
-           END AS fileRefernceId
-    INTO #fileRefenceIds
-    FROM CapsPay.File_Input
+     DROP TABLE IF EXISTS #fileRefenceIds;
+    SELECT  Batch_Id,STUFF((SELECT ','+CONCAT('"',File_Reference_Id, '"') FROM CapsPay.File_Input f2
+		   WHERE f2.Batch_Id=f1.batch_id FOR XML PATH(''))
+		   ,1,1,'') AS fileRefernceId
+		   INTO #fileRefenceIds
+    FROM CapsPay.File_Input f1
     WHERE Batch_Id = @P_Batch_Id
-    GROUP BY Batch_Id,
-             File_Reference_Id;
+    GROUP BY Batch_Id;
+
 
 
     DROP TABLE IF EXISTS #tmp;
@@ -348,7 +344,7 @@ BEGIN
                '' AS "capspayTimecardHeader.vacationDetails.paidHoliday",
                '' AS "capspayTimecardHeader.vacationDetails.otherFringeDetails",
                '' AS "capspayTimecardHeader.vacationDetails.productionFee",
-               '' AS "capspayTimecardHeader.vacationDetails.accruedFrienges"
+               '' AS "capspayTimecardHeader.vacationDetails.accruedFringes"
         --packageHeader.batch_ID AS "batch_ID",
         --packageHeader.Client_Id AS "client_Id",
         --packageHeader.Project_id AS "project_id",
