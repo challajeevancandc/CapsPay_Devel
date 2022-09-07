@@ -409,6 +409,12 @@ public class UploadAPIService {
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 		File file =  null;
+		String url="";
+		if((fileDataVO.getIsInvoiceReport()!=null && fileDataVO.getIsInvoiceReport()) ||  fileDataVO.isStudioPlusRequest()) {
+			url=environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_INVOICE_URL;
+		}else {
+			url=environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_CHECK_URL;
+		}
 		if(fileDataVO.getFileName() != null) {
 			String contentTypeStr = fileDataVO.getFile().getContentType();
 			if(contentTypeStr != null && contentTypeStr.contains("x-zip-compressed")) {
@@ -424,8 +430,7 @@ public class UploadAPIService {
 			builder.setCharset(Consts.UTF_8);
 			builder.addBinaryBody("file", file, contentType, file.getName());
 			HttpEntity multipart = builder.build();
-			//System.out.println("meta : " +  meta);
-			URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
+			URIBuilder uriBuilder = new URIBuilder(url);
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.addParameter("parentBinaryObjectId", fileDataVO.getFileRefId())
 			.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));	

@@ -196,7 +196,19 @@ public class InvoiceController extends ErrorHandlingController {
 			fileDataVO.setFileRefId(fileRefId);
 			fileDataVO.setFile(file);
 			fileDataVO.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
-			uploadAPIService.uploadCall(fileDataVO, new HashMap<String, Object>());
+			fileDataVO.setStudioPlusRequest(false);
+			String result = uploadAPIService.uploadCall(fileDataVO, new HashMap<String, Object>());
+			if(result != null) {
+				UploadFileDetails uploadFileDetails = new UploadFileDetails();
+				uploadFileDetails.setUploadFileId(null);
+				uploadFileDetails.setFileName(fileDataVO.getFileName());
+				uploadFileDetails.setFileReferenceId(result);
+				uploadFileDetails.setInvoiceGroupId(fileDataVO.getInvoiceGroupId().intValue());
+				uploadFileDetails.setCreatedBy(fileDataVO.getCreatedBy());
+				uploadFileDetails.setFileScanStatus("P");
+				uploadFileDetails.setCreatedOn(new Date());
+				uploadAPIDao.saveUploadFileDetails(uploadFileDetails);
+			}
 		} catch (Exception e) {
 			throw new Exception("Error while uploading file");
 		}

@@ -232,6 +232,8 @@ public class AutomateCheckStubService {
 				fileDetailsVo.setFileName(checkstubFmsDto.getCheckNumber().toString());
 				fileDetailsVo.setProjectOrganizationId(Integer.parseInt(environment.getProperty("ORGANIZATION_ID")));
 				fileDetailsVo.setPaySheetId(checkstubFmsDto.getPaySheetId());
+				fileDetailsVo.setIsInvoiceReport(false);
+				fileDetailsVo.setStudioPlusRequest(false);
 				Map<String, Object> map = prepareUploadMetaDataProd(checkstubFmsDto);
 				if(checkstubFmsDto.getIsSentToGL() != null && checkstubFmsDto.getIsSentToGL() == true) {
 					String fileId = UploadAPIService.uploadCall(fileDetailsVo, map);
