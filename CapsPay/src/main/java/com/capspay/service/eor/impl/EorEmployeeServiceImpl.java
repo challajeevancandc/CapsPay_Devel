@@ -1127,10 +1127,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 				eorEmployeeDirectDeposit.setUpdateDatetime(new Date());
 				eorEmployeeDirectDeposit = this.eorEmployeeDao.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDeposit);
-				if (eorEmployeeDirectDepositDto.getIsDirectDeposit() != null) {
-					this.eorEmployeeDao.updateEorEmployeeDirectDepositFlag(eorEmployeeDirectDeposit.getEorEmployeeId(), eorEmployeeDirectDepositDto.getIsDirectDeposit(), eorEmployeeDirectDepositDto.getUpdateUser());
-				}
+				
 				BeanUtils.copyProperties(eorEmployeeDirectDeposit, eorEmployeeDirectDepositDto);
+			}
+			if (eorEmployeeDirectDepositListDto.get(0).getIsDirectDeposit() != null) {
+				this.eorEmployeeDao.updateEorEmployeeDirectDepositFlag(eorEmployeeDirectDepositListDto.get(0).getEorEmployeeId(), eorEmployeeDirectDepositListDto.get(0).getIsDirectDeposit(), eorEmployeeDirectDepositListDto.get(0).getUpdateUser());
 			}
 			return eorEmployeeDirectDepositListDto;
 		} catch (Exception e) {
