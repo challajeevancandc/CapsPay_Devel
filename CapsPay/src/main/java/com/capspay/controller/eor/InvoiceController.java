@@ -201,6 +201,7 @@ public class InvoiceController extends ErrorHandlingController {
 			fileDataVO.setCreatedBy(createdBy);
 			fileDataVO.setInvoiceGroupId(invoiceGroupId.longValue());
 			fileDataVO.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
+			fileDataVO.setStudioPlusRequest(false);
 			String result = uploadAPIService.uploadCall(fileDataVO, new HashMap<String, Object>());
 			if(result != null) {
 				UploadFileDetails uploadFileDetails = new UploadFileDetails();

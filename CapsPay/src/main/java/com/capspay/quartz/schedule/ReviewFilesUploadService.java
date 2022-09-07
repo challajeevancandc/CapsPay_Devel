@@ -99,6 +99,7 @@ public class ReviewFilesUploadService {
 					//objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 					jsonObj	=objectMapper.readValue(obj, AutomationPayrollInputDto.class);
 					
+					logger.info(batchFileUploadDto.getBatchId()+" - Json created & Submitting it to Ipcp");
 					auth = counter%10==0 ? timecardService.authenticate() : auth;
 					response=automationTimecardService.sendBatchTimecardsToIpcp(jsonObj, auth);
 					
@@ -120,6 +121,7 @@ public class ReviewFilesUploadService {
 					}
 					counter+=1;
 				}catch (Exception e) {
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Errored.getStatus(), 
 							batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), updateUser);
 					batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.getStatus(), updateUser);
