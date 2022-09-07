@@ -853,7 +853,7 @@ public class AutomationInputDto {
 	private static class VacationDetailsDto {
     private BigDecimal paidVacation;
     private BigDecimal paidHoliday;
-    private BigDecimal otherFringesDetails;
+    private BigDecimal otherFringeDetails;
     private BigDecimal productionFee;
     private BigDecimal accruedFringes;
     
@@ -871,11 +871,11 @@ public class AutomationInputDto {
 	public void setPaidHoliday(BigDecimal paidHoliday) {
 		this.paidHoliday = paidHoliday;
 	}
-	public BigDecimal getOtherFringesDetails() {
-		return otherFringesDetails;
+	public BigDecimal getOtherFringeDetails() {
+		return otherFringeDetails;
 	}
-	public void setOtherFringesDetails(BigDecimal otherFringesDetails) {
-		this.otherFringesDetails = otherFringesDetails;
+	public void setOtherFringeDetails(BigDecimal otherFringesDetails) {
+		this.otherFringeDetails = otherFringesDetails;
 	}
 	public BigDecimal getProductionFee() {
 		return productionFee;

@@ -333,6 +333,7 @@ public class BatchDaoImpl implements BatchDao {
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
 	public void saveFileReviewLog(Integer fileInputId, String processType, Long sourceId, String source, Integer updateUser) {
+		logger.info("BatchDaoImpl->saveFileReviewLog"+"| Status - "+processType+"| Source - "+source+"| sourceId -"+sourceId);
 		FileReviewLog fileReviewLog = new FileReviewLog();
 		fileReviewLog.setFileInputId(fileInputId);
 		fileReviewLog.setProcessType(processType);
