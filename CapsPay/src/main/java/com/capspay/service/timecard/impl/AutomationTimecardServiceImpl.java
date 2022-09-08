@@ -421,6 +421,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	
 	@Override
 	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception{
+		logger.info("AutomationTimercardService -> uploadBatchFilesToStudioPlus" + batchFileUploadDto.getBatchId());
 		FileDataVO fileDetailsVo = new FileDataVO();
 		fileDetailsVo.setProjectId(batchFileUploadDto.getProjectId());
 		fileDetailsVo.setProjectName(batchFileUploadDto.getProjectName());
@@ -482,6 +483,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	}
 	
 	FileDataVO prepareUploadMetaData(FileDataVO fileDataVO, BatchFileUploadDto batchFileUploadDto){
+		logger.info("AutomationTimercardService -> prepareUploadMetaData" + batchFileUploadDto.getBatchId());
 		Calendar cal = Calendar.getInstance();
 		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
 		String day = null;
@@ -511,6 +513,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	
 	@Override
 	public Long updateReviewedPayload(AutomationInput input ) throws Exception{
+		logger.info("AutomationTimercardService -> updateReviewedPayload");
 		ObjectMapper mapper = new ObjectMapper();
 		PayrollInput payrollIp = null;
 		Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
@@ -574,7 +577,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	
 	@Override
 	public void updatedReviewLogForBatchFiles(Long batchId, String status, Integer userId) {
-		
+		logger.info("AutomationTimercardService -> updatedReviewLogForBatchFiles" + batchId);
 		List<Integer> fileInputIds=payrollInputDao.getFileInputIdsForBatch(batchId);
 		for(Integer id : fileInputIds) {
 			batchDao.saveFileReviewLog(id, status, batchId, FileStatusEnum.Batch.getStatus(), userId);
