@@ -209,7 +209,7 @@ public class BatchDaoImpl implements BatchDao {
 
 	@Override
 	public void updateBatchStatus(Long batchId, String batchStatus, Integer updateUserId) {
-		logger.info("BatchDaoImpl -> updateBatchStatus");
+		logger.info("BatchDaoImpl -> updateBatchStatus" + batchId);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("batchStatus", batchStatus);
@@ -309,17 +309,19 @@ public class BatchDaoImpl implements BatchDao {
 	@Override
 	public Integer validateBatch(Long batchId)
 	{
-		logger.info("BatchDaoImpl -> validateBatch");
+		logger.info("BatchDaoImpl -> validateBatch" + batchId);
 		return sessionTemplate.selectOne("batchSqlMap.getBatchCount", batchId);
 	}
 	
 	@Override
 	public List<String> getFilesForBatch(Long batchId){
+		logger.info("BatchDaoImpl -> getFilesForBatch" + batchId);
 		return sessionTemplate.selectList("batchSqlMap.getFilesForBatch", batchId);
 	}
 	
 	@Override
 	public void updateFileRefId(String fileName, String fileRefId, Long batchId) {
+		logger.info("BatchDaoImpl -> updateFileRefId" + batchId);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("fileName", fileName);
 		params.put("fileRefId", fileRefId);
@@ -329,6 +331,7 @@ public class BatchDaoImpl implements BatchDao {
 	
 	@Override
 	public List<BatchFileUploadDto> getFileUploadBatchDetails(){
+		logger.info("BatchDaoImpl -> getFileUploadBatchDetails");
 		return sessionTemplate.selectList("batchSqlMap.getFileUploadBatchDetails");
 	}
 	
@@ -349,7 +352,7 @@ public class BatchDaoImpl implements BatchDao {
 	
 	@Override
 	public void updateReviewBatchDetails(Long batchId, Long payrollInputId, String batchStatus, Integer updateUserId) {
-		logger.info("BatchDaoImpl -> updateReviewBatchDetails");
+		logger.info("BatchDaoImpl -> updateReviewBatchDetails" + batchId);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("batchStatus", batchStatus);

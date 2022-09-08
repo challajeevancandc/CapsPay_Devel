@@ -792,7 +792,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Override
 	public void updateBatchStatus(Long batchId, Integer updateUserId, String batchStatus) {
-		logger.info("TimecardServiceImpl -> updateBatchStatus");
+		logger.info("TimecardServiceImpl -> updateBatchStatus" + batchId);
 		try {
 			batchDao.updateBatchStatus(batchId, batchStatus, updateUserId);
 		} catch (Exception e) {
@@ -972,12 +972,13 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	public Integer validateBatch(Long batchId) 
 	{
-		logger.info("TimecardServiceImpl -> validateBatch");
+		logger.info("TimecardServiceImpl -> validateBatch" + batchId);
 		return batchDao.validateBatch(batchId);
 	}
 	
 	@Override
 	public Object uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy) throws Exception {
+		logger.info("TimecardServiceImpl -> uploadReviewTimecardFile" + batchId);
 		return timecardDao.uploadReviewTimecardFile(newFileName ,batchId ,createdBy
 				, ReviewFileUploadUtilEnum.payrollInputType2.getStatus(), FileStatusEnum.Batch.getStatus()
 				, FileStatusEnum.UploadedToCapspay.getStatus());

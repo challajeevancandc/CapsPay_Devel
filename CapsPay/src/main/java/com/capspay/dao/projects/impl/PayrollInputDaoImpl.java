@@ -62,14 +62,14 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 
 	@Override
 	public String getJsonforBatchTimecarsds(Long batchId) {
-		logger.debug("PayrollInputDaoImpl -> getJsonforBatchTimecarsds");
+		logger.debug("PayrollInputDaoImpl -> getJsonforBatchTimecarsds" + batchId);
 		//String str=sessionTemplate.selectOne("batchSqlMap.getJsonforBatchTimecarsds", batchId);
 		return sessionTemplate.selectOne("batchSqlMap.getJsonforBatchTimecarsds", batchId);
 	}
 
 	@Override
 	public List<Integer> getFileInputIdsForBatch(Long batchId) {
-		logger.debug("PayrollInputDaoImpl -> getFileInputIdsForBatch");
+		logger.debug("PayrollInputDaoImpl -> getFileInputIdsForBatch" + batchId);
 		return sessionTemplate.selectList("batchSqlMap.getFileInputIdsForBatch", batchId);
 	}
 
