@@ -101,7 +101,7 @@ public class ReviewFilesUploadService {
 					
 					logger.info(batchFileUploadDto.getBatchId()+" - Json created & Submitting it to Ipcp");
 					auth = counter%10==0 ? timecardService.authenticate() : auth;
-					response=automationTimecardService.sendBatchTimecardsToIpcp(jsonObj, auth);
+					response=automationTimecardService.sendBatchTimecardsToIpcp(auth, obj);
 					
 					if(response!=null & response.getResult().length()>0 && response.getIsSuccess()) {
 						AutomationInput input = new AutomationInput();

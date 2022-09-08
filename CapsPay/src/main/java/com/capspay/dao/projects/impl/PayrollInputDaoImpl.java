@@ -56,6 +56,7 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 	public PayrollInput getDetailsByTrackingId(String packageTrackingId) {
 		logger.debug("PayrollInputDaoImpl -> getDetailsByTrackingId");
 		Long inputId=sessionTemplate.selectOne("batchSqlMap.getInputIdForTrackingId", packageTrackingId);
+		logger.info("package Tracking Id- "+packageTrackingId+"| Input Id - "+inputId);
 		PayrollInput payrollInput=entityManager.find(PayrollInput.class, inputId);
 		return payrollInput;
 	}

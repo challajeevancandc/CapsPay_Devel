@@ -585,7 +585,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	}
 	
 	@Override
-	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AutomationPayrollInputDto inputDto, AuthResponse auth) throws Exception {
+	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AuthResponse auth, String jsonObjStr) throws Exception {
 		if(auth == null || auth.getAccessToken() == null) {
 			auth = timecardService.authenticate();
 		}
@@ -600,8 +600,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			httpPost.setHeader("Accept", "*/*");
             httpPost.setHeader("Content-type", "application/json");
 			httpPost.addHeader("Authorization", "Bearer " + auth.getAccessToken());
-			jsonStr=objectMapper.writeValueAsString(inputDto);
-            httpPost.setEntity(new StringEntity(jsonStr));
+			//jsonStr=objectMapper.writeValueAsString(inputDto);
+			JSONObject jsonObj = new JSONObject(jsonObjStr);
+            httpPost.setEntity(new StringEntity(jsonObj.toString()));
             CloseableHttpResponse response = client.execute(httpPost);
 			logger.debug("status - "+response.getStatusLine().getStatusCode()); 
 			if(response.getStatusLine().getStatusCode() == 200) {
