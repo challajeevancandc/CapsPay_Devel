@@ -21,6 +21,7 @@ BEGIN
             ON garnt.Garnishment_Type_Id = eegarn.Garnishment_Type_Id
                AND garnt.Is_Deleted = 0
     WHERE em.Is_Deleted = 0
+         AND eegarn.Is_Active=1
           AND em.SSN = @P_SSN;
 
 END;
