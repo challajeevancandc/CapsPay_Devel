@@ -9,14 +9,18 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-     DROP TABLE IF EXISTS #fileRefenceIds;
-    SELECT  Batch_Id,STUFF((SELECT ','+CONCAT('"',File_Reference_Id, '"') FROM CapsPay.File_Input f2
+      DROP TABLE IF EXISTS #fileRefenceIds;
+    SELECT DISTINCT Batch_Id,
+	CASE WHEN f1.File_Reference_Id IS NULL then
+	ISNULL(f1.File_Reference_Id,'')
+	ELSE 
+	STUFF((SELECT ','+CONCAT('"',File_Reference_Id, '"') FROM CapsPay.File_Input f2
 		   WHERE f2.Batch_Id=f1.batch_id FOR XML PATH(''))
-		   ,1,1,'') AS fileRefernceId
+		   ,1,1,'')END  AS fileRefernceId
 		   INTO #fileRefenceIds
     FROM CapsPay.File_Input f1
     WHERE Batch_Id = @P_Batch_Id
-    GROUP BY Batch_Id;
+    GROUP BY Batch_Id,f1.File_Reference_Id;
 
 
     DROP TABLE IF EXISTS #tmp;
@@ -956,14 +960,11 @@ BEGIN
     DECLARE @Basic_tmp NVARCHAR(MAX) = N'';
     SELECT @Basic_tmp =
     (
-        SELECT IIF(tch.Is_Rework_Required = 1, 'true', 'false') AS isReworkRequired,
+        SELECT DISTINCT 0 AS isReworkRequired,
                @P_Batch_Id AS batchId,
                proj.Project_Id AS projectId,
                proj.Client_Id AS clientId
         FROM CapsPay.Pa_Batch bth
-            JOIN CapsPay.Tc_Timecard_Header tch
-                ON tch.Batch_Id = bth.Batch_Id
-                   AND tch.Is_Deleted = 0
             INNER JOIN CapsPay.Cl_Project proj
                 ON bth.Project_Id = proj.Project_Id
                    AND proj.Is_Deleted = 0
