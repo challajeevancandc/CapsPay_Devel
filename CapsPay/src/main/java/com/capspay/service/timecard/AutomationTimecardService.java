@@ -24,7 +24,7 @@ public interface AutomationTimecardService {
 	
 	public Long updateReviewedPayload(AutomationInput input) throws Exception;
 	
-	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AutomationPayrollInputDto inputDto, AuthResponse auth) throws Exception; 
+	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AuthResponse auth, String jsonStr) throws Exception; 
 	
 	public void updatedReviewLogForBatchFiles(Long batchId, String status, Integer userId);
 }
