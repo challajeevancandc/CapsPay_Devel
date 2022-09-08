@@ -71,6 +71,10 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     @Autowired
     private SqlSessionTemplate sessionTemplate;
 
+	@Autowired
+	private SqlSessionTemplate rptSessionTemplate;
+
+
     @Override
     public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String sscn, String lastName, Integer employeeId, String phone, String corporation, String corporationFedId, String firstName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmpolyeeSearchList");
@@ -291,7 +295,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     @Override
     public List<EorEmployeeDirectDepositDto> getEorEmployeeDirectDepositListByEorEmployeeId(Integer eorEmployeeId) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeDirectDepositListByEorEmployeeId");
-		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDirectDepositListByEorEmployeeId", eorEmployeeId);
+		return rptSessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDirectDepositListByEorEmployeeId", eorEmployeeId);
     }
 
     @Override
