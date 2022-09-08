@@ -685,7 +685,7 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody 
 	JSONObject uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
-		logger.info("timecardController -> uploadReviewTimecardFile");
+		logger.info("timecardController -> uploadReviewTimecardFile" + batchId);
 		JSONObject jsonVo = new JSONObject();
 		String fileName=file.getOriginalFilename();
 		String newFileName = null;
