@@ -9,20 +9,16 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-      DROP TABLE IF EXISTS #fileRefenceIds;
-    SELECT DISTINCT Batch_Id,
-	CASE WHEN f1.File_Reference_Id IS NULL then
-	ISNULL(f1.File_Reference_Id,'')
-	ELSE 
-	STUFF((SELECT ','+CONCAT('"',File_Reference_Id, '"') FROM CapsPay.File_Input f2
-		   WHERE f2.Batch_Id=f1.batch_id FOR XML PATH(''))
-		   ,1,1,'')END  AS fileRefernceId
+     DROP TABLE IF EXISTS #fileRefenceIds;
+    SELECT  DISTINCT Batch_Id,STUFF((SELECT DISTINCT ','+CONCAT('"',File_Reference_Id, '"') FROM CapsPay.File_Input f2
+		   WHERE f2.Batch_Id=f1.batch_id 
+		   AND f2.File_Reference_Id IS NOT NULL
+		   FOR XML PATH(''))
+		   ,1,1,'') AS fileRefernceId
 		   INTO #fileRefenceIds
     FROM CapsPay.File_Input f1
     WHERE Batch_Id = @P_Batch_Id
-    GROUP BY Batch_Id,f1.File_Reference_Id;
-
-
+	AND f1.File_Reference_Id IS NOT NULL;
 
     DROP TABLE IF EXISTS #tmp;
     SELECT *
