@@ -3,7 +3,7 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE CapsPay.usp_get_timecards_review_details 
- @P_Batch_Id BIGINT
+@P_Batch_Id BIGINT
 
 AS
 BEGIN
@@ -19,6 +19,9 @@ BEGIN
     FROM CapsPay.File_Input f1
     WHERE Batch_Id = @P_Batch_Id
 	AND f1.File_Reference_Id IS NOT NULL;
+
+
+
 
     DROP TABLE IF EXISTS #tmp;
     SELECT *
@@ -761,197 +764,220 @@ BEGIN
         FOR JSON PATH
     );
 
+	DECLARE @capspayTimecardDetails NVARCHAR(MAX) = N'';
+		WITH grossbypay
+AS (SELECT tcg.Timecard_Day_Id,
+           tch.Timecard_Header_Id,
+           CASE
+               WHEN tcg.G_Mult = 100 THEN
+                   SUM(tcg.G_Hours)
+               ELSE
+                   0
+           END AS ST,
+           CASE
+               WHEN tcg.G_Mult = 150
+                    AND Pay_Type_Code IN ( 'REG', 'REG+', 'HOL' ) THEN
+                   SUM(tcg.G_Hours)
+               ELSE
+                   0
+           END AS '1.5G',
+           CASE
+               WHEN tcg.G_Mult = 150
+                    AND Pay_Type_Code = 'OREG' THEN
+                   SUM(tcg.G_Hours)
+               ELSE
+                   0
+           END AS '1.5X',
+           CASE
+               WHEN tcg.G_Mult = 200 THEN
+                   SUM(tcg.G_Hours)
+               ELSE
+                   0
+           END AS '2X',
+           CASE
+               WHEN tcg.G_Mult = 250 THEN
+                   SUM(tcg.G_Hours)
+               ELSE
+                   0
+           END AS '2.5X',
+           CASE
+               WHEN tcg.G_Mult = 300 THEN
+                   SUM(tcg.G_Hours)
+               ELSE
+                   0
+           END AS '3X',
+           CASE
+               WHEN tcg.G_Mult = 400 THEN
+                   SUM(tcg.G_Hours)
+               ELSE
+                   0
+           END AS '4X',
+           CASE
+               WHEN tcg.G_Mult = 500 THEN
+                   SUM(tcg.G_Hours)
+               ELSE
+                   0
+           END AS '5X',
+           CASE
+               WHEN tcg.G_Mult = 600 THEN
+                   SUM(tcg.G_Hours)
+               ELSE
+                   0
+           END AS '6X',
+           CASE
+               WHEN tcg.Pay_Type_Code IN ( 'MP', 'MA', 'MBUY' ) THEN
+                   SUM(tcg.G_Hours)
+               ELSE
+                   0
+           END AS MPs,
+           CASE
+               WHEN Pay_Type_Code = 'RESTV' THEN
+                   SUM(tcg.G_Hours)
+               ELSE
+                   0
+           END AS TurnArround,
+           CASE
+               WHEN Pay_Type_Code IN ( 'TRVD', 'TRVT' ) THEN
+                   SUM(tcg.G_Hours)
+               ELSE
+                   0
+           END AS GrossTravel,
+           CASE
+               WHEN Pay_Type_Code IN ( 'LD', 'NP', 'SOH' ) THEN
+                   SUM(tcg.G_Hours)
+               ELSE
+                   0
+           END AS other
+    FROM CapsPay.Tc_Timecard_Header tch
+        INNER JOIN CapsPay.Tc_Timecard_Day tcd
+            ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tcd.Is_Deleted = 0
+        INNER JOIN CapsPay.Tc_Timecard_Gross tcg
+            ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+               AND tcg.Timecard_Header_Id = tcd.Timecard_Header_Id
+               AND tcg.Is_Deleted = 0
+        INNER JOIN CapsPay.Em_Occupation occ
+            ON tch.Occupation_Id = occ.Occupation_Id
+               AND 0 = occ.Is_Deleted
+        INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ
+            ON occ.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id
+               AND sched_occ.Is_Deleted = 0
+    WHERE tch.Batch_Id = @P_Batch_Id --AND tcg.Timecard_Header_Id=8689485
+    GROUP BY tcg.Timecard_Day_Id,
+             tch.Timecard_Header_Id,
+             tcg.G_Mult,
+             tcg.Pay_Type_Code) 
 
-    DECLARE @capspayTimecardDetails NVARCHAR(MAX) = N'';
+    
     SELECT @capspayTimecardDetails =
     (
-        SELECT a.TimecardDayId AS timecardDayId,
-               a.TimecardGrossId AS timecardGrossId,
-               a.EarnedDate AS earnedDate,
-               a.Weekday AS [weekDay],
-               a.Occcode AS [occupation.code],
-               a.OccName AS [occupation.name],
-               a.Travel AS travel,
-               a.LocationType AS locationType,
-               a.DayType AS dayType,
-               a.callTime AS callTime,
-               a.Meal1Out AS meal1Out,
-               a.Meal1In meal1In,
-               a.Meal2Out AS meal2Out,
-               a.Meal2In AS meal2In,
-               a.WrapTime AS wrapTime,
-               a.Rate AS rate,
-               a.AccountCode AS accountCode,
-               a.Location AS location,
-               a.[Set] AS [set],
-               a.WorkState AS workState,
-               a.WorkCity AS workCity,
-               a.NDB AS ndb,
-               a.ST AS [grossByPayType.gp_st],
-               a.[1.5G] AS [grossByPayType.gp_1_5G],
-               a.[1.5X] AS [grossByPayType.gp_1_5X],
-               a.[2X] AS [grossByPayType.gp_2X],
-               a.[2.5X] AS [grossByPayType.gp_2_5X],
-               a.[3X] AS [grossByPayType.gp_3X],
-               a.[4X] AS [grossByPayType.gp_4X],
-               a.[5X] AS [grossByPayType.gp_5X],
-               a.[6X] AS [grossByPayType.gp_6X],
-               a.MPs AS [grossByPayType.gp_mps],
-               a.TurnArround AS [grossByPayType.gp_turnAround],
-               a.GrossTravel AS [grossByPayType.gp_travel],
-               a.other AS [grossByPayType.gp_other],
-               a.Account AS [summerizedTotal.account],
-               a.sumRate AS [summerizedTotal.rate],
-               a.Type AS [summerizedTotal.type],
-               a.Hours AS [summerizedTotal.hours],
-               a.Total AS [summerizedTotal.total]
-        FROM
-        (
-            SELECT DISTINCT
-                   tcd.Timecard_Header_Id,
-                   ISNULL(tcd.Timecard_Day_Id, 0) AS TimecardDayId,
-                   ISNULL(tcg.Timecard_Gross_Id, 0) AS TimecardGrossId,
-                   ISNULL(tcg.Work_Start_Date, '') AS EarnedDate,
-                   DATENAME(dw, tcg.Work_Start_Date) AS Weekday,
-                   ISNULL(sched_occ.Occ_Code, '') AS Occcode,
-                   ISNULL(sched_occ.[Description], '') AS OccName,
-                   '' AS Travel,
-                   '' AS LocationType,
-                   ISNULL(tcd.G_Time_In, 0) AS callTime,
-                   ISNULL(tcd.G_Time_Out, 0) AS WrapTime,
-                   COALESCE(tcg.Tk1_Val, tcd.Tk1_Val) AS AccountCode,
-                   '' AS [Set],
-                   ISNULL(tcg.Work_Zone, '') AS Location,
-                   ISNULL(tcd.Pay_Rate, 0) AS Rate,
-                   ISNULL(tcg.Work_State, '') AS WorkState,
-                   '' AS WorkCity,
-                   '' AS DayType,
-                   ISNULL(tcd.G_Time_M1_Out,0) AS Meal1Out,
-                   ISNULL(tcd.G_Time_M1_In,0) AS Meal1In,
-                   ISNULL(tcd.G_Time_M2_Out,0) AS Meal2Out,
-                   ISNULL(tcd.G_Time_M2_In,0) AS Meal2In,
-                   ISNULL(CONVERT(INT, tcd.G_Is_Ndb), 0) AS NDB,
-                   CASE
-                       WHEN tcg.G_Mult = 100 THEN
-                           SUM(tcg.G_Gross)
-                       ELSE
-                           0
-                   END AS ST,
-                   CASE
-                       WHEN tcg.G_Mult = 150
-                            AND Pay_Type_Code IN ( 'REG', 'REG+', 'HOL' ) THEN
-                           SUM(tcg.G_Gross)
-                       ELSE
-                           0
-                   END AS '1.5G',
-                   CASE
-                       WHEN tcg.G_Mult = 151
-                            AND Pay_Type_Code = 'OREG' THEN
-                           SUM(tcg.G_Gross)
-                       ELSE
-                           0
-                   END AS '1.5X',
-                   CASE
-                       WHEN tcg.G_Mult = 200 THEN
-                           SUM(tcg.G_Gross)
-                       ELSE
-                           0
-                   END AS '2X',
-                   CASE
-                       WHEN tcg.G_Mult = 250 THEN
-                           SUM(tcg.G_Gross)
-                       ELSE
-                           0
-                   END AS '2.5X',
-                   CASE
-                       WHEN tcg.G_Mult = 300 THEN
-                           SUM(tcg.G_Gross)
-                       ELSE
-                           0
-                   END AS '3X',
-                   CASE
-                       WHEN tcg.G_Mult = 400 THEN
-                           SUM(tcg.G_Gross)
-                       ELSE
-                           0
-                   END AS '4X',
-                   CASE
-                       WHEN tcg.G_Mult = 500 THEN
-                           SUM(tcg.G_Gross)
-                       ELSE
-                           0
-                   END AS '5X',
-                   CASE
-                       WHEN tcg.G_Mult = 600 THEN
-                           SUM(tcg.G_Gross)
-                       ELSE
-                           0
-                   END AS '6X',
-                   CASE
-                       WHEN tcg.Pay_Type_Code IN ( 'MP', 'MA', 'MBUY' ) THEN
-                           SUM(tcg.G_Gross)
-                       ELSE
-                           0
-                   END AS MPs,
-                   CASE
-                       WHEN Pay_Type_Code = 'RESTV' THEN
-                           SUM(tcg.G_Gross)
-                       ELSE
-                           0
-                   END AS TurnArround,
-                   CASE
-                       WHEN Pay_Type_Code IN ( 'TRVD', 'TRVT' ) THEN
-                           SUM(tcg.G_Gross)
-                       ELSE
-                           0
-                   END AS GrossTravel,
-                   CASE
-                       WHEN Pay_Type_Code IN ( 'LD', 'NP', 'SOH' ) THEN
-                           SUM(tcg.G_Gross)
-                       ELSE
-                           0
-                   END AS other,
-                   '' AS Account,
-                   '' AS sumRate,
-                   '' AS Type,
-                   '' AS Hours,
-                   '' AS Total
-            FROM CapsPay.Tc_Timecard_Header tch
-                LEFT JOIN CapsPay.Tc_Timecard_Day tcd
-                    ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
-                       AND tcd.Is_Deleted = 0
-                LEFT JOIN CapsPay.Tc_Timecard_Gross tcg
-                    ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
-                       AND tcg.Is_Deleted = 0
-                INNER JOIN CapsPay.Em_Occupation occ
-                    ON tch.Occupation_Id = occ.Occupation_Id
-                       AND 0 = occ.Is_Deleted
-                INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ
-                    ON occ.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id
-                       AND sched_occ.Is_Deleted = 0
-            WHERE tch.Batch_Id = @P_Batch_Id
-            GROUP BY tcd.Timecard_Day_Id,
-                     tcg.Timecard_Gross_Id,
-                     tcg.Work_Start_Date,
-                     sched_occ.Occ_Code,
-                     sched_occ.[Description],
-                     tcd.G_Time_In,
-                     tcd.G_Time_Out,
-                     tcg.Work_Zone,
-                     tcd.Pay_Rate,
-                     tcg.Work_State,
-                     tcd.G_Time_M1_Out,
-                     tcg.Tk1_Val,
-                     tcd.Tk1_Val,
-                     tcd.G_Time_M1_In,
-                     tcd.G_Time_M2_Out,
-                     tcd.G_Time_M2_In,
-                     tcd.G_Is_Ndb,
-                     tcg.G_Mult,
-                     tcd.Timecard_Header_Id,
-                     tcg.Pay_Type_Code
-        ) AS a
-        FOR JSON PATH, ROOT('capspayTimecardDetails')
+       SELECT timecardday.TimecardDayId AS timecardDayId,
+               timecardday.EarnedDate AS earnedDate,
+               timecardday.Weekday AS [weekDay],
+               timecardday.Occcode AS [occupation.code],
+               timecardday.OccName AS [occupation.name],
+               timecardday.Travel AS travel,
+               timecardday.LocationType AS locationType,
+               timecardday.DayType AS dayType,
+               timecardday.callTime AS callTime,
+               timecardday.Meal1Out AS meal1Out,
+               timecardday.Meal1In meal1In,
+               timecardday.Meal2Out AS meal2Out,
+               timecardday.Meal2In AS meal2In,
+               timecardday.WrapTime AS wrapTime,
+               timecardday.Rate AS rate,
+               timecardday.AccountCode AS accountCode,
+               timecardday.Location AS location,
+               timecardday.[Set] AS [set],
+               timecardday.WorkState AS workState,
+               timecardday.WorkCity AS workCity,
+               timecardday.NDB AS ndb,
+              gross.ST AS [grossByPayType.gp_st],
+              gross.[1.5G] AS [grossByPayType.gp_1_5G],
+              gross.[1.5X] AS [grossByPayType.gp_1_5X],
+              gross.[2X] AS [grossByPayType.gp_2X],
+              gross.[2.5X] AS [grossByPayType.gp_2_5X],
+              gross.[3X] AS [grossByPayType.gp_3X],
+              gross.[4X] AS [grossByPayType.gp_4X],
+              gross.[5X] AS [grossByPayType.gp_5X],
+              gross.[6X] AS [grossByPayType.gp_6X],
+              gross.MPs AS [grossByPayType.gp_mps],
+              gross.TurnArround AS [grossByPayType.gp_turnAround],
+              gross.GrossTravel AS [grossByPayType.gp_travel],
+              gross.other AS [grossByPayType.gp_other],
+              timecardday.Account AS [summerizedTotal.account],
+              timecardday.sumRate AS [summerizedTotal.rate],
+              timecardday.Type AS [summerizedTotal.type],
+              timecardday.Hours AS [summerizedTotal.hours],
+              timecardday.Total AS [summerizedTotal.total]
+FROM
+(
+    SELECT DISTINCT
+           tcd.Timecard_Header_Id,
+           ISNULL(tcd.Timecard_Day_Id, 0) AS TimecardDayId,
+           --ISNULL(tcg.Timecard_Gross_Id, 0) AS TimecardGrossId,
+           ISNULL(tcd.G_Date, '') AS EarnedDate,
+           DATENAME(dw, tcd.G_Date) AS Weekday,
+           ISNULL(sched_occ.Occ_Code, '') AS Occcode,
+           ISNULL(sched_occ.[Description], '') AS OccName,
+           '' AS Travel,
+           '' AS LocationType,
+           ISNULL(tcd.G_Time_In, 0) AS callTime,
+           ISNULL(tcd.G_Time_Out, 0) AS WrapTime,
+           ISNULL(tcd.Tk1_Val,'') AS AccountCode,
+           '' AS [Set],
+           '' AS Location,
+           ISNULL(tcd.Pay_Rate, 0) AS Rate,
+           ISNULL(tcg.Work_State, '') AS WorkState,
+           '' AS WorkCity,
+           '' AS DayType,
+           ISNULL(tcd.G_Time_M1_Out, 0) AS Meal1Out,
+           ISNULL(tcd.G_Time_M1_In, 0) AS Meal1In,
+           ISNULL(tcd.G_Time_M2_Out, 0) AS Meal2Out,
+           ISNULL(tcd.G_Time_M2_In, 0) AS Meal2In,
+           ISNULL(CONVERT(INT, tcd.G_Is_Ndb), 0) AS NDB,
+           '' AS Account,
+           '' AS sumRate,
+           '' AS Type,
+           '' AS Hours,
+           '' AS Total
+    FROM CapsPay.Tc_Timecard_Header tch
+        INNER JOIN CapsPay.Tc_Timecard_Day tcd
+            ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tcd.Is_Deleted = 0
+        INNER JOIN CapsPay.Tc_Timecard_Gross tcg
+            ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+               AND tcg.Timecard_Header_Id = tcd.Timecard_Header_Id
+               AND tcg.Is_Deleted = 0
+        INNER JOIN CapsPay.Em_Occupation occ
+            ON tch.Occupation_Id = occ.Occupation_Id
+               AND 0 = occ.Is_Deleted
+        INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ
+            ON occ.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id
+               AND sched_occ.Is_Deleted = 0
+    WHERE tch.Batch_Id = @P_Batch_Id
+) timecardday
+    JOIN
+    (
+        SELECT grossbypay.Timecard_Day_Id,
+               SUM(ST) AS st,
+               SUM(grossbypay.[1.5G]) AS [1.5G],
+               SUM(grossbypay.[1.5X]) AS [1.5x],
+               SUM(grossbypay.[2X]) AS [2X],
+               SUM(grossbypay.[2.5X]) AS [2.5X],
+               SUM(grossbypay.[3X]) AS [3x],
+               SUM(grossbypay.[4X]) AS [4x],
+               SUM(grossbypay.[5X]) AS [5X],
+               SUM(grossbypay.[6X]) AS [6X],
+               SUM(grossbypay.MPs) AS MPs,
+               SUM(grossbypay.TurnArround) AS TurnArround,
+               SUM(grossbypay.GrossTravel) AS GrossTravel,
+               SUM(grossbypay.other) AS other
+        FROM grossbypay
+        GROUP BY grossbypay.Timecard_Day_Id
+    ) gross
+        ON timecardday.TimecardDayId = gross.Timecard_Day_Id
+FOR JSON PATH, ROOT('capspayTimecards')
     );
 
     DECLARE @Basic_tmp NVARCHAR(MAX) = N'';
