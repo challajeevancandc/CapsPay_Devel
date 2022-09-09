@@ -184,6 +184,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     public EorEmployeeData saveOrUpdateEorEmployeeData(EorEmployeeData eorEmployeeData) {
 		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeData");
 		eorEmployeeData = entityManager.merge(eorEmployeeData);
+		entityManager.flush();
 		return eorEmployeeData;
     }
 
