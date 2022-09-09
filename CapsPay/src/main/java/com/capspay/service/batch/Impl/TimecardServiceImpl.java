@@ -981,7 +981,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		logger.info("TimecardServiceImpl -> uploadReviewTimecardFile" + batchId);
 		return timecardDao.uploadReviewTimecardFile(newFileName ,batchId ,createdBy
 				, ReviewFileUploadUtilEnum.payrollInputType2.getStatus(), FileStatusEnum.Batch.getStatus()
-				, FileStatusEnum.UploadedToCapspay.getStatus());
+				, FileStatusEnum.FileUploadInitiated.getStatus());
 		
 	}
 }
