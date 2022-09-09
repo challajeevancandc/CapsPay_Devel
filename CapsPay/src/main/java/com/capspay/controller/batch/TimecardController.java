@@ -48,6 +48,7 @@ import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
@@ -100,6 +101,9 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	BatchService batchService;
+	
+	@Autowired
+	AutomationTimecardService automationTimecardService;
 	
 	@RequestMapping(value = "/timecardController/getTimecardsList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -689,13 +693,14 @@ public class TimecardController extends ErrorHandlingController {
 			newFileName = fileName.substring(0, fileName.lastIndexOf("."));
 			newFileName+="_"+batchId+"_"+rndchars;
 		}	
-		try { 
+		try {
+			timecardService.uploadReviewTimecardFile(newFileName,batchId, createdBy);			
 			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
 			resultFile.createNewFile();
 			FileOutputStream fos = new FileOutputStream(resultFile);
 			fos.write(file.getBytes());
 			fos.close();
-			timecardService.uploadReviewTimecardFile(newFileName,batchId, createdBy);
+			automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.UploadedToCapspay.getStatus(), createdBy);
 			jsonVo.put("status", "Success" );
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
 			

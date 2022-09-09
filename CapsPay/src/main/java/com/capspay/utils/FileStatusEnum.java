@@ -3,6 +3,7 @@ package com.capspay.utils;
 public enum FileStatusEnum {
 	Batch("Batch"),
 	Started("Started"),
+	FileUploadInitiated("File Upload Initiated"),
 	UploadedToCapspay("Uploaded To Capspay"),
 	UploadedToStudioPlus("Uploaded To StudioPlus"),
 	In_Progress("In Progress"),

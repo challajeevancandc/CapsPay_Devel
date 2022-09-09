@@ -720,7 +720,7 @@ public class FmsController extends ErrorHandlingController {
 				 public @ResponseBody
 				 String updateBatchStatus(@RequestBody UpdateBatchDto updateBatchDto ) throws Exception
 		 {			
-		 		logger.info("fmsController->updateBatchStatus");
+		 		logger.info("fmsController->updateBatchStatus" + updateBatchDto.getBatchId());
 					
 		 			 Long batchId=updateBatchDto.getBatchId();
 					 String batchStatus=updateBatchDto.getBatchStatus();
