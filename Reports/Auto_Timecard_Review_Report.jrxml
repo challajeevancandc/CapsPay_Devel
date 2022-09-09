@@ -22,13 +22,22 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[".\\"]]></defaultValueExpression>
 	</parameter>
-	<parameter name="batchid" class="java.lang.String"/>
+	<parameter name="batchId" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[SELECT COUNT(Timecard_Header_Id) AS total,
-            SUM(CONVERT(INT,ISNULL(Is_Rework_Required,0))) rework,
-			CONVERT(DECIMAL(4,2),(CONVERT(DECIMAL(5,2),SUM(CONVERT(INT,ISNULL(Is_Rework_Required,0))))/CONVERT(DECIMAL(5,2),COUNT(Timecard_Header_Id)))*100) AS reworkPercentage
-    FROM CapsPay.Tc_Timecard_Header WITH (NOLOCK)
-    WHERE Batch_Id =$P{batchid}]]>
+		<![CDATA[SELECT
+    COUNT(Timecard_Header_Id)                        AS total,
+    SUM(CONVERT(INT, ISNULL(Is_Rework_Required, 0))) rework,
+    CONVERT(
+               DECIMAL(5, 2),
+               IIF(COUNT(Timecard_Header_Id) != 0,
+                   CONVERT(DECIMAL(5, 2), SUM(CONVERT(INT, ISNULL(Is_Rework_Required, 0))))
+                   / CONVERT(DECIMAL(5, 2), COUNT(Timecard_Header_Id)) * 100,
+                   0)
+           )                                         AS reworkPercentage
+FROM
+    CapsPay.Tc_Timecard_Header WITH (NOLOCK)
+WHERE
+    Batch_Id = $P{batchId}]]>
 	</queryString>
 	<field name="total" class="java.lang.Integer"/>
 	<field name="rework" class="java.lang.Integer"/>
@@ -54,7 +63,7 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 					<dataset>
 						<datasetRun subDataset="Review_log" uuid="a61ed507-d750-4e9d-8d53-33fa87a98605">
 							<datasetParameter name="batchid">
-								<datasetParameterExpression><![CDATA[$P{batchid}]]></datasetParameterExpression>
+								<datasetParameterExpression><![CDATA[$P{batchId}]]></datasetParameterExpression>
 							</datasetParameter>
 						</datasetRun>
 					</dataset>
@@ -140,8 +149,8 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 		<band height="82">
 			<subreport>
 				<reportElement uuid="88f6ba1a-c2d3-4bac-9690-1428ea4d1544" x="0" y="0" width="555" height="82"/>
-				<subreportParameter name="batchid">
-					<subreportParameterExpression><![CDATA[$P{batchid}]]></subreportParameterExpression>
+				<subreportParameter name="batchId">
+					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Timecard_Review_log_subreport.jasper"]]></subreportExpression>
