@@ -52,7 +52,7 @@ WHERE
 		<band height="189" splitType="Stretch">
 			<pieChart>
 				<chart isShowLegend="false">
-					<reportElement uuid="70e00a59-6c2b-4879-8b96-b86e517b06fe" x="66" y="35" width="409" height="148"/>
+					<reportElement uuid="70e00a59-6c2b-4879-8b96-b86e517b06fe" x="145" y="35" width="289" height="148"/>
 					<chartTitle position="Top"/>
 					<chartSubtitle color="#000000"/>
 					<chartLegend textColor="#000000" position="Top">
@@ -87,6 +87,20 @@ WHERE
 				</textElement>
 				<text><![CDATA[TimeCard Rework  Percentage]]></text>
 			</staticText>
+			<staticText>
+				<reportElement uuid="e1ea3c12-882a-47f8-b8ee-9b5c21e37834" x="79" y="35" width="40" height="11"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Batch Id : ]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="2e93bcc7-bb1a-4469-9610-23e0511abda6" x="119" y="35" width="58" height="11"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{batchId}]]></textFieldExpression>
+			</textField>
 		</band>
 	</pageHeader>
 	<columnHeader>
@@ -119,14 +133,7 @@ WHERE
 		</band>
 	</columnHeader>
 	<detail>
-		<band height="24" splitType="Stretch">
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="a4488546-d40b-4c68-9606-4934ab9f425e" x="71" y="0" width="134" height="11"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font fontName="Arial" size="7"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{total}]]></textFieldExpression>
-			</textField>
+		<band height="18" splitType="Stretch">
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="98dd4504-b654-4303-8405-f852314171a2" x="205" y="0" width="131" height="11"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
@@ -145,6 +152,13 @@ WHERE
 			<line>
 				<reportElement uuid="1399d51d-94d7-4988-801d-21655f4e9251" x="66" y="11" width="409" height="1"/>
 			</line>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="a4488546-d40b-4c68-9606-4934ab9f425e" x="71" y="1" width="134" height="11"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{total}]]></textFieldExpression>
+			</textField>
 		</band>
 		<band height="82">
 			<subreport>
