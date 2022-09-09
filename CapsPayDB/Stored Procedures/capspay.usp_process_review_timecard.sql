@@ -49,7 +49,7 @@ BEGIN
             );
 
         UPDATE tch
-        SET tch.Is_Rework_Required = tc.Is_Rework_Required,
+        SET tch.Is_Rework_Required = 1,
             tch.Is_Calc_Error = 1,
             tch.Tc_Doc_Page_Num = TcDocumentPageNumbers,
             tch.Updated_By = @P_User_Id
@@ -57,7 +57,8 @@ BEGIN
             JOIN #timecard_details tc
                 ON tc.Timecard_Header_Id = tch.Timecard_Header_Id
             JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
-                   AND pb.Batch_Status = 'In Progress-ING';
+                   AND pb.Batch_Status = 'In Progress-ING'
+				   WHERE Is_Rework_Required=1;
 
         INSERT INTO CapsPay.Su_Text
         (
