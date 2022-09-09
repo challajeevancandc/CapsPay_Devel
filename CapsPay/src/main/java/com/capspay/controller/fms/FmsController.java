@@ -294,13 +294,14 @@ public class FmsController extends ErrorHandlingController {
 								if ((eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP") || eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP(P)")) && ((!(corporationDtoList.get(0).getFedId().equalsIgnoreCase(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId())) && eorEmployeeDataDto.getIsW9VerificationSuccess() == 1) || eorEmployeeDataDto.getIsW9VerificationSuccess() == 0)) {
 									inactivateExistCorp = 1;
 								}								
-								if (eorEmployeeDataDto.getIsW9VerificationSuccess() == 0 && isW2RecordExist == 0 && (eorEmployeeDataDto.getIsEmployeeNewRegistration() == 1 || eorEmployeeDataDto.getIsEmployeeExistInETC() == 1 )) {
+ 								if (eorEmployeeDataDto.getIsW9VerificationSuccess() == 0 && isW2RecordExist == 0 && (eorEmployeeDataDto.getIsEmployeeNewRegistration() == 1 || eorEmployeeDataDto.getIsEmployeeExistInETC() == 1 )) {
 									createW2Draft = 1;
 								}
 								if(inactivateExistCorp == 1 && eorEmployeeDto.getEorLoanOutCorpId() != null) {
 									// if existing corp has to be inactivated, call save or update here
 									List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
-									EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);									
+									EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
+									eorEmployeeData.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 									eorEmployeeData.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());						
 									EorEmployeeDataDto inActiveEorEmployeeDataDto = new EorEmployeeDataDto();
 									eorEmployeeDataDto.setIsDirectDeposit(eorEmployeeData.getIsDirectDeposit());
@@ -316,7 +317,7 @@ public class FmsController extends ErrorHandlingController {
 										eorEmployeeDataDto.setEorEmployeeId(null);
 									}else {
 										eorEmployeeDataDto.setEorEmployeeCorporationDto(eorCorporationDto);
-										verifyCorpStateDetails(eorEmployeeDataDto);	
+										verifyCorpStateDetails(eorEmployeeDataDto);
 										eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
 										eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
 										eorEmployeeDataDto.setEorEmployeeId(null);
