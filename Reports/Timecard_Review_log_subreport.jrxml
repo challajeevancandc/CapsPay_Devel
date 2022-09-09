@@ -3,9 +3,9 @@
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="batchid" class="java.lang.String"/>
+	<parameter name="batchId" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[DECLARE @P_Batch_Id BIGINT = $P{batchid};
+		<![CDATA[DECLARE @P_Batch_Id BIGINT = $P{batchId};
 WITH fileUploadLog
 AS (SELECT frl.Source_Id AS batchId,
            fi.Upload_File_Name,
