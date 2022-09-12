@@ -713,7 +713,7 @@ AS
                 schedocc.Description                            AS schedOccDescription,
                 sched.Schedule_Code                             AS schedule,
                 tch.Pay_Rate                                    AS payRate,
-                contType.Contract_Type,
+                contType.Contract_Type							AS contractType,
                 cont.Contract_Name                              AS contCode,
                 cont.Description                                AS contName,
                 occ.Pay_Rate                                    AS dealMemoRate,
@@ -907,7 +907,7 @@ AS
                                 )                    AS occupation,
                                 capspayTimecardHeader.schedule,
                                 capspayTimecardHeader.payRate,
-                                capspayTimecardHeader.Contract_Type,
+                                capspayTimecardHeader.contractType,
                                 (
                                     SELECT
                                         itch.contCode AS code,
