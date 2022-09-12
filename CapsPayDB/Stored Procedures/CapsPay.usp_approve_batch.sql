@@ -63,7 +63,7 @@ AS
               FROM   Capspay.Pa_Batch
               WHERE  batch_id = @P_Batch_Id
                      AND is_deleted = 0
-                     AND batch_status NOT IN ('Open', 'Submitted', 'InReview')) AS a;
+                     AND batch_status NOT IN ('Open', 'Submitted', 'InReview','Completed-ING')) AS a;
 
       IF EXISTS (SELECT 1
                  FROM   @V_Error_Msg
@@ -460,15 +460,38 @@ AS
                             FOR XML PATH('')), 1, 1, '') AS ssn) AS sick
       WHERE  sick.ssn IS NOT NULL;
 
+	  INSERT INTO @V_Error_Msg
+      SELECT DISTINCT
+             error_msg,
+             1
+      FROM   (SELECT 'This batch contains timecards that have verification discrepancy, please take a look.' AS Error_msg
+              FROM   Capspay.Tc_Timecard_Header tc JOIN CapsPay.Pa_Batch pb ON
+			  pb.Batch_Id = tc.Batch_Id AND pb.Is_Deleted=0
+              WHERE  tc.batch_id = @P_Batch_Id
+                     AND tc.is_deleted = 0
+                     AND tc.is_calc_error = 1
+					 AND pb.Batch_Status='Completed-ING') AS a;
+
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
+        BEGIN
+            SELECT error_message
+            FROM   @V_Error_Msg;
+
+            RETURN;
+        END;
       INSERT INTO @V_Error_Msg
       SELECT DISTINCT
              error_msg,
              0
       FROM   (SELECT 'Cannot approve batch - there are cards with errors' AS Error_msg
-              FROM   Capspay.Tc_Timecard_Header
-              WHERE  batch_id = @P_Batch_Id
-                     AND is_deleted = 0
-                     AND is_calc_error = 1) AS a;
+              FROM   Capspay.Tc_Timecard_Header tc JOIN CapsPay.Pa_Batch pb ON
+			  pb.Batch_Id = tc.Batch_Id AND pb.Is_Deleted=0
+              WHERE  tc.batch_id = @P_Batch_Id
+                     AND tc.is_deleted = 0
+                     AND tc.is_calc_error = 1
+					 AND pb.Batch_Status !='Completed-ING') AS a;
 
       IF EXISTS (SELECT 1
                  FROM   @V_Error_Msg
