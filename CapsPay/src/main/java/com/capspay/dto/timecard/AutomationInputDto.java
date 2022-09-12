@@ -260,7 +260,7 @@ public class AutomationInputDto {
 		private String name;
 		private Long taxId;
 		private String loanOut;
-		private Integer gender;
+		private String gender;
 		private String email;
 		
 		public EmployeeDto() {}
@@ -292,10 +292,10 @@ public class AutomationInputDto {
 		public void setLoanOut(String loanOut) {
 			this.loanOut = loanOut;
 		}
-		public Integer getGender() {
+		public String getGender() {
 			return gender;
 		}
-		public void setGender(Integer gender) {
+		public void setGender(String gender) {
 			this.gender = gender;
 		}
 		public String getEmail() {
