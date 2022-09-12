@@ -72,15 +72,16 @@ BEGIN
                    0
            END AS Sick_Taken_Hours,
            ISNULL(tcha.Is_Negative_Adjustment, 0) AS Is_Negative_Adjustment,
-           DATEDIFF(
+             DATEDIFF(
                        DAY,
-                       tcg.Work_End_Date,
-                       COALESCE(   LEAD(tcg.Work_Start_Date) OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
+                      
+                       COALESCE(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
                                                                                 ps.Eor_Employee_Id
                                                                    ORDER BY tcg.Timecard_Gross_Id
                                                                   ),
-                                   tcg.Work_End_Date
-                               )
+                                   tcg.Work_Start_Date
+                               ),
+							    tcg.Work_Start_Date
                    ) AS Days_Gap,
            CONVERT(DATE, NULL) AS Day_Work_Start,
            0 AS Is_Expired,
@@ -115,7 +116,7 @@ BEGIN
         JOIN CapsPay.Pr_Pay_Type pt
             ON pt.Pay_Type_Id = tcg.Pay_Type_Id
                AND pt.Is_Deleted = 0
-               --AND pt.Is_Sicktime_Accrual = 1
+              AND (pt.Is_Sicktime_Accrual = 1 OR pt.Pay_Type IN ('SICK', '91', '432', '328'))
     WHERE ig.Is_Sent_To_Accounting = 1
           AND cl.Is_Sick_Time_Accrual = 1
           AND ps.Pay_Date >= @P_Start_Date
