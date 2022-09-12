@@ -1155,17 +1155,19 @@ AS
                              );
                 SET @timecardDetails = SUBSTRING(@timecardDetails, 2, LEN(@timecardDetails) - 2);
 
-                SET @timecardHeader = CONCAT('{', @timecardHeader, '}');
+                --SET @timecardHeader = CONCAT('{', @timecardHeader, '}');
                 SET @timecardDetails
                     = CONCAT(
-                                '{', @timecardDetails, ',"isReworkRequired":0,"batchId":',
+                                --'{',
+								@timecardDetails, ',"isReworkRequired":0,"batchId":',
                                 CONVERT(VARCHAR(20), @P_Batch_Id), ',"projectId":', CONVERT(VARCHAR(20), @Project_Id),
-                                ',"clientId":', CONVERT(VARCHAR(20), @Client_Id), '}'
+                                ',"clientId":', CONVERT(VARCHAR(20), @Client_Id), IIF(@count>1 and @i!=@count,'},{','')
                             );
 
                 SELECT
                     @timecards
-                    = CONCAT(@timecards, IIF(LEN(@timecards) > 1, ',', ''), @timecardHeader, ',', REPLACE(@timecardDetails,'{,','{'));
+					--IIF(LEN(@timecards) > 1, ',', '')
+                    = CONCAT(@timecards, @timecardHeader, ',', REPLACE(@timecardDetails,'{,','{'));
                 SET @timecardHeader = N'';
                 SET @timecardDetails = N'';
                 SET @i = @i + 1;
@@ -1173,7 +1175,7 @@ AS
 
         SELECT
             CONCAT(
-                      '{"capspayTimecards": [', @timecards, '],"capspayTrackingId":',
+                      '{"capspayTimecards": [{', @timecards, '}],"capspayTrackingId":',
                       CONVERT(VARCHAR(30), @P_Batch_Id), ',', @fileRefenceIds, '}'
                   );
     END;
