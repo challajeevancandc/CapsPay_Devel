@@ -92,10 +92,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var record = Ext.decode(operation._response.responseText)[0];
 					if (record) {
 						// setting current client data
-						var tcReviewBtn = me.lookupReference('onTCReviewLogBtn');
 						var uploadBtn = me.lookupReference('uploadTimecardBtn');
 						if(record.isTimecardReview == 1){
-							tcReviewBtn.show();
 							uploadBtn.disable();
 						}
 						Helper.setCurrentBatchData(record);
@@ -3153,10 +3151,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}
 		} else {
 			me.lookupReference('tbPreInvoiceBtn').hide();
-			if((batchStatus == 'Open' || batchStatus == 'InReview' ||  batchStatus == 'Submitted') 
+			if((batchStatus == 'Open' || batchStatus == 'InReview' ||  batchStatus == 'Submitted' || batchStatus == 'Completed-ING') 
 					&& !Helper.isClientUser() 
 					&& Permission.isUserAuthorized("PcWorkBatch", null) 
 					&& (Permission.isUserAuthorized("PcWorkBatchPreInv", null) || Permission.getIsMasterAdmin()) ) {
+				me.lookupReference('tbApproveBatchBtn').show();
 				me.lookupReference('tbApproveOrPreInvoiceBatchBtn').show();
 				if (batchType
 						&& (batchType.toUpperCase() == "Reissue-Checks".toUpperCase() 
