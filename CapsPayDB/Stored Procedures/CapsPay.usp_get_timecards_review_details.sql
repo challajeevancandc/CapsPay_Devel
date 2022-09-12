@@ -2,7 +2,8 @@ SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_get_timecards_review_details @P_Batch_Id BIGINT
+CREATE PROCEDURE CapsPay.usp_get_timecards_review_details
+@P_Batch_Id BIGINT
 AS
     BEGIN
         DECLARE @Project_Id INT =
@@ -721,10 +722,10 @@ AS
                 occ.Guarantee_Days                              AS dealMemoGuaranteeDays,
                 0.00                                            AS dealMemoGuaranteeGross,
                 tch.Rate_Units                                  AS dealMemoFrequency,
-                ''                                              AS comments,
+                ''                                              AS comment,
                 tch.Estimated_Gross                             AS expectedTotal,
                 tchtk.Tk1_Val                                   AS account,
-                0.00                                            AS fringeAmount,
+                0.00                                            AS fringeAccount,
                 ''                                              AS location,
                 ''                                              AS onProd,
                 ''                                              AS offProd,
@@ -931,10 +932,10 @@ AS
                                         itch.timecardHeaderId = capspayTimecardHeader.timecardHeaderId
                                     FOR JSON AUTO, WITHOUT_ARRAY_WRAPPER
                                 )                    AS dealMemo,
-                                capspayTimecardHeader.comments,
+                                JSON_QUERY('['+CONCAT('"',capspayTimecardHeader.comment,'"')+']') AS comment,
                                 capspayTimecardHeader.expectedTotal,
                                 capspayTimecardHeader.account,
-                                capspayTimecardHeader.fringeAmount,
+                                capspayTimecardHeader.fringeAccount,
                                 capspayTimecardHeader.location,
                                 capspayTimecardHeader.onProd,
                                 capspayTimecardHeader.offProd,
@@ -1164,7 +1165,7 @@ AS
 
                 SELECT
                     @timecards
-                    = CONCAT(@timecards, IIF(LEN(@timecards) > 1, ',', ''), @timecardHeader, ',', @timecardDetails);
+                    = CONCAT(@timecards, IIF(LEN(@timecards) > 1, ',', ''), @timecardHeader, ',', REPLACE(@timecardDetails,'{,','{'));
                 SET @timecardHeader = N'';
                 SET @timecardDetails = N'';
                 SET @i = @i + 1;
