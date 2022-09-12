@@ -10,7 +10,9 @@ CREATE TABLE [CapsPay].[File_Input]
 [Created_by] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Deleted] [smallint] NULL)
+[Is_Deleted] [smallint] NULL,
+File_Input_Received VARCHAR(MAX)
+)
 GO
 ALTER TABLE [CapsPay].[File_Input] ADD CONSTRAINT [PK_File_Input] PRIMARY KEY CLUSTERED ([File_Input_Id]) ON [PRIMARY]
 GO
