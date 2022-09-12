@@ -230,6 +230,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		me.currentForm = me.lookupReference('timecardExpenseForm');
 		me.currentGrid = me.lookupReference('timecardExpenseGrid');
 		var formFieldValues = me.currentForm.getValues();
+		var milCount = 0;
+		var currentGridValues = me.currentGrid.store.data.items;
 		formFieldValues.deleted = 0;
 		var selectedExpense = me.lookupReference('expenseCombo').getSelectedRecord();
 		
@@ -238,11 +240,15 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				title : 'Error',
 				msg : 'You can not update this expense, because it is inactive',
 				icon : Ext.Msg.INFO,
-				buttons : Ext.Msg.OK
+				buttons : Ext.Msg.OK 
 			});
 			return;
 		}
-		
+		for(var i=0; i<currentGridValues.length; i++){
+		  if(currentGridValues[i].data.expenseCode == "MIL" && selectedExpense.getData().expenseCode == "MIL"){
+				milCount = milCount + 1;
+		   } 
+		}		
 		formFieldValues.expenseName = selectedExpense.getData().expenseName;
 		formFieldValues.timecardHeaderId = me.timecardHeaderId;
 		formFieldValues.batchId = Helper.getBatchId();
@@ -326,7 +332,23 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 						}
 					});
 				} else {
-					me.saveOrUpdateExpense(formFieldValues, me.currentGrid, me.currentForm);
+					if(milCount > 0){
+						Ext.Msg.show({
+							title : 'Warning',
+							msg : 'If you are adding MILEAGE Tax again,it can add more than one taxable mileage expenses one from timecard and another from reimbursement screen.',
+							icon : Ext.Msg.WARNING,
+							buttons : Ext.Msg.YESNO,
+							fn : function(btn) {
+								if (btn === 'yes') {
+									me.saveOrUpdateExpense(formFieldValues, me.currentGrid, me.currentForm);
+								} else {
+									return;
+								}
+							}
+						});
+					}else{
+						me.saveOrUpdateExpense(formFieldValues, me.currentGrid, me.currentForm);
+					}
 				}
 			}
 		}
