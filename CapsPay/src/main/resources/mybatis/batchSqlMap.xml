@@ -173,7 +173,7 @@
 	</update>
 	
 	<select id="getFileUploadBatchDetails" resultType="com.capspay.dto.timecard.BatchFileUploadDto">
-		SELECT  TOP 15
+		SELECT
 		cl.Client_Id AS clientId,
 		cl.Client_Name AS clientName,
 		ISNULL(cl.Is_Studio_Plus_Folder_Created, 0) AS isStudioPlusClientFolderCreated,
@@ -195,8 +195,12 @@
 	</select>
 	
 	<select id="getInputIdForTrackingId" parameterType="java.lang.String" resultType="java.lang.Long">
-		select Payroll_Input_Id from capspay.payroll_input WITH (NOLOCK)
-		where Package_Tracking_Id=#{packageTrackingId}
+		SELECT DISTINCT pinp.Payroll_Input_Id
+        FROM CapsPay.File_Input finp WITH (NOLOCK)
+        JOIN CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.Batch_Id = finp.Batch_Id AND pb.Is_Deleted=0
+        JOIN CapsPay.Payroll_Input pinp WITH (NOLOCK) ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id AND pinp.Is_Deleted=0
+        WHERE pinp.Package_Tracking_Id=#{packageTrackingId}
+        and finp.Is_Deleted=0 AND ISNULL(finp.Is_Reviewed,0)=0
 	</select>
 	
 	<select id="getJsonforBatchTimecarsds" parameterType="java.lang.Long" resultType="java.lang.String">
@@ -208,7 +212,13 @@
 	</select>
 	
 	<select id="getFileInputIdsForBatch" parameterType="java.lang.Long" resultType="java.lang.Integer">
-		select File_Input_Id from capspay.file_input WITH (NOLOCK) where Batch_Id=#{batchId} AND Is_Deleted=0
+		select File_Input_Id from capspay.file_input WITH (NOLOCK) where Batch_Id=#{batchId} 
+		AND ISNULL(Is_Reviewed, 0)=0 AND ISNULL(Is_Deleted, 0)=0
+	</select>
+	
+	<select id="getFileInputIdsForRefIds" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.FileInputDto">
+		select File_Input_Id AS fileInputId,File_Reference_Id AS fileRefId FROM capspay.file_input WITH (NOLOCK) 
+		where File_Reference_Id IN (${fileRefIds}) AND ISNULL(Is_Reviewed, 0)=0 AND ISNULL(Is_Deleted, 0)=0
 	</select>
 	
 	<update id="updateReviewBatchDetails" parameterType="java.util.Map">

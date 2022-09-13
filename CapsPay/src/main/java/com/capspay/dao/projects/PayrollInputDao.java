@@ -2,6 +2,7 @@ package com.capspay.dao.projects;
 
 import java.util.List;
 
+import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.model.projects.PayrollInput;
 
 public interface PayrollInputDao {
@@ -13,6 +14,8 @@ public interface PayrollInputDao {
 	String getJsonforBatchTimecarsds(Long batchId);
 	
 	List<Integer> getFileInputIdsForBatch(Long batchId);
+	
+	List<FileInputDto> getFileInputIdsForRefIds(List<String> fileIds);
 	
 	Integer processReviewTimecards(Long payrollInputId, Integer userId);
 

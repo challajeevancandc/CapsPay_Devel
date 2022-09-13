@@ -17,7 +17,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.projects.PayrollInputDao;
-import com.capspay.dto.timecard.AutomationPayrollInputDto;
+import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.model.projects.PayrollInput;
 
 @Repository
@@ -56,7 +56,10 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 	public PayrollInput getDetailsByTrackingId(String packageTrackingId) {
 		logger.debug("PayrollInputDaoImpl -> getDetailsByTrackingId");
 		Long inputId=sessionTemplate.selectOne("batchSqlMap.getInputIdForTrackingId", packageTrackingId);
-		logger.info("package Tracking Id- "+packageTrackingId+"| Input Id - "+inputId);
+		logger.info("Package Tracking Id - "+packageTrackingId+"| Input Id - "+inputId);
+		if(inputId==null) {
+			return null;
+		}
 		PayrollInput payrollInput=entityManager.find(PayrollInput.class, inputId);
 		return payrollInput;
 	}
@@ -72,6 +75,16 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 	public List<Integer> getFileInputIdsForBatch(Long batchId) {
 		logger.debug("PayrollInputDaoImpl -> getFileInputIdsForBatch" + batchId);
 		return sessionTemplate.selectList("batchSqlMap.getFileInputIdsForBatch", batchId);
+	}
+	
+	@Override
+	public List<FileInputDto> getFileInputIdsForRefIds(List<String> fileIds) {
+		logger.debug("PayrollInputDaoImpl -> getFileInputIdsForRefIds");
+		String fileRefIds="";
+		for(String str : fileIds) {
+			fileRefIds+="'"+str+"',";
+		}
+		return sessionTemplate.selectList("batchSqlMap.getFileInputIdsForRefIds", fileRefIds.replaceAll(",$", ""));
 	}
 
 	@Override
