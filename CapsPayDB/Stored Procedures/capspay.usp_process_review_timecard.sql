@@ -77,7 +77,7 @@ WHERE File_Reference_Id=@fileKeys;
                            AND  pb.Is_Deleted    = 0
                            AND  pb.Batch_Status  = 'In Progress-ING'
             WHERE
-                    tch.Is_Rework_Required = 1;
+                    tc.Is_Rework_Required = 1;
 
             INSERT INTO CapsPay.Su_Text
                 (
