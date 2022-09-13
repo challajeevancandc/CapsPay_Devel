@@ -876,11 +876,8 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
-    public void updateIsDirectDepositFlag(String ssn, Integer updateUser) {
+    public void updateIsDirectDepositFlag(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) {
 		logger.info("EorEmployeeDaoImpl -> updateIsDirectDepositFlag");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("ssn", ssn);
-		params.put("updateUser", updateUser);
-		sessionTemplate.update("eorEmployeeSqlMap.updateIsDirectDepositFlag", params);
+		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeDirectDepositFlagForFMS", eorEmployeeDirectDepositDto);
     }
 }

@@ -224,6 +224,6 @@ public interface EorEmployeeDao {
 
 	Integer getValidUserAccess(String eorData,String eorTab);
 	
-	void updateIsDirectDepositFlag(String ssn, Integer updateUser);
+	void updateIsDirectDepositFlag(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto);
 	
 }
