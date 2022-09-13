@@ -874,4 +874,13 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		isValidUserAccess=sessionTemplate.selectOne("eorEmployeeSqlMap.getValidateUserAccess",params);
 		return  isValidUserAccess;
 	}
+	
+	@Override
+    public void updateIsDirectDepositFlag(String ssn, Integer updateUser) {
+		logger.info("EorEmployeeDaoImpl -> updateIsDirectDepositFlag");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("ssn", ssn);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("eorEmployeeSqlMap.updateIsDirectDepositFlag", params);
+    }
 }

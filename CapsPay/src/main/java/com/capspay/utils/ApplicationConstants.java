@@ -150,4 +150,5 @@ public class ApplicationConstants {
 	public static final String GRNT_TAB="GRNT";
 	public static final String TF_TAB="TF";	
 	public static final String NOTE_TAB="NOTE";
+	public static final String Inactivating_DD="Inactivating Direct Deposit";
 }
