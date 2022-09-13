@@ -40,6 +40,7 @@ import com.capspay.dto.timecard.AutomationPayrollInputDto;
 import com.capspay.dto.timecard.AutomationProjectEmployeeDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectEmployee;
@@ -513,7 +514,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
 		AutomationPayrollInputDto inputDto = mapper.readValue(input.getPayrollInputStr(), AutomationPayrollInputDto.class);
 		Long batchId=inputDto.getCapspayTimecards().get(0).getBatchId();
-		List<Integer> fileInputIds=payrollInputDao.getFileInputIdsForBatch(batchId);
+		List<FileInputDto> fileInputIds=payrollInputDao.getFileInputIdsForRefIds(inputDto.getFileKeys());
 		Integer clientId = Integer.parseInt(input.getProject().split("\\|")[1]);
 		Integer projectId = Integer.parseInt(input.getProject().split("\\|")[2]);
 		List<ClientCoordinatorDto> coordList=null;
@@ -523,49 +524,54 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		
 		try {
 			payrollIp = payrollInputDao.getDetailsByTrackingId(input.getPackageTrackingId());
-			payrollIp.setPayrollInput(input.getPayrollInputStr());
-			payrollIp.setPayrollInputSource(enumMap.get(sourceType).get(input.getSource()));
-			payrollIp.setPayrollInputType(enumMap.get(inputType).get(input.getPayrollInputType()));
-			if(payrollIp.getIsErrored()!=0 || payrollIp.getIsProcessed()!=0) {
-				throw new Exception("Duplicate Invocation");
-			}else {
+
+			if(payrollIp!=null) {
+				payrollIp.setPayrollInput(input.getPayrollInputStr());
+				payrollIp.setPayrollInputSource(enumMap.get(sourceType).get(input.getSource()));
+				payrollIp.setPayrollInputType(enumMap.get(inputType).get(input.getPayrollInputType()));
 				payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
-			}
-			
-			for(Integer id : fileInputIds) {
-				batchDao.saveFileReviewLog(id, FileStatusEnum.Received_from_IPCP.getStatus(), 
-						batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
-			}
-			
-			res=payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser());
-			System.out.println(res);
-			if(res!=null && res>0) {
-				coordList=coordinatorDao.getClientCoordinatorListForClient(clientId);
-				for(ClientCoordinatorDto coord : coordList) {
-					subject = "File review completed for batch - "+batchId;
-		        	msg.append("Hi "+coord.getClientCoordinatorName()+",\n\nReview of timecards for batch "+batchId+" is completed.");
-		        	msg.append("Please perform the needful updates").append("\n" );
-		        	msg.append("\n\nThanks\nCapsPay Team");
-		        	sendEmail(coord.getEmail(), subject, msg.toString());
-		        	msg.setLength(0);
+				
+				for(FileInputDto fileInputDto : fileInputIds) {
+					batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Received_from_IPCP.getStatus(), 
+							batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
 				}
+
+				res=payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser());
+				logger.info(batchId+" review response - "+res);
+				
+				if(res!=null && res>0) {
+					if(res==2) {
+						coordList=coordinatorDao.getClientCoordinatorListForClient(clientId);
+						for(ClientCoordinatorDto coord : coordList) {
+							subject = "File review completed for batch - "+batchId;
+				        	msg.append("Hi "+coord.getClientCoordinatorName()+",\n\nReview of timecards for batch "+batchId+" is completed.");
+				        	msg.append("Please perform the needful updates").append("\n" );
+				        	msg.append("\n\nThanks\nCapsPay Team");
+				        	sendEmail(coord.getEmail(), subject, msg.toString());
+				        	msg.setLength(0);
+						}
+					}
+				}else {
+					throw new Exception("Error while processing Json");
+				}
+				
 			}else {
-				throw new Exception("Error while processing Json");
-			}		
+				logger.error(batchId+" - Duplicate Invocation");
+			}
 			
 		} catch (Exception e) {
-			for(Integer id : fileInputIds) {
-				batchDao.saveFileReviewLog(id, FileStatusEnum.Errored.getStatus(), 
+			for(FileInputDto fileInputDto : fileInputIds) {
+				batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Errored.getStatus(), 
 						batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
 			}
 			batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), input.getIpcpUser());
 			payrollIp.setIsErrored(1);
 			payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error(batchId+" - Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		
-		return payrollIp.getPayrollInputId();
+		return payrollIp==null ? 0 : payrollIp.getPayrollInputId();
 	}
 	
 	
