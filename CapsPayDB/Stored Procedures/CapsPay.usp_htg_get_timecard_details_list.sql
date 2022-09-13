@@ -307,21 +307,33 @@ AS
                                                        AND COALESCE(un.is_deleted, 0) = 0
           LEFT OUTER JOIN Capspay.Su_Location tch_loc ON tch_loc.location_id = Tch.location_id
                                                          AND COALESCE(tch_loc.is_deleted, 0) = 0
-          LEFT OUTER JOIN (SELECT txt.parent_key,
-                                  MAX(txt.comment) AS comment,
-                                  MAX(txt.update_count) AS update_count,
-                                  MAX(txt.text_id) AS Text_Id
-                           FROM   Capspay.Tc_Timecard_Header tch
-                           JOIN   Capspay.Su_Text txt ON txt.parent_key = tch.timecard_header_id
-                                                         AND COALESCE(txt.is_deleted, 0) = 0
-                           WHERE  tch.is_deleted = 0
-                                  AND txt.parent_table = 'TCH'
-                                  AND (@P_Tch_Id = 0
-                                        OR tch.timecard_header_id = @P_Tch_Id)
-                                  AND (@P_Batch_Id = 0
-                                        OR tch.batch_id = @P_Batch_Id)
-                           GROUP  BY
-                            txt.parent_key) tch_txt ON tch_txt.parent_key = Tch.timecard_header_id
+          LEFT OUTER JOIN
+            (
+                SELECT stxt.Parent_Key,
+                       stxt.Text_Id,
+                       stxt.Comment,
+					   stxt.Updated_On,
+					   stxt.Update_Count
+                FROM CapsPay.Su_Text stxt
+                    JOIN
+                    (
+                        SELECT txt.Parent_Key,
+                               MAX(txt.Text_Id) AS Text_Id
+                        FROM CapsPay.Tc_Timecard_Header tch
+                            JOIN CapsPay.Su_Text txt
+                                ON txt.Parent_Key = tch.Timecard_Header_Id
+                                   AND COALESCE(txt.Is_Deleted, 0) = 0
+                        WHERE tch.Is_Deleted = 0
+                              AND txt.Parent_Table = 'TCH'
+                              AND tch.Timecard_Header_Id = 8689698
+                              AND tch.Batch_Id = 1325046
+                        GROUP BY
+                            --txt.Updated_On,
+                            txt.Parent_Key
+                    ) AS a
+                        ON a.Text_Id = stxt.Text_Id
+            ) tch_txt
+                ON tch_txt.Parent_Key = tch.Timecard_Header_Id
           LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Cpjn ON proj.client_id = Cpjn.client_id
                                                                  AND Cpjn.is_deleted = 0
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON cl_emp.eor_employee_id = emp.eor_employee_id
