@@ -1033,7 +1033,7 @@
     
     <update id="updateEorEmployeeDirectDepositFlagForFMS" parameterType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
     	UPDATE emp
-		SET    is_direct_deposit = #{isDirectDeposit},
+		SET    is_direct_deposit = #{isDirectDepositActive},
 		       updated_on = GETDATE(),
 		       updated_by = #{updateUser}
 		FROM   CapsPay.Eo_Eor_Employee_Master emp_m

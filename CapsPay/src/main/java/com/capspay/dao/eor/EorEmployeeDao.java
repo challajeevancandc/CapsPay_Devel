@@ -223,4 +223,4 @@ public interface EorEmployeeDao {
 	
 	void updateIsDirectDepositFlag(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto);
 
-	}
+}
