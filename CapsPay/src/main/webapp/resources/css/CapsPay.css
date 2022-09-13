@@ -173,7 +173,7 @@ label.info-icon {
     color: #ffa000;
     font-size: 14px;
 }
-.fa-ban:before {
+.fa-trash:before {
     color:red !important;	
 }
 

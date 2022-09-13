@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearch', {
 	modal : true,
 	autoShow : true,
 	closable : false, 
-	width : 800,
+	width : 770,
 	height : 500,
 	title : 'Import File Screen',
 	layout : {
@@ -48,10 +48,6 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearch', {
 		selType: 'checkboxmodel',
 		store : Ext.create('CapsPay.view.common.uploadsearch.UploadImportStore'),
 		columns : [{
-			xtype : 'rownumberer',
-			//minWidth : 45,
-			resizable : true
-		}, {
 			text : 'Files',
 			width : 700,
 			dataIndex : 'fileName'
@@ -61,7 +57,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearch', {
 	        menuDisabled: true,
 	        sortable: false,
 	        items: [{
-	            iconCls: 'x-fa fa-ban red',
+	            iconCls: 'x-fa fa-trash',
 	            handler: 'onDecline'
 	        }]
     	}]
