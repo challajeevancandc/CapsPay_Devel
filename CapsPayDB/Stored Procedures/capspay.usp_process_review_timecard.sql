@@ -193,6 +193,38 @@ BEGIN
                 JOIN CapsPay.File_Input fi
                     ON fi.Batch_Id = tc.Batch_Id;
 
+
+            INSERT INTO CapsPay.File_Review_Log
+            (
+                Source_Id,
+                Source_Type,
+                File_Input_Id,
+                Process_Type,
+                Process_Start_Time,
+                Updated_By
+            )
+            SELECT tc.Batch_Id,
+                   'Batch',
+                   fi.File_Input_Id,
+                   CONCAT(
+                             'Review completed for ',
+                             SUBSTRING(
+                                          SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
+                                          1,
+                                          CHARINDEX(
+                                                       CONVERT(VARCHAR(100), tc.Batch_Id),
+                                                       SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
+                                                       1
+                                                   ) - 2
+                                      )
+                         ),
+                   GETDATE(),
+                   @P_User_Id
+            FROM #timecard_details tc
+                JOIN CapsPay.File_Input fi
+                    ON fi.Batch_Id = tc.Batch_Id
+            WHERE fi.File_Reference_Id = @fileKeys;
+
         END;
         SELECT IIF(@isPendingFiles > 0, 1, 2) AS valid;
 
