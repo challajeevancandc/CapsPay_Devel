@@ -92,8 +92,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var record = Ext.decode(operation._response.responseText)[0];
 					if (record) {
 						// setting current client data
+						var tcReviewBtn = me.lookupReference('onTCReviewLogBtn');
 						var uploadBtn = me.lookupReference('uploadTimecardBtn');
-						if(record.isTimecardReview == 1){
+						if(!Helper.isClientUser() && record.isTimecardReview == 1){
+							tcReviewBtn.show();
+							uploadBtn.disable();
+						}else{
 							uploadBtn.disable();
 						}
 						Helper.setCurrentBatchData(record);
