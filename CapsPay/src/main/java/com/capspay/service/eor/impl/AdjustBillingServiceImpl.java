@@ -65,11 +65,11 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingTax.setUpdateDatetime(new Date());
 				billingTax.setUpdateUser(billingDto.getUpdateUser());
 				billingTax.setUpdateCount(billingDto.getUpdateCount());
-				
 				billingTax.setClientProductionJobNumberId(billingTax.getClientProductionJobNumberId() == null || billingTax.getClientProductionJobNumberId() == 0 ? null : billingTax.getClientProductionJobNumberId());
 				billingTax.setContractUnionScheduleOccupationId(billingTax.getContractUnionScheduleOccupationId() == null || billingTax.getContractUnionScheduleOccupationId() == 0 ? null : billingTax.getContractUnionScheduleOccupationId());
 				billingTax.setTimecardHeaderId(billingTax.getTimecardHeaderId() == null || billingTax.getTimecardHeaderId() == 0 ? null : billingTax.getTimecardHeaderId());
 				billingTax.setTaxTypeId(billingTax.getTaxTypeId() == null || billingTax.getTaxTypeId() == 0 ? null : billingTax.getTaxTypeId());
+				billingTax.setAmountBilledOn(billingDto.getAmountBilledOn());
 				
 				billingTax = this.adjustBillingDao.saveOrUpdateBillingTax(billingTax);
 				BeanUtils.copyProperties(billingTax, billingDto);
@@ -84,6 +84,7 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingFee.setUpdateDatetime(new Date());
 				billingFee.setUpdateUser(billingDto.getUpdateUser());
 				billingFee.setUpdateCount(billingDto.getUpdateCount());
+				billingFee.setAmountBilledOn(billingDto.getAmountBilledOn());
 				
 				if (billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0) {
 					billingFee.setClientProductionJobNumberId(null);
@@ -120,6 +121,7 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingDeduction.setUpdateDatetime(new Date());
 				billingDeduction.setUpdateUser(billingDto.getUpdateUser());
 				billingDeduction.setUpdateCount(billingDto.getUpdateCount());
+				billingDeduction.setAmountBilledOn(billingDto.getAmountBilledOn());
 				
 				if (billingDeduction.getClientProductionJobNumberId() == null || billingDeduction.getClientProductionJobNumberId() == 0) {
 					billingDeduction.setClientProductionJobNumberId(null);
@@ -146,6 +148,7 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingWorkersComp.setUpdateDatetime(new Date());
 				billingWorkersComp.setUpdateUser(billingDto.getUpdateUser());
 				billingWorkersComp.setUpdateCount(billingDto.getUpdateCount());
+				billingWorkersComp.setAmountBilledOn(billingDto.getAmountBilledOn());
 				
 				if (billingWorkersComp.getClientProductionJobNumberId() == null || billingWorkersComp.getClientProductionJobNumberId() == 0) {
 					billingWorkersComp.setClientProductionJobNumberId(null);

@@ -224,13 +224,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 					name : 'deductionType',
 					reference : 'DeductionTypeField'
 				}, {
-					xtype : 'displayfield',
+					xtype : 'customtextfield',
 					fieldLabel : 'Billed On',
-					maxWidth : 150,
-					fieldCls : 'displayfield-AdjustBilling',
+					maxWidth : 250,
 					name : 'amountBilledOn',
 					reference : 'billedOnField',
-					renderer : Ext.util.Format.numberRenderer('0.00')
+					decimalPrecision : 2,
+					listeners : {
+						change : 'onAmountBilledOnEditable'
+					}
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Work Country',

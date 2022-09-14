@@ -192,6 +192,20 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 		}
 	},
 
+	onAmountBilledOnEditable : function(field, e) {
+		var form = field.up('form').getForm();
+		var taxableAmountBilledOnField = form.findField('amountBilledOn');
+		if(Permission.getIsMasterAdmin() || Permission.isUserAuthorized('AdjustBilling_RW',null)){
+			if (form){
+				taxableAmountBilledOnField.setReadOnly(false);
+			}
+		}else{
+			if (form){
+				taxableAmountBilledOnField.setReadOnly(true);
+			}			
+		}
+	},
+	
 	onCalculationChange : function(field, e) {
 		var calculateBy = field.getValue(), form = field.up('form').getForm();
 
