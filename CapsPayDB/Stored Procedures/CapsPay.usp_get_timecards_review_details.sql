@@ -706,7 +706,7 @@ AS
                 ISNULL(empm.Gender, '')                         AS empGender,
                 COALESCE(clemp.Email, empm.Email, '')           AS empEmail,
                 tch.Start_Of_Week                              AS weekStartDate,
-                DATEADD(DAY, 7, tch.Start_Of_Week)             AS weekEndingDate,
+                DATEADD(DAY, 6, tch.Start_Of_Week)             AS weekEndingDate,
                 cl.Client_Name                                  AS productionCompany,
                 proj.Proj_Name                                  AS project,
                 unloc.Union_Id                                  AS "union",
