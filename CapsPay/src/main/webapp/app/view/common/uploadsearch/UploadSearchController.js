@@ -41,7 +41,16 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		if(fileList.length == 0){
 			Helper.showMessage('Warning', 'Please select files before upload', null, Ext.MessageBox.WARNING);
 			return;
-		}		
+		}
+		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+		var timecardListStore = timecardView.viewModel.data.timecardList.data.items;
+		for(var i=0; i<timecardListStore.length; i++){
+			if(timecardListStore[i].data.totalGross == 0){
+				Helper.showMessage('Info', 'There are timecards with zero gross, please compute and try to upload again.', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+				me.onCancelClicked();
+				return;
+			}
+		}				
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
 		if(fileList.length<=20){
