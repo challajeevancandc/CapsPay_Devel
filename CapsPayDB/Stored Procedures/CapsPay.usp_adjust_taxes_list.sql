@@ -2,7 +2,6 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-
 CREATE PROCEDURE [CapsPay].[usp_adjust_taxes_list] @P_Invoice_Group_Id BIGINT,@P_Eor_Employee_Id INT
 AS
     SET Nocount ON;
@@ -50,20 +49,21 @@ AS
                       tax_type.is_local AS isLocal,
                       COALESCE(eor_loc_corp.corp_name, '') AS corpName,
                       COALESCE(eor_loc_corp.fed_id, '') AS federalId,
-                      CASE
-                        WHEN tax_type.is_employer = 0
-                             AND ((tax_type.tax_type LIKE '%EIC%')
-                                   OR (tax_type.tax_type LIKE '%FIT%')
-                                   OR (tax_type.tax_type LIKE '%SIT%')
-                                   OR (tax_type.tax_type LIKE '%CITY%')
-                                   OR (tax_type.tax_type LIKE '%CNTY%')
-                                   OR (tax_type.tax_type LIKE '42-%-LST-%')) THEN
-                          1
-                        WHEN tax_type.[description] = 'New York SDI' THEN
-                          1
-                        ELSE
-                          0
-                      END AS isOkToUpdate,
+		
+                      --CASE
+                      --  WHEN tax_type.is_employer = 0
+                      --       AND ((tax_type.tax_type LIKE '%EIC%')
+                      --             OR (tax_type.tax_type LIKE '%FIT%')
+                      --             OR (tax_type.tax_type LIKE '%SIT%')
+                      --             OR (tax_type.tax_type LIKE '%CITY%')
+                      --             OR (tax_type.tax_type LIKE '%CNTY%')
+                      --             OR (tax_type.tax_type LIKE '42-%-LST-%')) THEN
+                      --    1
+                      --  WHEN tax_type.[description] = 'New York SDI' THEN
+                      --    1
+                      --  ELSE
+                      --    0
+                      --END AS isOkToUpdate,        Removed filteration because of requirement of ticket #13387
                       iif(pb.batch_type = 'Adjustment', 1, 0) AS isAdjustmentBatch,
 				  ps.Pay_Sheet_Id AS paySheetId,
 				  eor_tax.Is_Pending AS isPending,
@@ -73,6 +73,7 @@ AS
       FROM            Capspay.Ps_Eor_Tax eor_tax
       LEFT JOIN       Capspay.Sys_Security_User usr ON usr.security_user_id = eor_tax.updated_by
                                                        AND usr.is_deleted = 0
+        
       INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
                                                         AND tch.is_deleted = 0
       INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id

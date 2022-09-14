@@ -18,9 +18,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		me.currentRowIndex = ctx.rowIdx;
 		me.currentColIndex = ctx.colIdx;
 		var record = ctx.record;
-		if (record.get('isOkToUpdate') == 0 || record.get('amount') < 0) {
+		/*if ( (record.get('isOkToUpdate') == 0) || record.get('amount') < 0) {
 			return false;
+		}*/
+		if(Permission.getIsMasterAdmin() || Permission.isUserAuthorized('AdjustTaxes_RW',null)){
+			return true;
 		}
+		
+		return false;
 	},
 
 	onEmployeeSelect : function() {
