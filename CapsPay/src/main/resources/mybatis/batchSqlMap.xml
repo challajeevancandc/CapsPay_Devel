@@ -167,31 +167,13 @@
     
 	<update id="updateFileRefId" parameterType="java.util.Map">
 		UPDATE CapsPay.File_Input SET
-		File_Reference_Id=#{fileRefId}
+		File_Reference_Id=#{fileRefId}, Is_File_Upload_In_Progress=0
 		WHERE Batch_Id=#{batchId} AND Upload_File_Name=#{fileName}
 		AND Is_Deleted=0
 	</update>
 	
 	<select id="getFileUploadBatchDetails" resultType="com.capspay.dto.timecard.BatchFileUploadDto">
-		SELECT
-		cl.Client_Id AS clientId,
-		cl.Client_Name AS clientName,
-		ISNULL(cl.Is_Studio_Plus_Folder_Created, 0) AS isStudioPlusClientFolderCreated,
-		pr.Project_Id AS projectId,
-		pr.Proj_Name AS projectName,
-		ISNULL(pr.Is_Studio_Plus_Folder_Created, 0) AS isStudioPlusProjectFolderCreated,
-		b.Batch_Id AS batchId, b.Work_Start_Date AS workStartDate,
-		fi.File_Input_Id AS fileInputId
-		FROM CapsPay.Cl_Client cl
-		INNER JOIN CapsPay.Cl_Project pr WITH (NOLOCK) ON cl.Client_Id=pr.Client_Id AND pr.Is_Deleted=0
-		INNER JOIN CapsPay.Pa_Batch b WITH (NOLOCK) ON b.Project_Id=pr.Project_Id AND b.Is_Deleted=0
-		INNER JOIN CapsPay.File_Input fi WITH (NOLOCK) ON fi.Batch_Id=b.Batch_Id
-		WHERE 
-		cl.Is_Deleted=0 AND b.Batch_Status='Submitted'
-		AND fi.File_Reference_Id IS NULL
-		AND ISNULL(fi.Is_Reviewed, 0)=0
-		AND ISNULL(cl.Is_Studio_Plus_Folder_Created, 0)=1
-		AND ISNULL(pr.Is_Studio_Plus_Folder_Created, 0)=1		
+		EXEC CapsPay.usp_get_scheduled_review_files	
 	</select>
 	
 	<select id="getInputIdForTrackingId" parameterType="java.lang.String" resultType="java.lang.Long">
