@@ -1059,97 +1059,30 @@ BEGIN
     );
 
     INSERT INTO #tresultser
-    SELECT * from(SELECT is_accrual,
-           pay_date,
-           work_state1,
-           city1,
-          accrued_hours1 AS hours1,
-           accrued_hours1,
-           work_state2,
-           city2,
-           hours2,
-           accrued_hours2,
-           work_state3,
-           city3,
-           hours3,
-           accrued_hours3,
-           Is_Show_Last_Pay_Period_Balance1,
-           Is_Show_Last_Pay_Period_Balance2,
-           Is_Show_Last_Pay_Period_Balance3,
-           ISNULL(Is_Covid_Sick_Time, 0) AS Is_Covid_Sick_Time,
-           pay_sheet_id,
-           Verbiage1,
-           Verbiage2
-           Verbiage2
-    FROM #tworking1 w1 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
-	 AND sr.Is_Deleted=0 AND sr.Rule_Name ='GENERAL SICK TIME'
-    WHERE   is_accrual = 0 
-          OR
-          (
-              is_accrual = 1
-              AND
-              (
-                  pay_date IS NOT NULL
-                  OR work_state1 IS NOT NULL
-              )
-          )
-		   UNION
-		  SELECT DISTINCT is_accrual,
-           pay_date,
-           work_state1,
-           city1,
-           hours1,
-           accrued_hours1,
-           work_state2,
-           city2,
-           hours2,
-           accrued_hours2,
-           work_state3,
-           city3,
-           hours3,
-           accrued_hours3,
-           Is_Show_Last_Pay_Period_Balance1,
-           Is_Show_Last_Pay_Period_Balance2,
-           Is_Show_Last_Pay_Period_Balance3,
-           ISNULL(Is_Covid_Sick_Time, 0) AS Is_Covid_Sick_Time,
-           pay_sheet_id,
-           Verbiage1,
-           Verbiage2
- FROM #tworking1 w1 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
-	 AND sr.Is_Deleted=0  AND sr.Rule_Name !='GENERAL SICK TIME'
-	  WHERE   is_accrual = 0 
-          OR
-          (
-              is_accrual = 1
-              AND
-              (
-                  pay_date IS NOT NULL
-                  OR work_state1 IS NOT NULL
-              )
-          )
-		   UNION
-		  SELECT DISTINCT is_accrual,
-           pay_date,
-           work_state1,
-           city1,
-           hours1,
-           accrued_hours1,
-           work_state2,
-           city2,
-           hours2,
-           accrued_hours2,
-           work_state3,
-           city3,
-           hours3,
-           accrued_hours3,
-           Is_Show_Last_Pay_Period_Balance1,
-           Is_Show_Last_Pay_Period_Balance2,
-           Is_Show_Last_Pay_Period_Balance3,
-           ISNULL(Is_Covid_Sick_Time, 0) AS Is_Covid_Sick_Time,
-           pay_sheet_id,
-           Verbiage1,
-           Verbiage2
- FROM #tworking1 w1
+   SELECT * FROM ( SELECT DISTINCT 
+	       w1.is_accrual,
+           w1.pay_date,
+           w1.work_state1,
+           w1.city1,
+          IIF(sr.Rule_Name='GENERAL SICK TIME',w1.accrued_hours1,w1.hours1) AS  hours1,
+           w1.accrued_hours1,
+           w1.work_state2,
+           w1.city2,
+           w1.hours2,
+           w1.accrued_hours2,
+           w1.work_state3,
+           w1.city3,
+           w1.hours3,
+           w1.accrued_hours3,
+           w1.Is_Show_Last_Pay_Period_Balance1,
+           w1.Is_Show_Last_Pay_Period_Balance2,
+           w1.Is_Show_Last_Pay_Period_Balance3,
+           ISNULL(w1.Is_Covid_Sick_Time, 0) AS Is_Covid_Sick_Time,
+           w1.pay_sheet_id,
+           w1.Verbiage1,
+           w1.Verbiage2
+ FROM #tworking1 w1 LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
+	 AND sr.Is_Deleted=0 
 	  WHERE   is_accrual = 0 
 	  AND ISNULL(Is_Covid_Sick_Time, 0)=1 AND w1.rule_id=0
           OR
@@ -1160,7 +1093,7 @@ BEGIN
                   pay_date IS NOT NULL
                   OR work_state1 IS NOT NULL
               )
-          ))a
+          )	  )a
     ORDER BY a.work_state1,
              IIF(Is_Covid_Sick_Time = 1, 99, is_accrual),
              Is_Covid_Sick_Time OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;

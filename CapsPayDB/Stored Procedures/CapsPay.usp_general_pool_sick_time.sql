@@ -795,7 +795,7 @@ BEGIN
                                                                   sr.Max_Accrual_Per_Year
                                                               ),
                                                       sp.Total_Sick_Time_Availble + ach.totalsicktimeavailable)
-                                                  - sh.Sick_Taken_Hours
+                                                  
                                           END),
         sp.Total_Sick_Time_Taken = sp.Total_Sick_Time_Taken + sh.Sick_Taken_Hours,
         sp.Is_Eligible = IIF(
