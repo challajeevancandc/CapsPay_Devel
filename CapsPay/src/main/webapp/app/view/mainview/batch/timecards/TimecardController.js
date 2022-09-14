@@ -97,7 +97,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						if(!Helper.isClientUser() && record.isTimecardReview == 1){
 							tcReviewBtn.show();
 							uploadBtn.disable();
-						}else{
+						} else if(record.isTimecardReview == 1){
 							uploadBtn.disable();
 						}
 						Helper.setCurrentBatchData(record);
