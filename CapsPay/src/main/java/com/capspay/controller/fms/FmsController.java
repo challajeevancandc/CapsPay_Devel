@@ -681,7 +681,7 @@ public class FmsController extends ErrorHandlingController {
 	 @RequestMapping(value = "/fmsController/updateAutomationTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
 	 @ResponseBody
 	 public Integer updateAutomationTimecards(@RequestBody AutomationInput inputJson) {
-		 logger.debug("fmsController -> updateAutomationPayload");
+		 logger.debug("fmsController -> updateAutomationTimecards");
 		 AutomationInput input = null;
 		 ObjectMapper mapper = new ObjectMapper();
 		 Long payrollInputId = 0L;

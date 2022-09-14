@@ -550,6 +550,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				        	sendEmail(coord.getEmail(), subject, msg.toString());
 				        	msg.setLength(0);
 						}
+					}else if (res==4) {
+						logger.error(batchId+" - does not have status as 'In Progress-ING'");
+						payrollIp=null;
 					}
 				}else {
 					throw new Exception("Error while processing Json");
