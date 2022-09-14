@@ -4,29 +4,38 @@ GO
 
 CREATE PROCEDURE CapsPay.usp_process_review_timecard
     @P_Payroll_Input_Id BIGINT,
-    @P_User_Id          INT
+    @P_User_Id INT
 AS
-    BEGIN
-        SET NOCOUNT ON;
-        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-        BEGIN TRY
-            BEGIN TRANSACTION timecard;
-            DECLARE @json VARCHAR(MAX) =
-                        (
-                            SELECT
-                                Payroll_Input
-                            FROM
-                                CapsPay.Payroll_Input
-                            WHERE
-                                Payroll_Input_Id = @P_Payroll_Input_Id
-                                AND Is_Deleted   = 0
-                                AND Is_Errored   = 0
-                                AND Is_Processed = 0
-                        );
-DECLARE @fileKeys VARCHAR(250);
-SELECT @fileKeys=fileKeys
-FROM OPENJSON(@json,'$.capspayTimecards')
-WITH (fileKeys VARCHAR(250) '$.fileKeys')
+BEGIN
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+    BEGIN TRY
+        IF NOT EXISTS
+        (
+            SELECT 1
+            FROM CapsPay.Pa_Batch
+            WHERE Payroll_Input_Id = @P_Payroll_Input_Id
+                  AND Batch_Status = 'In Progress-ING'
+        )
+        BEGIN
+            SELECT 4 AS valid;
+            RETURN;
+        END;
+        BEGIN TRANSACTION timecard;
+
+        DECLARE @json VARCHAR(MAX) =
+                (
+                    SELECT Payroll_Input
+                    FROM CapsPay.Payroll_Input
+                    WHERE Payroll_Input_Id = @P_Payroll_Input_Id
+                          AND Is_Deleted = 0
+                          AND Is_Errored = 0
+                          AND Is_Processed = 0
+                );
+        DECLARE @fileKeys VARCHAR(250);
+        SELECT @fileKeys = Value
+        FROM
+            OPENJSON(@json, '$.fileKeys')           
 
         DECLARE @isPendingFiles BIT = 0;
         SELECT @isPendingFiles = 1
@@ -40,7 +49,7 @@ WITH (fileKeys VARCHAR(250) '$.fileKeys')
 
         DROP TABLE IF EXISTS #timecard_details;
         SELECT timecardHeaderId AS Timecard_Header_Id,
-               IIF(isReworkRequired='true',1,IIF(isReworkRequired='false',0,isReworkRequired)) AS Is_Rework_Required,
+               IIF(isReworkRequired = 'true', 1, IIF(isReworkRequired = 'false', 0, isReworkRequired)) AS Is_Rework_Required,
                REPLACE(REPLACE(comment, '[', ''), ']', '') AS comment,
                tcDocumentPageNumbers AS TcDocumentPageNumbers,
                batchId AS Batch_Id
@@ -185,8 +194,8 @@ WITH (fileKeys VARCHAR(250) '$.fileKeys')
                     ON fi.Batch_Id = tc.Batch_Id;
 
         END;
-        SELECT 1 AS valid
-	
+        SELECT IIF(@isPendingFiles > 0, 1, 2) AS valid;
+
         COMMIT TRANSACTION timecard;
 
     END TRY
