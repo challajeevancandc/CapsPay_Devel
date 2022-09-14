@@ -195,14 +195,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 	onAmountBilledOnEditable : function(field, e) {
 		var form = field.up('form').getForm();
 		var taxableAmountBilledOnField = form.findField('amountBilledOn');
-		if(Permission.getIsMasterAdmin() || Permission.isUserAuthorized('AdjustBilling_RW',null)){
-			if (form){
+		if(form){
+			if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('AdjustBilling_RW',null)){
+				taxableAmountBilledOnField.setReadOnly(true);
+			} else if(field.getValue() < 0){
+				taxableAmountBilledOnField.setReadOnly(true);		
+			} else{
 				taxableAmountBilledOnField.setReadOnly(false);
 			}
-		}else{
-			if (form){
-				taxableAmountBilledOnField.setReadOnly(true);
-			}			
 		}
 	},
 	

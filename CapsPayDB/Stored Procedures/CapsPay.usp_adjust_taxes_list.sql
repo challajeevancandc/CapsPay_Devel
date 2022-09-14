@@ -49,7 +49,7 @@ AS
                       tax_type.is_local AS isLocal,
                       COALESCE(eor_loc_corp.corp_name, '') AS corpName,
                       COALESCE(eor_loc_corp.fed_id, '') AS federalId,
-		
+					  1 AS isOkToUpdate, 
                       --CASE
                       --  WHEN tax_type.is_employer = 0
                       --       AND ((tax_type.tax_type LIKE '%EIC%')
