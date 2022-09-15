@@ -325,8 +325,11 @@ AS
                                    AND COALESCE(txt.Is_Deleted, 0) = 0
                         WHERE tch.Is_Deleted = 0
                               AND txt.Parent_Table = 'TCH'
-                              AND tch.Timecard_Header_Id = @P_Tch_Id
-                              AND tch.Batch_Id = @P_Batch_Id
+                              AND txt.parent_table = 'TCH'
+                                  AND (@P_Tch_Id = 0
+                                        OR tch.timecard_header_id = @P_Tch_Id)
+                                  AND (@P_Batch_Id = 0
+                                        OR tch.batch_id = @P_Batch_Id)
                         GROUP BY
                             --txt.Updated_On,
                             txt.Parent_Key
