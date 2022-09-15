@@ -764,6 +764,8 @@
 				Updated_On = GETDATE(),
 				Updated_By = #{updateUser}
 		WHERE   Batch_Id = #{batchId}
+				AND Is_Deleted=0 
+				AND Is_Reviewed=0
     </update>
     
 </mapper>
