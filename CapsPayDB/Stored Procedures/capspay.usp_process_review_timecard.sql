@@ -49,7 +49,7 @@ BEGIN
 
         DROP TABLE IF EXISTS #timecard_details;
         SELECT timecardHeaderId AS Timecard_Header_Id,
-               IIF(isReworkRequired = 'true', 1, IIF(isReworkRequired = 'false', 0, isReworkRequired)) AS Is_Rework_Required,
+               IIF(isReworkRequired = 'true', 1, IIF(isReworkRequired = 'false', 0, ISNULL(isReworkRequired,0))) AS Is_Rework_Required,
                REPLACE(REPLACE(comment, '[', ''), ']', '') AS comment,
                tcDocumentPageNumbers AS TcDocumentPageNumbers,
                batchId AS Batch_Id
@@ -73,8 +73,8 @@ BEGIN
             );
 
         UPDATE tch
-        SET tch.Is_Rework_Required = 1,
-            tch.Is_Calc_Error = 1,
+        SET tch.Is_Rework_Required = tc.Is_Rework_Required,
+            tch.Is_Calc_Error = tc.Is_Rework_Required,
             tch.Tc_Doc_Page_Num = TcDocumentPageNumbers,
             tch.Updated_By = @P_User_Id
         FROM CapsPay.Tc_Timecard_Header tch
@@ -84,7 +84,6 @@ BEGIN
                 ON pb.Batch_Id = tch.Batch_Id
                    AND pb.Is_Deleted = 0
                    AND pb.Batch_Status = 'In Progress-ING'
-        WHERE tc.Is_Rework_Required = 1;
 
         INSERT INTO CapsPay.Su_Text
         (
@@ -101,7 +100,7 @@ BEGIN
                'TCH',
                tc.Timecard_Header_Id,
                GETDATE(),
-               tc.comment,
+               CONCAT(tc.comment,CHAR(10),'Timecard page number ',tc.TcDocumentPageNumbers,' in payroll file'),
                0,
                0,
                0,
