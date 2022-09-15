@@ -37,6 +37,7 @@ import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.AutomationInputSource;
 import com.capspay.dto.timecard.AutomationPayrollInputDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.quartz.schedule.ReviewFilesUploadService;
@@ -61,7 +62,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class FmsController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(FmsController.class);
-	
+
 	@Autowired
     private EorEmployeeService eorEmployeeService;
 	
@@ -654,30 +655,37 @@ public class FmsController extends ErrorHandlingController {
 	 @RequestMapping(value = "/fmsController/processAutomationTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
 	 @ResponseBody
 	 public Integer processAutomationPayload(@RequestBody AutomationInput inputJson) {
-		 //public Integer processAutomationPayload(@RequestBody newClass inputJson) {
+				
 		 logger.debug("Porcess start for TC creation");
 		 logger.info("fmsController -> processIpcpPayload");
-		 //newClass newobj=null;
 		 AutomationInput input = null;
 		 ObjectMapper mapper = new ObjectMapper();
 		 Long payrollInputId = 0L;
 		 
 		 try {
-			 
-			//newobj = encodeClass(AutomationInput.class, inputJson);
-			//BeanUtils.copyProperties(newobj, input);
-			input.setPayrollInputType(1);
-			input.setSource(1);
-			System.out.println(inputJson.getPayrollInputStr());
-			System.out.println(inputJson.getPayrollInputStr().length());
-			//mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			PayrollInputDto payrollInput = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
-			
-			payrollInputId = automationTimecardService.saveAutomationPayload(input, 0);
-			
-			//automationTimecardService.sendToQueue(input, payrollInputId+"");
-			
-		} catch (Exception e) {
+			 	input = encodeClass(AutomationInput.class, inputJson);
+				System.out.println(inputJson.getPayrollInputStr());
+				System.out.println(inputJson.getPayrollInputStr().length());
+				//mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+				PayrollInputDto payrollInput = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
+				
+				switch (inputJson.getPayrollInputType()) {
+				 	case 1:
+				 		//Create Timecard
+						payrollInputId = automationTimecardService.saveAutomationPayload(input, 0);
+						
+				 		break;
+				
+				 	case 2:
+				 		//Review Timecard
+				 		payrollInputId = automationTimecardService.updateReviewedPayload(input);
+				 		
+						break;
+				default:
+					break;
+				}
+		 }
+		 catch (Exception e) {
 			if(input.getPayrollInputType()==1) {
 				automationTimecardService.createDefaultBatch(input, payrollInputId);
 			}
