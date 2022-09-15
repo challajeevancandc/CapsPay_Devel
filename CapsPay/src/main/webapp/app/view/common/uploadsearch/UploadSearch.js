@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearch', {
 		margin : '10 0 0 10',
 		//name : 'importFileField[]',
 		width : '90%',
-		allowBlank : false,
+		allowBlank : true,
 		buttonText : 'Select File...',
 		reference : 'importFileRef',
         listeners: {
