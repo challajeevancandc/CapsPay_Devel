@@ -393,6 +393,9 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 	}, {
 		name : 'paystubNotificationOptIn',
 		type : 'int'
+	}, {
+		name : 'isPaperlessW2OptIn',
+		type : 'int'
 	},
 	//Letter of Indemnification (LOI) fields
 	{

@@ -119,6 +119,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeDataList.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getRawValue();
 		eorEmployeeDataList.isW9Received = me.lookupReference('w9Received').getValue()? 1 : 0;
 		eorEmployeeDataList.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue()? 1 : 0;
+		eorEmployeeDataList.isPaperlessW2OptIn = me.lookupReference('isPaperlessW2').getValue()? 1 : 0;
 		eorEmployeeDataList.corpType = me.lookupReference('corpType').getValue();
 		if (eorEmployeeDataList.clientEmployeeAlternateID == "") {
 			eorEmployeeDataList.clientEmployeeAlternateID = null;
@@ -199,6 +200,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		if (eorEmployeeDataList.paystubNotificationOptIn == "") {
 			eorEmployeeDataList.paystubNotificationOptIn = 0;
+		}
+		if (eorEmployeeDataList.isPaperlessW2OptIn == "") {
+			eorEmployeeDataList.isPaperlessW2OptIn = 0;
 		}
 		delete eorEmployeeDataList.employeeUpdateCount;
 		delete eorEmployeeDataList.eorEmployeeCorporationId;
@@ -531,6 +535,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var paystubNotification = me.lookupReference('paystubNotification');
 		if (!Permission.isUserAuthorized('EorEmployeePaystubOptIn', null)) {
 			paystubNotification.disable();
+		}
+		var isPaperlessW2 = me.lookupReference('isPaperlessW2');
+		if (!Permission.isUserAuthorized('EorEmployeePaperlessW2OptIn_RW', null)) {
+			isPaperlessW2.disable();
 		}
 		var loiFields = me.lookupReference('letterOfIndemnification');
 		if (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployeeLOI', null)) {
@@ -1206,6 +1214,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			isCompletedI9Received : record.isCompletedI9Received,
 			lastW9VerifiedDate : record.lastW9VerifiedDate,
 			paystubNotificationOptIn : record.paystubNotificationOptIn,
+			isPaperlessW2OptIn : record.isPaperlessW2OptIn,
 			corpType : record.corpType == "" ? null : record.corpType
 		};
 		//LOI Fields
@@ -2375,7 +2384,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.isW9Received = me.lookupReference('w9Received').getValue() ? 1 : 0;
 				currentForm.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getValue();
 				currentForm.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue() ? 1 : 0;
-				
+				currentForm.isPaperlessW2OptIn = me.lookupReference('isPaperlessW2').getValue() ? 1 : 0;
 				currentForm.isLOIReceived = me.lookupReference('loiReceived').getValue() ? 1 : 0;
 				currentForm.isLOIReceivedDate = me.lookupReference('loiReceivedDate').getValue();
 				currentForm.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getValue();
