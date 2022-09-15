@@ -324,7 +324,6 @@ AS
                                 ON txt.Parent_Key = tch.Timecard_Header_Id
                                    AND COALESCE(txt.Is_Deleted, 0) = 0
                         WHERE tch.Is_Deleted = 0
-                              AND txt.Parent_Table = 'TCH'
                               AND txt.parent_table = 'TCH'
                                   AND (@P_Tch_Id = 0
                                         OR tch.timecard_header_id = @P_Tch_Id)
