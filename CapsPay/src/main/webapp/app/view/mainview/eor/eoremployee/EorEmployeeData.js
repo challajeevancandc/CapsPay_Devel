@@ -670,16 +670,36 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						name : 'clientTermDate2',
 						tabIndex : 11
 					}, {
-						xtype : 'checkbox',
-						fieldLabel : 'My CNC Paystub Notification',
+						xtype : 'container',
+						layout : 'hbox',
+						anchor : '100%',
 						margin : '5 0 0 0',
-						labelWidth : 180,
-						width : 180,
-						inputValue : 1,
-						uncheckedValue : 0,
-						reference : 'paystubNotification',
-						name : 'paystubNotificationOptIn',
-						tabIndex : 11
+						defaults : {
+							labelSeparator : ''
+						},
+						items : [{
+							xtype : 'checkbox',
+							fieldLabel : 'My CNC Paystub Notification',
+							margin : '5 0 0 0',
+							width : 180,
+							labelWidth : 180,
+							inputValue : 1,
+							uncheckedValue : 0,
+							reference : 'paystubNotification',
+							name : 'paystubNotificationOptIn',
+							tabIndex : 11
+						}, {
+							xtype : 'checkbox',
+							fieldLabel : 'Paperless W2',
+							margin : '5 0 0 25',
+							width : 230,
+							labelWidth : 120,
+							inputValue : 1,
+							uncheckedValue : 0,
+							reference : 'isPaperlessW2',
+							name : 'isPaperlessW2OptIn',
+							tabIndex : 11
+						}]
 					}]
 				}]
 			}]
