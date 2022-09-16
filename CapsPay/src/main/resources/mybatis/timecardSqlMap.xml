@@ -729,7 +729,7 @@
 		SELECT JSON_VALUE(Payroll_Input, '$.PackageHeader.Project') AS project,
 		Payroll_Input_Id AS payrollInputId , Package_Tracking_Id AS packageTrackingId
 		FROM CapsPay.Payroll_Input WITH (NOLOCK)
-		WHERE is_processed=0 AND Is_Errored=0
+		WHERE is_processed=0 AND Is_Errored=0 AND Payroll_Input_Type='TIMECARD'
      </select>
      
     <select id="uploadReviewTimecardFile" parameterType="java.util.Map" >
