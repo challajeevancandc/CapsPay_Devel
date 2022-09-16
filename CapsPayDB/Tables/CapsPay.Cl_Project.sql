@@ -82,7 +82,9 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [Is_Exclude_From_WComp_Validation] [bit] NOT NULL CONSTRAINT [DF_Cl_Project_Is_Exclude_From_WComp_Validation] DEFAULT ((0)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
-[Is_Automation_Ingestion] [bit] NULL DEFAULT ((0))
+[Is_Automation_Ingestion] [bit] NULL DEFAULT ((0)),
+[Is_White_Listed_In_IPCP] [bit] NULL,
+[IPCP_Assessment_Type]  [tinyint] NULL
  CONSTRAINT PK_Cl_Project PRIMARY KEY CLUSTERED 
 (
 	[Project_Id] ASC
