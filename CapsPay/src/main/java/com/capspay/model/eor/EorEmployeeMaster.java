@@ -86,6 +86,9 @@ public class EorEmployeeMaster implements Serializable {
 	
 	@Column(name = "Paystub_Notification_Opt_In")
 	private Integer paystubNotificationOptIn;
+	
+	@Column(name = "Is_Paperless_W2_Opt_In")
+	private Integer isPaperlessW2OptIn;
 
 	public Integer getEorEmployeeMasterId() {
 		return eorEmployeeMasterId;
@@ -270,5 +273,15 @@ public class EorEmployeeMaster implements Serializable {
 	public void setPaystubNotificationOptIn(Integer paystubNotificationOptIn) {
 		this.paystubNotificationOptIn = paystubNotificationOptIn;
 	}
+
+	public Integer getIsPaperlessW2OptIn() {
+		return isPaperlessW2OptIn;
+	}
+
+	public void setIsPaperlessW2OptIn(Integer isPaperlessW2OptIn) {
+		this.isPaperlessW2OptIn = isPaperlessW2OptIn;
+	}
+	
+	
 
 }
