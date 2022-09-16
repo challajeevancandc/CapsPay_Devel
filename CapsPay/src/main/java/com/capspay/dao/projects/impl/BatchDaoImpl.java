@@ -360,4 +360,15 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("payrollInputId", payrollInputId);
 		sessionTemplate.update("batchSqlMap.updateReviewBatchDetails", params);
 	}
+	
+	@Override
+	public void updatedReviewLogByFileName(String fileName, String status, Long batchId, Integer updatedBy){
+		logger.info("BatchDaoImpl -> updatedReviewLogByFileName" + batchId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("fileName", fileName);
+		params.put("updatedBy", updatedBy);
+		params.put("status", status);
+		sessionTemplate.insert("batchSqlMap.updatedReviewLogByFileName", params);
+	}
 }

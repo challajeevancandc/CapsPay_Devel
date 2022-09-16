@@ -700,7 +700,7 @@ public class TimecardController extends ErrorHandlingController {
 			FileOutputStream fos = new FileOutputStream(resultFile);
 			fos.write(file.getBytes());
 			fos.close();
-			automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.UploadedToCapspay.getStatus(), createdBy);
+			automationTimecardService.updatedReviewLogByFileName(newFileName, FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
 			jsonVo.put("status", "Success" );
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
 			
