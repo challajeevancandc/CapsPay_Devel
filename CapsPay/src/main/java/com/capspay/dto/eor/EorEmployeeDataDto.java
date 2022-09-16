@@ -167,6 +167,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer w2EmployeeId;
 	private Integer inactiveEmployeeLOCorpId;
 	private Integer paystubNotificationOptIn = 0;
+	private Integer isPaperlessW2OptIn = 0;
 	
 	/* Letter of Indemnification (LOI) fields */
 	private Integer isLOIReceived;
@@ -1372,4 +1373,13 @@ public class EorEmployeeDataDto implements Serializable {
 	public void setLoiUpdatedBy(String loiUpdatedBy) {
 		this.loiUpdatedBy = loiUpdatedBy;
 	}
+
+	public Integer getIsPaperlessW2OptIn() {
+		return isPaperlessW2OptIn;
+	}
+
+	public void setIsPaperlessW2OptIn(Integer isPaperlessW2OptIn) {
+		this.isPaperlessW2OptIn = isPaperlessW2OptIn;
+	}
+	
 }

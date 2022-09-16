@@ -220,7 +220,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(eorEmployeeDataDto.getPaystubNotificationOptIn() == null) {
 				eorEmployeeDataDto.setPaystubNotificationOptIn(0);
 			}
-			
+			if(eorEmployeeDataDto.getIsPaperlessW2OptIn() == null) {
+				eorEmployeeDataDto.setIsPaperlessW2OptIn(0);
+			}
 			Integer existingFedId = 0;
 			// Integer eorEmployeeId = eorEmployeeDataDto.getEorEmployeeId();
 			// check for Concurrency Control
