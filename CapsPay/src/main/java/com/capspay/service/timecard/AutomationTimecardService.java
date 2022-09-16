@@ -27,5 +27,7 @@ public interface AutomationTimecardService {
 	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AuthResponse auth, String jsonStr) throws Exception; 
 	
 	public void updatedReviewLogForBatchFiles(Long batchId, String status, Integer userId);
+	
+	public void updatedReviewLogByFileName(String fineName, String status,  Long batchId, Integer updatedBy);
 }
 
