@@ -1302,6 +1302,57 @@ AS
 
       EXEC CapsPay.usp_update_sick_time_hours
         @P_Batch_Id;
-  END;
+
+DROP TABLE IF EXISTS #pendingtcreviewfiles;
+SELECT finp.File_Input_Id
+INTO #pendingtcreviewfiles
+FROM CapsPay.Pa_Batch pb
+JOIN CapsPay.File_Input finp ON finp.Batch_Id = pb.Batch_Id AND finp.Is_Deleted=0
+AND finp.Is_Reviewed=0 AND finp.File_Type='TIMECARD_REVIEW'
+WHERE pb.Batch_Id=@P_Batch_Id
+
+
+IF EXISTS(SELECT 1 FROM #pendingtcreviewfiles)
+BEGIN
+BEGIN try
+BEGIN TRAN cancelreview
+UPDATE finp
+SET finp.Is_Deleted=1,
+finp.Updated_On=GETDATE(),
+finp.Updated_By=null
+FROM #pendingtcreviewfiles pfinp
+JOIN CapsPay.File_Input finp ON finp.File_Input_Id = pfinp.File_Input_Id
+
+
+
+INSERT INTO CapsPay.File_Review_Log
+    (
+        Source_Id,
+        Source_Type,
+        File_Input_Id,
+        Process_Type,
+        Process_Start_Time,
+        Updated_By
+    )
+SELECT DISTINCT
+        @P_Batch_Id,       -- Source_Id - bigint
+        'batch',       -- Source_Type - varchar(5)
+        pfinp.File_Input_Id,          -- File_Input_Id - bigint
+        'Cancelled - user approved batch',       -- Process_Type - varchar(500)
+        GETDATE(),  -- Process_Start_Time - datetime
+        null        -- Updated_By - int
+FROM #pendingtcreviewfiles pfinp
+
+COMMIT TRAN cancelreview;
+END TRY
+BEGIN CATCH
+ROLLBACK TRAN cancelreview;
+THROW;
+END CATCH
+END 
+
+END
 
 GO
+
+
