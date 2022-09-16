@@ -241,5 +241,8 @@ Ext.define('CapsPay.model.project.Batches', {
 	}, {
 		name : 'isTimecardReview',
 		type : 'int'
+	},{
+		name : 'enableTCReviewLog',
+		type : 'int'
 	}]
 });

@@ -83,29 +83,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 	getCurrentBatchDetail : function(batchId) {
 		var me = this;
-		var currentBatchDataStore = Helper.getStoreObject('batchController/getCurrentBatchDetailByBatchId', 'CapsPay.model.project.Batches', {
-			'batchId' : batchId
-		}, false);
-		currentBatchDataStore.load(function(records, operation, success) {
-			if (success) {
-				if (operation._response.responseText != "" && operation._response.responseText != undefined) {
-					var record = Ext.decode(operation._response.responseText)[0];
-					if (record) {
-						// setting current client data
-						var tcReviewBtn = me.lookupReference('onTCReviewLogBtn');
-						var uploadBtn = me.lookupReference('uploadTimecardBtn');
-						if(!Helper.isClientUser() && record.isTimecardReview == 1){
-							tcReviewBtn.show();
-							uploadBtn.disable();
-						} else if(record.isTimecardReview == 1){
-							uploadBtn.disable();
-						}
-						Helper.setCurrentBatchData(record);
-						Helper.setBatchId(record.batchId);
-					}
-				}
+		var record = Helper.getCurrentBatchDetailByBatchId(batchId);
+		if (record) {
+			// setting current client data
+			var tcReviewBtn = me.lookupReference('onTCReviewLogBtn');
+			var uploadBtn = me.lookupReference('uploadTimecardBtn');
+			if(!Helper.isClientUser() && record[0].enableTCReviewLog == 1){
+				tcReviewBtn.show();
+				uploadBtn.disable();
+			} else if(record[0].enableTCReviewLog == 1){
+				uploadBtn.disable();
 			}
-		});
+			Helper.setCurrentBatchData(record[0]);
+			Helper.setBatchId(record[0].batchId);
+		}
 	},
 
 	onSaveBtnClick : function(btn) {
@@ -952,48 +943,87 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var me = this;
 		if (me.checkBatchSelectedOrNot()) {
 			if (me.checkStatusToApprove()) {
-				var process = "Approve";
-				var timecardscount = me.lookupReference('timecardGrid').getStore().getCount();
-				var batchType = Helper.getCurrentBatchData().batchType;
-				var msg = "";
-				if (batchType == 'FeeOnly') {
-					if (timecardscount > 0) {
-						Helper.showMessage("Error", "Timecards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
-					} else {
-						me.enableOrDisableAllButtons(true);
-						me.batchStatusUpdateFeeOnly(process);
-					}
-				} else if (batchType == 'Reissue-Checks' && parseFloat(me.lookupReference('batchTotalEstimatedGross').getValue()) != parseFloat(me.lookupReference('batchTotalGross').getValue())) {
-					// Reissue checks batch cannot have total time card gross greater than 0.
-					Helper.showMessage("Error", "Cannot approve Batch because Total Gross is not equal to 0 (zero).", btn, Ext.MessageBox.ERROR);
-				} else {
-					if (timecardscount == 0) {
-						Helper.showMessage("Error", "There are no timecards in this Batch and the Batch Type is not Fee Only.", btn, Ext.MessageBox.ERROR);
-					} else {
-						if (Ext.isEmpty(me.lookupReference('dspDueDate').getValue())) {
-							msg += "This batch has no Due Date.  ";
-						}
-						msg += "Are you sure you want to approve this batch?";
-						if (!Ext.isEmpty(me.lookupReference('dspFlagged').getValue()) && parseInt(me.lookupReference('dspFlagged').getValue()) != 0) {
-							msg = "There are flagged timecards. " + msg;
-							process = "approveF";
-						}
-						Ext.Msg.show({
-							title : 'Confirm',
-							msg : msg,
-							buttons : Ext.Msg.YESNO,
-							icon : Ext.Msg.QUESTION,
-							fn : function(btn) {
-								if (btn === 'yes') {
-									me.enableOrDisableAllButtons(true);
-									me.approveBatch(process);
+				var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+				var record = Helper.getCurrentBatchDetailByBatchId(batchId);
+				if(record[0].batchStatus == 'Submitted' && record[0].isTimecardReview == 1){
+				   Ext.Msg.show({
+						title : 'Warning',
+						msg : 'This batch is under verification, Re-opening the batch will cancel the on-going verification process. Are you sure you want to continue?,',
+						buttons : Ext.Msg.YESNO,
+						icon : Ext.MessageBox.WARNING,
+						fn : function(btn) {
+							if (btn === 'yes') {
+								var process = "Approve";
+								var timecardscount = me.lookupReference('timecardGrid').getStore().getCount();
+								var batchType = Helper.getCurrentBatchData().batchType;
+								if (batchType == 'FeeOnly') {
+									if (timecardscount > 0) {
+										Helper.showMessage("Error", "Timecards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
+									} else {
+										me.enableOrDisableAllButtons(true);
+										me.batchStatusUpdateFeeOnly(process);
+									}
+								} else if (batchType == 'Reissue-Checks' && parseFloat(me.lookupReference('batchTotalEstimatedGross').getValue()) != parseFloat(me.lookupReference('batchTotalGross').getValue())) {
+									// Reissue checks batch cannot have total time card gross greater than 0.
+									Helper.showMessage("Error", "Cannot approve Batch because Total Gross is not equal to 0 (zero).", btn, Ext.MessageBox.ERROR);
 								} else {
-									return;
+									if (timecardscount == 0) {
+										Helper.showMessage("Error", "There are no timecards in this Batch and the Batch Type is not Fee Only.", btn, Ext.MessageBox.ERROR);
+									} else {
+										me.enableOrDisableAllButtons(true);
+										me.approveBatch(process);
+									}
 								}
+							} else {
+								return;
 							}
-						});
+						}
+					});
+				}else {
+					var process = "Approve";
+					var timecardscount = me.lookupReference('timecardGrid').getStore().getCount();
+					var batchType = Helper.getCurrentBatchData().batchType;
+					var msg = "";
+					if (batchType == 'FeeOnly') {
+						if (timecardscount > 0) {
+							Helper.showMessage("Error", "Timecards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
+						} else {
+							me.enableOrDisableAllButtons(true);
+							me.batchStatusUpdateFeeOnly(process);
+						}
+					} else if (batchType == 'Reissue-Checks' && parseFloat(me.lookupReference('batchTotalEstimatedGross').getValue()) != parseFloat(me.lookupReference('batchTotalGross').getValue())) {
+						// Reissue checks batch cannot have total time card gross greater than 0.
+						Helper.showMessage("Error", "Cannot approve Batch because Total Gross is not equal to 0 (zero).", btn, Ext.MessageBox.ERROR);
+					} else {
+						if (timecardscount == 0) {
+							Helper.showMessage("Error", "There are no timecards in this Batch and the Batch Type is not Fee Only.", btn, Ext.MessageBox.ERROR);
+						} else {
+							if (Ext.isEmpty(me.lookupReference('dspDueDate').getValue())) {
+								msg += "This batch has no Due Date.  ";
+							}
+							msg += "Are you sure you want to approve this batch?";
+							if (!Ext.isEmpty(me.lookupReference('dspFlagged').getValue()) && parseInt(me.lookupReference('dspFlagged').getValue()) != 0) {
+								msg = "There are flagged timecards. " + msg;
+								process = "approveF";
+							}
+							Ext.Msg.show({
+								title : 'Confirm',
+								msg : msg,
+								buttons : Ext.Msg.YESNO,
+								icon : Ext.Msg.QUESTION,
+								fn : function(btn) {
+									if (btn === 'yes') {
+										me.enableOrDisableAllButtons(true);
+										me.approveBatch(process);
+									} else {
+										return;
+									}
+								}
+							});
+						}
 					}
 				}
+				
 			}
 		}
 	},
@@ -3098,8 +3128,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	},
 	
 	checkIsUserAuthorized : function() {
-		var me = this;
 		var batchStatus = Helper.getCurrentBatchData().batchStatus;
+		var me = this;
 		var batchType = Helper.getCurrentBatchData().batchType;
 		if (!Permission.isUserAuthorized("PcWorkBatch", null)) {
 			me.lookupReference('newTimecardBtn').hide();

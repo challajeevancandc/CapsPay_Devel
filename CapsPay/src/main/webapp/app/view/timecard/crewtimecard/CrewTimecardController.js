@@ -3832,7 +3832,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				&& batchType != "Reissue-Checks"
 				&& (batchStatus.toLowerCase() == 'open' 
 						|| (!Helper.isClientUser() 
-								&& (batchStatus.toLowerCase() == 'submitted' || batchStatus.toLowerCase() == 'inreview')))) {
+								&& (batchStatus.toLowerCase() == 'submitted' || batchStatus.toLowerCase() == 'inreview' || batchStatus.toLowerCase() == 'completed-ing')))) {
 			return true;
 		}
 		

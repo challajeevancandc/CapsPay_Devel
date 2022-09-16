@@ -382,7 +382,13 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			minWidth : 30,
 			hidden : true,
 			hideable: false
-		}, {
+		},{
+			text : 'Enable TC Review Log',
+			dataIndex : 'enableTCReviewLog',
+			minWidth : 30,
+			hidden : true,
+			hideable: false
+		},{
 			text : '',
 			dataIndex : '',
 			minWidth : 70
