@@ -588,6 +588,12 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	}
 	
 	@Override
+	public void updatedReviewLogByFileName(String fineName, String status, Long batchId, Integer updatedBy) {
+		logger.info("AutomationTimercardService -> updatedReviewLogForBatchFiles" + batchId);
+		batchDao.updatedReviewLogByFileName(fineName, status, batchId, updatedBy);
+	}
+	
+	@Override
 	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AuthResponse auth, String jsonObjStr) throws Exception {
 		if(auth == null || auth.getAccessToken() == null) {
 			auth = timecardService.authenticate();
