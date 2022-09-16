@@ -149,7 +149,8 @@ BEGIN
            SecUsr.user_id AS loiUserId,
 		   SecUsr.Security_User_Id AS loiUpdatedBy,
            Emp.LOI_Updated_On AS loiUpdateDatetime,
-           ISNULL(Emp.Is_LOI_Received, 0) AS isLOIReceived
+           ISNULL(Emp.Is_LOI_Received, 0) AS isLOIReceived,
+		   emp_m.Is_Paperless_W2_Opt_In AS isPaperlessW2OptIn
     FROM CapsPay.Eo_Eor_Employee_Master Emp_m
         INNER JOIN CapsPay.Eo_Eor_Employee Emp
             ON Emp.Eor_Employee_Master_Id = Emp_m.Eor_Employee_Master_Id

@@ -12,8 +12,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Master]
 [Email] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Phone1] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Phone2] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Home_Venue] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Home_Division] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Home_Venue] [VARCHAR] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Home_Division] [VARCHAR] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Home_Department] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Ssn_Verified] [bit] NULL,
 [Is_Deleted] [bit] NULL,
@@ -25,11 +25,13 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Master]
 [Paystub_Notification_Opt_In] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_Master_Paystub_Notification_Opt_In] DEFAULT ((0)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Is_Paperless_W2_Opt_In] [bit] NULL  DEFAULT ((0)),
  CONSTRAINT [PK__Eo_Eor_E__99FEC4EBBC07177A] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Employee_Master_Id] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
 	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+
 ) ON [PRIMARY]
 WITH
 (
