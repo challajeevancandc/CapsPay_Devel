@@ -20,6 +20,7 @@ public class BatchHeaderComboDto implements Serializable {
 	private Integer locationId;
 	private Integer projectLocationId;
 	private Integer isTimecardReview;
+	private Integer enableTCReviewLog;
 
 	public Long getBatchId() {
 		return batchId;
@@ -132,5 +133,12 @@ public class BatchHeaderComboDto implements Serializable {
 	public void setIsTimecardReview(Integer isTimecardReview) {
 		this.isTimecardReview = isTimecardReview;
 	}
-	
+
+	public Integer getEnableTCReviewLog() {
+		return enableTCReviewLog;
+	}
+
+	public void setEnableTCReviewLog(Integer enableTCReviewLog) {
+		this.enableTCReviewLog = enableTCReviewLog;
+	}
 }

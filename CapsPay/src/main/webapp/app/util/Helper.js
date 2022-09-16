@@ -291,7 +291,7 @@ Ext.define('CapsPay.util.Helper', {
 	 */
 	isOpen : function(status) {
 		var isOpen = false;
-		if ((status != null) && (status.length > 0) && (status.toLowerCase().startsWith("open") || ((!Helper.isClientUser() && (status.toLowerCase().startsWith("submitted") || "InReview".toUpperCase() == status.toUpperCase()))))) {
+		if ((status != null) && (status.length > 0) && (status.toLowerCase().startsWith("open") || ((!Helper.isClientUser() && (status.toLowerCase().startsWith("submitted") || "InReview".toUpperCase() == status.toUpperCase() || status.toLowerCase().startsWith("completed-ing")))))) {
 			isOpen = true;
 		}
 		return isOpen;
@@ -1069,9 +1069,43 @@ getInvoiceStatus : function(invoiceGroupId) {
 		});
 		return isFinalized;
 	},
+	
 	openURLInNewWindow : function(serviceUrl) {
 		var me = this;
 		window.open(serviceUrl);
 		return;
+	},
+	
+	getCurrentBatchDetailByBatchId : function(batchId){
+		var record = "";
+		var paramsObject = {
+				batchId : batchId
+		};
+		Ext.Ajax.request({
+			url: 'batchController/getCurrentBatchDetailByBatchId',
+			timeout : 6000000, // 120 seconds
+			method : 'GET',
+			async : false,
+			params : paramsObject,
+			success : function(response) {
+				try {
+					record = Ext.util.JSON.decode(response.responseText);
+					return record;
+				} catch(ex) {
+					console.log("Errro in helper : " + ex.Message);
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+		return record;
 	}
 });
