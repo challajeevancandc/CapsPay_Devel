@@ -595,6 +595,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	
 	@Override
 	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AuthResponse auth, String jsonObjStr) throws Exception {
+		logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - Entered");
 		if(auth == null || auth.getAccessToken() == null) {
 			auth = timecardService.authenticate();
 		}
@@ -610,7 +611,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
             httpPost.setHeader("Content-type", "application/json");
 			httpPost.addHeader("Authorization", "Bearer " + auth.getAccessToken());
 			//jsonStr=objectMapper.writeValueAsString(inputDto);
+			logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - convert string object to json");
 			JSONObject jsonObj = new JSONObject(jsonObjStr);
+			logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - converting into json object is successful");
             httpPost.setEntity(new StringEntity(jsonObj.toString()));
             CloseableHttpResponse response = client.execute(httpPost);
 			logger.debug("status - "+response.getStatusLine().getStatusCode()); 
