@@ -25,12 +25,59 @@ import com.capspay.model.eor.SystemStatus;
 public class EorDaoImpl implements EorDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(EorDaoImpl.class);
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+	@Override
+	public List<CheckstubFmsDto> fetchCheckstubEmpDetails(String checkNumber) {
+		logger.info("EorDaoImpl -> fetchCheckstubEmpDetails");
+		final List<CheckstubFmsDto> eor = sessionTemplate.selectList("eorSqlMap.fetchCheckstubEmpDetails", checkNumber);
+		return eor;
+	}
+
+	@Override
+	public List<CheckstubFmsDto> fetchCheckstubEmpDetailsByCheck(String checkNumber) {
+		logger.info("EorDaoImpl -> fetchCheckstubEmpDetailsByCheck");
+		final List<CheckstubFmsDto> eor = sessionTemplate.selectList("eorSqlMap.fetchCheckstubEmpDetailsByCheck",
+				checkNumber);
+		return eor;
+	}
+
+	@Override
+	public int fetchScheduleJobIntervalDetails(String interval, String scheduleJob) {
+		logger.info("EorDaoImpl -> fetchScheduleJobIntervalDetails for " + scheduleJob);
+		final Map<String, Object> map = new HashMap<String, Object>();
+		map.put("interval", interval);
+		map.put("scheduleJob", scheduleJob);
+		final Integer flag = sessionTemplate.selectOne("eorSqlMap.fetchScheduleJobIntervalDetails", map);
+		if (flag != null && flag == 1) {
+			return flag;
+		}
+		return 0;
+	}
+
+	@Override
+	public Eor getEorById(int eorId) {
+		logger.info("EorDaoImpl -> getExportDirectoryForEor");
+		final Eor eor = entityManager.find(Eor.class, eorId);
+		return eor;
+	}
+
+	/**
+	 * This is common code to get the list of values of EOR table for combo field
+	 * based upon some filter criteria
+	 *
+	 * @author svangara
+	 */
+	@Override
+	public List<EorDto> getEorComboList(String filterParam) {
+		logger.info("EorDaoImpl -> getEorComboList");
+		return sessionTemplate.selectList("eorSqlMap.getEorComboList");
+	}
 
 	@Override
 	public List<EorDto> getEorList() {
@@ -40,33 +87,35 @@ public class EorDaoImpl implements EorDao {
 		return eorList;
 	}
 
+	@Override
+	public List<EorStatusDto> getEorStatusList(Integer eorId) {
+		logger.info("EorDaoImpl -> getEorStatusList");
+		return sessionTemplate.selectList("eorSqlMap.getEorStatusList", eorId);
+	}
+
+	@Override
+	public String getExportDirectoryForEor(int eorId) {
+		logger.info("EorDaoImpl -> getExportDirectoryForEor");
+		final String exportDirectory = sessionTemplate.selectOne("eorSqlMap.getEportDirectoryForEor", eorId);
+		return exportDirectory;
+	}
+
+	@Override
+	public SystemStatus getSystemStatus() {
+		logger.info("EorDaoImpl -> getSystemStatus");
+		final SystemStatus systemStatus = entityManager.find(SystemStatus.class, 1);
+		return systemStatus;
+	}
+
 	/**
 	 * saving or update Eor data to database .
 	 */
-	
+
 	@Override
 	public Eor saveOrUpdateEor(Eor eor) {
 		logger.info("EorDaoImpl -> saveOrUpdateEor");
 		eor = entityManager.merge(eor);
 		return eor;
-	}
-
-	/**
-	 * This is common code to get the list of values of EOR table for combo
-	 * field based upon some filter criteria
-	 * 
-	 * @author svangara
-	 */
-	@Override
-	public List<EorDto> getEorComboList(String filterParam) {
-		logger.info("EorDaoImpl -> getEorComboList");
-		return sessionTemplate.selectList("eorSqlMap.getEorComboList");
-	}
-	
-	@Override
-	public List<EorStatusDto> getEorStatusList(Integer eorId) {
-		logger.info("EorDaoImpl -> getEorStatusList");
-		return sessionTemplate.selectList("eorSqlMap.getEorStatusList", eorId);
 	}
 
 	@Override
@@ -76,13 +125,6 @@ public class EorDaoImpl implements EorDao {
 		return systemStatus;
 	}
 
-	@Override
-	public SystemStatus getSystemStatus() {
-		logger.info("EorDaoImpl -> getSystemStatus");
-		SystemStatus systemStatus = entityManager.find(SystemStatus.class, 1);
-		return systemStatus;
-	}
-	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -91,47 +133,6 @@ public class EorDaoImpl implements EorDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
-	@Override
-	public String getExportDirectoryForEor(int eorId) {
-		logger.info("EorDaoImpl -> getExportDirectoryForEor");
-		String exportDirectory = sessionTemplate.selectOne("eorSqlMap.getEportDirectoryForEor", eorId);
-		return exportDirectory;
-	}
-	@Override
-	public Eor getEorById(int eorId) {
-		logger.info("EorDaoImpl -> getExportDirectoryForEor");
-		Eor eor = entityManager.find(Eor.class, eorId);
-		return eor;
-	}
-	
-	@Override
-	public List<CheckstubFmsDto> fetchCheckstubEmpDetails(String checkNumber) {
-		logger.info("EorDaoImpl -> fetchCheckstubEmpDetails");
-		List<CheckstubFmsDto> eor = sessionTemplate.selectList("eorSqlMap.fetchCheckstubEmpDetails", checkNumber);
-		return eor;
-	}
-	
-	@Override
-	public List<CheckstubFmsDto> fetchCheckstubEmpDetailsByCheck(String checkNumber) {
-		logger.info("EorDaoImpl -> fetchCheckstubEmpDetailsByCheck");
-		List<CheckstubFmsDto> eor = sessionTemplate.selectList("eorSqlMap.fetchCheckstubEmpDetailsByCheck", checkNumber);
-		return eor;
-	}
-
-	@Override
-	public int fetchScheduleJobIntervalDetails(String interval,String scheduleJob) {
-		logger.info("EorDaoImpl -> fetchScheduleJobIntervalDetails");
-		Map<String, Object> map = new HashMap<String, Object>();
-		map.put("interval", interval);
-		map.put("scheduleJob", scheduleJob);
-		Integer flag = sessionTemplate.selectOne("eorSqlMap.fetchScheduleJobIntervalDetails", map);
-		if(flag!=null && flag==1) {
-			return flag;
-		}else {
-			return  0;
-		}
-	}
-	
 	@Override
 	public void updateW2PeriodLastWorkDate(EorDto eorDto) {
 		logger.info("EorDaoImpl -> updateW2PeriodLastWorkDate");

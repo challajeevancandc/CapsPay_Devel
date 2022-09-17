@@ -1,5 +1,5 @@
 /**
- * 
+ *
  */
 package com.capspay.upload.studioplus;
 
@@ -34,23 +34,22 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 @Service("StudioPlusAuthenticateService")
 public class StudioPlusAuthenticateService {
-	
+
 	@Autowired
 	Environment environment;
 
 	/**
-	 * 
+	 *
 	 * @return
 	 * @throws Exception
 	 */
 	public String authenticate(String clientId, String secret) throws Exception {
-		Map<String, String> headers = new HashMap<String,String>();
+		final Map<String, String> headers = new HashMap<String, String>();
 		try {
-			CredentialsProvider provider = new BasicCredentialsProvider();
-			UsernamePasswordCredentials credentials
-			= new UsernamePasswordCredentials(clientId, secret);
+			final CredentialsProvider provider = new BasicCredentialsProvider();
+			final UsernamePasswordCredentials credentials = new UsernamePasswordCredentials(clientId, secret);
 			provider.setCredentials(AuthScope.ANY, credentials);
-			List<NameValuePair> urlParameters = new ArrayList<NameValuePair>();
+			final List<NameValuePair> urlParameters = new ArrayList<NameValuePair>();
 			urlParameters.add(new BasicNameValuePair("grant_type", "client_credentials"));
 			urlParameters.add(new BasicNameValuePair("scope", "studio_api_access"));
 
@@ -58,20 +57,23 @@ public class StudioPlusAuthenticateService {
 			headers.put("Content-Type", "application/x-www-form-urlencoded");
 			headers.put("accept", "application/json");
 			headers.put("Accept", "*/*");
-			String encoding = Base64Util.encode(clientId + ":" + secret);
+			final String encoding = Base64Util.encode(clientId + ":" + secret);
 			headers.put(HttpHeaders.AUTHORIZATION, "Basic " + encoding);
-			HttpResponse httpResponse = HttpClientUtil.postAPIBasiAuth(environment.getProperty("STUDIO_PLUS_AUTH_API"), new UrlEncodedFormEntity(urlParameters), headers, provider);
-			HttpEntity responseEntity  = httpResponse.getEntity();
-			if(responseEntity != null && httpResponse.getStatusLine().getStatusCode() == 200) {
-				//String result = EntityUtils.toString(responseEntity);
-				ObjectMapper objectMapper = new ObjectMapper(); 
+			final HttpResponse httpResponse = HttpClientUtil.postAPIBasiAuth(
+					environment.getProperty("STUDIO_PLUS_AUTH_API"), new UrlEncodedFormEntity(urlParameters), headers,
+					provider);
+			final HttpEntity responseEntity = httpResponse.getEntity();
+			if (responseEntity != null && httpResponse.getStatusLine().getStatusCode() == 200) {
+				// String result = EntityUtils.toString(responseEntity);
+				final ObjectMapper objectMapper = new ObjectMapper();
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-				StudioPlusAuthenticationResponseVO vo = objectMapper.readValue(responseEntity.getContent(), StudioPlusAuthenticationResponseVO.class);
-				System.out.println(vo.getAccessToken());
+				final StudioPlusAuthenticationResponseVO vo = objectMapper.readValue(responseEntity.getContent(),
+						StudioPlusAuthenticationResponseVO.class);
+				// System.out.println(vo.getAccessToken());
 				return vo.getAccessToken();
 			}
 			return null;
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			throw e;
 		}
 	}

@@ -17,7 +17,6 @@ import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.timecard.AutomationInput;
-import com.capspay.dto.timecard.AutomationInputDto;
 import com.capspay.dto.timecard.AutomationPayrollInputDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.model.system.ScheduleErrorLog;
@@ -25,127 +24,135 @@ import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.upload.ipcp.vo.SendTcDetailsResponse;
-import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Component("reviewFilesUploadService")
 public class ReviewFilesUploadService {
-	
-	@Autowired
-	Environment environment;
-	
-	@Autowired
-	EorDao eorDao;
-	
+
+	private static final Logger logger = LoggerFactory.getLogger(ReviewFilesUploadService.class);
+
 	@Autowired
 	AutomationTimecardService automationTimecardService;
-	
+
 	@Autowired
 	BatchDao batchDao;
-	
+
 	@Autowired
 	EmailService emailService;
-	
+
 	@Autowired
-	TimecardService timecardService;
-	
+	Environment environment;
+
+	@Autowired
+	EorDao eorDao;
+
 	@Autowired
 	PayrollInputDao payrollInputDao;
-	
-	private static final Logger logger = LoggerFactory.getLogger(ReviewFilesUploadService.class);
-	
-	public void uploadFiles() {
-		String queueStatus = environment.getProperty("QUEUE_ENABLED");
-		int isFileUploadIntervalEnabled = 0;
-		String scheduleStatus = environment.getProperty("REVIEW_FILES_UPLOAD");
-		String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
-		Integer updateUser = Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim());
 
-		logger.debug("Entry into Review file upload process  scheduleStatus : " + scheduleStatus);
-		if(scheduleStatus != null && scheduleStatus.equals("true")) {
-			String scheduleJob = ScheduleErrorLog.REVIEW_FILES_UPLOAD_JOB;
-			isFileUploadIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
+	@Autowired
+	TimecardService timecardService;
+
+	void sendErrorEmail(String subject, String message) {
+		final String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
+		final String ccAddresses = EMPTY_STRING;
+		final ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		final String serverEnvironment = resource.getString("serverEnvironment");
+		String environmentName = "";
+		if (!"PROD".equals(serverEnvironment)) {
+			environmentName = " in " + serverEnvironment;
+		}
+		subject = subject + environmentName;
+		emailService.sendEmail(toAddresses, ccAddresses, subject, message);
+	}
+
+	public void uploadFiles() {
+		final String queueStatus = environment.getProperty("QUEUE_ENABLED");
+		int isFileUploadIntervalEnabled = 0;
+		final String scheduleStatus = environment.getProperty("REVIEW_FILES_UPLOAD");
+		final String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
+		final Integer updateUser = Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim());
+
+		logger.info("Entry into Review file upload process  scheduleStatus : " + scheduleStatus);
+		if (scheduleStatus != null && scheduleStatus.equals("true")) {
+			final String scheduleJob = ScheduleErrorLog.REVIEW_FILES_UPLOAD_JOB;
+			isFileUploadIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval, scheduleJob);
 			if (isFileUploadIntervalEnabled == 0) {
 				logger.debug("Review file upload Job Schedule is not enabled for the Interval : " + interval);
 			}
 		}
-		
-		if(isFileUploadIntervalEnabled==1) {
-			String subject="";
-			List<BatchFileUploadDto> uploadBatchLst = batchDao.getFileUploadBatchDetails();
-			StringBuilder msg = new StringBuilder();
-			AutomationPayrollInputDto jsonObj=null;
-			SendTcDetailsResponse response=null;
-			AuthResponse auth=null;
-			Integer counter=0;
-			String obj="";
-			//dummy json- "{\"capspayTimecards\":[{\"capspayTimecardHeader\":{\"timecardHeaderId\":0,\"tcDocumentPageNumbers\":\"string\",\"payrollCompany\":\"string\",\"employee\":{\"code\":\"string\",\"name\":\"string\",\"taxId\":0,\"loanOut\":\"string\",\"gender\":1,\"email\":\"string\"},\"weekStartDate\":\"2022-08-05\",\"productionCompany\":\"string\",\"project\":\"string\",\"union\":\"string\",\"occupation\":{\"code\":\"string\",\"name\":\"string\"},\"schedule\":\"string\",\"payRate\":0,\"contractType\":\"string\",\"contract\":{\"code\":\"string\",\"name\":\"string\"},\"dealMemo\":{\"rate\":0,\"guaranteedHours\":0,\"guaranteedDays\":0,\"guaranteedGross\":0,\"frequency\":\"string\"},\"comment\":[\"string\"],\"expectedTotal\":0,\"account\":\"string\",\"fringeAcount\":\"string\",\"location\":\"string\",\"onProd\":\"string\",\"offProd\":\"string\",\"workzone\":{\"studio\":\"string\",\"driveTo\":\"string\",\"busTo\":\"string\",\"distant\":\"string\"},\"reimbursement\":{\"timecardExpensePerNonTaxId\":0,\"acctPerdiemNonTax\":\"string\",\"payRatePerdiemNonTax\":0,\"timecardExpensePerTaxId\":0,\"acctPerdiemTax\":\"string\",\"payRatePerdiemTax\":0,\"timecardExpenseMileageNonTaxId\":0,\"acctMileageNonTax\":\"string\",\"payRateMileageNonTax\":0,\"timecardExpenseMileageTaxId\":0,\"acctMileageTax\":\"string\",\"payRateMileageTax\":0,\"timecardExpenseKitRentalId\":0,\"acctKitRental\":\"string\",\"payRateKitRental\":0,\"timecardExpenseHazardId\":0,\"acctHazard\":\"string\",\"payRateHazard\":0,\"timecardExpenseCarAllowanceId\":0,\"acctCarAllowance\":\"string\",\"payRateCarAllowance\":0,\"timecardExpenseMultiCamId\":0,\"acctMultiCam\":\"string\",\"payRateMultiCam\":0,\"timecardExpensePerdiemAdvId\":0,\"acctPerdiemAdv\":\"string\",\"payRatePerdiemAdv\":0,\"timecardExpenseMileageAdvId\":0,\"acctMileageAdv\":\"string\",\"payRateMileageAdv\":0,\"timecardExpenseMealAllowanceId\":0,\"acctMealAllowance\":\"string\",\"payRateMealAllowance\":0,\"timecardExpenseSalAdvId\":0,\"acctSalAdv\":\"string\",\"payRateSalAdv\":0,\"timecardExpenseLodNonTaxId\":0,\"acctLodgingNonTax\":\"string\",\"payRateLodgingNonTax\":0,\"timecardExpenseLodTaxId\":0,\"acctLodgingTax\":\"string\",\"payRateLodgingTax\":0,\"timecardExpenseOtherId\":0,\"acctOther\":\"string\",\"payRateOther\":0,\"covidStipend\":{\"year\":\"string\",\"covidStipend\":0,\"covidTestDate\":\"string\",\"aicp\":\"string\",\"timecardExpenseCovidStipendId\":0}},\"vacationDetails\":{\"paidVacation\":0,\"paidHoliday\":0,\"otherFringesDetails\":0,\"productionFee\":0,\"accruedFringes\":0}},\"capspayTimecardDetails\":[{\"timecardDayId\":0,\"timecardGrossId\":0,\"earnedDate\":\"string\",\"weekDay\":\"string\",\"occupation\":{\"code\":\"string\",\"name\":\"string\"},\"travel\":\"string\",\"locationType\":\"string\",\"dayType\":\"string\",\"callTime\":0,\"meal1Out\":0,\"meal1In\":0,\"meal2Out\":0,\"meal2In\":0,\"wrapTime\":0,\"rate\":0,\"accountCode\":\"string\",\"location\":\"string\",\"set\":\"string\",\"workState\":\"string\",\"workCity\":\"string\",\"ndb\":\"string\",\"grossByPayType\":{\"st\":0,\"1_5G\":0,\"1_5X\":0,\"2X\":0,\"2_5X\":0,\"3X\":0,\"4X\":0,\"5X\":0,\"6X\":0,\"mPs\":0,\"turnAround\":\"string\",\"travel\":\"string\",\"other\":\"string\"},\"summerizedTotal\":{\"account\":\"string\",\"rate\":0,\"type\":\"string\",\"hours\":0,\"total\":0}}],\"isReworkRequired\":true,\"batchId\":0,\"projectId\":0,\"clientId\":0}],\"capspayTrackingId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"fileKeys\":[\"3fa85f64-5717-4562-b3fc-2c963f66afa6\"]}";
-			ObjectMapper objectMapper = CommonUtil.mapper;
+
+		if (isFileUploadIntervalEnabled == 1) {
+			logger.info("Read file records for review file upload job - interval : " + interval);
+			String subject = "";
+			final List<BatchFileUploadDto> uploadBatchLst = batchDao.getFileUploadBatchDetails();
+			final StringBuilder msg = new StringBuilder();
+			AutomationPayrollInputDto jsonObj = null;
+			SendTcDetailsResponse response = null;
+			AuthResponse auth = null;
+			Integer counter = 0;
+			String obj = "";
+			// dummy json-
+			// "{\"capspayTimecards\":[{\"capspayTimecardHeader\":{\"timecardHeaderId\":0,\"tcDocumentPageNumbers\":\"string\",\"payrollCompany\":\"string\",\"employee\":{\"code\":\"string\",\"name\":\"string\",\"taxId\":0,\"loanOut\":\"string\",\"gender\":1,\"email\":\"string\"},\"weekStartDate\":\"2022-08-05\",\"productionCompany\":\"string\",\"project\":\"string\",\"union\":\"string\",\"occupation\":{\"code\":\"string\",\"name\":\"string\"},\"schedule\":\"string\",\"payRate\":0,\"contractType\":\"string\",\"contract\":{\"code\":\"string\",\"name\":\"string\"},\"dealMemo\":{\"rate\":0,\"guaranteedHours\":0,\"guaranteedDays\":0,\"guaranteedGross\":0,\"frequency\":\"string\"},\"comment\":[\"string\"],\"expectedTotal\":0,\"account\":\"string\",\"fringeAcount\":\"string\",\"location\":\"string\",\"onProd\":\"string\",\"offProd\":\"string\",\"workzone\":{\"studio\":\"string\",\"driveTo\":\"string\",\"busTo\":\"string\",\"distant\":\"string\"},\"reimbursement\":{\"timecardExpensePerNonTaxId\":0,\"acctPerdiemNonTax\":\"string\",\"payRatePerdiemNonTax\":0,\"timecardExpensePerTaxId\":0,\"acctPerdiemTax\":\"string\",\"payRatePerdiemTax\":0,\"timecardExpenseMileageNonTaxId\":0,\"acctMileageNonTax\":\"string\",\"payRateMileageNonTax\":0,\"timecardExpenseMileageTaxId\":0,\"acctMileageTax\":\"string\",\"payRateMileageTax\":0,\"timecardExpenseKitRentalId\":0,\"acctKitRental\":\"string\",\"payRateKitRental\":0,\"timecardExpenseHazardId\":0,\"acctHazard\":\"string\",\"payRateHazard\":0,\"timecardExpenseCarAllowanceId\":0,\"acctCarAllowance\":\"string\",\"payRateCarAllowance\":0,\"timecardExpenseMultiCamId\":0,\"acctMultiCam\":\"string\",\"payRateMultiCam\":0,\"timecardExpensePerdiemAdvId\":0,\"acctPerdiemAdv\":\"string\",\"payRatePerdiemAdv\":0,\"timecardExpenseMileageAdvId\":0,\"acctMileageAdv\":\"string\",\"payRateMileageAdv\":0,\"timecardExpenseMealAllowanceId\":0,\"acctMealAllowance\":\"string\",\"payRateMealAllowance\":0,\"timecardExpenseSalAdvId\":0,\"acctSalAdv\":\"string\",\"payRateSalAdv\":0,\"timecardExpenseLodNonTaxId\":0,\"acctLodgingNonTax\":\"string\",\"payRateLodgingNonTax\":0,\"timecardExpenseLodTaxId\":0,\"acctLodgingTax\":\"string\",\"payRateLodgingTax\":0,\"timecardExpenseOtherId\":0,\"acctOther\":\"string\",\"payRateOther\":0,\"covidStipend\":{\"year\":\"string\",\"covidStipend\":0,\"covidTestDate\":\"string\",\"aicp\":\"string\",\"timecardExpenseCovidStipendId\":0}},\"vacationDetails\":{\"paidVacation\":0,\"paidHoliday\":0,\"otherFringesDetails\":0,\"productionFee\":0,\"accruedFringes\":0}},\"capspayTimecardDetails\":[{\"timecardDayId\":0,\"timecardGrossId\":0,\"earnedDate\":\"string\",\"weekDay\":\"string\",\"occupation\":{\"code\":\"string\",\"name\":\"string\"},\"travel\":\"string\",\"locationType\":\"string\",\"dayType\":\"string\",\"callTime\":0,\"meal1Out\":0,\"meal1In\":0,\"meal2Out\":0,\"meal2In\":0,\"wrapTime\":0,\"rate\":0,\"accountCode\":\"string\",\"location\":\"string\",\"set\":\"string\",\"workState\":\"string\",\"workCity\":\"string\",\"ndb\":\"string\",\"grossByPayType\":{\"st\":0,\"1_5G\":0,\"1_5X\":0,\"2X\":0,\"2_5X\":0,\"3X\":0,\"4X\":0,\"5X\":0,\"6X\":0,\"mPs\":0,\"turnAround\":\"string\",\"travel\":\"string\",\"other\":\"string\"},\"summerizedTotal\":{\"account\":\"string\",\"rate\":0,\"type\":\"string\",\"hours\":0,\"total\":0}}],\"isReworkRequired\":true,\"batchId\":0,\"projectId\":0,\"clientId\":0}],\"capspayTrackingId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"fileKeys\":[\"3fa85f64-5717-4562-b3fc-2c963f66afa6\"]}";
+			final ObjectMapper objectMapper = CommonUtil.mapper;
 			Long payrollInputId;
-			
-			
-			for (BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
+
+			for (final BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
 				try {
 					automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
-					batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.UploadedToStudioPlus.getStatus(), 
-							batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), updateUser);
-					
-					obj=payrollInputDao.getJsonforBatchTimecarsds(batchFileUploadDto.getBatchId());
-					//objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-					jsonObj	=objectMapper.readValue(obj, AutomationPayrollInputDto.class);
-					
-					auth = counter%10==0 ? timecardService.authenticate() : auth;
-					response=automationTimecardService.sendBatchTimecardsToIpcp(auth, obj);
-					
-					if(response!=null & response.getResult().length()>0 && response.getIsSuccess()) {
-						AutomationInput input = new AutomationInput();
+					batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(),
+							FileStatusEnum.UploadedToStudioPlus.getStatus(), batchFileUploadDto.getBatchId(),
+							FileStatusEnum.Batch.getStatus(), updateUser);
+
+					obj = payrollInputDao.getJsonforBatchTimecarsds(batchFileUploadDto.getBatchId());
+					// objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+					jsonObj = objectMapper.readValue(obj, AutomationPayrollInputDto.class);
+
+					logger.info(batchFileUploadDto.getBatchId() + " - Json created & Submitting it to Ipcp");
+					auth = counter % 10 == 0 ? timecardService.authenticate() : auth;
+					response = automationTimecardService.sendBatchTimecardsToIpcp(auth, obj);
+
+					if (response != null & response.getResult().length() > 0 && response.getIsSuccess()) {
+						final AutomationInput input = new AutomationInput();
 						input.setPackageTrackingId(response.getResult());
 						input.setPayrollInputStr(CommonUtil.convertObjectToStr(jsonObj));
 						input.setSource(2);
 						input.setIpcpUser(updateUser);
-						payrollInputId=automationTimecardService.saveAutomationPayload(input, 0);
-						batchDao.updateReviewBatchDetails(batchFileUploadDto.getBatchId(),payrollInputId, BatchStatus.SubmittedING.getStatus(), updateUser);
-						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Submitted_to_IPCP.getStatus(), 
-								batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), updateUser);
-						
-					}else {
-						batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.getStatus(), updateUser);
-						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Errored.getStatus(), 
-								batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), updateUser);
+						payrollInputId = automationTimecardService.saveAutomationPayload(input, 0);
+						batchDao.updateReviewBatchDetails(batchFileUploadDto.getBatchId(), payrollInputId,
+								BatchStatus.SubmittedING.getStatus(), updateUser);
+						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(),
+								FileStatusEnum.Submitted_to_IPCP.getStatus(), batchFileUploadDto.getBatchId(),
+								FileStatusEnum.Batch.getStatus(), updateUser);
+
+					} else {
+						batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.getStatus(),
+								updateUser);
+						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(),
+								FileStatusEnum.Errored.getStatus(), batchFileUploadDto.getBatchId(),
+								FileStatusEnum.Batch.getStatus(), updateUser);
 					}
-					counter+=1;
-				}catch (Exception e) {
-					batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Errored.getStatus(), 
+					counter += 1;
+				} catch (final Exception e) {
+					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
+							+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Errored.getStatus(),
 							batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), updateUser);
-					batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.getStatus(), updateUser);
-					subject = "File upload failed for batch - "+batchFileUploadDto.getBatchId();
-		        	msg.append("Hi,\n\nReview files upload to Studio+ failed for below mentioned reasons.").append("\n" );
-		        	msg.append(e.getMessage());
-		        	msg.append("\n\nThanks\nCapsPay Team");
-		        	sendErrorEmail(subject, msg.toString());
-		        	msg.setLength(0);
-				}	
-			}			
-		}		
-	}
-	
-	
-	void sendErrorEmail(String subject, String message) {
-		String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
-		String ccAddresses = EMPTY_STRING;
-		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-		String serverEnvironment = resource.getString("serverEnvironment");
-		String environmentName = "";
-		if (!"PROD".equals(serverEnvironment)) {
-			environmentName = " in "+serverEnvironment;
+					batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.getStatus(),
+							updateUser);
+					subject = "File upload failed for batch - " + batchFileUploadDto.getBatchId();
+					msg.append("Hi,\n\nReview files upload to Studio+ failed for below mentioned reasons.")
+							.append("\n");
+					msg.append(e.getMessage());
+					msg.append("\n\nThanks\nCapsPay Team");
+					sendErrorEmail(subject, msg.toString());
+					msg.setLength(0);
+				}
+			}
 		}
-		subject = subject+environmentName;
-		emailService.sendEmail(toAddresses, ccAddresses, subject, message);	
 	}
 
 }
