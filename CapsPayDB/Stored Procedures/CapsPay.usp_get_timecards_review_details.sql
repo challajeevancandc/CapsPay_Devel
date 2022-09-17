@@ -26,30 +26,24 @@ BEGIN
     DECLARE @timecards NVARCHAR(MAX) = N'';
     DECLARE @fileRefenceIds NVARCHAR(MAX) = N'';
 
-    SET @fileRefenceIds = CONCAT(   '"fileKeys": [',
-                          (
-                              SELECT DISTINCT
-                                     STUFF(
-                                     (
-                                         SELECT DISTINCT
-                                                ',' + CONCAT('"', File_Reference_Id, '"')
-                                         FROM CapsPay.File_Input f2
-                                         WHERE f2.Batch_Id = f1.Batch_Id
-											   AND f2.Is_Deleted=0 AND f2.Is_Reviewed=0
-                                               AND f2.File_Reference_Id IS NOT NULL
-                                         FOR XML PATH('')
-                                     ),
-                                     1,
-                                     1,
-                                     ''
-                                          ) AS fileRefernceId
-                              FROM CapsPay.File_Input f1
-                              WHERE Batch_Id = @P_Batch_Id
-                                    AND f1.File_Reference_Id IS NOT NULL
-									AND f1.Is_Deleted=0 AND f1.Is_Reviewed=0
-                          ),
-                                    ']'
-                                );
+	SET @fileRefenceIds = CONCAT(   '"fileKeys": [',
+							  (
+								  SELECT    DISTINCT
+											STUFF(
+												(
+													SELECT  DISTINCT
+															',' + CONCAT('"', File_Reference_Id, '"')
+													FROM
+															CapsPay.File_Input f2
+													WHERE
+															f2.Batch_Id = @P_Batch_Id
+															AND f2.Is_Deleted=0 AND f2.Is_Reviewed=0
+															AND f2.File_Reference_Id IS NOT NULL
+													FOR XML PATH('')
+												), 1, 1, ''
+												 ) AS fileRefernceId
+							  ),    ']'
+								);
 
     DROP TABLE IF EXISTS #timecards;
     CREATE TABLE #timecards
@@ -179,7 +173,7 @@ BEGIN
                    AND E.Is_Deleted = 0
             JOIN CapsPay.As_Expense_Definition expdef
                 ON expdef.Expense_Definition_Id = E.Expense_Definition_Id
-                   AND expdef.Expense_Code IN ('CARR')
+                   AND expdef.Expense_Code = 'CAR'
         WHERE expdef.Is_Active = 1
               AND tch.Is_Deleted = 0
               AND tch.Batch_Id = @P_Batch_Id
@@ -413,13 +407,13 @@ BEGIN
                    0
            END AS TimecardExpenseCarAllowanceId,
            CASE
-               WHEN expenses.Expense_Code IN ('CARR') THEN
+               WHEN expenses.Expense_Code = 'CAR' THEN
                    ISNULL(expenses.Tk1_Val, 0)
                ELSE
                    0
            END AS AcctCarAllowance,
            CASE
-               WHEN expenses.Expense_Code IN ('CARR') THEN
+               WHEN expenses.Expense_Code = 'CAR' THEN
                    SUM(ISNULL(expenses.Expense_Amount, 0))
                ELSE
                    0

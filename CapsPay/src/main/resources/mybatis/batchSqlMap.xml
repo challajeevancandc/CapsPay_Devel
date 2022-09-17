@@ -167,7 +167,8 @@
     
 	<update id="updateFileRefId" parameterType="java.util.Map">
 		UPDATE CapsPay.File_Input SET
-		File_Reference_Id=#{fileRefId}, Is_File_Upload_In_Progress=0
+		File_Reference_Id=#{fileRefId}, Is_File_Upload_In_Progress=0,
+		Updated_On=getdate(),Updated_By=37600
 		WHERE Batch_Id=#{batchId} AND Upload_File_Name=#{fileName}
 		AND Is_Deleted=0
 	</update>

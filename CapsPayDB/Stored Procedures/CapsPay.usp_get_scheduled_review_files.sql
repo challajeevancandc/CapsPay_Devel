@@ -62,11 +62,12 @@ BEGIN
 
         BEGIN TRAN inprogress;
         UPDATE fi
-        SET Is_File_Upload_In_Progress = 1
+        SET fi.Is_File_Upload_In_Progress = 1,
+		fi.Updated_On=GETDATE(),
+		fi.Updated_By=37600
         FROM CapsPay.File_Input fi
             JOIN #tmpfilerecords tfi
                 ON fi.File_Input_Id = tfi.fileInputId;
-
 
         COMMIT TRAN inprogress;
         SELECT *
