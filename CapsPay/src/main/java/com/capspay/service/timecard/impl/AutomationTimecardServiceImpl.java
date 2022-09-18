@@ -621,8 +621,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			JSONObject jsonObj = new JSONObject(jsonObjStr);
 			logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - converting into json object is successful");
             httpPost.setEntity(new StringEntity(jsonObj.toString()));
+			System.out.println(jsonObj.toString());
             CloseableHttpResponse response = client.execute(httpPost);
-			logger.debug("status - "+response.getStatusLine().getStatusCode()); 
+			logger.info("status - "+response.getStatusLine().getStatusCode()); 
 			if(response.getStatusLine().getStatusCode() == 200) {
 				if(response.getEntity()!=null) {
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -634,7 +635,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				throw new Exception(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
 			}
 		} catch (Exception e) {
-			logger.debug("Error occurred in API : sendBatchTimecardsToIpcp\n" + e.getMessage());
+			logger.info("Error occurred in API : sendBatchTimecardsToIpcp\n" + e.getMessage());
+					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
+							+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw e;
 		}
 		
