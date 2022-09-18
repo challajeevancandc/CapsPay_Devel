@@ -615,6 +615,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			JSONObject jsonObj = new JSONObject(jsonObjStr);
 			logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - converting into json object is successful");
             httpPost.setEntity(new StringEntity(jsonObj.toString()));
+			System.out.println(jsonObj.toString());
             CloseableHttpResponse response = client.execute(httpPost);
 			logger.debug("status - "+response.getStatusLine().getStatusCode()); 
 			if(response.getStatusLine().getStatusCode() == 200) {
