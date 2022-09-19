@@ -603,6 +603,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				width : '10%',
 				margin : '0 0 0 50',
 				name : 'isTaxIncentiveProject'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Onboard to IPCP',
+				labelWidth : 100,
+				margin : '0 0 0 50',
+				inputValue : 1,
+				uncheckedValue : 0,
+				maxWidth : 120,
+				name : 'isWhiteListedInIPCP',
+				reference : 'isOnboardedToIPCP'
 			}]
 		}, {
 			xtype : 'container',
@@ -659,7 +669,27 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				uncheckedValue : 0,
 				maxWidth : 250,
 				name : 'isOnboardedToStudioPlus',
-				reference : 'isOnboardedToStudioPlus'
+				reference : 'isOnboardedToStudioPlus',
+				listeners : {
+					change : 'onboardToStudioPlusChange'
+				}
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'Assessment Type',
+				labelWidth : 100,
+				maxWidth : 250,
+				margin : '0 0 0 20',
+				emptyText : 'Select Type...',
+				reference : 'isAssessmentType',
+				valueField : 'assessmentTypeId',
+				displayField : 'assessmentTypeDesc',
+				queryMode : 'local',
+				forceSelection : true,
+				bind : {
+					store : '{assessmentTypeList}'
+				},
+				name : 'ipcpAssessmentType'
 			}]
 		}, {
 			xtype : 'fieldcontainer',
