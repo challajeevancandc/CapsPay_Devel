@@ -1158,7 +1158,7 @@ AS
                                                     SELECT  TOP 1
                                                             pdn.timecardExpenseId
                                                     FROM
-                                                            #mil pdn
+                                                            #kit pdn
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0
@@ -1168,7 +1168,7 @@ AS
                                                     SELECT  TOP 1
                                                             pdn.acct
                                                     FROM
-                                                            #mil pdn
+                                                            #kit pdn
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), ''
@@ -1178,7 +1178,7 @@ AS
                                                     SELECT  TOP 1
                                                             pdn.payRate
                                                     FROM
-                                                            #mil pdn
+                                                            #kit pdn
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
