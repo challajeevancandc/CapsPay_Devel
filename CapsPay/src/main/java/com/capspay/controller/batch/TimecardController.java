@@ -67,242 +67,113 @@ public class TimecardController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(TimecardController.class);
 
 	@Autowired
-	TimecardService timecardService;
+	AutomationTimecardService automationTimecardService;
+
+	@Autowired
+	BatchService batchService;
+
+	@Autowired
+	CrewTimecardService crewTimecardService;
+
+	@Autowired
+	Environment environment;
+
+	@Autowired
+	EorEmployeeService eorEmployeeService;
+
+	@Autowired
+	FringeService fringeService;
+
+	@Autowired
+	HourTimecardService hourTimecardService;
+
+	@Autowired
+	HtgDeductionService htgDeductionService;
+
+	@Autowired
+	HtgService htgService;
+
+	@Autowired
+	OneDaySagTimecardService oneDaySagTimecardService;
 
 	@Autowired
 	SubmitReportService submitReportService;
-	
-	@Autowired
-	EorEmployeeService eorEmployeeService;
-	
-	@Autowired
-	CrewTimecardService crewTimecardService;
-	
-	@Autowired
-	HtgDeductionService htgDeductionService;
-	
-	@Autowired
-	HourTimecardService  hourTimecardService;
-	
-	@Autowired
-	FringeService fringeService;
-	
+
 	@Autowired
 	private TimecardIoService timecardIoService;
-	
+
 	@Autowired
-	OneDaySagTimecardService oneDaySagTimecardService;
-	
-	@Autowired
-	HtgService htgService;
-	
-	@Autowired
-	AutomationTimecardService automationTimecardService;
-	
-	@Autowired
-	Environment environment;
-	
-	@Autowired
-	BatchService batchService;
-	
-	@Autowired
-	AutomationTimecardService automationTimecardService;
-	
-	@RequestMapping(value = "/timecardController/getTimecardsList", method = RequestMethod.GET,headers = "Accept=application/json")
-	public @ResponseBody
-	ResponseList<List<TimecardDto>> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
-		logger.info("TimecardController -> getTimecardsList");
-		Integer totalRecords = 0;
-		try {
-			filter = escapeHtml(filter);
-			filter = unescapeHtml(filter);
-			lastName = escapeHtml(lastName);
-			lastName = unescapeHtml(lastName);
-			sortColumn = escapeHtml(sortColumn);
-			sortColumn = unescapeHtml(sortColumn);
-			sortOrder = escapeHtml(sortOrder);
-			sortOrder = unescapeHtml(sortOrder); 
-			List<TimecardDto> timecardsList = new ArrayList<TimecardDto>();
-			TimecardDto timecardDto = new TimecardDto();
-			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filter);
-			timecardDto = timecardsList.get(timecardsList.size() - 1);
-			timecardsList.remove(timecardsList.size() - 1);
-			totalRecords = timecardDto.getOffsetRecordCount();
-			ResponseList<List<TimecardDto>> responseTimecardList = new ResponseList<List<TimecardDto>>(timecardsList, totalRecords, true);
-			return responseTimecardList;
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseList<List<TimecardDto>>(null, 0, false);
-		}
+	TimecardService timecardService;
+
+	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET)
+	@ResponseBody
+	public List<ApproveBatchDto> approveBatch(Long batchId, String action, Integer userId) throws Exception {
+		logger.info("TimecardController -> approveBatch");
+		return timecardService.approveBatch(batchId, userId);
 	}
-	
-	@RequestMapping(value = "/timecardController/getUnmatchedTimecardsList", method = RequestMethod.GET)
-	public @ResponseBody
-	ResponseList<List<TimecardDto>> getUnmatchedTimecardsList(Long batchId, String lastName, Integer eorEmployeeId, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) throws Exception {
-		logger.info("TimecardController -> getUnmatchedTimecardsList");
-		Integer totalRecords = 0;
-		String filter = null;
-		try {
-			lastName = escapeHtml(lastName);
-			sortColumn = escapeHtml(sortColumn);
-			sortOrder = escapeHtml(sortOrder);
-			List<TimecardDto> timecardsList = new ArrayList<TimecardDto>();			
-			TimecardDto timecardDto = new TimecardDto();
-			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filter);
-			timecardDto = timecardsList.get(timecardsList.size() - 1);
-			for (TimecardDto timecard : timecardsList) {				
-				if (timecard.getEorEmployeeId() == 0 || (eorEmployeeId != null && eorEmployeeId.equals(timecard.getEorEmployeeId()))) continue;				
-				timecardsList.remove(timecard);				
-			}
-			timecardsList.remove(timecardsList.size() - 1);
-			totalRecords = timecardDto.getOffsetRecordCount();
-			ResponseList<List<TimecardDto>> responseTimecardList = new ResponseList<List<TimecardDto>>(timecardsList, totalRecords, true);
-			return responseTimecardList;
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseList<List<TimecardDto>>(null, 0, false);
+
+	@RequestMapping(produces = "application/pdf", value = "/timecardController/auditReport", method = RequestMethod.GET)
+	@ResponseBody
+	public FileSystemResource auditReport(int batchId, int isOnlyFlagged, int userId, HttpServletResponse response)
+			throws Exception {
+		logger.info("TimecardController -> auditReport");
+		final Map<String, String> result = timecardService.auditReport(batchId, isOnlyFlagged);
+		if (!result.containsKey("ERROR") && result.containsKey("reportName")) {
+			final File report = submitReportService.displayReport(result.get("reportName"), userId, response);
+			return new FileSystemResource(report);
 		}
+		throw new Exception("Error generating Audit Report : " + result.get("ERROR"));
 	}
-	
-	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET)
-	public @ResponseBody
-	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId) throws Exception {
-		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
-		try {
-			firstName = escapeHtml(firstName);
-			lastName = escapeHtml(lastName);
-			sscn = escapeHtml(sscn);
-			firstName = unescapeHtml(firstName);
-			lastName = unescapeHtml(lastName);
-			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId);
-		} catch (Exception e){
-			e.printStackTrace();
-			logger.error(e.getLocalizedMessage());
-			throw e;
+
+	@RequestMapping(value = "/timecardController/automationIngestionReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, String> automationIngestionReport(String batchId, String reportCode) throws Exception {
+		logger.info("SubmitReportController -> automationIngestionReport");
+		batchId = escapeHtml(batchId);
+		if (batchId != null) {
+			batchId = sanitizePathTraversal(batchId);
 		}
-	}
-	
-	@RequestMapping(value = "/timecardController/matchEorEmployee", method = RequestMethod.GET)
-	public @ResponseBody
-	String matchEorEmployee(int eorId, Long batchId, Long timecardHeaderId, Integer projectEmployeeId, Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser) throws Exception {
-		logger.info("TimecardController -> matchEorEmployee");
-		try {
-			return timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projectEmployeeId, clientEmployeeId, newEorEmployeeId, updateUser);
-		} catch (Exception e){
-			e.printStackTrace();
-			logger.error(e.getLocalizedMessage());
-			throw new Exception("Error in match eor employee");
+		Integer reportId = 0;
+		final Map<String, String> parameters = new LinkedHashMap<String, String>();
+		if (ApplicationConstants.TJTR.equalsIgnoreCase(reportCode)) {
+			reportId = submitReportService.getReportId(reportCode);
+			parameters.put("reportName", "Auto Timecard Review Report");
+		} else if (ApplicationConstants.AIR.equalsIgnoreCase(reportCode)) {
+			reportId = submitReportService.getReportId(reportCode);
+			parameters.put("reportName", "Automation Ingestion Report");
 		}
+		parameters.put("batchId", batchId);
+		parameters.put("reportId", reportId.toString());
+		parameters.put("Rpt_Fmt", "PDF");
+		parameters.put("isCrystal", "0");
+		parameters.put("pdfOnly", "0");
+		parameters.put("userViewable", "1");
+		return this.submitReportService.buildReport(parameters);
 	}
-	
-	@RequestMapping(value = "/timecardController/getTimecardHeaderDetails", method = RequestMethod.GET)
-	public @ResponseBody
-	TimecardDto getTimecardHeaderDetails(Long batchId, Integer isClientUser) throws Exception {
-		logger.info("TimecardController -> getTimecardHeaderDetails");
-		try {
-			return timecardService.getTimecardHeaderDetails(batchId, isClientUser);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-	
-	@RequestMapping(value = "/timecardController/deleteTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	TimecardDto deleteTimecards(Integer updateUser, String timecardHeaderIds, Integer isOverriden) throws Exception {
-		logger.info("TimecardController -> deleteTimecards");
-		try {
-			timecardHeaderIds = escapeHtml(timecardHeaderIds);
-			return timecardService.deleteTimecards(updateUser, timecardHeaderIds, isOverriden);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-	
-	@RequestMapping(value = "/timecardController/saveOrUpdateProjectEmployeeDetails", method = RequestMethod.POST, headers = "Accept=application/json")
-	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser) throws Exception {
-		logger.info("TimecardController -> saveOrUpdateProjectEmployeeDetails");
-		try {
-			timecardService.saveOrUpdateProjectEmployeeDetails(batchId, projectEmployeeId, occupationId, timecardHeaderId, checkMemo, updateUser);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-	
-	@RequestMapping(value = "/timecardController/updateBatch", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	TimecardDto updateBatch(Long batchId, Integer updateUser, String batchStatus, Integer isFlagged, Integer isErrored, Integer isContainTimecards, Integer isZeroGross, String action, String text) throws Exception {
-		logger.info("TimecardController -> updateBatch");
-		try {
-			batchStatus = escapeHtml(batchStatus);
-			action = escapeHtml(action);
-			text = escapeHtml(text);
-			List<Long> batchIdList =  new ArrayList<Long>();
-			batchIdList.add(batchId);
-			return timecardService.updateBatch(batchIdList.get(0), updateUser, batchStatus, isFlagged, isErrored, isContainTimecards, isZeroGross, action, text);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-	
-	@RequestMapping(value = "/timecardController/getOccupationCodeList", method = RequestMethod.GET)
-	public @ResponseBody
-	List<OccupationcodeComboDto> getOccupationCodeList(@RequestParam Integer projectEmployeeId) throws Exception {
-		logger.info("TimecardController -> getOccupationCodeList");
-		try {
-			return this.timecardService.getOccupationCodeList(projectEmployeeId);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-	
-	@RequestMapping(value = "/timecardController/generateTcReport", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	Map<String, String> generateTcReport(String params) throws Exception {
-		logger.info("TimecardController -> generateTcReport");
-		try {
-			params = escapeHtml(params);
-			params = unescapeHtml(params);
-			Map<String, String> parameter = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>(){});
-			Map<String, String> results = timecardService.generateTcReport(parameter);
-			if(results.containsKey("ERROR") && results.get("ERROR") != null) {
-				throw new Exception();
-			}
-			if (results.get("ERROR") != null && results.get("ERROR").length() < 1) {
-				results.put("fileName", (String) parameter.get("reportName"));
-			}
-			return results;
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
+
 	@RequestMapping(value = "/timecardController/batchEntryAuditReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, String> batchEntryAuditReport(String batchId, String updateUser, Integer eorId, Integer projectId) throws Exception {
+	public Map<String, String> batchEntryAuditReport(String batchId, String updateUser, Integer eorId,
+			Integer projectId) throws Exception {
 		logger.info("timecardController -> batchEntryAuditReport");
 		batchId = escapeHtml(batchId);
 		updateUser = escapeHtml(updateUser);
-		if(batchId != null) {
+		if (batchId != null) {
 			batchId = sanitizePathTraversal(batchId);
 		}
-		if(updateUser != null) {
+		if (updateUser != null) {
 			updateUser = sanitizePathTraversal(updateUser);
 		}
-		if(eorId != null) {
-			String streorid = sanitizePathTraversal(eorId.toString());
-			eorId =  Integer.parseInt(streorid);
+		if (eorId != null) {
+			final String streorid = sanitizePathTraversal(eorId.toString());
+			eorId = Integer.parseInt(streorid);
 		}
-		if(projectId != null) {
-			String strprojectid = sanitizePathTraversal(projectId.toString());
-			projectId =  Integer.parseInt(strprojectid);
+		if (projectId != null) {
+			final String strprojectid = sanitizePathTraversal(projectId.toString());
+			projectId = Integer.parseInt(strprojectid);
 		}
-		String reportName = submitReportService.getBatchEntryAuditReportName(projectId);
-		Map<String, Object> parameters = new HashMap<String, Object>();
+		final String reportName = submitReportService.getBatchEntryAuditReportName(projectId);
+		final Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("pBatch_from", batchId);
 		parameters.put("pBatch_to", batchId);
 		parameters.put("pUserId", Long.valueOf(updateUser).longValue());
@@ -312,170 +183,91 @@ public class TimecardController extends ErrorHandlingController {
 		parameters.put("pReportId", 1);
 		parameters.put("reportName", reportName);
 		logger.info(" Parameters : " + parameters);
-		Map<String, String> results = timecardService.generateBatchEntryAuditReport(parameters);
+		final Map<String, String> results = timecardService.generateBatchEntryAuditReport(parameters);
 		logger.info(" Results : " + results);
 		if (results.get("ERROR") != null && results.get("ERROR").length() < 1) {
 			results.put("fileName", (String) parameters.get("reportName"));
 		}
 		return results;
 	}
-	
-	
-	@RequestMapping(value = "/timecardController/generateAllocationTcReport", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	Map<String, String> generateAllocationTcReport(String params) throws Exception {
-		logger.info("TimecardController -> generateAllocationTcReport");
-		try {
-			params = escapeHtml(params);
-			params = unescapeHtml(params);
-			Map<String, String> parameter = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>(){});
-			Map<String, String> results = timecardService.generateTcReport(parameter);
-			
-			if(results.containsKey("ERROR") && results.get("ERROR") != null) {
-				throw new Exception();
-			}
-			
-			if (results.get("ERROR") != null && results.get("ERROR").length() < 1) {
-				results.put("fileName", parameter.get("reportName"));
-			}
-			return results;
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-	
-	@RequestMapping(produces = "application/pdf", value = "/timecardController/displayReport", method = RequestMethod.GET)
-	@ResponseBody
-	public FileSystemResource displayReport(String reportName, Integer userId, HttpServletResponse response) throws Exception {
-		logger.info("TimecardController -> displayReport");
-		reportName = escapeHtml(reportName);
-		reportName = unescapeHtml(reportName);
-		File report = submitReportService.displayReport(reportName, userId, response);
-		return new FileSystemResource(report);
-	}
-	
-	@RequestMapping(produces = "application/pdf", value = "/timecardController/auditReport", method = RequestMethod.GET)
-	@ResponseBody
-	public FileSystemResource auditReport(int batchId, int isOnlyFlagged, int userId, HttpServletResponse response) throws Exception {
-		logger.info("TimecardController -> auditReport");
-		Map<String, String> result = timecardService.auditReport(batchId, isOnlyFlagged);
-		if(!result.containsKey("ERROR") && result.containsKey("reportName")) {
-			File report = submitReportService.displayReport(result.get("reportName"), userId, response);
-			return new FileSystemResource(report);
-		} else {
-			throw new Exception("Error generating Audit Report : " + result.get("ERROR"));
-		}
-	}
-	
-	@RequestMapping(produces = "application/xls", value = "/timecardController/pointZeroReport", method = RequestMethod.GET)
-	@ResponseBody
-	public FileSystemResource pointZeroReport(int batchId, HttpServletResponse response) throws Exception {
-		logger.info("TimecardController -> pointZeroReport");
-		File report = submitReportService.pointZeroReport(batchId, response);
-		FileSystemResource fileSystemResource = new FileSystemResource(report);
-		response.setHeader("Content-Disposition", "attachment;filename=\"" + report.getName() + "\";");
-		return fileSystemResource;
-	}
-	
-	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET)
-	public @ResponseBody
-	List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) throws Exception {
-		logger.info("TimecardController -> getTargetBatchList");
-		try {
-			batchType = escapeHtml(batchType);
-			return timecardService.getTargetBatchList(projectId, lockedClientId, batchType, batchId);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-	
-	@RequestMapping(value = "/timecardController/moveTimecardsToOtherBatch", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	String moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser) throws Exception {
-		logger.info("TimecardController -> moveTimecardsToOtherBatch");
-		try {
-			timecardHeaderIds = escapeHtml(timecardHeaderIds);
-			return timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-	
+
 	@RequestMapping(value = "/timecardController/changeLocation", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception {
+	public @ResponseBody void changeLocation(String timecardHeaderIds, Integer targetLocationId,
+			Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> changeLocation");
 		try {
 			timecardHeaderIds = escapeHtml(timecardHeaderIds);
-			timecardService.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, targetWorkState, updateUser);
-		} catch (Exception e) {
+			timecardService.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId,
+					targetWorkState, updateUser);
+		} catch (final Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
-	
-	@RequestMapping(value = "/timecardController/getLookupEmployeeSearchList", method = RequestMethod.GET)
-	public @ResponseBody
-	List<LookupEmployeeData> getLookupEmployeeSearchList(String sscn, String lastName, String firstName, final Integer projectId, final int isVenue) throws Exception {
-		logger.info("TimecardController -> getTargetBatchList");
-		firstName = escapeHtml(firstName);
-		lastName = escapeHtml(lastName);
-		sscn = escapeHtml(sscn);
-		return timecardService.getLookupEmployeeSearchList(sscn, lastName, firstName, projectId, isVenue);
+
+	@RequestMapping(value = "/timecardController/checkTimecardsHasNullEmployeeId", method = RequestMethod.GET)
+	@ResponseBody
+	public Integer checkTimecardsHasNullEmployeeId(Long batchId) throws Exception {
+		logger.info("TimecardController -> checkTimecardsHasNullEmployeeId");
+		Integer hasNullEmployeeId = 0;
+		hasNullEmployeeId = timecardService.getTimecardsWithNullEorEmployee(batchId);
+		return hasNullEmployeeId;
 	}
-	
-	@RequestMapping(value = "/timecardController/saveOrUpdateLookupEmployeeDetails", method = RequestMethod.POST, headers = "Accept=application/json")
-	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId, Integer eorEmployeeId, Integer timecardTypeId, Integer isSickTimeAccrual) throws Exception {
-		logger.info("TimecardController -> saveOrUpdateLookupEmployeeDetails");
-		try {
-			timecardService.saveOrUpdateLookupEmployeeDetails(batchId, projectEmployeeId, occupationId, timecardHeaderId, checkMemo, updateUser, contractId, unionLocalId, eorEmployeeId, timecardTypeId, isSickTimeAccrual);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
+
+	@RequestMapping(value = "/timecardController/cloneTimecards", method = RequestMethod.POST)
+	@ResponseBody
+	public String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception {
+		logger.info("TimecardController -> cloneSSNTimecard");
+		eorEmployeeIds = escapeHtml(eorEmployeeIds);
+		final String msg = timecardService.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+		return msg;
 	}
-	
+
 	@RequestMapping(value = "/timecardController/computeBatch", method = RequestMethod.POST, headers = "Accept=application/json")
-	public ComputeBatchDto computeBatch(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, Integer userId, Boolean onlyFlaggedTc) throws Exception {
+	public ComputeBatchDto computeBatch(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored,
+			Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser,
+			Integer pageSize, Integer userId, Boolean onlyFlaggedTc) throws Exception {
 		logger.info("TimecardController -> computeBatch");
-		
-		ComputeBatchDto computeBatchDto = new ComputeBatchDto();
+
+		final ComputeBatchDto computeBatchDto = new ComputeBatchDto();
 		CrewTimecardHeaderDto resultCrewTimecardDto;
-		List<TimeCardMessageDto> messageList = new ArrayList<TimeCardMessageDto>();
+		final List<TimeCardMessageDto> messageList = new ArrayList<TimeCardMessageDto>();
 		List<MessageDto> htgMessageList = new ArrayList<MessageDto>();
 		boolean isErrored = false;
 		try {
 			lastName = escapeHtml(lastName);
 			sortColumn = escapeHtml(sortColumn);
 			sortOrder = escapeHtml(sortOrder);
-			List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardService.getCrewTimecardDtoList(batchId, userId, onlyFlaggedTc);
+			final List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardService.getCrewTimecardDtoList(batchId,
+					userId, onlyFlaggedTc);
 			if (crewTimecardDtoList.size() > 0) {
-				
-				String batchStatus = crewTimecardDtoList.get(0).getBatchStatus();
+
+				final String batchStatus = crewTimecardDtoList.get(0).getBatchStatus();
 				// Update batch status to block multiple batch compute.
 				timecardService.updateBatchStatus(batchId, userId, "Running");
 				Long timecardHeaderId = null;
-				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
+				for (final CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
 					timecardHeaderId = crewTimecardDto.getTimecardHeaderId();
 					if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
 						if (crewTimecardDto.getIsHomeState() == 1) {
 							crewTimecardDto.setLocationCode(HOMESTATE);
 						}
 
-						if (crewTimecardDto.getTimecardType() != null && crewTimecardDto.getTimecardType().equals("HRC")) {
+						if (crewTimecardDto.getTimecardType() != null
+								&& crewTimecardDto.getTimecardType().equals("HRC")) {
 							resultCrewTimecardDto = new CrewTimecardHeaderDto();
-							Integer isHomePlanContract = timecardService.isHomePlanContract(crewTimecardDto.getContractId());
-							if (isHomePlanContract !=null && isHomePlanContract == 0) {
-								Integer isHomePlanPaid = timecardService.getHomePlanContract(crewTimecardDto.getUnionLocalId(),
-										crewTimecardDto.getEorEmployeeId());
-								if (isHomePlanPaid !=null && isHomePlanPaid == 1) {
-									timecardIoService.insertTimecardMessage(crewTimecardDto.getBatchId(),crewTimecardDto.getSsn(),crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
+							final Integer isHomePlanContract = timecardService
+									.isHomePlanContract(crewTimecardDto.getContractId());
+							if (isHomePlanContract != null && isHomePlanContract == 0) {
+								final Integer isHomePlanPaid = timecardService.getHomePlanContract(
+										crewTimecardDto.getUnionLocalId(), crewTimecardDto.getEorEmployeeId());
+								if (isHomePlanPaid != null && isHomePlanPaid == 1) {
+									timecardIoService.insertTimecardMessage(crewTimecardDto.getBatchId(),
+											crewTimecardDto.getSsn(), crewTimecardDto.getTimecardHeaderId(),
+											crewTimecardDto.getUpdateUser());
 								}
 							}
-							
+
 						}
 						// should not compute negative timecards
 						// No need to compute hour cards
@@ -485,27 +277,35 @@ public class TimecardController extends ErrorHandlingController {
 							if (onlyFlaggedTc) {
 								if (crewTimecardDto.getIsFlagged() == 1) {
 									timecardService.processCrewTimecard(userId, crewTimecardDto);
-									if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
-										resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
+									if (crewTimecardDto.getTimecardType().equals("1DSAG")
+											|| crewTimecardDto.getTimecardTypeId() == 1) {
+										resultCrewTimecardDto = oneDaySagTimecardService
+												.saveOrUpdateOneDaySagTc(crewTimecardDto);
 									} else {
-										resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+										resultCrewTimecardDto = crewTimecardService
+												.saveOrUpdateCrewTimecard(crewTimecardDto);
 									}
 								}
 							} else {
 								timecardService.processCrewTimecard(userId, crewTimecardDto);
-								if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
-									resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
-									timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
+								if (crewTimecardDto.getTimecardType().equals("1DSAG")
+										|| crewTimecardDto.getTimecardTypeId() == 1) {
+									resultCrewTimecardDto = oneDaySagTimecardService
+											.saveOrUpdateOneDaySagTc(crewTimecardDto);
+									timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(),
+											crewTimecardDto.getBatchId());
 								} else {
-									resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+									resultCrewTimecardDto = crewTimecardService
+											.saveOrUpdateCrewTimecard(crewTimecardDto);
 								}
 							}
-							
-							if (resultCrewTimecardDto.getMessageList() != null && !resultCrewTimecardDto.getMessageList().isEmpty()) {
+
+							if (resultCrewTimecardDto.getMessageList() != null
+									&& !resultCrewTimecardDto.getMessageList().isEmpty()) {
 								// read HTG messages
 								htgMessageList = resultCrewTimecardDto.getMessageList();
 								TimeCardMessageDto htgDto;
-								for (MessageDto htgMessage : htgMessageList) {
+								for (final MessageDto htgMessage : htgMessageList) {
 									htgDto = new TimeCardMessageDto();
 									htgDto.setBatchId(batchId);
 									htgDto.setTimecardHeaderId(timecardHeaderId);
@@ -518,11 +318,14 @@ public class TimecardController extends ErrorHandlingController {
 									} else {
 										htgDto.setSeverity("W");
 									}
-									htgDto.setComputeMessage(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " FOR " + crewTimecardDto.getStartOfWeek() + " - " + htgMessage.getMessage());
+									htgDto.setComputeMessage(crewTimecardDto.getFirstName() + " "
+											+ crewTimecardDto.getLastName() + " FOR " + crewTimecardDto.getStartOfWeek()
+											+ " - " + htgMessage.getMessage());
 									htgDto.setDeleted(0);
 									htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
-									if(!(htgMessage.getMessage().equalsIgnoreCase(ApplicationConstants.HOME_PLAN_CONTRACT))) {
-									messageList.add(htgDto);
+									if (!htgMessage.getMessage()
+											.equalsIgnoreCase(ApplicationConstants.HOME_PLAN_CONTRACT)) {
+										messageList.add(htgDto);
 									}
 								}
 							}
@@ -533,88 +336,369 @@ public class TimecardController extends ErrorHandlingController {
 				if (messageList != null && !messageList.isEmpty()) {
 					timecardService.insertHtgMessages(messageList);
 				}
-				
-				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
+
+				for (final CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
 					if (crewTimecardDto.getIsSucces() == 1 || crewTimecardDto.getTimecardType().equals("HRC")) {
 						if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
 							// Calculate fringes
 							Integer result = -1;
 							if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(),
+										crewTimecardDto.getUpdateUser(), true, false);
 								if (result < 0) {
 									isErrored = true;
 								}
 							} else {
-								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(),
+										crewTimecardDto.getUpdateUser(), true, true);
 								if (result < 0) {
 									isErrored = true;
 								}
 							}
-							
+
 							if (result >= 0) {
-								timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
+								timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(),
+										crewTimecardDto.getBatchId());
 							}
-							
-							// Calculate Deductions  
-							HourTimecardDto hourTimecardDto = new HourTimecardDto();
+
+							// Calculate Deductions
+							final HourTimecardDto hourTimecardDto = new HourTimecardDto();
 							BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 							BeanUtils.copyProperties(hourTimecardDto, crewTimecardDto);
 							hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
 							htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 						}
-					} 
+					}
 				}
 				timecardService.updateBatchStatus(batchId, userId, batchStatus);
 			}
-			
-		} catch (Exception e) {
+
+		} catch (final Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 		if (isErrored) {
 			computeBatchDto.setBatchErrorStatus("Errored");
 		}
-		computeBatchDto.setResponseList(getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, null));
+		computeBatchDto.setResponseList(getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes,
+				startIndex, sortColumn, sortOrder, isClientUser, pageSize, null));
 		return computeBatchDto;
 	}
-	
+
+	@RequestMapping(value = "/timecardController/deleteTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody TimecardDto deleteTimecards(Integer updateUser, String timecardHeaderIds, Integer isOverriden)
+			throws Exception {
+		logger.info("TimecardController -> deleteTimecards");
+		try {
+			timecardHeaderIds = escapeHtml(timecardHeaderIds);
+			return timecardService.deleteTimecards(updateUser, timecardHeaderIds, isOverriden);
+		} catch (final Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@RequestMapping(produces = "application/pdf", value = "/timecardController/displayReport", method = RequestMethod.GET)
+	@ResponseBody
+	public FileSystemResource displayReport(String reportName, Integer userId, HttpServletResponse response)
+			throws Exception {
+		logger.info("TimecardController -> displayReport");
+		reportName = escapeHtml(reportName);
+		reportName = unescapeHtml(reportName);
+		final File report = submitReportService.displayReport(reportName, userId, response);
+		return new FileSystemResource(report);
+	}
+
+	@RequestMapping(value = "/timecardController/generateAllocationTcReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody Map<String, String> generateAllocationTcReport(String params) throws Exception {
+		logger.info("TimecardController -> generateAllocationTcReport");
+		try {
+			params = escapeHtml(params);
+			params = unescapeHtml(params);
+			final Map<String, String> parameter = new ObjectMapper().readValue(params,
+					new TypeReference<Map<String, String>>() {
+					});
+			final Map<String, String> results = timecardService.generateTcReport(parameter);
+
+			if (results.containsKey("ERROR") && results.get("ERROR") != null) {
+				throw new Exception();
+			}
+
+			if (results.get("ERROR") != null && results.get("ERROR").length() < 1) {
+				results.put("fileName", parameter.get("reportName"));
+			}
+			return results;
+		} catch (final Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@RequestMapping(value = "/timecardController/generateTcReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody Map<String, String> generateTcReport(String params) throws Exception {
+		logger.info("TimecardController -> generateTcReport");
+		try {
+			params = escapeHtml(params);
+			params = unescapeHtml(params);
+			final Map<String, String> parameter = new ObjectMapper().readValue(params,
+					new TypeReference<Map<String, String>>() {
+					});
+			final Map<String, String> results = timecardService.generateTcReport(parameter);
+			if (results.containsKey("ERROR") && results.get("ERROR") != null) {
+				throw new Exception();
+			}
+			if (results.get("ERROR") != null && results.get("ERROR").length() < 1) {
+				results.put("fileName", parameter.get("reportName"));
+			}
+			return results;
+		} catch (final Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@RequestMapping(value = "/timecardController/getErrorsListForBatch", method = RequestMethod.GET)
+	public @ResponseBody List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) throws Exception {
+		logger.info("TimecardController -> getErrorsListForBatch");
+
+		try {
+			return timecardService.getErrorsListForBatch(batchId);
+		} catch (final Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@RequestMapping(value = "/timecardController/getLookupEmployeeSearchList", method = RequestMethod.GET)
+	public @ResponseBody List<LookupEmployeeData> getLookupEmployeeSearchList(String sscn, String lastName,
+			String firstName, final Integer projectId, final int isVenue) throws Exception {
+		logger.info("TimecardController -> getTargetBatchList");
+		firstName = escapeHtml(firstName);
+		lastName = escapeHtml(lastName);
+		sscn = escapeHtml(sscn);
+		return timecardService.getLookupEmployeeSearchList(sscn, lastName, firstName, projectId, isVenue);
+	}
+
 	@RequestMapping(value = "/timecardController/getMessagesOrWarnings", method = RequestMethod.GET)
 	@ResponseBody
 	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId, Long batchId) throws Exception {
 		logger.info("TimecardController -> getMessagesOrWarnings");
 		return timecardService.getMessagesOrWarnings(invoiceGroupId, batchId);
 	}
-	
-	
-	@RequestMapping(value = "/timecardController/checkTimecardsHasNullEmployeeId", method = RequestMethod.GET)
-	@ResponseBody
-	public Integer checkTimecardsHasNullEmployeeId(Long batchId) throws Exception {
-		logger.info("TimecardController -> checkTimecardsHasNullEmployeeId");
-		Integer hasNullEmployeeId = 0;
-		hasNullEmployeeId = timecardService.getTimecardsWithNullEorEmployee(batchId);
-		return hasNullEmployeeId;
-	}
-	
-	@RequestMapping(value = "/timecardController/getErrorsListForBatch", method = RequestMethod.GET)
-	public @ResponseBody
-	List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) throws Exception {
-		logger.info("TimecardController -> getErrorsListForBatch");
-		
+
+	@RequestMapping(value = "/timecardController/getOccupationCodeList", method = RequestMethod.GET)
+	public @ResponseBody List<OccupationcodeComboDto> getOccupationCodeList(@RequestParam Integer projectEmployeeId)
+			throws Exception {
+		logger.info("TimecardController -> getOccupationCodeList");
 		try {
-			return timecardService.getErrorsListForBatch(batchId);
-		} catch (Exception e) {
+			return this.timecardService.getOccupationCodeList(projectEmployeeId);
+		} catch (final Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
-	
-	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET)
+
+	@RequestMapping(value = "/timecardController/getPayrollBatchUrl", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public List<ApproveBatchDto> approveBatch(Long batchId, String action, Integer userId) throws Exception {
-		logger.info("TimecardController -> approveBatch");
-		return timecardService.approveBatch(batchId, userId);
+	public Map<String, Object> getPayrollBatchUrl(Long batchId) throws Exception {
+
+		try {
+			if (batchId != null) {
+				String fileId = null;
+				String url = null;
+				fileId = timecardService.getPayrollSourcePackageId(batchId);
+				if (!StringUtils.isBlank(fileId)) {
+					url = timecardService.getPreSignedURLByFileID(fileId);
+				}
+				final Map<String, Object> result = new HashMap<String, Object>();
+				result.put("url", url);
+				if (StringUtils.isBlank(url)) {
+					return null;
+				}
+				return result;
+			}
+			return null;
+		} catch (final Exception e) {
+			e.printStackTrace();
+			return null;
+		}
 	}
-	
+
+	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET)
+	public @ResponseBody List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName,
+			String sscn, int eorId) throws Exception {
+		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
+		try {
+			firstName = escapeHtml(firstName);
+			lastName = escapeHtml(lastName);
+			sscn = escapeHtml(sscn);
+			firstName = unescapeHtml(firstName);
+			lastName = unescapeHtml(lastName);
+			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId);
+		} catch (final Exception e) {
+			e.printStackTrace();
+			logger.error(e.getLocalizedMessage());
+			throw e;
+		}
+	}
+
+	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET)
+	public @ResponseBody List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId,
+			String batchType, Long batchId) throws Exception {
+		logger.info("TimecardController -> getTargetBatchList");
+		try {
+			batchType = escapeHtml(batchType);
+			return timecardService.getTargetBatchList(projectId, lockedClientId, batchType, batchId);
+		} catch (final Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@RequestMapping(value = "/timecardController/getTimecardHeaderDetails", method = RequestMethod.GET)
+	public @ResponseBody TimecardDto getTimecardHeaderDetails(Long batchId, Integer isClientUser) throws Exception {
+		logger.info("TimecardController -> getTimecardHeaderDetails");
+		try {
+			return timecardService.getTimecardHeaderDetails(batchId, isClientUser);
+		} catch (final Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@RequestMapping(value = "/timecardController/getTimecardsList", method = RequestMethod.GET, headers = "Accept=application/json")
+	public @ResponseBody ResponseList<List<TimecardDto>> getTimecardsList(Long batchId, String lastName,
+			Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn,
+			String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
+		logger.info("TimecardController -> getTimecardsList");
+		Integer totalRecords = 0;
+		try {
+			filter = escapeHtml(filter);
+			filter = unescapeHtml(filter);
+			lastName = escapeHtml(lastName);
+			lastName = unescapeHtml(lastName);
+			sortColumn = escapeHtml(sortColumn);
+			sortColumn = unescapeHtml(sortColumn);
+			sortOrder = escapeHtml(sortOrder);
+			sortOrder = unescapeHtml(sortOrder);
+			List<TimecardDto> timecardsList = new ArrayList<TimecardDto>();
+			TimecardDto timecardDto = new TimecardDto();
+			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored,
+					isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filter);
+			timecardDto = timecardsList.get(timecardsList.size() - 1);
+			timecardsList.remove(timecardsList.size() - 1);
+			totalRecords = timecardDto.getOffsetRecordCount();
+			final ResponseList<List<TimecardDto>> responseTimecardList = new ResponseList<List<TimecardDto>>(
+					timecardsList, totalRecords, true);
+			return responseTimecardList;
+		} catch (final Exception e) {
+			e.printStackTrace();
+			return new ResponseList<List<TimecardDto>>(null, 0, false);
+		}
+	}
+
+	@RequestMapping(value = "/timecardController/getUnmatchedTimecardsList", method = RequestMethod.GET)
+	public @ResponseBody ResponseList<List<TimecardDto>> getUnmatchedTimecardsList(Long batchId, String lastName,
+			Integer eorEmployeeId, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes,
+			Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize)
+			throws Exception {
+		logger.info("TimecardController -> getUnmatchedTimecardsList");
+		Integer totalRecords = 0;
+		final String filter = null;
+		try {
+			lastName = escapeHtml(lastName);
+			sortColumn = escapeHtml(sortColumn);
+			sortOrder = escapeHtml(sortOrder);
+			List<TimecardDto> timecardsList = new ArrayList<TimecardDto>();
+			TimecardDto timecardDto = new TimecardDto();
+			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored,
+					isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filter);
+			timecardDto = timecardsList.get(timecardsList.size() - 1);
+			for (final TimecardDto timecard : timecardsList) {
+				if (timecard.getEorEmployeeId() == 0
+						|| eorEmployeeId != null && eorEmployeeId.equals(timecard.getEorEmployeeId())) {
+					continue;
+				}
+				timecardsList.remove(timecard);
+			}
+			timecardsList.remove(timecardsList.size() - 1);
+			totalRecords = timecardDto.getOffsetRecordCount();
+			final ResponseList<List<TimecardDto>> responseTimecardList = new ResponseList<List<TimecardDto>>(
+					timecardsList, totalRecords, true);
+			return responseTimecardList;
+		} catch (final Exception e) {
+			e.printStackTrace();
+			return new ResponseList<List<TimecardDto>>(null, 0, false);
+		}
+	}
+
+	@RequestMapping(value = "/timecardController/matchEorEmployee", method = RequestMethod.GET)
+	public @ResponseBody String matchEorEmployee(int eorId, Long batchId, Long timecardHeaderId,
+			Integer projectEmployeeId, Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser)
+			throws Exception {
+		logger.info("TimecardController -> matchEorEmployee");
+		try {
+			return timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projectEmployeeId,
+					clientEmployeeId, newEorEmployeeId, updateUser);
+		} catch (final Exception e) {
+			e.printStackTrace();
+			logger.error(e.getLocalizedMessage());
+			throw new Exception("Error in match eor employee");
+		}
+	}
+
+	@RequestMapping(value = "/timecardController/moveTimecardsToOtherBatch", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody String moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId,
+			Long targetBatchId, Integer updateUser) throws Exception {
+		logger.info("TimecardController -> moveTimecardsToOtherBatch");
+		try {
+			timecardHeaderIds = escapeHtml(timecardHeaderIds);
+			return timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId,
+					updateUser);
+		} catch (final Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@RequestMapping(produces = "application/xls", value = "/timecardController/pointZeroReport", method = RequestMethod.GET)
+	@ResponseBody
+	public FileSystemResource pointZeroReport(int batchId, HttpServletResponse response) throws Exception {
+		logger.info("TimecardController -> pointZeroReport");
+		final File report = submitReportService.pointZeroReport(batchId, response);
+		final FileSystemResource fileSystemResource = new FileSystemResource(report);
+		response.setHeader("Content-Disposition", "attachment;filename=\"" + report.getName() + "\";");
+		return fileSystemResource;
+	}
+
+	@RequestMapping(value = "/timecardController/saveOrUpdateLookupEmployeeDetails", method = RequestMethod.POST, headers = "Accept=application/json")
+	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId,
+			Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId,
+			Integer eorEmployeeId, Integer timecardTypeId, Integer isSickTimeAccrual) throws Exception {
+		logger.info("TimecardController -> saveOrUpdateLookupEmployeeDetails");
+		try {
+			timecardService.saveOrUpdateLookupEmployeeDetails(batchId, projectEmployeeId, occupationId,
+					timecardHeaderId, checkMemo, updateUser, contractId, unionLocalId, eorEmployeeId, timecardTypeId,
+					isSickTimeAccrual);
+		} catch (final Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@RequestMapping(value = "/timecardController/saveOrUpdateProjectEmployeeDetails", method = RequestMethod.POST, headers = "Accept=application/json")
+	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId,
+			Long timecardHeaderId, String checkMemo, Integer updateUser) throws Exception {
+		logger.info("TimecardController -> saveOrUpdateProjectEmployeeDetails");
+		try {
+			timecardService.saveOrUpdateProjectEmployeeDetails(batchId, projectEmployeeId, occupationId,
+					timecardHeaderId, checkMemo, updateUser);
+		} catch (final Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
 	@RequestMapping(value = "/timecardController/ssnCloneTimecardSearch", method = RequestMethod.GET)
 	@ResponseBody
 	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sscn) throws Exception {
@@ -624,96 +708,56 @@ public class TimecardController extends ErrorHandlingController {
 		eorEmployeeCloneSSNList = timecardService.ssnCloneTimecardSearch(eorId, sscn);
 		return eorEmployeeCloneSSNList;
 	}
-	
-	@RequestMapping(value = "/timecardController/cloneTimecards", method = RequestMethod.POST)
-	@ResponseBody
-	public String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception {
-		logger.info("TimecardController -> cloneSSNTimecard");
-		eorEmployeeIds = escapeHtml(eorEmployeeIds);
-		String msg = timecardService.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
-		return msg;
-	}
-	
-	@RequestMapping(value = "/timecardController/automationIngestionReport", method = RequestMethod.POST, headers = "Accept=application/json")
-	@ResponseBody
-	public Map<String, String> automationIngestionReport(String batchId, String reportCode) throws Exception {
-		logger.info("SubmitReportController -> automationIngestionReport");
-		batchId = escapeHtml(batchId);
-		if(batchId != null) {
-			batchId = sanitizePathTraversal(batchId);
-		}
-		Integer reportId = 0;
-		Map<String, String> parameters = new LinkedHashMap<String, String>();
-		if(ApplicationConstants.TJTR.equalsIgnoreCase(reportCode)) {
-			reportId = submitReportService.getReportId(reportCode);
-			parameters.put("reportName", "Auto Timecard Review Report");
-		}else if(ApplicationConstants.AIR.equalsIgnoreCase(reportCode)){
-			reportId = submitReportService.getReportId(reportCode);
-			parameters.put("reportName", "Automation Ingestion Report");
-		}
-		parameters.put("batchId", batchId);
-		parameters.put("reportId", reportId.toString());
-		parameters.put("Rpt_Fmt", "PDF");
-		parameters.put("isCrystal", "0");
-		parameters.put("pdfOnly", "0");
-		parameters.put("userViewable", "1");
-		return this.submitReportService.buildReport(parameters);
-	}
-	
-	@RequestMapping(value = "/timecardController/getPayrollBatchUrl", method = RequestMethod.POST, headers = "Accept=application/json")
-	@ResponseBody
-	public Map<String, Object> getPayrollBatchUrl(Long batchId) throws Exception {
-		
+
+	@RequestMapping(value = "/timecardController/updateBatch", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody TimecardDto updateBatch(Long batchId, Integer updateUser, String batchStatus,
+			Integer isFlagged, Integer isErrored, Integer isContainTimecards, Integer isZeroGross, String action,
+			String text) throws Exception {
+		logger.info("TimecardController -> updateBatch");
 		try {
-			if (batchId != null) {
-				String fileId = null;
-				String url = null;
-				fileId = timecardService.getPayrollSourcePackageId(batchId);
-				if(!(StringUtils.isBlank(fileId))) {
-					url = timecardService.getPreSignedURLByFileID(fileId);
-				}
-				Map<String, Object> result = new HashMap<String, Object>();
-				result.put("url", url);
-				if(StringUtils.isBlank(url)) {
-					return null;
-				}
-				return result;
-			} 
-			return null;
-		} catch (Exception e) {
+			batchStatus = escapeHtml(batchStatus);
+			action = escapeHtml(action);
+			text = escapeHtml(text);
+			final List<Long> batchIdList = new ArrayList<Long>();
+			batchIdList.add(batchId);
+			return timecardService.updateBatch(batchIdList.get(0), updateUser, batchStatus, isFlagged, isErrored,
+					isContainTimecards, isZeroGross, action, text);
+		} catch (final Exception e) {
 			e.printStackTrace();
-			return null;
+			throw e;
 		}
 	}
 
 	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody 
-	JSONObject uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
+	public @ResponseBody JSONObject uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file,
+			HttpServletResponse response, @RequestParam("batchId") Long batchId,
+			@RequestParam("createdBy") Integer createdBy) throws Exception {
 		logger.info("timecardController -> uploadReviewTimecardFile" + batchId);
-		JSONObject jsonVo = new JSONObject();
-		String fileName=file.getOriginalFilename();
+		final JSONObject jsonVo = new JSONObject();
+		final String fileName = file.getOriginalFilename();
 		String newFileName = null;
-		String rndchars = RandomStringUtils.randomAlphanumeric(8);
-		if(fileName.indexOf(".")>0){
+		final String rndchars = RandomStringUtils.randomAlphanumeric(8);
+		if (fileName.indexOf(".") > 0) {
 			newFileName = fileName.substring(0, fileName.lastIndexOf("."));
-			newFileName+="_"+batchId+"_"+rndchars;
-		}	
+			newFileName += "_" + batchId + "_" + rndchars;
+		}
 		try {
-			timecardService.uploadReviewTimecardFile(newFileName,batchId, createdBy);			
-			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
+			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy);
+			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
 			resultFile.createNewFile();
-			FileOutputStream fos = new FileOutputStream(resultFile);
+			final FileOutputStream fos = new FileOutputStream(resultFile);
 			fos.write(file.getBytes());
 			fos.close();
-			automationTimecardService.updatedReviewLogByFileName(newFileName, FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
-			jsonVo.put("status", "Success" );
+			automationTimecardService.updatedReviewLogByFileName(newFileName,
+					FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
+			jsonVo.put("status", "Success");
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
-			
-		} catch (Exception e) {
+
+		} catch (final Exception e) {
 			jsonVo.put("status", "Error");
 			jsonVo.put("msg", e.getMessage());
-			throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
-	  }
+			throw new Exception("Error while uploading file for " + batchId + "\n" + e.getMessage());
+		}
 		return jsonVo;
 	}
 }
