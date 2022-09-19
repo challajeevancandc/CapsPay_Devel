@@ -37,7 +37,7 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 FROM
     CapsPay.Tc_Timecard_Header WITH (NOLOCK)
 WHERE
-    Batch_Id = $P{batchId}]]>
+    Batch_Id = $P{batchId} AND Is_Deleted=0]]>
 	</queryString>
 	<field name="total" class="java.lang.Integer"/>
 	<field name="rework" class="java.lang.Integer"/>
@@ -70,7 +70,7 @@ WHERE
 					<keyExpression><![CDATA[$F{category}]]></keyExpression>
 					<valueExpression><![CDATA[$F{total}]]></valueExpression>
 				</pieDataset>
-				<piePlot isShowLabels="true" isCircular="true">
+				<piePlot isShowLabels="false" isCircular="true">
 					<plot>
 						<seriesColor seriesOrder="0" color="#FF3333"/>
 						<seriesColor seriesOrder="1" color="#66FF66"/>
