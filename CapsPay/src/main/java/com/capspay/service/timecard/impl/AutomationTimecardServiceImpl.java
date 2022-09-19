@@ -5,9 +5,14 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
+
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
@@ -35,6 +40,7 @@ import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.projects.BatchDto;
+import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.AutomationPayrollInputDto;
 import com.capspay.dto.timecard.AutomationProjectEmployeeDto;
@@ -173,7 +179,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
 		
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		
@@ -201,7 +207,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}else if (payrollInputId>0) {
 				crewTimecardDao.updatePayrollInputErrored(payrollInputId, 1);
 				
-				logger.info("Creating default batch for Json on payroll id - "+payrollInputId);
+				logger.debug("Creating default batch for Json on payroll id - "+payrollInputId);
 				BatchDto batchDto = batchDao.getProjectLocationForBatch(Integer.parseInt(project.split("\\|")[2]));
 				batchDto.setProjectId(Integer.parseInt(project.split("\\|")[2]));
 				batchDto.setWorkStartDate(strDate.substring(0,11));
@@ -230,7 +236,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}
 			
 		}catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;
 			}
 	}
@@ -255,9 +261,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		
 		String attributes = input.getProject()+"_"+input.getPackageTrackingId();
 		try {
-			gtnProducer.sendToQueue(id+"", ApplicationConstants.QUEUE_TYPE_TIMECARD, Priority.VERYHIGH, attributes);
+			gtnProducer.sendToQueue(id, ApplicationConstants.QUEUE_TYPE_TIMECARD, Priority.VERYHIGH, attributes);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 	}
 	
