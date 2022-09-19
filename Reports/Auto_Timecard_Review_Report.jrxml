@@ -54,9 +54,12 @@ WHERE
 	</background>
 	<pageHeader>
 		<band height="189" splitType="Stretch">
+			<printWhenExpression><![CDATA[$V{PAGE_NUMBER}==1]]></printWhenExpression>
 			<pieChart>
 				<chart isShowLegend="false">
-					<reportElement uuid="70e00a59-6c2b-4879-8b96-b86e517b06fe" x="133" y="35" width="289" height="148"/>
+					<reportElement uuid="70e00a59-6c2b-4879-8b96-b86e517b06fe" x="133" y="35" width="289" height="148" isRemoveLineWhenBlank="true">
+						<printWhenExpression><![CDATA[$V{PAGE_NUMBER}==1]]></printWhenExpression>
+					</reportElement>
 					<chartTitle position="Top"/>
 					<chartSubtitle color="#000000"/>
 					<chartLegend textColor="#000000" position="Top">
@@ -109,6 +112,7 @@ WHERE
 	</pageHeader>
 	<columnHeader>
 		<band height="13" splitType="Stretch">
+			<printWhenExpression><![CDATA[$V{PAGE_NUMBER}==1]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="1e3afe95-209c-4e90-b1aa-4464ce0b746f" x="71" y="0" width="134" height="11"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
