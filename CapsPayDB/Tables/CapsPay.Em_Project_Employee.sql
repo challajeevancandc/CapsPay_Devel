@@ -22,7 +22,9 @@ CREATE TABLE [CapsPay].[Em_Project_Employee]
 [Updated_By] [int] NULL,
 [Department_Id] [tinyint] NULL,
 [Source] [varchar](50) NULL,
-[Notes] [varchar](500) NULL
+[Notes] [varchar](500) NULL,
+[Is_Pay_Agent] [bit] NULL,
+[Agent_Id] [int] NULL
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON
