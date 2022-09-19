@@ -104,28 +104,29 @@ public class ClientController extends ErrorHandlingController {
 		if(clientDto.getClientId() == null) {
 			isNewClient = 1;
 		}
-		if(environment.getProperty("STUDIO_CLIENT") != null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
-			if(!(clientDto.getIsOnboardedToStudioPlus() == 0 && isNewClient == 1)) {
-				try {
-					studioClientDto=clientService.createFoldersForProjectsOnStudioPlus(clientDto);
-					clientDto.setUpdateCount(studioClientDto.getUpdateCount());
-					clientDto=clientService.addUserProvisionToFolders(clientDto);
-				}catch (Exception e) {
-					String msg = StringUtils.isNotBlank(e.getMessage()) ? e.getMessage() : 
-						"Error while creating folders on Studio+ for client/while adding coordinators to the folders for client "+clientDto.getClientName();
-					throw new Exception(msg);
-				}
-			}
-		}else {
-			logger.debug("Studio Plus Properties are not configured");
-		}
+		/*
+		 * if(environment.getProperty("STUDIO_CLIENT") != null &&
+		 * !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
+		 * if(!(clientDto.getIsOnboardedToStudioPlus() == 0 && isNewClient == 1)) { try
+		 * {
+		 * studioClientDto=clientService.createFoldersForProjectsOnStudioPlus(clientDto)
+		 * ; clientDto.setUpdateCount(studioClientDto.getUpdateCount());
+		 * clientDto=clientService.addUserProvisionToFolders(clientDto); }catch
+		 * (Exception e) { String msg = StringUtils.isNotBlank(e.getMessage()) ?
+		 * e.getMessage() :
+		 * "Error while creating folders on Studio+ for client/while adding coordinators to the folders for client "
+		 * +clientDto.getClientName(); throw new Exception(msg); } } }else {
+		 * logger.debug("Studio Plus Properties are not configured"); }
+		 */
+		
 		clientDto = this.clientService.saveOrUpdateClient(clientDto);
-		if(studioClientDto!=null) {
-			clientDto.setIsOnboardedToStudioPlus(studioClientDto.getIsOnboardedToStudioPlus());
-		}else {
-			updateCount=clientService.updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 0);
-			clientDto.setUpdateCount(updateCount);
-		}
+		/*
+		 * if(studioClientDto!=null) {
+		 * 
+		 * }else {
+		 * updateCount=clientService.updateClientStudioPlusOnboarededFlag(clientDto.
+		 * getClientId(), 0); clientDto.setUpdateCount(updateCount); }
+		 */
 		return clientDto;
 	}
 
