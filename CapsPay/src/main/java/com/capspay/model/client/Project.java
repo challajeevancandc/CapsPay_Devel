@@ -251,12 +251,11 @@ public class Project implements Serializable {
 	@Column(name = "Is_Exclude_From_WComp_Validation")
 	private Integer isExcludeFromWCompValidation;
 	
-	/*
-	 * @Column(name = "Is_White_Listed_In_IPCP") private Integer
-	 * isWhiteListedInIPCP;
-	 * 
-	 * @Column(name = "IPCP_Assessment_Type") private Integer ipcpAssessmentType;
-	 */
+	@Column(name = "Is_White_Listed_In_IPCP")
+	private Integer isWhiteListedInIPCP;
+	
+	@Column(name = "IPCP_Assessment_Type")
+	private Integer ipcpAssessmentType;
 	
 	public Integer getExtrasProjectTypeId() {
 		return extrasProjectTypeId;
@@ -875,6 +874,7 @@ public class Project implements Serializable {
 		this.isExcludeFromWCompValidation = isExcludeFromWCompValidation;
 	}
 
+<<<<<<< HEAD
 	/*
 	 * public Integer getIsWhiteListedInIPCP() { return isWhiteListedInIPCP; }
 	 * 
@@ -886,4 +886,21 @@ public class Project implements Serializable {
 	 * public void setIpcpAssessmentType(Integer ipcpAssessmentType) {
 	 * this.ipcpAssessmentType = ipcpAssessmentType; }
 	 */
+=======
+	public Integer getIsWhiteListedInIPCP() {
+		return isWhiteListedInIPCP;
+	}
+
+	public void setIsWhiteListedInIPCP(Integer isWhiteListedInIPCP) {
+		this.isWhiteListedInIPCP = isWhiteListedInIPCP;
+	}
+
+	public Integer getIpcpAssessmentType() {
+		return ipcpAssessmentType;
+	}
+
+	public void setIpcpAssessmentType(Integer ipcpAssessmentType) {
+		this.ipcpAssessmentType = ipcpAssessmentType;
+	}
+>>>>>>> a61940f4cd (#14287 - Added flags for whitelisting IPCP in projects screen)
 }

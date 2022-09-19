@@ -421,6 +421,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				"extrasProjectType" : "Other"
 			}
 			]
+		},
+		assessmentTypeList :{
+		   fields : ['assessmentTypeId', 'assessmentTypeDesc'],
+		   data : [{
+				"assessmentTypeId" : "1",
+				"assessmentTypeDesc" : "Timecard Creation"
+			},{
+				"assessmentTypeId" : "2",
+				"assessmentTypeDesc" : "Timecard Review"
+			}]	
 		}
 	}
 

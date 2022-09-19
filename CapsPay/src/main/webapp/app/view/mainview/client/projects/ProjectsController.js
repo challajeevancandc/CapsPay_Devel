@@ -1068,6 +1068,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			} else {
 				onBoardToStudioPlus.enable();	
 			}
+			var onBoardToIPCP = me.lookupReference('isOnboardedToIPCP');
+			var assessmentType = me.lookupReference('isAssessmentType');
+			if(selectedRecord.data.ipcpAssessmentType ==1 && (selectedRecord.data.isWhiteListedInIPCP == 1 || selectedRecord.data.isWhiteListedInIPCP == 2)){
+				onBoardToIPCP.disable();
+				assessmentType.disable();
+			}else{
+				onBoardToIPCP.enable();
+				assessmentType.enable();
+			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(this.currentForm);
@@ -1138,5 +1147,23 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 		});
 
+	},
+	
+	onboardToStudioPlusChange : function(checkbox, newValue, oldValue, eOpts){
+		var me = this;
+		var onBoardToStudioPlus = me.lookupReference('isOnboardedToStudioPlus').getValue()? 1 : 0;
+		var onBoardToIPCP = me.lookupReference('isOnboardedToIPCP');
+		var assessmentType = me.lookupReference('isAssessmentType');
+		if(onBoardToIPCP.getValue() && assessmentType.getValue() != "" ){
+			return;
+		}else{
+			if(onBoardToStudioPlus == 0){
+			onBoardToIPCP.disable();
+			assessmentType.disable();
+			}else{
+				onBoardToIPCP.enable();
+				assessmentType.enable();
+			}
+		}		
 	}
 });
