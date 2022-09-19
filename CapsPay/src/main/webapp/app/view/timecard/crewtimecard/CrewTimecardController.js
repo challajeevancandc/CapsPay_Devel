@@ -5110,7 +5110,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var batchInformation = headerBatchCombo;
 				var status = batchInformation.batchStatus;
 				var isOpen = false;
-				if ((status != '') && status.length > 0 && (("open".startsWith(status.toLowerCase())) || (!Helper.isExternalUser() && (status.toLowerCase() == 'submitted') || status.toLowerCase() == 'inreview'))) {
+				if ((status != '') && status.length > 0 && (("open".startsWith(status.toLowerCase())) || (!Helper.isExternalUser() && (status.toLowerCase() == 'submitted') || status.toLowerCase() == 'inreview' || status.toLowerCase() == "completed-ing"))) {
 					isOpen = true;
 				}
 				if (!isOpen) {
