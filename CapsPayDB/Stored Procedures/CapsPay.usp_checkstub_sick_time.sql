@@ -1058,13 +1058,61 @@ BEGIN
 		
     );
 
+IF EXISTS (SELECT 1 FROM #tworking1 w1  JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
+	 AND sr.Is_Deleted=0 AND sr.Rule_Name='GENERAL SICK TIME' )
+	 BEGIN 
     INSERT INTO #tresultser
-   SELECT * FROM ( SELECT DISTINCT 
+   SELECT * FROM ( 
+
+   SELECT DISTINCT 
 	       w1.is_accrual,
            w1.pay_date,
            w1.work_state1,
            w1.city1,
-          IIF(sr.Rule_Name='GENERAL SICK TIME',w1.accrued_hours1,w1.hours1) AS  hours1,
+           w1.accrued_hours1 AS  hours1,
+           w1.accrued_hours1,
+           NULL AS  work_state2,
+           NULL AS city2,
+           NULL AS hours2,
+           NULL AS accrued_hours2,
+           NULL AS work_state3,
+           NULL AS city3,
+           NULL AS hours3,
+           NULL AS accrued_hours3,
+           w1.Is_Show_Last_Pay_Period_Balance1,
+           w1.Is_Show_Last_Pay_Period_Balance2,
+           w1.Is_Show_Last_Pay_Period_Balance3,
+           ISNULL(w1.Is_Covid_Sick_Time, 0) AS Is_Covid_Sick_Time,
+           w1.pay_sheet_id,
+           w1.Verbiage1,
+           w1.Verbiage2
+ FROM #tworking1 w1 LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
+	 AND sr.Is_Deleted=0 AND sr.Rule_Name='GENERAL SICK TIME'
+	  WHERE   is_accrual = 0 
+	  AND ISNULL(Is_Covid_Sick_Time, 0)=1 AND w1.rule_id=0
+          OR
+          (
+              is_accrual = 1
+              AND
+              (
+                  pay_date IS NOT NULL
+                  OR work_state1 IS NOT NULL
+              )
+          )	  )a
+    ORDER BY a.work_state1,
+             IIF(Is_Covid_Sick_Time = 1, 99, is_accrual),
+             Is_Covid_Sick_Time OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
+			 END
+          ELSE
+		  BEGIN
+		    INSERT INTO #tresultser
+			 SELECT * FROM ( SELECT DISTINCT 
+	       w1.is_accrual,
+           w1.pay_date,
+           w1.work_state1,
+           w1.city1,
+           w1.hours1 AS  hours1,
+		  --w1.hours1,
            w1.accrued_hours1,
            w1.work_state2,
            w1.city2,
@@ -1081,8 +1129,8 @@ BEGIN
            w1.pay_sheet_id,
            w1.Verbiage1,
            w1.Verbiage2
- FROM #tworking1 w1 LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
-	 AND sr.Is_Deleted=0 
+       FROM #tworking1 w1 LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
+	 AND sr.Is_Deleted=0 AND sr.Rule_Name !='GENERAL SICK TIME'
 	  WHERE   is_accrual = 0 
 	  AND ISNULL(Is_Covid_Sick_Time, 0)=1 AND w1.rule_id=0
           OR
@@ -1097,6 +1145,7 @@ BEGIN
     ORDER BY a.work_state1,
              IIF(Is_Covid_Sick_Time = 1, 99, is_accrual),
              Is_Covid_Sick_Time OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
+			 END	
     SET @V_Sql = N'Select * From #tresultser';
 
     EXEC sp_executesql @Statement = @V_Sql;
