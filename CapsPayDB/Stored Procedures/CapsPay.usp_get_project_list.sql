@@ -185,7 +185,9 @@ AS
 					  t1.Is_Tax_Incentive_Project AS isTaxIncentiveProject,
 					  t1.Is_Exclude_From_WComp_Validation AS isExcludeFromWCompValidation,
 					  t1.Is_Studio_Plus_Folder_Created AS isOnboardedToStudioPlus,
-					  t2.Client_Name AS clientname
+					  t2.Client_Name AS clientname,
+					  ISNULL(t1.Is_White_Listed_In_IPCP,0) AS isWhiteListedInIPCP,
+                      ISNULL(t1.IPCP_Assessment_Type,'') AS ipcpAssessmentType
       INTO            #project_list
       FROM            Capspay.Cl_Project t1 WITH ( Nolock )
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr WITH ( Nolock ) ON t1.project_special_rule_id = psr.project_special_rule_id
@@ -563,7 +565,9 @@ AS
 			 0 AS isTaxIncentiveProject,
 			 0 AS isExcludeFromWCompValidation,
 			 0 AS isOnboardedToStudioPlus,
-			 '' AS clientname
+			 '' AS clientname,
+			 0  AS isWhiteListedInIPCP,
+             '' AS  ipcpAssessmentType
       FROM   #tmp_pre_results;
 
       SELECT *
@@ -582,3 +586,4 @@ AS
   END;
 
 GO
+
