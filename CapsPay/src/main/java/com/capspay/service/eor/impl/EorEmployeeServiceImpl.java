@@ -375,14 +375,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeData);
 					eorEmployeeData.setUpdateCount(eorEmployeeDataDto.getUpdateCount() + 1);
 					eorEmployeeData.setUpdateDatetime(new Date());
-					synchronized(this) {
 					eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
-					wait(12000);
-						}
 					BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
-					
 					//update client employee
-					
 					this.eorEmployeeDao.updateClientEmployee(eorEmployeeDataDto.getEorEmployeeId(), eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getFirstName(), eorEmployeeDataDto.getLastName(), eorEmployeeDataDto.getUpdateUser());
 					
 				}
@@ -1124,9 +1119,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				
 				BeanUtils.copyProperties(eorEmployeeDirectDeposit, eorEmployeeDirectDepositDto);
 			}
-			if (eorEmployeeDirectDepositListDto.get(0).getIsDirectDeposit() != null) {
+			/*if (eorEmployeeDirectDepositListDto.get(0).getIsDirectDeposit() != null) {
 				this.eorEmployeeDao.updateEorEmployeeDirectDepositFlag(eorEmployeeDirectDepositListDto.get(0).getEorEmployeeId(), eorEmployeeDirectDepositListDto.get(0).getIsDirectDeposit(), eorEmployeeDirectDepositListDto.get(0).getUpdateUser());
-			}
+			}*/
 			return eorEmployeeDirectDepositListDto;
 		} catch (Exception e) {
 			e.printStackTrace();
