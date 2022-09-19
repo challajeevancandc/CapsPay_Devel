@@ -689,14 +689,14 @@ public class FmsController extends ErrorHandlingController {
 			 return payrollInputId>0 ? 1 : 0; 
 		 }		 
 	 }
-	 
+	 /*
 	 @RequestMapping(value = "/fmsController/uploadFileScanStatus", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody
 		String uploadFileScanStatus(@RequestBody UploadFileDetailsDto uploadFileDetailsDto) throws Exception {
 			logger.info("InvoiceController -> uploadFileScanStatus");
 			uploadAPIService.updateUploadFileScanStaus(uploadFileDetailsDto);
 			return "Success";
-		}
+		}*/
 
 
 	 @RequestMapping(value="/fmsController/updateBatchStatus",method = RequestMethod.POST, headers = "Accept=application/json")
