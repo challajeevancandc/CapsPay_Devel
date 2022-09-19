@@ -346,5 +346,11 @@ Ext.define('CapsPay.model.client.Projects', {
 	}, {
 		name : 'isOnboardedToStudioPlus',
 		type : 'int'
+	}, {
+		name : 'isWhiteListedInIPCP',
+		type : 'int'
+	}, {
+		name : 'ipcpAssessmentType',
+		type : 'int'
 	}]
 });

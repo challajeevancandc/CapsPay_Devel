@@ -73,7 +73,7 @@ WHERE
 					<keyExpression><![CDATA[$F{category}]]></keyExpression>
 					<valueExpression><![CDATA[$F{total}]]></valueExpression>
 				</pieDataset>
-				<piePlot isShowLabels="false" isCircular="true">
+				<piePlot isShowLabels="true" isCircular="true">
 					<plot>
 						<seriesColor seriesOrder="0" color="#FF3333"/>
 						<seriesColor seriesOrder="1" color="#66FF66"/>

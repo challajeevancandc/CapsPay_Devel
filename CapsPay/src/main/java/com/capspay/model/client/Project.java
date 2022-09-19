@@ -251,6 +251,12 @@ public class Project implements Serializable {
 	@Column(name = "Is_Exclude_From_WComp_Validation")
 	private Integer isExcludeFromWCompValidation;
 	
+	@Column(name = "Is_White_Listed_In_IPCP")
+	private Integer isWhiteListedInIPCP;
+	
+	@Column(name = "IPCP_Assessment_Type")
+	private Integer ipcpAssessmentType;
+	
 	public Integer getExtrasProjectTypeId() {
 		return extrasProjectTypeId;
 	}
@@ -866,5 +872,21 @@ public class Project implements Serializable {
 
 	public void setIsExcludeFromWCompValidation(Integer isExcludeFromWCompValidation) {
 		this.isExcludeFromWCompValidation = isExcludeFromWCompValidation;
+	}
+
+	public Integer getIsWhiteListedInIPCP() {
+		return isWhiteListedInIPCP;
+	}
+
+	public void setIsWhiteListedInIPCP(Integer isWhiteListedInIPCP) {
+		this.isWhiteListedInIPCP = isWhiteListedInIPCP;
+	}
+
+	public Integer getIpcpAssessmentType() {
+		return ipcpAssessmentType;
+	}
+
+	public void setIpcpAssessmentType(Integer ipcpAssessmentType) {
+		this.ipcpAssessmentType = ipcpAssessmentType;
 	}
 }

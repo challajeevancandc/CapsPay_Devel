@@ -155,6 +155,8 @@ public class ProjectDto implements Serializable {
 	private Integer isTaxIncentiveProject;
 	private Integer isExcludeFromWCompValidation;
 	private Integer isOnboardedToStudioPlus;
+	private Integer isWhiteListedInIPCP;
+	private Integer ipcpAssessmentType;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -1226,6 +1228,22 @@ public class ProjectDto implements Serializable {
 
 	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
 		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
+	}
+
+	public Integer getIsWhiteListedInIPCP() {
+		return isWhiteListedInIPCP;
+	}
+
+	public void setIsWhiteListedInIPCP(Integer isWhiteListedInIPCP) {
+		this.isWhiteListedInIPCP = isWhiteListedInIPCP;
+	}
+
+	public Integer getIpcpAssessmentType() {
+		return ipcpAssessmentType;
+	}
+
+	public void setIpcpAssessmentType(Integer ipcpAssessmentType) {
+		this.ipcpAssessmentType = ipcpAssessmentType;
 	}
 	
 }
