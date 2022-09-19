@@ -70,6 +70,7 @@ public class FileDataVO {
 	private boolean isStudioPlusUserRequest;
 	private boolean isFileUploadedtoStudioPlus;
 	private Map<String, String> studioPlusMetadataMap;
+	private Integer createdBy;
 	
 	private String uploadFileName;
 	private Boolean isReviewFile;
