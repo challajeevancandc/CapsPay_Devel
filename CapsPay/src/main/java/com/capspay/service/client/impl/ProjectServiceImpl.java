@@ -718,10 +718,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			*/
 			ipcpProjectDto.setProjectAssessmentType(assessmentTypeMap.get(projectDto.getIpcpAssessmentType()));
 			responseDto=updateOnboardingDetailsToIpcp(ipcpProjectDto);
-			ipcpProjectDto.setId(responseDto.getResult().getProjectId());
+			ipcpProjectDto.setId(responseDto.getResult().getId());
 			projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
 			if(responseDto.getResult().getIsSuccess()) {
-				ipcpProjectDto.setId(responseDto.getResult().getProjectId());
+				ipcpProjectDto.setId(responseDto.getResult().getId());
 				projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
 			}else {
 				if(!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
