@@ -24,4 +24,6 @@ public interface ProjectService {
 	ProjectDto createFolderOnStusioPlus(ProjectDto projectDto) throws Exception;
 
 	ProjectDto addUserProvisionToFolders(ProjectDto projectDto) throws Exception;
+	
+	ProjectDto onboardProjectToStudioPlus(ProjectDto projectDto, int isNewProject) throws Exception;
 }

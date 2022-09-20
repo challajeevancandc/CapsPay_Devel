@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.dto.client.IpcpProjectDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.model.client.Project;
@@ -276,5 +277,37 @@ public class ProjectDaoImpl implements ProjectDao {
 	public Integer getUpdateCount (Integer clientId) {
 		logger.info("ClientDaoImpl -> getUpdateCount");
 		return sessionTemplate.selectOne("projectSqlMap.getUpdateCount", clientId);
+	}
+	
+	@Override
+	public List<StudioPlusClientCoordinatorDto> getStudioPlusProjectUserPermisionList(Integer clientId, Integer projectId) {
+		logger.info("projectDaoImpl -> getStudioPlusProjectUserPermisionList");
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("clientId", clientId);
+		param.put("projectId", projectId);
+		return sessionTemplate.selectList("projectSqlMap.getStudioPlusProjectUserPermisionList", param);
+	}
+	
+	public void updateCoordinatorsOnProject(Integer clientId, int status) {
+		logger.info("projectDaoImpl -> updateStudioPlusOrgStatusForClient");
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("clientId", clientId);
+		param.put("status", status);
+		sessionTemplate.update("projectSqlMap.updateStudioPlusOrgStatusForClient",param);
+	}
+	
+	@Override
+	public IpcpProjectDto getProjectDetailsToOnboard(Integer projectId) {
+		logger.info("projectDaoImpl -> getProjectDetailsToOnboard");
+		return sessionTemplate.selectOne("projectSqlMap.getProjectDetailsToOnboard", projectId);
+	}
+	
+	@Override
+	public void saveIpcpOnboardingDetails(IpcpProjectDto projectDto) {
+		logger.info("projectDaoImpl -> saveIpcpOnboardingDetails");
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectDto.getProjectNumber());
+		param.put("assessmentType", projectDto.getProjectAssessmentType());
+		sessionTemplate.update("projectSqlMap.saveIpcpOnboardingDetails", param);
 	}
 }

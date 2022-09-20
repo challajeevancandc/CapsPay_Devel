@@ -2,12 +2,23 @@ package com.capspay.service.client.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringUtils;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.util.EntityUtils;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -18,6 +29,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.dto.client.IpcpProjectDto;
+import com.capspay.dto.client.IpcpResponseDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
@@ -25,8 +38,11 @@ import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.client.Project;
+import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
+import com.capspay.service.batch.TimecardService;
+import com.capspay.service.client.ClientCoordinatorService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -39,9 +55,13 @@ import com.capspay.upload.studioplus.vo.AddMemberToOrgResponse;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.RemoveMemberToOrgResponse;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
+import com.capspay.utils.URLConstants;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service(value = "projectService")
 @Transactional
@@ -72,6 +92,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Autowired
 	EmailService emailService;
+	
+	@Autowired
+	ClientCoordinatorService coordinatorService;
+	
+	@Autowired
+	TimecardService timecardService;
 
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, Integer isClientUser, String projectName) throws Exception {
@@ -643,6 +669,108 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 		return projectDto;
 	
+	}
+	
+	
+	@Override
+	public ProjectDto onboardProjectToStudioPlus(ProjectDto projectDto, int isNewProject) throws Exception{
+		
+		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
+			if((!(projectDto.getIsOnboardedToStudioPlus() == 0 && isNewProject == 1))) {
+				try {
+					if(projectDto.getDeleted() == 0) {
+						projectDto = createFolderOnStusioPlus(projectDto);
+					}
+					projectDto=addUserProvisionToFolders(projectDto);
+
+				}catch (Exception e) {
+					String msg = null;
+					if(StringUtils.isNotBlank(e.getMessage())) {
+						msg = e.getMessage();
+					}else if(projectDto.getDeleted() == 0) {
+						msg = "Error while creating folder in Studio+ for project/while giving access to the coordinators for project  "+projectDto.getProjectName();
+					}else {
+						msg = "Error while removing access to the coordinators for project  "+projectDto.getProjectName();
+					}
+					throw new Exception(msg);
+				}
+			}
+		}else {
+			logger.info("Studio Plus Properties are not configured");
+		}
+		
+		if(projectDto.getIsOnboardedToStudioPlus()==1 
+				&& projectDto.getIsWhiteListedInIPCP()!=null && projectDto.getIsWhiteListedInIPCP()==1) {
+			Map<Integer, Integer> assessmentTypeMap=new HashMap<Integer, Integer>();
+			assessmentTypeMap.put(1, 4);
+			assessmentTypeMap.put(2, 5);
+			LocalDate localDate = LocalDate.now();
+			IpcpResponseDto responseDto=null;
+			IpcpProjectDto ipcpProjectDto=projectDao.getProjectDetailsToOnboard(projectDto.getProjectId());
+			/*
+			IpcpProjectDto ipcpProjectDto=new IpcpProjectDto();
+			ipcpProjectDto.setProjectNumber(projectDto.getProjectId());
+			ipcpProjectDto.setProjectName(projectDto.getProjectName());
+			ipcpProjectDto.setClientNumber(projectDto.getClientId());
+			ipcpProjectDto.setClientName(projectDto.getClientName().split("-")[0].trim());
+			ipcpProjectDto.setCreationDate(LocalDate.now()+"");
+			ipcpProjectDto.setId(0);
+			*/
+			ipcpProjectDto.setProjectAssessmentType(assessmentTypeMap.get(projectDto.getIpcpAssessmentType()));
+			responseDto=updateOnboardingDetailsToIpcp(ipcpProjectDto);
+			ipcpProjectDto.setId(responseDto.getResult().getId());
+			projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
+			if(responseDto.getResult().getIsSuccess()) {
+				ipcpProjectDto.setId(responseDto.getResult().getId());
+				projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
+			}else {
+				if(!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
+					logger.error("Error contacting ipcp for whitelisting");
+				}
+			}
+				
+		}
+		
+		return projectDto;
+	}
+	
+	IpcpResponseDto updateOnboardingDetailsToIpcp(IpcpProjectDto ipcpProjectDto) throws Exception {
+		logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - Entered");
+		AuthResponse auth = timecardService.authenticate();
+		String url = environment.getProperty("IPCP_BASE_URL")+URLConstants.UPDATE_PROJECT_WHITELISTING_ON_IPCP; 
+		IpcpResponseDto responseDetails=null;
+		String jsonStr="";
+		ObjectMapper objectMapper=CommonUtil.mapper;
+		int result=0;
+		try {
+			CloseableHttpClient client = HttpClients.createDefault();
+			HttpPost httpPost = new HttpPost(url);
+			//headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
+			httpPost.setHeader("Accept", "*/*");
+            httpPost.setHeader("Content-type", "application/json");
+			httpPost.addHeader("Authorization", "Bearer " + auth.getAccessToken());
+			jsonStr=objectMapper.writeValueAsString(ipcpProjectDto);
+			JSONObject jsonObj = new JSONObject();
+			jsonObj.put("projectDto", new JSONObject(jsonStr));
+            httpPost.setEntity(new StringEntity(jsonObj.toString()));
+			System.out.println(jsonObj.toString());
+            CloseableHttpResponse response = client.execute(httpPost);
+			logger.info("status - "+response.getStatusLine().getStatusCode()); 
+			if(response.getStatusLine().getStatusCode() == 200) {
+				if(response.getEntity()!=null) {
+					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+					responseDetails=objectMapper.readValue(EntityUtils.toString(response.getEntity()), IpcpResponseDto.class);
+				}
+				return responseDetails;
+			} else {
+				throw new Exception(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
+			}
+		} catch (Exception e) {
+			logger.info("Error occurred in API : updateOnboardingDetailsToIpcp\n" + e.getMessage());
+					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
+							+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			throw e;
+		}
 	}
 
 	private void sendEmailToCoordinators(StudioPlusClientCoordinatorDto coordinator, ProjectDto projectDto) {
