@@ -21,6 +21,7 @@ public class BatchHeaderComboDto implements Serializable {
 	private Integer projectLocationId;
 	private Integer isTimecardReview;
 	private Integer enableTCReviewLog;
+	private Integer enableUploadButton;
 
 	public Long getBatchId() {
 		return batchId;
@@ -141,4 +142,12 @@ public class BatchHeaderComboDto implements Serializable {
 	public void setEnableTCReviewLog(Integer enableTCReviewLog) {
 		this.enableTCReviewLog = enableTCReviewLog;
 	}
+
+	public Integer getEnableUploadButton() {
+		return enableUploadButton;
+	}
+
+	public void setEnableUploadButton(Integer enableUploadButton) {
+		this.enableUploadButton = enableUploadButton;
+	}	
 }

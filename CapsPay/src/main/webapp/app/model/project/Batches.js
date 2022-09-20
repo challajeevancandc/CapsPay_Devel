@@ -244,5 +244,8 @@ Ext.define('CapsPay.model.project.Batches', {
 	},{
 		name : 'enableTCReviewLog',
 		type : 'int'
+	},{
+		name : 'enableUploadButton',
+		type:  'int'
 	}]
 });
