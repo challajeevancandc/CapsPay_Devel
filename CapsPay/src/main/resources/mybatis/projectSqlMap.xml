@@ -167,5 +167,25 @@
 				AND is_deleted = 0;
 	</update>
 	
+	<select id="getProjectDetailsToOnboard" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.IpcpProjectDto">
+	    SELECT proj.Project_Id AS projectNumber, proj.Proj_Name AS projectName,
+			cl.Client_Id AS clientNumber, cl.Client_Name AS clientName,
+			GETDATE() AS creationDate, proj.ipcp_assessment_type AS projectAssessmentType,
+			ISNULL(proj.ipcp_project_id, 0) AS id
+		FROM CapsPay.Cl_Client cl WITH (NOLOCK) 
+		JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Client_Id = cl.Client_Id AND proj.Is_Deleted=0
+		WHERE cl.Is_Deleted=0
+			AND ISNULL(cl.Is_Studio_Plus_Folder_Created, 0)=1
+			AND ISNULL(proj.Is_Studio_Plus_Folder_Created, 0)=1
+			AND proj.Project_Id=#{projectId}
+	</select>
+	
+	<update id="saveIpcpOnboardingDetails" parameterType="java.util.Map" >
+		UPDATE CapsPay.Cl_Project SET Is_White_Listed_In_IPCP=1,
+		IPCP_Assessment_Type=#{assessmentType}
+		WHERE Project_Id=#{projectId}
+	</update>
+	
+	
 </mapper>
 

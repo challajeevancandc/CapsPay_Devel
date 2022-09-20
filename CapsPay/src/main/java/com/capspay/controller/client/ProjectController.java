@@ -151,34 +151,7 @@ public class ProjectController extends ErrorHandlingController {
 				return projectDto;
 			}
 			projectDto = projectService.saveOrUpdateProject(projectDto);
-			if(projectDto.getIsOnboardedToStudioPlus() == null) {
-				projectDto.setIsOnboardedToStudioPlus(0);
-			}
-			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
-				if((!(projectDto.getIsOnboardedToStudioPlus() == 0 && isNewProject == 1))) {
-					try {
-						if(projectDto.getDeleted() == 0) {
-							projectDto = projectService.createFolderOnStusioPlus(projectDto);
-						}
-						projectDto=projectService.addUserProvisionToFolders(projectDto);
-						//ClientDto clientDto = new ClientDto();
-						//BeanUtils.copyProperties(clientDto, projectDto);
-						//clientService.addUserProvisionToFolders(clientDto);
-					}catch (Exception e) {
-						String msg = null;
-						if(StringUtils.isNotBlank(e.getMessage())) {
-							msg = e.getMessage();
-						}else if(projectDto.getDeleted() == 0) {
-							msg = "Error while creating folder in Studio+ for project/while giving access to the coordinators for project  "+projectDto.getProjectName();
-						}else {
-							msg = "Error while removing access to the coordinators for project  "+projectDto.getProjectName();
-						}
-						throw new Exception(msg);
-					}
-				}
-			}else {
-				logger.info("Studio Plus Properties are not configured");
-			}
+			projectDto = projectService.onboardProjectToStudioPlus(projectDto, isNewProject);
 			
 			return projectDto;
 		} catch (Exception e) {
