@@ -760,7 +760,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		List<CrewTimecardHeaderDto> crewTimecardDtoList = new ArrayList<CrewTimecardHeaderDto>();
 		try {
 			String batchStatus = batchDao.getBatchStatus(batchId);
-			if (batchStatus.equals("Open") || batchStatus.equals("Submitted") ) {
+			if (batchStatus.equals("Open") || batchStatus.equals("Submitted") || batchStatus.equals("Completed-ING")) {
 				crewTimecardDtoList = crewTimecardDao.getCrewTimecardHeaderDetailListByBatch(batchId);
 			}
 		} catch (Exception e) {
