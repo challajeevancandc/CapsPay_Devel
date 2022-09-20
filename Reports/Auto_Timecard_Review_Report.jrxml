@@ -24,20 +24,7 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 	</parameter>
 	<parameter name="batchId" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[SELECT
-    COUNT(Timecard_Header_Id)                        AS total,
-    SUM(CONVERT(INT, ISNULL(Is_Rework_Required, 0))) rework,
-    CONVERT(
-               DECIMAL(5, 2),
-               IIF(COUNT(Timecard_Header_Id) != 0,
-                   CONVERT(DECIMAL(5, 2), SUM(CONVERT(INT, ISNULL(Is_Rework_Required, 0))))
-                   / CONVERT(DECIMAL(5, 2), COUNT(Timecard_Header_Id)) * 100,
-                   0)
-           )                                         AS reworkPercentage
-FROM
-    CapsPay.Tc_Timecard_Header WITH (NOLOCK)
-WHERE
-    Batch_Id = $P{batchId} AND Is_Deleted=0]]>
+		<![CDATA[EXEC CapsPay.rp_auto_Timecard_Review $P{batchId}]]>
 	</queryString>
 	<field name="total" class="java.lang.Integer"/>
 	<field name="rework" class="java.lang.Integer"/>
