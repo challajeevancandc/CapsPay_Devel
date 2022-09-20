@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.batch.UpdateBatchDto;
+import com.capspay.dto.eor.EorEmployee;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
@@ -51,6 +52,7 @@ import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 
 @RestController
 public class FmsController extends ErrorHandlingController {
@@ -84,6 +86,39 @@ public class FmsController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+	
+	@RequestMapping(value = "/fmsController/updatePaperlessW2OptIn" ,method=RequestMethod.POST,headers="Accept=appliction/json")
+	public @ResponseBody
+	String updatePaperlessW2OptIn(@RequestBody  EorEmployee eorEmployee) throws Exception{
+		logger.info("FmsController -> updatePaperlessW2OptIn");
+		String status="";
+		eorEmployee = encodeClass(EorEmployee.class,eorEmployee);
+		if(eorEmployee.getW2PaperlessOptIn()>1)
+		{
+			return "Invalid input for w2PaperlessOptIn";
+		}
+		if(eorEmployee.getSsn()== "" || eorEmployee.getSsn()== null ) {
+			return "SSN can not be null/empty";
+		}
+		if(eorEmployee.getUserId() == null ) {
+			return "User Id can not be null/empty";
+		}
+		try {
+				if(status.isEmpty()) {
+					this.eorEmployeeDao.updatePaperlessW2OptIn(eorEmployee);
+					status="Updated successfully.";
+					}
+				
+				}catch(Exception e) {
+					
+					throw e;
+				}
+
+		return status;
+	}
+	
+	
+	
 	
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDirectDeposit", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody

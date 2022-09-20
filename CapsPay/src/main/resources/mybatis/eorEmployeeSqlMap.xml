@@ -1202,6 +1202,14 @@
 		       updated_on = GETDATE()
 		WHERE  Eor_Employee_Id = #{eorEmployeeId}; 
     </update>
+     <update id="updatePaperlessW2OptIn" parameterType="java.util.Map">
+    	UPDATE CapsPay.Eo_Eor_Employee_Master 
+		SET    Is_Paperless_W2_Opt_In = #{w2PaperlessOptIn},
+		       Updated_By  = #{userId},
+		       Updated_On  = GETDATE()
+		WHERE  ssn = #{ssn};
+    </update>
+    
     <select id="getEorIdBySsn" parameterType="java.lang.String" resultType="java.lang.Integer">
 		  select distinct t1.eor_id 
 		  FROM  capspay.eo_eor_employee_master emp WITH (NOLOCK)

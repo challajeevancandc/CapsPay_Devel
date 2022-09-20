@@ -18,6 +18,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
+import com.capspay.dto.eor.EorEmployee;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
@@ -372,6 +373,13 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("ssn", sscnNumber);
 	    return sessionTemplate.selectOne("eorEmployeeSqlMap.checkMinorTrustFundBankAccountExistOrNot", params);
 	}
+    @Override
+    public void updatePaperlessW2OptIn(EorEmployee eorEmployee) {
+    	logger.info("EorEmployeeDaoImpl -> updatePaperlessW2OptIn");
+		sessionTemplate.update("eorEmployeeSqlMap.updatePaperlessW2OptIn",eorEmployee);
+	}
+    
+   
 
     @Override
     public List<EorEmployeeCorporationDto> getEorEmployeeCorporationById(Integer eorEmployeeCorporationId) {

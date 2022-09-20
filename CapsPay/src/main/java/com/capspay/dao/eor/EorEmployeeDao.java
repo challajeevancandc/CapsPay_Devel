@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
+import com.capspay.dto.eor.EorEmployee;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
@@ -222,5 +223,9 @@ public interface EorEmployeeDao {
 	Integer getValidUserAccess(String eorData,String eorTab);
 	
 	void updateIsDirectDepositFlag(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto);
+	
+	void updatePaperlessW2OptIn(EorEmployee eorEmployee);
 
+	
+	
 }
