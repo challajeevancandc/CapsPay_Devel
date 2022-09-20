@@ -42,7 +42,7 @@ INSERT INTO CapsPay.Schedule_Interval_Mapping
 SELECT sjob.Schedule_Job_Id,
        ScheduleDay_Id,
        Schedule_Interval_Id,
-       Is_Enabled,
+       1 AS  Is_Enabled,
        GETDATE(),
        10347,
        NULL,
