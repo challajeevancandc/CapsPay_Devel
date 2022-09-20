@@ -131,7 +131,18 @@
         SELECT #{batchId} AS batchId, 1 AS enableTCReviewLog
         WHERE EXISTS
         (SELECT 1 FROM CapsPay.File_Input WITH (NOLOCK)
-        WHERE Batch_Id=#{batchId} AND file_type='TIMECARD_REVIEW'))  
+        WHERE Batch_Id=#{batchId} AND file_type='TIMECARD_REVIEW')),
+              uploadButton
+        AS
+        (
+        SELECT #{batchId} AS batchId, 1 AS enableUploadButton
+              FROM CapsPay.Pa_Batch pb
+        WHERE pb.Batch_Status='Submitted'
+        AND pb.batch_id=#{batchId} and
+              NOT EXISTS
+        (SELECT 1 FROM CapsPay.File_Input finp WITH (NOLOCK)
+        WHERE finp.Batch_Id=#{batchId} AND finp.file_type='TIMECARD_REVIEW'
+              AND finp.Is_Deleted=0 AND finp.Is_Reviewed=0))
                SELECT t1.project_id AS projectId,
                          t1.batch_id AS batchId,
                          t1.batch_type AS batchType,
@@ -150,13 +161,15 @@
                          t1.location_id AS locationId,
                          t1.project_location_id AS projectLocationId,
                          ISNULL(isTimecardReview,0) AS isTimecardReview,
-                         ISNULL(enableTCReviewLog,0) AS enableTCReviewLog
+                         ISNULL(enableTCReviewLog,0) AS enableTCReviewLog,
+                         ISNULL(upl.enableUploadButton,0) AS enableUploadButton
               FROM   capspay.pa_batch t1 WITH (NOLOCK)
                INNER JOIN capspay.cl_project pr  WITH (NOLOCK) ON t1.project_id = pr.project_id
               INNER JOIN capspay.cl_client cl WITH (NOLOCK)  ON pr.client_id = cl.client_id
               LEFT JOIN capspay.cl_client_type clt  WITH (NOLOCK) ON cl.client_type_id = clt.client_type_id AND clt.is_deleted = 0
               LEFT JOIN timecardReview tcr ON tcr.batchId=t1.Batch_Id
               left join timecardReviewLog tcrl on tcrl.batchId=t1.Batch_Id
+                       LEFT JOIN uploadButton upl ON upl.batchId = t1.Batch_Id
                       WHERE t1.is_deleted = 0
                         AND t1.batch_id = #{batchId}
               ORDER BY t1.batch_id

@@ -389,6 +389,12 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			hidden : true,
 			hideable: false
 		},{
+			text : 'Enable Upload',
+			dataIndex : 'enableUploadButton',
+			minWidth : 30,
+			hidden : true,
+			hideable: false
+		},{
 			text : '',
 			dataIndex : '',
 			minWidth : 70
