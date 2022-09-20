@@ -90,8 +90,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			var uploadBtn = me.lookupReference('uploadTimecardBtn');
 			if(!Helper.isClientUser() && record[0].enableTCReviewLog == 1){
 				tcReviewBtn.show();
-				uploadBtn.disable();
-			} else if(record[0].enableTCReviewLog == 1){
+				if(record[0].enableUploadButton == 0){
+					uploadBtn.disable();
+				}
+			} else if(record[0].enableUploadButton == 0){
 				uploadBtn.disable();
 			}
 			Helper.setCurrentBatchData(record[0]);
