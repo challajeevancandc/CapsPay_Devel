@@ -1,20 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="paychecks_earnings" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="5fb5d609-0182-4a3f-87bd-dcf9fd12248c">
-	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pid_paysheet" class="java.lang.Long"/>
-	<parameter name="pvoid_status" class="java.lang.Integer">
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pcheck_page" class="java.lang.Integer"/>
-	<parameter name="pCheckType" class="java.lang.String"/>
-	<parameter name="pseparate_expense_check_flag" class="java.lang.Integer"/>
 	<parameter name="pis_reissue_prior_year_check" class="java.lang.Boolean" isForPrompting="false">
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pInvoiceGroupId" class="java.lang.Long">
-		<parameterDescription><![CDATA[Invoice Group]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
@@ -42,6 +32,9 @@
 	<field name="pay_sheet_id" class="java.lang.Integer"/>
 	<field name="Verbiage1" class="java.lang.String"/>
 	<field name="Verbiage2" class="java.lang.String"/>
+	<field name="taken_hours1" class="java.math.BigDecimal"/>
+	<field name="taken_hours2" class="java.math.BigDecimal"/>
+	<field name="taken_hours3" class="java.math.BigDecimal"/>
 	<variable name="shading" class="java.lang.Long" resetType="None" calculation="Count">
 		<variableExpression><![CDATA[$V{shading}]]></variableExpression>
 		<initialValueExpression><![CDATA[new java.lang.Integer(0)]]></initialValueExpression>
@@ -49,16 +42,6 @@
 	<background>
 		<band splitType="Stretch"/>
 	</background>
-	<title>
-		<band height="79" splitType="Stretch">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
-		</band>
-	</title>
-	<pageHeader>
-		<band height="35" splitType="Stretch">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
-		</band>
-	</pageHeader>
 	<detail>
 		<band height="20">
 			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null]]></printWhenExpression>
@@ -70,7 +53,7 @@
 				<textFieldExpression><![CDATA["Below are the available sick time hours as of date " + new SimpleDateFormat("MM/dd/yyyy").format($P{REPORT_SCRIPTLET}.getStartOfWeek($F{pay_date}))]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="20">
+		<band height="30">
 			<printWhenExpression><![CDATA[$F{is_accrual} && !$F{Is_Covid_Sick_Time} && $F{pay_date} == null]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="3e3d3541-e677-40c2-b0c9-7f6d8da63138" x="0" y="0" width="73" height="10"/>
@@ -141,19 +124,29 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{accrued_hours3} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours3}+ " Hours" : ""]]></textFieldExpression>
 			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="2c8bde48-5590-4335-a6e0-aaf2b0fa4af6" x="0" y="20" width="191" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{taken_hours1} != null ? "YTD " + $F{work_state1} +  " Sick Time Used : "+ $F{taken_hours1}+ " Hours" : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="3958eca7-baf3-4742-bfa6-62f2225d7a5a" x="191" y="20" width="191" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{taken_hours2} != null ? "YTD " + $F{work_state2} +  " Sick Time Used : "+ $F{taken_hours2}+ " Hours" : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="fb6853fb-76d9-4142-bca2-79341f159131" x="382" y="20" width="190" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{taken_hours3} != null ? "YTD " + $F{work_state3} +  " Sick Time Used : "+ $F{taken_hours3}+ " Hours" : ""]]></textFieldExpression>
+			</textField>
 		</band>
-		<band/>
 	</detail>
-	<columnFooter>
-		<band splitType="Stretch">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
-		</band>
-	</columnFooter>
-	<pageFooter>
-		<band splitType="Stretch">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
-		</band>
-	</pageFooter>
 	<summary>
 		<band splitType="Stretch">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>

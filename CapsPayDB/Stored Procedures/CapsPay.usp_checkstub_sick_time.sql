@@ -62,7 +62,10 @@ BEGIN
         Is_Covid_Sick_Time BIT NOT NULL,
         Verbiage1 VARCHAR(100) NULL,
         Verbiage2 VARCHAR(100) NULL,
-		rule_id int
+		rule_id INT,
+		taken_hours1 DECIMAL(8, 2),
+		taken_hours2 DECIMAL(8, 2),
+		taken_hours3 DECIMAL(8, 2)
     );
 
     DROP TABLE IF EXISTS #taccrual;
@@ -902,16 +905,19 @@ BEGIN
         hours1,
         accrued_hours1,
         Is_Show_Last_Pay_Period_Balance1,
+		taken_hours1,
         work_state2,
         city2,
         hours2,
         accrued_hours2,
         Is_Show_Last_Pay_Period_Balance2,
+		taken_hours2,
         work_state3,
         city3,
         hours3,
         accrued_hours3,
         Is_Show_Last_Pay_Period_Balance3,
+		taken_hours3,
         Is_Covid_Sick_Time,
         pay_sheet_id,
 		rule_id
@@ -922,16 +928,19 @@ BEGIN
            a1.hours,
            a1.accrued_hours,
            a1.Is_Show_Last_Pay_Period_Balance,
+		   a1.taken_hours,
            a2.work_state,
            a2.city,
            a2.hours,
            a2.accrued_hours,
            a2.Is_Show_Last_Pay_Period_Balance,
+		   a2.taken_hours,
            a3.work_state,
            a3.city,
            a3.hours,
            a3.accrued_hours,
            a3.Is_Show_Last_Pay_Period_Balance,
+		   a3.taken_hours,
            a1.Is_Covid_Sick_Time,
            a1.pay_sheet_id,
 		   a1.rule_id
@@ -967,6 +976,9 @@ BEGIN
         city3,
         hours3,
         accrued_hours3,
+		taken_hours1,
+		taken_hours2,
+		taken_hours3,
         Is_Show_Last_Pay_Period_Balance1,
         Is_Show_Last_Pay_Period_Balance2,
         Is_Show_Last_Pay_Period_Balance3,
@@ -992,6 +1004,9 @@ BEGIN
            '' AS city3,
            0 AS hours3,
            0 AS accrued_hours3,
+		   0 AS taken_hours1,
+		   0 AS taken_hours2,
+		   0 AS taken_hours3,
            0 AS Is_Show_Last_Pay_Period_Balance1,
            0 AS Is_Show_Last_Pay_Period_Balance2,
            0 AS Is_Show_Last_Pay_Period_Balance3,
@@ -1054,7 +1069,10 @@ BEGIN
             DEFAULT ((0)),
         pay_sheet_id INT,
         Verbiage1 VARCHAR(100) NULL,
-        Verbiage2 VARCHAR(100) NULL
+        Verbiage2 VARCHAR(100) NULL,
+	    taken_hours1 DECIMAL(8, 2),
+		taken_hours2 DECIMAL(8, 2),
+		taken_hours3 DECIMAL(8, 2)
 		
     );
 
@@ -1082,10 +1100,13 @@ IF EXISTS (SELECT 1 FROM #tworking1 w1  JOIN CapsPay.Sick_Time_Accrual_Rule sr O
            w1.Is_Show_Last_Pay_Period_Balance1,
            w1.Is_Show_Last_Pay_Period_Balance2,
            w1.Is_Show_Last_Pay_Period_Balance3,
-           ISNULL(w1.Is_Covid_Sick_Time, 0) AS Is_Covid_Sick_Time,
+		   ISNULL(w1.Is_Covid_Sick_Time, 0) AS Is_Covid_Sick_Time,
            w1.pay_sheet_id,
            w1.Verbiage1,
-           w1.Verbiage2
+           w1.Verbiage2,
+		   w1.taken_hours1,
+		   NULL AS taken_hours2,
+		   NULL AS taken_hours3
  FROM #tworking1 w1 LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
 	 AND sr.Is_Deleted=0 AND sr.Rule_Name='GENERAL SICK TIME'
 	  WHERE   is_accrual = 0 
@@ -1128,7 +1149,10 @@ IF EXISTS (SELECT 1 FROM #tworking1 w1  JOIN CapsPay.Sick_Time_Accrual_Rule sr O
            ISNULL(w1.Is_Covid_Sick_Time, 0) AS Is_Covid_Sick_Time,
            w1.pay_sheet_id,
            w1.Verbiage1,
-           w1.Verbiage2
+           w1.Verbiage2,
+		   w1.taken_hours1,
+		   w1.taken_hours2,
+		   w1.taken_hours3
        FROM #tworking1 w1 LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
 	 AND sr.Is_Deleted=0 AND sr.Rule_Name !='GENERAL SICK TIME'
 	  WHERE   is_accrual = 0 
