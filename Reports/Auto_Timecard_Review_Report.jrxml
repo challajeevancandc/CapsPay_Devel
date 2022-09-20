@@ -24,34 +24,17 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 	</parameter>
 	<parameter name="batchId" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[SELECT
-    COUNT(Timecard_Header_Id)                        AS total,
-    SUM(CONVERT(INT, ISNULL(Is_Rework_Required, 0))) rework,
-    CONVERT(
-               DECIMAL(5, 2),
-               IIF(COUNT(Timecard_Header_Id) != 0,
-                   CONVERT(DECIMAL(5, 2), SUM(CONVERT(INT, ISNULL(Is_Rework_Required, 0))))
-                   / CONVERT(DECIMAL(5, 2), COUNT(Timecard_Header_Id)) * 100,
-                   0)
-           )                                         AS reworkPercentage
-FROM
-    CapsPay.Tc_Timecard_Header WITH (NOLOCK)
-WHERE
-    Batch_Id = $P{batchId} AND Is_Deleted=0]]>
+		<![CDATA[EXEC CapsPay.rp_auto_Timecard_Review $P{batchId}]]>
 	</queryString>
-	<field name="batchId" class="java.lang.Long"/>
-	<field name="Upload_File_Name" class="java.lang.String"/>
-	<field name="step" class="java.lang.String"/>
-	<field name="Process_Start_Time" class="java.sql.Timestamp"/>
-	<field name="process_End_time" class="java.sql.Timestamp"/>
-	<field name="Project_Id" class="java.lang.Integer"/>
-	<field name="Proj_Name" class="java.lang.String"/>
-	<field name="Client_Id" class="java.lang.Integer"/>
-	<field name="Client_Name" class="java.lang.String"/>
-	<field name="elapsedTimeInSec" class="java.lang.Integer"/>
+	<field name="total" class="java.lang.Integer"/>
+	<field name="rework" class="java.lang.Integer"/>
+	<field name="reworkPercentage" class="java.math.BigDecimal"/>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
 	<pageHeader>
 		<band height="189" splitType="Stretch">
 			<printWhenExpression><![CDATA[$V{PAGE_NUMBER}==1]]></printWhenExpression>
@@ -92,7 +75,7 @@ WHERE
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Signatory ID]]></text>
+				<text><![CDATA[TimeCard Rework  Percentage]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="e1ea3c12-882a-47f8-b8ee-9b5c21e37834" x="79" y="35" width="40" height="11"/>
@@ -118,14 +101,14 @@ WHERE
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="8"/>
 				</textElement>
-				<text><![CDATA[Period End Date]]></text>
+				<text><![CDATA[Total No Of Timecards]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="c94e60a5-17c5-40e4-bc6a-718efa5e2ea0" x="205" y="0" width="131" height="11"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="8"/>
 				</textElement>
-				<text><![CDATA[Total # of Records]]></text>
+				<text><![CDATA[ Total No of Rework]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="1dfe9f65-3182-4b5b-8761-4721aaa93c2e" x="336" y="0" width="130" height="11"/>
@@ -133,7 +116,7 @@ WHERE
 					<font fontName="Arial" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<text><![CDATA[Total Earnings]]></text>
+				<text><![CDATA[Percentage of Rework]]></text>
 			</staticText>
 			<line>
 				<reportElement uuid="e93305c0-92f0-49ac-a73f-6d592640e0e7" x="70" y="11" width="399" height="1"/>
@@ -178,22 +161,44 @@ WHERE
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Timecard_Review_log_subreport.jasper"]]></subreportExpression>
 			</subreport>
 		</band>
-	</pageHeader>
-	<detail>
-		<band height="12" splitType="Stretch"/>
 	</detail>
-	<summary>
-		<band height="12" splitType="Stretch">
-			<staticText>
-				<reportElement uuid="ae444b43-a042-4082-be60-b6c839ed6af9" x="122" y="0" width="66" height="11"/>
-				<textElement textAlignment="Right" markup="none">
-					<font fontName="Times New Roman" size="8" isBold="true"/>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="14" splitType="Stretch">
+			<textField>
+				<reportElement uuid="5e940217-88dd-4f3a-80fb-3217453c8bc7" x="475" y="0" width="108" height="12"/>
+				<textElement textAlignment="Justified" verticalAlignment="Middle">
+					<font fontName="Arial" size="6"/>
 				</textElement>
-				<text><![CDATA[Totals:]]></text>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField pattern="M/d/yyyy h.mm.ss a">
+				<reportElement uuid="93b6a3c8-9ed5-4ca2-b95a-c6fb9ff792b0" x="91" y="0" width="86" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="83c1e085-1030-4089-a66f-4acb1977d6a0" x="25" y="0" width="66" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="6"/>
+				</textElement>
+				<text><![CDATA[Report generated on :]]></text>
 			</staticText>
-			<line>
-				<reportElement uuid="83a023d7-b7af-4ec5-af0d-bb7a02c8235c" x="3" y="0" width="477" height="1"/>
-			</line>
+			<staticText>
+				<reportElement uuid="974ff823-b4cc-4fa0-85db-e9c7309ecc55" x="409" y="0" width="66" height="12"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="6"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[Page number :]]></text>
+			</staticText>
 		</band>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
 	</summary>
 </jasperReport>
