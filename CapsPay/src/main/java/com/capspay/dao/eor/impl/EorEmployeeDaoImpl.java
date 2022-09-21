@@ -18,7 +18,6 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
-import com.capspay.dto.eor.EorEmployee;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
@@ -38,6 +37,7 @@ import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
+import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.model.eor.EorEmployeeClient;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeCorporation;
@@ -376,9 +376,9 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	    return sessionTemplate.selectOne("eorEmployeeSqlMap.checkMinorTrustFundBankAccountExistOrNot", params);
 	}
     @Override
-    public void updatePaperlessW2OptIn(EorEmployee eorEmployee) {
+    public void updatePaperlessW2OptIn(PaperlessW2Dto paperlessW2) {
     	logger.info("EorEmployeeDaoImpl -> updatePaperlessW2OptIn");
-		sessionTemplate.update("eorEmployeeSqlMap.updatePaperlessW2OptIn",eorEmployee);
+		sessionTemplate.update("eorEmployeeSqlMap.updatePaperlessW2OptIn",paperlessW2);
 	}
     @Override
     public Integer isSSNValid(String eorSSN)

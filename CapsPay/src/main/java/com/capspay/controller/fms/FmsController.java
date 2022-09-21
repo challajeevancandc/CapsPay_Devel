@@ -27,7 +27,6 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.eor.EorEmployeeDao;
 
 import com.capspay.dto.batch.UpdateBatchDto;
-import com.capspay.dto.eor.EorEmployee;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
@@ -37,6 +36,7 @@ import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
+import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.quartz.schedule.UploadAPIService;
@@ -89,15 +89,15 @@ public class FmsController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/fmsController/updatePaperlessW2OptIn" ,method=RequestMethod.POST,headers="Accept=appliction/json")
 	public @ResponseBody
-	String updatePaperlessW2OptIn(@RequestBody  EorEmployee eorEmployee) throws Exception{
+	String updatePaperlessW2OptIn(@RequestBody  PaperlessW2Dto paperlessW2) throws Exception{
 		logger.info("FmsController -> updatePaperlessW2OptIn");
 		String status="";
-		eorEmployee = encodeClass(EorEmployee.class,eorEmployee);
+		paperlessW2 = encodeClass(PaperlessW2Dto.class,paperlessW2);
 		Integer ssnCount=0;
-		if(!"".equals(CommonUtil.nullCheck(eorEmployee.getSsn()))) {
-		 ssnCount=this.eorEmployeeDao.isSSNValid(eorEmployee.getSsn());
+		if(!"".equals(CommonUtil.nullCheck(paperlessW2.getPID()))) {
+		 ssnCount=this.eorEmployeeDao.isSSNValid(paperlessW2.getPID());
 		}
-		if("".equals(CommonUtil.nullCheck(eorEmployee.getSsn())) ) {
+		if("".equals(CommonUtil.nullCheck(paperlessW2.getPID())) ) {
 			return ApplicationConstants.Empty_SSN;
 		}
 		
@@ -105,16 +105,16 @@ public class FmsController extends ErrorHandlingController {
 		{
 			return ApplicationConstants.Invalid_SSN;
 		}
-		if(eorEmployee.getW2PaperlessOptIn()>1 || eorEmployee.getW2PaperlessOptIn()<0)
+		if(paperlessW2.getW2PaperlessOptIn()>1 || paperlessW2.getW2PaperlessOptIn()<0)
 		{
 			return ApplicationConstants.Invalid_Input_For_W2Paperless;
 		}
-		if(eorEmployee.getUserId() == null ) {
+		if(paperlessW2.getUserId() == null ) {
 			return ApplicationConstants.Empty_UserId;
 		}
 		try {
 				if(status.isEmpty()) {
-					this.eorEmployeeDao.updatePaperlessW2OptIn(eorEmployee);
+					this.eorEmployeeDao.updatePaperlessW2OptIn(paperlessW2);
 					status=ApplicationConstants.UPDATE_MSG;
 					}
 				
