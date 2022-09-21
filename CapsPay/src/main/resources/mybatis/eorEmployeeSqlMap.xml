@@ -1207,9 +1207,9 @@
 		SET    Is_Paperless_W2_Opt_In = #{w2PaperlessOptIn},
 		       Updated_By  = #{userId},
 		       Updated_On  = GETDATE()
-		WHERE  ssn = #{ssn};
+		WHERE  ssn = #{pID};
     </update>
-    		  <select id="getSSNCount" parameterType="java.lang.String" resultType="java.lang.Integer">
+    <select id="getSSNCount" parameterType="java.lang.String" resultType="java.lang.Integer">
     select count(*) from CapsPay.Eo_Eor_Employee_Master WHERE  ssn = #{eorSSN};
     </select>
 	

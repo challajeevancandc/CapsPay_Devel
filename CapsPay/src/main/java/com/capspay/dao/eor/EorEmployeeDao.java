@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
-import com.capspay.dto.eor.EorEmployee;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
@@ -23,6 +22,7 @@ import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
+import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.model.eor.EorEmployeeClient;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeCorporation;
@@ -224,7 +224,7 @@ public interface EorEmployeeDao {
 	
 	void updateIsDirectDepositFlag(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto);
 	
-	void updatePaperlessW2OptIn(EorEmployee eorEmployee);
+	void updatePaperlessW2OptIn(PaperlessW2Dto paperlessW2);
 
 	Integer isSSNValid(String vlaidateSSN);
 	

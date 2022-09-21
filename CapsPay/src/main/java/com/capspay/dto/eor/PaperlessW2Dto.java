@@ -4,22 +4,22 @@ import java.io.Serializable;
 
 import org.codehaus.jackson.annotate.JsonProperty;
 
-public class EorEmployee implements Serializable {
+public class PaperlessW2Dto implements Serializable {
 
 		private static final long serialVersionUID = 7566433583258245470L;
 		@JsonProperty
-		private String ssn;
+		private String pID;
 		@JsonProperty
 		private Integer w2PaperlessOptIn;
 		@JsonProperty
 		private Integer userId;
 		
 		
-		public String getSsn() {
-			return ssn;
+		public String getPID() {
+			return pID;
 		}
-		public void setSsn(String ssn) {
-			this.ssn = ssn;
+		public void setPID(String pID) {
+			this.pID = pID;
 		}
 		
 		public Integer getUserId() {
