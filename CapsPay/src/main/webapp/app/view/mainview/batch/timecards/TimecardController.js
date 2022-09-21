@@ -1329,6 +1329,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						var payrollSource = record.payrollSourceId == null ? 0 : record.payrollSourceId;
 						if(studioPlusFlag == 1 && payrollSource != 10 && record.batchStatus == "Submitted"){
 							var buttonUpload =me.lookupReference('uploadTimecardBtn');
+							buttonUpload.enable();
 							me.onUploadTimecardBtnClick(buttonUpload);
 						}
 						var batchesView = Ext.ComponentQuery.query('project-batches')[0];
