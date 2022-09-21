@@ -1209,7 +1209,10 @@
 		       Updated_On  = GETDATE()
 		WHERE  ssn = #{ssn};
     </update>
-    
+    		  <select id="getSSNCount" parameterType="java.lang.String" resultType="java.lang.Integer">
+    select count(*) from CapsPay.Eo_Eor_Employee_Master WHERE  ssn = #{eorSSN};
+    </select>
+	
     <select id="getEorIdBySsn" parameterType="java.lang.String" resultType="java.lang.Integer">
 		  select distinct t1.eor_id 
 		  FROM  capspay.eo_eor_employee_master emp WITH (NOLOCK)

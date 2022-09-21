@@ -380,7 +380,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     	logger.info("EorEmployeeDaoImpl -> updatePaperlessW2OptIn");
 		sessionTemplate.update("eorEmployeeSqlMap.updatePaperlessW2OptIn",eorEmployee);
 	}
-    
+    @Override
+    public Integer isSSNValid(String eorSSN)
+    {
+    	logger.info("EorEmployeeDaoImpl -> isSSNValid");
+    	return sessionTemplate.selectOne("eorEmployeeSqlMap.getSSNCount",eorSSN);
+    }
    
 
     @Override

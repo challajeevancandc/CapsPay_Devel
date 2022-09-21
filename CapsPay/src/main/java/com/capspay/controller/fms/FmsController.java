@@ -93,20 +93,29 @@ public class FmsController extends ErrorHandlingController {
 		logger.info("FmsController -> updatePaperlessW2OptIn");
 		String status="";
 		eorEmployee = encodeClass(EorEmployee.class,eorEmployee);
-		if(eorEmployee.getW2PaperlessOptIn()>1)
-		{
-			return "Invalid input for w2PaperlessOptIn";
+		Integer ssnCount=0;
+		if(!"".equals(CommonUtil.nullCheck(eorEmployee.getSsn()))) {
+		 ssnCount=this.eorEmployeeDao.isSSNValid(eorEmployee.getSsn());
 		}
-		if(eorEmployee.getSsn()== "" || eorEmployee.getSsn()== null ) {
-			return "SSN can not be null/empty";
+		if("".equals(CommonUtil.nullCheck(eorEmployee.getSsn())) ) {
+			return ApplicationConstants.Empty_SSN;
+		}
+		
+		if(ssnCount<1) 
+		{
+			return ApplicationConstants.Invalid_SSN;
+		}
+		if(eorEmployee.getW2PaperlessOptIn()>1 || eorEmployee.getW2PaperlessOptIn()<0)
+		{
+			return ApplicationConstants.Invalid_Input_For_W2Paperless;
 		}
 		if(eorEmployee.getUserId() == null ) {
-			return "User Id can not be null/empty";
+			return ApplicationConstants.Empty_UserId;
 		}
 		try {
 				if(status.isEmpty()) {
 					this.eorEmployeeDao.updatePaperlessW2OptIn(eorEmployee);
-					status="Updated successfully.";
+					status=ApplicationConstants.UPDATE_MSG;
 					}
 				
 				}catch(Exception e) {

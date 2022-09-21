@@ -229,6 +229,6 @@ public interface EorEmployeeDao {
 	
 	void updatePaperlessW2OptIn(EorEmployee eorEmployee);
 
-	
+	Integer isSSNValid(String vlaidateSSN);
 	
 }
