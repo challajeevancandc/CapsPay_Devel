@@ -87,7 +87,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 							prevEorEmployeeGarnishmentId = garnishmentDto.getEorEmployeeGarnishmentId();
 						}
 
-						if ("STATE".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) ||"VEHICLE".equalsIgnoreCase(garnishmentDto.getGarnishmentType())||"SHERRIFF".equalsIgnoreCase(garnishmentDto.getGarnishmentType())||"DEBT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())|| "OTHERS".equalsIgnoreCase(garnishmentDto.getGarnishmentType())||"EDUCATION".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
+						if ("STATE".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) ||"VEHICLE".equalsIgnoreCase(garnishmentDto.getGarnishmentType())||"SHERIFF".equalsIgnoreCase(garnishmentDto.getGarnishmentType())||"DEBT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())|| "OTHERS".equalsIgnoreCase(garnishmentDto.getGarnishmentType())||"EDUCATION".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
 							// It is calculated based on check date
 							BigDecimal garnishmentAmount = BigDecimal.ZERO;
 							BigDecimal creditAmount = BigDecimal.ZERO;
