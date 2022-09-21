@@ -1,6 +1,7 @@
 package com.capspay.dao.batch;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.batch.LookupEmployeeData;
@@ -14,6 +15,7 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ETCProjectAdminDataDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.FileInputTcReviewDto;
 import com.capspay.model.timecard.TimecardHeader;
 
 public interface TimecardDao {
@@ -95,5 +97,7 @@ public interface TimecardDao {
 	public Object uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy, String fileType, String sourceType, String processType) throws Exception;
 	
 	public Integer reOpenCancelledBatch(Long batchId, Integer updateUser);
+	
+	public List<FileInputTcReviewDto> getTcReviewBatchFileReferenceId(Long batchId);
 	
 }

@@ -42,6 +42,7 @@ import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.FileInputTcReviewDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.EorEmployeeService;
@@ -632,7 +633,7 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "/timecardController/automationIngestionReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public Map<String, String> automationIngestionReport(String batchId, String reportCode) throws Exception {
-		logger.info("SubmitReportController -> automationIngestionReport");
+		logger.info("TimecardController -> automationIngestionReport");
 		batchId = escapeHtml(batchId);
 		if(batchId != null) {
 			batchId = sanitizePathTraversal(batchId);
@@ -654,21 +655,70 @@ public class TimecardController extends ErrorHandlingController {
 		parameters.put("userViewable", "1");
 		return this.submitReportService.buildReport(parameters);
 	}
-	
 	@RequestMapping(value = "/timecardController/getPayrollBatchUrl", method = RequestMethod.POST, headers = "Accept=application/json")
+    @ResponseBody
+    public Map<String, Object> getPayrollBatchUrl(Long batchId) throws Exception {
+		logger.info("TimecardController -> getPayrollBatchUrl");
+        try {
+            if (batchId != null) {
+                String fileId = null;
+                String url = null;
+                fileId = timecardService.getPayrollSourcePackageId(batchId);
+                if(!(StringUtils.isBlank(fileId))) {
+                    url = timecardService.getPreSignedURLByFileID(fileId);
+                }
+                Map<String, Object> result = new HashMap<String, Object>();
+                result.put("url", url);
+                if(StringUtils.isBlank(url)) {
+                    return null;
+                }
+                return result;
+            }
+            return null;
+        } catch (Exception e) {
+            logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+            return null;
+        }
+    }
+	
+	@RequestMapping(value = "/timecardController/getTcReviewBatchUrlByBatchId", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, Object> getPayrollBatchUrl(Long batchId) throws Exception {
-		
+	public List<FileInputTcReviewDto> getTcReviewBatchUrlByBatchId(Long batchId) throws Exception {
+		logger.info("TimecardController -> getTcReviewBatchUrlByBatchId");
 		try {
 			if (batchId != null) {
-				String fileId = null;
-				String url = null;
-				fileId = timecardService.getPayrollSourcePackageId(batchId);
-				if(!(StringUtils.isBlank(fileId))) {
-					url = timecardService.getPreSignedURLByFileID(fileId);
+				List<FileInputTcReviewDto> result = new ArrayList<>();
+				result = timecardService.getTcReviewBatchFileReferenceId(batchId);
+				if(result.size() > 1) {
+					logger.info("Multiple Files are present for given batch: "+batchId);
+					return result;	
+				}else if(result.size() == 1){
+					logger.info("Single Files are present for given batch: "+batchId);
+					return getTcReviewBatchUrlByFileRefId(result.get(0).getReviewFileReferenceId());
 				}
-				Map<String, Object> result = new HashMap<String, Object>();
-				result.put("url", url);
+			} 
+			return null;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			return null;
+		}
+	}
+	
+	@RequestMapping(value = "/timecardController/getTcReviewBatchUrlByFileRefId", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public List<FileInputTcReviewDto> getTcReviewBatchUrlByFileRefId(String fileReferenceId) throws Exception {
+		logger.info("TimecardController -> getTcReviewBatchUrlByFileRefId");
+		try {
+			if (fileReferenceId != null) {
+				FileInputTcReviewDto fileInputTcReviewDto = new FileInputTcReviewDto();
+				String url = null;
+				if(!(StringUtils.isBlank(fileReferenceId))) {
+					logger.info("Getting URL for for Reference Id: "+fileReferenceId);
+					url = timecardService.getPreSignedURLByFileID(fileReferenceId);
+				}
+				fileInputTcReviewDto.setUrl(url);
+				List<FileInputTcReviewDto> result = new ArrayList<FileInputTcReviewDto>();
+				result.add(fileInputTcReviewDto);
 				if(StringUtils.isBlank(url)) {
 					return null;
 				}

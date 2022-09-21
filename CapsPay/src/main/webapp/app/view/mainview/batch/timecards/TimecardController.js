@@ -7,7 +7,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	alias : 'controller.batch-timecard-viewctrl',
 	requires : ['CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindow', 'CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindow', 'CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow',
 			'CapsPay.view.mainview.batch.timecards.TimecardForm', 'CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindow', 'CapsPay.view.mainview.batch.timecards.ErrorWin', 'CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow', 'CapsPay.model.eor.GtnMessage',
-			'CapsPay.view.mainview.batch.timecards.ApproveBatchErrorsWindow', 'CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecard', 'CapsPay.view.common.uploadsearch.UploadSearch'],
+			'CapsPay.view.mainview.batch.timecards.ApproveBatchErrorsWindow', 'CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecard', 'CapsPay.view.common.uploadsearch.UploadSearch','CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSelection'],
 	processStatus : null,
 	batchStatus : null,
 	myMask : null,
@@ -91,7 +91,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if(!Helper.isClientUser() && record[0].enableTCReviewLog == 1){
 				tcReviewBtn.show();
 				if(record[0].enableUploadButton == 0){
-					uploadBtn.disable();
+				uploadBtn.disable();
 				}
 			} else if(record[0].enableUploadButton == 0){
 				uploadBtn.disable();
@@ -2502,6 +2502,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('btnAutomation').hide();
 						me.lookupReference('btnPayrollBatch').hide();
 					}
+					var record = Helper.getCurrentBatchDetailByBatchId(timecardDetail.batchId);
+					if(record[0].isTimecardReview == 1){
+						me.lookupReference('btnTcReviewBatch').show();
+					}
 					var batchStatus = timecardDetail.batchStatus;
 					var studioPlusFlag = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data.isOnboardedToStudioPlus;
 					var uploadBtn = me.lookupReference('uploadTimecardBtn');
@@ -3808,6 +3812,57 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 							Helper.openURLInNewWindow(ipcpResult);
 						}
 					}	
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
+	onTcReviewBatchBtnClick : function() {
+		var me = this;
+		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		var paramsObject = {
+			batchId : batchId
+		};	
+		Ext.Ajax.setTimeout(360000);
+			Ext.Ajax.request({
+				url : 'timecardController/getTcReviewBatchUrlByBatchId', 
+				timeout : 360000,
+				method : 'POST',
+				params : paramsObject,
+			success : function(response) {
+				try {
+					var record = Ext.util.JSON.decode(response.responseText);
+					
+					if(record.length == 1){
+						if(record[0].url == '' || record[0].url == null){
+							Ext.Msg.alert('Error','There is no payroll file linked to batch '+ paramsObject.batchId);	
+						}else{
+							
+							var tcUrlResult = record[0].url;
+							if(tcUrlResult){
+								Helper.openURLInNewWindow(tcUrlResult);
+							}
+						}	
+						
+					}else if(record.length > 1){
+						var payrollBatchFileSelectionWindow = Ext.create('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSelection');
+						var tcReviewFileNameField = Ext.ComponentQuery.query('#tcReviewBatchFileGrid')[0];
+						var fileReviewStore = tcReviewFileNameField.getStore();
+						fileReviewStore.loadData(record);
+					}
+					
+					
+						
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
