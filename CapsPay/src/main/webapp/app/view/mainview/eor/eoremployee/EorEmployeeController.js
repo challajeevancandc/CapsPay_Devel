@@ -4737,12 +4737,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('rfState').hide();
 			me.lookupReference('rfOther').hide();
 			
-		} else if (garnishType == 'STATE' || garnishType == 'SHERRIFF' || garnishType == 'VEHICLE'  || garnishType == 'DEBT' ) {
+		} else if (garnishType == 'STATE' || garnishType == 'SHERIFF' || garnishType == 'VEHICLE'  || garnishType == 'DEBT' ) {
 			me.lookupReference('rfIRSLevy').hide();
 			me.lookupReference('rfChildSupport').hide();
 			me.lookupReference('rfBankruptcy').hide();
 			me.lookupReference('rfState').show();
-			if(garnishType == 'SHERRIFF'){
+			if(garnishType == 'SHERIFF'){
 				me.lookupReference('eorEmployeeGarnishmentsStateForm').reset();
 				me.lookupReference('rfState').setTitle('Sherrif');
 			} else if(garnishType == 'VEHICLE'){
@@ -4798,7 +4798,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				me.currentForm = me.lookupReference('eorEmployeeGarnishmentsChildSupportForm');
 			} else if (selectedRecord.get('garnishmentTypeId') == '1') {// BANKRUPTCY
 				me.currentForm = me.lookupReference('eorEmployeeGarnishmentsBankruptcyForm');
-			} else if (selectedRecord.get('garnishmentTypeId') == '4' || selectedRecord.get('garnishmentTypeId') == '7' || selectedRecord.get('garnishmentTypeId') == '9' || selectedRecord.get('garnishmentTypeId') == '10') {// STATE & EDUCATION & SHERRIFF & DEBT
+			} else if (selectedRecord.get('garnishmentTypeId') == '4' || selectedRecord.get('garnishmentTypeId') == '7' || selectedRecord.get('garnishmentTypeId') == '9' || selectedRecord.get('garnishmentTypeId') == '10') {// STATE & EDUCATION & SHERIFF & DEBT
 				me.currentForm = me.lookupReference('eorEmployeeGarnishmentsStateForm');
 			} else if (selectedRecord.get('garnishmentTypeId') == '3' || selectedRecord.get('garnishmentTypeId') == '8') {// OTHER & VEHICLE
 				me.currentForm = me.lookupReference('eorEmployeeGarnishmentsOtherForm');
@@ -6471,7 +6471,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				refVendorName = 'bankruptcyVendorName';
 				refVendorId = 'bankruptcyVendorId';
 				refVendorNumber = 'bankruptcyVendorNumber';
-			} else if (garnishType == 'STATE' || garnishType == 'SHERRIFF' || garnishType == 'VEHICLE'  || garnishType == 'DEBT') {
+			} else if (garnishType == 'STATE' || garnishType == 'SHERIFF' || garnishType == 'VEHICLE'  || garnishType == 'DEBT') {
 				refVendorName = 'stateVendorName';
 				refVendorId = 'stateVendorId';
 				refVendorNumber = 'stateVendorNumber';
@@ -6566,7 +6566,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				refVendorName = 'bankruptcyVendorName';
 				refVendorId = 'bankruptcyVendorId';
 				refVendorNumber = 'bankruptcyVendorNumber';
-			} else if (garnishType == 'STATE' || garnishType == 'SHERRIFF' || garnishType == 'VEHICLE'  || garnishType == 'DEBT') {
+			} else if (garnishType == 'STATE' || garnishType == 'SHERIFF' || garnishType == 'VEHICLE'  || garnishType == 'DEBT') {
 				refVendorName = 'stateVendorName';
 				refVendorId = 'stateVendorId';
 				refVendorNumber = 'stateVendorNumber';
