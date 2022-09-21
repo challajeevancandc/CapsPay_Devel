@@ -136,7 +136,7 @@ public class FmsController extends ErrorHandlingController {
 		try {
 			String errorMessage = "";
 			String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
-			if(eorEmployeeDirectDepositDto.get(0).getIsDirectDepositActive() == 0) {
+			if(CommonUtil.nullCheck(eorEmployeeDirectDepositDto.get(0).getIsDirectDepositActive()) == 0) {
 				logger.info("Entering updateIsDirectDepositFlag");
 				eorEmployeeDao.updateIsDirectDepositFlag(eorEmployeeDirectDepositDto.get(0));
 				return errorMessage = ApplicationConstants.Inactivating_DD;
