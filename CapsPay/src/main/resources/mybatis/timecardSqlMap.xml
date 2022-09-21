@@ -746,4 +746,12 @@
 				AND Is_Reviewed=0
     </update>
     
+    <select id="getTcReviewBatchFileReferenceId" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.FileInputTcReviewDto">
+		SELECT  fin.Upload_File_Name as reviewFileName, fin.File_Reference_Id as reviewFileReferenceId 
+		FROM	CapsPay.File_Input fin 
+		WHERE 	fin.batch_id = #{batchId} 
+				AND fin.File_Type='TIMECARD_REVIEW' 
+				AND fin.Is_Deleted=0 
+     </select>
+    
 </mapper>

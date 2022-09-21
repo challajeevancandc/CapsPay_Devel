@@ -163,6 +163,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 					reference : 'btnPayrollBatch',
 					handler : 'onPayrollBatchBtnClick'
 				}]
+			},
+			{
+				xtype : 'fieldcontainer',
+				layout : 'vbox',
+				fieldLabel : 'dummy',
+				reference : 'tcReviewBatch',
+				labelStyle : 'visibility:hidden;',
+				items : [{
+					xtype : 'button',
+					hidden : true,
+					text : 'Timecard Review Batch',
+					reference : 'btnTcReviewBatch',
+					handler : 'onTcReviewBatchBtnClick'
+				}]
 			}]
 		}],
 		enablePaging : {

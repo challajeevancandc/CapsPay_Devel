@@ -56,6 +56,7 @@ import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.FileInputTcReviewDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
 import com.capspay.model.eor.TimecardMessage;
@@ -909,7 +910,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Override
 	public String getPreSignedURLByFileID(String fileId) throws Exception {
-
+logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 		AuthResponse authResponse = authenticate();
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
@@ -983,5 +984,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				, ReviewFileUploadUtilEnum.payrollInputType2.getStatus(), FileStatusEnum.Batch.getStatus()
 				, FileStatusEnum.FileUploadInitiated.getStatus());
 		
+	}
+		
+	@Override
+	public List<FileInputTcReviewDto> getTcReviewBatchFileReferenceId(Long batchId) {
+		logger.info("TimecardServiceImpl -> getTcReviewBatchFileReferenceId");
+		return timecardDao.getTcReviewBatchFileReferenceId(batchId);
 	}
 }
