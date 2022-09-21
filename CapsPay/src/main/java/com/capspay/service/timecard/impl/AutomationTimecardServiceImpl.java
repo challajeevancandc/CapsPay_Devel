@@ -538,7 +538,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService 
 		final AutomationPayrollInputDto inputDto = mapper.readValue(input.getPayrollInputStr(),
 				AutomationPayrollInputDto.class);
 		final Long batchId = inputDto.getCapspayTimecards().get(0).getBatchId();
-		final List<FileInputDto> fileInputIds = payrollInputDao.getFileInputIdsForRefIds(inputDto.getFileKeys());
+		//final List<FileInputDto> fileInputIds = payrollInputDao.getFileInputIdsForRefIds(inputDto.getFileKeys());
 		final Integer clientId = Integer.parseInt(input.getProject().split("\\|")[1]);
 		final Integer projectId = Integer.parseInt(input.getProject().split("\\|")[2]);
 		List<ClientCoordinatorDto> coordList = null;
@@ -555,11 +555,11 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService 
 				payrollIp.setPayrollInputType(enumMap.get(inputType).get(input.getPayrollInputType()));
 				payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
 
-				for (final FileInputDto fileInputDto : fileInputIds) {
-					batchDao.saveFileReviewLog(fileInputDto.getFileInputId(),
-							FileStatusEnum.Received_from_IPCP.getStatus(), batchId, FileStatusEnum.Batch.getStatus(),
-							input.getIpcpUser());
-				}
+				// for (final FileInputDto fileInputDto : fileInputIds) {
+				// 	batchDao.saveFileReviewLog(fileInputDto.getFileInputId(),
+				// 			FileStatusEnum.Received_from_IPCP.getStatus(), batchId, FileStatusEnum.Batch.getStatus(),
+				// 			input.getIpcpUser());
+				// }
 
 				res = payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser());
 				logger.info(batchId + " review response - " + res);
@@ -588,10 +588,10 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService 
 			}
 
 		} catch (final Exception e) {
-			for (final FileInputDto fileInputDto : fileInputIds) {
-				batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Errored.getStatus(), batchId,
-						FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
-			}
+			// for (final FileInputDto fileInputDto : fileInputIds) {
+			// 	batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Errored.getStatus(), batchId,
+			// 			FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
+			// }
 			batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), input.getIpcpUser());
 			payrollIp.setIsErrored(1);
 			payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
