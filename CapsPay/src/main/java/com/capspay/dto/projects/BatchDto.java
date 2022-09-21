@@ -100,6 +100,9 @@ public class BatchDto implements Serializable {
 	private String arrivalTime;
 	private String errorMessage;
 	private Long payrollInputId;
+	private Integer isTimecardReview;
+	private Integer enableTCReviewLog;
+	private Integer enableUploadButton;
 
 	public Long getBatchId() {
 		return batchId;
@@ -739,5 +742,30 @@ public class BatchDto implements Serializable {
 
 	public void setPayrollInputId(Long payrollInputId) {
 		this.payrollInputId = payrollInputId;
-	}	
+	}
+
+	public Integer getIsTimecardReview() {
+		return isTimecardReview;
+	}
+
+	public void setIsTimecardReview(Integer isTimecardReview) {
+		this.isTimecardReview = isTimecardReview;
+	}
+
+	public Integer getEnableTCReviewLog() {
+		return enableTCReviewLog;
+	}
+
+	public void setEnableTCReviewLog(Integer enableTCReviewLog) {
+		this.enableTCReviewLog = enableTCReviewLog;
+	}
+
+	public Integer getEnableUploadButton() {
+		return enableUploadButton;
+	}
+
+	public void setEnableUploadButton(Integer enableUploadButton) {
+		this.enableUploadButton = enableUploadButton;
+	}
+	
 }
