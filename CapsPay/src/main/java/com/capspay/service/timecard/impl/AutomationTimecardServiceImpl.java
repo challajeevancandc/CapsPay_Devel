@@ -79,100 +79,140 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service(value = "automationTimecardService")
-public class AutomationTimecardServiceImpl implements AutomationTimecardService {
+public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	private static final Logger logger = LoggerFactory.getLogger(AutomationTimecardServiceImpl.class);
-
+	
 	@Autowired
-	BatchDao batchDao;
-
-	@Autowired
-	BatchService batchService;
-
-	@Autowired
-	ClientService clientService;
-
-	@Autowired
-	ClientCoordinatorDao coordinatorDao;
-
-	@Autowired
-	private CrewTimecardDao crewTimecardDao;
-
-	@Autowired
-	EmailService emailService;
-
-	@Autowired
-	Environment environment;
-
+	PayrollInputDao payrollInputDao;
+	
 	@Autowired
 	@Lazy
 	@Qualifier("snsSendMessage")
 	CommonProducer gtnProducer;
-
+	
 	@Autowired
-	HourTimecardDao hourTimecardDao;
-
-	@Autowired
-	HourTimecardService hourTimecardService;
+	private CrewTimecardDao crewTimecardDao;
 
 	@Autowired
 	HtgCalculationDao htgCalculationDao;
-
-	final String inputType = "payrollInputType";
-
+	
 	@Autowired
-	PayrollInputDao payrollInputDao;
-
-	@Autowired
-	PreInvoicePacketService PreInvoicePacketService;
-
-	@Autowired
-	ProjectDao projectDao;
-
-	final String sourceType = "source";
-
-	@Autowired
-	StudioPlusOrganizationService studioPlusOrganizationService;
-
-	@Autowired
-	StudioPlusUserService studioPlusUserService;
-
+	HourTimecardService hourTimecardService;
+	
 	@Autowired
 	TimecardDao timecardDao;
+	
+	@Autowired
+	Environment environment;
+	
+	@Autowired
+	EmailService emailService;
+	
+	@Autowired
+	HourTimecardDao hourTimecardDao;
+	
+	@Autowired
+	BatchDao batchDao;
+	
+	@Autowired
+	BatchService batchService;
+	
 	@Autowired
 	TimecardService timecardService;
-
-	public AutomationTimecardServiceImpl() {
-	}
-
+	
+	@Autowired
+	StudioPlusOrganizationService studioPlusOrganizationService;
+	
+	@Autowired
+	StudioPlusUserService studioPlusUserService;
+	
+	@Autowired
+	ProjectDao projectDao;
+	
+	@Autowired
+	ClientService clientService;
+	
+	@Autowired
+	PreInvoicePacketService PreInvoicePacketService;
+	
+	@Autowired
+	ClientCoordinatorDao coordinatorDao;
+	
+	final String inputType="payrollInputType";
+	final String sourceType="source";
+	
+	public AutomationTimecardServiceImpl() {}
+	
 	public AutomationTimecardServiceImpl(Environment environment) {
 		super();
 		this.environment = environment;
 	}
 
+
+	@Override
+	public Long saveAutomationPayload(AutomationInput input, Integer isErrored) throws Exception {
+		logger.info("AutomationTimercardService -> saveIpcpPayload");
+		ObjectMapper mapper = new ObjectMapper();
+		PayrollInput payrollIp = null;
+		PayrollInputDto payrollInput = null;
+		Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
+		AutomationPayrollInputDto automationPayrollInputDto=null;
+		
+		try {
+			payrollIp = new PayrollInput();
+			if(isErrored==0) {
+				//mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+				if(input.getSource()==1) {
+					payrollInput = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
+				}				
+			}
+			if(input.getSource()==1) {
+				payrollIp.setPayrollInput(isErrored==0 ? mapper.writeValueAsString(payrollInput) : input.getPayrollInputStr());
+			}else {
+				payrollIp.setPayrollInputSent(input.getPayrollInputStr());
+			}
+			
+			payrollIp.setPackageTrackingId(input.getPackageTrackingId());
+			payrollIp.setPayrollInputSource(enumMap.get(sourceType).get(input.getSource()));
+			payrollIp.setPayrollInputType(enumMap.get(inputType).get(input.getPayrollInputType()));
+			payrollIp.setIsErrored(isErrored);
+			payrollIp.setIsProcessed(0);
+			
+			payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
+		
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+		
+		return payrollIp.getPayrollInputId();
+	}
+	
+	
 	@Override
 	public void createDefaultBatch(AutomationInput input, Long payrollInputId) throws Exception {
 		logger.info("AutomationTimercardService -> createDefaultBatch");
-		final String packageTrackingId = input.getPackageTrackingId();
-		final String project = input.getProject();
-		final Date date = Calendar.getInstance().getTime();
-		final DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
-		final String strDate = dateFormat.format(date).toString();
+		String packageTrackingId = input.getPackageTrackingId();
+		String project = input.getProject();
+		Date date = Calendar.getInstance().getTime();  
+		DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");  
+		String strDate = dateFormat.format(date).toString();
 		String url = "";
 		String subject = "";
-		final StringBuilder msg = new StringBuilder();
+		StringBuilder msg = new StringBuilder();
 
 		try {
-
-			if (payrollInputId == 0) {
+			
+			if(payrollInputId==0) {
 				payrollInputId = saveAutomationPayload(input, 1);
-
-			} else if (payrollInputId > 0) {
+				
+			}else if (payrollInputId>0) {
 				crewTimecardDao.updatePayrollInputErrored(payrollInputId, 1);
-
-				logger.debug("Creating default batch for Json on payroll id - " + payrollInputId);
+				
+				logger.debug("Creating default batch for Json on payroll id - "+payrollInputId);
 				BatchDto batchDto = batchDao.getProjectLocationForBatch(Integer.parseInt(project.split("\\|")[2]));
 				batchDto.setProjectId(Integer.parseInt(project.split("\\|")[2]));
-				batchDto.setWorkStartDate(strDate.substring(0, 11));
+				batchDto.setWorkStartDate(strDate.substring(0,11));
 				batchDto.setArrivalDate(strDate.substring(0, 11));
 				batchDto.setArrivalTime(strDate.substring(11));
 				batchDto.setOfficeId(1);
@@ -185,202 +225,127 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService 
 				batchDto.setBatchStatus(ApplicationConstants.STATUS_OPEN);
 				batchDto.setErrorMessage("");
 				batchDto.setBatchDescription("Batch Created by Automation process with default values.");
-				batchDto = batchService.saveOrUpdateBatch(batchDto);
-
-				if (batchDto.getBatchId() != null) {
-					url = timecardService.getPreSignedURLByFileID(packageTrackingId);
-					subject = "Batch Id:" + batchDto.getBatchId()
-							+ " - Payroll file failed to create timecards in Capspay application";
-					msg.append(
-							"Hi,\n\nPayroll file failed to create timecards in capspay application for the file mentioned within the below link. ")
-							.append("\n\n");
-					msg.append(url);
-					msg.append("\n\nThanks\nCapsPay Team");
-					sendEmail(environment.getProperty("AUTOMATION_INGESTION_EMAIL"), subject, msg.toString());
+				batchDto=batchService.saveOrUpdateBatch(batchDto);
+				
+				if(batchDto.getBatchId()!=null) {
+					url = timecardService.getPreSignedURLByFileID(packageTrackingId);	
+	        		subject = "Batch Id:"+batchDto.getBatchId()+" - Payroll file failed to create timecards in Capspay application";
+	        		msg.append("Hi,\n\nPayroll file failed to create timecards in capspay application for the file mentioned within the below link. " ).append("\n\n" );
+	        		msg.append(url);
+	        		msg.append("\n\nThanks\nCapsPay Team");
+	        		sendEmail(environment.getProperty("AUTOMATION_INGESTION_EMAIL"), subject, msg.toString());
 				}
 			}
-
-		} catch (final Exception e) {
-			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
-					+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-			throw e;
-		}
+			
+		}catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				throw e;
+			}
 	}
-
+	
+	
+	public void sendEmail(String toEmail, String subject, String message) {
+		String toAddresses = toEmail;
+		String ccAddresses = EMPTY_STRING;
+		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		String serverEnvironment = resource.getString("serverEnvironment");
+		String environmentName = "";
+		if (!"PROD".equals(serverEnvironment)) {
+			environmentName = " in "+serverEnvironment;
+		}
+		subject = subject+environmentName;
+		emailService.sendEmail(toAddresses, ccAddresses, subject, message);
+	}
+	
+	
 	@Override
-	public Map<String, Map<Integer, String>> getEnumMap() {
-		String enumSrt = "";
-		final Map<String, Map<Integer, String>> enumMap = new HashMap<String, Map<Integer, String>>();
-		final Map<Integer, String> inputTypeMap = new HashMap<Integer, String>();
-		final Map<Integer, String> sourceMap = new HashMap<Integer, String>();
-
-		for (final ReviewFileUploadUtilEnum en : ReviewFileUploadUtilEnum.values()) {
-			enumSrt = en.toString();
-			if (enumSrt.contains(inputType)) {
-				inputTypeMap.put(Integer.parseInt(enumSrt.substring(inputType.length())), en.getStatus());
-			} else if (enumSrt.contains(sourceType)) {
-				sourceMap.put(Integer.parseInt(enumSrt.substring(sourceType.length())), en.getStatus());
-			}
-		}
-		enumMap.put(inputType, inputTypeMap);
-		enumMap.put(sourceType, sourceMap);
-		return enumMap;
-	}
-
-	FileDataVO prepareUploadMetaData(FileDataVO fileDataVO, BatchFileUploadDto batchFileUploadDto) {
-		logger.info("AutomationTimercardService -> prepareUploadMetaData" + batchFileUploadDto.getBatchId());
-		final Calendar cal = Calendar.getInstance();
-		final SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
-		String day = null;
-		String month = null;
-		final Map<String, String> studioPlusMap = new HashMap<>();
-		final String[] filename = fileDataVO.getFileName().split("_");
-		final StringBuffer name = new StringBuffer();
-		for (int i = 0; i < filename.length - 2; i++) {
-			name.append(i == 0 ? filename[i] : "_" + filename[i]);
-		}
-		fileDataVO.setUploadFileName(name.toString());
+	public void sendToQueue(AutomationInput input, String id) {
+		
+		String attributes = input.getProject()+"_"+input.getPackageTrackingId();
 		try {
-			cal.setTime(ft.parse(batchFileUploadDto.getWorkStartDate()));
-			cal.add(Calendar.DATE,
-					cal.get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY ? Calendar.FRIDAY - cal.get(Calendar.DAY_OF_WEEK)
-							: 6);
-			// extracting day & Month of date, Month starts from 0
-			day = cal.get(Calendar.DAY_OF_MONTH) < 10 ? "0" + cal.get(Calendar.DAY_OF_MONTH)
-					: cal.get(Calendar.DAY_OF_MONTH) + "";
-			month = cal.get(Calendar.MONTH) + 1 < 10 ? "0" + (cal.get(Calendar.MONTH) + 1)
-					: cal.get(Calendar.MONTH) + 1 + "";
-		} catch (final java.text.ParseException e) {
-			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
-					+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			gtnProducer.sendToQueue(id, ApplicationConstants.QUEUE_TYPE_TIMECARD, Priority.VERYHIGH, attributes);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
-		studioPlusMap.put("CategoryName", ApplicationConstants.STUDIO_PLUS_CATEGORY_REVIEW);
-		studioPlusMap.put("InvoiceType", ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_CLIENT_UPLOAD);
-		studioPlusMap.put("WeekEnding", month + day);
-		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
-		return fileDataVO;
 	}
-
-	@Override
-	public Long saveAutomationPayload(AutomationInput input, Integer isErrored) throws Exception {
-		logger.info("AutomationTimercardService -> saveIpcpPayload");
-		final ObjectMapper mapper = new ObjectMapper();
-		PayrollInput payrollIp = null;
-		PayrollInputDto payrollInput = null;
-		final Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
-		final AutomationPayrollInputDto automationPayrollInputDto = null;
-
-		try {
-			payrollIp = new PayrollInput();
-			if (isErrored == 0) {
-				// mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-				if (input.getSource() == 1) {
-					payrollInput = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
-				}
-			}
-			if (input.getSource() == 1) {
-				payrollIp.setPayrollInput(
-						isErrored == 0 ? mapper.writeValueAsString(payrollInput) : input.getPayrollInputStr());
-			} else {
-				payrollIp.setPayrollInputSent(input.getPayrollInputStr());
-			}
-
-			payrollIp.setPackageTrackingId(input.getPackageTrackingId());
-			payrollIp.setPayrollInputSource(enumMap.get(sourceType).get(input.getSource()));
-			payrollIp.setPayrollInputType(enumMap.get(inputType).get(input.getPayrollInputType()));
-			payrollIp.setIsErrored(isErrored);
-			payrollIp.setIsProcessed(0);
-
-			payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
-
-		} catch (final Exception e) {
-			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
-					+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-			throw e;
-		}
-
-		return payrollIp.getPayrollInputId();
-	}
-
+	
+	
 	@Override
 	public void saveProjectEmployee(Long payrollInputId, Integer UserId) throws Exception {
-
-		final String jsonStr = crewTimecardDao.getPayrollInput(payrollInputId);
-		final JSONObject payrollInput = new JSONObject(jsonStr);
-		final JSONObject packageHeader = payrollInput.getJSONObject("PackageHeader");
-		final JSONObject timecards = payrollInput.getJSONObject("Timecards");
-		final JSONObject employee = timecards.getJSONObject("Employee");
-		final JSONArray timecardDetails = timecards.getJSONArray("TimecardDetails");
-		final AutomationProjectEmployeeDto ProjEmpDto = new AutomationProjectEmployeeDto();
-
+		
+		String jsonStr = crewTimecardDao.getPayrollInput(payrollInputId);
+		JSONObject payrollInput = new JSONObject(jsonStr);
+		JSONObject packageHeader = payrollInput.getJSONObject("PackageHeader");
+		JSONObject timecards = payrollInput.getJSONObject("Timecards"); 
+		JSONObject employee = timecards.getJSONObject("Employee");
+		JSONArray timecardDetails = timecards.getJSONArray("TimecardDetails");
+		AutomationProjectEmployeeDto ProjEmpDto = new AutomationProjectEmployeeDto();
+		
 		ProjEmpDto.setSsn(employee.getString("Code"));
 		ProjEmpDto.getSsn().replaceAll("-", "").replaceAll("\\s", "");
-		final String[] name = employee.getString("Name").split(" ");
-		ProjEmpDto.setLastName(name[name.length - 1].trim());
-		final List<String> names = Arrays.asList(name);
-		names.remove(names.size() - 1);
-		// names.stream().forEach(str ->
-		// ProjEmpDto.setFirstName(ProjEmpDto.getFirstName()+str.trim()));
-
-		final String[] projectArr = packageHeader.getString("Project").split("|");
+		String [] name = employee.getString("Name").split(" ");
+		ProjEmpDto.setLastName(name[name.length-1].trim());
+		List<String> names = Arrays.asList(name);
+		names.remove(names.size()-1);
+		//names.stream().forEach(str -> ProjEmpDto.setFirstName(ProjEmpDto.getFirstName()+str.trim()));
+		
+		String [] projectArr = packageHeader.getString("Project").split("|");
 		ProjEmpDto.setClientId(Integer.parseInt(projectArr[1].trim()));
 		ProjEmpDto.setProjectId(Integer.parseInt(projectArr[2].trim()));
 		ProjEmpDto.setUnion(timecards.getString("Union").trim());
 		ProjEmpDto.setOccCode(timecards.getJSONObject("Occupation").getString("Code").trim());
-
+		
 		ProjEmpDto.setZip(timecardDetails.getJSONObject(0).getString("Location"));
-		// Check for proj emp.
-
-		// ProjEmpDto = crewTimecardDao.getAutomationProjectEmpDetails(ProjEmpDto);
-
-		final Contract contract = new Contract();
-		final CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
-		final Map<String, Object> params = new HashMap<String, Object>();
+		//Check for proj emp.
+		
+		ProjEmpDto = crewTimecardDao.getAutomationProjectEmpDetails(ProjEmpDto);
+		
+		Contract contract = new Contract();
+		CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
+		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", ProjEmpDto.getProjectId());
 		params.put("clientId", ProjEmpDto.getClientId());
 		params.put("locationId", ProjEmpDto.getLocationId());
 		params.put("unionLocalId", crewTimecardDto.getUnionLocalId());
 		params.put("scheduleOccCode", ProjEmpDto.getOccCode());
 		params.put("contractType", crewTimecardDto.getContractType());
-		// params.put("hireLocationId", crewTimecardDto.getHireLocationId());
+		//params.put("hireLocationId", crewTimecardDto.getHireLocationId());
 		params.put("unionId", ProjEmpDto.getContractUnionId());
-
+		
+		
 		List<Integer> contractIds = null;
 		if (crewTimecardDto.getHireLocationId() != null && crewTimecardDto.getHireLocationId() != 0) {
 			contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);
 		} else {
 			contractIds = htgCalculationDao.getUniqueContractId(params);
 		}
-
+		
 		if (contractIds == null || contractIds.isEmpty()) {
 			// No Contract Found
-			// tch.setIsSucces(0);
-			// tch.getMessageList().add(new MessageDto(0, "Error - No Active Contract Found,
-			// check the Work / Hire Location / Union Id / Job combination or contact System
-			// Support - Compute cancelled."));
+			//tch.setIsSucces(0);
+			//tch.getMessageList().add(new MessageDto(0, "Error - No Active Contract Found, check the Work / Hire Location / Union Id / Job combination or contact System Support - Compute cancelled."));
 		} else if (contractIds.size() > 1) {
-			// More than one contract found; check for hire location
+			//	More than one contract found; check for hire location
 			crewTimecardDto.setIsRequiredHireLocation(1);
 			params.put("hireLocationId", crewTimecardDto.getHireLocationId());
 			contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);
-
+			
 			if (contractIds == null || contractIds.isEmpty()) {
 				// No Contract Found with hire location
-				// tch.getMessageList().add(new MessageDto(0, "Error - More than 1 Contract
-				// found for selected Union/Job, contact System Support - Compute cancelled."));
-
+				//tch.getMessageList().add(new MessageDto(0, "Error - More than 1 Contract found for selected Union/Job, contact System Support - Compute cancelled."));
+				
 			} else if (contractIds.size() > 1) {
 				// More than one contract found for same hire location
-				// contract = getEntityById(Contract.class, contractIds.get(0));
+				//contract = getEntityById(Contract.class, contractIds.get(0));
 			}
 		}
-
+		
 		ProjEmpDto.setContractId(contractIds.get(0));
-
-		if (ProjEmpDto.getClientEmpId() != null && ProjEmpDto.getClientEmpId() > 0) {
-
-			if (ProjEmpDto.getProjectEmpId() != null && ProjEmpDto.getProjectEmpId() > 0) {
-
+		
+		if(ProjEmpDto.getClientEmpId()!=null && ProjEmpDto.getClientEmpId()>0) {
+			
+			if(ProjEmpDto.getProjectEmpId()!=null && ProjEmpDto.getProjectEmpId()>0) {
+				
 				ProjectEmployee projectEmployee = new ProjectEmployee();
 				projectEmployee.setIsActive(1);
 				projectEmployee.setClientEmployeeId(ProjEmpDto.getClientEmpId());
@@ -398,143 +363,161 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService 
 				if (projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0) {
 					projectEmployee.setDepartmentId(null);
 				}
-
+				
 				projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
-
-				final ProjectEmployeeOccupationDto detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
+				
+				ProjectEmployeeOccupationDto detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
 				BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, crewTimecardDto);
 				detailProjectEmployeeOccupationDto.setEffectiveDate(crewTimecardDto.getStartOfWeek());
 				detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
 				detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
 				detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
-				// detailProjectEmployeeOccupationDto =
-				// timecardIoService.saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
-
-			} else {
-				final ProjectEmployeeOccupationDto detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
-				final ProjectEmployeeOccupationDto projectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
-				// projectEmployeeOccupationDto =
-				// timecardDao.getOccupationDetail(projectEmployeeForTimecardDto.getProjectEmployeeId(),
-				// crewTimecardDto.getContractUnionScheduleOccupationId());
-
+				//detailProjectEmployeeOccupationDto = timecardIoService.saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
+				
+			}else {
+				ProjectEmployeeOccupationDto detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
+				ProjectEmployeeOccupationDto projectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
+				//projectEmployeeOccupationDto = timecardDao.getOccupationDetail(projectEmployeeForTimecardDto.getProjectEmployeeId(), crewTimecardDto.getContractUnionScheduleOccupationId());
+				
 				BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, crewTimecardDto);
 				detailProjectEmployeeOccupationDto.setEffectiveDate(crewTimecardDto.getStartOfWeek());
 				detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
 				detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
 				detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
-
+				
 				// Update prod fee details
-				if (projectEmployeeOccupationDto != null
-						&& projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null
-						&& projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
-					detailProjectEmployeeOccupationDto
-							.setProductionFee(projectEmployeeOccupationDto.getProductionFee());
-					detailProjectEmployeeOccupationDto
-							.setProductionFeeCap(projectEmployeeOccupationDto.getProductionFeeCap());
-					detailProjectEmployeeOccupationDto
-							.setProductionFeeUnits(projectEmployeeOccupationDto.getProductionFeeUnits());
+				if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
+					detailProjectEmployeeOccupationDto.setProductionFee(projectEmployeeOccupationDto.getProductionFee());
+					detailProjectEmployeeOccupationDto.setProductionFeeCap(projectEmployeeOccupationDto.getProductionFeeCap());
+					detailProjectEmployeeOccupationDto.setProductionFeeUnits(projectEmployeeOccupationDto.getProductionFeeUnits());
 				}
-
-				// detailProjectEmployeeOccupationDto =
-				// saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
+				
+				//detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
 			}
-
-		} else {
-			// Implementation when clientEmpId not available
+			
+		}else {
+			//Implementation when clientEmpId not available
 		}
-
+		
 	}
-
+	
 	@Override
-	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AuthResponse auth, String jsonObjStr) throws Exception {
-		logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - Entered");
-		if (auth == null || auth.getAccessToken() == null) {
-			auth = timecardService.authenticate();
+	public Map<String, Map<Integer, String>>  getEnumMap(){
+		String enumSrt="";
+		Map<String, Map<Integer, String>> enumMap = new HashMap<String, Map<Integer,String>>();
+		Map<Integer, String> inputTypeMap = new HashMap<Integer, String>();
+		Map<Integer, String> sourceMap = new HashMap<Integer, String>();
+		
+		for(ReviewFileUploadUtilEnum en : ReviewFileUploadUtilEnum.values()) {
+			enumSrt=en.toString();
+			if(enumSrt.contains(inputType)) {
+				inputTypeMap.put(Integer.parseInt(enumSrt.substring(inputType.length())), en.getStatus());
+			}
+			else if (enumSrt.contains(sourceType)) {
+				sourceMap.put(Integer.parseInt(enumSrt.substring(sourceType.length())), en.getStatus());
+			}
+		 }
+		enumMap.put(inputType, inputTypeMap);
+		enumMap.put(sourceType, sourceMap);
+		return enumMap;
+	}
+	
+	@Override
+	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception{
+		logger.info("AutomationTimercardService -> uploadBatchFilesToStudioPlus" + batchFileUploadDto.getBatchId());
+		FileDataVO fileDetailsVo = new FileDataVO();
+		fileDetailsVo.setProjectId(batchFileUploadDto.getProjectId());
+		fileDetailsVo.setProjectName(batchFileUploadDto.getProjectName());
+		fileDetailsVo.setClientId(batchFileUploadDto.getClientId());
+		fileDetailsVo.setClientName(batchFileUploadDto.getClientName());
+		//fileDetailsVo.setType(preInvoiceAuditDto.getType());
+		fileDetailsVo.setStudioPlusRequest(true);
+		fileDetailsVo.setStudioPlusUserRequest(true);
+		fileDetailsVo.setIsReviewFile(true);
+		List<String> filesToUpload=null;
+		String errorMsg="";
+		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
+			filesToUpload = batchDao.getFilesForBatch(batchFileUploadDto.getBatchId());
+		}else {
+			logger.error("Studio Plus Properties are not configured");
+			throw new Exception("Studio Plus Properties are not configured");
 		}
-		final String url = environment.getProperty("IPCP_BASE_URL") + URLConstants.SEND_BATCH_TIMECARDS_TO_IPCP;
-		SendTcDetailsResponse responseDetails = null;
-		final String jsonStr = "";
-		final ObjectMapper objectMapper = CommonUtil.mapper;
+		
+		for(String fileName : filesToUpload){
+			//update file name
+			fileDetailsVo.setFileName(fileName);
+			try {
+				if(batchFileUploadDto.getIsStudioPlusClientFolderCreated() != null && batchFileUploadDto.getIsStudioPlusClientFolderCreated() > 0) {
+					logger.debug(batchFileUploadDto.getBatchId()+"|"+batchFileUploadDto.getClientId()+" - > Client onboarded");
+					if(batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == null || batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == 0) {
+						errorMsg = errorMsg.isEmpty() ? errorMsg+"Project not onboarded on studio Plus. Files upload did not initiate for batch ID "+ batchFileUploadDto.getBatchId(): errorMsg;
+						logger.error(errorMsg);
+						throw new Exception(errorMsg);
+					}
+					
+					fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); 
+					File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
+					if (resultFile.exists()) {
+						fileDetailsVo = prepareUploadMetaData(fileDetailsVo, batchFileUploadDto);
+						FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
+						System.out.println(response.toString());
+						logger.info("file uoload status - "+response.getStatus());
+						if("ok".equalsIgnoreCase(response.getStatus())) {
+							batchDao.updateFileRefId(fileName, response.getFileReferenceId(), batchFileUploadDto.getBatchId());
+						}
+					}else {
+						errorMsg=batchFileUploadDto.getBatchId()+"| File : "+fileName+".pdf, "+"Not avialable on location.";
+						throw new Exception(errorMsg);
+					}		
+				}else {
+					errorMsg = errorMsg.isEmpty() ? errorMsg+"Client not onboarded on studio Plus. Files upload did not initiate for batch ID "+ batchFileUploadDto.getBatchId(): errorMsg;
+					logger.error(errorMsg);
+					throw new Exception(errorMsg);
+				}
+			}catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				errorMsg = errorMsg.isEmpty() ? "Error Processing file upload for batch id " + batchFileUploadDto.getBatchId() +"\n" : errorMsg;
+			}
+		}
+				
+		if(errorMsg.length()>0) {
+			throw new Exception(errorMsg);
+		}
+	}
+	
+	FileDataVO prepareUploadMetaData(FileDataVO fileDataVO, BatchFileUploadDto batchFileUploadDto){
+		logger.info("AutomationTimercardService -> prepareUploadMetaData" + batchFileUploadDto.getBatchId());
+		Calendar cal = Calendar.getInstance();
+		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
+		String day = null;
+		String month = null;
+		Map<String, String> studioPlusMap = new HashMap<>();
+		String[]filename=fileDataVO.getFileName().split("_");
+		StringBuffer name = new StringBuffer();
+		for(int i=0; i<filename.length-2; i++) {
+			name.append(i==0 ? filename[i] : "_"+filename[i]);
+		}
+		fileDataVO.setUploadFileName(name.toString());
 		try {
-			final CloseableHttpClient client = HttpClients.createDefault();
-			final HttpPost httpPost = new HttpPost(url);
-			// headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
-			httpPost.setHeader("Accept", "*/*");
-			httpPost.setHeader("Content-type", "application/json");
-			httpPost.addHeader("Authorization", "Bearer " + auth.getAccessToken());
-			// jsonStr=objectMapper.writeValueAsString(inputDto);
-			logger.info(
-					"Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - convert string object to json");
-			final JSONObject jsonObj = new JSONObject(jsonObjStr);
-			logger.info(
-					"Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - converting into json object is successful");
-			httpPost.setEntity(new StringEntity(jsonObj.toString()));
-			// System.out.println(jsonObj.toString());
-			final CloseableHttpResponse response = client.execute(httpPost);
-			logger.info("status - " + response.getStatusLine().getStatusCode());
-			if (response.getStatusLine().getStatusCode() != 200) {
-				throw new Exception(
-						response.getStatusLine().getStatusCode() + "|" + response.getStatusLine().getReasonPhrase());
-			}
-			if (response.getEntity() != null) {
-				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-				responseDetails = objectMapper.readValue(EntityUtils.toString(response.getEntity()),
-						SendTcDetailsResponse.class);
-			}
-			return responseDetails;
-		} catch (final Exception e) {
-			logger.info("Error occurred in API : sendBatchTimecardsToIpcp\n" + e.getMessage());
-			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
-					+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-			throw e;
+			cal.setTime(ft.parse(batchFileUploadDto.getWorkStartDate()));
+			cal.add(Calendar.DATE, cal.get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY  ?  Calendar.FRIDAY - cal.get(Calendar.DAY_OF_WEEK) : 6 );
+			//extracting day & Month of date, Month starts from 0
+			day = cal.get(Calendar.DAY_OF_MONTH) < 10 ? "0"+cal.get(Calendar.DAY_OF_MONTH) : cal.get(Calendar.DAY_OF_MONTH)+"";
+			month = (cal.get(Calendar.MONTH)+1 < 10 ? "0"+(cal.get(Calendar.MONTH)+1) : (cal.get(Calendar.MONTH)+1)+"");
+		} catch (java.text.ParseException e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
-
+		studioPlusMap.put("CategoryName", ApplicationConstants.STUDIO_PLUS_CATEGORY_REVIEW);
+		studioPlusMap.put("InvoiceType", ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_CLIENT_UPLOAD);
+		studioPlusMap.put("WeekEnding", month+day);
+		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
+		return fileDataVO;
 	}
-
-	public void sendEmail(String toEmail, String subject, String message) {
-		final String toAddresses = toEmail;
-		final String ccAddresses = EMPTY_STRING;
-		final ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-		final String serverEnvironment = resource.getString("serverEnvironment");
-		String environmentName = "";
-		if (!"PROD".equals(serverEnvironment)) {
-			environmentName = " in " + serverEnvironment;
-		}
-		subject = subject + environmentName;
-		emailService.sendEmail(toAddresses, ccAddresses, subject, message);
-	}
-
+	
 	@Override
-	public void sendToQueue(AutomationInput input, String id) {
-
-		final String attributes = input.getProject() + "_" + input.getPackageTrackingId();
-		try {
-			gtnProducer.sendToQueue(id, ApplicationConstants.QUEUE_TYPE_TIMECARD, Priority.VERYHIGH, attributes);
-		} catch (final Exception e) {
-			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
-					+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-		}
-	}
-
-	@Override
-	public void updatedReviewLogByFileName(String fineName, String status, Long batchId, Integer updatedBy) {
-		logger.info("AutomationTimercardService -> updatedReviewLogForBatchFiles" + batchId);
-		batchDao.updatedReviewLogByFileName(fineName, status, batchId, updatedBy);
-	}
-
-	@Override
-	public void updatedReviewLogForBatchFiles(Long batchId, String status, Integer userId) {
-		logger.info("AutomationTimercardService -> updatedReviewLogForBatchFiles" + batchId);
-		final List<Integer> fileInputIds = payrollInputDao.getFileInputIdsForBatch(batchId);
-		for (final Integer id : fileInputIds) {
-			batchDao.saveFileReviewLog(id, status, batchId, FileStatusEnum.Batch.getStatus(), userId);
-		}
-	}
-
-	@Override
-	public Long updateReviewedPayload(AutomationInput input) throws Exception {
+	public Long updateReviewedPayload(AutomationInput input ) throws Exception{
 		logger.info("AutomationTimercardService -> updateReviewedPayload");
-		final ObjectMapper mapper = new ObjectMapper();
+		ObjectMapper mapper = new ObjectMapper();
 		PayrollInput payrollIp = null;
 		Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
 		AutomationPayrollInputDto inputDto;
@@ -549,6 +532,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService 
 			JSONObject jsonObj = new JSONObject(input.getPayrollInputStr());
 			inputDto.setCapspayTrackingId(jsonObj.getString("capspayTrackingId"));
 			batchId=Long.parseLong(jsonObj.getString("capspayTrackingId"));
+			for(String fileRefId : inputDto.getFileKeys()) {
+				payrollInputDao.updateIsEmptyInput(batchId, fileRefId, 1);
+			}
 		}
 		
 		List<FileInputDto> fileInputIds=payrollInputDao.getFileInputIdsForRefIds(inputDto.getFileKeys());
@@ -562,136 +548,116 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService 
 		try {
 			payrollIp = payrollInputDao.getDetailsByTrackingId(input.getPackageTrackingId());
 
-			if (payrollIp != null) {
+			if(payrollIp!=null) {
 				payrollIp.setPayrollInput(input.getPayrollInputStr());
 				payrollIp.setPayrollInputSource(enumMap.get(sourceType).get(input.getSource()));
 				payrollIp.setPayrollInputType(enumMap.get(inputType).get(input.getPayrollInputType()));
 				payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
 				
-				/*for(FileInputDto fileInputDto : fileInputIds) {
+				
+				for(FileInputDto fileInputDto : fileInputIds) {
 					batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Received_from_IPCP.getStatus(), 
 							batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
-				}*/
+				}
 
-				// for (final FileInputDto fileInputDto : fileInputIds) {
-				// 	batchDao.saveFileReviewLog(fileInputDto.getFileInputId(),
-				// 			FileStatusEnum.Received_from_IPCP.getStatus(), batchId, FileStatusEnum.Batch.getStatus(),
-				// 			input.getIpcpUser());
-				// }
-
-				res = payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser());
-				logger.info(batchId + " review response - " + res);
-
-				if ((res == null) || (res <= 0)) {
+				res=payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser());
+				logger.info(batchId+" review response - "+res);
+				
+				if(res!=null && res>0) {
+					if(res==2) {
+						coordList=coordinatorDao.getClientCoordinatorListForClient(clientId);
+						for(ClientCoordinatorDto coord : coordList) {
+							subject = "File review completed for batch - "+batchId;
+				        	msg.append("Hi "+coord.getClientCoordinatorName()+",\n\nReview of timecards for batch "+batchId+" is completed.");
+				        	msg.append("Please perform the needful updates").append("\n" );
+				        	msg.append("\n\nThanks\nCapsPay Team");
+				        	sendEmail(coord.getEmail(), subject, msg.toString());
+				        	msg.setLength(0);
+						}
+					}else if (res==4) {
+						logger.error(batchId+" - does not have status as 'In Progress-ING'");
+						payrollIp=null;
+					}
+				}else {
 					throw new Exception("Error while processing Json");
 				}
-				if (res == 2) {
-					coordList = coordinatorDao.getClientCoordinatorListForClient(clientId);
-					for (final ClientCoordinatorDto coord : coordList) {
-						subject = "File review completed for batch - " + batchId;
-						msg.append("Hi " + coord.getClientCoordinatorName() + ",\n\nReview of timecards for batch "
-								+ batchId + " is completed.");
-						msg.append("Please perform the needful updates").append("\n");
-						msg.append("\n\nThanks\nCapsPay Team");
-						sendEmail(coord.getEmail(), subject, msg.toString());
-						msg.setLength(0);
-					}
-				} else if (res == 4) {
-					logger.error(batchId + " - does not have status as 'In Progress-ING'");
-					payrollIp = null;
-				}
-
-			} else {
-				logger.error(batchId + " - Duplicate Invocation");
+				
+			}else {
+				logger.error(batchId+" - Duplicate Invocation");
 			}
-
-		} catch (final Exception e) {
-			// for (final FileInputDto fileInputDto : fileInputIds) {
-			// 	batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Errored.getStatus(), batchId,
-			// 			FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
-			// }
+			
+		} catch (Exception e) {
+			for(FileInputDto fileInputDto : fileInputIds) {
+				batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Errored.getStatus(), 
+						batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
+			}
 			batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), input.getIpcpUser());
 			payrollIp.setIsErrored(1);
 			payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
-			logger.error(batchId + " - Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
-					+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			logger.error(batchId+" - Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
-
-		return payrollIp == null ? 0 : payrollIp.getPayrollInputId();
+		
+		return payrollIp==null ? 0 : payrollIp.getPayrollInputId();
 	}
-
+	
+	
 	@Override
-	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception {
-		logger.info("AutomationTimercardService -> uploadBatchFilesToStudioPlus" + batchFileUploadDto.getBatchId());
-		FileDataVO fileDetailsVo = new FileDataVO();
-		fileDetailsVo.setProjectId(batchFileUploadDto.getProjectId());
-		fileDetailsVo.setProjectName(batchFileUploadDto.getProjectName());
-		fileDetailsVo.setClientId(batchFileUploadDto.getClientId());
-		fileDetailsVo.setClientName(batchFileUploadDto.getClientName());
-		// fileDetailsVo.setType(preInvoiceAuditDto.getType());
-		fileDetailsVo.setStudioPlusRequest(true);
-		fileDetailsVo.setStudioPlusUserRequest(true);
-		fileDetailsVo.setIsReviewFile(true);
-		List<String> filesToUpload = null;
-		String errorMsg = "";
-		if ((environment.getProperty("STUDIO_CLIENT") == null) || environment.getProperty("STUDIO_CLIENT").isEmpty()) {
-			logger.error("Studio Plus Properties are not configured");
-			throw new Exception("Studio Plus Properties are not configured");
+	public void updatedReviewLogForBatchFiles(Long batchId, String status, Integer userId) {
+		logger.info("AutomationTimercardService -> updatedReviewLogForBatchFiles" + batchId);
+		List<Integer> fileInputIds=payrollInputDao.getFileInputIdsForBatch(batchId);
+		for(Integer id : fileInputIds) {
+			batchDao.saveFileReviewLog(id, status, batchId, FileStatusEnum.Batch.getStatus(), userId);
+		}	
+	}
+	
+	@Override
+	public void updatedReviewLogByFileName(String fineName, String status, Long batchId, Integer updatedBy) {
+		logger.info("AutomationTimercardService -> updatedReviewLogForBatchFiles" + batchId);
+		batchDao.updatedReviewLogByFileName(fineName, status, batchId, updatedBy);
+	}
+	
+	@Override
+	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AuthResponse auth, String jsonObjStr) throws Exception {
+		logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - Entered");
+		if(auth == null || auth.getAccessToken() == null) {
+			auth = timecardService.authenticate();
 		}
-		filesToUpload = batchDao.getFilesForBatch(batchFileUploadDto.getBatchId());
-
-		for (final String fileName : filesToUpload) {
-			// update file name
-			fileDetailsVo.setFileName(fileName);
-			try {
-				if ((batchFileUploadDto.getIsStudioPlusClientFolderCreated() == null)
-						|| (batchFileUploadDto.getIsStudioPlusClientFolderCreated() <= 0)) {
-					errorMsg = errorMsg.isEmpty()
-							? errorMsg
-									+ "Client not onboarded on studio Plus. Files upload did not initiate for batch ID "
-									+ batchFileUploadDto.getBatchId()
-							: errorMsg;
-					logger.error(errorMsg);
-					throw new Exception(errorMsg);
+		String url = environment.getProperty("IPCP_BASE_URL")+URLConstants.SEND_BATCH_TIMECARDS_TO_IPCP; 
+		SendTcDetailsResponse responseDetails=null;
+		String jsonStr="";
+		ObjectMapper objectMapper=CommonUtil.mapper;
+		try {
+			CloseableHttpClient client = HttpClients.createDefault();
+			HttpPost httpPost = new HttpPost(url);
+			//headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
+			httpPost.setHeader("Accept", "*/*");
+            httpPost.setHeader("Content-type", "application/json");
+			httpPost.addHeader("Authorization", "Bearer " + auth.getAccessToken());
+			//jsonStr=objectMapper.writeValueAsString(inputDto);
+			logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - convert string object to json");
+			JSONObject jsonObj = new JSONObject(jsonObjStr);
+			logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - converting into json object is successful");
+            httpPost.setEntity(new StringEntity(jsonObj.toString()));
+			//System.out.println(jsonObj.toString());
+            CloseableHttpResponse response = client.execute(httpPost);
+			logger.info("status - "+response.getStatusLine().getStatusCode()); 
+			if(response.getStatusLine().getStatusCode() == 200) {
+				if(response.getEntity()!=null) {
+					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+					responseDetails=objectMapper.readValue(EntityUtils.toString(response.getEntity()), SendTcDetailsResponse.class);	
 				}
-				logger.debug(batchFileUploadDto.getClientId() + " - > Client onboarded");
-				if (batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == null
-						|| batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == 0) {
-					errorMsg = errorMsg.isEmpty() ? errorMsg
-							+ "Project not onboarded on studio Plus. Files upload did not initiate for batch ID "
-							+ batchFileUploadDto.getBatchId() : errorMsg;
-					logger.error(errorMsg);
-					throw new Exception(errorMsg);
-				}
-
-				fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
-				final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
-				if (resultFile.exists()) {
-					fileDetailsVo = prepareUploadMetaData(fileDetailsVo, batchFileUploadDto);
-					final FileUploadFinishResponseDto response = studioPlusOrganizationService
-							.uploadFileToStudioPlus(fileDetailsVo);
-					System.out.println(response.toString());
-					logger.info("file uoload status - " + response.getStatus());
-					if ("ok".equalsIgnoreCase(response.getStatus())) {
-						batchDao.updateFileRefId(fileName, response.getFileReferenceId(),
-								batchFileUploadDto.getBatchId());
-					}
-				} else {
-					errorMsg = "File : " + fileName + ".pdf, " + "Not avialable on location.";
-					throw new Exception(errorMsg);
-				}
-			} catch (final Exception e) {
-				logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
-						+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-				errorMsg = errorMsg.isEmpty()
-						? "Error Processing file upload for batch id " + batchFileUploadDto.getBatchId() + "\n"
-						: errorMsg;
+				return responseDetails;
+				
+			} else {
+				throw new Exception(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
 			}
+		} catch (Exception e) {
+			logger.info("Error occurred in API : sendBatchTimecardsToIpcp\n" + e.getMessage());
+					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
+							+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			throw e;
 		}
-
-		if (errorMsg.length() > 0) {
-			throw new Exception(errorMsg);
-		}
+		
 	}
 }

@@ -18,5 +18,7 @@ public interface PayrollInputDao {
 	List<FileInputDto> getFileInputIdsForRefIds(List<String> fileIds);
 	
 	Integer processReviewTimecards(Long payrollInputId, Integer userId);
-
+	
+	void updateIsEmptyInput(Long batchId, String fileRefId, Integer isEmpty);
 }
+

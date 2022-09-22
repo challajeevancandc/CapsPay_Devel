@@ -225,6 +225,12 @@
 		AND File_Reference_Id IS NULL
 		AND Batch_Id=#{batchId}
     </insert>
+    
+    <update id="updateIsEmptyInput" parameterType="java.util.Map">
+		UPDATE CapsPay.File_Input SET is_received_empty_input=#{isEmpty}
+		WHERE Batch_Id=#{batchId} AND File_Reference_Id=#{fileRefId}
+		AND ISNULL(Is_Reviewed, 0)=0 AND ISNULL(Is_Deleted,0)=0
+	</update>
 
 </mapper>
 
