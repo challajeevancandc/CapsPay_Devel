@@ -298,7 +298,11 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		ProjEmpDto.setZip(timecardDetails.getJSONObject(0).getString("Location"));
 		//Check for proj emp.
 		
+<<<<<<< HEAD
 		//ProjEmpDto = crewTimecardDao.getAutomationProjectEmpDetails(ProjEmpDto);
+=======
+		ProjEmpDto = crewTimecardDao.getAutomationProjectEmpDetails(ProjEmpDto);
+>>>>>>> b074e0dcbc (#14287 -)
 		
 		Contract contract = new Contract();
 		CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
@@ -584,6 +588,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				
 			}else {
 				logger.error(batchId+" - Duplicate Invocation");
+<<<<<<< HEAD
 			}
 			
 		} catch (Exception e) {
@@ -592,6 +597,15 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 						batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
 			}
 			timecardDao.reOpenCancelledBatch(batchId, input.getIpcpUser());
+=======
+			}
+			
+		} catch (Exception e) {
+			for(FileInputDto fileInputDto : fileInputIds) {
+				batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Errored.getStatus(), 
+						batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
+			}
+>>>>>>> b074e0dcbc (#14287 -)
 			batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), input.getIpcpUser());
 			payrollIp.setIsErrored(1);
 			payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
