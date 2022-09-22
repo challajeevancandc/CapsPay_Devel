@@ -23,6 +23,11 @@ BEGIN
         END;
         BEGIN TRANSACTION timecard;
 
+		DECLARE @batch_Id BIGINT=(SELECT Batch_Id
+            FROM CapsPay.Pa_Batch
+            WHERE Payroll_Input_Id = @P_Payroll_Input_Id
+			AND Is_Deleted=0)
+
         DECLARE @json VARCHAR(MAX) =
                 (
                     SELECT Payroll_Input
@@ -40,9 +45,7 @@ BEGIN
         DECLARE @isPendingFiles BIT = 0;
         SELECT @isPendingFiles = 1
         FROM CapsPay.File_Input finp
-            JOIN CapsPay.Pa_Batch pb
-                ON pb.Batch_Id = finp.Batch_Id
-        WHERE pb.Payroll_Input_Id = @P_Payroll_Input_Id
+        WHERE finp.Batch_Id=@batch_Id
               AND finp.Is_Deleted = 0
               AND finp.Is_Reviewed = 0
               AND ISNULL(finp.File_Reference_Id, '') != @fileKeys;
@@ -114,8 +117,6 @@ BEGIN
             fi.Updated_On = GETDATE(),
             File_Input_Received = @json
         FROM CapsPay.File_Input fi
-            JOIN #timecard_details tc
-                ON tc.Batch_Id = fi.Batch_Id
         WHERE fi.File_Reference_Id = @fileKeys;
 
 
@@ -132,7 +133,7 @@ BEGIN
                 Process_Start_Time,
                 Updated_By
             )
-            SELECT tc.Batch_Id,
+            SELECT DISTINCT @batch_id,
                    'Batch',
                    fi.File_Input_Id,
                    CONCAT(
@@ -141,7 +142,7 @@ BEGIN
                                           SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
                                           1,
                                           CHARINDEX(
-                                                       CONVERT(VARCHAR(100), tc.Batch_Id),
+                                                       CONVERT(VARCHAR(100), @batch_Id),
                                                        SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
                                                        1
                                                    ) - 2
@@ -149,9 +150,7 @@ BEGIN
                          ),
                    GETDATE(),
                    @P_User_Id
-            FROM #timecard_details tc
-                JOIN CapsPay.File_Input fi
-                    ON fi.Batch_Id = tc.Batch_Id
+            FROM CapsPay.File_Input fi
             WHERE fi.File_Reference_Id = @fileKeys;
         END;
         ELSE
@@ -170,8 +169,7 @@ BEGIN
                 pb.Updated_By = @P_User_Id,
                 pb.Updated_On = GETDATE()
             FROM CapsPay.Pa_Batch pb
-                JOIN #timecard_details tc
-                    ON tc.Batch_Id = pb.Batch_Id;
+			WHERE pb.Batch_Id=@batch_Id;
 
             INSERT INTO CapsPay.File_Review_Log
             (
@@ -182,7 +180,7 @@ BEGIN
                 Process_Start_Time,
                 Updated_By
             )
-            SELECT tc.Batch_Id,
+            SELECT DISTINCT @batch_id,
                    'Batch',
                    fi.File_Input_Id,
                    CONCAT('Finished Processing',
@@ -190,16 +188,15 @@ BEGIN
                                           SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
                                           1,
                                           CHARINDEX(
-                                                       CONVERT(VARCHAR(100), tc.Batch_Id),
+                                                       CONVERT(VARCHAR(100), @batch_Id),
                                                        SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
                                                        1
                                                    ) - 2
                                       )),
                    GETDATE(),
                    @P_User_Id
-            FROM #timecard_details tc
-                JOIN CapsPay.File_Input fi
-                    ON fi.Batch_Id = tc.Batch_Id;
+            FROM CapsPay.File_Input fi
+                 WHERE fi.Batch_Id=@batch_id;
 
 
             INSERT INTO CapsPay.File_Review_Log
@@ -211,7 +208,7 @@ BEGIN
                 Process_Start_Time,
                 Updated_By
             )
-            SELECT tc.Batch_Id,
+            SELECT DISTINCT @batch_id,
                    'Batch',
                    fi.File_Input_Id,
                    CONCAT(
@@ -220,7 +217,7 @@ BEGIN
                                           SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
                                           1,
                                           CHARINDEX(
-                                                       CONVERT(VARCHAR(100), tc.Batch_Id),
+                                                       CONVERT(VARCHAR(100), @batch_Id),
                                                        SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
                                                        1
                                                    ) - 2
@@ -228,9 +225,7 @@ BEGIN
                          ),
                    GETDATE(),
                    @P_User_Id
-            FROM #timecard_details tc
-                JOIN CapsPay.File_Input fi
-                    ON fi.Batch_Id = tc.Batch_Id
+            FROM CapsPay.File_Input fi
             WHERE fi.File_Reference_Id = @fileKeys;
 
         END;
@@ -250,8 +245,6 @@ BEGIN
                 fi.Updated_On = GETDATE(),
                 File_Input_Received = @json
             FROM CapsPay.File_Input fi
-                JOIN #timecard_details tc
-                    ON tc.Batch_Id = fi.Batch_Id
             WHERE fi.File_Reference_Id = @fileKeys;
 
             INSERT INTO CapsPay.File_Review_Log
@@ -263,7 +256,7 @@ BEGIN
                 Process_Start_Time,
                 Updated_By
             )
-            SELECT tc.Batch_Id,
+            SELECT @batch_id,
                    'Batch',
                    fi.File_Input_Id,
                    CONCAT(
@@ -272,7 +265,7 @@ BEGIN
                                           SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
                                           1,
                                           CHARINDEX(
-                                                       CONVERT(VARCHAR(100), tc.Batch_Id),
+                                                       CONVERT(VARCHAR(100), @batch_Id),
                                                        SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
                                                        1
                                                    ) - 2
@@ -280,9 +273,7 @@ BEGIN
                          ),
                    GETDATE(),
                    @P_User_Id
-            FROM #timecard_details tc
-                JOIN CapsPay.File_Input fi
-                    ON fi.Batch_Id = tc.Batch_Id
+            FROM CapsPay.File_Input fi
             WHERE fi.File_Reference_Id = @fileKeys;
         END;
         ELSE
@@ -302,8 +293,6 @@ BEGIN
                 fi.Updated_On = GETDATE(),
                 File_Input_Received = @json
             FROM CapsPay.File_Input fi
-                JOIN #timecard_details tc
-                    ON tc.Batch_Id = fi.Batch_Id
             WHERE fi.File_Reference_Id = @fileKeys;
 
             UPDATE pb
@@ -311,8 +300,7 @@ BEGIN
                 pb.Updated_By = @P_User_Id,
                 pb.Updated_On = GETDATE()
             FROM CapsPay.Pa_Batch pb
-                JOIN #timecard_details tc
-                    ON tc.Batch_Id = pb.Batch_Id;
+			WHERE pb.Batch_Id=@batch_id;
 
             INSERT INTO CapsPay.File_Review_Log
             (
@@ -323,15 +311,14 @@ BEGIN
                 Process_Start_Time,
                 Updated_By
             )
-            SELECT tc.Batch_Id,
+            SELECT DISTINCT @batch_Id,
                    'Batch',
                    fi.File_Input_Id,
                    'Errored',
                    GETDATE(),
                    @P_User_Id
-            FROM #timecard_details tc
-                JOIN CapsPay.File_Input fi
-                    ON fi.Batch_Id = tc.Batch_Id;
+            FROM CapsPay.File_Input fi
+			WHERE fi.File_Reference_Id=@fileKeys;
         END;
         SELECT 0 AS valid;
         THROW;
