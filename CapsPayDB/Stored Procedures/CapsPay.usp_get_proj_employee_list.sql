@@ -197,7 +197,8 @@ AS
 						  emp_type.Employee_Type AS employeeType,
 						  IIF(emp_type.Employee_Type_Id=2,corp.Corp_Name,'') AS corporationName,
 						  proj_emp.Is_Pay_To_Agent AS isPayToAgent,
-						  proj_emp.Agent_Id AS agentId
+						  proj_emp.Agent_Id AS agentId,
+						  proj_emp.Agent_Num
           INTO            #tmp_pre_results
           FROM            Capspay.Em_Project_Employee proj_emp
           INNER JOIN      CapsPay.Hg_Contract con ON con.contract_id = proj_emp.contract_id

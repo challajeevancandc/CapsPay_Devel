@@ -24,7 +24,8 @@ CREATE TABLE [CapsPay].[Em_Project_Employee]
 [Source] [varchar](50) NULL,
 [Notes] [varchar](500) NULL,
 [Is_Pay_To_Agent] [bit] NULL,
-[Agent_Id] [int] NULL
+[Agent_Id] [int] NULL,
+[Agent_Num] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON
