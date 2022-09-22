@@ -56,7 +56,7 @@ import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
-import com.capspay.dto.timecard.FileInputTcReviewDto;
+import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
 import com.capspay.model.eor.TimecardMessage;
@@ -987,7 +987,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 	}
 		
 	@Override
-	public List<FileInputTcReviewDto> getTcReviewBatchFileReferenceId(Long batchId) {
+	public List<FileInputDto> getTcReviewBatchFileReferenceId(Long batchId) {
 		logger.info("TimecardServiceImpl -> getTcReviewBatchFileReferenceId");
 		return timecardDao.getTcReviewBatchFileReferenceId(batchId);
 	}

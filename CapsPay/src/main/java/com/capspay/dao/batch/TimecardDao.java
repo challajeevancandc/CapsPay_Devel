@@ -15,7 +15,7 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ETCProjectAdminDataDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.AutomationInput;
-import com.capspay.dto.timecard.FileInputTcReviewDto;
+import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.model.timecard.TimecardHeader;
 
 public interface TimecardDao {
@@ -98,6 +98,6 @@ public interface TimecardDao {
 	
 	public Integer reOpenCancelledBatch(Long batchId, Integer updateUser);
 	
-	public List<FileInputTcReviewDto> getTcReviewBatchFileReferenceId(Long batchId);
+	public List<FileInputDto> getTcReviewBatchFileReferenceId(Long batchId);
 	
 }

@@ -35,7 +35,7 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ETCProjectAdminDataDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.AutomationInput;
-import com.capspay.dto.timecard.FileInputTcReviewDto;
+import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.utils.ApplicationConstants;
 
@@ -553,7 +553,7 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public List<FileInputTcReviewDto> getTcReviewBatchFileReferenceId(Long batchId) {
+	public List<FileInputDto> getTcReviewBatchFileReferenceId(Long batchId) {
 		logger.info("TimecardDaoImpl -> getTcReviewBatchFileReferenceId");
 		return sessionTemplate.selectList("timecardSqlMap.getTcReviewBatchFileReferenceId", batchId);
 	}

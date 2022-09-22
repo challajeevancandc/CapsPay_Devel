@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 		columns : [{
 			text : 'File Name',
 			width : 770,
-			dataIndex : 'reviewFileName'
+			dataIndex : 'uploadFileName'
 		}]		
 	}]
 });
