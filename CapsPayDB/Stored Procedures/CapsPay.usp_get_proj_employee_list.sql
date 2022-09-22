@@ -194,7 +194,8 @@ AS
                           con.is_apply_producers_week AS isApplyProducersWeek,
 						  proj_emp.notes AS notes,
 						  proj_emp.Is_Pay_To_Agent AS isPayToAgent,
-						  proj_emp.Agent_Id AS agentId
+						  proj_emp.Agent_Id AS agentId,
+						  proj_emp.Agent_Num
           INTO            #tmp_pre_results
           FROM            Capspay.Em_Project_Employee proj_emp
           INNER JOIN      CapsPay.Hg_Contract con ON con.contract_id = proj_emp.contract_id
