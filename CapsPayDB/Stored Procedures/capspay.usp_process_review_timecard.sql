@@ -185,7 +185,16 @@ BEGIN
             SELECT tc.Batch_Id,
                    'Batch',
                    fi.File_Input_Id,
-                   'Finished Processing',
+                   CONCAT('Finished Processing',
+				          SUBSTRING(
+                                          SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
+                                          1,
+                                          CHARINDEX(
+                                                       CONVERT(VARCHAR(100), tc.Batch_Id),
+                                                       SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
+                                                       1
+                                                   ) - 2
+                                      )),
                    GETDATE(),
                    @P_User_Id
             FROM #timecard_details tc
