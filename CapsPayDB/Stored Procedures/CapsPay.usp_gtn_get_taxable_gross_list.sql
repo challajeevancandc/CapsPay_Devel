@@ -410,8 +410,8 @@ AS
               ELSE
                 0
             END,
-            emp.is_pay_to_agent,
-            emp.agent_id,
+           ISNULL(projemp.Is_Pay_To_Agent, emp.Is_Pay_To_Agent) ,
+            IIF(projemp.Is_Pay_To_Agent = 1, projemp.Agent_Id, emp.Agent_Id),
             emp_m.last_name,
             emp_m.first_name,
             emp_m.middle_initial,
