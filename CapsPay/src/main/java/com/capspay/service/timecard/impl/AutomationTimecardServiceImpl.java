@@ -448,7 +448,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			fileDetailsVo.setFileName(fileName);
 			try {
 				if(batchFileUploadDto.getIsStudioPlusClientFolderCreated() != null && batchFileUploadDto.getIsStudioPlusClientFolderCreated() > 0) {
-					logger.debug(batchFileUploadDto.getClientId()+" - > Client onboarded");
+					logger.debug(batchFileUploadDto.getBatchId()+"|"+batchFileUploadDto.getClientId()+" - > Client onboarded");
 					if(batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == null || batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == 0) {
 						errorMsg = errorMsg.isEmpty() ? errorMsg+"Project not onboarded on studio Plus. Files upload did not initiate for batch ID "+ batchFileUploadDto.getBatchId(): errorMsg;
 						logger.error(errorMsg);
@@ -466,7 +466,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 							batchDao.updateFileRefId(fileName, response.getFileReferenceId(), batchFileUploadDto.getBatchId());
 						}
 					}else {
-						errorMsg="File : "+fileName+".pdf, "+"Not avialable on location.";
+						errorMsg=batchFileUploadDto.getBatchId()+"| File : "+fileName+".pdf, "+"Not avialable on location.";
 						throw new Exception(errorMsg);
 					}		
 				}else {
@@ -532,6 +532,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			JSONObject jsonObj = new JSONObject(input.getPayrollInputStr());
 			inputDto.setCapspayTrackingId(jsonObj.getString("capspayTrackingId"));
 			batchId=Long.parseLong(jsonObj.getString("capspayTrackingId"));
+			for(String fileRefId : inputDto.getFileKeys()) {
+				payrollInputDao.updateIsEmptyInput(batchId, fileRefId, 1);
+			}
 		}
 		
 		List<FileInputDto> fileInputIds=payrollInputDao.getFileInputIdsForRefIds(inputDto.getFileKeys());
@@ -551,10 +554,11 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				payrollIp.setPayrollInputType(enumMap.get(inputType).get(input.getPayrollInputType()));
 				payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
 				
-				/*for(FileInputDto fileInputDto : fileInputIds) {
+				
+				for(FileInputDto fileInputDto : fileInputIds) {
 					batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Received_from_IPCP.getStatus(), 
 							batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
-				}*/
+				}
 
 				res=payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser());
 				logger.info(batchId+" review response - "+res);

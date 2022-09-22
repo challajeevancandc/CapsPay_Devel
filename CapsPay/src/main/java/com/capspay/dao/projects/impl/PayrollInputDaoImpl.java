@@ -81,10 +81,11 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 	@Override
 	public List<FileInputDto> getFileInputIdsForRefIds(List<String> fileIds) {
 		logger.debug("PayrollInputDaoImpl -> getFileInputIdsForRefIds");
-		String fileRefIds="";
 		List<FileInputDto> fileinputList=new ArrayList<FileInputDto>();
 		FileInputDto inputDto=null;
-		/*for(String str : fileIds) {
+		/*
+		String fileRefIds="";
+		for(String str : fileIds) {
 			fileRefIds+="'"+str+"',";
 		}
 		return sessionTemplate.selectList("batchSqlMap.getFileInputIdsForRefIds", fileRefIds.replaceAll(",$", ""));
@@ -106,6 +107,14 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 		return sessionTemplate.selectOne("batchSqlMap.processReviewTimecards", params);
 	}
 	
-	
+	@Override
+	public void updateIsEmptyInput(Long batchId, String fileRefId, Integer isEmpty) {
+		logger.debug("PayrollInputDaoImpl -> updateIsEmptyInput");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("fileRefId", fileRefId);
+		params.put("isEmpty", isEmpty);
+		sessionTemplate.update("batchSqlMap.updateIsEmptyInput", params);	
+	}
 
 }
