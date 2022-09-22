@@ -54,7 +54,9 @@ AS
                      inv.invoice_group_id AS reissue_invoice_group_id,
                      tch.timecard_header_id AS pension_adj_timecard_header_id,
                      tch_Orig.timecard_header_id AS orig_timecard_header_id,
-                     0 AS is_negative
+                     0 AS is_negative,
+					 projemp.Is_Pay_To_Agent,
+					 projemp.Agent_Id
           INTO       #tmp_all_keys
           FROM       Capspay.Pr_Invoice inv
           INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
@@ -62,6 +64,8 @@ AS
                                                        AND tch.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Header tch_Orig ON tch_orig.timecard_header_id = tch.timecard_header_adjusted_from_id
                                                             AND tch_orig.is_deleted = 0
+		  LEFT JOIN CapsPay.Em_Project_Employee projemp ON projemp.Project_Employee_Id = tch.Project_Employee_Id
+														AND projemp.Is_Deleted=0
           INNER JOIN Capspay.Pa_Batch pb_orig ON pb_orig.batch_id = tch_Orig.batch_id
                                                  AND pb_orig.is_deleted = 0
           INNER JOIN Capspay.Pr_Invoice inv_orig ON inv_orig.invoice_id = pb_orig.invoice_id
@@ -138,8 +142,8 @@ AS
                      project_employee_id,
                      emp_m.ssn,
                      ps.eor_loan_out_corp_id,
-                     emp.is_pay_to_agent AS is_pay_to_agent,
-                     emp.agent_id,
+					 ISNULL(projemp.Is_Pay_To_Agent, emp.Is_Pay_To_Agent) AS is_pay_to_agent,
+                     IIF(projemp.Is_Pay_To_Agent = 1, projemp.Agent_Id, emp.Agent_Id) AS agent_id,
                      ps.pay_frequency,
                      emp_m.last_name,
                      emp_m.first_name,

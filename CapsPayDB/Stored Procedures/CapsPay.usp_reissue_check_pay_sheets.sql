@@ -7,19 +7,21 @@ CREATE PROCEDURE [CapsPay].[usp_reissue_check_pay_sheets] (@P_Invoice_Group_Id B
                                                            @P_Pay_Date         DATE,
                                                            @P_User_Id          INT)
 AS
-    SET Nocount ON;
+    SET NOCOUNT ON;
 
   BEGIN
       IF @P_Invoice_Group_Id IS NULL
           OR @P_User_Id IS NULL
         RETURN;
 
-      BEGIN Try
+      BEGIN TRY
           SELECT     NULL AS reissue_pay_sheet_id,
                      tch_Orig.pay_sheet_id AS orig_pay_sheet_id,
-                     MAX(iif(tcha.is_negative_adjustment = 0, tcha.timecard_header_id, NULL)) AS positive_timecard_header_id,
-                     MAX(iif(tcha.is_negative_adjustment = 1, tcha.timecard_header_id, NULL)) AS negative_timecard_header_id,
-                     MAX(tch_Orig.timecard_header_id) AS orig_timecard_header_id
+                     MAX(IIF(tcha.is_negative_adjustment = 0, tcha.timecard_header_id, NULL)) AS positive_timecard_header_id,
+                     MAX(IIF(tcha.is_negative_adjustment = 1, tcha.timecard_header_id, NULL)) AS negative_timecard_header_id,
+                     MAX(tch_Orig.timecard_header_id) AS orig_timecard_header_id,
+					 projemp.Is_Pay_To_Agent,
+					 projemp.Agent_Id
           INTO       #tmp_keys
           FROM       Capspay.Pr_Invoice inv
           INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
@@ -29,6 +31,8 @@ AS
                                                             AND tch_orig.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                    AND tcha.is_deleted = 0
+		  LEFT JOIN CapsPay.Em_Project_Employee projemp ON projemp.Project_Employee_Id = tch.Project_Employee_Id
+														AND projemp.Is_Deleted=0
           INNER JOIN Capspay.Pa_Batch pb_orig ON pb_orig.batch_id = tch_Orig.batch_id
                                                  AND pb_orig.is_deleted = 0
           INNER JOIN Capspay.Pr_Invoice inv_orig ON inv_orig.invoice_id = pb_orig.invoice_id
@@ -36,7 +40,8 @@ AS
           WHERE      inv.invoice_group_id = @P_Invoice_Group_Id
                      AND inv.is_deleted = 0
           GROUP      BY
-            tch_Orig.pay_sheet_id
+            tch_Orig.pay_sheet_id,projemp.Is_Pay_To_Agent,
+					 projemp.Agent_Id
 
           SELECT     DISTINCT
                      pb.batch_id AS reissue_batch_id,
@@ -111,7 +116,7 @@ AS
                     @P_Pay_Date AS pay_date,
                     state_w4_effective_date,
                     YEAR(@P_Pay_Date) AS pay_year,
-                    concat(DATEPART(Yyyy, @P_Pay_Date), format(DATEPART(Month, @P_Pay_Date), '00')) AS pay_year_month,
+                    CONCAT(DATEPART(Yyyy, @P_Pay_Date), FORMAT(DATEPART(MONTH, @P_Pay_Date), '00')) AS pay_year_month,
                     DATEPART(Yyyy, @P_Pay_Date) * 1000 + DATEPART(Dd, @P_Pay_Date) AS pay_period_d,
                     DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Wk, @P_Pay_Date) AS pay_period_w,
                     DATEPART(Yyyy, @P_Pay_Date) * 100 + FLOOR(DATEPART(Wk, @P_Pay_Date) / 2) + DATEPART(Wk, @P_Pay_Date) % 2 AS pay_period_bw,
@@ -121,7 +126,7 @@ AS
                                                           ELSE
                                                             (DATEPART(Mm, @P_Pay_Date) * 2)
                                                         END AS pay_period_sm,
-                    concat(DATEPART(Yyyy, @P_Pay_Date), DATEPART(Month, @P_Pay_Date)) AS pay_period_m,
+                    CONCAT(DATEPART(Yyyy, @P_Pay_Date), DATEPART(MONTH, @P_Pay_Date)) AS pay_period_m,
                     DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Qq, @P_Pay_Date) AS pay_period_q,
                     DATEPART(Yyyy, @P_Pay_Date) * 100 + CASE
                                                           WHEN DATEPART(Mm, @P_Pay_Date) < 7 THEN
@@ -132,8 +137,8 @@ AS
                     project_employee_id,
                     emp_m.SSN,
                     ps.eor_loan_out_corp_id,
-                    emp.Is_Pay_To_Agent AS is_pay_to_agent,
-                    emp.agent_id,
+					ISNULL(#tmp_keys.Is_Pay_To_Agent, emp.Is_Pay_To_Agent) AS is_pay_to_agent,
+                    IIF(#tmp_keys.Is_Pay_To_Agent = 1, #tmp_keys.Agent_Id, emp.Agent_Id) AS agent_id,
                     ps.pay_frequency,
                     emp_m.Last_Name,
                     emp_m.First_Name,
@@ -188,7 +193,7 @@ AS
           FROM   #tmp_all_keys
                  INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = #tmp_All_Keys.reissue_timecard_header_id
                                                                           AND tcha.is_deleted = 0
-          WHERE  isnull(tcha.is_void_check, 0) = 1
+          WHERE  ISNULL(tcha.is_void_check, 0) = 1
 
           --Updating timecard table with reissued pay_sheet_id
           UPDATE tch

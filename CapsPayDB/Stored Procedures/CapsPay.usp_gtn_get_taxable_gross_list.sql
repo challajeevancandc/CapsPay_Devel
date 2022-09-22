@@ -217,8 +217,8 @@ AS
                             ELSE
                               0
                           END AS registeredCorp,
-                          emp.is_pay_to_agent AS isPayToAgent,
-                          emp.agent_id AS agentId,
+						  ISNULL(projemp.Is_Pay_To_Agent, emp.Is_Pay_To_Agent) AS isPayToAgent,
+                          IIF(projemp.Is_Pay_To_Agent = 1, projemp.Agent_Id, emp.Agent_Id) AS agentId,
                           emp_m.last_name AS lastName,
                           emp_m.first_name AS firstName,
                           emp_m.middle_initial AS middleInitial,
@@ -348,6 +348,8 @@ AS
                                                                               OR (tcha.is_adjust_eor = 1
                                                                                   AND @P_Rs_Type = 'EOR'))
                                                                         AND tcha.is_deleted = 0
+		  LEFT JOIN CapsPay.Em_Project_Employee projemp ON projemp.Project_Employee_Id = tch.Project_Employee_Id
+														AND projemp.Is_Deleted=0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND Inv.invoice_id = pb.invoice_id
                                                  AND pb.is_deleted = 0
