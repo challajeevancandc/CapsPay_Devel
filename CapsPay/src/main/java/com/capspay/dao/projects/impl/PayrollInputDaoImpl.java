@@ -87,7 +87,9 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 		String fileRefIds="";
 		List<FileInputDto> fileinputList=new ArrayList<FileInputDto>();
 		FileInputDto inputDto=null;
-		/*for(String str : fileIds) {
+		/*
+		String fileRefIds="";
+		for(String str : fileIds) {
 			fileRefIds+="'"+str+"',";
 		}
 		return sessionTemplate.selectList("batchSqlMap.getFileInputIdsForRefIds", fileRefIds.replaceAll(",$", ""));
