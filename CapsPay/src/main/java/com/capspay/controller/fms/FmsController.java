@@ -238,14 +238,16 @@ public class FmsController extends ErrorHandlingController {
     EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("FMSController -> saveOrUpdateEorEmployeeData");
 		try {
-			try {
-				EorEmployeeCorporationDto eorEmployeeCorporationDto = eorEmployeeDataDto.getEorEmployeeCorporationDto();
-				eorEmployeeCorporationDto.setFedId(eorEmployeeCorporationDto.getFedId().trim());
-			
-				eorEmployeeService.validateEorEmployeeCorpData(eorEmployeeCorporationDto);
-			}catch(Exception e) {
-				throw e;
-			}
+				if( "CORP".equalsIgnoreCase(eorEmployeeDataDto.getEmployeeType())) {
+					if(eorEmployeeDataDto.getEorEmployeeCorporationDto() != null) {
+						EorEmployeeCorporationDto eorEmployeeCorporationDto = eorEmployeeDataDto.getEorEmployeeCorporationDto();
+						eorEmployeeCorporationDto.setFedId(eorEmployeeCorporationDto.getFedId().trim());
+						eorEmployeeService.validateEorEmployeeCorpData(eorEmployeeCorporationDto);
+					}else{
+							throw new Exception(ApplicationConstants.EmptyCorpDetails);    
+					}
+				}
+				
 			/*
 			 * logger.info("Printing eorEmployeeDataDto obeject values"); ObjectMapper
 			 * objectMapper = new ObjectMapper();

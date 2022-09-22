@@ -155,7 +155,7 @@ public class ApplicationConstants {
 	public static final String Invalid_Input_For_W2Paperless="Invalid input for w2PaperlessOptIn";
 	public static final String Empty_UserId="User Id can not be null/empty";
 	public static final String Empty_SSN	="SSN can not be null/empty";
-	
+	public static final String EmptyCorpDetails = "Corporation details can not be empty or null";
 	
 	
 	
