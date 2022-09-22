@@ -199,9 +199,9 @@
 		AND ISNULL(Is_Reviewed, 0)=0 AND ISNULL(Is_Deleted, 0)=0
 	</select>
 	
-	<select id="getFileInputIdsForRefIds" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.FileInputDto">
+	<select id="getFileInputIdsForRefIds" parameterType="java.lang.String" resultType="com.capspay.dto.timecard.FileInputDto">
 		select File_Input_Id AS fileInputId,File_Reference_Id AS fileRefId FROM capspay.file_input WITH (NOLOCK) 
-		where File_Reference_Id IN (${fileRefIds}) AND ISNULL(Is_Reviewed, 0)=0 AND ISNULL(Is_Deleted, 0)=0
+		where File_Reference_Id=#{fileRefId} AND ISNULL(Is_Reviewed, 0)=0 AND ISNULL(Is_Deleted, 0)=0
 	</select>
 	
 	<update id="updateReviewBatchDetails" parameterType="java.util.Map">
