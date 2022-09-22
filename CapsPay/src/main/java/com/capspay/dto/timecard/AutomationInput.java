@@ -9,6 +9,7 @@ public class AutomationInput {
 	private Long payrollInputId;
 	private Integer payrollInputType;
 	private Integer ipcpUser;
+	private String emptyFileKey;
 	
 
 	public AutomationInput() {}
@@ -67,6 +68,14 @@ public class AutomationInput {
 
 	public void setIpcpUser(Integer ipcpUser) {
 		this.ipcpUser = ipcpUser;
+	}
+
+	public String getEmptyFileKey() {
+		return emptyFileKey;
+	}
+
+	public void setEmptyFileKey(String emptyFileKey) {
+		this.emptyFileKey = emptyFileKey;
 	}
 	
 }

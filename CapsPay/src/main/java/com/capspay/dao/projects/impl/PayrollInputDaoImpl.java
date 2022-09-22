@@ -1,5 +1,6 @@
 package com.capspay.dao.projects.impl;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -81,10 +82,19 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 	public List<FileInputDto> getFileInputIdsForRefIds(List<String> fileIds) {
 		logger.debug("PayrollInputDaoImpl -> getFileInputIdsForRefIds");
 		String fileRefIds="";
-		for(String str : fileIds) {
+		List<FileInputDto> fileinputList=new ArrayList<FileInputDto>();
+		FileInputDto inputDto=null;
+		/*for(String str : fileIds) {
 			fileRefIds+="'"+str+"',";
 		}
 		return sessionTemplate.selectList("batchSqlMap.getFileInputIdsForRefIds", fileRefIds.replaceAll(",$", ""));
+		*/
+		for(String fileRefId : fileIds) {
+			inputDto=sessionTemplate.selectOne("batchSqlMap.getFileInputIdsForRefIds", fileRefId);
+			fileinputList.add(inputDto);
+			inputDto=null;
+		}
+		return fileinputList;
 	}
 
 	@Override

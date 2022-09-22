@@ -5,6 +5,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
@@ -29,6 +30,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
@@ -534,18 +536,29 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService 
 		logger.info("AutomationTimercardService -> updateReviewedPayload");
 		final ObjectMapper mapper = new ObjectMapper();
 		PayrollInput payrollIp = null;
-		final Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
-		final AutomationPayrollInputDto inputDto = mapper.readValue(input.getPayrollInputStr(),
-				AutomationPayrollInputDto.class);
-		final Long batchId = inputDto.getCapspayTimecards().get(0).getBatchId();
-		//final List<FileInputDto> fileInputIds = payrollInputDao.getFileInputIdsForRefIds(inputDto.getFileKeys());
-		final Integer clientId = Integer.parseInt(input.getProject().split("\\|")[1]);
-		final Integer projectId = Integer.parseInt(input.getProject().split("\\|")[2]);
-		List<ClientCoordinatorDto> coordList = null;
-		String subject = "";
-		final StringBuilder msg = new StringBuilder();
-		Integer res = 0;
-
+		Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
+		AutomationPayrollInputDto inputDto;
+		Long batchId;
+		if(StringUtils.isEmpty(input.getEmptyFileKey())) {
+			inputDto = mapper.readValue(input.getPayrollInputStr(), AutomationPayrollInputDto.class);
+			batchId=inputDto.getCapspayTimecards().get(0).getBatchId();
+		}else {
+			inputDto=new AutomationPayrollInputDto();
+			inputDto.setFileKeys(new ArrayList<String>());
+			inputDto.getFileKeys().add(input.getEmptyFileKey());
+			JSONObject jsonObj = new JSONObject(input.getPayrollInputStr());
+			inputDto.setCapspayTrackingId(jsonObj.getString("capspayTrackingId"));
+			batchId=Long.parseLong(jsonObj.getString("capspayTrackingId"));
+		}
+		
+		List<FileInputDto> fileInputIds=payrollInputDao.getFileInputIdsForRefIds(inputDto.getFileKeys());
+		Integer clientId = Integer.parseInt(input.getProject().split("\\|")[1]);
+		Integer projectId = Integer.parseInt(input.getProject().split("\\|")[2]);
+		List<ClientCoordinatorDto> coordList=null;
+		String subject="";
+		StringBuilder msg = new StringBuilder();
+		Integer res=0;
+		
 		try {
 			payrollIp = payrollInputDao.getDetailsByTrackingId(input.getPackageTrackingId());
 
@@ -554,6 +567,11 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService 
 				payrollIp.setPayrollInputSource(enumMap.get(sourceType).get(input.getSource()));
 				payrollIp.setPayrollInputType(enumMap.get(inputType).get(input.getPayrollInputType()));
 				payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
+				
+				/*for(FileInputDto fileInputDto : fileInputIds) {
+					batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Received_from_IPCP.getStatus(), 
+							batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
+				}*/
 
 				// for (final FileInputDto fileInputDto : fileInputIds) {
 				// 	batchDao.saveFileReviewLog(fileInputDto.getFileInputId(),
