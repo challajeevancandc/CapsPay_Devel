@@ -513,7 +513,7 @@ AS
                                             (
                                                 tch.Batch_Id = @P_Batch_Id
                                             )
-											AND CASE WHEN st.Comment LIKE 'Timecard page number%'
+											AND CASE WHEN st.Comment LIKE '%Timecard page number%'
 				                     AND st.Comment LIKE '%in payroll file' THEN 1 ELSE 0 END=0
                                 GROUP BY
                                         st.Parent_Key

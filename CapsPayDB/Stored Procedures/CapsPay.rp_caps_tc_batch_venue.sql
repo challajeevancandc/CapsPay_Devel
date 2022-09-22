@@ -175,7 +175,7 @@ AS
                                             OR tch.timecard_header_id = @P_Timecard_Header_Id)
                                       AND (tch.batch_id = @P_Batch_Id)
 									  
-						AND CASE WHEN st.Comment LIKE 'Timecard page number%'
+						AND CASE WHEN st.Comment LIKE '%Timecard page number%'
 				                AND st.Comment LIKE '%in payroll file' THEN 1 ELSE 0 END=0
                                GROUP  BY
                                 st.parent_key) AS max_text_id ON max_text_id.text_id = st.text_id
