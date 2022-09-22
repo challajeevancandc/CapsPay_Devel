@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 		var me = this;
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var paramsObject = {
-			fileReferenceId : selectedRecord.data.reviewFileReferenceId,
+			fileRefId : selectedRecord.data.fileRefId,
 			
 		};	
 		Ext.Ajax.setTimeout(360000);
@@ -29,13 +29,10 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 				try {
 					var record = Ext.util.JSON.decode(response.responseText);
 					if(record[0].url == '' || record[0].url == null){
-						Ext.Msg.alert('Error','There is no payroll file linked to batch '+ paramsObject.batchId);	
+						Ext.Msg.alert('Error','There is no Timecard Review file linked to batch '+ batchId);	
 					}else{
-						
 						var tcUrlResult = record[0].url;
-						if(tcUrlResult){
 							Helper.openURLInNewWindow(tcUrlResult);
-						}
 					}	
 		
 				} catch (ex) {

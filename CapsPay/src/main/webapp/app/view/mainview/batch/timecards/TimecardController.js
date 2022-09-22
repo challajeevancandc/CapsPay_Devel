@@ -3845,13 +3845,11 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 					
 					if(record.length == 1){
 						if(record[0].url == '' || record[0].url == null){
-							Ext.Msg.alert('Error','There is no payroll file linked to batch '+ paramsObject.batchId);	
+							Ext.Msg.alert('Error','There is no Timecard Review file linked to batch '+ paramsObject.batchId);	
 						}else{
 							
 							var tcUrlResult = record[0].url;
-							if(tcUrlResult){
 								Helper.openURLInNewWindow(tcUrlResult);
-							}
 						}	
 						
 					}else if(record.length > 1){

@@ -1,9 +1,11 @@
 package com.capspay.dto.timecard;
 
 public class FileInputDto {
-	
-	Integer fileInputId;
-	String fileRefId;
+
+	private Integer fileInputId;
+	private String fileRefId;
+	private String uploadFileName;
+	private String url;
 	
 	public FileInputDto() {}
 	
@@ -19,5 +21,22 @@ public class FileInputDto {
 	public void setFileRefId(String fileRefId) {
 		this.fileRefId = fileRefId;
 	}
+
+	public String getUploadFileName() {
+		return uploadFileName;
+	}
+
+	public void setUploadFileName(String uploadFileName) {
+		this.uploadFileName = uploadFileName;
+	}
+
+	public String getUrl() {
+		return url;
+	}
+
+	public void setUrl(String url) {
+		this.url = url;
+	}
+	
 	
 }

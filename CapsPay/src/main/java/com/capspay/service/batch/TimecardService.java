@@ -13,7 +13,7 @@ import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
-import com.capspay.dto.timecard.FileInputTcReviewDto;
+import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 
 public interface TimecardService {
@@ -87,5 +87,5 @@ public interface TimecardService {
 	
 	public  AuthResponse authenticate() throws Exception ;
 	
-	public List<FileInputTcReviewDto> getTcReviewBatchFileReferenceId(Long batchId);
+	public List<FileInputDto> getTcReviewBatchFileReferenceId(Long batchId);
 }
