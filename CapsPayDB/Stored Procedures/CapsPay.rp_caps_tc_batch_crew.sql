@@ -50,7 +50,7 @@ AS
                        FROM   Capspay.Su_Text st
                        JOIN   max_text_id  ON max_text_id.text_id = st.text_id
                                                                  AND max_text_id.parent_key = st.parent_key
-									and CASE WHEN ST.Comment LIKE 'Timecard page number%'
+									and CASE WHEN ST.Comment LIKE '%Timecard page number%'
 									AND ST.Comment LIKE '%in payroll file' THEN 1 ELSE 0 END=0 ),
 exp_agg As(SELECT     iif(NOT(expense_code = 'KIT'
                                                            OR expense_code = 'KITN'), 1, row_number()
