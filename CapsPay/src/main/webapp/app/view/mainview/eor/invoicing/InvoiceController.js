@@ -1866,14 +1866,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 		var invoiceListStore = me.getStore('invoiceList');
+		var endDate = new Date();
+		var startDate = new Date();
+		startDate.setMonth(endDate.getMonth() - 1);
 		if (me.setDefaultPayDateSearch()) {
-			currentForm.toPayDate = Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat());
+			currentForm.toPayDate = Ext.util.Format.date(endDate, Helper.getDefaultDateFormat());
 			//past 6 months from current date
-			var d = new Date();
-			d.setMonth(d.getMonth() - 6);
-			currentForm.fromPayDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
+			/*var d = new Date();
+			d.setMonth(d.getMonth() - 1);*/
+			currentForm.fromPayDate = Ext.util.Format.date(startDate, Helper.getDefaultDateFormat());
 			var textTitle = me.lookupReference('titleInfo');
-			me.lookupReference('titleInfo').setText(textTitle.text + "<span> (Search results data from last 6 months to current date only)</span>");
+			me.lookupReference('titleInfo').setText(textTitle.text + "<span> (Search results data from last 1 months to current date only)</span>");
 		} else {
 			var textTitle = me.lookupReference('titleInfo');
 			me.lookupReference('titleInfo').setText(textTitle.text);
@@ -1894,8 +1897,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						'showActive' : 1,
 						'showAutoMode' : 0,
 						'loginUserId' : Helper.getLoginUserId(),
-						'searchStartDate' : null,
-						'searchEndDate' : null
+						'searchStartDate' : Ext.util.Format.date(startDate, Helper.getDefaultDateFormat()),
+						'searchEndDate' : Ext.util.Format.date(endDate, Helper.getDefaultDateFormat())
 					});
 				}else{
 				invoiceListStore.getProxy().setExtraParams({
@@ -1926,7 +1929,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var me = this;
 		var clientHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 		if ((me.lookupReference('cbInvoiceAllClients').getValue() || clientHeaderId != null) && me.lookupReference('cbInvoiceAllProjects').getValue()
-				&& me.lookupReference('invoiceAllUsers').getValue() && !me.lookupReference('cbActive').getValue()
+				&& me.lookupReference('invoiceAllUsers').getValue()
 				&& me.lookupReference('batch').getValue() == null && me.lookupReference('batchType').getValue() == null
 				&& me.lookupReference('invoiceNumber').getValue() == null && me.lookupReference('statusCombo').getValue() == null
 				&& me.lookupReference('invoiceGroup').getValue() == null && me.lookupReference('fromPayDate').getValue() == null && me.lookupReference('toPayDate').getValue() == null) {
