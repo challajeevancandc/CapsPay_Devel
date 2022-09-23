@@ -291,7 +291,7 @@ Ext.define('CapsPay.util.Helper', {
 	 */
 	isOpen : function(status) {
 		var isOpen = false;
-		if ((status != null) && (status.length > 0) && (status.toLowerCase().startsWith("open") || ((!Helper.isClientUser() && (status.toLowerCase().startsWith("submitted") || "InReview".toUpperCase() == status.toUpperCase() || status.toLowerCase().startsWith("completed-ing")))))) {
+		if ((status != null) && (status.length > 0) && (status.toLowerCase().startsWith("open") || ((!Helper.isClientUser() && (status.toLowerCase()=="submitted" || "InReview".toUpperCase() == status.toUpperCase() || status.toLowerCase().startsWith("completed-ing")))))) {
 			isOpen = true;
 		}
 		return isOpen;
