@@ -44,4 +44,6 @@ public interface URLConstants {
 	
 	String UPDATE_PROJECT_WHITELISTING_ON_IPCP = "/api/services/app/Projects/CreateOrEdit";
 	
+	String CANCELLATION_CALL_FOR_IPCP="/api/services/app/IncomingFileDetails/ReOpenBatchInCapsPay";
+	
 }
