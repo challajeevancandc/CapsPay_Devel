@@ -28,7 +28,7 @@ public class ProjectEmployeeController extends ErrorHandlingController {
     @Autowired
     private ProjectEmployeeService projectEmployeeService;
 
-    @RequestMapping(value = "/projectEmployeeController/getProjectEmployeeList", method = RequestMethod.GET)
+    @RequestMapping(value = "/projectEmployeeController/getProjectEmployeeList", method = RequestMethod.GET,headers = "Accept=application/json")
     public @ResponseBody
     ResponseList<List<ProjectEmployeeDto>> getProjectEmployeeList(@RequestParam Integer projectId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
 		logger.info("projectEmployeeController -> getProjectEmployeeList");
@@ -84,7 +84,7 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 		return projectEmployeeService.saveOrUpdateProjectEmployeeExpense(projectEmployeeExpenseDto);
     }
 
-    @RequestMapping(value = "/projectEmployeeController/getProjectEmployeeOccupationList", method = RequestMethod.GET)
+    @RequestMapping(value = "/projectEmployeeController/getProjectEmployeeOccupationList", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectEmployeeOccupationDto> getProjectEmployeeOccupationList(Integer projectEmployeeId) throws Exception {
 		logger.info("projectEmployeeController -> getProjectEmployeeOccupationList");
@@ -110,7 +110,7 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 		return projectEmployeeDto;
     }
     
-    @RequestMapping(value = "/projectEmployeeController/getExpenseOccupationComboList", method = RequestMethod.GET)
+    @RequestMapping(value = "/projectEmployeeController/getExpenseOccupationComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ExpenseOccupationComboDto> getExpenseOccupationComboList(Integer projectEmployeeId) throws Exception {
 		logger.info("projectEmployeeController -> getExpenseOccupationComboList");

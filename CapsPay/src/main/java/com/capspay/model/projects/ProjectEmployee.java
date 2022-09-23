@@ -96,6 +96,40 @@ public class ProjectEmployee implements Serializable {
 	@Column(name = "notes")
 	private String notes;	
 	
+	@Column(name = "Is_Pay_To_Agent")
+	private Integer isPayToAgent;
+	
+	@Column(name = "Agent_Id")
+	private Integer agentId;
+	
+	@Column(name="Agent_Num")
+	private String agentNum;
+	
+	
+	public String getAgentNum() {
+		return agentNum;
+	}
+
+	public void setAgentNum(String agentNum) {
+		this.agentNum = agentNum;
+	}
+
+	public Integer getIsPayToAgent() {
+		return isPayToAgent;
+	}
+
+	public void setIsPayToAgent(Integer isPayToAgent) {
+		this.isPayToAgent = isPayToAgent;
+	}
+
+	public Integer getAgentId() {
+		return agentId;
+	}
+
+	public void setAgentId(Integer agentId) {
+		this.agentId = agentId;
+	}
+
 	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
 	}

@@ -103,7 +103,27 @@ public class ProjectEmployeeDto implements Serializable {
 	private int eorId;
 	private List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList;
 	private String notes;
+	private Integer isPayToAgent;
+	private Integer agentId;
+	private String agentNum;
 	
+	
+	public Integer getIsPayToAgent() {
+		return isPayToAgent;
+	}
+
+	public void setIsPayToAgent(Integer isPayToAgent) {
+		this.isPayToAgent = isPayToAgent;
+	}
+
+	public Integer getAgentId() {
+		return agentId;
+	}
+
+	public void setAgentId(Integer agentId) {
+		this.agentId = agentId;
+	}
+
 	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
 	}
@@ -830,6 +850,14 @@ public class ProjectEmployeeDto implements Serializable {
 
 	public void setNotes(String notes) {
 		this.notes = notes;
+	}
+
+	public String getAgentNum() {
+		return agentNum;
+	}
+
+	public void setAgentNum(String agentNum) {
+		this.agentNum = agentNum;
 	}
 
 }

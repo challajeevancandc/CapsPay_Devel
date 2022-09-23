@@ -19,7 +19,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 
-	requires : ['CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow', 'CapsPay.view.mainview.project.projectemployee.ExpenseWindow', 'CapsPay.model.project.ProjectEmployeeOccupation'],
+	requires : ['CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow', 
+				'CapsPay.view.mainview.project.projectemployee.ExpenseWindow',
+				 'CapsPay.model.project.ProjectEmployeeOccupation',
+					'CapsPay.view.mainview.project.projectemployee.AgentSearchWindow'],
 	newRecordId : '',
 	isNewRecord : false,
 
@@ -1789,6 +1792,59 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				}
 			}
 		});
+	},
+	onAgentNumberChange : function(field, newValue, oldValue) {
+		var me = this;
+		if (newValue.length <= 0) {
+			me.lookupReference('nfAgentNumber').setValue('');
+			me.lookupReference('nfAgentId').setValue('');
+		}
+	},
+	onFindAgentBtnClick : function(btn) {
+		// To Open the Agent search window and populate vendor list
+		var me = this;
+		me.fetchAgentList();
+	},
+
+	onAgentNumberEnterClick : function(button, e, options) {
+		var me = this;
+		if (e.getKey() == e.ENTER) {
+			me.fetchAgentList();
+		}
+	},
+	fetchAgentList : function() {
+		// To Open the agent search window
+		var me = this;
+		var agentSearchWindow = Ext.create('CapsPay.view.mainview.project.projectemployee.AgentSearchWindow');
+		var agentSearchViewController = agentSearchWindow.getController();
+
+		if (me.lookupReference('nfAgentNumber').getValue().trim() != '') {
+			agentSearchViewController.lookupReference('txtAgentNumber').setValue(me.lookupReference('nfAgentNumber').getValue());
+
+			var agentSearchStore = agentSearchViewController.getStore('agentSearchList');
+			agentSearchStore.getProxy().setExtraParams({
+				'param' : 'agentNumber',
+				'paramValue' : me.lookupReference('nfAgentNumber').getValue().trim()
+			});
+			agentSearchStore.load(function(records, operation, success) {
+				if (success) {
+					if (agentSearchStore.getCount() == 0) {
+						Helper.showMessage('Error', 'No Agents found for me criteria.', null, Ext.MessageBox.ERROR);
+					} else if (agentSearchStore.getCount() == 1) {
+						var selectedRecord = agentSearchStore.getAt(0);
+						me.lookupReference('nfAgentNumber').setValue(selectedRecord.get('agentNumber'));
+						me.lookupReference('nfAgentId').setValue(selectedRecord.get('agentId'));
+						//eorEmployeeDataList.agentNum = me.lookupReference('nfAgentNumber').getValue();
+						//eorEmployeeDataList.agentName = me.lookupReference('nfAgentName').getValue();
+						// close the window'
+									
+						agentSearchWindow.destroy();
+					}
+				}
+			});
+		}
+		// pass parent controller to pop up window
+		agentSearchViewController.parentViewController = me;
 	},
 
 	setTrackingKeys : function() {
