@@ -959,32 +959,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				if(record[0].batchStatus == 'Submitted' && record[0].isTimecardReview == 1){
 				   Ext.Msg.show({
 						title : 'Warning',
-						msg : 'This batch is under verification, Re-opening the batch will cancel the on-going verification process. Are you sure you want to continue?,',
+						msg : 'This batch is under verification, Re-opening the batch will cancel the on-going verification process. Are you sure want to continue?,',
 						buttons : Ext.Msg.YESNO,
 						icon : Ext.MessageBox.WARNING,
 						fn : function(btn) {
 							if (btn === 'yes') {
-								var process = "Approve";
+								var process = "ApproveC";
 								var timecardscount = me.lookupReference('timecardGrid').getStore().getCount();
-								var batchType = Helper.getCurrentBatchData().batchType;
-								if (batchType == 'FeeOnly') {
-									if (timecardscount > 0) {
-										Helper.showMessage("Error", "Timecards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
-									} else {
-										me.enableOrDisableAllButtons(true);
-										me.batchStatusUpdateFeeOnly(process);
-									}
-								} else if (batchType == 'Reissue-Checks' && parseFloat(me.lookupReference('batchTotalEstimatedGross').getValue()) != parseFloat(me.lookupReference('batchTotalGross').getValue())) {
-									// Reissue checks batch cannot have total time card gross greater than 0.
-									Helper.showMessage("Error", "Cannot approve Batch because Total Gross is not equal to 0 (zero).", btn, Ext.MessageBox.ERROR);
-								} else {
 									if (timecardscount == 0) {
 										Helper.showMessage("Error", "There are no timecards in this Batch and the Batch Type is not Fee Only.", btn, Ext.MessageBox.ERROR);
 									} else {
 										me.enableOrDisableAllButtons(true);
 										me.approveBatch(process);
-									}
-								}
+									}								
 							} else {
 								return;
 							}

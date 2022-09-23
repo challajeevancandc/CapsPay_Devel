@@ -42,4 +42,8 @@ public interface URLConstants {
 	
 	String SEND_BATCH_TIMECARDS_TO_IPCP ="/api/services/app/CapsPay/SubmitTimecardForVerification";
 	
+	String UPDATE_PROJECT_WHITELISTING_ON_IPCP = "/api/services/app/Projects/CreateOrEdit";
+	
+	String CANCELLATION_CALL_FOR_IPCP="/api/services/app/IncomingFileDetails/ReOpenBatchInCapsPay";
+	
 }

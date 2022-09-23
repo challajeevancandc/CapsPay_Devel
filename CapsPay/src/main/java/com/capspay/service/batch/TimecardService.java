@@ -88,4 +88,6 @@ public interface TimecardService {
 	public  AuthResponse authenticate() throws Exception ;
 	
 	public List<FileInputDto> getTcReviewBatchFileReferenceId(Long batchId);
+	
+	public String cancelledTimecardReview(String fileId) throws Exception;
 }

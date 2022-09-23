@@ -18,7 +18,13 @@ import org.apache.commons.lang.StringUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.util.EntityUtils;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +48,7 @@ import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.client.ClientEmployeeDto;
+import com.capspay.dto.client.IpcpResponseDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.combo.SagTypeDto;
@@ -71,6 +78,7 @@ import com.capspay.service.batch.TimecardService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
@@ -257,11 +265,13 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			} else if (action.equalsIgnoreCase("ReOpen") || action.equalsIgnoreCase("reopenApp")) {
 				// Reopen Approved Batch
 				timecardDao.reOpenBatch(batchId, updateUser);
-			} else if (action.equalsIgnoreCase(FileStatusEnum.Cancelled+EMPTY_STRING)) {
+			} else if (action.equalsIgnoreCase(FileStatusEnum.Cancelled+EMPTY_STRING)|| action.equalsIgnoreCase("ApproveC")) {
 				// Reopen Cancelled Batch
 				timecardDao.reOpenBatch(batchId, updateUser);
 				automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.Cancelled.getStatus(), updateUser);
-				timecardDao.reOpenCancelledBatch(batchId, updateUser);				
+				timecardDao.reOpenCancelledBatch(batchId, updateUser);	
+				String fileId = getPayrollSourcePackageId(batchId);
+	            cancelledTimecardReview(fileId);
 			} else if (action.equalsIgnoreCase("reject")) {
 				if (batch.getIsEtcBatch() == 1) {
 					String subject = EMPTY_STRING;
@@ -990,5 +1000,49 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 	public List<FileInputDto> getTcReviewBatchFileReferenceId(Long batchId) {
 		logger.info("TimecardServiceImpl -> getTcReviewBatchFileReferenceId");
 		return timecardDao.getTcReviewBatchFileReferenceId(batchId);
+	}
+	
+	@Override
+	public String cancelledTimecardReview(String fileId) throws Exception {
+		logger.info("TimecardServiceImpl -> cancelledTimecardReview");
+		AuthResponse authResponse = authenticate();
+		if(authResponse == null || authResponse.getAccessToken() == null) {
+			throw new AuthenticationException();
+		}
+		String url = environment.getProperty("IPCP_BASE_URL") + URLConstants.CANCELLATION_CALL_FOR_IPCP; 
+		IpcpResponseDto responseDetails=null;
+		ObjectMapper objectMapper=CommonUtil.mapper;
+		try {
+			CloseableHttpClient client = HttpClients.createDefault();
+			HttpPost httpPost = new HttpPost(url);
+			httpPost.setHeader("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
+			httpPost.setHeader("Accept", "*/*");
+	        httpPost.setHeader("Content-type", "application/json");
+			httpPost.addHeader("Authorization", "Bearer " + authResponse.getAccessToken());
+			
+			JSONObject jsonObj = new JSONObject();
+			jsonObj.put("packageTrackingId", fileId);
+			
+	        httpPost.setEntity(new StringEntity(jsonObj.toString()));
+			//System.out.println(jsonObj.toString());
+	        CloseableHttpResponse response = client.execute(httpPost);
+			logger.info("status - "+response.getStatusLine().getStatusCode()); 
+			if(response.getStatusLine().getStatusCode() == 200) {
+				if(response.getEntity()!=null) {
+					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+					responseDetails=objectMapper.readValue(EntityUtils.toString(response.getEntity()), IpcpResponseDto.class);	
+				}
+				logger.info("Response Message "+responseDetails.getResult().getResponseMessage());
+				return responseDetails.getResult().getResponseMessage();
+				
+			} else {
+				throw new Exception(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
+			}
+		} catch (Exception e) {
+			logger.info("Error occurred in API : cancelledTimecardReview\n" + e.getMessage());
+					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
+							+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			throw e;
+		}	
 	}
 }
