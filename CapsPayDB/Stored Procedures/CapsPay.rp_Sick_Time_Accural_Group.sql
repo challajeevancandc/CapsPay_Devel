@@ -1,20 +1,24 @@
-SET QUOTED_IDENTIFIER ON
-SET ANSI_NULLS ON
+
+SET ANSI_NULLS ON;
+
+GO
+
+SET QUOTED_IDENTIFIER ON;
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_Sick_Time_Accural_Group]
- @P_Client_Sick_Time_Pool_Ids VARCHAR(MAX) ,
+  @P_Client_Sick_Time_Pool_Ids VARCHAR(MAX) ,
     @P_Client_Ids VARCHAR(MAX) ,-- Customer or Client Number
     @P_Invoice_Date_From DATE ,-- invoice date
     @P_Invoice_Date_To DATE ,-- invoice date    
-    @P_Ssn_From VARCHAR(50),-- SSN
-    @P_Ssn_To VARCHAR(50),-- SSN,
+    @P_Ssn_From VARCHAR(50) ,-- SSN
+    @P_Ssn_To VARCHAR(50) ,-- SSN,
     @P_Show_SSN BIT ,
     @P_Eor_Id SMALLINT,-- peor
-	@P_Report_Id TINYINT--1 for Sick_Time_Accural
+	@P_Report_Id TINYINT --1 for Sick_Time_Accural
 					  --2 for West_Hollywood
 					  --3 for General_sick_time
-					  --3 for SF PUBLIC HEALTH EMERGENCY LEAVE
 AS
 
 
@@ -79,7 +83,6 @@ CREATE TABLE #tmp_sick_accrual_rule
 	Available_Balance_Cap int
 
 );
-BEGIN
 IF @P_Report_Id = 1
 BEGIN
 
@@ -95,7 +98,6 @@ BEGIN
           AND sr.Is_Active = 1;
 END;
 ELSE
-
     IF @P_Report_Id = 2
     BEGIN
         INSERT INTO #tmp_sick_accrual_rule
@@ -109,21 +111,6 @@ ELSE
               AND sr.Is_Deleted = 0
               AND sr.Is_Active = 1;
     END;
-ELSE
-    IF @P_Report_Id = 4
-    BEGIN
-        INSERT INTO #tmp_sick_accrual_rule
-        SELECT sr.Rule_Id,
-		sr.Rule_Name,
-		sr.Available_Balance_Cap
-        FROM CapsPay.Sick_Time_Accrual_Rule sr
-        WHERE sr.Rule_Name IN ( 'SF PUBLIC HEALTH EMERGENCY LEAVE'
-                              )
-              AND sr.Is_Deleted = 0
-              AND sr.Is_Active = 1;
-			 
-    END;
-
     ELSE
     BEGIN
         INSERT INTO #tmp_sick_accrual_rule
@@ -163,10 +150,7 @@ END;
                         CONVERT(INT, NULL) AS client_sick_time_pool_id ,
                         s_data.Eor_Employee_Id ,
                         s_data.Work_State ,
-                        CASE WHEN hsr.Rule_Name='CA WEST HOLLYWOOD COMPENSATED SICK' then
-                       'WEHO (SICK)' WHEN hsr.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
-					    'WEHO (PTO)' WHEN hsr.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
-						THEN 'WEHO (UCL)' ELSE s_data.city END AS city,
+                        s_data.City ,
                         SUM(s_data.Total_Worked_Hours) AS total_worked_hours ,
                         SUM(s_data.Num_Worked_Days) AS total_worked_days ,
                         SUM(s_data.Total_Sick_Time_Availble) AS total_sick_time_availble ,
@@ -219,10 +203,7 @@ END;
                         s_data.Client_Sick_Time_Pool_Id ,
                         s_data.Eor_Employee_Id ,
                         s_data.Work_State ,
-                        CASE WHEN hsr.Rule_Name='CA WEST HOLLYWOOD COMPENSATED SICK' then
-                       'WEHO (SICK)' WHEN hsr.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
-					    'WEHO (PTO)' WHEN hsr.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
-						THEN 'WEHO (UCL)' ELSE s_data.city END AS City ,
+                        s_data.City ,
                         SUM(s_data.Total_Worked_Hours) AS total_worked_hours ,
                         SUM(s_data.Num_Worked_Days) AS total_worked_days ,
                         SUM(s_data.Total_Sick_Time_Availble) AS total_sick_time_availble ,
@@ -354,11 +335,11 @@ END;
         SELECT  tmp_sdata.client_id AS clientId ,
                 tmp_sdata.client_sick_time_pool_id ,
                 tmp_sdata.eor_employee_id AS eorEmployeeId ,
-                ISNULL(CASE WHEN ISNULL(@P_Show_SSN, 0) = 0
+                CASE WHEN ISNULL(@P_Show_SSN, 0) = 0
                      THEN 'xxx-xx-'
                           + CONVERT(VARCHAR(4), RIGHT(emp_master.SSN, 4))
                      ELSE emp_master.SSN
-                END,'') AS ssn ,
+                END AS ssn ,
                 tmp_sdata.work_state AS workState ,
 				tmp_sdata.city AS city ,
                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)) AS workedHours ,
@@ -403,11 +384,11 @@ END;
         SELECT  tmp_sdata.client_id AS clientId ,
                 tmp_sdata.client_sick_time_pool_id ,
                 tmp_sdata.eor_employee_id AS eorEmployeeId ,
-                ISNULL(CASE WHEN ISNULL(@P_Show_SSN, 0) = 0
+                CASE WHEN ISNULL(@P_Show_SSN, 0) = 0
                      THEN 'xxx-xx-'
                           + CONVERT(VARCHAR(4), RIGHT(emp_master.SSN, 4))
                      ELSE emp_master.SSN
-                END,'') AS ssn ,
+                END AS ssn ,
                 tmp_sdata.work_state AS workState ,
 				tmp_sdata.city AS city ,
                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)) AS workedHours ,
@@ -461,4 +442,3 @@ END;
         IF OBJECT_ID('tempdb..#tmp_client_sick_time_pool_id') IS NOT NULL
             DROP TABLE #tmp_client_sick_time_pool_id;
     END; 
-GO
