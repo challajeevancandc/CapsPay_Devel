@@ -1876,7 +1876,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			d.setMonth(d.getMonth() - 1);*/
 			currentForm.fromPayDate = Ext.util.Format.date(startDate, Helper.getDefaultDateFormat());
 			var textTitle = me.lookupReference('titleInfo');
-			me.lookupReference('titleInfo').setText(textTitle.text + "<span> (Search results data from last 1 months to current date only)</span>");
+			me.lookupReference('titleInfo').setText(textTitle.text + "<span> (Search results data from last 1 month to current date only)</span>");
 		} else {
 			var textTitle = me.lookupReference('titleInfo');
 			me.lookupReference('titleInfo').setText(textTitle.text);
