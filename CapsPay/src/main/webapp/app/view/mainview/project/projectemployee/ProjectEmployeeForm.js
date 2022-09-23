@@ -247,7 +247,61 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 						name : 'hireLocationId'/*
 						 * , listeners : { change : 'onHireLocationSelect' }
 						 */
-					},
+					}
+					
+					,
+			{
+					xtype : 'container',
+					layout : 'hbox',
+					padding : '0 0 0 11',
+					margin :'0 0 0 0',
+		
+					items : [{
+							xtype : 'checkbox',
+							fieldLabel : 'Pay to Agent',
+							inputValue : 1,
+							uncheckedValue : 0,
+							reference : 'cbPayToAgent',
+							name : 'isPayToAgent',
+							tabIndex : 7
+						}, {
+							xtype : 'hiddenfield',
+							fieldLabel : 'Agent Id',
+							hidden : true,
+							reference : 'nfAgentId',
+							name : 'agentId'
+						}, {
+							xtype : 'textfield',
+							fieldLabel : 'Agent Number',
+							labelWidth : 90,
+							margin : '0 0 0 25',
+							width : 150,
+							bind : {
+								disabled : '{!cbPayToAgent.checked}'
+							},
+							reference : 'nfAgentNumber',
+							name : 'agentNum',
+							listeners : {
+								change : 'onAgentNumberChange',
+								specialkey : 'onAgentNumberEnterClick'
+							},
+							tabIndex : 7
+						}, {
+							xtype : 'button',
+							iconCls : 'magnifier-icon',
+							margin : '26 0 0 10',
+							tooltip : 'Find Agent',
+							bind : {
+								disabled : '{!cbPayToAgent.checked}'
+							},
+							listeners : {
+								click : 'onFindAgentBtnClick'
+							},
+							tabIndex : 7
+						}]
+					}
+		
+					,
 					/*
 					 * { xtype : 'combo', selectOnFocus : true, allowBlank : false, fieldLabel : 'AM Dept', labelWidth : 130, margin : '0 0 0 10', width : '35%', maxWidth : 130, valueField : 'lookupId', displayField : 'value', queryMode : 'local', bind : { store : '{amDepartmentList}' }, reference :
 					 * 'amDepartmentCmb', name : 'departmentId' },
@@ -306,7 +360,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 					}]
 				} 
 				]
-			}, {
+			}
+				, 
+			{
 				xtype : 'textareafield',
 				fieldLabel: 'Notes',
 				width : 350,
@@ -315,7 +371,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 				vtype : 'alphaNemericWithSpecialChar',
 				name : 'notes',
 				reference : 'projectEmployeeNotes'
-			}]
+			}
+			]
 		}]
 	}, {
 		xtype : 'form',
@@ -410,7 +467,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 				listeners : {
 					click : 'onOcc7BtnClick'
 				}
-			}, {
+			}, 
+				{
 				xtype : 'button',
 				text : 'Delete Occ',
 				reference : 'deleteOcc',
