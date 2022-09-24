@@ -769,11 +769,15 @@
     </update>
     
     <select id="getTcReviewBatchFileReferenceId" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.FileInputDto">
-		SELECT  fin.Upload_File_Name as uploadFileName, fin.File_Reference_Id as fileRefId 
-		FROM	CapsPay.File_Input fin 
-		WHERE 	fin.batch_id = #{batchId} 
-				AND fin.File_Type='TIMECARD_REVIEW' 
-				AND fin.Is_Deleted=0 
+	SELECT
+		SUBSTRING(fin.Upload_File_Name, 1, LEN(fin.Upload_File_Name) - 9 - LEN(CONVERT(VARCHAR(100), #{batchId})) - 1) AS uploadFileName,
+		fin.File_Reference_Id                                                                                       AS fileRefId
+	FROM
+		CapsPay.File_Input fin WITH (NOLOCK)
+	WHERE
+		fin.Batch_Id       = #{batchId}
+		AND fin.File_Type  = 'TIMECARD_REVIEW'
+		AND fin.Is_Deleted = 0;
      </select>
     
 </mapper>
