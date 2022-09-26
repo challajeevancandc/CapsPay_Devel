@@ -1210,7 +1210,7 @@
 		WHERE  ssn = #{pID};
     </update>
     <select id="getSSNCount" parameterType="java.lang.String" resultType="java.lang.Integer">
-    select count(*) from CapsPay.Eo_Eor_Employee_Master WHERE  ssn = #{eorSSN};
+    select top 1 1 from CapsPay.Eo_Eor_Employee_Master WHERE Is_Deleted=0 and  ssn = #{eorSSN};
     </select>
 	
     <select id="getEorIdBySsn" parameterType="java.lang.String" resultType="java.lang.Integer">
