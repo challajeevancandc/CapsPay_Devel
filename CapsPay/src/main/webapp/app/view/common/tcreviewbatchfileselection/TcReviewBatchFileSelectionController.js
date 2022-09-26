@@ -27,14 +27,12 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 				params : paramsObject,
 			success : function(response) {
 				try {
-					var record = Ext.util.JSON.decode(response.responseText);
-					if(record[0].url == '' || record[0].url == null){
+					var url = response.responseText;
+					if(url == '' || url == null){
 						Ext.Msg.alert('Error','There is no Timecard Review file linked to batch '+ batchId);	
 					}else{
-						var tcUrlResult = record[0].url;
-							Helper.openURLInNewWindow(tcUrlResult);
+							Helper.openURLInNewWindow(url);
 					}	
-		
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();

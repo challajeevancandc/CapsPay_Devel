@@ -687,6 +687,7 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> getTcReviewBatchUrlByBatchId");
 		try {
 			if (batchId != null) {
+				String url = null;
 				List<FileInputDto> result = new ArrayList<>();
 				result = timecardService.getTcReviewBatchFileReferenceId(batchId);
 				if(result.size() > 1) {
@@ -694,7 +695,9 @@ public class TimecardController extends ErrorHandlingController {
 					return result;	
 				}else if(result.size() == 1){
 					logger.info("Single Files are present for given batch: "+batchId);
-					return getTcReviewBatchUrlByFileRefId(result.get(0).getFileRefId());
+					url = getTcReviewBatchUrlByFileRefId(result.get(0).getFileRefId());
+					result.get(0).setUrl(url);
+					return result;
 				}
 			} 
 			return null;
@@ -706,23 +709,19 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/getTcReviewBatchUrlByFileRefId", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public List<FileInputDto> getTcReviewBatchUrlByFileRefId(String fileRefId) throws Exception {
+	public String getTcReviewBatchUrlByFileRefId(String fileRefId) throws Exception {
 		logger.info("TimecardController -> getTcReviewBatchUrlByFileRefId");
 		try {
 			if (fileRefId != null) {
-				FileInputDto fileInputDto = new FileInputDto();
 				String url = null;
 				if(!(StringUtils.isBlank(fileRefId))) {
 					logger.info("Getting URL for for Reference Id: "+fileRefId);
 					url = timecardService.getPreSignedURLByFileID(fileRefId);
 				}
-				fileInputDto.setUrl(url);
-				List<FileInputDto> result = new ArrayList<FileInputDto>();
-				result.add(fileInputDto);
 				if(StringUtils.isBlank(url)) {
 					return null;
 				}
-				return result;
+				return url;
 			} 
 			return null;
 		} catch (Exception e) {
