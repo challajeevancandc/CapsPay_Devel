@@ -16,13 +16,13 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 	closable : true, 
 	width : 770,
 	height : 500,
-	title : 'Timecard Batch Files',
+	title : 'Please click on below filename to open the file',
 	layout : {
 		type : 'vbox',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		xtype : 'customgrid',
 		itemId : 'tcReviewBatchFileGrid',
 		reference : 'tcReviewBatchFileGrid', 
@@ -36,7 +36,11 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 		columns : [{
 			text : 'File Name',
 			width : 770,
-			dataIndex : 'uploadFileName'
-		}]		
+			dataIndex : 'uploadFileName',
+			renderer: function (value) {
+    			return '<a href="#">'+value+'</a>';
+			}
+		}],
+		  		
 	}]
 });
