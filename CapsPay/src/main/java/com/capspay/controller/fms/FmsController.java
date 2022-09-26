@@ -35,6 +35,7 @@ import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
+import com.capspay.dto.eor.FMSDirectDepositDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.dto.timecard.AutomationInput;
@@ -131,13 +132,15 @@ public class FmsController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDirectDeposit", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-	String saveOrUpdateEorEmployeeDirectDeposit(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
+	String saveOrUpdateEorEmployeeDirectDeposit(@RequestBody FMSDirectDepositDto fmsDirectDepositDto) throws Exception {
 		logger.info("FmsController -> saveOrUpdateEorEmployeeDirectDeposit");
 		try {
+			List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto=fmsDirectDepositDto.getDirectDeposits();
 			String errorMessage = "";
 			String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
-			if(CommonUtil.nullCheck(eorEmployeeDirectDepositDto.get(0).getIsDirectDepositActive()) == 0) {
+			if(CommonUtil.nullCheck(fmsDirectDepositDto.getIsDirectDepositActive()) == 0) {
 				logger.info("Entering updateIsDirectDepositFlag");
+				eorEmployeeDirectDepositDto.get(0).setIsDirectDeposit(0);				
 				eorEmployeeDao.updateIsDirectDepositFlag(eorEmployeeDirectDepositDto.get(0));
 				return errorMessage = ApplicationConstants.Inactivating_DD;
 			}
