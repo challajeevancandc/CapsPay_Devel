@@ -11,7 +11,8 @@ public enum FileStatusEnum {
 	Received_from_IPCP("Received from IPCP"),
 	Completed("Finished Processing"),
 	Errored("Errored"),
-	Cancelled("Cancelled");
+	Cancelled("Cancelled"),
+	ApproveC("ApproveC");
 	
 	private String status;
 	
