@@ -6,7 +6,6 @@
 <html>
 <%@ page language="java" import="java.util.*" %> 
 <%@ page import = "java.util.ResourceBundle" %>
-<% response.setHeader("Strict-Transport-Security" ,"max-age=31536000");%>
 <%
 	ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 	String serverEnvironment = resource.getString("serverEnvironment");
