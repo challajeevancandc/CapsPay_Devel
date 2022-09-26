@@ -127,8 +127,6 @@ $P{pAggregateBy},
 $P{peor},
 $P{pUserId}]]>
 	</queryString>
-	<field name="Eor_Id" class="java.lang.Integer"/>
-	<field name="Timecard_Header_Id" class="java.lang.Long"/>
 	<field name="cli_Corp_Code" class="java.lang.String"/>
 	<field name="cli_Corp_Name" class="java.lang.String"/>
 	<field name="cli_Addr_Line_1" class="java.lang.String"/>
@@ -160,8 +158,6 @@ $P{pUserId}]]>
 	<field name="ideor_employee" class="java.lang.Integer"/>
 	<field name="SSN" class="java.lang.String"/>
 	<field name="employeename" class="java.lang.String"/>
-	<field name="fedid" class="java.lang.Long"/>
-	<field name="gross" class="java.math.BigDecimal"/>
 	<field name="total_hours" class="java.math.BigDecimal"/>
 	<field name="Pay_Rate" class="java.math.BigDecimal"/>
 	<field name="G_Gross" class="java.math.BigDecimal"/>
@@ -202,6 +198,10 @@ $P{pUserId}]]>
 	</variable>
 	<variable name="fee_wcomp_2" class="java.math.BigDecimal" resetType="Group" resetGroup="invoicedetails" calculation="Sum">
 		<variableExpression><![CDATA[$F{fee_wcomp}]]></variableExpression>
+	</variable>
+	<variable name="lineIndex" class="java.lang.Integer">
+		<variableExpression><![CDATA[Integer.valueOf($V{lineIndex}.intValue() + 1)]]></variableExpression>
+		<initialValueExpression><![CDATA[Integer.valueOf(0)]]></initialValueExpression>
 	</variable>
 	<group name="invoicedetails">
 		<groupExpression><![CDATA[$F{Clientname}]]></groupExpression>
@@ -709,7 +709,7 @@ $P{pUserId}]]>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{SSN}+" / "+$F{fedid}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{SSN}]]></textFieldExpression>
 			</textField>
 			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
 				<reportElement uuid="879cb63f-cf9f-465c-9ed4-ffb3bba78b40" x="153" y="0" width="39" height="14" isRemoveLineWhenBlank="true"/>
