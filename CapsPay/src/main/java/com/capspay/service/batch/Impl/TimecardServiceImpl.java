@@ -265,7 +265,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			} else if (action.equalsIgnoreCase("ReOpen") || action.equalsIgnoreCase("reopenApp")) {
 				// Reopen Approved Batch
 				timecardDao.reOpenBatch(batchId, updateUser);
-			} else if (action.equalsIgnoreCase(FileStatusEnum.Cancelled+EMPTY_STRING)|| action.equalsIgnoreCase("ApproveC")) {
+			} else if ((FileStatusEnum.Cancelled+EMPTY_STRING).equalsIgnoreCase(action)|| (FileStatusEnum.ApproveC+EMPTY_STRING).equalsIgnoreCase(action)) {
 				// Reopen Cancelled Batch
 				timecardDao.reOpenBatch(batchId, updateUser);
 				automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.Cancelled.getStatus(), updateUser);
