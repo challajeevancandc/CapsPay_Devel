@@ -179,7 +179,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	},
 		loadAgentAdress : function(ssn)
 								{
-		if(!Helper.isExternalUser()){	
+		if(!Helper.isClientUser()){	
 		var me = this;
 		var agentAddressStore = me.getStore('agentAddress');
 			agentAddressStore.getProxy().setExtraParams({
