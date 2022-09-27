@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="work_compenstion" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="6a9de446-5747-49a6-a045-da41e1860edd">
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="61"/>
+	<property name="ireport.y" value="258"/>
 	<parameter name="pOffice" class="java.lang.String"/>
 	<parameter name="pCPJob_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -218,7 +218,7 @@ $P{pUserId}]]>
 					<text><![CDATA[Grand Total : ]]></text>
 				</staticText>
 				<textField pattern="¤ #,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="707c56c6-75a3-4e51-bdd9-b621f8dbeb7e" x="152" y="0" width="40" height="15" isRemoveLineWhenBlank="true"/>
+					<reportElement uuid="707c56c6-75a3-4e51-bdd9-b621f8dbeb7e" x="152" y="0" width="39" height="15" isRemoveLineWhenBlank="true"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="7"/>
 						<paragraph rightIndent="2"/>
@@ -260,7 +260,7 @@ $P{pUserId}]]>
 			</band>
 		</groupFooter>
 	</group>
-	<group name="State" isStartNewPage="true" isReprintHeaderOnEachPage="true" keepTogether="true">
+	<group name="State" isStartNewColumn="true" isStartNewPage="true" isReprintHeaderOnEachPage="true" keepTogether="true">
 		<groupExpression><![CDATA[$F{wcstate}]]></groupExpression>
 		<groupHeader>
 			<band height="34">
