@@ -269,9 +269,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				// Reopen Cancelled Batch
 				timecardDao.reOpenBatch(batchId, updateUser);
 				automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.Cancelled.getStatus(), updateUser);
-				timecardDao.reOpenCancelledBatch(batchId, updateUser);	
-				String fileId = getPayrollSourcePackageId(batchId);
-	            cancelledTimecardReview(fileId);
+				timecardDao.reOpenCancelledBatch(batchId, updateUser);
+				logger.info("Entering into cancelledTimecardReview");
+				String packageTrackingId = getPayrollSourcePackageId(batchId);
+	            cancelledTimecardReview(packageTrackingId);
 			} else if (action.equalsIgnoreCase("reject")) {
 				if (batch.getIsEtcBatch() == 1) {
 					String subject = EMPTY_STRING;
@@ -1003,7 +1004,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 	}
 	
 	@Override
-	public String cancelledTimecardReview(String fileId) throws Exception {
+	public String cancelledTimecardReview(String packageTrackingId) throws Exception {
 		logger.info("TimecardServiceImpl -> cancelledTimecardReview");
 		AuthResponse authResponse = authenticate();
 		if(authResponse == null || authResponse.getAccessToken() == null) {
@@ -1021,7 +1022,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 			httpPost.addHeader("Authorization", "Bearer " + authResponse.getAccessToken());
 			
 			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("packageTrackingId", fileId);
+			jsonObj.put("packageTrackingId", packageTrackingId);
 			
 	        httpPost.setEntity(new StringEntity(jsonObj.toString()));
 			//System.out.println(jsonObj.toString());
@@ -1040,8 +1041,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 			}
 		} catch (Exception e) {
 			logger.info("Error occurred in API : cancelledTimecardReview\n" + e.getMessage());
-					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
-							+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw e;
 		}	
 	}
