@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : ['CapsPay.model.timecard.TimecardDay', 'CapsPay.model.system.Location', 'CapsPay.model.setup.Union', 'CapsPay.model.system.WorkZone', 'CapsPay.model.system.WorkStatus', 'CapsPay.model.client.ClientProdJobNumber', 'CapsPay.model.system.HireLocation',
-			'CapsPay.model.timecard.TimecardOccupation', 'CapsPay.model.eor.EorEmployeeExternal'],
+			'CapsPay.model.timecard.TimecardOccupation', 'CapsPay.model.eor.EorEmployeeExternal','CapsPay.model.eor.Agent'],
             //'CapsPay.model.setup.Contracts', 
             //'CapsPay.model.setup.ContractUnionScheduleOccupation',
             //'CapsPay.model.setup.ContractUnionSchedule',
@@ -73,6 +73,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 					isExternalUser : 0
 				},
 				url : 'projectLocationController/getProjectWorkLocationComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		agentAddress : {
+			model : 'CapsPay.model.eor.Agent',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'agentController/getAgentAddress',
 				reader : {
 					type : 'json',
 					rootProperty : ''

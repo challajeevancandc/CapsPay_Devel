@@ -255,7 +255,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Address',
-					width : 350,
+					width : 250,
 					// value : '7650 ISABEL DR COTATI CA 94931-4134',
 					// hidden : true,
 					name : 'fullAddress',
@@ -264,12 +264,33 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Corporation Name',
+					width : 130,
 					name : 'corporationName',
 					labelClsExtra : 'timecardCls',
 					// hidden : true,
 					reference : 'corporationNameField'
+				},{
+					xtype : 'displayfield',
+					width : 120,
+					fieldLabel : 'Agent Name',
+					margin : '0 0 0 5',
+					name : 'agentName',
+					labelClsExtra : 'timecardCls',
+					// hidden : true,
+					reference : 'agentNameField'
+				},{
+					xtype : 'displayfield',
+					fieldLabel : 'Agent Address',
+					width : 200,
+					name : 'address1',
+					labelClsExtra : 'timecardCls',
+					// hidden : true,
+					reference : 'agentAddressField'
 				}]
-			}, {
+			}
+			,
+			
+			{
 				xtype : 'fieldcontainer',
 				// margin : '5 5 5 5',
 				layout : {

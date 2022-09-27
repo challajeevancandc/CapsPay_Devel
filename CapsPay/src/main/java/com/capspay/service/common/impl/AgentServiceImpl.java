@@ -36,6 +36,24 @@ public class AgentServiceImpl extends ConcurrencyControllServiceUtility implemen
 			throw e;
 		}
 	}
+	
+	@Override
+	
+	public AgentDto getAgentAddress(String ssn) {
+		
+		logger.info("AgentServiceImpl -> getAgentList");
+		AgentDto agntDto=new AgentDto();
+		try {
+			return agentDao.getAgentAddress(ssn);
+		}
+		catch(Exception e) {
+			
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	
+		}
+	
 
 	public void setAgentDao(AgentDao agentDao) {
 		this.agentDao = agentDao;
