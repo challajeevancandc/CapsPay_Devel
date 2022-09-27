@@ -340,6 +340,10 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			dataIndex : 'isSickTimeAccrual'
 		}, {
+			text : 'OT Across Projects',
+			hidden : true,
+			dataIndex : 'isOtAcrossProjects'
+		}, {
 			text : 'Update Count',
 			minWidth : 120,
 			align : 'center',

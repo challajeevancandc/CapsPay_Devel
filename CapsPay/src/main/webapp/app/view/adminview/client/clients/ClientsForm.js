@@ -927,6 +927,15 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					margin : '0 0 0 10',
 					labelWidth : 115,
 					maxWidth : 140
+				}, {
+					xtype : 'checkbox',
+					fieldLabel : "OT Across Projects",
+					reference : 'OtAcrossProjectsField',
+					name : 'isOtAcrossProjects',
+					checked : false,
+					margin : '0 0 0 7',
+					labelWidth : 120,
+					maxWidth : 300
 				}]
 			}, {
 				xtype : 'fieldcontainer',
