@@ -1,4 +1,5 @@
-CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office_Id                 VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_fringe_recap] 
+@P_Office_Id                 VARCHAR(50),
                                             @P_Client_Id              VARCHAR(MAX),
                                             @P_Project_Id             VARCHAR(MAX),
                                             @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
@@ -190,7 +191,8 @@ AS
            ideor_employee        BIGINT,
            ssn                   VARCHAR(20),
            payee                 VARCHAR(255),
-           ideor_loan_out_corp   BIGINT
+           ideor_loan_out_corp   BIGINT,
+		   Pay_Sheet_Id  BIGINT
         )
 
       CREATE TABLE #tmptcdef
@@ -419,7 +421,8 @@ AS
              ideor_employee,
              ssn,
              payee,
-             ideor_loan_out_corp
+             ideor_loan_out_corp,
+			 Pay_Sheet_Id
       FROM   (SELECT     cli.client_id AS idclient,
                          inv.invoice_id AS idInvoice,
                          batch.batch_id AS idbatch,
@@ -433,7 +436,8 @@ AS
                          sheet.eor_employee_id AS ideor_employee,
                          sheet.ssn AS SSN,
                          CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')) AS payee,
-                         sheet.eor_loan_out_corp_id AS ideor_loan_out_corp
+                         sheet.eor_loan_out_corp_id AS ideor_loan_out_corp,
+						 sheet.Pay_Sheet_Id
               FROM       Capspay.Pr_Invoice_Group inv_grp
               INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                                    AND inv.is_deleted = 0
@@ -506,7 +510,8 @@ AS
                 sheet.eor_employee_id,
                 sheet.ssn,
                 CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')),
-                sheet.eor_loan_out_corp_id
+                sheet.eor_loan_out_corp_id,
+				sheet.Pay_Sheet_Id
               UNION ALL
               --Expenses
               SELECT     cli.client_id AS idclient,
@@ -522,7 +527,8 @@ AS
                          sheet.eor_employee_id AS ideor_employee,
                          sheet.ssn AS SSN,
                          CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')) AS payee,
-                         sheet.eor_loan_out_corp_id AS ideor_loan_out_corp
+                         sheet.eor_loan_out_corp_id AS ideor_loan_out_corp,
+						 sheet.Pay_Sheet_Id
               FROM       Capspay.Pr_Invoice_Group inv_grp
               INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                                    AND inv.is_deleted = 0
@@ -595,7 +601,8 @@ AS
                 sheet.eor_employee_id,
                 sheet.ssn,
                 CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')),
-                sheet.eor_loan_out_corp_id
+                sheet.eor_loan_out_corp_id,
+				sheet.Pay_Sheet_Id
               UNION ALL
               --Other Pay
               SELECT     cli.client_id AS idclient,
@@ -611,7 +618,8 @@ AS
                          sheet.eor_employee_id AS ideor_employee,
                          sheet.ssn AS SSN,
                          CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')) AS payee,
-                         sheet.eor_loan_out_corp_id AS ideor_loan_out_corp
+                         sheet.eor_loan_out_corp_id AS ideor_loan_out_corp,
+						 sheet.Pay_Sheet_Id
               FROM       Capspay.Pr_Invoice_Group inv_grp
               INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                                    AND inv.is_deleted = 0
@@ -681,7 +689,8 @@ AS
                 sheet.eor_employee_id,
                 sheet.ssn,
                 CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')),
-                sheet.eor_loan_out_corp_id)zz
+                sheet.eor_loan_out_corp_id,
+				sheet.Pay_Sheet_Id)zz
       GROUP  BY
         idclient,
         idinvoice,
@@ -694,7 +703,8 @@ AS
         ideor_employee,
         ssn,
         payee,
-        ideor_loan_out_corp
+        ideor_loan_out_corp,
+		zz.Pay_Sheet_Id
       UNION ALL
       --fee only batches
       SELECT     clc.client_id AS idclient,
@@ -710,7 +720,8 @@ AS
                  NULL AS ideor_employee,
                  NULL AS ssn,
                  NULL AS payee,
-                 NULL AS ideor_loan_out_corp
+                 NULL AS ideor_loan_out_corp,
+				 NULL AS Pay_Sheet_Id
       FROM       Capspay.Pr_Invoice_Group inv_grp
       INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                            AND inv.is_deleted = 0
@@ -1372,7 +1383,8 @@ AS
                          ISNULL(batchfee.amount, 0)
                        ELSE
                          0
-                     END) AS fee_handling
+                     END) AS fee_handling,
+					 batch.Batch_Id
       INTO       #tmpbatchfees
       FROM       #tmpkeysbatch
       INNER JOIN Capspay.Pa_Batch batch ON #tmpkeysbatch.idbatch = batch.batch_id
@@ -1405,7 +1417,8 @@ AS
         END,
         ISNULL(cliProd.client_prod_job_num_id, 0),
         feeType.fee_type,
-        feeType.description
+        feeType.description,
+		batch.Batch_Id
 
       --
       -- Invoice Work Dates
@@ -1577,6 +1590,7 @@ AS
         )
 
 		-----------------------------------------------------------
+		DROP TABLE IF EXISTS #temp_1
 			  SELECT billing.idtimecard_header,
                          billing.idclient_prod_job_num,
                          billing.idunionlocal,
@@ -1598,6 +1612,7 @@ AS
                    billing.idclient_prod_job_num,
                    billing.idunionlocal
 		-----------------------------------------------------------
+		DROP TABLE IF EXISTS #temp_2
 		SELECT pcGross.idtimecard_header,
                          pcGross.idclient_prod_job_num,
                          pcGross.idunionlocal,
@@ -1616,6 +1631,7 @@ AS
                    pcGross.idunionlocal
                  --pcGross.idScheduleOccupation
          ----------------------------------------------------------
+		 DROP TABLE IF EXISTS #temp_3
 		  SELECT billing.idinvoice,
                          billing.idclient_prod_job_num,
                          billing.aggregate_by,
@@ -1638,7 +1654,7 @@ AS
                    billing.idclient_prod_job_num,
                    billing.fee_description,
                    billing.aggregate_by,
-                   billing.aggregate_by_value
+                   billing.aggregate_by_value,billing.Batch_Id
 	-------------------------------------------------------------------
       INSERT #tresult
       SELECT     @P_Aggregate_By AS aggregate_by,
@@ -1653,13 +1669,30 @@ AS
                  MAX(ISNULL(CONVERT(VARCHAR, office.phone), '')) AS phone,
                  #fragg.idclient,
                  #fragg.am_customer_num,
-                 #fragg.client_name,
+                 (SELECT STRING_AGG(#fragg.client_name,',') WITHIN GROUP ( ORDER BY #fragg.proj_name ASC) FROM #fragg) AS client_name,
                  #fragg.client_type,
                  CASE WHEN @p_Report_id=1
 				 THEN 
 				 #fragg.proj_name
 				 ELSE
-                 (SELECT STRING_AGG(#fragg.proj_name,',') WITHIN GROUP ( ORDER BY #fragg.proj_name ASC) FROM #fragg)
+                 (CASE
+                    WHEN isnull(@P_Aggregate_By, 'Invoice') = 'Bank' THEN
+                      ''
+                    ELSE
+                      STUFF((SELECT   
+                                                 concat(',', Proj1.proj_name)
+                                      FROM       #tmpkeys tskey1
+                                      INNER JOIN Capspay.Pr_Invoice inv1 ON tskey1.idinvoice=Inv1.Invoice_Id
+                                                                            AND Inv1.is_deleted = 0
+                                      INNER JOIN Capspay.Pa_Batch batch1 ON Inv1.invoice_id = Batch1.invoice_id
+                                                                            AND Batch1.is_deleted = 0
+                                      INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
+                                                                             AND Proj1.is_deleted = 0
+                                      WHERE      #tmpkeys.Pay_Sheet_Id = Tskey1.pay_sheet_id
+                                      ORDER      BY
+                                       concat(',', Proj1.Proj_Name)
+                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '')
+                  END)
 				 END  AS proj_name,
                  #fragg.job_number,
                  MIN(#fragg.min_work_date) AS inv_min_work_date,
@@ -1842,7 +1875,7 @@ AS
         #fragg.batches,
         IIF(@P_Aggregate_By = 'CPJN', ISNULL(cliProd.prod_job_num, ''), ''),
         IIF(@P_Aggregate_By = 'CPJN', ISNULL(cliProd.description, ''), ''),
-        cli.client_id
+        cli.client_id,#tmpkeys.Pay_Sheet_Id
 
       INSERT #tresult
       SELECT     billing.aggregate_by AS aggregate_by,
@@ -1857,14 +1890,27 @@ AS
                  MAX(ISNULL(office.phone, '')) AS phone,
                  #fragg.idclient,
                  #fragg.am_customer_num,
-                 #fragg.client_name,
+                 (SELECT STRING_AGG(#fragg.client_name,',') WITHIN GROUP ( ORDER BY #fragg.proj_name ASC) FROM #fragg) AS client_name,
                  #fragg.client_type,
                  CASE WHEN @p_Report_id=1
 				 THEN
                  #fragg.proj_name
 				 ELSE
-                 (SELECT STRING_AGG(#fragg.proj_name,',') WITHIN GROUP ( ORDER BY #fragg.proj_name ASC) FROM #fragg)
-				 END  AS proj_name,
+                 STUFF((SELECT     DISTINCT
+                                                 concat(',', Proj1.proj_name)
+                                      FROM       #temp_3 tmp3
+                                      INNER JOIN Capspay.Pr_Invoice inv1 ON tmp3.idinvoice= Inv1.Invoice_Id
+                                                                            AND Inv1.is_deleted = 0
+                                      INNER JOIN Capspay.Pa_Batch batch1 ON Inv1.invoice_id = Batch1.invoice_id
+                                                                            AND Batch1.is_deleted = 0
+                                      INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
+                                                                             AND Proj1.is_deleted = 0
+                                      WHERE      tmp3.idinvoice = billing.idinvoice
+                                      ORDER      BY
+                                       CONCAT(',', Proj1.Proj_Name)
+                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '')
+				 END 
+				 AS proj_name,
                  #fragg.job_number,
                  MIN(#fragg.min_work_date) AS inv_min_work_date,
                  MAX(#fragg.max_work_date) AS inv_max_work_date,
@@ -1953,7 +1999,7 @@ AS
         ISNULL(office.addr_country, ''),
         ISNULL(office.phone, ''),
         #fragg.idclient,
-        #fragg.am_customer_num,
+        #fragg.am_customer_num,billing.idinvoice,
         #fragg.client_name,
         #fragg.client_type,
         #fragg.proj_name,
