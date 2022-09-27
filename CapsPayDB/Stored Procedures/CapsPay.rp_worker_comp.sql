@@ -650,7 +650,7 @@ BEGIN
 
 			
 			  SELECT a.idtimecard_header,
-			  SUM(a.G_Gross) AS G_Gross,
+			  SUM(CONVERT(DECIMAL(18,2),a.G_Gross)) AS G_Gross,
 			  SUM(a.G_Hours) AS total_hours,
 			  a.Work_State,a.Client_Prod_Job_Num_Id,
 			  MIN(IIF(a.Is_Negative_Adjustment = 1, NULL, a.Work_Start_Date)) AS min_work_date,
