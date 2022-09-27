@@ -460,26 +460,7 @@ AS
                             FOR XML PATH('')), 1, 1, '') AS ssn) AS sick
       WHERE  sick.ssn IS NOT NULL;
 
-	  INSERT INTO @V_Error_Msg
-      SELECT DISTINCT
-             error_msg,
-             1
-      FROM   (SELECT 'This batch contains timecards that have verification discrepancy, please take a look.' AS Error_msg
-              FROM   Capspay.Tc_Timecard_Header tc 
-              WHERE  tc.batch_id = @P_Batch_Id
-                     AND tc.is_deleted = 0
-                     AND tc.is_calc_error = 1
-					 AND tc.Is_Rework_Required=1) AS a;
 
-      IF EXISTS (SELECT 1
-                 FROM   @V_Error_Msg
-                 WHERE  iswarning = 0)
-        BEGIN
-            SELECT error_message
-            FROM   @V_Error_Msg;
-
-            RETURN;
-        END;
       INSERT INTO @V_Error_Msg
       SELECT DISTINCT
              error_msg,
