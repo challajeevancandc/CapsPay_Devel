@@ -91,6 +91,7 @@ public class ClientDto implements Serializable {
 	private Integer isVolumeBasedRebate;
 	private Integer isAutoSendInvoice;
 	private Integer autoInvoiceReportGroupId;
+	private Integer isOtAcrossProjects;
 	
 	public Integer getClientId() {
 		return clientId;
@@ -749,4 +750,12 @@ public class ClientDto implements Serializable {
 		this.autoInvoiceReportGroupId = autoInvoiceReportGroupId;
 	}
 
+	public Integer getIsOtAcrossProjects() {
+		return isOtAcrossProjects;
+	}
+
+	public void setIsOtAcrossProjects(Integer isOtAcrossProjects) {
+		this.isOtAcrossProjects = isOtAcrossProjects;
+	}
+	
 }

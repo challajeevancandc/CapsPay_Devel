@@ -80,6 +80,7 @@ CREATE TABLE [CapsPay].[Cl_Client](
     [Auto_Invoice_Report_Group_Id] [INT] NULL,
 	[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 	[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+	[Is_Ot_Across_Projects] [BIT] NULL
  CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED 
 (
 	[Client_Id] ASC

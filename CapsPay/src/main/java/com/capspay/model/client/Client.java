@@ -242,6 +242,9 @@ public class Client implements Serializable {
 	@Column(name = "Auto_Invoice_Report_Group_Id")
 	private Integer autoInvoiceReportGroupId;
 	
+	@Column(name = "Is_Ot_Across_Projects")
+	private Integer isOtAcrossProjects;
+	
 	
 	public Integer getClientId() {
 		return clientId;
@@ -819,8 +822,14 @@ public class Client implements Serializable {
 	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
 		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
 	}
-	
-	
+
+	public Integer getIsOtAcrossProjects() {
+		return isOtAcrossProjects;
+	}
+
+	public void setIsOtAcrossProjects(Integer isOtAcrossProjects) {
+		this.isOtAcrossProjects = isOtAcrossProjects;
+	}
 	
 	/*
 	 * public Integer getProjectCount() { return projectCount; }
