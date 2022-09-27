@@ -719,6 +719,7 @@ public class TimecardController extends ErrorHandlingController {
 					url = timecardService.getPreSignedURLByFileID(fileRefId);
 				}
 				if(StringUtils.isBlank(url)) {
+					logger.info("Url is blank  for Reference Id: "+fileRefId);
 					return null;
 				}
 				return url;
