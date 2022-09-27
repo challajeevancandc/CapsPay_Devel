@@ -359,7 +359,7 @@ public class FmsController extends ErrorHandlingController {
 									eorEmployeeData.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 									eorEmployeeData.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());						
 									EorEmployeeDataDto inActiveEorEmployeeDataDto = new EorEmployeeDataDto();
-									eorEmployeeDataDto.setIsDirectDeposit(eorEmployeeData.getIsDirectDeposit());
+//									eorEmployeeDataDto.setIsDirectDeposit(eorEmployeeData.getIsDirectDeposit());					
 									BeanUtils.copyProperties(eorEmployeeData, inActiveEorEmployeeDataDto);
 									inActiveEorEmployeeDataDto.setDeleted(0);
 									inActiveEorEmployeeDataDto.setEmployeeStatus("I");
