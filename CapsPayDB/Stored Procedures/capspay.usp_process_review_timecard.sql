@@ -183,7 +183,7 @@ BEGIN
             SELECT DISTINCT @batch_id,
                    'Batch',
                    fi.File_Input_Id,
-                   CONCAT('Finished Processing',
+                   CONCAT('Finished Processing ',
 				          SUBSTRING(
                                           SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
                                           1,
