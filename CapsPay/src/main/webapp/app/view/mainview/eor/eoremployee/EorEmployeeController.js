@@ -4677,12 +4677,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('rfState').hide();
 			me.lookupReference('rfOther').hide();
 			
-		} else if (garnishType == 'STATE' || garnishType == 'SHERRIFF' || garnishType == 'VEHICLE'  || garnishType == 'DEBT' ) {
+		} else if (garnishType == 'STATE' || garnishType == 'SHERIFF' || garnishType == 'VEHICLE'  || garnishType == 'DEBT' ) {
 			me.lookupReference('rfIRSLevy').hide();
 			me.lookupReference('rfChildSupport').hide();
 			me.lookupReference('rfBankruptcy').hide();
 			me.lookupReference('rfState').show();
-			if(garnishType == 'SHERRIFF'){
+			if(garnishType == 'SHERIFF'){
 				me.lookupReference('eorEmployeeGarnishmentsStateForm').reset();
 				me.lookupReference('rfState').setTitle('Sherrif');
 			} else if(garnishType == 'VEHICLE'){
@@ -6411,7 +6411,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				refVendorName = 'bankruptcyVendorName';
 				refVendorId = 'bankruptcyVendorId';
 				refVendorNumber = 'bankruptcyVendorNumber';
-			} else if (garnishType == 'STATE' || garnishType == 'SHERRIFF' || garnishType == 'VEHICLE'  || garnishType == 'DEBT') {
+			} else if (garnishType == 'STATE' || garnishType == 'SHERIFF' || garnishType == 'VEHICLE'  || garnishType == 'DEBT') {
 				refVendorName = 'stateVendorName';
 				refVendorId = 'stateVendorId';
 				refVendorNumber = 'stateVendorNumber';
@@ -6506,7 +6506,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				refVendorName = 'bankruptcyVendorName';
 				refVendorId = 'bankruptcyVendorId';
 				refVendorNumber = 'bankruptcyVendorNumber';
-			} else if (garnishType == 'STATE' || garnishType == 'SHERRIFF' || garnishType == 'VEHICLE'  || garnishType == 'DEBT') {
+			} else if (garnishType == 'STATE' || garnishType == 'SHERIFF' || garnishType == 'VEHICLE'  || garnishType == 'DEBT') {
 				refVendorName = 'stateVendorName';
 				refVendorId = 'stateVendorId';
 				refVendorNumber = 'stateVendorNumber';
