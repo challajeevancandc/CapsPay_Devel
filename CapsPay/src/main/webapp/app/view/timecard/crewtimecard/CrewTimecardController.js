@@ -1934,7 +1934,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 		loadAgentAdress : function(ssn)
 								{
-		if(!Helper.isExternalUser()){	
+		if(!Helper.isClientUser()){	
 		var me = this;
 		var agentAddressStore = me.getStore('agentAddress');
 			agentAddressStore.getProxy().setExtraParams({
