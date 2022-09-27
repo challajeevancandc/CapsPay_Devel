@@ -16,7 +16,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
         'CapsPay.model.system.WorkZone',
 		'CapsPay.model.system.WorkStatus', 
 		'CapsPay.model.client.ClientProdJobNumber', 
-		'CapsPay.model.project.ProjectLocationCombo'
+		'CapsPay.model.project.ProjectLocationCombo',
+		'CapsPay.model.eor.Agent'
 	],
 	alias : 'viewmodel.batch-hourtimecard-viewmodel',
 	stores : {
@@ -95,6 +96,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 			proxy : {
 				type : 'ajax',
 				url : 'contractController/getContractComboListForHourcard',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		agentAddress : {
+			model : 'CapsPay.model.eor.Agent',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'agentController/getAgentAddress',
 				reader : {
 					type : 'json',
 					rootProperty : ''

@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	alias : 'controller.batch-hourtimecard-viewctrl',
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', 'CapsPay.view.timecard.fringe.Fringe', 'CapsPay.view.timecard.deduction.Deduction', 'CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow', 'CapsPay.model.timecard.PayType',
-			'CapsPay.model.timecard.HourTimecard', 'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow', 'CapsPay.view.timecard.fringe.FringeErrorWindow', 'Ext.data.Store'],
+			'CapsPay.model.timecard.HourTimecard', 'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow', 'CapsPay.view.timecard.fringe.FringeErrorWindow','CapsPay.model.eor.Agent', 'Ext.data.Store'],
 	hourcardHeaderDetail : null,
 	modifiedRecords : [],
 	isEnableFringes : true,
@@ -177,7 +177,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.getEorEmployeeList(params);
 		}
 	},
-
+		loadAgentAdress : function(ssn)
+								{
+		if(!Helper.isExternalUser()){	
+		var me = this;
+		var agentAddressStore = me.getStore('agentAddress');
+			agentAddressStore.getProxy().setExtraParams({
+			'ssn' : ssn
+				});
+		agentAddressStore.load(function(records,operation,success){
+		if(success){
+		me.lookupReference('agentNameField').setValue(records[0].data.agentName);
+		me.lookupReference('agentAddressField').setValue(records[0].data.address1);
+				}});}},
+				
+	
 	getEorEmployeeList : function(params) {
 		var me = this;
 		var hourCardEmployeeSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
@@ -2181,11 +2195,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.eorEmployeeId = selectedRecord.get('eorEmployeeId');
 		me.lookupReference('eorEmployeeIdField').setValue(selectedRecord.get('eorEmployeeId'));
 		me.loadEmployeeSearchData(me.hourcardHeaderDetail);
+		me.loadAgentAdress(selectedRecord.get('ssn'));
 	},
 
 	loadEmployeeSearchData : function(hourcardHeader) {
 		var me = this;
 		me.getEmployeeDetailsBySsn(hourcardHeader.get('eorId'), hourcardHeader.get('clientId'), hourcardHeader.get('projectId'), hourcardHeader.get('batchId'), hourcardHeader.get('ssn'), hourcardHeader.get('eorEmployeeId'), hourcardHeader.get('timecardHeaderId'));
+		
 	},
 
 	getEmployeeDetailsBySsn : function(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId) {

@@ -181,15 +181,33 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Address',
-					width : 300,
+					width : 200,
 					name : 'fullAddress',
 					reference : 'addressField'
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Corporation Name',
+					width : 120,
 					name : 'corporationName',
 					// hidden : true,
 					reference : 'corporationNameField'
+				},{
+					xtype : 'displayfield',
+					width : 120,
+					fieldLabel : 'Agent Name',
+					margin : '0 0 0 5',
+					name : 'agentName',
+					labelClsExtra : 'timecardCls',
+					// hidden : true,
+					reference : 'agentNameField'
+				},{
+					xtype : 'displayfield',
+					fieldLabel : 'Agent Address',
+					width : 200,
+					name : 'address1',
+					labelClsExtra : 'timecardCls',
+					// hidden : true,
+					reference : 'agentAddressField'
 				}]
 			},{
 				xtype : 'combo',
