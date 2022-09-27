@@ -309,6 +309,7 @@ public class ProjectDaoImpl implements ProjectDao {
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectDto.getProjectNumber());
 		param.put("assessmentType", projectDto.getProjectAssessmentType());
+		param.put("ipcpProjectId", projectDto.getId()!=null ? projectDto.getId() : 0);
 		sessionTemplate.update("projectSqlMap.saveIpcpOnboardingDetails", param);
 	}
 }
