@@ -967,7 +967,10 @@ BEGIN
             SELECT 1
             FROM #userrolsecurables
             WHERE Securable_Name = 'EorEmployeeNotePrivs_RW'
-        );
+        ) AND EXISTS
+        (Select 1
+        From #userrolsecurables
+            WHERE Securable_Name = 'EorEmployee_RO');
     IF @Is_Valid = 0
     BEGIN
         SELECT @Is_Valid AS isValid;
