@@ -809,6 +809,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			LocalDate localDate = LocalDate.now();
 			IpcpResponseDto responseDto=null;
 			IpcpProjectDto ipcpProjectDto=projectDao.getProjectDetailsToOnboard(projectDto.getProjectId());
+			int assesmentType=projectDto.getIpcpAssessmentType();
 			/*
 			IpcpProjectDto ipcpProjectDto=new IpcpProjectDto();
 			ipcpProjectDto.setProjectNumber(projectDto.getProjectId());
@@ -821,11 +822,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			ipcpProjectDto.setProjectAssessmentType(assessmentTypeMap.get(projectDto.getIpcpAssessmentType()));
 			responseDto=updateOnboardingDetailsToIpcp(ipcpProjectDto);
 			ipcpProjectDto.setId(responseDto.getResult().getId());
-			projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
+			ipcpProjectDto.setProjectAssessmentType(assesmentType);
+			//projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
 			if(responseDto.getResult().getIsSuccess()) {
 				ipcpProjectDto.setId(responseDto.getResult().getId());
 				projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
 			}else {
+				logger.info(projectDto.getProjectId()+" - "+responseDto.getResult().getResponseMessage());
 				if(!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
 					logger.error("Error contacting ipcp for whitelisting");
 				}

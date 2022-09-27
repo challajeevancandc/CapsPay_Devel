@@ -182,7 +182,7 @@
 	
 	<update id="saveIpcpOnboardingDetails" parameterType="java.util.Map" >
 		UPDATE CapsPay.Cl_Project SET Is_White_Listed_In_IPCP=1,
-		IPCP_Assessment_Type=#{assessmentType}
+		IPCP_Assessment_Type=#{assessmentType}, IPCP_Project_Id=#{ipcpProjectId}
 		WHERE Project_Id=#{projectId}
 	</update>
 	
