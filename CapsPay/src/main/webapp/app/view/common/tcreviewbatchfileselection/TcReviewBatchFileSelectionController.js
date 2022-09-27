@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 	},
 	
 	onGridRecordSelect : function(view, selectedRecord, item, index, events){
-		var me = this;
+		var me = this, view = me.getView();
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var paramsObject = {
 			fileRefId : selectedRecord.data.fileRefId,
@@ -30,8 +30,9 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 					var url = response.responseText;
 					if(url == '' || url == null){
 						Ext.Msg.alert('Error','There is no Timecard Review file linked to batch '+ batchId);	
-					}else{
-							Helper.openURLInNewWindow(url);
+					}else{						
+						Helper.openURLInNewWindow(url);
+						view.destroy();
 					}	
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
