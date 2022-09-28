@@ -186,6 +186,13 @@
 		WHERE Project_Id=#{projectId}
 	</update>
 	
+	<select id="getIsOnboardedToStudioPlusByClientId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+	    SELECT 	Is_Studio_Plus_Folder_Created
+		FROM 	CapsPay.Cl_Client WITH (NOLOCK) 
+		WHERE 	Is_Deleted = 0
+		AND		client_id = #{clientId}
+	</select>
+	
 	
 </mapper>
 

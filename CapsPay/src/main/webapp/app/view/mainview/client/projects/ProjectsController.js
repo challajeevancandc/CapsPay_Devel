@@ -151,6 +151,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			});
 			costGroupStore.load();
 		}
+		if(Permission.getIsMasterAdmin() || Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
+				me.lookupReference('isOnboardedToStudioPlus').setReadOnly(false);
+		}
 	},
 
 	onProjectLocation1Select : function(cmb, record, eOpts) {
@@ -1079,7 +1082,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			me.enableButtonsOnRecordSelection(this.currentForm);
+			//
+			me.enableButtonsOnRecordSelection(this.currentForm);	
 		}
 	},
 

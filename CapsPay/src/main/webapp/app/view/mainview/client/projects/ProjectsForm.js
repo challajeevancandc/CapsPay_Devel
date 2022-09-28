@@ -668,6 +668,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				inputValue : 1,
 				uncheckedValue : 0,
 				maxWidth : 250,
+				readOnly: true,
 				name : 'isOnboardedToStudioPlus',
 				reference : 'isOnboardedToStudioPlus',
 				listeners : {

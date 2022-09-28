@@ -62,4 +62,6 @@ public interface ProjectDao {
 	IpcpProjectDto getProjectDetailsToOnboard(Integer projectId);
 	
 	void saveIpcpOnboardingDetails(IpcpProjectDto projectDto);
+	
+	public Integer getIsOnboardedToStudioPlusByClientId(Integer clientId);
 }
