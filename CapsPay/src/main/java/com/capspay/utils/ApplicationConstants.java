@@ -156,6 +156,9 @@ public class ApplicationConstants {
 	public static final String Empty_UserId="User Id can not be null/empty";
 	public static final String Empty_SSN	="SSN can not be null/empty";
 	public static final String EmptyCorpDetails = "Corporation details can not be empty or null";
+	public static final String EmptySource = "Source can not be empty or null";
+	public static final String Empty_EorId = "EorId can not be empty or null";
+	
 	
 	
 	

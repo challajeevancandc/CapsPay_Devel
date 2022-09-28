@@ -180,4 +180,10 @@ public class CommonUtil {
 		return value = value == null ? 0 : value;
 	
 	}
+	public static Long nullCheck(Long value) 
+	{
+		return value = value == null ? 0 : value;
+	
+	}
+	
 }

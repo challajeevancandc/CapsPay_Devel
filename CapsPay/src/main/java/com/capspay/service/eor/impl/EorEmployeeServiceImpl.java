@@ -1384,7 +1384,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 	}
-
+	
 	@Override
 	public EorEmployeeCorporationDto fetchEorEmployeeCorpDataByFEIN(String fein) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> fetchEorEmployeeCorpDataByFEIN");
@@ -2663,5 +2663,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 		return isValidUserAccess;
+	}
+	
+	@Override
+	public List<EorEmployeeDataDto> getEorEmployeeMappingData(String ssn,Integer eorId) {
+		logger.info("EorEmployeeServiceImpl -> getEorEmployeeMappingData");
+		return eorEmployeeDao.getEorEmployeeMappingData(ssn,eorId);
 	}
 }
