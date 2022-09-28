@@ -4,6 +4,7 @@ import java.io.File;
 import java.net.URISyntaxException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.ResourceBundle;
 
 import org.apache.http.Consts;
 import org.apache.http.HttpEntity;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.URLConstants;
 
 @Service
@@ -51,6 +53,7 @@ public class FMSAPIRequestUtil {
 		.addParameter("fileMetadata", fileDataVO.getMetadata())
 		.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));
 		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
+		headers.put("metadefender", "bypass");
 		FMSUploadUtilVO fMSUploadUtilVO = new FMSUploadUtilVO();
 		fMSUploadUtilVO.setBody(multipart);
 		fMSUploadUtilVO.setHeaders(headers);
@@ -67,7 +70,7 @@ public class FMSAPIRequestUtil {
 		MultipartEntityBuilder builder = MultipartEntityBuilder.create();
 		builder.setCharset(Consts.UTF_8);
 		builder.addBinaryBody("file", file, contentType, file.getName());
-		HttpEntity multipart = builder.build();=
+		HttpEntity multipart = builder.build();
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_INVOICE_URL);
 		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null ? String.valueOf(fileDataVO.getProjectOrganizationId()) : environment.getProperty("INVOICE_ORGANIZATION_ID"))
@@ -78,6 +81,7 @@ public class FMSAPIRequestUtil {
 			.addParameter("filekey", fileDataVO.getFileRefId());
 		
 		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
+		headers.put("metadefender", "bypass");
 		
 		fMSUploadUtilVO.setBody(multipart);
 		fMSUploadUtilVO.setHeaders(headers);
