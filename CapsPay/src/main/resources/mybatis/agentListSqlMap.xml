@@ -41,7 +41,7 @@
 	INNER JOIN CapsPay.Eo_Eor_Employee_Master em ON em.Eor_Employee_Master_Id =
 	eor.Eor_Employee_Master_Id
 	AND em.Is_Deleted=0
-	WHERE em.Ssn=${ssn})
+	WHERE em.Ssn=#{ssn})
 	SELECT TOP 1 ad.Agent_Id AS agentid, ag.Agent_Name AS agentName, ag.Addr_Line_1 AS
 	address1, ag.Addr_Line_2 AS address2, ag.City, ag.State, ag.Zip,
 	ag.Country
