@@ -285,6 +285,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				} else {
 					BeanUtils.copyProperties(projectDto, project);
 					// save new project
+					project.setIsOnboardedToStudioPlus(projectDao.getIsOnboardedToStudioPlusByClientId(projectDto.getClientId()));
 					project.setProjectId(null);
 					project.setUpdateCount(0);
 					project.setUpdateDatetime(new Date());

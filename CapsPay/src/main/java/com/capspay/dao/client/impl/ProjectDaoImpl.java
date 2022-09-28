@@ -312,4 +312,10 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("ipcpProjectId", projectDto.getId()!=null ? projectDto.getId() : 0);
 		sessionTemplate.update("projectSqlMap.saveIpcpOnboardingDetails", param);
 	}
+	
+	@Override
+	public Integer getIsOnboardedToStudioPlusByClientId(Integer clientId){
+		logger.info("projectDaoImpl -> getIsOnboardedToStudioPlusByClientId");
+		return sessionTemplate.selectOne("projectSqlMap.getIsOnboardedToStudioPlusByClientId", clientId);
+	}
 }
