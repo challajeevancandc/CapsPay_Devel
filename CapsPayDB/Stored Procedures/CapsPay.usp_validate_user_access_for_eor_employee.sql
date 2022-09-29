@@ -227,7 +227,7 @@ BEGIN
             loiUpdatedBy INT,
             loiUpdateDatetime DATETIME,
             newEorEmployee VARCHAR(20)
-        );
+			        );
         INSERT INTO #newdata
         (
             eorEmployeeId,
@@ -892,6 +892,24 @@ BEGIN
                     SELECT 1
                     FROM #userrolsecurables
                     WHERE Securable_Name IN ( 'EorEmployeeW4SUI_Access' )
+                );
+                IF @Is_Valid = 0
+                BEGIN
+                    SELECT @Is_Valid AS isValid;
+                    RETURN;
+                END;
+				 SELECT @Is_Valid = 0
+                FROM #olddata o
+                    JOIN #newdata n
+                        ON o.eorEmployeeId = n.eorEmployeeId
+                    JOIN #userrolsecurables usrsec
+                        ON usrsec.Security_User_Id = n.updateUser
+                WHERE o.Is_Paperless_W2_Opt_In !=n.isPaperlessW2OptIn
+                         AND NOT EXISTS
+                (
+                    SELECT 1
+                    FROM #userrolsecurables
+                    WHERE Securable_Name IN ( 'EorEmployeePaperlessW2OptIn_RW' )
                 );
                 IF @Is_Valid = 0
                 BEGIN
