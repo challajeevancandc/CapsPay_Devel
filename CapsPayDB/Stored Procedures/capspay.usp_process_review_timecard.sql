@@ -138,15 +138,7 @@ BEGIN
                    fi.File_Input_Id,
                    CONCAT(
                              'Review completed for ',
-                             SUBSTRING(
-                                          SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
-                                          1,
-                                          CHARINDEX(
-                                                       CONVERT(VARCHAR(100), @batch_Id),
-                                                       SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
-                                                       1
-                                                   ) - 2
-                                      )
+                             SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9 - LEN(CONVERT(VARCHAR(100), @batch_id)) - 1)
                          ),
                    GETDATE(),
                    @P_User_Id
@@ -184,15 +176,7 @@ BEGIN
                    'Batch',
                    fi.File_Input_Id,
                    CONCAT('Finished Processing ',
-				          SUBSTRING(
-                                          SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
-                                          1,
-                                          CHARINDEX(
-                                                       CONVERT(VARCHAR(100), @batch_Id),
-                                                       SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
-                                                       1
-                                                   ) - 2
-                                      )),
+				          SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9 - LEN(CONVERT(VARCHAR(100), @batch_id)) - 1)),
                    GETDATE(),
                    @P_User_Id
             FROM CapsPay.File_Input fi
@@ -213,15 +197,7 @@ BEGIN
                    fi.File_Input_Id,
                    CONCAT(
                              'Review completed for ',
-                             SUBSTRING(
-                                          SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
-                                          1,
-                                          CHARINDEX(
-                                                       CONVERT(VARCHAR(100), @batch_Id),
-                                                       SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
-                                                       1
-                                                   ) - 2
-                                      )
+                             SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9 - LEN(CONVERT(VARCHAR(100), @batch_id)) - 1)
                          ),
                    GETDATE(),
                    @P_User_Id
@@ -261,15 +237,7 @@ BEGIN
                    fi.File_Input_Id,
                    CONCAT(
                              'File processing Errored - ',
-                             SUBSTRING(
-                                          SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
-                                          1,
-                                          CHARINDEX(
-                                                       CONVERT(VARCHAR(100), @batch_Id),
-                                                       SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9),
-                                                       1
-                                                   ) - 2
-                                      )
+                             SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9 - LEN(CONVERT(VARCHAR(100), @batch_id)) - 1)
                          ),
                    GETDATE(),
                    @P_User_Id

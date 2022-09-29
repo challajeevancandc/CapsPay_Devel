@@ -22,7 +22,7 @@
 		<groupHeader>
 			<band height="12">
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-					<reportElement uuid="9f328954-bdab-4f5b-a202-f0dc157004c6" x="110" y="0" width="271" height="12"/>
+					<reportElement uuid="9f328954-bdab-4f5b-a202-f0dc157004c6" x="110" y="0" width="356" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="false" isItalic="true" isUnderline="true"/>
 					</textElement>
