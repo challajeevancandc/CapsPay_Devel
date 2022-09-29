@@ -163,6 +163,8 @@ public class EorEmployeeController extends ErrorHandlingController {
 			if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) != 0){
 				String eorData=ApplicationConstants.EMPTY_STRING;
 				EorEmployeeDataDto eorDataObj = eorEmployeeDataDto;
+				eorDataObj.setEorEmployeeCorporationDto(null);
+				eorDataObj.setEorEmployeeEmergencyContactDto(null);
 				ObjectMapper mapper = new ObjectMapper();
 			    eorData=mapper.writeValueAsString(eorDataObj);
 				
