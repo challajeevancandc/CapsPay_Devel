@@ -579,7 +579,7 @@ public class GtnController  extends ErrorHandlingController {
 			result = submitReportService.checkReportFileExistOrNot(invoiceNumber, batchNumber, invoiceGroupId, reportName);
 			if(result == null) {
 				result = getFMSUploadURL(invoiceGroupId);
-				result.put("REPORT_NAME", reportName.trim());
+				//result.put("REPORT_NAME", reportName.trim());
 			}	
 		}
 		if (invoiceStatus && isSent != null && isSent == 1 && result != null) {
