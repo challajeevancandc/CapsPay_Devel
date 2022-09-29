@@ -462,6 +462,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	@Override
 	public List<StudioPlusClientCoordinatorDto> getclientCoordinatorList(Integer clientId) throws Exception {
+		logger.info("ClientServiceImpl -> getclientCoordinatorList");
 		return clientDao.getclientCoordinatorList(clientId);
 	}
 
@@ -496,6 +497,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	public void insertStudioPlusUserPermision(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator,
 			Integer updateUser, Integer permisionValue) throws Exception {
+		logger.info("ClientServiceImpl -> insertStudioPlusUserPermision");
 		clientDao.insertStudioPlusUserPermision(fileDataVO,coordinator,updateUser, permisionValue);
 	}
 

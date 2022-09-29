@@ -563,6 +563,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Override
 	public ProjectDto createFolderOnStusioPlus(ProjectDto projectDto) throws Exception {
+		logger.info("ProjectServiceImpl -> createFolderOnStusioPlus");
 		FileDataVO fileDataVO = new FileDataVO();
 		fileDataVO.setClientId(projectDto.getClientId());
 		fileDataVO.setProjectId(projectDto.getProjectId());
@@ -570,20 +571,21 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		String errorMsg = "";
 		
 		if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==1) {	
+			logger.info("When Project: "+projectDto.getProjectName()+" is Onboarded To Studio+");
 			ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
-			
 			if(projectInfo.getIsStudioPlusClientFolderCreated()!=null && projectInfo.getIsStudioPlusClientFolderCreated()>0) {
-				logger.debug("Create Org structure for project on Studio+");
+				logger.debug("Create Org structure for project on Studio+ for Project "+ projectDto.getProjectName()+" of client " + projectDto.getClientName());
 				if(projectInfo.getIsStudioPlusFolderCreated() == null || projectInfo.getIsStudioPlusFolderCreated() == 0) {
 					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
 					if(createOrgResponse.getErrors() == null) {
+						logger.info("when createOrgResponse is successful");
 						projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 1);
 					}else {
 						errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+projectDto.getProjectId();
 						logger.error(errorMsg);
 						for(int i=0;i<createOrgResponse.getErrors().length;i++) {
 							logger.error(createOrgResponse.getErrors()[i].getMessage());
-						}
+				}	
 						throw new Exception(errorMsg);
 					}
 				}	
@@ -621,7 +623,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 	@Override
 	public ProjectDto addUserProvisionToFolders(ProjectDto projectDto) throws Exception {
-
+		logger.info("ProjectServiceImpl -> addUserProvisionToFolders ");
 		FileDataVO fileDataVO = new FileDataVO();
 		fileDataVO.setClientId(projectDto.getClientId());
 		fileDataVO.setProjectId(projectDto.getProjectId());
@@ -633,6 +635,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		userPermisionList = coordinatorList.stream().filter(e -> !existUserPermisionList.contains(e))
 				.collect(Collectors.toList());
 		if(userPermisionList.isEmpty() && existUserPermisionList.isEmpty()) {
+			logger.info("userPermisionList and existUserPermisionList is empty");
 			userPermisionList = coordinatorList;
 		}
 		StringBuilder message = new StringBuilder();
@@ -642,7 +645,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			
 			
 			for(StudioPlusClientCoordinatorDto coordinator : userPermisionList) {
-				logger.debug("Add User Provision to the folder in Studio+");
+				logger.info("Add User Provision to the folder in Studio+");
 				addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
 				if(addMemberToOrgResponse == null || addMemberToOrgResponse.getErrors() != null){
 					message.setLength(0);
@@ -667,7 +670,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
 			
 			for(StudioPlusClientCoordinatorDto coordinator : userPermisionList) {
-				logger.debug("Add User Provision to the folder in Studio+");
+				logger.info("Add User Provision to the folder in Studio+");
 				removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
 				if(removeMemberToOrgResponse == null || removeMemberToOrgResponse.getErrors()!=null) {
 					message.setLength(0);
@@ -693,11 +696,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Override
 	public ProjectDto onboardProjectToStudioPlus(ProjectDto projectDto, int isNewProject) throws Exception{
+		logger.info("ProjectServiceImpl -> onboardProjectToStudioPlus");
 		
 		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 			if((!(projectDto.getIsOnboardedToStudioPlus() == 0 && isNewProject == 1))) {
+				logger.info("when Project: " + projectDto.getProjectName() +" is not Onboarded To Studio+ & not New Project for client" + projectDto.getClientName());
 				try {
 					if(projectDto.getDeleted() == 0) {
+						logger.info("when Project: "+ projectDto.getProjectName() +" is not deleted");
 						projectDto = createFolderOnStusioPlus(projectDto);
 					}
 					projectDto=addUserProvisionToFolders(projectDto);
@@ -720,6 +726,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		
 		if(projectDto.getIsOnboardedToStudioPlus()==1 
 				&& projectDto.getIsWhiteListedInIPCP()!=null && projectDto.getIsWhiteListedInIPCP()==1) {
+			logger.info("when Project: "+ projectDto.getProjectName()+"is Onboarded To Studio+ and is White Listed In IPCP");
 			Map<Integer, Integer> assessmentTypeMap=new HashMap<Integer, Integer>();
 			assessmentTypeMap.put(1, 4);
 			assessmentTypeMap.put(2, 5);
@@ -747,7 +754,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}else {
 				logger.info(projectDto.getProjectId()+" - "+responseDto.getResult().getResponseMessage());
 				if(!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
-					logger.error("Error contacting ipcp for whitelisting");
+					logger.info("Error contacting ipcp for whitelisting");
 				}
 			}
 				

@@ -39,6 +39,8 @@ public class StudioPlusOrganizationService {
 
 
 	public CreateOrgResponse createOrgProcess(FileDataVO fileDataVO) throws Exception {
+		
+		logger.info("StudioPlusOrganizationService -> createOrgProcess");
 		try {
 			//Call authentication API
 			String token   = fileDataVO.getStudioPlusToken();

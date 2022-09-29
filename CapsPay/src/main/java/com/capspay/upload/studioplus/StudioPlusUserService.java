@@ -34,6 +34,7 @@ public class StudioPlusUserService {
 
 
 	public AddMemberToOrgResponse addUserToOrgProcess(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator) {
+		logger.info("StudioPlusUserService -> addUserToOrgProcess");
 		try {
 			String token = null;
 			if(fileDataVO != null) {

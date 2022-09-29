@@ -181,6 +181,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Override
 	public ProjectInfoVO getProjectNameByIdFromXml(Integer projectId) {
+		logger.info("ProjectDaoImpl -> getProjectNameByIdFromXml");
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
 		ProjectInfoVO projectName = sessionTemplate.selectOne("projectSqlMap.getProjectNameByIdFromXml", param);

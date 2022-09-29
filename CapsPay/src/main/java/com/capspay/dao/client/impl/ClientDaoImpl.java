@@ -234,6 +234,7 @@ public class ClientDaoImpl implements ClientDao {
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void insertStudioPlusUserPermision(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator,
 			Integer updateUser, Integer permisionValue) throws Exception {
+		logger.info("ClientDaoImpl -> insertStudioPlusUserPermision");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", fileDataVO.getClientId());
 		params.put("projectId", fileDataVO.getProjectId());
