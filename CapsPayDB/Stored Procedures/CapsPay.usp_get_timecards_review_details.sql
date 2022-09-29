@@ -725,7 +725,8 @@ AS
                             AND tch.Is_Deleted = 0
                             AND tch.Batch_Id   = @P_Batch_Id;
 
-        DROP TABLE IF EXISTS #covidStipend;
+        DROP TABLE IF EXISTS #covidStipenddetails;
+		DROP TABLE IF EXISTS #covidStipend;
         SELECT
                 YEAR(tce.Expense_Date)           AS cvdYear,
                 ISNULL(tce.Expense_Amount, 0.00) AS cvdStipend,
@@ -734,7 +735,7 @@ AS
                 tce.Timecard_Expense_Id          AS timecardExpenseCovidStipendId,
                 tc.timecardHeaderId
         INTO
-                #covidStipend
+                #covidStipenddetails
         FROM
                 #timecards                    tc
             JOIN
@@ -747,6 +748,21 @@ AS
                        AND  expdef.Is_Deleted       = 0
         WHERE
                 expdef.Expense_Description LIKE '%covid%';
+
+		;WITH maxExpense
+		AS(
+		SELECT timecardHeaderId,MAX(timecardExpenseCovidStipendId) AS maxExpenseId
+		FROM #covidStipenddetails
+		GROUP BY timecardHeaderId)
+		SELECT cd.timecardHeaderId,
+		cd.timecardExpenseCovidStipendId,
+		cd.cvdAICP,
+		cd.cvdTestDate,
+		cd.cvdStipend,
+		cd.cvdYear
+		INTO #covidStipend
+		FROM maxExpense me
+		JOIN #covidStipenddetails cd ON me.maxExpenseId=cd.timecardExpenseCovidStipendId
 
         SELECT
             @count = COUNT(*)
