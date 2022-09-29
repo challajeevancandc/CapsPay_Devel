@@ -574,8 +574,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
 			
 			if(projectInfo.getIsStudioPlusClientFolderCreated()!=null && projectInfo.getIsStudioPlusClientFolderCreated()>0) {
-				logger.info("Create Org structure for project on Studio+");
-				if(projectInfo.getIsStudioPlusFolderCreated() == null || projectInfo.getIsStudioPlusFolderCreated() == 0) {
+				logger.info("Create Org structure for project on Studio+ for Project "+ projectDto.getProjectName()+" of client " + projectDto.getClientName());
+				if(projectInfo.getIsStudioPlusFolderCreated()!= null || projectInfo.getIsStudioPlusFolderCreated() == 1)  {
 					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
 					if(createOrgResponse.getErrors() == null) {
 						projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 1);
@@ -587,7 +587,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						}
 						throw new Exception(errorMsg);
 					}
-				}	
+				}else {
+					logger.info("Project onboard to studio plus flag is unchecked for ");
+				}
 			}else {
 				throw new Exception("Client not onboarded on Studio+");
 			}
@@ -780,6 +782,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		
 		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 			if((!(projectDto.getIsOnboardedToStudioPlus() == 0 && isNewProject == 1))) {
+				logger.info("when Project: " + projectDto.getProjectName() +" 'is not onboarded to studio plus and is a new project' is false statement for client" + projectDto.getClientName());
 				try {
 					if(projectDto.getDeleted() == 0) {
 						projectDto = createFolderOnStusioPlus(projectDto);
