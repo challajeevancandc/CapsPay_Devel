@@ -223,6 +223,15 @@ public class FmsController extends ErrorHandlingController {
 							}
 						}
 						eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
+						for(EorEmployeeDirectDepositDto fmsEorDirectDepositList:fmsEorEmployeeDirectDepositList)
+						{
+							if(fmsEorDirectDepositList.getIsDirectDeposit() == 1)
+							{
+								eorEmployeeDao.updateIsDirectDepositFlag(fmsEorDirectDepositList);
+								break;
+							}
+						}
+						
 						errorMessage = "Direct Deposit information updated successfully";
 					} else {
 						throw new Exception("Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found");
