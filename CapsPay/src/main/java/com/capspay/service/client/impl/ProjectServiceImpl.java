@@ -574,8 +574,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			logger.info("When Project: "+projectDto.getProjectName()+" is Onboarded To Studio+");
 			ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
 			if(projectInfo.getIsStudioPlusClientFolderCreated()!=null && projectInfo.getIsStudioPlusClientFolderCreated()>0) {
-				logger.debug("Create Org structure for project on Studio+ for Project "+ projectDto.getProjectName()+" of client " + projectDto.getClientName());
-				if(projectInfo.getIsStudioPlusFolderCreated() == null || projectInfo.getIsStudioPlusFolderCreated() == 0) {
+				logger.info("Create Org structure for project on Studio+ for Project "+ projectDto.getProjectName()+" of client " + projectDto.getClientName());
+				if(projectInfo.getIsStudioPlusFolderCreated()!= null || projectInfo.getIsStudioPlusFolderCreated() == 1)  {
 					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
 					if(createOrgResponse.getErrors() == null) {
 						logger.info("when createOrgResponse is successful");
@@ -588,7 +588,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}	
 						throw new Exception(errorMsg);
 					}
-				}	
+				}else {
+					logger.info("Project onboard to studio plus flag is unchecked for ");
+				}
 			}else {
 				throw new Exception("Client not onboarded on Studio+");
 			}
@@ -700,7 +702,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		
 		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 			if((!(projectDto.getIsOnboardedToStudioPlus() == 0 && isNewProject == 1))) {
-				logger.info("when Project: " + projectDto.getProjectName() +" is not Onboarded To Studio+ & not New Project for client" + projectDto.getClientName());
+				logger.info("when Project: " + projectDto.getProjectName() +" 'is not onboarded to studio plus and is a new project' is false statement for client" + projectDto.getClientName());
 				try {
 					if(projectDto.getDeleted() == 0) {
 						logger.info("when Project: "+ projectDto.getProjectName() +" is not deleted");
