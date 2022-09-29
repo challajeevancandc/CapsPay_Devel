@@ -17,15 +17,7 @@ BEGIN;
                 ON fi.File_Input_Id = frl.File_Input_Id
         WHERE frl.Source_Type = 'batch'
               AND frl.Source_Id = @P_Batch_Id)
-    SELECT SUBSTRING(
-                        SUBSTRING(fl.Upload_File_Name, 1, LEN(fl.Upload_File_Name) - 9),
-                        1,
-                        CHARINDEX(
-                                     CONVERT(VARCHAR(100), @P_Batch_Id),
-                                     SUBSTRING(fl.Upload_File_Name, 1, LEN(fl.Upload_File_Name) - 9),
-                                     1
-                                 ) - 2
-                    ) AS Upload_File_Name,
+    SELECT SUBSTRING(fl.Upload_File_Name, 1, LEN(fl.Upload_File_Name) - 9 - LEN(CONVERT(VARCHAR(100), @P_Batch_Id)) - 1) AS Upload_File_Name,
            fl.step,
            fl.Process_Start_Time,
            fl.process_End_time,
