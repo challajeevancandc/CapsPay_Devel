@@ -581,9 +581,13 @@ public class TimecardController extends ErrorHandlingController {
 				}
 				if(StringUtils.isBlank(url)) {
 					return null;
-				}
-
-				return url;
+				}else {
+					if(url.contains(fileRefId+".pdf")) {
+						return url;
+					}else {
+						throw new Exception("File not avaliable in IPCP");
+					}	
+				}	
 			} 
 			return null;
 		} catch (final Exception e) {

@@ -29,9 +29,10 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 				try {
 					var url = response.responseText;
 					if(url == '' || url == null){
-						Ext.Msg.alert('Error','There is no Timecard Review file linked to batch '+ batchId);	
-					}else{
-							Helper.openURLInNewWindow(url);
+						Ext.Msg.alert('Error','File not avaliable in IPCP for batch '+ batchId);	
+					}else{					
+						Helper.openURLInNewWindow(url);
+						view.destroy();
 					}	
 				} catch (ex) {
 					// Hide the progress bar upon success of operation

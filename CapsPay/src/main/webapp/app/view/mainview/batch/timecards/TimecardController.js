@@ -2514,6 +2514,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var record = Helper.getCurrentBatchDetailByBatchId(timecardDetail.batchId);
 					if(record[0].isTimecardReview == 1){
 						me.lookupReference('btnTcReviewBatch').show();
+					}else{
+						me.lookupReference('btnTcReviewBatch').hide();
 					}
 					var batchStatus = timecardDetail.batchStatus;
 					var studioPlusFlag = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data.isOnboardedToStudioPlus;
@@ -3866,7 +3868,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 					
 					if(record.length == 1){
 						if(record[0].url == '' || record[0].url == null){
-							Ext.Msg.alert('Error','There is no Timecard Review file linked to batch '+ paramsObject.batchId);	
+							Ext.Msg.alert('Error','File not avaliable in IPCP for batch '+ paramsObject.batchId);	
 						}else{
 							
 							var tcUrlResult = record[0].url;
