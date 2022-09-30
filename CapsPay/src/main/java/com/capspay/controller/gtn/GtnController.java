@@ -585,7 +585,6 @@ public class GtnController  extends ErrorHandlingController {
 			result = submitReportService.checkReportFileExistOrNot(invoiceNumber, batchNumber, invoiceGroupId, reportName);
 			if(result == null) {
 				result = getFMSUploadURL(invoiceGroupId);
-				result.put("REPORT_NAME", reportName.trim());
 			}	
 		}
 		if (invoiceStatus && isSent != null && isSent == 1 && result != null) {
@@ -616,11 +615,11 @@ public class GtnController  extends ErrorHandlingController {
 			String fileRefId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
 			if (fileRefId != null) {
 				String url = uploadAPIService.getPreSignedURLByReferenceID(fileRefId);
+				Map<String, Object> result = new HashMap<String, Object>();
+				result.put("url", url);
 				if(url == null || url.isEmpty()) {
 					return null;
 				}
-				Map<String, Object> result = new HashMap<String, Object>();
-				result.put("url", url);
 				return result;
 			} else {
 				List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null,
