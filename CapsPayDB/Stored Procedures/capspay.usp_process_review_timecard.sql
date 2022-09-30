@@ -162,27 +162,7 @@ BEGIN
                 pb.Updated_On = GETDATE()
             FROM CapsPay.Pa_Batch pb
 			WHERE pb.Batch_Id=@batch_Id;
-
-            INSERT INTO CapsPay.File_Review_Log
-            (
-                Source_Id,
-                Source_Type,
-                File_Input_Id,
-                Process_Type,
-                Process_Start_Time,
-                Updated_By
-            )
-            SELECT DISTINCT @batch_id,
-                   'Batch',
-                   fi.File_Input_Id,
-                   CONCAT('Finished Processing ',
-				          SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9 - LEN(CONVERT(VARCHAR(100), @batch_id)) - 1)),
-                   GETDATE(),
-                   @P_User_Id
-            FROM CapsPay.File_Input fi
-                 WHERE fi.Batch_Id=@batch_id;
-
-
+		
             INSERT INTO CapsPay.File_Review_Log
             (
                 Source_Id,
