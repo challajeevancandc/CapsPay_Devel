@@ -161,12 +161,12 @@
 				<text><![CDATA[Total Time Taken
 (In Minutes):]]></text>
 			</staticText>
-			<textField>
+			<textField pattern="###0.00;-###0.00">
 				<reportElement uuid="e08f3a8f-11f5-4abd-ac06-4bde38cad7fe" x="400" y="15" width="66" height="24"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{elapsedTimeInSec_1}/60]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{elapsedTimeInSec_1}/60.00]]></textFieldExpression>
 			</textField>
 		</band>
 	</summary>

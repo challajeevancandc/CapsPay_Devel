@@ -1,4 +1,5 @@
-CREATE PROCEDURE CapsPay.rp_timecard_review_log @P_Batch_Id BIGINT
+CREATE PROCEDURE CapsPay.rp_timecard_review_log 
+ @P_Batch_Id BIGINT
 AS
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -10,8 +11,9 @@ BEGIN;
                frl.Process_Type AS step,
                frl.Process_Start_Time AS process_End_time,
                LAG(frl.Process_Start_Time) OVER (PARTITION BY fi.Batch_Id ORDER BY frl.File_Review_Log_Id) AS Process_Start_Time,
-               fi.Created_by,
-               frl.File_Review_Log_Id
+               frl.Updated_By AS Created_by,
+               frl.File_Review_Log_Id,
+			   fi.File_Input_Id 
         FROM CapsPay.File_Review_Log frl WITH (NOLOCK)
             JOIN CapsPay.File_Input fi WITH (NOLOCK)
                 ON fi.File_Input_Id = frl.File_Input_Id
@@ -27,5 +29,5 @@ BEGIN;
     FROM fileUploadLog fl
         LEFT JOIN CapsPay.Sys_Security_User sysusr WITH (NOLOCK)
             ON sysusr.Security_User_Id = fl.Created_by
-    ORDER BY fl.File_Review_Log_Id;
+    ORDER BY fl.File_Input_Id,fl.File_Review_Log_Id;
 END;
