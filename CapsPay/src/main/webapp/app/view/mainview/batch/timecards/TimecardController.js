@@ -947,6 +947,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (me.checkStatusToApprove()) {
 				var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 				var record = Helper.getCurrentBatchDetailByBatchId(batchId);
+				var timecardGrid = me.lookupReference('timecardGrid').store.data.items;
+				if(record[0].batchStatus == 'Completed-ING'){
+					for(var i=0; i<timecardGrid.length; i++){
+						if(timecardGrid[i].data.isErrored == 1){
+							Helper.showMessage('Error', 'There are timecards with discrepancies, please compute and try again.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
+							return;
+						}
+					}
+				}
 				if(record[0].batchStatus == 'Submitted' && record[0].isTimecardReview == 1){
 				   Ext.Msg.show({
 						title : 'Warning',
@@ -3309,12 +3318,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	onApproveOrPreInvoiceBatchClick : function(process) {
 		var me = this;
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		var record = Helper.getCurrentBatchDetailByBatchId(batchId);
+		var timecardGrid = me.lookupReference('timecardGrid').store.data.items;
+		if(record[0].batchStatus == 'Completed-ING'){
+			for(var i=0; i<timecardGrid.length; i++){
+				if(timecardGrid[i].data.isErrored == 1){
+					Helper.showMessage('Error', 'There are timecards with discrepancies, please compute and try again.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
+					return;
+				}
+			}
+		}
 		var paramsObject = {
 			batchId : batchId,
 			action : process,
 			userId : Helper.getLoginUserId()
 		};
-
 		
 		var batchType = Helper.getCurrentBatchData().batchType;
 		var process = "Approve";
