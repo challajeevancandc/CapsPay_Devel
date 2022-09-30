@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
+import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
@@ -66,6 +67,7 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	TimecardService timecardService;
+    EorEmployeeDao eorEmployeeDao;
 		
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -166,6 +168,15 @@ public class FmsController extends ErrorHandlingController {
 							}
 						}
 						eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
+						for(EorEmployeeDirectDepositDto fmsEorDirectDepositList:fmsEorEmployeeDirectDepositList)
+						{
+							if(CommonUtil.nullCheck(fmsEorDirectDepositList.getIsDirectDeposit()) == 1 && CommonUtil.nullCheck(fmsEorDirectDepositList.getDeleted())==0)
+							{
+								eorEmployeeDao.updateIsDirectDepositFlag(fmsEorDirectDepositList);
+								break;
+							}
+						}
+						
 						errorMessage = "Direct Deposit information updated successfully";
 					} else {
 						throw new Exception("Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found");
@@ -193,6 +204,7 @@ public class FmsController extends ErrorHandlingController {
 					}
 				}
 				
+			
 			/*
 			 * logger.info("Printing eorEmployeeDataDto obeject values"); ObjectMapper
 			 * objectMapper = new ObjectMapper();

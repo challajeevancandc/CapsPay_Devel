@@ -220,5 +220,7 @@ public interface EorEmployeeDao {
 	List<Integer> getEorIdBySsn(String ssn);
 
 	Integer getValidUserAccess(String eorData,String eorTab);
+	
+	void updateIsDirectDepositFlag(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto);
 
 	}
