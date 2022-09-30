@@ -10,7 +10,7 @@ BEGIN;
                frl.Process_Type AS step,
                frl.Process_Start_Time AS process_End_time,
                LAG(frl.Process_Start_Time) OVER (PARTITION BY fi.Batch_Id ORDER BY frl.File_Review_Log_Id) AS Process_Start_Time,
-               fi.Created_by,
+               frl.Updated_By AS Created_by,
                frl.File_Review_Log_Id
         FROM CapsPay.File_Review_Log frl WITH (NOLOCK)
             JOIN CapsPay.File_Input fi WITH (NOLOCK)
