@@ -108,7 +108,8 @@ AS
                         w4FederalSuiState          VARCHAR(10),
                         isLOIReceived              BIT,
                         isLOIReceivedDate          DATE,
-                        isLOIExpiryDate            DATE
+                        isLOIExpiryDate            DATE,
+                        isPaperlessW2OptIn         BIT
                     );
                 INSERT INTO #newdata
                     (
@@ -125,7 +126,8 @@ AS
                         w4FederalSuiState,
                         isLOIReceived,
                         isLOIReceivedDate,
-                        isLOIExpiryDate
+                        isLOIExpiryDate,
+                        isPaperlessW2OptIn
                     )
                             SELECT
                                 *
@@ -146,7 +148,8 @@ AS
                                             w4FederalSuiState VARCHAR(10) '$.w4FederalSuiState',
                                             isLOIReceived BIT '$.isLOIReceived',
                                             isLOIReceivedDate DATE '$.isLOIReceivedDate',
-                                            isLOIExpiryDate DATE '$.isLOIExpiryDate'
+                                            isLOIExpiryDate DATE '$.isLOIExpiryDate',
+                                            isPaperlessW2OptIn BIT '$.isPaperlessW2OptIn'
                                         );
                 SET @Eor_Employee_Id =
                     (
@@ -171,7 +174,8 @@ AS
                             IIF(Emp_w4_fed.Sui_State = '' OR Emp_w4_fed.Sui_State = ' ', NULL, Emp_w4_fed.Sui_State) AS w4FederalSuiState,
                             Emp.LOI_Expiry_Date                                                                      AS isLOIExpiryDate,
                             Emp.LOI_Updated_On                                                                       AS loiUpdateDatetime,
-                            ISNULL(Emp.Is_LOI_Received, 0)                                                           AS isLOIReceived
+                            ISNULL(Emp.Is_LOI_Received, 0)                                                           AS isLOIReceived,
+                            Emp_m.Is_Paperless_W2_Opt_In                                                             AS isPaperlessW2OptIn
                     INTO
                             #olddata
                     FROM
@@ -414,6 +418,35 @@ AS
                                     WHERE
                                         Securable_Name IN (
                                                               'EorEmployeeW4SUI_Access'
+                                                          )
+                                );
+                            IF @Is_Valid = 0
+                                BEGIN
+                                    SELECT
+                                        @Is_Valid AS isValid;
+                                    RETURN;
+                                END;
+                            SELECT
+                                    @Is_Valid = 0
+                            FROM
+                                    #olddata           o
+                                JOIN
+                                    #newdata           n
+                                        ON o.eorEmployeeId         = n.eorEmployeeId
+                                JOIN
+                                    #userrolsecurables usrsec
+                                        ON usrsec.Security_User_Id = n.updateUser
+                            WHERE
+                                    o.Is_Paperless_W2_Opt_In != n.isPaperlessW2OptIn
+                                    AND NOT EXISTS
+                                (
+                                    SELECT
+                                        1
+                                    FROM
+                                        #userrolsecurables
+                                    WHERE
+                                        Securable_Name IN (
+                                                              'EorEmployeePaperlessW2OptIn_RW'
                                                           )
                                 );
                             IF @Is_Valid = 0
