@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 
 public interface ProjectService {
 	
@@ -21,7 +22,7 @@ public interface ProjectService {
 
 	Integer isSentToGLProject(Integer projectId, Integer prevContractTypeId) throws Exception;
 	
-	ProjectDto createFolderOnStusioPlus(ProjectDto projectDto) throws Exception;
+	ProjectDto createFolderOnStusioPlus(ProjectDto projectDto, ProjectInfoVO projectInfo, int isNewProject) throws Exception;
 
 	ProjectDto addUserProvisionToFolders(ProjectDto projectDto) throws Exception;
 	
