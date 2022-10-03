@@ -570,7 +570,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				List<String> overlappingDays = timecardComputeService.getOverlappingDays(
 						crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getProjectEmployeeId(),
 						crewTimecardDto.getTimecardHeaderAdjustedFromId(), crewTimecardDto.getBatchId(),
-						crewTimecardDto.getStartOfWeek(), dayRange,crewTimecardDto.getEorEmployeeId());
+						crewTimecardDto.getStartOfWeek(), dayRange,crewTimecardDto.getEmployeeId());
 				
 				if (overlappingDays != null && !overlappingDays.isEmpty()) {
 					StringBuffer msgText = new StringBuffer();
