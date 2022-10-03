@@ -166,7 +166,7 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	}
 	
 	@Override
-	public List<String> getOverlappingDays(final Long timecardHeaderId, final Integer projectEmployeeId, final Long timecardHeaderAdjustFromId, final Long batchId, final String startOfWeek,  int dayRange) {
+	public List<String> getOverlappingDays(final Long timecardHeaderId, final Integer projectEmployeeId, final Long timecardHeaderAdjustFromId, final Long batchId, final String startOfWeek,  int dayRange, int eorEmployeeId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("projectEmployeeId", projectEmployeeId);
@@ -174,6 +174,7 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		params.put("batchId", batchId);
 		params.put("startOfWeek", startOfWeek);
 		params.put("dayRange", dayRange);
+		params.put("eorEmployeeId", eorEmployeeId);
 		return sessionTemplate.selectList("htgCalculationSqlMap.getOverlappingDays", params);
 	}
 	
