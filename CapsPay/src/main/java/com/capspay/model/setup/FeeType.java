@@ -168,6 +168,12 @@ public class FeeType implements Serializable {
 	
 	@Column(name = "Rebate_Credit_Glacct_Id")
 	private Integer rebateCreditGLAccountId;
+	
+	@Column(name = "Is_Tech_Fee")
+	private Integer isTechFee;
+	
+	@Column(name = "Tech_Fee_Rate")
+	private BigDecimal techFeeRate;
 
 	public Integer getFeeTypeId() {
 		return feeTypeId;
@@ -581,4 +587,20 @@ public class FeeType implements Serializable {
 		this.rebateCreditGLAccountId = rebateCreditGLAccountId;
 	}
 
+	public Integer getIsTechFee() {
+		return isTechFee;
+	}
+
+	public void setIsTechFee(Integer isTechFee) {
+		this.isTechFee = isTechFee;
+	}
+
+	public BigDecimal getTechFeeRate() {
+		return techFeeRate;
+	}
+
+	public void setTechFeeRate(BigDecimal techFeeRate) {
+		this.techFeeRate = techFeeRate;
+	}
+	
 }

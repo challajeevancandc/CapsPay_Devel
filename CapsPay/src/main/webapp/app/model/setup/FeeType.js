@@ -175,5 +175,12 @@ Ext.define('CapsPay.model.setup.FeeType', {
 	}, {
 		name : 'rebateCreditGLAccountId',
 		type : 'int'
+		}, {
+		name : 'isTechFee',
+		type : 'int'
+	}, {
+		name : 'techFeeRate',
+		type : 'float'
+	
 	}]
 });
