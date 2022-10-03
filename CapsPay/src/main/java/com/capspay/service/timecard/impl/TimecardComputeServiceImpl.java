@@ -3526,8 +3526,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	
 	
 	@Override
-	public List<String> getOverlappingDays(final Long timecardHeaderId, final Integer projectEmployeeId, final Long timecardHeaderAdjustFromId, final Long batchId, final String startOfWeek, int dayRange) {
-		return htgCalculationDao.getOverlappingDays(timecardHeaderId, projectEmployeeId, timecardHeaderAdjustFromId, batchId, startOfWeek, dayRange);
+	public List<String> getOverlappingDays(final Long timecardHeaderId, final Integer projectEmployeeId, final Long timecardHeaderAdjustFromId, final Long batchId, final String startOfWeek, int dayRange, int eorEmployeeId) {
+		return htgCalculationDao.getOverlappingDays(timecardHeaderId, projectEmployeeId, timecardHeaderAdjustFromId, batchId, startOfWeek, dayRange, eorEmployeeId);
 	}
 
 	private void getRatesForRestViolations(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, int i, boolean useMc) {

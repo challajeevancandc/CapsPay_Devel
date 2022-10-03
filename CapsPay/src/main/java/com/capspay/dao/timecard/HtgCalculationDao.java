@@ -65,7 +65,7 @@ public interface HtgCalculationDao {
 	HtgRvRule getRvRule(Map<String, Object> params);
 
 	List<String> getOverlappingDays(Long timecardHeaderId, Integer projectEmployeeId, Long timecardHeaderAdjustFromId,
-			Long batchId, String startOfWeek, int dayRange);
+			Long batchId, String startOfWeek, int dayRange, int eorEmployeeId);
 
 	HtgSpecialRuleDto getHtgSpecialRules(Long batchId);
 
