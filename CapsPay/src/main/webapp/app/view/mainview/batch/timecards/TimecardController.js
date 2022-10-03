@@ -1336,7 +1336,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.getTimecardList();
 						var studioPlusFlag = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data.isOnboardedToStudioPlus;
 						var payrollSource = record.payrollSourceId == null ? 0 : record.payrollSourceId;
-						if(studioPlusFlag == 1 && payrollSource != 10 && record.batchStatus == "Submitted"){
+						if(!Helper.isClientUser() && studioPlusFlag == 1 && payrollSource != 10 && record.batchStatus == "Submitted"){
 							var buttonUpload =me.lookupReference('uploadTimecardBtn');
 							buttonUpload.enable();
 							me.onUploadTimecardBtnClick(buttonUpload);
@@ -1396,6 +1396,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 	onReceivedByCapsBtnClick : function(btn) {
 		var me = this;
+		var timecardGrid = me.lookupReference('timecardGrid').store.data.items;
+		for(var i=0; i<timecardGrid.length; i++){
+			if(timecardGrid[i].data.totalGross == 0){
+				Helper.showMessage('Info', 'There are timecards with zero gross, please compute before submit batch to CAPS.', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+				return;
+			}
+		}
 		Ext.Msg.alert('Info', 'File upload is initiated');
 		if (me.checkBatchSelectedOrNot()) {
 			var msg = "";
@@ -2507,7 +2514,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var batchStatus = timecardDetail.batchStatus;
 					var studioPlusFlag = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data.isOnboardedToStudioPlus;
 					var uploadBtn = me.lookupReference('uploadTimecardBtn');
-					if(studioPlusFlag == 1 && payrollSource != 10 && batchStatus == "Submitted"){
+					if(!Helper.isClientUser() && studioPlusFlag == 1 && payrollSource != 10 && batchStatus == "Submitted"){
 						uploadBtn.show();
 					}else{
 						uploadBtn.hide();
@@ -3250,7 +3257,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (me.isPensionAdjustment == 1) {
 				me.lookupReference('tbComputeBatchBtn').disable();
 			}
-			if(batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus == "Error-ING"){
+			
+			if(Helper.isClientUser() && (batchStatus == "Submitted" || batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus == "Error-ING")){
+				me.lookupReference('tbReOpenBatchBtn').hide();
+			}else if(!Helper.isClientUser() && (batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus == "Error-ING")){
 				me.lookupReference('tbReOpenBatchBtn').show();
 			}
 		}
