@@ -1572,7 +1572,11 @@
 					Created_On,
 					Is_Auto,
 					Tc_Automation_Tracking_Id,
-					Tc_Doc_Page_Num
+					Tc_Doc_Page_Num,
+					Last_Name,
+					First_Name,
+					SSN,
+					Schedule_Occupation_Id
 				)
 				SELECT MAX(locationId) AS Location_Id,
 					   MAX(projectLocationID) AS Project_Location_Id,
@@ -1642,7 +1646,11 @@
 					   MAX(updatedOn) AS Created_On,
 					   0 AS Is_Auto,
 					   timecardTrackingId AS Tc_Automation_Tracking_Id,
-					   MAX(tcDocumentPageNumbers) AS Tc_Doc_Page_Num
+					   MAX(tcDocumentPageNumbers) AS Tc_Doc_Page_Num,
+					   MAX(tc.employeeName) AS Last_Name,
+					   MAX(tc.employeeName) AS First_Name,
+					   MAX(tc.ssn) AS ssn,
+					   MAX(tc.contractUnionScheduleOccupationId) AS Schedule_Occupation_Id
 				FROM #timecard_details tc
 				GROUP BY startOfWeek,
 						 batchId,
