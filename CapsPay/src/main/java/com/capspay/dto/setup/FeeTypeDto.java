@@ -55,7 +55,6 @@ public class FeeTypeDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
-
 	private List<FeeWorkersCompensationDto> feeWorkersCompensationDtoList;
 
 	private String overheadType;
@@ -67,6 +66,8 @@ public class FeeTypeDto implements Serializable {
 	private BigDecimal paiSWRate;
 	private Integer rebateDebitGLAccountId;
 	private Integer rebateCreditGLAccountId;
+	private Integer isTechFee;
+	private BigDecimal techFeeRate;
 
 	public Integer getFeeTypeId() {
 		return feeTypeId;
@@ -526,4 +527,19 @@ public class FeeTypeDto implements Serializable {
 		this.rebateCreditGLAccountId = rebateCreditGLAccountId;
 	}
 
+	public Integer getIsTechFee() {
+		return isTechFee;
+	}
+
+	public void setIsTechFee(Integer isTechFee) {
+		this.isTechFee = isTechFee;
+	}
+
+	public BigDecimal getTechFeeRate() {
+		return techFeeRate;
+	}
+
+	public void setTechFeeRate(BigDecimal techFeeRate) {
+		this.techFeeRate = techFeeRate;
+	}	
 }

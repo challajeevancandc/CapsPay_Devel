@@ -265,6 +265,18 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			minWidth : 130,
 			hidden : true,
 			dataIndex : 'updateCount'
+			}, {
+			text : 'Tech Fee',
+			minWidth : 130,
+			hidden : true,
+			dataIndex : 'isTechFee'
+		}, {
+			text : 'Tech Fee Rate',
+			minWidth : 130,
+			hidden : true,
+			dataIndex : 'techFeeRate'
+			
+		
 		}],
 		bind : {
 			store : '{setupFeeTypeList}'

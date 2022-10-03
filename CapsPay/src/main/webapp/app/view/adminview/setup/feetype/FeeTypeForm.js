@@ -368,6 +368,14 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						fieldLabel : 'Calc on non-tax gross',
 						reference : 'isCalculateOnNonTaxableGross',
 						name : 'isCalculateOnNonTaxableGross'
+						}, {
+						xtype : 'checkbox',
+						fieldLabel : 'Tech Fee',
+						reference : 'isTechFee',
+						name : 'isTechFee'
+						
+						
+					
 					}]
 				}, {
 					xtype : 'container',
@@ -391,6 +399,20 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						fieldLabel : 'Calc on non-tax Expenses',
 						reference : 'isCalculateOnNonTaxableExpenses',
 						name : 'isCalculateOnNonTaxableExpenses'
+					},{
+					xtype : 'customtextfield',
+					fieldLabel : 'Tech Fee Rate',
+					maxWidth : 300,
+					maxLength : 20,
+					inputValue : 1,
+					uncheckedValue : 0,
+					allowBlank : false,
+					reference : 'techFeeRate',
+					name : 'techFeeRate',
+					bind : {
+					disabled : '{!isTechFee.checked}'
+					},
+						
 					}]
 				}, {
 					xtype : 'container',
