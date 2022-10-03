@@ -14,6 +14,6 @@ public interface TimecardComputeService {
 	void processNonExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails) throws ParseException, IllegalAccessException, InvocationTargetException;
 
 	List<String> getOverlappingDays(Long timecardHeaderId, Integer projectEmployeeId, Long timecardHeaderAdjustFromId,
-			Long batchId, String startOfWeek, int dayRange,int eorEmployeeId);
+			Long batchId, String startOfWeek, int dayRange,int employeeId);
 
 }
