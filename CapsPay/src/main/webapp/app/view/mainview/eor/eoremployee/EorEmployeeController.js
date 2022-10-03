@@ -593,12 +593,26 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		var txtLastName = me.lookupReference('txtLastName');
 		var txtFirstName = me.lookupReference('txtFirstName');
+		var txtEorEmployeeSSN = me.lookupReference('txtEmployeeDataSSN');
 		if (isEmployeePaid == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('EorEmployeeAllowFirstLastName', null)) {
 			txtLastName.disable();
 			txtFirstName.disable();
 		} else {
 			txtLastName.enable();
 			txtFirstName.enable();
+		}
+		if(isEmployeePaid == 1){
+			if(!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployee_SSN_RW', null)){
+				txtEorEmployeeSSN.disable();
+			}else{
+				txtEorEmployeeSSN.enable();
+			}
+		}else{
+			if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('EorEmployee_SSN_RW', null)){
+				txtEorEmployeeSSN.enable();
+			}else{
+				txtEorEmployeeSSN.disable();
+			}
 		}
 	},
 	
