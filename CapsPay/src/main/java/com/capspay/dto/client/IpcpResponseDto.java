@@ -7,7 +7,7 @@ public class IpcpResponseDto {
 	public static class ActualResponce {
 		private Boolean isSuccess;
 		private String responseMessage;
-		private Integer id;
+		private Integer projectId;
 		
 		public ActualResponce() {}
 
@@ -27,12 +27,12 @@ public class IpcpResponseDto {
 			this.responseMessage = responseMessage;
 		}
 
-		public Integer getId() {
-			return id;
+		public Integer getProjectId() {
+			return projectId;
 		}
 
-		public void setId(Integer id) {
-			this.id = id;
+		public void setProjectId(Integer projectId) {
+			this.projectId = projectId;
 		}
 	}
 	
