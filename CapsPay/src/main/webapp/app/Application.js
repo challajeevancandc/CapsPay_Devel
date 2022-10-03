@@ -744,7 +744,7 @@ Ext.define('CapsPay.Application', {
         	  // do stuff
         	var message = '';
         	if (response.status == 440) {
-        		message = 'Your session is expired/timeout. Please login again.';
+        		message = 'Your session is expired3/timeout. Please login again.';
    			} else if (response.status == 0) {
    				if(response.timedout && response.timedout == true){
    					response.status = 408;
@@ -913,7 +913,7 @@ Ext.define('CapsPay.Application', {
 								window.localStorage.clear();
 								Ext.Msg.show({
 				    			title : 'Session Timedout',
-				    			msg : 'Your session is expired/timeout. Please login again',
+				    			msg : 'Your session is expired4/timeout. Please login again',
 				    			buttons : Ext.Msg.OK,
 				    			icon : Ext.Msg.Error,
 				    			fn : function(btn) {
@@ -957,7 +957,7 @@ Ext.define('CapsPay.Application', {
 							window.localStorage.clear();
 							Ext.Msg.show({
 				    			title : 'Session Timedout',
-				    			msg : 'Your session is expired/timeout. Please login again',
+				    			msg : 'Your session is expired5/timeout. Please login again',
 				    			buttons : Ext.Msg.OK,
 				    			icon : Ext.Msg.Error,
 				    			fn : function(btn) {
