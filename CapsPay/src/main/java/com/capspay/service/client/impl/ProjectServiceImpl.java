@@ -285,7 +285,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				} else {
 					BeanUtils.copyProperties(projectDto, project);
 					// save new project
-					project.setIsOnboardedToStudioPlus(projectDao.getIsOnboardedToStudioPlusByClientId(projectDto.getClientId()));
+					//project.setIsOnboardedToStudioPlus(projectDao.getIsOnboardedToStudioPlusByClientId(projectDto.getClientId()));
 					project.setProjectId(null);
 					project.setUpdateCount(0);
 					project.setUpdateDatetime(new Date());
@@ -562,7 +562,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	
 	@Override
-	public ProjectDto createFolderOnStusioPlus(ProjectDto projectDto) throws Exception {
+	public ProjectDto createFolderOnStusioPlus(ProjectDto projectDto, ProjectInfoVO projectInfo, int isNewProject) throws Exception {
 		logger.info("ProjectServiceImpl -> createFolderOnStusioPlus");
 		FileDataVO fileDataVO = new FileDataVO();
 		fileDataVO.setClientId(projectDto.getClientId());
@@ -570,34 +570,32 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		fileDataVO.setProjectName(projectDto.getProjectName());
 		String errorMsg = "";
 		
-		if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==1) {	
-			logger.info("When Project: "+projectDto.getProjectName()+" is Onboarded To Studio+");
-			ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
-			if(projectInfo.getIsStudioPlusClientFolderCreated()!=null && projectInfo.getIsStudioPlusClientFolderCreated()>0) {
-				logger.info("Create Org structure for project on Studio+ for Project "+ projectDto.getProjectName()+" of client " + projectDto.getClientName());
-				if(projectInfo.getIsStudioPlusFolderCreated()!= null || projectInfo.getIsStudioPlusFolderCreated() == 1)  {
-					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
-					if(createOrgResponse.getErrors() == null) {
-						logger.info("when createOrgResponse is successful");
-						projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 1);
-					}else {
-						errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+projectDto.getProjectId();
-						logger.error(errorMsg);
-						for(int i=0;i<createOrgResponse.getErrors().length;i++) {
-							logger.error(createOrgResponse.getErrors()[i].getMessage());
-				}	
-						throw new Exception(errorMsg);
-					}
+		if(projectInfo.getIsStudioPlusClientFolderCreated()!=null && projectInfo.getIsStudioPlusClientFolderCreated()>0) {
+			if(isNewProject==1 || 
+					(projectDto.getIsOnboardedToStudioPlus()==1 && projectInfo.getIsStudioPlusFolderCreated()==0)) {
+				
+				logger.info(projectDto.getProjectId()+" - Onboarding to Studio+");
+				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
+				
+				if(createOrgResponse.getErrors() == null) {
+					projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 1);
+					logger.info(projectDto.getProjectId()+" - Onboarding to Studio+ Successfully");
 				}else {
-					logger.info("Project onboard to studio plus flag is unchecked for ");
+					errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+projectDto.getProjectId();
+					logger.error(errorMsg);
+					for(int i=0;i<createOrgResponse.getErrors().length;i++) {
+						logger.error(createOrgResponse.getErrors()[i].getMessage());
+					}
+					throw new Exception(errorMsg);
 				}
-			}else {
-				throw new Exception("Client not onboarded on Studio+");
-			}
-		}else if (projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==0) {
-			projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 0);
-
+			
+			}else if (projectDto.getIsOnboardedToStudioPlus()==0 && projectInfo.getIsStudioPlusFolderCreated()==1) {
+				projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 0);
+			}	
+		}else {
+			throw new Exception("Client not onboarded on Studio+");
 		}
+		
 		return projectDto;
 	}
 	
@@ -701,12 +699,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		logger.info("ProjectServiceImpl -> onboardProjectToStudioPlus");
 		
 		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
-			if((!(projectDto.getIsOnboardedToStudioPlus() == 0 && isNewProject == 1))) {
-				logger.info("when Project: " + projectDto.getProjectName() +" 'is not onboarded to studio plus and is a new project' is false statement for client" + projectDto.getClientName());
+			ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
+			
+			if(projectInfo.getIsStudioPlusClientFolderCreated()!=null && projectInfo.getIsStudioPlusClientFolderCreated()>0) {
 				try {
 					if(projectDto.getDeleted() == 0) {
-						logger.info("when Project: "+ projectDto.getProjectName() +" is not deleted");
-						projectDto = createFolderOnStusioPlus(projectDto);
+						projectDto = createFolderOnStusioPlus(projectDto, projectInfo, isNewProject);
 					}
 					projectDto=addUserProvisionToFolders(projectDto);
 
@@ -722,44 +720,38 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					throw new Exception(msg);
 				}
 			}
+			
+			
+			if(projectDto.getIsOnboardedToStudioPlus()==1 
+					&& projectDto.getIsWhiteListedInIPCP()!=null && projectDto.getIsWhiteListedInIPCP()==1) {
+				logger.info(projectDto.getProjectId()+" - Start White Listing on IPCP");
+				Map<Integer, Integer> assessmentTypeMap=new HashMap<Integer, Integer>();
+				assessmentTypeMap.put(1, 4);
+				assessmentTypeMap.put(2, 5);
+				IpcpResponseDto responseDto=null;
+				int assesmentType=projectDto.getIpcpAssessmentType();
+				
+				IpcpProjectDto ipcpProjectDto=projectDao.getProjectDetailsToOnboard(projectDto.getProjectId());
+				ipcpProjectDto.setProjectAssessmentType(assessmentTypeMap.get(projectDto.getIpcpAssessmentType()));
+				
+				responseDto=updateOnboardingDetailsToIpcp(ipcpProjectDto);
+				ipcpProjectDto.setId(responseDto.getResult().getProjectId());
+				ipcpProjectDto.setProjectAssessmentType(assesmentType);
+				
+				if(responseDto.getResult().getIsSuccess()) {
+					ipcpProjectDto.setId(responseDto.getResult().getProjectId());
+					projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
+					logger.info(projectDto.getProjectId()+" - White Listing on IPCP completed");
+				}else {
+					logger.info(projectDto.getProjectId()+" - "+responseDto.getResult().getResponseMessage());
+					if(!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
+						logger.info("Error contacting ipcp for whitelisting");
+					}
+				}
+					
+			}
 		}else {
 			logger.info("Studio Plus Properties are not configured");
-		}
-		
-		if(projectDto.getIsOnboardedToStudioPlus()==1 
-				&& projectDto.getIsWhiteListedInIPCP()!=null && projectDto.getIsWhiteListedInIPCP()==1) {
-			logger.info("when Project: "+ projectDto.getProjectName()+"is Onboarded To Studio+ and is White Listed In IPCP");
-			Map<Integer, Integer> assessmentTypeMap=new HashMap<Integer, Integer>();
-			assessmentTypeMap.put(1, 4);
-			assessmentTypeMap.put(2, 5);
-			LocalDate localDate = LocalDate.now();
-			IpcpResponseDto responseDto=null;
-			IpcpProjectDto ipcpProjectDto=projectDao.getProjectDetailsToOnboard(projectDto.getProjectId());
-			int assesmentType=projectDto.getIpcpAssessmentType();
-			/*
-			IpcpProjectDto ipcpProjectDto=new IpcpProjectDto();
-			ipcpProjectDto.setProjectNumber(projectDto.getProjectId());
-			ipcpProjectDto.setProjectName(projectDto.getProjectName());
-			ipcpProjectDto.setClientNumber(projectDto.getClientId());
-			ipcpProjectDto.setClientName(projectDto.getClientName().split("-")[0].trim());
-			ipcpProjectDto.setCreationDate(LocalDate.now()+"");
-			ipcpProjectDto.setId(0);
-			*/
-			ipcpProjectDto.setProjectAssessmentType(assessmentTypeMap.get(projectDto.getIpcpAssessmentType()));
-			responseDto=updateOnboardingDetailsToIpcp(ipcpProjectDto);
-			ipcpProjectDto.setId(responseDto.getResult().getId());
-			ipcpProjectDto.setProjectAssessmentType(assesmentType);
-			//projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
-			if(responseDto.getResult().getIsSuccess()) {
-				ipcpProjectDto.setId(responseDto.getResult().getId());
-				projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
-			}else {
-				logger.info(projectDto.getProjectId()+" - "+responseDto.getResult().getResponseMessage());
-				if(!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
-					logger.info("Error contacting ipcp for whitelisting");
-				}
-			}
-				
 		}
 		
 		return projectDto;
@@ -784,7 +776,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			JSONObject jsonObj = new JSONObject();
 			jsonObj.put("projectDto", new JSONObject(jsonStr));
             httpPost.setEntity(new StringEntity(jsonObj.toString()));
-			System.out.println(jsonObj.toString());
+			//System.out.println(jsonObj.toString());
             CloseableHttpResponse response = client.execute(httpPost);
 			logger.info("status - "+response.getStatusLine().getStatusCode()); 
 			if(response.getStatusLine().getStatusCode() == 200) {
