@@ -15,8 +15,8 @@ CREATE TABLE [CapsPay].[Em_Project_Employee]
 [Accrual_Paid_Unworked_Hol] [decimal] (9, 2) NULL CONSTRAINT [DF_Em_Project_Employee_Accrual_Paid_Unworked_Hol] DEFAULT ((0.00)),
 [Card_Number] [varchar] (25) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Active] [bit] NULL CONSTRAINT [DF_Em_Project_Employee_Is_Active] DEFAULT ((1)),
-[Is_Pay_Expense_Sep_Check] [bit] NULL,
-[Is_Deleted] [bit] NULL,
+[Is_Pay_Expense_Sep_Check] [BIT] NULL,
+[Is_Deleted] [BIT] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
@@ -30,6 +30,7 @@ CREATE TABLE [CapsPay].[Em_Project_Employee]
 [First_Name] [varchar] (50),
 [SSN] [varchar] (10),
 [Schedule_Occupation_Id] [INT] NULL,
+[Is_Draft] [bit] NOT NULL CONSTRAINT [DF_Em_Project_Employee_Is_Draft] DEFAULT(0)
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON
