@@ -158,6 +158,7 @@ public class ApplicationConstants {
 	public static final String EmptyCorpDetails = "Corporation details can not be empty or null";
 	public static final String EmptySource = "Source can not be empty or null";
 	public static final String Empty_EorId = "EorId can not be empty or null";
+	public static final String Invalid_Bank_Account_Number = "BankAccount Number is Invalid";
 	
 	
 	
