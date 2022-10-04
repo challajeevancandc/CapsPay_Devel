@@ -137,7 +137,7 @@ public class FmsController extends ErrorHandlingController {
 		try {
 			List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto=fmsDirectDepositDto.getDirectDeposits();
 			for(EorEmployeeDirectDepositDto eorEmpdd:eorEmployeeDirectDepositDto) {
-				if(!eorEmpdd.getBankAccount().matches("[0-9]")) {
+				if(!eorEmpdd.getBankAccount().matches("[0-9]+")) {
 					throw new Exception(ApplicationConstants.Invalid_Bank_Account_Number);
 				}
 			}
