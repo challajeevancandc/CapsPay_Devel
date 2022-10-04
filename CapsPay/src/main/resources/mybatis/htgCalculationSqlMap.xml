@@ -1122,7 +1122,7 @@
 	</select>
 
 	<select id="getOverlappingDays" parameterType="java.util.Map" resultType="java.lang.String">
-			CapsPay.usp_get_Overlapping_Days #{timecardHeaderId},  #{projectEmployeeId}, #{timecardHeaderAdjustFromId}, #{batchId}, #{startOfWeek}, #{dayRange}, #{employeeId}
+		EXEC CapsPay.usp_get_Overlapping_Days #{timecardHeaderId}, #{timecardHeaderAdjustFromId}, #{projectEmployeeId}, #{employeeId}, #{startOfWeek}, #{dayRange}
 	</select>
 	
 	<select id="getHtgSpecialRules" parameterType="java.lang.Long" resultType="com.capspay.dto.htg.HtgSpecialRuleDto">
