@@ -15,7 +15,8 @@ CREATE TABLE [CapsPay].[Em_Employee]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Eor_Employee_Id] [int] ,
-[Source] [VARCHAR](50) NULL
+[Source] [VARCHAR](50) NULL,
+[Is_Draft] [BIT] NOT NULL CONSTRAINT [DF_Em_Employee_Is_Draft] DEFAULT(0)
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON
