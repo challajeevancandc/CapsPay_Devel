@@ -108,6 +108,14 @@ Ext.define('CapsPay.model.project.ProjectEmployee', {
 		name : 'agentNum',
 		type : 'string'
 	},
+	{
+		name : 'employeeType',
+		type : 'string'
+	},
+	{
+		name : 'corporationName',
+		type : 'string'
+	},
 	]
 /*
  * , hasMany : 'CapsPay.model.project.ProjectEmployeeOccupation'

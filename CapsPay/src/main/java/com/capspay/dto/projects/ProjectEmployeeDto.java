@@ -106,6 +106,8 @@ public class ProjectEmployeeDto implements Serializable {
 	private Integer isPayToAgent;
 	private Integer agentId;
 	private String agentNum;
+	private String employeeType;
+	private String corporationName;
 	
 	
 	public Integer getIsPayToAgent() {
@@ -859,5 +861,23 @@ public class ProjectEmployeeDto implements Serializable {
 	public void setAgentNum(String agentNum) {
 		this.agentNum = agentNum;
 	}
+
+	public String getEmployeeType() {
+		return employeeType;
+	}
+
+	public void setEmployeeType(String employeeType) {
+		this.employeeType = employeeType;
+	}
+
+	public String getCorporationName() {
+		return corporationName;
+	}
+
+	public void setCorporationName(String corporationName) {
+		this.corporationName = corporationName;
+	}
+
+	
 
 }
