@@ -394,6 +394,17 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee', {
 			minWidth : 50,
 			hidden : true,
 			dataIndex : 'notes'
+		},{
+			text : 'Employee Type',
+			minWidth : 180,
+			dataIndex : 'employeeType',
+			filterField : true
+		},{
+			text : 'Corporation Name',
+			minWidth : 180,
+			dataIndex : 'corporationName',
+			filterField : true
+		
 		}],
 		bind : {
 			store : '{projectEmployeesList}'
