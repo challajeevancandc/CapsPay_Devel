@@ -38,6 +38,7 @@ BEGIN
                           AND Is_Processed = 0
                 );
         DECLARE @fileKeys VARCHAR(250);
+		DECLARE @fileName VARCHAR(500);
         SELECT @fileKeys = Value
         FROM
             OPENJSON(@json, '$.fileKeys')           
@@ -74,6 +75,10 @@ BEGIN
                 comment NVARCHAR(MAX) '$.comment' AS JSON,
                 tcDocumentPageNumbers VARCHAR(20) '$.tcDocumentPageNumbers'
             );
+		
+		SELECT @fileName=SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9 - LEN(CONVERT(VARCHAR(100), @batch_id)) - 1)
+		FROM CapsPay.File_Input fi
+		WHERE fi.File_Reference_Id =@fileKeys
 
         UPDATE tch
         SET tch.Is_Rework_Required = tc.Is_Rework_Required,
@@ -103,7 +108,7 @@ BEGIN
                'TCH',
                tc.Timecard_Header_Id,
                GETDATE(),
-               CONCAT(tc.comment,CHAR(10),'Timecard page number ',tc.TcDocumentPageNumbers,' in payroll file'),
+               CONCAT(tc.comment,CHAR(10),'Timecard page number ',tc.TcDocumentPageNumbers,' in payroll file'+CHAR(10)+'File Name is '+@fileName),
                0,
                0,
                0,
@@ -138,7 +143,7 @@ BEGIN
                    fi.File_Input_Id,
                    CONCAT(
                              'Review completed for ',
-                             SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9 - LEN(CONVERT(VARCHAR(100), @batch_id)) - 1)
+                             @fileName
                          ),
                    GETDATE(),
                    @P_User_Id
@@ -177,7 +182,7 @@ BEGIN
                    fi.File_Input_Id,
                    CONCAT(
                              'Review completed for ',
-                             SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9 - LEN(CONVERT(VARCHAR(100), @batch_id)) - 1)
+                             @fileName
                          ),
                    GETDATE(),
                    @P_User_Id
@@ -217,7 +222,7 @@ BEGIN
                    fi.File_Input_Id,
                    CONCAT(
                              'File processing Errored - ',
-                             SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9 - LEN(CONVERT(VARCHAR(100), @batch_id)) - 1)
+                             @fileName
                          ),
                    GETDATE(),
                    @P_User_Id
