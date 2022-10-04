@@ -487,32 +487,15 @@ public class TimecardController extends ErrorHandlingController {
 		return timecardService.getMessagesOrWarnings(invoiceGroupId, batchId);
 	}
 
-	@RequestMapping(value = "/timecardController/getOccupationCodeList", method = RequestMethod.GET)
-	public @ResponseBody List<OccupationcodeComboDto> getOccupationCodeList(@RequestParam Integer projectEmployeeId)
-			throws Exception {
+	@RequestMapping(value = "/timecardController/getOccupationCodeList", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<OccupationcodeComboDto> getOccupationCodeList(@RequestParam Integer projectEmployeeId) throws Exception {
 		logger.info("TimecardController -> getOccupationCodeList");
 		try {
 			return this.timecardService.getOccupationCodeList(projectEmployeeId);
-		} catch (final Exception e) {
-			e.printStackTrace();
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
-	}
-	@RequestMapping(value = "/timecardController/automationIngestionReport", method = RequestMethod.POST, headers = "Accept=application/json")
-	@ResponseBody
-	public Map<String, String> automationIngestionReport(String batchId, String reportCode) throws Exception {
-		logger.info("TimecardController -> automationIngestionReport");
-		batchId = escapeHtml(batchId);
-		if(batchId != null) {
-			batchId = sanitizePathTraversal(batchId);
-		}
-		Integer reportId = 0;
-		Map<String, String> parameters = new LinkedHashMap<String, String>();
-		if(ApplicationConstants.TJTR.equalsIgnoreCase(reportCode)) {
-			reportId = submitReportService.getReportId(reportCode);
-			parameters.put("reportName", "Auto Timecard Review Report");
-		}else if(ApplicationConstants.AIR.equalsIgnoreCase(reportCode)){
-			reportId = submitReportService.getReportId(reportCode);
-			parameters.put("reportName", "Automation Ingestion Report");
 		}
 	}
 
