@@ -5,7 +5,8 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 
-CREATE PROCEDURE [CapsPay].[usp_get_proj_employee_list] (@P_Project_Id INT,
+CREATE PROCEDURE [CapsPay].[usp_get_proj_employee_list] (
+@P_Project_Id INT,
                                                          @P_Filter     VARCHAR(250),
                                                          @P_Order_By   VARCHAR(100),
                                                          @P_Offset     INT,
@@ -196,8 +197,8 @@ AS
 						  proj_emp.Is_Pay_To_Agent AS isPayToAgent,
 						  proj_emp.Agent_Id AS agentId,
 						  proj_emp.Agent_Num AS agentNum,
-						  eor_type.Employee_Type AS employeetype,
-						  eor_corp.Corp_Name AS Corporationname
+						  emp_type.Employee_Type AS employeetype,
+						  IIF(emp_type.Employee_Type_Id=2,corp.Corp_Name,'') AS Corporationname
           INTO            #tmp_pre_results
           FROM            Capspay.Em_Project_Employee proj_emp
           INNER JOIN      CapsPay.Hg_Contract con ON con.contract_id = proj_emp.contract_id
@@ -224,10 +225,10 @@ AS
                                         AND Occ_in_use.contract_id = proj_emp.contract_id
                                         AND Occ_in_use.union_contract_id = proj_emp.union_contract_id
                                         AND Occ_in_use.schedule_occupation_id = Occ.schedule_occupation_id
-		  INNER JOIN CapsPay.Aa_Employee_Type eor_type ON eor_type.Employee_Type_Id = eor.Employee_Type_Id
-														 AND  eor_type.Is_Deleted=0
-		  INNER JOIN CapsPay.Eo_Eor_Loan_Out_Corp eor_corp ON eor_corp.Eor_Loan_Out_Corp_Id = eor.Eor_Loan_Out_Corp_Id
-														AND eor_corp.Is_Deleted=0
+		LEFT JOIN CapsPay.Aa_Employee_Type emp_type ON emp_type.Employee_Type_Id = eor.Employee_Type_Id
+		AND emp_type.Is_Deleted=0 
+		LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp corp ON corp.Eor_Loan_Out_Corp_Id = eor.Eor_Loan_Out_Corp_Id
+		AND corp.Is_Deleted=0
           WHERE           Proj_emp.is_deleted = 0
                           AND Proj_emp.project_id = @P_Project_Id
 
