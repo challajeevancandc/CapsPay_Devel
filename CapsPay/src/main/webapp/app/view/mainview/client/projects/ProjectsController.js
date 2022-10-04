@@ -239,6 +239,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			formFieldValues.locationCountry4 = cmbLocationId4.getSelectedRecord().get('country');
 		}
 		formFieldValues = me.checkChangeProjectLocation(formFieldValues);
+	
+		if((formFieldValues.ipcpAssessmentType != "" && formFieldValues.isWhiteListedInIPCP == 0)||(formFieldValues.ipcpAssessmentType == "" && formFieldValues.isWhiteListedInIPCP != 0)){
+			Helper.showMessage('Info', 'Please select both Onboard To IPCP & Assessment Type', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+			return;
+		}			
 		if (me.currentForm.isValid() && me.isValidate()) {
 			if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false, true);
@@ -1162,8 +1167,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			return;
 		}else{
 			if(onBoardToStudioPlus == 0){
-			onBoardToIPCP.disable();
-			assessmentType.disable();
+				onBoardToIPCP.disable();
+				assessmentType.disable();
 			}else{
 				onBoardToIPCP.enable();
 				assessmentType.enable();
