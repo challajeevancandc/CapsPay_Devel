@@ -1837,7 +1837,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 						//eorEmployeeDataList.agentNum = me.lookupReference('nfAgentNumber').getValue();
 						//eorEmployeeDataList.agentName = me.lookupReference('nfAgentName').getValue();
 						// close the window'
-						Helper.showMessage('Error', 'No Agents found.', null, Ext.MessageBox.ERROR);	
+						
 						agentSearchWindow.destroy();
 					}
 				}
