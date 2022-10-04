@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 	},
 	
 	onGridRecordSelect : function(view, selectedRecord, item, index, events){
-		var me = this;
+		var me = this, view = me.getView();
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var paramsObject = {
 			fileRefId : selectedRecord.data.fileRefId,
