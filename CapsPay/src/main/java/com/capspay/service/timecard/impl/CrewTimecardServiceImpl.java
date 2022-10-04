@@ -578,7 +578,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (dayRange == 0) {
 						msgText.append("There are duplicate days in the following Batch(es) ");
 					} else {
-						msgText.append("There are related days for this period in the following Batch(es) ");
+						msgText.append("There are related days for this week in the following Batch(es) ");
 					}
 					
 					for (String batchId : overlappingDays) {
