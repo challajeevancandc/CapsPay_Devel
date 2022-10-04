@@ -235,7 +235,7 @@ AS
                                         #userrolsecurables
                                     WHERE
                                         Securable_Name IN (
-                                                              'EorEmployeeAllowFirstLastName'
+                                                              'EorEmployeeAllowFirstLastNameSSNLock'
                                                           )
                                 );
                             IF @Is_Valid = 0
