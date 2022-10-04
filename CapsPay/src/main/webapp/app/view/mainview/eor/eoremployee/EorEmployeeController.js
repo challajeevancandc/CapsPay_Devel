@@ -594,25 +594,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var txtLastName = me.lookupReference('txtLastName');
 		var txtFirstName = me.lookupReference('txtFirstName');
 		var txtEorEmployeeSSN = me.lookupReference('txtEmployeeDataSSN');
-		if (isEmployeePaid == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('EorEmployeeAllowFirstLastName', null)) {
+		if (isEmployeePaid == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('EorEmployeeAllowFirstLastNameSSNLock', null)) {
 			txtLastName.disable();
 			txtFirstName.disable();
+			txtEorEmployeeSSN.disable();
 		} else {
 			txtLastName.enable();
 			txtFirstName.enable();
-		}
-		if(isEmployeePaid == 1){
-			if(!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployee_SSN_RW', null)){
-				txtEorEmployeeSSN.disable();
-			}else{
-				txtEorEmployeeSSN.enable();
-			}
-		}else{
-			if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('EorEmployee_SSN_RW', null)){
-				txtEorEmployeeSSN.enable();
-			}else{
-				txtEorEmployeeSSN.disable();
-			}
+			txtEorEmployeeSSN.enable();
 		}
 	},
 	
@@ -1293,12 +1282,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var unlockSSN = me.lookupReference('unlockSSN');
 		var lockSSN = me.lookupReference('lockSSN');
 		if (isSsnVerified == 1) {
-			txtEmployeeDataSSN.hide();
 			txtLastName.hide();
 			cmbGender.hide();
 			txtFirstName.hide();
 
-			dspEmployeeDataSSN.show();
 			dspLastName.show();
 			dspGender.show();
 			dspFirstName.show();
@@ -1310,12 +1297,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			unlockSSN.show();
 			lockSSN.hide();
 		} else {
-			txtEmployeeDataSSN.show();
 			txtLastName.show();
 			cmbGender.show();
 			txtFirstName.show();
 
-			dspEmployeeDataSSN.hide();
 			dspLastName.hide();
 			dspGender.hide();
 			dspFirstName.hide();
@@ -1327,6 +1312,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			unlockSSN.hide();
 			lockSSN.show();
 		}
+		
+		if(isSsnVerified == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('EorEmployeeAllowFirstLastNameSSNLock', null)){
+				me.lookupReference('dspEmployeeDataSSN').show();
+				me.lookupReference('txtEmployeeDataSSN').hide();
+			}else{
+				me.lookupReference('dspEmployeeDataSSN').hide();
+				me.lookupReference('txtEmployeeDataSSN').show();
+		}
+
 		if (!Permission.isUserAuthorized('SSNVerfiedOverride', null)) {
 			unlockSSN.hide();
 			lockSSN.hide();
