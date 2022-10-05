@@ -437,7 +437,8 @@
     <select id="getGarnishmentTypeCombo" resultType="com.capspay.dto.eor.GarnishmentTypeDto">
     	SELECT garnishment_type_id AS garnishmentTypeId,
 		       garnishment_type AS garnishmentType
-		FROM   Capspay.Pr_Garnishment_Type;
+		FROM   Capspay.Pr_Garnishment_Type
+		WHERE is_deleted=0;
     </select>
     
     <select id="getEorEmployeeGarnishmentListByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeGarnishmentDto">
@@ -514,7 +515,7 @@
 		                               AND eegc.is_deleted = 0), 0) AS outstandingCredit,
 		          t1.fips_code AS fipsCode
 		FROM      Capspay.Eo_Eor_Employee_Garnishment t1
-		LEFT JOIN Capspay.Pr_Garnishment_Type gt ON gt.garnishment_type_id = t1.garnishment_type_id
+		LEFT JOIN Capspay.Pr_Garnishment_Type gt ON gt.garnishment_type_id = t1.garnishment_type_id and gt.is_deleted=0
 		LEFT JOIN Capspay.Pr_Vendor t2 ON t2.pr_vendor_id = t1.pr_vendor_id
 		LEFT JOIN Capspay.Sys_Security_User t3 ON t3.security_user_id = t1.updated_by
 		WHERE     t1.is_deleted = 0
