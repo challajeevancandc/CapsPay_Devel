@@ -1,8 +1,8 @@
 ---------------------------------------------------------------------------------------
 
 UPDATE CapsPay.Pr_Garnishment_Type
-SET Garnishment_Type = 'CHILD_SUPPORT',
-    Garnishment_Type_Description = 'CHILD_SUPPORT'
+SET Garnishment_Type = 'CHILD SUPPORT',
+    Garnishment_Type_Description = 'Child Support'
 WHERE Garnishment_Type = 'SUPPORT';
 ----------------------------------------------------------------------------------------
 
@@ -18,8 +18,8 @@ INSERT INTO CapsPay.Pr_Garnishment_Type
     Updated_By
 )
 VALUES
-(   'SPOUSE_SUPPORT', -- Garnishment_Type - varchar(30)
-    'SPOUSE_SUPPORT', -- Garnishment_Type_Description - varchar(255)
+(   'SPOUSE SUPPORT', -- Garnishment_Type - varchar(30)
+    'Spouse Support', -- Garnishment_Type_Description - varchar(255)
     NULL,             -- Value_Number - decimal(12, 6)
     '2530-00-00',     -- Gl_Acct - varchar(30)
     0,                -- Is_Deleted - bit
@@ -41,7 +41,7 @@ INSERT INTO CapsPay.Pr_Garnishment_Type
 )
 VALUES
 (   'VECHICLE',    -- Garnishment_Type - varchar(30)
-    'VECHICLE',    -- Garnishment_Type_Description - varchar(255)
+    'Vehicle',    -- Garnishment_Type_Description - varchar(255)
     NULL,         -- Value_Number - decimal(12, 6)
     '2510-00-00', -- Gl_Acct - varchar(30)
     0,            -- Is_Deleted - bit
@@ -63,7 +63,7 @@ INSERT INTO CapsPay.Pr_Garnishment_Type
 )
 VALUES
 (   'EDUCATION',  -- Garnishment_Type - varchar(30)
-    'EDUCATION',  -- Garnishment_Type_Description - varchar(255)
+    'Education',  -- Garnishment_Type_Description - varchar(255)
     NULL,         -- Value_Number - decimal(12, 6)
     '2510-00-00', -- Gl_Acct - varchar(30)
     0,            -- Is_Deleted - bit
@@ -108,7 +108,7 @@ INSERT INTO CapsPay.Pr_Garnishment_Type
 )
 VALUES
 (   'DEBT',       -- Garnishment_Type - varchar(30)
-    'DEBT',       -- Garnishment_Type_Description - varchar(255)
+    'Debt',       -- Garnishment_Type_Description - varchar(255)
     NULL,         -- Value_Number - decimal(12, 6)
     '2510-00-00', -- Gl_Acct - varchar(30)
     0,            -- Is_Deleted - bit
