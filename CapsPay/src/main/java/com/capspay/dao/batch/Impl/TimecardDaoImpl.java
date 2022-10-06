@@ -439,6 +439,12 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
+	public List<TimeCardMessageDto> getWarningListForBatch(Long batchId) {
+		logger.info("TimecardDaoImpl -> getWarningListForBatch");
+		return sessionTemplate.selectList("timecardSqlMap.getWarningListForBatch", batchId);
+	}
+	
+	@Override
 	public ClientUserEmailDto getBatchDetails(Long batchId) {
 		logger.info("TimecardDaoImpl -> getBatchDetails");
 		return sessionTemplate.selectOne("timecardSqlMap.getBatchDetails", batchId);
