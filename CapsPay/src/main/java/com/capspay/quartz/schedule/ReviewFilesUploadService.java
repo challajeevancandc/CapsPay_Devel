@@ -127,6 +127,7 @@ public class ReviewFilesUploadService {
 					
 					batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Errored.getStatus(),
 							batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), updateUser);
+					timecardDao.reOpenCancelledBatch(batchFileUploadDto.getBatchId(), updateUser);
 					batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.getStatus(),
 							updateUser);
 					
@@ -179,7 +180,7 @@ public class ReviewFilesUploadService {
 										FileStatusEnum.Errored.getStatus(), batchFileUploadDto.getBatchId(),
 										FileStatusEnum.Batch.getStatus(), updateUser);
 							}
-							
+							timecardDao.reOpenCancelledBatch(batchId, updateUser);
 						}
 						counter += 1;
 						
@@ -195,6 +196,7 @@ public class ReviewFilesUploadService {
 								FileStatusEnum.Errored.getStatus(), batchFileUploadDto.getBatchId(),
 								FileStatusEnum.Batch.getStatus(), updateUser);
 					}
+					timecardDao.reOpenCancelledBatch(batchId, updateUser);
 					batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), updateUser);
 					
 					subject = "File upload failed for batch - " + batchId;
