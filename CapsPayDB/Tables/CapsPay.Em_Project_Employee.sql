@@ -26,10 +26,6 @@ CREATE TABLE [CapsPay].[Em_Project_Employee]
 [Is_Pay_To_Agent] [bit] NULL,
 [Agent_Id] [int] NULL,
 [Agent_Num] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Last_Name] [varchar] (50),
-[First_Name] [varchar] (50),
-[SSN] [varchar] (10),
-[Schedule_Occupation_Id] [INT] NULL,
 [Is_Draft] [bit] NOT NULL CONSTRAINT [DF_Em_Project_Employee_Is_Draft] DEFAULT(0)
 ) ON [PRIMARY]
 GO
