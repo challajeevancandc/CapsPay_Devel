@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
+import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
@@ -58,6 +59,9 @@ public class ReviewFilesUploadService {
 
 	@Autowired
 	TimecardService timecardService;
+	
+	@Autowired
+	TimecardDao timecardDao;
 
 	void sendErrorEmail(String subject, String message) {
 		final String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
@@ -123,6 +127,7 @@ public class ReviewFilesUploadService {
 					
 					batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Errored.getStatus(),
 							batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), updateUser);
+					timecardDao.reOpenCancelledBatch(batchFileUploadDto.getBatchId(), updateUser);
 					batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.getStatus(),
 							updateUser);
 					
@@ -175,7 +180,7 @@ public class ReviewFilesUploadService {
 										FileStatusEnum.Errored.getStatus(), batchFileUploadDto.getBatchId(),
 										FileStatusEnum.Batch.getStatus(), updateUser);
 							}
-							
+							timecardDao.reOpenCancelledBatch(batchId, updateUser);
 						}
 						counter += 1;
 						
@@ -191,6 +196,7 @@ public class ReviewFilesUploadService {
 								FileStatusEnum.Errored.getStatus(), batchFileUploadDto.getBatchId(),
 								FileStatusEnum.Batch.getStatus(), updateUser);
 					}
+					timecardDao.reOpenCancelledBatch(batchId, updateUser);
 					batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), updateUser);
 					
 					subject = "File upload failed for batch - " + batchId;
