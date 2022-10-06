@@ -31,6 +31,7 @@ import com.capspay.dto.eor.EorEmployeeEmergencyContactDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto;
 import com.capspay.dto.eor.EorEmployeeI9Dto;
+import com.capspay.dto.eor.EorEmployeeMappingDataDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
@@ -895,12 +896,14 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 	
 	@Override
-    public List<EorEmployeeDataDto> getEorEmployeeMappingData(String ssn,Integer eorId) {
+    public List<EorEmployeeMappingDataDto> getEorEmployeeMappingData(String ssn,Integer eorId,Integer employeeTypeId) {
     	logger.info("EorEmployeeDaoImpl -> getEorEmployeeMappingData");
     	Map<String, Object> params = new HashMap<String, Object>();
 		params.put("ssn", ssn);
 		params.put("eorId", eorId);
-		List<EorEmployeeDataDto> eorEmpDataDto=new ArrayList<EorEmployeeDataDto>();
+		params.put("employeeTypeId", employeeTypeId);
+		
+		List<EorEmployeeMappingDataDto> eorEmpDataDto=new ArrayList<EorEmployeeMappingDataDto>();
 		eorEmpDataDto=sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeMapping", params);
     	return eorEmpDataDto;
     }
