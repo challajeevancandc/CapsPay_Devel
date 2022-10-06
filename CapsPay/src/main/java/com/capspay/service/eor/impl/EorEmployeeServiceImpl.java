@@ -44,6 +44,7 @@ import com.capspay.dto.eor.EorEmployeeEmergencyContactDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto;
 import com.capspay.dto.eor.EorEmployeeI9Dto;
+import com.capspay.dto.eor.EorEmployeeMappingDataDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
@@ -2648,8 +2649,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public List<EorEmployeeDataDto> getEorEmployeeMappingData(String ssn,Integer eorId) {
+	public List<EorEmployeeMappingDataDto> getEorEmployeeMappingData(String ssn,Integer eorId,Integer employeeTypeId) {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeMappingData");
-		return eorEmployeeDao.getEorEmployeeMappingData(ssn,eorId);
+		return eorEmployeeDao.getEorEmployeeMappingData(ssn,eorId,employeeTypeId);
 	}
 }

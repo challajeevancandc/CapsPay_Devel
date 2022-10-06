@@ -19,6 +19,7 @@ import com.capspay.dto.eor.EorEmployeeEmergencyContactDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto;
 import com.capspay.dto.eor.EorEmployeeI9Dto;
+import com.capspay.dto.eor.EorEmployeeMappingDataDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
@@ -88,7 +89,7 @@ public interface EorEmployeeService {
 	
 	EorEmployeeCorporationDto fetchEorEmployeeCorpDataByFEIN(String fein) throws Exception;
 	
-	List<EorEmployeeDataDto> getEorEmployeeMappingData(String ssn,Integer eorId)throws Exception;
+	List<EorEmployeeMappingDataDto> getEorEmployeeMappingData(String ssn,Integer eorId,Integer employeeTypeId)throws Exception;
 	
 	List<EorEmployeeI9DocumentCombo> getDocumentsList(String listType) throws Exception;
 	

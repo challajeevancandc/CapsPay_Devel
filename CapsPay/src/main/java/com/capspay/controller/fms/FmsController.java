@@ -34,6 +34,7 @@ import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
+import com.capspay.dto.eor.EorEmployeeMappingDataDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
@@ -554,10 +555,14 @@ public class FmsController extends ErrorHandlingController {
 			} else {
 				if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorId())==0){
 					throw new Exception(ApplicationConstants.Empty_EorId);
+				}else if(CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId())==0)
+				{
+					throw new Exception(ApplicationConstants.Empty_EmployeeTypeID);
 				}
-				List<EorEmployeeDataDto> eorEmpMappingDto = new ArrayList<EorEmployeeDataDto>();
-				eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn() ,eorEmployeeDataDto.getEorId());
-				for(EorEmployeeDataDto eorEmpMappingDto1 : eorEmpMappingDto) {
+				List<EorEmployeeMappingDataDto> eorEmpMappingDto = new ArrayList<EorEmployeeMappingDataDto>();
+				eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn() ,eorEmployeeDataDto.getEorId(),eorEmployeeDataDto.getEmployeeTypeId());
+				if(eorEmpMappingDto !=null && eorEmpMappingDto.size()!=0) {
+				for(EorEmployeeMappingDataDto eorEmpMappingDto1 : eorEmpMappingDto) {
 					if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeMasterId())==0 
 						&&(CommonUtil.nullCheck(eorEmpMappingDto1.getEorId()).equals( CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()))) 
 						&& (CommonUtil.nullCheck(eorEmpMappingDto1.getSsn()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSsn())))){
@@ -582,17 +587,22 @@ public class FmsController extends ErrorHandlingController {
 
 						//for fedid
 						if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId())==0) {
-							eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId((CommonUtil.nullCheck(eorEmpMappingDto1.getEorEmployeeCurrentW4FederalId())));
+							eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId((CommonUtil.nullCheck(eorEmpMappingDto1.getEorEmployeeW4FederalId())));
 						}
 						//for emegency contact
 						if(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto()!=null) {
 							if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getEorEmployeeEmergencyContactId())==0) {
-								eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().setEorEmployeeEmergencyContactId(eorEmpMappingDto1.getEorEmployeeEmergencyContactDto().getEorEmployeeEmergencyContactId());;
+								eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().setEorEmployeeEmergencyContactId(eorEmpMappingDto1.getEorEmployeeEmergencyContactId());
 							}
 						}
 					}
 				}
+			}else
+			{
+			throw new Exception(ApplicationConstants.EOR_EMPLOYEE_NOTFOUND);	
 			}
+			}
+			
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 			eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
 
