@@ -591,6 +591,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Errored.getStatus(), 
 						batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
 			}
+			timecardDao.reOpenCancelledBatch(batchId, input.getIpcpUser());
 			batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), input.getIpcpUser());
 			payrollIp.setIsErrored(1);
 			payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());

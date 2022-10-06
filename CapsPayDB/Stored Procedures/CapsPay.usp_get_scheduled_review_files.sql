@@ -27,7 +27,7 @@ BEGIN
               AND ISNULL(cl.Is_Studio_Plus_Folder_Created, 0) = 1
               AND ISNULL(pr.Is_Studio_Plus_Folder_Created, 0) = 1
               AND ISNULL(fi.Is_File_Upload_In_Progress, 0) = 0
-        ORDER BY 1 DESC OFFSET 0 ROWS FETCH NEXT 15 ROW ONLY;
+        ORDER BY 1 DESC OFFSET 0 ROWS FETCH NEXT 20 ROW ONLY;
 
         DROP TABLE IF EXISTS #tmpfilerecords;
         SELECT cl.Client_Id AS clientId,
