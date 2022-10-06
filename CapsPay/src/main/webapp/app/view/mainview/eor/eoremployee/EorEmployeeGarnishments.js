@@ -423,7 +423,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 		{
 			// Fieldset in Child Support
 			xtype : 'fieldset',
-			title : 'Child Support',
+			title : 'Support',
 			reference : 'rfChildSupport',
 			hidden : true,
 			margin : '0 0 0 50',
@@ -1193,7 +1193,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 		{
 			// Fieldset for Other, OTHER_IRS, OTHER_STATE
 			xtype : 'fieldset',
-			title : 'Others',
+			title : 'Other',
 			reference : 'rfOther',
 			hidden : true,
 			margin : '0 0 0 50',
