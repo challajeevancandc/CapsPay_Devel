@@ -1047,4 +1047,15 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 			throw e;
 		}	
 	}
+	
+	@Override
+	public List<TimeCardMessageDto> getWarningListForBatch(Long batchId) throws Exception {
+		logger.info("TimecardServiceImpl -> getWarningListForBatch");
+		try {
+			return timecardDao.getWarningListForBatch(batchId);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
 }

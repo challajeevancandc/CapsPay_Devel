@@ -600,6 +600,19 @@ public class TimecardController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+	
+	@RequestMapping(value = "/timecardController/getWarningListForBatch", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<TimeCardMessageDto> getWarningListForBatch(Long batchId) throws Exception {
+		logger.info("TimecardController -> getWarningListForBatch");
+		
+		try {
+			return timecardService.getWarningListForBatch(batchId);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
 
 	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId,
