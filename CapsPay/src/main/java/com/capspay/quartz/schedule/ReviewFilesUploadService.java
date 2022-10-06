@@ -107,36 +107,26 @@ public class ReviewFilesUploadService {
 			final ObjectMapper objectMapper = CommonUtil.mapper;
 			Long payrollInputId;
 			Map<Long, Integer> batchMap=new HashMap<Long, Integer>();	
-			List<BatchFileUploadDto> batchLst=null;//uploadBatchLst.stream().distinct().collect(Collectors.toList());
+			List<BatchFileUploadDto> batchLst=uploadBatchLst.stream().distinct().collect(Collectors.toList());
 		 	
 			
 			for (final BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
 				try {
 					if(!batchMap.keySet().contains(batchFileUploadDto.getBatchId())) {
 						automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
-						long batchId=batchFileUploadDto.getBatchId();
-						batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
-						logger.info(batchId+" - "+batchLst.size()+" size");
-						for(BatchFileUploadDto uploadDto : batchLst) {
-							batchDao.saveFileReviewLog(uploadDto.getFileInputId(),
-									FileStatusEnum.UploadedToStudioPlus.getStatus(), uploadDto.getBatchId(),
-									FileStatusEnum.Batch.getStatus(), updateUser);
-						}
+						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(),
+								FileStatusEnum.UploadedToStudioPlus.getStatus(), batchFileUploadDto.getBatchId(),
+								FileStatusEnum.Batch.getStatus(), updateUser);
+						
 						batchMap.put(batchFileUploadDto.getBatchId(), 1);
 					}
 				
 				}catch (final Exception e) {
 					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
 							+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-					long batchId=batchFileUploadDto.getBatchId();
-					batchLst=uploadBatchLst.stream().filter(p -> batchId==p.getBatchId()).collect(Collectors.toList());
-					logger.info(batchId+" - "+batchLst.size()+" size");
-					for(BatchFileUploadDto uploadDto : batchLst) {
-						batchDao.saveFileReviewLog(uploadDto.getFileInputId(),
-								FileStatusEnum.Errored.getStatus(), uploadDto.getBatchId(),
-								FileStatusEnum.Batch.getStatus(), updateUser);
-					}
-					timecardDao.reOpenCancelledBatch(batchFileUploadDto.getBatchId(), updateUser);
+					
+					batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Errored.getStatus(),
+							batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), updateUser);
 					batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.getStatus(),
 							updateUser);
 					
@@ -189,7 +179,7 @@ public class ReviewFilesUploadService {
 										FileStatusEnum.Errored.getStatus(), batchFileUploadDto.getBatchId(),
 										FileStatusEnum.Batch.getStatus(), updateUser);
 							}
-							timecardDao.reOpenCancelledBatch(batchId, updateUser);
+							
 						}
 						counter += 1;
 						
@@ -205,7 +195,6 @@ public class ReviewFilesUploadService {
 								FileStatusEnum.Errored.getStatus(), batchFileUploadDto.getBatchId(),
 								FileStatusEnum.Batch.getStatus(), updateUser);
 					}
-					timecardDao.reOpenCancelledBatch(batchId, updateUser);
 					batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), updateUser);
 					
 					subject = "File upload failed for batch - " + batchId;
