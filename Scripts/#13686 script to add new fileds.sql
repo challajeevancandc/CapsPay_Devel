@@ -40,8 +40,8 @@ INSERT INTO CapsPay.Pr_Garnishment_Type
     Updated_By
 )
 VALUES
-(   'VEHICLE',    -- Garnishment_Type - varchar(30)
-    'VEHICLE',    -- Garnishment_Type_Description - varchar(255)
+(   'VECHICLE',    -- Garnishment_Type - varchar(30)
+    'VECHICLE',    -- Garnishment_Type_Description - varchar(255)
     NULL,         -- Value_Number - decimal(12, 6)
     '2510-00-00', -- Gl_Acct - varchar(30)
     0,            -- Is_Deleted - bit
