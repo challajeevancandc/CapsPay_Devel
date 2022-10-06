@@ -1,4 +1,3 @@
-
 CREATE PROCEDURE [CapsPay].[rp_worker_comp]
     @P_Office_Id VARCHAR(50),
     @P_Client_Id VARCHAR(MAX),
@@ -22,9 +21,6 @@ CREATE PROCEDURE [CapsPay].[rp_worker_comp]
     @P_Eor BIGINT,
     @P_User_Id BIGINT
 AS
-SET NOCOUNT ON;
-SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -594,6 +590,7 @@ BEGIN
           );
 
 		  DROP TABLE IF EXISTS #tmpbilling_details
+		  DROP TABLE IF EXISTS #tmpbilling_details
 		    SELECT 
           CASE
               WHEN wc.Tk_Work_State != '' THEN
@@ -609,23 +606,24 @@ BEGIN
           END AS wcstate,
           tch.idtimecard_header,
           COALESCE(wc.Client_Prod_Job_Num_Id, 0) AS projectnum,
-          CASE
+          SUM(CASE
               WHEN wcst.Is_Based_On_Hours = 1 THEN
                   0
               ELSE
                   wc.Amount_Billed_On
-          END AS sub_amount,
-          CASE
+          END) AS sub_amount,
+          SUM(CASE
               WHEN wcst.Is_Based_On_Hours = 1 THEN
                   wc.Amount_Billed_On
               ELSE
                   0
-          END AS sub_hours,
-          ISNULL(wc.Amount, 0) AS fee_wcomp,
+          END) AS sub_hours,
+          SUM(ISNULL(wc.Amount, 0)) AS fee_wcomp,
           wcst.Rate AS wc_Rate,
           wcc.Description AS Category,
           wcst.Limit AS wcceiling
    INTO #tmpbilling_details
+   
    FROM #tmptimecardheader tch
        JOIN CapsPay.Tc_Timecard_Billing_Workers_Comp wc
            ON tch.idtimecard_header = wc.Timecard_Header_Id
@@ -641,13 +639,9 @@ BEGIN
             wc.State,
             wc.Tk_Work_State,
             wc.Client_Prod_Job_Num_Id,
-            wc.Amount_Billed_On,
             wcst.Rate,
             wcc.Description,
-            wcst.Limit,
-            wcst.Is_Based_On_Hours,
-            wc.Amount;
-
+            wcst.Limit;
 			
 			  SELECT a.idtimecard_header,
 			  SUM(CONVERT(DECIMAL(18,2),a.G_Gross)) AS G_Gross,
