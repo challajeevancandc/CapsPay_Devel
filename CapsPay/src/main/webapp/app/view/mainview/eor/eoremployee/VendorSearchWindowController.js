@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindowController',
 				refVendorName = 'bankruptcyVendorName';
 				refVendorId = 'bankruptcyVendorId';
 				refVendorNumber = 'bankruptcyVendorNumber';
-			} else if (garnishType == 'STATE' || garnishType == 'SHERIFF' || garnishType == 'VEHICLE'  || garnishType == 'DEBT') {
+			} else if (garnishType == 'STATE' || garnishType == 'SHERRIFF' || garnishType == 'VEHICLE'  || garnishType == 'DEBT') {
 				refVendorName = 'stateVendorName';
 				refVendorId = 'stateVendorId';
 				refVendorNumber = 'stateVendorNumber';
