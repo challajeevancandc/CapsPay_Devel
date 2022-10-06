@@ -1,6 +1,7 @@
 package com.capspay.dto.timecard;
 
 import java.util.List;
+import java.util.Objects;
 
 public class BatchFileUploadDto {
 	
@@ -15,6 +16,7 @@ public class BatchFileUploadDto {
 	private Integer fileInputId;
 	private List<String> fileList;
 	
+	public BatchFileUploadDto() {}
 	
 	public Long getBatchId() {
 		return batchId;
@@ -76,5 +78,24 @@ public class BatchFileUploadDto {
 	public void setFileInputId(Integer fileInputId) {
 		this.fileInputId = fileInputId;
 	}
+	
+	@Override
+	public int hashCode() {
+		return Objects.hash(batchId);
+	}
+	
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		BatchFileUploadDto other = (BatchFileUploadDto) obj;
+		return Objects.equals(batchId, other.batchId);
+	}
+	
+	
 	
 }
