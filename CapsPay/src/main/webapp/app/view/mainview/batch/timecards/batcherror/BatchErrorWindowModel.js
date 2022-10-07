@@ -23,6 +23,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindowMod
 					rootProperty : ''
 				}
 			}
+		},
+		
+		batchWarningList : {
+			model : 'CapsPay.model.timecard.FringeError',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'timecardController/getErrorsListForBatch',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 
 	/* declaration end */

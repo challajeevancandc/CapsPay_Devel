@@ -17,6 +17,7 @@ import com.capspay.dto.eor.EorEmployeeEmergencyContactDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto;
 import com.capspay.dto.eor.EorEmployeeI9Dto;
+import com.capspay.dto.eor.EorEmployeeMappingDataDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
@@ -231,6 +232,6 @@ public interface EorEmployeeDao {
 
 	Integer isSSNValid(String vlaidateSSN);
 
-	List<EorEmployeeDataDto> getEorEmployeeMappingData(String ssn, Integer eorId);
+	List<EorEmployeeMappingDataDto> getEorEmployeeMappingData(String ssn, Integer eorId,Integer employeeTypeId);
 	
 }

@@ -1077,17 +1077,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				onBoardToStudioPlus.enable();	
 			}
 			var onBoardToIPCP = me.lookupReference('isOnboardedToIPCP');
-			var assessmentType = me.lookupReference('isAssessmentType');
-			if(selectedRecord.data.ipcpAssessmentType ==1 && (selectedRecord.data.isWhiteListedInIPCP == 1 || selectedRecord.data.isWhiteListedInIPCP == 2)){
+			if(selectedRecord.data.isWhiteListedInIPCP ==1){
 				onBoardToIPCP.disable();
-				assessmentType.disable();
 			}else{
 				onBoardToIPCP.enable();
-				assessmentType.enable();
 			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			//
 			me.enableButtonsOnRecordSelection(this.currentForm);	
 		}
 	},

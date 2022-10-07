@@ -318,7 +318,9 @@
 				mMeal2TimeOut DECIMAL(4, 2),
 				mMeal2TimeIn DECIMAL(4, 2),
 				taxId VARCHAR(50) ,
-				loanOutCorporation VARCHAR(200)
+				loanOutCorporation VARCHAR(200),
+				isMaskSSN BIT NOT NULL DEFAULT((0)),
+				client_employee_Id INT NULL
 			);
 			INSERT INTO #timecard_details
 			(
@@ -491,7 +493,8 @@
 				PayRateOther,
 				Dayrate,
 				taxId,
-				loanOutCorporation
+				loanOutCorporation,
+				isMaskSSN
 			)
 			SELECT DISTINCT
 				   3 AS timecardTypeId,
@@ -501,8 +504,8 @@
 				   REPLACE(REPLACE(ssn, '-', ''), ' ', '') AS ssn,
 				   NULL AS eorEmployeeId,
 				   NULL AS employeeId,
-				   NULL AS firstName,
-				   NULL AS lastName,
+				   employeeName AS firstName,
+				   employeeName AS lastName,
 				   @P_Batch_Id AS batchId,
 				   NULL AS batchStatus,
 				   NULL AS batchType,
@@ -691,7 +694,11 @@
 				   PayRateOther,
 				   timecardDetailsRate AS Dayrate,
 				   taxId,
-				   loanOutCorporation
+				   loanOutCorporation,
+				   CASE WHEN 			   
+				   TRY_PARSE(LEFT(ssn,3) AS int) IS NULL THEN
+                   1 ELSE
+                   0 END  AS isMaskSSN
 			FROM
 				OPENJSON(@json, '$.Timecards')
 				WITH
@@ -816,6 +823,40 @@
 			ORDER BY startOfWeek;
 
 
+			UPDATE tc 
+			SET tc.ssn=cl_emp.Ssn,
+			tc.isMaskSSN=0
+			FROM #timecard_details tc
+			JOIN CapsPay.Em_Employee cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)
+			AND cl_emp.Client_Id=tc.clientId
+			WHERE tc.isMaskSSN=1
+			AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name,cl_emp.First_Name),',',''),' ',''),'''','')
+			
+			UPDATE tc 
+			SET tc.ssn=cl_emp.Ssn,
+			tc.isMaskSSN=0
+			FROM #timecard_details tc
+			JOIN CapsPay.Em_Employee cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)
+			AND cl_emp.Client_Id=tc.clientId
+			WHERE tc.isMaskSSN=1
+			AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name,cl_emp.Last_Name),',',''),' ',''),'''','')
+			
+			UPDATE tc 
+			SET tc.ssn=cl_emp.Ssn,
+			tc.isMaskSSN=0
+			FROM #timecard_details tc
+			JOIN CapsPay.Eo_Eor_Employee_Master cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)
+			WHERE tc.isMaskSSN=1
+			AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name,cl_emp.First_Name),',',''),' ',''),'''','')
+			
+			UPDATE tc 
+			SET tc.ssn=cl_emp.Ssn,
+			tc.isMaskSSN=0
+			FROM #timecard_details tc
+			JOIN CapsPay.Eo_Eor_Employee_Master cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)
+			WHERE tc.isMaskSSN=1
+			AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name,cl_emp.Last_Name),',',''),' ',''),'''','')
+			
 
 			UPDATE tc
 			SET tc.mTimeIn = CONVERT(INT, tc.timeIn) + (CONVERT(DECIMAL(4, 2), tc.timeIn - CONVERT(INT, tc.timeIn)) / 0.6)
@@ -1498,6 +1539,223 @@
 				JOIN CapsPay.Pa_Batch pb
 					ON tc.batchId = pb.Batch_Id
 			WHERE tc.startOfWeek IS NULL;
+
+			INSERT INTO CapsPay.Em_Employee
+			(
+			    Client_Id,
+			    Last_Name,
+			    First_Name,
+			    Ssn,
+			    Wcomp_Type_Code,
+			    Am_Employee_Num,
+			    Email,
+			    Suta_State,
+			    Is_Corp_Ind,
+			    Is_Deleted,
+			    Update_Count,
+			    Updated_On,
+			    Updated_By,
+			    Eor_Employee_Id,
+			    Source,
+			    Is_Draft
+			)
+			SELECT 
+			@clientId AS Client_Id,
+			    tc.lastName AS Last_Name,
+			    tc.firstName AS First_Name,
+			    tc.ssn AS Ssn,
+			    'Crew'AS Wcomp_Type_Code,
+			    tc.ssn AS Am_Employee_Num,
+			    NULL AS Email,
+			    NULL AS Suta_State,
+			    IIF(tc.loanOutCorporation IS NOT NULL,2,1) as Is_Corp_Ind,
+			    0 AS Is_Deleted,
+			    0 AS Update_Count,
+			    GETDATE() AS Updated_On,
+			    @P_User_Id AS Updated_By,
+			    NULL  AS Eor_Employee_Id,
+			    'Automation_Ingestion' AS Source,
+			    1 AS Is_Draft
+			FROM #timecard_details tc
+
+			UPDATE tc
+			SET tc.client_employee_Id=cl_emp.Employee_Id
+			FROM #timecard_details tc
+			JOIN CapsPay.Em_Employee cl_emp
+			ON cl_emp.Ssn = tc.ssn 
+			AND cl_emp.Is_Draft=1
+
+			INSERT INTO CapsPay.Em_Project_Employee
+			(
+			    Project_Id,
+			    Employee_Id,
+			    Contract_Id,
+			    Union_Contract_Id,
+			    Schedule_Id,
+			    Hire_Location_Id,
+			    Wcomp_Type_Code,
+			    Is_On_Producer_Week,
+			    Is_Overtime_Exempt,
+			    Is_Restrict_To_8_Per_Day,
+			    Is_Allow_Pay_Below_Scale,
+			    Accrual_Paid_Unworked_Hol,
+			    Card_Number,
+			    Is_Active,
+			    Is_Pay_Expense_Sep_Check,
+			    Is_Deleted,
+			    Update_Count,
+			    Updated_On,
+			    Updated_By,
+			    Department_Id,
+			    Source,
+			    Notes,
+			    Agent_Id,
+			    Is_Pay_To_Agent,
+			    Agent_Num,
+			    Is_Draft
+			)
+			SELECT 
+			@projectId AS Project_Id,
+			    tc.client_employee_Id  AS Employee_Id,
+			    tc.contractId as Contract_Id,
+			    null as Union_Contract_Id,
+			    null as Schedule_Id,
+			    tc.hireLocationId as Hire_Location_Id,
+			    'Crew' as Wcomp_Type_Code,
+			    0 as Is_On_Producer_Week,
+			    0 as Is_Overtime_Exempt,
+			    0 as Is_Restrict_To_8_Per_Day,
+			    0 as Is_Allow_Pay_Below_Scale,
+			    Null as Accrual_Paid_Unworked_Hol,
+			    null as Card_Number,
+			    1 as Is_Active,
+			    0 as Is_Pay_Expense_Sep_Check,
+			    0 as Is_Deleted,
+			    0 as Update_Count,
+			    GETDATE() as Updated_On,
+			    @P_User_Id as Updated_By,
+			    Null as Department_Id,
+			    'Automation_Ingestion' as Source,
+			    Null as Notes,
+			    Null as Agent_Id,
+			    0 as Is_Pay_To_Agent,
+			    Null as Agent_Num,
+			    1 AS Is_Draft
+			FROM 
+			#timecard_details tc 
+
+			UPDATE tc
+			SET tc.projectEmployeeId=proj_emp.Project_Employee_Id
+			FROM #timecard_details tc 
+			JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Employee_Id=tc.client_employee_Id
+			AND proj_emp.Project_Id=tc.projectId AND proj_emp.Is_Deleted=0
+			WHERE proj_emp.Is_Draft=1
+			AND tc.projectEmployeeId IS NULL
+
+			INSERT INTO CapsPay.Em_Occupation
+			(
+			    Project_Employee_Id,
+			    Schedule_Occupation_Id,
+			    Effective_Date,
+			    Pay_Rate,
+			    Distant_Pay_Rate,
+			    Rate_Units,
+			    Hourly_Pay_Rate,
+			    Distant_Hourly_Pay_Rate,
+			    Is_Pay_Premium_Ot,
+			    Ot_Premium_Based_On,
+			    Distant_Ot_Premium_Based_On,
+			    Hourly_Ot_Rate,
+			    Distant_Hourly_Ot_Rate,
+			    Min_Call_Hrs,
+			    Guarantee_Hours,
+			    Distant_Guarantee_Hours,
+			    Guarantee_Days,
+			    Distant_Guarantee_Days,
+			    Prod_Fee,
+			    Distant_Prod_Fee,
+			    Prod_Fee_Cap,
+			    Distant_Prod_Fee_Cap,
+			    Prod_Fee_Units,
+			    Tk1_Default,
+			    Tk2_Default,
+			    Tk3_Default,
+			    Tk4_Default,
+			    Tk5_Default,
+			    Tk6_Default,
+			    Tk7_Default,
+			    Tk8_Default,
+			    Tk9_Default,
+			    Tk10_Default,
+			    Distant_Tk1_Default,
+			    Distant_Tk2_Default,
+			    Distant_Tk3_Default,
+			    Distant_Tk4_Default,
+			    Distant_Tk5_Default,
+			    Distant_Tk6_Default,
+			    Distant_Tk7_Default,
+			    Distant_Tk8_Default,
+			    Distant_Tk9_Default,
+			    Distant_Tk10_Default,
+			    Is_Deleted,
+			    Update_Count,
+			    Updated_On,
+			    Updated_By
+			)
+			SELECT 
+			 tc.projectEmployeeId AS Project_Employee_Id,
+			    tc.contractUnionScheduleOccupationId AS Schedule_Occupation_Id,
+			    GETDATE() AS Effective_Date,
+			    tc.negotiationRate AS Pay_Rate,
+			    0 AS Distant_Pay_Rate,
+			    tc.rateUnit AS Rate_Units,
+			    tc.hourlyPayRate AS Hourly_Pay_Rate,
+			    0 AS Distant_Hourly_Pay_Rate,
+			    NULL AS Is_Pay_Premium_Ot,
+			    0 AS Ot_Premium_Based_On,
+			    0 AS Distant_Ot_Premium_Based_On,
+			    tc.hourlyOTRate AS Hourly_Ot_Rate,
+			    0 as Distant_Hourly_Ot_Rate,
+			    0 as Min_Call_Hrs,
+			    0 as Guarantee_Hours,
+			    0 as Distant_Guarantee_Hours,
+			    0 as Guarantee_Days,
+			    0 as Distant_Guarantee_Days,
+			    0 as Prod_Fee,
+			    0 as Distant_Prod_Fee,
+			    0 as Prod_Fee_Cap,
+			    0 as Distant_Prod_Fee_Cap,
+			    0 as Prod_Fee_Units,
+			    null as Tk1_Default,
+			    null as Tk2_Default,
+			    null as Tk3_Default,
+			    null as Tk4_Default,
+			    null as Tk5_Default,
+			    null as Tk6_Default,
+			    null as Tk7_Default,
+			    null as Tk8_Default,
+			    null as Tk9_Default,
+			    null as Tk10_Default,
+			    null as Distant_Tk1_Default,
+			    null as Distant_Tk2_Default,
+			    null as Distant_Tk3_Default,
+			    null as Distant_Tk4_Default,
+			    null as Distant_Tk5_Default,
+			    null as Distant_Tk6_Default,
+			    null as Distant_Tk7_Default,
+			    null as Distant_Tk8_Default,
+			    null as Distant_Tk9_Default,
+			    null as Distant_Tk10_Default,
+			    0 AS Is_Deleted,
+			    0 AS Update_Count,
+			    GETDATE()  AS Updated_On,
+			    @P_User_Id AS Updated_By
+			FROM #timecard_details tc 
+			JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Employee_Id=tc.client_employee_Id
+			AND proj_emp.Project_Id=tc.projectId AND proj_emp.Is_Deleted=0
+			WHERE proj_emp.Is_Draft=1
+			AND tc.projectEmployeeId IS NOT NULL 
+			AND tc.contractUnionScheduleOccupationId IS NOT NULL
 
 			BEGIN TRY
 				BEGIN TRANSACTION timecard;

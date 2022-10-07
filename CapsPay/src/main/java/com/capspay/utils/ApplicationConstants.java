@@ -159,6 +159,8 @@ public class ApplicationConstants {
 	public static final String EmptySource = "Source can not be empty or null";
 	public static final String Empty_EorId = "EorId can not be empty or null";
 	public static final String Invalid_Bank_Account_Number = "BankAccount Number is Invalid";
+	public static final String EOR_EMPLOYEE_NOTFOUND=" EOR Employee with the combination ssn,eorId and employeeTypeId doesn't exist";
+	public static final String Empty_EmployeeTypeID="EmployeeTypeId can not be empty or null";
 	
 	
 	

@@ -1,12 +1,12 @@
 CREATE TABLE [CapsPay].[Cl_Project_Batch_Fee]
 (
-[Project_Batch_Fee_Id] [smallint] NOT NULL IDENTITY(160, 1) NOT FOR REPLICATION,
-[Project_Id] [int] NULL,
-[Fee_Type_Id] [int] NULL,
-[Contract_Id] [int] NULL,
-[Union_Local_Id] [int] NULL,
-[Is_Flat_Fee_For_Batch] [bit] NULL CONSTRAINT [DF_Cl_Project_Batch_Fee_Is_Flat_Fee_For_Batch] DEFAULT ((0)),
-[Is_Default] [bit] NULL CONSTRAINT [DF_Cl_Project_Batch_Fee_Is_Default] DEFAULT ((0)),
+[Project_Batch_Fee_Id] [SMALLINT] NOT NULL IDENTITY(160, 1) NOT FOR REPLICATION,
+[Project_Id] [INT] NULL,
+[Fee_Type_Id] [INT] NULL,
+[Contract_Id] [INT] NULL,
+[Union_Local_Id] [INT] NULL,
+[Is_Flat_Fee_For_Batch] [BIT] NULL CONSTRAINT [DF_Cl_Project_Batch_Fee_Is_Flat_Fee_For_Batch] DEFAULT ((0)),
+[Is_Default] [BIT] NULL CONSTRAINT [DF_Cl_Project_Batch_Fee_Is_Default] DEFAULT ((0)),
 [Rate] [decimal] (16, 6) NULL,
 [Amount] [decimal] (18, 2) NULL,
 [Min_Invoice_Amt] [decimal] (16, 2) NULL,
@@ -31,7 +31,9 @@ CREATE TABLE [CapsPay].[Cl_Project_Batch_Fee]
 [Update_Count] [int] NULL CONSTRAINT [DF_Cl_Project_Batch_Fee_Update_Count] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL CONSTRAINT [DF_Cl_Project_Batch_Fee_Updated_By] DEFAULT ((0))
+[Updated_By] [int] NULL CONSTRAINT [DF_Cl_Project_Batch_Fee_Updated_By] DEFAULT ((0)),
+[Tech_Fee_Rate] [decimal] (16, 4) NULL,
+[Is_Tech_Fee] [bit] NOT NULL CONSTRAINT [DF_Cl_Project_Batch_Fee_Is_Tech_Fee] DEFAULT ((0))
 )
 GO
 ALTER TABLE [CapsPay].[Cl_Project_Batch_Fee] ADD CONSTRAINT [PK_Cl_Project_Batch_Fee] PRIMARY KEY CLUSTERED  ([Project_Batch_Fee_Id])

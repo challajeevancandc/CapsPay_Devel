@@ -29,7 +29,9 @@ CREATE TABLE [CapsPay].[Pa_Batch_Fee]
 [Update_Count] [int] NULL CONSTRAINT [DF_Pa_Batch_Fee_Update_Count] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL CONSTRAINT [DF_Pa_Batch_Fee_Updated_By] DEFAULT ((0))
+[Updated_By] [int] NULL CONSTRAINT [DF_Pa_Batch_Fee_Updated_By] DEFAULT ((0)),
+[Tech_Fee_Rate] [decimal] (16, 4) NULL,
+[Is_Tech_Fee] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Fee_Is_Tech_Fee] DEFAULT ((0))
 )
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Fee] ADD CONSTRAINT [PK_Pa_Batch_Fee] PRIMARY KEY CLUSTERED  ([Batch_Fee_Id])

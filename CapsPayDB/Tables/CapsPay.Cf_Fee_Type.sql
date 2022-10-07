@@ -52,7 +52,7 @@ CREATE TABLE [CapsPay].[Cf_Fee_Type]
 [Rebate_Debit_Glacct_Id] [int] NULL,
 [Rebate_Credit_Glacct_Id] [int] NULL,
 [Tech_Fee_Rate] [decimal] (16, 4) NULL,
-[Is_Tech_Fee] [bit]  NULL CONSTRAINT [DF_Cf_Fee_Type_Is_Tech_Fee] DEFAULT ((0))
+[Is_Tech_Fee] [bit] NOT NULL CONSTRAINT [DF_Cf_Fee_Type_Is_Tech_Fee] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cf_Fee_Type] ADD CONSTRAINT [PK_Cf_Fee_Type] PRIMARY KEY CLUSTERED  ([Fee_Type_Id]) ON [PRIMARY]
