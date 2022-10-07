@@ -114,10 +114,12 @@ public class ReviewFilesUploadService {
 				try {
 					if(!batchMap.keySet().contains(batchFileUploadDto.getBatchId())) {
 						automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
-						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(),
-								FileStatusEnum.UploadedToStudioPlus.getStatus(), batchFileUploadDto.getBatchId(),
-								FileStatusEnum.Batch.getStatus(), updateUser);
-						
+						batchLst=uploadBatchLst.stream().filter(e -> batchFileUploadDto.getBatchId()==e.getBatchId()).collect(Collectors.toList());
+						for(BatchFileUploadDto uploadDto : batchLst) {
+							batchDao.saveFileReviewLog(uploadDto.getFileInputId(),
+									FileStatusEnum.UploadedToStudioPlus.getStatus(), uploadDto.getBatchId(),
+									FileStatusEnum.Batch.getStatus(), updateUser);
+						}
 						batchMap.put(batchFileUploadDto.getBatchId(), 1);
 					}
 				
