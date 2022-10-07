@@ -88,10 +88,12 @@ Ext.define('CapsPay.model.eor.EorEmployeeGarnishment', {
 	}, {
 		name : 'payAnnualPeriodExemptAmount',
 		type : 'float'
-	}, {
+	}, 
+	/*{
 		name : 'payCycle',
 		type : 'string'
-	}, {
+	},*/
+	 {
 		name : 'addlStandardDeduction',
 		type : 'int'
 	}, {
