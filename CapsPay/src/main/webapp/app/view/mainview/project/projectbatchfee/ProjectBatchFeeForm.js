@@ -61,7 +61,10 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeForm', 
 					valueField : 'feeTypeId',
 					displayField : 'description',
 					queryMode : 'local',
-					name : 'feeTypeId'
+					name : 'feeTypeId',
+					listeners : {
+						change : 'onProjectBtachFeeTypeComboSelect'
+					},
 				}, {
 					xtype : 'numberfield',
 					fieldLabel : 'Rate',
@@ -99,6 +102,43 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeForm', 
 				uncheckedValue : 0,
 				reference : 'defaultCheckBoxField',
 				name : 'isDefault'
+				
+			},{
+				xtype : 'checkbox',
+				fieldLabel : 'Tech Fee',
+				width : '90%',
+				labelWidth : 120,
+				checked : false,
+				inputValue : 1,
+				uncheckedValue : 0,
+				name : 'isTechFee',
+				reference : 'isTechFee',
+				listeners : {
+						click : 'isTechFeeChecked'
+					}
+			},
+			{
+					xtype : 'customnumberfield',
+					fieldLabel : 'Tech Fee Rate',
+					width : '50%',
+					labelWidth : 90,
+					inputValue : 1,
+					uncheckedValue : 0,
+					decimalPrecision : 6,
+					maxValue : 99999999,
+					value : '',
+					hideTrigger : true,
+					keyNavEnabled : false,
+					mouseWheelEnabled : false,
+					allowNegative : false,
+					allowDecimals : true,
+					allowBlank : false,
+					reference : 'techFeeRate',
+					name : 'techFeeRate',
+					bind : {
+					disabled : '{!isTechFee.checked}'
+					}
+				 
 			}, {
 				xtype : 'fieldcontainer',
 				reference : 'trackingKeysFieldSet1',

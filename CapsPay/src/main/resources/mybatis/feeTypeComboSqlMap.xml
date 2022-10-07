@@ -6,6 +6,8 @@
     <select id="getFeeTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.setup.FeeTypeComboDto">
     	SELECT  t1.fee_type_id AS feeTypeId,
     			t1.fee_type AS feeType,
+    			ISNULL(t1.Is_Tech_Fee, 0) as isTechFee,
+          		t1.Tech_Fee_Rate AS techFeeRate,
 		        CONCAT(t1.fee_type, ' - ', t1.description) AS description
 		FROM    capspay.cf_fee_type t1 WITH (NOLOCK) 
 		WHERE   t1.is_deleted = 0
@@ -24,7 +26,9 @@
     <select id="getFeeTypeComboListOnlyBatch" parameterType="java.lang.String" resultType="com.capspay.dto.setup.FeeTypeComboDto">
     	SELECT
            t1.fee_type_id AS feeTypeId,
-           CONCAT(t1.fee_type,' - ',t1.description) AS description
+           CONCAT(t1.fee_type,' - ',t1.description) AS description,
+           ISNULL(t1.Is_Tech_Fee, 0) as isTechFee,
+           t1.Tech_Fee_Rate AS techFeeRate
       FROM 
           capspay.cf_fee_type t1 WITH (NOLOCK) 
       WHERE

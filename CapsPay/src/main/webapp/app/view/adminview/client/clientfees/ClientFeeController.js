@@ -58,5 +58,14 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 		var clientFeeListStore = me.getStore('clientFeeList');
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(clientFeeListStore, clientCmb);
+	},
+	onFeeTypeComboSelect : function(cmb, record, eOpts) {
+		var me =this;
+		// Getting the current form object
+		me.currentForm = me.lookupReference(me.getView().formReference);
+		var list = cmb.valueCollection.items;
+		me.currentForm=me.lookupReference('techFeeFlag').setValue(list[0].data.isTechFee);
+		me.currentForm=me.lookupReference('txtTechFeeRate').setValue(list[0].data.techFeeRate);		
 	}
+	
 });

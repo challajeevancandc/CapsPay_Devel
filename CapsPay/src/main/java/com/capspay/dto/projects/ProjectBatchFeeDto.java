@@ -44,6 +44,8 @@ public class ProjectBatchFeeDto implements Serializable {
 	private String unionId;
 	private String feeType;
 	private String contractName;
+	private Integer isTechFee;
+	private BigDecimal techFeeRate;
 
 	public Integer getProjectBatchFeeId() {
 		return projectBatchFeeId;
@@ -332,6 +334,22 @@ public class ProjectBatchFeeDto implements Serializable {
 
 	public void setContractName(String contractName) {
 		this.contractName = contractName;
+	}
+
+	public Integer getIsTechFee() {
+		return isTechFee;
+	}
+
+	public void setIsTechFee(Integer isTechFee) {
+		this.isTechFee = isTechFee;
+	}
+
+	public BigDecimal getTechFeeRate() {
+		return techFeeRate;
+	}
+
+	public void setTechFeeRate(BigDecimal techFeeRate) {
+		this.techFeeRate = techFeeRate;
 	}
 
 }

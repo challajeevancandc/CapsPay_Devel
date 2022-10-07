@@ -100,7 +100,13 @@ Ext.define('CapsPay.model.batch.BatchFee', {
 	}, {
 		name : 'updateCount',
 		type : 'int'
-	}, {
+	},  {
+		name : 'isTechFee',
+		type : 'int'
+	},{
+		name : 'techFeeRate',
+		type : 'float'
+	},{
 		name : 'updateDatetime',
 		type : 'date',
 		convert : function(v, record) {

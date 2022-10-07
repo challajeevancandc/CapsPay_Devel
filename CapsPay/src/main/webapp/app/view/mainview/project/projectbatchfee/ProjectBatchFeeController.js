@@ -210,6 +210,16 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 			}
 
 		}
+		
 
+	},
+	onProjectBtachFeeTypeComboSelect : function(cmb, record, eOpts) {
+		var me =this;
+		// Getting the current form object
+		me.currentForm = me.lookupReference(me.getView().formReference);
+		var list = cmb.valueCollection.items;
+		me.currentForm=me.lookupReference('isTechFee').setValue(list[0].data.isTechFee);
+		me.currentForm=me.lookupReference('techFeeRate').setValue(list[0].data.techFeeRate);		
 	}
+	
 });

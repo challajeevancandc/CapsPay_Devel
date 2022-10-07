@@ -114,6 +114,12 @@ public class ProjectBatchFee implements Serializable {
 	
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Is_Tech_Fee")
+	private Integer isTechFee;
+	
+	@Column(name = "Tech_Fee_Rate")
+	private BigDecimal techFeeRate;
 
 	
 	public Integer getProjectBatchFeeId() {
@@ -373,6 +379,22 @@ public class ProjectBatchFee implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getIsTechFee() {
+		return isTechFee;
+	}
+
+	public void setIsTechFee(Integer isTechFee) {
+		this.isTechFee = isTechFee;
+	}
+
+	public BigDecimal getTechFeeRate() {
+		return techFeeRate;
+	}
+
+	public void setTechFeeRate(BigDecimal techFeeRate) {
+		this.techFeeRate = techFeeRate;
 	}
 	
 }
