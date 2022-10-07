@@ -147,7 +147,7 @@ public class ProjectDto implements Serializable {
 	private Integer offsetRecordCount;
 	private String payFrequency;
 	private Integer extrasProjectTypeId;
-
+	private Integer projectOrgId;
 	private int isLatestContractType = 0;
 	private String prevContractType;
 	private Integer prevContractTypeId;
@@ -155,9 +155,8 @@ public class ProjectDto implements Serializable {
 	private Integer isTaxIncentiveProject;
 	private Integer isExcludeFromWCompValidation;
 	private Integer isOnboardedToStudioPlus;
-
-	private Integer projectOrgId;
-
+	private Integer isWhiteListedInIPCP;
+	private Integer ipcpAssessmentType;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -1167,6 +1166,14 @@ public class ProjectDto implements Serializable {
 		this.payFrequency = payFrequency;
 	}
 
+	public Integer getProjectOrgId() {
+		return projectOrgId;
+	}
+
+	public void setProjectOrgId(Integer projectOrgId) {
+		this.projectOrgId = projectOrgId;
+	}
+
 	public int getIsLatestContractType() {
 		return isLatestContractType;
 	}
@@ -1198,13 +1205,6 @@ public class ProjectDto implements Serializable {
 	public void setIsAdmin(Boolean isAdmin) {
 		this.isAdmin = isAdmin;
 	}
-	public Integer getProjectOrgId() {
-		return projectOrgId;
-	}
-
-	public void setProjectOrgId(Integer projectOrgId) {
-		this.projectOrgId = projectOrgId;
-	}
 
 	public Integer getIsTaxIncentiveProject() {
 		return isTaxIncentiveProject;
@@ -1228,6 +1228,22 @@ public class ProjectDto implements Serializable {
 
 	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
 		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
+	}
+
+	public Integer getIsWhiteListedInIPCP() {
+		return isWhiteListedInIPCP;
+	}
+
+	public void setIsWhiteListedInIPCP(Integer isWhiteListedInIPCP) {
+		this.isWhiteListedInIPCP = isWhiteListedInIPCP;
+	}
+
+	public Integer getIpcpAssessmentType() {
+		return ipcpAssessmentType;
+	}
+
+	public void setIpcpAssessmentType(Integer ipcpAssessmentType) {
+		this.ipcpAssessmentType = ipcpAssessmentType;
 	}
 	
 }
