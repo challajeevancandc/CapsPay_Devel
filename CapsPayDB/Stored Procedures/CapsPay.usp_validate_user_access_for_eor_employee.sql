@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON;
 GO
 CREATE PROCEDURE CapsPay.usp_validate_user_access_for_eor_employee
-    @P_Eor_Employee_Data VARCHAR(MAX),
+     @P_Eor_Employee_Data VARCHAR(MAX),
     @P_Tab               VARCHAR(10)
 AS
     BEGIN
@@ -31,6 +31,8 @@ AS
                                 (
                                     updateUser INT '$.updateUser'
                                 );
+
+								
         DROP TABLE IF EXISTS #userrolsecurables;
         SELECT  DISTINCT
                 sec.Security_Securable_Id,
@@ -109,7 +111,8 @@ AS
                         isLOIReceived              BIT,
                         isLOIReceivedDate          DATE,
                         isLOIExpiryDate            DATE,
-                        isPaperlessW2OptIn         BIT
+                        isPaperlessW2OptIn         BIT,
+						updateuser					INT
                     );
                 INSERT INTO #newdata
                     (
@@ -127,7 +130,8 @@ AS
                         isLOIReceived,
                         isLOIReceivedDate,
                         isLOIExpiryDate,
-                        isPaperlessW2OptIn
+                        isPaperlessW2OptIn,
+						updateuser
                     )
                             SELECT
                                 *
@@ -149,7 +153,8 @@ AS
                                             isLOIReceived BIT '$.isLOIReceived',
                                             isLOIReceivedDate DATE '$.isLOIReceivedDate',
                                             isLOIExpiryDate DATE '$.isLOIExpiryDate',
-                                            isPaperlessW2OptIn BIT '$.isPaperlessW2OptIn'
+                                            isPaperlessW2OptIn BIT '$.isPaperlessW2OptIn',
+											updateuser INT '$.updateUser'
                                         );
                 SET @Eor_Employee_Id =
                     (
@@ -175,7 +180,8 @@ AS
                             Emp.LOI_Expiry_Date                                                                      AS isLOIExpiryDate,
                             Emp.LOI_Updated_On                                                                       AS loiUpdateDatetime,
                             ISNULL(Emp.Is_LOI_Received, 0)                                                           AS isLOIReceived,
-                            Emp_m.Is_Paperless_W2_Opt_In                                                             AS isPaperlessW2OptIn
+                            Emp_m.Is_Paperless_W2_Opt_In                                                             AS isPaperlessW2OptIn,
+							emp.LOI_Received_Date AS isLOIReceivedDate
                     INTO
                             #olddata
                     FROM
@@ -437,7 +443,7 @@ AS
                                     #userrolsecurables usrsec
                                         ON usrsec.Security_User_Id = n.updateUser
                             WHERE
-                                    o.Is_Paperless_W2_Opt_In != n.isPaperlessW2OptIn
+                                    o.isPaperlessW2OptIn != n.isPaperlessW2OptIn
                                     AND NOT EXISTS
                                 (
                                     SELECT

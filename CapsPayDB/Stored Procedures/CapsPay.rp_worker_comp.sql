@@ -404,15 +404,16 @@ BEGIN
     DROP TABLE IF EXISTS #tmptimecardheader;
     SELECT DISTINCT
 	cli.Client_Id AS cl_idclient,
-               cli.Client_Name AS Clientname,
-               clb.Addr_Line_1 AS cl_Addr_Line_1,
-               clb.Addr_Line_2 AS cl_Addr_Line_2,
-               clb.City AS cl_City,
-               clb.State AS cl_State,
-               clb.Zip AS cl_Zip,
-               clb.Phone1 AS cl_Phone1,
-               clb.Phone2 AS cl_Phone2,
-               CONCAT(clb.Contact_Last_Name, ', ', clb.Contact_First_Name) AS ATTN,
+               ISNULL(cli.Client_Name,'') AS Clientname,
+               ISNULL(clb.Addr_Line_1,'') AS cl_Addr_Line_1,
+               ISNULL(clb.Addr_Line_2,'') AS cl_Addr_Line_2,
+               ISNULL(clb.City,'') AS cl_City,
+               ISNULL(clb.State,'') AS cl_State,
+               ISNULL(clb.Zip,'') AS cl_Zip,
+               ISNULL(clb.Phone1,'') AS cl_Phone1,
+               ISNULL(clb.Phone2,'') AS cl_Phone2,
+               CONCAT(ISNULL(clb.Contact_Last_Name,''),
+			   IIF(ISNULL(clb.Contact_Last_Name,'')!='', CONCAT(', ', ISNULL(clb.Contact_First_Name,'')),'')) AS ATTN,
            inv.Invoice_Id AS idInvoice,
            inv.Invoice_Num AS invoicenum,
            batch.Batch_Id AS idbatch,
@@ -465,7 +466,7 @@ BEGIN
             ON batch.Project_Id = proj.Project_Id
         INNER JOIN CapsPay.Cl_Client cli
             ON proj.Client_Id = cli.Client_Id
-			INNER JOIN CapsPay.Cl_Client_Billing_Contact clb 
+		LEFT JOIN CapsPay.Cl_Client_Billing_Contact clb 
 		ON clb.Client_Id = cli.Client_Id
 		AND clb.Is_Deleted=0
 		AND clb.Addr_Type = 'P'
