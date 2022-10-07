@@ -228,7 +228,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						format : Helper.getDefaultDateFormat(),
 						width : 250,
 						name : 'expiryDate'
-					}, {
+					}, 
+					/*{
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Pay Cycle',
@@ -243,7 +244,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						allowBlank : false,
 						value : 'W',
 						name : 'payCycle'
-					}, {
+					},*/
+					 {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Additional Standard Deduction',
 						hideTrigger : true,
@@ -524,7 +526,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Doc Tracking Id',
 						width : 400,
 						name : 'docId'
-					}, {
+					}, 
+					/*{
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Pay Cycle',
@@ -539,7 +542,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						},
 						value : 'W',
 						name : 'payCycle'
-					}, {
+					}, */
+					{
 						xtype : 'customnumberfield',
 						fieldLabel : 'CCPA Max %',
 						decimalPrecision : 4,
@@ -1029,7 +1033,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						width : 350,
 						allowBlank : false,
 						name : 'amountDue'
-					}, {
+					},
+					/* {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Pay Cycle',
@@ -1044,7 +1049,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						},
 						value : 'W',
 						name : 'payCycle'
-					}, {
+					},*/
+					 {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Maximum Period %',
 						decimalPrecision : 4,
@@ -1171,7 +1177,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						queryMode : 'local',
 						forceSelection : true,
 						allowBlank : false,
-						width : 280,
+						width : 250,
 						margin : '0 0 0 10',
 						bind : {
 							store : '{eorGarnishmentStateList}'
@@ -1382,7 +1388,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						width : 350,
 						allowBlank : false,
 						name : 'amountDue'
-					}, {
+					},
+					 /*{
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Pay Cycle',
@@ -1397,7 +1404,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						},
 						value : 'W',
 						name : 'payCycle'
-					}, {
+					}, */
+					{
 						xtype : 'customnumberfield',
 						fieldLabel : 'Maximum Period %',
 						decimalPrecision : 4,
