@@ -1559,7 +1559,7 @@
 			    Source,
 			    Is_Draft
 			)
-			SELECT 
+			SELECT DISTINCT
 			@clientId AS Client_Id,
 			    tc.lastName AS Last_Name,
 			    tc.firstName AS First_Name,
@@ -1614,7 +1614,7 @@
 			    Agent_Num,
 			    Is_Draft
 			)
-			SELECT 
+			SELECT DISTINCT
 			@projectId AS Project_Id,
 			    tc.client_employee_Id  AS Employee_Id,
 			    tc.contractId as Contract_Id,
