@@ -58,7 +58,10 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				valueField : 'feeTypeId',
 				displayField : 'description',
 				queryMode : 'local',
-				name : 'feeTypeId'
+				name : 'feeTypeId',
+				listeners : {
+						change : 'onFeeTypeComboSelect'
+					}
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Cost Code',

@@ -121,6 +121,12 @@ public class BatchFee implements Serializable {
 	
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Is_Tech_Fee")
+	private Integer isTechFee;
+	
+	@Column(name = "Tech_Fee_Rate")
+	private BigDecimal techFeeRate;
 
 	public Integer getBatchFeeId() {
 		return batchFeeId;
@@ -378,6 +384,22 @@ public class BatchFee implements Serializable {
 
 	public void setCapTotalBatchAmount(BigDecimal capTotalBatchAmount) {
 		this.capTotalBatchAmount = capTotalBatchAmount;
+	}
+
+	public Integer getIsTechFee() {
+		return isTechFee;
+	}
+
+	public void setIsTechFee(Integer isTechFee) {
+		this.isTechFee = isTechFee;
+	}
+
+	public BigDecimal getTechFeeRate() {
+		return techFeeRate;
+	}
+
+	public void setTechFeeRate(BigDecimal techFeeRate) {
+		this.techFeeRate = techFeeRate;
 	}
 	
 }

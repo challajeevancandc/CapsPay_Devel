@@ -400,12 +400,14 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						reference : 'isCalculateOnNonTaxableExpenses',
 						name : 'isCalculateOnNonTaxableExpenses'
 					},{
-					xtype : 'customtextfield',
+					xtype : 'customnumberfield',
 					fieldLabel : 'Tech Fee Rate',
 					maxWidth : 300,
 					maxLength : 20,
 					inputValue : 1,
 					uncheckedValue : 0,
+					decimalPrecision : 6,
+					maxValue : 99999999,
 					allowBlank : false,
 					reference : 'techFeeRate',
 					name : 'techFeeRate',

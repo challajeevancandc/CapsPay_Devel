@@ -41,7 +41,9 @@
 		        t2.user_id AS userId,
 		        axul.union_id AS unionId,
 		        cfft.fee_type AS feeType,
-		        hgc.contract_name AS contractName
+		        hgc.contract_name AS contractName,
+		        ISNULL(t1.Is_Tech_Fee, 0) AS isTechFee,
+          		t1.Tech_Fee_Rate AS techFeeRate
 		FROM    capspay.cl_project_batch_fee t1
 		        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
 		        LEFT JOIN capspay.ax_union_local axul ON axul.union_local_id = t1.union_local_id
