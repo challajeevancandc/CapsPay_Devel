@@ -276,7 +276,6 @@ AS
                           COALESCE(tcha.is_pension_adjustment, 0) AS isPensionAdjustment,
                           IIF(COALESCE(tch_loc.loc_name, '') = 'HOME STATE', 1, 0) AS isHomeState,
 						  ISNULL(pb.Payroll_Soruce_Id,0) as payrollSourceId,
-						  cl_emp.Employee_Id,
 						  0 AS isPEDraft,
 						  0 AS isCEDraft
           FROM            Capspay.Tc_Timecard_Header tch
@@ -653,7 +652,6 @@ SELECT          DISTINCT
                           COALESCE(tcha.is_pension_adjustment, 0) AS isPensionAdjustment,
                           IIF(COALESCE(tch_loc.loc_name, '') = 'HOME STATE', 1, 0) AS isHomeState,
 						  ISNULL(pb.Payroll_Soruce_Id,0) as payrollSourceId,
-						  cl_emp.Employee_Id,
 						 ISNULL(proj_emp.Is_Draft,0) AS isPEDraft,
 						  ISNULL(cl_emp.Is_Draft,0) AS isCEDraft
           FROM            Capspay.Tc_Timecard_Header tch
