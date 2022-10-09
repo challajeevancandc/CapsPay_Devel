@@ -1648,7 +1648,7 @@ AS
                 SET @timecardDetails
                     = CONCAT(
                                 --'{',
-                                @timecardDetails, ',"isReworkRequired":0,"batchId":',
+                                @timecardDetails, ',"isReworkRequired":2,"batchId":',
                                 CONVERT(VARCHAR(20), @P_Batch_Id), ',"projectId":', CONVERT(VARCHAR(20), @Project_Id),
                                 ',"clientId":', CONVERT(VARCHAR(20), @Client_Id),
                                 IIF(@count > 1 AND  @i != @count, '},{', '')
