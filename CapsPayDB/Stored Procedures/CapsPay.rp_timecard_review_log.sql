@@ -10,7 +10,7 @@ BEGIN;
                fi.Upload_File_Name,
                frl.Process_Type AS step,
                frl.Process_Start_Time AS process_End_time,
-               LAG(frl.Process_Start_Time) OVER (PARTITION BY fi.Batch_Id ORDER BY frl.File_Review_Log_Id) AS Process_Start_Time,
+               LAG(frl.Process_Start_Time) OVER (PARTITION BY fi.Batch_Id, fi.Upload_File_Name,fi.File_Input_Id ORDER BY frl.File_Review_Log_Id) AS Process_Start_Time,
                frl.Updated_By AS Created_by,
                frl.File_Review_Log_Id,
 			   fi.File_Input_Id 
@@ -29,5 +29,5 @@ BEGIN;
     FROM fileUploadLog fl
         LEFT JOIN CapsPay.Sys_Security_User sysusr WITH (NOLOCK)
             ON sysusr.Security_User_Id = fl.Created_by
-    ORDER BY fl.File_Input_Id,fl.File_Review_Log_Id;
+    ORDER BY fl.Upload_File_Name,fl.File_Input_Id,fl.File_Review_Log_Id;
 END;
