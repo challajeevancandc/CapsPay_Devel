@@ -104,6 +104,7 @@ public class ClientController extends ErrorHandlingController {
 		if(clientDto.getClientId() == null) {
 			isNewClient = 1;
 		}
+		/*
 		if(environment.getProperty("STUDIO_CLIENT") != null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 			if(!(clientDto.getIsOnboardedToStudioPlus() == 0 && isNewClient == 1)) {
 				try {
@@ -118,14 +119,14 @@ public class ClientController extends ErrorHandlingController {
 			}
 		}else {
 			logger.info("Studio Plus Properties are not configured");
-		}
+		}*/
 		clientDto = this.clientService.saveOrUpdateClient(clientDto);
-		if(studioClientDto!=null) {
+		/*if(studioClientDto!=null) {
 			clientDto.setIsOnboardedToStudioPlus(studioClientDto.getIsOnboardedToStudioPlus());
 		}else {
 			updateCount=clientService.updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 0);
 			clientDto.setUpdateCount(updateCount);
-		}
+		}*/
 		return clientDto;
 	}
 
