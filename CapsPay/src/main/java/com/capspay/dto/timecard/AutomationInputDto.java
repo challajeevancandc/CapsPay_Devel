@@ -11,7 +11,7 @@ public class AutomationInputDto {
 	private CapspayTimecardHeader capspayTimecardHeader;
 	private List<TimecardDetailsDto> capspayTimecardDetails;
 	private Long batchId;
-	private Boolean isReworkRequired;
+	private int isReworkRequired;
 	private Long projectId;
 	private Long clientId;
 	
@@ -1305,11 +1305,10 @@ public class AutomationInputDto {
 	public void setClientId(Long clientId) {
 		this.clientId = clientId;
 	}
-	public Boolean getIsReworkRequired() {
+	public int getIsReworkRequired() {
 		return isReworkRequired;
 	}
-	public void setIsReworkRequired(Boolean isReworkRequired) {
+	public void setIsReworkRequired(int isReworkRequired) {
 		this.isReworkRequired = isReworkRequired;
 	}
-	
 }
