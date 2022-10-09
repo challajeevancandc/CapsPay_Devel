@@ -108,7 +108,8 @@ BEGIN
                'TCH',
                tc.Timecard_Header_Id,
                GETDATE(),
-               CONCAT(tc.comment,CHAR(10),'Timecard page number ',tc.TcDocumentPageNumbers,' in payroll file'+CHAR(10)+'File Name is '+@fileName),
+               CONCAT(tc.comment,CHAR(10),'Timecard page number ',tc.TcDocumentPageNumbers,' in payroll file'+CHAR(10)+'File Name is '+@fileName+
+			   CHAR(10),IIF(tc.Is_Rework_Required=2,'timecard is not reviewed.','')),
                0,
                0,
                0,
