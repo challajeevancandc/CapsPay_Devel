@@ -1023,7 +1023,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 			
 			JSONObject jsonObj = new JSONObject();
 			jsonObj.put("packageTrackingId", packageTrackingId);
-			
+			logger.info("cancellation request to IPCP is "+jsonObj.toString());
 	        httpPost.setEntity(new StringEntity(jsonObj.toString()));
 			//System.out.println(jsonObj.toString());
 	        CloseableHttpResponse response = client.execute(httpPost);
