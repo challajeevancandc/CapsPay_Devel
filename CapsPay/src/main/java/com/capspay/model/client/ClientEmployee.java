@@ -69,7 +69,10 @@ public class ClientEmployee implements Serializable {
 	private Integer eorEmployeeId;
 	
 	@Column(name = "Source")
-	private String source;		
+	private String source;
+	
+	@Column(name = "Is_Draft")
+	private Integer isCEDraft;
 
 	public Integer getClientEmployeeId() {
 		return clientEmployeeId;
@@ -197,5 +200,13 @@ public class ClientEmployee implements Serializable {
 
 	public void setSource(String source) {
 		this.source = source;
+	}
+
+	public Integer getIsCEDraft() {
+		return isCEDraft;
+	}
+
+	public void setIsCEDraft(Integer isCEDraft) {
+		this.isCEDraft = isCEDraft;
 	}
 }

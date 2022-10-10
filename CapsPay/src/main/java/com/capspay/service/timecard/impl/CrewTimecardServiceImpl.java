@@ -538,7 +538,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			
 			// Insert Or Update ClientEmployee - Assign clientEmployeeId
-			if (crewTimecardDto.getEmployeeId() == null || crewTimecardDto.getEmployeeId() <= 0) {
+			if (crewTimecardDto.getEmployeeId() == null || crewTimecardDto.getEmployeeId() <= 0 || crewTimecardDto.getIsCEDraft() == 1) {
 				// First time card for this client - create client employee, project employee and occupation
 				timecardIoService.saveClientAndProjectEmployee(crewTimecardDto);				
 			} else {

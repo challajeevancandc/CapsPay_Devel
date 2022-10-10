@@ -105,6 +105,8 @@ public class ProjectEmployee implements Serializable {
 	@Column(name="Agent_Num")
 	private String agentNum;
 	
+	@Column(name = "Is_Draft")
+	private Integer isPEDraft;
 	
 	public String getAgentNum() {
 		return agentNum;
@@ -313,5 +315,12 @@ public class ProjectEmployee implements Serializable {
 	public void setNotes(String notes) {
 		this.notes = notes;
 	}
-	
+
+	public Integer getIsPEDraft() {
+		return isPEDraft;
+	}
+
+	public void setIsPEDraft(Integer isPEDraft) {
+		this.isPEDraft = isPEDraft;
+	}
 }
