@@ -579,7 +579,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				
 				if(createOrgResponse.getErrors() == null) {
 					projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 1);
-					logger.info(projectDto.getProjectId()+" - Onboarding to Studio+ Successfully");
+					if(isNewProject == 1 && projectDto.getIsOnboardedToStudioPlus() == 0) {
+						projectDto.setIsOnboardedToStudioPlus(1);
+					}
+					logger.info(projectDto.getProjectId()+" - Onboarding to Studio+ Successfully");	
 				}else {
 					errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+projectDto.getProjectId();
 					logger.error(errorMsg);
@@ -640,7 +643,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 		StringBuilder message = new StringBuilder();
 		
-		if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==1 && projectDto.getDeleted() == 0) {
+		if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus() == 1 && projectDto.getDeleted() == 0) {
 			AddMemberToOrgResponse addMemberToOrgResponse =  null;
 			
 			
