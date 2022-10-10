@@ -1767,9 +1767,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if(payrollSource == 10){
 				me.lookupReference('eorEmployeeIdField').setValue(selectedRecord.get('eorEmployeeId'));
 				me.lookupReference('ssnField').setValue(selectedRecord.get('ssn'));
+				me.lookupReference('ssnTextField').setValue(selectedRecord.get('ssn'));
 				me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 				me.lookupReference('lastNameField').setValue(selectedRecord.get('lastName'));
 				me.lookupReference('firstNameField').setValue(selectedRecord.get('firstName'));
+				me.lookupReference('lastNameTextField').setValue(selectedRecord.get('lastName'));
+				me.lookupReference('firstNameTextField').setValue(selectedRecord.get('firstName'));
 				me.lookupReference('employeeTypeField').setValue(selectedRecord.get('employeeType'));
 				me.lookupReference('addressField').setValue(selectedRecord.get('fullAddress'));
 				me.lookupReference('corporationNameField').setValue(selectedRecord.get('corporationName'));
@@ -2742,7 +2745,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			
 			var externalSsn = null;			
 			var ssnField = me.lookupReference('ssnField');
-			
+			var ssnTextField = me.lookupReference('ssnTextField');
 			if (me.isExternalUser == 1) {
 				externalSsn = ssnField.getValue();
 			}
@@ -2752,11 +2755,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (me.isExternalUser == 1) {
 				ssnField.setValue(externalSsn);
 				lastNameTextField.focus();
+			} else if(timecardHeaderRecord.data.isCEDraft ==1 || timecardHeaderRecord.data.isPEDraft ==1){
+				me.lookupReference('lastNameField').hide();
+				lastNameTextField.show();
+				me.lookupReference('firstNameField').hide();
+				me.lookupReference('firstNameTextField').show();
+				me.lookupReference('ssnField').hide();
+				me.lookupReference('ssnTextField').show();
+				ssnTextField.setValue(ssnField.getValue());
 			} else {
 				me.lookupReference('lastNameField').show();
 				lastNameTextField.hide();
 				me.lookupReference('firstNameField').show();
 				me.lookupReference('firstNameTextField').hide();
+
 				// Fill Employee Details
 				var eorEmployeeExternalSearchStore = me.getStore('eorEmpolyeeExternalSearchList');
 				
@@ -5098,6 +5110,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (me.isExternalUser == 0) {
 				crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
 				crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();
+			}
+			if(crewTimecardData.isPEDraft == 1 || crewTimecardData.isCEDraft == 1){
+				crewTimecardData.ssn = me.lookupReference('ssnTextField').getValue();
+				crewTimecardData.lastName = me.lookupReference('lastNameTextField').getValue();
+				crewTimecardData.firstName = me.lookupReference('firstNameTextField').getValue();
+				if(crewTimecardData.ssn.startsWith("X") || crewTimecardData.ssn.length != 9){
+					Helper.showMessage('Info', "SSN must be 9 digits.", null, Ext.MessageBox.INFO);
+					return;
+				}else if(crewTimecardData.lastName == "" || crewTimecardData.firstName == ""){
+					Helper.showMessage('Info', "For Client or Project Employee creation, Last Name & First Name fields are mandatory", null, Ext.MessageBox.INFO);
+					return;
+				}				
 			}
 			crewTimecardData.textId = me.lookupReference('textIdReference').getValue();
 			if (Helper.isInternalUser()) {

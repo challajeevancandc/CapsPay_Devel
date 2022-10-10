@@ -885,6 +885,10 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void saveClientAndProjectEmployee(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
 		ClientEmployee clientEmployee = new ClientEmployee();
+		if(crewTimecardDto.getIsCEDraft() == 1) {
+			clientEmployee.setClientEmployeeId(crewTimecardDto.getEmployeeId());
+			crewTimecardDto.setIsCEDraft(0);
+		}
 		// Insert Or Update ClientEmployee - Assign clientEmployeeId
 		BeanUtils.copyProperties(clientEmployee, crewTimecardDto);
 		clientEmployee.setDeleted(0);
@@ -904,7 +908,12 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 		// Create EmProjectEmployee
 		projectEmployee.setIsActive(1);
-		crewTimecardDto.setProjectEmployeeId(0);
+		if(crewTimecardDto.getIsPEDraft() == 1) {
+			crewTimecardDto.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
+			crewTimecardDto.setIsPEDraft(0);		
+		}else {
+			crewTimecardDto.setProjectEmployeeId(0);
+		}
 		BeanUtils.copyProperties(projectEmployee, crewTimecardDto);
 		projectEmployee.setDeleted(0);
 		projectEmployee.setClientEmployeeId(crewTimecardDto.getEmployeeId());
@@ -982,13 +991,19 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 		Map<Integer, Integer> projectOccupationMap = new HashMap<Integer, Integer>();
 		
-		if (projectEmployeeForTimecardDto == null) {
+		if (projectEmployeeForTimecardDto == null || crewTimecardDto.getIsPEDraft() == 1) {
 
 			// No project employee for this project, contract and schedule. Then
 			// create project employee and occupation
 			// Create EmProjectEmployee
 			projectEmployee.setIsActive(1);
-			crewTimecardDto.setProjectEmployeeId(0);
+			if(crewTimecardDto.getIsPEDraft() == 1) {
+				crewTimecardDto.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
+				crewTimecardDto.setIsPEDraft(0);
+			}else {
+				crewTimecardDto.setProjectEmployeeId(0);
+			}
+			
 			BeanUtils.copyProperties(projectEmployee, crewTimecardDto);
 			projectEmployee.setDeleted(0);
 			projectEmployee.setClientEmployeeId(crewTimecardDto.getEmployeeId());
