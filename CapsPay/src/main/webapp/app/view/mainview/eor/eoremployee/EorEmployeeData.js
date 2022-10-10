@@ -399,6 +399,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						xtype : 'customtextfield',
 						fieldLabel : 'Home Division',
 						width : 275,
+						maskRe :/^[A-Za-z0-8_]*$/,
+                        maxLength: 8,
+                        enforceMaxLength : true,
 						name : 'homeDivision',
 						tabIndex : 9
 					}, {
