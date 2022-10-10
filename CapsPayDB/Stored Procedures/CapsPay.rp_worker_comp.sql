@@ -403,17 +403,19 @@ BEGIN
 
     DROP TABLE IF EXISTS #tmptimecardheader;
     SELECT DISTINCT
-	cli.Client_Id AS cl_idclient,
-               ISNULL(cli.Client_Name,'') AS Clientname,
-               ISNULL(clb.Addr_Line_1,'') AS cl_Addr_Line_1,
-               ISNULL(clb.Addr_Line_2,'') AS cl_Addr_Line_2,
-               ISNULL(clb.City,'') AS cl_City,
-               ISNULL(clb.State,'') AS cl_State,
-               ISNULL(clb.Zip,'') AS cl_Zip,
-               ISNULL(clb.Phone1,'') AS cl_Phone1,
-               ISNULL(clb.Phone2,'') AS cl_Phone2,
-               CONCAT(ISNULL(clb.Contact_Last_Name,''),
-			   IIF(ISNULL(clb.Contact_Last_Name,'')!='', CONCAT(', ', ISNULL(clb.Contact_First_Name,'')),'')) AS ATTN,
+           cli.Client_Id AS cl_idclient,
+           ISNULL(cli.Client_Name, '') AS Clientname,
+           ISNULL(clb.Addr_Line_1, '') AS cl_Addr_Line_1,
+           ISNULL(clb.Addr_Line_2, '') AS cl_Addr_Line_2,
+           ISNULL(clb.City, '') AS cl_City,
+           ISNULL(clb.State, '') AS cl_State,
+           ISNULL(clb.Zip, '') AS cl_Zip,
+           ISNULL(clb.Phone1, '') AS cl_Phone1,
+           ISNULL(clb.Phone2, '') AS cl_Phone2,
+           CONCAT(
+                     ISNULL(clb.Contact_Last_Name, ''),
+                     IIF(ISNULL(clb.Contact_Last_Name, '') != '', CONCAT(', ', ISNULL(clb.Contact_First_Name, '')), '')
+                 ) AS ATTN,
            inv.Invoice_Id AS idInvoice,
            inv.Invoice_Num AS invoicenum,
            batch.Batch_Id AS idbatch,
@@ -466,10 +468,10 @@ BEGIN
             ON batch.Project_Id = proj.Project_Id
         INNER JOIN CapsPay.Cl_Client cli
             ON proj.Client_Id = cli.Client_Id
-		LEFT JOIN CapsPay.Cl_Client_Billing_Contact clb 
-		ON clb.Client_Id = cli.Client_Id
-		AND clb.Is_Deleted=0
-		AND clb.Addr_Type = 'P'
+        LEFT JOIN CapsPay.Cl_Client_Billing_Contact clb
+            ON clb.Client_Id = cli.Client_Id
+               AND clb.Is_Deleted = 0
+               AND clb.Addr_Type = 'P'
         INNER JOIN CapsPay.Tc_Timecard_Header tcHed
             ON batch.Batch_Id = tcHed.Batch_Id
                AND tcHed.Is_Deleted = 0
@@ -590,160 +592,234 @@ BEGIN
               AND inv_grp.Is_Deleted = 0
           );
 
-		  DROP TABLE IF EXISTS #tmpbilling_details
-		  DROP TABLE IF EXISTS #tmpbilling_details
-		    SELECT 
-          CASE
-              WHEN wc.Tk_Work_State != '' THEN
-                  wc.Tk_Work_State
-              ELSE
-          (CASE
-               WHEN wc.Work_State != '' THEN
-                   wc.Work_State
+    DROP TABLE IF EXISTS #tmpbilling_details;
+    SELECT CASE
+               WHEN wc.Tk_Work_State != '' THEN
+                   wc.Tk_Work_State
                ELSE
-                   wc.State
-           END
-          )
-          END AS wcstate,
-          tch.idtimecard_header,
-          COALESCE(wc.Client_Prod_Job_Num_Id, 0) AS projectnum,
-          SUM(CASE
-              WHEN wcst.Is_Based_On_Hours = 1 THEN
-                  0
-              ELSE
-                  wc.Amount_Billed_On
-          END) AS sub_amount,
-          SUM(CASE
-              WHEN wcst.Is_Based_On_Hours = 1 THEN
-                  wc.Amount_Billed_On
-              ELSE
-                  0
-          END) AS sub_hours,
-          SUM(ISNULL(wc.Amount, 0)) AS fee_wcomp,
-          wcst.Rate AS wc_Rate,
-          wcc.Description AS Category,
-          wcst.Limit AS wcceiling
-   INTO #tmpbilling_details
-   
-   FROM #tmptimecardheader tch
-       JOIN CapsPay.Tc_Timecard_Billing_Workers_Comp wc
-           ON tch.idtimecard_header = wc.Timecard_Header_Id
-              AND wc.Is_Deleted = 0
-       INNER JOIN CapsPay.Cf_Wc_State wcst
-           ON wcst.Wc_State_Id = wc.Wc_State_Id
-              AND wcst.Is_Deleted = 0
-       INNER JOIN CapsPay.Cf_Wc_Code wcc
-           ON wcc.Wc_Code_Id = wc.Wc_Code_Id
-              AND wc.Is_Deleted = 0
-   GROUP BY wc.Work_State,
-            tch.idtimecard_header,
-            wc.State,
-            wc.Tk_Work_State,
-            wc.Client_Prod_Job_Num_Id,
-            wcst.Rate,
-            wcc.Description,
-            wcst.Limit;
-			
-			  SELECT a.idtimecard_header,
-			  SUM(CONVERT(DECIMAL(18,2),a.G_Gross)) AS G_Gross,
-			  SUM(a.G_Hours) AS total_hours,
-			  a.Work_State,a.Client_Prod_Job_Num_Id,
-			  MIN(IIF(a.Is_Negative_Adjustment = 1, NULL, a.Work_Start_Date)) AS min_work_date,
-           MAX(IIF(a.Is_Negative_Adjustment = 1, NULL, a.Work_End_Date)) AS max_work_date, 
-		   0 AS payenddate
-		   INTO #tmpgross
-			  FROM (
-			 SELECT DISTINCT tch.idtimecard_header,
-          tcg.G_Gross,
-          tcg.G_Hours,
-          tcg.Work_State,
-          tcg.Client_Prod_Job_Num_Id,
-		  tcg.Work_Start_Date,
-		  tcg.Work_End_Date,tcadjust.Is_Negative_Adjustment,
-		  0 AS payenddate
-	   FROM #tmptimecardheader tch
-		INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.idtimecard_header
-			 AND  tcg.Is_Deleted=0
-		LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadjust
-           ON tcadjust.Timecard_Header_Id = tch.idtimecard_header
-              AND tcadjust.Is_Deleted = 0
-		   WHERE (
-                     @P_Work_Date_From IS NULL
-                     OR
-                     (
-                         tcg.Work_Start_Date >= @P_Work_Date_From
-                         AND tcg.Work_Start_Date <= @P_Work_Date_To
-                     )
-                 )
-			  AND (
-                     @P_Work_State IS NULL
-                     OR (tcg.Work_State IN
-                         (
-                             SELECT * FROM #tmp_work_states
-                         )
-                        )
-                 )
-		  UNION all
-	   SELECT tch.idtimecard_header,
-          expense.Expense_Rate AS expenceRate,
-	   expense.is_worked_hours  AS [Hours],
-          expense.Work_State,
-          expense.Client_Prod_Job_Num_Id,
-		  expense.Expense_Date AS Work_Start_Date,
-		  expense.Expense_Date AS Work_End_Date,
-		  tcadjust.Is_Negative_Adjustment,
-		  0 AS payenddate
-   FROM #tmptimecardheader tch
-       INNER JOIN CapsPay.Tc_Expense expense
-           ON expense.Timecard_Header_Id = tch.idtimecard_header
-              AND expense.Is_Deleted = 0
-       LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadjust
-           ON tcadjust.Timecard_Header_Id = tch.idtimecard_header
-              AND tcadjust.Is_Deleted = 0
-		   WHERE (
-                     @P_Work_Date_From IS NULL
-                     OR
-                     (
-                         expense.Expense_Date >= @P_Work_Date_From
-                         AND expense.Expense_Date <= @P_Work_Date_To
-                     )
-                 )
-                 AND
-                 (
-                     @P_Work_State IS NULL
-                     OR (expense.Work_State IN
-                         (
-                             SELECT * FROM #tmp_work_states
-                         )
-                        )
-                 )
-   UNION ALL
-	SELECT 
-	tch.idtimecard_header,
-          other.Other_Pay_Rate AS expenceRate,
-	   0 AS [Hours],
-          other.Work_State,
-	   0 AS Client_Prod_Job_Num_Id,
-	   other.Other_Pay_Date AS Work_Start_Date, 
-	   other.Other_Pay_Date AS Work_End_Date,
-	   tcAdjust.Is_Negative_Adjustment,
-	   0 AS payenddate
-	FROM #tmptimecardheader tch
-	INNER JOIN CapsPay.Tc_Other_Pay other
-	ON other.Timecard_Header_Id = tch.idtimecard_header
-           LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcAdjust
-               ON tch.idtimecard_header = tcAdjust.Timecard_Header_Id
-                  AND tcAdjust.Is_Deleted = 0) a
-				  GROUP BY a.idtimecard_header,
-				  --a.G_Gross,
-				  a.Work_State,
-				  a.Client_Prod_Job_Num_Id
-			  
+        (CASE
+             WHEN wc.Work_State != '' THEN
+                 wc.Work_State
+             ELSE
+                 wc.State
+         END
+        )
+           END AS wcstate,
+           tch.idtimecard_header,
+           wc.Client_Prod_Job_Num_Id AS projectnum,
+           SUM(   CASE
+                      WHEN wcst.Is_Based_On_Hours = 1 THEN
+                          0
+                      ELSE
+                          wc.Amount_Billed_On
+                  END
+              ) AS sub_amount,
+           SUM(   CASE
+                      WHEN wcst.Is_Based_On_Hours = 1 THEN
+                          wc.Amount_Billed_On
+                      ELSE
+                          0
+                  END
+              ) AS sub_hours,
+           SUM(ISNULL(wc.Amount, 0)) AS fee_wcomp,
+           wcst.Rate AS wc_Rate,
+           wcc.Description AS Category,
+           wcst.Limit AS wcceiling
+    INTO #tmpbilling_details
+    FROM #tmptimecardheader tch
+        JOIN CapsPay.Tc_Timecard_Billing_Workers_Comp wc
+            ON tch.idtimecard_header = wc.Timecard_Header_Id
+               AND wc.Is_Deleted = 0
+        INNER JOIN CapsPay.Cf_Wc_State wcst
+            ON wcst.Wc_State_Id = wc.Wc_State_Id
+               AND wcst.Is_Deleted = 0
+        INNER JOIN CapsPay.Cf_Wc_Code wcc
+            ON wcc.Wc_Code_Id = wc.Wc_Code_Id
+               AND wc.Is_Deleted = 0
+    GROUP BY wc.Work_State,
+             tch.idtimecard_header,
+             wc.State,
+             wc.Tk_Work_State,
+             wc.Client_Prod_Job_Num_Id,
+             wcst.Rate,
+             wcc.Description,
+             wcst.Limit;
 
-			  SELECT * FROM #tmptimecardheader tch
-			  JOIN #tmpgross gross ON gross.idtimecard_header = tch.idtimecard_header
-			  JOIN #tmpbilling_details details ON details.idtimecard_header = gross.idtimecard_header
-        
+    SELECT a.idtimecard_header,
+           SUM(CONVERT(   DECIMAL(18, 2),
+                          CASE
+                              WHEN ISNULL(is_corp, 0) = 0
+                                   AND ISNULL(Is_Taxable, 1) = 1
+                                   AND NOT (
+                                               ISNULL(Is_Holiday, 0) = 1
+                                               OR ISNULL(Is_Vacation, 0) = 1
+                                           ) THEN
+                                  ISNULL(pay_amount, 0)
+                              ELSE
+                                  0
+                          END
+                      )
+              ) AS G_Gross,
+           SUM(a.G_Hours) AS total_hours,
+           a.Work_State,
+           a.Client_Prod_Job_Num_Id,
+           MIN(IIF(a.Is_Negative_Adjustment = 1, NULL, a.Work_Start_Date)) AS min_work_date,
+           MAX(IIF(a.Is_Negative_Adjustment = 1, NULL, a.Work_End_Date)) AS max_work_date,
+           NULL AS payenddate
+    INTO #tmpgross
+    FROM
+    (
+        SELECT tch.idtimecard_header,
+               SUM(tcg.G_Gross) pay_amount,
+               tcg.G_Hours,
+               tcg.Work_State,
+               tcg.Client_Prod_Job_Num_Id,
+               tcg.Work_Start_Date,
+               tcg.Work_End_Date,
+               tcadjust.Is_Negative_Adjustment,
+               NULL AS payenddate,
+               IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
+               payType.Is_Holiday,
+               payType.Is_Vacation,
+               payType.Is_Taxable
+        FROM #tmptimecardheader tch
+            INNER JOIN CapsPay.Tc_Timecard_Gross tcg
+                ON tcg.Timecard_Header_Id = tch.idtimecard_header
+                   AND tcg.Is_Deleted = 0
+            LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadjust
+                ON tcadjust.Timecard_Header_Id = tch.idtimecard_header
+                   AND tcadjust.Is_Deleted = 0
+            INNER JOIN CapsPay.Eo_Eor_Employee eor
+                ON tch.ideor_employee = eor.Eor_Employee_Id
+                   AND eor.Is_Deleted = 0
+            LEFT JOIN CapsPay.Pr_Pay_Type payType
+                ON tcg.Pay_Type_Id = payType.Pay_Type_Id
+        WHERE (
+                  @P_Work_Date_From IS NULL
+                  OR
+                  (
+                      tcg.Work_Start_Date >= @P_Work_Date_From
+                      AND tcg.Work_Start_Date <= @P_Work_Date_To
+                  )
+              )
+              AND
+              (
+                  @P_Work_State IS NULL
+                  OR (tcg.Work_State IN
+                      (
+                          SELECT * FROM #tmp_work_states
+                      )
+                     )
+              )
+        GROUP BY tch.idtimecard_header,
+                 tcg.Work_State,
+                 tcg.G_Hours,
+                 tcg.Client_Prod_Job_Num_Id,
+                 tcg.Work_Start_Date,
+                 tcg.Work_End_Date,
+                 tcadjust.Is_Negative_Adjustment,
+                 eor.Employee_Type_Id,
+                 payType.Is_Holiday,
+                 payType.Is_Vacation,
+                 payType.Is_Taxable
+        UNION ALL
+        SELECT tch.idtimecard_header,
+               SUM(expense.Expense_Amount) pay_amount,
+               expense.is_worked_hours AS total_hours,
+               expense.Work_State,
+               expense.Client_Prod_Job_Num_Id,
+               expense.Expense_Date AS Work_Start_Date,
+               expense.Expense_Date AS Work_End_Date,
+               tcadjust.Is_Negative_Adjustment,
+               NULL AS payenddate,
+               IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
+               expense.Is_Holiday,
+               expense.Is_Vacation,
+               expense.Is_Taxable
+        FROM #tmptimecardheader tch
+            INNER JOIN CapsPay.Tc_Expense expense
+                ON expense.Timecard_Header_Id = tch.idtimecard_header
+                   AND expense.Is_Deleted = 0
+            LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadjust
+                ON tcadjust.Timecard_Header_Id = tch.idtimecard_header
+                   AND tcadjust.Is_Deleted = 0
+            INNER JOIN CapsPay.Eo_Eor_Employee eor
+                ON tch.ideor_employee = eor.Eor_Employee_Id
+                   AND eor.Is_Deleted = 0
+        WHERE (
+                  @P_Work_Date_From IS NULL
+                  OR
+                  (
+                      expense.Expense_Date >= @P_Work_Date_From
+                      AND expense.Expense_Date <= @P_Work_Date_To
+                  )
+              )
+              AND
+              (
+                  @P_Work_State IS NULL
+                  OR (expense.Work_State IN
+                      (
+                          SELECT * FROM #tmp_work_states
+                      )
+                     )
+              )
+        GROUP BY tch.idtimecard_header,
+                 expense.is_worked_hours,
+                 expense.Work_State,
+                 expense.Client_Prod_Job_Num_Id,
+                 expense.Expense_Date,
+                 expense.Expense_Date,
+                 tcadjust.Is_Negative_Adjustment,
+                 eor.Employee_Type_Id,
+                 expense.Is_Holiday,
+                 expense.Is_Vacation,
+                 expense.Is_Taxable
+        UNION ALL
+        SELECT tch.idtimecard_header,
+               SUM(other.Other_Pay_Total_Gross) pay_amount,
+               0 AS total_hours,
+               other.Work_State,
+               0 AS Client_Prod_Job_Num_Id,
+               other.Other_Pay_Date AS Work_Start_Date,
+               other.Other_Pay_Date AS Work_End_Date,
+               tcAdjust.Is_Negative_Adjustment,
+               NULL AS payenddate,
+               IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
+               other.Is_Holiday,
+               other.Is_Vacation,
+               other.Is_Taxable
+        FROM #tmptimecardheader tch
+            INNER JOIN CapsPay.Tc_Other_Pay other
+                ON other.Timecard_Header_Id = tch.idtimecard_header
+            LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcAdjust
+                ON tch.idtimecard_header = tcAdjust.Timecard_Header_Id
+                   AND tcAdjust.Is_Deleted = 0
+            INNER JOIN CapsPay.Eo_Eor_Employee eor
+                ON tch.ideor_employee = eor.Eor_Employee_Id
+                   AND eor.Is_Deleted = 0
+        GROUP BY tch.idtimecard_header,
+                 other.Work_State,
+                 other.Other_Pay_Date,
+                 other.Other_Pay_Date,
+                 tcAdjust.Is_Negative_Adjustment,
+                 eor.Employee_Type_Id,
+                 other.Is_Holiday,
+                 other.Is_Vacation,
+                 other.Is_Taxable
+    ) a
+    GROUP BY a.idtimecard_header,
+             --a.G_Gross,
+             a.Work_State,
+             a.Client_Prod_Job_Num_Id;
+
+
+    SELECT *
+    FROM #tmptimecardheader tch
+        JOIN #tmpgross gross
+            ON gross.idtimecard_header = tch.idtimecard_header
+        JOIN #tmpbilling_details details
+            ON details.idtimecard_header = gross.idtimecard_header;
+
 
 
 
