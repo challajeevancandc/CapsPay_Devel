@@ -549,7 +549,7 @@ public class FmsController extends ErrorHandlingController {
 				}
 				List<EorEmployeeMappingDataDto> eorEmpMappingDto = new ArrayList<EorEmployeeMappingDataDto>();
 				eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn() ,eorEmployeeDataDto.getEorId(),eorEmployeeDataDto.getEmployeeTypeId());
-				if(eorEmpMappingDto !=null && eorEmpMappingDto.size()!=0) {
+				if(eorEmpMappingDto !=null  ) {
 				for(EorEmployeeMappingDataDto eorEmpMappingDto1 : eorEmpMappingDto) {
 					if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeMasterId())==0 
 						&&(CommonUtil.nullCheck(eorEmpMappingDto1.getEorId()).equals( CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()))) 
@@ -584,13 +584,16 @@ public class FmsController extends ErrorHandlingController {
 							}
 						}
 					}
+				
 				}
-			}else
-			{
-			throw new Exception(ApplicationConstants.EOR_EMPLOYEE_NOTFOUND);	
-			}
-			}
+			}else {
+				throw new Exception(ApplicationConstants.EOR_EMPLOYEE_NOTFOUND);	
+				}
 			
+			
+			
+			
+			}
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 			eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
 
