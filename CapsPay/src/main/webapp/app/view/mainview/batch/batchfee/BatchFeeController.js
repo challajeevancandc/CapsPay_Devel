@@ -285,8 +285,10 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 		// Getting the current form object
 		me.currentForm = me.lookupReference(me.getView().formReference);
 		var list = cmb.valueCollection.items;
+		if(list[0] != undefined){
 		me.currentForm=me.lookupReference('isTechFee').setValue(list[0].data.isTechFee);
 		me.currentForm=me.lookupReference('techFeeRate').setValue(list[0].data.techFeeRate);		
+		}
 	}
 	
 });

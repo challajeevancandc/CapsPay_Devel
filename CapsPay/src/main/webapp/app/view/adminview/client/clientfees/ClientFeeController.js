@@ -64,8 +64,10 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 		// Getting the current form object
 		me.currentForm = me.lookupReference(me.getView().formReference);
 		var list = cmb.valueCollection.items;
-		me.currentForm=me.lookupReference('techFeeFlag').setValue(list[0].data.isTechFee);
-		me.currentForm=me.lookupReference('txtTechFeeRate').setValue(list[0].data.techFeeRate);		
+		if(list[0] != undefined){
+			me.currentForm=me.lookupReference('techFeeFlag').setValue(list[0].data.isTechFee);
+			me.currentForm=me.lookupReference('txtTechFeeRate').setValue(list[0].data.techFeeRate);
+		}		
 	}
 	
 });
