@@ -4,9 +4,9 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_list]
-    @P_Invoice_Group_Id BIGINT,
+  @P_Invoice_Group_Id BIGINT,
     @P_Pay_Date DATE
-AS
+As
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -80,128 +80,119 @@ BEGIN
                   AND tco.work_state = 'NY'
             GROUP BY ps.eor_employee_id
         ) AS a;
+    
+	DROP TABLE IF EXISTS #tmpkeys
+	SELECT DISTINCT
+       emp.Eor_Employee_Id AS eorEmployeeId,
+       COALESCE(
+                   IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
+                   IIF(tch.Timecard_Type_Id = 5, NULL, cp.Pay_Frequency),
+                   emp.Pay_Frequency,''
+               ) AS payFrequency,
+       ps.Pay_Sheet_Id,
+       tch.Work_Period_D,
+       tch.Work_Period_W,
+       tch.Start_Of_Week,
+       tch.Work_Period_Sm,
+       tch.Work_Period_M,
+       tch.Work_Period_Q,
+       tch.Work_Period_Sa,
+       tch.Work_Period_A,
+       ps.Pay_Period_D,
+       ps.Pay_Period_W,
+       ps.Pay_Period_Bw,
+       ps.Pay_Period_Sm,
+       ps.Pay_Period_M,
+       ps.Pay_Period_Q,
+       ps.Pay_Period_Sa,
+       ps.Pay_Date,
+       ps.Net_Amount,
+	   tch.Timecard_Header_Id,
+	   tch.timecard_header_adjusted_from_id,tch.project_employee_id,
+	   ig.Invoice_Group_Id,ig.Eor_Id,
+	   pb.Batch_Id,emp.eor_employee_master_id,emp.employee_type_id
+INTO #tmpkeys
+FROM CapsPay.Pr_Invoice_Group ig
+    INNER JOIN CapsPay.Ps_Pay_Sheet ps
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+           AND ps.Is_Deleted = 0
+    INNER JOIN CapsPay.Pr_Invoice inv
+        ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+           AND inv.Is_Deleted = 0
+    INNER JOIN CapsPay.Pa_Batch pb
+        ON inv.Invoice_Id = pb.Invoice_Id
+           AND pb.Is_Deleted = 0
+    INNER JOIN CapsPay.Cl_Project cp
+        ON cp.Project_Id = pb.Project_Id
+           AND cp.Is_Deleted = 0
+    INNER JOIN CapsPay.Tc_Timecard_Header tch
+        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+           AND tch.Is_Deleted = 0
+           AND tch.Batch_Id = pb.Batch_Id
+           AND ps.Eor_Employee_Id = tch.Eor_Employee_Id
+    INNER JOIN CapsPay.Eo_Eor_Employee emp
+        ON ps.Eor_Employee_Id = emp.Eor_Employee_Id
+           AND ig.Eor_Id = emp.Eor_Id
+           AND emp.Is_Deleted = 0
+WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id;
 
+DROP TABLE IF EXISTS #temp_garn
         SELECT DISTINCT
                emp.eor_employee_id AS eorEmployeeId,
                emp_m.ssn AS ssn,
-               COALESCE(
-                           IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                           IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                           emp.pay_frequency
-                       ) AS payFrequency,
+            keys.payFrequency,
                emp_type.employee_type AS employeeType,
                emp_type.is_symmetry_nra AS isSymmetryNra,
-               ps.pay_sheet_id AS paySheetId,
-               -- pb.batch_id AS batchId,
-               -- tch.start_of_week AS startOfWeek,
-               -- tch.timecard_header_id AS timecardHeaderId,
-               CASE
-                   WHEN COALESCE(
-                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                    emp.pay_frequency
-                                ) = 'D' THEN
-                       work_period_d
-                   WHEN COALESCE(
-                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                    emp.pay_frequency
-                                ) = 'W' THEN
-                       work_period_w
-                   WHEN emp.pay_frequency = 'BW' THEN
+              keys.Pay_Sheet_Id,
+			  --keys.Batch_Id,
+			  --keys.Start_Of_Week,
+     --         keys.Timecard_Header_Id AS timecardHeaderId,
+			  CASE WHEN keys.payFrequency='D' THEN
+              keys.Work_Period_D
+			   WHEN keys.payFrequency='W' THEN 
+			   keys.Work_Period_W
+			    WHEN emp.Pay_Frequency = 'BW' THEN
                        CONCAT(
-                                 YEAR(tch.start_of_week),
-                                 (FLOOR(DATEPART(WEEK, tch.start_of_week) / 2) + DATEPART(WEEK, tch.start_of_week) % 2)
-                             ) -- work_period_bw
-                   WHEN COALESCE(
-                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                    emp.pay_frequency
-                                ) = 'SM' THEN
+                                 YEAR(keys.start_of_week),
+                                 (FLOOR(DATEPART(WEEK, keys.start_of_week) / 2) + DATEPART(WEEK, keys.start_of_week) % 2)
+                             )
+				 WHEN keys.payFrequency = 'SM' THEN
                        work_period_sm
-                   WHEN COALESCE(
-                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                    emp.pay_frequency
-                                ) = 'M' THEN
+               WHEN keys.payFrequency = 'M' THEN
                        work_period_m
-                   WHEN COALESCE(
-                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                    emp.pay_frequency
-                                ) = 'Q' THEN
+               WHEN keys.payFrequency = 'Q' THEN
                        work_period_q
-                   WHEN COALESCE(
-                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                    emp.pay_frequency
-                                ) = 'SA' THEN
+               WHEN keys.payFrequency = 'SA' THEN
                        work_period_sa
-                   WHEN COALESCE(
-                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                    emp.pay_frequency
-                                ) = 'A' THEN
+               WHEN keys.payFrequency= 'A' THEN
                        work_period_a
                    ELSE
                        work_period_w
                END AS workPeriod,
-               --MONTH(tch.start_of_week) AS workMonth,
-               DATEPART(QUARTER, tch.start_of_week) AS workQuarter,
+               MONTH(keys.start_of_week) AS workMonth,
+               DATEPART(QUARTER, keys.start_of_week) AS workQuarter,
                CASE
-                   WHEN COALESCE(
-                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                    emp.pay_frequency
-                                ) = 'D' THEN
-                       ps.pay_period_d
-                   WHEN COALESCE(
-                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                    emp.pay_frequency
-                                ) = 'W' THEN
-                       ps.pay_period_w
-                   WHEN COALESCE(
-                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                    emp.pay_frequency
-                                ) = 'BW' THEN
-                       ps.pay_period_bw
-                   WHEN COALESCE(
-                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                    emp.pay_frequency
-                                ) = 'SM' THEN
-                       ps.pay_period_sm
-                   WHEN COALESCE(
-                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                    emp.pay_frequency
-                                ) = 'M' THEN
-                       ps.pay_period_m
-                   WHEN COALESCE(
-                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                    emp.pay_frequency
-                                ) = 'Q' THEN
-                       ps.pay_period_q
-                   WHEN COALESCE(
-                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                    emp.pay_frequency
-                                ) = 'SA' THEN
-                       ps.pay_period_sa
-                   WHEN COALESCE(
-                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                    IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                    emp.pay_frequency
-                                ) = 'A' THEN
+               WHEN keys.payFrequency = 'D' THEN
+                       keys.pay_period_d
+               WHEN keys.payFrequency = 'W' THEN
+                       keys.pay_period_w
+               WHEN keys.payFrequency = 'BW' THEN
+                       keys.pay_period_bw
+              WHEN keys.payFrequency = 'SM' THEN
+                       keys.pay_period_sm
+               WHEN keys.payFrequency= 'M' THEN
+                       keys.pay_period_m
+               WHEN keys.payFrequency = 'Q' THEN
+                       keys.Pay_Period_Q
+               WHEN keys.payFrequency = 'SA' THEN
+                       keys.pay_period_sa
+               WHEN keys.payFrequency = 'A' THEN
                        1
                    ELSE
                        work_period_w
                END AS payPeriod,
-               MONTH(ps.pay_date) AS payMonth,
-               DATEPART(QUARTER, ps.pay_date) AS payQuarter,
+               MONTH(keys.pay_date) AS payMonth,
+               DATEPART(QUARTER, keys.pay_date) AS payQuarter,
                emp_garn.eor_employee_garnishment_id AS eorEmployeeGarnishmentId,
                emp_garn.priority AS priority,
                garn_type.garnishment_type AS garnishmentType,
@@ -213,83 +204,38 @@ BEGIN
                        COALESCE(emp_garn.identifier, '')
                END AS garnIdentifier,
                CASE
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'W' THEN
+                   WHEN keys.payFrequency = 'W' THEN
                        COALESCE(emp_garn.Pay_Period_Weekly_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'BW' THEN
+                   WHEN keys.payFrequency = 'BW' THEN
                        COALESCE(emp_garn.Pay_Period_Bi_Weekly_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'SM' THEN
+                   WHEN keys.payFrequency = 'SM' THEN
                        COALESCE(emp_garn.Pay_Period_Semi_Monthly_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'M' THEN
+                   WHEN keys.payFrequency = 'M' THEN
                        COALESCE(emp_garn.Pay_Period_Monthly_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'A' THEN
+                   WHEN keys.payFrequency = 'A' THEN
                        COALESCE(emp_garn.Pay_Period_Annual_Amount, 0)
                    ELSE
                        COALESCE(emp_garn.Pay_Period_Amt, 0)
                END AS payPeriodAmount,
-
                --COALESCE(emp_garn.pay_period_amt, 0) AS payPeriodAmount,
                COALESCE(emp_garn.amt_due, 0) AS amountDue,
                CASE
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'W' THEN
+                   WHEN keys.payFrequency = 'W' THEN
                        COALESCE(emp_garn.Pay_Period_Weekly_Exempt_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'BW' THEN
+                   WHEN keys.payFrequency = 'BW' THEN
                        COALESCE(emp_garn.Pay_Period_Bi_Weekly_Exempt_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'SM' THEN
+                   WHEN keys.payFrequency = 'SM' THEN
                        COALESCE(emp_garn.Pay_Period_Semi_Monthly_Exempt_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'M' THEN
+                   WHEN keys.payFrequency = 'M' THEN
                        COALESCE(emp_garn.Pay_Period_Monthly_Exempt_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'A' THEN
+                   WHEN keys.payFrequency = 'A' THEN
                        COALESCE(emp_garn.Pay_Period_Annual_Exempt_Amount, 0)
                    ELSE
                        COALESCE(emp_garn.Pay_Period_Exempt_Amt, 0)
                END AS payPeriodExemptAmount,
 
                --COALESCE(emp_garn.pay_period_exempt_amt, 0) AS payPeriodExemptAmount,
-               COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) AS payCycle,
+               keys.payFrequency AS payCycle,
                emp_garn.received_668d AS received668D,
                COALESCE(emp_garn.final_amt, 0) AS finalAmount,
                COALESCE(emp_garn.state, '') AS state,
@@ -303,35 +249,15 @@ BEGIN
                COALESCE(emp_garn.max_period_pct, 0) AS maxPeriodPct,
                COALESCE(emp_garn.max_order_pct, 0) AS maxOrderPct,
                CASE
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'W' THEN
+                   WHEN keys.payFrequency= 'W' THEN
                        COALESCE(emp_garn.Minimum_Wage_Multiplier_Weekly, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'BW' THEN
+                   WHEN keys.payFrequency = 'BW' THEN
                        COALESCE(emp_garn.Minimum_Wage_Multiplier_Bi_Weekly, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'SM' THEN
+                   WHEN keys.payFrequency = 'SM' THEN
                        COALESCE(emp_garn.Minimum_Wage_Multiplier_Semi_Monthly, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'M' THEN
+                   WHEN keys.payFrequency = 'M' THEN
                        COALESCE(emp_garn.Minimum_Wage_Multiplier_Monthly, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'A' THEN
+                   WHEN keys.payFrequency = 'A' THEN
                        COALESCE(emp_garn.Minimum_Wage_Multiplier_Annual, 0)
                    ELSE
                        COALESCE(emp_garn.Minimum_Wage_Multiplier_Weekly, 0)
@@ -340,98 +266,42 @@ BEGIN
                COALESCE(emp_garn.credit_amt, 0) AS creditAmount,
                COALESCE(credit_garn_type.garnishment_type, '') AS creditGarnishmentType,
                CASE
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) > ' ' THEN
+                   WHEN keys.payFrequency> ' ' THEN
                        CASE
                            WHEN garn_type.garnishment_type_id IN ( 3, 4, 7, 8, 9, 10 ) THEN
                                COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
-                           WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'W' THEN
+                           WHEN keys.payFrequency = 'W' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 30
-                           WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'BW'
-                                OR COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'SM' THEN
+                           WHEN keys.payFrequency = 'BW'
+                                OR keys.payFrequency = 'SM' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 60
-                           WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'M' THEN
+                           WHEN keys.payFrequency = 'M' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 120
-                           WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'Q' THEN
+                           WHEN keys.payFrequency = 'Q' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 360
-                           WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'SA' THEN
+                           WHEN keys.payFrequency = 'SA' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 720
-                           WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency,''
-                               ) = 'A' THEN
+                           WHEN keys.payFrequency = 'A' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 1440
                            ELSE
                                COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
                        END
                    ELSE
                        CASE
-                           WHEN garn_type.garnishment_type_id IN ( 3, 4, 7, 8, 9, 10 ) THEN
+                           WHEN garn_type.Garnishment_Type IN ( 'OTHERS', 'STATE', 'VEHICLE', 'EDUCATION', 'SHERIFF', 'DEBT' ) THEN
                                COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                            IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                            emp.pay_frequency
-                                        ) = 'W' THEN
+                           WHEN keys.payFrequency = 'W' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 30
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                            IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                            emp.pay_frequency
-                                        ) = 'BW'
+                           WHEN keys.payFrequency = 'BW'
                                 OR emp.pay_frequency = 'SM' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 60
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                            IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                            emp.pay_frequency
-                                        ) = 'M' THEN
+                           WHEN keys.payFrequency = 'M' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 120
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                            IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                            emp.pay_frequency
-                                        ) = 'Q' THEN
+                           WHEN keys.payFrequency = 'Q' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 360
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                            IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                            emp.pay_frequency
-                                        ) = 'SA' THEN
+                           WHEN keys.payFrequency = 'SA' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 720
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                            IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                            emp.pay_frequency
-                                        ) = 'A' THEN
+                           WHEN keys.payFrequency = 'A' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 1440
                            ELSE
                                COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
@@ -439,52 +309,35 @@ BEGIN
                END AS fedMinWage,
                CASE
                    WHEN tcd.is_zero_net = 1
-                        AND garn_type.garnishment_type_id IN ( 3, 4, 7, 8, 9, 10 ) THEN
+                        AND garn_type.Garnishment_Type IN ( 'OTHERS', 'STATE', 'VEHICLE', 'EDUCATION', 'SHERIFF', 'DEBT' ) THEN
                        tcd.amount
                    ELSE
-                       ps.net_amount
+                       keys.net_amount
                END AS netAmount
         INTO #temp_garn
-        FROM Capspay.Pr_Invoice_Group ig
-            INNER JOIN Capspay.Ps_Pay_Sheet ps
-                ON ig.invoice_group_id = ps.invoice_group_id
-                   AND ps.is_deleted = 0
-            INNER JOIN Capspay.Pr_Invoice inv
-                ON ig.invoice_group_id = inv.invoice_group_id
-                   AND inv.is_deleted = 0
-            INNER JOIN Capspay.Pa_Batch pb
-                ON inv.invoice_id = pb.invoice_id
-                   AND pb.is_deleted = 0
-            INNER JOIN CapsPay.Cl_Project cp
-                ON cp.project_id = pb.project_id
-                   AND cp.is_deleted = 0
-            INNER JOIN Capspay.Tc_Timecard_Header tch
-                ON ps.pay_sheet_id = tch.pay_sheet_id
-                   AND tch.is_deleted = 0
-                   AND tch.batch_id = pb.batch_id
-                   AND ps.eor_employee_id = tch.eor_employee_id
+       FROM #tmpkeys keys
             LEFT JOIN Capspay.Tc_Timecard_Deduction tcd
-                ON tcd.timecard_header_id = tch.timecard_header_id
+                ON tcd.timecard_header_id = keys.timecard_header_id
                    AND tcd.is_deleted = 0
             LEFT JOIN Capspay.Tc_Timecard_Header_Adjustment tcha
-                ON tcha.timecard_header_id = tch.timecard_header_id
+                ON tcha.timecard_header_id = keys.timecard_header_id
                    AND tcha.is_deleted = 0
                    AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                    AND
                    (
-                       ISNULL(tch.timecard_header_adjusted_from_id, 0) = 0
+                       ISNULL(keys.timecard_header_adjusted_from_id, 0) = 0
                        OR tcha.is_adjust_eor = 1
                    )
-                   AND tch.is_deleted = 0
+                   AND tcha.is_deleted = 0
             INNER JOIN Capspay.Em_Project_Employee proj_emp
-                ON tch.project_employee_id = proj_emp.project_employee_id
+                ON keys.project_employee_id = proj_emp.project_employee_id
                    AND proj_emp.is_deleted = 0
             INNER JOIN Capspay.Em_Employee cl_emp
                 ON proj_emp.employee_id = cl_emp.employee_id
                    AND cl_emp.is_deleted = 0
             INNER JOIN Capspay.Eo_Eor_Employee emp
-                ON ps.eor_employee_id = emp.eor_employee_id
-                   AND ig.eor_id = emp.eor_id
+                ON keys.eorEmployeeId = emp.eor_employee_id
+                   AND keys.eor_id = emp.eor_id
                    AND emp.is_deleted = 0
             INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m
                 ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
@@ -517,11 +370,11 @@ BEGIN
             LEFT OUTER JOIN Capspay.Hg_State_Min_Wage min_wage
                 ON min_wage.state_code = 'FED'
                    AND min_wage.is_deleted = 0
-        WHERE ig.invoice_group_id = @P_Invoice_Group_Id
-              AND ISNULL(tcha.is_negative_adjustment, 0) = 0
+        WHERE keys.invoice_group_id = @P_Invoice_Group_Id
+		AND ISNULL(tcha.is_negative_adjustment, 0) = 0
               AND ISNULL(garn_type.garnishment_type, '') != 'IRS_LEVY'
               AND ISNULL(garn_type.garnishment_type, '') NOT IN ( 'SUPPORT','CHILD_SUPPORT', 'SPOUSE_SUPPORT' )
-              AND ig.is_deleted = 0
+              --AND ig.is_deleted = 0
               AND emp_garn.eor_employee_garnishment_id =
               (
                   SELECT TOP (1)
@@ -552,29 +405,25 @@ BEGIN
                  workPeriod,
                  emp_garn.priority,
                  emp_garn.eor_employee_garnishment_id,
-                 ps.pay_sheet_id;
-
-        --For Garnishment Type IRS Levy and Support, should show one record per employee irrespective of pay period
-        SELECT DISTINCT
-               emp.eor_employee_id AS eorEmployeeId,
+                 keys.pay_sheet_id;
+		
+		DROP TABLE IF EXISTS #temp_garn_irs_support
+		  SELECT DISTINCT 
+               keys.eorEmployeeId AS eorEmployeeId,
                emp_m.ssn AS ssn,
-               COALESCE(
-                           IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                           IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                           emp.pay_frequency
-                       ) AS payFrequency,
+               keys.payFrequency,
                emp_type.employee_type AS employeeType,
                emp_type.is_symmetry_nra AS isSymmetryNra,
-               ps.pay_sheet_id AS paySheetId,
-               -- pb.batch_id AS batchId,
+               keys.Pay_Sheet_Id,
+              --keys.Batch_Id,
                -- CONVERT(DATE, NULL) AS startOfWeek,
                -- NULL AS timecardHeaderId,
                NULL AS workPeriod,
-               -- NULL AS workMonth,
+                NULL AS workMonth,
                NULL AS workQuarter,
                NULL AS payPeriod,
-               MONTH(ps.pay_date) AS payMonth,
-               DATEPART(QUARTER, ps.pay_date) AS payQuarter,
+               MONTH(keys.pay_date) AS payMonth,
+               DATEPART(QUARTER, keys.pay_date) AS payQuarter,
                emp_garn.eor_employee_garnishment_id AS eorEmployeeGarnishmentId,
                emp_garn.priority AS priority,
                garn_type.garnishment_type AS garnishmentType,
@@ -586,35 +435,15 @@ BEGIN
                        COALESCE(emp_garn.identifier, '')
                END AS garnIdentifier,
                CASE
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'W' THEN
+                   WHEN keys.payFrequency = 'W' THEN
                        COALESCE(emp_garn.Pay_Period_Weekly_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'BW' THEN
+                   WHEN keys.payFrequency = 'BW' THEN
                        COALESCE(emp_garn.Pay_Period_Bi_Weekly_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'SM' THEN
+                   WHEN keys.payFrequency = 'SM' THEN
                        COALESCE(emp_garn.Pay_Period_Semi_Monthly_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'M' THEN
+                   WHEN keys.payFrequency = 'M' THEN
                        COALESCE(emp_garn.Pay_Period_Monthly_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'A' THEN
+                   WHEN keys.payFrequency = 'A' THEN
                        COALESCE(emp_garn.Pay_Period_Annual_Amount, 0)
                    ELSE
                        COALESCE(emp_garn.Pay_Period_Amt, 0)
@@ -622,45 +451,21 @@ BEGIN
                --COALESCE(emp_garn.pay_period_amt, 0) AS payPeriodAmount,
                COALESCE(emp_garn.amt_due, 0) AS amountDue,
                CASE
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'W' THEN
+                   WHEN keys.payFrequency = 'W' THEN
                        COALESCE(emp_garn.Pay_Period_Weekly_Exempt_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'BW' THEN
+                   WHEN keys.payFrequency = 'BW' THEN
                        COALESCE(emp_garn.Pay_Period_Bi_Weekly_Exempt_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'SM' THEN
+                   WHEN keys.payFrequency = 'SM' THEN
                        COALESCE(emp_garn.Pay_Period_Semi_Monthly_Exempt_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'M' THEN
+                   WHEN keys.payFrequency = 'M' THEN
                        COALESCE(emp_garn.Pay_Period_Monthly_Exempt_Amount, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'A' THEN
+                   WHEN keys.payFrequency = 'A' THEN
                        COALESCE(emp_garn.Pay_Period_Annual_Exempt_Amount, 0)
                    ELSE
                        COALESCE(emp_garn.Pay_Period_Exempt_Amt, 0)
                END AS payPeriodExemptAmount,
                --COALESCE(emp_garn.pay_period_exempt_amt, 0) AS payPeriodExemptAmount,
-               COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) AS payCycle,
+              keys.payFrequency AS payCycle,
                emp_garn.received_668d AS received668D,
                COALESCE(emp_garn.final_amt, 0) AS finalAmount,
                COALESCE(emp_garn.state, '') AS state,
@@ -674,35 +479,15 @@ BEGIN
                COALESCE(emp_garn.max_period_pct, 0) AS maxPeriodPct,
                COALESCE(emp_garn.max_order_pct, 0) AS maxOrderPct,
                CASE
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'W' THEN
+                   WHEN keys.payFrequency = 'W' THEN
                        COALESCE(emp_garn.Minimum_Wage_Multiplier_Weekly, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'BW' THEN
+                   WHEN keys.payFrequency = 'BW' THEN
                        COALESCE(emp_garn.Minimum_Wage_Multiplier_Bi_Weekly, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'SM' THEN
+                   WHEN keys.payFrequency = 'SM' THEN
                        COALESCE(emp_garn.Minimum_Wage_Multiplier_Semi_Monthly, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'M' THEN
+                   WHEN keys.payFrequency = 'M' THEN
                        COALESCE(emp_garn.Minimum_Wage_Multiplier_Monthly, 0)
-                   WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'A' THEN
+                   WHEN keys.payFrequency = 'A' THEN
                        COALESCE(emp_garn.Minimum_Wage_Multiplier_Annual, 0)
                    ELSE
                        COALESCE(emp_garn.Minimum_Wage_Multiplier_Weekly, 0)
@@ -711,155 +496,74 @@ BEGIN
                COALESCE(emp_garn.credit_amt, 0) AS creditAmount,
                COALESCE(credit_garn_type.garnishment_type, '') AS creditGarnishmentType,
                CASE
-                   WHEN COALESCE(COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ), '') > ' ' THEN
+                   WHEN COALESCE(keys.payFrequency, '') > ' ' THEN
                        CASE
-                           WHEN garn_type.garnishment_type_id IN ( 3, 4, 7, 8, 9, 10 ) THEN
+                           WHEN garn_type.Garnishment_Type IN ( 'OTHERS', 'STATE', 'VEHICLE', 'EDUCATION', 'SHERIFF', 'DEBT' ) THEN
                                COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
-                           WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'W' THEN
+                           WHEN keys.payFrequency = 'W' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 30
-                           WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'BW'
-                                OR COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'SM' THEN
+                           WHEN keys.payFrequency = 'BW'
+                                OR keys.payFrequency = 'SM' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 60
-                           WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'M' THEN
+                           WHEN keys.payFrequency = 'M' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 120
-                           WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'Q' THEN
+                           WHEN keys.payFrequency = 'Q' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 360
-                           WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'SA' THEN
+                           WHEN keys.payFrequency = 'SA' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 720
-                           WHEN COALESCE(
-                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                   IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                   emp.pay_frequency
-                               ) = 'A' THEN
+                           WHEN keys.payFrequency = 'A' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 1440
                            ELSE
                                COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
                        END
                    ELSE
                        CASE
-                           WHEN garn_type.garnishment_type_id IN ( 3, 4, 7, 8, 9, 10 ) THEN
+                           WHEN garn_type.Garnishment_Type IN ( 'OTHERS', 'STATE', 'VEHICLE', 'EDUCATION', 'SHERIFF', 'DEBT' ) THEN
                                COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                            IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                            emp.pay_frequency
-                                        ) = 'W' THEN
+                           WHEN keys.payFrequency = 'W' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 30
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                            IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                            emp.pay_frequency
-                                        ) = 'BW'
-                                OR COALESCE(
-                                               IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                               IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                               emp.pay_frequency
-                                           ) = 'SM' THEN
+                           WHEN keys.payFrequency = 'BW'
+                                OR keys.payFrequency = 'SM' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 60
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                            IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                            emp.pay_frequency
-                                        ) = 'M' THEN
+                           WHEN keys.payFrequency = 'M' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 120
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                            IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                            emp.pay_frequency
-                                        ) = 'Q' THEN
+                           WHEN keys.payFrequency = 'Q' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 360
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                            IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                            emp.pay_frequency
-                                        ) = 'SA' THEN
+                           WHEN keys.payFrequency = 'SA' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 720
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                                            IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                                            emp.pay_frequency
-                                        ) = 'A' THEN
+                           WHEN keys.payFrequency = 'A' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 1440
                            ELSE
                                COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
                        END
                END AS fedMinWage,
-               ps.net_amount AS netAmount
+               keys.net_amount AS netAmount
         INTO #temp_garn_irs_support
-        FROM Capspay.Pr_Invoice_Group ig
-            INNER JOIN Capspay.Ps_Pay_Sheet ps
-                ON ig.invoice_group_id = ps.invoice_group_id
-                   AND ps.is_deleted = 0
-            INNER JOIN Capspay.Pr_Invoice inv
-                ON ig.invoice_group_id = inv.invoice_group_id
-                   AND inv.is_deleted = 0
-            INNER JOIN Capspay.Tc_Timecard_Header tch
-                ON ps.pay_sheet_id = tch.pay_sheet_id
-                   AND tch.is_deleted = 0
-                   AND ps.eor_employee_id = tch.eor_employee_id
+   FROM 
+		#tmpkeys keys
             LEFT JOIN Capspay.Tc_Timecard_Header_Adjustment tcha
-                ON tcha.timecard_header_id = tch.timecard_header_id
+                ON tcha.timecard_header_id = keys.timecard_header_id
                    AND tcha.is_deleted = 0
                    AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                    AND
                    (
-                       ISNULL(tch.timecard_header_adjusted_from_id, 0) = 0
+                       ISNULL(keys.timecard_header_adjusted_from_id, 0) = 0
                        OR tcha.is_adjust_eor = 1
                    )
-                   AND tch.is_deleted = 0
-            INNER JOIN Capspay.Pa_Batch pb
-                ON tch.batch_id = pb.batch_id
-                   AND inv.invoice_id = pb.invoice_id
-                   AND pb.is_deleted = 0
-            INNER JOIN CapsPay.Cl_Project cp
-                ON cp.project_id = pb.project_id
-                   AND cp.is_deleted = 0
             INNER JOIN Capspay.Em_Project_Employee proj_emp
-                ON tch.project_employee_id = proj_emp.project_employee_id
+                ON keys.project_employee_id = proj_emp.project_employee_id
                    AND proj_emp.is_deleted = 0
             INNER JOIN Capspay.Em_Employee cl_emp
                 ON proj_emp.employee_id = cl_emp.employee_id
                    AND cl_emp.is_deleted = 0
-            INNER JOIN Capspay.Eo_Eor_Employee emp
-                ON ps.eor_employee_id = emp.eor_employee_id
-                   AND ig.eor_id = emp.eor_id
-                   AND emp.is_deleted = 0
             INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m
-                ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                ON emp_m.eor_employee_master_id = keys.eor_employee_master_id
                    AND emp_m.is_deleted = 0
             INNER JOIN Capspay.Aa_Employee_Type emp_type
-                ON emp.employee_type_id = emp_type.employee_type_id
+                ON keys.employee_type_id = emp_type.employee_type_id
                    AND emp_type.is_deleted = 0
             INNER JOIN Capspay.Eo_Eor_Employee_Garnishment emp_garn
-                ON emp.eor_employee_id = emp_garn.eor_employee_id
+                ON keys.eorEmployeeId = emp_garn.eor_employee_id
                    --AND COALESCE(
                    --                IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
                    --                IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
@@ -883,10 +587,9 @@ BEGIN
             LEFT OUTER JOIN Capspay.Hg_State_Min_Wage min_wage
                 ON min_wage.state_code = 'FED'
                    AND min_wage.is_deleted = 0
-        WHERE ig.invoice_group_id = @P_Invoice_Group_Id
+        WHERE keys.invoice_group_id = @P_Invoice_Group_Id
               AND ISNULL(tcha.is_negative_adjustment, 0) = 0
               AND ISNULL(garn_type.garnishment_type, '') IN ( 'IRS_LEVY', 'SUPPORT','CHILD_SUPPORT', 'SPOUSE_SUPPORT' )
-              AND ig.is_deleted = 0
               AND emp_garn.eor_employee_garnishment_id =
               (
                   SELECT TOP (1)
@@ -911,13 +614,14 @@ BEGIN
                         AND minWage2.is_deleted = 0
                         AND minWage2.effective_date <= @P_Pay_Date
               )
-        ORDER BY emp.eor_employee_id,
+        ORDER BY keys.eorEmployeeId,
                  emp_type.employee_type,
                  payFrequency,
-                 workPeriod,
+                 --workPeriod,
                  emp_garn.priority,
                  emp_garn.eor_employee_garnishment_id,
-                 ps.pay_sheet_id;
+                 keys.pay_sheet_id;
+
 
         SELECT *
         INTO #zz_final_garn
@@ -925,19 +629,16 @@ BEGIN
         UNION ALL
         SELECT *
         FROM #temp_garn_irs_support;
-
         SELECT DISTINCT
                t1.eoremployeeid,
                t1.garnishmenttypeid
         INTO #zz_final_garn_dist
         FROM #zz_final_garn t1;
-
         SELECT DISTINCT
                t1.eoremployeeid,
                t1.eoremployeegarnishmentid
         INTO #zz_final_garn_dist_garnishment
         FROM #zz_final_garn t1;
-
         SELECT *
         FROM
         (
@@ -947,7 +648,7 @@ BEGIN
                    garn.ssn AS ssn,
                    garn.received668d AS received668D,
                    garn.priority AS priority,
-                   garn.paysheetid AS paySheetId,
+                   garn.Pay_Sheet_Id AS paySheetId,
                    garn.payQuarter AS payQuarter,
                    garn.payPeriodExemptAmount AS payPeriodExemptAmount,
                    garn.payPeriodAmount AS payPeriodAmount,
@@ -983,7 +684,7 @@ BEGIN
                    COALESCE(periodCalcAmt.calculatedGarnishmentPeriodAmount, 0) AS calculatedGarnishmentPeriodAmount,
                    ISNULL(emp_garn_credit.amount, 0) AS garnishmentCreditAmount,
                    emp_garn_max.maximumGarnishmentPercent
-            FROM #zz_final_garn garn
+         FROM #zz_final_garn garn
                 INNER JOIN
                 (
                     SELECT sheet.eor_employee_id,
@@ -1136,7 +837,7 @@ BEGIN
                    garn.ssn AS ssn,
                    garn.received668d AS received668D,
                    garn.priority AS priority,
-                   garn.paysheetid AS paySheetId,
+                   garn.Pay_Sheet_Id AS paySheetId,
                    garn.payQuarter AS payQuarter,
                    garn.payPeriodExemptAmount AS payPeriodExemptAmount,
                    garn.payPeriodAmount AS payPeriodAmount,
@@ -1267,3 +968,4 @@ BEGIN
 END;
 
 GO
+
