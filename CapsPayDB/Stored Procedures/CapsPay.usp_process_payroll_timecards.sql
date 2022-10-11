@@ -504,8 +504,8 @@
 				   REPLACE(REPLACE(ssn, '-', ''), ' ', '') AS ssn,
 				   NULL AS eorEmployeeId,
 				   NULL AS employeeId,
-				   employeeName AS firstName,
-				   employeeName AS lastName,
+				   NULL AS firstName,
+				   NULL AS lastName,
 				   @P_Batch_Id AS batchId,
 				   NULL AS batchStatus,
 				   NULL AS batchType,
@@ -829,7 +829,7 @@
 			FROM #timecard_details tc
 			JOIN CapsPay.Em_Employee cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)
 			AND cl_emp.Client_Id=tc.clientId
-			WHERE tc.isMaskSSN=1
+			WHERE tc.isMaskSSN=1 AND cl_emp.Is_Deleted=0
 			AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name,cl_emp.First_Name),',',''),' ',''),'''','')
 			
 			UPDATE tc 
@@ -838,7 +838,7 @@
 			FROM #timecard_details tc
 			JOIN CapsPay.Em_Employee cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)
 			AND cl_emp.Client_Id=tc.clientId
-			WHERE tc.isMaskSSN=1
+			WHERE tc.isMaskSSN=1 AND cl_emp.Is_Deleted=0
 			AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name,cl_emp.Last_Name),',',''),' ',''),'''','')
 			
 			UPDATE tc 
@@ -1235,6 +1235,7 @@
 			FROM #timecard_details tc
 				JOIN CapsPay.Em_Employee clemp
 					ON tc.clientId = clemp.Client_Id
+					AND clemp.Is_Deleted=0
 					   AND tc.ssn = clemp.Ssn
 					   AND
 					   (
@@ -1281,6 +1282,7 @@
 			FROM #timecard_details tc
             JOIN CapsPay.Em_Employee clemp
                 ON tc.clientId = clemp.Client_Id
+				AND clemp.Is_Deleted=0
                    AND RIGHT(tc.ssn, 4) = RIGHT(clemp.Ssn, 4)
                    AND tc.clientId = clemp.Client_Id
                    AND
@@ -1540,6 +1542,74 @@
 					ON tc.batchId = pb.Batch_Id
 			WHERE tc.startOfWeek IS NULL;
 
+UPDATE
+    tc
+SET
+    tc.firstName = TRIM(IIF(
+                         ISNULL(
+                                   LEFT(tc.employeeName, IIF(CHARINDEX(',', tc.employeeName) > 0,
+                                                             CHARINDEX(',', tc.employeeName) - 1,
+                                                             CHARINDEX(',', tc.employeeName))), ''
+                               ) != '',
+                         REPLACE(
+                                    TRIM(ISNULL(
+                                                   LEFT(tc.employeeName, IIF(
+                                                                             CHARINDEX(',', tc.employeeName) > 0
+                                                                             OR   CHARINDEX('.', tc.employeeName) > 0,
+                                                                             CHARINDEX(',', tc.employeeName) - 1,
+                                                                             CHARINDEX(',', tc.employeeName))), ''
+                                               )
+                                        ), '.', ''
+                                ),
+                         (ISNULL(
+                                    LEFT(TRIM(tc.employeeName), IIF(CHARINDEX(' ', tc.employeeName) > 0,
+                                                                    CHARINDEX(' ', TRIM(tc.employeeName)),
+                                                                    CHARINDEX(',', TRIM(tc.employeeName)))), ''
+                                )
+                         ))
+                    ),
+    tc.lastName = IIF(
+                   ISNULL(
+                             REPLACE(
+                                        REPLACE(
+                                                   REPLACE(
+                                                              TRIM(RIGHT(tc.employeeName, CHARINDEX(
+                                                                                                       ',',
+                                                                                                       tc.employeeName
+                                                                                                   ))
+                                                                  ), ' ', ''
+                                                          ), '.', ''
+                                               ), ',', ''
+                                    ), ''
+                         ) != '',
+                   ISNULL(
+                             REPLACE(
+                                        REPLACE(
+                                                   REPLACE(
+                                                              TRIM(RIGHT(tc.employeeName, CHARINDEX(
+                                                                                                       ',',
+                                                                                                       tc.employeeName
+                                                                                                   ) + 1)
+                                                                  ), ' ', ''
+                                                          ), '.', ''
+                                               ), ',', ''
+                                    ), ''
+                         ),
+                   ISNULL(
+                             REPLACE(
+                                        REPLACE(
+                                                   REPLACE(
+                                                              TRIM(RIGHT(tc.employeeName, CHARINDEX(
+                                                                                                       ' ',
+                                                                                                       tc.employeeName
+                                                                                                   ) + 1)
+                                                                  ), ' ', ''
+                                                          ), '.', ''
+                                               ), ',', ''
+                                    ), ''
+                         ))
+FROM #timecard_details tc 
+WHERE   tc.eorEmployeeId IS NULL;
 			INSERT INTO CapsPay.Em_Employee
 			(
 			    Client_Id,
@@ -1584,6 +1654,7 @@
 			JOIN CapsPay.Em_Employee cl_emp
 			ON cl_emp.Ssn = tc.ssn 
 			AND cl_emp.Is_Draft=1
+			AND cl_emp.Is_Deleted=0
 
 			INSERT INTO CapsPay.Em_Project_Employee
 			(
@@ -1702,7 +1773,7 @@
 			    Updated_On,
 			    Updated_By
 			)
-			SELECT 
+			SELECT DISTINCT
 			 tc.projectEmployeeId AS Project_Employee_Id,
 			    tc.contractUnionScheduleOccupationId AS Schedule_Occupation_Id,
 			    GETDATE() AS Effective_Date,
@@ -1756,6 +1827,12 @@
 			WHERE proj_emp.Is_Draft=1
 			AND tc.projectEmployeeId IS NOT NULL 
 			AND tc.contractUnionScheduleOccupationId IS NOT NULL
+
+			UPDATE tc SET tc.occupationId=OCC.Occupation_Id
+			FROM #timecard_details tc
+			JOIN CapsPay.Em_Occupation OCC ON OCC.Project_Employee_Id = TC.projectEmployeeId
+			AND OCC.Schedule_Occupation_Id=TC.contractUnionScheduleOccupationId
+			AND OCC.Is_Deleted=0
 
 			BEGIN TRY
 				BEGIN TRANSACTION timecard;
@@ -1902,6 +1979,9 @@
 					   timecardTrackingId AS Tc_Automation_Tracking_Id,
 					   MAX(tcDocumentPageNumbers) AS Tc_Doc_Page_Num
 				FROM #timecard_details tc
+			LEFT JOIN CapsPay.Em_Occupation OCC ON OCC.Project_Employee_Id = TC.projectEmployeeId
+			AND OCC.Schedule_Occupation_Id=TC.contractUnionScheduleOccupationId
+			AND OCC.Is_Deleted=0
 				GROUP BY startOfWeek,
 						 batchId,
 						 timecardTypeId,
