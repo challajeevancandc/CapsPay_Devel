@@ -11,8 +11,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringUtils;
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -24,9 +26,10 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
-import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
@@ -38,6 +41,7 @@ import com.capspay.dto.eor.FMSDirectDepositDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
@@ -72,11 +76,12 @@ public class FmsController extends ErrorHandlingController {
 	TimecardService timecardService;
 	
 	@Autowired
-    EorEmployeeDao eorEmployeeDao;
+	EorEmployeeDao eorEmployeeDao;
 		
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+		logger.info("FmsController -> saveEorEmployeeDraftData");
 		try {
 			logger.info("FmsController -> saveEorEmployeeDraftData");
 			eorEmployeeDataDto.setFirstName(CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName()).toUpperCase());
@@ -259,6 +264,7 @@ public class FmsController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+		logger.info("FMSController -> saveOrUpdateEorEmployeeData");
 		try {
 			eorEmployeeDataDto.setFirstName(CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName()).toUpperCase());
 			eorEmployeeDataDto.setLastName(CommonUtil.nullCheck(eorEmployeeDataDto.getLastName().toUpperCase()));
@@ -594,9 +600,8 @@ public class FmsController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeW4State", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
-		
+		logger.info("FMSController -> saveOrUpdateEorEmployeeW4State");
 		try {
-			logger.info("FMSController -> saveOrUpdateEorEmployeeW4State");
 			eorEmployeeW4StateList = encodeClassList(new TypeReference<List<EorEmployeeW4StateParamDto>>() {}, eorEmployeeW4StateList);
 			eorEmployeeW4StateList = this.eorEmployeeService.saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
 	        if (eorEmployeeW4StateList != null && !eorEmployeeW4StateList.isEmpty()) {
@@ -626,8 +631,8 @@ public class FmsController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDeduction", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	String saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
+		logger.info("FMSController -> saveOrUpdateEorEmployeeDeduction");
 		try {
-			logger.info("FMSController -> saveOrUpdateEorEmployeeDeduction");
 			String errorMessage = null;
 			this.eorEmployeeService.validateEorEmployeeDeductions(eorEmployeeDeductionDto); 
 			eorEmployeeDeductionDto = encodeClass(EorEmployeeDeductionDto.class, eorEmployeeDeductionDto);
@@ -645,8 +650,8 @@ public class FmsController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDD", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     String saveOrUpdateEorEmployeeDD(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
+		logger.info("FmsController -> saveOrUpdateEorEmployeeDD");
 		try {
-			logger.info("FmsController -> saveOrUpdateEorEmployeeDD");
 			String errorMessage = "";
 			eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>(){}, eorEmployeeDirectDepositDto);
 			errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
@@ -682,7 +687,7 @@ public class FmsController extends ErrorHandlingController {
 				ResponseList<List<EorEmployeeSearchDto>> responseEorEmployeeList = new ResponseList<List<EorEmployeeSearchDto>>(employeeSearchList, totalRecords, null);
 				return responseEorEmployeeList;
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				return new ResponseList<List<EorEmployeeSearchDto>>(null, 0, null);
 			}
 		}
@@ -691,8 +696,8 @@ public class FmsController extends ErrorHandlingController {
 		public @ResponseBody
 		EorEmployeeMinorTrustFundDto saveOrUpdateEorEmployeeMinorTrustFund(@RequestBody EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto)
 				throws Exception {
+		 logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund");
 			try {
-				logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund");
 				eorEmployeeMinorTrustFundDto = encodeClass(EorEmployeeMinorTrustFundDto.class, eorEmployeeMinorTrustFundDto);
 				eorEmployeeService.validateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 				if(eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() == null || eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() < 1) {
@@ -783,14 +788,14 @@ public class FmsController extends ErrorHandlingController {
 			 return payrollInputId>0 ? 1 : 0; 
 		 }		 
 	 }
-	 /*
+	 
 	 @RequestMapping(value = "/fmsController/uploadFileScanStatus", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody
 		String uploadFileScanStatus(@RequestBody UploadFileDetailsDto uploadFileDetailsDto) throws Exception {
 			logger.info("InvoiceController -> uploadFileScanStatus");
 			uploadAPIService.updateUploadFileScanStaus(uploadFileDetailsDto);
 			return "Success";
-		}*/
+		}
 
 
 	 @RequestMapping(value="/fmsController/updateBatchStatus",method = RequestMethod.POST, headers = "Accept=application/json")
@@ -848,23 +853,56 @@ public class FmsController extends ErrorHandlingController {
 			 					return rtnStatus;
 		 }
 	 
-	 /*@Autowired
+	/* @Autowired
 	 private SqlSessionTemplate sessionTemplate;
-	 
+	 @Autowired
+	 BatchDao batchDao;
 	 @RequestMapping(value = "/fmsController/testApis", method = RequestMethod.POST, headers = "Accept=application/json")
 		@ResponseBody
 		public void uploadBatchFilesToStudioPlus() throws Exception {
 		 
 		 try {
-			 //List<BatchFileUploadDto> uploadBatchLst = sessionTemplate.selectList("batchSqlMap.getFileUploadBatchDetails");
-			 ObjectMapper objectMapper = CommonUtil.mapper;
-			 String obj=sessionTemplate.selectOne("batchSqlMap.getJsonforBatchTimecarsds", 1324935L);
-			 //String obj="{\"capspayTimecards\":[{\"capspayTimecardHeader\":{\"timecardHeaderId\":8689484,\"tcDocumentPageNumbers\":\"\",\"payrollCompany\":8289,\"employee\":{\"code\":\"333333333\",\"name\":\"CHASE, SPENCER\",\"taxId\":\"0\",\"loanOut\":\"\",\"gender\":1,\"email\":\"\"},\"weekEndingDate\":\"2022-08-27\",\"productionCompany\":\"TEST COMMERCIALS\",\"project\":\"TEST\",\"union\":\"DGA\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"schedule\":\"default\",\"payRate\":1500.0,\"contractType\":\"COMMERCIAL\",\"contract\":{\"code\":2777,\"name\":\"DGA - AICP - AD1\"},\"dealMemo\":{\"rate\":1500.0,\"guaranteedHours\":12.0,\"guaranteedDays\":0,\"guaranteedGross\":\"\",\"frequency\":\"D\"},\"comment\":[],\"expectedTotal\":0.0,\"account\":\"\",\"fringeAccount\":\"\",\"location\":\"California - Los Angeles County\",\"onProd\":\"\",\"offProd\":\"\",\"workZone\":{\"studio\":\"\",\"driveTo\":\"\",\"busTo\":\"\",\"distant\":\"\"},\"reimbursement\":{\"timecardExpensePerNonTaxId\":0,\"acctPerdiemNonTax\":0,\"payRatePerdiemNonTax\":0.0,\"timecardExpensePerTaxId\":0,\"acctPerdiemTax\":0,\"payRatePerdiemTax\":0.0,\"timecardExpenseMileageNonTaxId\":0,\"acctMileageNonTax\":0,\"payRateMileageNonTax\":0.0,\"timecardExpenseMileageTaxId\":0,\"acctMileageTax\":0,\"payRateMileageTax\":0.0,\"timecardExpenseKitRentalId\":0,\"acctKitRental\":0,\"payRateKitRental\":0.0,\"timecardExpenseHazardId\":0,\"acctHazard\":0,\"payRateHazard\":0.0,\"timecardExpenseCarAllowanceId\":0,\"acctCarAllowance\":0,\"payRateCarAllowance\":0.0,\"timecardExpenseMultiCamId\":0,\"acctMultiCam\":0,\"payRateMultiCam\":0.0,\"timecardExpensePerdiemAdvId\":0,\"acctPerdiemAdv\":0,\"payRatePerdiemAdv\":0.0,\"timecardExpenseMileageAdvId\":0,\"acctMileageAdv\":0,\"payRateMileageAdv\":0.0,\"timecardExpenseMealAllowanceId\":0,\"acctMealAllowance\":0,\"payRateMealAllowance\":0.0,\"timecardExpenseSalAdvId\":0,\"acctSalAdv\":0,\"payRateSalAdv\":0.0,\"timecardExpenseLodNonTaxId\":0,\"acctLodgingNonTax\":0,\"payRateLodgingNonTax\":0.0,\"timecardExpenseLodTaxId\":0,\"acctLodgingTax\":0,\"payRateLodgingTax\":0.0,\"timecardExpenseOtherId\":\"0\",\"acctOther\":\"\",\"payRateOther\":\"0\",\"covidStipend\":{\"year\":\"\",\"covidStipend\":\"0\",\"covidTestDate\":\"\",\"aicp\":\"\",\"timecardExpenseCovidStipendId\":\"\"}},\"vacationDetails\":{\"paidVacation\":\"\",\"paidHoliday\":\"\",\"otherFringeDetails\":\"\",\"productionFee\":\"\",\"accruedFringes\":\"\"}}},{\"capspayTimecardHeader\":{\"timecardHeaderId\":8689485,\"tcDocumentPageNumbers\":\"\",\"payrollCompany\":8289,\"employee\":{\"code\":\"808041981\",\"name\":\"TEST, JEANNIE\",\"taxId\":\"0\",\"loanOut\":\"\",\"gender\":0,\"email\":\"Jeannie@etc.com\"},\"weekEndingDate\":\"2022-08-27\",\"productionCompany\":\"TEST COMMERCIALS\",\"project\":\"TEST\",\"union\":\"399\",\"occupation\":{\"code\":\"TONC\",\"name\":\"5-TON DRIVER CLASS C\"},\"schedule\":\"default\",\"payRate\":1000.0,\"contractType\":\"COMMERCIAL\",\"contract\":{\"code\":426,\"name\":\"399 AICP TEAMSTERS\"},\"dealMemo\":{\"rate\":1000.0,\"guaranteedHours\":8.0,\"guaranteedDays\":0,\"guaranteedGross\":\"\",\"frequency\":\"H\"},\"comment\":[],\"expectedTotal\":0.0,\"account\":\"\",\"fringeAccount\":\"\",\"location\":\"California - Los Angeles County\",\"onProd\":\"\",\"offProd\":\"\",\"workZone\":{\"studio\":\"\",\"driveTo\":\"\",\"busTo\":\"\",\"distant\":\"\"},\"reimbursement\":{\"timecardExpensePerNonTaxId\":0,\"acctPerdiemNonTax\":0,\"payRatePerdiemNonTax\":0.0,\"timecardExpensePerTaxId\":0,\"acctPerdiemTax\":0,\"payRatePerdiemTax\":0.0,\"timecardExpenseMileageNonTaxId\":0,\"acctMileageNonTax\":0,\"payRateMileageNonTax\":0.0,\"timecardExpenseMileageTaxId\":0,\"acctMileageTax\":0,\"payRateMileageTax\":0.0,\"timecardExpenseKitRentalId\":0,\"acctKitRental\":0,\"payRateKitRental\":0.0,\"timecardExpenseHazardId\":0,\"acctHazard\":0,\"payRateHazard\":0.0,\"timecardExpenseCarAllowanceId\":0,\"acctCarAllowance\":0,\"payRateCarAllowance\":0.0,\"timecardExpenseMultiCamId\":0,\"acctMultiCam\":0,\"payRateMultiCam\":0.0,\"timecardExpensePerdiemAdvId\":0,\"acctPerdiemAdv\":0,\"payRatePerdiemAdv\":0.0,\"timecardExpenseMileageAdvId\":0,\"acctMileageAdv\":0,\"payRateMileageAdv\":0.0,\"timecardExpenseMealAllowanceId\":0,\"acctMealAllowance\":0,\"payRateMealAllowance\":0.0,\"timecardExpenseSalAdvId\":0,\"acctSalAdv\":0,\"payRateSalAdv\":0.0,\"timecardExpenseLodNonTaxId\":0,\"acctLodgingNonTax\":0,\"payRateLodgingNonTax\":0.0,\"timecardExpenseLodTaxId\":0,\"acctLodgingTax\":0,\"payRateLodgingTax\":0.0,\"timecardExpenseOtherId\":\"0\",\"acctOther\":\"\",\"payRateOther\":\"0\",\"covidStipend\":{\"year\":\"\",\"covidStipend\":\"0\",\"covidTestDate\":\"\",\"aicp\":\"\",\"timecardExpenseCovidStipendId\":\"\"}},\"vacationDetails\":{\"paidVacation\":\"\",\"paidHoliday\":\"\",\"otherFringeDetails\":\"\",\"productionFee\":\"\",\"accruedFringes\":\"\"}}},{\"capspayTimecardHeader\":{\"timecardHeaderId\":8689486,\"tcDocumentPageNumbers\":\"\",\"payrollCompany\":8289,\"employee\":{\"code\":\"254789635\",\"name\":\"TEST, UPLOA\",\"taxId\":\"0\",\"loanOut\":\"\",\"gender\":0,\"email\":\"\"},\"weekEndingDate\":\"2022-08-27\",\"productionCompany\":\"TEST COMMERCIALS\",\"project\":\"TEST\",\"union\":\"NON\",\"occupation\":{\"code\":\"ACT\",\"name\":\"ACTOR\"},\"schedule\":\"DEFAULT\",\"payRate\":2300.0,\"contractType\":\"COMMERCIAL\",\"contract\":{\"code\":3103,\"name\":\"AICP - NON1 - NO GUAR HRS\"},\"dealMemo\":{\"rate\":2300.0,\"guaranteedHours\":8.0,\"guaranteedDays\":0,\"guaranteedGross\":\"\",\"frequency\":\"D\"},\"comment\":[],\"expectedTotal\":0.0,\"account\":\"\",\"fringeAccount\":\"\",\"location\":\"California - Los Angeles County\",\"onProd\":\"\",\"offProd\":\"\",\"workZone\":{\"studio\":\"\",\"driveTo\":\"\",\"busTo\":\"\",\"distant\":\"\"},\"reimbursement\":{\"timecardExpensePerNonTaxId\":0,\"acctPerdiemNonTax\":0,\"payRatePerdiemNonTax\":0.0,\"timecardExpensePerTaxId\":0,\"acctPerdiemTax\":0,\"payRatePerdiemTax\":0.0,\"timecardExpenseMileageNonTaxId\":0,\"acctMileageNonTax\":0,\"payRateMileageNonTax\":0.0,\"timecardExpenseMileageTaxId\":0,\"acctMileageTax\":0,\"payRateMileageTax\":0.0,\"timecardExpenseKitRentalId\":0,\"acctKitRental\":0,\"payRateKitRental\":0.0,\"timecardExpenseHazardId\":0,\"acctHazard\":0,\"payRateHazard\":0.0,\"timecardExpenseCarAllowanceId\":0,\"acctCarAllowance\":0,\"payRateCarAllowance\":0.0,\"timecardExpenseMultiCamId\":0,\"acctMultiCam\":0,\"payRateMultiCam\":0.0,\"timecardExpensePerdiemAdvId\":0,\"acctPerdiemAdv\":0,\"payRatePerdiemAdv\":0.0,\"timecardExpenseMileageAdvId\":0,\"acctMileageAdv\":0,\"payRateMileageAdv\":0.0,\"timecardExpenseMealAllowanceId\":0,\"acctMealAllowance\":0,\"payRateMealAllowance\":0.0,\"timecardExpenseSalAdvId\":0,\"acctSalAdv\":0,\"payRateSalAdv\":0.0,\"timecardExpenseLodNonTaxId\":0,\"acctLodgingNonTax\":0,\"payRateLodgingNonTax\":0.0,\"timecardExpenseLodTaxId\":0,\"acctLodgingTax\":0,\"payRateLodgingTax\":0.0,\"timecardExpenseOtherId\":\"0\",\"acctOther\":\"\",\"payRateOther\":\"0\",\"covidStipend\":{\"year\":\"\",\"covidStipend\":\"0\",\"covidTestDate\":\"\",\"aicp\":\"\",\"timecardExpenseCovidStipendId\":\"\"}},\"vacationDetails\":{\"paidVacation\":\"\",\"paidHoliday\":\"\",\"otherFringeDetails\":\"\",\"productionFee\":\"\",\"accruedFringes\":\"\"}},\"capspayTimecardDetails\":[{\"timecardDayId\":22270372,\"timecardGrossId\":102727958,\"earnedDate\":\"2022-08-22\",\"weekDay\":\"Monday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"001\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":857.14,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270372,\"timecardGrossId\":102727959,\"earnedDate\":\"2022-08-22\",\"weekDay\":\"Monday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"001\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":0.0,\"gp_1_5G\":642.86,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270372,\"timecardGrossId\":102727968,\"earnedDate\":\"2022-08-22\",\"weekDay\":\"Monday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"841\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":60.0,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270372,\"timecardGrossId\":102727969,\"earnedDate\":\"2022-08-22\",\"weekDay\":\"Monday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"841\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":49.38,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270373,\"timecardGrossId\":102727960,\"earnedDate\":\"2022-08-23\",\"weekDay\":\"Tuesday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"001\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":857.14,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270373,\"timecardGrossId\":102727961,\"earnedDate\":\"2022-08-23\",\"weekDay\":\"Tuesday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"001\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":0.0,\"gp_1_5G\":642.86,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270373,\"timecardGrossId\":102727970,\"earnedDate\":\"2022-08-23\",\"weekDay\":\"Tuesday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"841\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":60.0,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270373,\"timecardGrossId\":102727971,\"earnedDate\":\"2022-08-23\",\"weekDay\":\"Tuesday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"841\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":49.38,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270374,\"timecardGrossId\":102727962,\"earnedDate\":\"2022-08-24\",\"weekDay\":\"Wednesday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"001\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":857.14,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270374,\"timecardGrossId\":102727963,\"earnedDate\":\"2022-08-24\",\"weekDay\":\"Wednesday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"001\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":0.0,\"gp_1_5G\":642.86,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270374,\"timecardGrossId\":102727972,\"earnedDate\":\"2022-08-24\",\"weekDay\":\"Wednesday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"841\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":60.0,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270374,\"timecardGrossId\":102727973,\"earnedDate\":\"2022-08-24\",\"weekDay\":\"Wednesday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"841\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":49.38,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270375,\"timecardGrossId\":102727964,\"earnedDate\":\"2022-08-25\",\"weekDay\":\"Thursday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"001\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":857.14,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270375,\"timecardGrossId\":102727965,\"earnedDate\":\"2022-08-25\",\"weekDay\":\"Thursday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"001\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":0.0,\"gp_1_5G\":642.86,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270375,\"timecardGrossId\":102727974,\"earnedDate\":\"2022-08-25\",\"weekDay\":\"Thursday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"841\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":60.0,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270375,\"timecardGrossId\":102727975,\"earnedDate\":\"2022-08-25\",\"weekDay\":\"Thursday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"841\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":49.38,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270376,\"timecardGrossId\":102727966,\"earnedDate\":\"2022-08-26\",\"weekDay\":\"Friday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"001\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":857.14,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270376,\"timecardGrossId\":102727967,\"earnedDate\":\"2022-08-26\",\"weekDay\":\"Friday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"001\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":0.0,\"gp_1_5G\":642.86,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270376,\"timecardGrossId\":102727976,\"earnedDate\":\"2022-08-26\",\"weekDay\":\"Friday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"841\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":60.0,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270376,\"timecardGrossId\":102727977,\"earnedDate\":\"2022-08-26\",\"weekDay\":\"Friday\",\"occupation\":{\"code\":\"AD1\",\"name\":\"1ST ASST DIRECTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":9.3,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.3,\"rate\":0.0,\"accountCode\":\"841\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":49.38,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270377,\"timecardGrossId\":102727978,\"earnedDate\":\"2022-08-24\",\"weekDay\":\"Wednesday\",\"occupation\":{\"code\":\"TONC\",\"name\":\"5-TON DRIVER CLASS C\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":8.0,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.0,\"rate\":0.0,\"accountCode\":\"001\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":8000.0,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270377,\"timecardGrossId\":102727979,\"earnedDate\":\"2022-08-24\",\"weekDay\":\"Wednesday\",\"occupation\":{\"code\":\"TONC\",\"name\":\"5-TON DRIVER CLASS C\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":8.0,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.0,\"rate\":0.0,\"accountCode\":\"001\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":0.0,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270377,\"timecardGrossId\":102727980,\"earnedDate\":\"2022-08-24\",\"weekDay\":\"Wednesday\",\"occupation\":{\"code\":\"TONC\",\"name\":\"5-TON DRIVER CLASS C\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":8.0,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.0,\"rate\":0.0,\"accountCode\":\"001\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":0.0,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":132.5,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}},{\"timecardDayId\":22270378,\"timecardGrossId\":102727981,\"earnedDate\":\"2022-08-24\",\"weekDay\":\"Wednesday\",\"occupation\":{\"code\":\"ACT\",\"name\":\"ACTOR\"},\"travel\":\"\",\"locationType\":\"\",\"dayType\":\"\",\"callTime\":10.0,\"meal1Out\":0.0,\"meal1In\":0.0,\"meal2Out\":0.0,\"meal2In\":0.0,\"wrapTime\":18.0,\"rate\":0.0,\"accountCode\":\"001\",\"location\":\"\",\"set\":\"\",\"workState\":\"CA\",\"workCity\":\"\",\"ndb\":0,\"grossByPayType\":{\"gp_st\":2300.0,\"gp_1_5G\":0.0,\"gp_1_5X\":0.0,\"gp_2X\":0.0,\"gp_2_5X\":0.0,\"gp_3X\":0.0,\"gp_4X\":0.0,\"gp_5X\":0.0,\"gp_6X\":0.0,\"gp_mps\":0.0,\"gp_turnAround\":0.0,\"gp_travel\":0.0,\"gp_other\":0.0},\"summerizedTotal\":{\"account\":\"\",\"rate\":\"\",\"type\":\"\",\"hours\":\"\",\"total\":\"\"}}],\"isReworkRequired\":\"false\",\"batchId\":1324922,\"projectId\":33936,\"clientId\":8289}],\"capspayTrackingId\":\"1324922\",\"fileKeys\":[\"76e7d377-d3bd-450b-b5ab-7a19dcb2e1d6\",\"214272db-3b49-4a08-92af-4054ab1b6a0b\"]}";
-			 //objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			 AutomationPayrollInputDto jsonObj	=objectMapper.readValue(obj, AutomationPayrollInputDto.class);
-			 AuthResponse auth = timecardService.authenticate();
-			 SendTcDetailsResponse response=automationTimecardService.sendBatchTimecardsToIpcp(auth, obj);
-			 System.out.println(response);
+			 List<BatchFileUploadDto> uploadBatchLst = sessionTemplate.selectList("batchSqlMap.getFileUploadBatchDetails");
+			 Map<Long, Integer> batchMap=new HashMap<Long, Integer>();	
+			 List<BatchFileUploadDto> batchLst=null;//uploadBatchLst.stream().distinct().collect(Collectors.toList());
+			 //Long batchId=null;	
+				
+				for (BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
+					//long batchId=batchFileUploadDto.getBatchId();
+					//System.out.println(uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).count());
+					try {
+						if(!batchMap.keySet().contains(batchFileUploadDto.getBatchId())) {
+							//automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
+							long batchId=batchFileUploadDto.getBatchId();
+							//System.out.println(uploadBatchLst.stream().filter(e -> e.getBatchId()==batchId).count());
+							System.out.println();
+							batchLst=uploadBatchLst.stream().filter(e -> e.getBatchId()==batchId).collect(Collectors.toList());
+							for(BatchFileUploadDto uploadDto : batchLst) {
+								batchDao.saveFileReviewLog(uploadDto.getFileInputId(),
+										FileStatusEnum.UploadedToStudioPlus.getStatus(), uploadDto.getBatchId(),
+										FileStatusEnum.Batch.getStatus(), 40299);
+							}
+							batchMap.put(batchFileUploadDto.getBatchId(), 1);
+						}
+					
+					}catch (final Exception e) {
+						logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
+								+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+						
+						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Errored.getStatus(),
+								batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), 40299);
+						
+						batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.getStatus(),
+								40299);
+								batchMap.put(batchFileUploadDto.getBatchId(), 0);
+					}
+				}
+				
+				for(long batchId : batchMap.keySet()) {
+					batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
+					System.out.println(batchLst.size());
+					
+				}
 		 }catch (Exception e) {
 			System.err.println(e.getMessage());			
 		 }
