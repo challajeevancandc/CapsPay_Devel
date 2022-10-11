@@ -818,7 +818,8 @@ BEGIN
         JOIN #tmpgross gross
             ON gross.idtimecard_header = tch.idtimecard_header
         JOIN #tmpbilling_details details
-            ON details.idtimecard_header = gross.idtimecard_header;
+            ON details.idtimecard_header = gross.idtimecard_header
+			order by details.wcstate;
 
 
 
