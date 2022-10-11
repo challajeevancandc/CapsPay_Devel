@@ -1016,7 +1016,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 		try {
 			CloseableHttpClient client = HttpClients.createDefault();
 			HttpPost httpPost = new HttpPost(url);
-			httpPost.setHeader("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
+			httpPost.setHeader("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID"));
 			httpPost.setHeader("Accept", "*/*");
 	        httpPost.setHeader("Content-type", "application/json");
 			httpPost.addHeader("Authorization", "Bearer " + authResponse.getAccessToken());
@@ -1037,6 +1037,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 				return responseDetails.getResult().getResponseMessage();
 				
 			} else {
+				logger.info("IPCP Cancellation Process Failed, with status code "+ response.getStatusLine().getStatusCode());				
 				throw new Exception(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
 			}
 		} catch (Exception e) {

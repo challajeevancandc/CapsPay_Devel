@@ -53,6 +53,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		}				
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
+		me.lookupReference('uploadBtn').disable();
 		if(fileList.length<=100){
 		   for(var i=0; i<fileList.length; i++){
 				var xhr = new XMLHttpRequest();
