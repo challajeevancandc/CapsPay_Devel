@@ -812,16 +812,64 @@ BEGIN
              a.Work_State,
              a.Client_Prod_Job_Num_Id;
 
-
-    SELECT *
+     SELECT tch.cli_Corp_Name,tch.cli_Corp_Code,
+           tch.cli_Addr_Line_1,
+           tch.cli_Addr_Line_2,
+           tch.cli_City,
+           tch.cli_State,
+           tch.cli_Zip,
+           tch.Clientname,
+           tch.cl_Addr_Line_1,
+           tch.cl_Addr_Line_2,
+           tch.cl_City,
+           tch.cl_State,
+           tch.cl_Zip,
+           tch.invoicenum,tch.invoicegroupId,
+           tch.invoicedate,
+           gross.payenddate,
+           details.projectnum,
+           tch.cl_Phone1,tch.cl_Phone2,
+           tch.ATTN,
+           tch.idbatch,
+           tch.employeename,
+           tch.SSN,
+           SUM(gross.G_Gross) AS G_Gross,
+           details.Category,
+           SUM(gross.total_hours) AS total_hours,
+           SUM(details.sub_amount) AS sub_amount,
+           SUM(details.sub_hours) AS sub_hours,
+           SUM(details.wc_Rate) AS wc_Rate,
+           SUM(details.fee_wcomp) AS fee_wcomp,
+           SUM(details.wcceiling) AS wcceiling,
+           details.wcstate
     FROM #tmptimecardheader tch
         JOIN #tmpgross gross
             ON gross.idtimecard_header = tch.idtimecard_header
         JOIN #tmpbilling_details details
             ON details.idtimecard_header = gross.idtimecard_header
-			order by details.wcstate;
-
-
-
+    GROUP BY tch.cli_Corp_Name,tch.cli_Corp_Code,
+             tch.cli_Addr_Line_1,
+             tch.cli_Addr_Line_2,
+             tch.cli_City,
+             tch.cli_State,
+             tch.cli_Zip,
+             tch.Clientname,
+             tch.cl_Addr_Line_1,
+             tch.cl_Addr_Line_2,
+             tch.cl_City,
+             tch.cl_State,
+             tch.cl_Zip,
+             tch.invoicenum,tch.invoicegroupId,
+             tch.invoicedate,
+             gross.payenddate,
+             details.projectnum,
+             tch.cl_Phone1,tch.cl_Phone2,
+             tch.ATTN,
+             tch.idbatch,
+             tch.employeename,
+             tch.SSN,
+             details.Category,
+             details.wcstate
+    ORDER BY details.wcstate;
 
 END;
