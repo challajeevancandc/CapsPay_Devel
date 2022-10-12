@@ -513,8 +513,9 @@ AS
                                             (
                                                 tch.Batch_Id = @P_Batch_Id
                                             )
-											AND CASE WHEN st.Comment LIKE '%Timecard page number%'
-				                     AND st.Comment LIKE '%in payroll file' THEN 1 ELSE 0 END=0
+											AND CASE WHEN ((ST.Comment LIKE '%Timecard page number%'
+									AND ST.Comment LIKE '%in payroll file')
+									OR st.Comment LIKE '%Timecard Review Notes:%') THEN 1 ELSE 0 END=0
                                 GROUP BY
                                         st.Parent_Key
                             )               AS max_text_id
