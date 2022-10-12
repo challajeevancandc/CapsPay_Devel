@@ -100,10 +100,12 @@ AS
                                                                AND ps.is_deleted = 0
                              JOIN   CapsPay.Eo_Eor_Employee_Garnishment garn ON garn.eor_employee_garnishment_id = ded.eor_employee_garnishment_id
                                                                                 AND garn.is_deleted = 0
-                             WHERE  ded.eor_employee_garnishment_id = @P_Eor_Employee_Garnishment_Id
+							JOIN CapsPay.Pr_Garnishment_Type grn_type ON grn_type.Garnishment_Type_Id = garn.Credit_Garnishment_Type_Id
+																AND garn_type.is_deleted = 0
+							WHERE  ded.eor_employee_garnishment_id = @P_Eor_Employee_Garnishment_Id
                                     AND invoice_group_id = @P_Invoice_Group_Id
                                     AND ded.is_deleted = 0
-                                    AND garn.garnishment_type_id IN (5, 2)
+                                    AND garn_type.garnishement_type IN ('SUPPORT','IRS_LEVY')
                                     AND ded.note LIKE 'System Generated 1-Time Offsetting Deduction for Garnishment for Invoice Group%'
                                     AND pb.batch_type = 'Adjustment'
                                     AND tcha.adjustment_type != 'CREDIT_DEBIT') AS tcd ON tcd.eor_employee_id = sheet.eor_employee_id

@@ -268,7 +268,7 @@ DROP TABLE IF EXISTS #temp_garn
                CASE
                    WHEN keys.payFrequency> ' ' THEN
                        CASE
-                           WHEN garn_type.garnishment_type_id IN ( 3, 4, 7, 8, 9, 10 ) THEN
+                           WHEN garn_type.Garnishment_Type IN ( 'OTHERS', 'STATE', 'VEHICLE', 'EDUCATION', 'SHERIFF', 'DEBT' ) THEN
                                COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
                            WHEN keys.payFrequency = 'W' THEN
                                COALESCE(min_wage.min_wage, 0.00) * 30
