@@ -1037,8 +1037,8 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 				return responseDetails.getResult().getResponseMessage();
 				
 			} else {
-				logger.info("IPCP Cancellation Process Failed, with status code "+ response.getStatusLine().getStatusCode());				
-				throw new Exception(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
+				return ("IPCP Cancellation Process Failed, with status code "+ response.getStatusLine().getStatusCode());				
+				//throw new Exception(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
 			}
 		} catch (Exception e) {
 			logger.info("Error occurred in API : cancelledTimecardReview\n" + e.getMessage());
