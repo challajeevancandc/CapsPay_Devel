@@ -3,14 +3,13 @@ CREATE PROCEDURE CapsPay.rp_timecard_review_log
 AS
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
 BEGIN;
     WITH fileUploadLog
     AS (SELECT frl.Source_Id AS batchId,
-               fi.Upload_File_Name,
+               SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9 - LEN(CONVERT(VARCHAR(100), @P_Batch_Id)) - 1) AS Upload_File_Name,
                frl.Process_Type AS step,
                frl.Process_Start_Time AS process_End_time,
-               LAG(frl.Process_Start_Time) OVER (PARTITION BY fi.Batch_Id, fi.Upload_File_Name,fi.File_Input_Id ORDER BY frl.File_Review_Log_Id) AS Process_Start_Time,
+               LAG(frl.Process_Start_Time) OVER (PARTITION BY fi.Batch_Id, SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9 - LEN(CONVERT(VARCHAR(100), @P_Batch_Id)) - 1),fi.File_Input_Id ORDER BY frl.File_Review_Log_Id) AS Process_Start_Time,
                frl.Updated_By AS Created_by,
                frl.File_Review_Log_Id,
 			   fi.File_Input_Id 
@@ -19,7 +18,7 @@ BEGIN;
                 ON fi.File_Input_Id = frl.File_Input_Id
         WHERE frl.Source_Type = 'batch'
               AND frl.Source_Id = @P_Batch_Id)
-    SELECT SUBSTRING(fl.Upload_File_Name, 1, LEN(fl.Upload_File_Name) - 9 - LEN(CONVERT(VARCHAR(100), @P_Batch_Id)) - 1) AS Upload_File_Name,
+    SELECT fl.Upload_File_Name AS Upload_File_Name,
            fl.step,
            fl.Process_Start_Time,
            fl.process_End_time,
