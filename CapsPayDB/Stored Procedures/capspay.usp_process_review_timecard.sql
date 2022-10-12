@@ -108,8 +108,8 @@ BEGIN
                'TCH',
                tc.Timecard_Header_Id,
                GETDATE(),
-               CONCAT(tc.comment,CHAR(10),'Timecard page number ',tc.TcDocumentPageNumbers,' in payroll file'+CHAR(10)+'File Name is '+@fileName+
-			   CHAR(10),IIF(tc.Is_Rework_Required=2,'timecard is not reviewed.','')),
+               CONCAT(tc.comment,CHAR(10),'Timecard Review Notes:',CHAR(10),'Timecard page number ',tc.TcDocumentPageNumbers,' in payroll file'+CHAR(10)+'File Name is '+@fileName+
+			   CHAR(10),IIF(tc.Is_Rework_Required=2,'TC was not reviewed','')),
                0,
                0,
                0,
@@ -161,6 +161,50 @@ BEGIN
             WHERE Payroll_Input_Id = @P_Payroll_Input_Id
                   AND pinp.Is_Deleted = 0;
 
+
+		UPDATE txt SET txt.Comment=CONCAT(IIF(txt.Comment not LIKE '%Timecard Review Notes:%','Timecard Review Notes:',txt.Comment),CHAR(10),'TC was not reviewed'),
+		txt.Updated_By=@P_User_Id,
+		txt.Updated_On=GETDATE()
+        FROM CapsPay.Tc_Timecard_Header tch
+		JOIN CapsPay.Su_Text txt ON txt.Parent_Key=tch.Timecard_Header_Id
+		AND txt.Is_Deleted=0 AND txt.Parent_Table='tch'
+		WHERE tch.Batch_Id=@batch_Id
+		AND tch.Is_Deleted=0
+		AND tch.Is_Rework_Required=2
+
+			INSERT INTO CapsPay.Su_Text
+			    (
+			        Parent_Table,
+			        Parent_Key,
+			        Updated_On,
+			        Comment,
+			        Is_Show_On_Invoice,
+			        Is_Deleted,
+			        Update_Count,
+			        Updated_By
+			    )
+        SELECT DISTINCT
+               'TCH',
+               tch.Timecard_Header_Id,
+               GETDATE(),
+               CONCAT('Timecard Review Notes:',CHAR(10),'TC was not reviewed'),
+               0,
+               0,
+               0,
+               @P_User_Id
+        FROM CapsPay.Tc_Timecard_Header tch
+		LEFT JOIN CapsPay.Su_Text txt ON txt.Parent_Key=tch.Timecard_Header_Id
+		AND txt.Is_Deleted=0 AND txt.Parent_Table='tch'
+		WHERE tch.Batch_Id=@batch_Id AND txt.Text_Id IS NULL
+		AND tch.Is_Deleted=0
+		AND tch.Is_Rework_Required=2
+
+		UPDATE tch SET tch.Is_Calc_Error=1
+		FROM CapsPay.Tc_Timecard_Header tch
+		WHERE tch.Batch_Id=@batch_Id
+		AND tch.Is_Deleted=0
+		AND tch.Is_Rework_Required=2
+		AND tch.Is_Calc_Error=0
 
             UPDATE pb
             SET pb.Batch_Status = 'Completed-ING',

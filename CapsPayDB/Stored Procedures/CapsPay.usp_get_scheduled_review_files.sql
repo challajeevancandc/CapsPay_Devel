@@ -69,6 +69,12 @@ BEGIN
             JOIN #tmpfilerecords tfi
                 ON fi.File_Input_Id = tfi.fileInputId;
 
+		UPDATE tch
+		SET tch.Is_Rework_Required=2
+		FROM CapsPay.Tc_Timecard_Header tch
+		JOIN #tmpbatches t ON t.Batch_Id = tch.Batch_Id
+		WHERE tch.Is_Deleted=0
+
         COMMIT TRAN inprogress;
         SELECT *
         FROM #tmpfilerecords;
