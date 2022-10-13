@@ -38,6 +38,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 	onUploadClicked : function(filefield, e){
 		var me = this, fileList = [];
 		var fileList = me.lookupReference('uploadSearchGrid').getSelectionModel().getSelection();
+		var uploadTimecardBtn = Ext.ComponentQuery.query('#isUploadTimecardBtn')[0];
 		if(fileList.length == 0){
 			Helper.showMessage('Warning', 'Please select files before upload', null, Ext.MessageBox.WARNING);
 			return;
@@ -53,7 +54,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		}				
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
-		me.lookupReference('uploadBtn').disable();
+		uploadTimecardBtn.disable();
 	    for(var i=0; i<fileList.length; i++){
 			var xhr = new XMLHttpRequest();
 	        var fd = new FormData();

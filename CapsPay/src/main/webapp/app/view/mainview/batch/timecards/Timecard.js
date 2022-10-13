@@ -119,6 +119,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 					text : 'Upload Timecard',
 					iconCls: 'x-fa fa-upload',
 					reference : 'uploadTimecardBtn',
+					itemId : 'isUploadTimecardBtn',
 					handler : 'onUploadTimecardBtnClick'
 				}]
 			}, {
