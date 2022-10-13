@@ -33,6 +33,8 @@ import com.capspay.utils.ApplicationConstants;
 public class InvoiceDaoImpl implements InvoiceDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@Autowired
 	private SqlSessionTemplate rptSessionTemplate;
 
 	@PersistenceContext
@@ -80,7 +82,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
 		parameters.put("isFMSRequest", isFMSRequest);
-		List<PreInvoiceAuditDto> invoiceList = sessionTemplate.selectList("invoiceSqlMap.getInvoiceList", parameters);
+		List<PreInvoiceAuditDto> invoiceList = rptSessionTemplate.selectList("invoiceSqlMap.getInvoiceList", parameters);
 		return invoiceList;
 	}
 
@@ -195,7 +197,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 			postGtnDto.setProcedureReturnCode(Integer.parseInt(params.get("returnCode").toString()));
 			postGtnDto.setErrorMessage(params.get("errorMessage") !=  null ? params.get("errorMessage").toString() : null);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
 		}
 		return postGtnDto;
