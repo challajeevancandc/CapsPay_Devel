@@ -8,6 +8,7 @@ GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_timecard_details_list] @P_Tch_Id   BIGINT,
                                                                @P_Batch_Id BIGINT
+WITH RECOMPILE
 AS
   BEGIN
       SET NOCOUNT ON;
