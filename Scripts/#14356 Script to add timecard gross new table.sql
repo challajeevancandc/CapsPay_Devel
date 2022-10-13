@@ -1,3 +1,5 @@
+--Part1-------------------
+
 /****** Object:  Table [CapsPay].[Tc_Timecard_Gross_new]    Script Date: 9/22/2022 4:26:29 PM ******/
 SET ANSI_NULLS ON
 GO
@@ -102,20 +104,9 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Gross_new](
 	[G_Pension_Gross] [decimal](9, 2) NULL,
 	[G_Pension_Units] [decimal](9, 2) NULL,
 	[Is_Cfwt_Exempt] [bit] NULL,
-	[Created_On] datetime not null default getdate()
- CONSTRAINT [PK_Tc_Timecard_Gross_new1] PRIMARY KEY NONCLUSTERED 
-(
-	[Timecard_Gross_Id] ASC,
-	[Created_On] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+	[Created_On] datetime not null CONSTRAINT DF_Tc_Timecard_Gross_new_Created_On DEFAULT getdate()
 ) 
-ON [Partition_By_Year_PS]([Created_On])
 GO
----
-----   Run Load script
----
-
---truncate table [CapsPay].[Tc_Timecard_Gross_new];
 
 SET IDENTITY_INSERT [CapsPay].[Tc_Timecard_Gross_new] ON; 
 
@@ -316,6 +307,8 @@ GO
 
 SET ANSI_PADDING ON
 GO
+
+--Part2-------------------
 CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Timecard_Gross_Created_On] ON [CapsPay].[Tc_Timecard_Gross_new] ([Created_On] ASC, [Timecard_Gross_Id] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [Partition_By_Year_PS]([Created_On])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Gross_Is_Compable_Is_Deleted] ON [CapsPay].[Tc_Timecard_Gross_new] ([Is_Compable], [Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [G_Mult], [Geocode], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Work_Start_Date], [Work_State], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Pay_Type], [Project_Location_Id], [Schedule_Occupation_Id], [Timecard_Day_Id], [Timecard_Header_Id], [Tk1_Val]) ON [PRIMARY]
@@ -362,7 +355,11 @@ CREATE NONCLUSTERED INDEX ix_Tc_Timecard_Gross_Timecard_Header_Id_Timecard_Day_I
 GO
 
 
+ALTER TABLE CapsPay.Tc_Timecard_Gross_new ADD CONSTRAINT PK_Tc_Timecard_Gross_new PRIMARY KEY NONCLUSTERED (Timecard_Gross_Id,Created_On) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF, SORT_IN_TEMPDB=ON) ON [PRIMARY]
+GO
 
+
+--Part3-------------------
 ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] ADD  CONSTRAINT [DF_Tc_Timecard_Gross_new_Updated_On]  DEFAULT (((1990)-(1))-(1)) FOR [Updated_On]
 GO
 
@@ -405,53 +402,53 @@ GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] ADD  CONSTRAINT [DF_Tc_Timecard_Gross_new_Is_Cfwt_Exempt]  DEFAULT (NULL) FOR [Is_Cfwt_Exempt]
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Contract_Id] FOREIGN KEY([Contract_Id])
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Contract_Id_Hg_Contract] FOREIGN KEY([Contract_Id])
 REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Contract_Id]
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Contract_Id_Hg_Contract]
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Location_Id] FOREIGN KEY([Location_Id])
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Location_Id_Su_Location] FOREIGN KEY([Location_Id])
 REFERENCES [CapsPay].[Su_Location] ([Location_Id])
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Location_Id]
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Location_Id_Su_Location]
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Occupation_Id] FOREIGN KEY([Occupation_Id])
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Occupation_Id_Em_Occupation] FOREIGN KEY([Occupation_Id])
 REFERENCES [CapsPay].[Em_Occupation] ([Occupation_Id])
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Occupation_Id]
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Occupation_Id_Em_Occupation]
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Pay_Type_Id] FOREIGN KEY([Pay_Type_Id])
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Pay_Type_Id_Pr_Pay_Type] FOREIGN KEY([Pay_Type_Id])
 REFERENCES [CapsPay].[Pr_Pay_Type] ([Pay_Type_Id])
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Pay_Type_Id]
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Pay_Type_Id_Pr_Pay_Type]
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Project_Employee_Id] FOREIGN KEY([Project_Employee_Id])
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Project_Employee_Id_Em_Project_Employee] FOREIGN KEY([Project_Employee_Id])
 REFERENCES [CapsPay].[Em_Project_Employee] ([Project_Employee_Id])
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Project_Employee_Id]
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Project_Employee_Id_Em_Project_Employee]
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Project_Location_Id] FOREIGN KEY([Project_Location_Id])
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Project_Location_Id_Cl_Project_Location] FOREIGN KEY([Project_Location_Id])
 REFERENCES [CapsPay].[Cl_Project_Location] ([Project_Location_Id])
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Project_Location_Id]
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Project_Location_Id_Cl_Project_Location]
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Schedule_Occupation_Id] FOREIGN KEY([Schedule_Occupation_Id])
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Schedule_Occupation_Id_Hg_Schedule_Occupation] FOREIGN KEY([Schedule_Occupation_Id])
 REFERENCES [CapsPay].[Hg_Schedule_Occupation] ([Schedule_Occupation_Id])
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Schedule_Occupation_Id]
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Schedule_Occupation_Id_Hg_Schedule_Occupation]
 GO
 
 --ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Tc_Timecard_Day_Hnw_Payout_Id] FOREIGN KEY([Tc_Timecard_Day_Hnw_Payout_Id])
@@ -461,27 +458,129 @@ GO
 --ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Tc_Timecard_Day_Hnw_Payout_Id]
 --GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Timecard_Day_Id] FOREIGN KEY([Timecard_Day_Id])
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Timecard_Day_Id_Tc_Timecard_Day] FOREIGN KEY([Timecard_Day_Id])
 REFERENCES [CapsPay].[Tc_Timecard_Day] ([Timecard_Day_Id])
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Timecard_Day_Id]
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Timecard_Day_Id_Tc_Timecard_Day]
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Timecard_Header_Id] FOREIGN KEY([Timecard_Header_Id])
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY([Timecard_Header_Id])
 REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Timecard_Header_Id]
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Timecard_Header_Id_Tc_Timecard_Header]
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Union_Local_Id] FOREIGN KEY([Union_Local_Id])
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_new_Union_Local_Id_Ax_Union_Local] FOREIGN KEY([Union_Local_Id])
 REFERENCES [CapsPay].[Ax_Union_Local] ([Union_Local_Id])
 GO
 
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Union_Local_Id]
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Union_Local_Id_Ax_Union_Local]
 GO
 
---sp_rename 'Capspay.Tc_Timecard_Gross','Tc_Timecard_Gross_old_BKP';
 
---sp_rename 'Capspay.Tc_Timecard_Gross_new','Tc_Timecard_Gross';
+/*check the table count before switching to the new table*/
+
+--Part4-------------------
+--/*
+------------table rename------------------------------------------
+sp_rename 'Capspay.Tc_Timecard_Gross','Tc_Timecard_Gross_old';
+GO
+sp_rename 'Capspay.Tc_Timecard_Gross_new','Tc_Timecard_Gross';
+GO
+
+--Part5-------------------
+----------------------primary key rename-------------
+sp_rename 'capspay.Tc_Timecard_Gross_old.PK_Tc_Timecard_Gross','PK_Tc_Timecard_Gross_Old'
+GO
+
+----------foreign keys rename------------
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract','FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract_Old';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Location_Id_Su_Location','FK_Tc_Timecard_Gross_Location_Id_Su_Location_Old';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Occupation_Id_Em_Occupation','FK_Tc_Timecard_Gross_Occupation_Id_Em_Occupation_Old';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Pay_Type_Id_Pr_Pay_Type','FK_Tc_Timecard_Gross_Pay_Type_Id_Pr_Pay_Type_Old';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Project_Employee_Id_Em_Project_Employee','FK_Tc_Timecard_Gross_Project_Employee_Id_Em_Project_Employee_Old';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Project_Location_Id_Cl_Project_Location','FK_Tc_Timecard_Gross_Project_Location_Id_Cl_Project_Location_Old';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Schedule_Occupation_Id_Hg_Schedule_Occupation','FK_Tc_Timecard_Gross_Schedule_Occupation_Id_Hg_Schedule_Occupation_Old';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id_Tc_Timecard_Day','FK_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id_Tc_Timecard_Day_Old';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Timecard_Day_Id_Tc_Timecard_Day','FK_Tc_Timecard_Gross_Timecard_Day_Id_Tc_Timecard_Day_Old';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Timecard_Header_Id_Tc_Timecard_Header','FK_Tc_Timecard_Gross_Timecard_Header_Id_Tc_Timecard_Header_Old';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Union_Local_Id_Ax_Union_Local','FK_Tc_Timecard_Gross_Union_Local_Id_Ax_Union_Local_Old';
+GO
+
+--------------default constraints----------------
+
+---not required rename for old gross table default constraints
+
+
+
+--Part5-------------------
+----------------------primary key rename-------------
+sp_rename 'capspay.tc_timecard_gross.PK_Tc_Timecard_Gross_new','PK_Tc_Timecard_Gross'
+GO
+
+----------foreign keys rename------------
+sp_rename 'capspay.FK_Tc_Timecard_Gross_new_Contract_Id_Hg_Contract','FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_new_Location_Id_Su_Location','FK_Tc_Timecard_Gross_Location_Id_Su_Location';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_new_Occupation_Id_Em_Occupation','FK_Tc_Timecard_Gross_Occupation_Id_Em_Occupation';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_new_Pay_Type_Id_Pr_Pay_Type','FK_Tc_Timecard_Gross_Pay_Type_Id_Pr_Pay_Type';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_new_Project_Employee_Id_Em_Project_Employee','FK_Tc_Timecard_Gross_Project_Employee_Id_Em_Project_Employee';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_new_Project_Location_Id_Cl_Project_Location','FK_Tc_Timecard_Gross_Project_Location_Id_Cl_Project_Location';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_new_Schedule_Occupation_Id_Hg_Schedule_Occupation','FK_Tc_Timecard_Gross_Schedule_Occupation_Id_Hg_Schedule_Occupation';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_new_Timecard_Day_Id_Tc_Timecard_Day','FK_Tc_Timecard_Gross_Timecard_Day_Id_Tc_Timecard_Day';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_new_Timecard_Header_Id_Tc_Timecard_Header','FK_Tc_Timecard_Gross_Timecard_Header_Id_Tc_Timecard_Header';
+GO
+sp_rename 'capspay.FK_Tc_Timecard_Gross_new_Union_Local_Id_Ax_Union_Local','FK_Tc_Timecard_Gross_Union_Local_Id_Ax_Union_Local';
+GO
+
+--------------default constraints----------------
+sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Created_On','DF_Tc_Timecard_Gross_Created_On'
+GO
+sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Updated_On','DF_Tc_Timecard_Gross_Updated_On'
+GO
+sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Hourly_Scale_Rate','DF_Tc_Timecard_Gross_Hourly_Scale_Rate'
+GO
+sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Benef_Benefit_Hourly_Scale_Rate','DF_Tc_Timecard_Gross_Benef_Benefit_Hourly_Scale_Rate'
+GO
+sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Is_Hide_Rate','DF_Tc_Timecard_Gross_Is_Hide_Rate'
+GO
+sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Is_Override_Sick_Time_Hours','DF_Tc_Timecard_Gross_Is_Override_Sick_Time_Hours'
+GO
+sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Sick_Time_Hours','DF_Tc_Timecard_Gross_Sick_Time_Hours'
+GO
+sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Actual_Work_Hours','DF_Tc_Timecard_Gross_Actual_Work_Hours'
+GO
+sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Sort_Order','DF_Tc_Timecard_Gross_Sort_Order'
+GO
+sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Is_Multiple','DF_Tc_Timecard_Gross_Is_Multiple'
+GO
+sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Is_Usage','DF_Tc_Timecard_Gross_Is_Usage'
+GO
+sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Is_Split','DF_Tc_Timecard_Gross_Is_Split'
+GO
+sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Is_Pay_Type_Sick_Time_Accrual','DF_Tc_Timecard_Gross_Is_Pay_Type_Sick_Time_Accrual'
+GO
+sp_rename 'capspay.DF_Tc_Timecard_Gross_new_is_worked_hours','DF_Tc_Timecard_Gross_is_worked_hours'
+GO
+sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Is_Cfwt_Exempt','DF_Tc_Timecard_Gross_Is_Cfwt_Exempt'
+GO
+--*/
