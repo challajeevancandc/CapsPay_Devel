@@ -4,7 +4,7 @@ CREATE TABLE [CapsPay].[Em_Employee]
 [Client_Id] [int] NULL,
 [Last_Name] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [First_Name] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Ssn] [varchar] (9) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Ssn] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Wcomp_Type_Code] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Am_Employee_Num] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Email] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
