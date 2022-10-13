@@ -9,7 +9,7 @@
 			<![CDATA[SELECT  a.total,a.category FROM
 (
 SELECT COUNT(Timecard_Header_Id) AS total,'Rework' AS category FROM CapsPay.Tc_Timecard_Header WITH (NOLOCK) WHERE Batch_Id=$P{batchid}
-AND Is_Rework_Required=1 AND Is_Deleted=0
+AND Is_Rework_Required in (1,2) AND Is_Deleted=0
 
 UNION ALL
 SELECT COUNT(Timecard_Header_Id) AS total,'No Rework' AS category FROM CapsPay.Tc_Timecard_Header WITH (NOLOCK) WHERE Batch_Id=$P{batchid}
