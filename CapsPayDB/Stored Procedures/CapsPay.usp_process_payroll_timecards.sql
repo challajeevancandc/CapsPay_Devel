@@ -1542,74 +1542,12 @@
 					ON tc.batchId = pb.Batch_Id
 			WHERE tc.startOfWeek IS NULL;
 
-UPDATE
-    tc
-SET
-    tc.firstName = TRIM(IIF(
-                         ISNULL(
-                                   LEFT(tc.employeeName, IIF(CHARINDEX(',', tc.employeeName) > 0,
-                                                             CHARINDEX(',', tc.employeeName) - 1,
-                                                             CHARINDEX(',', tc.employeeName))), ''
-                               ) != '',
-                         REPLACE(
-                                    TRIM(ISNULL(
-                                                   LEFT(tc.employeeName, IIF(
-                                                                             CHARINDEX(',', tc.employeeName) > 0
-                                                                             OR   CHARINDEX('.', tc.employeeName) > 0,
-                                                                             CHARINDEX(',', tc.employeeName) - 1,
-                                                                             CHARINDEX(',', tc.employeeName))), ''
-                                               )
-                                        ), '.', ''
-                                ),
-                         (ISNULL(
-                                    LEFT(TRIM(tc.employeeName), IIF(CHARINDEX(' ', tc.employeeName) > 0,
-                                                                    CHARINDEX(' ', TRIM(tc.employeeName)),
-                                                                    CHARINDEX(',', TRIM(tc.employeeName)))), ''
-                                )
-                         ))
-                    ),
-    tc.lastName = IIF(
-                   ISNULL(
-                             REPLACE(
-                                        REPLACE(
-                                                   REPLACE(
-                                                              TRIM(RIGHT(tc.employeeName, CHARINDEX(
-                                                                                                       ',',
-                                                                                                       tc.employeeName
-                                                                                                   ))
-                                                                  ), ' ', ''
-                                                          ), '.', ''
-                                               ), ',', ''
-                                    ), ''
-                         ) != '',
-                   ISNULL(
-                             REPLACE(
-                                        REPLACE(
-                                                   REPLACE(
-                                                              TRIM(RIGHT(tc.employeeName, CHARINDEX(
-                                                                                                       ',',
-                                                                                                       tc.employeeName
-                                                                                                   ) + 1)
-                                                                  ), ' ', ''
-                                                          ), '.', ''
-                                               ), ',', ''
-                                    ), ''
-                         ),
-                   ISNULL(
-                             REPLACE(
-                                        REPLACE(
-                                                   REPLACE(
-                                                              TRIM(RIGHT(tc.employeeName, CHARINDEX(
-                                                                                                       ' ',
-                                                                                                       tc.employeeName
-                                                                                                   ) + 1)
-                                                                  ), ' ', ''
-                                                          ), '.', ''
-                                               ), ',', ''
-                                    ), ''
-                         ))
-FROM #timecard_details tc 
-WHERE   tc.eorEmployeeId IS NULL;
+
+    UPDATE tc
+SET tc.firstName=PARSENAME(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'))-LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), '.', ''))+1),
+tc.lastName=(CONCAT(PARSENAME(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'))-LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), '.', ''))), ' ', PARSENAME(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'))-LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), '.', ''))-1), ' ', PARSENAME(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'))-LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), '.', ''))-2)))
+FROM #timecard_details tc
+WHERE tc.eorEmployeeId IS NULL
 			INSERT INTO CapsPay.Em_Employee
 			(
 			    Client_Id,
@@ -1647,6 +1585,7 @@ WHERE   tc.eorEmployeeId IS NULL;
 			    'Automation_Ingestion' AS Source,
 			    1 AS Is_Draft
 			FROM #timecard_details tc
+			WHERE tc.employeeId IS NULL 
 
 			UPDATE tc
 			SET tc.client_employee_Id=cl_emp.Employee_Id
@@ -1714,6 +1653,7 @@ WHERE   tc.eorEmployeeId IS NULL;
 			    1 AS Is_Draft
 			FROM 
 			#timecard_details tc 
+			WHERE tc.projectEmployeeId IS NULL 
 
 			UPDATE tc
 			SET tc.projectEmployeeId=proj_emp.Project_Employee_Id
