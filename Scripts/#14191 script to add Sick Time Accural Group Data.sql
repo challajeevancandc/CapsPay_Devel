@@ -70,7 +70,7 @@ VALUES (@Report_Code,    -- Report_Code - varchar(50)
     Updated_By
 )
 VALUES
-(   'pSickAccural',    -- Param_Name - varchar(50)
+(   'pSickAccrual',    -- Param_Name - varchar(50)
     'Sick Report',    -- Param_Prompt - varchar(255)
     'LOOKUPCOMBO',    -- Param_Type - varchar(100)
     'java.lang.String',    -- Param_Java_Type - varchar(100)
