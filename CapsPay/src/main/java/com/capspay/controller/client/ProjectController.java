@@ -151,8 +151,9 @@ public class ProjectController extends ErrorHandlingController {
 				return projectDto;
 			}
 			projectDto = projectService.saveOrUpdateProject(projectDto);
-			projectDto = projectService.onboardProjectToStudioPlus(projectDto, isNewProject);
-			
+			if(projectDto.getDeleted() != 1) {
+				projectDto = projectService.onboardProjectToStudioPlus(projectDto, isNewProject);
+			}
 			return projectDto;
 		} catch (Exception e) {
 			throw e;

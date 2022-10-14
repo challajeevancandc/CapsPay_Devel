@@ -1076,7 +1076,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				txtJobNumber.setReadOnly(false);
 			}
 			var onBoardToStudioPlus = me.lookupReference('isOnboardedToStudioPlus');
-			if (!Permission.getIsMasterAdmin() && selectedRecord.get('isOnboardedToStudioPlus') == 1) {
+			if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null) && selectedRecord.get('isOnboardedToStudioPlus') == 1) {
 				onBoardToStudioPlus.disable();
 			} else {
 				onBoardToStudioPlus.enable();	
