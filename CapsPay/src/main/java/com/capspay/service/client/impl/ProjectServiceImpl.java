@@ -783,23 +783,25 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 			ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
 			
-			if(projectInfo.getIsStudioPlusClientFolderCreated()!=null && projectInfo.getIsStudioPlusClientFolderCreated()>0) {
-				try {
-					if(projectDto.getDeleted() == 0) {
-						projectDto = createFolderOnStusioPlus(projectDto, projectInfo, isNewProject);
-					}
-					projectDto=addUserProvisionToFolders(projectDto);
+			if(projectInfo != null){
+				if(CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) != 0 && CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) > 0) {
+					try {
+						if(projectDto.getDeleted() == 0) {
+							projectDto = createFolderOnStusioPlus(projectDto, projectInfo, isNewProject);
+						}
+						projectDto=addUserProvisionToFolders(projectDto);
 
-				}catch (Exception e) {
-					String msg = null;
-					if(StringUtils.isNotBlank(e.getMessage())) {
-						msg = e.getMessage();
-					}else if(projectDto.getDeleted() == 0) {
-						msg = "Error while creating folder in Studio+ for project/while giving access to the coordinators for project  "+projectDto.getProjectName();
-					}else {
-						msg = "Error while removing access to the coordinators for project  "+projectDto.getProjectName();
+					}catch (Exception e) {
+						String msg = null;
+						if(StringUtils.isNotBlank(e.getMessage())) {
+							msg = e.getMessage();
+						}else if(projectDto.getDeleted() == 0) {
+							msg = "Error while creating folder in Studio+ for project/while giving access to the coordinators for project  "+projectDto.getProjectName();
+						}else {
+							msg = "Error while removing access to the coordinators for project  "+projectDto.getProjectName();
+						}
+						throw new Exception(msg);
 					}
-					throw new Exception(msg);
 				}
 			}
 			
