@@ -7,7 +7,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	alias : 'controller.batch-timecard-viewctrl',
 	requires : ['CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindow', 'CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindow', 'CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow',
 			'CapsPay.view.mainview.batch.timecards.TimecardForm', 'CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindow', 'CapsPay.view.mainview.batch.timecards.ErrorWin', 'CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow', 'CapsPay.model.eor.GtnMessage',
-			'CapsPay.view.mainview.batch.timecards.ApproveBatchErrorsWindow', 'CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecard', 'CapsPay.view.common.uploadsearch.UploadSearch','CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSelection'],
+			'CapsPay.view.mainview.batch.timecards.ApproveBatchErrorsWindow', 'CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecard', 'CapsPay.view.common.uploadsearch.UploadSearch','CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSelection','CapsPay.view.common.batchwarning.BatchWarningWindow'],
 	processStatus : null,
 	batchStatus : null,
 	myMask : null,
@@ -444,6 +444,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						});
 						batchErrorStore.load();
 					} else {
+						var batchId = headerBatchId;
+						me.getBatchWarningMessage(batchId);
+						
 						Ext.Msg.show({
 							title : 'Success',
 							msg : 'The batch compute completed successfully.',
@@ -503,6 +506,54 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}
 		});
 	},
+	
+	getBatchWarningMessage : function(batchId) {
+		var paramsObject = {
+			batchId : batchId
+		};	
+		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.request({
+		url : 'timecardController/getWarningListForBatch', 
+		timeout : 360000,
+		method : 'GET',
+		params : paramsObject,
+		success : function(response) {
+				try {
+					var record = Ext.util.JSON.decode(response.responseText);
+					
+					var listToDisplay = [];
+					 for (var i = 0; i < record.length; i++ ){
+						if(record[i].computeMessage.includes(' This contract has conditions for employees being paid at scale.')){
+							listToDisplay.push(record[i]);
+						}
+						
+					}
+					if(listToDisplay.length >0){
+						var batchErrorWindow = Ext.create('CapsPay.view.common.batchwarning.BatchWarningWindow');
+						var tcReviewFileNameField = Ext.ComponentQuery.query('#batchWarningWindow')[0];
+						var fileReviewStore = tcReviewFileNameField.getStore();
+						fileReviewStore.loadData(listToDisplay);
+					}
+				} catch (ex) {
+					// Hide the progress bar upon
+					// success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+		
+	},
+	
 
 	onComputeAllBtnClick : function() {
 		var me = this;
