@@ -239,7 +239,12 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			formFieldValues.locationCountry4 = cmbLocationId4.getSelectedRecord().get('country');
 		}
 		formFieldValues = me.checkChangeProjectLocation(formFieldValues);
-	
+		
+		if(formFieldValues.isWhiteListedInIPCP==undefined){
+			projSelected=me.lookupReference('projectsGrid').getSelectionModel().getSelection();
+			formFieldValues.isWhiteListedInIPCP=projSelected[0].data.isWhiteListedInIPCP;
+		}
+		
 		if((formFieldValues.ipcpAssessmentType != "" && formFieldValues.isWhiteListedInIPCP == 0)||(formFieldValues.ipcpAssessmentType == "" && formFieldValues.isWhiteListedInIPCP != 0)){
 			Helper.showMessage('Info', 'Please select both Onboard To IPCP & Assessment Type', Ext.MessageBox.OK, Ext.MessageBox.INFO);
 			return;
