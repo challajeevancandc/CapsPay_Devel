@@ -90,17 +90,17 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			for (Filter filter : filterList) {
 				if ("lastName".equals(filter.getProperty())) {
 					if(CommonUtil.nullCheck(filterParams+"")!="")
-					filterParams.append(" OR lastName LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND lastName LIKE '%" + filter.getValue() + "%'");
 					else
 					filterParams.append(" lastName LIKE '%" + filter.getValue() + "%'");
 				} else if ("firstName".equals(filter.getProperty())) {
 					if(CommonUtil.nullCheck(filterParams+"")!="")
-					filterParams.append(" OR firstName LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND firstName LIKE '%" + filter.getValue() + "%'");
 					else
 						filterParams.append("firstName LIKE '%" + filter.getValue() + "%'");
 				} else if ("ssn".equals(filter.getProperty())) {
 					if(CommonUtil.nullCheck(filterParams+"")!="")
-					filterParams.append(" OR ssn LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND ssn LIKE '%" + filter.getValue() + "%'");
 					else
 					filterParams.append(" ssn LIKE '%" + filter.getValue() + "%'");
 				}
