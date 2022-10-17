@@ -43,11 +43,4 @@ public class AgentDaoImpl implements AgentDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
-	@Override
-	public AgentDto getAgentAddress(String ssn) {
-		logger.info("AgentDaoImpl -> getAgentAddress");
-		return sessionTemplate.selectOne("agentListSqlMap.getAgentAddress", ssn);
-	
-	}
-
 }

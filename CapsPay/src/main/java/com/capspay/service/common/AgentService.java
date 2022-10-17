@@ -8,6 +8,6 @@ public interface AgentService {
 
 	List<AgentDto> getAgentList(String param, String paramValue) throws Exception;
 
-	AgentDto getAgentAddress(String ssn);
+	
 
 }

@@ -305,7 +305,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					xtype : 'displayfield',
 					fieldLabel : 'Agent Address',
 					width : 200,
-					name : 'address1',
+					name : 'agentAddress',
 					labelClsExtra : 'timecardCls',
 					// hidden : true,
 					reference : 'agentAddressField'

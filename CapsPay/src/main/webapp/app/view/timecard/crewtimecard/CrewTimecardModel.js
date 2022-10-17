@@ -82,19 +82,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 				}
 			}
 		},
-		agentAddress : {
-			model : 'CapsPay.model.eor.Agent',
-			autoLoad : false,
-			proxy : {
-				type : 'ajax',
-				url : 'agentController/getAgentAddress',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-
 		jobTitleComboList : {
 			model : 'CapsPay.model.timecard.TimecardOccupation',
 			autoLoad : false,

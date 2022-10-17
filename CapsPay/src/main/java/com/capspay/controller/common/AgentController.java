@@ -36,19 +36,4 @@ public class AgentController extends ErrorHandlingController {
 		this.agentService = agentService;
 	}
 
-	@RequestMapping(value = "/agentController/getAgentAddress", method = RequestMethod.GET, headers = "Accept=application/json")
-	public @ResponseBody AgentDto getAgentAddress(@RequestParam("ssn") String ssn)
-			throws Exception {
-		logger.info("AgentController -> getAgenAddress");
-		ssn = escapeHtml(ssn);
-		AgentDto agntAdrss = agentService.getAgentAddress(ssn);
-
-		if (agntAdrss != null) {
-			agntAdrss.setAddress1(CommonUtil.nullCheck(agntAdrss.getAddress1()) + " "
-					+ CommonUtil.nullCheck(agntAdrss.getCity()) + " " + CommonUtil.nullCheck(agntAdrss.getState()) + " "
-					+ CommonUtil.nullCheck(agntAdrss.getCountry()) + " " + CommonUtil.nullCheck(agntAdrss.getZip()));
-		}
-		return agntAdrss;
-
-	}
 }
