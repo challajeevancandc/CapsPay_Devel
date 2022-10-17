@@ -975,6 +975,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		me.lookupReference('cmbZip3').setReadOnly(false);
 		me.lookupReference('cmbLocationId4').setReadOnly(false);
 		me.lookupReference('cmbZip4').setReadOnly(false);
+		me.lookupReference('isOnboardedToStudioPlus').setReadOnly(false);
 	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
@@ -1076,10 +1077,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				txtJobNumber.setReadOnly(false);
 			}
 			var onBoardToStudioPlus = me.lookupReference('isOnboardedToStudioPlus');
-			if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null) && selectedRecord.get('isOnboardedToStudioPlus') == 1) {
-				onBoardToStudioPlus.disable();
+			if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)) {
+				onBoardToStudioPlus.setReadOnly(true);	
 			} else {
-				onBoardToStudioPlus.enable();	
+				onBoardToStudioPlus.setReadOnly(false);	
 			}
 			var onBoardToIPCP = me.lookupReference('isOnboardedToIPCP');
 			if(selectedRecord.data.isWhiteListedInIPCP ==1){
