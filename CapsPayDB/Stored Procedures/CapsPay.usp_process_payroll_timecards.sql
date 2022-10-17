@@ -319,8 +319,7 @@
 				mMeal2TimeIn DECIMAL(4, 2),
 				taxId VARCHAR(50) ,
 				loanOutCorporation VARCHAR(200),
-				isMaskSSN BIT NOT NULL DEFAULT((0)),
-				client_employee_Id INT NULL
+				isMaskSSN BIT NOT NULL DEFAULT((0))
 			);
 			INSERT INTO #timecard_details
 			(
@@ -825,7 +824,8 @@
 
 			UPDATE tc 
 			SET tc.ssn=cl_emp.Ssn,
-			tc.isMaskSSN=0
+			tc.isMaskSSN=0,
+			tc.employeeId=cl_emp.Employee_Id
 			FROM #timecard_details tc
 			JOIN CapsPay.Em_Employee cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)
 			AND cl_emp.Client_Id=tc.clientId
@@ -834,7 +834,8 @@
 			
 			UPDATE tc 
 			SET tc.ssn=cl_emp.Ssn,
-			tc.isMaskSSN=0
+			tc.isMaskSSN=0,
+			tc.employeeId=cl_emp.Employee_Id
 			FROM #timecard_details tc
 			JOIN CapsPay.Em_Employee cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)
 			AND cl_emp.Client_Id=tc.clientId
@@ -1337,6 +1338,69 @@
                   tc.projectEmployeeId IS NULL
                   OR tc.employeeId IS NULL
               );
+
+			  UPDATE tc
+			SET tc.isErrored = 1,
+				tc.defaultMsgs = CONCAT(defaultMsgs, 'Client Employee SSN is masked;'),
+				tc.eorEmployeeId = clemp.Eor_Employee_Id,
+				tc.employeeId = clemp.Employee_Id,
+				tc.firstName = clemp.First_Name,
+				tc.lastName = clemp.Last_Name,
+				tc.ssn = clemp.Ssn
+			FROM #timecard_details tc
+            JOIN CapsPay.Em_Employee clemp
+                ON tc.clientId = clemp.Client_Id
+				AND clemp.Is_Deleted=0
+                   AND RIGHT(tc.ssn, 4) = RIGHT(clemp.Ssn, 4)
+                   AND tc.clientId = clemp.Client_Id
+                   AND
+                   (
+                       (tc.employeeName = CONCAT(clemp.First_Name, ' ', clemp.Last_Name))
+                       OR (tc.employeeName = CONCAT(clemp.Last_Name, ' ', clemp.First_Name))
+                       OR (tc.employeeName = CONCAT(clemp.First_Name, ',', clemp.Last_Name))
+                       OR (tc.employeeName = CONCAT(clemp.Last_Name, ',', clemp.First_Name))
+                       OR (tc.employeeName = CONCAT(clemp.First_Name, ', ', clemp.Last_Name))
+                       OR (tc.employeeName = CONCAT(clemp.Last_Name, ', ', clemp.First_Name))
+                       OR (tc.employeeName = REPLACE(
+                                                        REPLACE(
+                                                                   CONCAT(TRIM(clemp.First_Name), TRIM(clemp.Last_Name)),
+                                                                   ' ',
+                                                                   ''
+                                                               ),
+                                                        ',',
+                                                        ''
+                                                    )
+                          )
+                       OR (tc.employeeName = REPLACE(
+                                                        REPLACE(
+                                                                   CONCAT(TRIM(clemp.Last_Name), TRIM(clemp.First_Name)),
+                                                                   ' ',
+                                                                   ''
+                                                               ),
+                                                        ',',
+                                                        ''
+                                                    )
+                          )
+                   )
+                   AND
+                   (
+                       (
+                           tc.taxId IS NOT NULL
+                           AND ISNULL(tc.taxId, '') != 'N/A'
+                           AND clemp.Is_Corp_Ind = 1
+                       )
+                       OR
+                       (
+                           tc.taxId IS NULL
+                           OR ISNULL(tc.taxId, '') = 'N/A'
+						   AND clemp.Is_Corp_Ind = 0
+                       )
+                   )
+                   AND clemp.Is_Deleted = 0
+              WHERE 
+                 
+                   tc.employeeId IS NULL
+              
 			       	  UPDATE tc
 			SET tc.contractUnionScheduleOccupationId = em.Schedule_Occupation_Id,
 				tc.jobTitle = schedocc.Description
@@ -1543,11 +1607,16 @@
 			WHERE tc.startOfWeek IS NULL;
 
 
-    UPDATE tc
-SET tc.firstName=PARSENAME(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'))-LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), '.', ''))+1),
+    UPDATE tc SET 
 tc.lastName=(CONCAT(PARSENAME(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'))-LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), '.', ''))), ' ', PARSENAME(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'))-LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), '.', ''))-1), ' ', PARSENAME(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'))-LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), '.', ''))-2)))
 FROM #timecard_details tc
-WHERE tc.eorEmployeeId IS NULL
+WHERE tc.lastName IS NULL
+
+    UPDATE tc
+SET tc.firstName=PARSENAME(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'))-LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), '.', ''))+1)
+FROM #timecard_details tc
+WHERE tc.firstName IS NULL
+
 			INSERT INTO CapsPay.Em_Employee
 			(
 			    Client_Id,
@@ -1588,7 +1657,7 @@ WHERE tc.eorEmployeeId IS NULL
 			WHERE tc.employeeId IS NULL 
 
 			UPDATE tc
-			SET tc.client_employee_Id=cl_emp.Employee_Id
+			SET tc.employeeId=cl_emp.Employee_Id
 			FROM #timecard_details tc
 			JOIN CapsPay.Em_Employee cl_emp
 			ON cl_emp.Ssn = tc.ssn 
@@ -1626,7 +1695,7 @@ WHERE tc.eorEmployeeId IS NULL
 			)
 			SELECT DISTINCT
 			@projectId AS Project_Id,
-			    tc.client_employee_Id  AS Employee_Id,
+			    tc.employeeId  AS Employee_Id,
 			    tc.contractId as Contract_Id,
 			    null as Union_Contract_Id,
 			    null as Schedule_Id,
@@ -1658,7 +1727,7 @@ WHERE tc.eorEmployeeId IS NULL
 			UPDATE tc
 			SET tc.projectEmployeeId=proj_emp.Project_Employee_Id
 			FROM #timecard_details tc 
-			JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Employee_Id=tc.client_employee_Id
+			JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Employee_Id=tc.employeeId
 			AND proj_emp.Project_Id=tc.projectId AND proj_emp.Is_Deleted=0
 			WHERE proj_emp.Is_Draft=1
 			AND tc.projectEmployeeId IS NULL
@@ -1762,7 +1831,7 @@ WHERE tc.eorEmployeeId IS NULL
 			    GETDATE()  AS Updated_On,
 			    @P_User_Id AS Updated_By
 			FROM #timecard_details tc 
-			JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Employee_Id=tc.client_employee_Id
+			JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Employee_Id=tc.employeeId
 			AND proj_emp.Project_Id=tc.projectId AND proj_emp.Is_Deleted=0
 			WHERE proj_emp.Is_Draft=1
 			AND tc.projectEmployeeId IS NOT NULL 
