@@ -39,9 +39,11 @@ BEGIN TRY
            eorloanoutcorpid    INT,
            employeetypeid      SMALLINT,
            totalcount          INT,
-           detail_type         VARCHAR(15)
-        )
+           detail_type         VARCHAR(15),
+		   agentName VARCHAR(40),
+	       agentAddress VARCHAR(300)
 
+        );
       CREATE TABLE #tmp_results
         (
            eoremployeeid       INT,
@@ -58,7 +60,9 @@ BEGIN TRY
            employeetypeid      SMALLINT,
            totalcount          INT,
            detail_type         VARCHAR(15),
-           id                  INT IDENTITY PRIMARY KEY
+           id                  INT IDENTITY PRIMARY KEY,
+		   agentName VARCHAR(40),
+	      agentAddress VARCHAR(300)
         )
 
 		IF (@P_Filter_Id LIKE '%&%' OR 
@@ -82,7 +86,9 @@ BEGIN TRY
 							   '' AS eorLoanOutCorpId,
 							   '' AS employeeTypeId,
 							   COUNT(*) AS c,
-							   '02-Totals' AS detail_type
+							   '02-Totals' AS detail_type,
+							   '' AS agentName,
+						       '' AS agentAddress
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -108,7 +114,9 @@ BEGIN TRY
 							   '' AS eorLoanOutCorpId,
 							   '' AS employeeTypeId,
 							   COUNT(*) AS c,
-							   '02-Totals' AS detail_type
+							   '02-Totals' AS detail_type,
+							   '' AS agentName,
+							   '' AS agentAddress
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -139,7 +147,19 @@ BEGIN TRY
 					emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
 					emp.Employee_Type_Id AS employeeTypeId,
 					NULL AS totalcount,
-					'01-details' AS detail_type
+					'01-details' AS detail_type,
+					 ag.Agent_Name AS agentName,
+					 CONCAT(
+								COALESCE(ag.Addr_Line_1, ''),
+								' ',
+								COALESCE(ag.Addr_Line_2, ''),
+								' ',
+								COALESCE(ag.City, ''),
+								' ',
+								COALESCE(ag.[State], ''),
+								' ',
+								COALESCE(ag.Zip, '')
+							) AS agentAddress
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -156,6 +176,8 @@ BEGIN TRY
 						AND eor_address.Addr_Type = 'P'
 						AND eor_address.Effective_Date < GETDATE()
 						AND eor_address.Is_Deleted = 0
+                LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
+				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
 					AND emp.Eor_Employee_Id = @P_Filter_Id;
         END
@@ -179,7 +201,9 @@ BEGIN TRY
 							   '' AS eorLoanOutCorpId,
 							   '' AS employeeTypeId,
 							   COUNT(*) AS c,
-							   '02-Totals' AS detail_type
+							   '02-Totals' AS detail_type,
+							   '' AS agentName,
+							  '' AS agentAddress
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -210,7 +234,19 @@ BEGIN TRY
 				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
 				   emp.Employee_Type_Id AS employeeTypeId,
 				   NULL AS totalcount,
-				   '01-details' AS detail_type
+				   '01-details' AS detail_type,
+					 ag.Agent_Name AS agentName,
+					 CONCAT(
+								COALESCE(ag.Addr_Line_1, ''),
+								' ',
+								COALESCE(ag.Addr_Line_2, ''),
+								' ',
+								COALESCE(ag.City, ''),
+								' ',
+								COALESCE(ag.[State], ''),
+								' ',
+								COALESCE(ag.Zip, '')
+							) AS agentAddress
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -227,6 +263,8 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+                LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
+				        AND ag.Is_Deleted=0 AND ag.Is_Active=1  
 			WHERE emp.Eor_Id = @P_Eor_Id
 				  AND emp_m.SSN = @P_Filter_Id;
 
@@ -259,7 +297,19 @@ BEGIN TRY
 				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
 				   emp.Employee_Type_Id AS employeeTypeId,
 				   NULL AS totalcount,
-				   '01-details' AS detail_type
+				   '01-details' AS detail_type,
+					 ag.Agent_Name AS agentName,
+					 CONCAT(
+								COALESCE(ag.Addr_Line_1, ''),
+								' ',
+								COALESCE(ag.Addr_Line_2, ''),
+								' ',
+								COALESCE(ag.City, ''),
+								' ',
+								COALESCE(ag.[State], ''),
+								' ',
+								COALESCE(ag.Zip, '')
+							) AS agentAddress
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -276,6 +326,8 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+                LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
+				        AND ag.Is_Deleted=0 AND ag.Is_Active=1 
 			WHERE emp.Eor_Id = @P_Eor_Id
                 AND (IIF(SUBSTRING(emp_m.SSN, 1,1) =  SUBSTRING(@P_Filter_Id, 1, 1),1,0) +
 				     IIF(SUBSTRING(emp_m.SSN, 2,1) =  SUBSTRING(@P_Filter_Id, 2, 1),1,0) +
@@ -308,7 +360,9 @@ BEGIN TRY
 							   '' AS eorLoanOutCorpId,
 							   '' AS employeeTypeId,
 							   COUNT(*) AS c,
-							   '02-Totals' AS detail_type
+							   '02-Totals' AS detail_type,
+							   '' AS agentName,
+							   '' AS agentAddress
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -339,7 +393,19 @@ BEGIN TRY
 				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
 				   emp.Employee_Type_Id AS employeeTypeId,
 				   NULL AS totalcount,
-				   '01-details' AS detail_type
+				   '01-details' AS detail_type,
+					 ag.Agent_Name AS agentName,
+					  CONCAT(
+								COALESCE(ag.Addr_Line_1, ''),
+								' ',
+								COALESCE(ag.Addr_Line_2, ''),
+								' ',
+								COALESCE(ag.City, ''),
+								' ',
+								COALESCE(ag.[State], ''),
+								' ',
+								COALESCE(ag.Zip, '')
+							) AS agentAddress
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -356,6 +422,8 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+                LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
+				        AND ag.Is_Deleted=0 AND ag.Is_Active=1 
 			WHERE emp.Eor_Id = @P_Eor_Id
 				  AND emp_m.alternate_employee_id LIKE '%' + @P_Filter_Id + '%';
         END
@@ -379,7 +447,9 @@ BEGIN TRY
 							   '' AS eorLoanOutCorpId,
 							   '' AS employeeTypeId,
 							   COUNT(*) AS c,
-							   '02-Totals' AS detail_type
+							   '02-Totals' AS detail_type,
+							   '' AS agentName,
+							   '' AS agentAddress
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -410,7 +480,19 @@ BEGIN TRY
 				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
 				   emp.Employee_Type_Id AS employeeTypeId,
 				   NULL AS totalcount,
-				   '01-details' AS detail_type
+				   '01-details' AS detail_type,
+					 ag.Agent_Name AS agentName,
+					  CONCAT(
+								COALESCE(ag.Addr_Line_1, ''),
+								' ',
+								COALESCE(ag.Addr_Line_2, ''),
+								' ',
+								COALESCE(ag.City, ''),
+								' ',
+								COALESCE(ag.[State], ''),
+								' ',
+								COALESCE(ag.Zip, '')
+							) AS agentAddress
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -427,6 +509,8 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+                LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
+				        AND ag.Is_Deleted=0 AND ag.Is_Active=1   
 			WHERE emp.Eor_Id = @P_Eor_Id
 				  AND RIGHT(emp_m.SSN, 4) = SUBSTRING(@P_Filter_Id, 1, 4)
 				  AND
@@ -463,7 +547,9 @@ BEGIN TRY
 							   '' AS eorLoanOutCorpId,
 							   '' AS employeeTypeId,
 							   COUNT(*) AS c,
-							   '02-Totals' AS detail_type
+							   '02-Totals' AS detail_type,
+							   '' AS agentName,
+							   '' AS agentAddress
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -494,7 +580,19 @@ BEGIN TRY
 				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
 				   emp.Employee_Type_Id AS employeeTypeId,
 				   NULL AS totalcount,
-				   '01-details' AS detail_type
+				   '01-details' AS detail_type,
+					 ag.Agent_Name AS agentName,
+					 CONCAT(
+								COALESCE(ag.Addr_Line_1, ''),
+								' ',
+								COALESCE(ag.Addr_Line_2, ''),
+								' ',
+								COALESCE(ag.City, ''),
+								' ',
+								COALESCE(ag.[State], ''),
+								' ',
+								COALESCE(ag.Zip, '')
+							) AS agentAddress
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -511,6 +609,8 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+                LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
+				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
 				  AND emp_m.Last_Name LIKE @V_Last_Name
 				  AND emp_m.First_Name LIKE @V_First_Name;
@@ -536,7 +636,9 @@ BEGIN TRY
 							   '' AS eorLoanOutCorpId,
 							   '' AS employeeTypeId,
 							   COUNT(*) AS c,
-							   '02-Totals' AS detail_type
+							   '02-Totals' AS detail_type,
+							   '' AS agentName,
+							   '' AS agentAddress
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -567,7 +669,19 @@ BEGIN TRY
 				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
 				   emp.Employee_Type_Id AS employeeTypeId,
 				   NULL AS totalcount,
-				   '01-details' AS detail_type
+				   '01-details' AS detail_type,
+					 ag.Agent_Name AS agentName,
+				 CONCAT(
+								COALESCE(ag.Addr_Line_1, ''),
+								' ',
+								COALESCE(ag.Addr_Line_2, ''),
+								' ',
+								COALESCE(ag.City, ''),
+								' ',
+								COALESCE(ag.[State], ''),
+								' ',
+								COALESCE(ag.Zip, '')
+							) AS agentAddress
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -584,6 +698,8 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+                LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
+				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
 				  AND COALESCE(emp_m.Phone1, emp_m.Phone2, '') = @P_Filter_Id;
         END
@@ -619,7 +735,19 @@ BEGIN TRY
 				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
 				   emp.Employee_Type_Id AS employeeTypeId,
 				   NULL AS totalcount,
-				   '01-details' AS detail_type
+				   '01-details' AS detail_type,
+					 ag.Agent_Name AS agentName,
+					 CONCAT(
+								COALESCE(ag.Addr_Line_1, ''),
+								' ',
+								COALESCE(ag.Addr_Line_2, ''),
+								' ',
+								COALESCE(ag.City, ''),
+								' ',
+								COALESCE(ag.[State], ''),
+								' ',
+								COALESCE(ag.Zip, '')
+							) AS agentAddress
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -636,6 +764,8 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+                LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
+				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
 			
 			AND  REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE
@@ -664,7 +794,9 @@ BEGIN TRY
 							   '' AS eorLoanOutCorpId,
 							   '' AS employeeTypeId,
 							   COUNT(*) AS c,
-							   '02-Totals' AS detail_type
+							   '02-Totals' AS detail_type,
+							   '' AS agentName,
+							   '' AS agentAddress
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -695,7 +827,19 @@ BEGIN TRY
 				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
 				   emp.Employee_Type_Id AS employeeTypeId,
 				   NULL AS totalcount,
-				   '01-details' AS detail_type
+				   '01-details' AS detail_type,
+					 ag.Agent_Name AS agentName,
+					 CONCAT(
+								COALESCE(ag.Addr_Line_1, ''),
+								' ',
+								COALESCE(ag.Addr_Line_2, ''),
+								' ',
+								COALESCE(ag.City, ''),
+								' ',
+								COALESCE(ag.[State], ''),
+								' ',
+								COALESCE(ag.Zip, '')
+							) AS agentAddress
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -712,6 +856,8 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+               LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
+				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
 				  AND eor_locorp.Fed_Id = @P_Filter_Id;
 
@@ -738,7 +884,9 @@ BEGIN TRY
 							   '' AS eorLoanOutCorpId,
 							   '' AS employeeTypeId,
 							   COUNT(*) AS c,
-							   '02-Totals' AS detail_type
+							   '02-Totals' AS detail_type,
+							   '' AS agentName,
+							   '' AS agentAddress
 						FROM   #tmp_pre_results
 						END
 						RETURN;
@@ -769,7 +917,19 @@ BEGIN TRY
 				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
 				   emp.Employee_Type_Id AS employeeTypeId,
 				   NULL AS totalcount,
-				   '01-details' AS detail_type
+				   '01-details' AS detail_type,
+					 ag.Agent_Name AS agentName,
+					 CONCAT(
+								COALESCE(ag.Addr_Line_1, ''),
+								' ',
+								COALESCE(ag.Addr_Line_2, ''),
+								' ',
+								COALESCE(ag.City, ''),
+								' ',
+								COALESCE(ag.[State], ''),
+								' ',
+								COALESCE(ag.Zip, '')
+							) AS agentAddress
 			FROM CapsPay.Eo_Eor_Employee_Master emp_m
 				INNER JOIN CapsPay.Eo_Eor_Employee emp
 					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
@@ -788,6 +948,8 @@ BEGIN TRY
 					   AND eor_address.Addr_Type = 'P'
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
+                LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = emp.Agent_Id
+				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
 				  AND eorclient.Client_Employee_Alternate_Id = @P_Filter_Id
 				  AND eorclient.client_id = @P_Client_Id;
@@ -816,7 +978,9 @@ BEGIN TRY
            '' AS eorLoanOutCorpId,
            '' AS employeeTypeId,
            COUNT(*) AS c,
-           '02-Totals' AS detail_type
+           '02-Totals' AS detail_type,
+		   '' AS agentName,
+		   '' AS agentAddress
     FROM   #tmp_pre_results
 	END
 
