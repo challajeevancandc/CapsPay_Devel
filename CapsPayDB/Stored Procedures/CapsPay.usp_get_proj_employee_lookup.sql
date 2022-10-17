@@ -1,9 +1,5 @@
 SET QUOTED_IDENTIFIER ON
-
-GO
-
 SET ANSI_NULLS ON
-
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_proj_employee_lookup](@P_Client_Employee_Id INT,
@@ -131,6 +127,9 @@ AS
                           Proj_emp.is_deleted AS Deleted,
                           Proj_emp.update_count AS Updatecount,
                           Proj_emp.updated_by AS Updateuser,
+						  Proj_emp.Agent_Id AS agentId,
+						  Proj_emp.Agent_Num AS agentNum,
+						  Proj_emp.Is_Pay_To_Agent AS isPayToAgent,
                           Usr.user_id AS Userid,
                           Cont.contract_name AS Contractname,
                           Occ.occupation_id AS Occupationid,
@@ -219,4 +218,4 @@ AS
       END CATCH
   END
 
-GO 
+GO
