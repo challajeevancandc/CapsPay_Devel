@@ -84,8 +84,8 @@ public class FmsController extends ErrorHandlingController {
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("FmsController -> saveEorEmployeeDraftData");
 		try {
-			eorEmployeeDataDto.setFirstName(CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName()).toUpperCase());
-			eorEmployeeDataDto.setLastName(CommonUtil.nullCheck(eorEmployeeDataDto.getLastName().toUpperCase()));
+			eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
+			eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 			eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeDraftData(eorEmployeeDataDto);
 			return eorEmployeeDataDto;
@@ -264,8 +264,8 @@ public class FmsController extends ErrorHandlingController {
     EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("FMSController -> saveOrUpdateEorEmployeeData");
 		try {
-			eorEmployeeDataDto.setFirstName(CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName()).toUpperCase());
-			eorEmployeeDataDto.setLastName(CommonUtil.nullCheck(eorEmployeeDataDto.getLastName().toUpperCase()));
+			eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
+			eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
 			if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))){
 				throw new Exception(ApplicationConstants.EmptySource);				
 			}
@@ -468,9 +468,6 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setEmployeeTypeId(1);
 						eorEmployeeDataDto.setEmployeeStatus("D");
 						eorEmployeeDataDto.setCitizenStatus("");
-						eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
-						eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
-						
 						if (StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
 							throw new Exception("SSN cannot be empty");
 						}
