@@ -1679,7 +1679,7 @@ AS
                     WHEN isnull(@P_Aggregate_By, 'Invoice') = 'Bank' THEN
                       ''
                     ELSE
-                      STUFF((SELECT   
+                      STUFF((SELECT   DISTINCT
                                                  concat(',', Proj1.proj_name)
                                       FROM       #tmpkeys tskey1
                                       INNER JOIN Capspay.Pr_Invoice inv1 ON tskey1.idinvoice=Inv1.Invoice_Id
