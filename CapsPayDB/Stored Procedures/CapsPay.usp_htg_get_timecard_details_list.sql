@@ -279,6 +279,20 @@ AS
 						  ISNULL(pb.Payroll_Soruce_Id,0) as payrollSourceId,
 						  0 AS isPEDraft,
 						  0 AS isCEDraft
+
+						  0 AS isCEDraft, 
+					  ag.Agent_Name AS agentName,
+					 CONCAT(
+								COALESCE(ag.Addr_Line_1, ''),
+								' ',
+								COALESCE(ag.Addr_Line_2, ''),
+								' ',
+								COALESCE(ag.City, ''),
+								' ',
+								COALESCE(ag.[State], ''),
+								' ',
+								COALESCE(ag.Zip, '')
+							) AS agentAddress
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
@@ -377,6 +391,8 @@ AS
                                                                                       AND emp_addr.is_deleted = 0
           LEFT OUTER JOIN Capspay.Sys_Security_User sysUsr ON tch.updated_by = sysUsr.security_user_id
           LEFT OUTER JOIN CapsPay.Sys_Security_User cUsr ON cUsr.security_user_id = tch.created_by
+		  LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = ISNULL(proj_emp.Agent_Id,emp.Agent_Id) 
+		   AND ag.Is_Deleted=0 AND ag.Is_Active=1 AND COALESCE(proj_emp.Is_Pay_To_Agent,emp.Is_Pay_To_Agent)=1
           WHERE           tch.is_deleted = 0
                           AND (@P_Batch_Id = 0
                                 OR tch.batch_id = @P_Batch_Id)
@@ -654,7 +670,21 @@ SELECT          DISTINCT
                           IIF(COALESCE(tch_loc.loc_name, '') = 'HOME STATE', 1, 0) AS isHomeState,
 						  ISNULL(pb.Payroll_Soruce_Id,0) as payrollSourceId,
 						 ISNULL(proj_emp.Is_Draft,0) AS isPEDraft,
+
 						  ISNULL(cl_emp.Is_Draft,0) AS isCEDraft
+						  ISNULL(cl_emp.Is_Draft,0) AS isCEDraft,
+						   ag.Agent_Name AS agentName,
+					 CONCAT(
+								COALESCE(ag.Addr_Line_1, ''),
+								' ',
+								COALESCE(ag.Addr_Line_2, ''),
+								' ',
+								COALESCE(ag.City, ''),
+								' ',
+								COALESCE(ag.[State], ''),
+								' ',
+								COALESCE(ag.Zip, '')
+							) AS agentAddress
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
@@ -739,6 +769,8 @@ SELECT          DISTINCT
                                                                                       AND emp_addr.is_deleted = 0
           LEFT OUTER JOIN Capspay.Sys_Security_User sysUsr ON tch.updated_by = sysUsr.security_user_id
           LEFT OUTER JOIN CapsPay.Sys_Security_User cUsr ON cUsr.security_user_id = tch.created_by
+          LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = ISNULL(proj_emp.Agent_Id,emp.Agent_Id)
+		   AND ag.Is_Deleted=0 AND ag.Is_Active=1 AND COALESCE(proj_emp.Is_Pay_To_Agent,emp.Is_Pay_To_Agent)=1
           WHERE           tch.is_deleted = 0
                           AND (@P_Batch_Id = 0
                                 OR tch.batch_id = @P_Batch_Id)
