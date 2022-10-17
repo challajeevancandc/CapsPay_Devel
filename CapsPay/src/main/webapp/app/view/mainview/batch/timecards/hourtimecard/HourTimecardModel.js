@@ -99,19 +99,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 				}
 			}
 		},
-		
-		agentAddress : {
-			model : 'CapsPay.model.eor.Agent',
-			autoLoad : false,
-			proxy : {
-				type : 'ajax',
-				url : 'agentController/getAgentAddress',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
 		jobTitleComboList : {
 			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 			autoLoad : false,

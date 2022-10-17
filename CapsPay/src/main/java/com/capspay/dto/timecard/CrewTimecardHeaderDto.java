@@ -481,6 +481,10 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private Integer isCEDraft = 0;
 	
 	private Integer isPEDraft = 0;
+	
+	private String agentName;
+	private String agentAddress;
+	
 
 	public int getIsMinWageError() {
 		return isMinWageError;
@@ -2313,6 +2317,22 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setIsPEDraft(Integer isPEDraft) {
 		this.isPEDraft = isPEDraft;
+	}
+
+	public String getAgentName() {
+		return agentName;
+	}
+
+	public void setAgentName(String agentName) {
+		this.agentName = agentName;
+	}
+
+	public String getAgentAddress() {
+		return agentAddress;
+	}
+
+	public void setAgentAddress(String agentAddress) {
+		this.agentAddress = agentAddress;
 	}
 	
 }

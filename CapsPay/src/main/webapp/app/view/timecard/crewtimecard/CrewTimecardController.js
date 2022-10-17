@@ -1759,7 +1759,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var timecardDetailStore = Helper.getStoreObject('timecardController/getTimecardHeaderDetails', 'CapsPay.model.batch.Timecard', {
 				'batchId' : headerBatchId
 			}, false);
-			me.loadAgentAdress(selectedRecord.get('ssn'));
 		timecardDetailStore.load(function(records, operation, success) {
 		if (success) {
 			var timecardDetail = Ext.decode(operation._response.responseText);
@@ -1822,7 +1821,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
 					'timecardHeaderId' : null,
 					'timecardType' : Helper.getTimecardType(),
-					'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0
+					'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0,
+					'agentName': selectedRecord.get('agentName'),
+					'agentAddress': selectedRecord.get('agentAddress')
 				};
 				var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
 				storeObject.load(function(records, operation, success) {
@@ -1929,26 +1930,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
-		}
-	},
-
-		loadAgentAdress : function(ssn)
-								{
-		if(!Helper.isClientUser()){	
-		var me = this;
-		var agentAddressStore = me.getStore('agentAddress');
-			agentAddressStore.getProxy().setExtraParams({
-			'ssn' : ssn
-				});
-		agentAddressStore.load(function(records,operation,success){
-		if(success){
-		me.lookupReference('agentNameField').setValue(records[0].data.agentName);
-		me.lookupReference('agentAddressField').setValue(records[0].data.address1);
-				}});}},
-				
-	copyTimes : function(record, dayToCopy) {
-		if (record.get('gridDate') != dayToCopy.get('gridDate')) {
-			// if (record)
 		}
 	},
 
@@ -3894,7 +3875,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									var jobTitleStore = me.getStore('jobTitleComboList');
 									// load grid job titles
 									me.loadGridJobTitles(crewTimecardData.locationId, crewTimecardData.unionId, crewTimecardData.projectEmployeeId);
-									me.loadAgentAdress(crewTimecardData.ssn);
+									
 									jobTitleStore.getProxy().setExtraParams({
 										'clientId' : Helper.getClientId(),
 										'projectId' : Helper.getProjectId(),

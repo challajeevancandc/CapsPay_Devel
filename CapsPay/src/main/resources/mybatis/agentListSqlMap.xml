@@ -29,24 +29,5 @@
 		WHERE     t1.is_deleted = 0 
 				  ${filterParams}
     </select>
-    <select id="getAgentAddress" parameterType="java.lang.String"
-	resultType="com.capspay.dto.common.AgentDto">
-	;WITH agentadd AS (SELECT COALESCE(IIF(pm.Is_Pay_To_Agent=1, pm.Agent_Id,
-	eor.Agent_Id), eor.Agent_Id) AS Agent_Id
-	FROM CapsPay.Em_Project_Employee pm
-	INNER JOIN CapsPay.Em_Employee ee ON ee.Employee_Id=pm.Employee_Id AND
-	ee.Is_Deleted=0
-	INNER JOIN CapsPay.Eo_Eor_Employee eor ON
-	eor.Eor_Employee_Id=ee.Eor_Employee_Id AND eor.Is_Deleted=0
-	INNER JOIN CapsPay.Eo_Eor_Employee_Master em ON em.Eor_Employee_Master_Id =
-	eor.Eor_Employee_Master_Id
-	AND em.Is_Deleted=0
-	WHERE em.Ssn=#{ssn})
-	SELECT TOP 1 ad.Agent_Id AS agentid, ag.Agent_Name AS agentName, ag.Addr_Line_1 AS
-	address1, ag.Addr_Line_2 AS address2, ag.City, ag.State, ag.Zip,
-	ag.Country
-	FROM agentadd ad
-	INNER JOIN CapsPay.Ax_Agent ag ON ad.Agent_Id=ag.Agent_Id AND
-	ag.Is_Deleted=0;
-    </select>
+    
 </mapper>
