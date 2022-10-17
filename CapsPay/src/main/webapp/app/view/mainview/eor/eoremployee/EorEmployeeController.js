@@ -2320,6 +2320,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}
 				}
 				currentForm.eorId = eorId;
+				currentForm.ssn = me.lookupReference('txtEmployeeDataSSN').getValue();
 				currentForm.lastName = me.lookupReference('txtLastName').getValue();
 				currentForm.firstName = me.lookupReference('txtFirstName').getValue();
 				currentForm.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
@@ -2964,6 +2965,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('eorEmployeeDataNoteForm').reset();
 		me.lookupReference('mailingAddressPanel').collapse();
 		me.clearUnlockSSN();
+		me.lookupReference('txtEmployeeDataSSN').enable();
 		me.lookupReference('txtLastName').enable();
 		me.lookupReference('txtFirstName').enable();
 		me.lookupReference('txtAlternateID').enable();
