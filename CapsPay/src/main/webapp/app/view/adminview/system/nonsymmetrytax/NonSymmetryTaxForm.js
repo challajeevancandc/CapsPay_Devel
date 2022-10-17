@@ -174,6 +174,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						fieldLabel : 'Tax Relief %',
 						name : 'taxReliefRate'
 					}]
+					
 				}]
 			}, {
 				columnWidth : 0.50,
@@ -297,6 +298,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						margin : '5 0 0 20',
 						fieldLabel : 'Calc On Handling Fee',
 						name : 'isCalcOnHandlingFee'
+						
 					}]
 				}]
 			}]
@@ -457,7 +459,14 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						xtype : 'displayfield',
 						style : 'visibility : hidden;',
 						fieldLabel : 'Blank'
-					}, {
+					},{
+						xtype : 'checkbox',
+						inputValue : 1,
+						uncheckedValue : 0,
+						width : 235,
+						fieldLabel : 'Calc On Expense Fee',
+						name : 'isCalcOnExpenseFee' 
+					},{
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Calc On',

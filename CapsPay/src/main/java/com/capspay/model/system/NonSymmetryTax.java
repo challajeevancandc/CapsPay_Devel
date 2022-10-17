@@ -186,6 +186,11 @@ public class NonSymmetryTax implements Serializable {
 	
 	@Column(name = "Is_Tax_Incentive_Only")
 	private Integer isTaxIncentiveOnly;
+	
+	@Column(name = "Is_Calc_On_EF")
+	private Integer isCalcOnExpenseFee;
+
+	
 
 	public Integer getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;
@@ -635,6 +640,14 @@ public class NonSymmetryTax implements Serializable {
 
 	public void setIsTaxIncentiveOnly(Integer isTaxIncentiveOnly) {
 		this.isTaxIncentiveOnly = isTaxIncentiveOnly;
+	}
+
+	public Integer getIsCalcOnExpenseFee() {
+		return isCalcOnExpenseFee;
+	}
+
+	public void setIsCalcOnExpenseFee(Integer isCalcOnExpenseFee) {
+		this.isCalcOnExpenseFee = isCalcOnExpenseFee;
 	}
 	
 }
