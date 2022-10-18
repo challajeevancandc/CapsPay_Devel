@@ -67,6 +67,8 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	TimecardService timecardService;
+	
+	@Autowired
     EorEmployeeDao eorEmployeeDao;
 		
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
