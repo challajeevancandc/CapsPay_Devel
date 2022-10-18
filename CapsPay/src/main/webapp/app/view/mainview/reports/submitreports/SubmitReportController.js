@@ -1810,34 +1810,25 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			var reportName = reportcmb.data.reportName;
 			
 			if(reportName == 'Sick Time Accrual Group' && currentForm.pSickAccrual != null){
-				if( currentForm.pClientSickPoolIds_from != null || currentForm.pClient_from != null || currentForm.pInvoiceDate_from != null || currentForm.pSSN_from != null){
-					me.toastAndInfo();
+
+				if( currentForm.pClientSickPoolIds_from != null || currentForm.pClient_from != null || currentForm.pClient_from != null || currentForm.pClient_from != null){
+					me.toastAndSucessMessage();
 					me.sendAjaxRequest('submitReportController/submitReport', params);
 				}else{
-					Ext.Msg.alert('Error','Please select any one parameter along with Sick Report ');
-					return;
+					Ext.Msg.alert('Error','Please select anyone parameter along with Sick Report ');
 				}
-			} else if(reportName == 'Sick Time Accrual Group'){
+			} else {
 					Ext.Msg.alert('Error','Sick Report is a required field');
-					return;
 			}
-			if(reportName == 'Production Tax Credit - STATE'&& currentForm.pWorkState_from != null){
-					me.toastAndInfo();
-					me.sendAjaxRequest('submitReportController/submitReport', params);
-			}else if(reportName == 'Production Tax Credit - STATE'){
-					Ext.Msg.alert('Error','Work State is a required field');
-					return;
-			}
-			if(reportName != 'Sick Time Accrual Group' && reportName != 'Production Tax Credit - STATE'){
-				me.toastAndInfo();
+			if(reportName != 'Sick Time Accrual Group'){
+				me.toastAndSucessMessage();
 				me.sendAjaxRequest('submitReportController/submitReport', params);
 			}
 			
 		}
 	},
 	
-	toastAndInfo : function(){
-		var me = this;
+	toastAndSucessMessage : function(){
 		Ext.toast({
 				html : 'Report request submitted.',
 				title : 'Submit Report',
