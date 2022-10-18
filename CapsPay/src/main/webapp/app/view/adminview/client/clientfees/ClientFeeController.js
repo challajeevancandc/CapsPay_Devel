@@ -18,11 +18,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 		if (selectedRecord != undefined) {
 			// Getting the current form object
 			me.currentForm = me.lookupReference(me.getView().formReference);
+			me.enableButtonsOnRecordSelection(me.currentForm);
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
 			// calling me mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			me.enableButtonsOnRecordSelection(me.currentForm);
+			//me.enableButtonsOnRecordSelection(me.currentForm);
 		}
 	},
 
