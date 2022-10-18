@@ -1800,25 +1800,44 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			 * me.myMask = new Ext.LoadMask({ msg : 'Working, Please wait...', target : Ext.ComponentQuery.query('main-reports-submitreport')[0] }); me.myMask.show();
 			 */
 
-			Ext.toast({
+			
+			var reportName = reportcmb.data.reportName;
+			
+			if(reportName == 'Sick Time Accrual Group' && currentForm.pSickAccrual != null){
+				if( currentForm.pClientSickPoolIds_from != null || currentForm.pClient_from != null || currentForm.pClient_from != null || currentForm.pClient_from != null){
+					me.toastAndSucessMessage();
+					me.sendAjaxRequest('submitReportController/submitReport', params);
+				}else{
+					Ext.Msg.alert('Error','Please select anyone parameter along with Sick Report ');
+				}
+			} else {
+					Ext.Msg.alert('Error','Sick Report is a required field');
+			}
+			if(reportName != 'Sick Time Accrual Group'){
+				me.toastAndSucessMessage();
+				me.sendAjaxRequest('submitReportController/submitReport', params);
+			}
+			
+		}
+	},
+	
+	toastAndSucessMessage : function(){
+		Ext.toast({
 				html : 'Report request submitted.',
 				title : 'Submit Report',
 				align : 't'
-			});
+		});
 
-			setTimeout(function() {
-				Ext.MessageBox.hide();
-				if (me.myMask != null) {
-					me.myMask.hide();
-					me.myMask = null;
-				}
-				if (!me.isSucess) {
-					Helper.showMessage('Info', 'This report is taking longer than the 30" allowed. When the report is finished it will open in a new window or you can check in Report Manager where it can be downloaded.', null, Ext.MessageBox.ALERT);
-				}
+		setTimeout(function() {
+			Ext.MessageBox.hide();
+			if (me.myMask != null) {
+				me.myMask.hide();
+				me.myMask = null;
+			}
+			if (!me.isSucess) {
+				Helper.showMessage('Info', 'This report is taking longer than the 30" allowed. When the report is finished it will open in a new window or you can check in Report Manager where it can be downloaded.', null, Ext.MessageBox.ALERT);
+			}
 			}, 30000);
-
-			me.sendAjaxRequest('submitReportController/submitReport', params);
-		}
 	},
 
 	sendAjaxRequest : function(serviceUrl, paramsObject) {
