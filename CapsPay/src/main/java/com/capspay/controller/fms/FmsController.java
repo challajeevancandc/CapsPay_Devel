@@ -187,9 +187,12 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
 						for(EorEmployeeDirectDepositDto fmsEorDirectDepositList:fmsEorEmployeeDirectDepositList)
 						{
-							if(CommonUtil.nullCheck(fmsEorDirectDepositList.getIsDirectDeposit()) == 1 && CommonUtil.nullCheck(fmsEorDirectDepositList.getDeleted())==0)
+									if(fmsEorDirectDepositList.getIsDirectDeposit() == 1 
+									&& CommonUtil.nullCheck(fmsDirectDepositDto.getIsDirectDepositActive()) !=0
+									&& CommonUtil.nullCheck(fmsEorDirectDepositList.getDeleted())==0)
 							{
 								eorEmployeeDao.updateIsDirectDepositFlag(fmsEorDirectDepositList);
+								
 								break;
 							}
 						}
