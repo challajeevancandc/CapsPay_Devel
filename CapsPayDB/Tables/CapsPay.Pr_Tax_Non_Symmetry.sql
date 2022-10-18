@@ -59,7 +59,8 @@ CREATE TABLE [CapsPay].[Pr_Tax_Non_Symmetry]
 [Tax_Relief_Effective_Date] [date] NULL,
 [Tax_Relief_Rate] [decimal] (16, 6) NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Tax_Relief_Rate] DEFAULT ((0.00)),
 [Is_Calc_On_HF] [bit] NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Is_Calc_On_HF] DEFAULT ((0)),
-[Is_Tax_Incentive_Only] [bit] NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Is_Tax_Incentive_Only] DEFAULT ((0))
+[Is_Tax_Incentive_Only] [bit] NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Is_Tax_Incentive_Only] DEFAULT ((0)),
+[Is_Calc_On_Exepense] [BIT] NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Is_Calc_On_Exepense] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 -- Constraints and Indexes
