@@ -90,6 +90,8 @@ public class FmsController extends ErrorHandlingController {
 	String saveOrUpdateEorEmployeeDirectDeposit(@RequestBody FMSDirectDepositDto fmsDirectDepositDto) throws Exception {
 		logger.info("FmsController -> saveOrUpdateEorEmployeeDirectDeposit");
 		try {
+			ObjectMapper mapper = new ObjectMapper();		    
+			logger.info("FMS DD Payload   FMS DD Payload  FMS DD Payload \n"+mapper.writeValueAsString(fmsDirectDepositDto));
 			List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto=fmsDirectDepositDto.getDirectDeposits();
 			for(EorEmployeeDirectDepositDto eorEmpdd:eorEmployeeDirectDepositDto) {
 				if(!eorEmpdd.getBankAccount().matches("[0-9]+")) {
