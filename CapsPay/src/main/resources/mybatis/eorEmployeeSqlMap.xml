@@ -1041,7 +1041,6 @@
 		                                           AND emp.Is_Deleted = 0
 		WHERE  emp_m.Is_Deleted = 0
 		       AND emp_m.SSN = #{ssn}
-		       AND ISNULL(emp.Is_Direct_Deposit, 0) != 0
 		       AND ISNULL(emp.Employee_Type_Id, 0) = #{employeeTypeId}
 		       AND emp.Status IN ('A','D');
     </update>
