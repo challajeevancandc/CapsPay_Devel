@@ -8,7 +8,7 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_Sick_Time_Accural_Group]
-  @P_Client_Sick_Time_Pool_Ids VARCHAR(MAX) ,
+@P_Client_Sick_Time_Pool_Ids VARCHAR(MAX) ,
     @P_Client_Ids VARCHAR(MAX) ,-- Customer or Client Number
     @P_Invoice_Date_From DATE ,-- invoice date
     @P_Invoice_Date_To DATE ,-- invoice date    
@@ -335,11 +335,11 @@ END;
         SELECT  tmp_sdata.client_id AS clientId ,
                 tmp_sdata.client_sick_time_pool_id ,
                 tmp_sdata.eor_employee_id AS eorEmployeeId ,
-                CASE WHEN ISNULL(@P_Show_SSN, 0) = 0
+                ISNULL(CASE WHEN ISNULL(@P_Show_SSN, 0) = 0
                      THEN 'xxx-xx-'
                           + CONVERT(VARCHAR(4), RIGHT(emp_master.SSN, 4))
                      ELSE emp_master.SSN
-                END AS ssn ,
+                END,'') AS ssn ,
                 tmp_sdata.work_state AS workState ,
 				tmp_sdata.city AS city ,
                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)) AS workedHours ,
@@ -384,11 +384,11 @@ END;
         SELECT  tmp_sdata.client_id AS clientId ,
                 tmp_sdata.client_sick_time_pool_id ,
                 tmp_sdata.eor_employee_id AS eorEmployeeId ,
-                CASE WHEN ISNULL(@P_Show_SSN, 0) = 0
+                ISNULL(CASE WHEN ISNULL(@P_Show_SSN, 0) = 0
                      THEN 'xxx-xx-'
                           + CONVERT(VARCHAR(4), RIGHT(emp_master.SSN, 4))
                      ELSE emp_master.SSN
-                END AS ssn ,
+                END,'') AS ssn ,
                 tmp_sdata.work_state AS workState ,
 				tmp_sdata.city AS city ,
                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)) AS workedHours ,
