@@ -18,9 +18,9 @@ CREATE PROCEDURE [CapsPay].[rp_fringe_recap]
                                             @P_Work_State             VARCHAR(50),
                                             @P_Res_State              VARCHAR(50),
                                             @P_Aggregate_By           VARCHAR(50),
-                                            @P_Eor                    BIGINT=1,
-                                            @P_User_Id                BIGINT=10347,
-											@p_Report_id              INT=0 --1 for Fringe Recap Report (Fringe Totals by Employee)
+                                            @P_Eor                    BIGINT,
+                                            @P_User_Id                BIGINT,
+											@p_Report_id              INT --1 for Fringe Recap Report (Fringe Totals by Employee)
 																		  --0 for Fringe Recap Report														
 AS
 
