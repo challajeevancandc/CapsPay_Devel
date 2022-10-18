@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Tc_Timecard_Gross]
 (
-[Timecard_Gross_Id] [bigint] NOT NULL IDENTITY(28805475, 1) NOT FOR REPLICATION,
+[Timecard_Gross_Id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
 [Timecard_Header_Id] [bigint] NULL,
 [Timecard_Day_Id] [bigint] NULL,
 [Tk1_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
@@ -92,7 +92,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Gross]
 [G_Pension_Gross] [decimal] (9, 2) NULL,
 [G_Pension_Units] [decimal] (9, 2) NULL,
 [Is_Cfwt_Exempt] [bit] NULL CONSTRAINT [DF_Tc_Timecard_Gross_Is_Cfwt_Exempt] DEFAULT NULL,
-[Created_On] DATETIME NOT NULL CONSTRAINT [DF__tc_timecard_gross_Created_On] DEFAULT GETDATE(),
+[Created_On] DATETIME NOT NULL CONSTRAINT [DF_Tc_Timecard_Gross_Created_On] DEFAULT GETDATE(),
  CONSTRAINT [PK_Tc_Timecard_Gross] PRIMARY KEY NONCLUSTERED 
 ([Timecard_Gross_Id] ASC,[Created_On] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [Partition_By_Year_PS]([Created_On])
