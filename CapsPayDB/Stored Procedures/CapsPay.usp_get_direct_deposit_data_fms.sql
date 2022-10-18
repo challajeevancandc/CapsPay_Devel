@@ -63,7 +63,8 @@ BEGIN
            ISNULL(ePay.Limit_Amount, 0) AS limitAmount,
            ISNULL(ePay.Percent_Amount, 0) AS percentAmount,
            ISNULL(ePay.Is_Paperless_Check_Stub, 0) AS isPaperlessCheckStub,
-		   CONVERT(BIT,1) AS isDirectDeposit,
+		  -- CONVERT(BIT,1) AS isDirectDeposit,
+		  CONVERT(BIT,ISNULL(eo.Is_Direct_Deposit,0)) AS isDirectDeposit,
            ePay.Split_By AS splitBy,
            IIF(@msg IS NOT NULL, 1, 0) AS isComplex,
 		   IIF(eo.Employee_Type_Id=1,'I',IIF(eo.Employee_Type_Id=2,'C','O')) as forCorps
@@ -80,5 +81,6 @@ BEGIN
     WHERE ePay.Is_Deleted = 0
           AND eo.Status IN ('A','D')
 		  AND eo.Employee_Type_Id in (1,2)
-          AND empm.SSN = @P_SSN;
+          AND empm.SSN = @P_SSN
+		  AND ISNULL(eo.Is_Direct_Deposit,0)=1;
 END;
