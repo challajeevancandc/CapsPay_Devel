@@ -226,8 +226,8 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 			width : 150,
 			filterField : true
 		}, {
-			text : 'Calc On Expense Fee',
-			dataIndex : 'isCalcOnExpenseFee',
+			text : 'Calc On Expense',
+			dataIndex : 'isCalcOnExpense',
 			hidden : true,  
 			width : 150,
 			filterField : true

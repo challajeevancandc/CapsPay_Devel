@@ -464,8 +464,8 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						inputValue : 1,
 						uncheckedValue : 0,
 						width : 235,
-						fieldLabel : 'Calc On Expense Fee',
-						name : 'isCalcOnExpenseFee' 
+						fieldLabel : 'Calc On Expense',
+						name : 'isCalcOnExpense' 
 					},{
 						xtype : 'combo',
 						selectOnFocus : true,

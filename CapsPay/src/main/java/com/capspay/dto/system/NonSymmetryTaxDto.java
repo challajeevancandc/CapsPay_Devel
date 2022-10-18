@@ -84,7 +84,7 @@ public class NonSymmetryTaxDto implements Serializable {
 	private String taxReliefEffectiveDate;
 	private Integer isCalcOnHandlingFee;
 	private Integer isTaxIncentiveOnly;
-	private Integer isCalcOnExpenseFee;
+	private Integer isCalcOnExpense;
 
 	public BigDecimal getFlatCapDaily() {
 		return flatCapDaily;
@@ -641,12 +641,14 @@ public class NonSymmetryTaxDto implements Serializable {
 		this.isTaxIncentiveOnly = isTaxIncentiveOnly;
 	}
 
-	public Integer getIsCalcOnExpenseFee() {
-		return isCalcOnExpenseFee;
+	public Integer getIsCalcOnExpense() {
+		return isCalcOnExpense;
 	}
 
-	public void setIsCalcOnExpenseFee(Integer isCalcOnExpenseFee) {
-		this.isCalcOnExpenseFee = isCalcOnExpenseFee;
+	public void setIsCalcOnExpense(Integer isCalcOnExpense) {
+		this.isCalcOnExpense = isCalcOnExpense;
 	}
+
+	
 	
 }

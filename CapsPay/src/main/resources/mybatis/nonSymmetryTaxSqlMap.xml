@@ -86,7 +86,7 @@
 				   t1.Tax_Relief_Effective_Date AS taxReliefEffectiveDate,
 				   t1.Is_Calc_On_HF as isCalcOnHandlingFee,
 				   t1.Is_Tax_Incentive_Only AS isTaxIncentiveOnly,
-				   t1.Is_Calc_On_EF AS isCalcOnExpenseFee
+				   t1.Is_Calc_On_Exepense AS isCalcOnExpense
 		FROM       capspay.Pr_Tax_Non_Symmetry t1
 		INNER JOIN capspay.Pr_Tax_Type prtt ON prtt.tax_type_id = t1.tax_type_id
 		LEFT JOIN  capspay.Sys_Security_User t2 ON t2.security_user_id = t1.updated_by
