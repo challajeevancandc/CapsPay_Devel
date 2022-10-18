@@ -17,11 +17,12 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 		if (selectedRecord != undefined) {
 			// Getting the current form object
 			me.currentForm = me.lookupReference(me.getView().formReference);
+			me.enableButtonsOnRecordSelection(me.currentForm);
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
 			// calling me mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			me.enableButtonsOnRecordSelection(me.currentForm);
+			//me.enableButtonsOnRecordSelection(me.currentForm);
 		}
 	},
 	populateProjectFeeListBasedOnProjectId : function() {
@@ -43,6 +44,7 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 		var projectHeaderCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.projectId = projectHeaderCmb.getValue();
+		formFieldValues.feeType = me.currentGrid.getSelectionModel().getSelection()[0].data.feeType;
 
 		if (me.lookupReference('feeTypeCombo').getSelectedRecord()) {
 			formFieldValues.feeType = me.lookupReference('feeTypeCombo').getSelectedRecord().get('feeType');
