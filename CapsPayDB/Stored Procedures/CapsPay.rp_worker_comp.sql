@@ -870,7 +870,7 @@ BEGIN
            tch.idbatch,
            tch.employeename,
            tch.SSN,
-           SUM(gross.pay_amount) AS G_Gross,
+           CONVERT(DECIMAL(20,2),SUM(gross.pay_amount)) AS G_Gross,
            details.Category,
            SUM(gross.total_hours) AS total_hours,
            details.sub_amount,
