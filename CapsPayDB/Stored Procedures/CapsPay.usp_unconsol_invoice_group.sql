@@ -26,6 +26,7 @@ AS
       DECLARE @V_P_Iduser INT
       DECLARE @V_Tot_Rows INT
 	  DECLARE @V_Is_Finalized BIT
+	  DECLARE @V_Pay_Date DATE = (SELECT Pay_Date FROM CapsPay.Pr_Invoice_Group WHERE Invoice_Group_Id=@P_Invoice_Group_Id)
 
       BEGIN Try
           IF @P_Invoice_Group_Id = 0
@@ -64,29 +65,26 @@ AS
           IF OBJECT_ID('tempdb..#tmp_unconsol_rows') IS NOT NULL
             DROP TABLE #tmp_unconsol_rows
 
-          SELECT          ing.invoice_group_id,
-                          inv.invoice_id,
+          SELECT          ps.invoice_group_id,
+                          bat.invoice_id,
                           bat.batch_id,
                           ps.pay_sheet_id,
                           ps.eor_employee_id,
                           tch.timecard_header_id,
                           bat.batch_type,
-                          tcha.is_negative_adjustment
+                          ISNULL(tcha.is_negative_adjustment,0) AS is_negative_adjustment ,
+						  tch.Timecard_Header_Id
           INTO            #tmp_unconsol_rows
-          FROM            Capspay.Pr_Invoice_Group ing
-          INNER JOIN      Capspay.Pr_Invoice inv ON inv.invoice_group_id = ing.invoice_group_id
-                                                    AND inv.is_deleted = 0
-          INNER JOIN      Capspay.Pa_Batch bat ON inv.invoice_id = bat.invoice_id
-                                                  AND bat.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.invoice_group_id = ing.invoice_group_id
-                                                     AND ps.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = bat.batch_id
-                                                            AND ps.pay_sheet_id = tch.pay_sheet_id
-                                                            AND tch.is_deleted = 0
+
+          FROM            CapsPay.Ps_Pay_Sheet ps 
+		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+		  AND tch.Is_Deleted=0
+          JOIN CapsPay.Pa_Batch bat ON bat.Batch_Id = tch.Batch_Id
+		        AND bat.Is_Deleted=0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
-          WHERE ing.invoice_group_id = @P_Invoice_Group_Id
-		AND ing.is_deleted = 0
+          WHERE ps.invoice_group_id = @P_Invoice_Group_Id
+		AND ps.is_deleted = 0
 
 		CREATE INDEX IX_#tmp_unconsol_rows_timecard_header_Id ON #tmp_unconsol_rows(Timecard_Header_Id)INCLUDE(Batch_Type,Is_Negative_Adjustment)
 
@@ -108,14 +106,14 @@ AS
             SET @V_Num_Batches = 0
 
           --
-          UPDATE Capspay.Tc_Timecard_Header
+          UPDATE tch
           SET    pay_sheet_id = NULL
           FROM   Capspay.Tc_Timecard_Header tch
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tch.timecard_header_id
 
           SET @V_Pcg_Rows = @@ROWCOUNT
 
-          UPDATE Capspay.Tc_Timecard_Deduction
+          UPDATE ucr
           SET    is_deleted = 1
           FROM   #tmp_unconsol_rows ucr
                  INNER JOIN Capspay.Tc_Timecard_Deduction tcded ON tcded.timecard_header_id = ucr.timecard_header_id
@@ -125,7 +123,7 @@ AS
           SET @V_Tcd_Rows = @@ROWCOUNT
 
           --
-          UPDATE Capspay.Pa_Batch
+          UPDATE pb
           SET    batch_status = CASE
                                   WHEN is_etc_batch = 1 THEN
                                     'Submitted'
@@ -142,7 +140,7 @@ AS
 
           SET @V_Bat_Rows = @@ROWCOUNT
           --
-          UPDATE Capspay.Pr_Invoice_Sheet
+          UPDATE inv_sht
           SET    is_deleted = 1
           FROM   Capspay.Pr_Invoice_Sheet inv_sht
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.invoice_id = inv_sht.invoice_id
@@ -150,25 +148,25 @@ AS
           SET @V_Ins_Rows = @@ROWCOUNT
 
           --
-          UPDATE Capspay.Ps_Eor_Tax
+          UPDATE eor_tx
           SET    is_deleted = 1
           FROM   Capspay.Ps_Eor_Tax eor_tx
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = eor_tx.timecard_header_id
                                                       AND eor_tx.is_deleted = 0
 
-          UPDATE Capspay.Ps_Deduction
+          UPDATE ps_ded
           SET    is_deleted = 1
           FROM   Capspay.Ps_Deduction ps_ded
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.pay_sheet_id = ps_ded.pay_sheet_id
                                                       AND ps_ded.is_deleted = 0
 
-          UPDATE Capspay.Ps_Gtn_Messages
+          UPDATE ps_gtn_msg
           SET    is_deleted = 1
           FROM   Capspay.Ps_Gtn_Messages ps_gtn_msg
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.pay_sheet_id = ps_gtn_msg.pay_sheet_id
                                                       AND ps_gtn_msg.is_deleted = 0
 
-          UPDATE Capspay.Ps_Payment
+          UPDATE pp
           SET    is_deleted = 1
           FROM   Capspay.Ps_Payment pp
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.pay_sheet_id = pp.pay_sheet_id
@@ -213,19 +211,17 @@ AS
                  AND is_user_viewable = 1
 
           --
-          UPDATE Capspay.Tc_Timecard_Msgs
+          UPDATE tc_msgs
           SET    is_deleted = 1
           FROM   Capspay.Tc_Timecard_Msgs tc_msgs
-                 INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tc_msgs.batch_id
-                                                   AND pb.is_deleted = 0
-                 INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                                                      AND inv.is_deleted = 0
+                 JOIN #tmp_unconsol_rows tmpun ON tmpun.Batch_Id = tc_msgs.Batch_Id
+				    AND tc_msgs.Is_Deleted=0
           WHERE  inv.invoice_group_id = @P_Invoice_Group_Id
 
           SET @V_Msg_Rows = @@ROWCOUNT
 
           -- Delete Recoup Deductions
-          UPDATE Capspay.Eo_Eor_Employee_Deduction
+          UPDATE eor_ded
           SET    is_deleted = 1
           FROM   Capspay.Eo_Eor_Employee_Deduction eor_ded
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.eor_employee_id = eor_ded.eor_employee_id
@@ -240,7 +236,7 @@ AS
           SET @V_Ded_Rows = @@ROWCOUNT
 
           -- Delete 1-Time Correction Deductions
-          UPDATE Capspay.Tc_Timecard_Deduction
+          UPDATE tc_ded
           SET    is_deleted = 1
           FROM   Capspay.Tc_Timecard_Deduction tc_ded
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tc_ded.timecard_header_id
@@ -253,7 +249,7 @@ AS
                                                      AND lkp.is_deleted = 0
 
           -- Delete System Generated 1-Time Deductions
-          UPDATE Capspay.Tc_Timecard_Deduction
+          UPDATE tc_ded
           SET    is_deleted = 1,
                  updated_on = GETDATE(),
                  updated_by = @V_P_Iduser
@@ -268,7 +264,7 @@ AS
                                                      AND lkp.is_deleted = 0
 
           -- Un-Delete Off-Setting Garnishment and MTF Deductions (outside "Weekly Window")
-          UPDATE Capspay.Tc_Timecard_Deduction
+          UPDATE tc_ded
           SET    is_deleted = 0
           FROM   Capspay.Tc_Timecard_Deduction tc_ded
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tc_ded.timecard_header_id
@@ -282,7 +278,7 @@ AS
                                                      AND lkp.is_deleted = 0
 
           -- Update timecard_billing so billed_on does not get re-adjusted 
-          UPDATE Capspay.Tc_Timecard_Billing_Workers_Comp
+/*          UPDATE tcb
           SET    update_count = 1
           FROM   Capspay.Tc_Timecard_Billing_Workers_Comp tcb
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tcb.timecard_header_id
@@ -290,14 +286,15 @@ AS
                                                       AND tcb.update_count = 0
                                                       AND ucr.is_negative_adjustment = 1
                                                       AND ucr.batch_type = 'Adjustment'
-
-          UPDATE Capspay.Tc_Timecard_Billing_Workers_Comp
-          SET    is_deleted = 1
+*/
+          UPDATE tcb
+          SET    tcb.is_deleted = 1, tcb.update_count=
+IIF(tcb.update_count = 0 and ucr.is_negative_adjustment=1 and ucr.batch_type = 'Adjustment',1,tcb.update_count)
           FROM   Capspay.Tc_Timecard_Billing_Workers_Comp tcb
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tcb.timecard_header_id
           WHERE  tcb.is_deleted = 0
-
-          UPDATE Capspay.Tc_Timecard_Billing_Tax
+/*
+          UPDATE tcb
           SET    update_count = 1
           FROM   Capspay.Tc_Timecard_Billing_Tax tcb
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tcb.timecard_header_id
@@ -305,14 +302,15 @@ AS
                                                       AND tcb.update_count = 0
                                                       AND ucr.is_negative_adjustment = 1
                                                       AND ucr.batch_type = 'Adjustment'
-
-          UPDATE Capspay.Tc_Timecard_Billing_Tax
-          SET    is_deleted = 1
+*/
+          UPDATE tcb
+          SET    tcb.is_deleted = 1, tcb.update_count=
+IIF(tcb.update_count = 0 and ucr.is_negative_adjustment=1 and ucr.batch_type = 'Adjustment',1,tcb.update_count)
           FROM   Capspay.Tc_Timecard_Billing_Tax tcb
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tcb.timecard_header_id
           WHERE  tcb.is_deleted = 0
-
-          UPDATE Capspay.Tc_Timecard_Billing_Deduction
+/*
+          UPDATE tcb
           SET    update_count = 1
           FROM   Capspay.Tc_Timecard_Billing_Deduction tcb
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tcb.timecard_header_id
@@ -320,14 +318,15 @@ AS
                                                       AND tcb.update_count = 0
                                                       AND ucr.is_negative_adjustment = 1
                                                       AND ucr.batch_type = 'Adjustment'
-
-          UPDATE Capspay.Tc_Timecard_Billing_Deduction
-          SET    is_deleted = 1
+*/
+          UPDATE tcb
+          SET    tcb.is_deleted = 1, tcb.update_count=
+IIF(tcb.update_count = 0 and ucr.is_negative_adjustment=1 and ucr.batch_type = 'Adjustment',1,tcb.update_count)
           FROM   Capspay.Tc_Timecard_Billing_Deduction tcb
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tcb.timecard_header_id
           WHERE  tcb.is_deleted = 0
-
-          UPDATE Capspay.Tc_Timecard_Billing_Fee
+/*
+          UPDATE tcb
           SET    update_count = 1
           FROM   Capspay.Tc_Timecard_Billing_Fee tcb
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tcb.timecard_header_id
@@ -335,9 +334,10 @@ AS
                                                       AND tcb.update_count = 0
                                                       AND ucr.is_negative_adjustment = 1
                                                       AND ucr.batch_type = 'Adjustment'
-
-          UPDATE Capspay.Tc_Timecard_Billing_Fee
-          SET    is_deleted = 1
+*/
+          UPDATE tcb
+          SET    tcb.is_deleted = 1, tcb.update_count=IIF(tcb.update_count = 0 and ucr.is_negative_adjustment=1 and ucr.batch_type = 'Adjustment',
+														  1,tcb.update_count)
           FROM   Capspay.Tc_Timecard_Billing_Fee tcb
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tcb.timecard_header_id
           WHERE  tcb.is_deleted = 0
@@ -366,73 +366,61 @@ AS
           IF OBJECT_ID('tempdb..#tmp_timecard_deduction') IS NOT NULL
             DROP TABLE #tmp_timecard_deduction
 
-          SELECT          tc_ded.timecard_deduction_id
-          INTO            #tmp_timecard_deduction
-          FROM            Capspay.Pr_Invoice inv
-          INNER JOIN      Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id                                                    
-                                                    AND inv.is_deleted = 0
-                                                    AND pb.is_deleted = 0
-          INNER JOIN      Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
-                                                         AND ig.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
-                                                            AND tch.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                        
-          INNER LOOP JOIN      Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
-                                                                  AND tc_ded.is_deleted = 0
-          LEFT LOOP JOIN Capspay.Eo_Eor_Employee_Deduction eor_ded ON eor_ded.eor_employee_deduction_id = tc_ded.eor_employee_deduction_id
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract_Deduction un_ded ON un_ded.union_contract_deduction_id = tc_ded.union_contract_deduction_id
-          LEFT OUTER JOIN Capspay.Pa_Batch_Deduction pb_ded ON tc_ded.batch_deduction_id = pb_ded.batch_deduction_id
-          WHERE     inv.invoice_group_id = @P_Invoice_Group_Id AND ((tc_ded.update_count = 0
-                           AND (tc_ded.eor_employee_deduction_id IS NOT NULL
-                                 OR tc_ded.union_contract_deduction_id IS NOT NULL
-                                 OR tc_ded.batch_deduction_id IS NOT NULL))
-                           OR (eor_ded.eor_employee_deduction_id IS NOT NULL
-                               AND (eor_ded.effective_date > ig.pay_date
-                                     OR eor_ded.is_active = 0
-                                     OR eor_ded.is_deleted = 1))
-                           OR (un_ded.union_contract_deduction_id IS NOT NULL
-                               AND (un_ded.effective_date > ig.pay_date
-                                     OR un_ded.is_active = 0
-                                     OR un_ded.is_deleted = 1))
-                           OR (pb_ded.batch_deduction_id IS NOT NULL
-                               AND pb_ded.is_deleted = 1))
-					AND ISNULL(tcha.Is_Negative_Adjustment,0) =0
+			CREATE TABLE #tmp_timecard_deduction(timecard_deduction_id BIGINT NOT NULL);
 
-          UPDATE Capspay.Tc_Timecard_Deduction
+          INSERT INTO            #tmp_timecard_deduction
+		  SELECT          tc_ded.timecard_deduction_id          
+          FROM          #tmp_unconsol_rows tch
+          INNER JOIN      Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
+                                                                  AND tc_ded.is_deleted = 0
+          INNER JOIN Capspay.Eo_Eor_Employee_Deduction eor_ded ON eor_ded.eor_employee_deduction_id = tc_ded.eor_employee_deduction_id
+          WHERE      (eor_ded.effective_date > @V_Pay_Date
+                                     OR eor_ded.is_active = 0
+                                     OR eor_ded.is_deleted = 1)
+					AND tch.Is_Negative_Adjustment= 0
+
+          INSERT INTO            #tmp_timecard_deduction
+		  SELECT          tc_ded.timecard_deduction_id          
+          FROM          #tmp_unconsol_rows tch
+          INNER JOIN      Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
+                                                                  AND tc_ded.is_deleted = 0
+          INNER JOIN Capspay.Hg_Union_Contract_Deduction un_ded ON un_ded.union_contract_deduction_id = tc_ded.union_contract_deduction_id
+          WHERE      (un_ded.effective_date > @V_Pay_Date
+                                     OR un_ded.is_active = 0
+                                     OR un_ded.is_deleted = 1)
+					AND tch.Is_Negative_Adjustment= 0
+
+          INSERT INTO            #tmp_timecard_deduction
+		  SELECT          tc_ded.timecard_deduction_id          
+          FROM          #tmp_unconsol_rows tch
+          INNER JOIN      Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
+                                                                  AND tc_ded.is_deleted = 0
+          INNER JOIN Capspay.Pa_Batch_Deduction pb_ded ON tc_ded.batch_deduction_id = pb_ded.batch_deduction_id
+          WHERE      pb_ded.is_deleted = 1
+					AND tch.Is_Negative_Adjustment= 0
+
+          UPDATE tc_ded
           SET    is_deleted = 1,
                  updated_on = GETDATE(),
                  updated_by = @P_User_Id
           FROM   Capspay.Tc_Timecard_Deduction tc_ded
                  INNER JOIN #tmp_timecard_deduction tcded ON tc_ded.timecard_deduction_id = tcded.timecard_deduction_id
-			  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id=tc_ded.Timecard_Header_Id AND tcha.Is_Deleted=0
-			  WHERE ISNULL(tcha.Is_Negative_Adjustment,0) =0
 
           TRUNCATE TABLE #tmp_timecard_deduction
 
           -- Now "Zero out" calculated amounts
           INSERT INTO #tmp_timecard_deduction
           SELECT          tc_ded.timecard_deduction_id
-          FROM            Capspay.Pa_Batch pb
-          INNER JOIN      Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                                                    AND inv.invoice_group_id = @P_Invoice_Group_Id
-                                                    AND inv.is_deleted = 0
-                                                    AND pb.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
-                                                            AND tch.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
-          INNER JOIN      Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
-                                                                  AND tc_ded.is_deleted = 0
+          FROM         #tmp_unconsol_rows tch
+          INNER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
+                                                    AND  tch.is_negative_adjustment=0   AND tc_ded.is_deleted = 0
 
-          UPDATE Capspay.Tc_Timecard_Deduction
+          UPDATE tc_ded
           SET    amount = 0.00,
                  updated_on = GETDATE(),
                  updated_by = @P_User_Id
           FROM   Capspay.Tc_Timecard_Deduction tc_ded
                  INNER JOIN #tmp_timecard_deduction tcded ON tcded.timecard_deduction_id = tc_ded.timecard_deduction_id
-			  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id=tc_ded.Timecard_Header_Id AND tcha.Is_Deleted=0
-			 WHERE ISNULL(tcha.Is_Negative_Adjustment,0) =0
 
           IF OBJECT_ID('tempdb..#tmp_timecard_deduction') IS NOT NULL
             DROP TABLE #tmp_timecard_deduction
