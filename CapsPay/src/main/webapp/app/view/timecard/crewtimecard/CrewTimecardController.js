@@ -2752,14 +2752,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			// load header detail
 			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
 			var lastNameTextField = me.lookupReference('lastNameTextField');
+			var firstNameTextField = me.lookupReference('firstNameTextField');
 			if (me.isExternalUser == 1) {
 				ssnField.setValue(externalSsn);
 				lastNameTextField.focus();
 			} else if(timecardHeaderRecord.data.isCEDraft ==1 || timecardHeaderRecord.data.isPEDraft ==1){
 				me.lookupReference('lastNameField').hide();
 				lastNameTextField.show();
+				lastNameTextField.setValue(timecardHeaderRecord.data.lastName);
 				me.lookupReference('firstNameField').hide();
-				me.lookupReference('firstNameTextField').show();
+				firstNameTextField.show();
+				firstNameTextField.setValue(timecardHeaderRecord.data.firstName);
 				me.lookupReference('ssnField').hide();
 				me.lookupReference('ssnTextField').show();
 				ssnTextField.setValue(ssnField.getValue());
@@ -2767,7 +2770,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('lastNameField').show();
 				lastNameTextField.hide();
 				me.lookupReference('firstNameField').show();
-				me.lookupReference('firstNameTextField').hide();
+				firstNameTextField.hide();
 
 				// Fill Employee Details
 				var eorEmployeeExternalSearchStore = me.getStore('eorEmpolyeeExternalSearchList');
