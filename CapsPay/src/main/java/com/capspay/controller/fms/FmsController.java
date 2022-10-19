@@ -268,6 +268,7 @@ public class FmsController extends ErrorHandlingController {
 		try {
 			eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
 			eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
+			eorEmployeeDataDto.setIsFMSRequest(1);
 			if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))){
 				throw new Exception(ApplicationConstants.EmptySource);				
 			}
