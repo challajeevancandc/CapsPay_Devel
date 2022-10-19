@@ -696,6 +696,7 @@ public class FmsController extends ErrorHandlingController {
 			if(eorEmployeeDeductionDto.getEorEmployeeDeductionId() == null || eorEmployeeDeductionDto.getEorEmployeeDeductionId() < 1) {
 				eorEmployeeService.deleteEorEmployeeDeductionDataByEorEmployeeId(eorEmployeeDeductionDto.getEorEmployeeId(),eorEmployeeDeductionDto.getUpdateUser());
 			}
+			eorEmployeeDeductionDto.setIsFMSRequest(1);
 			eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
 			errorMessage =  "Deduction Information Updated Successfully!";
 			return errorMessage;
