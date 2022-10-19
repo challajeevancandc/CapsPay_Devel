@@ -68,7 +68,8 @@ public class EorEmployeeDeductionDto implements Serializable {
 	private String state;
 	private String zip;
 	private String country;
-
+	private int isFMSRequest = 0;
+	
 	public Integer getEorEmployeeDeductionId() {
 		return eorEmployeeDeductionId;
 	}
@@ -540,5 +541,14 @@ public class EorEmployeeDeductionDto implements Serializable {
 	public void setIsRestrictToClientParent(Integer isRestrictToClientParent) {
 		this.isRestrictToClientParent = isRestrictToClientParent;
 	}
+	public int getIsFMSRequest() {
+		return isFMSRequest;
+	}
+
+	public void setIsFMSRequest(int isFMSRequest) {
+		this.isFMSRequest = isFMSRequest;
+	}
+	
+
 
 }

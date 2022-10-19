@@ -711,6 +711,7 @@ public class FmsController extends ErrorHandlingController {
 				if(eorEmployeeDirectDepositDto.get(0).getEorEmployeePaymentId() == null || eorEmployeeDirectDepositDto.get(0).getEorEmployeePaymentId() < 1) {
 					eorEmployeeService.deleteEorEmployeeDirectDepositDataByEorEmployeeId(eorEmployeeDirectDepositDto.get(0).getEorEmployeeId(),eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 				}
+				
 				eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositDto);
 				errorMessage = "Direct Deposit information updated successfully";
 			}
@@ -755,6 +756,7 @@ public class FmsController extends ErrorHandlingController {
 				if(eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() == null || eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() < 1) {
 					eorEmployeeService.deleteEorEmployeeMTFDataByEorEmployeeId(eorEmployeeMinorTrustFundDto.getEorEmployeeId(),eorEmployeeMinorTrustFundDto.getUpdateUser());
 				}
+				eorEmployeeMinorTrustFundDto.setIsFMSRequest(1);
 				eorEmployeeMinorTrustFundDto = this.eorEmployeeService.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 				return eorEmployeeMinorTrustFundDto;
 			} catch (Exception e) {

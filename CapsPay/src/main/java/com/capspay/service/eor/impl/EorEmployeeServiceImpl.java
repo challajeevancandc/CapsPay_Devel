@@ -1259,7 +1259,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			// check for Concurrency Control
 			if (eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() != null && eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() > 0) {
 				eorEmployeeMinorTrustFund = getEntityById(EorEmployeeMinorTrustFund.class, eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId());
+				if(eorEmployeeMinorTrustFundDto.getIsFMSRequest()!=1) {
 				checkConcurrencyControl(eorEmployeeMinorTrustFund.getUpdateCount(), eorEmployeeMinorTrustFundDto.getUpdateCount());
+				}
 			}
 
 			DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
