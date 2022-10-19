@@ -44,8 +44,6 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 		var projectHeaderCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.projectId = projectHeaderCmb.getValue();
-		formFieldValues.feeType = me.currentGrid.getSelectionModel().getSelection()[0].data.feeType;
-
 		if (me.lookupReference('feeTypeCombo').getSelectedRecord()) {
 			formFieldValues.feeType = me.lookupReference('feeTypeCombo').getSelectedRecord().get('feeType');
 		}
