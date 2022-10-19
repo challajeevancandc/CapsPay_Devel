@@ -177,20 +177,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.getEorEmployeeList(params);
 		}
 	},
-		loadAgentAdress : function(ssn)
-								{
-		if(!Helper.isClientUser()){	
-		var me = this;
-		var agentAddressStore = me.getStore('agentAddress');
-			agentAddressStore.getProxy().setExtraParams({
-			'ssn' : ssn
-				});
-		agentAddressStore.load(function(records,operation,success){
-		if(success){
-		me.lookupReference('agentNameField').setValue(records[0].data.agentName);
-		me.lookupReference('agentAddressField').setValue(records[0].data.address1);
-				}});}},
-				
 	
 	getEorEmployeeList : function(params) {
 		var me = this;
@@ -2192,10 +2178,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.hourcardHeaderDetail.set('fullAddress', selectedRecord.get('fullAddress'));
 		me.hourcardHeaderDetail.set('employeeTypeName', selectedRecord.get('employeeType'));
 		me.hourcardHeaderDetail.set('corporationName', selectedRecord.get('corporationName'));
+		me.hourcardHeaderDetail.set('agentNameField', selectedRecord.get('agentName'));
+		me.hourcardHeaderDetail.set('agentAddressField', selectedRecord.get('agentAddress'));
 		me.eorEmployeeId = selectedRecord.get('eorEmployeeId');
 		me.lookupReference('eorEmployeeIdField').setValue(selectedRecord.get('eorEmployeeId'));
 		me.loadEmployeeSearchData(me.hourcardHeaderDetail);
-		me.loadAgentAdress(selectedRecord.get('ssn'));
+		
 	},
 
 	loadEmployeeSearchData : function(hourcardHeader) {
