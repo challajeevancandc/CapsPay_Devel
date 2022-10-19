@@ -12,7 +12,7 @@ GO
 --drop table if exists [CapsPay].[Tc_Timecard_Gross_new];
 
 CREATE TABLE [CapsPay].[Tc_Timecard_Gross_new](
-	[Timecard_Gross_Id] [bigint] IDENTITY(1,1) NOT NULL,
+	[Timecard_Gross_Id] [bigint]  NOT NULL IDENTITY(28805475, 1) NOT FOR REPLICATION,
 	[Timecard_Header_Id] [bigint] NULL,
 	[Timecard_Day_Id] [bigint] NULL,
 	[Tk1_Val] [varchar](20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
@@ -479,23 +479,25 @@ GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Union_Local_Id_Ax_Union_Local]
 GO
 
+/*
 
-/*check the table count before switching to the new table*/
+--/*check the table count before switching to the new table*/
 
---Part4-------------------
---/*
-------------table rename------------------------------------------
+
+----Part4-------------------
+----/*
+--------------table rename------------------------------------------
 sp_rename 'Capspay.Tc_Timecard_Gross','Tc_Timecard_Gross_old';
 GO
 sp_rename 'Capspay.Tc_Timecard_Gross_new','Tc_Timecard_Gross';
 GO
 
---Part5-------------------
-----------------------primary key rename-------------
+----Part5-------------------
+------------------------primary key rename-------------
 sp_rename 'capspay.Tc_Timecard_Gross_old.PK_Tc_Timecard_Gross','PK_Tc_Timecard_Gross_Old'
 GO
 
-----------foreign keys rename------------
+------------foreign keys rename------------
 sp_rename 'capspay.FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract','FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract_Old';
 GO
 sp_rename 'capspay.FK_Tc_Timecard_Gross_Location_Id_Su_Location','FK_Tc_Timecard_Gross_Location_Id_Su_Location_Old';
@@ -510,8 +512,8 @@ sp_rename 'capspay.FK_Tc_Timecard_Gross_Project_Location_Id_Cl_Project_Location'
 GO
 sp_rename 'capspay.FK_Tc_Timecard_Gross_Schedule_Occupation_Id_Hg_Schedule_Occupation','FK_Tc_Timecard_Gross_Schedule_Occupation_Id_Hg_Schedule_Occupation_Old';
 GO
-sp_rename 'capspay.FK_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id_Tc_Timecard_Day','FK_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id_Tc_Timecard_Day_Old';
-GO
+--sp_rename 'capspay.FK_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id_Tc_Timecard_Day','FK_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id_Tc_Timecard_Day_Old';
+--GO
 sp_rename 'capspay.FK_Tc_Timecard_Gross_Timecard_Day_Id_Tc_Timecard_Day','FK_Tc_Timecard_Gross_Timecard_Day_Id_Tc_Timecard_Day_Old';
 GO
 sp_rename 'capspay.FK_Tc_Timecard_Gross_Timecard_Header_Id_Tc_Timecard_Header','FK_Tc_Timecard_Gross_Timecard_Header_Id_Tc_Timecard_Header_Old';
@@ -519,18 +521,18 @@ GO
 sp_rename 'capspay.FK_Tc_Timecard_Gross_Union_Local_Id_Ax_Union_Local','FK_Tc_Timecard_Gross_Union_Local_Id_Ax_Union_Local_Old';
 GO
 
---------------default constraints----------------
+----------------default constraints----------------
 
----not required rename for old gross table default constraints
+-----not required rename for old gross table default constraints
 
 
 
---Part5-------------------
-----------------------primary key rename-------------
+----Part5-------------------
+------------------------primary key rename-------------
 sp_rename 'capspay.tc_timecard_gross.PK_Tc_Timecard_Gross_new','PK_Tc_Timecard_Gross'
 GO
 
-----------foreign keys rename------------
+------------foreign keys rename------------
 sp_rename 'capspay.FK_Tc_Timecard_Gross_new_Contract_Id_Hg_Contract','FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract';
 GO
 sp_rename 'capspay.FK_Tc_Timecard_Gross_new_Location_Id_Su_Location','FK_Tc_Timecard_Gross_Location_Id_Su_Location';
@@ -552,7 +554,7 @@ GO
 sp_rename 'capspay.FK_Tc_Timecard_Gross_new_Union_Local_Id_Ax_Union_Local','FK_Tc_Timecard_Gross_Union_Local_Id_Ax_Union_Local';
 GO
 
---------------default constraints----------------
+----------------default constraints----------------
 sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Created_On','DF_Tc_Timecard_Gross_Created_On'
 GO
 sp_rename 'capspay.DF_Tc_Timecard_Gross_new_Updated_On','DF_Tc_Timecard_Gross_Updated_On'
