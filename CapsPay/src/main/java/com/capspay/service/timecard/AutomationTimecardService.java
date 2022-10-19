@@ -24,10 +24,11 @@ public interface AutomationTimecardService {
 	
 	public Long updateReviewedPayload(AutomationInput input) throws Exception;
 	
-	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AuthResponse auth, String jsonStr) throws Exception; 
+	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AuthResponse auth, String jsonStr, int retryCount) throws Exception; 
 	
 	public void updatedReviewLogForBatchFiles(Long batchId, String status, Integer userId);
 	
 	public void updatedReviewLogByFileName(String fineName, String status,  Long batchId, Integer updatedBy);
+	
 }
 
