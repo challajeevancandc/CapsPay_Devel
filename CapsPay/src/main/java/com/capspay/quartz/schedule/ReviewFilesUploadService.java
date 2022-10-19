@@ -108,7 +108,7 @@ public class ReviewFilesUploadService {
 			Long payrollInputId;
 			Map<Long, Integer> batchMap=new HashMap<Long, Integer>();	
 			List<BatchFileUploadDto> batchLst=null;//uploadBatchLst.stream().distinct().collect(Collectors.toList());
-		 	
+		 	int retryCount=3;
 			
 			for (final BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
 				try {
@@ -161,7 +161,7 @@ public class ReviewFilesUploadService {
 
 						logger.info(batchId+" - Json created & Submitting it to Ipcp");
 						auth = counter % 10 == 0 ? timecardService.authenticate() : auth;
-						response = automationTimecardService.sendBatchTimecardsToIpcp(auth, obj);
+						response = automationTimecardService.sendBatchTimecardsToIpcp(auth, obj, retryCount);
 
 						if (response != null & response.getResult().length() > 0 && response.getIsSuccess()) {
 							final AutomationInput input = new AutomationInput();

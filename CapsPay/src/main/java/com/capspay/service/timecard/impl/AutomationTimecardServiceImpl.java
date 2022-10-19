@@ -64,6 +64,7 @@ import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.upload.ipcp.vo.SendTcDetailsResponse;
+import com.capspay.upload.studioplus.ConnectionFailureException;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.StudioPlusUserService;
 import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
@@ -423,8 +424,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	}
 	
 	@Override
+	//@Retryable(value = Exception.class, maxAttempts = 3, backoff = @Backoff(delay = 500))
 	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception{
-		logger.info("AutomationTimercardService -> uploadBatchFilesToStudioPlus" + batchFileUploadDto.getBatchId());
+		logger.info("AutomationTimercardService -> uploadBatchFilesToStudioPlus | " + batchFileUploadDto.getBatchId());
 		FileDataVO fileDetailsVo = new FileDataVO();
 		fileDetailsVo.setProjectId(batchFileUploadDto.getProjectId());
 		fileDetailsVo.setProjectName(batchFileUploadDto.getProjectName());
@@ -436,6 +438,8 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		fileDetailsVo.setIsReviewFile(true);
 		List<String> filesToUpload=null;
 		String errorMsg="";
+		int retryCount=3;
+		
 		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 			filesToUpload = batchDao.getFilesForBatch(batchFileUploadDto.getBatchId());
 		}else {
@@ -459,7 +463,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 					File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
 					if (resultFile.exists()) {
 						fileDetailsVo = prepareUploadMetaData(fileDetailsVo, batchFileUploadDto);
-						FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
+						FileUploadFinishResponseDto response=uploadToStudioPlus(fileDetailsVo, retryCount);
 						System.out.println(response.toString());
 						logger.info("file uoload status - "+response.getStatus());
 						if("ok".equalsIgnoreCase(response.getStatus())) {
@@ -619,46 +623,85 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	}
 	
 	@Override
-	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AuthResponse auth, String jsonObjStr) throws Exception {
-		logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - Entered");
-		if(auth == null || auth.getAccessToken() == null) {
-			auth = timecardService.authenticate();
-		}
+	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AuthResponse auth, String jsonObjStr, int retryCount) throws Exception {
+		logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - Entered | retryCount : "+retryCount);
 		String url = environment.getProperty("IPCP_BASE_URL")+URLConstants.SEND_BATCH_TIMECARDS_TO_IPCP; 
 		SendTcDetailsResponse responseDetails=null;
 		String jsonStr="";
 		ObjectMapper objectMapper=CommonUtil.mapper;
 		try {
-			CloseableHttpClient client = HttpClients.createDefault();
-			HttpPost httpPost = new HttpPost(url);
-			//headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
-			httpPost.setHeader("Accept", "*/*");
-            httpPost.setHeader("Content-type", "application/json");
-			httpPost.addHeader("Authorization", "Bearer " + auth.getAccessToken());
-			//jsonStr=objectMapper.writeValueAsString(inputDto);
-			logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - convert string object to json");
-			JSONObject jsonObj = new JSONObject(jsonObjStr);
-			logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - converting into json object is successful");
-            httpPost.setEntity(new StringEntity(jsonObj.toString()));
-			//System.out.println(jsonObj.toString());
-            CloseableHttpResponse response = client.execute(httpPost);
-			logger.info("status - "+response.getStatusLine().getStatusCode()); 
-			if(response.getStatusLine().getStatusCode() == 200) {
-				if(response.getEntity()!=null) {
-					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-					responseDetails=objectMapper.readValue(EntityUtils.toString(response.getEntity()), SendTcDetailsResponse.class);	
-				}
-				return responseDetails;
+			if(retryCount>0) {
 				
-			} else {
-				throw new Exception(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
+				if(auth == null || auth.getAccessToken() == null) {
+					auth = timecardService.authenticate();
+				}
+				CloseableHttpClient client = HttpClients.createDefault();
+				HttpPost httpPost = new HttpPost(url);
+				//headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
+				httpPost.setHeader("Accept", "*/*");
+	            httpPost.setHeader("Content-type", "application/json");
+	            httpPost.addHeader("Authorization", "Bearer " + auth.getAccessToken());
+				//jsonStr=objectMapper.writeValueAsString(inputDto);
+				logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - convert string object to json");
+				JSONObject jsonObj = new JSONObject(jsonObjStr);
+				logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - converting into json object is successful");
+	            httpPost.setEntity(new StringEntity(jsonObj.toString()));
+				//System.out.println(jsonObj.toString());
+	            CloseableHttpResponse response = client.execute(httpPost);
+				logger.info("status - "+response.getStatusLine().getStatusCode()); 
+				if(response.getStatusLine().getStatusCode() == 200) {
+					if(response.getEntity()!=null) {
+						objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+						responseDetails=objectMapper.readValue(EntityUtils.toString(response.getEntity()), SendTcDetailsResponse.class);	
+					}		
+				}else {
+					throw new ConnectionFailureException(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
+				}	
 			}
-		} catch (Exception e) {
-			logger.info("Error occurred in API : sendBatchTimecardsToIpcp\n" + e.getMessage());
-					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
-							+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-			throw e;
+			
+		}catch (ConnectionFailureException e) {
+			retryCount-=1;
+			Thread.sleep(5000);
+			System.out.println("After sleep - "+System.currentTimeMillis()/1000);
+			if(retryCount==0) {
+				logger.info("Exception thrown after retry count - "+retryCount);
+				logger.info("Error occurred in API : sendBatchTimecardsToIpcp\n" + e.getMessage());
+				logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
+						+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				throw e;
+			}	
+			sendBatchTimecardsToIpcp(auth, jsonObjStr, retryCount);
+			
+		}catch (Exception ex) {
+			logger.info("Error occurred in API : sendBatchTimecardsToIpcp\n" + ex.getMessage());
+			logger.error("Exception in Class : " + ex.getStackTrace()[1].getClassName() + " and Method : "
+					+ ex.getStackTrace()[1].getMethodName() + " : " + ex.getMessage());
+			throw ex;
 		}
 		
+		return responseDetails;
+	}
+	
+	
+	//@Retryable(value = Exception.class, maxAttempts = 3, backoff = @Backoff(delay = 2000))
+	public FileUploadFinishResponseDto uploadToStudioPlus(FileDataVO fileDetailsVo, int retryCount) throws Exception{
+		System.out.println("Inside retry - "+System.currentTimeMillis()/1000);
+		FileUploadFinishResponseDto response=null;
+		try {
+			if(retryCount>0) {
+				response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);	
+			}
+		}catch (Exception e) {
+			retryCount-=1;
+			Thread.sleep(5000);
+			System.out.println("After sleep - "+System.currentTimeMillis()/1000);
+			if(retryCount==0) {
+				logger.info("Exception thrown after all the retries");
+				throw e;
+			}
+			uploadToStudioPlus(fileDetailsVo, retryCount);
+		}
+		
+		return response;
 	}
 }
