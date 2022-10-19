@@ -267,8 +267,9 @@ public class FmsController extends ErrorHandlingController {
     EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("FMSController -> saveOrUpdateEorEmployeeData");
 		try {
-			eorEmployeeDataDto.setFirstName(CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName()).toUpperCase());
-			eorEmployeeDataDto.setLastName(CommonUtil.nullCheck(eorEmployeeDataDto.getLastName().toUpperCase()));
+			eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
+			eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
+			eorEmployeeDataDto.setIsFMSRequest(1);
 			if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))){
 				throw new Exception(ApplicationConstants.EmptySource);				
 			}
