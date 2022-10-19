@@ -74,6 +74,7 @@ import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.utils.ApplicationConstants;
+
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 
@@ -226,11 +227,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			Integer existingFedId = 0;
 			// Integer eorEmployeeId = eorEmployeeDataDto.getEorEmployeeId();
-			// check for Concurrency Control
+			
+			
+			 //exclude Concurrency check   for fms
+			 if(eorEmployeeDataDto.getIsFMSRequest()!=1){
+				// check for Concurrency Control
 			if (eorEmployeeDataDto.getEorEmployeeMasterId() != null && eorEmployeeDataDto.getEorEmployeeMasterId() > 0) {
 				eorEmployeeMaster = getEntityById(EorEmployeeMaster.class, eorEmployeeDataDto.getEorEmployeeMasterId());
 				checkConcurrencyControl(eorEmployeeMaster.getUpdateCount(), eorEmployeeDataDto.getUpdateCount());
 			}
+			 }
+			
 			if (eorEmployeeDataDto.getEorEmployeeCorporationDto() != null) {
 				existingFedId = this.eorEmployeeDao.selectCorporationFed(
 						eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId(), eorEmployeeDataDto.getEorId(),

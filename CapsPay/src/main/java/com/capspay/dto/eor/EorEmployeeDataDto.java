@@ -177,6 +177,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private String loiUpdatedBy;
 	//@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private String loiUpdateDatetime;
+	private int isFMSRequest = 0;
 	
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
@@ -1380,6 +1381,14 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setIsPaperlessW2OptIn(Integer isPaperlessW2OptIn) {
 		this.isPaperlessW2OptIn = isPaperlessW2OptIn;
+	}
+
+	public int getIsFMSRequest() {
+		return isFMSRequest;
+	}
+
+	public void setIsFMSRequest(int isFMSRequest) {
+		this.isFMSRequest = isFMSRequest;
 	}
 	
 }
