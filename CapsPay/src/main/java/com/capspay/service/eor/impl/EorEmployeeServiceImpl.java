@@ -1027,8 +1027,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 
 	@Override
-	public EorEmployeeDeductionDto saveOrUpdateEorEmployeeDeduction(EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {					
-		return saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto, false);		
+	public EorEmployeeDeductionDto saveOrUpdateEorEmployeeDeduction(EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {			
+		Boolean skipConcurrencyCheck = false;
+		if(eorEmployeeDeductionDto.getIsFMSRequest()==1)
+		{
+			skipConcurrencyCheck=true;
+		}
+		return saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto, skipConcurrencyCheck);		
 	}
 
 	@Override
