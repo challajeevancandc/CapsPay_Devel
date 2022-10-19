@@ -1645,7 +1645,7 @@ WHERE tc.firstName IS NULL
 			    tc.ssn AS Am_Employee_Num,
 			    NULL AS Email,
 			    NULL AS Suta_State,
-			    IIF(tc.loanOutCorporation IS NOT NULL,2,1) as Is_Corp_Ind,
+			    IIF(tc.loanOutCorporation IS NOT NULL,1,0) as Is_Corp_Ind,
 			    0 AS Is_Deleted,
 			    0 AS Update_Count,
 			    GETDATE() AS Updated_On,
