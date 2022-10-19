@@ -72,8 +72,7 @@ AS
                           ps.eor_employee_id,
                           tch.timecard_header_id,
                           bat.batch_type,
-                          ISNULL(tcha.is_negative_adjustment,0) AS is_negative_adjustment ,
-						  tch.Timecard_Header_Id
+                          ISNULL(tcha.is_negative_adjustment,0) AS is_negative_adjustment
           INTO            #tmp_unconsol_rows
 
           FROM            CapsPay.Ps_Pay_Sheet ps 
@@ -113,7 +112,7 @@ AS
 
           SET @V_Pcg_Rows = @@ROWCOUNT
 
-          UPDATE ucr
+          UPDATE tcded
           SET    is_deleted = 1
           FROM   #tmp_unconsol_rows ucr
                  INNER JOIN Capspay.Tc_Timecard_Deduction tcded ON tcded.timecard_header_id = ucr.timecard_header_id
@@ -175,6 +174,7 @@ AS
           UPDATE Capspay.Ps_Pay_Sheet
           SET    is_deleted = 1
           WHERE  invoice_group_id = @P_Invoice_Group_Id
+		  AND Is_Deleted=0
 
           SET @V_Ps_Rows = @@ROWCOUNT
 
@@ -182,6 +182,7 @@ AS
           UPDATE Capspay.Pr_Invoice
           SET    is_deleted = 1
           WHERE  invoice_group_id = @P_Invoice_Group_Id
+		  AND Is_Deleted=0
 
           SET @V_Inv_Rows = @@ROWCOUNT
 
@@ -216,7 +217,6 @@ AS
           FROM   Capspay.Tc_Timecard_Msgs tc_msgs
                  JOIN #tmp_unconsol_rows tmpun ON tmpun.Batch_Id = tc_msgs.Batch_Id
 				    AND tc_msgs.Is_Deleted=0
-          WHERE  inv.invoice_group_id = @P_Invoice_Group_Id
 
           SET @V_Msg_Rows = @@ROWCOUNT
 
