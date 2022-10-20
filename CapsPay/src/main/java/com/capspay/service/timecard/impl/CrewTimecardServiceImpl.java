@@ -56,6 +56,7 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.HomeStateDto;
+import com.capspay.dto.timecard.OverlapingDaysDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.common.Note;
@@ -567,7 +568,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			
 			if (!isExempt) {
 				// Check for overlapping days.
-				List<String> overlappingDays = timecardComputeService.getOverlappingDays(
+				List<OverlapingDaysDto> overlappingDays = timecardComputeService.getOverlappingDays(
 						crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getProjectEmployeeId(),
 						crewTimecardDto.getTimecardHeaderAdjustedFromId(), crewTimecardDto.getBatchId(),
 						crewTimecardDto.getStartOfWeek(), dayRange,crewTimecardDto.getEmployeeId());
@@ -578,11 +579,15 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (dayRange == 0) {
 						msgText.append("There are duplicate days in the following Batch(es) ");
 					} else {
-						msgText.append("There are related days for this week in the following Batch(es) ");
+						if(overlappingDays.get(0).getIsAcrossProjects()==1) {
+							msgText.append("THERE ARE RELATED DAYS FOR THIS WEEK ACROSS MULTIPLE PROJECTS IN THE FOLLOWING BATCH(ES) ");
+						}else {
+							msgText.append("There are related days for this week in the following Batch(es) ");
+						}
 					}
 					
-					for (String batchId : overlappingDays) {
-						msgText.append(batchId + ", ");
+					for (OverlapingDaysDto obj : overlappingDays) {
+						msgText.append(obj.getBatchId() + ", ");
 					}
 					
 					crewTimecardDto.getMessageList().add(new MessageDto(0, msgText.toString().substring(0, msgText.toString().length() - 2)));

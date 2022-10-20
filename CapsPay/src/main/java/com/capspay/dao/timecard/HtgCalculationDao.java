@@ -22,6 +22,7 @@ import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
+import com.capspay.dto.timecard.OverlapingDaysDto;
 
 public interface HtgCalculationDao {
 	HtgCdRule getCdRule(Map<String, Object> params);
@@ -64,7 +65,7 @@ public interface HtgCalculationDao {
 
 	HtgRvRule getRvRule(Map<String, Object> params);
 
-	List<String> getOverlappingDays(Long timecardHeaderId, Integer projectEmployeeId, Long timecardHeaderAdjustFromId,
+	List<OverlapingDaysDto> getOverlappingDays(Long timecardHeaderId, Integer projectEmployeeId, Long timecardHeaderAdjustFromId,
 			Long batchId, String startOfWeek, int dayRange, int employeeId);
 
 	HtgSpecialRuleDto getHtgSpecialRules(Long batchId);

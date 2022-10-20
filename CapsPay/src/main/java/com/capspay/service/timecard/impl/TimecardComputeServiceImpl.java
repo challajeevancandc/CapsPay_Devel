@@ -82,6 +82,7 @@ import com.capspay.dto.system.PayTypeMappingDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.OverlapingDaysDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.model.rules.SOHRule;
 import com.capspay.model.system.PayTypeMapping;
@@ -3526,7 +3527,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	
 	
 	@Override
-	public List<String> getOverlappingDays(final Long timecardHeaderId, final Integer projectEmployeeId, final Long timecardHeaderAdjustFromId, final Long batchId, final String startOfWeek, int dayRange, int employeeId) {
+	public List<OverlapingDaysDto> getOverlappingDays(final Long timecardHeaderId, final Integer projectEmployeeId, final Long timecardHeaderAdjustFromId, final Long batchId, final String startOfWeek, int dayRange, int employeeId) {
 		return htgCalculationDao.getOverlappingDays(timecardHeaderId, projectEmployeeId, timecardHeaderAdjustFromId, batchId, startOfWeek, dayRange, employeeId);
 	}
 
