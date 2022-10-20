@@ -1121,7 +1121,7 @@
 <!--             AND hsr.effective_date = (SELECT MAX(hsr2.effective_date) FROM   Capspay.Hg_scale_rate hsr2 WHERE  hsr2.is_deleted = 0 AND hsr2.schedule_occupation_id = hsr.schedule_occupation_id)  -->
 	</select>
 
-	<select id="getOverlappingDays" parameterType="java.util.Map" resultType="java.lang.String">
+	<select id="getOverlappingDays" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.OverlapingDaysDto">
 		EXEC CapsPay.usp_get_Overlapping_Days #{timecardHeaderId}, #{timecardHeaderAdjustFromId}, #{projectEmployeeId}, #{employeeId}, #{startOfWeek}, #{dayRange}
 	</select>
 	
