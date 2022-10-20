@@ -33,6 +33,7 @@ import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
+import com.capspay.dto.timecard.OverlapingDaysDto;
 
 @Repository
 public class HtgCalculationDaoImpl implements HtgCalculationDao {
@@ -166,7 +167,7 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	}
 	
 	@Override
-	public List<String> getOverlappingDays(final Long timecardHeaderId, final Integer projectEmployeeId, final Long timecardHeaderAdjustFromId, final Long batchId, final String startOfWeek,  int dayRange, int employeeId) {
+	public List<OverlapingDaysDto> getOverlappingDays(final Long timecardHeaderId, final Integer projectEmployeeId, final Long timecardHeaderAdjustFromId, final Long batchId, final String startOfWeek,  int dayRange, int employeeId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("projectEmployeeId", projectEmployeeId);

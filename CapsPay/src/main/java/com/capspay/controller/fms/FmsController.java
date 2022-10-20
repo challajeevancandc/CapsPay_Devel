@@ -11,7 +11,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -43,7 +42,7 @@ import com.capspay.dto.eor.FMSDirectDepositDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.dto.timecard.AutomationInput;
-import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.dto.timecard.AutomationPayrollInputDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
@@ -51,6 +50,7 @@ import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.timecard.AutomationTimecardService;
+import com.capspay.upload.ipcp.vo.SendTcDetailsResponse;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
@@ -58,6 +58,7 @@ import com.capspay.utils.DateUtil;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.capspay.service.client.*;
 import com.capspay.service.projects.*;
@@ -921,6 +922,7 @@ public class FmsController extends ErrorHandlingController {
 			 					return rtnStatus;
 		 }
 	 
+
 	 @RequestMapping(value = "/fmsController/saveOrUpdateProject", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody
 		ProjectDto saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
@@ -953,61 +955,6 @@ public class FmsController extends ErrorHandlingController {
 		}
 	 	 
 	 
-	/* @Autowired
-	 private SqlSessionTemplate sessionTemplate;
-	 @Autowired
-	 BatchDao batchDao;
-	 @RequestMapping(value = "/fmsController/testApis", method = RequestMethod.POST, headers = "Accept=application/json")
-		@ResponseBody
-		public void uploadBatchFilesToStudioPlus() throws Exception {
-		 
-		 try {
-			 List<BatchFileUploadDto> uploadBatchLst = sessionTemplate.selectList("batchSqlMap.getFileUploadBatchDetails");
-			 Map<Long, Integer> batchMap=new HashMap<Long, Integer>();	
-			 List<BatchFileUploadDto> batchLst=null;//uploadBatchLst.stream().distinct().collect(Collectors.toList());
-			 //Long batchId=null;	
-				
-				for (BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
-					//long batchId=batchFileUploadDto.getBatchId();
-					//System.out.println(uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).count());
-					try {
-						if(!batchMap.keySet().contains(batchFileUploadDto.getBatchId())) {
-							//automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
-							long batchId=batchFileUploadDto.getBatchId();
-							//System.out.println(uploadBatchLst.stream().filter(e -> e.getBatchId()==batchId).count());
-							System.out.println();
-							batchLst=uploadBatchLst.stream().filter(e -> e.getBatchId()==batchId).collect(Collectors.toList());
-							for(BatchFileUploadDto uploadDto : batchLst) {
-								batchDao.saveFileReviewLog(uploadDto.getFileInputId(),
-										FileStatusEnum.UploadedToStudioPlus.getStatus(), uploadDto.getBatchId(),
-										FileStatusEnum.Batch.getStatus(), 40299);
-							}
-							batchMap.put(batchFileUploadDto.getBatchId(), 1);
-						}
-					
-					}catch (final Exception e) {
-						logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
-								+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-						
-						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Errored.getStatus(),
-								batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), 40299);
-						
-						batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.getStatus(),
-								40299);
-								batchMap.put(batchFileUploadDto.getBatchId(), 0);
-					}
-				}
-				
-				for(long batchId : batchMap.keySet()) {
-					batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
-					System.out.println(batchLst.size());
-					
-				}
-		 }catch (Exception e) {
-			System.err.println(e.getMessage());			
-		 }
-	
-	}*/
 	 @RequestMapping(value = "/fmsController/saveOrUpdateNote", method = RequestMethod.POST, headers = "Accept=application/json")
 	 public @ResponseBody
 	    NoteDto saveOrUpdateNote(@RequestBody NoteDto noteDto) throws Exception {
@@ -1026,6 +973,18 @@ public class FmsController extends ErrorHandlingController {
 			noteDto = noteService.saveOrUpdateNote(noteDto);
 			return noteDto;
 	    }
+	 
 
+	 /*
+	 @Autowired
+	 private SqlSessionTemplate sessionTemplate;
+	 @Autowired
+	 BatchDao batchDao;
+	 @RequestMapping(value = "/fmsController/testApis", method = RequestMethod.POST, headers = "Accept=application/json")
+		@ResponseBody
+		public void uploadBatchFilesToStudioPlus() throws Exception {
+		 	
+		}*/
+	
 
-}
+} 
