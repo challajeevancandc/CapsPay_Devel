@@ -17,7 +17,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 BEGIN
   SELECT
-            DISTINCT tch.Batch_Id batchId
+            DISTINCT tch.Batch_Id AS batchId, IIF(pb.Project_Id!=@V_Project_Id,1,0) AS isAcrossProjects
         FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
         INNER JOIN CapsPay.Em_Project_Employee epe WITH (NOLOCK) ON epe.Project_Employee_Id = tch.Project_Employee_Id
         INNER JOIN CapsPay.Em_Employee clemp WITH (NOLOCK)  ON clemp.Employee_Id = epe.Employee_Id AND clemp.Is_Deleted=0
