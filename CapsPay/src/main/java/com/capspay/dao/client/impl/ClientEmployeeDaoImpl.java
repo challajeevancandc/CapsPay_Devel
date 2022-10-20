@@ -47,7 +47,12 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		if ((sortOrder == null) || (sortOrder.length() < 1)) {
 			sortOrder = "ASC";
 		}
-		
+		if(filterParam.contains("firstName")) {
+			filterParam=filterParam.replace("firstName", "t1.first_name");
+		}
+		if(filterParam.contains("lastName")) {
+			filterParam=filterParam.replace("lastName", "t1.last_name");
+		}
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
 		params.put("lastName", lastName == null || lastName.equals(ApplicationConstants.EMPTY_STRING) ? null : lastName);
@@ -64,6 +69,12 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		    lastName = "%";
 		} else {
 		    lastName = lastName + "%";
+		}
+		if(filter.contains("firstName")) {
+			filter=filter.replace("firstName", "t1.first_name");
+		}
+		if(filter.contains("lastName")) {
+			filter=filter.replace("lastName", "t1.last_name");
 		}
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);

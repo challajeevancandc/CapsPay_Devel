@@ -71,7 +71,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
 		logger.info("ProjectEmployeeServiceImpl -> getProjectEmployeeList");
 		try {
-			StringBuilder filterParams = getFilterParams(filter);
+			StringBuilder filterParams = CommonUtil.getFilterParams(filter);
 			List<ProjectEmployeeDto> projectEmployeeList = projectEmployeeDao.getProjectEmployeeList(projectId, page, startIndex, pageSize, sortColumn, sortDirection, filterParams.toString());
 			
 					return projectEmployeeList;
@@ -79,36 +79,6 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
-	}
-
-	private StringBuilder getFilterParams(String filterParam) {
-		StringBuilder filterParams = new StringBuilder();
-		if (filterParam != null && !filterParam.isEmpty()) {
-
-			List<Filter> filterList = JsonUtil.getJsonFilterObject(filterParam);
-			
-			for (Filter filter : filterList) {
-				if ("lastName".equals(filter.getProperty())) {
-					if(CommonUtil.nullCheck(filterParams+"")!="")
-					filterParams.append(" AND lastName LIKE '%" + filter.getValue() + "%'");
-					else
-					filterParams.append(" lastName LIKE '%" + filter.getValue() + "%'");
-				} else if ("firstName".equals(filter.getProperty())) {
-					if(CommonUtil.nullCheck(filterParams+"")!="")
-					filterParams.append(" AND firstName LIKE '%" + filter.getValue() + "%'");
-					else
-						filterParams.append("firstName LIKE '%" + filter.getValue() + "%'");
-				} else if ("ssn".equals(filter.getProperty())) {
-					if(CommonUtil.nullCheck(filterParams+"")!="")
-					filterParams.append(" AND ssn LIKE '%" + filter.getValue() + "%'");
-					else
-					filterParams.append(" ssn LIKE '%" + filter.getValue() + "%'");
-				}
-			}
-		} else {
-			filterParams.append(" 1 = 1 ");
-		}
-		return filterParams;
 	}
 
 	@Override
