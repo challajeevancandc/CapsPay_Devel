@@ -124,7 +124,7 @@ AS
           --
           UPDATE pb
           SET    batch_status = CASE
-                                  WHEN is_etc_batch = 1 THEN
+                                  WHEN is_etc_batch = 1 OR Is_Internal_Use=0 THEN
                                     'Submitted'
                                   ELSE
                                     'Approved'
