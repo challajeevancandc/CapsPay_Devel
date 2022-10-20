@@ -1812,23 +1812,25 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			if(reportName == 'Sick Time Accrual Group' && currentForm.pSickAccrual != null){
 
 				if( currentForm.pClientSickPoolIds_from != null || currentForm.pClient_from != null || currentForm.pClient_from != null || currentForm.pClient_from != null){
-					me.toastAndSucessMessage();
+					me.toastAndInfo();
 					me.sendAjaxRequest('submitReportController/submitReport', params);
 				}else{
 					Ext.Msg.alert('Error','Please select anyone parameter along with Sick Report ');
+					return;
 				}
-			} else {
+			} else if(reportName == 'Sick Time Accrual Group'){
 					Ext.Msg.alert('Error','Sick Report is a required field');
+					return;
 			}
 			if(reportName != 'Sick Time Accrual Group'){
-				me.toastAndSucessMessage();
+				me.toastAndInfo();
 				me.sendAjaxRequest('submitReportController/submitReport', params);
 			}
 			
 		}
 	},
 	
-	toastAndSucessMessage : function(){
+	toastAndInfo : function(){
 		Ext.toast({
 				html : 'Report request submitted.',
 				title : 'Submit Report',
