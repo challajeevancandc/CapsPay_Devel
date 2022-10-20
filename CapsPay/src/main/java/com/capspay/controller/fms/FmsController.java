@@ -59,6 +59,9 @@ import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.capspay.service.client.*;
+import com.capspay.service.projects.*;
+import com.capspay.dto.client.ProjectDto;
 
 
 @RestController
@@ -72,6 +75,12 @@ public class FmsController extends ErrorHandlingController {
 	@Autowired
 	AutomationTimecardService automationTimecardService;
 	
+	@Autowired
+	private BatchService batchService;
+	
+	@Autowired
+	private ProjectService projectService;
+
 	@Autowired
 	UploadAPIService uploadAPIService;
 	
@@ -911,6 +920,38 @@ public class FmsController extends ErrorHandlingController {
 			 
 			 					return rtnStatus;
 		 }
+	 
+	 @RequestMapping(value = "/fmsController/saveOrUpdateProject", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody
+		ProjectDto saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
+			logger.info("fmsController -> saveOrUpdateProject");
+			try {
+				projectDto = encodeClass(ProjectDto.class, projectDto);
+				if(projectDto.getIsLatestContractType()== 1 && !projectDto.getIsAdmin()) {
+					Integer isSentToGL = projectService.isSentToGLProject(projectDto.getProjectId(),projectDto.getPrevContractTypeId());
+					if(isSentToGL != null && isSentToGL == 1) {
+						projectDto.setMessage("Cannot change project type and save Project - Batches are processed and sent to GL");
+						projectDto.setUpdateCount(-1);
+						return projectDto;
+					}
+				}
+				Integer isNewProject = 0;
+				if(projectDto.getProjectId() == null) {
+					isNewProject = 1;
+				}
+				Integer isClientActive = batchService.getClientActiveStatus(projectDto.getProjectId(),projectDto.getClientId());
+				if(isClientActive == null || isClientActive == 0) {
+					projectDto.setMessage("Client is Inactive.");
+					return projectDto;
+				}
+				projectDto = projectService.saveOrUpdateProject(projectDto);
+				
+				return projectDto;
+			} catch (Exception e) {
+				throw e;
+			}
+		}
+	 	 
 	 
 	/* @Autowired
 	 private SqlSessionTemplate sessionTemplate;
