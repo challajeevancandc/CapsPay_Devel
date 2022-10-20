@@ -575,21 +575,26 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				
 				if (overlappingDays != null && !overlappingDays.isEmpty()) {
 					StringBuffer msgText = new StringBuffer();
+					StringBuffer batchIds = new StringBuffer();
+	
+					int isAcrossProjectsCount = 0;
+					for (OverlapingDaysDto obj : overlappingDays) {
+						batchIds.append(obj.getBatchId() + ", ");
+						if(obj.getIsAcrossProjects() == 1) {
+							isAcrossProjectsCount ++;
+						}	
+					}
 					
 					if (dayRange == 0) {
 						msgText.append("There are duplicate days in the following Batch(es) ");
 					} else {
-						if(overlappingDays.get(0).getIsAcrossProjects()==1) {
+						if(isAcrossProjectsCount > 0) {
 							msgText.append("THERE ARE RELATED DAYS FOR THIS WEEK ACROSS MULTIPLE PROJECTS IN THE FOLLOWING BATCH(ES) ");
 						}else {
 							msgText.append("There are related days for this week in the following Batch(es) ");
 						}
 					}
-					
-					for (OverlapingDaysDto obj : overlappingDays) {
-						msgText.append(obj.getBatchId() + ", ");
-					}
-					
+					msgText.append(batchIds.toString());
 					crewTimecardDto.getMessageList().add(new MessageDto(0, msgText.toString().substring(0, msgText.toString().length() - 2)));
 				}
 			}
