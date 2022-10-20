@@ -2787,7 +2787,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					approveBatchBtn.hide();
 				}
 
-				if (batchStatus == "Submitted") {
+				if (batchStatus == "Submitted" && isEtcBatch == 1 ) {
 					if (me.isHasPermissionForBatchRejection()) {
 						rejectBatchBtn.show();
 					} else {
@@ -2832,7 +2832,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				}
 				deleteTimecardBtn.disable();
 
-				if (batchStatus == "Submitted") {
+				if (batchStatus == "Submitted" && isEtcBatch == 1) {
 					if (me.isHasPermissionForBatchApproval()) {
 						approveBatchBtn.show();
 					} else {
