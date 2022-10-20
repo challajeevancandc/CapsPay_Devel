@@ -661,7 +661,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			
 		}catch (ConnectionFailureException e) {
 			retryCount-=1;
-			Thread.sleep(5000);
+			Thread.sleep(10000);
 			System.out.println("After sleep - "+System.currentTimeMillis()/1000);
 			if(retryCount==0) {
 				logger.info("Exception thrown after retry count - "+retryCount);
@@ -685,7 +685,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	
 	//@Retryable(value = Exception.class, maxAttempts = 3, backoff = @Backoff(delay = 2000))
 	public FileUploadFinishResponseDto uploadToStudioPlus(FileDataVO fileDetailsVo, int retryCount) throws Exception{
-		System.out.println("Inside retry - "+System.currentTimeMillis()/1000);
+		logger.info("AutomationTimecardServiceImpl -> uploadToStudioPlus - retryCount : "+retryCount);
 		FileUploadFinishResponseDto response=null;
 		try {
 			if(retryCount>0) {
@@ -693,8 +693,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}
 		}catch (Exception e) {
 			retryCount-=1;
-			Thread.sleep(5000);
-			System.out.println("After sleep - "+System.currentTimeMillis()/1000);
+			Thread.sleep(10000);
 			if(retryCount==0) {
 				logger.info("Exception thrown after all the retries");
 				throw e;
