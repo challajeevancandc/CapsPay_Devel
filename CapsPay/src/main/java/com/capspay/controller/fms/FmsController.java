@@ -29,6 +29,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.UpdateBatchDto;
+import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
@@ -47,6 +48,7 @@ import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.ApplicationConstants;
@@ -78,6 +80,9 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	EorEmployeeDao eorEmployeeDao;
+	
+	@Autowired
+	private NoteService noteService;
 		
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -962,7 +967,24 @@ public class FmsController extends ErrorHandlingController {
 		 }
 	
 	}*/
-	
+	 @RequestMapping(value = "/fmsController/saveOrUpdateNote", method = RequestMethod.POST, headers = "Accept=application/json")
+	 public @ResponseBody
+	    NoteDto saveOrUpdateNote(@RequestBody NoteDto noteDto) throws Exception {
+			if(CommonUtil.nullCheck(noteDto.getUpdateUser()) != 0){
+			  String eorData=ApplicationConstants.EMPTY_STRING;
+			  NoteDto eorDataObj = noteDto;
+			  ObjectMapper mapper = new ObjectMapper();
+			  eorData=mapper.writeValueAsString(eorDataObj);
+			  Integer isValidUser=this.eorEmployeeService.getValidUserAccess(eorData,ApplicationConstants.NOTE_TAB);
+			  if(isValidUser == 0){
+				 throw new Exception(ApplicationConstants.INVALIDUSERACCESS);
+			  }		  	
+			}
+			logger.info("fmsController -> saveOrUpdateNote");
+			noteDto = encodeClass(NoteDto.class, noteDto);
+			noteDto = noteService.saveOrUpdateNote(noteDto);
+			return noteDto;
+	    }
 
 
 }
