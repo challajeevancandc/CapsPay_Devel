@@ -31,16 +31,6 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 	public List<ClientEmployeeDto> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, String filterParam) throws Exception {
 		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
 		try {
-			/*if (filterParam != null && !filterParam.isEmpty()) {
-				JSONParser parser = new JSONParser();
-				JSONArray filter = (JSONArray) parser.parse(filterParam);
-				JSONObject object = (JSONObject) filter.get(0);
-				if (object.get("value") != null) {
-					filterParam = "AND t1.last_name LIKE '%" + object.get("value").toString() + "%'";
-				} else {
-					filterParam = null;
-				}
-			}*/
 			return this.clientEmployeeDao.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
 		} catch (Exception e) {
 			e.printStackTrace();

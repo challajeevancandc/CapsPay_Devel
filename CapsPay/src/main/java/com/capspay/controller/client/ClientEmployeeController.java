@@ -3,9 +3,6 @@ package com.capspay.controller.client;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +16,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.combo.EorClientEmployeeDto;
 import com.capspay.service.client.ClientEmployeeService;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.ResponseList;
 
 @RestController
@@ -40,18 +38,9 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 		sortOrder = escapeHtml(sortOrder);
 		filter = escapeHtml(filter);
 		filter = unescapeHtml(filter);
-		if (filter != null && !filter.isEmpty()) {
-			JSONParser parser = new JSONParser();
-			JSONArray filterParam = (JSONArray) parser.parse(filter);
-			JSONObject object = (JSONObject) filterParam.get(0);
-			if (object.get("value") != null && "lastName".equals(object.get("property").toString())) {
-				filter = "AND t1.last_name LIKE '%" + object.get("value").toString() + "%'";
-			} else {
-				filter = null;
-			}
-		}
-		List<ClientEmployeeDto> clientEmployeeDtoList = this.clientEmployeeService.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filter);
-		totalNumberOfRecords = this.clientEmployeeService.getTotalClientEmployees(clientId, lastName, filter);		
+		StringBuilder filterParams = CommonUtil.getFilterParams(filter);		
+		List<ClientEmployeeDto> clientEmployeeDtoList = this.clientEmployeeService.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParams.toString());
+		totalNumberOfRecords = this.clientEmployeeService.getTotalClientEmployees(clientId, lastName, filterParams.toString());		
 		ResponseList<List<ClientEmployeeDto>> response = new ResponseList<List<ClientEmployeeDto>>(clientEmployeeDtoList, totalNumberOfRecords, true);
 		return response;
 	}

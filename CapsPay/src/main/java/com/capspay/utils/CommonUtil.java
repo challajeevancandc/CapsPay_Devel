@@ -188,5 +188,35 @@ public class CommonUtil {
 	
 	}
 
+	public static StringBuilder getFilterParams(String filterParam) {
+		StringBuilder filterParams = new StringBuilder();
+		if (filterParam != null && !filterParam.isEmpty()) {
+
+			List<Filter> filterList = JsonUtil.getJsonFilterObject(filterParam);
+			
+			for (Filter filter : filterList) {
+				if ("lastName".equals(filter.getProperty())) {
+					if(CommonUtil.nullCheck(filterParams+"")!="")
+					filterParams.append(" AND lastName LIKE '%" + filter.getValue() + "%'");
+					else
+					filterParams.append(" lastName LIKE '%" + filter.getValue() + "%'");
+				} else if ("firstName".equals(filter.getProperty())) {
+					if(CommonUtil.nullCheck(filterParams+"")!="")
+					filterParams.append(" AND firstName LIKE '%" + filter.getValue() + "%'");
+					else
+						filterParams.append("firstName LIKE '%" + filter.getValue() + "%'");
+				} else if ("ssn".equals(filter.getProperty())) {
+					if(CommonUtil.nullCheck(filterParams+"")!="")
+					filterParams.append(" AND ssn LIKE '%" + filter.getValue() + "%'");
+					else
+					filterParams.append(" ssn LIKE '%" + filter.getValue() + "%'");
+				}
+			}
+		} else {
+			filterParams.append(" 1 = 1 ");
+		}
+		return filterParams;
+	}
+
 	
 }

@@ -23,10 +23,10 @@
 			    ssu.user_id AS userId
 		FROM    capspay.em_employee t1 WITH (NOLOCK) 
 				LEFT OUTER JOIN capspay.sys_security_user ssu  WITH (NOLOCK) ON ssu.security_user_id = t1.updated_by
-		WHERE   t1.is_deleted = 0
+		WHERE 	${filterParam}  
+				AND t1.is_deleted = 0
 		        AND t1.client_id = #{clientId} 
-				AND	(#{lastName} IS NULL OR t1.last_name = #{lastName})
-		        ${filterParam}
+		        
 		ORDER BY ${orderCols}
 		       OFFSET #{startIndex} ROWS 
 	     FETCH NEXT 100 ROWS ONLY; 
@@ -37,10 +37,9 @@
     	
     	SELECT  COUNT(t1.employee_id)
 		FROM    capspay.em_employee t1 WITH (NOLOCK) 
-		WHERE   t1.is_deleted = 0
+		WHERE   ${filterParam}
+				AND t1.is_deleted = 0
 		        AND t1.client_id = #{clientId}
-		        ${filterParam}
-		        AND t1.Last_Name LIKE #{lastName}
 		        
     </select>
     
