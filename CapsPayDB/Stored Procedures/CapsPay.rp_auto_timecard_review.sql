@@ -9,7 +9,7 @@ BEGIN
            CONVERT(
                       DECIMAL(5, 2),
                       IIF(COUNT(Timecard_Header_Id) != 0,
-                          CONVERT(DECIMAL(5, 2), SUM(ISNULL(IIF(pb.Batch_Status IN ('Submitted-ING','In Progress-ING','Error-ING') AND  Is_Rework_Required=2,0,Is_Rework_Required), 0)))
+                          CONVERT(DECIMAL(5, 2), SUM(ISNULL(IIF(pb.Batch_Status IN ('Submitted-ING','In Progress-ING','Error-ING','Open','Completed','Sent','InReview') AND  Is_Rework_Required=2,0,IIF(Is_Rework_Required=2,1,Is_Rework_Required)), 0)), 0)
                           / CONVERT(DECIMAL(5, 2), COUNT(Timecard_Header_Id)) * 100,
                           0)
                   ) AS reworkPercentage
