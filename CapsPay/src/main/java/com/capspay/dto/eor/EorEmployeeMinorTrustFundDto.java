@@ -52,6 +52,7 @@ public class EorEmployeeMinorTrustFundDto implements Serializable {
 	private String bankState;
 	private String zip;
 	private String preferredPaymentMethod;
+	private int isFMSRequest = 0;
 	
 	public Integer getEorEmployeeMinorTrustFundId() {
 		return eorEmployeeMinorTrustFundId;
@@ -373,5 +374,13 @@ public class EorEmployeeMinorTrustFundDto implements Serializable {
 	public void setPreferredPaymentMethod(String preferredPaymentMethod) {
 		this.preferredPaymentMethod = preferredPaymentMethod;
 	}
+	public int getIsFMSRequest() {
+		return isFMSRequest;
+	}
+
+	public void setIsFMSRequest(int isFMSRequest) {
+		this.isFMSRequest = isFMSRequest;
+	}
+	
 
 }
