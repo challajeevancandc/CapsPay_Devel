@@ -192,7 +192,7 @@ public class CommonUtil {
 		if (filterParam != null && !filterParam.isEmpty()) {
 
 			List<Filter> filterList = JsonUtil.getJsonFilterObject(filterParam);
-			
+				filterParams.append(" 1 = 1 ");
 			for (Filter filter : filterList) {
 				if ("lastName".equals(filter.getProperty())) {
 					if(CommonUtil.nullCheck(filterParams+"")!="")
@@ -211,9 +211,12 @@ public class CommonUtil {
 					filterParams.append(" ssn LIKE '%" + filter.getValue() + "%'");
 				}
 			}
-		} else {
+		} 
+		else {
 			filterParams.append(" 1 = 1 ");
 		}
+			;
+		
 		return filterParams;
 	}
 
