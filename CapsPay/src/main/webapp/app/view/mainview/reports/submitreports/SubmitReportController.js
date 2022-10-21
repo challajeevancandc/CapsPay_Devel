@@ -1811,11 +1811,11 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			
 			if(reportName == 'Sick Time Accrual Group' && currentForm.pSickAccrual != null){
 
-				if( currentForm.pClientSickPoolIds_from != null || currentForm.pClient_from != null || currentForm.pClient_from != null || currentForm.pClient_from != null){
+				if( currentForm.pClientSickPoolIds_from != null || currentForm.pClient_from != null || currentForm.pInvoiceDate_from != null || currentForm.pSSN_from != null){
 					me.toastAndInfo();
 					me.sendAjaxRequest('submitReportController/submitReport', params);
 				}else{
-					Ext.Msg.alert('Error','Please select anyone parameter along with Sick Report ');
+					Ext.Msg.alert('Error','Please select any one parameter along with Sick Report ');
 					return;
 				}
 			} else if(reportName == 'Sick Time Accrual Group'){
