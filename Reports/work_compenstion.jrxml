@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="work_compenstion" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="6a9de446-5747-49a6-a045-da41e1860edd">
 	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="59"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pOffice" class="java.lang.String"/>
 	<parameter name="pCPJob_from" class="java.lang.String">
@@ -104,28 +104,8 @@ $P{pWorkState_from},
 $P{pResState},
 $P{pAggregateBy},
 $P{peor},
-$P{pUserId}exec capspay.rp_fringe_recap
-$P{pOffice},
-$P{pClient_from},
-$P{pProject_from},
-$P{pCPJob_from},
-$P{pInvoiceGroup_from},
-$P{pInvoiceGroup_to},
-$P{pInvoice_from},
-$P{pInvoice_to},
-$P{pBatch_from},
-$P{pBatch_to},
-$P{pInvoiceDate_from},
-$P{pInvoiceDate_to},
-$P{pWorkDate_from},
-$P{pWorkDate_to},
-$P{pSSN_from},
-$P{pSSN_to},
-$P{pWorkState_from},
-$P{pResState},
-$P{pAggregateBy},
-$P{peor},
-$P{pUserId}]]>
+$P{pUserId}
+]]>
 	</queryString>
 	<field name="cli_Corp_Code" class="java.lang.String"/>
 	<field name="cli_Corp_Name" class="java.lang.String"/>
@@ -279,7 +259,7 @@ $P{pUserId}]]>
 				</textField>
 				<staticText>
 					<reportElement uuid="4563a899-2d98-46c0-9b82-f90be19c9e7a" x="195" y="0" width="51" height="14"/>
-					<textElement verticalAlignment="Middle">
+					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="10" isBold="true"/>
 						<paragraph leftIndent="2"/>
 					</textElement>
@@ -287,7 +267,7 @@ $P{pUserId}]]>
 				</staticText>
 				<staticText>
 					<reportElement uuid="70cee771-33a8-4e48-a2b0-aa158a68d497" x="345" y="0" width="89" height="14"/>
-					<textElement verticalAlignment="Middle">
+					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="10" isBold="true"/>
 						<paragraph leftIndent="2"/>
 					</textElement>
