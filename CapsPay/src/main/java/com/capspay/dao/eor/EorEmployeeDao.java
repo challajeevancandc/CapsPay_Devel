@@ -227,5 +227,9 @@ public interface EorEmployeeDao {
 	void updatePaperlessW2OptIn(PaperlessW2Dto paperlessW2);
 
 	Integer isSSNValid(String vlaidateSSN);
+
+	List<EorEmployeeMappingDataDto> getEorEmployeeMappingData(String ssn, Integer eorId,Integer employeeTypeId);
+
+	Integer getEmployeeMasterIdBySsn(String ssn);
 	
 }

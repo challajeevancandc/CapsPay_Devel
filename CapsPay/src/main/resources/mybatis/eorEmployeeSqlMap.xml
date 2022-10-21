@@ -1222,4 +1222,55 @@
 	<select id ="getValidateUserAccess" parameterType="java.util.Map" resultType="java.lang.Integer">
 	EXEC CapsPay.usp_validate_user_access_for_eor_employee #{eorData},#{eorTab}
 	</select>
+	
+	<select id="getEorEmployeeMapping" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeMappingDataDto" >
+    SELECT
+        emp.Eor_Employee_Master_Id AS eorEmployeeMasterId,
+        emp.Eor_Employee_Id AS eorEmployeeId,
+        emp.Employee_Type_Id  AS employeeTypeId,
+        emp.Eor_Id AS eorId,
+        emp.Eor_Loan_Out_Corp_Id AS eorEmployeeCorporationId,
+        addr.Eor_Employee_Address_Id AS pEorEmployeeAddressId,
+        fed.Eor_Employee_W4_Fed_Id AS eorEmployeeW4FederalId ,
+        emergcont.Eor_Employee_Emergency_Contact_Id AS eorEmployeeEmergencyContactId,
+		maddr.Eor_Employee_Address_Id AS mailingEorEmployeeAddressId,
+        empm.SSN AS ssn
+	FROM
+        CapsPay.Eo_Eor_Employee_Master            empm WITH (NOLOCK)
+    JOIN
+        CapsPay.Eo_Eor_Employee                   emp  WITH (NOLOCK)
+            ON emp.Eor_Employee_Master_Id     = empm.Eor_Employee_Master_Id
+               AND  emp.Is_Deleted            = 0
+    LEFT JOIN
+        CapsPay.Eo_Eor_Employee_Address           addr  WITH (NOLOCK)
+            ON addr.Eor_Employee_Id           = emp.Eor_Employee_Id
+               AND  addr.Eor_Employee_Id      = emp.Eor_Employee_Id
+               AND  addr.Is_Deleted           = 0
+               AND  addr.Addr_Type            = 'P'
+               AND  addr.Is_Latest            = 1
+    LEFT JOIN
+        CapsPay.Eo_Eor_Employee_Address           maddr WITH (NOLOCK)
+            ON maddr.Eor_Employee_Id          = emp.Eor_Employee_Id
+               AND  maddr.Eor_Employee_Id     = emp.Eor_Employee_Id
+               AND  maddr.Is_Deleted          = 0
+               AND  maddr.Addr_Type           = 'M'
+               AND  maddr.Is_Latest           = 1
+    LEFT JOIN
+        CapsPay.Eo_Eor_Employee_W4_Fed            fed WITH (NOLOCK)
+            ON fed.Eor_Employee_Id            = emp.Eor_Employee_Id
+               AND  fed.Is_Deleted            = 0
+               AND  fed.Is_Latest             = 1
+               AND  fed.Is_Current_W4_Federal = 1
+    LEFT JOIN
+        CapsPay.Eo_Eor_Employee_Emergency_Contact emergcont WITH (NOLOCK)
+            ON emergcont.Eor_Employee_Id      = emp.Eor_Employee_Id
+               AND  emergcont.Is_Deleted      = 0
+			   WHERE empm.SSN=#{ssn} AND emp.Eor_Id=#{eorId} AND emp.Employee_Type_Id=#{employeeTypeId}
+    </select>	
+    <select id="getEmployeeMasterIdBySsn" parameterType="java.lang.String" resultType="java.lang.Integer" >
+   SELECT Eor_Employee_Master_Id
+		FROM CapsPay.Eo_Eor_Employee_Master WITH (NOLOCK)
+		WHERE SSN=#{ssn} AND Is_Deleted=0
+		ORDER BY 1 DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+    </select>
 </mapper>
