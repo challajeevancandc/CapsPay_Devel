@@ -154,6 +154,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if(Permission.getIsMasterAdmin() || Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
 				me.lookupReference('isOnboardedToStudioPlus').setReadOnly(false);
 		}
+		me.lookupReference('isOnboardedToIPCP').disable();
+		me.lookupReference('isAssessmentType').disable();
 	},
 
 	onProjectLocation1Select : function(cmb, record, eOpts) {
@@ -244,10 +246,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			projSelected=me.lookupReference('projectsGrid').getSelectionModel().getSelection();
 			formFieldValues.isWhiteListedInIPCP=projSelected[0].data.isWhiteListedInIPCP;
 		}
-		
-		if((formFieldValues.ipcpAssessmentType != "" && formFieldValues.isWhiteListedInIPCP == 0)||(formFieldValues.ipcpAssessmentType == "" && formFieldValues.isWhiteListedInIPCP != 0)){
+		if(formFieldValues.isOnboardedToStudioPlus == 1){
+			if((formFieldValues.ipcpAssessmentType != "" && formFieldValues.isWhiteListedInIPCP == 0)||(formFieldValues.ipcpAssessmentType == "" && formFieldValues.isWhiteListedInIPCP != 0)){
 			Helper.showMessage('Info', 'Please select both Onboard To IPCP & Assessment Type', Ext.MessageBox.OK, Ext.MessageBox.INFO);
 			return;
+			}
 		}			
 		if (me.currentForm.isValid() && me.isValidate()) {
 			if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
@@ -1083,10 +1086,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				onBoardToStudioPlus.setReadOnly(false);	
 			}
 			var onBoardToIPCP = me.lookupReference('isOnboardedToIPCP');
-			if(selectedRecord.data.isWhiteListedInIPCP ==1){
+			if(selectedRecord.data.isWhiteListedInIPCP ==1 || selectedRecord.data.isOnboardedToStudioPlus == 0){
 				onBoardToIPCP.disable();
 			}else{
 				onBoardToIPCP.enable();
+			}
+			if(selectedRecord.data.isOnboardedToStudioPlus == 0){
+				me.lookupReference('isAssessmentType').disable();
+			}else{
+				me.lookupReference('isAssessmentType').enable();
 			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
@@ -1165,10 +1173,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var onBoardToStudioPlus = me.lookupReference('isOnboardedToStudioPlus').getValue()? 1 : 0;
 		var onBoardToIPCP = me.lookupReference('isOnboardedToIPCP');
 		var assessmentType = me.lookupReference('isAssessmentType');
-		if(onBoardToIPCP.getValue() && assessmentType.getValue() != "" ){
+		if(onBoardToIPCP.getValue() && assessmentType.getValue() != ""){
+			if(onBoardToStudioPlus == 1){
+				assessmentType.enable();
+			}else{
+				assessmentType.disable();
+			}
 			return;
 		}else{
-			if(onBoardToStudioPlus == 0){
+			if(onBoardToStudioPlus == 0 ){
 				onBoardToIPCP.disable();
 				assessmentType.disable();
 			}else{
