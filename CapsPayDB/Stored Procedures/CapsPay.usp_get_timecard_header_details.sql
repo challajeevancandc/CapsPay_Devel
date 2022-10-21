@@ -64,8 +64,8 @@ AS
                     ISNULL(aul.is_allow_ot_premium, 0) AS isAllowPremiumOT,
                     eo.eor_employee_id AS eorEmployeeId,
                     cct.client_type AS clientType,
-					  ag.Agent_Name AS agentName,
-					 CONCAT(
+					  COALESCE(ag.Agent_Name,empag.Agent_Name,'') AS agentName,
+					 IIF(ag.Agent_Id IS NOT NULL, CONCAT(
 								COALESCE(ag.Addr_Line_1, ''),
 								' ',
 								COALESCE(ag.Addr_Line_2, ''),
@@ -75,7 +75,17 @@ AS
 								COALESCE(ag.[State], ''),
 								' ',
 								COALESCE(ag.Zip, '')
-							) AS agentAddress
+							),CONCAT(
+								COALESCE(empag.Addr_Line_1, ''),
+								' ',
+								COALESCE(empag.Addr_Line_2, ''),
+								' ',
+								COALESCE(empag.City, ''),
+								' ',
+								COALESCE(empag.[State], ''),
+								' ',
+								COALESCE(empag.Zip, '')
+							)) AS agentAddress
             FROM    Capspay.Eo_Eor_Employee eo
                     INNER JOIN Capspay.Eo_Eor_Employee_Master eomaster ON eomaster.eor_employee_master_id = eo.eor_employee_master_id
                                                               AND eomaster.is_deleted = 0
@@ -119,8 +129,12 @@ AS
                                                               AND eo_corp.is_deleted = 0
                     LEFT JOIN CapsPay.Cl_Client_Type cct ON cct.client_type_id = cl.client_type_id
                                                             AND cct.is_deleted = 0
-                       LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = ISNULL(epe.Agent_Id,eo.Agent_Id)
-		   AND ag.Is_Deleted=0 AND ag.Is_Active=1 AND COALESCE(epe.Is_Pay_To_Agent,eo.Is_Pay_To_Agent)=1
+                       LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = epe.Agent_Id
+		   AND ag.Is_Deleted=0 AND ag.Is_Active=1 
+		   AND ISNULL(epe.Is_Pay_To_Agent,0)=1 
+		   LEFT JOIN CapsPay.Ax_Agent empag ON empag.Agent_Id = eo.Agent_Id
+		   AND empag.Is_Deleted=0 AND empag.Is_Active=1 
+		   AND ISNULL(eo.Is_Pay_To_Agent,0)=1 
             WHERE   eo.is_deleted = 0
                     AND eo.eor_id = @P_Eor_Id
                     AND eo.eor_employee_id = @P_Eor_Employee_Id
@@ -173,8 +187,8 @@ AS
                         Epe.updated_on AS epe_updated_on,
                         Occ.updated_on AS occ_updated_on,
                         1 AS row_id,
-						  ag.Agent_Name AS agentName,
-					 CONCAT(
+					  COALESCE(ag.Agent_Name,empag.Agent_Name,'') AS agentName,
+					 IIF(ag.Agent_Id IS NOT NULL, CONCAT(
 								COALESCE(ag.Addr_Line_1, ''),
 								' ',
 								COALESCE(ag.Addr_Line_2, ''),
@@ -184,7 +198,17 @@ AS
 								COALESCE(ag.[State], ''),
 								' ',
 								COALESCE(ag.Zip, '')
-							) AS agentAddress
+							),CONCAT(
+								COALESCE(empag.Addr_Line_1, ''),
+								' ',
+								COALESCE(empag.Addr_Line_2, ''),
+								' ',
+								COALESCE(empag.City, ''),
+								' ',
+								COALESCE(empag.[State], ''),
+								' ',
+								COALESCE(empag.Zip, '')
+							)) AS agentAddress
                 INTO    #tmp_emp_details
                 FROM    Capspay.Em_Employee em
                         INNER JOIN Capspay.Em_Project_Employee epe ON epe.employee_id = em.employee_id
@@ -222,8 +246,12 @@ AS
                         LEFT JOIN Capspay.Aa_Employee_Type et ON et.employee_type_id = eo.employee_type_id
                         LEFT JOIN Capspay.Eo_Eor_Loan_Out_Corp eo_corp ON eo_corp.eor_loan_out_corp_id = eo.eor_loan_out_corp_id
                                                               AND eo_corp.is_deleted = 0
-                            LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = ISNULL(epe.Agent_Id,eo.Agent_Id)
-		   AND ag.Is_Deleted=0 AND ag.Is_Active=1 AND COALESCE(epe.Is_Pay_To_Agent,eo.Is_Pay_To_Agent)=1
+                       LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = epe.Agent_Id
+		   AND ag.Is_Deleted=0 AND ag.Is_Active=1 
+		   AND ISNULL(epe.Is_Pay_To_Agent,0)=1 
+		   LEFT JOIN CapsPay.Ax_Agent empag ON empag.Agent_Id = eo.Agent_Id
+		   AND empag.Is_Deleted=0 AND empag.Is_Active=1 
+		   AND ISNULL(eo.Is_Pay_To_Agent,0)=1
                 WHERE   em.is_deleted = 0
                         AND epe.is_deleted = 0
                         AND cl.is_deleted = 0
@@ -294,7 +322,7 @@ AS
                         LEFT JOIN Capspay.Aa_Employee_Type Et ON Et.employee_type_id = Eo.employee_type_id
                         LEFT JOIN Capspay.Eo_Eor_Loan_Out_Corp Eo_corp ON Eo_corp.eor_loan_out_corp_id = Eo.eor_loan_out_corp_id
                                                               AND Eo_corp.is_deleted = 0
-                            LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = ISNULL(eo.Agent_Id,0)
+                            LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = eo.Agent_Id
 		   AND ag.Is_Deleted=0 AND ag.Is_Active=1 AND COALESCE(eo.Is_Pay_To_Agent,0)=1
                 WHERE   Eomaster.is_deleted = 0
                         AND Eo.is_deleted = 0
@@ -356,8 +384,8 @@ AS
                     Epe.updated_on AS epe_updated_on,
                     Occ.updated_on AS occ_updated_on,
                     1 AS row_id,
-					  ag.Agent_Name AS agentName,
-					 CONCAT(
+					  COALESCE(ag.Agent_Name,empag.Agent_Name,'') AS agentName,
+					 IIF(ag.Agent_Id IS NOT NULL, CONCAT(
 								COALESCE(ag.Addr_Line_1, ''),
 								' ',
 								COALESCE(ag.Addr_Line_2, ''),
@@ -367,7 +395,17 @@ AS
 								COALESCE(ag.[State], ''),
 								' ',
 								COALESCE(ag.Zip, '')
-							) AS agentAddress
+							),CONCAT(
+								COALESCE(empag.Addr_Line_1, ''),
+								' ',
+								COALESCE(empag.Addr_Line_2, ''),
+								' ',
+								COALESCE(empag.City, ''),
+								' ',
+								COALESCE(empag.[State], ''),
+								' ',
+								COALESCE(empag.Zip, '')
+							)) AS agentAddress
             FROM    Capspay.Em_Employee em
                     LEFT JOIN Capspay.Em_Project_Employee epe ON epe.employee_id = em.employee_id
                     INNER JOIN Capspay.Cl_Client cl ON cl.client_id = em.client_id
@@ -408,8 +446,12 @@ AS
                     LEFT JOIN Capspay.Aa_Employee_Type et ON et.employee_type_id = eo.employee_type_id
                     LEFT JOIN Capspay.Eo_Eor_Loan_Out_Corp eo_corp ON eo_corp.eor_loan_out_corp_id = eo.eor_loan_out_corp_id
                                                               AND eo_corp.is_deleted = 0
-                        LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = ISNULL(epe.Agent_Id,eo.Agent_Id)
-		   AND ag.Is_Deleted=0 AND ag.Is_Active=1 AND COALESCE(epe.Is_Pay_To_Agent,eo.Is_Pay_To_Agent)=1
+                    LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = epe.Agent_Id
+		   AND ag.Is_Deleted=0 AND ag.Is_Active=1 
+		   AND ISNULL(epe.Is_Pay_To_Agent,0)=1 
+		   LEFT JOIN CapsPay.Ax_Agent empag ON empag.Agent_Id = eo.Agent_Id
+		   AND empag.Is_Deleted=0 AND empag.Is_Active=1 
+		   AND ISNULL(eo.Is_Pay_To_Agent,0)=1
             WHERE   em.is_deleted = 0
                     AND cl.is_deleted = 0
                     AND cl.eor_id = @P_Eor_Id
