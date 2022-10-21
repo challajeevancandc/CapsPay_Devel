@@ -204,7 +204,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					xtype : 'displayfield',
 					fieldLabel : 'Agent Address',
 					width : 200,
-					name : 'address1',
+					name : 'agentAddress',
 					labelClsExtra : 'timecardCls',
 					// hidden : true,
 					reference : 'agentAddressField'

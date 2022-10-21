@@ -32,6 +32,8 @@ public class HourTimecardDto implements Serializable {
 	private Integer contractUnionId;
 	private Integer contractUnionScheduleId;
 	private String wcompTypeCode;
+	private String agentName;
+	private String agentAddress;
 	
 	// From EmEmployee
 	private String lastName;
@@ -1240,6 +1242,22 @@ public class HourTimecardDto implements Serializable {
 
 	public void setLocationCode(String locationCode) {
 		this.locationCode = locationCode;
+	}
+
+	public String getAgentName() {
+		return agentName;
+	}
+
+	public void setAgentName(String agentName) {
+		this.agentName = agentName;
+	}
+
+	public String getAgentAddress() {
+		return agentAddress;
+	}
+
+	public void setAgentAddress(String agentAddress) {
+		this.agentAddress = agentAddress;
 	}
 
 
