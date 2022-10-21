@@ -112,7 +112,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							hidden : true,
 							inputValue : 1,
 							uncheckedValue : 0,
-							margin : '0 0 0 50',
+							margin : '0 0 0 10',
 							name : 'unlockSSN',
 							reference : 'unlockSSN',
 							listeners : {
