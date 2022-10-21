@@ -281,8 +281,8 @@ AS
 						  0 AS isCEDraft
 
 						  0 AS isCEDraft, 
-					  ag.Agent_Name AS agentName,
-					 CONCAT(
+					   COALESCE(ag.Agent_Name,empag.Agent_Name,'') AS agentName,
+					 IIF(ag.Agent_Id IS NOT NULL, CONCAT(
 								COALESCE(ag.Addr_Line_1, ''),
 								' ',
 								COALESCE(ag.Addr_Line_2, ''),
@@ -292,7 +292,17 @@ AS
 								COALESCE(ag.[State], ''),
 								' ',
 								COALESCE(ag.Zip, '')
-							) AS agentAddress
+							),CONCAT(
+								COALESCE(empag.Addr_Line_1, ''),
+								' ',
+								COALESCE(empag.Addr_Line_2, ''),
+								' ',
+								COALESCE(empag.City, ''),
+								' ',
+								COALESCE(empag.[State], ''),
+								' ',
+								COALESCE(empag.Zip, '')
+							)) AS agentAddress
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
@@ -391,8 +401,12 @@ AS
                                                                                       AND emp_addr.is_deleted = 0
           LEFT OUTER JOIN Capspay.Sys_Security_User sysUsr ON tch.updated_by = sysUsr.security_user_id
           LEFT OUTER JOIN CapsPay.Sys_Security_User cUsr ON cUsr.security_user_id = tch.created_by
-		  LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = ISNULL(proj_emp.Agent_Id,emp.Agent_Id) 
-		   AND ag.Is_Deleted=0 AND ag.Is_Active=1 AND COALESCE(proj_emp.Is_Pay_To_Agent,emp.Is_Pay_To_Agent)=1
+    LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = proj_emp.Agent_Id
+		   AND ag.Is_Deleted=0 AND ag.Is_Active=1 
+		   AND ISNULL(proj_emp.Is_Pay_To_Agent,0)=1 
+		   LEFT JOIN CapsPay.Ax_Agent empag ON empag.Agent_Id = emp.Agent_Id
+		   AND empag.Is_Deleted=0 AND empag.Is_Active=1 
+		    AND ISNULL(emp.Is_Pay_To_Agent,0)=1 
           WHERE           tch.is_deleted = 0
                           AND (@P_Batch_Id = 0
                                 OR tch.batch_id = @P_Batch_Id)
@@ -673,8 +687,8 @@ SELECT          DISTINCT
 
 						  ISNULL(cl_emp.Is_Draft,0) AS isCEDraft
 						  ISNULL(cl_emp.Is_Draft,0) AS isCEDraft,
-						   ag.Agent_Name AS agentName,
-					 CONCAT(
+						   COALESCE(ag.Agent_Name,empag.Agent_Name,'') AS agentName,
+					 IIF(ag.Agent_Id IS NOT NULL, CONCAT(
 								COALESCE(ag.Addr_Line_1, ''),
 								' ',
 								COALESCE(ag.Addr_Line_2, ''),
@@ -684,7 +698,17 @@ SELECT          DISTINCT
 								COALESCE(ag.[State], ''),
 								' ',
 								COALESCE(ag.Zip, '')
-							) AS agentAddress
+							),CONCAT(
+								COALESCE(empag.Addr_Line_1, ''),
+								' ',
+								COALESCE(empag.Addr_Line_2, ''),
+								' ',
+								COALESCE(empag.City, ''),
+								' ',
+								COALESCE(empag.[State], ''),
+								' ',
+								COALESCE(empag.Zip, '')
+							)) AS agentAddress
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
@@ -769,8 +793,12 @@ SELECT          DISTINCT
                                                                                       AND emp_addr.is_deleted = 0
           LEFT OUTER JOIN Capspay.Sys_Security_User sysUsr ON tch.updated_by = sysUsr.security_user_id
           LEFT OUTER JOIN CapsPay.Sys_Security_User cUsr ON cUsr.security_user_id = tch.created_by
-          LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = ISNULL(proj_emp.Agent_Id,emp.Agent_Id)
-		   AND ag.Is_Deleted=0 AND ag.Is_Active=1 AND COALESCE(proj_emp.Is_Pay_To_Agent,emp.Is_Pay_To_Agent)=1
+          LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = proj_emp.Agent_Id
+		   AND ag.Is_Deleted=0 AND ag.Is_Active=1 
+		   AND ISNULL(proj_emp.Is_Pay_To_Agent,0)=1 
+		   LEFT JOIN CapsPay.Ax_Agent empag ON empag.Agent_Id = emp.Agent_Id
+		   AND empag.Is_Deleted=0 AND empag.Is_Active=1 
+		    AND ISNULL(emp.Is_Pay_To_Agent,0)=1 
           WHERE           tch.is_deleted = 0
                           AND (@P_Batch_Id = 0
                                 OR tch.batch_id = @P_Batch_Id)
