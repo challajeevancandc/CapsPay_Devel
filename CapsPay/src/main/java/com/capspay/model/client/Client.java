@@ -821,14 +821,6 @@ public class Client implements Serializable {
 		this.autoInvoiceReportGroupId = autoInvoiceReportGroupId;
 	}
 
-	public Integer getIsOnboardedToStudioPlus() {
-		return isOnboardedToStudioPlus;
-	}
-
-	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
-		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
-	}
-
 	public Integer getIsOtAcrossProjects() {
 		return isOtAcrossProjects;
 	}
