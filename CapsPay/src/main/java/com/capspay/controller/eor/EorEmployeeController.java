@@ -599,17 +599,4 @@ public class EorEmployeeController extends ErrorHandlingController {
     	this.eorEmployeeService = eorEmployeeService;
     }
 
-    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeCustomerNum", method = RequestMethod.GET,headers = "Accept=application/json")
-    @ResponseBody
-	public List <EorEmployeeCustomerNumDto> getEorEmployeeCustomerNum(Integer eorId, String customNum) throws Exception {
-		logger.info("EorEmployeeController -> getEorEmployeeCustomerNum");
-		customNum = escapeHtml(customNum);
-		List<EorEmployeeCustomerNumDto> eorEmployeeCustomerNum = new ArrayList<EorEmployeeCustomerNumDto>();
-		try {
-			eorEmployeeCustomerNum = this.eorEmployeeService.getEorEmployeeCustomerNum(eorId, customNum);
-		} catch (Exception e) {
-			throw e;
-		}
-		return eorEmployeeCustomerNum;
-	}
 }

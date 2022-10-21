@@ -106,8 +106,6 @@ public class TimecardController extends ErrorHandlingController {
 	@Autowired
 	TimecardService timecardService;
 	
-	@Autowired
-	BatchService batchService;
 
 	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
