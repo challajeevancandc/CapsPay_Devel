@@ -6406,7 +6406,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				refVendorName = 'irsVendorName';
 				refVendorId = 'irsVendorId';
 				refVendorNumber = 'irsVendorNumber';
-			} else if (garnishType == 'CHILD_SUPPORT' || garnishType == 'SPOUSE_SUPPORT') {
+			} else if (garnishType == 'CHILD_SUPPORT' || garnishType == 'SPOUSE_SUPPORT' || garnishType == 'SUPPORT') {
 				refVendorName = 'childVendorName';
 				refVendorId = 'childVendorId';
 				refVendorNumber = 'childVendorNumber';
@@ -6501,7 +6501,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				refVendorName = 'irsVendorName';
 				refVendorId = 'irsVendorId';
 				refVendorNumber = 'irsVendorNumber';
-			} else if (garnishType == 'CHILD_SUPPORT' || garnishType == 'SPOUSE_SUPPORT') {
+			} else if (garnishType == 'CHILD_SUPPORT' || garnishType == 'SPOUSE_SUPPORT' || garnishType == 'SUPPORT') {
 				refVendorName = 'childVendorName';
 				refVendorId = 'childVendorId';
 				refVendorNumber = 'childVendorNumber';
