@@ -2150,8 +2150,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.hourcardHeaderDetail.set('fullAddress', selectedRecord.get('fullAddress'));
 		me.hourcardHeaderDetail.set('employeeTypeName', selectedRecord.get('employeeType'));
 		me.hourcardHeaderDetail.set('corporationName', selectedRecord.get('corporationName'));
-		me.hourcardHeaderDetail.set('agentNameField', selectedRecord.get('agentName'));
-		me.hourcardHeaderDetail.set('agentAddressField', selectedRecord.get('agentAddress'));
+		me.hourcardHeaderDetail.set('agentName', selectedRecord.get('agentName'));
+		me.hourcardHeaderDetail.set('agentAddress', selectedRecord.get('agentAddress'));
 		me.eorEmployeeId = selectedRecord.get('eorEmployeeId');
 		me.lookupReference('eorEmployeeIdField').setValue(selectedRecord.get('eorEmployeeId'));
 		me.loadEmployeeSearchData(me.hourcardHeaderDetail);
