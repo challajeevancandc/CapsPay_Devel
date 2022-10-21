@@ -2800,6 +2800,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				lastNameTextField.hide();
 				me.lookupReference('firstNameField').show();
 				firstNameTextField.hide();
+				ssnField.show();
+				ssnTextField.hide();
 
 				// Fill Employee Details
 				var eorEmployeeExternalSearchStore = me.getStore('eorEmpolyeeExternalSearchList');
