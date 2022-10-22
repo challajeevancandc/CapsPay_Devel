@@ -896,15 +896,15 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 	
 	@Override
-    public List<EorEmployeeMappingDataDto> getEorEmployeeMappingData(String ssn,Integer eorId,Integer employeeTypeId) {
+    public EorEmployeeMappingDataDto getEorEmployeeMappingData(String ssn,Integer eorId,Integer employeeTypeId) {
     	logger.info("EorEmployeeDaoImpl -> getEorEmployeeMappingData");
     	Map<String, Object> params = new HashMap<String, Object>();
 		params.put("ssn", ssn);
 		params.put("eorId", eorId);
 		params.put("employeeTypeId", employeeTypeId);
 		
-		List<EorEmployeeMappingDataDto> eorEmpDataDto=new ArrayList<EorEmployeeMappingDataDto>();
-		eorEmpDataDto=sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeMapping", params);
+		EorEmployeeMappingDataDto eorEmpDataDto=new EorEmployeeMappingDataDto();
+		eorEmpDataDto=sessionTemplate.selectOne("eorEmployeeSqlMap.getEorEmployeeMapping", params);
     	return eorEmpDataDto;
 	}
 	@Override
