@@ -229,6 +229,8 @@ public interface EorEmployeeDao {
 
 	Integer isSSNValid(String vlaidateSSN);
 
-	List<EorEmployeeMappingDataDto> getEorEmployeeMappingData(String ssn, Integer eorId,Integer employeeTypeId);
+	EorEmployeeMappingDataDto getEorEmployeeMappingData(String ssn, Integer eorId,Integer employeeTypeId);
+
+	Integer getEmployeeMasterIdBySsn(String ssn);
 	
 }

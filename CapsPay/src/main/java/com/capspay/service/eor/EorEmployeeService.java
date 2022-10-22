@@ -89,7 +89,7 @@ public interface EorEmployeeService {
 	
 	EorEmployeeCorporationDto fetchEorEmployeeCorpDataByFEIN(String fein) throws Exception;
 	
-	List<EorEmployeeMappingDataDto> getEorEmployeeMappingData(String ssn,Integer eorId,Integer employeeTypeId)throws Exception;
+	EorEmployeeMappingDataDto getEorEmployeeMappingData(String ssn,Integer eorId,Integer employeeTypeId)throws Exception;
 	
 	List<EorEmployeeI9DocumentCombo> getDocumentsList(String listType) throws Exception;
 	

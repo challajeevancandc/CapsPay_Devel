@@ -2663,7 +2663,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public List<EorEmployeeMappingDataDto> getEorEmployeeMappingData(String ssn,Integer eorId,Integer employeeTypeId) {
+	public EorEmployeeMappingDataDto getEorEmployeeMappingData(String ssn,Integer eorId,Integer employeeTypeId) {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeMappingData");
 		return eorEmployeeDao.getEorEmployeeMappingData(ssn,eorId,employeeTypeId);
 	}
