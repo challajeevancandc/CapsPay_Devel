@@ -66,7 +66,29 @@
 		        tch.updated_on AS updateDatetime,
 		        NULL AS workZoneId, 
 		        NULL AS workStatusId,
-			   	un.Union_Local_Id AS unionLocalId 
+			   	un.Union_Local_Id AS unionLocalId,
+				COALESCE(ag.Agent_Name,empag.Agent_Name,'') AS agentName,
+					 IIF(ag.Agent_Id IS NOT NULL, CONCAT(
+								COALESCE(ag.Addr_Line_1, ''),
+								' ',
+								COALESCE(ag.Addr_Line_2, ''),
+								' ',
+								COALESCE(ag.City, ''),
+								' ',
+								COALESCE(ag.[State], ''),
+								' ',
+								COALESCE(ag.Zip, '')
+							),CONCAT(
+								COALESCE(empag.Addr_Line_1, ''),
+								' ',
+								COALESCE(empag.Addr_Line_2, ''),
+								' ',
+								COALESCE(empag.City, ''),
+								' ',
+								COALESCE(empag.[State], ''),
+								' ',
+								COALESCE(empag.Zip, '')
+							)) AS agentAddress
 		FROM    CapsPay.em_employee cl_emp WITH ( NOLOCK )
 		        INNER JOIN CapsPay.cl_client cl WITH (NOLOCK) ON cl.client_id = cl_emp.client_id
 		                                                           AND cl.is_deleted = 0
@@ -123,6 +145,10 @@
 		        LEFT JOIN CapsPay.aa_employee_type emp_type WITH (NOLOCK) ON emp_type.employee_type_id = emp.employee_type_id
 		        LEFT OUTER JOIN CapsPay.eo_eor_loan_out_corp eor_loc WITH (NOLOCK) ON eor_loc.eor_loan_out_corp_id = emp.eor_loan_out_corp_id
 		                                                              AND eor_loc.is_deleted = 0
+                LEFT JOIN CapsPay.Ax_Agent ag ON ag.Agent_Id = proj_emp.Agent_Id AND ag.Is_Deleted=0 AND ag.Is_Active=1 
+		                      AND ISNULL(proj_emp.Is_Pay_To_Agent,0)=1 
+		   LEFT JOIN CapsPay.Ax_Agent empag ON empag.Agent_Id = emp.Agent_Id AND empag.Is_Deleted=0 AND empag.Is_Active=1 
+		                     AND ISNULL(emp.Is_Pay_To_Agent,0)=1 
 		WHERE   cl_emp.is_deleted = 0 AND Sched_occ.is_active = 1
 		        AND cl_emp.ssn = #{ssn}
 		        AND cl_emp.eor_employee_id = #{eorEmployeeId}
