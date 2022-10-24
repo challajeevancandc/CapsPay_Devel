@@ -1487,6 +1487,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			data : [{
 				"garnishType" : "IRS_LEVY",
 				"garnishTypeDesc" : "IRS Levy"
+			},{
+				"garnishType" : "SUPPORT",
+				"garnishTypeDesc" : "Support"
 			}, {
 				"garnishType" : "CHILD_SUPPORT",
 				"garnishTypeDesc" : "Child Support"
