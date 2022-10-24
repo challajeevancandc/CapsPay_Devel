@@ -1,3 +1,5 @@
+SET QUOTED_IDENTIFIER ON;
+SET TRAN ISOLATION LEVEL READ COMMITTED;
 SELECT  DISTINCT
         RIGHT(empm.SSN, 4)                            AS last4SSN,
         empm.First_Name,
@@ -21,7 +23,22 @@ SELECT  DISTINCT
         eorgarn.Minimum_Wage_Multiplier_Annual        AS "Annual Minimum Wage Multiplier",
         vendor.Am_Vendor_No                           AS "Vendor Number",
         vendor.Vendor_Name                            AS "Vender Name",
-        ISNULL(eorgarn.Credit_Amt, 0)                 AS "Outstanding Credit",
+        COALESCE(
+            (
+                SELECT
+                        SUM(eegc.Amount)
+                FROM
+                        CapsPay.Eo_Eor_Employee_Garnishment_Credit eegc
+                    INNER JOIN
+                        CapsPay.Pr_Invoice_Group                   igp
+                            ON eegc.Invoice_Group_Id = igp.Invoice_Group_Id
+                               AND  igp.Is_Finalized = 1
+                               AND  igp.Is_Deleted   = 0
+                WHERE
+                        eegc.Eor_Employee_Garnishment_Id = eorgarn.Eor_Employee_Garnishment_Id
+                        AND eegc.Is_Deleted              = 0
+            ), 0
+                )                                     AS "Outstanding Credit",
         eorgarn.Inactive_Reason                       AS "Inactive Reason",
         eorgarn.Expiry_Date                           AS "Expiry Date",
         eorgarn.Pay_Period_Weekly_Exempt_Amount       AS "Weekly Period Exempt amount",

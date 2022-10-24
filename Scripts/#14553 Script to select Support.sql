@@ -1,3 +1,5 @@
+SET QUOTED_IDENTIFIER ON
+SET TRAN ISOLATION LEVEL READ COMMITTED;
 SELECT  DISTINCT
         --empm.SSN,
         RIGHT(empm.SSN, 4)                         AS last4SSN,
@@ -11,7 +13,7 @@ SELECT  DISTINCT
         pt.Garnishment_Type,
         eorgarn.[Priority]                         AS [PRIORITY],
         IIF(eorgarn.Is_Active = 1, 'Y', 'N')       AS Active,
-        eorgarn.Identifier                         AS "Case Identifier",
+        --eorgarn.Identifier                         AS "Case Identifier",
         eorgarn.Effective_Date                     AS "Effective Date",
         eorgarn.State,
         eorgarn.Case_Identifier                    AS "Case Identifier",
@@ -22,7 +24,13 @@ SELECT  DISTINCT
         IIF(eorgarn.Is_Exclude_401K = 1, 'Y', 'N') AS "Exclude from Disposable 401K",
         vendor.Am_Vendor_No                        AS "Vendor Number",
         vendor.Vendor_Name                         AS "Vendor Name",
-        eorgarn.Credit_Amt                         AS "Outstanding Credit",
+        COALESCE((SELECT     SUM(eegc.amount)
+		FROM       Capspay.Eo_Eor_Employee_Garnishment_Credit eegc
+		INNER JOIN Capspay.Pr_Invoice_Group igp ON eegc.invoice_group_id = igp.invoice_group_id
+		                                            AND igp.is_finalized = 1
+		                                            AND igp.is_deleted = 0
+		WHERE      eegc.eor_employee_garnishment_id = eorgarn.eor_employee_garnishment_id
+		            AND eegc.is_deleted = 0), 0)                          AS "Outstanding Credit",
         eorgarn.Inactive_Reason                    AS "Inactive Reason",
         eorgarn.Expiry_Date                        AS "Expiry Date",
         eorgarn.Order_Identifier                   AS "Order Identifier",
@@ -59,7 +67,7 @@ WHERE
         eorgarn.Is_Active               = 1
         AND empm.Is_Deleted             = 0
         --AND emp.Eor_Employee_Id=1877098
-        AND eorgarn.Garnishment_Type_Id = 6
+        AND eorgarn.Garnishment_Type_Id = 5
 UNION ALL
 SELECT  DISTINCT
        -- empm.SSN,
@@ -74,7 +82,7 @@ SELECT  DISTINCT
         NULL,   --pt.Garnishment_Type,
         NULL,   --eorgarn.[PRIORITY] AS [PRIORITY],
         NULL,   --IIF(eorgarn.Is_Active=1,'Y','N') AS Active,
-        NULL,   --eorgarn.Identifier AS "Case Identifier",
+        --NULL,   --eorgarn.Identifier AS "Case Identifier",
         NULL,   --eorgarn.Effective_Date AS "Effective Date",
         NULL,   --eorgarn.State,
         NULL,   --eorgarn.Case_Identifier AS "Case Identifier",
@@ -122,7 +130,7 @@ WHERE
         eorgarn.Is_Active               = 1
         AND empm.Is_Deleted             = 0
         --AND emp.Eor_Employee_Id=1877098
-        AND eorgarn.Garnishment_Type_Id = 6
+        AND eorgarn.Garnishment_Type_Id = 5
 ORDER BY
     emp.Eor_Employee_Id,
     recordOrder;
