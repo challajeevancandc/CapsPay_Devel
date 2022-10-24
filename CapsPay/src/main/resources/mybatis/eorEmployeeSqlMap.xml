@@ -1266,5 +1266,6 @@
             ON emergcont.Eor_Employee_Id      = emp.Eor_Employee_Id
                AND  emergcont.Is_Deleted      = 0
 			   WHERE empm.SSN=#{ssn} AND emp.Eor_Id=#{eorId} AND emp.Employee_Type_Id=#{employeeTypeId}
+			   AND emp.status in ('A','D','P')
     </select>	
 </mapper>
