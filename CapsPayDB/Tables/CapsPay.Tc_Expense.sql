@@ -55,7 +55,7 @@ CREATE TABLE [CapsPay].[Tc_Expense]
 GO
 ALTER TABLE [CapsPay].[Tc_Expense] ADD CONSTRAINT [PK_Tc_Expense] PRIMARY KEY CLUSTERED  ([Timecard_Expense_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Expense_Definition_Id_Is_Deleted] ON [CapsPay].[Tc_Expense] (  Expense_Definition_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Timecard_Header_Id )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY ]
+CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Expense_Definition_Id_Is_Deleted] ON [CapsPay].[Tc_Expense] (  Expense_Definition_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Timecard_Header_Id )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Expense_Date_Is_Deleted] ON [CapsPay].[Tc_Expense] ([Expense_Date], [Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [Expense_Amount], [Expense_Definition_Id], [Expense_Quantity], [Expense_Rate], [Pay_Type_Id], [Timecard_Expense_Id], [Timecard_Header_Id], [Tk1_Val])
 GO

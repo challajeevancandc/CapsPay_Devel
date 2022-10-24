@@ -17,7 +17,7 @@ CREATE TABLE [CapsPay].[Hg_Union_Contract_Benefit_Group]
 GO
 ALTER TABLE [CapsPay].[Hg_Union_Contract_Benefit_Group] ADD CONSTRAINT [PK_Hg_Union_Contract_Benefit_Group] PRIMARY KEY CLUSTERED  ([Union_Contract_Benefit_Group_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX ix_Hg_Union_Contract_Benefit_Group_Benefit_Group_Id_Is_Deleted ON CapsPay.Hg_Union_Contract_Benefit_Group ( Benefit_Group_Id ASC  , Is_Deleted ASC )   INCLUDE ( Effective_Date , Union_Contract_Id)  ON [PRIMARY ] 
+CREATE NONCLUSTERED INDEX ix_Hg_Union_Contract_Benefit_Group_Benefit_Group_Id_Is_Deleted ON CapsPay.Hg_Union_Contract_Benefit_Group ( Benefit_Group_Id ASC  , Is_Deleted ASC )   INCLUDE ( Effective_Date , Union_Contract_Id)  ON [PRIMARY] 
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Union_Contract_Benefit_Group_Union_Contract_Id_Effective_Date_Is_Deleted] ON [CapsPay].[Hg_Union_Contract_Benefit_Group] ([Union_Contract_Id], [Effective_Date], [Is_Deleted]) INCLUDE ([Benefit_Group_Id], [Rate_Group]) ON [PRIMARY]
 GO

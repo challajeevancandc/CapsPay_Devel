@@ -30,7 +30,7 @@ CREATE TABLE [CapsPay].[As_Expense_Assignment]
 GO
 ALTER TABLE [CapsPay].[As_Expense_Assignment] ADD CONSTRAINT [PK_As_Expense_Assignment] PRIMARY KEY CLUSTERED  ([Expense_Assignment_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX ix_As_Expense_Assignment_Extended ON CapsPay.As_Expense_Assignment ( Client_Id ASC  , Expense_Definition_Id ASC  , Contract_Id ASC  , Is_Deleted ASC  , Effective_Date ASC  , Union_Contract_Id ASC  , Schedule_Id ASC  , Schedule_Occupation_Id ASC  , Hire_Location_Id ASC  , Work_Zone ASC ) ON [PRIMARY ]
+CREATE NONCLUSTERED INDEX ix_As_Expense_Assignment_Extended ON CapsPay.As_Expense_Assignment ( Client_Id ASC  , Expense_Definition_Id ASC  , Contract_Id ASC  , Is_Deleted ASC  , Effective_Date ASC  , Union_Contract_Id ASC  , Schedule_Id ASC  , Schedule_Occupation_Id ASC  , Hire_Location_Id ASC  , Work_Zone ASC ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[As_Expense_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_As_Expense_Assignment_Budget_Type_Id_Cl_Budget_Type] FOREIGN KEY ([Budget_Type_Id]) REFERENCES [CapsPay].[Cl_Budget_Type] ([Budget_Type_Id])
 GO

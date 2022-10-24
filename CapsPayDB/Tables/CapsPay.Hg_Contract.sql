@@ -41,9 +41,9 @@ CREATE TABLE [CapsPay].[Hg_Contract]
 GO
 ALTER TABLE [CapsPay].[Hg_Contract] ADD CONSTRAINT [PK_Hg_Contract] PRIMARY KEY CLUSTERED ([Contract_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Contract_Type_Id] ON [CapsPay].[Hg_Contract] (  Contract_Type_Id ASC  )   INCLUDE ( Is_Hire_Locations_Not_Required )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY ]
+CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Contract_Type_Id] ON [CapsPay].[Hg_Contract] (  Contract_Type_Id ASC  )   INCLUDE ( Is_Hire_Locations_Not_Required )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Is_Deleted] ON [CapsPay].[Hg_Contract] (  Is_Deleted ASC  )   INCLUDE ( Is_Apply_Producers_Week )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY ]
+CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Is_Deleted] ON [CapsPay].[Hg_Contract] (  Is_Deleted ASC  )   INCLUDE ( Is_Apply_Producers_Week )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Is_Active] ON [CapsPay].[Hg_Contract] ([Is_Active]) INCLUDE ([Contract_Id], [Contract_Name], [Description], [Time_Rounding_Punch_Mins], [Time_Rounding_Day_Mins], [Ot_Rounding_Mins], [Is_Gold_Time_Supported], [Travel_Hours_Min], [Travel_Hours_Max], [Am_Contract_Type], [Is_Prev_Wk_Consec_Days], [Is_Sunday_Is_Day_7], [Is_Calc_Fringes], [Is_Hire_Locations_Not_Required], [Is_Same_Bump_On_Premium_Day], [Is_Ndb_Allowed], [Is_Half_Day_Allowed], [Is_Force_Prem_Ot_Based_10], [Is_Hide_Drive_Time], [Is_Deleted], [Is_Non_Union], [Contract_Type_Id], [Is_Sick_Time_Accrual]) ON [PRIMARY]
 GO
