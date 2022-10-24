@@ -16,6 +16,11 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 BEGIN
+
+DECLARE @V_Project_Id INT = (Select TOP 1 pb.Project_Id
+FROM CapsPay.Tc_Timecard_Header tch
+JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+WHERE tch.Timecard_Header_Id=@P_Timecard_Header_Id)
   SELECT
             DISTINCT tch.Batch_Id AS batchId, IIF(pb.Project_Id!=@V_Project_Id,1,0) AS isAcrossProjects
         FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
