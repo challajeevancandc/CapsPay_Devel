@@ -23,7 +23,7 @@ CREATE TABLE [CapsPay].[Cc_Cost_Group_Overhead]
 GO
 ALTER TABLE [CapsPay].[Cc_Cost_Group_Overhead] ADD CONSTRAINT [PK_Cc_Cost_Group_Overhead] PRIMARY KEY CLUSTERED  ([Cost_Overhead_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Overhead_Eor_Id_Overhead_Type_Id_Is_Deleted] ON [CapsPay].[Cc_Cost_Group_Overhead] (  Eor_Id ASC  , Overhead_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Cat_Type_Id , Cost_Group_Id , Tk1_Val )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY ]
+CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Overhead_Eor_Id_Overhead_Type_Id_Is_Deleted] ON [CapsPay].[Cc_Cost_Group_Overhead] (  Eor_Id ASC  , Overhead_Type_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Cat_Type_Id , Cost_Group_Id , Tk1_Val )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Overhead_Cost_Group_Id_Eor_Id_Cat_Type_Id_Is_Deleted] ON [CapsPay].[Cc_Cost_Group_Overhead] ([Cost_Group_Id], [Eor_Id], [Cat_Type_Id], [Is_Deleted]) INCLUDE ([Cost_Overhead_Id], [Overhead_Type_Id], [Tk1_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
 GO

@@ -28,7 +28,7 @@ CREATE TABLE [CapsPay].[Hg_Schedule_Occupation]
 GO
 ALTER TABLE [CapsPay].[Hg_Schedule_Occupation] ADD CONSTRAINT [PK_Hg_Schedule_Occupation] PRIMARY KEY CLUSTERED  ([Schedule_Occupation_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX ix_Hg_Schedule_Occupation_Schedule_Id_Occ_Code_Is_Active_Is_Deleted ON CapsPay.Hg_Schedule_Occupation ( Schedule_Id ASC  , Occ_Code ASC  , Is_Active ASC  , Is_Deleted ASC )   INCLUDE ( Description)  ON [PRIMARY ] 
+CREATE NONCLUSTERED INDEX ix_Hg_Schedule_Occupation_Schedule_Id_Occ_Code_Is_Active_Is_Deleted ON CapsPay.Hg_Schedule_Occupation ( Schedule_Id ASC  , Occ_Code ASC  , Is_Active ASC  , Is_Deleted ASC )   INCLUDE ( Description)  ON [PRIMARY] 
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Schedule_Occupation_Is_Active_Is_Deleted] ON [CapsPay].[Hg_Schedule_Occupation] ([Is_Active], [Is_Deleted]) INCLUDE ([Occ_Code], [Schedule_Id]) ON [PRIMARY]
 GO

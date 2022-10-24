@@ -129,7 +129,7 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Is_Deleted_Tc_Automation_Tracki
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Is_Deleted_Batch_Id_Tc_Automation_Tracking_Id] ON [Caps_Pay_Payroll_Test].[CapsPay].[Tc_Timecard_Header] ([Is_Deleted], [Batch_Id], [Tc_Automation_Tracking_Id]) INCLUDE ([Location_Id], [Project_Location_Id], [Occupation_Id])
 GO
-CREATE NONCLUSTERED INDEX ix_Tc_Timecard_Header_Temp_Id_Is_Deleted ON CapsPay.Tc_Timecard_Header ( Temp_Id ASC  , Is_Deleted ASC ) INCLUDE ( Timecard_Header_Id)  ON [PRIMARY ] 
+CREATE NONCLUSTERED INDEX ix_Tc_Timecard_Header_Temp_Id_Is_Deleted ON CapsPay.Tc_Timecard_Header ( Temp_Id ASC  , Is_Deleted ASC ) INCLUDE ( Timecard_Header_Id)  ON [PRIMARY] 
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
 GO

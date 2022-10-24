@@ -30,7 +30,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_W4_Fed]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_W4_Fed] ADD CONSTRAINT [PK_Eo_Eor_Employee_W4_Fed] PRIMARY KEY CLUSTERED  ([Eor_Employee_W4_Fed_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_W4_Fed_Sui_State ON CapsPay.Eo_Eor_Employee_W4_Fed ( Is_Deleted ASC )   INCLUDE ( Eor_Employee_Id , Is_Specify_Sui_State , Sui_State)  ON [PRIMARY ] 
+CREATE NONCLUSTERED INDEX IX_Eo_Eor_Employee_W4_Fed_Sui_State ON CapsPay.Eo_Eor_Employee_W4_Fed ( Is_Deleted ASC )   INCLUDE ( Eor_Employee_Id , Is_Specify_Sui_State , Sui_State)  ON [PRIMARY] 
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Created_On] ON [CapsPay].[Eo_Eor_Employee_W4_Fed] ([Created_On]) INCLUDE ([Eor_Employee_W4_Fed_Id], [Updated_By]) ON [PRIMARY]
 GO

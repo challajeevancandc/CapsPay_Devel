@@ -135,11 +135,11 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Gross_Timecard_Header_Id_Is_Taxable_Is
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Gross_Tc_Fringe_Payout_Id ON [CapsPay].[Tc_Timecard_Gross] ([Tc_Fringe_Payout_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX ix_Tc_Timecard_Gross_Is_Deleted_Project_Employee_Id ON CapsPay.Tc_Timecard_Gross ( Is_Deleted ASC  , Project_Employee_Id ASC ) INCLUDE ( Occupation_Id , Timecard_Header_Id)  ON [PRIMARY ] 
+CREATE NONCLUSTERED INDEX ix_Tc_Timecard_Gross_Is_Deleted_Project_Employee_Id ON CapsPay.Tc_Timecard_Gross ( Is_Deleted ASC  , Project_Employee_Id ASC ) INCLUDE ( Occupation_Id , Timecard_Header_Id)  ON [PRIMARY] 
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id ON [CapsPay].[Tc_Timecard_Gross] ([Tc_Timecard_Day_Hnw_Payout_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX ix_Tc_Timecard_Gross_Timecard_Header_Id_Timecard_Day_Id_Is_Deleted ON CapsPay.Tc_Timecard_Gross ( Timecard_Header_Id ASC  , Timecard_Day_Id ASC  , Is_Deleted ASC )   ON [PRIMARY ] 
+CREATE NONCLUSTERED INDEX ix_Tc_Timecard_Gross_Timecard_Header_Id_Timecard_Day_Id_Is_Deleted ON CapsPay.Tc_Timecard_Gross ( Timecard_Header_Id ASC  , Timecard_Day_Id ASC  , Is_Deleted ASC )   ON [PRIMARY] 
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Gross] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
 GO

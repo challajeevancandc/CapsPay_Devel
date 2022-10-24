@@ -21,5 +21,5 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Payment_Batch]
 GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Payment_Batch] ADD CONSTRAINT [PK_Pr_Invoice_Payment_Batch] PRIMARY KEY CLUSTERED  ([Invoice_Payment_Batch_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX ix_Pr_Invoice_Payment_Batch_Is_Deleted_Created_On ON CapsPay.Pr_Invoice_Payment_Batch ( Is_Deleted ASC  , Created_On ASC )   INCLUDE ( Batch_Processed_On)  ON [PRIMARY ] 
+CREATE NONCLUSTERED INDEX ix_Pr_Invoice_Payment_Batch_Is_Deleted_Created_On ON CapsPay.Pr_Invoice_Payment_Batch ( Is_Deleted ASC  , Created_On ASC )   INCLUDE ( Batch_Processed_On)  ON [PRIMARY] 
 GO

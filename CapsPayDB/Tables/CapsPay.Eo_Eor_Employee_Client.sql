@@ -15,7 +15,7 @@ ALTER TABLE [CapsPay].[Eo_Eor_Employee_Client] ADD CONSTRAINT [PK_Eo_Eor_Employe
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Client_Eor_Employee_Id_Client_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Client] ([Eor_Employee_Id], [Client_Id], [Is_Deleted]) INCLUDE([Client_Employee_Alternate_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Client_Client_Id_Client_Employee_Alternate_Id_Is_Deleted_Eor_Employee_Id] ON [CapsPay].[Eo_Eor_Employee_Client] (  Client_Id ASC  , Client_Employee_Alternate_Id ASC  , Is_Deleted ASC  , Eor_Employee_Id ASC  )   WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY ]
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Client_Client_Id_Client_Employee_Alternate_Id_Is_Deleted_Eor_Employee_Id] ON [CapsPay].[Eo_Eor_Employee_Client] (  Client_Id ASC  , Client_Employee_Alternate_Id ASC  , Is_Deleted ASC  , Eor_Employee_Id ASC  )   WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Client_Eor_Employee_Id_Client_Id_Client_Employee_Alternate_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Client] ([Eor_Employee_Id], [Client_Id], [Client_Employee_Alternate_Id], [Is_Deleted]) ON [PRIMARY]
 GO

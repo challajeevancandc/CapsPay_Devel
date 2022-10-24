@@ -25,7 +25,7 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Line_Detail]
 GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Line_Detail] ADD CONSTRAINT [PK_Fr_Fringe_Line_Detail] PRIMARY KEY CLUSTERED  ([Fr_Fringe_Line_Detail_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Is_Deleted_Effective_Date_Expiry_Date] ON [CapsPay].[Fr_Fringe_Line_Detail] (  Is_Deleted ASC  , Effective_Date ASC  , Expiry_Date ASC  )   INCLUDE ( Fr_Fringe_Line_Id )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY ]
+CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Is_Deleted_Effective_Date_Expiry_Date] ON [CapsPay].[Fr_Fringe_Line_Detail] (  Is_Deleted ASC  , Effective_Date ASC  , Expiry_Date ASC  )   INCLUDE ( Fr_Fringe_Line_Id )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Fr_Fringe_Line_Id_Effective_Date_Is_Deleted] ON [CapsPay].[Fr_Fringe_Line_Detail] ([Fr_Fringe_Line_Id], [Effective_Date], [Is_Deleted]) INCLUDE ([Amount], [Cap_Annual], [Cap_Annual_Per_Client], [Cap_Daily], [Cap_Episode], [Cap_Project], [Expiry_Date], [Fr_Fringe_Line_Detail_Id], [Max_Units], [Max_Units_Daily], [Min_Units], [Multiplier_Code], [Pr_Vendor_Id], [Rounding_Code], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
 GO

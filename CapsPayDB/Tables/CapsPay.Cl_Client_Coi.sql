@@ -23,7 +23,7 @@ CREATE TABLE [CapsPay].[Cl_Client_Coi]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Coi] ADD CONSTRAINT [PK_Cl_Client_Coi] PRIMARY KEY CLUSTERED  ([Client_Coi_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX ix_Cl_Client_Coi_Client_Id_Is_Deleted ON CapsPay.Cl_Client_Coi ( Client_Id ASC  , Is_Deleted ASC )   ON [PRIMARY ] 
+CREATE NONCLUSTERED INDEX ix_Cl_Client_Coi_Client_Id_Is_Deleted ON CapsPay.Cl_Client_Coi ( Client_Id ASC  , Is_Deleted ASC )   ON [PRIMARY] 
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Coi] ADD CONSTRAINT [FK_Cl_Client_Coi_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
