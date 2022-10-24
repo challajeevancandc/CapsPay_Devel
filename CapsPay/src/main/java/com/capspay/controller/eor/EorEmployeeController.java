@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -162,7 +163,8 @@ public class EorEmployeeController extends ErrorHandlingController {
 		try {
 			if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) != 0){
 				String eorData=ApplicationConstants.EMPTY_STRING;
-				EorEmployeeDataDto eorDataObj = eorEmployeeDataDto;
+				EorEmployeeDataDto eorDataObj = new EorEmployeeDataDto();
+                BeanUtils.copyProperties(eorEmployeeDataDto, eorDataObj);
 				eorDataObj.setEorEmployeeCorporationDto(null);
 				eorDataObj.setEorEmployeeEmergencyContactDto(null);
 				ObjectMapper mapper = new ObjectMapper();
