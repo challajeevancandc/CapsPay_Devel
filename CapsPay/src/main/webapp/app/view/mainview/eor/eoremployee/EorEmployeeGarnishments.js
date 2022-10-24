@@ -1094,7 +1094,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						name : 'monthlyMinimumWageMultiplier'
 						
 					}, {
-						xtype : 'displayfield',
+						xtype : 'numberfield',
 						fieldLabel : 'Annual Minimum Wage Multiplier',
 						hideTrigger : true,
 						width : 330,
@@ -1449,7 +1449,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						name : 'monthlyMinimumWageMultiplier'
 						
 					}, {
-						xtype : 'displayfield',
+						xtype : 'numberfield',
 						fieldLabel : 'Annual Minimum Wage Multiplier',
 						hideTrigger : true,
 						width : 350,

@@ -4757,7 +4757,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('rfState').show();
 			if(garnishType == 'SHERIFF'){
 				me.lookupReference('eorEmployeeGarnishmentsStateForm').reset();
-				me.lookupReference('rfState').setTitle('Sherrif');
+				me.lookupReference('rfState').setTitle('Sheriff');
 			} else if(garnishType == 'VEHICLE'){
 				me.lookupReference('eorEmployeeGarnishmentsStateForm').reset();
 				me.lookupReference('rfState').setTitle('Vehicle');
