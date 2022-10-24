@@ -244,12 +244,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		
 		if(formFieldValues.isWhiteListedInIPCP==undefined){
 			projSelected=me.lookupReference('projectsGrid').getSelectionModel().getSelection();
-			formFieldValues.isWhiteListedInIPCP=projSelected[0].data.isWhiteListedInIPCP;
+			if(projSelected.length > 0){
+				formFieldValues.isWhiteListedInIPCP=projSelected[0].data.isWhiteListedInIPCP;
+			}
 		}
-		if(formFieldValues.isOnboardedToStudioPlus == 1){
+		
+		if(formFieldValues.isOnboardedToStudioPlus == 1){	
 			if((formFieldValues.ipcpAssessmentType != "" && formFieldValues.isWhiteListedInIPCP == 0)||(formFieldValues.ipcpAssessmentType == "" && formFieldValues.isWhiteListedInIPCP != 0)){
-			Helper.showMessage('Info', 'Please select both Onboard To IPCP & Assessment Type', Ext.MessageBox.OK, Ext.MessageBox.INFO);
-			return;
+				Helper.showMessage('Info', 'Please select both Onboard To IPCP & Assessment Type', Ext.MessageBox.OK, Ext.MessageBox.INFO);
+				return;
 			}
 		}			
 		if (me.currentForm.isValid() && me.isValidate()) {
