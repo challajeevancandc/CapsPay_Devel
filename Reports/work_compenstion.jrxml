@@ -104,8 +104,7 @@ $P{pWorkState_from},
 $P{pResState},
 $P{pAggregateBy},
 $P{peor},
-$P{pUserId}
-]]>
+$P{pUserId}]]>
 	</queryString>
 	<field name="cli_Corp_Code" class="java.lang.String"/>
 	<field name="cli_Corp_Name" class="java.lang.String"/>
@@ -442,7 +441,7 @@ $P{pUserId}
 					<textElement verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="7" isBold="true"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$F{Cl_state}+" Totals :"]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$F{wcstate}+" Totals :"]]></textFieldExpression>
 				</textField>
 				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
 					<reportElement uuid="dfaf78bb-53c5-4e06-9909-37ca448bd3b2" x="173" y="2" width="37" height="14" isRemoveLineWhenBlank="true"/>
