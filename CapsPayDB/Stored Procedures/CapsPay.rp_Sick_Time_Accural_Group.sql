@@ -1,22 +1,18 @@
-
-SET ANSI_NULLS ON;
-
+SET QUOTED_IDENTIFIER ON
 GO
-
-SET QUOTED_IDENTIFIER ON;
-
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_Sick_Time_Accural_Group]
-@P_Client_Sick_Time_Pool_Ids VARCHAR(MAX) ,
+ @P_Client_Sick_Time_Pool_Ids VARCHAR(MAX) ,
     @P_Client_Ids VARCHAR(MAX) ,-- Customer or Client Number
     @P_Invoice_Date_From DATE ,-- invoice date
     @P_Invoice_Date_To DATE ,-- invoice date    
-    @P_Ssn_From VARCHAR(50) ,-- SSN
-    @P_Ssn_To VARCHAR(50) ,-- SSN,
+    @P_Ssn_From VARCHAR(50),-- SSN
+    @P_Ssn_To VARCHAR(50),-- SSN,
     @P_Show_SSN BIT ,
     @P_Eor_Id SMALLINT,-- peor
-	@P_Report_Id TINYINT --1 for Sick_Time_Accural
+	@P_Report_Id TINYINT--1 for Sick_Time_Accural
 					  --2 for West_Hollywood
 					  --3 for General_sick_time
 AS
@@ -150,7 +146,10 @@ END;
                         CONVERT(INT, NULL) AS client_sick_time_pool_id ,
                         s_data.Eor_Employee_Id ,
                         s_data.Work_State ,
-                        s_data.City ,
+                        CASE WHEN hsr.Rule_Name='CA WEST HOLLYWOOD COMPENSATED SICK' then
+                       'WEHO (SICK)' WHEN hsr.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
+					    'WEHO (PTO)' WHEN hsr.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
+						THEN 'WEHO (UCL)' ELSE s_data.city END AS city,
                         SUM(s_data.Total_Worked_Hours) AS total_worked_hours ,
                         SUM(s_data.Num_Worked_Days) AS total_worked_days ,
                         SUM(s_data.Total_Sick_Time_Availble) AS total_sick_time_availble ,
@@ -442,3 +441,4 @@ END;
         IF OBJECT_ID('tempdb..#tmp_client_sick_time_pool_id') IS NOT NULL
             DROP TABLE #tmp_client_sick_time_pool_id;
     END; 
+GO
