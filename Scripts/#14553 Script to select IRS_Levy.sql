@@ -27,7 +27,22 @@ SELECT
         eorgarn.Received_668D                                                                      AS "668-D Received",
         vendor.Am_Vendor_No                                                                        AS "Vendor Number",
         eorgarn.Employee_Ganishment_Description                                                    AS "Description",
-        ISNULL(eorgarn.Credit_Amt, 0)                                                              AS "Outstanding Credit",
+        COALESCE(
+            (
+                SELECT
+                        SUM(eegc.Amount)
+                FROM
+                        CapsPay.Eo_Eor_Employee_Garnishment_Credit eegc
+                    INNER JOIN
+                        CapsPay.Pr_Invoice_Group                   igp
+                            ON eegc.Invoice_Group_Id = igp.Invoice_Group_Id
+                               AND  igp.Is_Finalized = 1
+                               AND  igp.Is_Deleted   = 0
+                WHERE
+                        eegc.Eor_Employee_Garnishment_Id = eorgarn.Eor_Employee_Garnishment_Id
+                        AND eegc.Is_Deleted              = 0
+            ), 0
+                )                                                                                  AS "Outstanding Credit",
         ISNULL(eorgarn.Inactive_Reason, '')                                                        AS "Inactive Reason",
         eorgarn.Pay_Period_Weekly_Exempt_Amount                                                    AS "Weekly Period Exempt amount",
         eorgarn.Pay_Period_Bi_Weekly_Exempt_Amount                                                 AS "Biweekly Period Exempt amount",
