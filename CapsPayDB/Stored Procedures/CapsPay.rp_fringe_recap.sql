@@ -1669,8 +1669,25 @@ AS
                  MAX(ISNULL(CONVERT(VARCHAR, office.phone), '')) AS phone,
                  #fragg.idclient,
                  #fragg.am_customer_num,
-                 (SELECT STRING_AGG(#fragg.client_name,',') WITHIN GROUP ( ORDER BY #fragg.proj_name ASC) FROM #fragg) AS client_name,
-                 #fragg.client_type,
+                 --(SELECT STRING_AGG(#fragg.client_name,',') WITHIN GROUP ( ORDER BY #fragg.proj_name ASC) FROM #fragg) AS client_name,
+                LEFT(STUFF((SELECT   DISTINCT
+                                                 concat(',', cli1.Client_Name)
+                                      FROM       #tmpkeys tskey1
+                                      INNER JOIN Capspay.Pr_Invoice inv1 ON tskey1.idinvoice=Inv1.Invoice_Id
+                                                                            AND Inv1.is_deleted = 0
+                                      INNER JOIN Capspay.Pa_Batch batch1 ON Inv1.invoice_id = Batch1.invoice_id
+                                                                            AND Batch1.is_deleted = 0
+                                      INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
+                                                                             AND Proj1.is_deleted = 0
+									  INNER JOIN CapsPay.Cl_Client cli1 ON cli1.Client_Id = proj1.Client_Id
+																		AND cli1.Is_Deleted=0
+                                      WHERE      #tmpkeys.Pay_Sheet_Id = Tskey1.Pay_Sheet_Id
+									  
+                                      ORDER      BY
+                                       concat(',', cli1.Client_Name)
+                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, ''),100) AS client_name,
+                 
+				#fragg.client_type,
                  CASE WHEN @p_Report_id=1
 				 THEN 
 				 #fragg.proj_name
@@ -1688,7 +1705,8 @@ AS
                                                                             AND Batch1.is_deleted = 0
                                       INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
                                                                              AND Proj1.is_deleted = 0
-                                      WHERE      #tmpkeys.Pay_Sheet_Id = Tskey1.pay_sheet_id
+                                      WHERE      #tmpkeys.Pay_Sheet_Id = Tskey1.Pay_Sheet_Id
+													
                                       ORDER      BY
                                        concat(',', Proj1.Proj_Name)
                                       FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '')
@@ -1890,8 +1908,24 @@ AS
                  MAX(ISNULL(office.phone, '')) AS phone,
                  #fragg.idclient,
                  #fragg.am_customer_num,
-                 (SELECT STRING_AGG(#fragg.client_name,',') WITHIN GROUP ( ORDER BY #fragg.proj_name ASC) FROM #fragg) AS client_name,
-                 #fragg.client_type,
+                 --(SELECT STRING_AGG(#fragg.client_name,',') WITHIN GROUP ( ORDER BY #fragg.proj_name ASC) FROM #fragg) AS client_name,
+                 LEFT(STUFF((SELECT     DISTINCT
+                                                 concat(',', cli1.Client_Name)
+                                      FROM       #temp_3 tmp3
+                                      INNER JOIN Capspay.Pr_Invoice inv1 ON tmp3.idinvoice= Inv1.Invoice_Id
+                                                                            AND Inv1.is_deleted = 0
+                                      INNER JOIN Capspay.Pa_Batch batch1 ON Inv1.invoice_id = Batch1.invoice_id
+                                                                            AND Batch1.is_deleted = 0
+                                      INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
+                                                                             AND Proj1.is_deleted = 0	
+									  INNER JOIN CapsPay.Cl_Client cli1 ON cli1.Client_Id = proj1.Client_Id
+																		AND cli1.Is_Deleted=0
+                                      WHERE      tmp3.idinvoice = billing.idinvoice
+                                      ORDER      BY
+                                       CONCAT(',', cli1.Client_Name)
+                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, ''),100)
+				  AS client_name,
+				 #fragg.client_type,
                  CASE WHEN @p_Report_id=1
 				 THEN
                  #fragg.proj_name
@@ -2143,3 +2177,6 @@ AS
       IF OBJECT_ID('tempdb..#tmp_Client_Prod_Job_Num_Id') IS NOT NULL
         DROP TABLE #tmp_client_prod_job_num_id
   END 
+
+
+  
