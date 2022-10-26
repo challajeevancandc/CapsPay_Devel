@@ -579,8 +579,12 @@ public class FmsController extends ErrorHandlingController {
 					
 						if((CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeMasterId())!=0 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeMasterId())!=0)
 							&& (!(CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeMasterId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeMasterId()))))){
-							throw new Exception(ApplicationConstants.EOR_EMPLOYEE_NOTMATCHING);
+							throw new Exception(ApplicationConstants.EOR_MASTERID_NOTMATCHING);
 						}
+						if((CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeId())!=0 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId())!=0)
+								&& (!(CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()))))){
+								throw new Exception(ApplicationConstants.EOR_EMPLOYEEID_NOTMATCHING);
+							}
 					if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeMasterId())==0 
 						&&(CommonUtil.nullCheck(eorEmpMappingDto.getEorId()).equals( CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()))) 
 						&& (CommonUtil.nullCheck(eorEmpMappingDto.getSsn()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSsn())))){
@@ -613,12 +617,8 @@ public class FmsController extends ErrorHandlingController {
 								eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().setEorEmployeeEmergencyContactId(eorEmpMappingDto.getEorEmployeeEmergencyContactId());
 							}
 						}
-					
-				
 				}
 			}
-				}else {
-				throw new Exception(ApplicationConstants.EOR_EMPLOYEE_NOTFOUND);	
 				}
 			
 			}
