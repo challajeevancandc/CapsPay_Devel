@@ -965,4 +965,5 @@ BEGIN
              SSN,
              Category,
              wcstate
+			 ORDER BY wcstate
 END
