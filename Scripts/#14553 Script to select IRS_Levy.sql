@@ -50,6 +50,7 @@ SELECT
         eorgarn.Pay_Period_Monthly_Exempt_Amount                                                   AS "Monthly Period Exempt amount",
         eorgarn.Pay_Period_Annual_Exempt_Amount                                                    AS "Annual Period Exempt amount",
         eorgarn.Final_Amt                                                                          AS "Final Amount",
+		vendor.Vendor_Name                                                                         As "Vender Name",
         1                                                                                          AS recordOrder
 FROM
         CapsPay.Eo_Eor_Employee_Master      empm
@@ -108,6 +109,7 @@ SELECT  DISTINCT
         NULL,   --0      AS "Monthly Period Exempt amount",
         NULL,   --0       AS "Annual Period Exempt amount",
         NULL,   --0 AS "Final Amount",
+		null,
         2                                  AS recordOrder
 FROM
         CapsPay.Eo_Eor_Employee_Master      empm
