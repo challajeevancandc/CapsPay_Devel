@@ -414,6 +414,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('corporationNameField').setValue('');
 			me.lookupReference('corporationNameField').hide();
 		}
+		
+		if (hourcardDetail.agentAddress != null && hourcardDetail.agentName!=null){
+			me.lookupReference('agentAddressField').setValue(hourcardDetail.agentAddress);
+			me.lookupReference('agentNameField').setValue(hourcardDetail.agentName);
+			}
 		// initialize revert button
 		me.initializeRevertButton(hourcardDetail.prevTimecardType, hourcardDetail.prevTimecardType);
 		// setting the project info
