@@ -218,7 +218,8 @@ DROP TABLE IF EXISTS #temp_garn
                        COALESCE(emp_garn.Pay_Period_Amt, 0)
                END AS payPeriodAmount,
                --COALESCE(emp_garn.pay_period_amt, 0) AS payPeriodAmount,
-               COALESCE(emp_garn.amt_due, 0) AS amountDue,
+               --COALESCE(emp_garn.amt_due, 0) AS amountDue,
+			   COALESCE(emp_garn.amt_due, 0) AS amountDue,
                CASE
                    WHEN keys.payFrequency = 'W' THEN
                        COALESCE(emp_garn.Pay_Period_Weekly_Exempt_Amount, 0)
@@ -449,7 +450,23 @@ DROP TABLE IF EXISTS #temp_garn
                        COALESCE(emp_garn.Pay_Period_Amt, 0)
                END AS payPeriodAmount,
                --COALESCE(emp_garn.pay_period_amt, 0) AS payPeriodAmount,
-               COALESCE(emp_garn.amt_due, 0) AS amountDue,
+               CASE WHEN garn_type.Garnishment_Type='IRS_LEVY'
+               
+               THEN CASE
+                   WHEN keys.payFrequency = 'W' THEN
+                       COALESCE(emp_garn.Pay_Period_Weekly_Exempt_Amount, 0)
+                   WHEN keys.payFrequency = 'BW' THEN
+                       COALESCE(emp_garn.Pay_Period_Bi_Weekly_Exempt_Amount, 0)
+                   WHEN keys.payFrequency = 'SM' THEN
+                       COALESCE(emp_garn.Pay_Period_Semi_Monthly_Exempt_Amount, 0)
+                   WHEN keys.payFrequency = 'M' THEN
+                       COALESCE(emp_garn.Pay_Period_Monthly_Exempt_Amount, 0)
+                   WHEN keys.payFrequency = 'A' THEN
+                       COALESCE(emp_garn.Pay_Period_Annual_Exempt_Amount, 0)
+                   ELSE
+                       COALESCE(emp_garn.Pay_Period_Exempt_Amt, 0)
+               END ELSE
+               COALESCE(emp_garn.amt_due, 0) END AS amountDue,
                CASE
                    WHEN keys.payFrequency = 'W' THEN
                        COALESCE(emp_garn.Pay_Period_Weekly_Exempt_Amount, 0)
