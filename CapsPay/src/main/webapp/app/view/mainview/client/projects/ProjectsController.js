@@ -151,8 +151,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			});
 			costGroupStore.load();
 		}
-		if(Permission.getIsMasterAdmin() || Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
-				me.lookupReference('isOnboardedToStudioPlus').setReadOnly(false);
+		if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
+				me.lookupReference('isOnboardedToStudioPlus').setReadOnly(true);
+		}else{
+			me.lookupReference('isOnboardedToStudioPlus').setReadOnly(false);
 		}
 		me.lookupReference('isOnboardedToIPCP').disable();
 		me.lookupReference('isAssessmentType').disable();
@@ -981,7 +983,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		me.lookupReference('cmbZip3').setReadOnly(false);
 		me.lookupReference('cmbLocationId4').setReadOnly(false);
 		me.lookupReference('cmbZip4').setReadOnly(false);
-		me.lookupReference('isOnboardedToStudioPlus').setReadOnly(false);
+		if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
+			me.lookupReference('isOnboardedToStudioPlus').setReadOnly(true);
+		}else{
+			me.lookupReference('isOnboardedToStudioPlus').setReadOnly(false);
+		}
 	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
@@ -1093,11 +1099,21 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				onBoardToIPCP.disable();
 			}else{
 				onBoardToIPCP.enable();
+				if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
+					onBoardToIPCP.setReadOnly(true);
+				}else{
+					onBoardToIPCP.setReadOnly(false);
+				}
 			}
-			if(selectedRecord.data.isOnboardedToStudioPlus == 0){
+			if(selectedRecord.data.isOnboardedToStudioPlus == 0 || selectedRecord.data.isWhiteListedInIPCP == 0){
 				me.lookupReference('isAssessmentType').disable();
 			}else{
 				me.lookupReference('isAssessmentType').enable();
+				if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
+					me.lookupReference('isAssessmentType').setReadOnly(true);
+				}else{
+					me.lookupReference('isAssessmentType').setReadOnly(false);
+				}
 			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
@@ -1179,7 +1195,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if(onBoardToIPCP.getValue() && assessmentType.getValue() != ""){
 			if(onBoardToStudioPlus == 1){
 				assessmentType.enable();
+				if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
+					assessmentType.setReadOnly(true);
+				}else{
+					assessmentType.setReadOnly(false);
+				}
 			}else{
+				onBoardToIPCP.disable();
 				assessmentType.disable();
 			}
 			return;
@@ -1190,7 +1212,29 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}else{
 				onBoardToIPCP.enable();
 				assessmentType.enable();
+				if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
+					onBoardToIPCP.setReadOnly(true);
+					assessmentType.setReadOnly(true);
+				}else{
+					onBoardToIPCP.setReadOnly(false);
+					assessmentType.setReadOnly(false);
+				}
 			}
 		}		
+	},
+	onboardToIPCPChange : function(checkbox, newValue, oldValue, eOpts){
+		var onBoardToIPCP = me.lookupReference('isOnboardedToIPCP').getValue()? 1 : 0;
+		var assessmentType = me.lookupReference('isAssessmentType');
+		if(onBoardToIPCP == 1){
+				assessmentType.enable();
+				if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
+					assessmentType.setReadOnly(true);
+				}else{
+					assessmentType.setReadOnly(false);
+				}
+			}else{
+				assessmentType.disable();
+			}
+			return;
 	}
 });

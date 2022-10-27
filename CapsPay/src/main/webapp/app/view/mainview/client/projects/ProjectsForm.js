@@ -612,7 +612,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				uncheckedValue : 0,
 				maxWidth : 120,
 				name : 'isWhiteListedInIPCP',
-				reference : 'isOnboardedToIPCP'
+				reference : 'isOnboardedToIPCP',
+				listeners : {
+					change : 'onboardToIPCPChange'
+				}
 			}]
 		}, {
 			xtype : 'container',
@@ -685,6 +688,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				reference : 'isAssessmentType',
 				valueField : 'assessmentTypeId',
 				displayField : 'assessmentTypeDesc',
+				readOnly: true,
 				queryMode : 'local',
 				forceSelection : true,
 				bind : {
