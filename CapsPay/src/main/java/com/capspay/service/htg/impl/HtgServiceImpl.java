@@ -2385,7 +2385,8 @@ public class HtgServiceImpl implements HtgService
 		HtgDayPunchData punchData = new HtgDayPunchData();
 		
 		if (TC_STATUS_TRAVEL.equalsIgnoreCase(tcd.getWorkStatus())) { 
-			punchData.setIsTravel(1);	
+			punchData.setIsTravel(1);
+			//punchType=TC_STATUS_TRAVEL;
 		} else if (TC_STATUS_HOL.equalsIgnoreCase(tcd.getWorkStatus()) 
 					|| TC_STATUS_HOL_NO_PAY.equalsIgnoreCase(tcd.getWorkStatus())
 					|| TC_STATUS_HOL_PAY.equalsIgnoreCase(tcd.getWorkStatus())) {
@@ -2635,6 +2636,10 @@ public class HtgServiceImpl implements HtgService
 				dayPunchDataList.add(punchData);
 				
 				punchData = new HtgDayPunchData();
+				if (TC_STATUS_TRAVEL.equalsIgnoreCase(tcd.getWorkStatus())) { 
+					punchData.setIsTravel(1);
+					//punchType=TC_STATUS_TRAVEL;
+				}
 				
 				BigDecimal mealInTime = tcd.getMeal1TimeIn(); 
 				// If there is a meal 2
@@ -2651,6 +2656,10 @@ public class HtgServiceImpl implements HtgService
 					dayPunchDataList.add(punchData);
 					
 					punchData = new HtgDayPunchData();
+					if (TC_STATUS_TRAVEL.equalsIgnoreCase(tcd.getWorkStatus())) { 
+						punchData.setIsTravel(1);
+						//punchType=TC_STATUS_TRAVEL;
+					}
 					punchData.setPunchTime(tcd.getMeal2TimeIn().subtract(tcd.getMeal2TimeOut()));
 					punchData.setStartTime(tcd.getMeal2TimeOut());
 					punchData.setEndTime(tcd.getMeal2TimeIn());
@@ -2679,6 +2688,10 @@ public class HtgServiceImpl implements HtgService
 					
 					
 					punchData = new HtgDayPunchData();
+					if (TC_STATUS_TRAVEL.equalsIgnoreCase(tcd.getWorkStatus())) { 
+						punchData.setIsTravel(1);
+						//punchType=TC_STATUS_TRAVEL;
+					}
 					mealInTime = tcd.getMeal2TimeIn(); 
 				}
 				
