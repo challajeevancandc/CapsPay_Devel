@@ -895,9 +895,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     	return eorEmpDataDto;
 	}
 	@Override
-	public Integer getEmployeeMasterIdBySsn(String ssn) {
+	public Map<String,Integer> getEmployeeMasterIdBySsn(String ssn)
+	{
 		logger.info("EorEmployeeDaoImpl -> getEmployeeMasterIdBySsn");
-		return sessionTemplate.selectOne("eorEmployeeSqlMap.getEmployeeMasterIdBySsn", ssn);
+		Map<String,Integer> mp=new HashMap<String,Integer>();
+		mp=sessionTemplate.selectOne("eorEmployeeSqlMap.getEmployeeMasterIdBySsn", ssn);
+		return mp;
 	}
 	
 }

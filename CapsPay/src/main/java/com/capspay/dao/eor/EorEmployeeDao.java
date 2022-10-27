@@ -1,6 +1,7 @@
 package com.capspay.dao.eor;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
@@ -230,6 +231,6 @@ public interface EorEmployeeDao {
 
 	List<EorEmployeeMappingDataDto> getEorEmployeeMappingData(String ssn, Integer eorId,Integer employeeTypeId);
 
-	Integer getEmployeeMasterIdBySsn(String ssn);
+	Map<String,Integer> getEmployeeMasterIdBySsn(String ssn);
 	
 }

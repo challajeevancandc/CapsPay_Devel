@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -217,8 +218,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 		
 			if(eorEmployeeDataDto.getEorEmployeeMasterId() == null &&  eorEmployeeDataDto.getSsn()!=null) {
-			Integer	masterId=this.eorEmployeeDao.getEmployeeMasterIdBySsn(eorEmployeeDataDto.getSsn());
-				eorEmployeeDataDto.setEorEmployeeMasterId(masterId);
+			
+				Map<String, Integer> mp=this.eorEmployeeDao.getEmployeeMasterIdBySsn(eorEmployeeDataDto.getSsn());
+				if(mp!=null) {
+				eorEmployeeDataDto.setEorEmployeeMasterId(Integer.valueOf(mp.get("masterId")+""));
+				eorEmployeeDataDto.setUpdateCount(Integer.valueOf(mp.get("updateCount")+""));
+				}
 			}
 			
 			EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
