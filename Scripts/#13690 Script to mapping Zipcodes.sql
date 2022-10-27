@@ -26,8 +26,10 @@ VALUES
 ('PA', 'PITTSBURGH', NULL, '15122', '15122', '2020-03-15', 0, GETDATE(), 10347, 0, @sickruleid),
 ('PA', 'PITTSBURGH', NULL, '15201', '15229', '2020-03-15', 0, GETDATE(), 10347, 0, @sickruleid),
 ('PA', 'PITTSBURGH', NULL, '15232', '15239', '2020-03-15', 0, GETDATE(), 10347, 0, @sickruleid),
-('PA', 'PITTSBURGH', NULL, '15214', '15243', '2020-03-15', 0, GETDATE(), 10347, 0, @sickruleid),
-('PA', 'PITTSBURGH', NULL, '15260', '15272', '2020-03-15', 0, GETDATE(), 10347, 0, @sickruleid),
+('PA', 'PITTSBURGH', NULL, '15241', '15241', '2020-03-15', 0, GETDATE(), 10347, 0, @sickruleid),
+('PA', 'PITTSBURGH', NULL, '15243', '15243', '2020-03-15', 0, GETDATE(), 10347, 0, @sickruleid),
+('PA', 'PITTSBURGH', NULL, '15260', '15260', '2020-03-15', 0, GETDATE(), 10347, 0, @sickruleid),
+('PA', 'PITTSBURGH', NULL, '15272', '15272', '2020-03-15', 0, GETDATE(), 10347, 0, @sickruleid),
 ('PA', 'PITTSBURGH', NULL, '15275', '15276', '2020-03-15', 0, GETDATE(), 10347, 0, @sickruleid),
 ('PA', 'PITTSBURGH', NULL, '15290', '15290', '2020-03-15', 0, GETDATE(), 10347, 0, @sickruleid),
 ('PA', 'PITTSBURGH', NULL, '15295', '15295', '2020-03-15', 0, GETDATE(), 10347, 0, @sickruleid);
