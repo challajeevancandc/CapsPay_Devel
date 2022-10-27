@@ -99,6 +99,9 @@ public class TimecardHeaderDto implements Serializable {
 	private String createdId;
 	private String createdOn;
 	private Integer isPensionAdjustment;
+	private String agentName;
+	private String agentAddress;
+	
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -779,6 +782,22 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setIsPensionAdjustment(Integer isPensionAdjustment) {
 		this.isPensionAdjustment = isPensionAdjustment;
+	}
+
+	public String getAgentName() {
+		return agentName;
+	}
+
+	public void setAgentName(String agentName) {
+		this.agentName = agentName;
+	}
+
+	public String getAgentAddress() {
+		return agentAddress;
+	}
+
+	public void setAgentAddress(String agentAddress) {
+		this.agentAddress = agentAddress;
 	}
 
 }
