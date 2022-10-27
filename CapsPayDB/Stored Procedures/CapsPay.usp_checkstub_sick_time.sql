@@ -65,7 +65,10 @@ BEGIN
 		rule_id INT,
 		taken_hours1 DECIMAL(8, 2),
 		taken_hours2 DECIMAL(8, 2),
-		taken_hours3 DECIMAL(8, 2)
+		taken_hours3 DECIMAL(8, 2),
+		[Is_Display_YTD_Sick_Time_Used1] [bit] NULL,
+		[Is_Display_YTD_Sick_Time_Used2] [bit] NULL,
+		[Is_Display_YTD_Sick_Time_Used3] [bit] NULL
     );
 
     DROP TABLE IF EXISTS #taccrual;
@@ -85,7 +88,8 @@ BEGIN
             DEFAULT ((0)),
         pay_sheet_id INT,
         Verbiage VARCHAR(100) NULL,
-		rule_id INT
+		rule_id INT,
+		[Is_Display_YTD_Sick_Time_Used] [bit] NULL
     );
 
     DROP TABLE IF EXISTS #taccrual2;
@@ -104,7 +108,9 @@ BEGIN
         Is_Covid_Sick_Time BIT NOT NULL
             DEFAULT ((0)),
         pay_sheet_id INT,
-        Verbiage VARCHAR(100) NULL
+        Verbiage VARCHAR(100) NULL,
+		[Is_Display_YTD_Sick_Time_Used] [bit] NULL
+
     );
 
     INSERT INTO #tworking1
@@ -377,7 +383,8 @@ BEGIN
         total_accrued_hours,
         Is_Show_Last_Pay_Period_Balance,
         Is_Covid_Sick_Time,
-        pay_sheet_id
+        pay_sheet_id,
+		Is_Display_YTD_Sick_Time_Used
     )
     SELECT MAX(stapd.Processeed_History_Id) AS Employee_accrual_id,
            stapd.Work_State,
@@ -442,7 +449,16 @@ BEGIN
                       )
               ) AS Is_Show_Last_Pay_Period_Balance,
            0,
-           t1.Pay_Sheet_Id
+           t1.Pay_Sheet_Id,
+		   MAX(CONVERT(   TINYINT,
+             CASE
+                 WHEN csr.Client_Sick_Time_Accrual_Rule_Id IS NOT NULL THEN
+                     ISNULL(csr.Is_Display_YTD_Sick_Time_Used, 0)
+                 ELSE
+                     ISNULL(sick.Is_Display_YTD_Sick_Time_Used, 0)
+                         END
+                    )
+              ) AS Is_Display_YTD_Sick_Time_Used
     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd
         INNER JOIN
         (
@@ -555,7 +571,8 @@ BEGIN
         total_accrued_hours,
         Is_Show_Last_Pay_Period_Balance,
         Is_Covid_Sick_Time,
-        pay_sheet_id
+        pay_sheet_id,
+		Is_Display_YTD_Sick_Time_Used
     )
     SELECT MAX(stapd.Pool_Processeed_History_Id) AS Pool_Processeed_History_Id,
            stapd.Work_State,
@@ -620,7 +637,16 @@ BEGIN
                       )
               ) AS Is_Show_Last_Pay_Period_Balance,
            0,
-           t1.Pay_Sheet_Id
+           t1.Pay_Sheet_Id,
+		             MAX(CONVERT(   TINYINT,
+                          CASE
+                              WHEN poolclrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL THEN
+                                  ISNULL(poolclrule.Is_Display_YTD_Sick_Time_Used, 0)
+                              ELSE
+                                  ISNULL(sick.Is_Display_YTD_Sick_Time_Used, 0)
+                          END
+                      )
+              ) AS Is_Display_YTD_Sick_Time_Used
     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data stapd
         INNER JOIN
         (
@@ -738,7 +764,8 @@ BEGIN
         Is_Show_Last_Pay_Period_Balance,
         Is_Covid_Sick_Time,
         pay_sheet_id,
-        Verbiage
+        Verbiage,
+		Is_Display_YTD_Sick_Time_Used
     )
     SELECT MAX(stapd.Processeed_History_Id) AS Employee_accrual_id,
            stapd.Work_State,
@@ -751,7 +778,8 @@ BEGIN
            0 AS Is_Show_Last_Pay_Period_Balance,
            1,
            t1.Pay_Sheet_Id,
-           stapd.Verbiage
+           stapd.Verbiage,
+		   0 AS Is_Display_YTD_Sick_Time_Used
     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd
         INNER JOIN
         (
@@ -838,7 +866,8 @@ BEGIN
         Is_Covid_Sick_Time,
         pay_sheet_id,
         Verbiage,
-		rule_id
+		rule_id,
+		Is_Display_YTD_Sick_Time_Used
     )
     SELECT employee_accrual_id,
            work_state,
@@ -850,7 +879,8 @@ BEGIN
            Is_Covid_Sick_Time,
            pay_sheet_id,
            Verbiage,
-		   rule_id
+		   rule_id,
+		   Is_Display_YTD_Sick_Time_Used
     FROM #taccrual2
     ORDER BY work_state,
              IIF(Verbiage = 'CA COVID-19 Supp Sick - COVID-19',
@@ -920,7 +950,10 @@ BEGIN
 		taken_hours3,
         Is_Covid_Sick_Time,
         pay_sheet_id,
-		rule_id
+		rule_id,
+		Is_Display_YTD_Sick_Time_Used1,
+		Is_Display_YTD_Sick_Time_Used2,
+		Is_Display_YTD_Sick_Time_Used3
     )
     SELECT 1,
            a1.work_state,
@@ -943,7 +976,10 @@ BEGIN
 		   a3.taken_hours,
            a1.Is_Covid_Sick_Time,
            a1.pay_sheet_id,
-		   a1.rule_id
+		   a1.rule_id,
+		   a1.Is_Display_YTD_Sick_Time_Used,
+		   a2.Is_Display_YTD_Sick_Time_Used,
+		   a3.Is_Display_YTD_Sick_Time_Used
     FROM #taccrual a1
         LEFT OUTER JOIN #taccrual a2
             ON a1.table_id = a2.table_id - 1
@@ -985,7 +1021,10 @@ BEGIN
         Is_Covid_Sick_Time,
         Verbiage1,
         Verbiage2,
-		rule_id
+		rule_id,
+		Is_Display_YTD_Sick_Time_Used1,
+		Is_Display_YTD_Sick_Time_Used2,
+		Is_Display_YTD_Sick_Time_Used3
     )
     SELECT @V_Pay_Sheet_Id AS pay_sheet_id,
            NULL AS work_state,
@@ -1013,7 +1052,10 @@ BEGIN
            1 AS Is_Covid_Sick_Time,
            'CA COVID-19 Supp Sick - COVID-19' AS Verbiage1,
            'CA COVID-19 Supp Sick - Covered Reason' AS Verbiage2,
-		   0 AS rule_id
+		   0 AS rule_id,
+		   0 AS Is_Display_YTD_Sick_Time_Used1,
+		   0 AS Is_Display_YTD_Sick_Time_Used2,
+		   0 AS Is_Display_YTD_Sick_Time_Used3
     WHERE NOT EXISTS
     (
         SELECT 1 FROM #tworking1 WHERE Is_Covid_Sick_Time = 1
@@ -1104,10 +1146,10 @@ IF EXISTS (SELECT 1 FROM #tworking1 w1  JOIN CapsPay.Sick_Time_Accrual_Rule sr O
            w1.pay_sheet_id,
            w1.Verbiage1,
            w1.Verbiage2,
-		   w1.taken_hours1,
+		   IIF(W1.Is_Display_YTD_Sick_Time_Used1=1,w1.taken_hours1,NULL) AS taken_hours1 ,
 		   NULL AS taken_hours2,
 		   NULL AS taken_hours3
- FROM #tworking1 w1 LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
+		  FROM #tworking1 w1 LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
 	 AND sr.Is_Deleted=0 AND sr.Rule_Name='GENERAL SICK TIME'
 	  WHERE   is_accrual = 0 
 	  AND ISNULL(Is_Covid_Sick_Time, 0)=1 AND w1.rule_id=0
@@ -1150,10 +1192,10 @@ IF EXISTS (SELECT 1 FROM #tworking1 w1  JOIN CapsPay.Sick_Time_Accrual_Rule sr O
            w1.pay_sheet_id,
            w1.Verbiage1,
            w1.Verbiage2,
-		   w1.taken_hours1,
-		   w1.taken_hours2,
-		   w1.taken_hours3
-       FROM #tworking1 w1 LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
+		   IIF(ISNULL(w1.Is_Display_YTD_Sick_Time_Used1,0)=1,w1.taken_hours1,NULL) AS taken_hours1,
+		   IIF(ISNULL(w1.Is_Display_YTD_Sick_Time_Used2,0)=1,w1.taken_hours2,NULL) AS taken_hours2,
+		   IIF(ISNULL(w1.Is_Display_YTD_Sick_Time_Used3,0)=1,w1.taken_hours3,NULL) AS taken_hours3
+	       FROM #tworking1 w1 LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
 	 AND sr.Is_Deleted=0 AND sr.Rule_Name !='GENERAL SICK TIME'
 	  WHERE   is_accrual = 0 
 	  AND ISNULL(Is_Covid_Sick_Time, 0)=1 AND w1.rule_id=0
