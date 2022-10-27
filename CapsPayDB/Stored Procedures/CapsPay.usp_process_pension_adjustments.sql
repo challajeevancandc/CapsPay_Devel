@@ -1,6 +1,5 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
-
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_process_pension_adjustments] (@P_Invoice_Group_Id BIGINT,
@@ -21,7 +20,9 @@ AS
                      MAX(iif(tcha.is_negative_adjustment = 0, tcha.timecard_header_id, NULL)) AS positive_timecard_header_id,
                      MAX(iif(tcha.is_negative_adjustment = 1, tcha.timecard_header_id, NULL)) AS negative_timecard_header_id,
                      MAX(tch_Orig.timecard_header_id) AS orig_timecard_header_id,
-					 0 AS Is_Void_Check					 
+					 0 AS Is_Void_Check,
+					 proj_emp.Is_Pay_To_Agent,
+					 proj_emp.Agent_Id
           INTO       #tmp_keys
           FROM       Capspay.Pr_Invoice inv
           INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
@@ -35,15 +36,19 @@ AS
                                                  AND pb_orig.is_deleted = 0
           INNER JOIN Capspay.Pr_Invoice inv_orig ON inv_orig.invoice_id = pb_orig.invoice_id
                                                     AND inv_orig.is_deleted = 0
+          INNER JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Project_Employee_Id = tch.Project_Employee_Id
+													AND proj_emp.Is_Deleted=0
           WHERE      inv.invoice_group_id = @P_Invoice_Group_Id
                      AND inv.is_deleted = 0
           GROUP      BY
-            tch_Orig.pay_sheet_id
+            tch_Orig.pay_sheet_id,
+			proj_emp.Is_Pay_To_Agent,
+					 proj_emp.Agent_Id
 
 			UPDATE tk SET tk.Is_Void_Check=tcha.Is_Void_Check
 			FROM #tmp_keys tk
 			INNER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tk.negative_timecard_header_id=tcha.Timecard_Header_Id AND tcha.Is_Deleted=0
-
+			
           SELECT     DISTINCT
                      pb.batch_id AS pension_adj_batch_id,
                      pb_orig.batch_id AS orig_batch_id,
@@ -54,9 +59,7 @@ AS
                      inv.invoice_group_id AS reissue_invoice_group_id,
                      tch.timecard_header_id AS pension_adj_timecard_header_id,
                      tch_Orig.timecard_header_id AS orig_timecard_header_id,
-                     0 AS is_negative,
-					 projemp.Is_Pay_To_Agent,
-					 projemp.Agent_Id
+                     0 AS is_negative
           INTO       #tmp_all_keys
           FROM       Capspay.Pr_Invoice inv
           INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
@@ -64,15 +67,13 @@ AS
                                                        AND tch.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Header tch_Orig ON tch_orig.timecard_header_id = tch.timecard_header_adjusted_from_id
                                                             AND tch_orig.is_deleted = 0
-		  INNER JOIN CapsPay.Em_Project_Employee projemp ON projemp.Project_Employee_Id = tch.Project_Employee_Id
-														AND projemp.Is_Deleted=0
           INNER JOIN Capspay.Pa_Batch pb_orig ON pb_orig.batch_id = tch_Orig.batch_id
                                                  AND pb_orig.is_deleted = 0
           INNER JOIN Capspay.Pr_Invoice inv_orig ON inv_orig.invoice_id = pb_orig.invoice_id
                                                     AND inv_orig.is_deleted = 0
           WHERE      inv.invoice_group_id = @P_Invoice_Group_Id
                      AND inv.is_deleted = 0
-
+					
           INSERT INTO Capspay.Ps_Pay_Sheet
                       (invoice_group_id,
                        eor_employee_id,
@@ -139,7 +140,7 @@ AS
                                                            ELSE
                                                              2
                                                          END AS pay_period_sa,
-                     project_employee_id,
+                     ps.project_employee_id,
                      emp_m.ssn,
                      ps.eor_loan_out_corp_id,
 					 ISNULL(#tmp_keys.Is_Pay_To_Agent, emp.Is_Pay_To_Agent) AS is_pay_to_agent,
@@ -180,7 +181,7 @@ AS
                                                                      AND mail_address.addr_type = 'M'
                                                                      AND mail_address.is_mailing_active = 1
           LEFT JOIN  CapsPay.Eo_Eor_Loan_Out_Corp loc_corp ON loc_corp.eor_loan_out_corp_id = emp.eor_loan_out_corp_id
-                                                              AND loc_corp.is_deleted = 0
+                                                              AND loc_corp.is_deleted = 0	
           WHERE      ps.is_deleted = 0
 
           --Updating temp table with reissued pay_sheet_id
@@ -1349,3 +1350,4 @@ EXEC CapsPay.usp_update_invoice_net @P_Invoice_Group_Id;
           THROW;
       END CATCH
   END 
+GO
