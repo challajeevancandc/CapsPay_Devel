@@ -1268,4 +1268,10 @@
 			   WHERE empm.SSN=#{ssn} AND emp.Eor_Id=#{eorId} AND emp.Employee_Type_Id=#{employeeTypeId}
 			   AND emp.status in ('A','D','P')
     </select>	
+    <select id="getEmployeeMasterIdBySsn" parameterType="java.lang.String" resultType="java.util.Map" >
+   SELECT Eor_Employee_Master_Id as masterId,update_count as updateCount
+        FROM CapsPay.Eo_Eor_Employee_Master WITH (NOLOCK)
+        WHERE SSN=#{ssn} AND Is_Deleted=0
+        ORDER BY 1 DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+    </select>
 </mapper>
