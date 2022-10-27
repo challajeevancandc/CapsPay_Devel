@@ -270,7 +270,7 @@ $P{pUserId}]]>
 						<font fontName="Times New Roman" size="10" isBold="true"/>
 						<paragraph leftIndent="2"/>
 					</textElement>
-					<text><![CDATA[Invoice Number : ]]></text>
+					<text><![CDATA[Invoice Group Id : ]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
 					<reportElement uuid="f1fb8bd7-fe9f-4bf8-ad96-968abb23b010" x="434" y="0" width="100" height="14"/>
