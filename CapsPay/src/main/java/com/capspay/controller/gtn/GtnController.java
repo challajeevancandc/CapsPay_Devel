@@ -378,6 +378,9 @@ public class GtnController  extends ErrorHandlingController {
 		reportName = unescapeHtml(reportName);
 		if(reportName != null && !reportName.isEmpty()) {
 			reportName = sanitizePathTraversal(reportName);
+			if(".".equals(reportName)||".pdf".equals(reportName)||"..pdf".equals(reportName)) {
+			throw new Exception("Invalid Report Name");	
+			}
 		}
 		File report = null;
 		if(reportName != null && !reportName.isEmpty()) {
