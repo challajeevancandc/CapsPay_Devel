@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,7 +28,9 @@ import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ClientProdCoHierarchyDto;
 import com.capspay.dto.combo.ClientTKComboDto;
+import com.capspay.dto.security.UserDto;
 import com.capspay.service.client.ClientService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.ResponseList;
 
@@ -133,11 +137,20 @@ public class ClientController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/clientsController/getCurrentClientDetailByClientId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId,final Integer userId) throws Exception {
+	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId,final Integer userId,HttpServletRequest request) throws Exception {
 		logger.info("clientController -> getCurrentClientDetailByClientId");
-		if(userId == null) {
-			List<ClientHeaderComboDto> response = new ArrayList<ClientHeaderComboDto>();
-			return response;
+		List<ClientHeaderComboDto> response = new ArrayList<ClientHeaderComboDto>();
+		if(userId == null)
+			{
+			
+				return response;
+			}else {
+				UserDto userDto = (UserDto)request.getSession().getAttribute(ApplicationConstants.USER_INFO);
+				Integer loggedInUserId=userDto.getSecurityUserId();
+				if(!loggedInUserId.equals(userId))
+			 {
+				 return response;
+			 } 
 		}
 		return clientService.getCurrentClientDetailByClientId(clientId,userId);
 	}
