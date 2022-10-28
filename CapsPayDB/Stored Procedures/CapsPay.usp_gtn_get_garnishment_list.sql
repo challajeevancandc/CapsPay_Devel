@@ -1,6 +1,5 @@
-SET QUOTED_IDENTIFIER ON;
-SET ANSI_NULLS ON;
-
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_list]
@@ -348,11 +347,7 @@ DROP TABLE IF EXISTS #temp_garn
                    AND emp_type.is_deleted = 0
             INNER JOIN Capspay.Eo_Eor_Employee_Garnishment emp_garn
                 ON emp.eor_employee_id = emp_garn.eor_employee_id
-                   --AND COALESCE(
-                   --                IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                   --                IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                   --                emp.pay_frequency,''
-                   --            ) = ISNULL(emp_garn.pay_cycle,'')
+                   AND ( keys.payFrequency= ISNULL(emp_garn.pay_cycle,'') OR ISNULL(emp_garn.pay_cycle,'')='')
                    AND COALESCE(emp_garn.expiry_date, '2099-12-31') > @P_Pay_Date
             LEFT JOIN Capspay.Pr_Garnishment_Type garn_type
                 ON garn_type.garnishment_type_id = emp_garn.garnishment_type_id
@@ -581,11 +576,7 @@ DROP TABLE IF EXISTS #temp_garn
                    AND emp_type.is_deleted = 0
             INNER JOIN Capspay.Eo_Eor_Employee_Garnishment emp_garn
                 ON keys.eorEmployeeId = emp_garn.eor_employee_id
-                   --AND COALESCE(
-                   --                IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
-                   --                IIF(tch.timecard_type_id = 5, NULL, cp.pay_frequency),
-                   --                emp.pay_frequency
-                   --            ) = emp_garn.pay_cycle
+                   AND  (keys.payFrequency= emp_garn.pay_cycle OR ISNULL(emp_garn.Pay_Cycle,'')='')
                    AND COALESCE(emp_garn.expiry_date, '2099-12-31') > @P_Pay_Date
             LEFT JOIN Capspay.Pr_Garnishment_Type garn_type
                 ON garn_type.garnishment_type_id = emp_garn.garnishment_type_id
@@ -985,4 +976,3 @@ DROP TABLE IF EXISTS #temp_garn
 END;
 
 GO
-
