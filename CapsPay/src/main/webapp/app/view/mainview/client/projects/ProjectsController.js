@@ -244,10 +244,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 		formFieldValues = me.checkChangeProjectLocation(formFieldValues);
 		
-		if(formFieldValues.isWhiteListedInIPCP==undefined){
+		if(formFieldValues.isWhiteListedInIPCP==undefined || formFieldValues.ipcpAssessmentType==undefined){
 			projSelected=me.lookupReference('projectsGrid').getSelectionModel().getSelection();
 			if(projSelected.length > 0){
 				formFieldValues.isWhiteListedInIPCP=projSelected[0].data.isWhiteListedInIPCP;
+				formFieldValues.ipcpAssessmentType=projSelected[0].data.ipcpAssessmentType;
 			}
 		}
 		
@@ -1223,9 +1224,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}		
 	},
 	onboardToIPCPChange : function(checkbox, newValue, oldValue, eOpts){
+		var me = this;
 		var onBoardToIPCP = me.lookupReference('isOnboardedToIPCP').getValue()? 1 : 0;
 		var assessmentType = me.lookupReference('isAssessmentType');
-		if(onBoardToIPCP == 1){
+			if(onBoardToIPCP == 1){
 				assessmentType.enable();
 				if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
 					assessmentType.setReadOnly(true);
@@ -1235,6 +1237,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}else{
 				assessmentType.disable();
 			}
-			return;
+		return;
 	}
 });
