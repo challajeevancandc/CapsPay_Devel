@@ -130,7 +130,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				items : [{
 					xtype : 'displayfield',
 					fieldLabel : 'SSN',
-					width : 150,
+					width : 100,
 					name : 'ssn',
 					reference : 'ssnField'
 				}, {
@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Employee Type',
-					width : 150,
+					width : 100,
 					name : 'employeeType',
 					reference : 'employeeTypeField'
 				}, {
@@ -166,7 +166,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					reference : 'corporationNameField'
 				},{
 					xtype : 'displayfield',
-					width : 120,
+					width : 150,
 					fieldLabel : 'Agent Name',
 					margin : '0 0 0 5',
 					name : 'agentName',
@@ -176,7 +176,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				},{
 					xtype : 'displayfield',
 					fieldLabel : 'Agent Address',
-					width : 200,
+					width : 250,
 					name : 'agentAddress',
 					labelClsExtra : 'timecardCls',
 					// hidden : true,
