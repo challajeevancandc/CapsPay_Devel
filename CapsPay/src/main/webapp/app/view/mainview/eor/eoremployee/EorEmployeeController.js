@@ -105,6 +105,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var eorEmployeeDataList = me.lookupReference('eorEmployeeDataDetails').getValues();
 		eorEmployeeDataList.eorEmployeeMasterId = parseInt(eorEmployeeDataList.eorEmployeeMasterId);
 		eorEmployeeDataList.eorEmployeeId = parseInt(eorEmployeeDataList.eorEmployeeId);
+		eorEmployeeDataList.ssn = me.lookupReference('txtEmployeeDataSSN').getValue();
 		eorEmployeeDataList.lastName = me.lookupReference('txtLastName').getValue();
 		eorEmployeeDataList.firstName = me.lookupReference('txtFirstName').getValue();
 		eorEmployeeDataList.employeeStatus = me.lookupReference('cmbEmployeeStatus').getValue();
