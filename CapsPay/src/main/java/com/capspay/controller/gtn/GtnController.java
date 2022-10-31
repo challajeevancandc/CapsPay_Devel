@@ -373,10 +373,11 @@ public class GtnController  extends ErrorHandlingController {
 		} else {
 			 report = submitReportService.displayReport(null, userId, response);
 		}
-		if(report.getName().contains("InvalidFile")) {
-			throw new Exception("Invalid Report Name");
+		if(report.getPath().contains("InvalidFile")) {
+			throw new Exception(report.getPath());
 		}
-		return new FileSystemResource(report);
+		FileSystemResource fileSysResource=	 new FileSystemResource(report);
+		 return fileSysResource;
 	}
 
 	@RequestMapping(value = "/gtnController/printChecks", method = RequestMethod.POST, headers = "Accept=application/json")

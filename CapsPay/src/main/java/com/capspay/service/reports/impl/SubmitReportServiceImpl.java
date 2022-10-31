@@ -1563,6 +1563,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				} else {
 					// Jprint file not found
 					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+					resultFile=new File("InvalidFile/path");
 				}
 			} else {
 				String contentDisposition = "attachment";
@@ -1586,7 +1587,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					// File not found
 					response.setContentType("application/text");
 					response.setHeader("Content-Disposition", "inline; filename=\"error.pdf\"");
-					resultFile=new File("InvalidFile");
+					resultFile=new File("InvalidFile/path");
 					ReportEvent reportError = new ReportEvent("'" + inputFilename + "' Invalid FileName/Path", new DateTime(), new DateTime());
 					reportEvents.add(reportError);
 						}
@@ -1642,6 +1643,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				} else {
 					// Jprint file not found
 					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+					resultFile=new File("InvalidFile/path");
 				}
 			} else {
 				String contentDisposition = "attachment";
@@ -1667,7 +1669,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					// File not found
 					response.setContentType("application/text");
 					response.setHeader("Content-Disposition", "inline; filename=\"error.pdf\"");
-					resultFile=new File("InvalidFile");
+					resultFile=new File("InvalidFile/path");
 					ReportEvent reportError = new ReportEvent("'" + inputFilename + "' Invalid FileName/Path", new DateTime(), new DateTime());
 					reportEvents.add(reportError);
 					
