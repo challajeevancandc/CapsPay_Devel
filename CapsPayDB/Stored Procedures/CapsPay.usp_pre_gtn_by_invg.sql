@@ -1383,6 +1383,7 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
               tch.timecard_header_id
       */
           -- Check for bad IRS Levy
+		 
           INSERT INTO @tmp_invalid_timecards
                       (invoice_group_id,
                        batch_id,
@@ -1420,7 +1421,39 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
                                                     AND @V_Ig_Eor = emp.eor_id
                                                     AND emp.is_deleted = 0
           INNER JOIN Capspay.Eo_Eor_Employee_Garnishment gar ON emp.eor_employee_id = gar.eor_employee_id
-                                                                AND COALESCE(gar.amt_due, 0) = 0
+                                                                AND COALESCE((CASE
+                   WHEN COALESCE(
+                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
+                                   IIF(tch.timecard_type_id = 5, NULL, proj.pay_frequency),
+                                   emp.pay_frequency,''
+                               ) = 'W' THEN
+                       COALESCE(gar.Pay_Period_Weekly_Exempt_Amount, 0)
+                   WHEN COALESCE(
+                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
+                                   IIF(tch.timecard_type_id = 5, NULL, proj.pay_frequency),
+                                   emp.pay_frequency,''
+                               ) = 'BW' THEN
+                       COALESCE(gar.Pay_Period_Bi_Weekly_Exempt_Amount, 0)
+                   WHEN COALESCE(
+                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
+                                   IIF(tch.timecard_type_id = 5, NULL, proj.pay_frequency),
+                                   emp.pay_frequency,''
+                               ) = 'SM' THEN
+                       COALESCE(gar.Pay_Period_Semi_Monthly_Exempt_Amount, 0)
+                   WHEN COALESCE(
+                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
+                                   IIF(tch.timecard_type_id = 5, NULL, proj.pay_frequency),
+                                   emp.pay_frequency,''
+                               ) = 'M' THEN
+                       COALESCE(gar.Pay_Period_Monthly_Exempt_Amount, 0)
+                   WHEN COALESCE(
+                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
+                                   IIF(tch.timecard_type_id = 5, NULL, proj.pay_frequency),
+                                   emp.pay_frequency,''
+                               ) = 'A' THEN
+                       COALESCE(gar.Pay_Period_Annual_Exempt_Amount, 0)
+                   ELSE
+                       COALESCE(gar.Pay_Period_Exempt_Amt, 0) END),0) = 0
                                                                 AND COALESCE(gar.effective_date, '2000-01-01') <= @V_Pay_Date
                                                                 AND COALESCE(gar.expiry_date, '2099-01-01') >= @V_Pay_Date
                                                                 AND gar.is_active = 1
@@ -1433,7 +1466,7 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
           GROUP      BY
             emp.eor_employee_id,
             ig.invoice_group_id,
-            tch.timecard_header_id
+            tch.timecard_header_id;
 
           -- Check for no assigned Fringe
           INSERT INTO @tmp_invalid_timecards
@@ -1850,6 +1883,7 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
                                     AND st.state_code IS NULL))
 
           -- Check Cost Code values 
+		  DROP TABLE IF EXISTS #tbl_cc
           CREATE TABLE #tbl_cc
             (
                id            INT IDENTITY PRIMARY KEY,
