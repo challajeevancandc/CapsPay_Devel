@@ -608,8 +608,12 @@ public class FmsController extends ErrorHandlingController {
 				
 				}
 			}
-				}else {
-				throw new Exception(ApplicationConstants.EOR_EMPLOYEE_NOTFOUND);	
+				else {
+					if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
+					eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getDeleted()));
+					eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive() == null ? 1 : eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive());	
+					}
+					}
 				}
 			
 			}
