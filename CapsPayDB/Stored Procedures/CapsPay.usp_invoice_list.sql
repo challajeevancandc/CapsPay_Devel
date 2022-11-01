@@ -381,7 +381,8 @@ AS
                     INNER JOIN Capspay.Pa_batch pb ON Pb.Invoice_id = Inv.Invoice_id
                                                       AND Pb.Is_deleted = 0
             GROUP BY Tig.Invoice_group_id;
-			DROP TABLE IF EXISTS #tmp_CheckDate
+
+			      DROP TABLE IF EXISTS #tmp_CheckDate
             SELECT   ig.Invoice_group_id ,
                     MAX(ps.Pay_Date) AS checkDate
             INTO     #tmp_CheckDate
@@ -401,7 +402,8 @@ AS
 				                                AND co.Is_Deleted = 0 and co.coordinator_type = 'M'
 		  INNER JOIN CapsPay.Sys_Security_User sysuser ON sysuser.Security_User_Id = co.Coordinator_User_Id
 		  AND sysuser.office_id = ig.office_id
-			                                AND sysuser.Is_Deleted = 0;
+			AND sysuser.Is_Deleted = 0
+      GROUP BY keys.Invoice_Group_Id;
 
 		
           --Result
