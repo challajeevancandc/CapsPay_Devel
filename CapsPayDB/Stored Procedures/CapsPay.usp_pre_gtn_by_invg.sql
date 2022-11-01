@@ -2520,7 +2520,7 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
             emp.eor_employee_id,
             ig.invoice_group_id,
             tch.timecard_header_id
-
+/*
           -- Check for missing Garnishment for employee's Pay Frequency
           INSERT INTO @tmp_invalid_timecards
                       (invoice_group_id,
@@ -2589,7 +2589,7 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
             ig.invoice_group_id,
             tch.timecard_header_id,
             emp.eor_employee_id
-
+*/
           -- Check for Employee being paid as more than 1 Employee Type within a Project when Client Flag set (Just Smuggler initially) 
           IF OBJECT_ID('tempdb..#zz_employee_types') IS NOT NULL
             DROP TABLE #zz_employee_types
