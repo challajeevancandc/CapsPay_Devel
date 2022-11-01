@@ -1,6 +1,6 @@
 	CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 	(
-		@P_Payroll_Input_Id BIGINT,
+	@P_Payroll_Input_Id BIGINT,
 		@P_Batch_Id BIGINT,
 		@P_User_Id INT
 	)
@@ -842,11 +842,11 @@
                        ((
                            tc.taxId IS NOT NULL
                            AND ISNULL(tc.taxId, '') != 'N/A'
-                           AND clemp.Is_Corp_Ind = 1
-                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+                           AND cl_emp.Is_Corp_Ind = 1
+                       ) OR (cl_emp.Eor_Employee_Id IS NOT NULL
 							 AND EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
 							 WHERE emp.Employee_Type_Id=2
-							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
+							 AND cl_emp.Eor_Employee_Id=emp.Eor_Employee_Id
 							 AND tc.eorId=emp.Eor_Id)
 					   ))
                        OR
@@ -854,15 +854,15 @@
 					   (
                            tc.taxId IS NULL
                            OR ISNULL(tc.taxId, '') = 'N/A'
-						   AND clemp.Is_Corp_Ind = 0
-                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+						   AND cl_emp.Is_Corp_Ind = 0
+                       ) OR (cl_emp.Eor_Employee_Id IS NOT NULL
 							 AND NOT EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
 							 WHERE emp.Employee_Type_Id=2
-							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
+							 AND cl_emp.Eor_Employee_Id=emp.Eor_Employee_Id
 							 AND tc.eorId=emp.Eor_Id)
 					   )
                    ))
-                   AND clemp.Is_Deleted = 0
+                   AND cl_emp.Is_Deleted = 0
 			AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name,cl_emp.First_Name),',',''),' ',''),'''','')
 			
 			UPDATE tc 
@@ -878,11 +878,11 @@
                        ((
                            tc.taxId IS NOT NULL
                            AND ISNULL(tc.taxId, '') != 'N/A'
-                           AND clemp.Is_Corp_Ind = 1
-                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+                           AND cl_emp.Is_Corp_Ind = 1
+                       ) OR (cl_emp.Eor_Employee_Id IS NOT NULL
 							 AND EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
 							 WHERE emp.Employee_Type_Id=2
-							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
+							 AND cl_emp.Eor_Employee_Id=emp.Eor_Employee_Id
 							 AND tc.eorId=emp.Eor_Id)
 					   ))
                        OR
@@ -890,15 +890,15 @@
 					   (
                            tc.taxId IS NULL
                            OR ISNULL(tc.taxId, '') = 'N/A'
-						   AND clemp.Is_Corp_Ind = 0
-                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+						   AND cl_emp.Is_Corp_Ind = 0
+                       ) OR (cl_emp.Eor_Employee_Id IS NOT NULL
 							 AND NOT EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
 							 WHERE emp.Employee_Type_Id=2
-							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
+							 AND cl_emp.Eor_Employee_Id=emp.Eor_Employee_Id
 							 AND tc.eorId=emp.Eor_Id)
 					   )
                    ))
-                   AND clemp.Is_Deleted = 0
+                   AND cl_emp.Is_Deleted = 0
 			AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name,cl_emp.Last_Name),',',''),' ',''),'''','')
 			
 			UPDATE tc 
