@@ -821,6 +821,13 @@
 				)
 			ORDER BY startOfWeek;
 
+			/*****eor id mapping******************************************************/
+			UPDATE tc
+			SET tc.eorId = cl.Eor_Id
+			FROM #timecard_details tc
+				JOIN CapsPay.Cl_Client cl
+					ON tc.clientId = cl.Client_Id
+					   AND cl.Is_Deleted = 0;
 
 			UPDATE tc 
 			SET tc.ssn=cl_emp.Ssn,
@@ -829,7 +836,33 @@
 			FROM #timecard_details tc
 			JOIN CapsPay.Em_Employee cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)
 			AND cl_emp.Client_Id=tc.clientId
-			WHERE tc.isMaskSSN=1 AND cl_emp.Is_Deleted=0
+			WHERE tc.isMaskSSN=1 
+			                   AND
+                   (
+                       ((
+                           tc.taxId IS NOT NULL
+                           AND ISNULL(tc.taxId, '') != 'N/A'
+                           AND clemp.Is_Corp_Ind = 1
+                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+							 AND EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
+							 WHERE emp.Employee_Type_Id=2
+							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
+							 AND tc.eorId=emp.Eor_Id)
+					   ))
+                       OR
+                       (
+					   (
+                           tc.taxId IS NULL
+                           OR ISNULL(tc.taxId, '') = 'N/A'
+						   AND clemp.Is_Corp_Ind = 0
+                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+							 AND NOT EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
+							 WHERE emp.Employee_Type_Id=2
+							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
+							 AND tc.eorId=emp.Eor_Id)
+					   )
+                   ))
+                   AND clemp.Is_Deleted = 0
 			AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name,cl_emp.First_Name),',',''),' ',''),'''','')
 			
 			UPDATE tc 
@@ -839,7 +872,33 @@
 			FROM #timecard_details tc
 			JOIN CapsPay.Em_Employee cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)
 			AND cl_emp.Client_Id=tc.clientId
-			WHERE tc.isMaskSSN=1 AND cl_emp.Is_Deleted=0
+			WHERE tc.isMaskSSN=1 
+			                   AND
+                   (
+                       ((
+                           tc.taxId IS NOT NULL
+                           AND ISNULL(tc.taxId, '') != 'N/A'
+                           AND clemp.Is_Corp_Ind = 1
+                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+							 AND EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
+							 WHERE emp.Employee_Type_Id=2
+							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
+							 AND tc.eorId=emp.Eor_Id)
+					   ))
+                       OR
+                       (
+					   (
+                           tc.taxId IS NULL
+                           OR ISNULL(tc.taxId, '') = 'N/A'
+						   AND clemp.Is_Corp_Ind = 0
+                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+							 AND NOT EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
+							 WHERE emp.Employee_Type_Id=2
+							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
+							 AND tc.eorId=emp.Eor_Id)
+					   )
+                   ))
+                   AND clemp.Is_Deleted = 0
 			AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name,cl_emp.Last_Name),',',''),' ',''),'''','')
 			
 			UPDATE tc 
@@ -1064,13 +1123,6 @@
 
 
 
-			/*****eor id mapping******************************************************/
-			UPDATE tc
-			SET tc.eorId = cl.Eor_Id
-			FROM #timecard_details tc
-				JOIN CapsPay.Cl_Client cl
-					ON tc.clientId = cl.Client_Id
-					   AND cl.Is_Deleted = 0;
 
 			UPDATE tc
 			SET tc.contractType = conttype.Contract_Type
@@ -1226,33 +1278,6 @@
 					   AND def.timecardTrackingId = tc.timecardTrackingId
 			WHERE tc.unionId IS NOT NULL;
 
-
-			UPDATE tc
-			SET tc.employeeId = clemp.Employee_Id,
-				tc.firstName = clemp.First_Name,
-				tc.lastName = clemp.Last_Name,
-				tc.projectEmployeeId = projemp.Project_Employee_Id,
-				tc.eorEmployeeId = clemp.Eor_Employee_Id
-			FROM #timecard_details tc
-				JOIN CapsPay.Em_Employee clemp
-					ON tc.clientId = clemp.Client_Id
-					AND clemp.Is_Deleted=0
-					   AND tc.ssn = clemp.Ssn
-					   AND
-					   (
-						   (
-							   tc.taxId IS NOT NULL
-							   AND clemp.Is_Corp_Ind = 1
-						   )
-						   OR ( tc.taxId IS NULL
-						   AND clemp.Is_Corp_Ind = 0)
-					   )
-					   AND clemp.Is_Deleted = 0
-				JOIN CapsPay.Em_Project_Employee projemp
-					ON clemp.Employee_Id = projemp.Employee_Id
-					   AND projemp.Project_Id = tc.projectId
-					   AND projemp.Is_Deleted = 0;
-
 			UPDATE tc
 			SET tc.firstName = clemp.First_Name,
 				tc.lastName = clemp.Last_Name,
@@ -1260,9 +1285,51 @@
 			FROM #timecard_details tc
 				JOIN CapsPay.Em_Employee clemp
 					ON tc.ssn = clemp.Ssn
-					   AND clemp.Is_Deleted = 0
+                   AND
+                   (
+                       ((
+                           tc.taxId IS NOT NULL
+                           AND ISNULL(tc.taxId, '') != 'N/A'
+                           AND clemp.Is_Corp_Ind = 1
+                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+							 AND EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
+							 WHERE emp.Employee_Type_Id=2
+							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
+							 AND tc.eorId=emp.Eor_Id)
+					   ))
+                       OR
+                       (
+					   (
+                           tc.taxId IS NULL
+                           OR ISNULL(tc.taxId, '') = 'N/A'
+						   AND clemp.Is_Corp_Ind = 0
+                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+							 AND NOT EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
+							 WHERE emp.Employee_Type_Id=2
+							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
+							 AND tc.eorId=emp.Eor_Id)
+					   )
+                   ))
+                   AND clemp.Is_Deleted = 0
 			WHERE tc.clientId = clemp.Client_Id
 				  AND tc.employeeId IS NULL;
+
+			UPDATE tc
+			SET tc.projectEmployeeId = projemp.Project_Employee_Id,
+				tc.eorEmployeeId = clemp.Eor_Employee_Id
+			FROM #timecard_details tc
+				JOIN CapsPay.Em_Employee clemp
+					ON tc.clientId = clemp.Client_Id
+					AND clemp.Is_Deleted=0
+					   AND tc.ssn = clemp.Ssn
+					   AND tc.employeeId=clemp.Employee_Id
+					  
+					   AND clemp.Is_Deleted = 0
+				JOIN CapsPay.Em_Project_Employee projemp
+					ON clemp.Employee_Id = projemp.Employee_Id
+					   AND projemp.Project_Id = tc.projectId
+					   AND projemp.Is_Deleted = 0;
+
 
 			UPDATE tc
 			SET tc.firstName = empm.First_Name,
@@ -1280,7 +1347,7 @@
 				tc.lastName = clemp.Last_Name,
 				tc.projectEmployeeId = projemp.Project_Employee_Id,
 				tc.ssn = clemp.Ssn
-			FROM #timecard_details tc
+			FROM #timecard_details tc			
             JOIN CapsPay.Em_Employee clemp
                 ON tc.clientId = clemp.Client_Id
 				AND clemp.Is_Deleted=0
@@ -1317,18 +1384,29 @@
                    )
                    AND
                    (
-                       (
+                       ((
                            tc.taxId IS NOT NULL
                            AND ISNULL(tc.taxId, '') != 'N/A'
                            AND clemp.Is_Corp_Ind = 1
-                       )
+                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+							 AND EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
+							 WHERE emp.Employee_Type_Id=2
+							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
+							 AND tc.eorId=emp.Eor_Id)
+					   ))
                        OR
                        (
+					   (
                            tc.taxId IS NULL
                            OR ISNULL(tc.taxId, '') = 'N/A'
 						   AND clemp.Is_Corp_Ind = 0
-                       )
-                   )
+                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+							 AND NOT EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
+							 WHERE emp.Employee_Type_Id=2
+							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
+							 AND tc.eorId=emp.Eor_Id)
+					   )
+                   ))
                    AND clemp.Is_Deleted = 0
             JOIN CapsPay.Em_Project_Employee projemp
                 ON clemp.Employee_Id = projemp.Employee_Id
@@ -1384,18 +1462,29 @@
                    )
                    AND
                    (
-                       (
+                       ((
                            tc.taxId IS NOT NULL
                            AND ISNULL(tc.taxId, '') != 'N/A'
                            AND clemp.Is_Corp_Ind = 1
-                       )
+                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+							 AND EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
+							 WHERE emp.Employee_Type_Id=2
+							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
+							 AND tc.eorId=emp.Eor_Id)
+					   ))
                        OR
                        (
+					   (
                            tc.taxId IS NULL
                            OR ISNULL(tc.taxId, '') = 'N/A'
 						   AND clemp.Is_Corp_Ind = 0
-                       )
-                   )
+                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+							 AND NOT EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
+							 WHERE emp.Employee_Type_Id=2
+							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
+							 AND tc.eorId=emp.Eor_Id)
+					   )
+                   ))
                    AND clemp.Is_Deleted = 0
               WHERE 
                  
