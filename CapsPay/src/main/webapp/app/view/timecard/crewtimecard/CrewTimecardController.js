@@ -2782,11 +2782,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
 			var lastNameTextField = me.lookupReference('lastNameTextField');
 			var firstNameTextField = me.lookupReference('firstNameTextField');
+			if(Helper.isClientUser()){				
+				me.lookupReference('agentNameField').hide();
+				me.lookupReference('agentAddressField').hide();
+			}
 			if (me.isExternalUser == 1) {
 				ssnField.setValue(externalSsn);
 				lastNameTextField.focus();
-				me.lookupReference('agentNameField').hide();
-				me.lookupReference('agentAddressField').hide();
 			} else if(timecardHeaderRecord.data.isCEDraft ==1 || timecardHeaderRecord.data.isPEDraft ==1){
 				me.lookupReference('lastNameField').hide();
 				lastNameTextField.show();
