@@ -47,7 +47,7 @@ VALUES (@Report_Code,    -- Report_Code - varchar(50)
 	    0, -- Output_File_Name_Style - smallint
 	    0, -- Is_Database_Connection - bit
 	    'PDF,CSV',    -- Report_Formats - varchar(45)
-	     'CapsPay.rp_Sick_Time_Accural_Group') -- Sproc - varchar(45)
+	     'rp_Sick_Time_Accural_Group') -- Sproc - varchar(45)
 
 	INSERT INTO CapsPay.Rp_Param
 (
