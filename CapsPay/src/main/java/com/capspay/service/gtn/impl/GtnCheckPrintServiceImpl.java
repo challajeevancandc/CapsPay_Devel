@@ -767,6 +767,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		BankCheckNumberDto checkNumberDto = checkPrintDao.getNextBankCheckNumber(bankCheckNumberDto);
 		if (checkNumberDto == null) {
 			bankCheckNumberDto.setErrorMessage("Cannot read the next check number for the bank");
+			return bankCheckNumberDto;
 		}
 		bankCheckNumberDto.setNextCheckNumber(checkNumberDto.getNextCheckNumber());
 		bankCheckNumberDto.setLockNumber(checkNumberDto.getLockNumber());
