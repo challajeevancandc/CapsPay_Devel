@@ -244,10 +244,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 		formFieldValues = me.checkChangeProjectLocation(formFieldValues);
 		
-		if(formFieldValues.isWhiteListedInIPCP==undefined || formFieldValues.ipcpAssessmentType==undefined){
+		if(formFieldValues.isWhiteListedInIPCP==undefined ){
 			projSelected=me.lookupReference('projectsGrid').getSelectionModel().getSelection();
 			if(projSelected.length > 0){
 				formFieldValues.isWhiteListedInIPCP=projSelected[0].data.isWhiteListedInIPCP;
+			}
+		}
+		if(formFieldValues.ipcpAssessmentType==undefined){
+			projSelected=me.lookupReference('projectsGrid').getSelectionModel().getSelection();
+			if(projSelected.length > 0){
 				formFieldValues.ipcpAssessmentType=projSelected[0].data.ipcpAssessmentType;
 			}
 		}
