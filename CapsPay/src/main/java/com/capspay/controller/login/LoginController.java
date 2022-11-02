@@ -53,6 +53,7 @@ import com.capspay.utils.AES;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.Base64Util;
 import com.capspay.utils.CommonUtil;
+import com.capspay.utils.ExcludePwd;
 
 @RestController
 public class LoginController extends ErrorHandlingController implements Serializable {
@@ -169,8 +170,15 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public UserDto changePassword(@RequestBody ResetPasswordStrDto strPasswordDetails) throws Exception {
 		logger.info("LoginController -> resetPassword");
 		UserDto userDto1 = new UserDto();
-		String isPwnedPassword= getPwnedPassword(CommonUtil.Decrypt(strPasswordDetails.getNewPwrd()));
-		
+		ExcludePwd[] excludePwd = ExcludePwd.values();
+		for (ExcludePwd exlPwd : excludePwd) {
+			if (CommonUtil.Decrypt(strPasswordDetails.getNewPwrd()).toUpperCase().contains(exlPwd.getExcludePwd())) {
+				userDto1.setErrorMessage(ApplicationConstants.ExcludePwd);
+				userDto1.setLoginSuccess(false);
+				return userDto1;
+			}
+		}
+		String isPwnedPassword = getPwnedPassword(CommonUtil.Decrypt(strPasswordDetails.getNewPwrd()));
 		if(ApplicationConstants.HVIBEENPWNED_WEAK.equals(isPwnedPassword)) 
 		{
 			userDto1.setErrorMessage(ApplicationConstants.IHVBEENPWNED);
