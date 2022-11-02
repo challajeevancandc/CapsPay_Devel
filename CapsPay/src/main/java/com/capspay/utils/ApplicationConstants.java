@@ -163,7 +163,7 @@ public class ApplicationConstants {
 	public static final String Empty_EmployeeTypeID="EmployeeTypeId can not be empty or null";
 	public static final String EOR_MASTERID_NOTMATCHING="MasterId is not matching with the combination ssn,eorId and employeeTypeId";
 	public static final String EOR_EMPLOYEEID_NOTMATCHING="EmployeeId is not matching with the combination ssn,eorId and employeeTypeId";
-	
+	public static final String ExcludePwd = "Password should not contain Organisation name";
 	
 	
 	
