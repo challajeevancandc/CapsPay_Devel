@@ -4,7 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_mpiphp] @P_Office            VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_mpiphp]
+(
+									  @P_Office            VARCHAR(50),
                                       @P_Client_Id         VARCHAR(Max),
                                       @P_Union_From        VARCHAR(50),
                                       @P_Contract_From     VARCHAR(50),
@@ -22,8 +24,9 @@ CREATE PROCEDURE [CapsPay].[rp_mpiphp] @P_Office            VARCHAR(50),
                                       @P_Rpt_Fmt           VARCHAR(50),
                                       @P_User_Id           INT,
                                       @P_Eor               TINYINT
+)
 AS
-  BEGIN
+	  BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
@@ -156,6 +159,12 @@ AS
       IF OBJECT_ID('tempdb..#tmp_fringe_effective_scale_rate') IS NOT NULL
         DROP TABLE #tmp_fringe_effective_scale_rate
 
+      IF OBJECT_ID('tempdb..#temp') IS NOT NULL
+        DROP TABLE #temp;
+
+      IF OBJECT_ID('tempdb..#Fr_Fringe_Type') IS NOT NULL
+        DROP TABLE #Fr_Fringe_Type;
+
       ----------------------------------------------------------------------------------------------------
       CREATE TABLE #tmp_client_id
         (
@@ -203,7 +212,7 @@ AS
 
       CREATE TABLE #tmp_job_id
         (
-           job_id INT
+           job_id VARCHAR(20)
         );
 
       SET @Sql = 'INSERT INTO #tmp_job_id Select '
@@ -415,6 +424,7 @@ AS
       SELECT '2015-11-22',
              '2016-12-31 23:59:59.000';
 
+
       SELECT     isnull(#qual_Period.table_id, 0) AS Qual_period,
                  MAX(inv.invoice_num) AS Invoice_num,
                  tcHeader.pay_sheet_id,
@@ -426,13 +436,13 @@ AS
                  MAX(cont.contract_id) AS Contract_id,
                  COALESCE(MAX(billing.schedule_occupation_id), MAX(tcDay.schedule_occupation_id)) AS Schedule_occupation_id,
                  --COALESCE(Uncontbenefit.union_code, MAX(Unlocal.union_local_id)) AS Union_code,
-                 NULL AS Union_code,
+				 CONVERT(VARCHAR(20), '') AS Union_code,
                  MAX(ct.contract_type) AS Contract_type,
                  MAX(cont.contract_name) AS Contract_name,
                  --Uncontbenefit.rate_group AS Rate_group,
-                 NULL AS Rate_group,
+				 CONVERT(VARCHAR(20), '') AS  Rate_group,
                  --Uncontbenefit.production_code,
-                 NULL production_code,
+				 CONVERT(VARCHAR(20), '') AS production_code,
                  --    '' AS occ_code,
                  isnull(CONVERT(VARCHAR, hgScheduleOcc.occ_code), '') AS Occ_code,
                  billing.fringe_rate,
@@ -559,7 +569,6 @@ AS
              AND frLine.is_incl_holiday = 0
              AND frLine.is_incl_gross = 0), 1, 0);
 
-
 	CREATE INDEX Ix_#fringe_data_timecard_header_id
         ON #fringe_data(timecard_header_id);
 	  
@@ -567,19 +576,17 @@ AS
         ON #fringe_data(pay_sheet_id, proj_name, qual_period, rate_group, union_code, occ_code, fringe_rate_group, effective_scale_rate, schedule_occupation_id, is_negative_adjustment, timecard_day_id
       )
         Include(Invoice_num, Contract_type, Contract_name, Production_code, Fringe_rate, Pay_card_id, Union_id, Is_dga_vacation, Group_effective_date, Occ_description, Fringe_description);
-
-
-      --UPDATE #fringe_data
-      --SET    union_code = Uncontbenefit.union_code,
-      --       rate_group = Uncontbenefit.rate_group,
-      --       production_code = Uncontbenefit.production_code
-      --FROM   #fringe_data f
-      --       JOIN Capspay.Hg_Union_Contract uncont ON uncont.contract_id = f.contract_id
-      --                                                AND uncont.union_local_id = f.union_local_id
-      --                                                AND uncont.is_deleted = 0
-      --       JOIN Capspay.Hg_Union_Contract_Benefit_Group Uncontbenefit ON Uncontbenefit.union_contract_id = uncont.union_contract_id
-      --                                                                     AND Uncontbenefit.effective_date = f.bg_effective_date;
-
+      UPDATE #fringe_data
+      SET    union_code = Uncontbenefit.union_code,
+             rate_group = Uncontbenefit.rate_group,
+             production_code = Uncontbenefit.production_code
+      FROM   #fringe_data f
+             JOIN Capspay.Hg_Union_Contract uncont ON uncont.contract_id = f.contract_id
+                                                      AND uncont.union_local_id = f.union_local_id
+                                                      AND uncont.is_deleted = 0
+             JOIN Capspay.Hg_Union_Contract_Benefit_Group Uncontbenefit ON Uncontbenefit.union_contract_id = uncont.union_contract_id
+                                                                           AND Uncontbenefit.effective_date = f.bg_effective_date;
+	  
       ;WITH cte AS (SELECT   f.union_code, Uncontbenefit.union_code AS new_union_code,
              f.rate_group , Uncontbenefit.rate_group AS new_rate_group,
              f.production_code,  Uncontbenefit.production_code AS new_production_code
@@ -593,8 +600,7 @@ AS
 	UPDATE cte SET union_code = new_union_code,
              rate_group = new_rate_group,
              production_code = new_production_code
-
-
+ 
       SELECT     frd.schedule_occupation_id,
                  MAX(scale_rate.effective_date) AS V_start_date
       INTO       #scale_v_start
@@ -622,7 +628,6 @@ AS
                  AND scale_rate.effective_date > tcg.work_start_date
       GROUP      BY
         frd.schedule_occupation_id;
-
       SELECT     frd.schedule_occupation_id,
                  MAX((CASE
                         WHEN scale_rate.benefit_hourly_scale_rate IS NULL
@@ -647,7 +652,6 @@ AS
                            AND Scale_v_end.v_end_date IS NOT NULL))
       GROUP      BY
         frd.schedule_occupation_id;
-
       --CREATE INDEX Ix_#fringe_data_timecard_header_id
       --  ON #fringe_data(timecard_header_id);
 
@@ -686,10 +690,8 @@ AS
       INNER JOIN [CapsPay].Hg_Union_Contract_Benefit_Group unContBenefit ON #bgf.union_contract_id = unContBenefit.union_contract_id
                                                                             AND unContBenefit.is_deleted = 0
                                                                             AND unContBenefit.effective_date = #bgf.bg_effective_date;
-
       CREATE INDEX Ix_#tcf_bg
         ON #tcf_bg(tc_fringe_id, union_contract_benefit_group_id);
-
       SELECT     DISTINCT
                  Inv.invoice_num,
                  Tcheader.pay_sheet_id,
@@ -780,14 +782,12 @@ AS
                                                FROM   #tmp_job_id)))
                  AND Benefitgroup.benefit_group = 'MPIPHP';
 
-
    ;WITH cte AS (SELECT #mpip_keys.ssn AS k_ssn,
 						   ps.ssn AS ps_ssn FROM #mpip_keys
              JOIN [CapsPay].Ps_Pay_Sheet ps ON ps.pay_sheet_id = #mpip_Keys.pay_sheet_id
                                                AND ps.is_deleted = 0)
 	 UPDATE cte  SET    k_ssn = ps_ssn
 
- 
       ;WITH cte AS (SELECT #fringe_data.group_effective_date AS ged,
 					Tc_Timecard_Day.g_date AS g_date	    
 	  FROM   #fringe_data
@@ -795,11 +795,9 @@ AS
                                                AND Tc_Timecard_Day.is_deleted = 0)
 	  UPDATE cte  SET ged = g_date
 
-    
 	   ;WITH cte AS (SELECT group_effective_date , Capspay.fn_get_fringe_effective_date(fr_fringe_line_id, group_effective_date) AS ed
 	 FROM #fringe_data)
 	 UPDATE cte SET group_effective_date= ed
-     
 	  SELECT     fd.timecard_header_id,
                  fd.timecard_day_id,
                  fd.schedule_occupation_id,
@@ -834,18 +832,14 @@ AS
         fd.timecard_day_id,
         fd.schedule_occupation_id;
 
-
 ;WITH cte AS (select  fd.effective_scale_rate , pcGross.effective_scale_rate AS new_effective_scale_rate
       FROM   #fringe_data fd
              JOIN #tmp_fringe_effective_scale_rate pcGross ON fd.timecard_header_id = pcGross.timecard_header_id
                                                               AND fd.timecard_day_id = pcGross.timecard_day_id
                                                            AND pcGross.schedule_occupation_id = fd.schedule_occupation_id)
 UPDATE cte SET effective_scale_rate= new_effective_scale_rate
-
 UPDATE #mpip_keys
 SET    #mpip_keys.group_effective_date = g_date;
-
-
 
 	 ;WITH cte AS (SELECT group_effective_date , Capspay.fn_get_fringe_effective_date(fr_fringe_line_id, group_effective_date) AS ed
 	 FROM #fringe_data)
@@ -866,7 +860,6 @@ SET    #mpip_keys.group_effective_date = g_date;
                            ELSE
                              ROUND(cte.g_pension_hours, 1)
                          END
-
 ;WITH cte AS(SELECT keys.effective_scale_rate, pcGross.effective_scale_rate AS new_effective_scale_rate
       FROM   #mpip_keys keys
              JOIN #tmp_fringe_effective_scale_rate pcGross ON keys.timecard_header_id = pcGross.timecard_header_id
@@ -908,7 +901,6 @@ SET    #mpip_keys.group_effective_date = g_date;
 	UPDATE cte SET cte.Iap_hours=cte.new_iap_hours
 
 
- 
 	  ;WITH cte AS (SELECT pay_sheet_id,
                      qual_period,
                      SUM(isnull(units, 0)) Units,
@@ -961,7 +953,6 @@ SET    #mpip_keys.group_effective_date = g_date;
         ps.last_name,
         ps.first_name,
         ps.payee;
-
 
 
       SELECT qual_period,
@@ -2273,5 +2264,13 @@ ON #mpi_data (schedule_occupation_id);
 
       IF OBJECT_ID('tempdb..#tmp_fringe_effective_scale_rate') IS NOT NULL
         DROP TABLE #tmp_fringe_effective_scale_rate
+
+      IF OBJECT_ID('tempdb..#temp') IS NOT NULL
+        DROP TABLE #temp;
+
+      IF OBJECT_ID('tempdb..#Fr_Fringe_Type') IS NOT NULL
+        DROP TABLE #Fr_Fringe_Type;
+		
+
   ----------------------------------------------------------------------------------------------------
   END; 
