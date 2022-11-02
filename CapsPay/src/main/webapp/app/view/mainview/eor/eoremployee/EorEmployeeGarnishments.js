@@ -1392,6 +1392,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						valueField : 'payFrequencyId',
 						displayField : 'payFrequencyValue',
 						queryMode : 'local',
+						hidden : true,
 						width : 350,
 						bind : {
 							store : '{garnishmentPayCycleList}'
