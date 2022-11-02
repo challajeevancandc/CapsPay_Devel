@@ -142,16 +142,8 @@ public class ClientController extends ErrorHandlingController {
 		List<ClientHeaderComboDto> response = new ArrayList<ClientHeaderComboDto>();
 		if(userId == null)
 			{
-			
 				return response;
-			}else {
-				UserDto userDto = (UserDto)request.getSession().getAttribute(ApplicationConstants.USER_INFO);
-				Integer loggedInUserId=userDto.getSecurityUserId();
-				if(!loggedInUserId.equals(userId))
-			 {
-				 return response;
-			 } 
-		}
+			}
 		return clientService.getCurrentClientDetailByClientId(clientId,userId);
 	}
 
