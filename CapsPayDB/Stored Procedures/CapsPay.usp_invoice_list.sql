@@ -519,8 +519,7 @@ BEGIN
             INNER JOIN CapsPay.Sys_Security_User sysuser
                 ON sysuser.Security_User_Id = co.Coordinator_User_Id
                    AND sysuser.Office_Id = ig.Office_Id
-                   AND sysuser.Is_Deleted = 0
-        GROUP BY keys.Invoice_group_id;
+                   AND sysuser.Is_Deleted = 0;
 
 
         --Result
