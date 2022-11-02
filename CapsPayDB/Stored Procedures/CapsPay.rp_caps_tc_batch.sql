@@ -4,7 +4,7 @@ GO
 
 CREATE PROCEDURE [CapsPay].[rp_caps_tc_batch]
     (
-        @P_Batch_Id           BIGINT = NULL,
+     @P_Batch_Id           BIGINT ,
         @P_Timecard_Header_Id BIGINT = NULL,
         @P_Only_Flagged       BIT    = 0,
         @P_Only_Having_Notes  BIT    = 0
@@ -326,7 +326,11 @@ AS
                 pb.Pay_Date,
                 pb.Work_Start_Date,
                 pb.Am_Transaction_Num,
-               CONCAT((ISNULL(CONCAT(cl_emp.last_name, ', '), '')), ISNULL(cl_emp.first_name, ''),IIF(corp.Eor_Loan_Out_Corp_Id IS NOT NULL,CONCAT(CHAR(10),corp.Corp_Name,' - ',corp.Fed_Id),' ')) AS EmployeeName,
+               CONCAT((ISNULL(CONCAT(cl_emp.last_name, ', '), '')), ISNULL(cl_emp.first_name, ''),IIF(corp.Eor_Loan_Out_Corp_Id IS NOT NULL,
+			   CONCAT(CHAR(10),corp.Corp_Name,' - ',CASE WHEN corp.Fed_Id IS NULL
+				THEN ''
+				ELSE
+				CONCAT('xxx-xx-', SUBSTRING(corp.Fed_Id, 6, 4)) END ),' ')) AS EmployeeName,
                 CONCAT('xxx-xx-', SUBSTRING(cl_emp.Ssn, 6, 4))                                      AS SSN,
                 cl_emp.Is_Corp_Ind,
                 proj_emp.Wcomp_Type_Code                                                            AS wcomp_type_code,

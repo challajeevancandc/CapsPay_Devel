@@ -2458,7 +2458,10 @@ BEGIN
                 #tmp_Iwr_Register.agent_name,
                 #tmp_Iwr_Register.agent_address,
                 #tmp_Iwr_Register.corp_name,
-                #tmp_Iwr_Register.fed_id,
+                CASE WHEN #tmp_Iwr_Register.fed_id IS NULL
+				THEN ''
+				ELSE
+				CONCAT('xxx-xx-', SUBSTRING(#tmp_Iwr_Register.fed_id, 6, 4)) END  AS fed_id,
                 #tmp_Iwr_Register.corp_address,
                 #tmp_Iwr_Register.is_corp,
                 #tmp_Iwr_Register.employee_type,

@@ -2007,7 +2007,10 @@ AS
              ssn_masked,
              payee,
              corp_name,
-             corp_number,
+             CASE WHEN corp_number IS NULL
+				THEN ''
+				ELSE
+				CONCAT('xxx-xx-', SUBSTRING(corp_number, 6, 4)) END corp_number,
              batches,
              idinvoice_group,
              CAST(pay_date AS DATETIME) AS pay_date,

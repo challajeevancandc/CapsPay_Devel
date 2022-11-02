@@ -23,7 +23,7 @@ CREATE PROCEDURE [CapsPay].[rp_simple_check_register] @P_Office                T
                                                       @P_Eor_Id                TINYINT,
                                                       @P_User_Id               INT
 AS
-    SET Nocount ON;
+    SET NOCOUNT ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
@@ -769,7 +769,10 @@ AS
                  'xxx-xx-' + SUBSTRING(Ps.ssn, 6, 4) AS Employee_number,
                  (isnull(concat(Ps.last_name, ', '), '')) + isnull((Ps.first_name), '') + (isnull(concat(' ', Ps.middle_initial), '')) AS Payee,
                  Loan_out.corp_name AS Corp_name,
-                 Loan_out.fed_id AS Fed_id,
+                 CASE WHEN Loan_out.fed_id IS NULL
+				THEN ''
+				ELSE
+				CONCAT('xxx-xx-', SUBSTRING(Loan_out.fed_id, 6, 4)) END  AS Fed_id,
                  STUFF((SELECT     DISTINCT
                                    concat(',', Ipb.batch_id)
                         FROM       Capspay.Pa_Batch ipb
