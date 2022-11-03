@@ -134,7 +134,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									garnishmentAmount = netAmount.subtract(garnishmentDto.getFedMinWage());
 								}
 								
-								if ("STATE".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
+								if ("STATE".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) ||"VEHICLE".equalsIgnoreCase(garnishmentDto.getGarnishmentType())||"SHERIFF".equalsIgnoreCase(garnishmentDto.getGarnishmentType())||"DEBT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
 									if (totalStateGarnishment.compareTo(maxGarnishmentAmt) > 0 || totalGarnishment.compareTo(maxGarnishmentAmt) > 0) {
 										// Already maxed out garnishment
 										garnishmentAmount = BigDecimal.ZERO;
