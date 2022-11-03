@@ -444,12 +444,13 @@ AS
       FROM   #zz_hourly_cards_list
       WHERE  work_state IN (SELECT DISTINCT
                                    sr.state
-                            FROM   CapsPay.Sick_Time_Accrual_Rule sr
+                            FROM   #tmp_main_sick_accrual_rule sr
                             WHERE  sr.state IN (SELECT state
                                                 FROM   CapsPay.Sick_Time_Accrual_Rule
                                                 WHERE  city = '')
                                    AND sr.city != ''
-								   AND sr.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE','CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave'))
+								   --AND sr.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE','CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave')
+								   )
              AND isnull(city, '') != ''
              AND isnull(client_id, 0) != 10057;
 
