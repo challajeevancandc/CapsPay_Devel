@@ -26,6 +26,10 @@ CREATE PROCEDURE [CapsPay].[rp_mpiphp]
                                       @P_Eor               TINYINT
 )
 AS
+/*
+Change: Capspay hotfix sproc update. Assembla IT Ops ticket #5665, Dwayne Bilka 11/02/2022
+change default null to varhar on temp table
+*/
 	  BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
@@ -576,16 +580,18 @@ AS
         ON #fringe_data(pay_sheet_id, proj_name, qual_period, rate_group, union_code, occ_code, fringe_rate_group, effective_scale_rate, schedule_occupation_id, is_negative_adjustment, timecard_day_id
       )
         Include(Invoice_num, Contract_type, Contract_name, Production_code, Fringe_rate, Pay_card_id, Union_id, Is_dga_vacation, Group_effective_date, Occ_description, Fringe_description);
-      UPDATE #fringe_data
-      SET    union_code = Uncontbenefit.union_code,
-             rate_group = Uncontbenefit.rate_group,
-             production_code = Uncontbenefit.production_code
-      FROM   #fringe_data f
-             JOIN Capspay.Hg_Union_Contract uncont ON uncont.contract_id = f.contract_id
-                                                      AND uncont.union_local_id = f.union_local_id
-                                                      AND uncont.is_deleted = 0
-             JOIN Capspay.Hg_Union_Contract_Benefit_Group Uncontbenefit ON Uncontbenefit.union_contract_id = uncont.union_contract_id
-                                                                           AND Uncontbenefit.effective_date = f.bg_effective_date;
+
+
+      --UPDATE #fringe_data
+      --SET    union_code = Uncontbenefit.union_code,
+      --       rate_group = Uncontbenefit.rate_group,
+      --       production_code = Uncontbenefit.production_code
+      --FROM   #fringe_data f
+      --       JOIN Capspay.Hg_Union_Contract uncont ON uncont.contract_id = f.contract_id
+      --                                                AND uncont.union_local_id = f.union_local_id
+      --                                                AND uncont.is_deleted = 0
+      --       JOIN Capspay.Hg_Union_Contract_Benefit_Group Uncontbenefit ON Uncontbenefit.union_contract_id = uncont.union_contract_id
+      --                                                                     AND Uncontbenefit.effective_date = f.bg_effective_date;
 	  
       ;WITH cte AS (SELECT   f.union_code, Uncontbenefit.union_code AS new_union_code,
              f.rate_group , Uncontbenefit.rate_group AS new_rate_group,
