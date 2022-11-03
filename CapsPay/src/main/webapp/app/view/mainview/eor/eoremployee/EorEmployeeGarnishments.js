@@ -359,6 +359,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						name : 'inactiveReason'
 					}, {
 						xtype : 'customnumberfield',
+						fieldLabel : 'Exempt Amount',
+						hidden:true,
+						width : 350,
+						margin : '5 0 0 10',
+						name : 'payPeriodExemptAmount'
+					},{
+						xtype : 'customnumberfield',
 						fieldLabel : 'Weekly Exempt Amount',
 						width : 350,
 						margin : '5 0 0 10',
@@ -688,6 +695,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						labelStyle : 'visibility:hidden',
 						margin : '0 0 0 10'
 					}, {
+							xtype : 'customnumberfield',
+						fieldLabel : 'Period Amount',
+						margin : '12 0 0 10',
+						hidden : true,
+						width : 340,
+						name : 'payPeriodAmount'
+						},
+						{
 							xtype : 'customnumberfield',
 						fieldLabel : 'Weekly Period Amount',
 						margin : '12 0 0 10',
@@ -1053,6 +1068,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						width : 350,
 						allowBlank : false,
 						name : 'maxPeriodPercent'
+					},{
+						xtype : 'numberfield',
+						fieldLabel : 'Minimum Wage Multiplier',
+						hidden : true,
+						width : 330,
+						value : 30,
+						name : 'minimumWageMultiplier'
+						
 					}, {
 						xtype : 'numberfield',
 						fieldLabel : 'Weekly Minimum Wage Multiplier',
@@ -1216,6 +1239,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						name : 'expiryDate'
 					}, {
 						xtype : 'customnumberfield',
+						fieldLabel : 'Period Exempt Amount',
+						margin : '5 0 0 10',
+						hidden : true,
+						width : 330,
+						name : 'payPeriodExemptAmount'
+					},  {
+						xtype : 'customnumberfield',
 						fieldLabel : 'Weekly Period Exempt Amount',
 						margin : '5 0 0 10',
 						width : 330,
@@ -1251,6 +1281,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						labelStyle : 'visibility:hidden',
 						margin : '0 0 0 10'
 					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Period Amount',
+						hidden : true,
+						margin : '5 0 0 10',
+						width : 330,
+						name : 'payPeriodAmount',
+						
+					},{
 						xtype : 'customnumberfield',
 						fieldLabel : 'Weekly Period Amount',
 						margin : '5 0 0 10',
@@ -1408,6 +1446,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						name : 'maxPeriodPercent'
 					}, {
 						xtype : 'numberfield',
+						fieldLabel : 'Minimum Wage Multiplier',
+						hidden : true,
+						width : 350,
+						value : 30,
+						name : 'minimumWageMultiplier'
+						
+					},{
+						xtype : 'numberfield',
 						fieldLabel : 'Weekly Minimum Wage Multiplier',
 						hideTrigger : true,
 						readOnly: true,
@@ -1554,7 +1600,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						margin : '10 0 0 10',
 						width : 350,
 						name : 'expiryDate'
-					}, {
+					},  {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Period Exempt Amount',
+						margin : '5 0 0 10',
+						hidden : true,
+						width : 330,
+						name : 'payPeriodExemptAmount'
+					},{
 						xtype : 'customnumberfield',
 						fieldLabel : 'Weekly Period Exempt Amount',
 						margin : '5 0 0 10',
@@ -1591,6 +1644,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						labelStyle : 'visibility:hidden',
 						margin : '0 0 0 10'
 					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Period Amount',
+						margin : '5 0 0 10',
+						hidden : true,
+						width : 330,
+						name : 'payPeriodAmount',
+						
+					},{
 						xtype : 'customnumberfield',
 						fieldLabel : 'Weekly Period Amount',
 						margin : '5 0 0 10',
