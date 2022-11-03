@@ -75,7 +75,7 @@ VALUES
     'LOOKUPCOMBO',    -- Param_Type - varchar(100)
     'java.lang.String',    -- Param_Java_Type - varchar(100)
     NULL,    -- Filter - varchar(255)
-    'SELECT a.sourceDisplayValue,a.sourceReportValue FROM (  SELECT ''Sick Time Accural'' AS sourceDisplayValue, ''1'' AS sourceReportValue UNION SELECT 
+    'SELECT a.sourceDisplayValue,a.sourceReportValue FROM (  SELECT ''Sick Time Accrual'' AS sourceDisplayValue, ''1'' AS sourceReportValue UNION SELECT 
 	''West Hollywood'' AS sourceDisplayValue,''2'' AS sourceReportValue UNION SELECT ''General Sick Time'' AS sourceDisplayValue,''3'' AS sourceReportValue  ) 
 	AS a ORDER BY a.sourceReportValue',    -- Source_Sql - varchar(4000)
     NULL,    -- Source_Table - varchar(50)
