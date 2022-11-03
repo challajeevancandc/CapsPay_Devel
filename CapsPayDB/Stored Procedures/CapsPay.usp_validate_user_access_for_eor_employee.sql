@@ -379,8 +379,7 @@ AS
                             WHERE
                                     (
                                         n.isLOIExpiryDate       != o.isLOIExpiryDate
-                                        OR  n.isLOIReceivedDate != o.isLOIReceivedDate
-                                        OR  n.isLOIReceived     != o.isLOIReceived
+                                     
                                     )
                                     AND NOT EXISTS
                                 (
