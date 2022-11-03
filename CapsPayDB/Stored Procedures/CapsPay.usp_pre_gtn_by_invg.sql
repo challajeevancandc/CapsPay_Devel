@@ -1421,7 +1421,12 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
                                                     AND @V_Ig_Eor = emp.eor_id
                                                     AND emp.is_deleted = 0
           INNER JOIN Capspay.Eo_Eor_Employee_Garnishment gar ON emp.eor_employee_id = gar.eor_employee_id
-                                                                AND COALESCE((CASE
+		  AND (ISNULL(gar.Pay_Cycle,'')='' OR gar.Pay_Cycle=COALESCE(
+                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
+                                   IIF(tch.timecard_type_id = 5, NULL, proj.pay_frequency),
+                                   emp.pay_frequency,''
+                               ))
+          AND COALESCE((CASE
                    WHEN COALESCE(
                                    IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
                                    IIF(tch.timecard_type_id = 5, NULL, proj.pay_frequency),
