@@ -881,23 +881,6 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		logger.info("EorEmployeeDaoImpl -> updateIsDirectDepositFlag");
 		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeDirectDepositFlagForFMS", eorEmployeeDirectDepositDto);
     }
-	
-	@Override
-    public List<EorEmployeeMappingDataDto> getEorEmployeeMappingData(String ssn,Integer eorId,Integer employeeTypeId) {
-    	logger.info("EorEmployeeDaoImpl -> getEorEmployeeMappingData");
-    	Map<String, Object> params = new HashMap<String, Object>();
-		params.put("ssn", ssn);
-		params.put("eorId", eorId);
-		params.put("employeeTypeId", employeeTypeId);
-		
-		List<EorEmployeeMappingDataDto> eorEmpDataDto=new ArrayList<EorEmployeeMappingDataDto>();
-		eorEmpDataDto=sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeMapping", params);
-    	return eorEmpDataDto;
-	}
-	@Override
-	public Integer getEmployeeMasterIdBySsn(String ssn) {
-		logger.info("EorEmployeeDaoImpl -> getEmployeeMasterIdBySsn");
-		return sessionTemplate.selectOne("eorEmployeeSqlMap.getEmployeeMasterIdBySsn", ssn);
-	}
-	
+
+
 }
