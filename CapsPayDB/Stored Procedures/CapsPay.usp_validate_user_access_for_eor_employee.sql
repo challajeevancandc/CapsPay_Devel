@@ -379,6 +379,8 @@ AS
                             WHERE
                                     (
                                         n.isLOIExpiryDate       != o.isLOIExpiryDate
+										AND ISNULL(n.isLOIReceivedDate,'') = ISNULL(o.isLOIReceivedDate,'')
+										AND n.isLOIReceived=1
                                      
                                     )
                                     AND NOT EXISTS
