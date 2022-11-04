@@ -2,7 +2,7 @@ IF NOT EXISTS
 (
     SELECT 1
     FROM CapsPay.Rp_Report
-    WHERE Report_Name IN ( 'Worker Compensation' )
+    WHERE Report_Name IN ( 'Workers Comp Billing Breakdown' )
           AND Is_Deleted = 0
 )
 BEGIN
@@ -32,7 +32,7 @@ BEGIN
         [Sproc]
     )
     VALUES
-    ('TJ_WORK_COMP', 'Worker Compensation', 0, 0, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, GETDATE(), 10347, 0,
+    ('TJ_WORK_COMP', 'Workers Comp Billing Breakdown', 0, 0, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, GETDATE(), 10347, 0,
      'work_compenstion.jasper', 0, 0, 'PDF', NULL);
 
 

@@ -171,7 +171,7 @@ BEGIN
         idInvoice BIGINT,
         invoicenum BIGINT,
         idbatch BIGINT,
-        projectnum BIGINT,
+        projectnum VARCHAR(100),
         invoicegroupId BIGINT,
         invoicedate DATE,
         idtimecard_header BIGINT,
@@ -456,7 +456,8 @@ BEGIN
            0 AS Pay_Rate,
            sheet.Eor_Loan_Out_Corp_Id AS ideor_loan_out_corp,
            cli.Client_Id,
-           cli.Client_Name
+           cli.Client_Name,
+		   CONCAT(proj.Job_Number,' / ',proj.Description) AS job_num
     INTO #tmptimecardheader
     FROM CapsPay.Pr_Invoice_Group inv_grp
         INNER JOIN CapsPay.Pr_Invoice inv
@@ -607,7 +608,7 @@ BEGIN
         )
            END AS wcstate,
            tch.idtimecard_header,
-           wc.Client_Prod_Job_Num_Id AS projectnum,
+           tch.job_num AS projectnum,
            SUM(   CASE
                       WHEN wcst.Is_Based_On_Hours = 1 THEN
                           0
@@ -641,7 +642,7 @@ BEGIN
              tch.idtimecard_header,
              wc.State,
              wc.Tk_Work_State,
-             wc.Client_Prod_Job_Num_Id,
+             tch.job_num,
              wcst.Rate,
              wcc.Description,
              wcst.Limit;

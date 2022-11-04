@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="work_compenstion" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="6a9de446-5747-49a6-a045-da41e1860edd">
 	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="59"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pOffice" class="java.lang.String"/>
 	<parameter name="pCPJob_from" class="java.lang.String">
@@ -124,7 +124,7 @@ $P{pUserId}]]>
 	<field name="ATTN" class="java.lang.String"/>
 	<field name="invoicenum" class="java.lang.Long"/>
 	<field name="idbatch" class="java.lang.Long"/>
-	<field name="projectnum" class="java.lang.Long"/>
+	<field name="projectnum" class="java.lang.String"/>
 	<field name="invoicegroupId" class="java.lang.Long"/>
 	<field name="invoicedate" class="java.lang.String"/>
 	<field name="payenddate" class="java.lang.String"/>
@@ -519,13 +519,13 @@ $P{pUserId}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cli_City}+", "+$F{cli_State}+" "+$F{cli_Zip}]]></textFieldExpression>
 			</textField>
-			<staticText>
-				<reportElement uuid="cf6a6d0a-ce52-47cd-b709-e4924bb31355" x="1" y="0" width="553" height="20"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+			<textField>
+				<reportElement uuid="022df422-677d-4180-820a-4746ff9d8350" x="1" y="0" width="553" height="20"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
 					<font size="12" isBold="true" isUnderline="true"/>
 				</textElement>
-				<text><![CDATA[Worker's Compensation]]></text>
-			</staticText>
+				<textFieldExpression><![CDATA[$F{cli_Corp_Code}]]></textFieldExpression>
+			</textField>
 		</band>
 	</title>
 	<pageHeader>
@@ -581,11 +581,11 @@ $P{pUserId}]]>
 				<text><![CDATA[Pay End Date : ]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="24f01f0b-508f-4bcc-9caf-2ddd41557617" x="323" y="30" width="117" height="10"/>
+				<reportElement uuid="24f01f0b-508f-4bcc-9caf-2ddd41557617" x="323" y="30" width="95" height="10"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<text><![CDATA[Job Number/ Description  : ]]></text>
+				<text><![CDATA[Job Number/ Description  :]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="d548f383-67da-4e61-886a-e99606dab29c" x="418" y="0" width="100" height="10" isRemoveLineWhenBlank="true"/>
@@ -612,7 +612,7 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{payenddate}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="1e466108-6b67-45e5-9490-ce43061892a2" x="440" y="30" width="100" height="10" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="1e466108-6b67-45e5-9490-ce43061892a2" x="418" y="30" width="122" height="10" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 					<paragraph leftIndent="2"/>
