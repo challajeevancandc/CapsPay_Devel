@@ -46,5 +46,5 @@ public interface UserService {
 
 	CryptoAESDetailsVO getPwdDetils(String keyValue);
 
-	
+	UserDto getUserDetailsById(Integer userId) throws Exception;
 }

@@ -482,5 +482,12 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		return userDao.getPwdDetils(keyValue);
 	}
 	
+	@Override
+	public UserDto getUserDetailsById(Integer userId) throws Exception {
+		UserDto userDto = new UserDto();
+		User user = getEntityById(User.class, userId);
+		BeanUtils.copyProperties(user, userDto);
+		return userDto;
+	}
 	
 }
