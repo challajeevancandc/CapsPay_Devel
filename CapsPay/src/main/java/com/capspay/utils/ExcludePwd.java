@@ -4,12 +4,11 @@ public enum ExcludePwd
 {
 
 	CAPS("CAPS"),
-	CASTANDCREW("CAST&CREW"),
-	CASTNCREW("CASTNCREW"),
-	CASTCREW("CASTANDCREW"),
-	CREWANDCAST("CREW&CAST"),
-	CREWCAST("CREWANDCAST"),
-	CNC("CNC");
+	CAST("CAST"),
+	CREW("CREW"),
+	CNC("CNC"),
+	CC("C&C"),
+	CANDC("CANDC");
 	
 	private String pwd;
 
