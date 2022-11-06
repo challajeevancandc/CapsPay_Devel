@@ -141,7 +141,7 @@ public class CreateOrgService {
 			}
 		}
 		
-		if (StringUtils.isNotBlank(fileDataVO.getFileName())) {
+		if (StringUtils.isNotBlank(fileDataVO.getFileName()) && fileDataVO.isStudioPlusRequest()) {
 			if(fileDataVO.getFileName().contains("CLIENTAUDIT") || fileDataVO.getFileName().contains("PREINVOICE")) {
 
 				if(fileDataVO.getProjectOrganizationEditsId() == null || fileDataVO.getProjectOrganizationEditsId() == 0) {
@@ -166,7 +166,7 @@ public class CreateOrgService {
 			}
 		}
 		
-		if (StringUtils.isNotBlank(fileDataVO.getFileName())) {
+		if (StringUtils.isNotBlank(fileDataVO.getFileName()) && fileDataVO.isStudioPlusRequest()) {
 			if(fileDataVO.getFileName().contains("INVOICE")) {
 
 				if(fileDataVO.getProjectOrganizationInvoicesId() == null || fileDataVO.getProjectOrganizationInvoicesId() == 0) {
@@ -303,7 +303,7 @@ public class CreateOrgService {
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + token);
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.ADD_USER_TO_ORG, input, headers);
-		//LOGGER.info(httpResponse.getStatusLine().getStatusCode());
+		//LOGGER.debug(httpResponse.getStatusLine().getStatusCode());
 		
 		if(httpResponse.getStatusLine().getStatusCode() == 200) {
 			LOGGER.info(organizationUnitId + " user  " +userId +" added Successfully ");

@@ -318,20 +318,7 @@
     </select>
     
     <select id="getStudioPlusUserPermisionList" parameterType="java.util.Map" resultType="com.capspay.dto.client.StudioPlusClientCoordinatorDto">
-		SELECT DISTINCT su.Security_User_Id AS userId,
-		        su.First_Name AS firstName,
-				su.Last_Name AS lastName,
-				su.Email AS email
-		FROM   CapsPay.Studio_Plus_User_Permissions up WITH(NOLOCK)
-				INNER JOIN CapsPay.Sys_Security_User su WITH(NOLOCK)
-					    ON su.Security_User_Id = up.Security_User_Id
-					    AND su.Is_Deleted = 0
-		WHERE  (up.Client_Id = #{clientId} OR #{clientId} IS NULL)
-		        AND (up.Project_Id = #{projectId} OR #{projectId} IS NULL)
-				AND Isnull(su.First_Name, '') != ''
-				AND Isnull(su.Last_Name, '') != ''
-				AND Isnull(su.Email, '') != ''
-				AND up.Is_Deleted = 0
+		EXEC CapsPay.usp_studio_plus_co_permission_list #{clientId}
     </select>
     
      <insert id="insertStudioPlusUserPermision" parameterType="java.util.Map">

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -30,6 +31,7 @@ import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientTrainingTrustLimitMet;
 import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.service.client.ClientCoordinatorService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
@@ -74,6 +76,9 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 	@Autowired
 	EmailService emailService;
+	
+	@Autowired
+	ClientCoordinatorService coordinatorService;
 
 	@Override
 	public List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
@@ -89,7 +94,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return clientDao.getClientHeaderComboList(eorId, clientId, clientName);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -134,7 +139,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			return this.clientDao.getClientList(eorId, clientId, page, startIndex, pageSize, sortParams.toString(), filterParams.toString());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -151,7 +156,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 			return clientDao.getTotalClients(eorId, clientId, filterParams.toString());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -162,7 +167,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 			return clientDao.getCurrentClientDetailByClientId(clientId,userId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -282,7 +287,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 			return clientDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -293,7 +298,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 			return this.clientDao.getClientItemSelectorList(eorId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -305,7 +310,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 			return this.clientDao.getClientParentList(eorId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -324,7 +329,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return clientDao.getClientTkComboList(eorId, clientId, clientName);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -398,7 +403,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 					fileDataVO.setProjectId(project.getProjectId());
 					fileDataVO.setProjectName(project.getProjectName());
 					
-					logger.info("Create folder structure on Studio+");
+					logger.debug("Create folder structure on Studio+");
 					if(counter%30 == 0) {
 						fileDataVO.setStudioPlusToken(null);
 					}
@@ -414,13 +419,15 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 								throw new Exception("Client not onboarded on Studio+");
 							}
 						}
-						errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+project.getProjectName()+"</br>";
+						errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project - "+project.getProjectId()+" - "+project.getProjectName()+"</br>";
 						logger.error(errorMsg);	
 					}	
 				}
 				if(projectIds.length()>0) {
 					updateCount=updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
 				}
+			}else {
+				updateCount=updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
 			}
 			
 		}else if (clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==0) {
@@ -447,7 +454,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			projectDao.updateStudioPlusOrgStatusForClient(clientId, Status);
 			updateCount = projectDao.getUpdateCount(clientId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return updateCount;
@@ -460,81 +467,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	@Override
 	public ClientDto addUserProvisionToFolders(ClientDto clientDto) throws Exception {
-		List<ProjectDto> projectList = clientDao.getOnboardedToStudioPlusProjectsForClient(clientDto.getClientId());
-		FileDataVO fileDataVO = new FileDataVO();
-		fileDataVO.setClientId(clientDto.getClientId());
-		List<StudioPlusClientCoordinatorDto> coordinatorList = this.getclientCoordinatorList(fileDataVO.getClientId());
-		List<StudioPlusClientCoordinatorDto> existUserPermisionList = this.getStudioPlusUserPermisionList(fileDataVO.getClientId(),null);
-		List<StudioPlusClientCoordinatorDto> userPermisionList = new ArrayList<StudioPlusClientCoordinatorDto>();
-		if(coordinatorList.size() != existUserPermisionList.size()) {
-			for(StudioPlusClientCoordinatorDto one : coordinatorList) {
-				for(StudioPlusClientCoordinatorDto two : existUserPermisionList) {
-					if(!(one.getUserId().equals(two.getUserId()))) {
-						userPermisionList.add(one);
-					}
-				}
-			}
-		}	
-		if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
-				AddMemberToOrgResponse addMemberToOrgResponse =  null;
-				int counter = 0;
-				if(userPermisionList.isEmpty() && existUserPermisionList.isEmpty()) {
-					userPermisionList = coordinatorList;
-				}
-				for(StudioPlusClientCoordinatorDto coordinator : userPermisionList) {
-					for(ProjectDto project : projectList) {
-						counter+=1;
-						fileDataVO.setProjectId(project.getProjectId());
-						fileDataVO.setProjectName(project.getProjectName());
-						logger.info("Add User Provision to the folder in Studio+");
-						if(counter%30 == 0) {
-							fileDataVO.setStudioPlusToken(null);
-						}
-						try {
-							addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
-							this.insertStudioPlusUserPermision(fileDataVO,coordinator,clientDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
-							if(addMemberToOrgResponse == null){
-								throw new Exception("Error while adding coordinators to the folders for client "+clientDto.getClientName());
-							}
-						}catch (Exception e) {
-							logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
-							logger.error(e.getMessage());
-						}
-			
-					}
-					//sendEmailToCoordinators(coordinator,clientDto);
-				}		
-		}
-		else if (clientDto.getIsOnboardedToStudioPlus() != null && clientDto.getIsOnboardedToStudioPlus()==0) {
-				RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
-				int counter = 0;
-				if(userPermisionList.isEmpty()) {
-					userPermisionList = existUserPermisionList;
-				}
-				for(StudioPlusClientCoordinatorDto coordinator : userPermisionList) {
-					for(ProjectDto project : projectList) {
-						counter+=1;
-						fileDataVO.setProjectId(project.getProjectId());
-						fileDataVO.setProjectName(project.getProjectName());
-						logger.info("Remove User Provision to the folder in Studio+");
-						if(counter%30 == 0) {
-							fileDataVO.setStudioPlusToken(null);
-						}
-						try {
-							removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
-							this.updateStudioPlusUserPermision(fileDataVO,coordinator,clientDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
-							if(removeMemberToOrgResponse == null) {
-								throw new Exception("Error while removing coordinators to the folders for client "+clientDto.getClientName());
-							}
-						}catch (Exception e) {
-							logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
-							logger.error(e.getMessage());
-						}
-						
-					}
-					//sendEmailToCoordinators(coordinator,clientDto);
-				}
-		}
+		coordinatorService.saveOrUpdaeStudioPlusCoordinators(clientDto.getClientId(), clientDto.getClientName(), clientDto.getUpdateUser(), null, null);
 		return clientDto;
 	}
 	
@@ -542,43 +475,33 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			Integer updateUser, Integer permisionValue) throws Exception {
 		clientDao.updateStudioPlusUserPermision(fileDataVO,coordinator,updateUser,permisionValue);
 	}
-
-	private void sendEmailToCoordinators(StudioPlusClientCoordinatorDto coordinator, ClientDto clientDto) {
-		String toAddress = coordinator.getEmail();
-		String ccAddress = EMPTY_STRING;
+	
+	
+	private void sendErrorEmail(String sub, String message) {
+		String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
+		String ccAddresses = EMPTY_STRING;
+		StringBuilder msg = new StringBuilder();
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 		String serverEnvironment = resource.getString("serverEnvironment");
 		String environmentName = "";
 		if (!"PROD".equals(serverEnvironment)) {
 			environmentName = " in "+serverEnvironment;
 		}
-		String subject = "Studio+ Folder Access"+environmentName;
-		StringBuilder message = new StringBuilder();
-		if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
-			message.append("Hi,\n\nYou have granted access to the below client folder and all project folders under this client" );
-		}else if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==0) {
-			subject = "Studio+ Folder Access Removed"+environmentName;
-			message.append("Hi,\n\nStudio+ Folder Access Removed for below client folder and all project folders under this client" );
-		}
-		if (environment.getProperty("SKIP_NONPROD_EMAIL") != null
-				&& environment.getProperty("NON_PROD_EMAILS") != null
-				&& environment.getProperty("SKIP_NONPROD_EMAIL").equalsIgnoreCase("Y")) {
-			toAddress = environment.getProperty("NON_PROD_EMAILS");
-		}
-		message.append("\nClient: ").append(clientDto.getClientName());
-		message.append("\n\nThanks\nCapsPay Team");
-		emailService.sendEmail(toAddress, ccAddress, subject, message.toString());
-	
-		
+		String subject = sub+environmentName;
+		msg.append("Hi,\n\n" ).append(message);
+		msg.append("\n\nThanks\nCapsPay Team");
+		emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
 	}
+
 
 	public void insertStudioPlusUserPermision(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator,
 			Integer updateUser, Integer permisionValue) throws Exception {
 		clientDao.insertStudioPlusUserPermision(fileDataVO,coordinator,updateUser, permisionValue);
 	}
 
-	public List<StudioPlusClientCoordinatorDto> getStudioPlusUserPermisionList(Integer clientId, Integer projectId) throws Exception {
-		return clientDao.getStudioPlusUserPermisionList(clientId, projectId);
+	@Override
+	public List<StudioPlusClientCoordinatorDto> getStudioPlusUserPermisionList(Integer clientId) throws Exception {
+		return clientDao.getStudioPlusUserPermisionList(clientId);
 	}
 
 	@Override

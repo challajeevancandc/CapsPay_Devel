@@ -224,11 +224,10 @@ public class ClientDaoImpl implements ClientDao {
 	}
 
 	@Override
-	public List<StudioPlusClientCoordinatorDto> getStudioPlusUserPermisionList(Integer clientId, Integer projectId) throws Exception {
+	public List<StudioPlusClientCoordinatorDto> getStudioPlusUserPermisionList(Integer clientId) throws Exception {
 		logger.info("ClientDaoImpl -> getStudioPlusUserPermisionList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
-		params.put("projectId", projectId);
 		return sessionTemplate.selectList("clientSqlMap.getStudioPlusUserPermisionList", params);
 	}
 

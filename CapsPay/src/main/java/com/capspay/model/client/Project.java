@@ -896,19 +896,4 @@ public class Project implements Serializable {
 	 * public void setIpcpAssessmentType(Integer ipcpAssessmentType) {
 	 * this.ipcpAssessmentType = ipcpAssessmentType; }
 	 */
-	public Integer getIsWhiteListedInIPCP() {
-		return isWhiteListedInIPCP;
-	}
-
-	public void setIsWhiteListedInIPCP(Integer isWhiteListedInIPCP) {
-		this.isWhiteListedInIPCP = isWhiteListedInIPCP;
-	}
-
-	public Integer getIpcpAssessmentType() {
-		return ipcpAssessmentType;
-	}
-
-	public void setIpcpAssessmentType(Integer ipcpAssessmentType) {
-		this.ipcpAssessmentType = ipcpAssessmentType;
-	}
 }

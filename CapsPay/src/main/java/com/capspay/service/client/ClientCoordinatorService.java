@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.UserClientCoordinatorComboDto;
+import com.capspay.dto.security.UserDto;
 
 public interface ClientCoordinatorService {
 
@@ -19,5 +20,10 @@ public interface ClientCoordinatorService {
 	Integer checkIsClientOnboardedToStudioPlus(Integer clientId) throws Exception;
 
 	List<StudioPlusClientCoordinatorDto> getStudioPlusClientCoordinatorList(Integer clientCoordinatorId) throws Exception;
+	
+	ClientCoordinatorDto saveOrUpdaeStudioPlusCoordinators(Integer clientId, String clientName, Integer updateUser, ClientCoordinatorDto clientCoordinatorDto, StudioPlusClientCoordinatorDto currentCoordinator) throws Exception;
 
+	void sendEmailToCoordinators(StudioPlusClientCoordinatorDto coordinator, String clientName);
+	
+	public UserDto getUserDetailsById(Integer userId) throws Exception;
 }
