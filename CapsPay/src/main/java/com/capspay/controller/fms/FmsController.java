@@ -598,6 +598,13 @@ public class FmsController extends ErrorHandlingController {
 					{		
 						eorEmployeeDataDto.setEorEmployeeId(eorEmpMappingDto.getEorEmployeeId());
 					}
+					  /* isActive & isDeleted */
+                    if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
+                        eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getDeleted()));
+                        eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive() == null ? 1 : eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive());    
+                        }
+					
+                    verifyCorpStateDetails(eorEmployeeDataDto);
 
 					if(CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()))) {
 						if(CommonUtil.nullCheck(eorEmployeeDataDto.getpEorEmployeeAddressId())==0) {
@@ -619,13 +626,13 @@ public class FmsController extends ErrorHandlingController {
 						}
 				}
 			}
-				else {
+				
+				}else {
 					if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
 					eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getDeleted()));
 					eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive() == null ? 1 : eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive());	
 					}
 					}
-				}
 			
 			}
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
@@ -637,7 +644,7 @@ public class FmsController extends ErrorHandlingController {
 					throw new Exception(corporationDto.getMessage());
 				}
 				else if(corporationDto != null){
-					eorEmployeeDataDto.setEorEmployeeCorporationDto(corporationDto);
+					//eorEmployeeDataDto.setEorEmployeeCorporationDto(corporationDto);
 				}
 			}
 			if(eorEmployeeDataDto.getEorEmployeeMasterId() == null || eorEmployeeDataDto.getEorEmployeeMasterId() < 1) {
