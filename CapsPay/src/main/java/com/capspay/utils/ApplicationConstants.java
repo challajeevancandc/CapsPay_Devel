@@ -164,6 +164,7 @@ public class ApplicationConstants {
 	public static final String EOR_MASTERID_NOTMATCHING="MasterId is not matching with the combination ssn,eorId and employeeTypeId";
 	public static final String EOR_EMPLOYEEID_NOTMATCHING="EmployeeId is not matching with the combination ssn,eorId and employeeTypeId";
 	public static final String ExcludePwd = "Password should not contain Organization name";
+	public static final String CORPSTATEID_DUPLICATE  = "Corporation State can not be duplicated";
 	
 	
 	
