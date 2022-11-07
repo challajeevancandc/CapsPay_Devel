@@ -202,7 +202,10 @@ END;
                         s_data.Client_Sick_Time_Pool_Id ,
                         s_data.Eor_Employee_Id ,
                         s_data.Work_State ,
-                        s_data.City ,
+                        CASE WHEN hsr.Rule_Name='CA WEST HOLLYWOOD COMPENSATED SICK' then
+                       'WEHO (SICK)' WHEN hsr.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
+					    'WEHO (PTO)' WHEN hsr.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
+						THEN 'WEHO (UCL)' ELSE s_data.city END AS City ,
                         SUM(s_data.Total_Worked_Hours) AS total_worked_hours ,
                         SUM(s_data.Num_Worked_Days) AS total_worked_days ,
                         SUM(s_data.Total_Sick_Time_Availble) AS total_sick_time_availble ,
