@@ -589,9 +589,10 @@ public class FmsController extends ErrorHandlingController {
                     if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
                         eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getDeleted()));
                         eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive() == null ? 1 : eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive());    
-                        }
+                        verifyCorpStateDetails(eorEmployeeDataDto);
+					    }
 					
-                    verifyCorpStateDetails(eorEmployeeDataDto);
+                   
 
 					if(CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()))) {
 						if(CommonUtil.nullCheck(eorEmployeeDataDto.getpEorEmployeeAddressId())==0) {
