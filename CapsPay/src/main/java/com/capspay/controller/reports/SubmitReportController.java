@@ -55,6 +55,7 @@ import com.capspay.service.inquiry.MonthlyWageCountService;
 import com.capspay.service.inquiry.PayrollHistoryService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.AvoidSQLInjection;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.ExcelColumnDataTypeEnum;
 import com.capspay.utils.ExcelExportService;
@@ -127,6 +128,16 @@ public class SubmitReportController extends ErrorHandlingController {
 		filter = escapeHtml(filter);
 		sourceReportValue = escapeHtml(sourceReportValue);
 		sourceDisplayValue = escapeHtml(sourceDisplayValue);
+		/*validatiing sql injection*/
+		AvoidSQLInjection[] avdSql = AvoidSQLInjection.values();
+			for (AvoidSQLInjection avdSqlInj : avdSql) {
+				String[] comb=avdSqlInj.avoidSQLInjection();
+				if (searchValue.toUpperCase().contains(comb[0]) && searchValue.toUpperCase().contains(comb[1]))
+				{
+					List<ParamsComboDto> paramCombo =new ArrayList<ParamsComboDto>();
+					return paramCombo;
+				}
+				}
 		List<ParamsComboDto> paramsComboDtos = this.submitReportService.populateReportParamCombo(sourceTable, sourceDisplayValue, sourceReportValue, reportCode, filter, searchValue, parameterId, eorId);
 		return paramsComboDtos;
 	}
