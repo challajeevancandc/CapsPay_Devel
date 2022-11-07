@@ -4889,6 +4889,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		formFieldValues.garnishmentTypeId = garnishmentTypeCombo.getValue();
 		formFieldValues.garnishmentType = garnishmentTypeCombo.getRawValue();
 		formFieldValues.userId = Helper.getLoginData().userId;
+		if(formFieldValues.payCycle == undefined ){
+			var selectedGarnishment = me.lookupReference('eorEmployeeGarnishmentGrid').getSelectionModel().getSelection();
+			if(selectedGarnishment.length > 0){
+				formFieldValues.payCycle=selectedGarnishment[0].data.payCycle;
+			}
+		}
 		if (me.currentForm.isValid() & me.validateGarnishmentTypeForm()) {
 			// update the record
 			if (formFieldValues.eorEmployeeGarnishmentId != null && formFieldValues.eorEmployeeGarnishmentId != '') {
