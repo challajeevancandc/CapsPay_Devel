@@ -670,6 +670,17 @@ public class FmsController extends ErrorHandlingController {
 			throw new Exception(corporationDto.getMessage());
 		}else if(corporationDto != null && StringUtils.isBlank(corporationDto.getMessage())) {
 			List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList = corporationDto.getEorEmployeeCorporationStateDtoList();
+			for(EorEmployeeCorporationStateDto EorEmpCorpdtls:eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+				int stateCount=0;
+				for(EorEmployeeCorporationStateDto EorEmpCorpDuplicatedtls:eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+					if(EorEmpCorpdtls.getState().equalsIgnoreCase(EorEmpCorpDuplicatedtls.getState())) {
+						stateCount++;
+					}
+				}
+				if(stateCount>1) {						
+					throw new Exception(EorEmpCorpdtls.getState()+ " : "+ApplicationConstants.CORPSTATEID_DUPLICATE);
+				}
+			}
 			for(EorEmployeeCorporationStateDto EorEmpData:eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
 				for(EorEmployeeCorporationStateDto EorEmpCorp:eorEmployeeCorporationStateDtoList) {
 					if(EorEmpData.getState().equals(EorEmpCorp.getState())) {
@@ -698,6 +709,17 @@ public class FmsController extends ErrorHandlingController {
 		}
 		else {
 			/*new state list details*/
+			for(EorEmployeeCorporationStateDto EorEmpCorpdtls:eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+				int stateCount=0;
+				for(EorEmployeeCorporationStateDto EorEmpCorpDuplicatedtls:eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+					if(EorEmpCorpdtls.getState().equalsIgnoreCase(EorEmpCorpDuplicatedtls.getState())) {
+						stateCount++;
+					}
+				}
+				if(stateCount>1) {						
+					throw new Exception(EorEmpCorpdtls.getState()+ " : "+ApplicationConstants.CORPSTATEID_DUPLICATE);
+				}
+			}
 			for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
                 eorEmpCorpFinalList.put(corporationStateDto.getState(), corporationStateDto);
             }
