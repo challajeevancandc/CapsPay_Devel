@@ -699,7 +699,7 @@ public class FmsController extends ErrorHandlingController {
 		else {
 			/*new state list details*/
 			for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
-                eorEmpCorpFinalList.put(corporationStateDto.getState()+""+corporationStateDto.getStatus(), corporationStateDto);
+                eorEmpCorpFinalList.put(corporationStateDto.getState(), corporationStateDto);
             }
             for (Map.Entry<String, EorEmployeeCorporationStateDto> entry : eorEmpCorpFinalList.entrySet()) {
                 corporationStateDetails.add(entry.getValue());
