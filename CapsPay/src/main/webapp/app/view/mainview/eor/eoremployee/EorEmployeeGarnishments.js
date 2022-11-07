@@ -236,7 +236,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						valueField : 'payFrequencyId',
 						displayField : 'payFrequencyValue',
 						queryMode : 'local',
-						disabled : true,
+						readOnly: true,
 						width : 250,
 						bind : {
 							store : '{garnishmentPayCycleList}'
@@ -539,7 +539,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						valueField : 'payFrequencyId',
 						displayField : 'payFrequencyValue',
 						queryMode : 'local',
-						disabled : true,
+						readOnly: true,
 						width : 340,
 						bind : {
 							store : '{garnishmentPayCycleList}'
@@ -1053,7 +1053,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						valueField : 'payFrequencyId',
 						displayField : 'payFrequencyValue',
 						queryMode : 'local',
-						disabled : true,
+						readOnly: true,
 						width : 350,
 						bind : {
 							store : '{garnishmentPayCycleList}'
@@ -1430,7 +1430,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						valueField : 'payFrequencyId',
 						displayField : 'payFrequencyValue',
 						queryMode : 'local',
-						disabled : true,
+						readOnly: true,
 						width : 350,
 						bind : {
 							store : '{garnishmentPayCycleList}'
