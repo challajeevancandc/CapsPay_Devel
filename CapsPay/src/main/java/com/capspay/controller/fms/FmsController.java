@@ -651,25 +651,62 @@ public class FmsController extends ErrorHandlingController {
 	private EorEmployeeCorporationDto verifyAndUpdateCorpStateDetails(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 
 		EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId());
+		List<EorEmployeeCorporationStateDto> corporationStateDetails = new ArrayList<EorEmployeeCorporationStateDto>();
+		Map<String,EorEmployeeCorporationStateDto> eorEmpCorpFinalList=new HashMap<String,EorEmployeeCorporationStateDto>();
 		if(corporationDto != null && corporationDto.getMessage()!= null) {
 			throw new Exception(corporationDto.getMessage());
 		}else if(corporationDto != null && StringUtils.isBlank(corporationDto.getMessage())) {
-			List<EorEmployeeCorporationStateDto> corporationStateDetails = new ArrayList<EorEmployeeCorporationStateDto>();
 			List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList = corporationDto.getEorEmployeeCorporationStateDtoList();
-			for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
-				for (EorEmployeeCorporationStateDto existCorpStateDto : eorEmployeeCorporationStateDtoList) {
-					if(corporationStateDto.getState().equalsIgnoreCase(existCorpStateDto.getState())) {
-						corporationStateDto.setEorEmployeeCorporationStateId(existCorpStateDto.getEorEmployeeCorporationStateId());
-						corporationStateDto.setStateRegistrationId(existCorpStateDto.getStateRegistrationId());
-						corporationStateDto.setUpdateCount(existCorpStateDto.getUpdateCount());
+			for(EorEmployeeCorporationStateDto EorEmpCorpdtls:eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+				int stateCount=0;
+				for(EorEmployeeCorporationStateDto EorEmpCorpDuplicatedtls:eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+					if(EorEmpCorpdtls.getState().equalsIgnoreCase(EorEmpCorpDuplicatedtls.getState())) {
+						stateCount++;
 					}
 				}
-				corporationStateDetails.add(corporationStateDto);
+				if(stateCount>1) {						
+					throw new Exception(EorEmpCorpdtls.getState()+ " : "+ApplicationConstants.CORPSTATEID_DUPLICATE);
+				}
 			}
-			eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationStateDtoList(corporationStateDetails);
+			for(EorEmployeeCorporationStateDto EorEmpData:eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+				for(EorEmployeeCorporationStateDto EorEmpCorp:eorEmployeeCorporationStateDtoList) {
+					if(EorEmpData.getState().equals(EorEmpCorp.getState())) {
+						EorEmpData.setEorEmployeeCorporationStateId(EorEmpCorp.getEorEmployeeCorporationStateId());
+						EorEmpData.setDeleted(EorEmpData.getDeleted());
+						EorEmpData.setEorEmployeeCorporationId(EorEmpData.getEorEmployeeCorporationId());
+						EorEmpData.setState(EorEmpCorp.getState());
+						EorEmpData.setStateRegistrationId(EorEmpData.getStateRegistrationId());
+						EorEmpData.setStatus(EorEmpData.getStatus());
+						EorEmpData.setUpdateCount(EorEmpCorp.getUpdateCount());
+						EorEmpData.setUpdateUser(EorEmpData.getUpdateUser());
+						EorEmpData.setUpdateDatetime(EorEmpData.getUpdateDatetime());
+					}
+					
+				}
+			}
+            for (EorEmployeeCorporationStateDto existCorpStateDto : eorEmployeeCorporationStateDtoList) {
+                eorEmpCorpFinalList.put(existCorpStateDto.getState(), existCorpStateDto);    
+            }
+            for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+                eorEmpCorpFinalList.put(corporationStateDto.getState(), corporationStateDto);
+            }
+            for (Map.Entry<String, EorEmployeeCorporationStateDto> entry : eorEmpCorpFinalList.entrySet()) {
+                corporationStateDetails.add(entry.getValue());
+            }
 		}
 		else {
 			/*new state list details*/
+			for(EorEmployeeCorporationStateDto EorEmpCorpdtls:eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+				int stateCount=0;
+				for(EorEmployeeCorporationStateDto EorEmpCorpDuplicatedtls:eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+					if(EorEmpCorpdtls.getState().equalsIgnoreCase(EorEmpCorpDuplicatedtls.getState())) {
+						stateCount++;
+					}
+				}
+				if(stateCount>1) {						
+					throw new Exception(EorEmpCorpdtls.getState()+ " : "+ApplicationConstants.CORPSTATEID_DUPLICATE);
+				}
+			}
 			for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
                 eorEmpCorpFinalList.put(corporationStateDto.getState(), corporationStateDto);
             }
@@ -679,6 +716,7 @@ public class FmsController extends ErrorHandlingController {
 		}
 		eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationStateDtoList(corporationStateDetails);
 		return eorEmployeeDataDto.getEorEmployeeCorporationDto();
+	
 	}
 
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeW4State", method = RequestMethod.POST, headers = "Accept=application/json")
