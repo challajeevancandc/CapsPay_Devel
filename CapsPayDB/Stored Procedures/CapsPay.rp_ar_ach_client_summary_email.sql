@@ -303,6 +303,8 @@ END
 				SET @Invoice_line_out = CONCAT(@Message_Body, @Invoice_Line_Out, @Message_Body_End);
 				IF (LEN(RTRIM(ISNULL(@Email, ''))) > 0)
 				BEGIN
+                    SELECT @Email = REPLACE(@Email, ',', ';')  -- #14712 replace , with ; if client has multiple emails entered in capspay
+
 					PRINT '--------------------------------------------------------------------------------------------------';
 					PRINT CONCAT('Sending #', CONVERT(VARCHAR(MAX), @Emails_Sent));
 				    PRINT @Email;
