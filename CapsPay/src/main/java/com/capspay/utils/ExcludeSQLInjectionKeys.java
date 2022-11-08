@@ -1,6 +1,6 @@
 package com.capspay.utils;
 
-public enum AvoidSQLInjection {
+public enum ExcludeSQLInjectionKeys {
 
 	VERSION("@@version",""),
 	EQUALS("=",""),
@@ -29,13 +29,13 @@ public enum AvoidSQLInjection {
 	private String comb1;
 	private String comb2;
 	
-	AvoidSQLInjection(String comb1, String comb2)
+	ExcludeSQLInjectionKeys(String comb1, String comb2)
 	{
 		this.comb1=comb1;
 		this.comb2=comb2;
 		
 	}
-	public String[] avoidSQLInjection()
+	public String[] excludeSQLInjectionKeys()
 	{	
 		String[] strComb={comb1,comb2};
 		return strComb;
