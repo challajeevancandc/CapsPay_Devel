@@ -490,22 +490,36 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					listeners : {
 						click : 'onHasPayPeriodChecked'
 					}
-				},
-				// #11507 new AICP_Member field
-				{
+				},{
 					xtype : 'checkbox',
-					fieldLabel : 'AICP Member',
+					itemId : 'isEnabledForAutomationItemId',
+					fieldLabel : 'Enabled for Automation',
 					inputValue : 1,
 					uncheckedValue : 0,
 					flex : 1,
 					margin : '0 0 0 20',
-					name : 'isAICPMember',
-					reference : 'isAICPMember',
+					name : 'isEnabledForAutomation',
+					reference : 'isEnabledForAutomation',
 					listeners : {
-					click : 'onAICPMemberChecked'
+					click : 'onEnabledForAutomationChecked'
 					}
-				}]
+			}]
 			},{
+
+				xtype : 'container',
+				width : '100%',
+				maxWidth : 470,
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start'
+				},
+				defaults : {
+					labelWidth : 140,
+					width : '50%'
+				},
+				items : [
+					{
 				xtype : 'combo',
 				selectOnFocus : true,
 				valueField : 'payPeriodSOW',
@@ -519,6 +533,21 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					store : "{payPeriodSOWList}",
 					disabled : '{!hasPayPeriod.checked}'
 				}
+			},
+				// #11507 new AICP_Member field
+			{
+				xtype : 'checkbox',
+				fieldLabel : 'AICP Member',
+				inputValue : 1,
+				uncheckedValue : 0,
+				flex : 1,
+				margin : '0 0 0 20',
+				name : 'isAICPMember',
+				reference : 'isAICPMember',
+				listeners : {
+				click : 'onAICPMemberChecked'
+				}
+			}]
 			},{
 				xtype : 'datefield',
 				fieldLabel : 'Pay Period Start Date',

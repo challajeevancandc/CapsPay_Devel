@@ -577,7 +577,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				
 				logger.info(projectDto.getProjectId()+" - Onboarding to Studio+");
 				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
-				
 				if(createOrgResponse.getErrors() == null) {
 					projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 1);
 					logger.info(projectDto.getProjectId()+" - Onboarding to Studio+ Successfully");	
@@ -805,7 +804,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
 			int isProjectOnboardedBefore = projectInfo.getIsStudioPlusFolderCreated();
 			if(projectInfo != null){
-				if(CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) != 0 && CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) > 0) {
+				if((CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) != 0 || CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) != 0) && 
+						(CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) > 0) || CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) > 0) {
 					try {
 						if(projectDto.getDeleted() == 0) {
 							projectDto = createFolderOnStusioPlus(projectDto, projectInfo, isNewProject);
@@ -829,7 +829,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			
 			
-			if(projectDto.getIsOnboardedToStudioPlus()==1 
+			if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1 
 					&& projectDto.getIsWhiteListedInIPCP()!=null && projectDto.getIsWhiteListedInIPCP()==1) {
 				logger.info(projectDto.getProjectId()+" - Start White Listing on IPCP");
 				Map<Integer, Integer> assessmentTypeMap=new HashMap<Integer, Integer>();

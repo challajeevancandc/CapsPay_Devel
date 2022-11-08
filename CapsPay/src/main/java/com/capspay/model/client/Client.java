@@ -244,6 +244,8 @@ public class Client implements Serializable {
 	@Column(name = "Is_Ot_Across_Projects")
 	private Integer isOtAcrossProjects;
 	
+	@Column(name = "Is_Enabled_For_Automation")
+	private Integer isEnabledForAutomation;
 	
 	@Column(name = "Is_AICP_401K")
 	private Integer  isAicp401k;
@@ -832,6 +834,15 @@ public class Client implements Serializable {
 	public void setIsOtAcrossProjects(Integer isOtAcrossProjects) {
 		this.isOtAcrossProjects = isOtAcrossProjects;
 	}
+
+	public Integer getIsEnabledForAutomation() {
+		return isEnabledForAutomation;
+	}
+
+	public void setIsEnabledForAutomation(Integer isEnabledForAutomation) {
+		this.isEnabledForAutomation = isEnabledForAutomation;
+	}
+	
 	
 	
 	

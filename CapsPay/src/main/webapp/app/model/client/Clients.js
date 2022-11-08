@@ -261,5 +261,8 @@ Ext.define('CapsPay.model.client.Clients', {
 	},{
 		name : 'isOtAcrossProjects',
 		type : 'int'
+	}, {
+		name : 'isEnabledForAutomation',
+		type : 'int'
 	}]
 });
