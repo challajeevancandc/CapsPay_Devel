@@ -1091,7 +1091,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					if(isLOIReceived==null || isLOIReceived==0){
 						me.lookupReference('loiReceivedDate').disable();
 						me.lookupReference('loiExpiryDate').disable();
-						me.lookupReference('loiExpiryDate').setValue('');
+						//me.lookupReference('loiExpiryDate').setValue('');
 					} else if (Permission.getIsMasterAdmin() || (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployeeLOI', null))) {
 						me.lookupReference('loiReceivedDate').enable();
 						me.lookupReference('loiExpiryDate').enable();
