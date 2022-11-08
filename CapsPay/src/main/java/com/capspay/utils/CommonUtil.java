@@ -173,7 +173,8 @@ public class CommonUtil {
     }
 	public static String nullCheck(String value) 
 	{
-		return value = value.trim() == null ? "" : "null".equalsIgnoreCase(value.trim()) ? "" : value.trim();
+		value=value+"";
+		return value = "null".equalsIgnoreCase(value.trim()) ? "" : value.trim();
 		 
 	}
 	public static Integer nullCheck(Integer value) 
