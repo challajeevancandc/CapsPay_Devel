@@ -1,9 +1,13 @@
-CREATE PROCEDURE CapsPay.usp_checkstub_employee_details_fms @P_Check_Number BIGINT, @P_SSN VARCHAR(20), @P_Start_Date DATE, @P_End_Date DATE--, @P_Report_Id TINYINT --1 - Caps Pay, 2 - FMS
+CREATE PROCEDURE CapsPay.usp_checkstub_employee_details_fms @P_Check_Number varchar(100)
 WITH RECOMPILE
 AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+	  DECLARE @sql NVARCHAR(MAX);
+	  DECLARE @halfhour INT = DATEPART(MINUTE, GETDATE());
+      DECLARE @orderby VARCHAR(10) = IIF(@halfhour < 30, 'asc', 'desc');
 
       IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
         DROP TABLE #tmp_results;
@@ -40,9 +44,9 @@ AS
 		   projectOrgId VARCHAR(50),
 	       clientOrgId VARCHAR(50)
         );
-      IF (@P_Check_Number IS NOT NULL OR @P_SSN IS NOT NULL OR @P_Start_Date IS NOT NULL)
+      IF (@P_Check_Number IS NOT NULL)
         BEGIN
-            INSERT INTO #tmp_results
+            SET @sql='INSERT INTO #tmp_results
             SELECT     DISTINCT ps.check_number AS checkNumber,
                        ig.eor_id AS eorId,
                        ps.ssn AS ssn,
@@ -57,10 +61,10 @@ AS
                        YEAR(ps.pay_date) AS taxYear,
                        ps.net_amount AS checkAmount,
                        0.00 AS checkGross,
-                       iif(pp.payment_status = 'V', 'true', 'false') AS isVoided,
+                       iif(pp.payment_status = ''V'', ''true'', ''false'') AS isVoided,
                        ps.eor_employee_id AS employeeId,
                        ps.pay_sheet_id AS paySheetId,
-                       iif (pp.payment_status IS NULL , '', pp.payment_status)  AS checkStatus,
+                       iif (pp.payment_status IS NULL , '''', pp.payment_status)  AS checkStatus,
                        tca.production_company_name AS prodcoName,
                        proj.proj_name AS projectTitle,
                        CONVERT(DATE, NULL) AS weekEndingDate,
@@ -68,7 +72,7 @@ AS
 					   ps.Fms_File_Uploaded_On,
 					   ps.Is_Override AS isOverride,
 					   CASE WHEN ps.Is_Do_Not_Display_Checks=1 THEN 0 
-					        WHEN pb.Batch_Type='Adjustment' AND ps.Net_Amount=0 THEN 0 ELSE 1 END Is_Display_Check,
+					        WHEN pb.Batch_Type=''Adjustment'' AND ps.Net_Amount=0 THEN 0 ELSE 1 END Is_Display_Check,
 					   ps.ECAD AS Check_Effective_Date,
 					   ig.Is_Sent_To_Accounting AS isSentToGL,
 					   proj.project_org_id AS projectOrgId,
@@ -85,19 +89,19 @@ AS
             WHERE       ig.Is_Sent_To_Accounting = 1
                        AND ps.is_deleted = 0
 					   AND ops.Pay_Sheet_Id IS NULL
-					   AND ISNULL(pp.payment_status,'')!='V'
+					   AND ISNULL(pp.payment_status,'''')!=''V''
                        AND ig.is_deleted = 0
                        AND pp.is_deleted = 0
 					   AND ps.Check_Number IS NOT NULL
-                       AND (@P_Check_Number IS NULL OR ps.check_number = @P_Check_Number)
-					   AND (@P_SSN IS NULL OR ps.Ssn=@P_SSN)
-					   AND (@P_Start_Date IS NULL OR ps.Pay_Date BETWEEN @P_Start_Date AND @P_End_Date)
-					   ORDER BY payDate DESC
+                       AND ps.check_number = '+@P_Check_Number;
+
+				--PRINT @sql;
+				EXEC sp_executesql @sql;
         END;
       ELSE
         BEGIN
-            INSERT INTO #tmp_results
-            SELECT     DISTINCT TOP 400
+            SET @sql='INSERT INTO #tmp_results
+            SELECT     DISTINCT 
                        ps.check_number AS checkNumber,
                        ig.eor_id AS eorId,
                        ps.ssn AS ssn,
@@ -112,10 +116,10 @@ AS
                        YEAR(ps.pay_date) AS taxYear,
                        ps.net_amount AS checkAmount,
                        0.00 AS checkGross,
-                       iif(pp.payment_status = 'V', 'true', 'false') AS isVoided,
+                       iif(pp.payment_status = ''V'', ''true'', ''false'') AS isVoided,
                        ps.eor_employee_id AS employeeId,
                        ps.pay_sheet_id AS paySheetId,
-                       iif (pp.payment_status IS NULL , '', pp.payment_status)  AS checkStatus,
+                       iif (pp.payment_status IS NULL , '''', pp.payment_status)  AS checkStatus,
                        tca.production_company_name AS prodcoName,
                        proj.proj_name AS projectTitle,
                        CONVERT(DATE, NULL) AS weekEndingDate,
@@ -123,7 +127,7 @@ AS
 					   ps.Fms_File_Uploaded_On,
 					   ps.Is_Override AS isOverride,
 					   CASE WHEN ps.Is_Do_Not_Display_Checks=1 THEN 0 
-					        WHEN pb.Batch_Type='Adjustment' AND ps.Net_Amount=0 THEN 0 ELSE 1 END Is_Display_Check,
+					        WHEN pb.Batch_Type=''Adjustment'' AND ps.Net_Amount=0 THEN 0 ELSE 1 END Is_Display_Check,
 					   ps.ECAD AS Check_Effective_Date,
 					   ig.Is_Sent_To_Accounting AS isSentToGL,
 					   proj.project_org_id AS projectOrgId,
@@ -142,9 +146,12 @@ AS
                        AND ps.is_deleted = 0
                        AND ig.is_deleted = 0
                        AND pp.is_deleted = 0
-					   AND ps.Pay_Date>='12/05/2019'			   
+					   AND ps.Pay_Date>=''12/05/2019''			   
 					   AND ps.Check_Number IS NOT NULL
-					   ORDER BY payDate DESC
+					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 1000 rows only';
+
+					   --PRINT @sql;
+					   EXEC sp_executesql @sql;
         END;
 
 		CREATE CLUSTERED INDEX IX_tempPaysheetId ON #tmp_results ([paysheetid]);
