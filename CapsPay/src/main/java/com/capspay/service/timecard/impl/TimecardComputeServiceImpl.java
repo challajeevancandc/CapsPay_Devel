@@ -208,6 +208,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// Find hourly rate & worked hours
 
 			BigDecimal sickTimeHours = BigDecimal.ZERO;
+			String payType="";
+			
 			if (RATE_UNIT_DAY.equals(tch.getRateUnit())) {
 				guaranteeHours = guaranteeHours.compareTo(BigDecimal.ZERO) > 0 ? guaranteeHours : new BigDecimal(8);
 				workedHours = guaranteeHours;
@@ -221,6 +223,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				timecardGross.setGross(dailyRate);
 				
 				sickTimeHours = new BigDecimal(8);
+				payType = "TD";
 				
 			} else if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
 				guaranteeHours = guaranteeHours.compareTo(BigDecimal.ZERO) > 0 ? guaranteeHours : new BigDecimal(tch.getGuaranteeDays() * 8);
@@ -235,7 +238,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				timecardGross.setGross(dailyRate);
 				
 				sickTimeHours = new BigDecimal(8);
-				
+				payType = "TD";
 			} else {
 				// Assuming hourly rate
 				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
@@ -244,6 +247,34 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				timecardGross.setCalcPayRate(hourlyRate);
 				timecardGross.setHours(workedHours);
 				timecardGross.setGross(hourlyRate.multiply(workedHours));
+				payType = "TH";
+			}
+			
+			BigDecimal dailyPayRate = hourlyRate;
+			String scaleRateWarning = "This contract has conditions for employees being paid at scale. Please be sure to adhere to these conditions or reach out to System Support if needed.";
+			Boolean isScaleRateWarning = false;
+			
+			if (tch.getRateUnit().equals(HtgConstants.RATE_UNIT_DAY) || tch.getRateUnit().equals(HtgConstants.RATE_UNIT_WEEK)) {
+				payType = (timecardDay.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) ? "TD" : "TH";
+			} else if (tch.getRateUnit().equals(HtgConstants.RATE_UNIT_HOUR)) {				
+				payType = (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0) ? "TD" : "TH";
+			}
+			
+			if(("CREW".equalsIgnoreCase(tch.getTimecardType()) || "CREW2".equalsIgnoreCase(tch.getTimecardType())) && tch.getIsContractAtScale()==1 
+					&& ((payType.equals("TD") && dailyPayRate.compareTo(timecardDay.getHourlyScaleRate())==0)
+							|| (payType.equals("TH") && dailyPayRate.compareTo(tch.getHourlyScaleRate())==0))) {
+				if(tch.getMessageList().size()>0) {
+					for(MessageDto msg : tch.getMessageList()) {
+						if(!msg.getMessage().equalsIgnoreCase(scaleRateWarning)) {
+							isScaleRateWarning=true;
+						}
+					}	
+				}else {
+					isScaleRateWarning=true;
+				}			
+			}
+			if(isScaleRateWarning) {
+				tch.getMessageList().add(new MessageDto(0, scaleRateWarning));
 			}
 			
 			// Currently hard coded for HNW. Assuming exempt employees don't get IDLE, DOWN and Travel work statuses. 
