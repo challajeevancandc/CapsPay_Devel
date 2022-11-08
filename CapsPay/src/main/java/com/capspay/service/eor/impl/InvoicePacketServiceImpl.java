@@ -70,7 +70,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	Environment environment;
 
 	@Autowired
-	UploadAPIService UploadAPIService;
+	UploadAPIService uploadAPIService;
 
 	@Autowired
 	SubmitReportService submitReportService;
@@ -117,6 +117,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
 			AuthResponse authResponse, Map<String, FMSDataVO> responseMap, ChannelSftp sftpChannel) throws Exception{
+		logger.info("Process invoice packet start - :"+preInvoiceAuditDto.getInvoiceGroupId());
+		
 		String errorMsg="";
 		try {
 			String prodJobServer = environment.getProperty("PROD_JOB_SERVER");
@@ -156,6 +158,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			//Create Org structure on Studio+
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
+				logger.info("Creating org structure on Studio+ - "+preInvoiceAuditDto.getInvoiceGroupId());
 				if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
 
 					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
@@ -188,60 +191,81 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
 			}
 			
+			if(StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName) && StringUtils.isNotEmpty(pasword)) {
+				logger.info("Creating org structure on FMS"+preInvoiceAuditDto.getInvoiceGroupId());
+				//Create Org structure on FMS
+				if(fileDetailsVo.getProjectOrganizationId() == null) {
+					fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
+				}
+				if(projectInfoVO.getClientOrgId() != null) {
+					createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
+				}
+				if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
+					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
+				}
+				
 
-			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
-				CommonUtil.checkFileExist(sftpChannel, fileName + ".pdf", environment.getProperty("FILESERVER_OUTPATH"));
-			}
-			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
-					fileName + ".pdf");
+				if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
+					CommonUtil.checkFileExist(sftpChannel, fileName + ".pdf", environment.getProperty("FILESERVER_OUTPATH"));
+				}
+				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
+						fileName + ".pdf");
 
-			// If report not found in directory generating again
-			if (!resultFile.exists()) {
-				logger.info("File not exist in remote server, generating file manually");
-				PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
-				submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
-				submitReportService.generateReports(preAuditDtoForReports, true);
-			} else {
-				logger.info("File exist in remote server");
-			}
-			
-			preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
-			preInvoiceAuditDto.setCostCodeRpName(costCodeFileName);
-			
-			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
-				CommonUtil.checkFileExist(sftpChannel, preInvoiceAuditDto.getBatchEntryRpName() + ".pdf", environment.getProperty("FILESERVER_OUTPATH"));
-			}
-			File batchEntryResultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
-					preInvoiceAuditDto.getBatchEntryRpName() + ".pdf");
-			
-			//If file not available in Generate reports it will go to submit reports process
-			if(!batchEntryResultFile.exists()) {
-			  this.generateBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto); 
-			}
-			 
-			
-			//Reading cost-code file from remote server
-			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
-				CommonUtil.checkFileExist(sftpChannel, costCodeFileName, fileDetailsVo.getCostCodeExportPath()+"CLIENTDISK");
-			}
-			
-			fileDetailsVo.setIsInvoiceReport(true);
-			fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
-			if(responseMap == null) {
-				responseMap = new HashMap<String, FMSDataVO>();
-			}
-			//Start file Upload to FMS
-			responseMap = UploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
-			try {
-				String status = environment.getProperty("PROD_JOB_SERVER");
-				logger.info("Status " + status);
-				if(status != null && status.equals("Y")) {
-					logger.info("before deleting all files");
-					if(batchEntryResultFile.exists()) {
-						batchEntryResultFile.delete();
-					}
-					if(resultFile.exists()) {
-						resultFile.delete();
+				// If report not found in directory generating again
+				if (!resultFile.exists()) {
+					logger.info("File not exist in remote server, generating file manually - "+fileName);
+					PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
+					submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
+					submitReportService.generateReports(preAuditDtoForReports, true);
+				} else {
+					logger.debug("File exist in remote server - "+fileName);
+				}
+				
+				preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
+				preInvoiceAuditDto.setCostCodeRpName(costCodeFileName);
+				
+				
+				if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
+					CommonUtil.checkFileExist(sftpChannel, preInvoiceAuditDto.getBatchEntryRpName() + ".pdf", environment.getProperty("FILESERVER_OUTPATH"));
+				}
+				File batchEntryResultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
+						preInvoiceAuditDto.getBatchEntryRpName() + ".pdf");
+				
+				//If file not available in Generate reports it will go to submit reports process
+				if(!batchEntryResultFile.exists()) {
+					logger.info(preInvoiceAuditDto.getBatchEntryRpName()+" - File dont exist, its regenerating.");
+				  this.generateBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto); 
+				}
+				 
+				
+				//Reading cost-code file from remote server
+				if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
+					CommonUtil.checkFileExist(sftpChannel, costCodeFileName, fileDetailsVo.getCostCodeExportPath()+"CLIENTDISK");
+				}
+				
+				fileDetailsVo.setIsInvoiceReport(true);
+				fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
+				if(responseMap == null) {
+					responseMap = new HashMap<String, FMSDataVO>();
+				}
+				//Token timeout last for 24 hrs, hence generating single token per scheduled call
+				if(authResponse==null || authResponse.getAccessToken() == null) {
+					authResponse = uploadAPIService.authenticate();
+				}
+				logger.info("upload file start - "+preInvoiceAuditDto.getInvoiceGroupId());
+				//Start file Upload to FMS
+				responseMap = uploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap, authResponse);
+				try {
+					String status = environment.getProperty("PROD_JOB_SERVER");
+					logger.debug("Status " + status);
+					if(status != null && status.equals("Y")) {
+						logger.debug("before deleting all files");
+						if(batchEntryResultFile.exists()) {
+							batchEntryResultFile.delete();
+						}
+						if(resultFile.exists()) {
+							resultFile.delete();
+						}
 					}
 				}
 			} catch (Exception e) {

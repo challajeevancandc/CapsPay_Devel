@@ -101,7 +101,7 @@ public class AutomateInvoicePacketsService {
 			}
 			Map<String, FMSDataVO> map = new HashMap<String, FMSDataVO>();
 			List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
-					null, null, null, null, null, 0,0, null, null, null, 0, 50, 1);
+					null, null, null, null, null, 0,0, null, null, null, 0, 200, 1);
 			
 			//Create SSH Host Connection
 			if (prodJobServer != null && prodJobServer.equals("Y") && hostName != null && sshUserName != null & sshPassword != null && sshPort != null) {
