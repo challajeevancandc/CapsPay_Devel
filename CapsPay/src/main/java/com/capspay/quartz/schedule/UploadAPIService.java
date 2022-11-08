@@ -84,7 +84,8 @@ public class UploadAPIService {
 	 * @param fileDetails
 	 * @throws Exception
 	 */
-	public  Map<String , FMSDataVO> uploadCall(FileDataVO fileDetails, Map<String, Object> map, Map<String , FMSDataVO> responseMap)throws Exception {
+	public  Map<String , FMSDataVO> uploadCall(FileDataVO fileDetails, Map<String, Object> map, 
+			Map<String, FMSDataVO> responseMap, AuthResponse authResponse)throws Exception {
 		MetadataResponseVO metadataResponseVO = null;
 		FMSDataVO fmsDataVo = null;
 		if(!responseMap.containsKey("FMS-DATA")) {
@@ -93,7 +94,7 @@ public class UploadAPIService {
 				throw new AuthenticationException();
 			}
 			LOGGER.debug("Tenant exist in FMS ");
-			AuthResponse authResponse = authenticate();
+			
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
@@ -240,7 +241,7 @@ public class UploadAPIService {
 	 * @return
 	 * @throws Exception
 	 */
-	private  AuthResponse authenticate() throws Exception {
+	public  AuthResponse authenticate() throws Exception {
 		Map<String, String> headers = new HashMap<String,String>();
 		ResponseVO responseVO = null;
 		AuthResponse authResponse = null;
@@ -368,7 +369,7 @@ public class UploadAPIService {
 	 * @throws Exception
 	 */
 	public  String uploadInvoicePacket(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws Exception {
-		LOGGER.debug("Inside uplod method ");
+		LOGGER.debug("Inside uplod Invoice packet - "+fileDataVO.getInvoiceGroupId());
 		if(fileDataVO.getFileName() != null) {
 			// Uploading Invoice packet file
 			fileDataVO.setTemplateId(environment.getProperty("INVOICE_TEMPLATE_ID"));
@@ -477,6 +478,7 @@ public class UploadAPIService {
 				String invOrgID = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"":environment.getProperty("INVOICE_ORGANIZATION_ID");
 				fileDataVO.setDefaultOrganizationId(invOrgID);
 				fileDataVO.setFileName(fileDataVO.getBatchEntryAuditFileName());
+				LOGGER.info("Uploading BatchEntry Audit file - "+fileDataVO.getInvoiceGroupId());
 				if(fileDataVO.getDestinationSourceId()!= null) {
 					int temp = fileDataVO.getDestinationSourceId();
 					fileDataVO.setDestinationSourceId(null);
@@ -487,6 +489,7 @@ public class UploadAPIService {
 				}
 				
 				if(fileRefId != null) {
+					LOGGER.info("BatchEntry Audit file uploaded - "+fileDataVO.getInvoiceGroupId());
 					return fileRefId;
 				}
 			}
@@ -585,7 +588,7 @@ public class UploadAPIService {
 	}
 	
 	public  String uploadCostCodeAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
-		LOGGER.debug("Inside uploadCostCodeAuditFile method ");
+		LOGGER.debug("Inside uploadCostCodeAuditFile method "+fileDataVO.getFileRefId());
 		try {
 			if(fileDataVO.getCostCodeAuditFileName() != null) {
 
@@ -594,7 +597,9 @@ public class UploadAPIService {
 				fileDataVO.setDefaultOrganizationId(invOrgID);
 				fileDataVO.setFileName(fileDataVO.getCostCodeAuditFileName());
 				fileDataVO.setCostCodeUpload(true);
+				LOGGER.info("Uploading cost code file - "+fileDataVO.getInvoiceGroupId());
 				String fileRefId = uploadFileToS3Service.upload(token, fileDataVO, map);
+				LOGGER.info("Cost code file uploaded - "+fileDataVO.getInvoiceGroupId());
 				fileDataVO.setCostCodeUpload(false);
 				if(fileRefId != null) {
 					return fileRefId;

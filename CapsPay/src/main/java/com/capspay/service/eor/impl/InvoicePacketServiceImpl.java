@@ -70,7 +70,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	Environment environment;
 
 	@Autowired
-	UploadAPIService UploadAPIService;
+	UploadAPIService uploadAPIService;
 
 	@Autowired
 	SubmitReportService submitReportService;
@@ -117,6 +117,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
 			AuthResponse authResponse, Map<String, FMSDataVO> responseMap, ChannelSftp sftpChannel) throws Exception{
+		logger.info("Process invoice packet start - :"+preInvoiceAuditDto.getInvoiceGroupId());
+		
 		String errorMsg="";
 		try {
 			String prodJobServer = environment.getProperty("PROD_JOB_SERVER");
@@ -160,6 +162,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			//Create Org structure on Studio+
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
+				logger.info("Creating org structure on Studio+ - "+preInvoiceAuditDto.getInvoiceGroupId());
 				if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
 
 					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
@@ -183,7 +186,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			
 			if(StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName) && StringUtils.isNotEmpty(pasword)) {
-				
+				logger.info("Creating org structure on FMS"+preInvoiceAuditDto.getInvoiceGroupId());
 				//Create Org structure on FMS
 				if(fileDetailsVo.getProjectOrganizationId() == null) {
 					fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
@@ -204,12 +207,12 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 
 				// If report not found in directory generating again
 				if (!resultFile.exists()) {
-					logger.debug("File not exist in remote server, generating file manually");
+					logger.info("File not exist in remote server, generating file manually - "+fileName);
 					PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
 					submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
 					submitReportService.generateReports(preAuditDtoForReports, true);
 				} else {
-					logger.debug("File exist in remote server");
+					logger.debug("File exist in remote server - "+fileName);
 				}
 				
 				preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
@@ -224,6 +227,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				
 				//If file not available in Generate reports it will go to submit reports process
 				if(!batchEntryResultFile.exists()) {
+					logger.info(preInvoiceAuditDto.getBatchEntryRpName()+" - File dont exist, its regenerating.");
 				  this.generateBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto); 
 				}
 				 
@@ -238,8 +242,13 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				if(responseMap == null) {
 					responseMap = new HashMap<String, FMSDataVO>();
 				}
+				//Token timeout last for 24 hrs, hence generating single token per scheduled call
+				if(authResponse==null || authResponse.getAccessToken() == null) {
+					authResponse = uploadAPIService.authenticate();
+				}
+				logger.info("upload file start - "+preInvoiceAuditDto.getInvoiceGroupId());
 				//Start file Upload to FMS
-				responseMap = UploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
+				responseMap = uploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap, authResponse);
 				try {
 					String status = environment.getProperty("PROD_JOB_SERVER");
 					logger.debug("Status " + status);

@@ -131,11 +131,11 @@ public class CommonUtil {
 	
 	public static void checkFileExist(ChannelSftp sftpChannel, String fileName, String fileOutPath) throws SftpException {
 		try {
-			logger.info("JSCH: checkFileExist File exists and accessing to read : " + fileOutPath + fileName);
+			logger.info("JSCH: checkFileExist File exists and accessing to read : "+ fileName);
             sftpChannel.get(fileOutPath + fileName, fileOutPath);
-            logger.info("JSCH: File exists and saved in tmp directory");
+            logger.info("JSCH: File exists and saved in tmp directory - "+fileName);
         } catch (SftpException e) {
-        	logger.error("JSCH: Error while reading file : " + e.getMessage());
+        	logger.error(fileName+" - JSCH: Error while reading file : " + e.getMessage());
         }
 	}
 	

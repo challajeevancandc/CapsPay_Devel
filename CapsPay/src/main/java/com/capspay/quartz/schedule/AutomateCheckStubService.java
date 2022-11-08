@@ -25,6 +25,7 @@ import org.springframework.stereotype.Component;
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.eor.CheckstubFmsDto;
 import com.capspay.model.system.ScheduleErrorLog;
+import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.eor.EorEmployeeService;
@@ -56,7 +57,7 @@ public class AutomateCheckStubService {
 	Environment environment;
 
 	@Autowired
-	UploadAPIService UploadAPIService;
+	UploadAPIService uploadAPIService;
 
 	@Autowired
 	EmailService emailService;
@@ -91,6 +92,10 @@ public class AutomateCheckStubService {
 					if(!checkstubList.isEmpty()) {
 						System.out.println("FMS Checkstub Schedule Started at "+new Date()+" interval: "+interval);
 					}
+					
+					//Token timeout last for 24 hrs, hence generating single token per scheduled call
+					AuthResponse authResponse = uploadAPIService.authenticate();
+					
 					for (CheckstubFmsDto checkstubFmsDto : checkstubList) {
 						try {
 							if(checkstubFmsDto.getCheckNumber() != null) {
@@ -132,7 +137,8 @@ public class AutomateCheckStubService {
 								map = prepareUploadMetaDataProd(checkstubFmsDto);
 							}
 							
-							responseMap = UploadAPIService.uploadCall(fileDetailsVo, map, responseMap);
+							responseMap = uploadAPIService.uploadCall(fileDetailsVo, map, responseMap, authResponse);
+							
 							if (resultFile.exists()) {
 								resultFile.delete();
 							}
@@ -236,7 +242,7 @@ public class AutomateCheckStubService {
 				fileDetailsVo.setStudioPlusRequest(false);
 				Map<String, Object> map = prepareUploadMetaDataProd(checkstubFmsDto);
 				if(checkstubFmsDto.getIsSentToGL() != null && checkstubFmsDto.getIsSentToGL() == true) {
-					String fileId = UploadAPIService.uploadCall(fileDetailsVo, map);
+					String fileId = uploadAPIService.uploadCall(fileDetailsVo, map);
 					if(resultFile.exists()) {
 						resultFile.delete();
 					}

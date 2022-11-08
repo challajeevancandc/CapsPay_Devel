@@ -39,12 +39,12 @@ public class FMSAPIRequestUtil {
 		Map<String, String> headers = new HashMap<String,String>();
 		ContentType contentType = ContentType.create("application/pdf");
 
-		MultipartEntityBuilder builder = MultipartEntityBuilder.create();
+	/*	MultipartEntityBuilder builder = MultipartEntityBuilder.create();
 		builder.setCharset(Consts.UTF_8);
 		builder.addBinaryBody("file", file, contentType, file.getName());
-		HttpEntity multipart = builder.build();
+		HttpEntity multipart = builder.build();		
+	*/
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_CHECK_URL);
-
 		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 		.setParameter("organizationId", fileDataVO.getDefaultOrganizationId())
 		.setParameter("fileState",environment.getProperty("FILE_STATE") )
@@ -54,8 +54,9 @@ public class FMSAPIRequestUtil {
 		.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));
 		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
 		headers.put("metadefender", "bypass");
+		
 		FMSUploadUtilVO fMSUploadUtilVO = new FMSUploadUtilVO();
-		fMSUploadUtilVO.setBody(multipart);
+		//fMSUploadUtilVO.setBody(multipart);
 		fMSUploadUtilVO.setHeaders(headers);
 		fMSUploadUtilVO.setURL(uriBuilder.build());
 		return fMSUploadUtilVO;
@@ -67,10 +68,10 @@ public class FMSAPIRequestUtil {
 		ContentType contentType = ContentType.create("application/pdf");
 		fileDataVO.setFileName(file.getName());
 		
-		MultipartEntityBuilder builder = MultipartEntityBuilder.create();
-		builder.setCharset(Consts.UTF_8);
-		builder.addBinaryBody("file", file, contentType, file.getName());
-		HttpEntity multipart = builder.build();
+		//MultipartEntityBuilder builder = MultipartEntityBuilder.create();
+		//builder.setCharset(Consts.UTF_8);
+		//builder.addBinaryBody("file", file, contentType, file.getName());
+		//HttpEntity multipart = builder.build();
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_INVOICE_URL);
 		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null ? String.valueOf(fileDataVO.getProjectOrganizationId()) : environment.getProperty("INVOICE_ORGANIZATION_ID"))
@@ -83,7 +84,7 @@ public class FMSAPIRequestUtil {
 		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
 		headers.put("metadefender", "bypass");
 		
-		fMSUploadUtilVO.setBody(multipart);
+		//fMSUploadUtilVO.setBody(multipart);
 		fMSUploadUtilVO.setHeaders(headers);
 		fMSUploadUtilVO.setURL(uriBuilder.build());
 		return fMSUploadUtilVO;
