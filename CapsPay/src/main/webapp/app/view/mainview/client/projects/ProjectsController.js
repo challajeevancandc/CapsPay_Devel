@@ -244,25 +244,25 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 		formFieldValues = me.checkChangeProjectLocation(formFieldValues);
 		
-		if(formFieldValues.isWhiteListedInIPCP==undefined ){
+		if(formFieldValues.isWhiteListedInIPCP==undefined){
 			projSelected=me.lookupReference('projectsGrid').getSelectionModel().getSelection();
 			if(projSelected.length > 0){
 				formFieldValues.isWhiteListedInIPCP=projSelected[0].data.isWhiteListedInIPCP;
 			}
 		}
-		if(formFieldValues.ipcpAssessmentType==undefined){
+		if(formFieldValues.ipcpAssessmentType == undefined){
 			projSelected=me.lookupReference('projectsGrid').getSelectionModel().getSelection();
 			if(projSelected.length > 0){
 				formFieldValues.ipcpAssessmentType=projSelected[0].data.ipcpAssessmentType;
 			}
 		}
-		
 		if(formFieldValues.isOnboardedToStudioPlus == 1){	
 			if((formFieldValues.ipcpAssessmentType != "" && formFieldValues.isWhiteListedInIPCP == 0)||(formFieldValues.ipcpAssessmentType == "" && formFieldValues.isWhiteListedInIPCP != 0)){
 				Helper.showMessage('Info', 'Please select both Onboard To IPCP & Assessment Type', Ext.MessageBox.OK, Ext.MessageBox.INFO);
 				return;
 			}
-		}			
+		}
+				
 		if (me.currentForm.isValid() && me.isValidate()) {
 			if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false, true);
@@ -1121,6 +1121,17 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					me.lookupReference('isAssessmentType').setReadOnly(false);
 				}
 			}
+			var clientDetails = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord();
+			var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
+			var isClientEnabledForAutomation = clientDetails.get('isEnabledForAutomation');
+			if(isClientOnboardedToStudioPlus != 1 && isClientEnabledForAutomation != 1){
+				me.lookupReference('isOnboardedToStudioPlus').disable();
+				me.lookupReference('isOnboardedToIPCP').disable();
+				me.lookupReference('isAssessmentType').disable();	
+			}else if(isClientOnboardedToStudioPlus == 1 && isClientEnabledForAutomation != 1){
+				me.lookupReference('isOnboardedToIPCP').disable();
+				me.lookupReference('isAssessmentType').disable();	
+			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(this.currentForm);	
@@ -1198,8 +1209,12 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var onBoardToStudioPlus = me.lookupReference('isOnboardedToStudioPlus').getValue()? 1 : 0;
 		var onBoardToIPCP = me.lookupReference('isOnboardedToIPCP');
 		var assessmentType = me.lookupReference('isAssessmentType');
+		var clientDetails = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord();
+		var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
+		var isClientEnabledForAutomation = clientDetails.get('isEnabledForAutomation');
 		if(onBoardToIPCP.getValue() && assessmentType.getValue() != ""){
-			if(onBoardToStudioPlus == 1){
+			if(onBoardToStudioPlus == 1 && ((isClientOnboardedToStudioPlus == 1 && isClientEnabledForAutomation == 1) 
+					|| (isClientOnboardedToStudioPlus != 1 && isClientEnabledForAutomation == 1))){
 				assessmentType.enable();
 				if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
 					assessmentType.setReadOnly(true);
@@ -1215,7 +1230,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			if(onBoardToStudioPlus == 0 ){
 				onBoardToIPCP.disable();
 				assessmentType.disable();
-			}else{
+			}else if((isClientOnboardedToStudioPlus == 1 && isClientEnabledForAutomation == 1) 
+					|| (isClientOnboardedToStudioPlus != 1 && isClientEnabledForAutomation == 1)){
 				onBoardToIPCP.enable();
 				assessmentType.enable();
 				if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
@@ -1225,23 +1241,27 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					onBoardToIPCP.setReadOnly(false);
 					assessmentType.setReadOnly(false);
 				}
+			}else{
+				onBoardToIPCP.disable();
+				assessmentType.disable();
 			}
 		}		
 	},
 	onboardToIPCPChange : function(checkbox, newValue, oldValue, eOpts){
 		var me = this;
+		var isClientEnabledForAutomation = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('isEnabledForAutomation');
 		var onBoardToIPCP = me.lookupReference('isOnboardedToIPCP').getValue()? 1 : 0;
 		var assessmentType = me.lookupReference('isAssessmentType');
-			if(onBoardToIPCP == 1){
-				assessmentType.enable();
-				if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
-					assessmentType.setReadOnly(true);
-				}else{
-					assessmentType.setReadOnly(false);
-				}
+		if(onBoardToIPCP == 1){
+			assessmentType.enable();
+			if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
+				assessmentType.setReadOnly(true);
 			}else{
-				assessmentType.disable();
+				assessmentType.setReadOnly(false);
 			}
+		}else{
+			assessmentType.disable();
+		} 
 		return;
 	}
 });

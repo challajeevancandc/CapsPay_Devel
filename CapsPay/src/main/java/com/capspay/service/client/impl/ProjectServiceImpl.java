@@ -570,13 +570,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		fileDataVO.setProjectName(projectDto.getProjectName());
 		String errorMsg = "";
 		
-		if(projectInfo.getIsStudioPlusClientFolderCreated()!=null && projectInfo.getIsStudioPlusClientFolderCreated()>0) {
+		if((projectInfo.getIsStudioPlusClientFolderCreated()!=null || projectInfo.getIsEnabledForAutomation() != null) && 
+				(projectInfo.getIsStudioPlusClientFolderCreated()>0 || projectInfo.getIsEnabledForAutomation() > 0)) {
 			if(isNewProject==1 || 
 					(projectDto.getIsOnboardedToStudioPlus()==1 && projectInfo.getIsStudioPlusFolderCreated()==0)) {
 				
 				logger.info(projectDto.getProjectId()+" - Onboarding to Studio+");
 				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
-				
 				if(createOrgResponse.getErrors() == null) {
 					projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 1);
 					if(isNewProject == 1 && projectDto.getIsOnboardedToStudioPlus() == 0) {
@@ -705,7 +705,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
 			
 			if(projectInfo != null){
-				if(CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) != 0 && CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) > 0) {
+				if((CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) != 0 || CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) != 0) && 
+						(CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) > 0) || CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) > 0) {
 					try {
 						if(projectDto.getDeleted() == 0) {
 							projectDto = createFolderOnStusioPlus(projectDto, projectInfo, isNewProject);
@@ -727,7 +728,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			
 			
-			if(projectDto.getIsOnboardedToStudioPlus()==1 
+			if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1 
 					&& projectDto.getIsWhiteListedInIPCP()!=null && projectDto.getIsWhiteListedInIPCP()==1) {
 				logger.info(projectDto.getProjectId()+" - Start White Listing on IPCP");
 				Map<Integer, Integer> assessmentTypeMap=new HashMap<Integer, Integer>();

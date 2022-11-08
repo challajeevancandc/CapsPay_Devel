@@ -1372,9 +1372,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('timecardForm').reset();
 						me.selectedRecordId = [];
 						me.getTimecardList();
-						var studioPlusFlag = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data.isOnboardedToStudioPlus;
+						var projectDetails = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data;
+						var isWhiteListedForVerification = projectDetails.isWhiteListedForVerification;
+						var isClientEnabledForAutomation = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('isEnabledForAutomation');
 						var payrollSource = record.payrollSourceId == null ? 0 : record.payrollSourceId;
-						if(!Helper.isClientUser() && studioPlusFlag == 1 && payrollSource != 10 && record.batchStatus == "Submitted"){
+						if(!Helper.isClientUser() && payrollSource != 10 && record.batchStatus == "Submitted" && isClientEnabledForAutomation == 1 && isWhiteListedForVerification == 1){
 							var buttonUpload =me.lookupReference('uploadTimecardBtn');
 							buttonUpload.enable();
 							me.onUploadTimecardBtnClick(buttonUpload);
@@ -2563,9 +2565,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('btnTcReviewBatch').hide();
 					}
 					var batchStatus = timecardDetail.batchStatus;
-					var studioPlusFlag = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data.isOnboardedToStudioPlus;
+					var projectDetails = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data;
+					var isWhiteListedForVerification = projectDetails.isWhiteListedForVerification;
+					var isClientEnabledForAutomation = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('isEnabledForAutomation');
 					var uploadBtn = me.lookupReference('uploadTimecardBtn');
-					if(!Helper.isClientUser() && studioPlusFlag == 1 && payrollSource != 10 && batchStatus == "Submitted"){
+					if(!Helper.isClientUser() && payrollSource != 10 && batchStatus == "Submitted" && isClientEnabledForAutomation == 1 && isWhiteListedForVerification == 1){
 						uploadBtn.show();
 					}else{
 						uploadBtn.hide();

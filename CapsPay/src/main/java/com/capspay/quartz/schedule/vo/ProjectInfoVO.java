@@ -22,6 +22,8 @@ public class ProjectInfoVO implements Serializable {
 	private Integer clientOrgId;
 	
 	private String diskFormat;
+	
+	private Integer isEnabledForAutomation;
 
 	public String getProjectName() {
 		return projectName;
@@ -78,4 +80,14 @@ public class ProjectInfoVO implements Serializable {
 	public void setDiskFormat(String diskFormat) {
 		this.diskFormat = diskFormat;
 	}
+
+	public Integer getIsEnabledForAutomation() {
+		return isEnabledForAutomation;
+	}
+
+	public void setIsEnabledForAutomation(Integer isEnabledForAutomation) {
+		this.isEnabledForAutomation = isEnabledForAutomation;
+	}
+	
+	
 }

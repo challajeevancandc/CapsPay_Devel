@@ -605,6 +605,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				name : 'isTaxIncentiveProject'
 			}, {
 				xtype : 'checkbox',
+				itemId : 'isWhiteListedInIPCPItemId',
 				fieldLabel : 'Onboard to IPCP',
 				labelWidth : 100,
 				margin : '0 0 0 50',
@@ -665,7 +666,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				name : 'isTravelAtOTpremiumRate'
 			}, {
 				xtype : 'checkbox',
-				fieldLabel : 'Onboard to Studio Plus',
+				fieldLabel : 'Uses Studio Plus',
 				labelWidth : 130,
 				margin : '0 0 0 50',
 				inputValue : 1,
@@ -680,6 +681,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
+				itemId : 'isAssessmentTypeItemId',
 				fieldLabel : 'Assessment Type',
 				labelWidth : 100,
 				maxWidth : 250,
