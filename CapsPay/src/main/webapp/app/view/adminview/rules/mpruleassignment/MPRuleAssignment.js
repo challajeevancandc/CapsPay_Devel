@@ -47,6 +47,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 				select : 'onContractNameSelect'
 			}
 		}],
+		selType: 'checkboxmodel',
 		columns : [{
 			xtype : 'rownumberer',
 			width : 40

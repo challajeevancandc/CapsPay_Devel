@@ -22,6 +22,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.rules.OtRuleAssignment',
 		reference : 'otRuleAssignmentGrid',
+		selType: 'checkboxmodel',
 		autoScroll : true,
 		tbar : [{
 			xtype : 'combo',
