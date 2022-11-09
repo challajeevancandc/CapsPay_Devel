@@ -403,7 +403,7 @@ public class FmsController extends ErrorHandlingController {
 										eorEmployeeDataDto.setEorEmployeeId(null);
 									}else {
 										eorEmployeeDataDto.setEorEmployeeCorporationDto(eorCorporationDto);
-										verifyCorpStateDetails(eorEmployeeDataDto);
+										verifyAndUpdateCorpStateDetails(eorEmployeeDataDto);
 										eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
 										eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
 										eorEmployeeDataDto.setEorEmployeeId(null);
@@ -417,7 +417,7 @@ public class FmsController extends ErrorHandlingController {
 									eorEmployeeDataDto.setpEorEmployeeAddressId(eorEmployeeData.getpEorEmployeeAddressId());
 									eorEmployeeDataDto.setEorEmployeeCorporationDto(eorCorporationDto);
 									eorEmployeeDataDto.setIsDirectDeposit(eorEmployeeData.getIsDirectDeposit());
-									verifyCorpStateDetails(eorEmployeeDataDto);	
+									verifyAndUpdateCorpStateDetails(eorEmployeeDataDto);	
 									eorEmployeeDataDto.setEorEmployeeCorporationId(corporationDtoList.get(0).getEorEmployeeCorporationId());
 									eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationId(corporationDtoList.get(0).getEorEmployeeCorporationId());
 									eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
@@ -449,7 +449,7 @@ public class FmsController extends ErrorHandlingController {
 							}							
 							eorEmployeeDataDto.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()).toString());
 						}
-						verifyCorpStateDetails(eorEmployeeDataDto);	
+						verifyAndUpdateCorpStateDetails(eorEmployeeDataDto);	
 						if(existingInactiveeorEmployeeId != null) {
 							eorEmployeeDataDto.setEorEmployeeId(existingInactiveeorEmployeeId);
 							List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEorEmployeeId());
@@ -573,13 +573,14 @@ public class FmsController extends ErrorHandlingController {
 							throw new Exception(ApplicationConstants.EOR_EMPLOYEE_NOTMATCHING);
 						}
 					if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeMasterId())==0 
-						&&(CommonUtil.nullCheck(eorEmpMappingDto.getEorId()).equals( CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()))) 
+						//&&(CommonUtil.nullCheck(eorEmpMappingDto.getEorId()).equals( CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()))) 
 						&& (CommonUtil.nullCheck(eorEmpMappingDto.getSsn()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSsn())))){
 						eorEmployeeDataDto.setEorEmployeeMasterId(eorEmpMappingDto.getEorEmployeeMasterId());
 					}
 
 					/*eor employe id mapping*/
 					if (CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId())==0
+							&&(CommonUtil.nullCheck(eorEmpMappingDto.getEorId()).equals( CommonUtil.nullCheck(eorEmployeeDataDto.getEorId())))
 							&&(CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeMasterId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeMasterId())))
 							&&(CommonUtil.nullCheck(eorEmpMappingDto.getEmployeeTypeId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId()))))
 					{		
@@ -589,22 +590,21 @@ public class FmsController extends ErrorHandlingController {
                     if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
                         eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getDeleted()));
                         eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive() == null ? 1 : eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive());    
-                        verifyCorpStateDetails(eorEmployeeDataDto);
+                        verifyAndUpdateCorpStateDetails(eorEmployeeDataDto);
+                       
 					    }
-					
-                   
-
-					if(CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()))) {
+                    	/*addressId mapping*/
+						if(CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()))) {
 						if(CommonUtil.nullCheck(eorEmployeeDataDto.getpEorEmployeeAddressId())==0) {
-							eorEmployeeDataDto.setpEorEmployeeAddressId(CommonUtil.nullCheck(eorEmpMappingDto.getpEorEmployeeAddressId()));
+							eorEmployeeDataDto.setpEorEmployeeAddressId(eorEmpMappingDto.getpEorEmployeeAddressId());
 						}
 						if(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingEorEmployeeAddressId())==0) {
-							eorEmployeeDataDto.setMailingEorEmployeeAddressId(CommonUtil.nullCheck(eorEmpMappingDto.getMailingEorEmployeeAddressId()));
+							eorEmployeeDataDto.setMailingEorEmployeeAddressId(eorEmpMappingDto.getMailingEorEmployeeAddressId());
 						}
 
 						//for fedid
 						if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId())==0) {
-							eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId((CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeW4FederalId())));
+							eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId((eorEmpMappingDto.getEorEmployeeW4FederalId()));
 						}
 						//for emegency contact
 						if(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto()!=null) {
@@ -618,6 +618,7 @@ public class FmsController extends ErrorHandlingController {
 			}
 				
 				}else {
+					/*for new employee*/
 					if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
 					eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getDeleted()));
 					eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive() == null ? 1 : eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive());	
@@ -633,9 +634,6 @@ public class FmsController extends ErrorHandlingController {
 				if(corporationDto != null && corporationDto.getMessage() != null) {
 					throw new Exception(corporationDto.getMessage());
 				}
-				else if(corporationDto != null){
-					//eorEmployeeDataDto.setEorEmployeeCorporationDto(corporationDto);
-				}
 			}
 			if(eorEmployeeDataDto.getEorEmployeeMasterId() == null || eorEmployeeDataDto.getEorEmployeeMasterId() < 1) {
 				eorEmployeeService.deleteEorEmployeeData(eorEmployeeDataDto.getEorEmployeeId(),eorEmployeeDataDto.getUpdateCount(),eorEmployeeDataDto.getUpdateUser());
@@ -650,7 +648,8 @@ public class FmsController extends ErrorHandlingController {
 		}
 	}
 	
-	private EorEmployeeCorporationDto verifyCorpStateDetails(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+	private EorEmployeeCorporationDto verifyAndUpdateCorpStateDetails(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+
 		EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId());
 		if(corporationDto != null && corporationDto.getMessage()!= null) {
 			throw new Exception(corporationDto.getMessage());
