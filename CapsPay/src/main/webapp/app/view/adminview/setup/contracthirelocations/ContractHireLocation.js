@@ -58,6 +58,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			}
 
 		}],
+		selType: 'checkboxmodel',
 		columns : [{
 			xtype : 'rownumberer',
 			width : 40

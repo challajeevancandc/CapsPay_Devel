@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContracts', {
 		// upon model data type
 		modelName : 'CapsPay.model.client.ClientContract',
 		reference : 'clientContractsGrid',
+		selType: 'checkboxmodel',
 		columns : [{
 			xtype : 'rownumberer',
 			resizable : true,
