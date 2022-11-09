@@ -57,6 +57,7 @@ import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -712,7 +713,8 @@ public class TimecardController extends ErrorHandlingController {
 	public String getTcReviewBatchUrlByFileRefId(String fileRefId) throws Exception {
 		logger.info("TimecardController -> getTcReviewBatchUrlByFileRefId");
 		try {
-			if (fileRefId != null) {
+			fileRefId=escapeHtml(CommonUtil.nullCheck(fileRefId));
+			if (!"".equals(fileRefId)) {
 				String url = null;
 				if(!(StringUtils.isBlank(fileRefId))) {
 					logger.info("Getting URL for for Reference Id: "+fileRefId);
