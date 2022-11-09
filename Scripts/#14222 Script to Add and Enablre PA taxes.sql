@@ -31,7 +31,7 @@ Update_Count,
 Created_On,
 Updated_On,
 Updated_By)
-VALUES ('42-000-1213652-ER_POP-011', -- Tax_Type - varchar(50)
+VALUES ('42-041-1216336-LST-216503', -- Tax_Type - varchar(50)
 'Lower Allen, Township of - LST', -- Description - varchar(255)
 @max_symmetry_id+1, -- Symmetry_Id - bigint
 NULL, -- Overhead_Type - varchar(10)
