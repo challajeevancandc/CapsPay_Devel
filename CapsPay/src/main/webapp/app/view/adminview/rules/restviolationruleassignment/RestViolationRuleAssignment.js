@@ -55,6 +55,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 				select : 'onContractNameSelect'
 			}
 		}],
+		selType: 'checkboxmodel',
 		columns : [{
 			xtype : 'rownumberer',
 			width : 40

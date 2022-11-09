@@ -57,6 +57,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 		}],
 
 		// gridSearchEnabled : false,
+		selType: 'checkboxmodel',
 		columns : [{
 			xtype : 'rownumberer',
 			resizable : true,

@@ -53,6 +53,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				select : 'onContractNameSelect'
 			}
 		}],
+		selType: 'checkboxmodel',
 		columns : [{
 			xtype : 'rownumberer',
 			width : 40

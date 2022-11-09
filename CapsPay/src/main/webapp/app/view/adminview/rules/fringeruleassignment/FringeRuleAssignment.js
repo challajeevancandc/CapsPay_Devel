@@ -56,6 +56,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 		 * xtype : 'combo', selectOnFocus : true, fieldLabel : 'Contract Name', cls : 'tbLblCls', valueField : 'id', displayField : 'contractName', emptyText : 'Select Contract...', labelSeparator : '', reference : 'contractComboForFringeRuleAssignment', width : '50%', maxWidth:450, listConfig : {
 		 * minWidth : 300 }, bind : { store : '{contractList}' } , listeners : { select : 'onContractSelect' }
 		 */}],
+		 selType: 'checkboxmodel',
 		columns : [{
 			xtype : 'rownumberer',
 			width : 40

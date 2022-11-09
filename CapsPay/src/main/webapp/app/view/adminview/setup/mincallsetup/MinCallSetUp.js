@@ -57,6 +57,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 		}],
 
 		// gridSearchEnabled : false,
+		selType: 'checkboxmodel',
 		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 30,
