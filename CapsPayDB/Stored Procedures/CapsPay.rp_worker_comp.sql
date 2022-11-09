@@ -883,7 +883,7 @@ BEGIN
            tch.cl_Zip,
            tch.invoicenum,tch.invoicegroupId,
            tch.invoicedate,
-           CONCAT(inv.inv_min_work_date,' and ',inv.inv_max_work_date)AS payenddate,
+           CONCAT(inv.inv_min_work_date,' - ',inv.inv_max_work_date)AS payenddate,
            --details.projectnum,
            tch.cl_Phone1,tch.cl_Phone2,
            tch.ATTN,
