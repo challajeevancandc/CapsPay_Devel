@@ -1,10 +1,13 @@
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_worker_comp]
  @P_Office_Id VARCHAR(50),
     @P_Client_Id VARCHAR(MAX),
     @P_Project_Id VARCHAR(MAX),
     @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
-    @P_Invoice_Group_Id_From VARCHAR(50) ,
+    @P_Invoice_Group_Id_From VARCHAR(50),
     @P_Invoice_Group_Id_To VARCHAR(50),
     @P_Invoice_Num_From VARCHAR(50),
     @P_Invoice_Num_To VARCHAR(50),
@@ -655,11 +658,12 @@ BEGIN
 			 Work_State varchar(20),
 			 Client_Prod_Job_Num_Id int,
 			Is_Negative_Adjustment bit,
-			 payenddate DATE, 
 			is_corp int,
 			Is_Holiday bit,
 			Is_Vacation bit,
-			Is_Taxable bit
+			Is_Taxable bit,
+		    min_work_date date,
+		    max_work_date date
 			 ) 
 
 	INSERT INTO #tmpgross
@@ -670,11 +674,12 @@ BEGIN
 	    Work_State,
 	    Client_Prod_Job_Num_Id,
 	    Is_Negative_Adjustment,
-	    payenddate,
 	    is_corp,
 	    Is_Holiday,
 	    Is_Vacation,
-	    Is_Taxable
+	    Is_Taxable,
+		min_work_date,
+		max_work_date
 	)
         SELECT DISTINCT tch. idtimecard_header AS idtimecard_header,
                SUM(tcg.G_Gross) pay_amount,
@@ -682,11 +687,12 @@ BEGIN
                tcg.Work_State,
                tcg.Client_Prod_Job_Num_Id,
                tcadjust.Is_Negative_Adjustment,
-               NULL AS payenddate,
                IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
                payType.Is_Holiday,
                payType.Is_Vacation,
-               payType.Is_Taxable
+               payType.Is_Taxable,
+               MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, tcg.work_start_date)) AS min_work_date,
+               MAX(IIF(tcAdjust.is_negative_adjustment = 1, NULL, tcg.work_end_date)) AS max_work_date
         FROM #tmptimecardheader tch
             INNER JOIN CapsPay.Tc_Timecard_Gross tcg
                 ON tcg.Timecard_Header_Id = tch.idtimecard_header
@@ -734,11 +740,12 @@ BEGIN
            Work_State,
            Client_Prod_Job_Num_Id,
            Is_Negative_Adjustment,
-           payenddate,
            is_corp,
            Is_Holiday,
            Is_Vacation,
-           Is_Taxable
+           Is_Taxable,
+		   min_work_date,
+		   max_work_date
        )
         SELECT DISTINCT tch.idtimecard_header AS idtimecard_header,
                SUM(expense.Expense_Amount) pay_amount,
@@ -746,11 +753,12 @@ BEGIN
                expense.Work_State,
                expense.Client_Prod_Job_Num_Id,
                tcadjust.Is_Negative_Adjustment,
-               NULL AS payenddate,
                IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
                expense.Is_Holiday,
                expense.Is_Vacation,
-               expense.Is_Taxable
+               expense.Is_Taxable,
+			   MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, expense.expense_date)) AS min_work_date,
+                         MAX(IIF(tcAdjust.is_negative_adjustment = 1, NULL, expense.expense_date)) AS max_work_date
         FROM #tmptimecardheader tch
             INNER JOIN CapsPay.Tc_Expense expense
                 ON expense.Timecard_Header_Id = tch.idtimecard_header
@@ -797,11 +805,12 @@ BEGIN
         Work_State,
         Client_Prod_Job_Num_Id,
         Is_Negative_Adjustment,
-        payenddate,
         is_corp,
         Is_Holiday,
         Is_Vacation,
-        Is_Taxable
+        Is_Taxable,
+		min_work_date,
+		max_work_date
     )
         SELECT DISTINCT tch.idtimecard_header,
                SUM(other.Other_Pay_Total_Gross) pay_amount,
@@ -809,11 +818,12 @@ BEGIN
                other.Work_State,
                0 AS Client_Prod_Job_Num_Id,
                tcAdjust.Is_Negative_Adjustment,
-               NULL AS payenddate,
                IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
                other.Is_Holiday,
                other.Is_Vacation,
-               other.Is_Taxable
+               other.Is_Taxable,
+			   MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, other.other_pay_date)) AS min_work_date,
+               MAX(IIF(tcAdjust.is_negative_adjustment = 1, NULL, other.other_pay_date)) AS max_work_date
         FROM #tmptimecardheader tch
             INNER JOIN CapsPay.Tc_Other_Pay other
                 ON other.Timecard_Header_Id = tch.idtimecard_header
@@ -849,8 +859,17 @@ BEGIN
                  other.Is_Holiday,
                  other.Is_Vacation,
                  other.Is_Taxable 
+
+				 SELECT idtimecard_header,
+             MIN(min_work_date) AS inv_min_work_date,
+             MAX(max_work_date) AS inv_max_work_date
+      INTO   #tmpinvoice
+      FROM   #tmpgross
+      GROUP  BY
+        idtimecard_header
 				 
-     SELECT  tch.cli_Corp_Name,tch.cli_Corp_Code,
+
+				 SELECT tch.idtimecard_header, tch.cli_Corp_Name,tch.cli_Corp_Code,
            tch.cli_Addr_Line_1,
            tch.cli_Addr_Line_2,
            tch.cli_City,
@@ -864,107 +883,100 @@ BEGIN
            tch.cl_Zip,
            tch.invoicenum,tch.invoicegroupId,
            tch.invoicedate,
-           gross.payenddate,
-           details.projectnum,
+           CONCAT(inv.inv_min_work_date,' and ',inv.inv_max_work_date)AS payenddate,
+           --details.projectnum,
            tch.cl_Phone1,tch.cl_Phone2,
            tch.ATTN,
            tch.idbatch,
            tch.employeename,
            tch.SSN,
            CONVERT(DECIMAL(20,2),SUM(gross.pay_amount)) AS G_Gross,
-           details.Category,
            SUM(gross.total_hours) AS total_hours,
-           details.sub_amount,
-           SUM(details.sub_hours) AS sub_hours,
-           details.wc_Rate AS wc_Rate,
-           details.fee_wcomp,
-           SUM(details.wcceiling) AS wcceiling,
-           details.wcstate,tch.idtimecard_header
+		   gross.Work_State
 		   INTO #tresult
     FROM #tmptimecardheader tch
         JOIN #tmpgross gross
             ON gross.idtimecard_header = tch.idtimecard_header
-        JOIN #tmpbilling_details details
-            ON details.idtimecard_header = gross.idtimecard_header
-    GROUP BY tch.cli_Corp_Name,tch.cli_Corp_Code,
+			JOIN #tmpinvoice inv ON inv.idtimecard_header = gross.idtimecard_header
+    GROUP BY tch.cli_Corp_Name,tch.cli_Corp_Code,tch.idtimecard_header,
              tch.cli_Addr_Line_1,
              tch.cli_Addr_Line_2,
              tch.cli_City,
              tch.cli_State,
-             tch.cli_Zip,
+             tch.cli_Zip,inv.inv_min_work_date,inv.inv_max_work_date,
              tch.Clientname,
              tch.cl_Addr_Line_1,
              tch.cl_Addr_Line_2,
-             tch.cl_City,details.sub_amount,details.fee_wcomp,
+             tch.cl_City,
              tch.cl_State,
              tch.cl_Zip,
              tch.invoicenum,tch.invoicegroupId,
              tch.invoicedate,
-             gross.payenddate,
-             details.projectnum,
+             CONCAT(gross.min_work_date,' and ',gross.max_work_date ),
              tch.cl_Phone1,tch.cl_Phone2,
              tch.ATTN,
-             tch.idbatch,details.wc_Rate,
+             tch.idbatch,
              tch.employeename,
              tch.SSN,
-             details.Category,
-             details.wcstate,tch.idtimecard_header
-    ORDER BY details.wcstate;
+			 gross.Work_State
+    ORDER BY gross.Work_State;
 
-	SELECT 
-	cli_Corp_Name,cli_Corp_Code,
-           cli_Addr_Line_1,
-           cli_Addr_Line_2,
-           cli_City,
-           cli_State,
-           cli_Zip,
-           Clientname,
-           cl_Addr_Line_1,
-           cl_Addr_Line_2,
-           cl_City,
-           cl_State,
-           cl_Zip,
-           invoicenum,invoicegroupId,
-           invoicedate,
-           payenddate,
-           projectnum,
-           cl_Phone1,cl_Phone2,
-           ATTN,
-           idbatch,
-           employeename,
-           SSN,
-           SUM(G_Gross) AS G_Gross,
-           Category,
-           SUM(total_hours) AS total_hours,
-           SUM(sub_amount) AS sub_amount,
+	SELECT result.cli_Corp_Name,result.cli_Corp_Code,
+           result.cli_Addr_Line_1,
+           result.cli_Addr_Line_2,
+           result.cli_City,
+           result.cli_State,
+           result.cli_Zip,
+           result.Clientname,
+           result.cl_Addr_Line_1,
+           result.cl_Addr_Line_2,
+           result.cl_City,
+           result.cl_State,
+           result.cl_Zip,
+           result.invoicenum,result.invoicegroupId,
+           result.invoicedate,
+           result.payenddate,
+           details.projectnum,
+           result.cl_Phone1,result.cl_Phone2,
+           result.ATTN,
+           result.idbatch,
+           result.employeename,
+           result.SSN,
+           SUM(result.G_Gross) AS G_Gross,
+           details.Category,
+           SUM(result.total_hours) AS total_hours,
+           SUM(details.sub_amount) AS sub_amount,
            SUM(sub_hours) AS sub_hours,
            wc_Rate AS wc_Rate,
            SUM(fee_wcomp) AS fee_wcomp,
            SUM(wcceiling) AS wcceiling,
-           wcstate
-	FROM #tresult 
-	GROUP BY cli_Corp_Name,cli_Corp_Code,
-             cli_Addr_Line_1,
-             cli_Addr_Line_2,
-             cli_City,
-             cli_State,
-             cli_Zip,
-             Clientname,
-             cl_Addr_Line_1,
-             cl_Addr_Line_2,
-             cl_City,
-             cl_State,
-             cl_Zip,
-             invoicenum,invoicegroupId,
-             invoicedate,
-             payenddate,
-             projectnum,
-             cl_Phone1,cl_Phone2,
-             ATTN,
-             idbatch,wc_Rate,
-             employeename,
-             SSN,
-             Category,
-             wcstate
-			 ORDER BY wcstate
+           wcstate 
+		   FROM #tresult result
+	JOIN #tmpbilling_details details ON details.idtimecard_header = result.idtimecard_header AND details.wcstate=result.Work_State
+	GROUP BY result.cli_Corp_Name,result.cli_Corp_Code,
+           result.cli_Addr_Line_1,
+           result.cli_Addr_Line_2,
+           result.cli_City,
+           result.cli_State,
+           result.cli_Zip,
+           result.Clientname,
+           result.cl_Addr_Line_1,
+           result.cl_Addr_Line_2,
+           result.cl_City,
+           result.cl_State,
+           result.cl_Zip,
+           result.invoicenum,result.invoicegroupId,
+           result.invoicedate,
+           result.payenddate,
+           details.projectnum,
+           result.cl_Phone1,result.cl_Phone2,
+           result.ATTN,
+           result.idbatch,
+           result.employeename,
+           result.SSN,
+           details.Category,
+           wc_Rate,
+           wcstate 
+		   ORDER BY details.wcstate
 END
+GO
