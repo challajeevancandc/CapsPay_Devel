@@ -623,7 +623,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	}
 	
 	@Override
-	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AuthResponse auth, String jsonObjStr, int retryCount) throws Exception {
+	public SendTcDetailsResponse sendBatchTimecardsToIpcp(AuthResponse auth, String jsonObjStr, int retryCount, long batchId, int updateUser) throws Exception {
 		logger.info("Automation Timecard Service Impl --> sendBatchTimecardsToIpcp - Entered | retryCount : "+retryCount);
 		String url = environment.getProperty("IPCP_BASE_URL")+URLConstants.SEND_BATCH_TIMECARDS_TO_IPCP; 
 		SendTcDetailsResponse responseDetails=null;
@@ -660,9 +660,10 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}
 			
 		}catch (ConnectionFailureException e) {
+			updatedReviewLogForBatchFiles(batchId, "Retrying call to IPCP for attempt - "+retryCount, updateUser);
 			retryCount-=1;
 			Thread.sleep(10000);
-			System.out.println("After sleep - "+System.currentTimeMillis()/1000);
+			logger.info("After sleep - "+System.currentTimeMillis()/1000);
 			if(retryCount==0) {
 				logger.info("Exception thrown after retry count - "+retryCount);
 				logger.info("Error occurred in API : sendBatchTimecardsToIpcp\n" + e.getMessage());
@@ -670,7 +671,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 						+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 				throw e;
 			}	
-			sendBatchTimecardsToIpcp(auth, jsonObjStr, retryCount);
+			sendBatchTimecardsToIpcp(auth, jsonObjStr, retryCount, batchId, updateUser);
 			
 		}catch (Exception ex) {
 			logger.info("Error occurred in API : sendBatchTimecardsToIpcp\n" + ex.getMessage());
