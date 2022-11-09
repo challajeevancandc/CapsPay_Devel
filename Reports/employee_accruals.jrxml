@@ -61,7 +61,7 @@
 					</graphicElement>
 				</line>
 			</band>
-			<band height="30">
+			<band height="29">
 				<staticText>
 					<reportElement uuid="ce43742b-d640-4c1d-b1c9-2f6119d58a10" x="0" y="0" width="47" height="28"/>
 					<textElement markup="none">
@@ -114,7 +114,7 @@
 					<text><![CDATA[Current Year Hours Accrued]]></text>
 				</staticText>
 				<line>
-					<reportElement uuid="a41cd006-01e3-44b0-bcf0-179beae2629e" x="0" y="28" width="572" height="1"/>
+					<reportElement uuid="a41cd006-01e3-44b0-bcf0-179beae2629e" x="0" y="0" width="572" height="1"/>
 					<graphicElement>
 						<pen lineWidth="0.75" lineColor="#CCCCCC"/>
 					</graphicElement>
@@ -205,7 +205,7 @@ Available]]></text>
 				<textFieldExpression><![CDATA[$F{city}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="7b20aa7e-a922-490b-a978-40eaff3c7fbc" x="276" y="0" width="44" height="10"/>
+				<reportElement uuid="7b20aa7e-a922-490b-a978-40eaff3c7fbc" x="276" y="0" width="56" height="10"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -219,7 +219,7 @@ Available]]></text>
 				<textFieldExpression><![CDATA[$F{totalSickTimeTaken}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="ac8e5dc5-254f-483e-806d-12cc17e9bdf5" x="320" y="0" width="58" height="10"/>
+				<reportElement uuid="ac8e5dc5-254f-483e-806d-12cc17e9bdf5" x="332" y="0" width="46" height="10"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
