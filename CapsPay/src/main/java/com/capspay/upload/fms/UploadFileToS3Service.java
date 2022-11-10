@@ -172,6 +172,7 @@ public class UploadFileToS3Service {
 		FMSUploadUtilVO fMSUploadUtilVO;
 
 		//Step 1 : Getting PreSigned URL from FMS 
+		LOGGER.info("generating presigned URL - "+fileDataVO.getInvoiceGroupId());
 		GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.uploadStep1API(token, fileDataVO.isStudioPlusRequest());
 
 		//Step 2 : Upload file into S3
@@ -182,6 +183,7 @@ public class UploadFileToS3Service {
 				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
 			}
 			//Uploading file to S3 bucket
+			LOGGER.info("Uploading file to S3 bucket - "+fileDataVO.getInvoiceGroupId());
 			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, file, fileDataVO);
 			
 			if(!status) {
@@ -192,8 +194,10 @@ public class UploadFileToS3Service {
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			fileDataVO.setToken(token);
 			if(fileDataVO.isStudioPlusRequest()) {
+				LOGGER.info("Calling FMS invoice upload fn with fileRefId - "+fileDataVO.getInvoiceGroupId());
 				fMSUploadUtilVO = fmsapiRequestUtil.prepareReportUploadRequest(file, fileDataVO);	
 			}else {
+				LOGGER.info("Calling FMS Check upload fn with fileRefId - "+fileDataVO.getInvoiceGroupId());
 				fMSUploadUtilVO = fmsapiRequestUtil.prepareCheckUploadRequest(file, fileDataVO);
 			}
 				
@@ -202,6 +206,7 @@ public class UploadFileToS3Service {
 
 			LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
 			if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
+				LOGGER.info("Successfully file uploaded to FMS - "+fileDataVO.getInvoiceGroupId());
 				responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 				String refId = String.valueOf(responseVO.getResult());
 				//TODO need to edit for version id
