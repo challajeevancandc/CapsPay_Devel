@@ -592,6 +592,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 //			flex : 1,
 			reference : 'clientNameColumn',
 			dataIndex : 'clientName'
+		},{
+			text : 'Client Number',
+			width : 70,
+			hidden : false,
+			dataIndex : 'amCustomerNum'
 		}, {
 			text : 'Project',
 			width : 180,
