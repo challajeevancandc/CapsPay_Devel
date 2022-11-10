@@ -189,6 +189,7 @@ $P{pUserId}]]>
 				</staticText>
 				<textField pattern="¤ #,##0.00" isBlankWhenNull="true">
 					<reportElement uuid="707c56c6-75a3-4e51-bdd9-b621f8dbeb7e" x="174" y="0" width="36" height="15" isRemoveLineWhenBlank="true"/>
+					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="7"/>
 						<paragraph rightIndent="2"/>
@@ -196,7 +197,8 @@ $P{pUserId}]]>
 					<textFieldExpression><![CDATA["$"+$V{G_Gross_2}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="fbe35cbd-4c26-4f9f-b8da-a024662adb24" x="274" y="0" width="43" height="15" isRemoveLineWhenBlank="true"/>
+					<reportElement uuid="fbe35cbd-4c26-4f9f-b8da-a024662adb24" x="275" y="0" width="43" height="15" isRemoveLineWhenBlank="true"/>
+					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="7"/>
 						<paragraph rightIndent="2"/>
@@ -204,7 +206,8 @@ $P{pUserId}]]>
 					<textFieldExpression><![CDATA["$"+$V{total_hours_2}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="e7c69026-8c31-4f39-8009-df339ceb43e7" x="318" y="0" width="53" height="15" isRemoveLineWhenBlank="true"/>
+					<reportElement uuid="e7c69026-8c31-4f39-8009-df339ceb43e7" x="317" y="0" width="53" height="15" isRemoveLineWhenBlank="true"/>
+					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="7"/>
 						<paragraph rightIndent="2"/>
@@ -212,7 +215,8 @@ $P{pUserId}]]>
 					<textFieldExpression><![CDATA["$"+$V{sub_amount_2}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="31f7cfbb-a385-4806-ad31-55e5862620f4" x="374" y="0" width="39" height="15" isRemoveLineWhenBlank="true"/>
+					<reportElement uuid="31f7cfbb-a385-4806-ad31-55e5862620f4" x="371" y="0" width="40" height="15" isRemoveLineWhenBlank="true"/>
+					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="7"/>
 						<paragraph rightIndent="2"/>
@@ -220,7 +224,8 @@ $P{pUserId}]]>
 					<textFieldExpression><![CDATA[$V{sub_hours_2}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="5ff55039-f8ce-4966-ae12-6f1471c90d85" x="452" y="0" width="60" height="15" isRemoveLineWhenBlank="true"/>
+					<reportElement uuid="5ff55039-f8ce-4966-ae12-6f1471c90d85" x="451" y="0" width="60" height="15" isRemoveLineWhenBlank="true"/>
+					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="7"/>
 						<paragraph rightIndent="2"/>
@@ -296,7 +301,7 @@ $P{pUserId}]]>
 					<text><![CDATA[SSN / Fed ID]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="18108a76-2770-4c25-af97-5e34c191de44" x="173" y="14" width="37" height="20"/>
+					<reportElement uuid="18108a76-2770-4c25-af97-5e34c191de44" x="174" y="14" width="36" height="20"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 						<paragraph leftIndent="2" rightIndent="2"/>
@@ -304,7 +309,7 @@ $P{pUserId}]]>
 					<text><![CDATA[Gross Taxable]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="671420e6-7c78-44ff-8341-35f2a5b36a2e" x="211" y="14" width="63" height="20"/>
+					<reportElement uuid="671420e6-7c78-44ff-8341-35f2a5b36a2e" x="210" y="14" width="63" height="20"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 						<paragraph leftIndent="2"/>
@@ -320,7 +325,7 @@ $P{pUserId}]]>
 					<text><![CDATA[Subject Amount]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="9555da5c-b501-475a-b39d-c594397db8c6" x="374" y="14" width="37" height="20"/>
+					<reportElement uuid="9555da5c-b501-475a-b39d-c594397db8c6" x="371" y="14" width="40" height="20"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 						<paragraph rightIndent="2"/>
@@ -444,28 +449,32 @@ $P{pUserId}]]>
 					<textFieldExpression><![CDATA[$F{wcstate}+" Totals :"]]></textFieldExpression>
 				</textField>
 				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
-					<reportElement uuid="dfaf78bb-53c5-4e06-9909-37ca448bd3b2" x="173" y="2" width="37" height="14" isRemoveLineWhenBlank="true"/>
+					<reportElement uuid="dfaf78bb-53c5-4e06-9909-37ca448bd3b2" x="174" y="2" width="36" height="14" isRemoveLineWhenBlank="true"/>
+					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font size="7"/>
 					</textElement>
 					<textFieldExpression><![CDATA["$"+$V{G_Gross_1}]]></textFieldExpression>
 				</textField>
 				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
-					<reportElement uuid="257edaf5-0bc2-4567-bf9a-c0048102ffd4" x="274" y="2" width="43" height="14" isRemoveLineWhenBlank="true"/>
+					<reportElement uuid="257edaf5-0bc2-4567-bf9a-c0048102ffd4" x="275" y="2" width="43" height="14" isRemoveLineWhenBlank="true"/>
+					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font size="7"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{total_hours_1}]]></textFieldExpression>
 				</textField>
 				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
-					<reportElement uuid="2f0f9237-1b78-4750-8f75-7251dee07f08" x="320" y="2" width="51" height="14" isRemoveLineWhenBlank="true"/>
+					<reportElement uuid="2f0f9237-1b78-4750-8f75-7251dee07f08" x="317" y="2" width="54" height="14" isRemoveLineWhenBlank="true"/>
+					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font size="7"/>
 					</textElement>
 					<textFieldExpression><![CDATA["$"+$V{sub_amount_1}]]></textFieldExpression>
 				</textField>
 				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
-					<reportElement uuid="4e5b7099-2b3b-4e91-8a44-8217fb0b33c9" x="371" y="2" width="41" height="14" isRemoveLineWhenBlank="true"/>
+					<reportElement uuid="4e5b7099-2b3b-4e91-8a44-8217fb0b33c9" x="371" y="2" width="40" height="14" isRemoveLineWhenBlank="true"/>
+					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font size="7"/>
 					</textElement>
@@ -473,6 +482,7 @@ $P{pUserId}]]>
 				</textField>
 				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
 					<reportElement uuid="ec919103-879a-45ca-951f-4f0e1c22ee3d" x="451" y="2" width="61" height="14" isRemoveLineWhenBlank="true"/>
+					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font size="7"/>
 					</textElement>
@@ -677,6 +687,7 @@ $P{pUserId}]]>
 			</textField>
 			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
 				<reportElement uuid="879cb63f-cf9f-465c-9ed4-ffb3bba78b40" x="174" y="0" width="36" height="12" isRemoveLineWhenBlank="true"/>
+				<box rightPadding="2"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -693,6 +704,7 @@ $P{pUserId}]]>
 			</textField>
 			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
 				<reportElement uuid="53ff0334-7a3f-45cc-8a43-9a17938c36d3" x="275" y="0" width="42" height="12" isRemoveLineWhenBlank="true"/>
+				<box rightPadding="2"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -701,6 +713,7 @@ $P{pUserId}]]>
 			</textField>
 			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
 				<reportElement uuid="d9c87355-5b80-42c3-8fc9-09c65aa6e89e" x="317" y="0" width="54" height="12" isRemoveLineWhenBlank="true"/>
+				<box rightPadding="2"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -709,6 +722,7 @@ $P{pUserId}]]>
 			</textField>
 			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
 				<reportElement uuid="02570994-a982-4ad5-83fd-e607b0cf9a19" x="371" y="0" width="40" height="12" isRemoveLineWhenBlank="true"/>
+				<box rightPadding="2"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -717,6 +731,7 @@ $P{pUserId}]]>
 			</textField>
 			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
 				<reportElement uuid="96010ebd-984b-47b3-92d6-9c4ba3573e77" x="451" y="0" width="60" height="12" isRemoveLineWhenBlank="true"/>
+				<box rightPadding="2"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -724,7 +739,7 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA["$"+$F{fee_wcomp}]]></textFieldExpression>
 			</textField>
 			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
-				<reportElement uuid="ba140470-b622-48de-82f3-2deb1318eb94" x="511" y="0" width="44" height="12" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="ba140470-b622-48de-82f3-2deb1318eb94" x="512" y="0" width="44" height="12" isRemoveLineWhenBlank="true"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -740,7 +755,7 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{Wc_Rate}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="feba9508-6152-4d41-9029-65417dcc9c6b" x="2" y="0" width="116" height="12" isRemoveLineWhenBlank="true" backcolor="#E0E0E0"/>
+				<reportElement uuid="feba9508-6152-4d41-9029-65417dcc9c6b" x="2" y="0" width="117" height="12" isRemoveLineWhenBlank="true" backcolor="#E0E0E0"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="7"/>
 					<paragraph leftIndent="2"/>
