@@ -181,7 +181,7 @@ $P{pUserId}]]>
 		<groupFooter>
 			<band height="17">
 				<staticText>
-					<reportElement uuid="59104590-3b78-4ab2-8867-c0e8617f10d8" x="2" y="1" width="85" height="14"/>
+					<reportElement uuid="59104590-3b78-4ab2-8867-c0e8617f10d8" x="2" y="0" width="85" height="14"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="7" isBold="true"/>
 					</textElement>
@@ -297,14 +297,14 @@ $P{pUserId}]]>
 				</staticText>
 				<staticText>
 					<reportElement uuid="18108a76-2770-4c25-af97-5e34c191de44" x="173" y="14" width="37" height="20"/>
-					<textElement textAlignment="Center" verticalAlignment="Middle">
+					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 						<paragraph leftIndent="2" rightIndent="2"/>
 					</textElement>
 					<text><![CDATA[Gross Taxable]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="671420e6-7c78-44ff-8341-35f2a5b36a2e" x="211" y="14" width="64" height="20"/>
+					<reportElement uuid="671420e6-7c78-44ff-8341-35f2a5b36a2e" x="211" y="14" width="63" height="20"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 						<paragraph leftIndent="2"/>
@@ -313,15 +313,15 @@ $P{pUserId}]]>
 				</staticText>
 				<staticText>
 					<reportElement uuid="37dc14e2-eebd-472b-9eb1-efcae05e6b35" x="317" y="14" width="54" height="20"/>
-					<textElement textAlignment="Center" verticalAlignment="Middle">
+					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 						<paragraph rightIndent="2"/>
 					</textElement>
 					<text><![CDATA[Subject Amount]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="9555da5c-b501-475a-b39d-c594397db8c6" x="371" y="14" width="40" height="20"/>
-					<textElement textAlignment="Center" verticalAlignment="Middle">
+					<reportElement uuid="9555da5c-b501-475a-b39d-c594397db8c6" x="374" y="14" width="37" height="20"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 						<paragraph rightIndent="2"/>
 					</textElement>
@@ -329,7 +329,7 @@ $P{pUserId}]]>
 				</staticText>
 				<staticText>
 					<reportElement uuid="a92d2fa4-30cb-4841-ac11-5e70152ead57" x="411" y="14" width="40" height="20"/>
-					<textElement textAlignment="Center" verticalAlignment="Middle">
+					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 						<paragraph rightIndent="2"/>
 					</textElement>
@@ -344,7 +344,7 @@ $P{pUserId}]]>
 						<bottomPen lineWidth="0.0" lineStyle="Solid"/>
 						<rightPen lineWidth="0.0" lineStyle="Solid"/>
 					</box>
-					<textElement textAlignment="Center" verticalAlignment="Middle">
+					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 						<paragraph rightIndent="2"/>
 					</textElement>
@@ -396,7 +396,7 @@ $P{pUserId}]]>
 				</line>
 				<staticText>
 					<reportElement uuid="e837dbd4-93b0-42e9-9850-f79998b2dbc6" x="275" y="14" width="41" height="20"/>
-					<textElement textAlignment="Center" verticalAlignment="Middle">
+					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 						<paragraph rightIndent="4"/>
 					</textElement>
@@ -685,7 +685,7 @@ $P{pUserId}]]>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="f06cea1c-08dd-4125-b222-cc1bb6ea8e84" x="210" y="0" width="65" height="12" isRemoveLineWhenBlank="true"/>
-				<textElement verticalAlignment="Middle">
+				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="7"/>
 					<paragraph leftIndent="2"/>
 				</textElement>

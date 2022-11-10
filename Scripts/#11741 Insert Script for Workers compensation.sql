@@ -33,7 +33,7 @@ BEGIN
     )
     VALUES
     ('TJ_WORK_COMP', 'Workers Comp Billing Breakdown', 0, 0, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, GETDATE(), 10347, 0,
-     'work_compenstion.jasper', 0, 0, 'PDF', NULL);
+     'work_compenstion.jasper', 0, 0, 'PDF,CSV', NULL);
 
 
 
