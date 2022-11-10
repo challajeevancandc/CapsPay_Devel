@@ -138,7 +138,8 @@ AS
 						END as approvalStatus,
 						Format(ig.Check_Print_Date, 'yyyy-MM-dd') As checkPrintDate,
 					
-				   ISNULL(pb.Audit_Sent_Time,'') as auditSentTime
+				   ISNULL(pb.Audit_Sent_Time,'') as auditSentTime,
+				   cl.Am_Customer_Num AS amCustomerNum
             FROM   CapsPay.Pa_Batch pb
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                          AND proj.Is_Deleted = 0
@@ -287,7 +288,8 @@ AS
 			   '02-History' AS detailType,
 			   approvalStatus,
 			   checkPrintDate,
-			   wlh.Audit_Sent_Time as auditSentTime
+			   wlh.Audit_Sent_Time as auditSentTime,
+			   '' AS amCustomerNum
 			   FROM CapsPay.Work_List_History wlh
 				JOIN worklist wls ON wlh.Batch_Id=wls.batchId
 				LEFT JOIN CapsPay.Sys_Security_User sys_mt ON sys_mt.Security_User_Id = wlh.Master_Filed_Updated_By
@@ -342,7 +344,8 @@ AS
 			   detailType,
 			   approvalStatus,
 			   checkPrintDate,
-			   auditSentTime
+			   auditSentTime,
+			   amCustomerNum
 
 		FROM   worklistresults
 		UNION ALL
@@ -394,7 +397,8 @@ AS
 			   detailType,
 			   approvalStatus,
 			   checkPrintDate,
-			   auditSentTime
+			   auditSentTime,
+			   amCustomerNum
 		FROM   worklisthistory
 		UNION ALL
 		SELECT 0 AS batchId,
@@ -445,7 +449,8 @@ AS
 			   '03-Totals' AS detailType,
 			   '' As approvalStatus,
 			   '' As checkPrintDate,
-			   '' As auditSentTime
+			   '' As auditSentTime,
+			   '' AS amCustomerNum
 		FROM   worklistresults
 		ORDER BY worklistresults.detailType ASC, worklistresults.batchId DESC, worklistresults.workListHistoryId DESC;
 		
