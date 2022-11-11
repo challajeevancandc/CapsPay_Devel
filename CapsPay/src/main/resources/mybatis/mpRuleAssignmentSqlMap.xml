@@ -54,5 +54,12 @@
 			t1.is_prod,
 			t3.mp_name;
 </select>
+<update id="deleteMpRuleAssignment" parameterType="java.util.List">
+        <foreach collection="list" item="mpr" separator=";">
+            UPDATE capspay.Hg_Meal_Penalty_Assignment
+            set is_deleted=#{mpr.deleted}
+            WHERE meal_penalty_assignment_id = #{mpr.mealPenaltyAssignmentId}
+        </foreach>
+    </update>
 </mapper>
 

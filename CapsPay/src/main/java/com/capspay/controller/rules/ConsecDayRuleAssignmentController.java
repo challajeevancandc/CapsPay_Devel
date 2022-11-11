@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.rules.ConsecDayRuleAssignmentDto;
+import com.capspay.dto.rules.OTRuleAssignmentDto;
 import com.capspay.service.rules.ConsecDayRuleAssignmentService;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 
 
@@ -53,5 +55,14 @@ public class ConsecDayRuleAssignmentController extends ErrorHandlingController {
 		logger.info("ConsecDayRuleAssignmentController -> saveOrUpdateConsecDayRuleAssignment");
 		consecDayRuleAssignmentDto = encodeClass(ConsecDayRuleAssignmentDto.class, consecDayRuleAssignmentDto);
 		return this.consecDayRuleAssignmentService.saveOrUpdateConsecDayRuleAssignment(consecDayRuleAssignmentDto);
+	}
+	@RequestMapping(value = "consecDayRuleAssignmentController/deleteConsecRuleAssignment", method = RequestMethod.POST)
+	@ResponseBody
+	public String deleteConsecRuleAssignment(@RequestBody List<ConsecDayRuleAssignmentDto> consecDayRuleAssignmentDto)throws Exception{
+		logger.info("consecDayRuleAssignmentController -> deleteConsecRuleAssignment");
+		consecDayRuleAssignmentDto = encodeClassList(new TypeReference<List<ConsecDayRuleAssignmentDto>>(){}, consecDayRuleAssignmentDto);
+		String deleteStatus=this.consecDayRuleAssignmentService.deleteConsecRuleAssignment(consecDayRuleAssignmentDto);
+		return deleteStatus;
+		
 	}
 }

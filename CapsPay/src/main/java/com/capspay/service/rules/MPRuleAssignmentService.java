@@ -10,4 +10,6 @@ public interface MPRuleAssignmentService {
 	
 	MPRuleAssignmentDto saveOrUpdateMPRuleAssignment(MPRuleAssignmentDto mpRuleAssignmentDto) throws Exception;
 
+	String deleteMpRuleAssignment(List<MPRuleAssignmentDto> mpRuleAssignmentDto);
+
 }

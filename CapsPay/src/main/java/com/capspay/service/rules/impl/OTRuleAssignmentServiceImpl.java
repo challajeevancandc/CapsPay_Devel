@@ -18,6 +18,7 @@ import com.capspay.dto.rules.OTRuleAssignmentDto;
 import com.capspay.model.rules.OtRuleAssignment;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.OTRuleAssignmentService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * @author apuppala
@@ -101,5 +102,14 @@ public class OTRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 	public void setOtRuleAssignmentDao(OTRuleAssignmentDao otRuleAssignmentDao) {
 		this.otRuleAssignmentDao = otRuleAssignmentDao;
 	}
-	
+	public String deleteOTRuleAssignment(List<OTRuleAssignmentDto> otRuleAssignmentDto) {
+		logger.info("OTRuleAssignmentServiceImpl -> deleteOTRuleAssignment");
+		try {
+		this.otRuleAssignmentDao.deleteOTRuleAssignment(otRuleAssignmentDto);
+		return ApplicationConstants.RECORDS_DELETED;
+		}
+		catch(Exception e) {
+			throw e;
+		}
+	}
 }

@@ -15,4 +15,6 @@ public interface MPRuleAssignmentDao {
 	
 	MPRuleAssignment saveOrUpdateMPRuleAssignment(MPRuleAssignment mpRuleAssignment);
 
+	void deleteMpRuleAssignment(List<MPRuleAssignmentDto> mpRuleAssignmentDto);
+
 }

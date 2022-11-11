@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.ConsecDayRuleAssignmentDao;
 import com.capspay.dto.rules.ConsecDayRuleAssignmentDto;
+import com.capspay.dto.rules.OTRuleAssignmentDto;
 import com.capspay.model.rules.ConsecDayRuleAssignment;
 
 /**
@@ -48,6 +49,11 @@ public class ConsecDayRuleAssignmentDaoImpl implements ConsecDayRuleAssignmentDa
 	public ConsecDayRuleAssignment saveOrUpdateConsecDayRuleAssignment(ConsecDayRuleAssignment consecDayRuleAssignment) {
 		logger.info("ConsecDayRuleAssignmentDaoImpl -> saveOrUpdateConsecDayRuleAssignment");
 		return entityManager.merge(consecDayRuleAssignment);
+	}
+	@Override
+	public void deleteConsecRuleAssignment(List<ConsecDayRuleAssignmentDto> consecDayRuleAssignmentDto) {		
+		logger.info("ConsecDayRuleAssignmentDaoImpl -> deleteConsecRuleAssignment");
+		sessionTemplate.update("consecDayRuleAssignmentSqlMap.deleteConsecRuleAssignment", consecDayRuleAssignmentDto);
 	}
 
 }

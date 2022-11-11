@@ -14,9 +14,11 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.ConsecDayRuleAssignmentDao;
 import com.capspay.dto.rules.ConsecDayRuleAssignmentDto;
+import com.capspay.dto.rules.OTRuleAssignmentDto;
 import com.capspay.model.rules.ConsecDayRuleAssignment;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.ConsecDayRuleAssignmentService;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "consecDayRuleAssignmentService")
 @Transactional
@@ -96,6 +98,16 @@ public class ConsecDayRuleAssignmentServiceImpl extends ConcurrencyControllServi
 			return consecDayRuleAssignmentDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+	public String deleteConsecRuleAssignment(List<ConsecDayRuleAssignmentDto> consecDayRuleAssignmentDto) {
+		logger.info("ConsecDayRuleAssignmentServiceImpl -> deleteConsecRuleAssignment");
+		try {
+		this.consecDayRuleAssignmentDao.deleteConsecRuleAssignment(consecDayRuleAssignmentDto);
+		return ApplicationConstants.RECORDS_DELETED;
+		}
+		catch(Exception e) {
 			throw e;
 		}
 	}

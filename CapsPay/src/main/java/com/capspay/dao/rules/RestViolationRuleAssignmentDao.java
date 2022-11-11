@@ -11,4 +11,6 @@ public interface RestViolationRuleAssignmentDao {
 	
 	RestViolationRuleAssignment saveOrUpdateRestViolationRuleAssignment(RestViolationRuleAssignment restViolationRuleAssignment);
 
+	void deleteRestviolRuleAssignment(List<RestViolationRuleAssignmentDto> restViolationRuleAssignmentDto);
+
 }

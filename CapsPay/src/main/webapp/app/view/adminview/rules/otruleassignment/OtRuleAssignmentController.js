@@ -386,5 +386,57 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
-	}
+	},
+	onDeleteBtnClick: function(btn){
+				var me = this;
+					me.currentForm = me.lookupReference('otRuleAssignmentForm');
+					me.currentGrid = me.lookupReference('otRuleAssignmentGrid');
+		var formFieldValues = me.currentGrid.getSelectionModel().getSelection();
+		var deleteList = [];
+		for (var i = 0; i < formFieldValues.length; i++ ) {
+			var dltList = {};
+			dltList.otRuleAssignmentId=formFieldValues[i].get('otRuleAssignmentId');
+			dltList.deleted=1;
+			deleteList.push(dltList);
+		}
+
+			try {Ext.Msg.show({
+								title : 'Delete Record',
+								message : 'Are you sure want to delete selected Records?',
+								buttons : Ext.Msg.YESNO,
+								fn : function(btn) {
+									if (btn === 'yes') {
+										Helper.showProgressWin('Deleting Records...', 'Please wait...');
+											me.deleteOtrecords(deleteList);
+									}
+								}
+							});
+				} catch (ex) {
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+	},
+	deleteOtrecords :  function(formFieldValues) {
+					var me = this;
+					me.currentForm = me.lookupReference('otRuleAssignmentForm');
+					me.currentGrid = me.lookupReference('otRuleAssignmentGrid');
+		Ext.Ajax.setTimeout(600000);
+		Ext.Ajax.request({
+			url : 'otRuleAssignmentController/deleteOTRuleAssignment',//service
+			timeout : 600000, // 120 seconds
+			method : 'POST',
+			jsonData : formFieldValues,
+			success : function(response) {
+				Ext.Msg.alert('Success', response.responseText);
+				me.onRefreshBtnClick();
+			},
+			failure : function(response) {
+				Ext.MessageBox.hide();
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
+
 });

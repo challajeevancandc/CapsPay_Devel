@@ -45,4 +45,9 @@ public class OTRuleAssignmentDaoImpl implements OTRuleAssignmentDao {
 		otRuleAssignment = entityManager.merge(otRuleAssignment);
 		return otRuleAssignment;
 	}
+	@Override
+	public void deleteOTRuleAssignment(List<OTRuleAssignmentDto> otRuleAssignmentDto) {		
+		logger.info("OTRuleAssignmentDaoImpl -> deleteOTRuleAssignment");
+		sessionTemplate.update("otRuleAssignmentSqlMap.deleteOTRuleAssignmentList", otRuleAssignmentDto);
+	}
 }
