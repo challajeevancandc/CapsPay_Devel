@@ -59,4 +59,11 @@
 			t3.fringe_code;
 
 	</select>
+	<update id="deleteFringeRuleAssignment" parameterType="java.util.List">
+        <foreach collection="list" item="fra" separator=";">
+            UPDATE capspay.Fr_Fringe_Rule_Assignment
+            set is_deleted=#{fra.deleted}
+            WHERE fr_fringe_rule_assignment_id = #{fra.fringeRuleAssignmentId}
+        </foreach>
+    </update>
 </mapper>

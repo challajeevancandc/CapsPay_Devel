@@ -13,4 +13,6 @@ public interface ContractHireLocationDao {
 	ContractHireLocation saveOrUpdateContractHireLocation(ContractHireLocation contractHireLocation);
 
 	HireLocation getHireLocationById(final Integer hireLocationId);
+
+	void deleteContractHireLocation(List<ContractHireLocationDto> contractHireLocationDto);
 }

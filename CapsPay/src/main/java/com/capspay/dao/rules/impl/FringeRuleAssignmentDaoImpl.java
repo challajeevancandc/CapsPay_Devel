@@ -46,7 +46,11 @@ public class FringeRuleAssignmentDaoImpl implements FringeRuleAssignmentDao {
 		fringeRuleAssignment = entityManager.merge(fringeRuleAssignment);
 		return fringeRuleAssignment;
 	}
-
+	@Override
+	public void deleteFringeRuleAssignment(List<FringeRuleAssignmentDto> fringeRuleAssignmentDto) {		
+		logger.info("FringeRuleAssignmentDaoImpl -> deleteFringeRuleAssignment");
+		sessionTemplate.update("fringeRuleAssignmentSqlMap.deleteFringeRuleAssignment", fringeRuleAssignmentDto);
+	}
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

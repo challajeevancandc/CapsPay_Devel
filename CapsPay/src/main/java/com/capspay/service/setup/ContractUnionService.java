@@ -16,4 +16,6 @@ public interface ContractUnionService {
 	ContractUnionDto copyUnion(Integer contractId,Integer unionLocalId,Integer contractIdTo,Integer unionLocalIdTo,Integer updateUser) throws Exception;
 	
 	List<ContractUnionComboDto> getContractUnionComboListByContractId(Integer contractId) throws Exception;
+
+	String deleteContractUnion(List<ContractUnionDto> contractUnionDto);
 }

@@ -263,5 +263,56 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 			saveBtn.setDisabled(true);
 		me.lookupReference('formContractNameCombo').setDisabled(true);
 		me.lookupReference('unionToCopyCombo').setDisabled(true);
-	}
+	},
+	onDeleteBtnClick: function(btn){
+				var me = this;
+					me.currentForm = me.lookupReference('contractUnionForm');
+					me.currentGrid = me.lookupReference('contractUnionGrid');
+		var formFieldValues = me.currentGrid.getSelectionModel().getSelection();
+		var deleteList = [];
+		for (var i = 0; i < formFieldValues.length; i++ ) {
+			var dltList = {};
+			dltList.contractUnionId=formFieldValues[i].get('contractUnionId');
+			dltList.deleted=1;
+			deleteList.push(dltList);
+		}
+
+			try {Ext.Msg.show({
+								title : 'Delete Record',
+								message : 'Are you sure want to delete selected Records?',
+								buttons : Ext.Msg.YESNO,
+								fn : function(btn) {
+									if (btn === 'yes') {
+										Helper.showProgressWin('Deleting Records...', 'Please wait...');
+											me.deleteContractUnionrecords(deleteList);
+									}
+								}
+							});
+				} catch (ex) {
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+	},
+	deleteContractUnionrecords :  function(formFieldValues) {
+					var me = this;
+					me.currentForm = me.lookupReference('contractUnionForm');
+					me.currentGrid = me.lookupReference('contractUnionGrid');
+		Ext.Ajax.setTimeout(600000);
+		Ext.Ajax.request({
+			url : 'contractUnionController/deleteContractUnion',
+			timeout : 600000, // 120 seconds
+			method : 'POST',
+			jsonData : formFieldValues,
+			success : function(response) {
+				Ext.Msg.alert('Success', response.responseText);
+				me.onRefreshBtnClick();
+			},
+			failure : function(response) {
+				Ext.MessageBox.hide();
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
 });

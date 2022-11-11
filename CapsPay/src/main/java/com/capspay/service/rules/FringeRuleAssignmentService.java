@@ -8,5 +8,7 @@ public interface FringeRuleAssignmentService {
 	List<FringeRuleAssignmentDto> getFringeRuleAssignmentList(Integer contractId) throws Exception;
 
 	FringeRuleAssignmentDto saveOrUpdateFringeRuleAssignment(FringeRuleAssignmentDto fringeRuleAssignmentDto) throws Exception;
+
+	String deleteFringeRuleAssignment(List<FringeRuleAssignmentDto> fringeRuleAssignmentDto);
 	
 }

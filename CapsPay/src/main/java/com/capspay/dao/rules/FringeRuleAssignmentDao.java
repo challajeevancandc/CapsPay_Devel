@@ -10,4 +10,6 @@ public interface FringeRuleAssignmentDao {
 	List<FringeRuleAssignmentDto> getFringeRuleAssignmentList(Integer contractId);
 
 	 FringeRuleAssignment saveOrUpdateFringeRuleAssignment(FringeRuleAssignment  fringeRuleAssignment);
+
+	void deleteFringeRuleAssignment(List<FringeRuleAssignmentDto> fringeRuleAssignmentDto);
 }

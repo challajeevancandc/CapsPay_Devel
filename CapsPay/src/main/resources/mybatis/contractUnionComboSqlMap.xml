@@ -65,5 +65,13 @@
 		ORDER BY t2.union_id,
 		         t2.description;
     </select>
+    
+	 <update id="deleteContractUnion" parameterType="java.util.List">
+        <foreach collection="list" item="cu" separator=";">
+            UPDATE capspay.Hg_Union_Contract
+            set Is_Deleted=#{cu.deleted}
+            WHERE Union_Contract_Id = #{cu.contractUnionId}
+        </foreach>
+    </update>
 </mapper>
 

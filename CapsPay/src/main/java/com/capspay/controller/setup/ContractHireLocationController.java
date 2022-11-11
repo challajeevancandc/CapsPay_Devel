@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.ContractHireLocationDto;
 import com.capspay.service.setup.ContractHireLocationService;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 @RestController
 public class ContractHireLocationController extends ErrorHandlingController {
@@ -49,6 +50,15 @@ public class ContractHireLocationController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
+	}
+	@RequestMapping(value = "contractHireLocationController/deleteContractHireLocation", method = RequestMethod.POST)
+	@ResponseBody
+	public String deleteContractHireLocation(@RequestBody List<ContractHireLocationDto> contractHireLocationDto)throws Exception{
+		logger.info("ContractHireLocationController -> deleteContractHireLocation");
+		contractHireLocationDto = encodeClassList(new TypeReference<List<ContractHireLocationDto>>(){}, contractHireLocationDto);
+		String deleteStatus=this.contractHireLocationService.deleteContractHireLocation(contractHireLocationDto);
+		return deleteStatus;
+		
 	}
 
 	public void setContractHireLocationService(ContractHireLocationService contractHireLocationService) {

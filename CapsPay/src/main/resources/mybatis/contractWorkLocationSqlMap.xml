@@ -28,5 +28,12 @@
 		        AND con_loc.Is_Deleted = 0;	
 	
 	</select>
+	<update id="deleteContractWorkLocation" parameterType="java.util.List">
+        <foreach collection="list" item="cwl" separator=";">
+            UPDATE capspay.Hg_Contract_Work_Location
+            set is_deleted=#{cwl.deleted}
+            WHERE Contract_Work_Location_Id = #{cwl.contractWorkLocationId}
+        </foreach>
+    </update>
 
 </mapper>

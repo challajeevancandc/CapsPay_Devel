@@ -9,4 +9,6 @@ public interface ContractWorkLocationService {
 	List<ContractWorkLocationDto> getContractWorkLocationList(Integer contractId, Integer isAddAllLocations, Integer updateUser) throws Exception;
 
 	ContractWorkLocationDto saveOrUpdateContractWorkLocation(ContractWorkLocationDto contractWorkLocationDto) throws Exception;
+
+	String deleteContractWorkLocation(List<ContractWorkLocationDto> contractWorkLocationDto);
 }
