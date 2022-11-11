@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.MinimumCallSetupDto;
 import com.capspay.service.setup.MinimumCallSetupService;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 /**
  * 
@@ -54,5 +55,14 @@ public class MinimumCallSetupController extends ErrorHandlingController {
 			throw e;
 		}
 
+	}
+	@RequestMapping(value = "contractUnionScheduleOccupationController/deleteMinCallSetup", method = RequestMethod.POST)
+	@ResponseBody
+	public String deleteMinCallSetup(@RequestBody List<MinimumCallSetupDto> minimumCallSetupDto)throws Exception{
+		logger.info("MinimumCallSetupController -> deleteMinCallSetup");
+		minimumCallSetupDto = encodeClassList(new TypeReference<List<MinimumCallSetupDto>>(){}, minimumCallSetupDto);
+		String deleteStatus=this.minimumCallSetupService.deleteMinCallSetup(minimumCallSetupDto);
+		return deleteStatus;
+		
 	}
 }

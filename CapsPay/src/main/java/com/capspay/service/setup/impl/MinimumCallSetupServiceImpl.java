@@ -13,6 +13,7 @@ import com.capspay.dto.setup.MinimumCallSetupDto;
 import com.capspay.model.setup.MinimumCallSetup;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.MinimumCallSetupService;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "minimumCallSetupService")
 @Transactional
@@ -87,6 +88,16 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 			return minimumCallSetupDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+	public String deleteMinCallSetup(List<MinimumCallSetupDto> minimumCallSetupDto) {
+		logger.info("MinimumCallSetupServiceImpl -> deleteMinCallSetup");
+		try {
+		this.minimumCallSetupDao.deleteMinCallSetup(minimumCallSetupDto);
+		return ApplicationConstants.RECORDS_DELETED;
+		}
+		catch(Exception e) {
 			throw e;
 		}
 	}

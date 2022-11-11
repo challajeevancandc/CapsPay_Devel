@@ -16,6 +16,7 @@ import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 /**
  * 
@@ -68,6 +69,15 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 		occupationCode = escapeHtml(occupationCode);
 		occupationType = escapeHtml(occupationType);
 		return contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByColumns(occupationCode, occupationType);
+	}
+	@RequestMapping(value = "contractUnionScheduleOccupationController/deleteContractUnionScheduleOccupation", method = RequestMethod.POST)
+	@ResponseBody
+	public String deleteContractUnionScheduleOccupation(@RequestBody List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDto)throws Exception{
+		logger.info("contractUnionScheduleOccupationController -> deleteContractUnionScheduleOccupation");
+		contractUnionScheduleOccupationDto = encodeClassList(new TypeReference<List<ContractUnionScheduleOccupationDto>>(){}, contractUnionScheduleOccupationDto);
+		String deleteStatus=this.contractUnionScheduleOccupationService.deleteContractUnionScheduleOccupation(contractUnionScheduleOccupationDto);
+		return deleteStatus;
+		
 	}
 
 	public void setContractUnionScheduleOccupationService(ContractUnionScheduleOccupationService contractUnionScheduleOccupationService) {

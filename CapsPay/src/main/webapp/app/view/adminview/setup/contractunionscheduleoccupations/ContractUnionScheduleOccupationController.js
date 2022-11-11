@@ -267,5 +267,56 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		}
 		// pass parent controller to pop up window
 		occupationCodeSearchViewController.parentViewController = me;
-	}
+	},
+	onDeleteBtnClick: function(btn){
+				var me = this;
+					me.currentForm = me.lookupReference('contractUnionScheduleOccupationForm');
+					me.currentGrid = me.lookupReference('contractUnionScheduleOccupationGrid');
+		var formFieldValues = me.currentGrid.getSelectionModel().getSelection();
+		var deleteList = [];
+		for (var i = 0; i < formFieldValues.length; i++ ) {
+			var dltList = {};
+			dltList.contractUnionScheduleOccupationId=formFieldValues[i].get('contractUnionScheduleOccupationId');
+			dltList.deleted=1;
+			deleteList.push(dltList);
+		}
+
+			try {Ext.Msg.show({
+								title : 'Delete Record',
+								message : 'Are you sure want to delete selected Records?',
+								buttons : Ext.Msg.YESNO,
+								fn : function(btn) {
+									if (btn === 'yes') {
+										Helper.showProgressWin('Deleting Records...', 'Please wait...');
+											me.deleteContractUnionScheduleOccrecords(deleteList);
+									}
+								}
+							});
+				} catch (ex) {
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+	},
+	deleteContractUnionScheduleOccrecords :  function(formFieldValues) {
+					var me = this;
+					me.currentForm = me.lookupReference('contractUnionScheduleOccupationForm');
+					me.currentGrid = me.lookupReference('contractUnionScheduleOccupationGrid');
+		Ext.Ajax.setTimeout(600000);
+		Ext.Ajax.request({
+			url : 'contractUnionScheduleOccupationController/deleteContractUnionScheduleOccupation',
+			timeout : 600000, // 120 seconds
+			method : 'POST',
+			jsonData : formFieldValues,
+			success : function(response) {
+				Ext.Msg.alert('Success', response.responseText);
+				me.onRefreshBtnClick();
+			},
+			failure : function(response) {
+				Ext.MessageBox.hide();
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
 });

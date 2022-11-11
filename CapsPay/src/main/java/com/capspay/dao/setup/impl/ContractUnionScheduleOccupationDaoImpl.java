@@ -99,6 +99,11 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 		contractUnionScheduleOccupationListByColumns = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleOccupationListByColumns", params);
 		return contractUnionScheduleOccupationListByColumns;
 	}
+	@Override
+	public void deleteContractUnionScheduleOccupation(List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDto) {		
+		logger.info("ContractUnionScheduleOccupationDaoImpl -> deleteContractUnionScheduleOccupation");
+		sessionTemplate.update("contractUnionSheduleOccupationSqlMap.deleteContractUnionScheduleOccupation", contractUnionScheduleOccupationDto);
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

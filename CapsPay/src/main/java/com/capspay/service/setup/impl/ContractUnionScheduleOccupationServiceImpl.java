@@ -129,6 +129,16 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 			throw e;
 		}
 	}
+	public String deleteContractUnionScheduleOccupation(List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDto) {
+		logger.info("ContractUnionScheduleOccupationServiceImpl -> deleteContractUnionScheduleOccupation");
+		try {
+		this.contractUnionScheduleOccupationDao.deleteContractUnionScheduleOccupation(contractUnionScheduleOccupationDto);
+		return ApplicationConstants.RECORDS_DELETED;
+		}
+		catch(Exception e) {
+			throw e;
+		}
+	}
 
 	public void setContractUnionScheduleOccupationDao(ContractUnionScheduleOccupationDao contractUnionScheduleOccupationDao) {
 		this.contractUnionScheduleOccupationDao = contractUnionScheduleOccupationDao;
