@@ -13,4 +13,6 @@ public interface ContractWorkLocationDao {
 	ContractWorkLocation saveOrUpdateContractWorkLocation(ContractWorkLocation contractWorkLocation);
 
 	Location getLocationById(final Integer locationId);
+
+	void deleteContractWorkLocation(List<ContractWorkLocationDto> contractWorkLocationDto);
 }

@@ -16,6 +16,7 @@ import com.capspay.dto.setup.ContractUnionDto;
 import com.capspay.model.setup.ContractUnion;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * 
@@ -123,6 +124,16 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			return contractUnionComboListByContractId;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+	public String deleteContractUnion(List<ContractUnionDto> contractUnionDto) {
+		logger.info("ContractUnionServiceImpl -> deleteContractUnion");
+		try {
+		this.contractUnionDao.deleteContractUnion(contractUnionDto);
+		return ApplicationConstants.RECORDS_DELETED;
+		}
+		catch(Exception e) {
 			throw e;
 		}
 	}

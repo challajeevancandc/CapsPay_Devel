@@ -113,6 +113,11 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 		contractUnionComboListByContractId = sessionTemplate.selectList("contractUnionComboSqlMap.getContractUnionComboListByContractId", contractId);
 		return contractUnionComboListByContractId;
 	}
+	@Override
+	public void deleteContractUnion(List<ContractUnionDto> contractUnionDto) {		
+		logger.info("ContractUnionDaoImpl -> deleteContractUnion");
+		sessionTemplate.update("contractUnionComboSqlMap.deleteContractUnion", contractUnionDto);
+	}
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;

@@ -59,7 +59,11 @@ public class ContractWorkLocationDaoImpl implements ContractWorkLocationDao {
 		location = (Location) entityManager.find(Location.class, locationId);
 		return location;
 	}
-
+	@Override
+	public void deleteContractWorkLocation(List<ContractWorkLocationDto> contractWorkLocationDto) {		
+		logger.info("ContractWorkLocationDaoImpl -> deleteContractWorkLocation");
+		sessionTemplate.update("contractWorkLocationSqlMap.deleteContractWorkLocation", contractWorkLocationDto);
+	}
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
-
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.rules.FringeRuleAssignmentDto;
 import com.capspay.service.rules.FringeRuleAssignmentService;
@@ -54,4 +54,14 @@ public class FringeRuleAssignmentController extends ErrorHandlingController {
 		fringeRuleAssignmentDto = encodeClass(FringeRuleAssignmentDto.class, fringeRuleAssignmentDto);
 		return this.fringeRuleAssignmentService.saveOrUpdateFringeRuleAssignment(fringeRuleAssignmentDto);
 	}
+	@RequestMapping(value = "fringeRuleAssignmentController/deleteFringeRuleAssignment", method = RequestMethod.POST)
+	@ResponseBody
+	public String deleteFringeRuleAssignment(@RequestBody List<FringeRuleAssignmentDto> fringeRuleAssignmentDto)throws Exception{
+		logger.info("fringeRuleAssignmentController -> deleteFringeRuleAssignment");
+		fringeRuleAssignmentDto = encodeClassList(new TypeReference<List<FringeRuleAssignmentDto>>(){}, fringeRuleAssignmentDto);
+		String deleteStatus=this.fringeRuleAssignmentService.deleteFringeRuleAssignment(fringeRuleAssignmentDto);
+		return deleteStatus;
+		
+	}
+	
 }

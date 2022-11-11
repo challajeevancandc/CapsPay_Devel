@@ -14,6 +14,7 @@ import com.capspay.dto.rules.FringeRuleAssignmentDto;
 import com.capspay.model.rules.FringeRuleAssignment;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.FringeRuleAssignmentService;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "fringeRuleAssignmentService")
 @Transactional
@@ -99,6 +100,16 @@ public class FringeRuleAssignmentServiceImpl extends ConcurrencyControllServiceU
 
 	public void setFringeRuleAssignmentDao(FringeRuleAssignmentDao fringeRuleAssignmentDao) {
 		this.fringeRuleAssignmentDao = fringeRuleAssignmentDao;
+	}
+	public String deleteFringeRuleAssignment(List<FringeRuleAssignmentDto> fringeRuleAssignmentDto) {
+		logger.info("FringeRuleAssignmentServiceImpl -> deleteFringeRuleAssignment");
+		try {
+		this.fringeRuleAssignmentDao.deleteFringeRuleAssignment(fringeRuleAssignmentDto);
+		return ApplicationConstants.RECORDS_DELETED;
+		}
+		catch(Exception e) {
+			throw e;
+		}
 	}
 
 

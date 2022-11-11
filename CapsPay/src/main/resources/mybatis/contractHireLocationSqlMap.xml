@@ -31,5 +31,11 @@
 
 	
 	</select>
-
+	<update id="deleteContractHireLocation" parameterType="java.util.List">
+        <foreach collection="list" item="chl" separator=";">
+            UPDATE capspay.Hg_Contract_Hire_Location
+            set Is_Deleted=#{chl.deleted}
+            WHERE Contract_Hire_Location_Id = #{chl.contractHireLocationId}
+        </foreach>
+    </update>
 </mapper>

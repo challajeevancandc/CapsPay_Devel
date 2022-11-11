@@ -16,6 +16,7 @@ import com.capspay.model.setup.ContractHireLocation;
 import com.capspay.model.system.HireLocation;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractHireLocationService;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "contractHireLocationService")
 @Transactional
@@ -69,6 +70,16 @@ public class ContractHireLocationServiceImpl extends ConcurrencyControllServiceU
 			return contractHireLocationDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+	public String deleteContractHireLocation(List<ContractHireLocationDto> contractHireLocationDto) {
+		logger.info("ContractHireLocationServiceImpl -> deleteContractHireLocation");
+		try {
+		this.contractHireLocationDao.deleteContractHireLocation(contractHireLocationDto);
+		return ApplicationConstants.RECORDS_DELETED;
+		}
+		catch(Exception e) {
 			throw e;
 		}
 	}

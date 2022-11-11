@@ -61,6 +61,11 @@ public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
 		hireLocation = (HireLocation) entityManager.find(HireLocation.class, hireLocationId);
 		return hireLocation;
 	}
+	@Override
+	public void deleteContractHireLocation(List<ContractHireLocationDto> contractHireLocationDto) {		
+		logger.info("ContractHireLocationDaoImpl -> deleteContractHireLocation");
+		sessionTemplate.update("contractHireLocationSqlMap.deleteContractHireLocation", contractHireLocationDto);
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

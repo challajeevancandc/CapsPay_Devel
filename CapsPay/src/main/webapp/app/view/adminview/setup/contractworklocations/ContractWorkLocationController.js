@@ -109,6 +109,57 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		/*
 		 * var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0]; if (refreshBtn != undefined){ refreshBtn.setDisabled(true); }
 		 */
-	}
+	},
+	onDeleteBtnClick: function(btn){
+				var me = this;
+					me.currentForm = me.lookupReference('contractWorkLocationForm');
+					me.currentGrid = me.lookupReference('contractWorkLocationGrid');
+		var formFieldValues = me.currentGrid.getSelectionModel().getSelection();
+		var deleteList = [];
+		for (var i = 0; i < formFieldValues.length; i++ ) {
+			var dltList = {};
+			dltList.contractWorkLocationId=formFieldValues[i].get('contractWorkLocationId');
+			dltList.deleted=1;
+			deleteList.push(dltList);
+		}
 
+			try {Ext.Msg.show({
+								title : 'Delete Record',
+								message : 'Are you sure want to delete selected Records?',
+								buttons : Ext.Msg.YESNO,
+								fn : function(btn) {
+									if (btn === 'yes') {
+										Helper.showProgressWin('Deleting Records...', 'Please wait...');
+											me.deleteContractWorkLocationrecords(deleteList);
+									}
+								}
+							});
+				} catch (ex) {
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+	},
+	deleteContractWorkLocationrecords :  function(formFieldValues) {
+					var me = this;
+					me.currentForm = me.lookupReference('contractWorkLocationForm');
+					me.currentGrid = me.lookupReference('contractWorkLocationGrid');
+		Ext.Ajax.setTimeout(600000);
+		Ext.Ajax.request({
+			url : 'contractWorkLocationController/deleteContractWorkLocation',
+			timeout : 600000, // 120 seconds
+			method : 'POST',
+			jsonData : formFieldValues,
+			success : function(response) {
+				Ext.Msg.alert('Success', response.responseText);
+				me.onRefreshBtnClick();
+			},
+			failure : function(response) {
+				Ext.MessageBox.hide();
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
+	
 });

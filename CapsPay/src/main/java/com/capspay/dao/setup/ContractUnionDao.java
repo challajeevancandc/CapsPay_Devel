@@ -24,4 +24,6 @@ public interface ContractUnionDao {
 	ContractUnion copyUnion(Integer contractId, Integer unionLocalId, Integer contractIdTo, Integer unionLocalIdTo, Integer updateUser);
 
 	List<ContractUnionComboDto> getContractUnionComboListByContractId(Integer contractId);
+
+	void deleteContractUnion(List<ContractUnionDto> contractUnionDto);
 }

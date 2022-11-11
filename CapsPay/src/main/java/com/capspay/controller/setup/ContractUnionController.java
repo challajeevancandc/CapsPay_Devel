@@ -25,6 +25,7 @@ import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.setup.ContractUnionDto;
 import com.capspay.service.setup.ContractUnionService;
 import com.capspay.utils.ApplicationConstants;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 /**
  * 
@@ -138,6 +139,15 @@ public class ContractUnionController extends ErrorHandlingController {
 			throw e;
 		}
 
+	}
+	@RequestMapping(value = "contractUnionController/deleteContractUnion", method = RequestMethod.POST)
+	@ResponseBody
+	public String deleteContractUnion(@RequestBody List<ContractUnionDto> contractUnionDto)throws Exception{
+		logger.info("contractUnionController -> deleteConsecRuleAssignment");
+		contractUnionDto = encodeClassList(new TypeReference<List<ContractUnionDto>>(){}, contractUnionDto);
+		String deleteStatus=this.contractUnionService.deleteContractUnion(contractUnionDto);
+		return deleteStatus;
+		
 	}
 
 	public void setContractUnionService(ContractUnionService contractUnionService) {
