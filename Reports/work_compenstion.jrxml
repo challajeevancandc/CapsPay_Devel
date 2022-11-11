@@ -142,7 +142,7 @@ $P{pUserId}]]>
 	<variable name="G_Gross_1" class="java.math.BigDecimal" resetType="Group" resetGroup="State" calculation="Sum">
 		<variableExpression><![CDATA[$F{G_Gross}]]></variableExpression>
 	</variable>
-	<variable name="total_hours_1" class="java.math.BigDecimal" resetType="Group" resetGroup="State" calculation="Sum">
+	<variable name="total_hours_1" class="java.lang.Integer" resetType="Group" resetGroup="State" calculation="Sum">
 		<variableExpression><![CDATA[$F{total_hours}]]></variableExpression>
 	</variable>
 	<variable name="sub_amount_1" class="java.math.BigDecimal" resetType="Group" resetGroup="State" calculation="Sum">
@@ -197,15 +197,6 @@ $P{pUserId}]]>
 					<textFieldExpression><![CDATA["$"+$V{G_Gross_2}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="fbe35cbd-4c26-4f9f-b8da-a024662adb24" x="275" y="0" width="43" height="15" isRemoveLineWhenBlank="true"/>
-					<box rightPadding="2"/>
-					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="Times New Roman" size="7"/>
-						<paragraph rightIndent="2"/>
-					</textElement>
-					<textFieldExpression><![CDATA["$"+$V{total_hours_2}]]></textFieldExpression>
-				</textField>
-				<textField isBlankWhenNull="true">
 					<reportElement uuid="e7c69026-8c31-4f39-8009-df339ceb43e7" x="317" y="0" width="53" height="15" isRemoveLineWhenBlank="true"/>
 					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
@@ -231,6 +222,15 @@ $P{pUserId}]]>
 						<paragraph rightIndent="2"/>
 					</textElement>
 					<textFieldExpression><![CDATA["$"+$V{fee_wcomp_2}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement uuid="f35b49c2-0c26-45e3-a6be-45d7ec8bee89" x="275" y="0" width="42" height="14" isRemoveLineWhenBlank="true"/>
+					<box rightPadding="2"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Times New Roman" size="7"/>
+						<paragraph rightIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{total_hours_2}]]></textFieldExpression>
 				</textField>
 			</band>
 		</groupFooter>
@@ -457,7 +457,7 @@ $P{pUserId}]]>
 					<textFieldExpression><![CDATA["$"+$V{G_Gross_1}]]></textFieldExpression>
 				</textField>
 				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
-					<reportElement uuid="257edaf5-0bc2-4567-bf9a-c0048102ffd4" x="275" y="2" width="43" height="14" isRemoveLineWhenBlank="true"/>
+					<reportElement uuid="257edaf5-0bc2-4567-bf9a-c0048102ffd4" x="275" y="2" width="42" height="14" isRemoveLineWhenBlank="true"/>
 					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font size="7"/>
@@ -777,7 +777,7 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
 			</textField>
 			<textField evaluationTime="Report" pattern="MM/dd/yyyy hh:mm a" isBlankWhenNull="false">
-				<reportElement uuid="927bfcf0-8053-4ffe-9032-85d40745b5bd" key="textField" x="401" y="0" width="153" height="13" forecolor="#000000"/>
+				<reportElement uuid="927bfcf0-8053-4ffe-9032-85d40745b5bd" key="textField" x="401" y="1" width="153" height="13" forecolor="#000000"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="6"/>
 				</textElement>
