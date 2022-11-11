@@ -53,5 +53,13 @@
 			t3.rule_name; 
     		
     </select>
+    <update id="deleteRestviolRuleAssignment" parameterType="java.util.List">
+        <foreach collection="list" item="rest" separator=";">
+            UPDATE capspay.Hg_Rest_Violation_Rule_Assignment
+            set is_deleted=#{rest.deleted}
+            WHERE Hg_Rest_Violation_Rule_Assignment_Id = #{rest.restViolationRuleAssignmentId}
+        </foreach>
+    </update>
+    
 </mapper>
 

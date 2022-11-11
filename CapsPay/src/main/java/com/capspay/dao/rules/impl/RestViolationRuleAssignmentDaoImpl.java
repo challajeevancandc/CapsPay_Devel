@@ -58,5 +58,10 @@ public class RestViolationRuleAssignmentDaoImpl implements RestViolationRuleAssi
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+	@Override
+	public void deleteRestviolRuleAssignment(List<RestViolationRuleAssignmentDto> restViolationRuleAssignmentDto) {		
+		logger.info("RestViolationRuleAssignmentDaoImpl -> deleteRestviolRuleAssignment");
+		sessionTemplate.update("restViolationRuleAssignmentSqlMap.deleteRestviolRuleAssignment", restViolationRuleAssignmentDto);
+	}
 
 }

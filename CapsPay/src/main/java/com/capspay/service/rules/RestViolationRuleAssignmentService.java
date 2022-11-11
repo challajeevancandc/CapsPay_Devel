@@ -10,4 +10,6 @@ public interface RestViolationRuleAssignmentService {
 	
 	RestViolationRuleAssignmentDto saveOrUpdateRestViolationRuleAssignment(RestViolationRuleAssignmentDto restViolationRuleAssignmentDto) throws Exception;
 
+	String deleteRestviolRuleAssignment(List<RestViolationRuleAssignmentDto> restViolationRuleAssignmentDto);
+
 }

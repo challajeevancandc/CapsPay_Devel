@@ -64,5 +64,12 @@
 					t1.is_prod,
 					t3.rule_name;
 	</select>
+	<update id="deleteOTRuleAssignmentList" parameterType="java.util.List">
+        <foreach collection="list" item="asnmntId" separator=";">
+            UPDATE capspay.hg_ot_rule_assignment
+            set is_deleted=#{asnmntId.deleted}
+            WHERE Ot_Rule_Assignment_Id = #{asnmntId.otRuleAssignmentId}
+        </foreach>
+    </update>
 </mapper>
 

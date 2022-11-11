@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.MPRuleAssignmentDao;
 import com.capspay.dto.rules.MPRuleAssignmentDto;
+import com.capspay.dto.rules.OTRuleAssignmentDto;
 import com.capspay.model.rules.MPRuleAssignment;
 
 /**
@@ -46,5 +47,11 @@ private static final Logger logger = LoggerFactory.getLogger(MPRuleAssignmentDao
 		mpRuleAssignment = entityManager.merge(mpRuleAssignment);
 		return mpRuleAssignment;
 	}
+	@Override
+	public void deleteMpRuleAssignment(List<MPRuleAssignmentDto> mpRuleAssignmentDto) {		
+		logger.info("MPRuleAssignmentDaoImpl -> deleteMpRuleAssignment");
+		sessionTemplate.update("mpRuleAssignmentSqlMap.deleteMpRuleAssignment", mpRuleAssignmentDto);
+	}
+	
 
 }

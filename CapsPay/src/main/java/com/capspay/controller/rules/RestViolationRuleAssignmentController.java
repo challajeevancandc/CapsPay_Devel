@@ -1,7 +1,6 @@
 package com.capspay.controller.rules;
 
 import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,10 +9,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
-
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.rules.RestViolationRuleAssignmentDto;
 import com.capspay.service.rules.RestViolationRuleAssignmentService;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 
 
@@ -55,4 +54,15 @@ public class RestViolationRuleAssignmentController extends ErrorHandlingControll
 		restViolationRuleAssignmentDto = encodeClass(RestViolationRuleAssignmentDto.class, restViolationRuleAssignmentDto);
 		return this.restViolationRuleAssignmentService.saveOrUpdateRestViolationRuleAssignment(restViolationRuleAssignmentDto);
 	}
+	@RequestMapping(value = "restViolationRuleAssignmentController/deleteRestviolRuleAssignment", method = RequestMethod.POST)
+	@ResponseBody
+	public String deleteRestviolRuleAssignment(@RequestBody List<RestViolationRuleAssignmentDto> restViolationRuleAssignmentDto)throws Exception{
+		logger.info("restViolationRuleAssignmentController -> deleteRestviolRuleAssignment");
+		restViolationRuleAssignmentDto = encodeClassList(new TypeReference<List<RestViolationRuleAssignmentDto>>(){}, restViolationRuleAssignmentDto);
+		String deleteStatus=this.restViolationRuleAssignmentService.deleteRestviolRuleAssignment(restViolationRuleAssignmentDto);
+		return deleteStatus;
+		
+	}
+	
+
 }

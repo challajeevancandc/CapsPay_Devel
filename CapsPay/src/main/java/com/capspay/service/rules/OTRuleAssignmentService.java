@@ -10,4 +10,6 @@ public interface OTRuleAssignmentService {
 	
 	OTRuleAssignmentDto saveOrUpdateOTRuleAssignment(OTRuleAssignmentDto otRuleAssignmentDto) throws Exception;
 
+	String deleteOTRuleAssignment(List<OTRuleAssignmentDto> otRuleAssignmentDto) throws Exception;
+
 }

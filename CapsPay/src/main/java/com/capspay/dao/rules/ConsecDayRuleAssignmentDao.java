@@ -11,4 +11,6 @@ public interface ConsecDayRuleAssignmentDao {
 	
 	ConsecDayRuleAssignment saveOrUpdateConsecDayRuleAssignment(ConsecDayRuleAssignment consecDayRuleAssignment);
 
+	void deleteConsecRuleAssignment(List<ConsecDayRuleAssignmentDto> consecDayRuleAssignmentDto);
+
 }

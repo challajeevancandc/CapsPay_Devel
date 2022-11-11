@@ -366,5 +366,57 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 		/*
 		 * if (refreshBtn != undefined) { refreshBtn.setDisabled(true); }
 		 */
-	}
+	},
+	onDeleteBtnClick: function(btn){
+				var me = this;
+					me.currentForm = me.lookupReference('mpRuleAssignmentForm');
+					me.currentGrid = me.lookupReference('mpRuleAssignmentGrid');
+		var formFieldValues = me.currentGrid.getSelectionModel().getSelection();
+		var deleteList = [];
+		for (var i = 0; i < formFieldValues.length; i++ ) {
+			var dltList = {};
+			dltList.mealPenaltyAssignmentId=formFieldValues[i].get('mealPenaltyAssignmentId');
+			dltList.deleted=1;
+			deleteList.push(dltList);
+		}
+
+			try {Ext.Msg.show({
+								title : 'Delete Record',
+								message : 'Are you sure want to delete selected Records?',
+								buttons : Ext.Msg.YESNO,
+								fn : function(btn) {
+									if (btn === 'yes') {
+										Helper.showProgressWin('Deleting Records...', 'Please wait...');
+											me.deleteMprecords(deleteList);
+									}
+								}
+							});
+				} catch (ex) {
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+	},
+	deleteMprecords :  function(formFieldValues) {
+					var me = this;
+					me.currentForm = me.lookupReference('mpRuleAssignmentForm');
+					me.currentGrid = me.lookupReference('mpRuleAssignmentGrid');
+		Ext.Ajax.setTimeout(600000);
+		Ext.Ajax.request({
+			url : 'mpRulesAssignmentController/deleteMpRuleAssignment',//service
+			timeout : 600000, // 120 seconds
+			method : 'POST',
+			jsonData : formFieldValues,
+			success : function(response) {
+				Ext.Msg.alert('Success', response.responseText);
+				me.onRefreshBtnClick();
+			},
+			failure : function(response) {
+				Ext.MessageBox.hide();
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
+	
 });

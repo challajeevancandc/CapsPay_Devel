@@ -10,4 +10,6 @@ public interface OTRuleAssignmentDao {
 	List<OTRuleAssignmentDto> getOTRuleAssignmentList(Integer contractId);
 	
 	OtRuleAssignment saveOrUpdateOTRuleAssignment(OtRuleAssignment otRuleAssignment);
+
+	void deleteOTRuleAssignment(List<OTRuleAssignmentDto> otRuleAssignmentDto);
 }

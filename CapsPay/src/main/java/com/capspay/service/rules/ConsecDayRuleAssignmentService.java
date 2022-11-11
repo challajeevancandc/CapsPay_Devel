@@ -10,4 +10,6 @@ public interface ConsecDayRuleAssignmentService {
 	
 	ConsecDayRuleAssignmentDto saveOrUpdateConsecDayRuleAssignment(ConsecDayRuleAssignmentDto consecDayRuleAssignmentDto) throws Exception;
 
+	String deleteConsecRuleAssignment(List<ConsecDayRuleAssignmentDto> consecDayRuleAssignmentDto);
+
 }

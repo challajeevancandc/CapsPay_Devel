@@ -16,6 +16,7 @@ import com.capspay.dto.rules.RestViolationRuleAssignmentDto;
 import com.capspay.model.rules.RestViolationRuleAssignment;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.RestViolationRuleAssignmentService;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "restViolationRuleAssignmentService")
 @Transactional
@@ -87,6 +88,16 @@ public class RestViolationRuleAssignmentServiceImpl extends ConcurrencyControllS
 			return restViolationRuleAssignmentDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+	public String deleteRestviolRuleAssignment(List<RestViolationRuleAssignmentDto> restViolationRuleAssignmentDto) {
+		logger.info("RestViolationRuleAssignmentServiceImpl -> deleteRestviolRuleAssignment");
+		try {
+		this.restViolationRuleAssignmentDao.deleteRestviolRuleAssignment(restViolationRuleAssignmentDto);
+		return ApplicationConstants.RECORDS_DELETED;
+		}
+		catch(Exception e) {
 			throw e;
 		}
 	}
