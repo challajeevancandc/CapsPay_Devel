@@ -13,7 +13,8 @@ GO
 -- 01/20/2020 Mahender Muske : TKT-7854 Performance Optimization https://castandcrew.assembla.com/spaces/capspay-new/tickets/7854-pre-gtn-sp/details
 -- =============================================
 
-CREATE PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] 
+@P_Invoice_Group_Id BIGINT,
 														
                                                  @P_Is_Finalizing    BIT,
                                                  @P_User_Id          INT,
@@ -487,12 +488,12 @@ AS
                                                         END), ' ', emp_m.last_name)
                           END AS payee,
                           emp.employee_type_id,
-                          emp.is_pay_to_agent,
+                          ISNULL(projemp.Is_Pay_To_Agent, emp.Is_Pay_To_Agent) AS Is_Pay_To_Agent,
                           emp_m.ssn,
                           emp_m.first_name,
                           emp_m.last_name,
                           emp_m.middle_initial,
-                          emp.agent_id,
+                          IIF(projemp.Is_Pay_To_Agent = 1, projemp.Agent_Id, emp.Agent_Id) AS Agent_Id,
                           emp.eor_loan_out_corp_id,
 						  ISNULL(ps.pay_frequency,  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '')) AS pay_frequency,
                           w4.eor_employee_w4_fed_id,
@@ -519,6 +520,9 @@ AS
           LEFT OUTER JOIN empFedW4 w4 ON ps.eor_employee_id = w4.eor_employee_id
           LEFT OUTER JOIN empRes res ON ps.eor_employee_id = res.eor_employee_id
           LEFT OUTER JOIN empMail mail ON ps.eor_employee_id = mail.eor_employee_id
+		   INNER JOIN CapsPay.Em_Project_Employee projemp
+                ON projemp.Project_Employee_Id = tch.Project_Employee_Id
+                   AND projemp.Is_Deleted = 0
           WHERE           ps.invoice_group_id = @P_Invoice_Group_Id
 
           --update denormalized columns
@@ -2525,6 +2529,7 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
             emp.eor_employee_id,
             ig.invoice_group_id,
             tch.timecard_header_id
+
 /*
           -- Check for missing Garnishment for employee's Pay Frequency
           INSERT INTO @tmp_invalid_timecards
