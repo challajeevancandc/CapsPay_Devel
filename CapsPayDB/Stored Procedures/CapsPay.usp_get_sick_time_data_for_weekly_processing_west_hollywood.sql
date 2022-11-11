@@ -150,7 +150,7 @@ AS
       INNER JOIN CapsPay.Em_Occupation eo WITH ( NOLOCK ) ON eo.occupation_id = tch.occupation_id
                                                              AND eo.is_deleted = 0
       INNER JOIN CapsPay.Hg_Schedule_Occupation hso WITH ( NOLOCK ) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
-	  AND loc.Zip IN ('90038','90046','90048','90069')
+	  AND loc.Zip IN (/*'90038',*/'90046','90048','90069')
       --LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
       --                                                                          AND loc.zip BETWEEN map.zip_from AND map.zip_to
       --                                                                          AND (tcg.work_start_date >= map.effective_date)
@@ -273,7 +273,7 @@ AS
                                                              AND eo.is_deleted = 0
       INNER JOIN CapsPay.Hg_Schedule_Occupation hso WITH ( NOLOCK ) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
                                                                        AND hso.is_deleted = 0
-																	   AND loc.Zip IN ('90038','90046','90048','90069')
+																	   AND loc.Zip IN (/*'90038'*/'90046','90048','90069')
       --LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
       --                                                                          AND loc.zip BETWEEN map.zip_from AND map.zip_to
       --                                                                          AND (tcg.work_start_date >= map.effective_date)
@@ -389,7 +389,7 @@ AS
                                                              AND eo.is_deleted = 0
       INNER JOIN CapsPay.Hg_Schedule_Occupation hso WITH ( NOLOCK ) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
                                                                        AND hso.is_deleted = 0
-																	   AND loc.Zip IN ('90038','90046','90048','90069')
+																	   AND loc.Zip IN (/*'90038',*/'90046','90048','90069')
       --LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
       --                                                                          AND loc.zip BETWEEN map.zip_from AND map.zip_to
       --                                                                          AND (tcg.work_start_date >= map.effective_date)

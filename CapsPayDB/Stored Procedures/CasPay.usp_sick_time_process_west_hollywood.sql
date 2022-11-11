@@ -428,24 +428,24 @@ AS
 			 is_deleted	BIT,
 			 sick_rule_id INT)
 
-			 INSERT INTO #Sick_Time_City_Zip_Code_Mapping
-			 (
-			     State,
-			     City,
-			     zip_from,
-			     zip_to,
-			     effective_date,
-			     is_deleted,
-			     sick_rule_id
-			 )
-			 SELECT   'CA', -- State - varchar(2)
-			     'West Hollywood', -- City - varchar(10)
-			     '90038', -- zip_from - varchar(10)
-			     '90038', -- zip_to - varchar(10)
-			     '07/01/2022', -- effective_date - date
-			     0, -- is_deleted - bit
-			     Rule_Id  -- sick_rule_id - int
-			     FROM #tmp_main_sick_accrual_rule
+			 --INSERT INTO #Sick_Time_City_Zip_Code_Mapping
+			 --(
+			 --    State,
+			 --    City,
+			 --    zip_from,
+			 --    zip_to,
+			 --    effective_date,
+			 --    is_deleted,
+			 --    sick_rule_id
+			 --)
+			 --SELECT   'CA', -- State - varchar(2)
+			 --    'West Hollywood', -- City - varchar(10)
+			 --    '90038', -- zip_from - varchar(10)
+			 --    '90038', -- zip_to - varchar(10)
+			 --    '07/01/2022', -- effective_date - date
+			 --    0, -- is_deleted - bit
+			 --    Rule_Id  -- sick_rule_id - int
+			 --    FROM #tmp_main_sick_accrual_rule
 
 			 INSERT INTO #Sick_Time_City_Zip_Code_Mapping
 			 (

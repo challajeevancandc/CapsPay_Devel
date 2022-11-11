@@ -96,7 +96,7 @@ AS
                             INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_id = epe.project_id
                                                                                           AND loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                                           AND loc.is_deleted = 0
-                            AND loc.Zip IN ('90038','90046','90048','90069')
+                            AND loc.Zip IN (/*'90038',*/'90046','90048','90069')
                             LEFT JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                           AND sickRule.is_deleted = 0
                                                                           AND sickrule.is_active = 1
