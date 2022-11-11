@@ -50,6 +50,11 @@ public class MinimumCallSetupDaoImpl implements MinimumCallSetupDao {
 		return minimumCallSetupDto;
 
 	}
+	@Override
+	public void deleteMinCallSetup(List<MinimumCallSetupDto> minimumCallSetupDto) {		
+		logger.info("MinimumCallSetupDaoImpl -> deleteMinCallSetup");
+		sessionTemplate.update("minimumCallSetupSqlMap.deleteMinCallSetup", minimumCallSetupDto);
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

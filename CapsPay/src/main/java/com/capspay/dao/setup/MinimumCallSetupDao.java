@@ -12,4 +12,6 @@ public interface MinimumCallSetupDao {
 
 	MinimumCallSetupDto getMinimumCallSetupListById(Integer hgMinCallAssignmentId);
 
+	void deleteMinCallSetup(List<MinimumCallSetupDto> minimumCallSetupDto);
+
 }

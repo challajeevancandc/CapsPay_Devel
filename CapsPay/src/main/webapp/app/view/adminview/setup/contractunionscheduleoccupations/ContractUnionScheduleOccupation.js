@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		// upon model data type
 		modelName : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 		reference : 'contractUnionScheduleOccupationGrid',
+		selType: 'checkboxmodel',
 		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,

@@ -117,4 +117,11 @@
           t1.day_number,
           t1.day_of_week;
     </select>
+    <update id="deleteMinCallSetup" parameterType="java.util.List">
+        <foreach collection="list" item="mcs" separator=";">
+            UPDATE capspay.Hg_Min_Call_Assignment
+            set Is_Deleted=#{mcs.deleted}
+            WHERE Hg_Min_Call_Assignment_Id = #{mcs.minimumCallSetupId}
+        </foreach>
+    </update>
 </mapper>
