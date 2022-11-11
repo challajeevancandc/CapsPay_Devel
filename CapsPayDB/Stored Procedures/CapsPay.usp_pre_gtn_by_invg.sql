@@ -507,7 +507,7 @@ AS
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
                                                          AND ps.is_deleted = 0
                                                          AND ps.invoice_group_id = @P_Invoice_Group_Id
-		  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.eor_employee_id = emp.eor_employee_id
+		  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                                                        AND tch.is_deleted = 0
 		  INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id AND pb.is_deleted = 0
 		  INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id AND proj.is_deleted = 0
