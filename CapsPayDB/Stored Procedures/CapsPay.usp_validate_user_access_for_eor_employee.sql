@@ -111,7 +111,7 @@ AS
                         isLOIReceived              BIT,
                         isLOIReceivedDate          DATE,
                         isLOIExpiryDate            DATE,
-                        --isPaperlessW2OptIn         BIT,
+                        isPaperlessW2OptIn         BIT,
 						updateuser					INT
                     );
                 INSERT INTO #newdata
@@ -130,7 +130,7 @@ AS
                         isLOIReceived,
                         isLOIReceivedDate,
                         isLOIExpiryDate,
-                       -- isPaperlessW2OptIn,
+                        isPaperlessW2OptIn,
 						updateuser
                     )
                             SELECT
@@ -153,7 +153,7 @@ AS
                                             isLOIReceived BIT '$.isLOIReceived',
                                             isLOIReceivedDate DATE '$.isLOIReceivedDate',
                                             isLOIExpiryDate DATE '$.isLOIExpiryDate',
-                                            --isPaperlessW2OptIn BIT '$.isPaperlessW2OptIn',
+                                            isPaperlessW2OptIn BIT '$.isPaperlessW2OptIn',
 											updateuser INT '$.updateUser'
                                         );
                 SET @Eor_Employee_Id =
@@ -180,7 +180,7 @@ AS
                             Emp.LOI_Expiry_Date                                                                      AS isLOIExpiryDate,
                             Emp.LOI_Updated_On                                                                       AS loiUpdateDatetime,
                             ISNULL(Emp.Is_LOI_Received, 0)                                                           AS isLOIReceived,
-                            --Emp_m.Is_Paperless_W2_Opt_In                                                             AS isPaperlessW2OptIn,
+                            Emp_m.Is_Paperless_W2_Opt_In                                                             AS isPaperlessW2OptIn,
 							emp.LOI_Received_Date AS isLOIReceivedDate
                     INTO
                             #olddata
@@ -241,7 +241,7 @@ AS
                                         #userrolsecurables
                                     WHERE
                                         Securable_Name IN (
-                                                              'EorEmployeeAllowFirstLastName'
+                                                              'EorEmployeeAllowFirstLastNameSSNLock'
                                                           )
                                 );
                             IF @Is_Valid = 0
@@ -433,7 +433,7 @@ AS
                                         @Is_Valid AS isValid;
                                     RETURN;
                                 END;
-                           /* SELECT
+                            SELECT
                                     @Is_Valid = 0
                             FROM
                                     #olddata           o
@@ -455,7 +455,7 @@ AS
                                         Securable_Name IN (
                                                               'EorEmployeePaperlessW2OptIn_RW'
                                                           )
-                                );*/
+                                );
                             IF @Is_Valid = 0
                                 BEGIN
                                     SELECT
