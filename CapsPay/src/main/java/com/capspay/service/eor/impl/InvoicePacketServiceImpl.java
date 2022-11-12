@@ -156,6 +156,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetailsVo.setDestinationSourceId(null);
 			fileDetailsVo.setStudioPlusRequest(true);
 			
+			String FmsUrl = environment.getProperty("FMS_BASE_URL");
+			String userName = environment.getProperty("FMS_USER_NAME");
+			String pasword = environment.getProperty("FMS_USER_PWD");
+			
 			//Create Org structure on Studio+
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 				logger.info("Creating org structure on Studio+ - "+preInvoiceAuditDto.getInvoiceGroupId());
@@ -178,17 +182,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					errorMsg = errorMsg+"Client not onboarded on studio Plus. Reports upload not initiated";
 				}
 			}else {
-					logger.info("Studio Plus Properties are not configured");
-			}
-			//Create Org structure on FMS
-			if(fileDetailsVo.getProjectOrganizationId() == null) {
-				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
-			}
-			if(projectInfoVO.getClientOrgId() != null) {
-				createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
-			}
-			if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
-				createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
+					logger.debug("Studio Plus Properties are not configured");
 			}
 			
 			if(StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName) && StringUtils.isNotEmpty(pasword)) {
@@ -267,15 +261,18 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 							resultFile.delete();
 						}
 					}
+				} catch (Exception e) {
+					logger.error("Error while delete files");
 				}
-			} catch (Exception e) {
-				logger.error("Error while delete files");
+
+			}else {
+				logger.debug("FMS Configuration is not available in this environment");
 			}
-			
+						
 		} catch (Exception e) {
 			errorMsg = errorMsg+" | "+"Error while Processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id";
 			logger.error("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
-			e.printStackTrace();
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			//throw new Exception("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
 		}
 		return responseMap;
@@ -441,7 +438,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				try {
 					cal.setTime(ft.parse(preInvoiceAuditDto.getPayDate()));
 				} catch (java.text.ParseException e) {
-					e.printStackTrace();
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 				//Calculate weekending date, cal.add(current date, No of days till weekend)
 				cal.add(Calendar.DATE, cal.get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY  ?  Calendar.FRIDAY - cal.get(Calendar.DAY_OF_WEEK) : 6 );
