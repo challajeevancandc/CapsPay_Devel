@@ -263,7 +263,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 						if(value != null) {
 							Date date = new Date(Long.parseLong(value));
 							long minutes = DateUtil.differenceTwoDatesInMinutes(new Date(), date);
-							if(minutes >= 120) {
+							if(minutes >= 60) {
 								return false;
 							} else {
 								return true;
