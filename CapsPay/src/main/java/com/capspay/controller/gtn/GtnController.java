@@ -428,15 +428,28 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("autoPrintChecks has started " + printJobs.get(0).getInvoiceGroupId());
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		logger.info("Invoice Group Id is :" + printJobs.get(0).getInvoiceGroupId());
+				
 		if(!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && !"NULLPRINTER".equalsIgnoreCase(printJobs.get(0).getPrinter().getPrinterName().toString())) {
 			logger.info("Entered Into If Condition" + printJobs.get(0).getInvoiceGroupId());
 			try {
-			
+				logger.info("Entered Into try block");
 				for(PrintJobDto printJob : printJobs) {
+					logger.info("Entered Into For Each Loop" + printJob.getInvoiceGroupId());
 					if(gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())){
+						logger.info("IsBankMappingValid Condition is True");
 						printJob.setPrintType(PrintType.CHECK);
+						logger.info("Entering Into ptintAutochecks" + printJob.getInvoiceGroupId());
 						printJob = gtnCheckPrintService.printAutochecks(printJob);
+					}else {
+						logger.error("Bank Account Mapping is incorrectly done for record - " + printJob.getInvoiceGroupId());
+					}
+						
 				}
+			}catch (Exception e) {
+				logger.info("Entered Into catch block");
+				throw new Exception(e.getMessage().contains(":") ? e.getMessage().split(":")[1] : e.getMessage());
+			}
+			
 		}else {
 			logger.info("Entered Into else Condition");
 			for(PrintJobDto printJob : printJobs) {
