@@ -114,12 +114,6 @@
 					</textElement>
 					<text><![CDATA[Current Year Hours Accrued]]></text>
 				</staticText>
-				<line>
-					<reportElement uuid="a41cd006-01e3-44b0-bcf0-179beae2629e" x="0" y="0" width="572" height="1"/>
-					<graphicElement>
-						<pen lineWidth="0.75" lineColor="#CCCCCC"/>
-					</graphicElement>
-				</line>
 				<staticText>
 					<reportElement uuid="77446e01-bf02-40bb-beb9-9a9b4dc190e2" x="436" y="0" width="42" height="28"/>
 					<textElement textAlignment="Center" markup="none">
@@ -127,6 +121,12 @@
 					</textElement>
 					<text><![CDATA[Prior Year Carryover]]></text>
 				</staticText>
+				<line>
+					<reportElement uuid="a41cd006-01e3-44b0-bcf0-179beae2629e" x="0" y="27" width="572" height="1"/>
+					<graphicElement>
+						<pen lineWidth="0.75" lineColor="#CCCCCC"/>
+					</graphicElement>
+				</line>
 				<staticText>
 					<reportElement uuid="f17e5042-5444-4332-b6a9-b0a6200ba6ff" x="378" y="0" width="58" height="28"/>
 					<textElement textAlignment="Center" markup="none">
