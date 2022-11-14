@@ -77,24 +77,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 			int prevPayPeriod = 0;
 			int prevWorkPeriod = 0;
 			Long prevTimecardHeaderId = 0L;
-			
-			List<EOREmployeeHandlingFeeDto> eorEmployeeHandlingFeeList = gtnCalculationService.getEmployeeHandlingFee(invoiceGroupId);
-			
+						
 			List<GtnFcrData> billingFcrList = gtnCalculationService.getBillingFcrList(invoiceGroupId, payDate);
 			
 			// Load Taxable gross list
 			List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, type);
-			
-			 for (TaxableGrossDto grossDto : grossList)
-		        {
-		            for (EOREmployeeHandlingFeeDto hfDto : eorEmployeeHandlingFeeList)
-		            {
-		                if (hfDto.getEorEmployeeId() == grossDto.getEorEmployeeId())
-		                {
-		                	grossDto.setHandlingFee(hfDto.getAmount());
-		                }
-		            }
-		        }
 			
 			if (grossList != null && !grossList.isEmpty()) {
 				
@@ -161,10 +148,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					}
 					gtnData.setSutaRates(billingSutaRates);
 					gtnData.setNonSymmetryTaxes(billingNonSymmetryTaxList);
-					gtnData.setHandlingFee(grossRow.getHandlingFee());
-					
-					gtnData.setFcrList(billingFcrList);
-					
+					gtnData.setHandlingFee(grossRow.getHfAmount());					
+					gtnData.setFcrList(billingFcrList);					
 					grossRow.setEorId(eorId);
 					int previousEorEmployeeId = grossRow.getEorEmployeeId();
 					gtnData.setInvoiceGroupId(invoiceGroupId);

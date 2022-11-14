@@ -918,7 +918,8 @@ public class GtnServiceHelper {
 								tax = calculatedOn.multiply(nonSymmetryTax.getTaxRate().divide(new BigDecimal("100.00"), 6, RoundingMode.HALF_UP));
 								calcPercent = nonSymmetryTax.getTaxRate();
 							}else if (taxRate.compareTo(BigDecimal.ZERO) != 0 && gtnData.getHandlingFee().compareTo(BigDecimal.ZERO) == 1) {
-								calculatedOn = gtnData.getHandlingFee();
+								//calculatedOn = gtnData.getHandlingFee();
+								calculatedOn = nonSymmetryTax.getHfByEmpLocation();
 								tax = calculatedOn.multiply(nonSymmetryTax.getTaxRate().divide(new BigDecimal("100.00"), 6, RoundingMode.HALF_UP));
 								calcPercent = nonSymmetryTax.getTaxRate();
 							} else {

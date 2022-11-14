@@ -96,29 +96,13 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			int prevWorkLocation = 0;
 			int firstWorkPeriod = 0;
 			
-			List<EOREmployeeHandlingFeeDto> eorEmployeeHandlingFeeList = gtnCalculationService.getEmployeeHandlingFee(invoiceGroupId);
-			
 			// Load FCR
 			List<GtnFcrData> eorFcrList = gtnCalculationService.getEorFcrList(payDate);
 			
 			// Load Taxable gross list
 			List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, type);
-						
-			 for (TaxableGrossDto grossDto : grossList)
-		        {
-		            for (EOREmployeeHandlingFeeDto hfDto : eorEmployeeHandlingFeeList)
-		            {
-		                if (hfDto.getEorEmployeeId() == grossDto.getEorEmployeeId())
-		                {
-		                	grossDto.setHandlingFee(hfDto.getAmount());
-		                }
-		            }
-		        }
 			
-			if (grossList != null && !grossList.isEmpty()) {
-				
-				
-				
+			if (grossList != null && !grossList.isEmpty()) {								
 				Iterator<TaxableGrossDto> listIteror = grossList.iterator();
 				
 				TaxableGrossDto grossRow = listIteror.next();
@@ -130,7 +114,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 				
 				//Set State Unemployment info
 				Map<String, BigDecimal> eorSutaRates = gtnCalculationService.getEorStateUnemploymentRates(eorId, invoiceGroupId, payDate);
-				
 				
 				// Load EOR non symmetry taxes
 				List<GtnNonSymmetryTaxDataDto> eorNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.EOR, isCalcOnHF);
@@ -182,23 +165,19 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					}
 					
 					gtnData.setNonSymmetryTaxes(eorNonSymmetryTaxList);
-					gtnData.setHandlingFee(grossRow.getHandlingFee());
-					
+					gtnData.setHandlingFee(grossRow.getHfAmount());					
 					grossRow.setEorId(eorId);
 					gtnData.setFcrList(eorFcrList);
 					int previousEorEmployeeId = grossRow.getEorEmployeeId();
 					gtnData.setInvoiceGroupId(invoiceGroupId);
-					gtnData.setPayDate(payDate);
-					
+					gtnData.setPayDate(payDate);					
 					gtnData.setEorId(grossRow.getEorId());
 					gtnData.setUpdateUser(updateUser);
 					gtnData.setEorEmployeeId(grossRow.getEorEmployeeId());
 					gtnData.setSsn(grossRow.getSsn());
 					gtnData.setEmployeeType(grossRow.getEmployeeType());
-					gtnData.setEmployeeTypeId(grossRow.getEmployeeTypeId());
-					
-					gtnData.setIsCfwtExempt(grossRow.getIsCfwtExempt());
-					
+					gtnData.setEmployeeTypeId(grossRow.getEmployeeTypeId());					
+					gtnData.setIsCfwtExempt(grossRow.getIsCfwtExempt());					
 					gtnData.setIsExemptFwt(grossRow.getIsExemptFwt());
 					gtnData.setIsExemptFica(grossRow.getIsExemptFica());
 					gtnData.setIsExemptFicaEmployer(grossRow.getIsExemptFica());
