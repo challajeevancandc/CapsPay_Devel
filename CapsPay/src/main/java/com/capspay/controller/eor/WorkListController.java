@@ -103,6 +103,11 @@ public class WorkListController extends ErrorHandlingController {
 			columnHeaderList.add(columnHeader);
 			
 			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Client Number");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Project");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
@@ -252,6 +257,12 @@ public class WorkListController extends ErrorHandlingController {
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getClientName());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getAmCustomerNum());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
