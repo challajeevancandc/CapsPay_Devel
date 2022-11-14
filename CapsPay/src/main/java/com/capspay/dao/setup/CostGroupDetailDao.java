@@ -39,4 +39,8 @@ public interface CostGroupDetailDao {
 
 	List<OverheadExportDataVO> getOverheadExportData(Integer eorId, Integer costGroupId, String tk1Value,
 			Integer categoryTypeId)throws Exception;
+
+	void deleteCostGroupDetails(List<CostGroupDetailDto> costGroupDetailDto);
+
+	void deleteCostGroupOverheadType(List<CostGroupOverHeadDto> costGroupOverHeadDto);
 }

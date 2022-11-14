@@ -177,4 +177,14 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 		List<OverheadExportDataVO> costGroupDetailList = sessionTemplate.selectList("costGroupDetailSqlMap.getOverheadExportData", parameterMap);
 		return costGroupDetailList;
 	}
+	@Override
+	public void deleteCostGroupDetails(List<CostGroupDetailDto> costGroupDetailDto) {		
+		logger.info("CostGroupDetailDaoImpl -> deleteCostGroupDetails");
+		sessionTemplate.update("costGroupDetailSqlMap.deleteCostGroupDetails", costGroupDetailDto);
+	}
+	@Override
+	public void deleteCostGroupOverheadType(List<CostGroupOverHeadDto> costGroupOverHeadDto) {		
+		logger.info("CostGroupDetailDaoImpl -> deleteCostGroupOverheadType");
+		sessionTemplate.update("costGroupDetailSqlMap.deleteCostGroupOverheadType", costGroupOverHeadDto);
+	}
 }

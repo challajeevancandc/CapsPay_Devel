@@ -270,17 +270,108 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		if (me.lookupReference('costGroupPanel').getActiveTab() == me.lookupReference('costCodeTab')) {
 			me.currentForm = me.lookupReference('costCodeForm');
 			me.currentGrid = me.lookupReference('costCodeGrid');
-			var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
-			selectedRecord.updateDatetime = null;
-			me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+			var formFieldValues = me.currentGrid.getSelectionModel().getSelection();
+			formFieldValues.updateDatetime = null;
+			//me.deleteFormDetailss(me.currentGrid, me.currentForm, formFieldValues);
+			var deleteList = [];
+			for (var i = 0; i < formFieldValues.length; i++ ) {
+			var dltList = {};
+			dltList.costGroupDetailId=formFieldValues[i].get('costGroupDetailId');
+			dltList.deleted=1;
+			deleteList.push(dltList);
+		}
+			try {Ext.Msg.show({
+								title : 'Delete Record',
+								message : 'Are you sure want to delete selected Records?',
+								buttons : Ext.Msg.YESNO,
+								fn : function(btn) {
+									if (btn === 'yes') {
+										Helper.showProgressWin('Deleting Records...', 'Please wait...');
+											me.deleteCostCodes(deleteList);
+									}
+								}
+							});
+				} catch (ex) {
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+	
 		} else {
 			me.currentForm = me.lookupReference('overheadTypeForm');
 			me.currentGrid = me.lookupReference('overheadTypeGrid');
-			var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
-			selectedRecord.updateDatetime = null;
-			me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+			var formFieldValues = me.currentGrid.getSelectionModel().getSelection();
+			formFieldValues.updateDatetime = null;
+			//me.deleteFormDetailss(me.currentGrid, me.currentForm, formFieldValues);
+			var deleteList = [];
+		for (var i = 0; i < formFieldValues.length; i++ ) {
+			var dltList = {};
+			dltList.costGroupOverheadTypeId=formFieldValues[i].get('costGroupOverheadTypeId');
+			dltList.deleted=1;
+			deleteList.push(dltList);
+		}
+			try {Ext.Msg.show({
+								title : 'Delete Record',
+								message : 'Are you sure want to delete selected Records?',
+								buttons : Ext.Msg.YESNO,
+								fn : function(btn) {
+									if (btn === 'yes') {
+										Helper.showProgressWin('Deleting Records...', 'Please wait...');
+											me.deleteOverheadType(deleteList);
+									}
+								}
+							});
+				} catch (ex) {
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+	
 		}
 	},
+	deleteCostCodes :  function(formFieldValues) {
+					var me = this;
+					me.currentForm = me.lookupReference('costCodeForm');
+					me.currentGrid = me.lookupReference('costCodeGrid');
+		Ext.Ajax.setTimeout(600000);
+		Ext.Ajax.request({
+			url : 'costGroupDetailController/deleteCostGroupDetails',//service
+			timeout : 600000, // 120 seconds
+			method : 'POST',
+			jsonData : formFieldValues,
+			success : function(response) {
+				Ext.Msg.alert('Success', response.responseText);
+				me.onRefreshBtnClick();
+			},
+			failure : function(response) {
+				Ext.MessageBox.hide();
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
+	deleteOverheadType :  function(formFieldValues) {
+					var me = this;
+					me.currentForm = me.lookupReference('overheadTypeForm');
+					me.currentGrid = me.lookupReference('overheadTypeGrid');
+		Ext.Ajax.setTimeout(600000);
+		Ext.Ajax.request({
+			url : 'costGroupDetailController/deleteCostGroupOverheadType',//service
+			timeout : 600000, // 120 seconds
+			method : 'POST',
+			jsonData : formFieldValues,
+			success : function(response) {
+				Ext.Msg.alert('Success', response.responseText);
+				me.onRefreshBtnClick();
+			},
+			failure : function(response) {
+				Ext.MessageBox.hide();
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
+	
 
 	onClearBtnClick : function(btn) {
 		var me = this;

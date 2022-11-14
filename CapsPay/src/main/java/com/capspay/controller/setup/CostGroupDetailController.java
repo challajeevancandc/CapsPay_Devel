@@ -439,6 +439,24 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			throw ex;
 		}
 	}
+	@RequestMapping(value = "/costGroupDetailController/deleteCostGroupDetails", method = RequestMethod.POST, headers = "Accept=application/json")
+	public String deleteCostGroupDetails(@RequestBody List<CostGroupDetailDto> costGroupDetailDto)throws Exception{
+		logger.info("CostGroupDetailController -> deleteCostGroupDetails");
+		costGroupDetailDto = encodeClassList(new TypeReference<List<CostGroupDetailDto>>(){}, costGroupDetailDto);
+		String deleteStatus=this.costGroupDetailService.deleteCostGroupDetails(costGroupDetailDto);
+		return deleteStatus;
+		
+	}
+	@RequestMapping(value = "/costGroupDetailController/deleteCostGroupOverheadType", method = RequestMethod.POST, headers = "Accept=application/json")
+	public String deleteCostGroupOverheadType(@RequestBody List<CostGroupOverHeadDto> costGroupOverHeadDto)throws Exception{
+		logger.info("CostGroupDetailController -> deleteCostGroupOverheadType");
+		costGroupOverHeadDto = encodeClassList(new TypeReference<List<CostGroupOverHeadDto>>(){}, costGroupOverHeadDto);
+		String deleteStatus=this.costGroupDetailService.deleteCostGroupOverheadType(costGroupOverHeadDto);
+		return deleteStatus;
+		
+	}
+	
+	
 	public void setCostGroupDetailService(CostGroupDetailService costGroupDetailService) {
 		this.costGroupDetailService = costGroupDetailService;
 	}

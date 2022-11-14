@@ -35,5 +35,9 @@ public interface CostGroupDetailService {
 			Integer categoryTypeId) throws Exception;
 
 	List<CategoryTypeComboDto> fetchAllCostCodeDetails(Integer eorId) throws Exception;
+
+	String deleteCostGroupDetails(List<CostGroupDetailDto> costGroupDetailDto);
+
+	String deleteCostGroupOverheadType(List<CostGroupOverHeadDto> costGroupOverHeadDto);
 	
 }
