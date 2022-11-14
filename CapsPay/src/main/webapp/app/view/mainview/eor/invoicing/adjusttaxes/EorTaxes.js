@@ -128,7 +128,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 			minWidth : 120,
 			flex : 1,
 			dataIndex : 'description'
-		}, {
+		},{
 			text : 'Amount',
 			minWidth : 90,
 			dataIndex : 'amount',
@@ -145,10 +145,18 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 					blur : 'setNetAmountAfterBlur'
 				}
 			}
+		},{
+			text : 'Calculated On',
+			minWidth : 100,
+			align : 'right',
+			reference : 'calculatedOnUneditable',
+			renderer : Ext.util.Format.usMoney,
+			dataIndex : 'amountCalculatedOn'
 		}, {
 			text : 'Calculated On',
 			minWidth : 100,
 			align : 'right',
+			reference : 'calculatedOnEditable',
 			renderer : Ext.util.Format.usMoney,
 			dataIndex : 'amountCalculatedOn',
 			editor : {

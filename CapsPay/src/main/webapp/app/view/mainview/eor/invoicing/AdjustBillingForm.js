@@ -227,12 +227,20 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 					xtype : 'customtextfield',
 					fieldLabel : 'Billed On',
 					maxWidth : 250,
+					hidden : true,
+					disabled : true,
 					name : 'amountBilledOn',
-					reference : 'billedOnField',
-					decimalPrecision : 2,
-					listeners : {
-						change : 'onAmountBilledOnEditable'
-					}
+					reference : 'txtBilledOnField',
+					decimalPrecision : 2
+				},{
+					xtype : 'displayfield',
+					fieldLabel : 'Billed On',
+					maxWidth : 150,
+					hidden : true,
+					disabled : true,
+					fieldCls : 'displayfield-AdjustBilling',
+					reference : 'dspBilledOnField',
+					renderer : Ext.util.Format.numberRenderer('0.00')
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Work Country',

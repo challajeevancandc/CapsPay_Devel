@@ -18,10 +18,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		me.currentRowIndex = ctx.rowIdx;
 		me.currentColIndex = ctx.colIdx;
 		var record = ctx.record;
+		var updateSelectedTaxes = record.get('isOkToUpdate');
+		var updateAllTaxes = 1;
 		if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('AdjustTaxes_RW',null)){
-			return false;		
-		}else if((record.get('isOkToUpdate') == 0) || record.get('amount') < 0){
+			updateAllTaxes = 0;		
+		}
+		if(updateAllTaxes == 0){
+			if(updateSelectedTaxes == 0 || record.get('amount') < 0){
 				return false;
+			}
 		}
 	},
 
