@@ -147,6 +147,20 @@
 		       AND cg.cost_group_id = #{costGroupId}
 		       AND cattype.cat_type_id = #{categoryTypeId}
     </select>
+     <update id="deleteCostGroupDetails" parameterType="java.util.List">
+        <foreach collection="list" item="ccd" separator=";">
+            UPDATE capspay.Cc_Cost_Group_Detail
+            set Is_Deleted=#{ccd.deleted}
+            WHERE Cost_Group_Detail_Id = #{ccd.costGroupDetailId}
+        </foreach>
+    </update>
+     <update id="deleteCostGroupOverheadType" parameterType="java.util.List">
+        <foreach collection="list" item="ovt" separator=";">
+            UPDATE capspay.Cc_Cost_Group_Overhead
+            set Is_Deleted=#{ovt.deleted}
+            WHERE Cost_Overhead_Id = #{ovt.costGroupOverheadTypeId}
+        </foreach>
+    </update>
     
 </mapper>
 

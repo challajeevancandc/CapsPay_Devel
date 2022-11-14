@@ -223,6 +223,24 @@ ConcurrencyControllServiceUtility implements CostGroupDetailService {
 	public List<CategoryTypeComboDto> fetchAllCostCodeDetails(Integer eorId) throws Exception {
 		return costCodeDao.fetchAllCostCodeDetails(eorId);
 	}
-
-
+	public String deleteCostGroupDetails(List<CostGroupDetailDto> costGroupDetailDto) {
+		logger.info("CostGroupServiceImpl -> deleteCostGroupDetails");
+		try {
+		this.costGroupDetailDao.deleteCostGroupDetails(costGroupDetailDto);
+		return ApplicationConstants.RECORDS_DELETED;
+		}
+		catch(Exception e) {
+			throw e;
+		}
+	}
+	public String deleteCostGroupOverheadType(List<CostGroupOverHeadDto> costGroupOverHeadDto) {
+		logger.info("CostGroupServiceImpl -> deleteCostGroupOverheadType");
+		try {
+		this.costGroupDetailDao.deleteCostGroupOverheadType(costGroupOverHeadDto);
+		return ApplicationConstants.RECORDS_DELETED;
+		}
+		catch(Exception e) {
+			throw e;
+		}
+	}
 }
