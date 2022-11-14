@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URISyntaxException;
 import java.net.URLEncoder;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -278,7 +279,7 @@ public class UploadAPIService {
 			fileDataVO.setTemplateId(environment.getProperty("TEMPLATE_ID"));
 			fileDataVO.setMetadata(meta);
 			
-			LOGGER.info("Check upload start for "+fileDataVO.getInvoiceGroupId()+"and token - "+token);
+			LOGGER.info("Check upload start for "+fileDataVO.getInvoiceGroupId()+"and token - "+token+" - "+new Timestamp(System.currentTimeMillis()));
 			String fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
 
 			if(fileRefId != null) {

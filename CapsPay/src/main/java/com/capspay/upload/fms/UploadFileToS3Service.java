@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
 import java.nio.file.Files;
+import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -182,7 +183,7 @@ public class UploadFileToS3Service {
 
 		//Step 1 : Getting PreSigned URL from FMS 
 		LOGGER.info("generating presigned URL - "+fileDataVO.getInvoiceGroupId());
-		LOGGER.info(fileDataVO.getInvoiceGroupId()+" - Token used for generating presigned URL  - "+token);
+		LOGGER.info(fileDataVO.getInvoiceGroupId()+" - Token used for generating presigned URL  - "+token+" - "+new Timestamp(System.currentTimeMillis()));
 		GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.uploadStep1API(token, fileDataVO.isStudioPlusRequest());
 
 		//Step 2 : Upload file into S3
@@ -212,7 +213,7 @@ public class UploadFileToS3Service {
 			}
 				
 			//Step 3 : Initiating Simple file upload
-			LOGGER.info(fileDataVO.getInvoiceGroupId()+" - Uploading file ref Id to FMS - "+fMSUploadUtilVO.getHeaders().get("Authorization"));
+			LOGGER.info(fileDataVO.getInvoiceGroupId()+" - Uploading file ref Id to FMS - "+fMSUploadUtilVO.getHeaders().get("Authorization")+" - "+new Timestamp(System.currentTimeMillis()));
 			HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 
 			LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());

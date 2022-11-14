@@ -4,6 +4,7 @@
 package com.capspay.quartz.schedule;
 
 import java.io.File;
+import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -97,7 +98,7 @@ public class AutomateInvoicePacketsService {
 			}
 			//this token is generated once per invocation. valid for 24 hrs.
 			AuthResponse authResponse = authenticate();
-			logger.info("Token initially generated for interval - "+interval);
+			logger.info("Token initially generated for interval - "+interval+" - "+new Timestamp(System.currentTimeMillis()));
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
