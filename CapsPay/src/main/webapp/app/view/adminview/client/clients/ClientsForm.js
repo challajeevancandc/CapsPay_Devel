@@ -125,6 +125,20 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					store : '{trackingKeySetComboList}'
 				},
 				maxWidth : 300
+			},{
+				xtype : 'combo',
+				fieldLabel : 'Default Project Category',
+				selectOnFocus : true,
+				width : '50%',
+				maxWidth : 300,
+				valueField : 'lookupId',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{projectCategoryList}'
+				},
+				reference : 'projectCategoryCmb',
+				name : 'projectCategoryId'
 			}, {
 				xtype : 'container',
 				width : '100%',
