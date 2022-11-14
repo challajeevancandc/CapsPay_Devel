@@ -379,5 +379,20 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 			// ...
 			]
 		},
+		projectCategoryList : {
+			model : 'CapsPay.model.system.LookUpTable',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'PROJECT-CATEGORY'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 	}
 });
