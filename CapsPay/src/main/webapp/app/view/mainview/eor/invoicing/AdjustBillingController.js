@@ -62,6 +62,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 			me.currentForm = me.lookupReference('adjustBillingForm');
 			// load record in form
 			me.lookupReference('adjustBillingForm1').loadRecord(selectedRecord);
+			if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('AdjustBilling_RW',null)){
+				me.lookupReference('dspBilledOnField').setValue(selectedRecord.data.amountBilledOn);
+			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.lookupReference('adjustBillingCPJN').enable();
@@ -86,7 +89,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 		var formFieldValues = me.lookupReference('adjustBillingForm1').getValues();
 		formFieldValues.lineType = me.lookupReference('lineTypeField').getValue();
 		formFieldValues.taxableAmount = me.lookupReference('taxableAmountField').getValue();
-		formFieldValues.amountBilledOn = me.lookupReference('billedOnField').getValue();
+		formFieldValues.amountBilledOn = me.lookupReference('txtBilledOnField').getValue();
 		formFieldValues.invoiceGroupId = me.lookupReference('eorBillingInvoiceGroup').getValue();
 		
 		if (me.currentForm.isValid()) {

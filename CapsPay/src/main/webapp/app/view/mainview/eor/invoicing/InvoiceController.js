@@ -1070,6 +1070,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		eorTaxesViewController.lookupReference('eorTaxesInvoiceGroup').setValue(selectedRecord.invoiceGroupId);
 		eorTaxesViewController.isAdjustmentBatch = selectedRecord.isAdjustment;
 		eorTaxesViewController.resetNetTotal('0.00', '0.00', selectedRecord.isAdjustment);
+		
+		if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('AdjustTaxes_RW',null)){
+			eorTaxesViewController.lookupReference('calculatedOnEditable').hide();
+			eorTaxesViewController.lookupReference('calculatedOnEditable').disable();
+			eorTaxesViewController.lookupReference('calculatedOnUneditable').show();	
+		}else{
+			eorTaxesViewController.lookupReference('calculatedOnUneditable').hide();
+			eorTaxesViewController.lookupReference('calculatedOnUneditable').disable();
+			eorTaxesViewController.lookupReference('calculatedOnEditable').show();	
+		}
 
 		var eorTaxesStore = eorTaxesViewController.getStore('eorTaxEmployeeComboList');
 		eorTaxesStore.getProxy().setExtraParams({
@@ -1124,6 +1134,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var adjustBillingViewController = adjustBillingView.getController();
 		adjustBillingViewController.lookupReference('eorBillingInvoiceGroup').setValue(selectedRecord.invoiceGroupId);
 		adjustBillingViewController.clientId = selectedRecord.clientId;
+		if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('AdjustBilling_RW',null)){
+			adjustBillingViewController.lookupReference('dspBilledOnField').enable();
+			adjustBillingViewController.lookupReference('dspBilledOnField').show();
+		}else{
+			adjustBillingViewController.lookupReference('txtBilledOnField').enable();
+			adjustBillingViewController.lookupReference('txtBilledOnField').show();		
+		}
 		var employeeListStore = adjustBillingViewController.getStore('employeeList');
 		employeeListStore.getProxy().setExtraParams({
 			'invoiceGroupId' : selectedRecord.invoiceGroupId

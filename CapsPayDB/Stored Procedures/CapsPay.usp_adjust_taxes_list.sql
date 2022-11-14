@@ -49,21 +49,20 @@ AS
                       tax_type.is_local AS isLocal,
                       COALESCE(eor_loc_corp.corp_name, '') AS corpName,
                       COALESCE(eor_loc_corp.fed_id, '') AS federalId,
-					  1 AS isOkToUpdate, 
-                      --CASE
-                      --  WHEN tax_type.is_employer = 0
-                      --       AND ((tax_type.tax_type LIKE '%EIC%')
-                      --             OR (tax_type.tax_type LIKE '%FIT%')
-                      --             OR (tax_type.tax_type LIKE '%SIT%')
-                      --             OR (tax_type.tax_type LIKE '%CITY%')
-                      --             OR (tax_type.tax_type LIKE '%CNTY%')
-                      --             OR (tax_type.tax_type LIKE '42-%-LST-%')) THEN
-                      --    1
-                      --  WHEN tax_type.[description] = 'New York SDI' THEN
-                      --    1
-                      --  ELSE
-                      --    0
-                      --END AS isOkToUpdate,        Removed filteration because of requirement of ticket #13387
+                      CASE
+                        WHEN tax_type.is_employer = 0
+                             AND ((tax_type.tax_type LIKE '%EIC%')
+                                   OR (tax_type.tax_type LIKE '%FIT%')
+                                   OR (tax_type.tax_type LIKE '%SIT%')
+                                   OR (tax_type.tax_type LIKE '%CITY%')
+                                   OR (tax_type.tax_type LIKE '%CNTY%')
+                                   OR (tax_type.tax_type LIKE '42-%-LST-%')) THEN
+                          1
+                        WHEN tax_type.[description] = 'New York SDI' THEN
+                          1
+                        ELSE
+                          0
+                      END AS isOkToUpdate, 
                       iif(pb.batch_type = 'Adjustment', 1, 0) AS isAdjustmentBatch,
 				  ps.Pay_Sheet_Id AS paySheetId,
 				  eor_tax.Is_Pending AS isPending,
