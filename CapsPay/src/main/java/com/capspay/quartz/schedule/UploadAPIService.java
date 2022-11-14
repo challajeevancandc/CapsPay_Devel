@@ -278,6 +278,7 @@ public class UploadAPIService {
 			fileDataVO.setTemplateId(environment.getProperty("TEMPLATE_ID"));
 			fileDataVO.setMetadata(meta);
 			
+			LOGGER.info("Check upload start for "+fileDataVO.getInvoiceGroupId()+"and token - "+token);
 			String fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
 
 			if(fileRefId != null) {

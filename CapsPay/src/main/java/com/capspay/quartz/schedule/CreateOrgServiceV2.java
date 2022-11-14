@@ -143,6 +143,7 @@ public class CreateOrgServiceV2 {
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + token);
 		
+		LOGGER.info("Token for create org call to FMS - "+token);
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
 		ObjectMapper objectMapper = new ObjectMapper(); 
@@ -295,6 +296,7 @@ public class CreateOrgServiceV2 {
 		}
 		
 		LOGGER.debug("updating client org");
+		LOGGER.info("Token for update org call to FMS - "+token +" - "+organizationId);
 		input = new StringEntity("{\"id\" : \""+organizationId+"\",\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");

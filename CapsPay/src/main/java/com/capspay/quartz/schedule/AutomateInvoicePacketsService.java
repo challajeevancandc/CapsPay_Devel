@@ -89,13 +89,15 @@ public class AutomateInvoicePacketsService {
 			String scheduleStatus = environment.getProperty("INVOICE_SCHEDULE_JOB");
 			if (scheduleStatus != null && scheduleStatus.equals("true")) {
 				
-				isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
+			isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
 			} 
 			String environmentName = "";
 			if (isCheckIntervalEnabled == 0) {
 				return null;
 			}
+			//this token is generated once per invocation. valid for 24 hrs.
 			AuthResponse authResponse = authenticate();
+			logger.info("Token initially generated for interval - "+interval);
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}

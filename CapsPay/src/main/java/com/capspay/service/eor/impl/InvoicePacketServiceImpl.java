@@ -155,6 +155,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
 			fileDetailsVo.setDestinationSourceId(null);
 			fileDetailsVo.setStudioPlusRequest(true);
+			fileDetailsVo.setToken(authResponse.getAccessToken());
 			
 			String FmsUrl = environment.getProperty("FMS_BASE_URL");
 			String userName = environment.getProperty("FMS_USER_NAME");

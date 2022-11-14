@@ -84,7 +84,7 @@ public class UploadFileToS3Service {
 			generatePreSignedURLResponseVO.setHeaders(headersFromFms);
 			
 		} catch (Exception e) {
-			System.err.println("Error occurred in API : " + e.getMessage());
+			LOGGER.info("Error occurred in API : " + e.getMessage());
 			throw e;
 		}
 		return generatePreSignedURLResponseVO;
@@ -182,6 +182,7 @@ public class UploadFileToS3Service {
 
 		//Step 1 : Getting PreSigned URL from FMS 
 		LOGGER.info("generating presigned URL - "+fileDataVO.getInvoiceGroupId());
+		LOGGER.info(fileDataVO.getInvoiceGroupId()+" - Token used for generating presigned URL  - "+token);
 		GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.uploadStep1API(token, fileDataVO.isStudioPlusRequest());
 
 		//Step 2 : Upload file into S3
@@ -196,7 +197,7 @@ public class UploadFileToS3Service {
 			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, file, fileDataVO);
 			
 			if(!status) {
-				LOGGER.error("File upload failed from S3");
+				LOGGER.error("File upload failed from S3 - "+fileDataVO.getInvoiceGroupId());
 				return null;
 			}	
 			fileDataVO.setFileName(file.getName());
@@ -211,6 +212,7 @@ public class UploadFileToS3Service {
 			}
 				
 			//Step 3 : Initiating Simple file upload
+			LOGGER.info(fileDataVO.getInvoiceGroupId()+" - Uploading file ref Id to FMS - "+fMSUploadUtilVO.getHeaders().get("Authorization"));
 			HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 
 			LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
