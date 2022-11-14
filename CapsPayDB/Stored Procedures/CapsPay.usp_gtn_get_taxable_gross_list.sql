@@ -1,9 +1,5 @@
 SET QUOTED_IDENTIFIER ON
-
-GO
-
 SET ANSI_NULLS ON
-
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_taxable_gross_list] @P_Invoice_Group_Id BIGINT,
@@ -179,6 +175,27 @@ AS
 									0
 							END = 1) a
 
+							DROP TABLE IF EXISTS #temp_handling_fee;
+SELECT ps.Eor_Employee_Id AS eorEmployeeId,
+       ISNULL(SUM(fee.Amount), 0) AS hfAmount
+INTO #temp_handling_fee
+FROM CapsPay.Ps_Pay_Sheet ps
+    JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+           AND tch.Is_Deleted = 0
+    JOIN CapsPay.Tc_Timecard_Billing_Fee fee
+        ON fee.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND fee.Is_Deleted = 0
+    LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+        ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcha.Is_Deleted = 0
+WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
+      AND ps.Is_Deleted = 0
+      AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
+      AND fee.Description LIKE '%Handling%'
+GROUP BY ps.Eor_Employee_Id;
+
+
           CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
             ON #tmp_gross_lines(timecard_header_id)
 
@@ -325,7 +342,8 @@ AS
 							    0
 								END) as nonTaxableSDIGrossValue,
                           tcg.is_worked_hours AS isWorkedHours,
-						  SUM(case when proj_loc.Country='CA' and tcg.isCfwtExempt=1 then tcg.pay_amount else 0 end) AS sumCanadaTaxableAmount
+						  SUM(case when proj_loc.Country='CA' and tcg.isCfwtExempt=1 then tcg.pay_amount else 0 end) AS sumCanadaTaxableAmount,
+						 fee.hfAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Cl_Client cl ON Ig.client_id = Cl.client_id
                                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
@@ -381,6 +399,7 @@ AS
                                                                         AND Corp_st.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                   AND emp_m.is_deleted = 0
+		 left JOIN #temp_handling_fee fee ON fee.eorEmployeeId = emp.Eor_Employee_Id
           WHERE           Ig.is_sent_to_accounting = 0
                           AND Ig.is_deleted = 0
                           AND ISNULL(tcha.is_negative_adjustment, 0) = 0
@@ -497,7 +516,7 @@ AS
                 COALESCE(is_supplemental_pay, 0)
             END,
             Sched_occ.wcomp_type_code,
-            tcg.is_worked_hours
+            tcg.is_worked_hours,fee.hfAmount 
           ORDER           BY
             Ig.client_id,
             emp.eor_employee_id,
@@ -521,4 +540,4 @@ AS
       END CATCH
   END
 
-GO 
+GO
