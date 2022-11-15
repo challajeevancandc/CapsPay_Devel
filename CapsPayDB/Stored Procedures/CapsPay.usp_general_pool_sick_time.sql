@@ -853,7 +853,7 @@ BEGIN
         LEFT JOIN #tmp_sick_accrual_rule cesr
             ON cesr.Record_type = 'Pool_Employee'
                AND cesr.Pool_Employee_Sick_Time_Accrual_Id = sh.Pool_Employee_Sick_Time_Accrual_Id
-    WHERE COALESCE(csr.Effective_Date, sr.Effective_Date) >= sh.Day_work_start
+    WHERE COALESCE(csr.Effective_Date, sr.Effective_Date) <= sh.Day_work_start
 	AND SP.is_deleted=0;
 
     INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_Data
@@ -930,7 +930,7 @@ BEGIN
             ON ach.Client_Sick_Time_Pool_Id = sh.Client_Sick_Time_Pool_Id
                AND ach.Eor_Employee_Id = sh.Eor_Employee_Id
                AND ach.Rule_Id = sr.Rule_Id
-               AND COALESCE(csr.Effective_Date, sr.Effective_Date) >= sh.Day_work_start
+               AND COALESCE(csr.Effective_Date, sr.Effective_Date) <= sh.Day_work_start
     WHERE NOT EXISTS
     (
         SELECT 1
