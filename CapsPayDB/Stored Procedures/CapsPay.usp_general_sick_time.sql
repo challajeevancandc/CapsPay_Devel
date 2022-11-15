@@ -133,6 +133,7 @@ BEGIN
         WHERE std.Client_Id = cl.Client_Id
               AND std.Eor_Employee_Id = ps.Eor_Employee_Id
               AND std.Timecard_Gross_Id = tcg.Timecard_Gross_Id
+			  AND std.Is_Deleted=0
     );
 
     DROP TABLE IF EXISTS #Dayworkstart;
@@ -846,8 +847,8 @@ BEGIN
         LEFT JOIN #tmp_sick_accrual_rule cesr
             ON cesr.Record_type = 'Client_Employee'
                AND cesr.Client_Employee_Sick_Time_Accrual_Id = sh.Client_Employee_Sick_Time_Accrual_Id
-    WHERE COALESCE(csr.Effective_Date, sr.Effective_Date) < sh.Day_work_start;
-
+    WHERE COALESCE(csr.Effective_Date, sr.Effective_Date) >= sh.Day_work_start
+               AND sp.is_deleted=0;
 
 
     INSERT INTO CapsPay.Sick_Time_Accrual_Processed_Data
@@ -934,7 +935,7 @@ BEGIN
             ON ach.Client_Id = sh.Client_Id
                AND ach.Eor_Employee_Id = sh.Eor_Employee_Id
                AND ach.Rule_Id = sr.Rule_Id
-               AND COALESCE(csr.Effective_Date, sr.Effective_Date) < sh.Day_work_start
+               AND COALESCE(csr.Effective_Date, sr.Effective_Date) >= sh.Day_work_start
     WHERE NOT EXISTS
     (
         SELECT 1
@@ -943,6 +944,7 @@ BEGIN
                 ON sh.Client_Id = sp.Client_Id
                    AND sh.Eor_Employee_Id = sp.Eor_Employee_Id
                    AND sp.rule_id = sr.Rule_Id
+				   AND sp.is_deleted=0
     );
 
     INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
