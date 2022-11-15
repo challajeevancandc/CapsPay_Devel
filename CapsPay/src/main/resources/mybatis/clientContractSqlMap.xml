@@ -71,5 +71,12 @@
 			AND cc.client_id = #{clientId}
 			AND cc.is_deleted = 0;
 	</select>
+	 <update id="deleteclientContracts" parameterType="java.util.List">
+        <foreach collection="list" item="ClC" separator=";">
+            UPDATE capspay.Cl_Client_Contract
+            set Is_Deleted=#{ClC.deleted}
+            WHERE Client_Contract_Id = #{ClC.clientContractId}
+        </foreach>
+    </update>
 	
 </mapper>

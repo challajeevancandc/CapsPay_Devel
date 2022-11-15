@@ -73,6 +73,11 @@ public class ClientContractDaoImpl implements ClientContractDao {
 		params.put("contractId", contractId);
 		return sessionTemplate.selectOne("clientContractSqlMap.checkDuplicate", params);
 	}
+	@Override
+	public void deleteclientContracts(List<ClientContractDto> clientContractDto) {		
+		logger.info("ClientContractDaoImpl -> deleteclientContracts");
+		sessionTemplate.update("clientContractSqlMap.deleteclientContracts", clientContractDto);
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
