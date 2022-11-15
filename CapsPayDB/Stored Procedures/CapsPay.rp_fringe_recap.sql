@@ -1,5 +1,7 @@
-CREATE PROCEDURE [CapsPay].[rp_fringe_recap] 
-@P_Office_Id                 VARCHAR(50),
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+GO
+CREATE PROCEDURE [CapsPay].[rp_fringe_recap]@P_Office_Id                 VARCHAR(50),
                                             @P_Client_Id              VARCHAR(MAX),
                                             @P_Project_Id             VARCHAR(MAX),
                                             @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
@@ -1430,7 +1432,6 @@ AS
       FROM   #tmpgross
       GROUP  BY
         idinvoice
-
       --
       --Final Result
       --
@@ -1467,7 +1468,20 @@ AS
                  END AS aggregate_by_value,
                  MIN(#tmpkeys.min_work_date) AS min_work_date,
                  MAX(#tmpkeys.max_work_date) AS max_work_date,
-                 MAX(proj.proj_name) AS Proj_Name,
+                 STUFF((SELECT   DISTINCT
+                                                 concat(',', Proj1.proj_name)
+                                      FROM       #tmpkeys tskey1
+                                      INNER JOIN Capspay.Pr_Invoice inv1 ON tskey1.idinvoice=Inv1.Invoice_Id
+                                                                            AND Inv1.is_deleted = 0
+                                      INNER JOIN Capspay.Pa_Batch batch1 ON Inv1.invoice_id = Batch1.invoice_id
+                                                                            AND Batch1.is_deleted = 0
+                                      INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
+                                                                             AND Proj1.is_deleted = 0
+                                      WHERE      #tmpkeys.idinvoice=tskey1.idinvoice
+													
+                                      ORDER      BY
+                                       concat(',', Proj1.Proj_Name)
+                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS Proj_Name,
                  CASE
                    WHEN @P_Aggregate_By = 'Project'
                          OR @P_Aggregate_By = 'Invoice' THEN
@@ -1506,7 +1520,7 @@ AS
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON #tmpkeys.idclient_prod_job_num = cliProd.client_prod_job_num_id
                                                            AND cliProd.is_deleted = 0
       GROUP      BY
-        cli.client_id,
+        cli.client_id,#tmpkeys.idinvoice,
         CASE
           WHEN ISNULL(clAddr.production_company, '') != '' THEN
             clAddr.production_company
@@ -2183,3 +2197,4 @@ AS
 
 
   
+GO

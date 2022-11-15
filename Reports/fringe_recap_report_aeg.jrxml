@@ -630,7 +630,7 @@ $P{pUserId}]]>
 					<font fontName="Arial" size="7" isBold="true" isItalic="false"/>
 					<paragraph leftIndent="2" rightIndent="2"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$P{pProject_from} != null && !$P{pProject_from}.trim().isEmpty() ? $V{report_page_header3} : ""]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{report_page_header3}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
 				<reportElement uuid="47ccb0d2-185b-479e-ba6b-57ea7fd7cb55" x="3" y="1" width="160" height="36"/>

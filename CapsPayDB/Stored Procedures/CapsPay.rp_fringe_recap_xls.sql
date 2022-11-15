@@ -1,3 +1,6 @@
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[rp_fringe_recap_xls] @Poffice            VARCHAR(50),
                                                  @Pclient_From       VARCHAR(MAX),
                                                  @Pproject_From      VARCHAR(MAX),
@@ -1311,7 +1314,21 @@ AS
                    WHEN isnull(clAddr.production_company, '') != '' THEN
                      clAddr.production_company
                    ELSE
-                     cli.client_name
+                     STUFF((SELECT   DISTINCT
+                                                 concat(',', cli1.Client_Name)
+                                      FROM       #tmpkeys tskey1
+                                      INNER JOIN Capspay.Pr_Invoice inv1 ON tskey1.idinvoice=Inv1.Invoice_Id
+                                                                            AND Inv1.is_deleted = 0
+                                      INNER JOIN Capspay.Pa_Batch batch1 ON Inv1.invoice_id = Batch1.invoice_id
+                                                                            AND Batch1.is_deleted = 0
+                                      INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
+                                                                             AND Proj1.is_deleted = 0
+									  INNER JOIN CapsPay.Cl_Client cli1 ON cli1.Client_Id = proj1.Client_Id
+																		AND cli1.Is_Deleted=0
+                                      WHERE      #tmpkeys.idclient=tskey1.idclient
+                                      ORDER      BY
+                                       concat(',', cli1.Client_Name)
+                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '')
                  END AS Client_Name,
                  COALESCE(inv_cli.am_customer_num, cli.am_customer_num) AS am_customer_num,
                  STUFF((SELECT     DISTINCT
@@ -1336,7 +1353,20 @@ AS
                  END AS aggregate_by_value,
                  MIN(#tmpkeys.min_work_date) AS min_work_date,
                  MAX(#tmpkeys.max_work_date) AS max_work_date,
-                 MAX(proj.proj_name) AS Proj_Name,
+				 sTUFF((SELECT   DISTINCT
+                                                 concat(',', Proj1.proj_name)
+                                      FROM       #tmpkeys tskey1
+                                      INNER JOIN Capspay.Pr_Invoice inv1 ON tskey1.idinvoice=Inv1.Invoice_Id
+                                                                            AND Inv1.is_deleted = 0
+                                      INNER JOIN Capspay.Pa_Batch batch1 ON Inv1.invoice_id = Batch1.invoice_id
+                                                                            AND Batch1.is_deleted = 0
+                                      INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
+                                                                             AND Proj1.is_deleted = 0
+                                      WHERE      #tmpkeys.idinvoice=tskey1.idinvoice
+													
+                                      ORDER      BY
+                                       concat(',', Proj1.Proj_Name)
+                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS Proj_Name,
                  CASE
                    WHEN @Paggregateby = 'Project'
                          OR @Paggregateby = 'Invoice' THEN
@@ -1377,7 +1407,7 @@ AS
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON #tmpkeys.idclient_prod_job_num = cliProd.client_prod_job_num_id
                                                            AND cliProd.is_deleted = 0
       GROUP      BY
-        inv_cli.client_id,
+        inv_cli.client_id,#tmpkeys.idinvoice,clAddr.production_company,#tmpkeys.idclient,
         CASE
           WHEN isnull(clAddr.production_company, '') != '' THEN
             clAddr.production_company
@@ -1956,3 +1986,4 @@ AS
       IF OBJECT_ID('tempdb..#tmp_Client_Prod_Job_Num_Id') IS NOT NULL
         DROP TABLE #tmp_client_prod_job_num_id
   END 
+GO

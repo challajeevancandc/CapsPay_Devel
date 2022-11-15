@@ -556,7 +556,7 @@ $F{fee_handling})]]></variableExpression>
 				<text><![CDATA[CPJN:]]></text>
 			</staticText>
 			<textField>
-				<reportElement uuid="3db6482d-7b64-4c3d-afbd-da5a877f8eea" x="80" y="21" width="187" height="10">
+				<reportElement uuid="3db6482d-7b64-4c3d-afbd-da5a877f8eea" x="80" y="21" width="359" height="10">
 					<printWhenExpression><![CDATA[!$F{aggregate_by}.equals( "Employee" )]]></printWhenExpression>
 				</reportElement>
 				<textElement>
@@ -565,7 +565,7 @@ $F{fee_handling})]]></variableExpression>
 				<textFieldExpression><![CDATA[$F{client_name}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="f204c594-4acc-4d2a-9673-8f535d95b8be" x="64" y="32" width="137" height="10">
+				<reportElement uuid="f204c594-4acc-4d2a-9673-8f535d95b8be" x="64" y="32" width="375" height="10">
 					<printWhenExpression><![CDATA[!$F{aggregate_by}.equals( "Employee" )]]></printWhenExpression>
 				</reportElement>
 				<textElement>
