@@ -19,4 +19,6 @@ public interface ClientContractDao {
 	
 	Integer checkDuplicate(Integer clientId, Integer contractId);
 
+	void deleteclientContracts(List<ClientContractDto> clientContractDto);
+
 }

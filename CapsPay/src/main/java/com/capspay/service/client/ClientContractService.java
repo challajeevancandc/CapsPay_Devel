@@ -13,5 +13,7 @@ public interface ClientContractService {
 	ClientContractDto checkTargetClientContracts(ClientContractDto clientContractDto) throws Exception;
 
 	ClientContractDto copyClientContracts(ClientContractDto clientContractDto) throws Exception;
+
+	String deleteclientContracts(List<ClientContractDto> clientContractDto);
 	
 }

@@ -16,6 +16,7 @@ import com.capspay.dto.client.ClientContractDto;
 import com.capspay.model.client.ClientContract;
 import com.capspay.service.client.ClientContractService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * This service class performs CRUD operation for the
@@ -151,6 +152,16 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 			return clientContractDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+	public String deleteclientContracts(List<ClientContractDto> clientContractDto) {
+		logger.info("ClientContractServiceImpl -> deleteclientContracts");
+		try {
+		this.clientContractDao.deleteclientContracts(clientContractDto);
+		return ApplicationConstants.RECORDS_DELETED;
+		}
+		catch(Exception e) {
 			throw e;
 		}
 	}

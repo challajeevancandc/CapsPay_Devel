@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientContractDto;
 import com.capspay.service.client.ClientContractService;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 /**
  * Client Contracts Controller
@@ -67,6 +68,15 @@ public class ClientContractsController extends ErrorHandlingController {
 		logger.info("ClientContractsController -> copyClientContracts");
 		clientContractDto = encodeClass(ClientContractDto.class, clientContractDto);
 		return clientContractService.copyClientContracts(clientContractDto);
+	}
+	@RequestMapping(value = "clientContractsController/deleteclientContracts", method = RequestMethod.POST)
+	@ResponseBody
+	public String deleteclientContracts(@RequestBody List<ClientContractDto> clientContractDto)throws Exception{
+		logger.info("clientContractsController -> deleteclientContracts");
+		clientContractDto = encodeClassList(new TypeReference<List<ClientContractDto>>(){}, clientContractDto);
+		String deleteStatus=this.clientContractService.deleteclientContracts(clientContractDto);
+		return deleteStatus;
+		
 	}
 
 	public void setClientContractService(ClientContractService clientContractService) {
