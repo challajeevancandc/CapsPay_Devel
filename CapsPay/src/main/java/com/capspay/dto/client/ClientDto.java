@@ -93,6 +93,8 @@ public class ClientDto implements Serializable {
 	private Integer autoInvoiceReportGroupId;
 	private Integer isOtAcrossProjects;
 	private Integer isEnabledForAutomation;
+	private String projectCategory;
+	private Integer projectCategoryId;
 	
 	public Integer getClientId() {
 		return clientId;
@@ -765,6 +767,22 @@ public class ClientDto implements Serializable {
 
 	public void setIsEnabledForAutomation(Integer isEnabledForAutomation) {
 		this.isEnabledForAutomation = isEnabledForAutomation;
+	}
+
+	public String getProjectCategory() {
+		return projectCategory;
+	}
+
+	public void setProjectCategory(String projectCategory) {
+		this.projectCategory = projectCategory;
+	}
+
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
 	}
 	
 	

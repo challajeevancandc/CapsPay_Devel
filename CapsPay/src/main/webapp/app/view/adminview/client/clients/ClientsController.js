@@ -273,6 +273,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		formFieldValues.clientType = me.lookupReference('clientTypeCmb').getRawValue();
 		formFieldValues.amDepartment = me.lookupReference('departmentCmb').getRawValue();
 		formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
+		formFieldValues.projectCategory = me.lookupReference('projectCategoryCmb').getRawValue();
 		formFieldValues.ccProdCo = me.lookupReference('ccProdCoCombo').getValue();
 		delete formFieldValues.productionCompanyName;
 		delete formFieldValues.producerNumber;
