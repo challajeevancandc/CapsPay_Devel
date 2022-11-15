@@ -60,13 +60,41 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			reference : 'txtJobNumber',
 			name : 'jobNumber'
 		}]
-	}, {
-		xtype : 'customtextarea',
-		fieldLabel : 'Description',
-		maxWidth : 650,
-		maxLength : 255,
-		name : 'description'
-	}, {
+		},{
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		maxWidth : '100%',
+		items : [{
+			xtype : 'customtextarea',
+			fieldLabel : 'Description',
+			maxWidth : 650,
+			width : '100%',
+			maxLength : 255,
+			name : 'description'
+		},{
+			xtype      : 'radiogroup',
+			fieldLabel : 'Tax Incentive Project',
+			labelStyle : {
+				content : ' *',
+				color : 'red'
+			},
+			labelWidth : 130,
+			allowBlank : false,
+			selectOnfocus : true,
+			blankText : 'You must select one either YES or NO',
+            msgTarget : 'qtip',
+			labelAlign : 'left',
+			vertical   : true,
+			maxWidth   : 250,
+			width      : '20%',
+			margin     : '50 0 0 10',
+			reference  : 'isTaxIncentiveProject',
+			items: [
+				{ boxLabel: 'Yes', name : 'isTaxIncentiveProject', inputValue: 1 },
+				{ boxLabel: 'No', name : 'isTaxIncentiveProject', inputValue: 0 }
+			]
+			}]
+		},{
 		xtype : 'container',
 		layout : 'hbox',
 		anchor : '100%',
@@ -502,7 +530,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			reference : 'tk8',
 			maxWidth : 150,
 			maxLength : 20,
-			margin : '0 0 0 5',
 			name : 'defaultTK8Value'
 		}, {
 			xtype : 'customtextfield',
@@ -594,21 +621,18 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				reference : 'isUseCostcodeMappingCb',
 				name : 'isUseCostCodeMapping'
 			}, {
-				xtype : 'checkbox',
-				fieldLabel : 'Tax Incentive Project',
+				xtype : 'displayfield',
+				fieldLabel : '',
 				labelWidth : 130,
-				inputValue : 1,
-				uncheckedValue : 0,
 				maxWidth : 110,
 				width : '10%',
 				margin : '0 0 0 50',
-				name : 'isTaxIncentiveProject'
 			}, {
 				xtype : 'checkbox',
 				itemId : 'isWhiteListedInIPCPItemId',
 				fieldLabel : 'Onboard to IPCP',
 				labelWidth : 100,
-				margin : '0 0 0 50',
+				margin : '0 0 0 46',
 				inputValue : 1,
 				uncheckedValue : 0,
 				maxWidth : 120,

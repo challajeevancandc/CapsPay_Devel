@@ -158,6 +158,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 		me.lookupReference('isOnboardedToIPCP').disable();
 		me.lookupReference('isAssessmentType').disable();
+		if(!Helper.isInternalUser()){
+			me.lookupReference('isTaxIncentiveProject').hide();
+		}
 	},
 
 	onProjectLocation1Select : function(cmb, record, eOpts) {
