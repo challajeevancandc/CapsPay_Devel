@@ -249,6 +249,8 @@ public class Client implements Serializable {
 	
 	@Column(name = "Is_AICP_401K")
 	private Integer  isAicp401k;
+	@Column(name = "Project_Category_Id")
+	private Integer projectCategoryId;
 	
 	public Integer getClientId() {
 		return clientId;
@@ -843,9 +845,13 @@ public class Client implements Serializable {
 		this.isEnabledForAutomation = isEnabledForAutomation;
 	}
 	
-	
-	
-	
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
+	}
 	/*
 	 * public Integer getProjectCount() { return projectCount; }
 	 * 
