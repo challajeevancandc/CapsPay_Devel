@@ -81,7 +81,8 @@ CREATE TABLE [CapsPay].[Cl_Client](
 	[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 	[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 	[Is_OT_Across_Projects] [BIT]  NULL CONSTRAINT [DF_Cl_Client_Is_OT_Across_Projects] DEFAULT ((0)),
-	[Is_Enabled_For_Automation] [bit] NULL
+	[Is_Enabled_For_Automation] [bit] NULL,
+	[Project_Category_Id] [tinyint] NULL
  CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED 
 (
 	[Client_Id] ASC
