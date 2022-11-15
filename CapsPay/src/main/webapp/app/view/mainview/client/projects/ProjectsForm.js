@@ -74,10 +74,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		},{
 			xtype      : 'radiogroup',
 			fieldLabel : 'Tax Incentive Project',
-			labelStyle : {
-				content : ' *',
-				color : 'red'
-			},
 			labelWidth : 130,
 			allowBlank : false,
 			selectOnfocus : true,
