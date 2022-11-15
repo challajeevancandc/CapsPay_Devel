@@ -152,6 +152,17 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			});
 			costGroupStore.load();
 		}
+
+		if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
+				me.lookupReference('isOnboardedToStudioPlus').setReadOnly(true);
+		}else{
+			me.lookupReference('isOnboardedToStudioPlus').setReadOnly(false);
+		}
+		me.lookupReference('isOnboardedToIPCP').disable();
+		me.lookupReference('isAssessmentType').disable();
+		if(!Helper.isInternalUser()){
+			me.lookupReference('isTaxIncentiveProject').hide();
+		}
 	},
 
 	onProjectLocation1Select : function(cmb, record, eOpts) {
