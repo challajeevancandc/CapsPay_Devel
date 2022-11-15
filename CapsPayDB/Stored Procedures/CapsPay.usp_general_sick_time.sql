@@ -853,7 +853,7 @@ BEGIN
         LEFT JOIN #tmp_sick_accrual_rule cesr
             ON cesr.Record_type = 'Client_Employee'
                AND cesr.Client_Employee_Sick_Time_Accrual_Id = sh.Client_Employee_Sick_Time_Accrual_Id
-    WHERE COALESCE(csr.Effective_Date, sr.Effective_Date) >= sh.Day_work_start
+    WHERE COALESCE(csr.Effective_Date, sr.Effective_Date) <= sh.Day_work_start
                AND sp.is_deleted=0;
 
 
@@ -941,7 +941,7 @@ BEGIN
             ON ach.Client_Id = sh.Client_Id
                AND ach.Eor_Employee_Id = sh.Eor_Employee_Id
                AND ach.Rule_Id = sr.Rule_Id
-               AND COALESCE(csr.Effective_Date, sr.Effective_Date) >= sh.Day_work_start
+               AND COALESCE(csr.Effective_Date, sr.Effective_Date) <= sh.Day_work_start
     WHERE NOT EXISTS
     (
         SELECT 1
