@@ -228,7 +228,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 					fieldLabel : 'Billed On',
 					maxWidth : 250,
 					hidden : true,
-					disabled : true,
 					name : 'amountBilledOn',
 					reference : 'txtBilledOnField',
 					decimalPrecision : 2
@@ -237,7 +236,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 					fieldLabel : 'Billed On',
 					maxWidth : 150,
 					hidden : true,
-					disabled : true,
 					fieldCls : 'displayfield-AdjustBilling',
 					reference : 'dspBilledOnField',
 					renderer : Ext.util.Format.numberRenderer('0.00')

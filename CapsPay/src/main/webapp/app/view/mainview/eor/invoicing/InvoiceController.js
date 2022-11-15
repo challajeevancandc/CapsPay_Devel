@@ -1135,10 +1135,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		adjustBillingViewController.lookupReference('eorBillingInvoiceGroup').setValue(selectedRecord.invoiceGroupId);
 		adjustBillingViewController.clientId = selectedRecord.clientId;
 		if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('AdjustBilling_RW',null)){
-			adjustBillingViewController.lookupReference('dspBilledOnField').enable();
 			adjustBillingViewController.lookupReference('dspBilledOnField').show();
 		}else{
-			adjustBillingViewController.lookupReference('txtBilledOnField').enable();
 			adjustBillingViewController.lookupReference('txtBilledOnField').show();		
 		}
 		var employeeListStore = adjustBillingViewController.getStore('employeeList');
