@@ -95,8 +95,9 @@ public class ClientDto implements Serializable {
 	private Integer isEnabledForAutomation;
 	private String projectCategory;
 	private Integer projectCategoryId;
+
 	private Integer  isAicp401k;
-	
+
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -793,5 +794,4 @@ public class ClientDto implements Serializable {
 	public void setIsAicp401k(Integer isAicp401k) {
 		this.isAicp401k = isAicp401k;
 	}
-	
 }
