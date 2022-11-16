@@ -60,8 +60,11 @@ public class CreateOrgServiceV2 {
 	 * @throws Exception
 	 */
 	public  FileDataVO createOrg(FileDataVO fileDataVO, AuthResponse authResponse) throws Exception {
+		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		if(authResponse == null) {
-			authResponse = authenticate();
+			commonDao.saveScheduleJobLog(paramId, jobType, "createOrg: Auth Response is null");
+			authResponse = authenticate();			
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
@@ -80,7 +83,7 @@ public class CreateOrgServiceV2 {
 			Integer clientOrgId  = null;
 			
 			//Create Client Organization
-			clientOrgId = createOrganization(null,  fileDataVO.getClientName(), token, fileDataVO.getClientId(), true);
+			clientOrgId = createOrganization(null, fileDataVO.getClientName(), token, fileDataVO.getClientId(), true);
 			
 			if(clientOrgId != null) {
 				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, null);
@@ -145,8 +148,7 @@ public class CreateOrgServiceV2 {
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + token);
-		commonDao.saveScheduleJobLog("", "invoicePacketJobDetails", "Token for create org call to FMS");
-		LOGGER.info("Token for create org call to FMS - "+token+" - "+new Timestamp(System.currentTimeMillis()));
+		commonDao.saveScheduleJobLog("", "invp", "createOrganization : Create org call to FMS");
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
 		ObjectMapper objectMapper = new ObjectMapper(); 
@@ -287,7 +289,7 @@ public class CreateOrgServiceV2 {
 		ResponseVO responseVO = null;
 		
 		if(token == null) {
-			commonDao.saveScheduleJobLog("", "invoicePacketJobDetails", "Regenerating for create org - "+organizationId);
+			commonDao.saveScheduleJobLog("", "invp", "Regenerating for create org - "+organizationId);
 			AuthResponse authResponse = authenticate();
 			token = authResponse.getAccessToken();
 		}
@@ -300,7 +302,7 @@ public class CreateOrgServiceV2 {
 		}
 		
 		//LOGGER.debug("updating client org");
-		commonDao.saveScheduleJobLog("", "invoicePacketJobDetails", "Create org call for FMS - "+organizationId);
+		commonDao.saveScheduleJobLog("", "invp", "Create org call for FMS - "+organizationId);
 		//LOGGER.info("Token for update org call to FMS - "+token +" - "+organizationId+" - "+new Timestamp(System.currentTimeMillis()));
 		input = new StringEntity("{\"id\" : \""+organizationId+"\",\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
 		input.setContentType("application/json");

@@ -163,19 +163,19 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			String userName = environment.getProperty("FMS_USER_NAME");
 			String pasword = environment.getProperty("FMS_USER_PWD");
 			
-			commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "Common property setup");
+			commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Common property setup");
 			//Create Org structure on Studio+
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 				logger.info("Creating org structure on Studio+ - "+preInvoiceAuditDto.getInvoiceGroupId());
 				if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "Studio+ Org Started");	 
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Studio+ Org Started");	 
 					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "Studio+ Org Completed");
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Studio+ Org Completed");
 					if(createOrgResponse.getErrors() == null) {
 						projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
 						fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 					}else {
-						commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "Org Response Errored");
+						commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Org Response Errored");
 						errorMsg = errorMsg+"Error contacting Studio+";
 						logger.error(errorMsg);
 						for(int i=0;i<createOrgResponse.getErrors().length;i++) {
@@ -195,16 +195,16 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				logger.info("Creating org structure on FMS"+preInvoiceAuditDto.getInvoiceGroupId());
 				//Create Org structure on FMS
 				if(fileDetailsVo.getProjectOrganizationId() == null) {
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "FMS Org Started");
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "FMS Org Started");
 					fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "FMS Org Completed");
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "FMS Org Completed");
 				}
 				if(projectInfoVO.getClientOrgId() != null) {
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "Update Client Org in FMS");
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Update Client Org in FMS");
 					createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
 				}
 				if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "Update Project Org in FMS");
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Update Project Org in FMS");
 					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
 				}
 				
@@ -219,12 +219,12 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 
 				// If report not found in directory generating again
 				if (!resultFile.exists()) {
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "File not exist");
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "File not exist");
 					//logger.info("File not exist in remote server, generating file manually - "+fileName);
 					PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
 					submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
 					submitReportService.generateReports(preAuditDtoForReports, true);
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "INVP generated");
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "INVP generated");
 				} else {
 					logger.debug("File exist in remote server - "+fileName);
 				}
@@ -244,10 +244,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				
 				//If file not available in Generate reports it will go to submit reports process
 				if(!batchEntryResultFile.exists()) {
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "BEA Not Exist");
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "BEA Not Exist");
 					//logger.info(preInvoiceAuditDto.getBatchEntryRpName()+" - File dont exist, its regenerating.");
 					this.generateBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "BEA Generated");
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "BEA Generated");
 				 }
 				 
 				
@@ -265,14 +265,14 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				}
 				//Token timeout last for 24 hrs, hence generating single token per scheduled call
 				if(authResponse==null || authResponse.getAccessToken() == null) {
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "No Token");
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "No Token");
 					authResponse = uploadAPIService.authenticate();
 				}
 				logger.info("upload file start - "+preInvoiceAuditDto.getInvoiceGroupId());
 				//Start file Upload to FMS
-				commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "Upload File Started");
+				commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Upload File Started");
 				responseMap = uploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap, authResponse);
-				commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "Upload File Completed");
+				commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Upload File Completed");
 				try {
 					String status = environment.getProperty("PROD_JOB_SERVER");
 					logger.debug("Status " + status);

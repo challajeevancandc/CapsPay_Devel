@@ -206,11 +206,11 @@ public class UploadFileToS3Service {
 			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, file, fileDataVO);
 			
 			if(!status) {
-				commonDao.saveScheduleJobLog(paramId, jobType, "File upload failed from S3");
+				commonDao.saveScheduleJobLog(paramId, jobType, "File upload to S3 failed");
 				//LOGGER.error("File upload failed from S3 - "+fileDataVO.getInvoiceGroupId());
 				return null;
 			}	
-			commonDao.saveScheduleJobLog(paramId, jobType, "status exists");
+			commonDao.saveScheduleJobLog(paramId, jobType, "File upload to S3 success");
 			fileDataVO.setFileName(file.getName());
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			fileDataVO.setToken(token);
