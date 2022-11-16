@@ -1,6 +1,7 @@
 package com.capspay.dao.common.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.persistence.EntityManager;
@@ -11,12 +12,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
+import com.capspay.model.common.ScheduleJobLog;
 
 @Repository
 @SuppressWarnings("unchecked")
@@ -114,5 +118,22 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
+	
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Override
+	public void saveScheduleJobLog(String param, String jobType, String message) {
+		try {
+			ScheduleJobLog scheduleJobLog = new ScheduleJobLog();
+			scheduleJobLog.setJobType(jobType);
+			scheduleJobLog.setMessage(message);
+			scheduleJobLog.setParams(param);
+			scheduleJobLog.setCreationTime(new Date());
+			entityManager.persist(scheduleJobLog);
+			entityManager.clear();
+		} catch (Exception e) {
+			// TODO: handle exception
+			throw e;
+		}
+		
+	}
 }

@@ -20,4 +20,6 @@ public interface CommonDao {
 	<T> T getEntityById(Class<T> entity, Integer id);
 	
 	<T> T getEntityById(Class<T> entity, Long id);
+	
+	public void saveScheduleJobLog(String param, String jobType, String message);
 }

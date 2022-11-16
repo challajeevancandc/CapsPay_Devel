@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -66,6 +67,9 @@ public class AutomateInvoicePacketsService {
 	EorDao eorDao;
 	
 	@Autowired
+	CommonDao commonDao;
+	
+	@Autowired
 	SubmitReportService submitReportService;
 	
 	
@@ -95,30 +99,33 @@ public class AutomateInvoicePacketsService {
 			if (isCheckIntervalEnabled == 0) {
 				return null;
 			}
+			commonDao.saveScheduleJobLog("", "invoicePacketJobDetails", "Job is enabled for - "+interval);
+			//this token is generated once per invocation. valid for 24 hrs.
 			AuthResponse authResponse = authenticate();
+			commonDao.saveScheduleJobLog("", "invoicePacketJobDetails", "Token initially generated for interval - "+interval);
+			//logger.info("Token initially generated for interval - "+interval+" - "+new Timestamp(System.currentTimeMillis()));
 			if(authResponse == null || authResponse.getAccessToken() == null) {
+				commonDao.saveScheduleJobLog("", "invoicePacketJobDetails", "Token is null - "+interval);
 				throw new AuthenticationException();
 			}
 			Map<String, FMSDataVO> map = new HashMap<String, FMSDataVO>();
 			List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
-					null, null, null, null, null, 0,0, null, null, null, 0, 200, 1);
+					null, null, null, null, null, 0,0, null, null, null, 0, 5, 1);
 			
 			//Create SSH Host Connection
-			if (prodJobServer != null && prodJobServer.equals("Y") && hostName != null && sshUserName != null & sshPassword != null && sshPort != null) {
-				try {
-					session = CommonUtil.createSSHSession(hostName, Integer.parseInt(sshPort), sshUserName, sshPassword, 0);
-			    	if (session != null && session.isConnected()) {
-						sftpChannel = CommonUtil.createSFTPChannel(session);
-						String outPath = environment.getProperty("FILESERVER_OUTPATH");
-						if (sftpChannel != null && outPath != null) {
-							sftpChannel.cd(outPath);
-						}						
-			    	}
-				} catch(Exception e) {
-					e.printStackTrace();
-					logger.error("Error occurred in processInvoiceReporstsAutomation  ", e.getMessage());
-				}
-			}
+			/*
+			 * if (prodJobServer != null && prodJobServer.equals("Y") && hostName != null &&
+			 * sshUserName != null & sshPassword != null && sshPort != null) { try { session
+			 * = CommonUtil.createSSHSession(hostName, Integer.parseInt(sshPort),
+			 * sshUserName, sshPassword, 0); if (session != null && session.isConnected()) {
+			 * sftpChannel = CommonUtil.createSFTPChannel(session); String outPath =
+			 * environment.getProperty("FILESERVER_OUTPATH"); if (sftpChannel != null &&
+			 * outPath != null) { sftpChannel.cd(outPath); } } } catch(Exception e) {
+			 * logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()
+			 * +" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			 * logger.error("Error occurred in processInvoiceReporstsAutomation  ",
+			 * e.getMessage()); } }
+			 */
 	    	
 			for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
 				try {
@@ -129,7 +136,9 @@ public class AutomateInvoicePacketsService {
 							duplicateInvoices.add(preInvoiceAuditDto.getInvoiceGroupId().intValue());
 						}
 					}
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "INVP Started");
 					map = invoicePacketService.processInvoicePacket(preInvoiceAuditDto, authResponse, map, sftpChannel);
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "INVP Completed");
 				} catch (Exception e) {
 					if (e.getMessage() != null && !e.getMessage().isEmpty()) {
 						errorMessagesList.append(e.getMessage()).append(" \n");
@@ -146,9 +155,11 @@ public class AutomateInvoicePacketsService {
 			}
 			
 			//Closing SSH Host Connection
-			if ((prodJobServer != null && prodJobServer.equals("Y")) && sftpChannel != null && session != null & session.isConnected()) {
-				CommonUtil.closeSSHConnection(session, sftpChannel);
-			}
+			/*
+			 * if ((prodJobServer != null && prodJobServer.equals("Y")) && sftpChannel !=
+			 * null && session != null & session.isConnected()) {
+			 * CommonUtil.closeSSHConnection(session, sftpChannel); }
+			 */
 			sshPassword = null;
 			
 			logger.info("FMS Invoice Schedule Ended  at "+new Date()+" interval: "+interval);

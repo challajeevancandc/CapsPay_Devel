@@ -30,6 +30,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.UploadAPIDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
@@ -80,6 +81,9 @@ public class UploadAPIService {
 	@Autowired
 	UploadFileToS3Service uploadFileToS3Service;
 	
+	@Autowired
+	CommonDao commonDao;
+	
 	/**
 	 * @param fileDetails
 	 * @throws Exception
@@ -87,15 +91,19 @@ public class UploadAPIService {
 	public  Map<String , FMSDataVO> uploadCall(FileDataVO fileDetails, Map<String, Object> map, 
 			Map<String, FMSDataVO> responseMap, AuthResponse authResponse)throws Exception {
 		MetadataResponseVO metadataResponseVO = null;
+		String paramId = fileDetails.getCheckNumber()== null ? fileDetails.getInvoiceGroupId().toString() : fileDetails.getCheckNumber();
+		String jobType = fileDetails.getCheckNumber()== null ? "invp" : "chkStub";
 		FMSDataVO fmsDataVo = null;
 		if(!responseMap.containsKey("FMS-DATA")) {
 			ResponseVO responseVO = checkTenantExist();
 			if(responseVO == null) {
+				commonDao.saveScheduleJobLog(paramId, jobType, "Tenant does not exist");
 				throw new AuthenticationException();
 			}
 			LOGGER.debug("Tenant exist in FMS ");
 			
 			if(authResponse == null || authResponse.getAccessToken() == null) {
+				commonDao.saveScheduleJobLog(paramId, jobType, "No Token");
 				throw new AuthenticationException();
 			}
 			String templateId = environment.getProperty("TEMPLATE_ID");
@@ -118,15 +126,18 @@ public class UploadAPIService {
 
 		// Check this upload is from invoice/check  process
 		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
+			commonDao.saveScheduleJobLog(paramId, jobType, "Upload InvoicePacket Started");
 			this.uploadInvoicePacket(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+			commonDao.saveScheduleJobLog(paramId, jobType, "Upload InvoicePacket Completed");
 		} else {
 			if(fileDetails.getIsOverride() != null && fileDetails.getIsOverride() == true) {
 				this.replaceFileInFMS(fmsDataVo.getToken(), fileDetails, metadataStr, map);
 			} else {
+				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Started");
 				this.upload(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Completed");
 			}
 		}
-
 		return responseMap;
 	}
 	
@@ -273,15 +284,19 @@ public class UploadAPIService {
 	public  String upload(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws Exception {
 		LOGGER.info("Inside uplod method ");
 		if(fileDataVO.getFileName() != null) {
+			String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+			String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 			String orgId = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"" : environment.getProperty("ORGANIZATION_ID");
 			fileDataVO.setDefaultOrganizationId(orgId);
 			fileDataVO.setTemplateId(environment.getProperty("TEMPLATE_ID"));
 			fileDataVO.setMetadata(meta);
-			
+			commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", "ScheduleCheckStubAutomation", "Check upload start for"+fileDataVO.getInvoiceGroupId());
+			LOGGER.info("Check upload start for "+fileDataVO.getInvoiceGroupId()+"and token - "+token+" - "+new Timestamp(System.currentTimeMillis()));
 			String fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
 
 			if(fileRefId != null) {
 				// Call save file reference id in Rp_Report_Audit table
+				commonDao.saveScheduleJobLog(paramId, jobType, "fileRefId - "+fileRefId);
 				gtnCalculationDao.updatePaySheetForFMS(fileDataVO.getPaySheetId(), fileRefId);
 				return fileRefId;
 			}
@@ -372,18 +387,22 @@ public class UploadAPIService {
 		LOGGER.debug("Inside uplod Invoice packet - "+fileDataVO.getInvoiceGroupId());
 		if(fileDataVO.getFileName() != null) {
 			// Uploading Invoice packet file
+			String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+			String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 			fileDataVO.setTemplateId(environment.getProperty("INVOICE_TEMPLATE_ID"));
 			String invOrgID = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"":environment.getProperty("INVOICE_ORGANIZATION_ID");
 			fileDataVO.setDefaultOrganizationId(invOrgID);
 			fileDataVO.setMetadata(meta);
-			
+			commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3 Service Started");
 			String fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
-			
+			commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3 Service Completed");
 			// Uploading Cost Code Audit file
 			String costCodeAuditFileId = null;
 			try {
 				fileDataVO.setCostCodeMetadata(meta);
+				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Started");
 				costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);
+				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Completed");
 			}catch (Exception e) {
 				LOGGER.error("Error occurred while uploading Cost Code report");
 			}
@@ -391,23 +410,24 @@ public class UploadAPIService {
 			// Uploading Batch entry audit file
 			 String batchEntryAuditFileId = null; 
 			 try {
-			 fileDataVO.setBatchEntryAuditMetadata(meta); 
-			 batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, map); 
-			 }catch (Exception e)
-			  { LOGGER.error("Error occurred while uploading Batch entry audit report");
-			 }
-			
+			 fileDataVO.setBatchEntryAuditMetadata(meta);
+			 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Started");
+			 batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, map);
+			 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Completed");
+			 }catch (Exception e){
+				 LOGGER.error("Error occurred while uploading Batch entry audit report");
+			 }			
 			 
 			if(fileRefId != null) {
 				// Call save file reference id in invoiceGroup table table
 				invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), fileRefId, batchEntryAuditFileId, costCodeAuditFileId);
+				commonDao.saveScheduleJobLog(paramId, jobType, "File Ref Id");
 				return fileRefId;
 			}
 		} else {
 			if(fileDataVO.getFileRefId() != null) 
 				LOGGER.info("File saved already ");
 		}
-
 		return null;
 	}
 

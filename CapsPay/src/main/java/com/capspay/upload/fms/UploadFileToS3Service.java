@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.amazonaws.services.s3.Headers;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.UploadAPIDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
@@ -54,7 +55,9 @@ public class UploadFileToS3Service {
 	
 	@Autowired
 	UploadAPIDao uploadAPIDao;
-
+	
+	@Autowired
+	CommonDao commonDao;
 
 	private  GeneratePreSignedURLResponseVO uploadStep1API(String token, Boolean isInvoice) throws Exception {
 		Map<String, String> headers = new HashMap<String,String>();
@@ -171,18 +174,25 @@ public class UploadFileToS3Service {
 	 * @return
 	 * @throws Exception
 	 */
-	public  String upload(String token, FileDataVO fileDataVO,  Map<String, Object> map) throws Exception {
+	public  String upload(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
 		LOGGER.info("Inside uplod method ");
 		ResponseVO responseVO = null;
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 		File file =  null;
 		FMSUploadUtilVO fMSUploadUtilVO;
-
+		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
+		
 		//Step 1 : Getting PreSigned URL from FMS 
-		LOGGER.info("generating presigned URL - "+fileDataVO.getInvoiceGroupId());
+		//LOGGER.info("generating presigned URL - "+fileDataVO.getInvoiceGroupId());
+		commonDao.saveScheduleJobLog(paramId, jobType, "Generating Presigned URL");
+		//LOGGER.info(fileDataVO.getInvoiceGroupId()+" - Token used for generating presigned URL  - "+token+" - "+new Timestamp(System.currentTimeMillis()));
 		GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.uploadStep1API(token, fileDataVO.isStudioPlusRequest());
-
+		
+		if(getPreSignedURLResponseVO != null) {
+			commonDao.saveScheduleJobLog(paramId, jobType, "Upload API Request Success");
+		}
 		//Step 2 : Upload file into S3
 		if(fileDataVO.getFileName() != null) {
 			if(fileDataVO.isCostCodeUpload()) {
@@ -191,38 +201,47 @@ public class UploadFileToS3Service {
 				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
 			}
 			//Uploading file to S3 bucket
-			LOGGER.info("Uploading file to S3 bucket - "+fileDataVO.getInvoiceGroupId());
+			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket");
+			//LOGGER.info("Uploading file to S3 bucket - "+fileDataVO.getInvoiceGroupId());
 			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, file, fileDataVO);
 			
 			if(!status) {
-				LOGGER.error("File upload failed from S3");
+				commonDao.saveScheduleJobLog(paramId, jobType, "File upload failed from S3");
+				//LOGGER.error("File upload failed from S3 - "+fileDataVO.getInvoiceGroupId());
 				return null;
 			}	
+			commonDao.saveScheduleJobLog(paramId, jobType, "status exists");
 			fileDataVO.setFileName(file.getName());
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			fileDataVO.setToken(token);
 			if(fileDataVO.isStudioPlusRequest()) {
 				LOGGER.info("Calling FMS invoice upload fn with fileRefId - "+fileDataVO.getInvoiceGroupId());
-				fMSUploadUtilVO = fmsapiRequestUtil.prepareReportUploadRequest(file, fileDataVO);	
+				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Report Upload Request Started");
+				fMSUploadUtilVO = fmsapiRequestUtil.prepareReportUploadRequest(file, fileDataVO);
+				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Report Upload Request Completed");
 			}else {
 				LOGGER.info("Calling FMS Check upload fn with fileRefId - "+fileDataVO.getInvoiceGroupId());
+				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Check Upload Request Started");
 				fMSUploadUtilVO = fmsapiRequestUtil.prepareCheckUploadRequest(file, fileDataVO);
+				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Check Upload Request Completed");
 			}
 				
 			//Step 3 : Initiating Simple file upload
 			HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
-
-			LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+			
+			LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
 			if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
-				LOGGER.info("Successfully file uploaded to FMS - "+fileDataVO.getInvoiceGroupId());
+				commonDao.saveScheduleJobLog(paramId, jobType, "Successfully file uploaded to FMS");
+				//LOGGER.info("Successfully file uploaded to FMS - "+fileDataVO.getInvoiceGroupId());
 				responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 				String refId = String.valueOf(responseVO.getResult());
 				//TODO need to edit for version id
 				String versionId = String.valueOf(responseVO.getResult());
 				LOGGER.info("File Ref Id: " + refId);
 				return fileDataVO.isStudioPlusUserRequest() ? refId+"#"+versionId : refId;
-			}
-			
+			}else {
+				commonDao.saveScheduleJobLog(paramId, jobType, "Failed to uploaded to FMS - "+httpResponse.getStatusLine().getStatusCode());
+			}			
 		}
 		return null;
 	}

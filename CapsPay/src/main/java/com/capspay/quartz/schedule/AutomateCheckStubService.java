@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.eor.CheckstubFmsDto;
 import com.capspay.model.system.ScheduleErrorLog;
@@ -65,7 +66,8 @@ public class AutomateCheckStubService {
 	@Autowired
 	CreateOrgServiceV2 createOrgServiceV2;
 	
-	
+	@Autowired
+	CommonDao commonDao;	
 
 	public String processCheckstubGenerateAutomation() {
 		logger.info("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString());
@@ -136,8 +138,11 @@ public class AutomateCheckStubService {
 							} else {
 								map = prepareUploadMetaDataProd(checkstubFmsDto);
 							}
-							
+							String paramId = fileDetailsVo.getCheckNumber()== null ? fileDetailsVo.getInvoiceGroupId().toString() : fileDetailsVo.getCheckNumber();
+							String jobType = fileDetailsVo.getCheckNumber()== null ? "invp" : "chkStub";
+							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Started");
 							responseMap = uploadAPIService.uploadCall(fileDetailsVo, map, responseMap, authResponse);
+							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Completed");
 							
 							if (resultFile.exists()) {
 								resultFile.delete();
