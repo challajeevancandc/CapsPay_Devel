@@ -301,7 +301,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 			me.currentGrid = me.lookupReference('overheadTypeGrid');
 			var formFieldValues = me.currentGrid.getSelectionModel().getSelection();
 			formFieldValues.updateDatetime = null;
-			//me.deleteFormDetailss(me.currentGrid, me.currentForm, formFieldValues);
 			var deleteList = [];
 		for (var i = 0; i < formFieldValues.length; i++ ) {
 			var dltList = {};
