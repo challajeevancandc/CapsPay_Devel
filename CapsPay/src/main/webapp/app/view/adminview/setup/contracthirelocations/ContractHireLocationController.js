@@ -130,7 +130,9 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 									if (btn === 'yes') {
 										Helper.showProgressWin('Deleting Records...', 'Please wait...');
 											me.deleteContractHireLocationrecords(deleteList);
-									}
+									}else{
+									return;
+								}
 								}
 							});
 				} catch (ex) {
@@ -140,8 +142,6 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 	},
 	deleteContractHireLocationrecords :  function(formFieldValues) {
 					var me = this;
-					me.currentForm = me.lookupReference('contractHireLocationForm');
-					me.currentGrid = me.lookupReference('contractHireLocationGrid');
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'contractHireLocationController/deleteContractHireLocation',

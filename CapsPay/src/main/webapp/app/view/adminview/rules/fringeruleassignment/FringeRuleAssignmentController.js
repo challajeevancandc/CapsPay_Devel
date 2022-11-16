@@ -395,6 +395,9 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 										Helper.showProgressWin('Deleting Records...', 'Please wait...');
 											me.deleteFringerecords(deleteList);
 									}
+								else{
+									return;
+								}
 								}
 							});
 				} catch (ex) {
@@ -404,8 +407,6 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 	},
 	deleteFringerecords :  function(formFieldValues) {
 					var me = this;
-					me.currentForm = me.lookupReference('fringeRuleAssignmentForm');
-					me.currentGrid = me.lookupReference('fringeRuleAssignmentGrid');
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'fringeRuleAssignmentController/deleteFringeRuleAssignment',

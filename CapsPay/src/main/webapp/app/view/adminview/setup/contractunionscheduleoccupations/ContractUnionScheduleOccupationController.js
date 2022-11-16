@@ -289,7 +289,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 									if (btn === 'yes') {
 										Helper.showProgressWin('Deleting Records...', 'Please wait...');
 											me.deleteContractUnionScheduleOccrecords(deleteList);
-									}
+									}else{
+									return;
+								}
 								}
 							});
 				} catch (ex) {
@@ -299,8 +301,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	},
 	deleteContractUnionScheduleOccrecords :  function(formFieldValues) {
 					var me = this;
-					me.currentForm = me.lookupReference('contractUnionScheduleOccupationForm');
-					me.currentGrid = me.lookupReference('contractUnionScheduleOccupationGrid');
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'contractUnionScheduleOccupationController/deleteContractUnionScheduleOccupation',

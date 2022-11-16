@@ -382,7 +382,9 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 									if (btn === 'yes') {
 										Helper.showProgressWin('Deleting Records...', 'Please wait...');
 											me.deleteRestviolrecords(deleteList);
-									}
+									}else{
+									return;
+								}
 								}
 							});
 				} catch (ex) {
@@ -392,8 +394,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 	},
 	deleteRestviolrecords :  function(formFieldValues) {
 					var me = this;
-					me.currentForm = me.lookupReference('restViolationRuleAssignmentForm');
-					me.currentGrid = me.lookupReference('restViolationRuleAssignmentGrid');
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'restViolationRuleAssignmentController/deleteRestviolRuleAssignment',//service

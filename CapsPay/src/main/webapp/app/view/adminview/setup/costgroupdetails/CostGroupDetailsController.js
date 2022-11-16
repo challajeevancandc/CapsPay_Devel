@@ -288,7 +288,9 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 									if (btn === 'yes') {
 										Helper.showProgressWin('Deleting Records...', 'Please wait...');
 											me.deleteCostCodes(deleteList);
-									}
+									}else{
+									return;
+								}
 								}
 							});
 				} catch (ex) {
@@ -316,7 +318,9 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 									if (btn === 'yes') {
 										Helper.showProgressWin('Deleting Records...', 'Please wait...');
 											me.deleteOverheadType(deleteList);
-									}
+									}else{
+									return;
+								}
 								}
 							});
 				} catch (ex) {
@@ -328,8 +332,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	},
 	deleteCostCodes :  function(formFieldValues) {
 					var me = this;
-					me.currentForm = me.lookupReference('costCodeForm');
-					me.currentGrid = me.lookupReference('costCodeGrid');
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'costGroupDetailController/deleteCostGroupDetails',//service
@@ -350,8 +352,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	},
 	deleteOverheadType :  function(formFieldValues) {
 					var me = this;
-					me.currentForm = me.lookupReference('overheadTypeForm');
-					me.currentGrid = me.lookupReference('overheadTypeGrid');
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'costGroupDetailController/deleteCostGroupOverheadType',//service

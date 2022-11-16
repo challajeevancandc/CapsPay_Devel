@@ -131,7 +131,9 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 									if (btn === 'yes') {
 										Helper.showProgressWin('Deleting Records...', 'Please wait...');
 											me.deleteContractWorkLocationrecords(deleteList);
-									}
+									}else{
+									return;
+								}
 								}
 							});
 				} catch (ex) {
@@ -141,8 +143,6 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 	},
 	deleteContractWorkLocationrecords :  function(formFieldValues) {
 					var me = this;
-					me.currentForm = me.lookupReference('contractWorkLocationForm');
-					me.currentGrid = me.lookupReference('contractWorkLocationGrid');
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'contractWorkLocationController/deleteContractWorkLocation',
