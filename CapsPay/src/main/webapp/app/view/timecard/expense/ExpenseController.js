@@ -17,7 +17,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	employeeGross : null,
 	isOneDaySag : null,
 	isNegativeTimeCard : false,
-	setDefaultTrackingKeyValues : null,
+	setDefaultTrackingKeyValues : null,	
+	updateCount : 0,
 	onExpenseViewRender : function() {
 		var me = this;
 		if (!Helper.isInternalUser()) {
@@ -527,6 +528,13 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	onCloseBtnClick : function(btn) {
 		var me = this;
 		me.getView().destroy();
+		var oneDaySagTimecardView = Ext.ComponentQuery.query('onedaysagtimecard')[0];
+		var oneDaySagTimecardViewController = oneDaySagTimecardView.getController();
+		if(me.updateCount > 0){
+			Helper.showProgressWin('Loading...', 'Please wait...');
+			oneDaySagTimecardViewController.loadSagOrExtraExistingTimecard(oneDaySagTimecardViewController.timecardHeaderId, oneDaySagTimecardViewController.timecardType, "Refresh");
+		}
+		
 	},
 
 	getExpenseList : function(timecardHeaderId) {
@@ -639,6 +647,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 							// Hide the progress bar upon success of operation
 							Ext.MessageBox.hide();
 						}
+					}
+					if (record.expenseCode == "MIL"){
+						me.updateCount++;
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
