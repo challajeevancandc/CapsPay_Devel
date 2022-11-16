@@ -401,6 +401,9 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 										Helper.showProgressWin('Deleting Records...', 'Please wait...');
 											me.deleteConsecrecords(deleteList);
 									}
+								else{
+									return;
+								}
 								}
 							});
 				} catch (ex) {
@@ -410,8 +413,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	},
 	deleteConsecrecords :  function(formFieldValues) {
 					var me = this;
-					me.currentForm = me.lookupReference('consecDayRuleAssignmentForm');
-					me.currentGrid = me.lookupReference('consecDayRuleAssignmentGrid');
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'consecDayRuleAssignmentController/deleteConsecRuleAssignment',//service

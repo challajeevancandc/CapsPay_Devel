@@ -328,7 +328,9 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 									if (btn === 'yes') {
 										Helper.showProgressWin('Deleting Records...', 'Please wait...');
 											me.deleteMinCallSetuprecords(deleteList);
-									}
+									}else{
+									return;
+								}
 								}
 							});
 				} catch (ex) {
@@ -338,8 +340,6 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 	},
 	deleteMinCallSetuprecords :  function(formFieldValues) {
 					var me = this;
-					me.currentForm = me.lookupReference('minCallSetUpForm');
-					me.currentGrid = me.lookupReference('minCallSetUpGrid');
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'contractUnionScheduleOccupationController/deleteMinCallSetup',

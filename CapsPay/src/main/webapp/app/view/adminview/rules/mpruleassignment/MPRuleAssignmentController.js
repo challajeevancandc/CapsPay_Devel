@@ -388,7 +388,9 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 									if (btn === 'yes') {
 										Helper.showProgressWin('Deleting Records...', 'Please wait...');
 											me.deleteMprecords(deleteList);
-									}
+									}else{
+									return;
+								}
 								}
 							});
 				} catch (ex) {
@@ -398,8 +400,6 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	},
 	deleteMprecords :  function(formFieldValues) {
 					var me = this;
-					me.currentForm = me.lookupReference('mpRuleAssignmentForm');
-					me.currentGrid = me.lookupReference('mpRuleAssignmentGrid');
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'mpRulesAssignmentController/deleteMpRuleAssignment',//service

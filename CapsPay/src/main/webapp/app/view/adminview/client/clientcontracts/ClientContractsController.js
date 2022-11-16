@@ -210,6 +210,9 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 										Helper.showProgressWin('Deleting Records...', 'Please wait...');
 											me.deleteClientContracts(deleteList);
 									}
+								else{
+									return;
+								}
 								}
 							});
 				} catch (ex) {
@@ -219,8 +222,6 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 	},
 	deleteClientContracts :  function(formFieldValues) {
 					var me = this;
-					me.currentForm = me.lookupReference('clientContractsForm');
-					me.currentGrid = me.lookupReference('clientContractsGrid');
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'clientContractsController/deleteclientContracts',//service

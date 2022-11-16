@@ -408,7 +408,9 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 									if (btn === 'yes') {
 										Helper.showProgressWin('Deleting Records...', 'Please wait...');
 											me.deleteOtrecords(deleteList);
-									}
+									}else{
+									return;
+								}
 								}
 							});
 				} catch (ex) {
@@ -418,8 +420,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 	},
 	deleteOtrecords :  function(formFieldValues) {
 					var me = this;
-					me.currentForm = me.lookupReference('otRuleAssignmentForm');
-					me.currentGrid = me.lookupReference('otRuleAssignmentGrid');
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'otRuleAssignmentController/deleteOTRuleAssignment',//service
