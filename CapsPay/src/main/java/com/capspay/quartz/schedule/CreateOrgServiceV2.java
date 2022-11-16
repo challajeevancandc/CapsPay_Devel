@@ -22,6 +22,7 @@ import org.springframework.stereotype.Component;
 
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.CreateOrgResponse;
@@ -48,6 +49,8 @@ public class CreateOrgServiceV2 {
 	@Autowired
 	ProjectDao projectDao;
 
+	@Autowired
+	CommonDao commonDao;
 
 	/**
 	 * @author vyella
@@ -143,7 +146,7 @@ public class CreateOrgServiceV2 {
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + token);
-		
+		commonDao.saveScheduleJobLog("", "invoicePacketJobDetails", "Token for create org call to FMS");
 		LOGGER.info("Token for create org call to FMS - "+token+" - "+new Timestamp(System.currentTimeMillis()));
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
@@ -285,6 +288,7 @@ public class CreateOrgServiceV2 {
 		ResponseVO responseVO = null;
 		
 		if(token == null) {
+			commonDao.saveScheduleJobLog("", "invoicePacketJobDetails", "Regenerating for create org - "+organizationId);
 			AuthResponse authResponse = authenticate();
 			token = authResponse.getAccessToken();
 		}
@@ -296,8 +300,9 @@ public class CreateOrgServiceV2 {
 			displayName = displayName.replaceAll("\\\\\\\\", " ");
 		}
 		
-		LOGGER.debug("updating client org");
-		LOGGER.info("Token for update org call to FMS - "+token +" - "+organizationId+" - "+new Timestamp(System.currentTimeMillis()));
+		//LOGGER.debug("updating client org");
+		commonDao.saveScheduleJobLog("", "invoicePacketJobDetails", "Create org call for FMS - "+organizationId);
+		//LOGGER.info("Token for update org call to FMS - "+token +" - "+organizationId+" - "+new Timestamp(System.currentTimeMillis()));
 		input = new StringEntity("{\"id\" : \""+organizationId+"\",\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
