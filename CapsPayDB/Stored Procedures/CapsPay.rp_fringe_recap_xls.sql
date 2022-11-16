@@ -1353,7 +1353,7 @@ AS
                  END AS aggregate_by_value,
                  MIN(#tmpkeys.min_work_date) AS min_work_date,
                  MAX(#tmpkeys.max_work_date) AS max_work_date,
-				 sTUFF((SELECT   DISTINCT
+				 IIF((@Pclient_From IS NULL AND @Pssn_From IS null),STUFF((SELECT   DISTINCT
                                                  concat(',', Proj1.proj_name)
                                       FROM       #tmpkeys tskey1
                                       INNER JOIN Capspay.Pr_Invoice inv1 ON tskey1.idinvoice=Inv1.Invoice_Id
@@ -1366,7 +1366,7 @@ AS
 													
                                       ORDER      BY
                                        concat(',', Proj1.Proj_Name)
-                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS Proj_Name,
+                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, ''),NULL) AS Proj_Name,
                  CASE
                    WHEN @Paggregateby = 'Project'
                          OR @Paggregateby = 'Invoice' THEN

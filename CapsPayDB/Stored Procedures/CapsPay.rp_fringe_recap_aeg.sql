@@ -1,15 +1,11 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_fringe_recap_aeg] @P_Office             VARCHAR(50),
-                                                 @P_Client_Ids         VARCHAR(Max),
-                                                 @P_Project_Ids        VARCHAR(Max),
-                                                 @P_Cpjob_Ids          VARCHAR(Max),
+                                                 @P_Client_Ids         VARCHAR(MAX),
+                                                 @P_Project_Ids        VARCHAR(MAX),
+                                                 @P_Cpjob_Ids          VARCHAR(MAX),
                                                  @P_Invoice_Group_From VARCHAR(50),
                                                  @P_Invoice_Group_To   VARCHAR(50),
                                                  @P_Invoice_From       VARCHAR(50),
@@ -28,7 +24,7 @@ CREATE PROCEDURE [CapsPay].[rp_fringe_recap_aeg] @P_Office             VARCHAR(5
                                                  @P_User_Id            BIGINT
 AS
   BEGIN
-      SET Nocount ON;
+      SET NOCOUNT ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       -- Development
@@ -933,6 +929,7 @@ AS
                         ORDER      BY
                          concat(',', cli1.client_name)
                         FOR Xml Path( '' )), 1, 1, '') AS Client_Name,
+						IIF((@P_Client_Ids IS null AND @P_Ssn_From IS NULL),
                  REPLACE(STUFF((SELECT     DISTINCT
                                            concat(',', project1.proj_name)
                                 FROM       Capspay.Pa_Batch batch1
@@ -942,7 +939,7 @@ AS
                                            AND batch1.is_deleted = 0
                                 ORDER      BY
                                  concat(',', project1.proj_name)
-                                FOR Xml Path( '' )), 1, 1, ''), '&amp;', '&') AS Proj_Name,
+                                FOR Xml Path( '' )), 1, 1, ''), '&amp;', '&'),NULL) AS Proj_Name,
                  STUFF((SELECT     DISTINCT
                                    concat(',', project1.job_number)
                         FROM       Capspay.Pa_Batch batch1
@@ -965,7 +962,7 @@ AS
                  MAX(feeType.fee_type) AS fee_type,
                  MAX(feeType.description) AS fee_description,
                  SUM(isnull(billing.amount, 0)) AS fee_amount
-      INTO       #tmpbatch
+      INTO #tmpbatch
       FROM       #tmpkeysbatch
       INNER JOIN Capspay.Pa_Batch batch ON #tmpkeysbatch.idbatch = batch.batch_id
                                            AND batch.is_deleted = 0
@@ -1496,3 +1493,4 @@ AS
       IF OBJECT_ID('tempdb..#treport') IS NOT NULL
         DROP TABLE #treport;
   END; 
+GO

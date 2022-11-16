@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_fringe_recap]@P_Office_Id                 VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office_Id                 VARCHAR(50),
                                             @P_Client_Id              VARCHAR(MAX),
                                             @P_Project_Id             VARCHAR(MAX),
                                             @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
@@ -1468,6 +1468,7 @@ AS
                  END AS aggregate_by_value,
                  MIN(#tmpkeys.min_work_date) AS min_work_date,
                  MAX(#tmpkeys.max_work_date) AS max_work_date,
+				 IIF((@P_Client_Id IS NULL AND @P_Ssn_From IS NULL),
                  STUFF((SELECT   DISTINCT
                                                  concat(',', Proj1.proj_name)
                                       FROM       #tmpkeys tskey1
@@ -1481,7 +1482,7 @@ AS
 													
                                       ORDER      BY
                                        concat(',', Proj1.Proj_Name)
-                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS Proj_Name,
+                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, ''),NULL) AS Proj_Name,
                  CASE
                    WHEN @P_Aggregate_By = 'Project'
                          OR @P_Aggregate_By = 'Invoice' THEN
@@ -1702,7 +1703,7 @@ AS
                                       FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, ''),100) AS client_name,
                  
 				#fragg.client_type,
-                 CASE WHEN @p_Report_id=1
+                 IIF((@P_Client_Id IS NULL AND @P_Ssn_From IS null),CASE WHEN @p_Report_id=1
 				 THEN 
 				 #fragg.proj_name
 				 ELSE
@@ -1725,7 +1726,7 @@ AS
                                        concat(',', Proj1.Proj_Name)
                                       FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '')
                   END)
-				 END  AS proj_name,
+				 END ,NULL) AS proj_name,
                  #fragg.job_number,
                  MIN(#fragg.min_work_date) AS inv_min_work_date,
                  MAX(#fragg.max_work_date) AS inv_max_work_date,
@@ -1940,7 +1941,7 @@ AS
                                       FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, ''),100)
 				  AS client_name,
 				 #fragg.client_type,
-                 CASE WHEN @p_Report_id=1
+                 IIF((@P_Client_Id IS NULL AND @P_Ssn_From IS null),CASE WHEN @p_Report_id=1
 				 THEN
                  #fragg.proj_name
 				 ELSE
@@ -1957,7 +1958,7 @@ AS
                                       ORDER      BY
                                        CONCAT(',', Proj1.Proj_Name)
                                       FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '')
-				 END 
+				 END ,NULL)
 				 AS proj_name,
                  #fragg.job_number,
                  MIN(#fragg.min_work_date) AS inv_min_work_date,
