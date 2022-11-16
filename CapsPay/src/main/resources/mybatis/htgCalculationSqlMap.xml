@@ -1126,26 +1126,26 @@
 	</select>
 	
 	<select id="getHtgSpecialRules" parameterType="java.lang.Long" resultType="com.capspay.dto.htg.HtgSpecialRuleDto">
-		SELECT 
-		    pb.Project_Special_Rule_Id AS projectSpecialRuleId,
-		    cpsr.Project_Special_Rule AS projectSpecialRule,
-		    cp.Project_Category_Id AS projectCategoryId,
-		    COALESCE(cpc.Project_Category, '') AS projectCategory,
-		    cp.Budget_Type_Id AS budgetId,
-		    COALESCE(cbt.Budget_Type, '') AS budgetType,
-		    cl.Ignore_Premium_Ot AS payPremiumOtType,
-		    pb.Is_Ignore_Premium_Ot AS isIgnorePremiumOt,
-		    pb.Is_Allow_Walking_Meals AS isAllowWalkingMeal
-		FROM CapsPay.Pa_Batch pb WITH (NOLOCK) 
-		INNER JOIN CapsPay.Cl_Project cp WITH (NOLOCK)  ON cp.Project_Id = pb.Project_Id
-		INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = cp.Client_Id 
-		LEFT JOIN CapsPay.Cl_Project_Special_Rule cpsr WITH (NOLOCK) ON cpsr.Project_Special_Rule_Id = pb.Project_Special_Rule_Id AND cpsr.Is_Deleted = 0
-		LEFT JOIN CapsPay.Cl_Project_Category cpc WITH (NOLOCK) ON cpc.Project_Category_Id = cp.Project_Category_Id AND cpc.Is_Deleted = 0
-		LEFT JOIN CapsPay.Cl_Budget_Type cbt WITH (NOLOCK) ON cbt.Budget_Type_Id = cp.Budget_Type_Id AND cbt.Is_Deleted = 0
-		WHERE pb.Is_Deleted = 0 
-		AND cp.Is_Deleted = 0
-		AND cl.Is_Deleted = 0
-		AND pb.Batch_Id = #{batchId} 
+		SELECT
+            pb.Project_Special_Rule_Id AS projectSpecialRuleId,
+            cpsr.Project_Special_Rule AS projectSpecialRule,
+            cp.Project_Category_Id AS projectCategoryId,
+            COALESCE(cpc.Project_Category, '') AS projectCategory,
+            cp.Budget_Type_Id AS budgetId,
+            COALESCE(cbt.Budget_Type, '') AS budgetType,
+            cl.Ignore_Premium_Ot AS payPremiumOtType,
+            pb.Is_Ignore_Premium_Ot AS isIgnorePremiumOt,
+            pb.Is_Allow_Walking_Meals AS isAllowWalkingMeal
+        FROM CapsPay.Pa_Batch pb WITH (NOLOCK)
+        INNER JOIN CapsPay.Cl_Project cp WITH (NOLOCK)  ON cp.Project_Id = pb.Project_Id
+        INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = cp.Client_Id
+        LEFT JOIN CapsPay.Cl_Project_Special_Rule cpsr WITH (NOLOCK) ON cpsr.Project_Special_Rule_Id = pb.Project_Special_Rule_Id AND cpsr.Is_Deleted = 0
+        LEFT JOIN CapsPay.Cl_Project_Category cpc WITH (NOLOCK) ON cpc.Project_Category_Id = ISNULL(cp.Project_Category_Id,cl.Project_Category_Id) AND cpc.Is_Deleted = 0
+        LEFT JOIN CapsPay.Cl_Budget_Type cbt WITH (NOLOCK) ON cbt.Budget_Type_Id = cp.Budget_Type_Id AND cbt.Is_Deleted = 0
+        WHERE pb.Is_Deleted = 0
+        AND cp.Is_Deleted = 0
+        AND cl.Is_Deleted = 0
+        AND pb.Batch_Id = #{batchId}
 	</select>
 	
 	<select id="getOtPremiumMultipliers" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgOtPremiumMultiplierDto">

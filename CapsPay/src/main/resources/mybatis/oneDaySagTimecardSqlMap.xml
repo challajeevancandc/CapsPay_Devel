@@ -136,7 +136,7 @@
 		        INNER JOIN CapsPay.Cl_Client_Type cl_type ON cl_type.Client_Type_Id = cl.Client_Type_Id AND cl_type.Is_Deleted = 0
 		        <!-- INNER JOIN CapsPay.Su_Tracking_Key_Set tks WITH ( NOLOCK ) ON proj.Tracking_Key_Set_Id = tks.Tracking_Key_Set_Id AND tks.Is_Deleted = 0 -->
 		        LEFT OUTER JOIN CapsPay.Hg_Contract_Type cont_type ON cont_type.Contract_Type_Id = proj.Contract_Type_Id AND cont_type.Is_Deleted = 0
-		        LEFT OUTER JOIN CapsPay.Cl_Project_Category proj_cat ON proj_cat.Project_Category_Id = proj.Project_Category_Id AND proj_cat.Is_Deleted = 0
+		        LEFT OUTER JOIN CapsPay.Cl_Project_Category proj_cat ON proj_cat.Project_Category_Id = ISNULL(proj.Project_Category_Id,cl.Project_Category_Id) AND proj_cat.Is_Deleted = 0
 		        LEFT OUTER JOIN CapsPay.Cl_Project_Special_Rule proj_spr ON proj_spr.Project_Special_Rule_Id = pb.Project_Special_Rule_Id
 		        LEFT OUTER JOIN CapsPay.Cl_Department dept ON dept.Department_Id = proj.Department_Id AND dept.Is_Deleted = 0
 		        LEFT OUTER JOIN CapsPay.Cl_Budget_Type budget ON budget.Budget_Type_Id = proj.Budget_Type_Id AND budget.Is_Deleted = 0
