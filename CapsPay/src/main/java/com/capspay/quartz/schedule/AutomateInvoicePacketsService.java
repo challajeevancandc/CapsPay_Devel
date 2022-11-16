@@ -100,13 +100,13 @@ public class AutomateInvoicePacketsService {
 			if (isCheckIntervalEnabled == 0) {
 				return null;
 			}
-			commonDao.saveScheduleJobLog("", "invoicePacketJobDetails", "Job is enabled for - "+interval);
+			commonDao.saveScheduleJobLog("", "invp", "Job is enabled for - "+interval);
 			//this token is generated once per invocation. valid for 24 hrs.
 			AuthResponse authResponse = authenticate();
-			commonDao.saveScheduleJobLog("", "invoicePacketJobDetails", "Token initially generated for interval - "+interval);
+			commonDao.saveScheduleJobLog("", "invp", "Token initially generated for interval - "+interval);
 			//logger.info("Token initially generated for interval - "+interval+" - "+new Timestamp(System.currentTimeMillis()));
 			if(authResponse == null || authResponse.getAccessToken() == null) {
-				commonDao.saveScheduleJobLog("", "invoicePacketJobDetails", "Token is null - "+interval);
+				commonDao.saveScheduleJobLog("", "invp", "Token is null - "+interval);
 				throw new AuthenticationException();
 			}
 			Map<String, FMSDataVO> map = new HashMap<String, FMSDataVO>();
@@ -127,8 +127,8 @@ public class AutomateInvoicePacketsService {
 			 * logger.error("Error occurred in processInvoiceReporstsAutomation  ",
 			 * e.getMessage()); } }
 			 */
-	    	
-			for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
+
+				for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
 				try {
 					if(preInvoiceAuditDto.getInvoiceGroupId() != null) {
 						if(duplicateInvoices.contains(preInvoiceAuditDto.getInvoiceGroupId().intValue())) {
@@ -137,9 +137,9 @@ public class AutomateInvoicePacketsService {
 							duplicateInvoices.add(preInvoiceAuditDto.getInvoiceGroupId().intValue());
 						}
 					}
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "INVP Started");
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "INVP Started");
 					map = invoicePacketService.processInvoicePacket(preInvoiceAuditDto, authResponse, map, sftpChannel);
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invoicePacketJobDetails", "INVP Completed");
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "INVP Completed");
 				} catch (Exception e) {
 					if (e.getMessage() != null && !e.getMessage().isEmpty()) {
 						errorMessagesList.append(e.getMessage()).append(" \n");
