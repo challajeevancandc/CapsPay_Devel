@@ -20,7 +20,8 @@ CREATE TABLE [CapsPay].[Hg_Ot_Rule_Header]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Is_Drive_Time_In_Ot_Calculation] [BIT] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Ot_Rule_Header] ADD CONSTRAINT [PK_Hg_Ot_Rule_Header] PRIMARY KEY CLUSTERED  ([Ot_Rule_Header_Id]) ON [PRIMARY]
@@ -41,3 +42,4 @@ EXEC sp_addextendedproperty N'MS_Description', 'total hours at 1x', 'SCHEMA', N'
 GO
 EXEC sp_addextendedproperty N'MS_Description', 'calc over 40 based on 1x time, or total worked hours', 'SCHEMA', N'CapsPay', 'TABLE', N'Hg_Ot_Rule_Header', 'COLUMN', N'Wk_Tot_Calc_Method'
 GO
+ 
