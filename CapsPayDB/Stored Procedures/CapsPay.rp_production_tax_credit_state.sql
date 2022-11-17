@@ -1,3 +1,6 @@
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[rp_production_tax_credit_state] @P_Res_State          VARCHAR(50),
                                                            @P_Work_State         VARCHAR(50),
                                                            @P_Office             TINYINT,
@@ -720,8 +723,7 @@ AS
                            concat(', ', i.work_state)
                     FROM   #tmp_work_states_1 i
                     WHERE  i.proj_name = o.proj_name
-                           AND (@P_Work_State IS NULL
-                                 OR (i.work_state = @P_Work_State))
+                           AND i.work_state = @P_Work_State
                            AND LTRIM(RTRIM(i.work_state)) != ''
                     ORDER  BY
                      concat(', ', i.work_state)
@@ -731,7 +733,7 @@ AS
       FROM   #tmp_work_states_1 AS o
 
 
-
+	   --SELECT * FROM Capspay.Ps_Eor_Tax WHERE Timecard_Header_Id=8693351 AND State='CA' AND Is_Employee_Tax=1
 	  SELECT DISTINCT #tmpkeys.idscheduleoccupation,
 				#tmpkeys.idtimecard_header,
                  SUM(ISNULL(emp_tax.amount, 0)) AS state_tax
@@ -741,10 +743,9 @@ AS
 													AND tch.Is_Deleted=0
 	  INNER JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.timecard_header_id = #tmpkeys.idtimecard_header
                                                AND emp_tax.is_deleted = 0 AND EMP_TAX.Is_Employee_Tax=1
-	WHERE  --    (@P_Work_State IS NULL
- --                      OR (emp_tax.state IN (SELECT work_state
- --                                            FROM   #tmpworkedstates)))
-				 --AND
+	WHERE  emp_tax.state IN (SELECT work_state
+                                             FROM   #tmpworkedstates)
+				 AND
 				 emp_tax.State IS NOT NULL
 	 GROUP BY #tmpkeys.idtimecard_header,
 	  #tmpkeys.idscheduleoccupation
@@ -1154,7 +1155,8 @@ AS
       -- 
       SELECT DISTINCT
              idbatch,
-             idclient_prod_job_num
+             idclient_prod_job_num,
+			 ideor_employee
       INTO   #tmpkeysbatch
       FROM   #tmpkeys
 
@@ -1213,7 +1215,7 @@ AS
                          isnull(Billing.amount, 0)
                        ELSE
                          0
-                     END) AS Fee_handling
+                     END) AS Fee_handling,ideor_employee
       INTO       #tmpbatchfees
       FROM       #tmpkeysbatch
       INNER JOIN Capspay.Pa_Batch batch ON #tmpkeysbatch.idbatch = Batch.batch_id
@@ -1231,7 +1233,7 @@ AS
                                                            Cliprod.client_prod_job_num_id
                                                            AND Cliprod.is_deleted = 0
       GROUP      BY
-        Batch.invoice_id,
+        Batch.invoice_id,#tmpkeysbatch.ideor_employee,
         isnull(Cliprod.client_prod_job_num_id, 0),
         Feetype.description,
         Inv_grp.client_id,
@@ -1507,7 +1509,7 @@ AS
                  #fragg2.client_name AS Client_name,
                  #fragg2.proj_name AS Proj_name,
                  #fragg2.job_number AS Job_number,
-                 0 AS Ideor_employee,
+                 billing.ideor_employee AS Ideor_employee,
                  Billing.fee_description,
                  NULL,
                  NULL AS Job_desc,
@@ -1544,10 +1546,11 @@ AS
                          SUM(isnull(Billing.fee_wcomp, 0)) AS Fee_wcomp,
                          SUM(isnull(Billing.fee_phw, 0)) AS Fee_phw,
                          SUM(isnull(Billing.fee_vac, 0)) AS Fee_vac,
-                         SUM(isnull(Billing.fee_handling, 0)) AS Fee_handling
+                         SUM(isnull(Billing.fee_handling, 0)) AS Fee_handling,
+						 billing.ideor_employee
                   FROM   #tmpbatchfees billing
                   GROUP  BY
-                   Billing.idinvoice,
+                   Billing.idinvoice,billing.ideor_employee,
                    Billing.idclient_prod_job_num,
                    Billing.aggregate_by_value,
                    Billing.fee_description,
@@ -1561,7 +1564,7 @@ AS
       INNER JOIN #fragg2 ON Inv_grp.client_id = #fragg2.idclient
                             AND Billing.aggregate_by_value = #fragg2.aggregate_by_value
       GROUP      BY
-        Inv_grp.client_id,
+        Inv_grp.client_id,billing.ideor_employee,
         Billing.aggregate_by_value,
         Billing.fee_description,
         Billing.aggregate_by,
@@ -1627,4 +1630,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-Go 
+GO
