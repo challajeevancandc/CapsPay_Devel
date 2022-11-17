@@ -16,7 +16,7 @@
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_checks_earnings $P{pInvoiceGroupId}, $P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 10, $P{pcheck_page}]]>
+		<![CDATA[EXEC capspay.rp_checks_earnings $P{pInvoiceGroupId}, $P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 9, $P{pcheck_page}]]>
 	</queryString>
 	<field name="work_start_date" class="java.util.Date"/>
 	<field name="work_end_date" class="java.util.Date"/>
