@@ -39,7 +39,7 @@ DECLARE @SickRuleFT INT =(SELECT Rule_Id FROM CapsPay.Sick_Time_Accrual_Rule WHE
 DECLARE @batchcount INT;
 DECLARE @i INT =1;
 DECLARE @batch_id BIGINT;
-
+DECLARE @V_Pay_Type_Id INT =(SELECT Pay_Type_Id FROM CapsPay.Pr_Pay_Type WHERE Pay_Type='675')
 DROP TABLE IF EXISTS #tmpbatch;
 
 CREATE TABLE #tmpbatch
@@ -299,12 +299,12 @@ FROM
 		sp.Last_Worked_Date=lastWorkedDate,
 		sp.Last_Paid_Date=lastPaidDate,
 		sp.Last_Run_Date=GETDATE(),
-		sp.Pay_Type_Id=675,
+		sp.Pay_Type_Id=@V_Pay_Type_Id,
 		sp.Employee_Work_Type=t.employeeType,
 		sp.Verbiage='Available SF Emergency Leave Hours'
 		FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 		INNER JOIN #covidSickTime t ON sp.Eor_Employee_Id = t.Eor_Employee_Id
-		AND t.Client_Id=sp.Client_Id
+		AND t.Client_Id=sp.Client_Id AND sp.is_deleted=0
 		where sp.rule_id IN (@SickRuleFT)
 		--AND ISNULL(sp.Is_SF_Hem_Sick_Time,0)=1 AND sp.is_deleted=0
 
@@ -362,15 +362,24 @@ SELECT t.Client_Id AS Client_Id,
     NULL AS First_Worked_Date,
 	t.Am_Customer_Num AS Am_Customer_Num,
 	0,
-	675 AS Pay_Type_Id,
+	@V_Pay_Type_Id AS Pay_Type_Id,
 	t.employeeType,
-	'Available SF Emergency Leave Hours: 40.00' AS Verbiage--,
+	'Available SF Emergency Leave Hours' AS Verbiage--,
 	--1 AS Is_SF_Hem_Sick_Time
 FROM #covidSickTime t
 LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON t.Client_Id=sp.Client_Id AND sp.Eor_Employee_Id = t.Eor_Employee_Id
 AND sp.rule_id=@SickRuleFT AND sp.is_deleted=0
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON 1=1 AND sr.Rule_Id=@SickRuleFT
-WHERE sp.Employee_Accrual_Id IS NULL
+     WHERE NOT EXISTS
+    (
+        SELECT 1
+        FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+            JOIN #covidSickTime sh
+                ON sh.Client_Id = sp.Client_Id
+                   AND sh.Eor_Employee_Id = sp.Eor_Employee_Id
+                   AND sp.rule_id = sr.Rule_Id
+				   AND sp.is_deleted=0
+    )
 
 
 INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
@@ -401,32 +410,36 @@ INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
 	Employee_Work_Type,
 	Verbiage
 )
-SELECT     Client_Id,
-    Eor_Employee_Id,
-    Work_State,
-    City,
-    Total_Worked_Hours,
-    Total_Sick_Time_Availble,
-    Total_Sick_Time_Taken,
-    Last_Worked_Date,
-    Last_Paid_Date,
-    Rehire_Date,
-    Last_Run_Date,
-    Num_Worked_Days,
-    Is_Eligible,
-    prev_year_sick_time_available,
-    partial_hours,
-    rule_id,
-    is_deleted,
-    processed_week_number,
-    All_Years_Worked_Hours,
-    First_Worked_Date,
-	Am_Customer_Num,
-	Is_Covid_Sick_Time,
-	Pay_Type_Id,
-	Employee_Work_Type,
-	Verbiage
-FROM CapsPay.Sick_Time_Accrual_Processed_Data
-WHERE Is_Covid_Sick_Time=1 AND rule_id IN (@SickRuleFT)
-AND Last_Run_Date=CONVERT(DATE,GETDATE()) AND is_deleted=0
+SELECT     sp.Client_Id,
+    sp.Eor_Employee_Id,
+    sp.Work_State,
+    sp.City,
+    sp.Total_Worked_Hours,
+    sp.Total_Sick_Time_Availble,
+    sp.Total_Sick_Time_Taken,
+    sp.Last_Worked_Date,
+    sp.Last_Paid_Date,
+    sp.Rehire_Date,
+    sp.Last_Run_Date,
+    sp.Num_Worked_Days,
+    sp.Is_Eligible,
+    sp.prev_year_sick_time_available,
+    sp.partial_hours,
+    sp.rule_id,
+    sp.is_deleted,
+    sp.processed_week_number,
+    sp.All_Years_Worked_Hours,
+    sp.First_Worked_Date,
+	sp.Am_Customer_Num,
+	sp.Is_Covid_Sick_Time,
+	sp.Pay_Type_Id,
+	sp.Employee_Work_Type,
+	sp.Verbiage
+    FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+        JOIN #covidSickTime sh
+            ON sh.Client_Id = sp.Client_Id
+               AND sh.Eor_Employee_Id = sp.Eor_Employee_Id
+               AND  sp.rule_id =@SickRuleFT
+    WHERE sp.Last_Run_Date = CONVERT(DATE, GETDATE())
+          AND sp.is_deleted = 0;
 --*/
