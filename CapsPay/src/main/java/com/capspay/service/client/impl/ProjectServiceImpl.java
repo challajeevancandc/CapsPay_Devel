@@ -663,7 +663,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					clientService.insertStudioPlusUserPermision(fileDataVO,coordinator,projectDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 				}
 				coordinator.setIsAdd(1);
-				coordinatorService.sendEmailToCoordinators(coordinator, projectDto.getClientName());
+				//coordinatorService.sendEmailToCoordinators(coordinator, projectDto.getClientName());
 			}
 			
 		}else if (projectDto.getIsOnboardedToStudioPlus()!=null && 
@@ -688,7 +688,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					clientService.updateStudioPlusUserPermision(fileDataVO,coordinator,projectDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 				}
 				coordinator.setIsRemove(1);
-				coordinatorService.sendEmailToCoordinators(coordinator, projectDto.getClientName());
+				//coordinatorService.sendEmailToCoordinators(coordinator, projectDto.getClientName());
 			}
 		}
 		
