@@ -167,7 +167,7 @@
 	
     <link rel="stylesheet" type="text/css" 	href="resources/css/CapsPay.css?buildNumber=<%= buildNumber %>"> 
     <script type="text/javascript" src="newrelic-login.js"></script>
-    <script type="text/javascript" src="jquery-3.6.1.min.js"></script>
+    <script type="text/javascript" src="jquery-3.6.0.min.js"></script>
 	<script type="text/javascript" src="jquery.mask.min.js"></script>
 </head>
 
