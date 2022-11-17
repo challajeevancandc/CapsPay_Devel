@@ -913,7 +913,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="252">
 			<subreport isUsingCache="true">
-				<reportElement uuid="125a8f5b-1d4b-45ab-b7a1-b4e94ec6695a" x="0" y="1" width="572" height="132"/>
+				<reportElement uuid="125a8f5b-1d4b-45ab-b7a1-b4e94ec6695a" x="0" y="1" width="572" height="122"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -939,7 +939,11 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "pay_checks_earnings_features.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport isUsingCache="true">
+<<<<<<< HEAD
 				<reportElement uuid="5ad025e5-11d7-4f98-be65-d0dde7bd6023" x="0" y="132" width="572" height="40"/>
+=======
+				<reportElement uuid="5ad025e5-11d7-4f98-be65-d0dde7bd6023" x="0" y="122" width="572" height="50"/>
+>>>>>>> 196ab85456 (#14597 Jasper changes for paycheck Features)
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
