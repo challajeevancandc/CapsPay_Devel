@@ -80,6 +80,9 @@ public class OtRuleHeader implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Is_Drive_Time_In_Ot_Calculation ")
+	private Integer isDriveTimeInOtCalculation ;
 
 	public Integer getOtRuleHeaderId() {
 		return otRuleHeaderId;
@@ -274,4 +277,11 @@ public class OtRuleHeader implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public Integer getIsDriveTimeInOtCalculation() {
+		return isDriveTimeInOtCalculation;
+	}
+
+	public void setIsDriveTimeInOtCalculation(Integer isDriveTimeInOtCalculation) {
+		this.isDriveTimeInOtCalculation = isDriveTimeInOtCalculation;
+	}
 }
