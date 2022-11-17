@@ -434,6 +434,13 @@ AS
                        OR tcg.is_pay_type_sick_time_accrual = 1
                        OR pt.pay_type IN ('SICK', '91', '432', '328', '004'))
 
+			DROP TABLE IF EXISTS #tmp_migrated_employee
+			SELECT DISTINCT msg.Eor_Employee_Id,msg.Client_Id,msg.Rule_Id
+			INTO #tmp_migrated_employee
+			FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data msg
+			JOIN #tmp_paysheet ps ON ps.Eor_Employee_Id = msg.Eor_Employee_Id
+			WHERE  msg.Is_Rehire=0
+
           IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
             DROP TABLE #tmp;
 

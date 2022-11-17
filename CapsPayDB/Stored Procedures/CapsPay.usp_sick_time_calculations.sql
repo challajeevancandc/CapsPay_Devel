@@ -155,7 +155,7 @@ AS
               rg.rule_id
 
             UPDATE Prg
-            SET    dg = isnull(DATEDIFF(DAY, last_worked_date, first_start_date), 1)
+            SET    dg = ISNULL(DATEDIFF(DAY, last_worked_date, first_start_date), 1)
             FROM   #tmp_for_rehiregapcheck_pool prg
             WHERE  Prg.is_new = 1
         END;
@@ -1853,6 +1853,111 @@ AS
                                          AND calcData.employeeaccrualid IS NOT NULL
       WHERE  procData.is_deleted = 0
              AND calcData.is_pool = 0
+
+		UPDATE msg SET msg.is_Rehire=1
+		FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data msg
+		JOIN #employee_work_days_final empfnl ON empfnl.Rule_Id = msg.Rule_Id
+		AND empfnl.eor_employee_id = msg.Eor_Employee_Id
+		AND msg.Client_Id=empfnl.client_id
+		AND empfnl.is_rehire=1
+		WHERE msg.Is_Rehire=0;
+
+			SELECT client_id,
+             client_sick_time_pool_id,
+             eor_employee_id,
+             pool_sick_time_accrual_rule_id,
+             client_employee_sick_time_accrual_id,
+             client_sick_time_rule_id,
+             rule_id,
+             work_state,
+             isnull(city, '') AS city,
+             SUM(totalnumberofworkdays) AS totalNumberOfWorkDays,
+             SUM(sick_time_hours) AS total_worked_hours
+      INTO   #empdays
+      FROM   (SELECT client_id,
+                     client_sick_time_pool_id,
+                     eor_employee_id,
+                     pool_sick_time_accrual_rule_id,
+                     client_employee_sick_time_accrual_id,
+                     client_sick_time_rule_id,
+                     rule_id,
+                     totalnumberofworkdays AS totalNumberOfWorkDays,
+                     sick_time_hours,
+                     work_state,
+                     city
+              FROM   #employee_work_days_final
+              WHERE  is_deleted = 0) AS a
+      GROUP  BY
+        client_id,
+        client_sick_time_pool_id,
+        eor_employee_id,
+        work_state,
+        city,
+        pool_sick_time_accrual_rule_id,
+        client_employee_sick_time_accrual_id,
+        client_sick_time_rule_id,
+        rule_id;
+
+		UPDATE msg SET msg.Total_Worked_Hours=emp.total_worked_hours,
+		msg.Total_Number_Of_Days=emp.totalNumberOfWorkDays
+		FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data msg
+		JOIN #empdays emp ON emp.eor_employee_id = msg.Eor_Employee_Id
+		AND emp.client_id=msg.Client_Id
+		AND emp.Rule_Id=msg.Rule_Id
+		WHERE msg.Is_Rehire=0
+		AND EXISTS(SELECT 1
+		FROM #tmp_migrated_employee t
+		WHERE t.Eor_Employee_Id=msg.Eor_Employee_Id
+		AND t.Client_Id=msg.Client_Id
+		AND t.Rule_Id=msg.Rule_Id);
+
+		UPDATE msg SET msg.Last_Paid_Date=emp.lastPaidDate,msg.Last_Worked_Date=emp.lastWorkedDate
+		FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data msg
+		JOIN #tmp_final_raw_data emp ON emp.calcData_eoremployeeid = msg.Eor_Employee_Id
+		AND emp.calcData_clientid=msg.Client_Id
+		AND emp.calcData_rule_id=msg.Rule_Id
+		WHERE msg.Is_Rehire=0
+		AND EXISTS(SELECT 1
+		FROM #tmp_migrated_employee t
+		WHERE t.Eor_Employee_Id=msg.Eor_Employee_Id
+		AND t.Client_Id=msg.Client_Id
+		AND t.Rule_Id=msg.Rule_Id);
+		
+		DROP TABLE IF EXISTS #eligible
+			SELECT DISTINCT msg.Eor_Employee_Id,msg.Client_Id,msg.Rule_Id,msg.Migrated_Employees_Sick_Time_Eligibility_Data_Id
+			INTO #eligible
+			FROM #tmp_migrated_employee t
+			JOIN CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data msg ON msg.Eor_Employee_Id = t.Eor_Employee_Id
+			AND msg.Client_Id = t.Client_Id AND msg.Rule_Id = t.Rule_Id
+			JOIN #tmp_sick_accrual_rule sr ON sr.Rule_Id=msg.Rule_Id
+			WHERE sr.Employee_Min_Work_Hours<=(msg.Migrated_Total_Worked_Hours+msg.Total_Worked_Hours)
+			AND sr.Employee_Min_Work_Days<=(msg.Migrated_Total_Number_Of_Days+msg.Total_Number_Of_Days)
+			AND sr.Wait_Period_Days<=DATEDIFF(DAY,msg.Migrated_First_Work_Start_Date,GETDATE())
+			AND sr.Record_type='Standard'
+			
+			DROP TABLE IF EXISTS #noteligible
+			SELECT DISTINCT msg.Eor_Employee_Id,msg.Client_Id,msg.Rule_Id,msg.Migrated_Employees_Sick_Time_Eligibility_Data_Id
+			INTO #noteligible
+			FROM #tmp_migrated_employee t
+			JOIN CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data msg ON msg.Eor_Employee_Id = t.Eor_Employee_Id
+			AND msg.Client_Id = t.Client_Id AND msg.Rule_Id = t.Rule_Id
+			JOIN #tmp_sick_accrual_rule sr ON sr.Rule_Id=msg.Rule_Id			
+			WHERE NOT EXISTS(SELECT 1
+			FROM #eligible elg
+			WHERE elg.Migrated_Employees_Sick_Time_Eligibility_Data_Id=msg.Migrated_Employees_Sick_Time_Eligibility_Data_Id)
+			AND sr.Record_type='Standard'
+
+			UPDATE sp SET sp.isEligible=1
+			FROM #eligible t
+			JOIN #tmp_final_raw_data sp ON sp.calcData_clientid = t.Client_Id
+			AND sp.calcData_eoremployeeid = t.Eor_Employee_Id
+			AND sp.calcData_rule_id = t.Rule_Id
+
+			UPDATE sp SET sp.isEligible=0
+			FROM #noteligible t
+			JOIN #tmp_final_raw_data sp ON sp.calcData_clientid = t.Client_Id
+			AND sp.calcData_eoremployeeid = t.Eor_Employee_Id
+			AND sp.calcData_rule_id = t.Rule_Id;
 
       UPDATE procData
       SET    procData.Total_Worked_Hours = iif(rdata.isrehire = 1, rdata.totalworkedhours, procData.total_worked_hours
