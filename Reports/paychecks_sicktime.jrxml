@@ -142,7 +142,11 @@
 				<textFieldExpression><![CDATA[$F{accrued_hours3} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours3}+ " Hours" : ""]]></textFieldExpression>
 			</textField>
 		</band>
+<<<<<<< HEAD
 		<band/>
+=======
+		<band height="50"/>
+>>>>>>> f9e5f06bf4 (#14597 Jasper changes for PAY Check)
 	</detail>
 	<columnFooter>
 		<band splitType="Stretch">

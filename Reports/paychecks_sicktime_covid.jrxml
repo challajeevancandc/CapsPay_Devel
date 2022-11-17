@@ -42,6 +42,7 @@
 	<field name="pay_sheet_id" class="java.lang.Integer"/>
 	<field name="Verbiage1" class="java.lang.String"/>
 	<field name="Verbiage2" class="java.lang.String"/>
+	<field name="Is_Sf_Pay_Type" class="java.lang.Boolean"/>
 	<variable name="shading" class="java.lang.Long" resetType="None" calculation="Count">
 		<variableExpression><![CDATA[$V{shading}]]></variableExpression>
 		<initialValueExpression><![CDATA[new java.lang.Integer(0)]]></initialValueExpression>
@@ -79,6 +80,16 @@
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Verbiage2} + " usage - "+$F{hours2}+" Hours"]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="10">
+			<printWhenExpression><![CDATA[$F{Is_Sf_Pay_Type}]]></printWhenExpression>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="146a7156-3321-4004-aeda-d6020fbf2d17" x="0" y="1" width="284" height="9"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Verbiage1}+ " - "+$F{hours1}]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
