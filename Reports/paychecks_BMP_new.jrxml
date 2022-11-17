@@ -916,7 +916,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="245">
 			<subreport>
-				<reportElement uuid="30fcbb40-131f-4f34-b398-e1ecf3f82a98" x="0" y="1" width="572" height="120"/>
+				<reportElement uuid="30fcbb40-131f-4f34-b398-e1ecf3f82a98" x="0" y="1" width="572" height="110"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -953,7 +953,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "EmployerContributions.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="afaa5779-390e-4494-927d-6b42314d68c4" x="0" y="121" width="572" height="50"/>
+				<reportElement uuid="afaa5779-390e-4494-927d-6b42314d68c4" x="0" y="111" width="572" height="50"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -979,7 +979,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime_bmp.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="22c971fb-0003-4f2a-b30d-9fc822240577" x="0" y="171" width="572" height="10"/>
+				<reportElement uuid="22c971fb-0003-4f2a-b30d-9fc822240577" x="0" y="161" width="572" height="20"/>
 				<subreportParameter name="pid_paysheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>

@@ -5,17 +5,6 @@
 	<property name="ireport.y" value="0"/>
 	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="CapsPayUAT"/>
 	<parameter name="pid_paysheet" class="java.lang.Long"/>
-	<parameter name="pvoid_status" class="java.lang.Integer">
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pcheck_page" class="java.lang.Integer"/>
-	<parameter name="pCheckType" class="java.lang.String"/>
-	<parameter name="pseparate_expense_check_flag" class="java.lang.Integer"/>
-	<parameter name="pis_reissue_prior_year_check" class="java.lang.Boolean"/>
-	<parameter name="pInvoiceGroupId" class="java.lang.Long">
-		<parameterDescription><![CDATA[Invoice Group]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
 	<queryString>
 		<![CDATA[EXEC Capspay.usp_checkstub_sick_time $P{pid_paysheet}]]>
 	</queryString>
