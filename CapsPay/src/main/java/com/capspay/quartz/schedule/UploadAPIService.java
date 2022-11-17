@@ -291,8 +291,8 @@ public class UploadAPIService {
 			fileDataVO.setDefaultOrganizationId(orgId);
 			fileDataVO.setTemplateId(environment.getProperty("TEMPLATE_ID"));
 			fileDataVO.setMetadata(meta);
-			commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", "ScheduleCheckStubAutomation", "Check upload start for"+fileDataVO.getInvoiceGroupId());
-			LOGGER.info("Check upload start for "+fileDataVO.getInvoiceGroupId()+"and token - "+token+" - "+new Timestamp(System.currentTimeMillis()));
+			commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3");
+			//LOGGER.info("Check upload start for "+fileDataVO.getInvoiceGroupId()+"and token - "+token+" - "+new Timestamp(System.currentTimeMillis()));
 			String fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
 
 			if(fileRefId != null) {
