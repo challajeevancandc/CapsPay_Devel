@@ -31,6 +31,7 @@ public class OtRuleHeaderDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private Integer isDriveTimeInOtCalculation;
 
 	private List<OtRuleHeaderDetailDto> otRuleHeaderDetailDtoList;
 
@@ -233,5 +234,13 @@ public class OtRuleHeaderDto implements Serializable {
 	public void setOtRuleHeaderDetailDtoList(
 			List<OtRuleHeaderDetailDto> otRuleHeaderDetailDtoList) {
 		this.otRuleHeaderDetailDtoList = otRuleHeaderDetailDtoList;
+	}
+
+	public Integer getIsDriveTimeInOtCalculation() {
+		return isDriveTimeInOtCalculation;
+	}
+
+	public void setIsDriveTimeInOtCalculation(Integer isDriveTimeInOtCalculation) {
+		this.isDriveTimeInOtCalculation = isDriveTimeInOtCalculation;
 	}
 }

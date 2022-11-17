@@ -323,10 +323,12 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 					submitValue : false,
 					style : 'visibility : hidden'
 				}, {
-					xtype : 'textfield',
-					fieldLabel : 'Blank',
-					submitValue : false,
-					style : 'visibility : hidden'
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					labelWidth : 200,
+					fieldLabel : 'Count Drive Time in OT Calculation',
+					name : 'isDriveTimeInOtCalculation'
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
