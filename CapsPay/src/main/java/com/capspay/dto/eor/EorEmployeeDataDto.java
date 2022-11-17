@@ -178,6 +178,7 @@ public class EorEmployeeDataDto implements Serializable {
 	//@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private String loiUpdateDatetime;
 	private int isFMSRequest = 0;
+	private Integer isRetainMasterData;
 	
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
@@ -1389,6 +1390,14 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setIsFMSRequest(int isFMSRequest) {
 		this.isFMSRequest = isFMSRequest;
+	}
+
+	public Integer getIsRetainMasterData() {
+		return isRetainMasterData;
+	}
+
+	public void setIsRetainMasterData(Integer isRetainMasterData) {
+		this.isRetainMasterData = isRetainMasterData;
 	}
 	
 }
