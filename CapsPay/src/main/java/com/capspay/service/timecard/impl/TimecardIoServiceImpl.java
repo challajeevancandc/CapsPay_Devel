@@ -1000,6 +1000,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			if(crewTimecardDto.getIsPEDraft() == 1) {
 				crewTimecardDto.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
 				crewTimecardDto.setIsPEDraft(0);
+				crewTimecardDto.setNotes(ApplicationConstants.EMPTY_STRING);
 			}else {
 				crewTimecardDto.setProjectEmployeeId(0);
 			}
