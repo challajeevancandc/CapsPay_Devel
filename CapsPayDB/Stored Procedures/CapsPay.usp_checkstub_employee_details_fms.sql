@@ -148,7 +148,8 @@ AS
                        AND pp.is_deleted = 0
 					   AND ps.Pay_Date>=''12/05/2019''			   
 					   AND ps.Check_Number IS NOT NULL
-					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 1000 rows only';
+					   AND ISNULL(pp.payment_status,'''')!=''V''
+					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 300 rows only';
 
 					   --PRINT @sql;
 					   EXEC sp_executesql @sql;
