@@ -347,7 +347,7 @@ AS
                                                                         AND tcha.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON proj.contract_type_id = cont_type.contract_type_id
                                                                 AND cont_type.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Cl_Project_Category proj_cat ON proj.project_category_id = proj_cat.project_category_id
+          LEFT OUTER JOIN Capspay.Cl_Project_Category proj_cat ON proj_cat.project_category_id= ISNULL(proj.project_category_id,cl.Project_Category_Id)
                                                                   AND proj_cat.is_deleted = 0
           LEFT OUTER JOIN Capspay.Cl_Project_Special_Rule proj_sr ON pb.project_special_rule_id = proj_sr.project_special_rule_id
                                                                      AND proj_sr.is_deleted = 0
@@ -707,7 +707,7 @@ SELECT          DISTINCT
                                                                         AND tcha.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON proj.contract_type_id = cont_type.contract_type_id
                                                                 AND cont_type.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Cl_Project_Category proj_cat ON proj.project_category_id = proj_cat.project_category_id
+          LEFT OUTER JOIN Capspay.Cl_Project_Category proj_cat ON  proj_cat.project_category_id = ISNULL(proj.project_category_id, cl.Project_Category_Id)
                                                                   AND proj_cat.is_deleted = 0
           LEFT OUTER JOIN Capspay.Cl_Project_Special_Rule proj_sr ON pb.project_special_rule_id = proj_sr.project_special_rule_id
                                                                      AND proj_sr.is_deleted = 0

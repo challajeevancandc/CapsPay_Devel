@@ -68,7 +68,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 		        INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON proj.Client_Id = cl.Client_Id AND cl.Is_Deleted = 0
 		        INNER JOIN CapsPay.Cl_Client_Type cl_type WITH (NOLOCK) ON cl_type.Client_Type_Id = cl.Client_Type_Id AND cl_type.Is_Deleted = 0
 		        LEFT OUTER JOIN CapsPay.Hg_Contract_Type cont_type WITH (NOLOCK) ON cont_type.Contract_Type_Id = proj.Contract_Type_Id AND cont_type.Is_Deleted = 0
-		        LEFT OUTER JOIN CapsPay.Cl_Project_Category proj_cat WITH (NOLOCK) ON proj_cat.Project_Category_Id = proj.Project_Category_Id AND proj_cat.Is_Deleted = 0
+		        LEFT OUTER JOIN CapsPay.Cl_Project_Category proj_cat WITH (NOLOCK) ON proj_cat.Project_Category_Id = ISNULL(proj.Project_Category_Id,cl.Project_Category_Id) AND proj_cat.Is_Deleted = 0
 		        LEFT OUTER JOIN CapsPay.Cl_Project_Special_Rule proj_spr WITH (NOLOCK) ON proj_spr.Project_Special_Rule_Id = pb.Project_Special_Rule_Id
 		        LEFT OUTER JOIN CapsPay.Cl_Department dept WITH (NOLOCK) ON dept.Department_Id = proj.Department_Id AND dept.Is_Deleted = 0
 		        LEFT OUTER JOIN CapsPay.Cl_Budget_Type budget WITH (NOLOCK) ON budget.Budget_Type_Id = proj.Budget_Type_Id AND budget.Is_Deleted = 0
