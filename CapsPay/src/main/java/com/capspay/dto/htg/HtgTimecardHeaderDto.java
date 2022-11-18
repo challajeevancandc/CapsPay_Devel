@@ -61,6 +61,8 @@ public class HtgTimecardHeaderDto implements Serializable {
 	private List<String> timecardDayIdsForSohRule = new ArrayList<String>();
 	
 	private Integer isClientUser = 0;
+	
+	private Integer totalWeeklyMPs=0;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -268,6 +270,14 @@ public class HtgTimecardHeaderDto implements Serializable {
 
 	public void setIsClientUser(Integer isClientUser) {
 		this.isClientUser = isClientUser;
+	}
+
+	public Integer getTotalWeeklyMPs() {
+		return totalWeeklyMPs;
+	}
+
+	public void setTotalWeeklyMPs(Integer totalWeeklyMPs) {
+		this.totalWeeklyMPs = totalWeeklyMPs;
 	}
 	
 

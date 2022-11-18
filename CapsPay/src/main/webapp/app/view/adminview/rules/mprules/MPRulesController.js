@@ -96,11 +96,23 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 							var mpRuleMealDetailModel = Ext.create('CapsPay.model.rules.MPRuleMeal');
 							Ext.apply(mpRuleMealDetailModel.data, mpRuleMealDetailData[i]);
 							if (mpRuleMealDetailData[i].mealNumber == '1') {
-								me.lookupReference('meal1Form').loadRecord(mpRuleMealDetailModel);
+								if(mpRuleMealDetailData[i].isWeeklyMeal==1){
+									me.lookupReference('weeklyMeal1Form').loadRecord(mpRuleMealDetailModel);
+								}else{
+									me.lookupReference('meal1Form').loadRecord(mpRuleMealDetailModel);	
+								}
 							} else if (mpRuleMealDetailData[i].mealNumber == '2') {
-								me.lookupReference('meal2Form').loadRecord(mpRuleMealDetailModel);
+								if(mpRuleMealDetailData[i].isWeeklyMeal==1){
+									me.lookupReference('weeklyMeal2Form').loadRecord(mpRuleMealDetailModel);
+								}else{
+									me.lookupReference('meal2Form').loadRecord(mpRuleMealDetailModel);	
+								}
 							} else if (mpRuleMealDetailData[i].mealNumber == '3') {
-								me.lookupReference('meal3Form').loadRecord(mpRuleMealDetailModel);
+								if(mpRuleMealDetailData[i].isWeeklyMeal==1){
+									me.lookupReference('weeklyMeal3Form').loadRecord(mpRuleMealDetailModel);
+								}else{
+									me.lookupReference('meal3Form').loadRecord(mpRuleMealDetailModel);	
+								}
 							}
 						}
 					}
@@ -189,12 +201,24 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 		var meal2_mpRuleMeal = me.lookupReference('meal2Form').getValues();
 		// get meal 3 detail
 		var meal3_mpRuleMeal = me.lookupReference('meal3Form').getValues();
+		
+		//Get weekly Meal 1
+		var weeklyMeal1_mpRuleMeal = me.lookupReference('weeklyMeal1Form').getValues();
+		//Get weekly Meal 1
+		var weeklyMeal2_mpRuleMeal = me.lookupReference('weeklyMeal2Form').getValues();
+		//Get weekly Meal 1
+		var weeklyMeal3_mpRuleMeal = me.lookupReference('weeklyMeal3Form').getValues();
+		
 
 		// creating mpRuleMeal list
 		var mpRuleMealDtoList = [];
 		mpRuleMealDtoList.push(meal1_mpRuleMeal);
 		mpRuleMealDtoList.push(meal2_mpRuleMeal);
 		mpRuleMealDtoList.push(meal3_mpRuleMeal);
+		mpRuleMealDtoList.push(weeklyMeal1_mpRuleMeal);
+		mpRuleMealDtoList.push(weeklyMeal2_mpRuleMeal);
+		mpRuleMealDtoList.push(weeklyMeal3_mpRuleMeal);
+		
 
 		mpRuleDetail.mpRuleHeaderDetailDtoList = mpRuleMealDtoList;
 		mpRule.mpRuleHeaderDto = mpRuleDetail;

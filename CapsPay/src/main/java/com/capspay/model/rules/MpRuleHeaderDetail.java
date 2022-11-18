@@ -103,6 +103,9 @@ public class MpRuleHeaderDetail implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 	
+	@Column(name = "Is_Weekly_Meal")
+	private Integer isWeeklyMeal;
+	
 
 	public Integer getMpRuleMealId() {
 		return mpRuleMealId;
@@ -326,6 +329,14 @@ public class MpRuleHeaderDetail implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getIsWeeklyMeal() {
+		return isWeeklyMeal;
+	}
+
+	public void setIsWeeklyMeal(Integer isWeeklyMeal) {
+		this.isWeeklyMeal = isWeeklyMeal;
 	}
 
 }
