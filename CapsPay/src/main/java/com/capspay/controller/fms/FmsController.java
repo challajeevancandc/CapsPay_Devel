@@ -78,15 +78,14 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	EorEmployeeDao eorEmployeeDao;
-		
+	
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("FmsController -> saveEorEmployeeDraftData");
 		try {
-			logger.info("FmsController -> saveEorEmployeeDraftData");
-			eorEmployeeDataDto.setFirstName(CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName()).toUpperCase());
-			eorEmployeeDataDto.setLastName(CommonUtil.nullCheck(eorEmployeeDataDto.getLastName().toUpperCase()));
+			eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
+			eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 			eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeDraftData(eorEmployeeDataDto);
 			return eorEmployeeDataDto;
@@ -281,9 +280,7 @@ public class FmsController extends ErrorHandlingController {
 				}else{
 						throw new Exception(ApplicationConstants.EmptyCorpDetails);    
 				}
-			}
-				
-			/*
+			}			/*
 			 * logger.info("Printing eorEmployeeDataDto obeject values"); ObjectMapper
 			 * objectMapper = new ObjectMapper();
 			 * objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -474,9 +471,6 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setEmployeeTypeId(1);
 						eorEmployeeDataDto.setEmployeeStatus("D");
 						eorEmployeeDataDto.setCitizenStatus("");
-						eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
-						eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
-						
 						if (StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
 							throw new Exception("SSN cannot be empty");
 						}
@@ -570,8 +564,12 @@ public class FmsController extends ErrorHandlingController {
 					
 						if((CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeMasterId())!=0 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeMasterId())!=0)
 							&& (!(CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeMasterId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeMasterId()))))){
-							throw new Exception(ApplicationConstants.EOR_EMPLOYEE_NOTMATCHING);
+							throw new Exception(ApplicationConstants.EOR_MASTERID_NOTMATCHING);
 						}
+						if((CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeId())!=0 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId())!=0)
+								&& (!(CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()))))){
+								throw new Exception(ApplicationConstants.EOR_EMPLOYEEID_NOTMATCHING);
+							}
 					if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeMasterId())==0 
 						//&&(CommonUtil.nullCheck(eorEmpMappingDto.getEorId()).equals( CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()))) 
 						&& (CommonUtil.nullCheck(eorEmpMappingDto.getSsn()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSsn())))){
@@ -612,8 +610,6 @@ public class FmsController extends ErrorHandlingController {
 								eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().setEorEmployeeEmergencyContactId(eorEmpMappingDto.getEorEmployeeEmergencyContactId());
 							}
 						}
-					
-				
 				}
 			}
 				
@@ -978,62 +974,4 @@ public class FmsController extends ErrorHandlingController {
 			 					return rtnStatus;
 		 }
 	 
-	/* @Autowired
-	 private SqlSessionTemplate sessionTemplate;
-	 @Autowired
-	 BatchDao batchDao;
-	 @RequestMapping(value = "/fmsController/testApis", method = RequestMethod.POST, headers = "Accept=application/json")
-		@ResponseBody
-		public void uploadBatchFilesToStudioPlus() throws Exception {
-		 
-		 try {
-			 List<BatchFileUploadDto> uploadBatchLst = sessionTemplate.selectList("batchSqlMap.getFileUploadBatchDetails");
-			 Map<Long, Integer> batchMap=new HashMap<Long, Integer>();	
-			 List<BatchFileUploadDto> batchLst=null;//uploadBatchLst.stream().distinct().collect(Collectors.toList());
-			 //Long batchId=null;	
-				
-				for (BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
-					//long batchId=batchFileUploadDto.getBatchId();
-					//System.out.println(uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).count());
-					try {
-						if(!batchMap.keySet().contains(batchFileUploadDto.getBatchId())) {
-							//automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
-							long batchId=batchFileUploadDto.getBatchId();
-							//System.out.println(uploadBatchLst.stream().filter(e -> e.getBatchId()==batchId).count());
-							System.out.println();
-							batchLst=uploadBatchLst.stream().filter(e -> e.getBatchId()==batchId).collect(Collectors.toList());
-							for(BatchFileUploadDto uploadDto : batchLst) {
-								batchDao.saveFileReviewLog(uploadDto.getFileInputId(),
-										FileStatusEnum.UploadedToStudioPlus.getStatus(), uploadDto.getBatchId(),
-										FileStatusEnum.Batch.getStatus(), 40299);
-							}
-							batchMap.put(batchFileUploadDto.getBatchId(), 1);
-						}
-					
-					}catch (final Exception e) {
-						logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
-								+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-						
-						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Errored.getStatus(),
-								batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), 40299);
-						
-						batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.getStatus(),
-								40299);
-								batchMap.put(batchFileUploadDto.getBatchId(), 0);
-					}
-				}
-				
-				for(long batchId : batchMap.keySet()) {
-					batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
-					System.out.println(batchLst.size());
-					
-				}
-		 }catch (Exception e) {
-			System.err.println(e.getMessage());			
-		 }
-	
-	}*/
-	
-
-
 }

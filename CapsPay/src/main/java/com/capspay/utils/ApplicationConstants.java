@@ -152,7 +152,7 @@ public class ApplicationConstants {
 	public static final String GRNT_TAB="GRNT";
 	public static final String TF_TAB="TF";	
 	public static final String NOTE_TAB="NOTE";
-	public static final String Inactivating_DD="Inactivating Direct Deposit";
+	public static final String Inactivating_DD="Direct Deposits Inactivated";
 	public static final String Invalid_SSN="SSN does not exist or invalid";
 	public static final String Invalid_Input_For_W2Paperless="Invalid input for w2PaperlessOptIn";
 	public static final String Empty_UserId="User Id can not be null/empty";
@@ -167,6 +167,7 @@ public class ApplicationConstants {
 	public static final String EOR_EMPLOYEEID_NOTMATCHING="EmployeeId is not matching with the combination ssn,eorId and employeeTypeId";
 	public static final String ExcludePwd = "Password should not contain Organization name";
 	public static final String CORPSTATEID_DUPLICATE  = "Corporation State can not be duplicated";
+	public static final String RECORDS_DELETED="Records Deleted  Successfully";
 	
 	
 	
