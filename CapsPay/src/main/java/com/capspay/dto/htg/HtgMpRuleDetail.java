@@ -34,6 +34,7 @@ public class HtgMpRuleDetail implements Serializable {
 	private int isPayHour5;
 
 	private int intervalXMax;
+	private int isWeeklyMeal;
 
 	List<HtgMpRuleDetailIntervals> intervalList;
 
@@ -203,6 +204,14 @@ public class HtgMpRuleDetail implements Serializable {
 
 	public void setIntervalList(List<HtgMpRuleDetailIntervals> intervalList) {
 		this.intervalList = intervalList;
+	}
+
+	public int getIsWeeklyMeal() {
+		return isWeeklyMeal;
+	}
+
+	public void setIsWeeklyMeal(int isWeeklyMeal) {
+		this.isWeeklyMeal = isWeeklyMeal;
 	}
 
 }

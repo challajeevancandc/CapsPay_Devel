@@ -32,7 +32,8 @@
 					t1.meal_penalty_detail_id AS mpRuleDetailId,
 					t1.is_deleted AS deleted,
 					t1.update_count AS updateCount,
-					t1.updated_by AS updateUser
+					t1.updated_by AS updateUser,
+					ISNULL(t1.is_weekly_meal, 0) AS isWeeklyMeal
 			FROM capspay.hg_meal_penalty_meal t1
 			WHERE meal_penalty_detail_id = #{mpRuleDetailId} AND t1.is_deleted = 0
 			ORDER BY t1.meal_number; 

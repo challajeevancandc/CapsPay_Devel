@@ -39,6 +39,7 @@ public class MpRuleHeaderDetailDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private Integer isWeeklyMeal;
 	
 
 	public Integer getMpRuleMealId() {
@@ -251,6 +252,14 @@ public class MpRuleHeaderDetailDto implements Serializable {
 
 	public Date getUpdateDatetime() {
 		return updateDatetime;
+	}
+
+	public Integer getIsWeeklyMeal() {
+		return isWeeklyMeal;
+	}
+
+	public void setIsWeeklyMeal(Integer isWeeklyMeal) {
+		this.isWeeklyMeal = isWeeklyMeal;
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {

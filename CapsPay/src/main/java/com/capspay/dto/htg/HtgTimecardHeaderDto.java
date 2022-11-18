@@ -65,6 +65,8 @@ public class HtgTimecardHeaderDto implements Serializable {
 	private List<String> timecardDayIdsForSohRule = new ArrayList<String>();
 	
 	private Integer isClientUser = 0;
+	
+	private Integer totalWeeklyMPs=0;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;

@@ -54,10 +54,12 @@ import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
@@ -1710,8 +1712,10 @@ public class HtgServiceImpl implements HtgService
 	}
 
 	// Based on rule set up, check meal penalties
-	private void applyMealPenaltyRule(HtgTimecardHeaderDto tch, HtgMpRule mpRule, HtgOtRule otRule, List<HtgDayPunchData> dayPunchDataList, HtgTimecardDayDto tcd, CrewTimeCardHtgDetails crewTimeCardHtgDetails) throws Exception {
+	private void applyMealPenaltyRule(HtgTimecardHeaderDto tch, HtgMpRule mpRule, HtgOtRule otRule, List<HtgDayPunchData> dayPunchDataList
+			, HtgTimecardDayDto tcd, CrewTimeCardHtgDetails crewTimeCardHtgDetails) throws Exception {
 		Date gDate = null;
+
 		try {
 			gDate = sdf.parse(tcd.getGridDate());
 		} catch(Exception e) {
@@ -1723,7 +1727,7 @@ public class HtgServiceImpl implements HtgService
 		
 		BigDecimal runningTotal = BigDecimal.ZERO;
 		BigDecimal hoursSincePriorMeal = BigDecimal.ZERO, temp = BigDecimal.ZERO ;
-		int totalMeals = 0, mealsWithPenalties = 0;
+		int totalMeals = 0, mealsWithPenalties = 0, occuredMealPenalities=0;
 		HtgMpRuleDetail mealDetail = mpRule.getMealDetailList().get(0);
 		int mealDetailIndex = 0;
 		int mealNumber = 0;
@@ -1854,7 +1858,14 @@ public class HtgServiceImpl implements HtgService
 					
 					if (isApplyMp) {
 						// Calculate meal penalty
+						totalWeeklyMPs = tcd.getMeal1Units()+tcd.getMeal2Units();
+						occuredMealPenalities = mealDetailIndex==0 ? tcd.getMeal1Units() : tcd.getMeal2Units();
 						mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(), isSecondHalfMP);
+						if(mealDetailIndex==0){
+							totalWeeklyMPs =+ tcd.getMeal1Units()-occuredMealPenalities;
+						}else {
+							totalWeeklyMPs =+ tcd.getMeal2Units()-occuredMealPenalities;
+						}			
 					}
 				}
 				hoursSincePriorMeal = BigDecimal.ZERO;
@@ -1958,7 +1969,9 @@ public class HtgServiceImpl implements HtgService
 					tch.setIsSucces(1);
 					tch.getMessageList().add(new MessageDto(0, "Meal Penalty waived as within Wrap Period on " + sdfShort.format(gDate)));
 				} else {
-					calcMealPenalties(tch, mpRule, otRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(),isSecondHalfMP);
+					occuredMealPenalities = tcd.getMeal1Units();
+					mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(),isSecondHalfMP);
+					totalWeeklyMPs =+ tcd.getMeal1Units()-occuredMealPenalities;
 				}
 			} 
 		} else if (totalMeals > 0) {
@@ -2011,24 +2024,23 @@ public class HtgServiceImpl implements HtgService
 				}
 				
 				// Check for French hours
-				
-				// TODO: Add French hour logic
-				
-				// TODO: Add walking meal functionality;
-				
-				if (mpRule.getIsMeal2SameAsMeal1() != 1) {
-					mealDetailIndex = 1;
-				}
-				
-				//totalWeeklyMPs = tcd.getMeal1Units()+tcd.getMeal2Units();
-				occuredMealPenalities = totalWeeklyMPs;
-				mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(), isSecondHalfMP);
-				totalWeeklyMPs = tch.getTotalWeeklyMPs();
-				/*if(mealDetailIndex==0){
-					totalWeeklyMPs =+ tcd.getMeal1Units()-occuredMealPenalities;
-				}else {
-					totalWeeklyMPs =+ tcd.getMeal2Units()-occuredMealPenalities;
-				}*/
+			
+			// TODO: Add French hour logic
+			
+			// TODO: Add walking meal functionality;
+			
+			if (mpRule.getIsMeal2SameAsMeal1() != 1) {
+				mealDetailIndex = 1;
+			}
+			
+			//totalWeeklyMPs = tcd.getMeal1Units()+tcd.getMeal2Units();
+			occuredMealPenalities = totalWeeklyMPs;
+			mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(), isSecondHalfMP);
+			if(mealDetailIndex==0){
+				totalWeeklyMPs =+ tcd.getMeal1Units()-occuredMealPenalities;
+			}else {
+				totalWeeklyMPs =+ tcd.getMeal2Units()-occuredMealPenalities;
+			}
 			}
 		}
 			
@@ -2036,14 +2048,26 @@ public class HtgServiceImpl implements HtgService
 	}
 	
 	// Calculates Meal penalties based on rule setup 
-	public int calcMealPenalties(HtgTimecardHeaderDto tch,  HtgMpRule mpRule, HtgOtRule otRule, int mealDetailIndex, HtgTimecardDayDto tcd, BigDecimal hoursSincePriorMeal, int mealsWithPenalties, int mealNumber, BigDecimal runningTime, int isPayPremiumOt, int isSecondHalfMP) {
+	public int calcMealPenalties(HtgTimecardHeaderDto tch,  HtgMpRule mpRule, HtgOtRule otRule, int mealDetailIndex, HtgTimecardDayDto tcd, BigDecimal hoursSincePriorMeal, int mealsWithPenalties, 
+			int mealNumber, BigDecimal runningTime, int isPayPremiumOt, int isSecondHalfMP) {
 		BigDecimal temp = BigDecimal.ZERO;
-		HtgMpRuleDetail mealDetail = mpRule.getMealDetailList().get(mealDetailIndex);
+		HtgMpRuleDetail mealDetail;
+		List<HtgMpRuleDetail> weeklyRuleDetails = mpRule.getMealDetailList().stream()
+											.filter(e -> e.getIsWeeklyMeal()==1).collect(Collectors.toList());
+		Collections.sort(weeklyRuleDetails, (r1, r2) ->  r1.getMealNumber()-r2.getMealNumber());
+		
+		if(totalWeeklyMPs>0 && new BigDecimal(totalWeeklyMPs).compareTo(weeklyRuleDetails.get(0).getElapsedMinHours()) > 0) {
+			mealDetail = weeklyRuleDetails.get(0);
+		}else {
+			mealDetail = mpRule.getMealDetailList().get(mealDetailIndex);
+		}
+		
 		// Calculate meal penalties based on MP rule.
 		BigDecimal mpAmount = BigDecimal.ZERO;
 		int meal1UsedInterals = 0, meal2UsedInterals = 0;
 		int meal1Numbers = 0, meal2Numbers = 0;
-
+		int elaspedMealPenalties=totalWeeklyMPs;
+		int isWeeklyMeal1DetailsSet=0;
 		// No MAX Hours and already reached maximum meal penalties
 		if (mealDetail.getElapsedMaxHours().compareTo(BigDecimal.ZERO) <= 0 || (mpRule.getMaximumMealsWithPenalty() > 0 && mealsWithPenalties >= mpRule.getMaximumMealsWithPenalty())) {
 			 return mealsWithPenalties;
@@ -2076,6 +2100,18 @@ public class HtgServiceImpl implements HtgService
 		
 		while (excess.compareTo(BigDecimal.ZERO) > 0) {
 			
+			if(new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(0).getElapsedMinHours()) > 0
+					&& elaspedMealPenalties>totalWeeklyMPs && isWeeklyMeal1DetailsSet==0) {
+				mealDetail = weeklyRuleDetails.get(0);
+				intervalList = mealDetail.getIntervalList();
+				excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
+				currentTime = runningTime.subtract(excess);
+				invadedTime = excess;
+				meal1UsedInterals=0;
+				k = 0;
+				isWeeklyMeal1DetailsSet=1;
+			}
+			
 			// Check for maximum intervals of meals
 			if (mealDetailIndex == 0 || mpRule.getIsMeal2SameAsMeal1() == 1) {
 				if (meal1UsedInterals < mealDetail.getIntervalXMax() || mealDetail.getIntervalXMax() == 0) {
@@ -2093,8 +2129,10 @@ public class HtgServiceImpl implements HtgService
 			
 			if (mealNumber == 0) {
 				meal1Numbers++;
+				elaspedMealPenalties++;
 			} else {
 				meal2Numbers++;
+				elaspedMealPenalties++;
 			}
 			
 			excess = excess.subtract(interval);
@@ -2193,6 +2231,7 @@ public class HtgServiceImpl implements HtgService
 		tcd.setMeal1Units(tcd.getMeal1Units() + meal1Numbers);
 		tcd.setMeal2Units(tcd.getMeal2Units() + meal2Numbers);
 		
+		tch.setTotalWeeklyMPs(tch.getTotalWeeklyMPs()+elaspedMealPenalties);
 		return mealsWithPenalties;
 	}
 	
