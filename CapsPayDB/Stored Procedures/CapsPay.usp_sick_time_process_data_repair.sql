@@ -110,14 +110,14 @@ AS
                                    FROM   #emp) or rule_id is null)
 				   AND (Client_Sick_Time_Pool_Id is not null or eor_employee_id is not null or rule_id is not null)
 
-;with sickflagupdatetchlist
+;WITH sickflagupdatetchlist
 AS
-(Select tch.timecard_header_id
+(SELECT tch.timecard_header_id
 FROM   #emp emp
 			JOIN CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = emp.eor_employee_id
 						AND ps.is_deleted = 0
 			JOIN CapsPay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
-			and tch.is_deleted=0                                                   
+			AND tch.is_deleted=0                                                   
                    JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                AND pb.is_deleted = 0
                    JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
@@ -126,16 +126,16 @@ FROM   #emp emp
                                                          AND tcg.is_deleted = 0
 				   JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State=tcg.Work_State
 				   AND (emp.client_id = proj.Client_Id)
-				   AND (emp.rule_id = sr.Rule_Id or emp.rule_id is null)
+				   AND (emp.rule_id = sr.Rule_Id OR emp.rule_id IS NULL)
             WHERE  tch.is_sick_time_processed = 1
                    AND @P_Is_Delete_Data = 1
 UNION ALL
-Select tch.timecard_header_id
+SELECT tch.timecard_header_id
 FROM   #emp emp
 			JOIN CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = emp.eor_employee_id
 						AND ps.is_deleted = 0
 			JOIN CapsPay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
-			and tch.is_deleted=0                                                   
+			AND tch.is_deleted=0                                                   
                    JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                AND pb.is_deleted = 0
                    JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
@@ -145,7 +145,7 @@ FROM   #emp emp
                                                          AND tcg.is_deleted = 0
 				   JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State=tcg.Work_State
 				   AND (emp.Client_Sick_Time_Pool_Id = cl.Client_Sick_Time_Pool_Id)
-				   AND (emp.rule_id = sr.Rule_Id or emp.rule_id is null)
+				   AND (emp.rule_id = sr.Rule_Id OR emp.rule_id IS NULL)
             WHERE  tch.is_sick_time_processed = 1
                    AND @P_Is_Delete_Data = 1
 ),
@@ -157,7 +157,7 @@ AS
             SET    tch.Is_Sick_Time_Processed = 0
             FROM   distinctsickflagupdatetchlist emp
 			JOIN CapsPay.Tc_Timecard_Header tch ON emp.timecard_header_id = tch.timecard_header_id
-			and tch.is_deleted=0                                                   
+			AND tch.is_deleted=0                                                   
             WHERE  tch.is_sick_time_processed = 1
                    AND @P_Is_Delete_Data = 1
         END;
@@ -1362,16 +1362,10 @@ AS
                      PARTITION BY iif(oewd.client_sick_time_pool_id IS NOT NULL, oewd.client_sick_time_pool_id, oewd.client_id), oewd.eor_employee_id, oewd.work_state, oewd.city
                      ORDER BY oewd.work_end_date) AS rownum,
                  oewd.*,
-				 convert(date,null) as next_work_start_date
+				 ISNULL(LEAD(work_start_date)Over(PARTITION BY iif(oewd.client_sick_time_pool_id IS NOT NULL, oewd.client_sick_time_pool_id, oewd.client_id), oewd.eor_employee_id, oewd.work_state, oewd.city ORDER by work_start_date),oewd.work_end_date) as next_work_start_date 
           INTO   #employee_work_days_final
-          FROM   #employee_work_dys_fnl oewd
-		  ;with nextworkstartdate
-		  AS(Select *,
-				 LEAD(work_start_date)Over(Order by work_start_date) as next_work_start_date1
-		  From #employee_work_days_final)
-		  update empd set next_work_start_date=nxt.next_work_start_date1
-		  From #employee_work_days_final empd
-		  join nextworkstartdate nxt on nxt.rownum=empd.rownum;
+          FROM   #employee_work_dys_fnl oewd;
+		  
           UPDATE Ed
           SET    ed.is_deleted = 1
           FROM   #employee_work_days_final ed
