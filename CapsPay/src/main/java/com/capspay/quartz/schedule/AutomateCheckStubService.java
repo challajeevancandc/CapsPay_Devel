@@ -81,7 +81,8 @@ public class AutomateCheckStubService {
 			if (scheduleStatus != null && scheduleStatus.equals("true")) {
 				String scheduleJob = ScheduleErrorLog.CHECKSTUB_REPORTS_CATEGORY_TYPE;
 				isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
-			}		
+			}
+			int iterationCount = 1;
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 			String environmentName = resource.getString("serverEnvironment");
 			if (isCheckIntervalEnabled == 1) {
@@ -102,6 +103,7 @@ public class AutomateCheckStubService {
 								} else {
 									duplicateChecks.add(checkstubFmsDto.getCheckNumber().intValue());
 								}
+								iterationCount++;
 							}
 							Map reportMap = this.checkStubReport(1, "SCHEDULE_USER", checkstubFmsDto);
 							if (reportMap.containsKey("ERROR")) {
@@ -137,9 +139,9 @@ public class AutomateCheckStubService {
 							}
 							String paramId = fileDetailsVo.getCheckNumber()== null ? checkstubFmsDto.getCheckNumber().toString() : fileDetailsVo.getCheckNumber();
 							String jobType = fileDetailsVo.getCheckNumber()== null ? "invp" : "chkStub";
-							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Started");
+							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Started, Interval "+interval+"Iteration :"+iterationCount); 
 							responseMap = uploadAPIService.uploadCall(fileDetailsVo, map, responseMap, authResponse);
-							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Completed");
+							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Completed, Interval "+interval+"Iteration :"+iterationCount);
 							
 							if (resultFile.exists()) {
 								resultFile.delete();

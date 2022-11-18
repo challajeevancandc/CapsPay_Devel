@@ -79,19 +79,13 @@ public class AutomateInvoicePacketsService {
 		logger.info("Entry into processInvoiceReporstsAutomation , Process Started At : " + new Date().toString());
 
 		StringBuilder errorMessagesList = new StringBuilder();
-		ChannelSftp sftpChannel = null;
-		Session session = null;
-		String prodJobServer = environment.getProperty("PROD_JOB_SERVER");
-		String hostName = environment.getProperty("SSH_HOST_NAME"),
-				sshPort = environment.getProperty("SSH_PORT"),
-				sshUserName = environment.getProperty("SSH_USER_NAME"),
-				sshPassword = environment.getProperty("SSH_PASSWORD");
 		try {
 			int isCheckIntervalEnabled = 0;
 			ArrayList<Integer> duplicateInvoices = new ArrayList<Integer>();
 			String scheduleJob = ScheduleErrorLog.INVOICE_REPORTS_CATEGORY_TYPE;
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			String scheduleStatus = environment.getProperty("INVOICE_SCHEDULE_JOB");
+			int iterationCount =1;
 			if (scheduleStatus != null && scheduleStatus.equals("true")) {
 				
 			isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
@@ -112,21 +106,6 @@ public class AutomateInvoicePacketsService {
 			Map<String, FMSDataVO> map = new HashMap<String, FMSDataVO>();
 			List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
 					null, null, null, null, null, 0,0, null, null, null, 0, 200, 1);
-			
-			//Create SSH Host Connection
-			/*
-			 * if (prodJobServer != null && prodJobServer.equals("Y") && hostName != null &&
-			 * sshUserName != null & sshPassword != null && sshPort != null) { try { session
-			 * = CommonUtil.createSSHSession(hostName, Integer.parseInt(sshPort),
-			 * sshUserName, sshPassword, 0); if (session != null && session.isConnected()) {
-			 * sftpChannel = CommonUtil.createSFTPChannel(session); String outPath =
-			 * environment.getProperty("FILESERVER_OUTPATH"); if (sftpChannel != null &&
-			 * outPath != null) { sftpChannel.cd(outPath); } } } catch(Exception e) {
-			 * logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()
-			 * +" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			 * logger.error("Error occurred in processInvoiceReporstsAutomation  ",
-			 * e.getMessage()); } }
-			 */
 
 				for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
 				try {
@@ -135,11 +114,13 @@ public class AutomateInvoicePacketsService {
 							continue;
 						} else {
 							duplicateInvoices.add(preInvoiceAuditDto.getInvoiceGroupId().intValue());
+							commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "INVP Started, Interval "+interval+"Iteration :"+iterationCount);
+							map = invoicePacketService.processInvoicePacket(preInvoiceAuditDto, authResponse, map);
+							commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "INVP Completed, Interval "+interval+"Iteration :"+iterationCount);
 						}
+						iterationCount++;
 					}
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "INVP Started");
-					map = invoicePacketService.processInvoicePacket(preInvoiceAuditDto, authResponse, map, sftpChannel);
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "INVP Completed");
+
 				} catch (Exception e) {
 					if (e.getMessage() != null && !e.getMessage().isEmpty()) {
 						errorMessagesList.append(e.getMessage()).append(" \n");
@@ -154,14 +135,6 @@ public class AutomateInvoicePacketsService {
 					}
 				}
 			}
-			
-			//Closing SSH Host Connection
-			/*
-			 * if ((prodJobServer != null && prodJobServer.equals("Y")) && sftpChannel !=
-			 * null && session != null & session.isConnected()) {
-			 * CommonUtil.closeSSHConnection(session, sftpChannel); }
-			 */
-			sshPassword = null;
 			
 			logger.debug("FMS Invoice Schedule Ended  at "+new Date()+" interval: "+interval);
 			if (errorMessagesList.length() > 0) {
@@ -188,7 +161,6 @@ public class AutomateInvoicePacketsService {
 
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			sshPassword = null;
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 			Date date = new Date();
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");

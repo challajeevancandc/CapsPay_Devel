@@ -188,7 +188,7 @@ public class InvoiceController extends ErrorHandlingController {
 						null, null,null, null, null, null,
 						null, 0, 0, null, null, null, 0, 400, 1);
 				if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
-					invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null, null, null);
+					invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null, null);
 				}
 			}
 			
