@@ -865,8 +865,8 @@ BEGIN
                  other.Is_Taxable 
 
 				 SELECT idtimecard_header,
-             MIN(min_work_date) AS inv_min_work_date,
-             MAX(max_work_date) AS inv_max_work_date
+             FORMAT(MIN(min_work_date),'MM/dd/yyyy') AS inv_min_work_date,
+             FORMAT(MAX(max_work_date),'MM/dd/yyyy') AS inv_max_work_date
       INTO   #tmpinvoice
       FROM   #tmpgross
       GROUP  BY
