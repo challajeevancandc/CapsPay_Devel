@@ -119,12 +119,11 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
-			AuthResponse authResponse, Map<String, FMSDataVO> responseMap, ChannelSftp sftpChannel) throws Exception{
+			AuthResponse authResponse, Map<String, FMSDataVO> responseMap) throws Exception{
 		logger.info("Process invoice packet start - :"+preInvoiceAuditDto.getInvoiceGroupId());
 		
 		String errorMsg="";
 		try {
-			String prodJobServer = environment.getProperty("PROD_JOB_SERVER");
 			String reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(preInvoiceAuditDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
 			String fileName = null;
 			if(reportNameFromDB == null || reportNameFromDB.trim().isEmpty()) {
@@ -139,8 +138,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId());
 			
 			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
-			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
-			
+			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());			
 			
 			String costCodeFileName = this.getCostCodeExportReportName(automationDetail, preInvoiceAuditDto.getInvoiceNumber(), preInvoiceAuditDto.getIsSentToAccounting());
 			fileDetailsVo.setCostCodeAuditFileName(costCodeFileName);
@@ -148,10 +146,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			String costCodeExportPath = eorDao.getExportDirectoryForEor(preInvoiceAuditDto.getEorId());
 			fileDetailsVo.setCostCodeExportPath(costCodeExportPath);
 			
-			
 			String projectName = projectInfoVO.getProjectName();
-			fileDetailsVo.setProjectName(projectName);
-			
+			fileDetailsVo.setProjectName(projectName);			
 			fileDetailsVo.setClientId(preInvoiceAuditDto.getClientId());
 			fileDetailsVo.setClientName(projectInfoVO.getClientName());
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
@@ -166,7 +162,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Common property setup");
 			//Create Org structure on Studio+
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
-				logger.info("Creating org structure on Studio+ - "+preInvoiceAuditDto.getInvoiceGroupId());
 				if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Studio+ Org Started");	 
 					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
@@ -192,7 +187,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			
 			if(StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName) && StringUtils.isNotEmpty(pasword)) {
-				logger.info("Creating org structure on FMS"+preInvoiceAuditDto.getInvoiceGroupId());
 				//Create Org structure on FMS
 				if(fileDetailsVo.getProjectOrganizationId() == null) {
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "FMS Org Started");
@@ -208,12 +202,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
 				}
 				
-
-				/*
-				 * if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel !=
-				 * null) { CommonUtil.checkFileExist(sftpChannel, fileName + ".pdf",
-				 * environment.getProperty("FILESERVER_OUTPATH")); }
-				 */
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 						fileName + ".pdf");
 
@@ -232,13 +220,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
 				preInvoiceAuditDto.setCostCodeRpName(costCodeFileName);
 				
-				
-				/*
-				 * if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel !=
-				 * null) { CommonUtil.checkFileExist(sftpChannel,
-				 * preInvoiceAuditDto.getBatchEntryRpName() + ".pdf",
-				 * environment.getProperty("FILESERVER_OUTPATH")); }
-				 */
 				File batchEntryResultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 						preInvoiceAuditDto.getBatchEntryRpName() + ".pdf");
 				
@@ -249,14 +230,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					this.generateBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "BEA Generated");
 				 }
-				 
-				
-				//Reading cost-code file from remote server
-				/*
-				 * if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel !=
-				 * null) { CommonUtil.checkFileExist(sftpChannel, costCodeFileName,
-				 * fileDetailsVo.getCostCodeExportPath()+"CLIENTDISK"); }
-				 */
 				
 				fileDetailsVo.setIsInvoiceReport(true);
 				fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
@@ -300,9 +273,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			//throw new Exception("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
 		}
 		return responseMap;
-
 	}
-
 	
 	private String getCostCodeExportReportName(List<ReportGroupAutomationDetailDto> automationDetail, long invoiceNumber, Integer isSentToAccounting ) {
 		String fileName = null;
