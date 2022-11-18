@@ -629,7 +629,15 @@ FROM #covidSickTime t
 LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON t.Client_Id=sp.Client_Id AND sp.Eor_Employee_Id = t.Eor_Employee_Id
 AND (sp.rule_id=@SickRuleFT OR sp.rule_id=@SickRulePT) AND sp.is_deleted=0
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON 1=1 AND sr.Rule_Id IN (29,30)
-WHERE sp.Employee_Accrual_Id IS NULL
+WHERE NOT EXISTS  (
+        SELECT 1
+        FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+            JOIN #covidSickTime sh
+                ON sh.Client_Id = sp.Client_Id
+                   AND sh.Eor_Employee_Id = sp.Eor_Employee_Id
+                   AND sp.rule_id = sr.Rule_Id
+				   AND sp.is_deleted=0
+    )
 
 UNION ALL
 SELECT t.Client_Id AS Client_Id,
@@ -662,7 +670,15 @@ FROM #vcovidSickTime t
 LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON t.Client_Id=sp.Client_Id AND sp.Eor_Employee_Id = t.Eor_Employee_Id
 AND (sp.rule_id=@SickRuleFT OR sp.rule_id=@SickRulePT) AND sp.is_deleted=0
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON 1=1 AND sr.Rule_Id IN (29,30)
-WHERE sp.Employee_Accrual_Id IS NULL
+WHERE NOT EXISTS (
+        SELECT 1
+        FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+            JOIN #covidSickTime sh
+                ON sh.Client_Id = sp.Client_Id
+                   AND sh.Eor_Employee_Id = sp.Eor_Employee_Id
+                   AND sp.rule_id = sr.Rule_Id
+				   AND sp.is_deleted=0
+    )
 ORDER BY t.Client_Id,t.Eor_Employee_Id;
 
 INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
@@ -693,31 +709,37 @@ INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
 	Employee_Work_Type,
 	Verbiage
 )
-SELECT     Client_Id,
-    Eor_Employee_Id,
-    Work_State,
-    City,
-    Total_Worked_Hours,
-    Total_Sick_Time_Availble,
-    Total_Sick_Time_Taken,
-    Last_Worked_Date,
-    Last_Paid_Date,
-    Rehire_Date,
-    Last_Run_Date,
-    Num_Worked_Days,
-    Is_Eligible,
-    prev_year_sick_time_available,
-    partial_hours,
-    rule_id,
-    is_deleted,
-    processed_week_number,
-    All_Years_Worked_Hours,
-    First_Worked_Date,
-	Am_Customer_Num,
-	Is_Covid_Sick_Time,
-	Pay_Type_Id,
-	Employee_Work_Type,
-	Verbiage
-FROM CapsPay.Sick_Time_Accrual_Processed_Data
+SELECT sp.Client_Id,
+   sp.Eor_Employee_Id,
+   sp.Work_State,
+   sp.City,
+   sp.Total_Worked_Hours,
+   sp.Total_Sick_Time_Availble,
+   sp.Total_Sick_Time_Taken,
+   sp.Last_Worked_Date,
+   sp.Last_Paid_Date,
+   sp.Rehire_Date,
+   sp.Last_Run_Date,
+   sp.Num_Worked_Days,
+   sp.Is_Eligible,
+   sp.prev_year_sick_time_available,
+   sp.partial_hours,
+   sp.rule_id,
+   sp.is_deleted,
+   sp.processed_week_number,
+   sp.All_Years_Worked_Hours,
+   sp.First_Worked_Date,
+   sp.Am_Customer_Num,
+   sp.Is_Covid_Sick_Time,
+   sp.Pay_Type_Id,
+   sp.Employee_Work_Type,
+   sp.Verbiage
+FROM CapsPay.Sick_Time_Accrual_Processed_Data sp 
+JOIN #covidSickTime cov ON cov.Client_Id = sp.Client_Id AND  cov.Eor_Employee_Id = sp.Eor_Employee_Id
 WHERE Is_Covid_Sick_Time=1 AND rule_id IN (@SickRuleFT,@SickRulePT)
 AND Last_Run_Date=CONVERT(DATE,GETDATE()) AND is_deleted=0
+
+
+
+
+
