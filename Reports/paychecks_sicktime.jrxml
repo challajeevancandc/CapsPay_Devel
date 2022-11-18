@@ -146,7 +146,6 @@
 				<textFieldExpression><![CDATA[$F{taken_hours3} != null ? "YTD " + $F{work_state3} +  " Sick Time Used : "+ $F{taken_hours3}+ " Hours" : ""]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="50"/>
 	</detail>
 	<summary>
 		<band splitType="Stretch">
