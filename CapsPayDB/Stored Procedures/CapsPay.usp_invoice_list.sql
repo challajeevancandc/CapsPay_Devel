@@ -356,7 +356,7 @@ AS
 					--(SELECT     MAX(Proj.Report_group_id)
      --                      FROM     #tmp_ig_list_all proj
      --                      WHERE    proj.Invoice_group_id = Tig.Invoice_group_id) AS reportGrpId,
-						   STRING_AGG(tig.Report_group_id,',')   AS reportGrpId,
+						   MAX(tig.Report_group_id)   AS reportGrpId,
 									
                     --STUFF((SELECT     DISTINCT
                     --                CONCAT(Inv.Credit_Terms, ',')
