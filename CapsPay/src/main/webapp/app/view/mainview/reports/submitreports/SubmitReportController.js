@@ -74,6 +74,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						fields = me.createProjectRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
 					} else if (paramsList[i].get('parameterName') == 'pVendor') {
 						fields = me.createVendorRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
+					}else if(paramsList[i].get('parameterName') == 'pWorkState' && paramsList[i].get('reportCode') == 'TJ_PRODTAX_STATE'){
+                        fields = me.createCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
 					} else {
 						fields = me.createRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
 					}
@@ -1800,7 +1802,38 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			 * me.myMask = new Ext.LoadMask({ msg : 'Working, Please wait...', target : Ext.ComponentQuery.query('main-reports-submitreport')[0] }); me.myMask.show();
 			 */
 
-			Ext.toast({
+			
+			var reportName = reportcmb.data.reportName;
+			
+			if(reportName == 'Sick Time Accrual Group' && currentForm.pSickAccrual != null){
+				if( currentForm.pClientSickPoolIds_from != null || currentForm.pClient_from != null || currentForm.pInvoiceDate_from != null || currentForm.pSSN_from != null){
+					me.toastAndInfo();
+					me.sendAjaxRequest('submitReportController/submitReport', params);
+				}else{
+					Ext.Msg.alert('Error','Please select any one parameter along with Sick Report ');
+					return;
+				}
+			} else if(reportName == 'Sick Time Accrual Group'){
+					Ext.Msg.alert('Error','Sick Report is a required field');
+					return;
+			}
+			if(reportName == 'Production Tax Credit - STATE' && currentForm.pWorkState != null){
+					me.toastAndInfo();
+					me.sendAjaxRequest('submitReportController/submitReport', params);
+			}else if(reportName == 'Production Tax Credit - STATE'){
+					Ext.Msg.alert('Error','Work State is a required field');
+					return;
+			}
+			if(reportName != 'Sick Time Accrual Group' && reportName != 'Production Tax Credit - STATE'){
+				me.toastAndInfo();
+				me.sendAjaxRequest('submitReportController/submitReport', params);
+			}
+			
+		}
+	},
+	
+	toastAndInfo : function(){
+		Ext.toast({
 				html : 'Report request submitted.',
 				title : 'Submit Report',
 				align : 't'
