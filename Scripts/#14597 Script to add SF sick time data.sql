@@ -305,8 +305,18 @@ FROM
 		FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 		INNER JOIN #covidSickTime t ON sp.Eor_Employee_Id = t.Eor_Employee_Id
 		AND t.Client_Id=sp.Client_Id AND sp.is_deleted=0
-		where sp.rule_id IN (@SickRuleFT)
-		--AND ISNULL(sp.Is_SF_Hem_Sick_Time,0)=1 AND sp.is_deleted=0
+		    WHERE  EXISTS
+    (
+        SELECT 1
+        FROM CapsPay.Sick_Time_Accrual_Processed_Data sph
+           WHERE 
+                 sph.Client_Id = sp.Client_Id
+                   AND sph.Eor_Employee_Id = sp.Eor_Employee_Id
+                   AND sp.rule_id = @SickRuleFT
+				   AND sp.is_deleted=0
+    )
+
+
 
 		
 INSERT INTO CapsPay.Sick_Time_Accrual_Processed_Data
@@ -373,12 +383,11 @@ JOIN CapsPay.Sick_Time_Accrual_Rule sr ON 1=1 AND sr.Rule_Id=@SickRuleFT
      WHERE NOT EXISTS
     (
         SELECT 1
-        FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
-            JOIN #covidSickTime sh
-                ON sh.Client_Id = sp.Client_Id
-                   AND sh.Eor_Employee_Id = sp.Eor_Employee_Id
-                   AND sp.rule_id = sr.Rule_Id
-				   AND sp.is_deleted=0
+        FROM CapsPay.Sick_Time_Accrual_Processed_Data sph
+                      WHERE  sph.Client_Id = sp.Client_Id
+                   AND sph.Eor_Employee_Id = sp.Eor_Employee_Id
+                   AND sph.rule_id = @SickRuleFT
+				   AND sph.is_deleted=0
     )
 
 
