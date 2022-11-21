@@ -58,6 +58,7 @@ GETDATE(), -- Created_On - datetime
 GETDATE(), -- Updated_On - datetime
 10347 -- Updated_By - int
 )
+END;
 
 UPDATE CapsPay.Pr_Tax_Type
 SET    Is_Exclude_Billing = 0,
@@ -66,7 +67,14 @@ SET    Is_Exclude_Billing = 0,
 	   Updated_By = 10347
 WHERE  Tax_Type IN('42-017-1214970-LST-097203',
 '42-133-1217310-LST-671803',
-'39-000-1064318-CITY-000',
 '39-000-1084030-CITY-000',
 '39-000-1056789-CITY-000',
 '39-000-1049225-CITY-000');
+
+
+UPDATE CapsPay.Pr_Tax_Type
+SET    Is_Exclude_Billing = 1,
+       Is_Exclude_Eor = 1,
+	   Updated_On = GETDATE(),
+	   Updated_By = 10347
+WHERE  Tax_Type IN('39-000-1064318-CITY-000');
