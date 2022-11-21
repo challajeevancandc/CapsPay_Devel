@@ -2,8 +2,7 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_worker_comp]
- @P_Office_Id VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_worker_comp] @P_Office_Id VARCHAR(50),
     @P_Client_Id VARCHAR(MAX),
     @P_Project_Id VARCHAR(MAX),
     @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
@@ -661,7 +660,6 @@ BEGIN
 			 total_hours decimal(9,6),
 			 Work_State varchar(20),
 			 Client_Prod_Job_Num_Id int,
-			Is_Negative_Adjustment bit,
 			is_corp int,
 			Is_Holiday bit,
 			Is_Vacation bit,
@@ -677,7 +675,6 @@ BEGIN
 	    total_hours,
 	    Work_State,
 	    Client_Prod_Job_Num_Id,
-	    Is_Negative_Adjustment,
 	    is_corp,
 	    Is_Holiday,
 	    Is_Vacation,
@@ -690,20 +687,16 @@ BEGIN
                SUM(tcg.G_Hours) AS total_hours,
                tcg.Work_State,
                tcg.Client_Prod_Job_Num_Id,
-               tcadjust.Is_Negative_Adjustment,
                IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
                payType.Is_Holiday,
                payType.Is_Vacation,
                payType.Is_Taxable,
-               MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, tcg.work_start_date)) AS min_work_date,
-               MAX(IIF(tcAdjust.is_negative_adjustment = 1, NULL, tcg.work_end_date)) AS max_work_date
+               MIN( tcg.work_start_date) AS min_work_date,
+               MAX (tcg.work_end_date) AS max_work_date
         FROM #tmptimecardheader tch
             INNER JOIN CapsPay.Tc_Timecard_Gross tcg
                 ON tcg.Timecard_Header_Id = tch.idtimecard_header
                    AND tcg.Is_Deleted = 0
-            LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadjust
-                ON tcadjust.Timecard_Header_Id = tch.idtimecard_header
-                   AND tcadjust.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee eor
                 ON tch.ideor_employee = eor.Eor_Employee_Id
                    AND eor.Is_Deleted = 0
@@ -729,7 +722,6 @@ BEGIN
         GROUP BY tch.idtimecard_header,
                  tcg.Work_State,
                  tcg.Client_Prod_Job_Num_Id,
-                 tcadjust.Is_Negative_Adjustment,
                  eor.Employee_Type_Id,
                  payType.Is_Holiday,
                  payType.Is_Vacation,
@@ -743,7 +735,6 @@ BEGIN
            total_hours,
            Work_State,
            Client_Prod_Job_Num_Id,
-           Is_Negative_Adjustment,
            is_corp,
            Is_Holiday,
            Is_Vacation,
@@ -756,20 +747,16 @@ BEGIN
                expense.Expense_Quantity AS total_hours,
                expense.Work_State,
                expense.Client_Prod_Job_Num_Id,
-               tcadjust.Is_Negative_Adjustment,
                IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
                expense.Is_Holiday,
                expense.Is_Vacation,
                expense.Is_Taxable,
-			   MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, expense.expense_date)) AS min_work_date,
-                         MAX(IIF(tcAdjust.is_negative_adjustment = 1, NULL, expense.expense_date)) AS max_work_date
+			   MIN( expense.expense_date) AS min_work_date,
+               MAX (expense.expense_date) AS max_work_date
         FROM #tmptimecardheader tch
             INNER JOIN CapsPay.Tc_Expense expense
                 ON expense.Timecard_Header_Id = tch.idtimecard_header
                    AND expense.Is_Deleted = 0
-            LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadjust
-                ON tcadjust.Timecard_Header_Id = tch.idtimecard_header
-                   AND tcadjust.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee eor
                 ON tch.ideor_employee = eor.Eor_Employee_Id
                    AND eor.Is_Deleted = 0
@@ -795,7 +782,6 @@ BEGIN
                  expense.Expense_Quantity,
                  expense.Work_State,
                  expense.Client_Prod_Job_Num_Id,
-                 tcadjust.Is_Negative_Adjustment,
                  eor.Employee_Type_Id,
                  expense.Is_Holiday,
                  expense.Is_Vacation,
@@ -808,7 +794,6 @@ BEGIN
         total_hours,
         Work_State,
         Client_Prod_Job_Num_Id,
-        Is_Negative_Adjustment,
         is_corp,
         Is_Holiday,
         Is_Vacation,
@@ -821,19 +806,15 @@ BEGIN
                other.other_pay_quantity AS total_hours,
                other.Work_State,
                0 AS Client_Prod_Job_Num_Id,
-               tcAdjust.Is_Negative_Adjustment,
                IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
                other.Is_Holiday,
                other.Is_Vacation,
                other.Is_Taxable,
-			   MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, other.other_pay_date)) AS min_work_date,
-               MAX(IIF(tcAdjust.is_negative_adjustment = 1, NULL, other.other_pay_date)) AS max_work_date
+			   MIN(other.other_pay_date) AS min_work_date,
+               MAX( other.other_pay_date) AS max_work_date
         FROM #tmptimecardheader tch
             INNER JOIN CapsPay.Tc_Other_Pay other
                 ON other.Timecard_Header_Id = tch.idtimecard_header
-            LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcAdjust
-                ON tch.idtimecard_header = tcAdjust.Timecard_Header_Id
-                   AND tcAdjust.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee eor
                 ON tch.ideor_employee = eor.Eor_Employee_Id
                    AND eor.Is_Deleted = 0
@@ -858,7 +839,6 @@ BEGIN
                  other.Work_State,
 				 other.Other_Pay_Rate,
                  other.other_pay_quantity,
-                 tcAdjust.Is_Negative_Adjustment,
                  eor.Employee_Type_Id,
                  other.Is_Holiday,
                  other.Is_Vacation,
