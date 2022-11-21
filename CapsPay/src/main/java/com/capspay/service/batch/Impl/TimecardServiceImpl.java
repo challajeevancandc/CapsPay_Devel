@@ -571,6 +571,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		newProjectEmployee.setUpdateCount(0);
 		newProjectEmployee.setUpdateUser(updateUser);
 		newProjectEmployee.setDepartmentId(null);
+		newProjectEmployee.setDeleted(0);
 		if (newProjectEmployee.getHireLocationId() == null || newProjectEmployee.getHireLocationId() == 0) {
 			newProjectEmployee.setHireLocationId(null);
 		}
