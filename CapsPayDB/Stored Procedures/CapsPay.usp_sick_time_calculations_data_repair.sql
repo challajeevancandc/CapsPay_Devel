@@ -1950,6 +1950,24 @@ AS
              AND (procData.total_sick_time_availble
                   + procData.prev_year_sick_time_available) < isnull(rdata.rle_max_accrual_per_year, 0)
 
+	  UPDATE procData
+      SET    procData.partialHours = (((procData.totalworkedhours * procData.accrual_rate) / (iif(isnull(procData.accrual_min_hours, 0) != 0, procData.accrual_min_hours, 1))) -
+                                       procData.totalsicktimeavailable)
+      FROM   #tmp_final_data procData
+             
+      WHERE   YEAR(procData.lastworkeddate) = (SELECT CASE
+                                                        WHEN iteration = 1
+                                                             AND prev_data = 1 THEN
+                                                          preyear
+                                                        ELSE
+                                                          curyear
+                                                      END
+                                               FROM   #tmpyear)
+             AND NOT EXISTS (SELECT 1
+                             FROM   #tmpyear
+                             WHERE  iteration = 1
+                                    AND prev_data = 1);
+
       UPDATE procData
       SET    procData.partial_hours = (((procData.total_worked_hours * rdata.accrual_rate) / (iif(isnull(rdata.accrual_min_hours, 0) != 0, rdata.accrual_min_hours, 1))) -
                                        procData.total_sick_time_availble)
@@ -2130,7 +2148,7 @@ AS
                ELSE
                  prevyearsicktimeavailable
              END AS prevyearsicktimeavailable,
-             0 AS partialHours,
+             sickRule.partialHours AS partialHours,
              sickRule.rule_id,
              @V_Week_number,
              1,
