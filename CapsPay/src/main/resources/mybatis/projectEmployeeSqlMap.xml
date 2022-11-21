@@ -149,7 +149,7 @@
     
     <select id="getProjectEmployeeById" parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.ProjectEmployeeDto">
 	 	 SELECT  
-		    epe.project_employee_id AS getProjectEmployeeById,
+		    epe.project_employee_id AS projectEmployeeId,
 		    epe.project_id AS projectId,
 		    epe.Contract_Id AS contractId,
 		    epe.Union_Contract_Id AS contractUnionId,
