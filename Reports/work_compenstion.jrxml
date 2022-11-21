@@ -138,7 +138,7 @@ $P{pUserId}]]>
 	<field name="fee_wcomp" class="java.math.BigDecimal"/>
 	<field name="Wc_Rate" class="java.math.BigDecimal"/>
 	<field name="Category" class="java.lang.String"/>
-	<field name="wcceiling" class="java.math.BigDecimal"/>
+	<field name="wcceiling" class="java.lang.String"/>
 	<variable name="G_Gross_1" class="java.math.BigDecimal" resetType="Group" resetGroup="State" calculation="Sum">
 		<variableExpression><![CDATA[$F{G_Gross}]]></variableExpression>
 	</variable>

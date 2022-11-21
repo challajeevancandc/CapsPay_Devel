@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_worker_comp] @P_Office_Id VARCHAR(50),
+alter PROCEDURE [CapsPay].[rp_worker_comp] @P_Office_Id VARCHAR(50),
     @P_Client_Id VARCHAR(MAX),
     @P_Project_Id VARCHAR(MAX),
     @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
@@ -632,7 +632,7 @@ BEGIN
            SUM(ISNULL(wc.Amount, 0)) AS fee_wcomp,
            wcst.Rate AS wc_Rate,
            wcc.Description AS Category,
-           wcst.Limit AS wcceiling
+           IIF(wcst.Limit=0, '',CONCAT('$',wcst.Limit)) AS wcceiling
     INTO #tmpbilling_details
     FROM #tmptimecardheader tch
         JOIN CapsPay.Tc_Timecard_Billing_Workers_Comp wc
