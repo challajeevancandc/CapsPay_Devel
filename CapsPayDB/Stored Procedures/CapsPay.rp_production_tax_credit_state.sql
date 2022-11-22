@@ -732,25 +732,20 @@ AS
       INTO   #tmpworkedstates
       FROM   #tmp_work_states_1 AS o
 
-
-	   --SELECT * FROM Capspay.Ps_Eor_Tax WHERE Timecard_Header_Id=8693351 AND State='CA' AND Is_Employee_Tax=1
-	  SELECT DISTINCT #tmpkeys.idscheduleoccupation,
+	 
+	   SELECT DISTINCT #tmpkeys.idscheduleoccupation,
 				#tmpkeys.idtimecard_header,
                  SUM(ISNULL(emp_tax.amount, 0)) AS state_tax
 	  INTO #tmptax
 	  FROM #tmpkeys 
-	  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id=#tmpkeys.idtimecard_header
-													AND tch.Is_Deleted=0
-	  INNER JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.timecard_header_id = #tmpkeys.idtimecard_header
+	  left JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.timecard_header_id = #tmpkeys.idtimecard_header
                                                AND emp_tax.is_deleted = 0 AND EMP_TAX.Is_Employee_Tax=1
-	WHERE  emp_tax.state IN (SELECT work_state
-                                             FROM   #tmpworkedstates)
+	WHERE  emp_tax.state IN (SELECT work_state FROM   #tmpworkedstates)
 				 AND
 				 emp_tax.State IS NOT NULL
 	 GROUP BY #tmpkeys.idtimecard_header,
 	  #tmpkeys.idscheduleoccupation
 				 --emp_tax.state
-				
       --  ----------------------------
       --  billed taxes
       --  ----------------------------
@@ -1472,7 +1467,7 @@ AS
       INNER JOIN #tmpinvoice ON Inv.invoice_id = #tmpinvoice.idinvoice
       LEFT JOIN  #fragg ON Inv_grp.client_id = #fragg.idclient
                            AND Proj.proj_name = #fragg.aggregate_by_value
-		LEFT JOIN #tmptax tax ON tax.idscheduleoccupation = #tmpkeys.idscheduleoccupation AND tax.idtimecard_header = #tmpkeys.idtimecard_header
+	  LEFT JOIN #tmptax tax ON tax.idscheduleoccupation = #tmpkeys.idscheduleoccupation AND tax.idtimecard_header = #tmpkeys.idtimecard_header
       GROUP      BY
         Cli.client_id,
         #fragg.aggregate_by_value,
