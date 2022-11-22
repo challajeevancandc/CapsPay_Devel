@@ -7320,10 +7320,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}
 					}
 				}
-				if(workStatus.toUpperCase() == "TRVD" && me.lookupReference('unionLocalCombo').getRawValue() == "NON" && me.getFloatValue(timeInVal) == 0 && me.getFloatValue(timeOutVal) == 0){
+				/*if(workStatus.toUpperCase() == "TRVD" && me.lookupReference('unionLocalCombo').getRawValue() == "NON" && me.getFloatValue(timeInVal) == 0 && me.getFloatValue(timeOutVal) == 0){
 					isTimecardDayValid = false;
 					errorList.push("You must enter in/out times for " + dayOfWeek + " " + gridDate);
-				}				
+				}*/				
 				else if (workStatus.toUpperCase() == "TRVD" && !(me.lookupReference('unionLocalCombo').getRawValue() == "NON")){
 					if (Helper.getClientType() == "COMMERCIAL") {
 						if (me.getFloatValue(timeOutVal) != 0 || me.getFloatValue(record.get('travelToLeave')) != 0 || me.getFloatValue(record.get('travelToArrive')) != 0 || me.getFloatValue(record.get('travelFromLeave')) != 0
