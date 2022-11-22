@@ -384,6 +384,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					{
 					eorEmployeeMaster = this.eorEmployeeDao.saveOrUpdateEorEmployeeMaster(eorEmployeeMaster);
 					}
+					else
+                    {
+						eorEmployeeMaster = getEntityById(EorEmployeeMaster.class, eorEmployeeDataDto.getEorEmployeeMasterId());
+                    }
 					
 					// update and delete Eor Employee Data
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeData);
@@ -391,6 +395,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeData.setUpdateDatetime(new Date());
 					eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
 					BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
+					if(CommonUtil.nullCheck(eorEmployeeDataDto.getIsRetainMasterData())!=0) {
+	                    BeanUtils.copyProperties(eorEmployeeMaster,eorEmployeeDataDto);
+	                    }
 					//update client employee
 					this.eorEmployeeDao.updateClientEmployee(eorEmployeeDataDto.getEorEmployeeId(), eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getFirstName(), eorEmployeeDataDto.getLastName(), eorEmployeeDataDto.getUpdateUser());
 					
