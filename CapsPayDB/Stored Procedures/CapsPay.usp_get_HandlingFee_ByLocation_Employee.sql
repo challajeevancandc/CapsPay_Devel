@@ -39,19 +39,19 @@ FROM
            tcg.Project_Location_Id,
            tcg.Project_Employee_Id,
            COALESCE(tcg.Is_Cfwt_Exempt, tch.Is_Cfwt_Exempt, 0) AS isCfwtExempt
-    FROM CapsPay.Tc_Timecard_Header tch
-        INNER JOIN CapsPay.Tc_Timecard_Gross tcg
+    FROM CapsPay.Pr_Invoice_Group ig
+	INNER JOIN CapsPay.Pr_Invoice inv 
+			ON inv.Invoice_Group_Id = ig.Invoice_Group_Id 
+				AND inv.Is_Deleted=0
+	INNER JOIN CapsPay.Pa_Batch pb
+			ON pb.Invoice_Id = inv.Invoice_Id 
+				 AND pb.Is_Deleted=0
+	INNER JOIN	CapsPay.Tc_Timecard_Header tch
+			ON tch.Batch_Id = pb.Batch_Id
+				 AND tch.Is_Deleted=0
+    INNER JOIN CapsPay.Tc_Timecard_Gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
-        INNER JOIN CapsPay.Pa_Batch pb
-            ON pb.Batch_Id = tch.Batch_Id
-               AND pb.Is_Deleted = 0
-        INNER JOIN CapsPay.Pr_Invoice inv
-            ON inv.Invoice_Id = pb.Invoice_Id
-               AND inv.Is_Deleted = 0
-        INNER JOIN CapsPay.Pr_Invoice_Group ig
-            ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
-               AND ig.Is_Deleted = 0
     WHERE tch.Is_Deleted = 0
           AND ig.Invoice_Group_Id = @P_Invoice_Group_Id
           AND tcg.Is_Taxable = 1
@@ -63,20 +63,20 @@ FROM
            tce.Project_Location_Id,
            tch.Project_Employee_Id,
            COALESCE(tch.Is_Cfwt_Exempt, 0) AS isCfwtExempt
-    FROM CapsPay.Tc_Timecard_Header tch
-        INNER JOIN CapsPay.Tc_Expense tce
+    FROM 	CapsPay.Pr_Invoice_Group ig
+	INNER JOIN CapsPay.Pr_Invoice inv 
+			ON inv.Invoice_Group_Id = ig.Invoice_Group_Id 
+				AND inv.Is_Deleted=0
+	INNER JOIN CapsPay.Pa_Batch pb
+			ON pb.Invoice_Id = inv.Invoice_Id 
+				 AND pb.Is_Deleted=0
+	INNER JOIN	CapsPay.Tc_Timecard_Header tch
+			ON tch.Batch_Id = pb.Batch_Id
+				 AND tch.Is_Deleted=0
+    INNER JOIN CapsPay.Tc_Expense tce
             ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tce.Is_Deleted = 0
-        INNER JOIN CapsPay.Pa_Batch pb
-            ON pb.Batch_Id = tch.Batch_Id
-               AND pb.Is_Deleted = 0
-        INNER JOIN CapsPay.Pr_Invoice inv
-            ON inv.Invoice_Id = pb.Invoice_Id
-               AND inv.Is_Deleted = 0
-        INNER JOIN CapsPay.Pr_Invoice_Group ig
-            ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
-               AND ig.Is_Deleted = 0
-        INNER JOIN CapsPay.Cl_Project_Location cpl
+    INNER JOIN CapsPay.Cl_Project_Location cpl
             ON cpl.Project_Location_Id = tce.Project_Location_Id
                AND cpl.Is_Deleted = 0
     WHERE tch.Is_Deleted = 0
@@ -91,23 +91,23 @@ FROM
            tch.Project_Location_Id,
            tch.Project_Employee_Id,
            COALESCE(tch.Is_Cfwt_Exempt, 0) AS isCfwtExempt
-    FROM CapsPay.Tc_Timecard_Header tch
-        INNER JOIN CapsPay.Tc_Other_Pay tco
+    FROM CapsPay.Pr_Invoice_Group ig
+	INNER JOIN CapsPay.Pr_Invoice inv 
+			ON inv.Invoice_Group_Id = ig.Invoice_Group_Id 
+				AND inv.Is_Deleted=0
+	INNER JOIN CapsPay.Pa_Batch pb
+			ON pb.Invoice_Id = inv.Invoice_Id 
+				 AND pb.Is_Deleted=0
+	INNER JOIN	CapsPay.Tc_Timecard_Header tch
+			ON tch.Batch_Id = pb.Batch_Id
+				 AND tch.Is_Deleted=0
+    INNER JOIN CapsPay.Tc_Other_Pay tco
             ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tco.Is_Deleted = 0
-        INNER JOIN CapsPay.Pa_Batch pb
-            ON pb.Batch_Id = tch.Batch_Id
-               AND pb.Is_Deleted = 0
-        INNER JOIN CapsPay.Pr_Invoice inv
-            ON inv.Invoice_Id = pb.Invoice_Id
-               AND inv.Is_Deleted = 0
-        INNER JOIN CapsPay.Pr_Invoice_Group ig
-            ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
-               AND ig.Is_Deleted = 0
-        INNER JOIN CapsPay.Cl_Project_Location cpl
+    INNER JOIN CapsPay.Cl_Project_Location cpl
             ON cpl.Project_Location_Id = tch.Project_Location_Id
                AND cpl.Is_Deleted = 0
-        INNER JOIN CapsPay.Pr_Pay_Type pt
+    INNER JOIN CapsPay.Pr_Pay_Type pt
             ON pt.Pay_Type_Id = tco.Pay_Type_Id
                AND pt.Is_Deleted = 0
     WHERE tch.Is_Deleted = 0
@@ -176,11 +176,11 @@ FROM CapsPay.Pr_Invoice_Group ig
     INNER JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
+	INNER JOIN #temp_gross_list tcg
+        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
     LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
         ON tch.Timecard_Header_Id = tcha.Timecard_Header_Id
            AND tcha.Is_Deleted = 0
-    INNER JOIN #temp_gross_list tcg
-        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
     INNER JOIN CapsPay.Su_Location loc
         ON tcg.Location_Id = loc.Location_Id
            AND loc.Is_Deleted = 0
@@ -251,7 +251,7 @@ SELECT t1.eorEmployeeId,
        t1.workZip,
        t1.sumTaxableAmount,
 	   fee.amount,
-       CONCAT(CONVERT(DECIMAL(2), (t1.sumTaxableAmount / t2.amount) * 100), '%') AS grossContribution,
+       CONCAT(CONVERT(NUMERIC, (t1.sumTaxableAmount / t2.amount) * 100), '%') AS grossContribution,
        CONVERT(DECIMAL(16, 2), fee.amount * (t1.sumTaxableAmount / t2.amount)) AS hfByEmpLocation
 FROM #tresult t1
     JOIN #totalamount t2
