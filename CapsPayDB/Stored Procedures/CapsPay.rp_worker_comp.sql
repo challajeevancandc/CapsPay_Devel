@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 
-alter PROCEDURE [CapsPay].[rp_worker_comp] @P_Office_Id VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_worker_comp] @P_Office_Id VARCHAR(50),
     @P_Client_Id VARCHAR(MAX),
     @P_Project_Id VARCHAR(MAX),
     @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
@@ -632,7 +632,7 @@ BEGIN
            SUM(ISNULL(wc.Amount, 0)) AS fee_wcomp,
            wcst.Rate AS wc_Rate,
            wcc.Description AS Category,
-           IIF(wcst.Limit=0, '',CONCAT('$',wcst.Limit)) AS wcceiling
+          IIF(wcst.Limit=0, '',CONCAT('$',wcst.Limit)) AS wcceiling
     INTO #tmpbilling_details
     FROM #tmptimecardheader tch
         JOIN CapsPay.Tc_Timecard_Billing_Workers_Comp wc
@@ -656,10 +656,12 @@ BEGIN
 			  DROP TABLE IF EXISTS #tmpgross
 			 CREATE TABLE #tmpgross
 			 ( idtimecard_header BIGINT,
+			 idInvoice BIGINT,
              pay_amount decimal(20,6),
 			 total_hours decimal(9,6),
 			 Work_State varchar(20),
 			 Client_Prod_Job_Num_Id int,
+			Is_Negative_Adjustment bit,
 			is_corp int,
 			Is_Holiday bit,
 			Is_Vacation bit,
@@ -671,10 +673,12 @@ BEGIN
 	INSERT INTO #tmpgross
 	(
 	    idtimecard_header,
+		idInvoice,
 	    pay_amount,
 	    total_hours,
 	    Work_State,
 	    Client_Prod_Job_Num_Id,
+	    Is_Negative_Adjustment,
 	    is_corp,
 	    Is_Holiday,
 	    Is_Vacation,
@@ -683,20 +687,25 @@ BEGIN
 		max_work_date
 	)
         SELECT DISTINCT tch. idtimecard_header AS idtimecard_header,
+		tch.idInvoice AS idInvoice,
                SUM(tcg.G_Gross) pay_amount,
                SUM(tcg.G_Hours) AS total_hours,
                tcg.Work_State,
                tcg.Client_Prod_Job_Num_Id,
+               tcadjust.Is_Negative_Adjustment,
                IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
                payType.Is_Holiday,
                payType.Is_Vacation,
                payType.Is_Taxable,
-               MIN( tcg.work_start_date) AS min_work_date,
-               MAX (tcg.work_end_date) AS max_work_date
+               MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, tcg.work_start_date)) AS min_work_date,
+               MAX(IIF(tcAdjust.is_negative_adjustment = 1, NULL, tcg.work_end_date)) AS max_work_date
         FROM #tmptimecardheader tch
             INNER JOIN CapsPay.Tc_Timecard_Gross tcg
                 ON tcg.Timecard_Header_Id = tch.idtimecard_header
                    AND tcg.Is_Deleted = 0
+            LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadjust
+                ON tcadjust.Timecard_Header_Id = tch.idtimecard_header
+                   AND tcadjust.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee eor
                 ON tch.ideor_employee = eor.Eor_Employee_Id
                    AND eor.Is_Deleted = 0
@@ -720,8 +729,10 @@ BEGIN
                      )
               )
         GROUP BY tch.idtimecard_header,
+				 tch.idInvoice,
                  tcg.Work_State,
                  tcg.Client_Prod_Job_Num_Id,
+                 tcadjust.Is_Negative_Adjustment,
                  eor.Employee_Type_Id,
                  payType.Is_Holiday,
                  payType.Is_Vacation,
@@ -731,10 +742,12 @@ BEGIN
          INSERT INTO #tmpgross
        (
            idtimecard_header,
+		   idInvoice,
            pay_amount,
            total_hours,
            Work_State,
            Client_Prod_Job_Num_Id,
+           Is_Negative_Adjustment,
            is_corp,
            Is_Holiday,
            Is_Vacation,
@@ -743,20 +756,25 @@ BEGIN
 		   max_work_date
        )
         SELECT DISTINCT tch.idtimecard_header AS idtimecard_header,
+			   tch.idInvoice AS idInvoice,
                SUM(expense.Expense_Amount) pay_amount,
                expense.Expense_Quantity AS total_hours,
                expense.Work_State,
                expense.Client_Prod_Job_Num_Id,
+               tcadjust.Is_Negative_Adjustment,
                IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
                expense.Is_Holiday,
                expense.Is_Vacation,
                expense.Is_Taxable,
-			   MIN( expense.expense_date) AS min_work_date,
-               MAX (expense.expense_date) AS max_work_date
+			   MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, expense.expense_date)) AS min_work_date,
+               MAX(IIF(tcAdjust.is_negative_adjustment = 1, NULL, expense.expense_date)) AS max_work_date
         FROM #tmptimecardheader tch
             INNER JOIN CapsPay.Tc_Expense expense
                 ON expense.Timecard_Header_Id = tch.idtimecard_header
                    AND expense.Is_Deleted = 0
+            LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadjust
+                ON tcadjust.Timecard_Header_Id = tch.idtimecard_header
+                   AND tcadjust.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee eor
                 ON tch.ideor_employee = eor.Eor_Employee_Id
                    AND eor.Is_Deleted = 0
@@ -779,9 +797,11 @@ BEGIN
                      )
               )
         GROUP BY tch.idtimecard_header,
+				 tch.idInvoice,
                  expense.Expense_Quantity,
                  expense.Work_State,
                  expense.Client_Prod_Job_Num_Id,
+                 tcadjust.Is_Negative_Adjustment,
                  eor.Employee_Type_Id,
                  expense.Is_Holiday,
                  expense.Is_Vacation,
@@ -790,10 +810,12 @@ BEGIN
        INSERT INTO #tmpgross
     (
         idtimecard_header,
+		idInvoice,
         pay_amount,
         total_hours,
         Work_State,
         Client_Prod_Job_Num_Id,
+        Is_Negative_Adjustment,
         is_corp,
         Is_Holiday,
         Is_Vacation,
@@ -802,19 +824,24 @@ BEGIN
 		max_work_date
     )
         SELECT DISTINCT tch.idtimecard_header,
+			   tch.idInvoice,
                SUM(other.Other_Pay_Total_Gross) pay_amount,
                other.other_pay_quantity AS total_hours,
                other.Work_State,
                0 AS Client_Prod_Job_Num_Id,
+               tcAdjust.Is_Negative_Adjustment,
                IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
                other.Is_Holiday,
                other.Is_Vacation,
                other.Is_Taxable,
-			   MIN(other.other_pay_date) AS min_work_date,
-               MAX( other.other_pay_date) AS max_work_date
+			   MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, other.other_pay_date)) AS min_work_date,
+               MAX(IIF(tcAdjust.is_negative_adjustment = 1, NULL, other.other_pay_date)) AS max_work_date
         FROM #tmptimecardheader tch
             INNER JOIN CapsPay.Tc_Other_Pay other
                 ON other.Timecard_Header_Id = tch.idtimecard_header
+            LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcAdjust
+                ON tch.idtimecard_header = tcAdjust.Timecard_Header_Id
+                   AND tcAdjust.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee eor
                 ON tch.ideor_employee = eor.Eor_Employee_Id
                    AND eor.Is_Deleted = 0
@@ -836,24 +863,24 @@ BEGIN
                      )
               )
         GROUP BY tch.idtimecard_header,
+				 tch.idInvoice,
                  other.Work_State,
 				 other.Other_Pay_Rate,
                  other.other_pay_quantity,
+                 tcAdjust.Is_Negative_Adjustment,
                  eor.Employee_Type_Id,
                  other.Is_Holiday,
                  other.Is_Vacation,
                  other.Is_Taxable 
 
-				 SELECT idtimecard_header,
+	  SELECT idInvoice,
              FORMAT(MIN(min_work_date),'MM/dd/yyyy') AS inv_min_work_date,
              FORMAT(MAX(max_work_date),'MM/dd/yyyy') AS inv_max_work_date
       INTO   #tmpinvoice
       FROM   #tmpgross
-      GROUP  BY
-        idtimecard_header
-				 
+      GROUP  BY idInvoice
 
-				 SELECT tch.idtimecard_header, tch.cli_Corp_Name,tch.cli_Corp_Code,
+	SELECT tch.idtimecard_header, tch.cli_Corp_Name,tch.cli_Corp_Code,
            tch.cli_Addr_Line_1,
            tch.cli_Addr_Line_2,
            tch.cli_City,
@@ -880,8 +907,9 @@ BEGIN
 		   INTO #tresult
     FROM #tmptimecardheader tch
         JOIN #tmpgross gross
-            ON gross.idtimecard_header = tch.idtimecard_header
-			JOIN #tmpinvoice inv ON inv.idtimecard_header = gross.idtimecard_header
+            ON gross.idInvoice = tch.idInvoice
+		JOIN #tmpinvoice inv 
+			ON inv.idInvoice = gross.idInvoice
     GROUP BY tch.cli_Corp_Name,tch.cli_Corp_Code,tch.idtimecard_header,
              tch.cli_Addr_Line_1,
              tch.cli_Addr_Line_2,
@@ -936,7 +964,9 @@ BEGIN
            SUM(wcceiling) AS wcceiling,
            wcstate 
 		   FROM #tresult result
-	JOIN #tmpbilling_details details ON details.idtimecard_header = result.idtimecard_header AND details.wcstate=result.Work_State
+	JOIN #tmpbilling_details details 
+			ON details.idtimecard_header = result.idtimecard_header
+				AND details.wcstate=result.Work_State
 	GROUP BY result.cli_Corp_Name,result.cli_Corp_Code,
            result.cli_Addr_Line_1,
            result.cli_Addr_Line_2,
