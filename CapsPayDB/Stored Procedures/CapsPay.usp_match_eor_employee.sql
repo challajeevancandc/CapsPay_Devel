@@ -98,7 +98,8 @@ AS
 
           CREATE INDEX #tmp_tch
             ON #tmp_tch(timecard_header_id);
-
+			UPDATE CapsPay.Em_Project_Employee SET Is_Deleted=0
+			WHERE Project_Employee_Id=@P_New_Project_Employee_Id AND Is_Deleted IS NULL
           -- New project employee details
           SELECT     epe.project_employee_id,
                      eo.occupation_id,
@@ -221,7 +222,8 @@ AS
                  source = 'MATCH'
           FROM   CapsPay.Em_Project_Employee prj_emp
                  INNER JOIN #tmp_tch_old tto ON prj_emp.project_employee_id = tto.project_employee_id
-          WHERE  prj_emp.is_deleted = 0;
+          WHERE  prj_emp.is_deleted = 0
+		  AND @V_Cient_Employee_Id IS NOT NULL;
 
           SET @V_Updated_Row_Count = @V_Updated_Row_Count + @@ROWCOUNT
 
