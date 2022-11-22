@@ -3011,7 +3011,7 @@ AS
              CASE WHEN fed_id IS NULL
 				THEN ''
 				ELSE
-				CONCAT('xxx-xx-', SUBSTRING(fed_id, 6, 4)) END  AS fed_id,
+				CONCAT('xxxxx', SUBSTRING(fed_id, 6, 4)) END  AS fed_id,
              corp_address,
              employee_type,
              filing_status,
