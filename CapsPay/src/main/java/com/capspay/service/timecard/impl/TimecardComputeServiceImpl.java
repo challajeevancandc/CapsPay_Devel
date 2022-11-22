@@ -162,7 +162,17 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			if (StringUtils.isBlank(workStatus) && timecardDay.getDeleted() == 1) {
 				continue;
 			}
-
+			
+			try {
+				if(timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTimeOut().compareTo(BigDecimal.ZERO) > 0
+						&& TC_STATUS_TRAVEL.equals(timecardDay.getWorkStatus()) && "NON".equals(timecardDay.getUnionId())){
+						tch.getMessageList().add(new MessageDto(0, "YOU MUST NOT ENTER ANY TIMES ON TRAVEL DAYS "+new SimpleDateFormat("EEE, dd/MM/yyyy").format(DateUtil.parseDate(timecardDay.getGridDate()))));
+						break;
+				}	
+			} catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			}
+			
 			String dow = EMPTY_STRING;
 			try {
 				Date gridDate = sdf.parse(timecardDay.getGridDate());
@@ -410,6 +420,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			if (i > 0) {
 				prvTcd = timecardDayList.get(i - 1);
 			}
+			
+			if(tcd.getTimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getTimeOut().compareTo(BigDecimal.ZERO) == 0
+					&& TC_STATUS_TRAVEL.equals(tcd.getWorkStatus()) && "NON".equals(tcd.getUnionId())){
+					tch.getMessageList().add(new MessageDto(0, "You must enter in/out times for "+new SimpleDateFormat("EEE, dd/MM/yyyy").format(DateUtil.parseDate(tcd.getGridDate()))));
+					tch.setIsSucces(0);
+			}	
 			
 			if (dayNumber > 7 || (producerStartOfWeekDayNumber != null && producerStartOfWeekDayNumber == c.get(Calendar.DAY_OF_WEEK))) {
 				dayNumber = 0;
