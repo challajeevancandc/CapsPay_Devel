@@ -515,6 +515,15 @@ cl.Client_Id,
 		AND t.Client_Id=sp.Client_Id
 		where sp.rule_id IN (@SickRuleFT)
 		AND ISNULL(sp.Is_Covid_Sick_Time,0)=1 AND sp.is_deleted=0
+				AND EXISTS  (
+        SELECT 1
+        FROM CapsPay.Sick_Time_Accrual_Processed_Data hsp
+            JOIN #covidSickTime sh
+                ON hsp.Client_Id = sp.Client_Id
+                   AND hsp.Eor_Employee_Id = sp.Eor_Employee_Id
+                   AND hsp.rule_id IN (@SickRuleFT)
+				   AND hsp.is_deleted=0
+    )
 
 		UPDATE sp
 		SET sp.Total_Worked_Hours=ISNULL(t.workedHours,0),
@@ -533,6 +542,15 @@ cl.Client_Id,
 		AND t.Client_Id=sp.Client_Id
 		where sp.rule_id IN (@SickRulePT)
 		AND ISNULL(sp.Is_Covid_Sick_Time,0)=1 AND sp.is_deleted=0
+				AND EXISTS  (
+        SELECT 1
+        FROM CapsPay.Sick_Time_Accrual_Processed_Data hsp
+            JOIN #covidSickTime sh
+                ON hsp.Client_Id = sp.Client_Id
+                   AND hsp.Eor_Employee_Id = sp.Eor_Employee_Id
+                   AND hsp.rule_id IN (@SickRulePT)
+				   AND hsp.is_deleted=0
+    )
 		
 		UPDATE sp
 		SET sp.Total_Worked_Hours=ISNULL(t.workedHours,0),
@@ -551,6 +569,15 @@ cl.Client_Id,
 		AND t.Client_Id=sp.Client_Id
 		where sp.rule_id IN (@SickRuleFT)
 		AND ISNULL(sp.Is_Covid_Sick_Time,0)=1 AND sp.is_deleted=0
+				AND EXISTS  (
+        SELECT 1
+        FROM CapsPay.Sick_Time_Accrual_Processed_Data hsp
+            JOIN #covidSickTime sh
+                ON hsp.Client_Id = sp.Client_Id
+                   AND hsp.Eor_Employee_Id = sp.Eor_Employee_Id
+                   AND hsp.rule_id IN (@SickRulePT)
+				   AND hsp.is_deleted=0
+    )
 
 		UPDATE sp
 		SET sp.Total_Worked_Hours=ISNULL(t.workedHours,0),
@@ -569,6 +596,15 @@ cl.Client_Id,
 		AND t.Client_Id=sp.Client_Id
 		where sp.rule_id IN (@SickRulePT)
 		AND ISNULL(sp.Is_Covid_Sick_Time,0)=1 AND sp.is_deleted=0
+		AND EXISTS  (
+        SELECT 1
+        FROM CapsPay.Sick_Time_Accrual_Processed_Data hsp
+            JOIN #covidSickTime sh
+                ON hsp.Client_Id = sp.Client_Id
+                   AND hsp.Eor_Employee_Id = sp.Eor_Employee_Id
+                   AND hsp.rule_id IN (@SickRulePT)
+				   AND hsp.is_deleted=0
+    )
 		
 INSERT INTO CapsPay.Sick_Time_Accrual_Processed_Data
 (
@@ -631,14 +667,13 @@ AND (sp.rule_id=@SickRuleFT OR sp.rule_id=@SickRulePT) AND sp.is_deleted=0
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON 1=1 AND sr.Rule_Id IN (29,30)
 WHERE NOT EXISTS  (
         SELECT 1
-        FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+        FROM CapsPay.Sick_Time_Accrual_Processed_Data hsp
             JOIN #covidSickTime sh
-                ON sh.Client_Id = sp.Client_Id
-                   AND sh.Eor_Employee_Id = sp.Eor_Employee_Id
-                   AND sp.rule_id = sr.Rule_Id
-				   AND sp.is_deleted=0
+                ON hsp.Client_Id = sp.Client_Id
+                   AND hsp.Eor_Employee_Id = sp.Eor_Employee_Id
+                   AND hsp.rule_id IN (29,30)
+				   AND hsp.is_deleted=0
     )
-
 UNION ALL
 SELECT t.Client_Id AS Client_Id,
     t.Eor_Employee_Id AS Eor_Employee_Id,
@@ -670,14 +705,14 @@ FROM #vcovidSickTime t
 LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON t.Client_Id=sp.Client_Id AND sp.Eor_Employee_Id = t.Eor_Employee_Id
 AND (sp.rule_id=@SickRuleFT OR sp.rule_id=@SickRulePT) AND sp.is_deleted=0
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON 1=1 AND sr.Rule_Id IN (29,30)
-WHERE NOT EXISTS (
+WHERE NOT EXISTS  (
         SELECT 1
-        FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+        FROM CapsPay.Sick_Time_Accrual_Processed_Data hsp
             JOIN #covidSickTime sh
-                ON sh.Client_Id = sp.Client_Id
-                   AND sh.Eor_Employee_Id = sp.Eor_Employee_Id
-                   AND sp.rule_id = sr.Rule_Id
-				   AND sp.is_deleted=0
+                ON hsp.Client_Id = sp.Client_Id
+                   AND hsp.Eor_Employee_Id = sp.Eor_Employee_Id
+                   AND hsp.rule_id IN (29,30)
+				   AND hsp.is_deleted=0
     )
 ORDER BY t.Client_Id,t.Eor_Employee_Id;
 
@@ -709,7 +744,8 @@ INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
 	Employee_Work_Type,
 	Verbiage
 )
-SELECT sp.Client_Id,
+SELECT 
+   sp.Client_Id,
    sp.Eor_Employee_Id,
    sp.Work_State,
    sp.City,
