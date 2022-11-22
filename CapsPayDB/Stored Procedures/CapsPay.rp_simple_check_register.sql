@@ -772,7 +772,7 @@ AS
                  CASE WHEN Loan_out.fed_id IS NULL
 				THEN ''
 				ELSE
-				CONCAT('xxx-xx-', SUBSTRING(Loan_out.fed_id, 6, 4)) END  AS Fed_id,
+				CONCAT('xxxxx', SUBSTRING(Loan_out.fed_id, 6, 4)) END  AS Fed_id,
                  STUFF((SELECT     DISTINCT
                                    concat(',', Ipb.batch_id)
                         FROM       Capspay.Pa_Batch ipb

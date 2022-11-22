@@ -2461,7 +2461,7 @@ BEGIN
                 CASE WHEN #tmp_Iwr_Register.fed_id IS NULL
 				THEN ''
 				ELSE
-				CONCAT('xxx-xx-', SUBSTRING(#tmp_Iwr_Register.fed_id, 6, 4)) END  AS fed_id,
+				CONCAT('xxxxx', SUBSTRING(#tmp_Iwr_Register.fed_id, 6, 4)) END  AS fed_id,
                 #tmp_Iwr_Register.corp_address,
                 #tmp_Iwr_Register.is_corp,
                 #tmp_Iwr_Register.employee_type,

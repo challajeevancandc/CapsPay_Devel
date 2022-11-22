@@ -330,7 +330,7 @@ AS
 			   CONCAT(CHAR(10),corp.Corp_Name,' - ',CASE WHEN corp.Fed_Id IS NULL
 				THEN ''
 				ELSE
-				CONCAT('xxx-xx-', SUBSTRING(corp.Fed_Id, 6, 4)) END ),' ')) AS EmployeeName,
+				CONCAT('xxxxx', SUBSTRING(corp.Fed_Id, 6, 4)) END ),' ')) AS EmployeeName,
                 CONCAT('xxx-xx-', SUBSTRING(cl_emp.Ssn, 6, 4))                                      AS SSN,
                 cl_emp.Is_Corp_Ind,
                 proj_emp.Wcomp_Type_Code                                                            AS wcomp_type_code,
