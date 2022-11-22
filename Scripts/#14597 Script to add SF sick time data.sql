@@ -79,10 +79,7 @@ SELECT DISTINCT pb.Batch_Id
     WHERE cl.Is_Deleted = 0
           AND cl.Is_Active = 1
           AND ISNULL(cl.Is_Sick_Time_Accrual, 0) = 1
-          AND ps.Pay_Date
-		  BETWEEN @lastOneMonth
-		  AND @today
-          AND ig.Is_Sent_To_Accounting = 1
+      	  AND ig.Is_Sent_To_Accounting = 1
 		  AND tcg.Work_State='CA'
 		  AND ps.Pay_Date>='10/01/2022'
 		  AND EXISTS(
@@ -166,10 +163,8 @@ cl.Client_Id,
     WHERE cl.Is_Deleted = 0
           AND cl.Is_Active = 1
           AND ISNULL(cl.Is_Sick_Time_Accrual, 0) = 1
-          AND ps.Pay_Date
-		  BETWEEN @lastOneMonth
-		  AND @today
-          AND ig.Is_Sent_To_Accounting = 1
+         
+		 AND ig.Is_Sent_To_Accounting = 1
 		  AND tcg.Work_State='CA'
 		  AND ps.Pay_Date>='10/01/2022'
 		  AND EXISTS(
@@ -207,6 +202,7 @@ cl.Client_Id,
 		  SELECT Client_Id,Am_Customer_Num,Eor_Employee_Id,SUM(Sick_Taken_Hours) AS Sick_Time_Hours,Sick_Taken_Pay_Type
 		  INTO #sickTakenHours
 		  FROM #workDetails
+		  WHERE Sick_Taken_Pay_Type='675'
 		  GROUP BY Client_Id,Am_Customer_Num,Eor_Employee_Id,Sick_Taken_Pay_Type;
 		  
 DROP TABLE IF EXISTS #covidSickTime;
@@ -291,9 +287,9 @@ FROM
 		  */
 		 -- /*
 		UPDATE sp
-		SET sp.Total_Worked_Hours=ISNULL(t.workedHours,0),
-		sp.Total_Sick_Time_Availble=ISNULL(t.sickaccured,0),
-		sp.Total_Sick_Time_Taken=ISNULL(t.sickTimeHours,0),
+		SET sp.Total_Worked_Hours=ISNULL(sp.Total_Worked_Hours,0)+ISNULL(t.workedHours,0),
+		sp.Total_Sick_Time_Availble=ISNULL(t.sickaccured,0)-ISNULL(t.sickTimeHours,0),
+		sp.Total_Sick_Time_Taken=ISNULL(sp.Total_Sick_Time_Taken,0)+ISNULL(t.sickTimeHours,0),
 		sp.rule_id=@SickRuleFT,
 		sp.Is_Eligible=1,
 		sp.Last_Worked_Date=lastWorkedDate,
@@ -304,7 +300,7 @@ FROM
 		sp.Verbiage='Available SF Emergency Leave Hours'
 		FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 		INNER JOIN #covidSickTime t ON sp.Eor_Employee_Id = t.Eor_Employee_Id
-		AND t.Client_Id=sp.Client_Id AND sp.is_deleted=0
+		AND t.Client_Id=sp.Client_Id AND sp.rule_id=@SickRuleFT AND sp.is_deleted=0
 		    WHERE  EXISTS
     (
         SELECT 1
@@ -374,8 +370,7 @@ SELECT t.Client_Id AS Client_Id,
 	0,
 	@V_Pay_Type_Id AS Pay_Type_Id,
 	t.employeeType,
-	'Available SF Emergency Leave Hours' AS Verbiage--,
-	--1 AS Is_SF_Hem_Sick_Time
+	'Available SF Emergency Leave Hours' AS Verbiage
 FROM #covidSickTime t
 LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON t.Client_Id=sp.Client_Id AND sp.Eor_Employee_Id = t.Eor_Employee_Id
 AND sp.rule_id=@SickRuleFT AND sp.is_deleted=0
