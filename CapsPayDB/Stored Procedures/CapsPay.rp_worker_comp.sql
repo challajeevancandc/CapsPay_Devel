@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_worker_comp] @P_Office_Id VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_worker_comp]@P_Office_Id VARCHAR(50),
     @P_Client_Id VARCHAR(MAX),
     @P_Project_Id VARCHAR(MAX),
     @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
@@ -961,7 +961,7 @@ BEGIN
            SUM(sub_hours) AS sub_hours,
            wc_Rate AS wc_Rate,
            SUM(fee_wcomp) AS fee_wcomp,
-           SUM(wcceiling) AS wcceiling,
+           wcceiling AS wcceiling,
            wcstate 
 		   FROM #tresult result
 	JOIN #tmpbilling_details details 
@@ -971,7 +971,7 @@ BEGIN
            result.cli_Addr_Line_1,
            result.cli_Addr_Line_2,
            result.cli_City,
-           result.cli_State,
+           result.cli_State,details.wcceiling,
            result.cli_Zip,
            result.Clientname,
            result.cl_Addr_Line_1,
