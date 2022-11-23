@@ -844,5 +844,7 @@
 			WHERE Invoice_Group_Id = #{invoiceGroupId}
 		</foreach>
 	</update>
-	
+	<select id="getEmployeeHandlingFee" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.EOREmployeeHandlingFeeDto">
+		EXEC CapsPay.usp_get_HandlingFee_ByLocation_Employee #{invoiceGroupId};
+	</select>
 </mapper>

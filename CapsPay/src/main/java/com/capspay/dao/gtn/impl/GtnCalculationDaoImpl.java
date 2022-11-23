@@ -831,4 +831,10 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceGroupsStatus", invoiceGroupIds);
 		
 	}
+	
+	@Override
+	public List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId) {
+		logger.info("GtnCalculationDaoImpl -> getEmployeeHandlingFee");
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEmployeeHandlingFee", invoiceGroupId);
+	}
 }

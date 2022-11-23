@@ -9,6 +9,9 @@ public class EOREmployeeHandlingFeeDto implements Serializable {
 	
 	private long eorEmployeeId;
 	private BigDecimal amount = BigDecimal.ZERO;
+	private BigDecimal hfByEmpLocation = BigDecimal.ZERO;
+	private String workCity;
+	private String workZip;
 	
 	public long getEorEmployeeId() {
 		return eorEmployeeId;
@@ -22,5 +25,22 @@ public class EOREmployeeHandlingFeeDto implements Serializable {
 	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
-	
+	public BigDecimal getHfByEmpLocation() {
+		return hfByEmpLocation;
+	}
+	public void setHfByEmpLocation(BigDecimal hfByEmpLocation) {
+		this.hfByEmpLocation = hfByEmpLocation;
+	}
+	public String getWorkCity() {
+		return workCity;
+	}
+	public void setWorkCity(String workCity) {
+		this.workCity = workCity;
+	}
+	public String getWorkZip() {
+		return workZip;
+	}
+	public void setWorkZip(String workZip) {
+		this.workZip = workZip;
+	}
 }

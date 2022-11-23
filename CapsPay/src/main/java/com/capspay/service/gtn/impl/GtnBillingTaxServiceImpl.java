@@ -98,6 +98,18 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				// Load EOR non symmetry taxes
 				List<GtnNonSymmetryTaxDataDto> billingNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.BILLING, isCalcOnHF);
 				
+				List<EOREmployeeHandlingFeeDto> eorEmployeeHandlingFeeList = gtnCalculationService.getEmployeeHandlingFee(invoiceGroupId);
+				
+				for (GtnNonSymmetryTaxDataDto billingNonSymmetryTaxDto : billingNonSymmetryTaxList)
+		        {
+		            for (EOREmployeeHandlingFeeDto hfDto : eorEmployeeHandlingFeeList)
+		            {
+		            	if(billingNonSymmetryTaxDto.getCity().equalsIgnoreCase(hfDto.getWorkCity()) && billingNonSymmetryTaxDto.getZip().equalsIgnoreCase(hfDto.getWorkZip())) {
+		            		billingNonSymmetryTaxDto.setHfByEmpLocation(hfDto.getHfByEmpLocation());
+		            	}
+		            }
+		        }				
+				
 				GtnGrossData gtnData = null;
 				
 				GtnGrossData gtnDataDto = new GtnGrossData();

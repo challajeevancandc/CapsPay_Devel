@@ -117,7 +117,18 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 				
 				// Load EOR non symmetry taxes
 				List<GtnNonSymmetryTaxDataDto> eorNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.EOR, isCalcOnHF);
+
+				List<EOREmployeeHandlingFeeDto> eorEmployeeHandlingFeeList = gtnCalculationService.getEmployeeHandlingFee(invoiceGroupId);
 				
+				for (GtnNonSymmetryTaxDataDto eorNonSymmetryTaxDto : eorNonSymmetryTaxList)
+		        {
+		            for (EOREmployeeHandlingFeeDto hfDto : eorEmployeeHandlingFeeList)
+		            {
+		            	if(eorNonSymmetryTaxDto.getCity().equalsIgnoreCase(hfDto.getWorkCity()) && eorNonSymmetryTaxDto.getZip().equalsIgnoreCase(hfDto.getWorkZip())) {
+		            		eorNonSymmetryTaxDto.setHfByEmpLocation(hfDto.getHfByEmpLocation());
+		            	}
+		            }
+		        }
 				// Load YTD for employee
 				GtnGrossData gtnDataDto = new GtnGrossData();
 				gtnDataDto.setInvoiceGroupId(invoiceGroupId);
