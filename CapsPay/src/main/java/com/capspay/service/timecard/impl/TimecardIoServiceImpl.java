@@ -907,14 +907,19 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		ProjectEmployee projectEmployee = new ProjectEmployee();
 
 		// Create EmProjectEmployee
-		projectEmployee.setIsActive(1);
+		projectEmployee.setIsActive(1);		
+		Integer isPEDraft = 0;		
 		if(crewTimecardDto.getIsPEDraft() == 1) {
 			crewTimecardDto.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
-			crewTimecardDto.setIsPEDraft(0);		
+			crewTimecardDto.setIsPEDraft(0);
+			isPEDraft = 1;
 		}else {
 			crewTimecardDto.setProjectEmployeeId(0);
 		}
 		BeanUtils.copyProperties(projectEmployee, crewTimecardDto);
+		if(isPEDraft == 1) {
+			projectEmployee.setNotes(ApplicationConstants.EMPTY_STRING);
+		}
 		projectEmployee.setDeleted(0);
 		projectEmployee.setClientEmployeeId(crewTimecardDto.getEmployeeId());
 		projectEmployee.setContractUnionScheduleId(crewTimecardDto.getScheduleId());
