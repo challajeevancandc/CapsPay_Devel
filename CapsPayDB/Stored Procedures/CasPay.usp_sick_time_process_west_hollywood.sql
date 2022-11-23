@@ -195,7 +195,7 @@ AS
           INTO   #tmp_main_sick_accrual_rule
           FROM   CapsPay.Sick_Time_Accrual_Rule scrle
           WHERE  is_deleted = 0
-		  AND scrle.Rule_Name IN ('CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave','CA SICK TIME')
+		  AND scrle.Rule_Name IN ('CA West Hollywood Compensated Sick',/*'CA West Hollywood Compensated PTO',*/'CA West Hollywood Uncompensated Leave','CA SICK TIME')
                  AND is_active = 1
 
           -- Client Sick Accrual
