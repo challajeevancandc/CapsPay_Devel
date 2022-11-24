@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -935,8 +936,8 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 			HttpEntity responseEntity  = httpResponse.getEntity();
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			FileReferenceVO FileReferenceVO = objectMapper.readValue(responseEntity.getContent(), FileReferenceVO.class);
-			logger.info(FileReferenceVO.getSuccess() + "");
+			FileReferenceVO FileReferenceVO = objectMapper.readValue(StringEscapeUtils.escapeHtml(responseEntity.getContent()+""), FileReferenceVO.class);
+			logger.debug(FileReferenceVO.getSuccess() + "");
 			return FileReferenceVO.getResult();
 		} catch (Exception e) {
 			logger.info("Error occurred in API : " + e.getMessage());
