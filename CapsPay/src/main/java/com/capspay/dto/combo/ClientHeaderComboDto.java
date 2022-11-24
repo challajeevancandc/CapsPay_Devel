@@ -77,6 +77,7 @@ public class ClientHeaderComboDto implements Serializable {
 	private Integer parentClientOrgId;
 	private Integer isOnboardedToStudioPlus;
 	private Integer isEnabledForAutomation;
+	private Integer projectCategoryId;
 	
 	
 	public Integer getIsAllowSpecialCharacterTKValues() {
@@ -637,6 +638,14 @@ public class ClientHeaderComboDto implements Serializable {
 
 	public void setIsEnabledForAutomation(Integer isEnabledForAutomation) {
 		this.isEnabledForAutomation = isEnabledForAutomation;
+	}
+
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
 	}
 	
 	

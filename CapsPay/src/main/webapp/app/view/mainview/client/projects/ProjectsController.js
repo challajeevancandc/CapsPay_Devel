@@ -161,6 +161,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if(!Helper.isInternalUser()){
 			me.lookupReference('isTaxIncentiveProject').hide();
 		}
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var projectCategoryId= clientCmb.store.data.items[0].data.projectCategoryId;
+		me.lookupReference('projectCategoryCmb').setValue(projectCategoryId);
 	},
 
 	onProjectLocation1Select : function(cmb, record, eOpts) {
