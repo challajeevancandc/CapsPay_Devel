@@ -244,7 +244,7 @@ FROM
         )                              AS wd
             ON wh.Client_Id                = wd.Client_Id
                AND  wh.Eor_Employee_Id     = wd.Eor_Employee_Id
-    JOIN
+ LEFT   JOIN
         #sickTakenHours                st
             ON st.Client_Id                = wh.Client_Id
                AND  st.Eor_Employee_Id     = wh.Eor_Employee_Id
@@ -288,7 +288,7 @@ FROM
 		 -- /*
 		UPDATE sp
 		SET sp.Total_Worked_Hours=ISNULL(sp.Total_Worked_Hours,0)+ISNULL(t.workedHours,0),
-		sp.Total_Sick_Time_Availble=ISNULL(t.sickaccured,0)-ISNULL(t.sickTimeHours,0),
+		sp.Total_Sick_Time_Availble=ISNULL(sp.Total_Sick_Time_Availble,0)-ISNULL(t.sickTimeHours,0),
 		sp.Total_Sick_Time_Taken=ISNULL(sp.Total_Sick_Time_Taken,0)+ISNULL(t.sickTimeHours,0),
 		sp.rule_id=@SickRuleFT,
 		sp.Is_Eligible=1,
