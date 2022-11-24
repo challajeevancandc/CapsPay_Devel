@@ -907,7 +907,7 @@ BEGIN
 		   INTO #tresult
     FROM #tmptimecardheader tch
         JOIN #tmpgross gross
-            ON gross.idInvoice = tch.idInvoice
+            ON gross.idtimecard_header = tch.idtimecard_header
 		JOIN #tmpinvoice inv 
 			ON inv.idInvoice = gross.idInvoice
     GROUP BY tch.cli_Corp_Name,tch.cli_Corp_Code,tch.idtimecard_header,
