@@ -196,8 +196,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (clientEmployee.getEorEmployeeId() == null || clientEmployee.getEorEmployeeId() == 0) {
 						clientEmployee.setEorEmployeeId(null);
 					}
+					if(hourTimecardDto.getClientId()!=null && clientEmployee.getClientId()==null){
+	                    clientEmployee.setClientId(hourTimecardDto.getClientId());
+	                }
 					clientEmployee.setSource(ApplicationConstants.HRC);
-					logger.info("Entering into saveOrUpdateClientEmployee : "+clientEmployee.getClientId());
+					logger.info("Entering into saveOrUpdateClientEmployee : "+clientEmployee.getClientId()+","+hourTimecardDto.getBatchId());
 					clientEmployee = hourTimecardDao.saveOrUpdateClientEmployee(clientEmployee);
 					hourTimecardDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
 				}
