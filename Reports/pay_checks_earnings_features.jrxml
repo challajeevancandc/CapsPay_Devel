@@ -159,18 +159,14 @@
 				<textFieldExpression><![CDATA[$F{union_number}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="8e14327e-fdc0-416d-9dc5-b359aac6b606" x="484" y="0" width="43" height="9">
-					<printWhenExpression><![CDATA[!$F{is_hide_rate}]]></printWhenExpression>
-				</reportElement>
+				<reportElement uuid="8e14327e-fdc0-416d-9dc5-b359aac6b606" x="484" y="0" width="43" height="9"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{units}]]></textFieldExpression>
 			</textField>
 			<textField pattern="###0.0000" isBlankWhenNull="true">
-				<reportElement uuid="10ebb41b-0219-40b4-9154-73da01c35504" x="438" y="0" width="45" height="9">
-					<printWhenExpression><![CDATA[!$F{is_hide_rate}]]></printWhenExpression>
-				</reportElement>
+				<reportElement uuid="10ebb41b-0219-40b4-9154-73da01c35504" x="438" y="0" width="45" height="9"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7"/>
 				</textElement>
