@@ -189,7 +189,7 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 				BeanUtils.copyProperties(clientEmployee, newEmployee);
 				// Persist the employee
 				clientEmployee.setSource("VENUE");
-				logger.info("saveOrUpdateClientEmployee : "+clientEmployee.getClientId()+","+job.getVenueBatch().getBatchId());
+				logger.info("saveOrUpdateClientEmployee : "+clientEmployee.getClientId()+" Batch Id : "+job.getVenueBatch().getBatchId());
 				clientEmployee = clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
 				BeanUtils.copyProperties(newEmployee, clientEmployee);
 

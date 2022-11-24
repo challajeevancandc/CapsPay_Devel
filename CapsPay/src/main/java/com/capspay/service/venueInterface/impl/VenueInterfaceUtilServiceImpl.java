@@ -90,12 +90,12 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 		
 		if (job.getVenueEmployeeList() != null && job.getVenueEmployeeList().size() > 0) {
-			logger.info("Entering into processVenueEmployees : "+job.getClientRow().getClientId()+","+job.getVenueBatch().getBatchId());
+			logger.info("Entering into processVenueEmployees : "+job.getClientRow().getClientId()+" Batch Id : "+job.getVenueBatch().getBatchId());
 			processVenueEmployees(job);
 		}
 
 		if (job.getVenueTimecardList() != null && job.getVenueTimecardList().size() > 0) {
-			logger.info("Entering into processVenueTimecards : "+job.getClientRow().getClientId()+","+job.getVenueBatch().getBatchId());
+			logger.info("Entering into processVenueTimecards : "+job.getClientRow().getClientId()+" Batch Id : "+job.getVenueBatch().getBatchId());
 			timecardMessageList = processVenueTimecards(job);
 		}
 		
@@ -120,7 +120,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		}
 		
 		if (ssscn.size() > 0) {
-			logger.info("processVenueEmployees -> getClientEmployeeBySsn : "+job.getClientRow().getClientId()+","+job.getVenueBatch().getBatchId());
+			logger.info("processVenueEmployees -> getClientEmployeeBySsn : "+job.getClientRow().getClientId()+" Batch Id : "+job.getVenueBatch().getBatchId());
 			List<ClientEmployeeDto> emEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), ssscn);
 			// Create a SSN,EmEmployee map
 			Map<String, ClientEmployeeDto> emEmployeeMap = new HashMap<String, ClientEmployeeDto>();
@@ -161,7 +161,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		}
 		
 		//Get a list of existing EmEmployees
-		logger.info("processVenueTimecards -> getClientEmployeeBySsn : "+job.getClientRow().getClientId()+","+job.getVenueBatch().getBatchId());
+		logger.info("processVenueTimecards -> getClientEmployeeBySsn : "+job.getClientRow().getClientId()+" Batch Id : "+job.getVenueBatch().getBatchId());
 		List<ClientEmployeeDto>  clientEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), sscns);
 		
 		// Client Employee Validation
@@ -348,7 +348,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 					hourTimecardDto.setIsHomeState(1);
 				}
 			}
-			logger.info("Entering into saveOrUpdateHourTimecard : "+hourTimecardDto.getClientId()+","+hourTimecardDto.getBatchId());
+			logger.info("Entering into saveOrUpdateHourTimecard : "+hourTimecardDto.getClientId()+" Batch Id : "+hourTimecardDto.getBatchId());
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			
 			if (homeStateDto != null && homeStateDto.getIsError() == 1) {
