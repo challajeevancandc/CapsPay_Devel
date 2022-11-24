@@ -13,6 +13,8 @@ import java.util.regex.Pattern;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -51,6 +53,8 @@ import com.capspay.utils.VenueInterfaceStatusEnum;
 @Transactional
 public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService {
 
+	private static final Logger logger = LoggerFactory.getLogger(VenueInterfaceUtilServiceImpl.class);
+	
 	@Autowired
 	VenueInterfaceEmployeeDao venueInterfaceEmployeeDao;
 	
@@ -82,13 +86,16 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	private TimecardIoService timecardIoService;
 	
 	public List<TimeCardMessageDto> processVenueInterfaceJob(VenueInterfaceJobDto job) throws Exception {
+		logger.info("VenueInterfaceUtilServiceImpl ->  processVenueInterfaceJob");
 		List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 		
 		if (job.getVenueEmployeeList() != null && job.getVenueEmployeeList().size() > 0) {
+			logger.info("Entering into processVenueEmployees : "+job.getClientRow().getClientId());
 			processVenueEmployees(job);
 		}
 
 		if (job.getVenueTimecardList() != null && job.getVenueTimecardList().size() > 0) {
+			logger.info("Entering into processVenueTimecards : "+job.getClientRow().getClientId());
 			timecardMessageList = processVenueTimecards(job);
 		}
 		
@@ -100,7 +107,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	
 	
 	public void processVenueEmployees(VenueInterfaceJobDto job) throws Exception {
-
+		logger.info("VenueInterfaceUtilServiceImpl ->  processVenueEmployees");
 		if (job.getVenueEmployeeList() == null || job.getVenueEmployeeList().isEmpty()) {
 			return;
 		}
@@ -113,6 +120,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		}
 		
 		if (ssscn.size() > 0) {
+			logger.info("processVenueEmployees -> getClientEmployeeBySsn : "+job.getClientRow().getClientId());
 			List<ClientEmployeeDto> emEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), ssscn);
 			// Create a SSN,EmEmployee map
 			Map<String, ClientEmployeeDto> emEmployeeMap = new HashMap<String, ClientEmployeeDto>();
@@ -139,7 +147,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	
 	@Transactional (propagation = Propagation.REQUIRED)
 	public List<TimeCardMessageDto> processVenueTimecards(VenueInterfaceJobDto job) throws Exception {
-		
+		logger.info("VenueInterfaceUtilServiceImpl ->  processVenueTimecards");
 		List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 		
 		List<Long> timecardIds = new ArrayList<Long>();
@@ -152,7 +160,8 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			sscns.add(employee.getSsn());
 		}
 		
-		//Get a list of existing EmEmployees 		
+		//Get a list of existing EmEmployees
+		logger.info("processVenueTimecards -> getClientEmployeeBySsn : "+job.getClientRow().getClientId());
 		List<ClientEmployeeDto>  clientEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), sscns);
 		
 		// Client Employee Validation
@@ -339,7 +348,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 					hourTimecardDto.setIsHomeState(1);
 				}
 			}
-			
+			logger.info("Entering into saveOrUpdateHourTimecard : "+hourTimecardDto.getClientId());
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			
 			if (homeStateDto != null && homeStateDto.getIsError() == 1) {

@@ -73,10 +73,11 @@ public class VenueInterfaceController extends ErrorHandlingController {
 	TimecardService timecardService;
 
 	
+	@SuppressWarnings("unused")
 	@RequestMapping(value = "/venueInterfaceController/venueInterfaceProcess", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String venueInterfaceProcess(@RequestBody String batchId) throws Exception {
-		
+		logger.info("venueInterfaceController -> venueInterfaceProcess");
 		VenueInterfaceAuditDto venueInterfaceAuditDto = null;
 		VenueInterfaceBatchDto venueInterfaceBatchDto = null;
 		ClientDto clientDto = null;
@@ -91,6 +92,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		
 		try {
 			venueInterfaceBatchDto = VenueInterfaceBatchService.getVenueInterfaceBatch(interfaceBatchId);
+			logger.info("getVenueInterfaceBatch :"+ venueInterfaceBatchDto.getClientId());
 		} catch (Exception e) {
 			venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 			venueInterfaceAuditDto.setStatus(ReturnStatus.FAIL_SUBMISSION.name());
@@ -116,6 +118,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		try {
 			clientDto = new ClientDto();
 			clientHeaderComboDto = clientService.getCurrentClientDetailByClientId(venueInterfaceBatchDto.getClientId(),venueInterfaceBatchDto.getUpdateUser()).get(0);
+			logger.info("getCurrentClientDetailByClientId :"+ clientHeaderComboDto.getClientId());
 			BeanUtils.copyProperties(clientDto, clientHeaderComboDto);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -124,6 +127,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		try {
 			projectDto = new ProjectDto();
 			projectHeaderComboDto = projectService.getCurrentProjectDetailByProjectId(venueInterfaceBatchDto.getProjectId()).get(0);
+			logger.info("getCurrentProjectDetailByProjectId :"+ projectHeaderComboDto.getClientId());
 			if(projectHeaderComboDto.getIsCFWTExempt() == null) {
 				projectHeaderComboDto.setIsCFWTExempt(0);
 			}
@@ -186,6 +190,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		try {
 			List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 			String successMessage = null;
+			logger.info("Entering into processVenueInterfaceJob :"+ job.getClientRow().getClientId());
 			timecardMessageList = venueInterfaceUtilService.processVenueInterfaceJob(job);
 			
 			successMessage = "Timecards Imported Successfully in batch # " + job.getVenueBatch().getBatchId();

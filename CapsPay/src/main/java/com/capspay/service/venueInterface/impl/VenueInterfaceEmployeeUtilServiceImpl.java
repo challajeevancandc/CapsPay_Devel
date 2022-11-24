@@ -103,7 +103,7 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void processNewEmployees(List<VenueInterfaceEmployeeDto> newEmployeeList, VenueInterfaceJobDto job) {
-
+		logger.info("VenueInterfaceEmployeeUtilServiceImpl -> processNewEmployees");
 		// Get a list of existing SSNs for all EORs. If a SSN exists no new EorEmployee will be created.
 		List<String> ssnList = new ArrayList<String>();
 		for (VenueInterfaceEmployeeDto employee : newEmployeeList) {
@@ -189,6 +189,7 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 				BeanUtils.copyProperties(clientEmployee, newEmployee);
 				// Persist the employee
 				clientEmployee.setSource("VENUE");
+				logger.info("saveOrUpdateClientEmployee : "+clientEmployee.getClientId());
 				clientEmployee = clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
 				BeanUtils.copyProperties(newEmployee, clientEmployee);
 
