@@ -1692,7 +1692,11 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			}
 			// Lookup Combo
 			if (me.lookupReference('cmbLookup' + i) != null) {
-				params.add(name, me.lookupReference('cmbLookup' + i).getValue());
+				if(me.tempParamList[i].get('parameterName') == 'pWorkState' && me.tempParamList[i].get('reportCode') == 'TJ_PRODTAX_STATE'){
+					params.add(name + '_from', me.lookupReference('cmbLookup' + i).getValue());
+				}else{
+					params.add(name, me.lookupReference('cmbLookup' + i).getValue());
+				}				
 			}
 
 			// Lookup Range Date
@@ -1817,7 +1821,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					Ext.Msg.alert('Error','Sick Report is a required field');
 					return;
 			}
-			if(reportName == 'Production Tax Credit - STATE' && currentForm.pWorkState != null){
+			if(reportName == 'Production Tax Credit - STATE'&& currentForm.pWorkState_from != null){
 					me.toastAndInfo();
 					me.sendAjaxRequest('submitReportController/submitReport', params);
 			}else if(reportName == 'Production Tax Credit - STATE'){
@@ -1833,6 +1837,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	},
 	
 	toastAndInfo : function(){
+		var me = this;
 		Ext.toast({
 				html : 'Report request submitted.',
 				title : 'Submit Report',
