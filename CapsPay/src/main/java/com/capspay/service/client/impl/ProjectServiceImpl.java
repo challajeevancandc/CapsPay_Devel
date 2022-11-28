@@ -570,8 +570,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		fileDataVO.setProjectName(projectDto.getProjectName());
 		String errorMsg = "";
 		
-		if(projectInfo.getIsStudioPlusClientFolderCreated()!=null && projectInfo.getIsStudioPlusClientFolderCreated()>0) {
-			if(isNewProject==1 || 
+		if((projectInfo.getIsStudioPlusClientFolderCreated()!=null || projectInfo.getIsEnabledForAutomation() != null) && 
+				(projectInfo.getIsStudioPlusClientFolderCreated()>0 || projectInfo.getIsEnabledForAutomation() > 0)) {
+			if((isNewProject==1 && projectDto.getIsOnboardedToStudioPlus()==1)  || 
 					(projectDto.getIsOnboardedToStudioPlus()==1 && projectInfo.getIsStudioPlusFolderCreated()==0)) {
 				
 				logger.info(projectDto.getProjectId()+" - Onboarding to Studio+");
@@ -579,9 +580,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				
 				if(createOrgResponse.getErrors() == null) {
 					projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 1);
-					if(isNewProject == 1 && projectDto.getIsOnboardedToStudioPlus() == 0) {
-						projectDto.setIsOnboardedToStudioPlus(1);
-					}
 					logger.info(projectDto.getProjectId()+" - Onboarding to Studio+ Successfully");	
 				}else {
 					errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+projectDto.getProjectId();
@@ -805,15 +803,17 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		
 		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 			ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
-			
+			int isProjectOnboardedBefore = projectInfo.getIsStudioPlusFolderCreated();
 			if(projectInfo != null){
 				if(CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) != 0 && CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) > 0) {
 					try {
 						if(projectDto.getDeleted() == 0) {
 							projectDto = createFolderOnStusioPlus(projectDto, projectInfo, isNewProject);
 						}
-						projectDto=addUserProvisionToFolders(projectDto);
-
+						if((projectDto.getIsOnboardedToStudioPlus() == 1 && isProjectOnboardedBefore == 0) ||
+								(projectDto.getIsOnboardedToStudioPlus() == 0 && isProjectOnboardedBefore == 1)) {
+							projectDto=addUserProvisionToFolders(projectDto);
+						}	
 					}catch (Exception e) {
 						String msg = null;
 						if(StringUtils.isNotBlank(e.getMessage())) {

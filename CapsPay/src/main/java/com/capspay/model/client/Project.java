@@ -251,8 +251,10 @@ public class Project implements Serializable {
 	@Column(name = "Is_Exclude_From_WComp_Validation")
 	private Integer isExcludeFromWCompValidation;
 	
-	@Column(name = "Is_Studio_Plus_Folder_Created")
-    private Integer isOnboardedToStudioPlus;
+	/*
+	 * @Column(name = "Is_Studio_Plus_Folder_Created") private Integer
+	 * isOnboardedToStudioPlus;
+	 */
 	
 	/*
 	 * @Column(name = "Is_White_Listed_In_IPCP") private Integer
@@ -878,13 +880,13 @@ public class Project implements Serializable {
 		this.isExcludeFromWCompValidation = isExcludeFromWCompValidation;
 	}
 
-	public Integer getIsOnboardedToStudioPlus() {
-		return isOnboardedToStudioPlus;
-	}
-
-	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
-		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
-	}
+	/*
+	 * public Integer getIsOnboardedToStudioPlus() { return isOnboardedToStudioPlus;
+	 * }
+	 * 
+	 * public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
+	 * this.isOnboardedToStudioPlus = isOnboardedToStudioPlus; }
+	 */
 	/*
 	 * public Integer getIsWhiteListedInIPCP() { return isWhiteListedInIPCP; }
 	 * 
