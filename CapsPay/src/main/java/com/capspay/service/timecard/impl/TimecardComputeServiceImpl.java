@@ -165,7 +165,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			try {
 				if(timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTimeOut().compareTo(BigDecimal.ZERO) > 0
 						&& TC_STATUS_TRAVEL.equals(timecardDay.getWorkStatus()) && "NON".equals(timecardDay.getUnionId())){
-						tch.getMessageList().add(new MessageDto(0, "YOU MUST NOT ENTER ANY TIMES ON TRAVEL DAYS "+new SimpleDateFormat("EEE, dd/MM/yyyy").format(DateUtil.parseDate(timecardDay.getGridDate()))));
+						tch.getMessageList().add(new MessageDto(1, "YOU MUST NOT ENTER ANY TIMES ON TRAVEL DAYS "+new SimpleDateFormat("EEE, dd/MM/yyyy").format(DateUtil.parseDate(timecardDay.getGridDate()))));
 						break;
 				}	
 			} catch (Exception e) {
