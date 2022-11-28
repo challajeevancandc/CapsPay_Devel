@@ -1926,7 +1926,7 @@ public class HtgServiceImpl implements HtgService
 				} else {
 					occuredMealPenalities = tcd.getMeal1Units();
 					mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(),isSecondHalfMP);
-					totalWeeklyMPs =totalWeeklyMPs+tch.getTotalWeeklyMPs()-occuredMealPenalities;
+					totalWeeklyMPs = tch.getTotalWeeklyMPs()-occuredMealPenalities;
 				}
 			} 
 		} else if (totalMeals > 0
@@ -2002,6 +2002,10 @@ public class HtgServiceImpl implements HtgService
 			int mealNumber, BigDecimal runningTime, int isPayPremiumOt, int isSecondHalfMP) {
 		BigDecimal temp = BigDecimal.ZERO;
 		HtgMpRuleDetail mealDetail=null;
+		List<HtgMpRuleDetail> dailyRuleDetails = mpRule.getMealDetailList().stream()
+				.filter(e -> e.getIsWeeklyMeal()==0).collect(Collectors.toList());
+		Collections.sort(dailyRuleDetails, (r1, r2) ->  r1.getMealNumber()-r2.getMealNumber());
+		
 		List<HtgMpRuleDetail> weeklyRuleDetails = mpRule.getMealDetailList().stream()
 											.filter(e -> e.getIsWeeklyMeal()==1).collect(Collectors.toList());
 		Collections.sort(weeklyRuleDetails, (r1, r2) ->  r1.getMealNumber()-r2.getMealNumber());
@@ -2009,20 +2013,20 @@ public class HtgServiceImpl implements HtgService
 		int isWeeklyMeal1DetailsSet=0, isWeeklyMeal2DetailsSet=0, isWeeklyMeal3DetailsSet=0;
 		
 		BigDecimal weeklyMps = new BigDecimal(totalWeeklyMPs);
-		if(totalWeeklyMPs>0 && weeklyMps.compareTo(weeklyRuleDetails.get(2).getElapsedMinHours())>0
-				&& weeklyMps.compareTo(weeklyRuleDetails.get(2).getElapsedMaxHours())<0) {
+		if(totalWeeklyMPs>0 && weeklyMps.compareTo(weeklyRuleDetails.get(2).getElapsedMinHours())>=0
+				&& weeklyMps.compareTo(weeklyRuleDetails.get(2).getElapsedMaxHours())<=0) {
 			mealDetail = weeklyRuleDetails.get(2);
 			isWeeklyMeal3DetailsSet=1;
-		}else if(totalWeeklyMPs>0 && weeklyMps.compareTo(weeklyRuleDetails.get(1).getElapsedMinHours())>0
-				&& weeklyMps.compareTo(weeklyRuleDetails.get(1).getElapsedMaxHours())<0){
+		}else if(totalWeeklyMPs>0 && weeklyMps.compareTo(weeklyRuleDetails.get(1).getElapsedMinHours())>=0
+				&& weeklyMps.compareTo(weeklyRuleDetails.get(1).getElapsedMaxHours())<=0){
 			mealDetail = weeklyRuleDetails.get(1);
 			isWeeklyMeal2DetailsSet=1;
-		}else if (totalWeeklyMPs>0 && weeklyMps.compareTo(weeklyRuleDetails.get(0).getElapsedMinHours())>0
-				&& weeklyMps.compareTo(weeklyRuleDetails.get(0).getElapsedMaxHours())<0) {
+		}else if (totalWeeklyMPs>0 && weeklyMps.compareTo(weeklyRuleDetails.get(0).getElapsedMinHours())>=0
+				&& weeklyMps.compareTo(weeklyRuleDetails.get(0).getElapsedMaxHours())<=0) {
 			mealDetail = weeklyRuleDetails.get(0);
 			isWeeklyMeal1DetailsSet=1;
 		}else {
-			mealDetail = mpRule.getMealDetailList().get(mealDetailIndex);
+			mealDetail = dailyRuleDetails.get(mealDetailIndex);
 		}
 		
 		// Calculate meal penalties based on MP rule.
@@ -2063,8 +2067,8 @@ public class HtgServiceImpl implements HtgService
 		
 		while (excess.compareTo(BigDecimal.ZERO) > 0) {
 			if(weeklyRuleDetails.get(2).getElapsedMinHours().compareTo(BigDecimal.ZERO)>0 && elaspedMealPenalties>totalWeeklyMPs
-					&& (new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(2).getElapsedMinHours()) > 0 
-							&& new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(2).getElapsedMaxHours())<0)
+					&& (new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(2).getElapsedMinHours())>=0 
+							&& new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(2).getElapsedMaxHours())<=0)
 					&& isWeeklyMeal3DetailsSet==0) {
 				mealDetail = weeklyRuleDetails.get(2);
 				intervalList = mealDetail.getIntervalList();
@@ -2076,8 +2080,8 @@ public class HtgServiceImpl implements HtgService
 				isWeeklyMeal3DetailsSet=1;
 				
 			}else if(weeklyRuleDetails.get(1).getElapsedMinHours().compareTo(BigDecimal.ZERO)>0 && elaspedMealPenalties>totalWeeklyMPs
-					&& (new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(1).getElapsedMinHours()) > 0 
-							&& new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(1).getElapsedMaxHours())<0)
+					&& (new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(1).getElapsedMinHours())>=0 
+							&& new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(1).getElapsedMaxHours())<=0)
 					&& isWeeklyMeal2DetailsSet==0) {
 				mealDetail = weeklyRuleDetails.get(1);
 				intervalList = mealDetail.getIntervalList();
@@ -2089,8 +2093,8 @@ public class HtgServiceImpl implements HtgService
 				isWeeklyMeal2DetailsSet=1;
 				
 			}else if (weeklyRuleDetails.get(0).getElapsedMinHours().compareTo(BigDecimal.ZERO)>0 && elaspedMealPenalties>totalWeeklyMPs
-					&& (new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(0).getElapsedMinHours()) > 0 
-							&& new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(0).getElapsedMaxHours())<0)
+					&& (new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(0).getElapsedMinHours())>=0 
+							&& new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(0).getElapsedMaxHours())<=0)
 					&& isWeeklyMeal1DetailsSet==0) {
 				mealDetail = weeklyRuleDetails.get(0);
 				intervalList = mealDetail.getIntervalList();
@@ -2221,7 +2225,7 @@ public class HtgServiceImpl implements HtgService
 		tcd.setMeal1Units(tcd.getMeal1Units() + meal1Numbers);
 		tcd.setMeal2Units(tcd.getMeal2Units() + meal2Numbers);
 		
-		tch.setTotalWeeklyMPs(tch.getTotalWeeklyMPs()+elaspedMealPenalties);
+		tch.setTotalWeeklyMPs(elaspedMealPenalties);
 		return mealsWithPenalties;
 	}
 	
