@@ -598,7 +598,7 @@
 			ISNULL(is_weekly_meal, 0) AS isWeeklyMeal
 		FROM   Capspay.Hg_meal_penalty_meal WITH (NOLOCK)
 		WHERE  meal_penalty_detail_id = #{mpRuleDetailId} AND Is_Deleted=0
-		ORDER BY meal_number
+		ORDER BY isWeeklyMeal, meal_number
 	</select>
 	
 	<select id="getNpRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgNpRule">
