@@ -151,16 +151,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			});
 			costGroupStore.load();
 		}
-		if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
-				me.lookupReference('isOnboardedToStudioPlus').setReadOnly(true);
-		}else{
-			me.lookupReference('isOnboardedToStudioPlus').setReadOnly(false);
-		}
-		me.lookupReference('isOnboardedToIPCP').disable();
-		me.lookupReference('isAssessmentType').disable();
-		if(!Helper.isInternalUser()){
-			me.lookupReference('isTaxIncentiveProject').hide();
-		}
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var projectCategoryId= clientCmb.store.data.items[0].data.projectCategoryId;
 		me.lookupReference('projectCategoryCmb').setValue(projectCategoryId);
@@ -996,9 +986,20 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		me.lookupReference('cmbLocationId4').setReadOnly(false);
 		me.lookupReference('cmbZip4').setReadOnly(false);
 		if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
-			me.lookupReference('isOnboardedToStudioPlus').setReadOnly(true);
+				me.lookupReference('isOnboardedToStudioPlus').setReadOnly(true);
 		}else{
 			me.lookupReference('isOnboardedToStudioPlus').setReadOnly(false);
+		}
+		me.lookupReference('isOnboardedToIPCP').disable();
+		me.lookupReference('isAssessmentType').disable();
+		if(!Helper.isInternalUser()){
+			me.lookupReference('isTaxIncentiveProject').hide();
+		}
+		var clientDetails = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord();
+		var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
+		var isClientEnabledForAutomation = clientDetails.get('isEnabledForAutomation');
+		if(isClientOnboardedToStudioPlus == 1 || isClientEnabledForAutomation == 1){
+			me.lookupReference('isOnboardedToStudioPlus').setValue(1);
 		}
 	},
 
