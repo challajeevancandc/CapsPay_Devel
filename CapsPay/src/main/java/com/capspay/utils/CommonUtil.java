@@ -1,6 +1,7 @@
 package com.capspay.utils;
 
 import java.io.UnsupportedEncodingException;
+import java.util.List;
 import java.util.ResourceBundle;
 
 import javax.servlet.http.Cookie;
@@ -20,8 +21,7 @@ import com.jcraft.jsch.SftpException;
 
 public class CommonUtil {
 	private static final Logger logger = LoggerFactory.getLogger(CommonUtil.class);
-	public static final ObjectMapper mapper = new ObjectMapper();
-
+    public static final ObjectMapper mapper = new ObjectMapper();
 	public static String Decrypt(String str) {
 		if (str == null) str = "";
 		str = (str == "undefined" || str == "null") ? "" : str;
@@ -182,4 +182,11 @@ public class CommonUtil {
 		return value = value == null ? 0 : value;
 	
 	}
+	public static Long nullCheck(Long value) 
+	{
+		return value = value == null ? 0 : value;
+	
+	}
+
+	
 }
