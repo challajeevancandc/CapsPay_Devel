@@ -543,7 +543,7 @@ $P{pUserId}]]>
 			<staticText>
 				<reportElement uuid="f025d99c-6e7b-45e8-b3ad-b96426f03359" x="332" y="72" width="95" height="10"/>
 				<textElement verticalAlignment="Middle">
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Invoice # : ]]></text>
 			</staticText>
@@ -571,7 +571,7 @@ $P{pUserId}]]>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="d548f383-67da-4e61-886a-e99606dab29c" x="427" y="72" width="100" height="10" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
-					<font fontName="Times New Roman" size="8"/>
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 					<paragraph leftIndent="2"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{invoicenum}]]></textFieldExpression>
