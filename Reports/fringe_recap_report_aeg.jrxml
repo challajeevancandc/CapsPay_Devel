@@ -1018,7 +1018,7 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{nf010amt}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="c3139b0a-e292-4b80-ae63-32c1cafbc81a" key="textField-10" x="1" y="1" width="37" height="12"/>
+				<reportElement uuid="c3139b0a-e292-4b80-ae63-32c1cafbc81a" key="textField-10" x="422" y="1" width="37" height="12"/>
 				<box rightPadding="2">
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>

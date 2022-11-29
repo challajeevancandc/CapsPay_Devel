@@ -910,7 +910,7 @@ AS
                      inv.invoice_num
                  END AS aggregate_by,
                  batch.invoice_id AS idInvoice,
-                 MAX(cliProd.client_prod_job_num_id) AS idclient_prod_job_num,
+                 ISNULL(MAX(cliProd.client_prod_job_num_id),0) AS idclient_prod_job_num,
                  CASE
                    WHEN @P_Aggregate_By = 'Invoice' THEN
                      inv.invoice_num
