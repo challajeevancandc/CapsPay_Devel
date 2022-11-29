@@ -625,6 +625,31 @@ AS
                        AND IsCalculated = 2;
 
                 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+				SELECT *
+				INTO #tmp_emp_greater_1_pay_range
+				FROM #tmp t
+				WHERE (t.IsExempt=1 OR t.Eor_Id=3)
+				AND t.Work_Start_Date=t.Work_End_Date
+				AND EXISTS(SELECT 1
+				FROM #tmp i
+				WHERE t.Eor_Employee_Id=i.Eor_Employee_Id
+				AND t.Timecard_Gross_Id!=i.Timecard_Gross_Id
+				AND ((t.Work_Start_Date BETWEEN i.Work_Start_Date AND i.Work_End_Date)
+				OR (t.Work_End_Date BETWEEN i.Work_Start_Date AND i.Work_End_Date))
+
+				AND i.G_Hours>0
+				)
+				AND t.G_Hours>0
+
+                UPDATE tcg
+                SET    tcg.Sick_Time_Hours = #tmp.sick_time_hours
+                FROM   CapsPay.Tc_Timecard_Gross tcg
+					   JOIN #tmp_emp_greater_1_pay_range i ON i.Timecard_Header_Id = tcg.Timecard_Header_Id
+                WHERE  tcg.sick_time_hours != i.G_Hours
+
+                -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
                 IF OBJECT_ID('tempdb..#tmp_emp_greater_1_pay2') IS NOT NULL
                   DROP TABLE #tmp_emp_greater_1_pay2
 
