@@ -191,6 +191,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					name : 'timecardHeaderId'
 				}, {
 					xtype : 'hiddenfield',
+					reference : 'occupationId',
+					name : 'occupationId'
+				}, {
+					xtype : 'hiddenfield',
 					reference : 'unionLocalId',
 					name : 'unionLocalId'
 				}, {
