@@ -5645,6 +5645,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							if(responseObj.messageList.length == 1){
 								if(responseObj.messageList[0].message == "PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES"){
 									me.showTotalFlag = 0;
+									
 								}
 							}
 						}
