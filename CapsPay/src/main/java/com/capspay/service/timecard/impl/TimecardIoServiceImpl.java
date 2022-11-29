@@ -943,6 +943,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
 		detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
 		detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
+		detailProjectEmployeeOccupationDto.setOccupationId(crewTimecardDto.getOccupationId());
 		detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
 
 		crewTimecardDto.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
