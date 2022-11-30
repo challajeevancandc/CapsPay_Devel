@@ -21,7 +21,9 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
-		selType: 'checkboxmodel',
+		selModel : {
+			mode : 'MULTI'
+		},
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.CostGroupDetail',

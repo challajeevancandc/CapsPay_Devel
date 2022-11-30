@@ -50,7 +50,9 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			}
 
 		}],
-		selType: 'checkboxmodel',
+		selModel : {
+			mode : 'MULTI'
+		},
 		columns : [{
 			xtype : 'rownumberer',
 			width : 40

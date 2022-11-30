@@ -58,7 +58,9 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			}
 
 		}],
-		selType: 'checkboxmodel',
+		selModel : {
+			mode : 'MULTI'
+		},
 		columns : [{
 			xtype : 'rownumberer',
 			width : 40
