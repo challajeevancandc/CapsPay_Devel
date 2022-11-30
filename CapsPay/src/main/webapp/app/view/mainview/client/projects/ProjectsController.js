@@ -26,6 +26,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	},
 	
 
+
 	initViewModel : function(viewModel) {
 		var me = this;
 		var store = viewModel.getStore('projectsList');
