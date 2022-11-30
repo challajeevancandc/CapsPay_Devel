@@ -151,9 +151,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			});
 			costGroupStore.load();
 		}
-		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var projectCategoryId= clientCmb.store.data.items[0].data.projectCategoryId;
-		me.lookupReference('projectCategoryCmb').setValue(projectCategoryId);
+		
 	},
 
 	onProjectLocation1Select : function(cmb, record, eOpts) {
@@ -1001,6 +999,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if(isClientOnboardedToStudioPlus == 1 || isClientEnabledForAutomation == 1){
 			me.lookupReference('isOnboardedToStudioPlus').setValue(1);
 		}
+		var projectCategoryId= clientDetails.get('projectCategoryId');
+		me.lookupReference('projectCategoryCmb').setValue(projectCategoryId);
 	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
