@@ -715,17 +715,17 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			fileRefId=escapeHtml(CommonUtil.nullCheck(fileRefId));
 			if (!"".equals(fileRefId)) {
-				String url = null;
+				String preSgndLnk = null;
 				if(!(StringUtils.isBlank(fileRefId))) {
 					logger.info("Getting URL for for Reference Id: "+fileRefId);
-					url = timecardService.getPreSignedURLByFileID(fileRefId);
+					preSgndLnk = timecardService.getPreSignedURLByFileID(fileRefId);
 				}
-				if(StringUtils.isBlank(url)) {
+				if(StringUtils.isBlank(preSgndLnk)) {
 					logger.info("Url is blank  for Reference Id: "+fileRefId);
 					return null;
 				}else {
-					if(url.contains(fileRefId+".pdf")) {
-						return url;
+					if(preSgndLnk.contains(fileRefId+".pdf")) {
+						return preSgndLnk;
 					}else {
 						throw new Exception("File not avaliable in IPCP");
 					}	
