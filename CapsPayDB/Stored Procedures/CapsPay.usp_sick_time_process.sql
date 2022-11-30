@@ -642,8 +642,13 @@ AS
 				)
 				AND t.G_Hours>0
 
+				
+				UPDATE t SET t.IsCalculated=1,T.Sick_Time_Hours=TR.G_Hours
+				FROM #tmp t 
+				JOIN #tmp_emp_greater_1_pay_range tr ON t.Timecard_Gross_Id=tr.Timecard_Gross_Id
+
                 UPDATE tcg
-                SET    tcg.Sick_Time_Hours = #tmp.sick_time_hours
+                SET    tcg.Sick_Time_Hours = i.G_Hours
                 FROM   CapsPay.Tc_Timecard_Gross tcg
 					   JOIN #tmp_emp_greater_1_pay_range i ON i.Timecard_Header_Id = tcg.Timecard_Header_Id
                 WHERE  tcg.sick_time_hours != i.G_Hours
@@ -657,10 +662,14 @@ AS
                        work_start_date,
                        timecard_gross_id
                 INTO   #tmp_emp_greater_1_pay2
-                FROM   #tmp
+                FROM   #tmp t
                 WHERE  g_hours > 1
                        AND (isexempt = 1
                              OR eor_id = 3)
+	          	      AND NOT EXISTS (SELECT 1
+					    FROM #tmp_emp_greater_1_pay_range tr 
+						WHERE t.Timecard_Gross_Id=tr.Timecard_Gross_Id
+						)
 
                 UPDATE T
                 SET    t.iscalculated = 0
