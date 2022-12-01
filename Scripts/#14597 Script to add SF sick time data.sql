@@ -82,6 +82,7 @@ SELECT DISTINCT pb.Batch_Id
       	  AND ig.Is_Sent_To_Accounting = 1
 		  AND tcg.Work_State='CA'
 		  AND ps.Pay_Date>='10/01/2022'
+		  AND tch.Is_Sick_Time_Processed=0
 		  AND EXISTS(
 		  SELECT  1
 		  FROM CapsPay.Sick_Time_City_Zip_Code_Mapping  sick_zip
@@ -167,6 +168,7 @@ cl.Client_Id,
 		 AND ig.Is_Sent_To_Accounting = 1
 		  AND tcg.Work_State='CA'
 		  AND ps.Pay_Date>='10/01/2022'
+		  AND tch.Is_Sick_Time_Processed=0
 		  AND EXISTS(
 		  SELECT  1
 		  FROM CapsPay.Sick_Time_City_Zip_Code_Mapping  sick_zip
@@ -287,8 +289,8 @@ FROM
 		  */
 		 -- /*
 		UPDATE sp
-		SET sp.Total_Worked_Hours=ISNULL(sp.Total_Worked_Hours,0)+ISNULL(t.workedHours,0),
-		sp.Total_Sick_Time_Availble=ISNULL(sp.Total_Sick_Time_Availble,0)-ISNULL(t.sickTimeHours,0),
+		SET sp.Total_Worked_Hours=0,
+		sp.Total_Sick_Time_Availble=ISNULL(sp.Total_Sick_Time_Availble,0),
 		sp.Total_Sick_Time_Taken=ISNULL(sp.Total_Sick_Time_Taken,0)+ISNULL(t.sickTimeHours,0),
 		sp.rule_id=@SickRuleFT,
 		sp.Is_Eligible=1,
@@ -349,7 +351,7 @@ SELECT t.Client_Id AS Client_Id,
     t.Eor_Employee_Id AS Eor_Employee_Id,
     'CA' AS Work_State,
     'SAN FRANCISCO' AS City,
-    t.workedHours AS Total_Worked_Hours,
+    0 AS Total_Worked_Hours,
     t.sickaccured AS Total_Sick_Time_Availble,
     t.sickTimeHours AS Total_Sick_Time_Taken,
     t.LastWorkedDate AS Last_Worked_Date,
