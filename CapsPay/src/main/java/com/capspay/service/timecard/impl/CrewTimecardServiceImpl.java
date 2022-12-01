@@ -384,7 +384,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardDayDto.setIsHoliday(0);
 			}
 			
-			if(holidayList.isEmpty() && crewTimecardHeader.getIsEtcTimecard() == 1 && timecardDayDto.getIsHoliday() == 1) {
+			if(crewTimecardHeader.getIsEtcTimecard() == 1 && timecardDayDto.getIsHoliday() == 1) {
 				timecardDayDto.setIsHoliday(0);
 			}
 		}
@@ -404,11 +404,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (timecardDayDto.getTimecardHeaderId() == null || timecardDayDto.getTimecardHeaderId() < 1 || crewTimecardHeader.getIsStartOfWeekChanged() == 1) {
 						timecardDayDto.setIsHoliday(1);
 					}
-				}else {
-					if(crewTimecardHeader.getIsEtcTimecard() == 1 && timecardDayDto.getIsHoliday() == 1) {
-						timecardDayDto.setIsHoliday(0);
-					}
-				}
+				} 
 			}
 		}
 		
