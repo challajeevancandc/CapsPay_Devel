@@ -32,6 +32,9 @@ AS
                                                                AND emp_w4_state.[state] = iemp_w4_state.[state]
                                                                AND iemp_w4_state.is_deleted = 0
                                                                AND CAST(iemp_w4_state.effective_date AS DATE) <= @P_Effective_Date
+															   AND CASE WHEN iemp_w4_state.Internal_Param_Name='EXEMPT' AND iemp_w4_state.Value='true'
+															   THEN ISNULL(iemp_w4_state.Exempt_Expiry_Date,'')
+															   ELSE DATEADD(DAY,1,@P_Effective_Date) END >@P_Effective_Date
                                                         ORDER  BY
                                                          iemp_w4_state.effective_date DESC)
           ORDER      BY
