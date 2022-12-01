@@ -30,6 +30,11 @@
 	<field name="pay_sheet_id" class="java.lang.Integer"/>
 	<field name="Verbiage1" class="java.lang.String"/>
 	<field name="Verbiage2" class="java.lang.String"/>
+<<<<<<< HEAD
+=======
+	<field name="taken_hours1" class="java.lang.String"/>
+	<field name="Is_Sf_Pay_Type" class="java.lang.Boolean"/>
+>>>>>>> 3f63741148 (#14597 jasper changes for sf sick time excluded.)
 	<variable name="shading" class="java.lang.Long" resetType="None" calculation="Count">
 		<variableExpression><![CDATA[$V{shading}]]></variableExpression>
 		<initialValueExpression><![CDATA[new java.lang.Integer(0)]]></initialValueExpression>
@@ -53,6 +58,7 @@
 	<detail>
 		<band splitType="Stretch"/>
 		<band height="10" splitType="Stretch">
+			<printWhenExpression><![CDATA[!$F{Is_Sf_Pay_Type}]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="73778dbb-aa26-4567-9397-168976e7c857" x="0" y="0" width="70" height="10" isRemoveLineWhenBlank="true">
 					<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
@@ -84,8 +90,13 @@
 				<text><![CDATA[Sick Time Hours: Up to 40 hours per occurrence, see handbook for more details]]></text>
 			</staticText>
 		</band>
+<<<<<<< HEAD
 		<band height="10" splitType="Stretch">
 			<printWhenExpression><![CDATA[$F{is_accrual} && !$F{Is_Covid_Sick_Time}]]></printWhenExpression>
+=======
+		<band height="20" splitType="Stretch">
+			<printWhenExpression><![CDATA[$F{is_accrual} && !$F{Is_Covid_Sick_Time} && !$F{Is_Sf_Pay_Type}]]></printWhenExpression>
+>>>>>>> 3f63741148 (#14597 jasper changes for sf sick time excluded.)
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="19fedbb0-7391-42b2-b49c-527eb082078e" x="0" y="0" width="191" height="10">
 					<printWhenExpression><![CDATA[$F{isShowLastPPBalance1}]]></printWhenExpression>

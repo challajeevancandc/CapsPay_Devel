@@ -42,6 +42,13 @@
 	<field name="pay_sheet_id" class="java.lang.Integer"/>
 	<field name="Verbiage1" class="java.lang.String"/>
 	<field name="Verbiage2" class="java.lang.String"/>
+<<<<<<< HEAD
+=======
+	<field name="taken_hours1" class="java.math.BigDecimal"/>
+	<field name="taken_hours2" class="java.math.BigDecimal"/>
+	<field name="taken_hours3" class="java.math.BigDecimal"/>
+	<field name="Is_Sf_Pay_Type" class="java.lang.Boolean"/>
+>>>>>>> 3f63741148 (#14597 jasper changes for sf sick time excluded.)
 	<variable name="shading" class="java.lang.Long" resetType="None" calculation="Count">
 		<variableExpression><![CDATA[$V{shading}]]></variableExpression>
 		<initialValueExpression><![CDATA[new java.lang.Integer(0)]]></initialValueExpression>
@@ -70,8 +77,14 @@
 				<textFieldExpression><![CDATA["Below are the available sick time hours as of date " + new SimpleDateFormat("MM/dd/yyyy").format($P{REPORT_SCRIPTLET}.getStartOfWeek($F{pay_date}))]]></textFieldExpression>
 			</textField>
 		</band>
+<<<<<<< HEAD
 		<band height="20">
 			<printWhenExpression><![CDATA[$F{is_accrual} && !$F{Is_Covid_Sick_Time} && $F{pay_date} == null]]></printWhenExpression>
+=======
+		<band height="30">
+			<printWhenExpression><![CDATA[$F{is_accrual} && !$F{Is_Covid_Sick_Time} && $F{pay_date} == null
+&& !$F{Is_Sf_Pay_Type}]]></printWhenExpression>
+>>>>>>> 3f63741148 (#14597 jasper changes for sf sick time excluded.)
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="3e3d3541-e677-40c2-b0c9-7f6d8da63138" x="0" y="0" width="73" height="10"/>
 				<textElement verticalAlignment="Middle">
