@@ -1827,7 +1827,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			isNegativeAdjustment = me.hourcardHeaderDetail.isNegativeAdjustment == 1 ? true : false;
 		}
 
-		if ((status != '') && status.length > 0 && (("open".startsWith(status.toLowerCase())) || (!Helper.isClientUser() && (status.toLowerCase() == 'submitted' || status.toLowerCase() == 'inreview'))) && (!isNegativeAdjustment) && Helper.getBatchType() != 'Reissue-Checks') {
+		if ((status != '') && status.length > 0 && (("open".startsWith(status.toLowerCase())) || (!Helper.isClientUser() && (status.toLowerCase() == 'submitted'||status.toLowerCase() == 'completed-ing' || status.toLowerCase() == 'inreview'))) && (!isNegativeAdjustment) && Helper.getBatchType() != 'Reissue-Checks') {
 			isOpen = true;
 		}
 		return isOpen;
@@ -2428,7 +2428,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				}
 				me.loadDependentComboStore(hourcardGrossRecord.get('unionLocalId'), hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'), hourcardGrossRecord.get('contractUnionScheduleOccupationId'),
 						hourcardGrossRecord.get('projectLocationId'), hourcardGrossRecord.get('clientProductionJobNumberId'), hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'), hourcardGrossRecord.get('contractType'), hourcardGrossRecord);
-				if ((batchStatus == 'Open' || batchStatus == 'Submitted' || batchStatus.toLowerCase() == 'inreview') && Helper.getBatchType() != 'Reissue-Checks') {
+				if ((batchStatus == 'Open' || batchStatus == 'Submitted' || batchStatus.toLowerCase() == 'inreview'|| batchStatus.toLowerCase() == 'completed-ing') && Helper.getBatchType() != 'Reissue-Checks') {
 					if (me.isNegativeTimeCard == false) {
 						me.lookupReference('updateButton').enable();
 						me.lookupReference('deleteButton').enable();
