@@ -789,7 +789,8 @@
 			otd.ot_premium AS premiumDay,
 			otd.is_travel_outside_mc_counts_to_gold AS isTravelCountsToGold,
 			otd.is_multi_gold_time_rule isMultiGoldTimeRule,
-			otd.day_code AS dayCode
+			otd.day_code AS dayCode,
+			oth.Is_Drive_Time_In_Ot_Calculation as isDriveTimeOtCalc
 		FROM       Capspay.Hg_ot_rule_assignment ota WITH (NOLOCK) 
 		INNER JOIN Capspay.Hg_ot_rule ot WITH (NOLOCK) ON ot.ot_rule_id = ota.ot_rule_id
 		INNER JOIN Capspay.Hg_ot_rule_header oth WITH (NOLOCK) ON oth.ot_rule_id = ot.ot_rule_id
