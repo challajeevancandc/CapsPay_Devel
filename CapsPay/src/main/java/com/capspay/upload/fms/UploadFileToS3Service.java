@@ -71,7 +71,7 @@ public class UploadFileToS3Service {
 			//headers.put("Abp.TenantId", environment.getProperty("TENANT_ID") );
 			headers.put("Authorization", "Bearer " + token);
 			headers.put("Accept", "application/json");
-			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_NEWFILE_PRE_SIGNED_URL+"?sourceAppName="+CommonUtil.appName(), headers);
+			HttpResponse httpResponse = HttpClientUtil.getAPI(url, headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
 
 			ObjectMapper objectMapper = new ObjectMapper(); 
