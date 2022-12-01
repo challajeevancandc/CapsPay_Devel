@@ -237,7 +237,7 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 							window.localStorage.clear();
 							Ext.Msg.show({
 				    			title : 'Session Timedout',
-				    			msg : 'Your session is expired2/timedout. Please login again',
+				    			msg : 'Your session is expired/timedout. Please login again',
 				    			buttons : Ext.Msg.OK,
 				    			icon : Ext.Msg.Error,
 				    			fn : function(btn) {
