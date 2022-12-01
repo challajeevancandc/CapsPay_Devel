@@ -50,6 +50,7 @@ public class HtgOtRule implements Serializable {
 	private List<HtgLongDayRule> longDayRuleDeatils = new ArrayList<HtgLongDayRule>();
 
 	private int currentIndicator = 0;
+	private int isDriveTimeOtCalc;
 
 	public int getOtRuleId() {
 		return otRuleId;
@@ -276,4 +277,12 @@ public class HtgOtRule implements Serializable {
 		this.currentIndicator = currentIndicator;
 	}
 
+	public int getIsDriveTimeOtCalc() {
+		return isDriveTimeOtCalc;
+	}
+
+	public void setIsDriveTimeOtCalc(int isDriveTimeOtCalc) {
+		this.isDriveTimeOtCalc = isDriveTimeOtCalc;
+	}
+	
 }
