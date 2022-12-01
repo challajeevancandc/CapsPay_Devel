@@ -25,7 +25,8 @@ AS
                   internal_param_name,
                   value,
                   Is_Deleted,
-				  Is_Current_State_W4
+				  Is_Current_State_W4,
+				  Exempt_Expiry_Date
                 )
                 SELECT  estate.eor_employee_w4_state_id,
                         sheet.pay_sheet_id,
@@ -35,7 +36,8 @@ AS
                         estate.internal_param_name,
                         estate.value,
                         0,
-						estate.Is_Current_State_W4
+						estate.Is_Current_State_W4,
+						estate.Exempt_Expiry_Date
                 FROM    Capspay.Pr_Invoice_Group ig
                         INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.invoice_group_id = ig.invoice_group_id
                         INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
