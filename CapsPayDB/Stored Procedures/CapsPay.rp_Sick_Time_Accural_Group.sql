@@ -14,6 +14,7 @@ CREATE PROCEDURE [CapsPay].[rp_Sick_Time_Accural_Group]
 	@P_Report_Id TINYINT--1 for Sick_Time_Accural
 					  --2 for West_Hollywood
 					  --3 for General_sick_time
+					  --3 for SF PUBLIC HEALTH EMERGENCY LEAVE
 AS
 
 
@@ -78,6 +79,7 @@ CREATE TABLE #tmp_sick_accrual_rule
 	Available_Balance_Cap int
 
 );
+BEGIN
 IF @P_Report_Id = 1
 BEGIN
 
@@ -93,7 +95,7 @@ BEGIN
           AND sr.Is_Active = 1;
 END;
 ELSE
-BEGIN
+
     IF @P_Report_Id = 2
     BEGIN
         INSERT INTO #tmp_sick_accrual_rule
@@ -107,6 +109,21 @@ BEGIN
               AND sr.Is_Deleted = 0
               AND sr.Is_Active = 1;
     END;
+ELSE
+    IF @P_Report_Id = 4
+    BEGIN
+        INSERT INTO #tmp_sick_accrual_rule
+        SELECT sr.Rule_Id,
+		sr.Rule_Name,
+		sr.Available_Balance_Cap
+        FROM CapsPay.Sick_Time_Accrual_Rule sr
+        WHERE sr.Rule_Name IN ( 'SF PUBLIC HEALTH EMERGENCY LEAVE'
+                              )
+              AND sr.Is_Deleted = 0
+              AND sr.Is_Active = 1;
+			 
+    END;
+
     ELSE
     BEGIN
         INSERT INTO #tmp_sick_accrual_rule
