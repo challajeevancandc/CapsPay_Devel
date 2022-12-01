@@ -600,15 +600,26 @@ public class HtgServiceImpl implements HtgService
 			// Add drive time/ travel hours for 1X
 			
 			TimecardGrossDto tcg = new TimecardGrossDto();
+			BigDecimal gross = BigDecimal.ZERO;
+			BigDecimal mult = BigDecimal.ZERO;
+			if(otRule.getIsDriveTimeOtCalc()==1) {
+				mult=modifiedPunchList.get(modifiedPunchList.size()-1).getMultiplier();
+				gross=timecardDay.getHourlyPayRate().multiply(timecardDay.getTravelHours()).setScale(2, RoundingMode.HALF_UP)
+						.multiply(mult.divide(new BigDecimal(100), 1, RoundingMode.HALF_UP)).setScale(2, RoundingMode.HALF_UP);
+				tcg.setMultiplier(mult);
+			}else {
+				mult=new BigDecimal(100);
+				gross=timecardDay.getHourlyPayRate().multiply(timecardDay.getTravelHours()).setScale(2, RoundingMode.HALF_UP);
+				tcg.setMultiplier(mult);
+			}
 			
 			tcg.setPayTypeCode("TRVT");
 			tcg.setMp1Units(0);
 			tcg.setMp2Units(0);
 			tcg.setHours(timecardDay.getTravelHours());
 			tcg.setActualWorkHours(BigDecimal.ZERO);
-			tcg.setMultiplier(new BigDecimal(100));
 			tcg.setCalcPayRate(timecardDay.getHourlyPayRate());
-			tcg.setGross(timecardDay.getHourlyPayRate().multiply(timecardDay.getTravelHours()).setScale(2, RoundingMode.HALF_UP));
+			tcg.setGross(gross);
 			tcg.setPensionHours(timecardDay.getTravelHours());
 			tcg.setHourlyPayRate(timecardDay.getHourlyPayRate());
 			timecardDay.setTotalGross(timecardDay.getTotalGross().add(tcg.getGross()));
@@ -3354,6 +3365,19 @@ public class HtgServiceImpl implements HtgService
 							
 							// Mark punch data as completed
 							htgDayPunchData.setIsCalculated(1);
+							if(tcd.getTravelHours().compareTo(BigDecimal.ZERO)>0) {
+								HtgDayPunchData DTpunchData = new HtgDayPunchData();
+								
+								DTpunchData.setPunchType(TC_STATUS_TRAVEL);
+								DTpunchData.setIsActualWork(htgDayPunchData.getIsActualWork());
+								DTpunchData.setIsGuaranteedWork(htgDayPunchData.getIsGuaranteedWork());
+								DTpunchData.setIsTravel(0);
+								DTpunchData.setIsOnGoldTime(0);
+								DTpunchData.setIsCalculated(1);
+								DTpunchData.setMultiplier(otRuleMultiplier.getRuleMultiplier());
+								DTpunchData.setPunchTime(tcd.getTravelHours());
+								correctPunchList.add(DTpunchData);
+							}
 							break;
 						} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) < 0) {
 							// if partial hours worked is less than OT grid rule hours, assign OT multiplier to punch hours
