@@ -974,15 +974,19 @@ INSERT INTO #taccrual2
 		   Is_Display_YTD_Sick_Time_Used,
 		   Pay_Type_Id
     FROM #taccrual2
-	WHERE ISNULL(Pay_Type_Id,0)=0
     ORDER BY work_state,
              IIF(Verbiage = 'CA COVID-19 Supp Sick - COVID-19',
                  1,
-                 IIF(Verbiage = 'CA COVID-19 Supp Sick - Covered Reason', 2, 0));
+                 IIF(Verbiage = 'CA COVID-19 Supp Sick - Covered Reason', 2, 
+				 IIF(Verbiage = 'Available SF Emergency Leave Hours',3,0)));
+  
 
     UPDATE #taccrual
     SET row_num = IIF((table_id % 3) != 0, table_id % 3, 3);
 
+	UPDATE #taccrual
+    SET row_num = IIF((table_id % 4) != 0, table_id % 4, 4)
+	WHERE @V_Pay_Type_Id IS NOT NULL;
 
     INSERT INTO #tworking1
     (
@@ -1017,6 +1021,7 @@ INSERT INTO #taccrual2
                AND ps.Is_Deleted = 0
     WHERE ISNULL(Is_Covid_Sick_Time, 0) = 0
           AND ps.Pay_Sheet_Id = @V_Pay_Sheet_Id;
+
 
     INSERT INTO #tworking1
     (
@@ -1075,13 +1080,80 @@ INSERT INTO #taccrual2
             ON a1.table_id = a2.table_id - 1
                AND a1.row_num = a2.row_num - 1
                AND ISNULL(a2.Is_Covid_Sick_Time, 0) = 0
+			   AND ISNULL(a2.Pay_Type_Id,0)=0
         LEFT OUTER JOIN #taccrual a3
             ON a1.table_id = a3.table_id - 2
                AND a1.row_num = a3.row_num - 2
                AND ISNULL(a3.Is_Covid_Sick_Time, 0) = 0
+			   AND ISNULL(a3.Pay_Type_Id,0)=0
     WHERE a1.row_num = 1
           AND a1.Is_Covid_Sick_Time = 0
-		 AND a1.table_id<=3;
+		 AND a1.table_id<=3
+		 AND ISNULL(a1.Pay_Type_Id,0)=0;
+
+
+    INSERT INTO #tworking1
+    (
+        is_accrual,
+        work_state1,
+        city1,
+        hours1,
+        accrued_hours1,
+        Is_Show_Last_Pay_Period_Balance1,
+		taken_hours1,
+        work_state2,
+        city2,
+        hours2,
+        accrued_hours2,
+        Is_Show_Last_Pay_Period_Balance2,
+		taken_hours2,
+        work_state3,
+        city3,
+        hours3,
+        accrued_hours3,
+        Is_Show_Last_Pay_Period_Balance3,
+		taken_hours3,
+        Is_Covid_Sick_Time,
+        pay_sheet_id,
+		rule_id,
+		Is_Display_YTD_Sick_Time_Used1,
+		Is_Display_YTD_Sick_Time_Used2,
+		Is_Display_YTD_Sick_Time_Used3,
+		Pay_Type_Id,
+		Verbiage1
+    )
+    SELECT 1,
+           a1.work_state,
+           a1.city,
+           a1.hours,
+           0 AS accrued_hours,
+           a1.Is_Show_Last_Pay_Period_Balance,
+		   0 AS taken_hours,
+           '' AS work_state,
+           '' AS city,
+           0 AS hours,
+           0 AS accrued_hours,
+           0 AS Is_Show_Last_Pay_Period_Balance,
+		   0 as taken_hours,
+           '' AS work_state,
+           '' AS city,
+           0 AS hours,
+           0 AS accrued_hours,
+           0 AS Is_Show_Last_Pay_Period_Balance,
+		   0 AS taken_hours,
+           0 AS Is_Covid_Sick_Time,
+           a1.pay_sheet_id,
+		   a1.rule_id,
+		   a1.Is_Display_YTD_Sick_Time_Used,
+		   0 AS Is_Display_YTD_Sick_Time_Used,
+		   0 Is_Display_YTD_Sick_Time_Used,
+		   a1.Pay_Type_Id,
+		   a1.Verbiage
+		   
+    FROM #taccrual a1
+    WHERE a1.Is_Covid_Sick_Time = 0
+		 AND a1.table_id<=3
+		 AND ISNULL(a1.Pay_Type_Id,0)!=0;
 
     INSERT INTO #tworking1
     (
