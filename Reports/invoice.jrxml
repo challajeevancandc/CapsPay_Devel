@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="142"/>
 	<property name="ireport.callouts" value="##Fri Dec 23 14:25:11 PST 2011"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -483,6 +483,12 @@ $F{remit_Country} + "<br>" +
 				<elementGroup/>
 				<elementGroup/>
 				<elementGroup/>
+				<line>
+					<reportElement uuid="223338f3-e6aa-4937-aaf9-61a66babf3ea" key="line-21" stretchType="RelativeToTallestObject" x="53" y="0" width="503" height="1" forecolor="#999999"/>
+					<graphicElement>
+						<pen lineWidth="0.75" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
 			</band>
 			<band height="14">
 				<textField isStretchWithOverflow="true">
@@ -872,7 +878,7 @@ $F{remit_Country} + "<br>" +
 		</band>
 	</title>
 	<pageHeader>
-		<band height="144">
+		<band height="129">
 			<textField>
 				<reportElement uuid="eec0017a-7778-4c76-9d57-4798409465a6" x="115" y="1" width="284" height="67" forecolor="#999999"/>
 				<textElement verticalAlignment="Top" markup="html">
@@ -948,18 +954,12 @@ $F{remit_Country} + "<br>" +
 				<text><![CDATA[Bill To:]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="8d1f7e1c-a914-494b-a1b0-7674f85e4c78" x="115" y="79" width="187" height="62" forecolor="#000000"/>
+				<reportElement uuid="8d1f7e1c-a914-494b-a1b0-7674f85e4c78" x="115" y="79" width="187" height="46" forecolor="#000000"/>
 				<textElement verticalAlignment="Top" markup="html">
 					<font fontName="Arial" size="9" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{report_page_header2}]]></textFieldExpression>
 			</textField>
-			<line>
-				<reportElement uuid="223338f3-e6aa-4937-aaf9-61a66babf3ea" key="line-21" positionType="FixRelativeToBottom" stretchType="RelativeToTallestObject" x="53" y="141" width="503" height="1" forecolor="#999999"/>
-				<graphicElement>
-					<pen lineWidth="0.75" lineStyle="Solid"/>
-				</graphicElement>
-			</line>
 			<image scaleImage="RetainShape">
 				<reportElement uuid="9b7f97ff-1ae4-4fc9-a601-196f882eac1b" x="28" y="-8" width="80" height="46">
 					<printWhenExpression><![CDATA[!($F{logo_path}.equals(""))]]></printWhenExpression>
