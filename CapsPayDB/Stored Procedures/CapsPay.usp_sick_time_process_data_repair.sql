@@ -793,11 +793,7 @@ AS
                 WHERE  g_hours > 1
                        AND (isexempt = 1
                              OR eor_id = 3)
-                       AND NOT EXISTS (SELECT 1
-					    FROM #tmp_emp_greater_1_pay_range tr 
-						WHERE t.Timecard_Gross_Id=tr.Timecard_Gross_Id
-						)
-
+       
                 UPDATE T
                 SET    t.iscalculated = 0
                 FROM   #tmp t
