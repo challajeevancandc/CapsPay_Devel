@@ -209,8 +209,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				timecardMessage.setTimecardHeaderId(null);
 			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
-			timecardMessage.setComputeMessage(e.toString());
-			timecardMessageDao.insertTimecardMessageData(timecardMessage);
+			//timecardMessage.setComputeMessage(e.toString());
+			//timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			result = -1;
 		}
 		return result;
@@ -239,8 +239,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				timecardMessage.setTimecardHeaderId(null);
 			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
-			timecardMessage.setComputeMessage(e.toString());
-			timecardMessageDao.insertTimecardMessageData(timecardMessage);
+			//timecardMessage.setComputeMessage(e.toString());
+			//timecardMessageDao.insertTimecardMessageData(timecardMessage);
 		}
 		return result;
 	}
@@ -262,8 +262,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				timecardMessage.setTimecardHeaderId(null);
 			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
-			timecardMessage.setComputeMessage(e.toString());
-			timecardMessageDao.insertTimecardMessageData(timecardMessage);
+			//timecardMessage.setComputeMessage(e.toString());
+			//timecardMessageDao.insertTimecardMessageData(timecardMessage);
 		}
 		return result;
 	}
@@ -285,8 +285,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				timecardMessage.setTimecardHeaderId(null);
 			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
-			timecardMessage.setComputeMessage(e.toString());
-			timecardMessageDao.insertTimecardMessageData(timecardMessage);
+			//timecardMessage.setComputeMessage(e.toString());
+			//timecardMessageDao.insertTimecardMessageData(timecardMessage);
 		}
 		return result;
 	}
@@ -2050,8 +2050,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				timecardMessage.setTimecardHeaderId(null);
 			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
-			timecardMessage.setComputeMessage(e.toString());
-			timecardMessageDao.insertTimecardMessageData(timecardMessage);
+			//timecardMessage.setComputeMessage(e.toString());
+			//timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			result = false;
 
 		}
@@ -2080,8 +2080,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				timecardMessage.setTimecardHeaderId(null);
 			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
-			timecardMessage.setComputeMessage(e.toString());
-			timecardMessageDao.insertTimecardMessageData(timecardMessage);
+			//timecardMessage.setComputeMessage(e.toString());
+			//timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			result = false;
 
 		}
@@ -2114,8 +2114,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				timecardMessage.setTimecardHeaderId(null);
 			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
-			timecardMessage.setComputeMessage(ex.toString());
-			timecardMessageDao.insertTimecardMessageData(timecardMessage);
+			//timecardMessage.setComputeMessage(ex.toString());
+			//timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			result = false;
 		}
 

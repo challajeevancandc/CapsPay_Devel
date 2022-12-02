@@ -152,8 +152,8 @@ public class FringeCalculator {
 				timecardMessage.setTimecardHeaderId(null);
 			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
-			timecardMessage.setComputeMessage(e.toString());
-			timecardMessageDao.insertTimecardMessageData(timecardMessage);
+			//timecardMessage.setComputeMessage(e.toString());
+			//timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			result = false;
 		}
 
@@ -183,8 +183,8 @@ public class FringeCalculator {
 				timecardMessage.setTimecardHeaderId(null);
 			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
-			timecardMessage.setComputeMessage(e.toString());
-			timecardMessageDao.insertTimecardMessageData(timecardMessage);
+			//timecardMessage.setComputeMessage(e.toString());
+			//timecardMessageDao.insertTimecardMessageData(timecardMessage);
 		}
 		return result;
 	}
@@ -206,8 +206,8 @@ public class FringeCalculator {
 				timecardMessage.setTimecardHeaderId(null);
 			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
-			timecardMessage.setComputeMessage(e.toString());
-			timecardMessageDao.insertTimecardMessageData(timecardMessage);
+			//timecardMessage.setComputeMessage(e.toString());
+			//timecardMessageDao.insertTimecardMessageData(timecardMessage);
 		}
 		return result;
 	}
@@ -229,8 +229,8 @@ public class FringeCalculator {
 				timecardMessage.setTimecardHeaderId(null);
 			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
-			timecardMessage.setComputeMessage(e.toString());
-			timecardMessageDao.insertTimecardMessageData(timecardMessage);
+			//timecardMessage.setComputeMessage(e.toString());
+			//timecardMessageDao.insertTimecardMessageData(timecardMessage);
 		}
 		return result;
 	}
