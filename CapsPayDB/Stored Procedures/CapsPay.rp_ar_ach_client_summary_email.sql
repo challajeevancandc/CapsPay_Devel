@@ -1,20 +1,29 @@
-CREATE PROCEDURE [CapsPay].[rp_ar_ach_client_summary_email] (@P_Payment_Processed_On DATE,
-													  @P_Eor_Id              INT)
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+ALTER PROCEDURE [CapsPay].[rp_ar_ach_client_summary_email]
+(
+ @P_Payment_Processed_On DATE,
+ @P_Eor_Id              INT
+)
 AS
-  BEGIN
+BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 	  DECLARE @Emails_Sent INT = 0;
-	  -- exec capspay.rp_ar_ach_client_summary_email '2019-06-20', 3
+	  -- exec capspay.rp_ar_ach_client_summary_email '2022-11-29', 3
 	  	  	  DECLARE @Report_Grand_Total DECIMAL(18, 2);
-
+	  IF @P_Payment_Processed_On IS NULL
+	     SET @P_Payment_Processed_On = CONVERT(DATE, GETDATE())
       DECLARE @Invoice_List TABLE
         (
            invoice_num            BIGINT,
            payment_effective_date DATE,
            credit_terms           VARCHAR(10), 
            corp_code              VARCHAR(8),
-		   Bank_Acct			  VARCHAR(20)
+		   Bank_Acct			  VARCHAR(20),
+		   invoice_id            BIGINT
         );
 
 	  DECLARE @Invoice_Summary_Totals TABLE
@@ -36,12 +45,14 @@ AS
                    payment_effective_date,
                    credit_terms,
                    corp_code,
-				   Bank_Acct)
+				   Bank_Acct,
+				   Invoice_Id)
       SELECT inv.invoice_num,
              b.batch_processed_on,
              inv.credit_terms,
              eor.corp_code,
-			 pay.Bank_Acct
+			 pay.Bank_Acct,
+			 inv.invoice_id
       FROM   Capspay.Pr_Invoice inv
       JOIN   Capspay.Pr_Invoice_Payment pay ON inv.invoice_id = pay.invoice_id
                                                AND pay.is_deleted = 0
@@ -82,7 +93,7 @@ AS
                     ORDER BY l.payment_effective_date ASC, l.corp_code ASC, l.credit_terms DESC, s.client_name, s.invoice_num DESC) AS client_row_id
 	  INTO #tReport
       FROM   Capspay.Vw_Invoice_Summary s
-      JOIN   @Invoice_List l ON s.invoice_num = l.invoice_num
+      JOIN   @Invoice_List l ON s.invoice_id = l.invoice_id
 	  ORDER BY l.payment_effective_date, l.corp_code, l.credit_terms, s.client_name, s.invoice_num;
 
 
@@ -303,8 +314,6 @@ END
 				SET @Invoice_line_out = CONCAT(@Message_Body, @Invoice_Line_Out, @Message_Body_End);
 				IF (LEN(RTRIM(ISNULL(@Email, ''))) > 0)
 				BEGIN
-                    SELECT @Email = REPLACE(@Email, ',', ';')  -- #14712 replace , with ; if client has multiple emails entered in capspay
-
 					PRINT '--------------------------------------------------------------------------------------------------';
 					PRINT CONCAT('Sending #', CONVERT(VARCHAR(MAX), @Emails_Sent));
 				    PRINT @Email;
@@ -312,9 +321,10 @@ END
 					PRINT '--------------------------------------------------------------------------------------------------';
 					EXEC Msdb.Dbo.sp_send_dbmail
 					  @Recipients = @Email,
-					  @Copy_Recipients = NULL,
+					  @Copy_Recipients = 'ar@capspayroll.com',  --include ar@capspayroll.com
 					  @Subject = N'AR Summary Report - The following invoices are being processed for Direct Debit',
-					  @Profile_Name = 'CapsAR',
+					  --@Profile_Name = 'CapsAR',
+					  @Profile_Name = 'INDIADBA',
 					  @Body = @Invoice_line_out,
 					  @Body_Format = 'html';
 					  SET @Emails_Sent = @Emails_Sent + 1
@@ -345,7 +355,6 @@ END
 	  -- ---------------------------------------------------------------------------------------------
 	  -- end new code
 	  -- ---------------------------------------------------------------------------------------------
-
       IF OBJECT_ID('tempdb..#tmpkeys') IS NOT NULL
         DROP TABLE #tmpkeys
 
@@ -355,6 +364,3 @@ END
       IF OBJECT_ID('tempdb..#tReport') IS NOT NULL
         DROP TABLE #tReport
 END 
-
-
-
