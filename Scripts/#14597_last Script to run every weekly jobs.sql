@@ -34,7 +34,7 @@ SELECT
         NULL                                 AS All_Years_Worked_Hours,
         CONVERT(DATE, NULL)                  AS First_Worked_Date,
         cl.Am_Customer_Num,
-        1                                    AS Is_Covid_Sick_Time,
+        0                                    AS Is_Covid_Sick_Time,
         tcg.Pay_Type_Id,
         ''                                   AS Employee_Work_Type,
         'Available SF Emergency Leave Hours' AS Verbiage
@@ -59,17 +59,17 @@ FROM
             ON cl.Client_Id                    = proj.Client_Id
                AND  cl.Is_Deleted              = 0
     JOIN
-        CapsPay.Hg_Schedule_Occupation schedocc
-            ON schedocc.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
-               AND  schedocc.Is_Deleted        = 0
+        CapsPay.Ps_Pay_Sheet        ps
+            ON ps.Pay_Sheet_Id              = tch.Pay_Sheet_Id
+               AND  ps.Is_Deleted           = 0
     JOIN
-        CapsPay.Ps_Pay_Sheet           ps
-            ON ps.Pay_Sheet_Id                 = tch.Pay_Sheet_Id
-               AND  ps.Is_Deleted              = 0
+        CapsPay.Pr_Invoice_Group    ig
+            ON ig.Invoice_Group_Id          = ps.Invoice_Group_Id
+               AND  ig.Is_Deleted           = 0
     JOIN
-        CapsPay.Pr_Invoice_Group       ig
-            ON ig.Invoice_Group_Id             = ps.Invoice_Group_Id
-               AND  ig.Is_Deleted              = 0
+        CapsPay.Cl_Project_Location proj_loc
+            ON proj_loc.Project_Location_Id = tcg.Project_Location_Id
+               AND  proj_loc.Is_Deleted     = 0
 WHERE
         pb.Is_Deleted                = 0
         AND ig.Is_Sent_To_Accounting = 1
@@ -78,6 +78,19 @@ WHERE
                                 '675'
                             )
         AND ps.Pay_Date              >= DATEADD(DAY, -8, CONVERT(DATE, GETDATE()))
+        AND EXISTS
+    (
+        SELECT
+            1
+        FROM
+            CapsPay.Sick_Time_City_Zip_Code_Mapping sick_zip
+        WHERE
+            sick_zip.State    = 'CA'
+            AND sick_zip.City = 'SAN FRANCISCO'
+            AND proj_loc.Zip
+            BETWEEN sick_zip.zip_from
+            AND     sick_zip.zip_to
+    )
 GROUP BY
         cl.Client_Id,
         tch.Eor_Employee_Id,
@@ -172,7 +185,7 @@ INSERT INTO CapsPay.Sick_Time_Accrual_Processed_Data
                     WHERE
                         a.Client_Id           = sp.Client_Id
                         AND a.Eor_Employee_Id = sp.Eor_Employee_Id
-                        AND a.Rule_Id         = sp.rule_id --and ISNULL(sp.Is_Covid_Sick_Time,0)=1
+                        AND a.Rule_Id         = sp.rule_id 
                         AND a.Pay_Type_Id     = sp.Pay_Type_Id
                         AND rule_id IN (
                                            @SickRuleFT
@@ -238,7 +251,6 @@ INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
                 CapsPay.Sick_Time_Accrual_Processed_Data
             WHERE
                 Last_Run_Date = CONVERT(DATE, GETDATE())
-                --AND Is_Covid_Sick_Time=1
                 AND rule_id IN (
                                    @SickRuleFT
                                );
