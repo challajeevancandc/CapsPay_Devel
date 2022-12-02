@@ -9,7 +9,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 BEGIN
     SELECT DISTINCT
            SSN AS SSN,
-           Is_Paperless_W2_Opt_In AS isPaperlessW2OptIn
+           ISNULL(Is_Paperless_W2_Opt_In,0) AS isPaperlessW2OptIn
     FROM CapsPay.Eo_Eor_Employee_Master
     WHERE Is_Deleted = 0
           AND SSN = @p_SSN;
