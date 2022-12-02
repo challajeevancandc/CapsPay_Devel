@@ -5636,10 +5636,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'QUARTERLY_GROSS_PAYROLL_AMT':
 					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
-
+				case 'EXEMPTEXPIRY':
+					fields = me.createDateField(paramsList[i], i);
+					break;
 				case 'EXEMPT':
 					fields = me.createRadioField(paramsList[i], i);
-					break;
+					break;	
 				case 'LOWINCOMETAXRATES':
 					fields = me.createRadioField(paramsList[i], i);
 					break;
@@ -6179,6 +6181,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				margin : '5 0 0 0',
 				columns : 2,
 				reference : 'rd' + record.get('internalParamName') + i,
+				listeners : {					
+					change: function(rb, newValue, oldValue, eOpts){
+						var state = Ext.ComponentQuery.query('#stateW4Combo')[0].getValue();
+						var date = new Date();
+						var rDate = date.setFullYear(new Date().getFullYear() + 1, 1, 15);						
+						//var exemptExpiryDate = me.lookupReference('stateExemptExpiry').getValue();
+						if((paramValue == true || newValue.paramValue == true) && state == 'CA'){
+							if(newValue.paramValue == true){								
+								var exemptExpiryDate = Ext.ComponentQuery.query('#stateExemptExpiryDate')[0];
+								exemptExpiryDate.setValue(Ext.util.Format.date(new Date(rDate), Helper.getDefaultDateFormat()));
+							}
+						}						
+					}
+				},
 				items : [{
 					boxLabel : 'Yes',
 					name : 'paramValue',
@@ -6187,7 +6203,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					checked : paramValue
 				}, {
 					boxLabel : 'No',
-					margin : '0 0 0 40',
+					margin : '0 0 0 10',
 					name : 'paramValue',
 					checked : !paramValue,
 					inputValue : false
@@ -6195,6 +6211,55 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}]
 		});
 		return cmb;
+	},
+	
+	createDateField : function(record, i, defaultValues) {		
+		var exemptExpiryDateField = Ext.create('Ext.form.Panel', {
+			layout : {
+				type : 'column',
+				pack : 'start'
+			},
+			border : false,
+			reference : 'eorEmployeeW4StateForm' + i,
+			items : [{
+				xtype : 'customtextfield',
+				fieldLabel : 'eorEmployeeW4State Id',
+				hidden : true,
+				reference : 'eorEmployeeW4StateId' + i,
+				value : record.get('eorEmployeeW4StateId'),
+				name : 'eorEmployeeW4StateId',
+				anchor : '70%'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'internalParamName',
+				hidden : true,
+				name : 'internalParamName',
+				value : record.get('internalParamName'),
+				anchor : '70%'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'isCurrentStateW4',
+				hidden : true,
+				name : 'isCurrentStateW4',
+				value : record.get('isCurrentStateW4'),
+				anchor : '70%'
+			}, {
+				xtype : 'datefield',
+				fieldLabel : 'Exempt Expiry',
+				labelWidth : 160,
+				labelSeparator : '',
+				width : 260,
+				margin : '5 0 0 0',
+				format : Helper.getDefaultDateFormat(),
+				reference : 'stateExemptExpiry',
+				itemId : 'stateExemptExpiryDate',
+				name : 'paramValue',
+			}]
+		});
+		if (record.get('paramValue') != '') {
+			Ext.ComponentQuery.query('#stateExemptExpiryDate')[0].setValue(record.get('paramValue'));
+		}
+		return exemptExpiryDateField;
 	},
 
 	populateStore : function(record) {

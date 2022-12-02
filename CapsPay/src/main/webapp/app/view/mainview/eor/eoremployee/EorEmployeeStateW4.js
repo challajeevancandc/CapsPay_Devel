@@ -58,6 +58,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 					minWidth : 200
 				},
 				reference : 'stateW4Cmb',
+				itemId : 'stateW4Combo',
 				name : 'state',
 				listeners : {
 					change : 'onStateW4ComboSelect'
