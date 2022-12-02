@@ -72,7 +72,9 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [Is_Ready_To_Print] BIT null,
 [Std_Pls_Inv_Fl_Id] VARCHAR(200) CONSTRAINT [DF_Pr_Invoice_Group_Std_Pls_Inv_Fl_Id] DEFAULT (NULL),
 [Std_Pls_Cbea_Fl_Id] VARCHAR(200) CONSTRAINT [DF_Pr_Invoice_Group_Std_Pls_Cbea_Fl_Id] DEFAULT (NULL),
-[Is_Auto_Invoice_Report_Sent] [BIT] NULL
+[Is_Auto_Invoice_Report_Sent] [BIT] NULL,
+[FR_First_Followed_Up_On] [DATETIME] NULL,
+[FR_Followed_Up_Count] [SMALLINT] NULL
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON
