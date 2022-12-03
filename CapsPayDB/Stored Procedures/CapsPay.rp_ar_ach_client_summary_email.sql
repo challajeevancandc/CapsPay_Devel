@@ -2,7 +2,7 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [CapsPay].[rp_ar_ach_client_summary_email]
+CREATE PROCEDURE [CapsPay].[rp_ar_ach_client_summary_email]
 (
  @P_Payment_Processed_On DATE,
  @P_Eor_Id              INT
@@ -12,7 +12,7 @@ BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 	  DECLARE @Emails_Sent INT = 0;
-	  -- exec capspay.rp_ar_ach_client_summary_email '2022-11-29', 3
+	  -- exec capspay.rp_ar_ach_client_summary_email '2022-11-22', 3
 	  	  	  DECLARE @Report_Grand_Total DECIMAL(18, 2);
 	  IF @P_Payment_Processed_On IS NULL
 	     SET @P_Payment_Processed_On = CONVERT(DATE, GETDATE())
