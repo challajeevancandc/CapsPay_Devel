@@ -13,6 +13,7 @@ BEGIN
       SET TRANSACTION Isolation Level READ Uncommitted;
 	  DECLARE @Emails_Sent INT = 0;
 	  -- exec capspay.rp_ar_ach_client_summary_email '2022-11-22', 3
+	  -- exec capspay.rp_ar_ach_client_summary_email 
 	  	  	  DECLARE @Report_Grand_Total DECIMAL(18, 2);
 	  IF @P_Payment_Processed_On IS NULL
 	     SET @P_Payment_Processed_On = CONVERT(DATE, GETDATE())
@@ -314,6 +315,7 @@ END
 				SET @Invoice_line_out = CONCAT(@Message_Body, @Invoice_Line_Out, @Message_Body_End);
 				IF (LEN(RTRIM(ISNULL(@Email, ''))) > 0)
 				BEGIN
+                    SELECT @Email = REPLACE(@Email, ',', ';')  -- #14712 replace , with ; if client has multiple emails entered in capspay
 					PRINT '--------------------------------------------------------------------------------------------------';
 					PRINT CONCAT('Sending #', CONVERT(VARCHAR(MAX), @Emails_Sent));
 				    PRINT @Email;
@@ -323,8 +325,8 @@ END
 					  @Recipients = @Email,
 					  @Copy_Recipients = 'ar@capspayroll.com',  --include ar@capspayroll.com
 					  @Subject = N'AR Summary Report - The following invoices are being processed for Direct Debit',
-					  --@Profile_Name = 'CapsAR',
-					  @Profile_Name = 'INDIADBA',
+					  @Profile_Name = 'CapsAR',
+					  --@Profile_Name = 'INDIADBA',
 					  @Body = @Invoice_line_out,
 					  @Body_Format = 'html';
 					  SET @Emails_Sent = @Emails_Sent + 1
