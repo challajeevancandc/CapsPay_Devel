@@ -28,12 +28,18 @@ AS
                      AND emp_w4_state.is_deleted = 0
                      AND emp_w4_state.effective_date = (SELECT TOP(1) iemp_w4_state.effective_date
                                                         FROM   Capspay.Eo_Eor_Employee_W4_State iemp_w4_state
+														LEFT JOIN CapsPay.Eo_Eor_Employee_W4_State exemptexpiry
+														ON exemptexpiry.Eor_Employee_Id = iemp_w4_state.Eor_Employee_Id
+														AND exemptexpiry.State=iemp_w4_state.State
+														AND exemptexpiry.Internal_Param_Name='EXEMPTEXPIRY'
+														AND exemptexpiry.Is_Deleted=0
                                                         WHERE  iemp_w4_state.eor_employee_id = @P_Eor_Employee_Id
                                                                AND emp_w4_state.[state] = iemp_w4_state.[state]
                                                                AND iemp_w4_state.is_deleted = 0
                                                                AND CAST(iemp_w4_state.effective_date AS DATE) <= @P_Effective_Date
 															   AND CASE WHEN iemp_w4_state.Internal_Param_Name='EXEMPT' AND iemp_w4_state.Value='true'
-															   THEN ISNULL(iemp_w4_state.Exempt_Expiry_Date,'')
+															   AND exemptexpiry.Eor_Employee_W4_State_Id IS NOT NULL
+															   THEN CONVERT(DATE,ISNULL(exemptexpiry.Value,''))
 															   ELSE DATEADD(DAY,1,@P_Effective_Date) END >@P_Effective_Date
                                                         ORDER  BY
                                                          iemp_w4_state.effective_date DESC)

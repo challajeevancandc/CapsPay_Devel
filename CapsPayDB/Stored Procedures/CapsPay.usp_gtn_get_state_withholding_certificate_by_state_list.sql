@@ -50,12 +50,17 @@ AS
 		 FROM   #emplist empList
 		 INNER JOIN Capspay.Eo_Eor_Employee_W4_State w4_state2
 		 ON empList.Eor_Employee_Id=w4_state2.Eor_Employee_Id
+		 LEFT JOIN CapsPay.Eo_Eor_Employee_W4_State exemptexpiry
+			ON exemptexpiry.Eor_Employee_Id = w4_state2.Eor_Employee_Id
+			AND exemptexpiry.State=w4_state2.State
+			AND exemptexpiry.Internal_Param_Name='EXEMPTEXPIRY'
+			AND exemptexpiry.Is_Deleted=0
 		 WHERE  (@P_State is null or W4_state2.[state] = @P_State)
 		         AND CAST(W4_state2.effective_date AS DATE) <= @P_Effective_Date
 		         AND W4_state2.is_deleted = 0
-				 AND w4_state2.Exempt_Expiry_Date>@P_Effective_Date
 				 AND CASE WHEN w4_state2.Internal_Param_Name='EXEMPT' AND w4_state2.Value='true'
-						THEN ISNULL(w4_state2.Exempt_Expiry_Date,'')
+				 AND exemptexpiry.Eor_Employee_W4_State_Id IS NOT NULL
+						THEN CONVERT(DATE,ISNULL(exemptexpiry.Value,''))
 						ELSE DATEADD(DAY,1,@P_Effective_Date) END >@P_Effective_Date
 		 Group By empList.Eor_Employee_Id, w4_state2.[State])
 
@@ -74,9 +79,13 @@ AS
                                                                   AND (@P_State is null or W4_state.[state] = @P_State)
                                                                   AND CAST(W4_state.effective_date AS DATE) <= @P_Effective_Date
                                                                   AND W4_state.is_deleted = 0
-																  AND w4_state.Exempt_Expiry_Date>@P_Effective_Date
+		 LEFT JOIN CapsPay.Eo_Eor_Employee_W4_State exemptexpiry ON exemptexpiry.Eor_Employee_Id = w4_state.Eor_Employee_Id
+																  AND exemptexpiry.State=w4_state.State
+																  AND exemptexpiry.Internal_Param_Name='EXEMPTEXPIRY'
+																  AND exemptexpiry.Is_Deleted=0
 																  AND CASE WHEN w4_state.Internal_Param_Name='EXEMPT' AND w4_state.Value='true'
-																		THEN ISNULL(w4_state.Exempt_Expiry_Date,'')
+																  AND exemptexpiry.Eor_Employee_W4_State_Id IS NOT NULL
+																		THEN CONVERT(DATE,ISNULL(exemptexpiry.Value,''))
 																		ELSE DATEADD(DAY,1,@P_Effective_Date) END >@P_Effective_Date
           INNER JOIN Capspay.Pr_Tax_States tax_states ON W4_state.[state] = Tax_states.state_code
 		  INNER JOIN CapsPay.Symmetry_Taxes_State_Parms sym ON sym.internalparmname = w4_state.Internal_Param_Name
