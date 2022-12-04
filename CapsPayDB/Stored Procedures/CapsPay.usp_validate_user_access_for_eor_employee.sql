@@ -548,27 +548,11 @@ AS
                 RETURN;
             END;
         IF (@P_Tab = 'note')
-            SELECT
-                @Is_Valid = 0
-            WHERE
-                NOT EXISTS
-                (
-                    SELECT
-                        1
-                    FROM
-                        #userrolsecurables
-                    WHERE
-                        Securable_Name = 'EorEmployeeNotePrivs_RW'
-                )
-                AND EXISTS
-                (
-                    SELECT
-                        1
-                    FROM
-                        #userrolsecurables
-                    WHERE
-                        Securable_Name = 'EorEmployee_RO'
-                );
+            BEGIN
+                SELECT
+                    @Is_Valid AS vaild;
+                RETURN;
+            END;
         IF @Is_Valid = 0
             BEGIN
                 SELECT
