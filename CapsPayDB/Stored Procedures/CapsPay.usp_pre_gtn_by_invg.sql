@@ -488,7 +488,7 @@ AS
                                                         END), ' ', emp_m.last_name)
                           END AS payee,
                           emp.employee_type_id,
-                          ISNULL(projemp.Is_Pay_To_Agent, emp.Is_Pay_To_Agent) AS Is_Pay_To_Agent,
+                          ISNULL(IIF(projemp.Is_Pay_To_Agent=1,1,NULL), emp.Is_Pay_To_Agent) AS Is_Pay_To_Agent,
                           emp_m.ssn,
                           emp_m.first_name,
                           emp_m.last_name,
