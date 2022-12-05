@@ -662,8 +662,6 @@ SELECT t.Client_Id AS Client_Id,
 	t.employeeType,
 	IIF(sr.Rule_Id=29,'CA COVID-19 Supp Sick - COVID-19','CA COVID-19 Supp Sick - Covered Reason') AS Verbiage
 FROM #covidSickTime t
-LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON t.Client_Id=sp.Client_Id AND sp.Eor_Employee_Id = t.Eor_Employee_Id
-AND (sp.rule_id=@SickRuleFT OR sp.rule_id=@SickRulePT) AND sp.is_deleted=0
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON 1=1 AND sr.Rule_Id IN (29,30)
 WHERE NOT EXISTS  (
         SELECT 1
@@ -671,7 +669,7 @@ WHERE NOT EXISTS  (
             JOIN #covidSickTime sh
                 ON hsp.Client_Id = sp.Client_Id
                    AND hsp.Eor_Employee_Id = sp.Eor_Employee_Id
-                   AND hsp.rule_id IN (29,30)
+                   AND hsp.rule_id IN (@SickRuleFT,@SickRulePT)
 				   AND hsp.is_deleted=0
     )
 UNION ALL
@@ -702,8 +700,6 @@ SELECT t.Client_Id AS Client_Id,
 	t.employeeType,
 	IIF(sr.Rule_Id=29,'CA COVID-19 Supp Sick - COVID-19','CA COVID-19 Supp Sick - Covered Reason') AS Verbiage
 FROM #vcovidSickTime t
-LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON t.Client_Id=sp.Client_Id AND sp.Eor_Employee_Id = t.Eor_Employee_Id
-AND (sp.rule_id=@SickRuleFT OR sp.rule_id=@SickRulePT) AND sp.is_deleted=0
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON 1=1 AND sr.Rule_Id IN (29,30)
 WHERE NOT EXISTS  (
         SELECT 1
@@ -711,7 +707,7 @@ WHERE NOT EXISTS  (
             JOIN #covidSickTime sh
                 ON hsp.Client_Id = sp.Client_Id
                    AND hsp.Eor_Employee_Id = sp.Eor_Employee_Id
-                   AND hsp.rule_id IN (29,30)
+                   AND hsp.rule_id IN (@SickRuleFT,@SickRulePT)
 				   AND hsp.is_deleted=0
     )
 ORDER BY t.Client_Id,t.Eor_Employee_Id;
