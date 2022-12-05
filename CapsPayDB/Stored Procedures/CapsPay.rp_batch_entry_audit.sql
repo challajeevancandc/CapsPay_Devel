@@ -2768,7 +2768,8 @@ AS
       INNER JOIN Capspay.Aa_Employee_Type emp_type ON Emp.employee_type_id = Emp_type.employee_type_id
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON Emp.eor_loan_out_corp_id = Loan_out.eor_loan_out_corp_id
                                                           AND Emp_type.employee_type_id = 2
-      LEFT JOIN  Capspay.Ax_Agent agent ON Emp.agent_id = Agent.agent_id --  W4 Fed
+      INNER JOIN CapsPay.Em_Project_Employee projemp ON projemp.Project_Employee_Id = tch.Project_Employee_Id AND projemp.Is_Deleted=0
+	  LEFT JOIN  Capspay.Ax_Agent agent ON IIF(ISNULL(projemp.Is_Pay_To_Agent,0)=1,projemp.Agent_Id,Emp.agent_id) = Agent.agent_id --  W4 Fed
       LEFT JOIN #emp_fed_id fedid ON fedid.Eor_Employee_Id = #beakeys.eor_employee_id
 	  LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON fedid.Eor_Employee_W4_Fed_Id = w4_fed.Eor_Employee_W4_Fed_Id
                                                           AND W4_fed.is_deleted = 0 --  address (perm)
