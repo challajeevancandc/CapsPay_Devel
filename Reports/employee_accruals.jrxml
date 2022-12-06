@@ -114,7 +114,7 @@
 					<text><![CDATA[Current Year Hours Accrued]]></text>
 				</staticText>
 				<line>
-					<reportElement uuid="a41cd006-01e3-44b0-bcf0-179beae2629e" x="0" y="0" width="572" height="1"/>
+					<reportElement uuid="a41cd006-01e3-44b0-bcf0-179beae2629e" x="0" y="27" width="572" height="1"/>
 					<graphicElement>
 						<pen lineWidth="0.75" lineColor="#CCCCCC"/>
 					</graphicElement>
