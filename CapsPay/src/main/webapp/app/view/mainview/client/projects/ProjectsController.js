@@ -512,6 +512,12 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var plZip2 = me.lookupReference('cmbZip2');
 		var plZip3 = me.lookupReference('cmbZip3');
 		var plZip4 = me.lookupReference('cmbZip4');
+		var TaxIncentiveProject = me.lookupReference('isTaxIncentiveProject').getValue().isTaxIncentiveProject;
+		if(TaxIncentiveProject == undefined || TaxIncentiveProject == null){
+			Helper.showMessage('Error', 'Tax Incentive Project is mandatory field. Please choose either Yes or No', null, Ext.MessageBox.ERROR);
+			isTaxIncentiveProject.focus();
+			return false;
+		}
 		if (plocation1.getValue() < 1) {
 			Helper.showMessage('Error', 'You must select at least one Project Location before saving', null, Ext.MessageBox.ERROR);
 			plocation1.focus();

@@ -75,8 +75,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			xtype      : 'radiogroup',
 			fieldLabel : 'Tax Incentive Project',
 			labelWidth : 130,
-			allowBlank : false,
-			selectOnfocus : true,
 			blankText : 'You must select one either YES or NO',
             msgTarget : 'qtip',
 			labelAlign : 'left',
