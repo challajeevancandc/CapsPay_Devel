@@ -15,6 +15,7 @@ CREATE PROCEDURE [CapsPay].[rp_Sick_Time_Accural_Group]
 	@P_Report_Id TINYINT--1 for Sick_Time_Accural
 					  --2 for West_Hollywood
 					  --3 for General_sick_time
+					  --4 for SF PUBLIC HEALTH EMERGENCY LEAVE
 AS
 
 
@@ -83,15 +84,21 @@ IF @P_Report_Id = 1
 BEGIN
 
     INSERT INTO #tmp_sick_accrual_rule
-    SELECT sr.Rule_Id,
-	sr.Rule_Name,
-	sr.Available_Balance_Cap
-    FROM CapsPay.Sick_Time_Accrual_Rule sr
-    WHERE sr.Rule_Name NOT IN ( 'CA WEST HOLLYWOOD COMPENSATED SICK', 'CA WEST HOLLYWOOD COMPENSATED PTO',
-                                'CA WEST HOLLYWOOD UNCOMPENSATED LEAVE','GENERAL SICK TIME'
-                              )
-		and	sr.Is_Deleted = 0
-          AND sr.Is_Active = 1;
+                SELECT
+                    sr.Rule_Id,
+                    sr.Rule_Name,
+                    sr.Available_Balance_Cap
+                FROM
+                    CapsPay.Sick_Time_Accrual_Rule sr
+                WHERE
+                    sr.Is_Deleted    = 0
+                    AND sr.Is_Active = 1
+                    AND sr.Rule_Name NOT IN (
+                                                'CA WEST HOLLYWOOD COMPENSATED SICK',
+                                                'CA WEST HOLLYWOOD COMPENSATED PTO',
+                                                'CA WEST HOLLYWOOD UNCOMPENSATED LEAVE', 'CA SB 114 VARIABLE',
+                                                'CA SB 114', 'SF PUBLIC HEALTH EMERGENCY LEAVE'
+                                            );
 END;
 ELSE
     IF @P_Report_Id = 2
