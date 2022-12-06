@@ -802,8 +802,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		
 		if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 			ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
-			int isProjectOnboardedBefore = projectInfo.getIsStudioPlusFolderCreated();
 			if(projectInfo != null){
+				int isProjectOnboardedBefore = projectInfo.getIsStudioPlusFolderCreated();
 				if((CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) != 0 || CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) != 0) && 
 						(CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) > 0) || CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) > 0) {
 					try {
