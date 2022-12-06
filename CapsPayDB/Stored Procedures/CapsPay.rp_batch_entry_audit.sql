@@ -2615,7 +2615,9 @@ AS
                                           END)) AS
                  corp_address,
                  Emp_type.description AS employee_type,
-                 W4lu.description AS filing_status,
+                 --W4lu.description AS filing_status,
+				 CASE WHEN w4_fed.is_fwt_exempt = 1
+                           AND w4_fed.exempt_expiry >= Ig.pay_date THEN 'Exempt' ELSE W4lu.description end AS filing_status,
                  W4_fed.num_allowances AS num_allowances,
                  W4_fed.additional_wh AS additional_wh,
                  -- --3166
@@ -2754,6 +2756,8 @@ AS
                                            AND Inv.is_deleted = 0
       LEFT JOIN  Capspay.Pr_Invoice_Group ig ON Inv.invoice_group_id = Ig.invoice_group_id
                                                 AND Ig.is_deleted = 0
+      --LEFT JOIN  CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = #beakeys.Pay_Sheet_Id
+						--						AND ps.Is_Deleted = 0
       INNER JOIN Capspay.Ax_Office ofc ON COALESCE(Ig.invoice_office_id, Pb.invoice_office_id) = Ofc.office_id
       INNER JOIN #beaagg ON #beakeys.aggregate_by = #beaagg.aggregate_by
       INNER JOIN Capspay.Vw_Employee_Keys emp_keys ON emp_keys.project_employee_id = tch.project_employee_id
@@ -2764,23 +2768,12 @@ AS
       INNER JOIN Capspay.Aa_Employee_Type emp_type ON Emp.employee_type_id = Emp_type.employee_type_id
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON Emp.eor_loan_out_corp_id = Loan_out.eor_loan_out_corp_id
                                                           AND Emp_type.employee_type_id = 2
-      LEFT JOIN  Capspay.Ax_Agent agent ON Emp.agent_id = Agent.agent_id --  W4 Fed
-      LEFT JOIN  (SELECT     Pcg.timecard_header_id,
-                             W4_fed_max.eor_employee_id,
-                             MAX(W4_fed_max.effective_date) AS Max_effective_date
-                  FROM       #beakeys pcg
-                  INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed_max ON Pcg.eor_employee_id = W4_fed_max.eor_employee_id
-				  INNER JOIN #emp_fed_id fedid ON fedid.Eor_Employee_W4_Fed_Id = w4_fed_max.Eor_Employee_W4_Fed_Id
-                  WHERE      CONVERT(DATE, W4_fed_max.effective_date) <= Pcg.as_of_date
-							 AND fedid.Effective_DATE<=pcg.as_of_date
-                             AND W4_fed_max.is_deleted = 0
-                  GROUP      BY
-                   Pcg.timecard_header_id,
-                   W4_fed_max.eor_employee_id) w4_effective ON Tch.timecard_header_id = W4_effective.timecard_header_id
-      LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON Tch.timecard_header_id = W4_effective.timecard_header_id
-                                                          AND W4_effective.eor_employee_id = W4_fed.eor_employee_id
-                                                          AND W4_effective.max_effective_date = W4_fed.effective_date
+      INNER JOIN CapsPay.Em_Project_Employee projemp ON projemp.Project_Employee_Id = tch.Project_Employee_Id AND projemp.Is_Deleted=0
+	  LEFT JOIN  Capspay.Ax_Agent agent ON IIF(ISNULL(projemp.Is_Pay_To_Agent,0)=1,projemp.Agent_Id,Emp.agent_id) = Agent.agent_id --  W4 Fed
+      LEFT JOIN #emp_fed_id fedid ON fedid.Eor_Employee_Id = #beakeys.eor_employee_id
+	  LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON fedid.Eor_Employee_W4_Fed_Id = w4_fed.Eor_Employee_W4_Fed_Id
                                                           AND W4_fed.is_deleted = 0 --  address (perm)
+	  
       LEFT JOIN  (SELECT     Pcg.timecard_header_id,
                              Eor_emp_addr_max.eor_employee_id,
                              MAX(Eor_emp_addr_max.effective_date) AS Max_effective_date
