@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="192"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -888,7 +888,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{agent_name}]]></textFieldExpression>
 				</textField>
 			</band>
-			<band height="13">
+			<band height="12">
 				<printWhenExpression><![CDATA[$F{employee_type}.toUpperCase().equals("CORPORATION") ? true : false]]></printWhenExpression>
 				<textField isBlankWhenNull="true">
 					<reportElement uuid="082c71d3-183b-4e5c-aa6c-34b9d9382f8f" x="268" y="0" width="311" height="12">
@@ -930,7 +930,8 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$F{fed_id}]]></textFieldExpression>
+					<textFieldExpression><![CDATA["XXXXX" + $F{fed_id}.substring(5,9)
+]]></textFieldExpression>
 				</textField>
 			</band>
 			<band height="13">

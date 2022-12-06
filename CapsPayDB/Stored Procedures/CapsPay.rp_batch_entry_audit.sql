@@ -3001,10 +3001,7 @@ AS
              agent_name,
              agent_address,
              corp_name,
-             CASE WHEN fed_id IS NULL
-				THEN ''
-				ELSE
-				CONCAT('xxxxx', SUBSTRING(fed_id, 6, 4)) END  AS fed_id,
+             fed_id,
              corp_address,
              employee_type,
              filing_status,
