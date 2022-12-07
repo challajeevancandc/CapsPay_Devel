@@ -36,11 +36,11 @@ VALUES
     'PA',    -- State - varchar(20)
     'PITTSBURGH',    -- City - varchar(50)
     '2020-03-15',    -- Effective_Date - date
-    0, -- Employee_Min_Work_Hours - int
+    35, -- Employee_Min_Work_Hours - int
     0, -- Employee_Min_Work_Days - int
     0, -- Employee_Min_Weekly_Work_Hours - int
-    NULL,    -- Min_Employees_Count - int
-    NULL,    -- Max_Employee_Count - int
+    0,    -- Min_Employees_Count - int
+    0,    -- Max_Employee_Count - int
     35,    -- Accrual_Min_Hours - int
     1.00,    -- Accrual_Rate - decimal(4, 2)
     40,    -- Max_Accrual_Per_Year - int
