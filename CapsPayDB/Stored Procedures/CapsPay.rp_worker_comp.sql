@@ -460,10 +460,10 @@ BEGIN
            cli.Client_Id,
            cli.Client_Name,
 		   --IIF(proj.Description IS NULL,proj.Job_Number,
-		  CONCAT(proj.Job_Number,CASE WHEN proj.Description=''
+		  CONCAT(proj.Job_Number,CASE WHEN proj.Proj_Name=''
 		  THEN ''
 		  ELSE
-		  CONCAT(' / ',proj.Description)END )AS job_num
+		  CONCAT(' / ',proj.Proj_Name)END )AS job_num
     INTO #tmptimecardheader
     FROM CapsPay.Pr_Invoice_Group inv_grp
         INNER JOIN CapsPay.Pr_Invoice inv
