@@ -176,7 +176,7 @@
 		FROM CapsPay.Cl_Client cl WITH (NOLOCK) 
 		JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Client_Id = cl.Client_Id AND proj.Is_Deleted=0
 		WHERE cl.Is_Deleted=0
-			AND ISNULL(cl.Is_Studio_Plus_Folder_Created, 0)=1
+			AND ISNULL(cl.Is_Enabled_For_Automation, 0) = 1
 			AND ISNULL(proj.Is_Studio_Plus_Folder_Created, 0)=1
 			AND proj.Project_Id=#{projectId}
 	</select>
