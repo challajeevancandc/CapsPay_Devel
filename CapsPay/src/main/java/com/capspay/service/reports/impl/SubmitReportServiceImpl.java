@@ -794,15 +794,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				XlsReportConfiguration.setDetectCellType(true);
 				XlsReportConfiguration.setCollapseRowSpan(false);
 				XlsReportConfiguration.setSheetNames( new String[] { reportName });
-				XlsReportConfiguration.setRemoveEmptySpaceBetweenColumns(true);
-				XlsReportConfiguration.setRemoveEmptySpaceBetweenRows(true);
+//				XlsReportConfiguration.setRemoveEmptySpaceBetweenColumns(true);
+//				XlsReportConfiguration.setRemoveEmptySpaceBetweenRows(true);
 				XlsReportConfiguration.setWhitePageBackground(false);
 				XlsReportConfiguration.setDetectCellType(true);
 				XlsReportConfiguration.setIgnoreCellBorder(false);
 //				XlsReportConfiguration.setOffsetX(0);
 				XlsReportConfiguration.setIgnorePageMargins(true);
-				jPrintFile.setProperty("net.sf.jasperreports.export.xls.ignore.graphics", "true");
-				
+				exporter.getJasperReportsContext().setProperty("net.sf.jasperreports.export.xls.ignore.graphics", "true");
+				exporter.getJasperReportsContext().setProperty("net.sf.jasperreports.export.xls.remove.empty.space.between.columns", "true");
+				exporter.getJasperReportsContext().setProperty("net.sf.jasperreports.export.xls.remove.empty.space.between.rows", "true");
 				// Debug
 //				 Map<String,String> props =
 //				 exporter.getJasperReportsContext().getProperties();
