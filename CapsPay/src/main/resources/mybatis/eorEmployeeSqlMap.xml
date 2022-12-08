@@ -1027,7 +1027,7 @@
 		WHERE  empm.Is_Deleted = 0
 		       AND emp.Status IN ('A','D')
 		       AND empm.SSN = #{ssn}
-		       AND (#{employeeTypeId}!=2 OR ISNULL(emp.Employee_Type_Id, 0) = #{employeeTypeId})
+		       AND ((#{employeeTypeId}=2 AND ISNULL(emp.Employee_Type_Id, 0)=2)  OR (ISNULL(emp.Employee_Type_Id, 0) != 2 AND #{employeeTypeId}!=2))
     </select>
     
     <update id="deleteEorEmployeeDirectDepositData" parameterType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
@@ -1042,7 +1042,7 @@
 		       JOIN CapsPay.Eo_Eor_Employee_Payment pay ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
 		WHERE  pay.Is_Deleted = 0
 		       AND emp_m.SSN = #{ssn}
-		       AND (#{employeeTypeId}!=2 OR ISNULL(emp.Employee_Type_Id, 0) = #{employeeTypeId})
+		       AND ((#{employeeTypeId}=2 AND ISNULL(emp.Employee_Type_Id, 0)=2)  OR (ISNULL(emp.Employee_Type_Id, 0) != 2 AND #{employeeTypeId}!=2))
 		       AND emp.Status IN ('A','D');
     </update>
     
