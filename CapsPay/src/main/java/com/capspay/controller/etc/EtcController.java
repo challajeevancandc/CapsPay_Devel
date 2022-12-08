@@ -401,9 +401,9 @@ public class EtcController extends ErrorHandlingController {
 		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
 		
 		logger.info("Printing crewTimecardHeaderDto obeject values");
-		ObjectMapper objectMapper = new ObjectMapper(); 
+		/*ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-		logger.info(objectMapper.writeValueAsString(crewTimecardHeaderDto));
+		logger.info(objectMapper.writeValueAsString(crewTimecardHeaderDto));*/
 
 		crewTimecardHeaderDto = encodeClass(CrewTimecardHeaderDto.class, crewTimecardHeaderDto);
 		List<CrewTimecardDayDto> timecardDayList = crewTimecardHeaderDto.getTimecardDayList();

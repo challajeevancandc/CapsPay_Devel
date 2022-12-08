@@ -837,6 +837,22 @@ public class ProjectEmployeeDto implements Serializable {
 		this.notes = notes;
 	}
 
+	public Integer getIsPayToAgent() {
+		return isPayToAgent;
+	}
+
+	public void setIsPayToAgent(Integer isPayToAgent) {
+		this.isPayToAgent = isPayToAgent;
+	}
+
+	public Integer getAgentId() {
+		return agentId;
+	}
+
+	public void setAgentId(Integer agentId) {
+		this.agentId = agentId;
+	}
+
 	public String getAgentNum() {
 		return agentNum;
 	}
