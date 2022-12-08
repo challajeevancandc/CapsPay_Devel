@@ -95,7 +95,7 @@ $P{User_Id}]]>
 		<band splitType="Stretch"/>
 	</background>
 	<detail>
-		<band height="344">
+		<band height="344" splitType="Stretch">
 			<textField>
 				<reportElement uuid="ee8f5fd8-37c1-42ae-9a91-1ec883c2edb8" x="51" y="15" width="110" height="20"/>
 				<box leftPadding="2"/>
