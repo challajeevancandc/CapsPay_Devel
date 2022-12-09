@@ -113,6 +113,7 @@ public class ReviewFilesUploadService {
 			for (final BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
 				try {
 					if(!batchMap.keySet().contains(batchFileUploadDto.getBatchId())) {
+						batchFileUploadDto.setUpdateUser(updateUser);
 						automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
 						long batchId=batchFileUploadDto.getBatchId();
 						batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());

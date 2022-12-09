@@ -463,7 +463,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 					File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
 					if (resultFile.exists()) {
 						fileDetailsVo = prepareUploadMetaData(fileDetailsVo, batchFileUploadDto);
-						FileUploadFinishResponseDto response=uploadToStudioPlus(fileDetailsVo, retryCount);
+						FileUploadFinishResponseDto response=uploadToStudioPlus(fileDetailsVo, batchFileUploadDto, retryCount);
 						System.out.println(response.toString());
 						logger.info("file uoload status - "+response.getStatus());
 						if("ok".equalsIgnoreCase(response.getStatus())) {
@@ -660,7 +660,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}
 			
 		}catch (ConnectionFailureException e) {
-			updatedReviewLogForBatchFiles(batchId, "Retrying call to IPCP for attempt - "+retryCount, updateUser);
+			updatedReviewLogForBatchFiles(batchId, "Retrying call to upload file to IPCP, for attempt - "+retryCount, updateUser);
 			retryCount-=1;
 			Thread.sleep(10000);
 			logger.info("After sleep - "+System.currentTimeMillis()/1000);
@@ -685,7 +685,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	
 	
 	//@Retryable(value = Exception.class, maxAttempts = 3, backoff = @Backoff(delay = 2000))
-	public FileUploadFinishResponseDto uploadToStudioPlus(FileDataVO fileDetailsVo, int retryCount) throws Exception{
+	public FileUploadFinishResponseDto uploadToStudioPlus(FileDataVO fileDetailsVo, BatchFileUploadDto batchFileUploadDto, int retryCount) throws Exception{
 		logger.info("AutomationTimecardServiceImpl -> uploadToStudioPlus - retryCount : "+retryCount);
 		FileUploadFinishResponseDto response=null;
 		try {
@@ -693,13 +693,16 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);	
 			}
 		}catch (Exception e) {
+			int fileInputId=payrollInputDao.getReviewLogIdForFile(batchFileUploadDto.getBatchId(), fileDetailsVo.getFileName());
+			batchDao.saveFileReviewLog(fileInputId, "Retrying call to upload file to Studio+, for attempt - "+retryCount
+					, batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), batchFileUploadDto.getUpdateUser());	
 			retryCount-=1;
 			Thread.sleep(10000);
 			if(retryCount==0) {
 				logger.info("Exception thrown after all the retries");
 				throw e;
 			}
-			uploadToStudioPlus(fileDetailsVo, retryCount);
+			uploadToStudioPlus(fileDetailsVo, batchFileUploadDto, retryCount);
 		}
 		
 		return response;

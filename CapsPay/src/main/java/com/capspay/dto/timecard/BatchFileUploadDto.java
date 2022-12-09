@@ -15,6 +15,7 @@ public class BatchFileUploadDto {
 	private String workStartDate;
 	private Integer fileInputId;
 	private List<String> fileList;
+	private Integer updateUser;
 	
 	public BatchFileUploadDto() {}
 	
@@ -78,7 +79,15 @@ public class BatchFileUploadDto {
 	public void setFileInputId(Integer fileInputId) {
 		this.fileInputId = fileInputId;
 	}
+	public Integer getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
+	}
 	
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(batchId);

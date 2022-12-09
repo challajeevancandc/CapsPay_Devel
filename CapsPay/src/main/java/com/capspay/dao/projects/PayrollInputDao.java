@@ -20,5 +20,7 @@ public interface PayrollInputDao {
 	Integer processReviewTimecards(Long payrollInputId, Integer userId);
 	
 	void updateIsEmptyInput(Long batchId, String fileRefId, Integer isEmpty);
+	
+	Integer getReviewLogIdForFile(Long batchId, String fileName);
 }
 
