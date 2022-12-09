@@ -258,13 +258,13 @@ AS
                                                         AND eor.is_deleted = 0
               INNER JOIN Capspay.Eo_Eor_Employee_Master eor_master ON eor_master.eor_employee_master_id = eor.eor_employee_master_id
                                                                       AND eor_master.is_deleted = 0
-              LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_id = emp_addr.eor_employee_id
+              INNER JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_id = emp_addr.eor_employee_id
                                                                      AND emp_addr.is_latest = 1
                                                                      AND emp_addr.addr_type = 'P'
                                                                      AND emp_addr.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0) = cpjn.client_prod_job_num_id
                                                                 AND cpjn.is_deleted = 0
-              LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tcg.schedule_occupation_id
+              INNER JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tcg.schedule_occupation_id
                                                                      AND sched_occ.is_deleted = 0
               WHERE      (ig.eor_id = @P_Eor
                           AND (@P_Invoice_Group_From IS NULL
@@ -353,15 +353,15 @@ AS
                                                         AND eor.is_deleted = 0
               INNER JOIN Capspay.Eo_Eor_Employee_Master eor_master ON eor_master.eor_employee_master_id = eor.eor_employee_master_id
                                                                       AND eor_master.is_deleted = 0
-              LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_id = emp_addr.eor_employee_id
+              INNER JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_id = emp_addr.eor_employee_id
                                                                      AND emp_addr.is_latest = 1
                                                                      AND emp_addr.addr_type = 'P'
                                                                      AND emp_addr.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0) = cpjn.client_prod_job_num_id
                                                                 AND cpjn.is_deleted = 0
-              LEFT JOIN  Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
+              INNER JOIN  Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
                                                       AND occ.is_deleted = 0
-              LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, occ.schedule_occupation_id)
+              INNER JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, occ.schedule_occupation_id)
                                                                      AND sched_occ.is_deleted = 0
               WHERE      (ig.eor_id = @P_Eor
                           AND (@P_Invoice_Group_From IS NULL
@@ -450,15 +450,15 @@ AS
                                                         AND eor.is_deleted = 0
               INNER JOIN Capspay.Eo_Eor_Employee_Master eor_master ON eor_master.eor_employee_master_id = eor.eor_employee_master_id
                                                                       AND eor_master.is_deleted = 0
-              LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_id = emp_addr.eor_employee_id
+              INNER JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_id = emp_addr.eor_employee_id
                                                                      AND emp_addr.is_latest = 1
                                                                      AND emp_addr.addr_type = 'P'
                                                                      AND emp_addr.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON COALESCE(tch.client_prod_job_num_id, pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0) = cpjn.client_prod_job_num_id
                                                                 AND cpjn.is_deleted = 0
-              LEFT JOIN  Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
+              INNER JOIN  Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
                                                       AND occ.is_deleted = 0
-              LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, occ.schedule_occupation_id)
+              INNER JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, occ.schedule_occupation_id)
                                                                      AND sched_occ.is_deleted = 0
               WHERE      (ig.eor_id = @P_Eor
                           AND (@P_Invoice_Group_From IS NULL
@@ -738,9 +738,9 @@ AS
                  SUM(ISNULL(emp_tax.amount, 0)) AS state_tax
 	  INTO #tmptax
 	  FROM #tmpkeys 
-	  left JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.timecard_header_id = #tmpkeys.idtimecard_header
+	  JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.timecard_header_id = #tmpkeys.idtimecard_header
                                                AND emp_tax.is_deleted = 0 AND EMP_TAX.Is_Employee_Tax=1
-      LEFT JOIN CapsPay.Pr_Tax_Type Tax_type ON Tax_type.Tax_Type_Id = emp_tax.Tax_Type_Id
+      JOIN CapsPay.Pr_Tax_Type Tax_type ON Tax_type.Tax_Type_Id = emp_tax.Tax_Type_Id
 	  AND tax_type.Is_Deleted=0
 	WHERE  tax_type.Tax_Type LIKE '%SIT%' AND 
 	emp_tax.state IN (SELECT work_state FROM   #tmpworkedstates)
