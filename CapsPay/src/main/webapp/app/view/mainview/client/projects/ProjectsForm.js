@@ -690,7 +690,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				inputValue : 1,
 				uncheckedValue : 0,
 				maxWidth : 250,
-				readOnly: true,
 				name : 'isOnboardedToStudioPlus',
 				reference : 'isOnboardedToStudioPlus',
 				listeners : {
@@ -708,7 +707,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				reference : 'isAssessmentType',
 				valueField : 'assessmentTypeId',
 				displayField : 'assessmentTypeDesc',
-				readOnly: true,
 				queryMode : 'local',
 				forceSelection : true,
 				bind : {
