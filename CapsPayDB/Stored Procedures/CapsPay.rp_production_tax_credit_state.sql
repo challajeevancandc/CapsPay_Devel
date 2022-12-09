@@ -740,7 +740,10 @@ AS
 	  FROM #tmpkeys 
 	  left JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.timecard_header_id = #tmpkeys.idtimecard_header
                                                AND emp_tax.is_deleted = 0 AND EMP_TAX.Is_Employee_Tax=1
-	WHERE  emp_tax.state IN (SELECT work_state FROM   #tmpworkedstates)
+      LEFT JOIN CapsPay.Pr_Tax_Type Tax_type ON Tax_type.Tax_Type_Id = emp_tax.Tax_Type_Id
+	  AND tax_type.Is_Deleted=0
+	WHERE  tax_type.Tax_Type LIKE '%SIT%' AND 
+	emp_tax.state IN (SELECT work_state FROM   #tmpworkedstates)
 				 AND
 				 emp_tax.State IS NOT NULL
 	 GROUP BY #tmpkeys.idtimecard_header,
