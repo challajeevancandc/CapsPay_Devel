@@ -120,5 +120,14 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 		params.put("isEmpty", isEmpty);
 		sessionTemplate.update("batchSqlMap.updateIsEmptyInput", params);	
 	}
+	
+	@Override
+	public Integer getReviewLogIdForFile(Long batchId, String fileName) {
+		logger.debug("PayrollInputDaoImpl -> getReviewLogIdForFile" + batchId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("fileName", fileName);
+		return sessionTemplate.selectOne("batchSqlMap.getFileInputIdsForBatch", params);
+	}
 
 }
