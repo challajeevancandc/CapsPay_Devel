@@ -538,13 +538,6 @@
 ($F{Addr_Line_2} != null && !$F{Addr_Line_2}.trim().isEmpty() ? ", " + $F{Addr_Line_2} : "")]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="486b65f2-4a57-4fde-8b3d-23d5599b9236" mode="Transparent" x="419" y="1" width="52" height="12" isPrintWhenDetailOverflows="true"/>
-				<textElement textAlignment="Center">
-					<font fontName="Arial" size="8"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{Addr_Verified} ? "Y" : "N"]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="1eb562ad-b8e9-44b0-80a4-318b81342511" mode="Transparent" x="542" y="1" width="88" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Center">
 					<font fontName="Arial" size="8"/>
@@ -639,7 +632,7 @@
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="d82faa3a-d292-4a9a-9d40-1e3e7229983f" mode="Transparent" x="371" y="1" width="50" height="12" isPrintWhenDetailOverflows="true"/>
-				<textElement>
+				<textElement textAlignment="Center">
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[($F{Addr_Zip} != null && !$F{Addr_Zip}.isEmpty() ? $F{Addr_Zip} : "")]]></textFieldExpression>
@@ -678,6 +671,13 @@
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{state_tax}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="4e927ad3-66c0-488a-aa0e-0ae20859c747" mode="Transparent" x="419" y="1" width="50" height="12" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Addr_Verified} ? "Y" : "N"]]></textFieldExpression>
 			</textField>
 		</band>
 		<band height="14">
