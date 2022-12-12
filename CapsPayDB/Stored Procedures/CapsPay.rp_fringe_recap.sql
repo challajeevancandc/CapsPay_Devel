@@ -22,7 +22,7 @@ CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office_Id                 VARCHA
                                             @P_Aggregate_By           VARCHAR(50),
                                             @P_Eor                    BIGINT,
                                             @P_User_Id                BIGINT,
-											@p_Report_id              INT --1 for Fringe Recap Report (Fringe Totals by Employee)
+											@P_Report_id              INT --1 for Fringe Recap Report (Fringe Totals by Employee)
 																		  --0 for Fringe Recap Report														
 AS
     SET NOCOUNT ON;
@@ -37,6 +37,11 @@ AS
       DECLARE @Logo_Path VARCHAR(8000) --VARBINARY(8000)
       DECLARE @Sql NVARCHAR(MAX);
       DECLARE @V_Param_String VARCHAR(MAX);
+
+	  DECLARE @Show_Proj_Name BIT = IIF((@P_Batch_From IS NOT NULL 
+									  OR @P_Invoice_Num_From IS NOT NULL 
+									  OR @P_Invoice_Group_Id_From IS NOT NULL
+									  OR @P_Project_Id IS NOT NULL), 1,0)
 
       IF ISNULL(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from dev IDE, not Application
         BEGIN
@@ -1419,6 +1424,13 @@ AS
       FROM   #tmpgross
       GROUP  BY
         idinvoice
+		DECLARE @projects_count INT;
+	SELECT @projects_count=COUNT(DISTINCT batch.Project_Id)
+      FROM       #tmpkeys
+      INNER JOIN Capspay.Pa_Batch batch ON #tmpkeys.idbatch = batch.batch_id
+                                           AND batch.is_deleted = 0
+      INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
+	  WHERE @Show_Proj_Name=0
 
       --
       --Final Result
@@ -1456,7 +1468,7 @@ AS
                  END AS aggregate_by_value,
                  MIN(#tmpkeys.min_work_date) AS min_work_date,
                  MAX(#tmpkeys.max_work_date) AS max_work_date,
-                 MAX(proj.proj_name) AS Proj_Name,
+                 STRING_AGG(IIF((@projects_count=1 OR @Show_Proj_Name=1),proj.Proj_Name,''),',') AS Proj_Name,
                  CASE
                    WHEN @P_Aggregate_By = 'Project'
                          OR @P_Aggregate_By = 'Invoice' THEN
