@@ -19,11 +19,15 @@ AS
                      emp_w4_state.[state] AS [state],
                      tax_states.state_num AS stateNum,
                      emp_w4_state.internal_param_name AS internalParmName,
-                     emp_w4_state.value AS parmValue,
+                     CASE WHEN emp_w4_state.internal_param_name='Exempt'
+					 AND TRY_CONVERT(DATE,exemptexpiryw4.Value)<CONVERT(DATE,GETDATE()) THEN 'false'
+					 ELSE emp_w4_state.Value END AS parmValue,
                      emp_w4_state.effective_date AS stateW4EffectiveDate
           FROM       Capspay.Eo_Eor_Employee_W4_State emp_w4_state
-          INNER JOIN Capspay.Pr_Tax_States tax_states ON emp_w4_state.[state] = tax_states.state_num
+          INNER JOIN Capspay.Pr_Tax_States tax_states ON emp_w4_state.[state] = tax_states.State_Code
                                                          AND tax_states.is_deleted = 0
+		  LEFT JOIN CapsPay.Eo_Eor_Employee_W4_State exemptexpiryw4 ON exemptexpiryw4.Effective_Date = emp_w4_state.Effective_Date
+		  AND exemptexpiryw4.Is_Deleted=0 AND exemptexpiryw4.Internal_Param_Name='EXEMPTEXPIRY'
           WHERE      emp_w4_state.eor_employee_id = @P_Eor_Employee_Id
                      AND emp_w4_state.is_deleted = 0
                      AND emp_w4_state.effective_date = (SELECT TOP(1) iemp_w4_state.effective_date

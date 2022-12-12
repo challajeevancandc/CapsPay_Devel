@@ -63,11 +63,13 @@ AS
 						THEN CONVERT(DATE,ISNULL(exemptexpiry.Value,''))
 						ELSE DATEADD(DAY,1,@P_Effective_Date) END >@P_Effective_Date
 		 Group By empList.Eor_Employee_Id, w4_state2.[State])
-
+		 
 		  SELECT     DISTINCT W4_state.[state] AS [state],
                      Tax_states.state_num AS Statenum,
                      W4_state.internal_param_name AS Internalparmname,
-                     W4_state.value AS Parmvalue,
+                     CASE WHEN W4_state.internal_param_name='Exempt'
+					 AND TRY_CONVERT(DATE,exemptexpiry.Value)<CONVERT(DATE,GETDATE()) THEN 'false'
+					 ELSE W4_state.Value END AS Parmvalue,
                      W4_state.effective_date AS Statew4effectivedate,
                      'EOR STATE' AS W4source,
 					 sym.uTaxID AS uTaxId,
@@ -82,18 +84,19 @@ AS
 		 LEFT JOIN CapsPay.Eo_Eor_Employee_W4_State exemptexpiry ON exemptexpiry.Eor_Employee_Id = w4_state.Eor_Employee_Id
 																  AND exemptexpiry.State=w4_state.State
 																  AND exemptexpiry.Internal_Param_Name='EXEMPTEXPIRY'
+																  AND exemptexpiry.Effective_Date = w4_state.Effective_Date
 																  AND exemptexpiry.Is_Deleted=0
-																  AND CASE WHEN w4_state.Internal_Param_Name='EXEMPT' AND w4_state.Value='true'
-																  AND exemptexpiry.Eor_Employee_W4_State_Id IS NOT NULL
-																		THEN CONVERT(DATE,ISNULL(exemptexpiry.Value,''))
-																		ELSE DATEADD(DAY,1,@P_Effective_Date) END >@P_Effective_Date
+																  --AND CASE WHEN w4_state.Internal_Param_Name='EXEMPT' AND w4_state.Value='true'
+																  --AND exemptexpiry.Eor_Employee_W4_State_Id IS NOT NULL
+																		--THEN CONVERT(DATE,ISNULL(exemptexpiry.Value,''))
+																		--ELSE DATEADD(DAY,1,@P_Effective_Date) END >@P_Effective_Date
           INNER JOIN Capspay.Pr_Tax_States tax_states ON W4_state.[state] = Tax_states.state_code
 		  INNER JOIN CapsPay.Symmetry_Taxes_State_Parms sym ON sym.internalparmname = w4_state.Internal_Param_Name
 																and w4_state.[state]=sym.stateabbrev
 																AND (@P_State is null or sym.stateabbrev = @P_State)
-          Left JOIN maxStateW4List on maxStateW4List.eorEmployeeId=empList.Eor_Employee_Id
+          JOIN maxStateW4List on maxStateW4List.eorEmployeeId=empList.Eor_Employee_Id
 		  and maxStateW4List.[state]=w4_state.[State] and maxStateW4List.effective_date=w4_state.Effective_Date
-		  Where (w4_state.Eor_Employee_W4_State_Id is null or (maxStateW4List.eorEmployeeId is not null and w4_state.Eor_Employee_W4_State_Id is not null))
+		  --Where (w4_state.Eor_Employee_W4_State_Id is null or (maxStateW4List.eorEmployeeId is not null and w4_state.Eor_Employee_W4_State_Id is not null))
 
           SET @V_Parm_Rows = @@ROWCOUNT;
 		  
