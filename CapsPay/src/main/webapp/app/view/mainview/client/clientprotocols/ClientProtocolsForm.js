@@ -292,6 +292,28 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 					vtype : 'alphaNemericWithSpecialChar',
 					name : 'clientTerms',
 					reference : 'clientTerms'
+				}, {
+					xtype : 'customnumberfield',
+					fieldLabel: 'FR First Follow Up Hours',
+					value : 72,
+					width : 200,
+					maxLength : 500,
+					minValue : 0,
+					decimalPrecision : 0,
+					margin : '15 0 0 0',
+					name : 'frFirstFollowUpHours',
+					reference : 'frFirstFollowUpHours'
+				}, {
+					xtype : 'customnumberfield',
+					fieldLabel: 'FR Follow Up Hours',
+					value : 48,
+					width : 200,
+					maxLength : 500,
+					minValue : 0,
+					decimalPrecision : 0,
+					margin : '15 0 0 0',
+					name : 'frFollowUpHours',
+					reference : 'frFollowUpHours'
 				}]
 			}]
 		}, {

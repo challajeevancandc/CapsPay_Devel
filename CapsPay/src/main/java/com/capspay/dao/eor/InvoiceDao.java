@@ -3,6 +3,7 @@ package com.capspay.dao.eor;
 import java.util.Date;
 import java.util.List;
 
+import com.capspay.dto.client.CodClientEmailDto;
 import com.capspay.dto.eor.FundsReceiveDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -99,4 +100,12 @@ public interface InvoiceDao {
 	List<AutoInvoiceReportDto> getInvoiceReportDto();
 	
 	public Integer updateAutoInvoiceReportSent(Integer invoiceGroupId, Integer status);
+	
+	List <CodClientEmailDto> getCodClientEmailDetails();
+	
+	String getScheduleStatus(String scheduleJob);
+	
+	void updateFrFirstFollowUp(Long invoiceNumber);
+	
+	void updateFrFollowUp(Long invoiceNumber);
 }
