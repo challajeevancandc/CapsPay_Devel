@@ -42,7 +42,7 @@
 		<band splitType="Stretch"/>
 	</background>
 	<detail>
-		<band height="18">
+		<band height="9">
 			<printWhenExpression><![CDATA[$F{Is_Covid_Sick_Time}]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="76ddd456-1b83-4fa7-acdf-ca76ea900b82" x="0" y="0" width="284" height="9" isRemoveLineWhenBlank="true">

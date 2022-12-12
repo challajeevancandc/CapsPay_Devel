@@ -30,11 +30,8 @@
 	<field name="pay_sheet_id" class="java.lang.Integer"/>
 	<field name="Verbiage1" class="java.lang.String"/>
 	<field name="Verbiage2" class="java.lang.String"/>
-<<<<<<< HEAD
-=======
 	<field name="taken_hours1" class="java.lang.String"/>
 	<field name="Is_Sf_Pay_Type" class="java.lang.Boolean"/>
->>>>>>> 3f63741148 (#14597 jasper changes for sf sick time excluded.)
 	<variable name="shading" class="java.lang.Long" resetType="None" calculation="Count">
 		<variableExpression><![CDATA[$V{shading}]]></variableExpression>
 		<initialValueExpression><![CDATA[new java.lang.Integer(0)]]></initialValueExpression>
@@ -90,13 +87,8 @@
 				<text><![CDATA[Sick Time Hours: Up to 40 hours per occurrence, see handbook for more details]]></text>
 			</staticText>
 		</band>
-<<<<<<< HEAD
-		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && !$F{Is_Covid_Sick_Time}]]></printWhenExpression>
-=======
 		<band height="20" splitType="Stretch">
 			<printWhenExpression><![CDATA[$F{is_accrual} && !$F{Is_Covid_Sick_Time} && !$F{Is_Sf_Pay_Type}]]></printWhenExpression>
->>>>>>> 3f63741148 (#14597 jasper changes for sf sick time excluded.)
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="19fedbb0-7391-42b2-b49c-527eb082078e" x="0" y="0" width="191" height="10">
 					<printWhenExpression><![CDATA[$F{isShowLastPPBalance1}]]></printWhenExpression>
@@ -105,6 +97,13 @@
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{accrued_hours1} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours1}+ " Hours" : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="67ec54d8-87dc-4c37-b22f-daacb6a289be" x="-1" y="10" width="191" height="10"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{taken_hours1} != null ? " YTD Sick Time Used : "+ $F{taken_hours1}+ " Hours" : ""]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>

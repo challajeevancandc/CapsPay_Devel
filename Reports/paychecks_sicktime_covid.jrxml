@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="paychecks_earnings" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="5fb5d609-0182-4a3f-87bd-dcf9fd12248c">
-	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pid_paysheet" class="java.lang.Long"/>
@@ -50,30 +50,18 @@
 	<background>
 		<band splitType="Stretch"/>
 	</background>
-	<title>
-		<band height="79" splitType="Stretch">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
-		</band>
-	</title>
-	<pageHeader>
-		<band height="35" splitType="Stretch">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
-		</band>
-	</pageHeader>
 	<detail>
-		<band height="18">
+		<band height="9">
 			<printWhenExpression><![CDATA[$F{Is_Covid_Sick_Time}]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="f8cca038-4505-458b-b71e-553ebf3fb79f" x="0" y="0" width="569" height="9">
-					<printWhenExpression><![CDATA[$F{Verbiage1}!= null]]></printWhenExpression>
-				</reportElement>
+				<reportElement uuid="f8cca038-4505-458b-b71e-553ebf3fb79f" x="0" y="0" width="284" height="9"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Verbiage1} + " usage - "+$F{hours1}+" Hours"]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="e62a5598-3dfa-41a2-abd3-1bb6dcdd9b37" x="0" y="9" width="569" height="9">
+				<reportElement uuid="e62a5598-3dfa-41a2-abd3-1bb6dcdd9b37" x="284" y="0" width="286" height="9">
 					<printWhenExpression><![CDATA[$F{Verbiage2}!=null]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Middle">
