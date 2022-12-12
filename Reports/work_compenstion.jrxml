@@ -538,7 +538,7 @@ $P{pUserId}]]>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{cl_City}+", "+$F{cli_State}+" "+$F{cli_Zip}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{cl_City}+", "+$F{Cl_state}+"-"+$F{cl_Zip}]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="f025d99c-6e7b-45e8-b3ad-b96426f03359" x="332" y="72" width="95" height="10"/>
