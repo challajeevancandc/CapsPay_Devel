@@ -52,4 +52,7 @@ public interface ClientService {
 			Integer updateUser, Integer permisionValue) throws Exception;
 	
 	public Integer updateClientStudioPlusOnboarededFlag(Integer clientId, Integer Status) throws Exception;
+
+	Integer getEorIdByClientId(Integer clientId)throws Exception;
+	
 }

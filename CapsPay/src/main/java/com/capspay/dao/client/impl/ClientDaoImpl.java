@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.amazonaws.services.appstream.model.Session;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ProjectDto;
@@ -256,4 +257,9 @@ public class ClientDaoImpl implements ClientDao {
 		params.put("permisionValue", permisionValue);
 		sessionTemplate.update("clientSqlMap.updateStudioPlusUserPermision", params);
 	}
+	public Integer getEorIdByClientId(Integer clientId) {
+		logger.info("ClientDaoImpl -> getEorIdByClientId");
+		return sessionTemplate.selectOne("clientHeaderComboSqlMap.getEorIdByClientId", clientId);
+	}
+
 }

@@ -590,5 +590,11 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	public List<ProjectDto> getOnboardedToStudioPlusProjectsForClient(Integer clientId) throws Exception {
 		return clientDao.getOnboardedToStudioPlusProjectsForClient(clientId);
 	}
+	@Override
+	public Integer getEorIdByClientId(Integer clientId) throws Exception {
+		logger.info("ClientServiceImpl -> getEorIdByClientId");
+		Integer eorId= clientDao.getEorIdByClientId(clientId);
+		return eorId;
+	}
 
 }
