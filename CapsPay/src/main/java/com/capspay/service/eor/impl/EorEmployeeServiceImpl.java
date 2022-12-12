@@ -1526,6 +1526,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public EorEmployeeDataDto saveEorEmployeeDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> saveEorEmployeeData");
 		try {
+			if(eorEmployeeDataDto.getEorEmployeeMasterId() == null &&  eorEmployeeDataDto.getSsn()!=null) {
+				
+				Map<String, Integer> mp=this.eorEmployeeDao.getEmployeeMasterIdBySsn(eorEmployeeDataDto.getSsn());
+				if(mp!=null) {
+				eorEmployeeDataDto.setEorEmployeeMasterId(Integer.valueOf(mp.get("masterId")+""));
+				eorEmployeeDataDto.setUpdateCount(Integer.valueOf(mp.get("updateCount")+""));
+				}
+			}
 			EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
 			EorEmployeeData eorEmployeeData = new EorEmployeeData();
 			
