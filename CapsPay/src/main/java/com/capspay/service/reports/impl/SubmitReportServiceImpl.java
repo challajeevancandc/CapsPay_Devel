@@ -804,6 +804,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				exporter.getJasperReportsContext().setProperty("net.sf.jasperreports.export.xls.ignore.graphics", "true");
 				exporter.getJasperReportsContext().setProperty("net.sf.jasperreports.export.xls.remove.empty.space.between.columns", "true");
 				exporter.getJasperReportsContext().setProperty("net.sf.jasperreports.export.xls.remove.empty.space.between.rows", "true");
+				exporter.getJasperReportsContext().setProperty("net.sf.jasperreports.export.xls.white.page.background", "false");
+				
 				// Debug
 //				 Map<String,String> props =
 //				 exporter.getJasperReportsContext().getProperties();
