@@ -128,5 +128,11 @@ Ext.define('CapsPay.model.client.ClientProtocols', {
 	}, {
 		name : 'notesProcessing',
 		type : 'string'
+	}, {
+		name : 'frFirstFollowUpHours',
+		type : 'int'
+	}, {
+		name : 'frFollowUpHours',
+		type : 'int'
 	}]
 });

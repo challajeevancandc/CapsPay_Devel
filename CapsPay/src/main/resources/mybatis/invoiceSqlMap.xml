@@ -128,10 +128,7 @@
         		ach_debit_date = NULL
 		WHERE  invoice_group_id = #{invoiceGroupId};	
 	</update>
-	
-	
-	
-	
+
 	<update id="achDebitApprove" parameterType="java.util.Map">
 		UPDATE Capspay.Pr_Invoice_Group
 		SET    is_ach_debit_approved = 1,
@@ -471,4 +468,48 @@
 		UPDATE CapsPay.Pr_Invoice_Group SET is_auto_invoice_report_sent= #{status}
 		WHERE Invoice_Group_Id=#{invoiceGroupId}
 	</update>
+	
+	<select id="getCodClientEmailDetails" resultType="com.capspay.dto.client.CodClientEmailDto">
+		EXEC capspay.usp_cod_clients_email_list
+	</select>
+	
+	<select id="getScheduleStatus" parameterType="java.lang.String" resultType="java.lang.String">
+		SELECT	'true' AS schedule
+		FROM	CapsPay.Schedule_Jobs 
+		WHERE	Schedule_Job   = #{scheduleJob}
+    	AND 	Is_Deleted = 0; 
+	</select>
+	<update id="updateFrFirstFollowUp" parameterType="java.lang.Long">
+		UPDATE ing
+		SET
+        	ing.FR_First_Followed_Up_On = GETDATE(),
+       		ing.FR_Followed_Up_Count = 1
+		FROM
+        	CapsPay.Pr_Invoice_Group ing
+    	JOIN
+        	CapsPay.Pr_Invoice       inv
+            ON inv.Invoice_Group_Id = ing.Invoice_Group_Id
+               AND  inv.Is_Deleted  = 0
+		WHERE
+        	ing.Is_Deleted = 0 AND inv.Invoice_Num = #{invoiceNumber} ; 
+	
+	</update>
+	
+	<update id="updateFrFollowUp" parameterType="java.lang.Long">
+		UPDATE ing
+		SET
+       		ing.FR_Followed_Up_Count = ing.FR_Followed_Up_Count + 1
+		FROM
+        	CapsPay.Pr_Invoice_Group ing
+    	JOIN
+        	CapsPay.Pr_Invoice       inv
+            ON inv.Invoice_Group_Id = ing.Invoice_Group_Id
+               AND  inv.Is_Deleted  = 0
+		WHERE
+        	ing.Is_Deleted = 0 AND inv.Invoice_Num = #{invoiceNumber} ; 
+	
+	</update>
+	
+	
+	
 </mapper>

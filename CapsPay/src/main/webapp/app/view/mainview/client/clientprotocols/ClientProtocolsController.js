@@ -11,7 +11,12 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsControll
 
 	populateClientProtocolsList : function() {
 		var me = this;
-
+		
+		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ClProctocolFrFollowUpHour_RW', null)) {
+			me.lookupReference('frFirstFollowUpHours').disable();
+			me.lookupReference('frFollowUpHours').disable();
+		}
+		
 		if (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('ClClientProtocols_RO', null)) {
 			me.lookupReference('clientProtocolSavebtn').hide();
 		}
@@ -44,6 +49,8 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsControll
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.clientId = Helper.getClientId();
 		formFieldValues.userId = Helper.getLoginData().userId;
+		formFieldValues.frFirstFollowUpHours = me.lookupReference('frFirstFollowUpHours').getValue();
+		formFieldValues.frFollowUpHours = me.lookupReference('frFollowUpHours').getValue();
 
 		// Mixin - function to save the form/update the record
 		if (me.currentForm.isValid()) {

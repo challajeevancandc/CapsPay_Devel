@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dto.client.CodClientEmailDto;
 import com.capspay.dto.eor.FundsReceiveDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -525,5 +526,25 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		parameters.put("status", status);
 		return sessionTemplate.update("invoiceSqlMap.updateAutoInvoiceReportSent", parameters);
 	}
-	
+
+	@Override
+	public List<CodClientEmailDto> getCodClientEmailDetails() {
+		logger.info("InvoiceDaoImpl -> getCodClientEmailDetails");
+		return sessionTemplate.selectList("invoiceSqlMap.getCodClientEmailDetails");
+	}
+
+	@Override
+	public String getScheduleStatus(String scheduleJob) {
+		return sessionTemplate.selectOne("invoiceSqlMap.getScheduleStatus", scheduleJob);
+	}
+
+	@Override
+	public void updateFrFirstFollowUp(Long invoiceNumber) {
+		sessionTemplate.update("invoiceSqlMap.updateFrFirstFollowUp", invoiceNumber);
+	}
+
+	@Override
+	public void updateFrFollowUp(Long invoiceNumber) {
+		sessionTemplate.update("invoiceSqlMap.updateFrFollowUp", invoiceNumber);
+	}	
 }
