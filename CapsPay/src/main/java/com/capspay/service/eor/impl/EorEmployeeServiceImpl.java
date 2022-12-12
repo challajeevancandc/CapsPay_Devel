@@ -228,7 +228,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeDataDto.setUpdateCount(Integer.valueOf(mp.get("updateCount")+""));
 				}
 			}
-			
+			Integer empDeleted=eorEmployeeDataDto.getDeleted();
 			EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
 			EorEmployeeData eorEmployeeData = new EorEmployeeData();
 			if(eorEmployeeDataDto.getPaystubNotificationOptIn() == null) {
@@ -500,7 +500,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					
 					EorEmployeePermanentAddress eorEmployeePermanentAddress = new EorEmployeePermanentAddress();
 					
-					if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") && CommonUtil.nullCheck(eorEmployeeDataDto.getDeleted()) == 0) {
+					if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") && CommonUtil.nullCheck(empDeleted) == 0) {
 						
 						AddressVerificationData avd = new AddressVerificationData();
 						avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
@@ -625,7 +625,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if (eorEmployeeDataDto.getMailingAddressIsLatest() != null && eorEmployeeDataDto.getMailingAddressIsLatest() == 1) {
 					EorEmployeeMailingAddress eorEmployeeMailingAddress = new EorEmployeeMailingAddress();	
 
-					if (eorEmployeeDataDto.getMailingCountry() != null && eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US") && CommonUtil.nullCheck(eorEmployeeDataDto.getDeleted()) == 0) {
+					if (eorEmployeeDataDto.getMailingCountry() != null && eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US") && CommonUtil.nullCheck(empDeleted) == 0) {
 						AddressVerificationData avd = new AddressVerificationData();
 						avd.setOriginalAddress1(eorEmployeeDataDto.getMailingAddressLine1());
 						avd.setOriginalAddress2(EMPTY_STRING);
