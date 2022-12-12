@@ -84,7 +84,7 @@ public class AutomateSendCODClientEmailService {
 		String emailStatus = "";
 		String toAddress = details.getEmailRecipients().trim();
 		Boolean checkEmailAddress = toAddress.isEmpty();
-		String ccAddress = EMPTY_STRING;
+		String ccAddress = details.getCoEmail();
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 		String serverEnvironment = resource.getString("serverEnvironment");
 		String clientName = details.getClientName();
