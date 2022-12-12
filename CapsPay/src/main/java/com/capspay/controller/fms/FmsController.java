@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -61,7 +62,9 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.capspay.service.client.*;
+import com.capspay.service.client.impl.ClientServiceImpl;
 import com.capspay.service.projects.*;
+import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ProjectDto;
 
 
@@ -93,6 +96,9 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	private NoteService noteService;
+	
+	@Autowired
+	private ClientService clientService;
 		
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -1053,6 +1059,18 @@ public class FmsController extends ErrorHandlingController {
 		public void uploadBatchFilesToStudioPlus() throws Exception {
 		 	
 		}*/
+	 @RequestMapping(value = "/fmsController/getEorIdByClientId", method = RequestMethod.POST, headers = "Accept=application/json")
+	 public @ResponseBody 
+	 Integer getEorIdByClientId (@RequestParam Integer clientId) throws Exception{
+		 logger.info("fmsController -> getEorIdByClientId");
+		 try {
+			 
+		 Integer eorId= clientService.getEorIdByClientId(clientId);
+		 return eorId;
+		}catch(Exception e) {
+			throw e;
+		}
+	 }
 	
 
 } 

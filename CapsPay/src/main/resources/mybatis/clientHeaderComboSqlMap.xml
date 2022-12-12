@@ -153,6 +153,11 @@
 			FROM   CapsPay.Cl_Client
 			WHERE  client_parent_id =#{clientId};
     </select>
+    <select id="getEorIdByClientId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+	    	SELECT eor_id AS eorId
+			FROM capspay.cl_client cl WITH (NOLOCK)
+			WHERE is_deleted=0 AND cl.client_id=#{clientId};
+    </select>
     
 </mapper>
 

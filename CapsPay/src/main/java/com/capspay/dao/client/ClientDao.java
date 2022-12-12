@@ -62,4 +62,7 @@ public interface ClientDao {
 	void updateStudioPlusUserPermision(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator,
 			Integer updateUser, Integer permisionValue) throws Exception;
 
+	Integer getEorIdByClientId(Integer clientId);
+
+
 }
