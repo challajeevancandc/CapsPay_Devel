@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.forgetpassword.ForgetPasswordController', {
 								me.getView().destroy();
 								// Open login window
 								
-								var url = window.location.href;
+								var url =new URL(window.location.href);
 								location.href=url.split("forgotPassword")[0];
 							}
 						});
