@@ -631,26 +631,24 @@ BEGIN
               ) AS sub_hours,
            SUM(ISNULL(wc.Amount, 0)) AS fee_wcomp,
            wcst.Rate AS wc_Rate,
-           wcc.Description AS Category,
+           ISNULL(occ.Wcomp_Type_Code,'') AS Category,
           IIF(wcst.Limit=0, '',CONCAT('$',wcst.Limit)) AS wcceiling
     INTO #tmpbilling_details
     FROM #tmptimecardheader tch
         JOIN CapsPay.Tc_Timecard_Billing_Workers_Comp wc
             ON tch.idtimecard_header = wc.Timecard_Header_Id
                AND wc.Is_Deleted = 0
+		INNER JOIN CapsPay.Hg_Schedule_Occupation occ ON occ.Schedule_Occupation_Id = wc.Schedule_Occupation_Id AND occ.Is_Deleted=0
         INNER JOIN CapsPay.Cf_Wc_State wcst
             ON wcst.Wc_State_Id = wc.Wc_State_Id
                AND wcst.Is_Deleted = 0
-        INNER JOIN CapsPay.Cf_Wc_Code wcc
-            ON wcc.Wc_Code_Id = wc.Wc_Code_Id
-               AND wc.Is_Deleted = 0
     GROUP BY wc.Work_State,
              tch.idtimecard_header,
              wc.State,
              wc.Tk_Work_State,
              tch.job_num,
              wcst.Rate,
-             wcc.Description,
+             ISNULL(occ.Wcomp_Type_Code,''),
              wcst.Limit;
 			
 			  DROP TABLE IF EXISTS #tmpgross
