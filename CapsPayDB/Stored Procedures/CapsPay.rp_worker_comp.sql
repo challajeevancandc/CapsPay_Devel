@@ -922,7 +922,7 @@ BEGIN
              tch.cl_Zip,
              tch.invoicenum,tch.invoicegroupId,
              tch.invoicedate,
-             CONCAT(gross.min_work_date,' and ',gross.max_work_date ),
+             CONCAT(inv.inv_min_work_date,' - ',inv.inv_max_work_date),
              tch.cl_Phone1,tch.cl_Phone2,
              tch.ATTN,
              tch.idbatch,
@@ -989,6 +989,6 @@ BEGIN
            details.Category,
            wc_Rate,
            wcstate 
-		   ORDER BY details.wcstate
+		   ORDER BY details.wcstate,result.employeename
 END
 GO
