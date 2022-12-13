@@ -741,7 +741,8 @@ AS
                  SUM(ISNULL(emp_tax.amount, 0)) AS state_tax
 	  INTO #tmptax
 	  FROM #tmpkeys 
-	  JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.timecard_header_id = #tmpkeys.idtimecard_header
+	  JOIN CapsPay.Tc_Timecard_Header tch ON #tmpkeys.idbatch=tch.Batch_Id AND tch.Is_Deleted=0
+	  JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.timecard_header_id = tch.Timecard_Header_Id
                                                AND emp_tax.is_deleted = 0 AND EMP_TAX.Is_Employee_Tax=1
       WHERE  emp_tax.Tax_Type LIKE '%-SIT-%' AND 
 	emp_tax.state IN (SELECT work_state FROM   #tmpworkedstates)
