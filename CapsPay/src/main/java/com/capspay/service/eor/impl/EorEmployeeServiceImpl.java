@@ -228,6 +228,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 			}
 			Integer empDeleted=eorEmployeeDataDto.getDeleted();
+			Integer employeeId = eorEmployeeDataDto.getEorEmployeeId();
 			EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
 			EorEmployeeData eorEmployeeData = new EorEmployeeData();
 			if(eorEmployeeDataDto.getPaystubNotificationOptIn() == null) {
@@ -493,7 +494,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					}
 					BeanUtils.copyProperties(eorEmployeeClientRehire, eorEmployeeDataDto);
 				}
-
+				if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId())==0)
+				{
+					eorEmployeeDataDto.setEorEmployeeId(employeeId);
+					
+				}
 				// Permanent Address
 				if (eorEmployeeDataDto.getPermanentAddressIsLatest() != null && eorEmployeeDataDto.getPermanentAddressIsLatest() == 1) {
 					
