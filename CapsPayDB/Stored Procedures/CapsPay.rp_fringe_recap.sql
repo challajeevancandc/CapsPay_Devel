@@ -1468,7 +1468,16 @@ AS
                  END AS aggregate_by_value,
                  MIN(#tmpkeys.min_work_date) AS min_work_date,
                  MAX(#tmpkeys.max_work_date) AS max_work_date,
-                 STRING_AGG(IIF((@projects_count=1 OR @Show_Proj_Name=1),proj.Proj_Name,''),',') AS Proj_Name,
+                 CASE
+                   WHEN (@projects_count=1 OR @Show_Proj_Name=1) THEN
+                     STUFF((SELECT DISTINCT
+                                   ',' + proj1.Proj_Name
+                            FROM   Capspay.Cl_Project proj1
+                            WHERE  MAX(batch.project_id) = proj1.project_id
+                            FOR XML PATH ('')), 1, 1, '')
+                   ELSE
+                     ''
+                 END AS Proj_Name,
                  CASE
                    WHEN @P_Aggregate_By = 'Project'
                          OR @P_Aggregate_By = 'Invoice' THEN
