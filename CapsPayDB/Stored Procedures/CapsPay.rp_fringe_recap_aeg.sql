@@ -35,6 +35,15 @@ AS
       DECLARE @V_Report_Title VARCHAR(8000);
       DECLARE @V_Sql NVARCHAR(Max);
 
+      DECLARE @Show_Proj_Name BIT = IIF(
+                                  (
+                                      @P_Batch_From IS NOT NULL
+                                      OR @P_Invoice_From IS NOT NULL
+                                      OR @P_Invoice_Group_From IS NOT NULL
+                                      OR @P_Project_Ids IS NOT NULL
+                                  ),
+                                  1,
+                                  0);
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
         DROP TABLE #tmp_client_id;
 
@@ -898,6 +907,14 @@ AS
         #tmpkeys.idtimecard_header,
         COALESCE(billing.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num, 0);
 
+		
+		DECLARE @projects_count INT;
+	SELECT @projects_count=COUNT(DISTINCT batch.Project_Id)
+      FROM       #tmpkeys
+      INNER JOIN Capspay.Pa_Batch batch ON #tmpkeys.idbatch = batch.batch_id
+                                           AND batch.is_deleted = 0
+      INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
+	  WHERE @Show_Proj_Name=0
       -- 
       --  Batch Fees (rolled up to invoice)
       -- 
@@ -929,8 +946,9 @@ AS
                         ORDER      BY
                          concat(',', cli1.client_name)
                         FOR Xml Path( '' )), 1, 1, '') AS Client_Name,
-						IIF((@P_Client_Ids IS null AND @P_Ssn_From IS NULL),
-                 REPLACE(STUFF((SELECT     DISTINCT
+					CASE
+                   WHEN (@projects_count=1 OR @Show_Proj_Name=1) THEN
+                      REPLACE(STUFF((SELECT     DISTINCT
                                            concat(',', project1.proj_name)
                                 FROM       Capspay.Pa_Batch batch1
                                 INNER JOIN Capspay.Cl_Project project1 ON project1.project_id = batch1.project_id
@@ -939,7 +957,8 @@ AS
                                            AND batch1.is_deleted = 0
                                 ORDER      BY
                                  concat(',', project1.proj_name)
-                                FOR Xml Path( '' )), 1, 1, ''), '&amp;', '&'),NULL) AS Proj_Name,
+                                FOR Xml Path( '' )), 1, 1, ''), '&amp;', '&')
+								ELSE '' END AS Proj_Name ,
                  STUFF((SELECT     DISTINCT
                                    concat(',', project1.job_number)
                         FROM       Capspay.Pa_Batch batch1

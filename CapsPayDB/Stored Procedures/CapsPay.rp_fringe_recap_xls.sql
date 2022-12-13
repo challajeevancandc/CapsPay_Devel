@@ -37,6 +37,15 @@ AS
       DECLARE @Logo_Path VARCHAR(8000) --VARBINARY(8000)
       DECLARE @Sql NVARCHAR(Max);
 
+      DECLARE @Show_Proj_Name BIT = IIF(
+                                  (
+                                      @P_Batch_From IS NOT NULL
+                                      OR @P_Invoice_Num_From IS NOT NULL
+                                      OR @P_Invoice_Group_Id_From IS NOT NULL
+                                      OR @P_Project_Id IS NOT NULL
+                                  ),
+                                  1,
+                                  0);
       IF isnull(CONVERT(VARCHAR, @Peor), '') = '' -- running from dev IDE, not Application
         BEGIN
             SET @Poffice = NULL
@@ -1302,7 +1311,14 @@ AS
       FROM   #tmpgross
       GROUP  BY
         idinvoice
-
+				
+		DECLARE @projects_count INT;
+	SELECT @projects_count=COUNT(DISTINCT batch.Project_Id)
+      FROM       #tmpkeys
+      INNER JOIN Capspay.Pa_Batch batch ON #tmpkeys.idbatch = batch.batch_id
+                                           AND batch.is_deleted = 0
+      INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
+	  WHERE @Show_Proj_Name=0
       --
       --Final Result
       --
@@ -1353,20 +1369,19 @@ AS
                  END AS aggregate_by_value,
                  MIN(#tmpkeys.min_work_date) AS min_work_date,
                  MAX(#tmpkeys.max_work_date) AS max_work_date,
-				 IIF((@Pclient_From IS NULL AND @Pssn_From IS null),STUFF((SELECT   DISTINCT
-                                                 concat(',', Proj1.proj_name)
-                                      FROM       #tmpkeys tskey1
-                                      INNER JOIN Capspay.Pr_Invoice inv1 ON tskey1.idinvoice=Inv1.Invoice_Id
-                                                                            AND Inv1.is_deleted = 0
-                                      INNER JOIN Capspay.Pa_Batch batch1 ON Inv1.invoice_id = Batch1.invoice_id
-                                                                            AND Batch1.is_deleted = 0
-                                      INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
-                                                                             AND Proj1.is_deleted = 0
-                                      WHERE      #tmpkeys.idinvoice=tskey1.idinvoice
-													
-                                      ORDER      BY
-                                       concat(',', Proj1.Proj_Name)
-                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, ''),NULL) AS Proj_Name,
+		        			CASE
+                   WHEN (@projects_count=1 OR @Show_Proj_Name=1) THEN
+                      REPLACE(STUFF((SELECT     DISTINCT
+                                           concat(',', project1.proj_name)
+                                FROM       Capspay.Pa_Batch batch1
+                                INNER JOIN Capspay.Cl_Project project1 ON project1.project_id = batch1.project_id
+                                                                          AND project1.is_deleted = 0
+                                WHERE      batch1.invoice_id = batch.invoice_id
+                                           AND batch1.is_deleted = 0
+                                ORDER      BY
+                                 concat(',', project1.proj_name)
+                                FOR Xml Path( '' )), 1, 1, ''), '&amp;', '&')
+								ELSE '' END AS Proj_Name ,
                  CASE
                    WHEN @Paggregateby = 'Project'
                          OR @Paggregateby = 'Invoice' THEN
