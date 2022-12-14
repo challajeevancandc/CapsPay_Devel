@@ -96,7 +96,7 @@ NULL, -- Overhead_Type - varchar(10)
 NULL, -- Overhead_Type_Cc - varchar(10)
 NULL, -- Overhead_Type_Uf - varchar(10)
 'PA', -- State - varchar(2)
-0, -- Is_Employer - bit
+1, -- Is_Employer - bit
 0, -- Is_Fed - bit
 0, -- Is_State - bit
 1, -- Is_Local - bit
@@ -152,7 +152,7 @@ NULL, -- Overhead_Type - varchar(10)
 NULL, -- Overhead_Type_Cc - varchar(10)
 NULL, -- Overhead_Type_Uf - varchar(10)
 'PA', -- State - varchar(2)
-0, -- Is_Employer - bit
+1, -- Is_Employer - bit
 0, -- Is_Fed - bit
 0, -- Is_State - bit
 1, -- Is_Local - bit
