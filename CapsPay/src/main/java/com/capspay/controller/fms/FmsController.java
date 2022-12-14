@@ -569,6 +569,14 @@ public class FmsController extends ErrorHandlingController {
 				}
 				return eorEmployeeDataDto;
 			} else {
+				if(eorEmployeeDataDto.getEorId() == null && eorEmployeeDataDto.getProjectId() != null && eorEmployeeDataDto.getProjectId() > 0) {
+					Integer eorId = eorEmployeeService.getEorId(eorEmployeeDataDto.getProjectId());
+					if(eorId != null) {
+						eorEmployeeDataDto.setEorId(eorId);
+					}else {
+						throw new Exception("Project Id " +  eorEmployeeDataDto.getProjectId() + " does not exist in capspay, with out that eor id can not be retrieved ");
+					}
+				}
 				if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorId())==0){
 					throw new Exception(ApplicationConstants.Empty_EorId);
 				}else if(CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId())==0)
