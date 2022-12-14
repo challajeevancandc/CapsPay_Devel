@@ -53,6 +53,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -3367,14 +3368,27 @@ public class HtgServiceImpl implements HtgService
 							htgDayPunchData.setIsCalculated(1);
 							if(tcd.getTravelHours().compareTo(BigDecimal.ZERO)>0) {
 								HtgDayPunchData DTpunchData = new HtgDayPunchData();
+								int travelIndicator=otRule.getCurrentIndicator();
 								
+								if(hoursWorked.add(tcd.getTravelHours()).compareTo(otRuleMultiplier.getRuleHours())<=0 ) {
+									DTpunchData.setMultiplier(otRuleMultiplier.getRuleMultiplier());
+								}else {
+									for(int k=otRule.getCurrentIndicator(); k<otRuleDetailMultipliers.size(); k++) {
+										if(hoursWorked.add(tcd.getTravelHours()).compareTo(otRuleDetailMultipliers.get(k).getRuleHours())>0
+												&& (k+1)<otRuleDetailMultipliers.size()
+												&& hoursWorked.add(tcd.getTravelHours()).compareTo(otRuleDetailMultipliers.get(k+1).getRuleHours())<=0) {
+											travelIndicator=k+1;
+											break;
+										}
+									}
+									DTpunchData.setMultiplier(otRuleDetailMultipliers.get(travelIndicator).getRuleMultiplier());
+								}	
 								DTpunchData.setPunchType(TC_STATUS_TRAVEL);
 								DTpunchData.setIsActualWork(htgDayPunchData.getIsActualWork());
 								DTpunchData.setIsGuaranteedWork(htgDayPunchData.getIsGuaranteedWork());
 								DTpunchData.setIsTravel(0);
 								DTpunchData.setIsOnGoldTime(0);
 								DTpunchData.setIsCalculated(1);
-								DTpunchData.setMultiplier(otRuleMultiplier.getRuleMultiplier());
 								DTpunchData.setPunchTime(tcd.getTravelHours());
 								correctPunchList.add(DTpunchData);
 							}
