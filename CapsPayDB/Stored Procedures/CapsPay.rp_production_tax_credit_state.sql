@@ -732,28 +732,48 @@ AS
       INTO   #tmpworkedstates
       FROM   #tmp_work_states_1 AS o
 
-	 
+	  DROP TABLE IF EXISTS #taxkeys
 	   SELECT #tmpkeys.idscheduleoccupation,
-				#tmpkeys.idtimecard_header,
+				MAX(#tmpkeys.idtimecard_header) AS idtimecard_header,
 				#tmpkeys.ideor_employee,
 				#tmpkeys.idunionlocal,
 				#tmpkeys.state,
-                 SUM(ISNULL(emp_tax.amount, 0)) AS state_tax
-	  INTO #tmptax
+                 emp_tax.Ps_Eor_Tax_Id
+	  INTO #taxkeys
 	  FROM #tmpkeys 
 	  JOIN CapsPay.Tc_Timecard_Header tch ON #tmpkeys.idbatch=tch.Batch_Id AND tch.Is_Deleted=0
+	  AND #tmpkeys.ideor_employee=tch.Eor_Employee_Id
 	  JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.timecard_header_id = tch.Timecard_Header_Id
                                                AND emp_tax.is_deleted = 0 AND EMP_TAX.Is_Employee_Tax=1
       WHERE  emp_tax.Tax_Type LIKE '%-SIT-%' AND 
 	emp_tax.state IN (SELECT work_state FROM   #tmpworkedstates)
 				 AND
 				 emp_tax.State IS NOT NULL
-	 GROUP BY #tmpkeys.idscheduleoccupation,
-				#tmpkeys.idtimecard_header,
+	GROUP BY #tmpkeys.idscheduleoccupation,
 				#tmpkeys.ideor_employee,
 				#tmpkeys.idunionlocal,
-				#tmpkeys.state
+				#tmpkeys.state,
+                 emp_tax.Ps_Eor_Tax_Id
+
+	 
+	   SELECT t.idscheduleoccupation,
+				t.idtimecard_header,
+				t.ideor_employee,
+				t.idunionlocal,
+				t.state,
+                 SUM(ISNULL(emp_tax.amount, 0)) AS state_tax
+	  INTO #tmptax
+	  FROM #taxkeys t
+	  JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.Ps_Eor_Tax_Id = t.Ps_Eor_Tax_Id
+
+	 GROUP BY t.idscheduleoccupation,
+				t.idtimecard_header,
+				t.ideor_employee,
+				t.idunionlocal,
+				t.state
 				 --emp_tax.state
+
+				 
       --  ----------------------------
       --  billed taxes
       --  ----------------------------

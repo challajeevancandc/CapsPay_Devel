@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Production_tax_credit_IL" pageWidth="1188" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="1152" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" scriptletClass="net.sf.jasperreports.engine.JRDefaultScriptlet" uuid="2e936ab1-f466-450d-b9a2-fad78d895c71">
 	<property name="ireport.zoom" value="1.7715610000000184"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="1076"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pWorkState_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
@@ -160,7 +160,7 @@
 		<variableExpression><![CDATA[$F{fee_handling}]]></variableExpression>
 	</variable>
 	<variable name="sumTotal" class="java.math.BigDecimal" resetType="Group" resetGroup="project" calculation="Sum">
-		<variableExpression><![CDATA[$F{total_gross}.add(($F{tax_FICA}.add($F{tax_MEDI}.add($F{tax_FUI}.add($F{tax_SUI}.add($F{fee_wcomp}.add($F{fee_phw}.add($F{fee_vac}.add($F{fee_handling}.add($F{OtherTaxes}))))))))))]]></variableExpression>
+		<variableExpression><![CDATA[$F{total_gross}.add(($F{tax_FICA}.add($F{tax_MEDI}.add($F{tax_FUI}.add($F{tax_SUI}.add($F{fee_wcomp}.add($F{fee_phw}.add($F{fee_vac}.add($F{fee_handling}.add($F{OtherTaxes}.add($F{state_tax})))))))))))]]></variableExpression>
 	</variable>
 	<variable name="lineIndex" class="java.lang.Integer" resetType="Group" resetGroup="project">
 		<variableExpression><![CDATA[Integer.valueOf($V{lineIndex}.intValue() + 1)]]></variableExpression>
@@ -600,7 +600,7 @@
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{total_gross}.add(($F{tax_FICA}.add($F{tax_MEDI}.add($F{tax_FUI}.add($F{tax_SUI}.add($F{fee_wcomp}.add($F{fee_phw}.add($F{fee_vac}.add($F{fee_handling}.add($F{OtherTaxes}))))))))))]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{total_gross}.add(($F{tax_FICA}.add($F{tax_MEDI}.add($F{tax_FUI}.add($F{tax_SUI}.add($F{fee_wcomp}.add($F{fee_phw}.add($F{fee_vac}.add($F{fee_handling}.add($F{OtherTaxes}.add($F{state_tax})))))))))))]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="3c580b36-ce2c-4d7d-ab0f-9ae74ddf7ef8" mode="Transparent" x="1064" y="1" width="45" height="12" isPrintWhenDetailOverflows="true"/>
