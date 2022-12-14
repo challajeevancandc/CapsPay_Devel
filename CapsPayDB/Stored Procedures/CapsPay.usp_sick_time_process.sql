@@ -579,6 +579,7 @@ AS
                         WHERE  (isexempt = 1
                                  OR eor_id = 3)
                                AND is_negative_adjustment = 0
+							   and Work_Start_Date=Work_End_Date
                                AND EXISTS(SELECT 1
                                           FROM   CapsPay.Tc_Timecard_Header tch
                                           WHERE  tch.timecard_header_id = #tmp.timecard_header_adjusted_from_id
@@ -595,6 +596,7 @@ AS
                         FROM   #tmp
                         WHERE  (isexempt = 1
                                  OR eor_id = 3)
+								 and Work_Start_Date=Work_End_Date
                         GROUP  BY
                           eor_employee_id,
                           work_end_date
