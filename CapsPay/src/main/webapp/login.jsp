@@ -222,7 +222,7 @@
 	 var currentToken = "<%=securedToken%>";
 	 			 	
 			// used by okta auth.js
-			var currentHost = new URL(window.location.href);
+			var currentHost = window.location.href;
 	      	window.currentHost=currentHost;
 	      	//window.alert("currentHost"+"-"+currentHost);
 		    var oktaLoginUrl ="<%=oktaLoginUrl%>";
