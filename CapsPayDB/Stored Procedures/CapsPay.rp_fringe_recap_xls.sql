@@ -39,10 +39,10 @@ AS
 
       DECLARE @Show_Proj_Name BIT = IIF(
                                   (
-                                      @P_Batch_From IS NOT NULL
-                                      OR @P_Invoice_Num_From IS NOT NULL
-                                      OR @P_Invoice_Group_Id_From IS NOT NULL
-                                      OR @P_Project_Id IS NOT NULL
+                                      @Pbatch_From IS NOT NULL
+                                      OR @Pinvoicegroup_From IS NOT NULL
+                                      OR @Pinvoice_From IS NOT NULL
+                                      OR @Pproject_From IS NOT NULL
                                   ),
                                   1,
                                   0);
