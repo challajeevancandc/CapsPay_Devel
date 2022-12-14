@@ -4,30 +4,17 @@
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pOffice" class="java.lang.String"/>
+	<parameter name="pClient_from" class="java.lang.String">
+		<parameterDescription><![CDATA[Client Code]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pProject_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
 	<parameter name="pCPJob_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_to" class="java.lang.String">
-		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
 	<parameter name="pInvoiceGroup_from" class="java.lang.Long">
-		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pSSN_to" class="java.lang.String">
-		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pInvoiceDate_to" class="java.util.Date">
-		<parameterDescription><![CDATA[Invoice Date Begin]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pSSN_from" class="java.lang.String">
-		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pInvoice_from" class="java.lang.String">
 		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -35,23 +22,28 @@
 		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pInvoice_from" class="java.lang.String">
+		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pInvoice_to" class="java.lang.String">
+		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
 	<parameter name="pBatch_from" class="java.lang.Long">
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pClient_from" class="java.lang.String">
-		<parameterDescription><![CDATA[Client Code]]></parameterDescription>
+	<parameter name="pBatch_to" class="java.lang.Long">
+		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pInvoiceDate_from" class="java.util.Date">
 		<parameterDescription><![CDATA[Invoice Date Begin]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pProject_from" class="java.lang.String">
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pBatch_to" class="java.lang.Long">
-		<parameterDescription><![CDATA[Batch]]></parameterDescription>
+	<parameter name="pInvoiceDate_to" class="java.util.Date">
+		<parameterDescription><![CDATA[Invoice Date Begin]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pWorkDate_from" class="java.util.Date">
@@ -60,6 +52,14 @@
 	</parameter>
 	<parameter name="pWorkDate_to" class="java.util.Date">
 		<parameterDescription><![CDATA[Work Date]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pSSN_from" class="java.lang.String">
+		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pSSN_to" class="java.lang.String">
+		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pWorkState_from" class="java.lang.String">
@@ -510,7 +510,7 @@ $P{pUserId}]]>
 		<band splitType="Stretch"/>
 	</title>
 	<pageHeader>
-		<band height="138" splitType="Stretch">
+		<band height="130" splitType="Stretch">
 			<staticText>
 				<reportElement uuid="c179c33f-f707-456e-b51b-c308e368a5f4" x="25" y="73" width="36" height="16"/>
 				<textElement verticalAlignment="Middle">
@@ -520,21 +520,21 @@ $P{pUserId}]]>
 				<text><![CDATA[Client : ]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="354ff953-f849-40a2-a251-7c2abfbc8ebd" x="61" y="73" width="149" height="14" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="354ff953-f849-40a2-a251-7c2abfbc8ebd" x="61" y="73" width="180" height="14" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Clientname}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="156a7c39-e8b4-401f-9eef-0535d35292dc" x="61" y="86" width="149" height="10" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="156a7c39-e8b4-401f-9eef-0535d35292dc" x="61" y="86" width="180" height="10" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cl_Addr_Line_1}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="360d889f-53db-440b-9da3-16b2e1dd681a" x="61" y="106" width="149" height="10" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="360d889f-53db-440b-9da3-16b2e1dd681a" x="61" y="96" width="180" height="10" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -601,28 +601,28 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{projectnum}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="433e778d-edd7-42b2-9953-8b7fde298cda" x="61" y="116" width="29" height="10"/>
+				<reportElement uuid="433e778d-edd7-42b2-9953-8b7fde298cda" x="61" y="106" width="29" height="10"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Phone : ]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="00dddcbf-be06-4c99-8690-5eef7ad7bb6a" x="90" y="116" width="120" height="10" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="00dddcbf-be06-4c99-8690-5eef7ad7bb6a" x="90" y="105" width="151" height="10" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cl_Phone1}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="ad6ab17e-c91f-4fc5-afe9-0399fcd7bd65" x="90" y="125" width="120" height="10" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="ad6ab17e-c91f-4fc5-afe9-0399fcd7bd65" x="90" y="114" width="151" height="10" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{ATTN}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="fd565048-5c49-4330-b0a9-9857ac9c51a1" x="61" y="125" width="29" height="10"/>
+				<reportElement uuid="fd565048-5c49-4330-b0a9-9857ac9c51a1" x="61" y="115" width="29" height="10"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -662,13 +662,6 @@ $P{pUserId}]]>
 					<font size="12" isBold="true" isUnderline="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cli_Corp_Code}]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="76d8ab3b-acf8-4e22-a656-73fac8946a70" x="60" y="96" width="149" height="10" isRemoveLineWhenBlank="true"/>
-				<textElement verticalAlignment="Middle">
-					<font fontName="Times New Roman" size="8"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{cl_Addr_Line_2}]]></textFieldExpression>
 			</textField>
 		</band>
 	</pageHeader>
