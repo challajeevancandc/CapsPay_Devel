@@ -520,7 +520,7 @@ $P{pUserId}]]>
 				<text><![CDATA[Client : ]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="354ff953-f849-40a2-a251-7c2abfbc8ebd" x="61" y="73" width="180" height="14" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="354ff953-f849-40a2-a251-7c2abfbc8ebd" x="61" y="73" width="149" height="14" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
@@ -608,14 +608,14 @@ $P{pUserId}]]>
 				<text><![CDATA[Phone : ]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="00dddcbf-be06-4c99-8690-5eef7ad7bb6a" x="90" y="105" width="151" height="10" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="00dddcbf-be06-4c99-8690-5eef7ad7bb6a" x="90" y="106" width="151" height="10" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cl_Phone1}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="ad6ab17e-c91f-4fc5-afe9-0399fcd7bd65" x="90" y="114" width="151" height="10" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="ad6ab17e-c91f-4fc5-afe9-0399fcd7bd65" x="90" y="115" width="120" height="10" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
