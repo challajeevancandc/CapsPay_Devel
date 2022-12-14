@@ -673,7 +673,7 @@
 				<textFieldExpression><![CDATA[$F{state_tax}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="4e927ad3-66c0-488a-aa0e-0ae20859c747" mode="Transparent" x="419" y="1" width="50" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="4e927ad3-66c0-488a-aa0e-0ae20859c747" mode="Transparent" x="421" y="1" width="50" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Center">
 					<font fontName="Arial" size="8"/>
 				</textElement>
