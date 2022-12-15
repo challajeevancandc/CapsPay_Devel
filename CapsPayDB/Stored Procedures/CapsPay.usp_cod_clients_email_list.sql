@@ -14,7 +14,7 @@ AS
                 clientName               VARCHAR(500),
                 projectName              VARCHAR(500),
                 batchId                  BIGINT,
-                workPeriod               VARCHAR(20),
+                workPeriod               VARCHAR(100),
                 invoiceNumber            BIGINT,
                 invoiceAmount            DECIMAL(18, 2),
                 frFirstFollowedUpOn      DATETIME      NULL,
@@ -120,8 +120,82 @@ AS
         GROUP BY
                 id;
 
-        SELECT
-                t.*,
+		DROP TABLE IF EXISTS #workdates;
+		SELECT t.invoiceGroupId,MIN(tcg.Work_Start_Date) AS Work_Start_Date,MAX(tcg.Work_End_Date) AS Work_End_Date
+		INTO #workdates
+		FROM #tmp t
+		JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id=t.invoiceGroupId AND ps.Is_Deleted=0		
+		JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+		JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+		GROUP BY t.invoiceGroupId
+		
+		UPDATE t SET t.workPeriod=CONCAT(Work_Start_Date,' - ', Work_End_Date)
+		FROM #tmp t
+		JOIN #workdates w ON w.invoiceGroupId = t.invoiceGroupId
+
+		DROP TABLE IF EXISTS #clientName
+		SELECT clientName.invoiceGroupId,STRING_AGG(clientName.clientName,',') AS clientName
+		INTO #clientName
+		FROM (
+		SELECT DISTINCT invoiceGroupId, clientName
+		FROM #tmp) clientName
+		GROUP BY clientName.invoiceGroupId
+
+		DROP TABLE IF EXISTS #projectName
+		SELECT projectName.invoiceGroupId,STRING_AGG(projectName.projectName,',') AS projectName
+		INTO #projectName
+		FROM (
+		SELECT DISTINCT invoiceGroupId, projectName
+		FROM #tmp) projectName
+		GROUP BY projectName.invoiceGroupId
+
+		DROP TABLE IF EXISTS #batchId
+		SELECT batchId.invoiceGroupId,STRING_AGG(batchId.batchId,',') AS batchId
+		INTO #batchId
+		FROM (
+		SELECT DISTINCT invoiceGroupId, batchId
+		FROM #tmp) batchId
+		GROUP BY batchId.invoiceGroupId
+
+		DROP TABLE IF EXISTS #invoiceNumber
+		SELECT invoiceNumber.invoiceGroupId,STRING_AGG(invoiceNumber.invoiceNumber,',') AS invoiceNumber
+		INTO #invoiceNumber
+		FROM (
+		SELECT DISTINCT invoiceGroupId, invoiceNumber
+		FROM #tmp) invoiceNumber
+		GROUP BY invoiceNumber.invoiceGroupId
+
+		UPDATE t SET t.clientName=map.clientName
+		FROM #tmp t
+		JOIN #clientName map ON map.invoiceGroupId = t.invoiceGroupId
+
+		UPDATE t SET t.projectName=map.projectName
+		FROM #tmp t
+		JOIN #projectName map ON map.invoiceGroupId = t.invoiceGroupId
+
+		UPDATE t SET t.batchId=map.batchId
+		FROM #tmp t
+		JOIN #batchId map ON map.invoiceGroupId = t.invoiceGroupId
+
+		UPDATE t SET t.invoiceNumber=map.invoiceNumber
+		FROM #tmp t
+		JOIN #invoiceNumber map ON map.invoiceGroupId = t.invoiceGroupId
+
+
+        SELECT DISTINCT
+                t.clientName,
+				t.projectName,
+				t.workPeriod,
+				t.invoiceNumber,
+				t.invoiceAmount,
+				t.batchId,
+				t.frFirstFollowedUpOn,
+				t.frFirstFollowUpHours,
+				t.emailRecipients,
+				t.achDebitedHours,
+				t.frFirstFollowedUpOnHours,
+				t.frFollowedUpCount,
+				t.frFollowUpHours,
                 tcolist.coEmail
         FROM
                 #tmp        t
