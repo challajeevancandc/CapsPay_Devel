@@ -2,7 +2,8 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_worker_comp]@P_Office_Id VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_worker_comp]
+    @P_Office_Id VARCHAR(50),
     @P_Client_Id VARCHAR(MAX),
     @P_Project_Id VARCHAR(MAX),
     @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
@@ -427,7 +428,13 @@ BEGIN
            tcHed.Timecard_Header_Id AS idtimecard_header,
            tcHed.Project_Employee_Id AS idproject_employee,
            sheet.Eor_Employee_Id AS ideor_employee,
-           eor.Corp_Code AS cli_Corp_Code,
+            CASE
+                   WHEN Eor.logo_path IS NULL
+                         OR Eor.logo_path = '' THEN
+                     ''
+                   ELSE
+                     Eor.logo_path
+                 END AS cli_Corp_Code,
            eor.Corp_Name AS cli_Corp_Name,
            eor.Addr_Line_1 AS cli_Addr_Line_1,
            eor.Addr_Line_2 AS cli_Addr_Line_2,
@@ -460,10 +467,10 @@ BEGIN
            cli.Client_Id,
            cli.Client_Name,
 		   --IIF(proj.Description IS NULL,proj.Job_Number,
-		  CONCAT(proj.Job_Number,CASE WHEN proj.Proj_Name=''
+		 CASE WHEN proj.Proj_Name=''
 		  THEN ''
 		  ELSE
-		  CONCAT(' / ',proj.Proj_Name)END )AS job_num
+		  proj.Proj_Name END  AS  job_num
     INTO #tmptimecardheader
     FROM CapsPay.Pr_Invoice_Group inv_grp
         INNER JOIN CapsPay.Pr_Invoice inv
@@ -932,10 +939,10 @@ BEGIN
     ORDER BY gross.Work_State;
 
 	SELECT result.cli_Corp_Name,result.cli_Corp_Code,
-           result.cli_Addr_Line_1,
-           result.cli_Addr_Line_2,
-           result.cli_City,
-           result.cli_State,
+           UPPER(result.cli_Addr_Line_1) AS cli_Addr_Line_1,
+           UPPER(result.cli_Addr_Line_2) AS cli_Addr_Line_2,
+           UPPER(result.cli_City) AS cli_City,
+           UPPER(result.cli_State) AS cli_State,
            result.cli_Zip,
            result.Clientname,
 		   CONCAT(result.cl_Addr_Line_1,IIF(ISNULL(result.cl_Addr_Line_2,'')!='',','+result.cl_Addr_Line_2,'')) AS cl_Addr_Line_1,
