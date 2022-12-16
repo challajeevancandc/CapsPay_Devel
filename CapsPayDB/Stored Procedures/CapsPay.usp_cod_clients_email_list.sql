@@ -11,11 +11,11 @@ AS
         CREATE TABLE #tmp
             (
                 id                       INT           IDENTITY(1, 1),
-                clientName               VARCHAR(500),
-                projectName              VARCHAR(500),
-                batchId                  BIGINT,
+                clientName               VARCHAR(4000),
+                projectName              VARCHAR(4000),
+                batchId                  VARCHAR(4000),
                 workPeriod               VARCHAR(100),
-                invoiceNumber            BIGINT,
+                invoiceNumber            VARCHAR(4000),
                 invoiceAmount            DECIMAL(18, 2),
                 frFirstFollowedUpOn      DATETIME      NULL,
                 frFollowedUpCount        INT,
