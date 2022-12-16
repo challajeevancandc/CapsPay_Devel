@@ -503,7 +503,7 @@ public class FmsController extends ErrorHandlingController {
 					//save corp employee
 					if(eorEmployeeDataDto.getIsW9VerificationSuccess() == 1) {
 						SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-						eorEmployeeDataDto.setLastW9VerifiedDate(format.format(new Date()));
+						//eorEmployeeDataDto.setLastW9VerifiedDate(format.format(new Date()));
 						//eorEmployeeDataDto.setIsW9Received(1);
 						if(eorEmployeeDataDto.getIsLOIReceived() == null) {
 							eorEmployeeDataDto.setIsLOIReceived(1);
