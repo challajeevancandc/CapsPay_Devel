@@ -96,7 +96,7 @@ public class AutomateSendCODClientEmailService {
 		StringBuilder message = new StringBuilder();
 		String environmentName = "";
 		if (!"PROD".equals(serverEnvironment)) {
-			environmentName = serverEnvironment;
+			environmentName = serverEnvironment + " - ";
 		}
 		if(toAddress != null && toAddress != "" && !checkEmailAddress) {
 			final String PATTERN = "^[_A-Za-z0-9-\\+]+(\\.[_A-Za-z0-9-]+)*@[A-Za-z0-9-]+(\\.[A-Za-z0-9]+)*(\\.[A-Za-z]{2,})$";
@@ -110,13 +110,13 @@ public class AutomateSendCODClientEmailService {
 			emailStatus = "Email Address not avaliable";
 			return emailStatus;
 		}
-		String subject = "Payment Due Notification "+environmentName;
+		String subject = environmentName+"Payment Due Notification ";
 
-		message.append("Hello Client, Please advice us on the payment status of the following approved pending invoice:" );
+		message.append("Hello Client, Please advise us on the payment status of the following approved pending invoice:" );
 		message.append("\n\nClient Name			: ").append(clientName);
 		message.append("\nProject				: ").append(project);
 		message.append("\nBatch Number			: ").append(batchnumber);
-		message.append("\nWork Period			: ").append(workPeriod);
+		message.append("\nWork Dates			: ").append(workPeriod);
 		message.append("\nInvoice Number			: ").append(invoiceNumber);
 		message.append("\nTotal Invoice Ammount		: ").append(totalinvoiceAmmount);
 		message.append("\n\nShould you have any question about the invoice amount or need a copy of the invoice, please do not hesitate to contact your payroll coordinator, copied here.\r\n"

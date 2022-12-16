@@ -294,7 +294,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 					reference : 'clientTerms'
 				}, {
 					xtype : 'customnumberfield',
-					fieldLabel: 'FR First Follow Up Hours',
+					fieldLabel: 'Initial COD Email Notification(Hour/s)',
 					value : 72,
 					width : 200,
 					maxLength : 500,
@@ -305,7 +305,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 					reference : 'frFirstFollowUpHours'
 				}, {
 					xtype : 'customnumberfield',
-					fieldLabel: 'FR Follow Up Hours',
+					fieldLabel: 'Subsequent COD Email Notification(Hour/s)',
 					value : 48,
 					width : 200,
 					maxLength : 500,
