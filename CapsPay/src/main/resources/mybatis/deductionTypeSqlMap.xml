@@ -40,7 +40,8 @@
 		        t2.user_id AS userId,
 		        t1.is_agent_fee AS isAgentFee,
 		        t1.is_401k_deduction AS is401kDeduction,
-		        t1.W2_Code as w2Code
+		        t1.W2_Code as w2Code,
+		        t1.Is_AICP_401K as isAicp401k
 		FROM    capspay.pr_deduction_type t1
 		        LEFT OUTER JOIN capspay.pr_deduction_class prc ON t1.deduction_class_id = prc.deduction_class_id
 		                                                  AND prc.is_deleted = 0

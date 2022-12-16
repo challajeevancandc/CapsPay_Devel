@@ -378,6 +378,10 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 	        text : 'Volume Based Rebate',
 		    hidden : true,
 		    dataIndex : 'isVolumeBasedRebate'
+		},{ 
+	        text : 'AICP 401K',
+		    hidden : true,
+		    dataIndex : 'isAicp401k'
 		}, {
 			text : 'Auto Invoice Report Group',
 			minWidth : 150,
