@@ -880,7 +880,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					labelWidth : 160,
 					inputValue : 1,
 					uncheckedValue : 0,
-					width : '33%'
+					width : '30%'
 				},
 				items : [{
 					xtype : 'checkbox',
@@ -901,6 +901,13 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					margin : '0 0 0 5',
 					labelWidth : 120,
 					maxWidth : 320
+				}, {
+					xtype : 'checkbox',
+					fieldLabel : "AICP 401K",
+					name : 'isAicp401k',
+					margin : '0 0 0 5',
+					labelWidth : 60,
+					maxWidth : 100,
 				}]
 			}, {
 				xtype : 'container',

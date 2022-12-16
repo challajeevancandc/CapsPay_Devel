@@ -92,6 +92,10 @@ public class ClientDto implements Serializable {
 	private Integer isAutoSendInvoice;
 	private Integer autoInvoiceReportGroupId;
 	private Integer isOtAcrossProjects;
+	private Integer isEnabledForAutomation;
+	private String projectCategory;
+	private Integer projectCategoryId;
+	private Integer  isAicp401k;
 	
 	public Integer getClientId() {
 		return clientId;
@@ -756,6 +760,38 @@ public class ClientDto implements Serializable {
 
 	public void setIsOtAcrossProjects(Integer isOtAcrossProjects) {
 		this.isOtAcrossProjects = isOtAcrossProjects;
+	}
+
+	public Integer getIsEnabledForAutomation() {
+		return isEnabledForAutomation;
+	}
+
+	public void setIsEnabledForAutomation(Integer isEnabledForAutomation) {
+		this.isEnabledForAutomation = isEnabledForAutomation;
+	}
+
+	public String getProjectCategory() {
+		return projectCategory;
+	}
+
+	public void setProjectCategory(String projectCategory) {
+		this.projectCategory = projectCategory;
+	}
+
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
+	}
+
+	public Integer getIsAicp401k() {
+		return isAicp401k;
+	}
+
+	public void setIsAicp401k(Integer isAicp401k) {
+		this.isAicp401k = isAicp401k;
 	}
 	
 }

@@ -287,11 +287,17 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					fieldLabel : 'Send to AP',
 					width : '50%',
 					margin : '0 0 0 10',
-					maxWidth : 200,
+					maxWidth : 185,
 					labelWidth : 150,
 					checked : true,
 					reference : 'cbIsSendtoAP',
 					name : 'isSendToAP'
+					
+					},{
+                    xtype : 'checkbox',
+                    fieldLabel : 'AICP 401K',
+                    labelWidth : 60,
+                    name : 'isAicp401k'
 				}]
 			},
 			{

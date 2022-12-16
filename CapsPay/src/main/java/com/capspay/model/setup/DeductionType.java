@@ -108,6 +108,9 @@ public class DeductionType implements Serializable {
 	
 	@Column(name = "W2_Code")
 	private String w2Code;
+	
+	@Column(name = "Is_AICP_401K")
+	private Integer isAicp401k;
 
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -348,4 +351,13 @@ public class DeductionType implements Serializable {
 	public void setW2Code(String w2Code) {
 		this.w2Code = w2Code;
 	}
+
+	public Integer getIsAicp401k() {
+		return isAicp401k;
+	}
+
+	public void setIsAicp401k(Integer isAicp401k) {
+		this.isAicp401k = isAicp401k;
+	}
+
 }
