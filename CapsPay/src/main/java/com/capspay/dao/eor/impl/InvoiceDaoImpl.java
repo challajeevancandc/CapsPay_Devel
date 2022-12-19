@@ -539,12 +539,12 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 
 	@Override
-	public void updateFrFirstFollowUp(Long invoiceNumber) {
-		sessionTemplate.update("invoiceSqlMap.updateFrFirstFollowUp", invoiceNumber);
+	public void updateFrFirstFollowUp(Long invoiceGroupId) {
+		sessionTemplate.update("invoiceSqlMap.updateFrFirstFollowUp", invoiceGroupId);
 	}
 
 	@Override
-	public void updateFrFollowUp(Long invoiceNumber) {
-		sessionTemplate.update("invoiceSqlMap.updateFrFollowUp", invoiceNumber);
+	public void updateFrFollowUp(Long invoiceGroupId) {
+		sessionTemplate.update("invoiceSqlMap.updateFrFollowUp", invoiceGroupId);
 	}	
 }

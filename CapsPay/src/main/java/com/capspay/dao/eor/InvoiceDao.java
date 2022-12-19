@@ -106,7 +106,7 @@ public interface InvoiceDao {
 	
 	String getScheduleStatus(String scheduleJob);
 	
-	void updateFrFirstFollowUp(Long invoiceNumber);
+	void updateFrFirstFollowUp(Long invoiceGroupId);
 	
-	void updateFrFollowUp(Long invoiceNumber);
+	void updateFrFollowUp(Long invoiceGroupId);
 }

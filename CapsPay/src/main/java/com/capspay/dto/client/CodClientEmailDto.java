@@ -6,9 +6,9 @@ public class CodClientEmailDto {
 
 	private String clientName;
 	private String projectName;
-	private Long batchId;
+	private String batchId;
 	private String workPeriod;
-	private Long invoiceNumber;
+	private String invoiceNumber;
 	private BigDecimal invoiceAmount;
 	private String frFirstFollowedUpOn;
 	private Integer frFollowedUpCount;
@@ -18,7 +18,7 @@ public class CodClientEmailDto {
 	private String emailRecipients;
 	private Integer achDebitedHours;
 	private Integer frFirstFollowedUpOnHours;
-	private Long clientId;
+	private String clientId;
 	private Integer officeId;
 	private Long invoiceGroupId;
 	private String coEmail;
@@ -35,10 +35,10 @@ public class CodClientEmailDto {
 	public void setProjectName(String projectName) {
 		this.projectName = projectName;
 	}
-	public Long getBatchId() {
+	public String getBatchId() {
 		return batchId;
 	}
-	public void setBatchId(Long batchId) {
+	public void setBatchId(String batchId) {
 		this.batchId = batchId;
 	}
 	public String getWorkPeriod() {
@@ -47,10 +47,10 @@ public class CodClientEmailDto {
 	public void setWorkPeriod(String workPeriod) {
 		this.workPeriod = workPeriod;
 	}
-	public Long getInvoiceNumber() {
+	public String getInvoiceNumber() {
 		return invoiceNumber;
 	}
-	public void setInvoiceNumber(Long invoiceNumber) {
+	public void setInvoiceNumber(String invoiceNumber) {
 		this.invoiceNumber = invoiceNumber;
 	}
 	public BigDecimal getInvoiceAmount() {
@@ -107,10 +107,10 @@ public class CodClientEmailDto {
 	public void setFrFirstFollowedUpOnHours(Integer frFirstFollowedUpOnHours) {
 		this.frFirstFollowedUpOnHours = frFirstFollowedUpOnHours;
 	}
-	public Long getClientId() {
+	public String getClientId() {
 		return clientId;
 	}
-	public void setClientId(Long clientId) {
+	public void setClientId(String clientId) {
 		this.clientId = clientId;
 	}
 	public Integer getOfficeId() {
