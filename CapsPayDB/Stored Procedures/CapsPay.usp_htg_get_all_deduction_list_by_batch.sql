@@ -68,7 +68,8 @@ AS
                                     tch.work_period_a
                                   ELSE
                                     work_period_w
-                                END AS workPeriod
+                                END AS workPeriod,
+								ISNULL(cl.Is_AICP_401K,0) AS Is_AICP_401K
 				 Into #tmp
            FROM            Capspay.Tc_Timecard_Header tch
            INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
@@ -208,6 +209,8 @@ AS
                                                                       AND (ded_type.deduction_type != 'RECB'
                                                                             OR t.is_finalized = 1)
                                                                       AND ded_type.is_deleted = 0
+																	  	 AND (ISNULL(ded_type.Is_AICP_401K,0)=0 OR ( ISNULL(ded_type.Is_AICP_401K,0)=1 
+																			 AND t.Is_AICP_401K=1))
                 INNER JOIN      Capspay.Hg_Union_Contract un_cont ON t.Union_Contract_Id = un_cont.Union_Contract_Id
                                                                      --AND t.union_local_id = un_cont.union_local_id
                                                                      AND un_cont.is_deleted = 0
