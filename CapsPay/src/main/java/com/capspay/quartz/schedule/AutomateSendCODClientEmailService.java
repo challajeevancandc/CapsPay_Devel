@@ -57,7 +57,7 @@ public class AutomateSendCODClientEmailService {
 						commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", "Ready to send First FR Email.");
 						emailStatus = sendMail(details);
 						if(emailStatus.contains("successfully")) {
-							invoiceDao.updateFrFirstFollowUp(details.getInvoiceNumber());
+							invoiceDao.updateFrFirstFollowUp(details.getinvoiceGroupId());
 						}
 						commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", emailStatus );
 					}else if(details.getFrFirstFollowedUpOn() != null && details.getFrFollowedUpCount() >= 1
@@ -66,7 +66,7 @@ public class AutomateSendCODClientEmailService {
 						commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", "Ready to send FR Email for count time " + sentEmailCount );
 						emailStatus = sendMail(details);
 						if(emailStatus.contains("successfully")) {
-							invoiceDao.updateFrFollowUp(details.getInvoiceNumber());
+							invoiceDao.updateFrFollowUp(details.getinvoiceGroupId());
 						}
 						commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", emailStatus);
 					}
@@ -89,9 +89,9 @@ public class AutomateSendCODClientEmailService {
 		String serverEnvironment = resource.getString("serverEnvironment");
 		String clientName = details.getClientName();
 		String project = details.getProjectName();
-		long batchnumber = details.getBatchId();
+		String batchnumber = details.getBatchId();
 		String workPeriod = details.getWorkPeriod();
-		long invoiceNumber = details.getInvoiceNumber();
+		String invoiceNumber = details.getInvoiceNumber();
 		BigDecimal totalinvoiceAmmount = details.getInvoiceAmount();
 		StringBuilder message = new StringBuilder();
 		String environmentName = "";

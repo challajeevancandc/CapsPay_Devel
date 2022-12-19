@@ -486,12 +486,8 @@
        		ing.FR_Followed_Up_Count = 1
 		FROM
         	CapsPay.Pr_Invoice_Group ing
-    	JOIN
-        	CapsPay.Pr_Invoice       inv
-            ON inv.Invoice_Group_Id = ing.Invoice_Group_Id
-               AND  inv.Is_Deleted  = 0
 		WHERE
-        	ing.Is_Deleted = 0 AND inv.Invoice_Num = #{invoiceNumber} ; 
+        	ing.Is_Deleted = 0 AND ing.Invoice_Group_Id = #{invoiceGroupId} ; 
 	
 	</update>
 	
@@ -501,15 +497,8 @@
        		ing.FR_Followed_Up_Count = ing.FR_Followed_Up_Count + 1
 		FROM
         	CapsPay.Pr_Invoice_Group ing
-    	JOIN
-        	CapsPay.Pr_Invoice       inv
-            ON inv.Invoice_Group_Id = ing.Invoice_Group_Id
-               AND  inv.Is_Deleted  = 0
 		WHERE
-        	ing.Is_Deleted = 0 AND inv.Invoice_Num = #{invoiceNumber} ; 
+        	ing.Is_Deleted = 0 AND ing.Invoice_Group_Id = #{invoiceGroupId} ; 
 	
-	</update>
-	
-	
-	
+	</update>	
 </mapper>
