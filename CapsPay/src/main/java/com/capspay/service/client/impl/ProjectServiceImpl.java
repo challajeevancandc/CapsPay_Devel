@@ -825,38 +825,50 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						}
 						throw new Exception(msg);
 					}
-				}
-			}
-			
-			
-			if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1 
-					&& projectDto.getIsWhiteListedInIPCP()!=null && projectDto.getIsWhiteListedInIPCP()==1) {
-				logger.info(projectDto.getProjectId()+" - Start White Listing on IPCP");
-				Map<Integer, Integer> assessmentTypeMap=new HashMap<Integer, Integer>();
-				assessmentTypeMap.put(1, 4);
-				assessmentTypeMap.put(2, 5);
-				IpcpResponseDto responseDto=null;
-				int assesmentType=projectDto.getIpcpAssessmentType();
-				
-				IpcpProjectDto ipcpProjectDto=projectDao.getProjectDetailsToOnboard(projectDto.getProjectId());
-				ipcpProjectDto.setProjectAssessmentType(assessmentTypeMap.get(projectDto.getIpcpAssessmentType()));
-				
-				responseDto=updateOnboardingDetailsToIpcp(ipcpProjectDto);
-				ipcpProjectDto.setId(responseDto.getResult().getProjectId());
-				ipcpProjectDto.setProjectAssessmentType(assesmentType);
-				
-				if(responseDto.getResult().getIsSuccess()) {
-					ipcpProjectDto.setId(responseDto.getResult().getProjectId());
-					projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
-					logger.info(projectDto.getProjectId()+" - White Listing on IPCP completed");
-				}else {
-					logger.info(projectDto.getProjectId()+" - "+responseDto.getResult().getResponseMessage());
-					if(!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
-						logger.info("Error contacting ipcp for whitelisting");
+				} else {
+					if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1) {
+						throw new Exception("Client is neither Onboarded to Studio+ nor Enabled for Automation");
 					}
 				}
-					
 			}
+			
+			if(projectInfo != null) {
+				if(CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) > 0) {
+					if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1 
+							&& projectDto.getIsWhiteListedInIPCP()!=null && projectDto.getIsWhiteListedInIPCP()==1) {
+						logger.info(projectDto.getProjectId()+" - Start White Listing on IPCP");
+						Map<Integer, Integer> assessmentTypeMap=new HashMap<Integer, Integer>();
+						assessmentTypeMap.put(1, 4);
+						assessmentTypeMap.put(2, 5);
+						IpcpResponseDto responseDto=null;
+						int assesmentType=projectDto.getIpcpAssessmentType();
+						
+						IpcpProjectDto ipcpProjectDto=projectDao.getProjectDetailsToOnboard(projectDto.getProjectId());
+						ipcpProjectDto.setProjectAssessmentType(assessmentTypeMap.get(projectDto.getIpcpAssessmentType()));
+						
+						responseDto=updateOnboardingDetailsToIpcp(ipcpProjectDto);
+						ipcpProjectDto.setId(responseDto.getResult().getProjectId());
+						ipcpProjectDto.setProjectAssessmentType(assesmentType);
+						
+						if(responseDto.getResult().getIsSuccess()) {
+							ipcpProjectDto.setId(responseDto.getResult().getProjectId());
+							projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
+							logger.info(projectDto.getProjectId()+" - White Listing on IPCP completed");
+						}else {
+							logger.info(projectDto.getProjectId()+" - "+responseDto.getResult().getResponseMessage());
+							if(!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
+								logger.info("Error contacting ipcp for whitelisting");
+							}
+						}
+							
+					}
+				}else {
+					if(CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP()) > 0) {
+						throw new Exception("Client is not Enabled for Automation");
+					}
+				}
+			}
+			
 		}else {
 			logger.info("Studio Plus Properties are not configured");
 		}
