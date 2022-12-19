@@ -84,7 +84,7 @@ AS
                             AND ig.Is_ACH_Debit                                                       = 1
                             AND ig.Is_ACH_Debit_Approved                                              = 0
                             AND ig.Is_Sent_To_Accounting                                              = 0
-                            AND DATEDIFF(HOUR, ig.ACH_Debit_Date, GETDATE())                          >= cpro.FR_First_Follow_Up_Hours
+                            AND DATEDIFF(MINUTE, ig.ACH_Debit_Date, GETDATE())                          >= cpro.FR_First_Follow_Up_Hours*60
                             AND
                                 (
                                     ig.FR_First_Followed_Up_On IS NULL
@@ -196,7 +196,8 @@ AS
 				t.frFirstFollowedUpOnHours,
 				t.frFollowedUpCount,
 				t.frFollowUpHours,
-                tcolist.coEmail
+                tcolist.coEmail,
+				t.invoiceGroupId
         FROM
                 #tmp        t
             LEFT JOIN
