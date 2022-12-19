@@ -256,8 +256,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				formFieldValues.ipcpAssessmentType=projSelected[0].data.ipcpAssessmentType;
 			}
 		}
+		var isNull;
+		if(formFieldValues.ipcpAssessmentType == "" || formFieldValues.ipcpAssessmentType == undefined){
+			isNull = true;
+		}else{
+			isNull = false;
+		}
 		if(formFieldValues.isOnboardedToStudioPlus == 1){	
-			if((formFieldValues.ipcpAssessmentType != "" && formFieldValues.isWhiteListedInIPCP == 0)||(formFieldValues.ipcpAssessmentType == "" && formFieldValues.isWhiteListedInIPCP != 0)){
+			if((!isNull && formFieldValues.isWhiteListedInIPCP == 0)||(isNull && formFieldValues.isWhiteListedInIPCP != 0)){
 				Helper.showMessage('Info', 'Please select both Onboard To IPCP & Assessment Type', Ext.MessageBox.OK, Ext.MessageBox.INFO);
 				return;
 			}
@@ -1112,41 +1118,52 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			var onBoardToStudioPlus = me.lookupReference('isOnboardedToStudioPlus');
 			var onBoardToIPCP = me.lookupReference('isOnboardedToIPCP');
 			var assessmentType = me.lookupReference('isAssessmentType');
-			if (selectedRecord.data.isOnboardedToStudioPlus == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)) {
-				onBoardToStudioPlus.disable();	
-			} else {
-				onBoardToStudioPlus.enable();	
-			}
-			if(selectedRecord.data.isWhiteListedInIPCP == 1 || selectedRecord.data.isOnboardedToStudioPlus == 0){
-				onBoardToIPCP.disable();
-			}else{
-				
-				if(selectedRecord.data.isWhiteListedInIPCP == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
-					onBoardToIPCP.disable();
-				}else{
-					onBoardToIPCP.enable();
-				}
-			}
-			if(selectedRecord.data.isOnboardedToStudioPlus == 0 || selectedRecord.data.isWhiteListedInIPCP == 0){
-				assessmentType.disable();
-			}else{
-				if(selectedRecord.data.ipcpAssessmentType != "" && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
-					assessmentType.disable();
-				}else{
-					assessmentType.enable();
-				}
-			}
 			var clientDetails = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord();
 			var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
 			var isClientEnabledForAutomation = clientDetails.get('isEnabledForAutomation');
+			if (selectedRecord.data.isOnboardedToStudioPlus == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)) {
+					onBoardToStudioPlus.disable();	
+				}else{
+					onBoardToStudioPlus.enable();	
+				}
+				if(selectedRecord.data.isWhiteListedInIPCP == 1 || selectedRecord.data.isOnboardedToStudioPlus == 0){
+					onBoardToIPCP.disable();
+				}else{
+					if(selectedRecord.data.isWhiteListedInIPCP == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
+						onBoardToIPCP.disable();
+					}else{
+						onBoardToIPCP.enable();
+					}
+				}
+				if(selectedRecord.data.isOnboardedToStudioPlus == 0 || selectedRecord.data.isWhiteListedInIPCP == 0){
+					assessmentType.disable();
+				}else{
+					if(selectedRecord.data.ipcpAssessmentType != "" && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
+						assessmentType.disable();
+					}else{
+						assessmentType.enable();
+					}
+				}
 			if(isClientOnboardedToStudioPlus != 1 && isClientEnabledForAutomation != 1){
-				onBoardToStudioPlus.disable();
-				onBoardToIPCP.disable();
-				assessmentType.disable();	
+				if(selectedRecord.data.isOnboardedToStudioPlus == 1 ){
+					onBoardToStudioPlus.disable();
+				}
+				if(selectedRecord.data.isWhiteListedInIPCP == 1 ){
+					onBoardToIPCP.disable();
+				}
+				if(selectedRecord.data.ipcpAssessmentType != ""){
+					assessmentType.disable();
+				}
+								
 			}else if(isClientOnboardedToStudioPlus == 1 && isClientEnabledForAutomation != 1){
-				onBoardToIPCP.disable();
-				assessmentType.disable();	
+				if(selectedRecord.data.isWhiteListedInIPCP == 1 ){
+					onBoardToIPCP.disable();
+				}
+				if(selectedRecord.data.ipcpAssessmentType != ""){
+					assessmentType.disable();
+				}
 			}
+			
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(this.currentForm);	
@@ -1227,47 +1244,51 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var clientDetails = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord();
 		var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
 		var isClientEnabledForAutomation = clientDetails.get('isEnabledForAutomation');
-		if(onBoardToIPCP.getValue() && assessmentType.getValue() != ""){
-			if(onBoardToStudioPlus == 1 && ((isClientOnboardedToStudioPlus == 1 && isClientEnabledForAutomation == 1) 
-					|| (isClientOnboardedToStudioPlus != 1 && isClientEnabledForAutomation == 1))){
-				if(!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
+		if((onBoardToIPCP.getValue() != 0 || onBoardToIPCP.getValue() != undefined  ) && !(assessmentType.getValue() == "" || assessmentType.getValue() == undefined)){
+			if(onBoardToStudioPlus == 1 ){
+				if(onBoardToIPCP.getValue()==1 && assessmentType.getValue() != ""){
+					onBoardToIPCP.disable();
+				}else{
+					onBoardToIPCP.enable();
+				}
+				if( onBoardToIPCP.getValue()==1 && !(assessmentType.getValue() == "" || assessmentType.getValue() == undefined) && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
 					assessmentType.disable();
 				}else{
-					assessmentType.enable();
+					if(isClientEnabledForAutomation ==1){
+						assessmentType.enable();
+					}else{
+						assessmentType.disable();
+					}
+					
 				}
 			}else{
 				onBoardToIPCP.disable();
 				assessmentType.disable();
 			}
-			return;
 		}else{
-			if(onBoardToStudioPlus == 0 ){
-				onBoardToIPCP.disable();
-				assessmentType.disable();
-			}else if((isClientOnboardedToStudioPlus == 1 && isClientEnabledForAutomation == 1) 
-					|| (isClientOnboardedToStudioPlus != 1 && isClientEnabledForAutomation == 1)){
+			if(onBoardToStudioPlus == 1 ){
 				
-				if(onBoardToIPCP.getValue() != "" && assessmentType.getValue() != "" 
-					&& !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
-					onBoardToIPCP.disable();
-					assessmentType.disable();
-				}else{
-					onBoardToIPCP.enable();
-					assessmentType.enable();
-				}
-			}else{
+					if(onBoardToIPCP.getValue() == 1 && !(assessmentType.getValue() == "" || assessmentType.getValue() == undefined) 
+						&& !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
+						onBoardToIPCP.disable();
+						assessmentType.disable();	
+					}else{
+						onBoardToIPCP.enable();
+						assessmentType.enable();
+					}
+			
+			}else {	
 				onBoardToIPCP.disable();
-				assessmentType.disable();
+				assessmentType.disable();	
 			}
 		}		
 	},
 	onboardToIPCPChange : function(checkbox, newValue, oldValue, eOpts){
 		var me = this;
-		var isClientEnabledForAutomation = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('isEnabledForAutomation');
 		var onBoardToIPCP = me.lookupReference('isOnboardedToIPCP').getValue()? 1 : 0;
 		var assessmentType = me.lookupReference('isAssessmentType');
 		if(onBoardToIPCP == 1){
-			if(assessmentType == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
+			if(!(assessmentType.getValue() == "" || assessmentType.getValue() == undefined )&& !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ProjectOnBoardToStudioPlusFlag_RW',null)){
 				assessmentType.disable();
 			}else{
 				assessmentType.enable();
@@ -1275,6 +1296,5 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}else{
 			assessmentType.disable();
 		} 
-		return;
 	}
 });
