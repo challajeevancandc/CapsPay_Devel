@@ -255,6 +255,6 @@ INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
                            AND  #tmp.Eor_Employee_Id = sp.Eor_Employee_Id
             WHERE
                     sp.Last_Run_Date = CONVERT(DATE, GETDATE())
-                    AND rule_id IN (
+                    AND sp.rule_id IN (
                                        @SickRuleFT
                                    );
