@@ -82,7 +82,7 @@ SELECT DISTINCT pb.Batch_Id
       	  AND ig.Is_Sent_To_Accounting = 1
 		  AND tcg.Work_State='CA'
 		  AND ps.Pay_Date>='10/01/2022'
-		  AND tch.Is_Sick_Time_Processed=0
+		  ---AND tch.Is_Sick_Time_Processed=0
 		  AND EXISTS(
 		  SELECT  1
 		  FROM CapsPay.Sick_Time_City_Zip_Code_Mapping  sick_zip
@@ -168,7 +168,7 @@ cl.Client_Id,
 		 AND ig.Is_Sent_To_Accounting = 1
 		  AND tcg.Work_State='CA'
 		  AND ps.Pay_Date>='10/01/2022'
-		  AND tch.Is_Sick_Time_Processed=0
+		  ----AND tch.Is_Sick_Time_Processed=0
 		  AND EXISTS(
 		  SELECT  1
 		  FROM CapsPay.Sick_Time_City_Zip_Code_Mapping  sick_zip
