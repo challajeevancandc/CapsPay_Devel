@@ -686,6 +686,8 @@ AS
                                                                              AND (ded_type.deduction_type != 'RECB'
                                                                                    OR COALESCE(ig.is_sent_to_accounting, 0) = 1)
                                                                              AND ded_type.is_deleted = 0
+																			 AND (ISNULL(ded_type.Is_AICP_401K,0)=0 OR ( ISNULL(ded_type.Is_AICP_401K,0)=1 
+																			 AND ISNULL(cl.Is_AICP_401K,0)=1))
                        INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                                AND ded_class.is_deleted = 0
                        LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_Limit.symmetry_tax_id
