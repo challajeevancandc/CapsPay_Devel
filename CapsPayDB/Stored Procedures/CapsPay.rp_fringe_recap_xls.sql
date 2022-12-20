@@ -25,8 +25,8 @@ CREATE PROCEDURE [CapsPay].[rp_fringe_recap_xls] @Poffice            VARCHAR(50)
 AS
     SPROC:
 
-    SET Nocount ON;
-    SET TRANSACTION Isolation Level READ Uncommitted;
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
       SET Nocount ON;
@@ -37,7 +37,12 @@ AS
       DECLARE @Logo_Path VARCHAR(8000) --VARBINARY(8000)
       DECLARE @Sql NVARCHAR(Max);
 
-      IF isnull(CONVERT(VARCHAR, @Peor), '') = '' -- running from dev IDE, not Application
+	  DECLARE @Show_Proj_Name BIT = IIF((@Pbatch_From IS NOT NULL 
+									  OR @Pinvoice_From IS NOT NULL 
+									  OR @Pinvoicegroup_From IS NOT NULL
+									  OR @Pproject_From IS NOT NULL), 1,0)
+
+      IF ISNULL(CONVERT(VARCHAR, @Peor), '') = '' -- running from dev IDE, not Application
         BEGIN
             SET @Poffice = NULL
             SET @Pclient_From = NULL
@@ -191,6 +196,9 @@ AS
       IF OBJECT_ID('tempdb..#tmp_Client_Prod_Job_Num_Id') IS NOT NULL
         DROP TABLE #tmp_client_prod_job_num_id
 
+	  IF OBJECT_ID('tempdb..#tmp_Work_States') IS NOT NULL
+        DROP TABLE #tmp_work_states
+
       CREATE TABLE #tmpkeys
         (
            idclient              BIGINT,
@@ -321,7 +329,7 @@ AS
               INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
                                                    AND batch.is_deleted = 0
               INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-              INNER JOIN Capspay.Cl_Client cli ON inv_grp.client_id = cli.client_id
+              INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
               INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                              AND tcHed.is_deleted = 0
               INNER JOIN Capspay.Tc_Timecard_Gross gross ON tcHed.timecard_header_id = gross.timecard_header_id
@@ -417,7 +425,7 @@ AS
               INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
                                                    AND batch.is_deleted = 0
               INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-              INNER JOIN Capspay.Cl_Client cli ON inv_grp.client_id = cli.client_id
+              INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
               INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                              AND tcHed.is_deleted = 0
               INNER JOIN Capspay.Tc_Expense expense ON tcHed.timecard_header_id = expense.timecard_header_id
@@ -426,7 +434,7 @@ AS
                                                                            AND tcAdjust.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
                                                        AND sheet.is_deleted = 0
-              LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp ON sheet.eor_employee_address_res_id = eor_emp.eor_employee_address_id
+		    LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp ON sheet.eor_employee_address_res_id = eor_emp.eor_employee_address_id
               LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON COALESCE(expense.client_prod_job_num_id, batch.client_prod_job_num_id, proj.client_prod_job_num_id, 0) =
                                                                    cliProd.client_prod_job_num_id
               WHERE      (inv_grp.eor_id = @Peor
@@ -505,7 +513,7 @@ AS
               INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
                                                    AND batch.is_deleted = 0
               INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-              INNER JOIN Capspay.Cl_Client cli ON inv_grp.client_id = cli.client_id
+              INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
               INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                              AND tcHed.is_deleted = 0
               INNER JOIN Capspay.Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
@@ -603,9 +611,8 @@ AS
       INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
                                            AND inv.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-      INNER JOIN Capspay.Cl_Client clc ON inv_grp.client_id = clc.client_id
-      LEFT JOIN  Capspay.Tc_Timecard_Header tch ON tch.batch_id = batch.batch_id
-                                                   AND tch.is_deleted = 0
+      INNER JOIN Capspay.Cl_Client clc ON proj.client_id = clc.client_id
+	  LEFT JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = batch.Batch_Id AND tch.Is_Deleted=0
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON COALESCE(batch.client_prod_job_num_id, proj.client_prod_job_num_id, 0) = cliProd.client_prod_job_num_id
       WHERE      (inv_grp.eor_id = @Peor
                   AND (@Pinvoicegroup_From IS NULL
@@ -1184,7 +1191,7 @@ AS
       INTO   #tmpkeysbatch
       FROM   #tmpkeys;
 
-      SELECT     inv_grp.client_id AS idclient,
+      SELECT     proj.client_id AS idclient,
                  batch.invoice_id AS idinvoice,
                  @Paggregateby AS aggregate_by,
                  CASE
@@ -1275,7 +1282,7 @@ AS
                                                            AND cliProd.is_deleted = 0
       WHERE      @Paggregateby != 'Employee'
       GROUP      BY
-        inv_grp.client_id,
+        proj.client_id,
         batch.invoice_id,
         CASE
           WHEN @Paggregateby = 'Invoice' THEN
@@ -1302,16 +1309,68 @@ AS
       FROM   #tmpgross
       GROUP  BY
         idinvoice
+		DECLARE @projects_count INT;
+	SELECT @projects_count=COUNT(DISTINCT batch.Project_Id)
+      FROM       #tmpkeys
+      INNER JOIN Capspay.Pa_Batch batch ON #tmpkeys.idbatch = batch.batch_id
+                                           AND batch.is_deleted = 0
+      INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
+	  WHERE @Show_Proj_Name=0
 
+	  DROP TABLE IF EXISTS #projnames
+		SELECT DISTINCT
+			   CASE
+				   WHEN @Paggregateby = 'Invoice' THEN
+					   CAST(inv.Invoice_Num AS VARCHAR(20))
+				   WHEN @Paggregateby = 'CPJN' THEN
+					   ISNULL(CONVERT(VARCHAR, cliProd.Prod_Job_Num + ' : ' + cliProd.Description), '')
+				   WHEN @Paggregateby = 'Project' THEN
+					   p.Proj_Name
+				   WHEN @Paggregateby = 'Employee' THEN
+					   i.ssn
+				   ELSE
+					   CAST(inv.Invoice_Num AS VARCHAR(20))
+			   END AS aggregate_by_value,
+			   i.idclient,
+			   STUFF(
+			   (
+				   SELECT DISTINCT
+						  CONCAT(',', proj.Proj_Name)
+				   FROM #tmpkeys t
+					   JOIN CapsPay.Pa_Batch pb
+						   ON t.idbatch = pb.Batch_Id
+					   JOIN CapsPay.Cl_Project proj
+						   ON proj.Project_Id = pb.Project_Id
+				   WHERE t.idclient = i.idclient
+				   FOR XML PATH('')
+			   ),
+			   1,
+			   1,
+			   ''
+					) AS Proj_Name
+		INTO #projnames
+		FROM #tmpkeys i
+			JOIN CapsPay.Pr_Invoice inv
+				ON i.idinvoice = inv.Invoice_Id
+			LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cliProd
+				ON i.idclient_prod_job_num = cliProd.Client_Prod_Job_Num_Id
+			JOIN CapsPay.Pa_Batch b
+				ON i.idbatch = b.Batch_Id
+			JOIN CapsPay.Cl_Project p
+				ON p.Project_Id = b.Project_Id
+		WHERE (
+				  @projects_count = 1
+				  OR @Show_Proj_Name = 1
+			  );
       --
       --Final Result
       --
       -- Aggregates
       --
       INSERT #fragg
-      SELECT     inv_cli.client_id,
+      SELECT     cli.client_id,
                  CASE
-                   WHEN isnull(clAddr.production_company, '') != '' THEN
+                   WHEN ISNULL(clAddr.production_company, '') != '' THEN
                      clAddr.production_company
                    ELSE
                      STUFF((SELECT   DISTINCT
@@ -1353,20 +1412,7 @@ AS
                  END AS aggregate_by_value,
                  MIN(#tmpkeys.min_work_date) AS min_work_date,
                  MAX(#tmpkeys.max_work_date) AS max_work_date,
-				 IIF((@Pclient_From IS NULL AND @Pssn_From IS null),STUFF((SELECT   DISTINCT
-                                                 concat(',', Proj1.proj_name)
-                                      FROM       #tmpkeys tskey1
-                                      INNER JOIN Capspay.Pr_Invoice inv1 ON tskey1.idinvoice=Inv1.Invoice_Id
-                                                                            AND Inv1.is_deleted = 0
-                                      INNER JOIN Capspay.Pa_Batch batch1 ON Inv1.invoice_id = Batch1.invoice_id
-                                                                            AND Batch1.is_deleted = 0
-                                      INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
-                                                                             AND Proj1.is_deleted = 0
-                                      WHERE      #tmpkeys.idinvoice=tskey1.idinvoice
-													
-                                      ORDER      BY
-                                       concat(',', Proj1.Proj_Name)
-                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, ''),NULL) AS Proj_Name,
+                 '' AS Proj_Name,
                  CASE
                    WHEN @Paggregateby = 'Project'
                          OR @Paggregateby = 'Invoice' THEN
@@ -1407,7 +1453,7 @@ AS
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON #tmpkeys.idclient_prod_job_num = cliProd.client_prod_job_num_id
                                                            AND cliProd.is_deleted = 0
       GROUP      BY
-        inv_cli.client_id,#tmpkeys.idinvoice,clAddr.production_company,#tmpkeys.idclient,
+        cli.client_id,#tmpkeys.idinvoice,clAddr.production_company,#tmpkeys.idclient,
         CASE
           WHEN isnull(clAddr.production_company, '') != '' THEN
             clAddr.production_company
@@ -1505,7 +1551,7 @@ AS
                  #fragg.am_customer_num,
                  #fragg.client_name,
                  #fragg.client_type,
-                 #fragg.proj_name,
+                 ISNULL(projnames.proj_name,'') AS proj_name,
                  #fragg.job_number,
                  MIN(#fragg.min_work_date) AS inv_min_work_date,
                  MAX(#fragg.max_work_date) AS inv_max_work_date,
@@ -1640,8 +1686,8 @@ AS
       INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
                                                      AND inv_grp.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-      INNER JOIN Capspay.Cl_Client cli ON inv_grp.client_id = cli.client_id
-      INNER JOIN Capspay.Ax_Office office ON COALESCE(inv_grp.invoice_office_id, batch.invoice_office_id) = office.office_id
+      INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
+      INNER JOIN Capspay.Ax_Office office ON ISNULL(inv_grp.invoice_office_id, batch.invoice_office_id) = office.office_id
       INNER JOIN Capspay.Aa_Eor eor ON inv_grp.eor_id = eor.eor_id
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON #tmpkeys.idclient_prod_job_num = cliProd.client_prod_job_num_id
                                                            AND cliProd.is_deleted = 0
@@ -1692,7 +1738,7 @@ AS
       --AND ISNULL(#tmpkeys.idScheduleOccupation,0) = ISNULL(pcGross.idScheduleOccupation,0)
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON #tmpkeys.ideor_loan_out_corp = loan_out.eor_loan_out_corp_id
       INNER JOIN #tmpinvoice ON inv.invoice_id = #tmpinvoice.idinvoice
-      LEFT JOIN  #fragg ON inv_grp.client_id = #fragg.idclient
+      LEFT JOIN  #fragg ON proj.client_id = #fragg.idclient
                            AND ((CASE
                                    WHEN @Paggregateby = 'Invoice' THEN
                                      CAST(inv.invoice_num AS VARCHAR(20))
@@ -1706,6 +1752,8 @@ AS
                                    ELSE
                                      CAST(inv.invoice_num AS VARCHAR(20))
                                  END) = #fragg.aggregate_by_value)
+	  LEFT JOIN #projnames projnames ON projnames.aggregate_by_value = #fragg.aggregate_by_value
+	  AND projnames.idclient = #fragg.idclient
       GROUP      BY
         #fragg.aggregate_by_value,
         #fragg.idclient,
@@ -1713,7 +1761,7 @@ AS
         unionlocal.union_id,
         #fragg.client_name,
         #fragg.client_type,
-        #fragg.proj_name,
+        ISNULL(projnames.proj_name,''),
         #fragg.job_number,
         #tmpkeys.ideor_employee,
         #tmpkeys.ssn,
@@ -1740,7 +1788,7 @@ AS
                  #fragg.am_customer_num,
                  #fragg.client_name,
                  #fragg.client_type,
-                 #fragg.proj_name,
+                 ISNULL(projnames.proj_name,'') AS proj_name,
                  #fragg.job_number,
                  MIN(#fragg.min_work_date) AS inv_min_work_date,
                  MAX(#fragg.max_work_date) AS inv_max_work_date,
@@ -1839,6 +1887,8 @@ AS
                                                            AND cliProd.is_deleted = 0
       INNER JOIN #fragg ON inv_grp.client_id = #fragg.idclient
                            AND billing.aggregate_by_value = #fragg.aggregate_by_value
+	  LEFT JOIN #projnames projnames ON projnames.aggregate_by_value = #fragg.aggregate_by_value
+	  AND projnames.idclient = #fragg.idclient
       GROUP      BY
         billing.aggregate_by,
         billing.aggregate_by_value,
@@ -1846,7 +1896,7 @@ AS
         #fragg.am_customer_num,
         #fragg.client_name,
         #fragg.client_type,
-        #fragg.proj_name,
+        ISNULL(projnames.proj_name,''),
         #fragg.job_number,
         billing.fee_description,
         #fragg.batches,
