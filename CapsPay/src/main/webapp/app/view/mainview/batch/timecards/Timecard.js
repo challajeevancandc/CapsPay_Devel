@@ -745,6 +745,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				reference : 'btnUnConsolidate',
 				hidden : true,
 				handler : 'onUnConsolidateBtnClick'
+			}, {
+				xtype : 'button',
+				text : 'Upload Select TCRs',
+				reference : 'btnUploadSelectTcr',
+				hidden : false,
+				handler : 'onUploadSelectTcrBtnClick'
 			}]
 		}],
 

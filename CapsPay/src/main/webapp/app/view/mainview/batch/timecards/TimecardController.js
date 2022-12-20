@@ -3954,5 +3954,64 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 		var uploadSearchWindow = Ext.create('CapsPay.view.common.uploadsearch.UploadSearch');
 		var ctlr = uploadSearchWindow.getController();
 		ctlr.uploadTimecardBtn = btn;
+	},
+	
+	onUploadSelectTcrBtnClick: function(){
+		var me = this;
+		if (me.checkBatchSelectedOrNot()) {
+			var paramsObject = {
+				reportName : "caps_tc_batch",
+				clientName : Ext.ComponentQuery.query('#headerClientComboItemId')[0].getRawValue().split('-')[0].trim(),
+				projectName : Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getRawValue(),
+				batch_key : Helper.getBatchId(),
+				header_key : null,
+				only_flagged : me.lookupReference('cbFlagged').getValue() ? 1 : 0,
+				only_having_notes : me.lookupReference('cbNotes').getValue() ? 1 : 0,
+				clientId : Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue(),
+				projectId : Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue()
+			};
+			var params = {
+				params : Ext.encode(paramsObject)
+			};
+		
+			Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
+			Ext.Ajax.request({
+				url : "timecardController/generateSelectTcrReport",
+				timeout : 360000,
+				method : 'POST',
+				headers : {
+				"Accept" : "application/json"
+				},
+				params : params,
+				success : function(response) {
+					try {
+						var obj = Ext.decode(response.responseText);
+						if(obj.msg!=null){
+							Ext.Msg.alert(obj.status, obj.msg);
+							if(obj.status=='Success'){
+								function hide_message() {
+						    		Ext.defer(function() {
+						        		Ext.MessageBox.hide();
+						    		}, 10000);
+							}
+							hide_message();
+							}
+					   }
+					} catch (ex) {
+						// Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						}
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					}
+				}			
+			});	
+		}
 	}
+	
 });

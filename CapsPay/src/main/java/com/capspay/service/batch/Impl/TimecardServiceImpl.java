@@ -5,6 +5,7 @@ import static com.capspay.utils.ApplicationConstants.PERCENT;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 
+import java.io.File;
 import java.lang.reflect.InvocationTargetException;
 import java.text.ParseException;
 import java.util.ArrayList;
@@ -60,6 +61,7 @@ import com.capspay.dto.projects.CoordinatorDataDto;
 import com.capspay.dto.projects.ETCProjectAdminDataDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.reports.SubmitReportAuditDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
@@ -74,9 +76,11 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileReferenceVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.capspay.quartz.schedule.vo.StudioPlusFileUploadDto;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
+import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
@@ -89,6 +93,8 @@ import com.capspay.utils.ReviewFileUploadUtilEnum;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import net.sf.jasperreports.engine.JasperExportManager;
 
 @Service("timecardService")
 @Transactional
@@ -134,6 +140,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	
 	@Autowired
 	AutomationTimecardService automationTimecardService;
+	
+	@Autowired
+	StudioPlusOrganizationService studioPlusOrganizationService;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
@@ -1057,5 +1066,56 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
+	}
+	
+	@Override
+	public void processSelectTcrReport(Map<String, String> resultMap, Map<String, String> parameter) throws Exception {
+		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
+		File resultFile = null;
+		String reportName=resultMap.get("reportName"), fileName="";
+		if(Integer.parseInt(parameter.get("only_flagged"))==1 && Integer.parseInt(parameter.get("only_having_notes"))==1) {
+			fileName=parameter.get("clientName")+"_"+parameter.get("projectName")+"_NOTES FLAGGED TCR_"+parameter.get("batch_key");
+			auditRow.setFileName(fileName);
+		}else if(Integer.parseInt(parameter.get("only_having_notes"))==1) {
+			fileName=parameter.get("clientName")+"_"+parameter.get("projectName")+"_NOTES TCR_"+parameter.get("batch_key");
+			auditRow.setFileName(fileName);
+		}else if(Integer.parseInt(parameter.get("only_flagged"))==1) {
+			fileName=parameter.get("clientName")+"_"+parameter.get("projectName")+"_FLAGGED TCR_"+parameter.get("batch_key");
+			auditRow.setFileName(fileName);
+		}else {
+			fileName=parameter.get("clientName")+"_"+parameter.get("projectName")+"_TCR_"+parameter.get("batch_key");
+			auditRow.setFileName(fileName);
+		}
+		auditRow.setFileExt("jprint");
+		
+		try {
+			if(resultMap.containsKey("ERROR") && resultMap.get("ERROR") != null) {
+				throw new Exception();
+			}
+			
+			if(reportName.startsWith("caps_tc_batch")) {
+				File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), reportName);
+				if (jprintFile.exists() && jprintFile.canRead() && jprintFile.length() != 0) {
+					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), auditRow.getFileName()+".pdf");
+					JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
+				} else {
+					// Jprint file not found
+					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+					resultFile=new File("InvalidFile/path");
+				}
+			}
+			StudioPlusFileUploadDto fileUploadDto = new StudioPlusFileUploadDto();
+			fileUploadDto.setClientId(Integer.parseInt(parameter.get("clientId")));
+			fileUploadDto.setProjectId(Integer.parseInt(parameter.get("projectId")));
+			fileUploadDto.setSource("Batch");
+			fileUploadDto.setSourceId(Integer.parseInt(parameter.get("batch_key")));
+			fileUploadDto.setUploadType("Pre-Invoice");
+			fileUploadDto.setFileName(fileName);
+			studioPlusOrganizationService.uploadFileProcess(fileUploadDto);
+			
+		} catch (Exception e) {
+			throw new Exception("Error while uploading file");
+		}
+		//return "{'success': true, 'msg': 'File uploded successfully'}";
 	}
 }
