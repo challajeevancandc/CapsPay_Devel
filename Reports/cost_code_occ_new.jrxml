@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.253944402704753"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="67"/>
+	<property name="ireport.y" value="240"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1841,10 +1841,10 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "\n" +
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="6a03e4ce-0f9f-48ae-97b0-8d6fae218919" x="29" y="0" width="100" height="10"/>
-				<textElement>
+				<textElement textAlignment="Center">
 					<font fontName="Arial" size="6"/>
 				</textElement>
-				<textFieldExpression><![CDATA[($F{occupation}==null?"":$F{occupation}) + " / " + ($F{union_name}==null?"":$F{union_name})]]></textFieldExpression>
+				<textFieldExpression><![CDATA[($F{occupation}==null?"":$F{occupation})]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="e6de747e-25af-41d9-8e7f-d4bb6d2abf2f" x="439" y="10" width="35" height="10"/>
