@@ -32,7 +32,9 @@ CREATE TABLE [CapsPay].[Pr_Deduction_Type]
 [Is_Send_To_AP] [bit] NOT NULL CONSTRAINT [Pr_Deduction_Type_Is_Send_To_AP] DEFAULT ((1)),
 [Is_Agent_Fee] [bit] NULL CONSTRAINT [DF_Pr_Deduction_Type_Is_Agent_Fee] DEFAULT ((0)),
 [Is_401k_Deduction] [bit] NULL CONSTRAINT [DF_Pr_Deduction_Type_Is_401k_Deduction] DEFAULT ((0)),
-[Is_AICP_401K] [BIT] NOT NULL CONSTRAINT [DF_Pr_Deduction_Type_Is_AICP_401K] DEFAULT((0))
+[Is_AICP_401K] [BIT] NOT NULL CONSTRAINT [DF_Pr_Deduction_Type_Is_AICP_401K] DEFAULT((0)),
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Pr_Deduction_Type] PRIMARY KEY CLUSTERED 
 (
 	[Deduction_Type_Id] ASC
