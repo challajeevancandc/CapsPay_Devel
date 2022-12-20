@@ -112,7 +112,8 @@ AS
                         isLOIReceivedDate          DATE,
                         isLOIExpiryDate            DATE,
                         isPaperlessW2OptIn         BIT,
-						updateuser					INT
+						updateuser					INT,
+						isPaid                      BIT NOT NULL DEFAULT((0))
                     );
                 INSERT INTO #newdata
                     (
@@ -200,6 +201,12 @@ AS
                     WHERE
                             Emp.Eor_Employee_Id  = @Eor_Employee_Id
                             AND Emp_m.Is_Deleted = 0;
+
+                    UPDATE emp SET isPaid=1
+					FROM #newdata emp
+					WHERE  EXISTS (SELECT 1 FROM CapsPay.Ps_Pay_Sheet ps 
+					WHERE ps.Eor_Employee_Id=emp.eorEmployeeId AND ps.Is_Deleted=0)
+					
                     IF NOT EXISTS
                         (
                             SELECT
@@ -219,7 +226,7 @@ AS
 
                             --SELECT @Is_Valid AS v
                             SELECT
-                                    @Is_Valid = 0
+                                   @Is_Valid = 0
                             FROM
                                     #olddata           o
                                 JOIN
@@ -232,7 +239,7 @@ AS
                                     (
                                         ISNULL(o.firstName, '')    != ISNULL(n.firstName, '')
                                         OR  ISNULL(o.lastName, '') != ISNULL(n.lastName, '')
-                                    )
+                                    ) AND n.isPaid=1
                                     AND NOT EXISTS
                                 (
                                     SELECT
