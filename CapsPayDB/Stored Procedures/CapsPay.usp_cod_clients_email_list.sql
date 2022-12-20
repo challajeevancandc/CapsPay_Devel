@@ -129,7 +129,7 @@ AS
 		JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
 		GROUP BY t.invoiceGroupId
 		
-		UPDATE t SET t.workPeriod=CONCAT(Work_Start_Date,' - ', Work_End_Date)
+		UPDATE t SET t.workPeriod=CONCAT(FORMAT(Work_Start_Date,'MM/dd/yyyy'),' - ', FORMAT(Work_End_Date,'MM/dd/yyyy'))
 		FROM #tmp t
 		JOIN #workdates w ON w.invoiceGroupId = t.invoiceGroupId
 
