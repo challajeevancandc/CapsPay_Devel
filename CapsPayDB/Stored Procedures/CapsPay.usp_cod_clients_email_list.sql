@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
 
-ALTER PROCEDURE CapsPay.usp_cod_clients_email_list
+CREATE PROCEDURE CapsPay.usp_cod_clients_email_list
 AS
     BEGIN
         SET NOCOUNT ON;
