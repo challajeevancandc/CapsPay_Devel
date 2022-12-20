@@ -1067,7 +1067,7 @@ public class FmsController extends ErrorHandlingController {
 		public void uploadBatchFilesToStudioPlus() throws Exception {
 		 	
 		}*/
-	 @RequestMapping(value = "/fmsController/getEorIdByClientId", method = RequestMethod.POST, headers = "Accept=application/json")
+	 @RequestMapping(value = "/fmsController/getEorIdByClientId", method = RequestMethod.GET, headers = "Accept=application/json")
 	 public @ResponseBody 
 	 Integer getEorIdByClientId (@RequestParam Integer clientId) throws Exception{
 		 logger.info("fmsController -> getEorIdByClientId");
