@@ -22,6 +22,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -57,7 +59,9 @@ import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
+import com.capspay.service.client.*;
+import com.capspay.service.client.impl.ClientServiceImpl;
+import com.capspay.dto.client.ClientDto;
 
 @RestController
 public class FmsController extends ErrorHandlingController {
@@ -78,7 +82,10 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	EorEmployeeDao eorEmployeeDao;
-	
+		
+	@Autowired
+	private ClientService clientService;
+		
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -618,6 +625,7 @@ public class FmsController extends ErrorHandlingController {
 					if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
 					eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getDeleted()));
 					eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive() == null ? 1 : eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive());	
+					 verifyAndUpdateCorpStateDetails(eorEmployeeDataDto);
 					}
 					}
 			
@@ -973,5 +981,18 @@ public class FmsController extends ErrorHandlingController {
 			 
 			 					return rtnStatus;
 		 }
-	 
-}
+	 @RequestMapping(value = "/fmsController/getEorIdByClientId", method = RequestMethod.GET, headers = "Accept=application/json")
+	 public @ResponseBody 
+	 Integer getEorIdByClientId (@RequestParam Integer clientId) throws Exception{
+		 logger.info("fmsController -> getEorIdByClientId");
+		 try {
+			 
+		 Integer eorId= clientService.getEorIdByClientId(clientId);
+		 return eorId;
+		}catch(Exception e) {
+			throw e;
+		}
+	 }
+	
+
+} 
