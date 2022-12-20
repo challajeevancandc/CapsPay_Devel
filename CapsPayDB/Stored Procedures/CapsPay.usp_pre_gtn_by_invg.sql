@@ -1472,6 +1472,11 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
                                                               AND garn_type.garnishment_type = 'IRS_LEVY'
           WHERE      ig.is_deleted = 0
                      AND ig.invoice_group_id = @P_Invoice_Group_Id
+					 AND COALESCE(
+                                   IIF(ISNULL(tch.pay_freq, '') = '', NULL, tch.pay_freq),
+                                   IIF(tch.timecard_type_id = 5, NULL, proj.pay_frequency),
+                                   emp.pay_frequency,''
+                               ) NOT IN ('D','Q','SA')
           GROUP      BY
             emp.eor_employee_id,
             ig.invoice_group_id,
@@ -2530,7 +2535,7 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
             ig.invoice_group_id,
             tch.timecard_header_id
 
-/*
+
           -- Check for missing Garnishment for employee's Pay Frequency
           INSERT INTO @tmp_invalid_timecards
                       (invoice_group_id,
@@ -2573,22 +2578,12 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
                                                                      AND COALESCE(gar.effective_date, '2000-01-01') <= @V_Pay_Date
                                                                      AND COALESCE(gar.expiry_date, '2099-01-01') >= @V_Pay_Date
                                                                      AND gar.is_active = 1
-                                                                     AND gar.pay_cycle != COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '')
-                                                                     AND gar.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Garnishment gar2 ON gar.eor_employee_id = gar2.eor_employee_id
-                                                                      AND COALESCE(gar2.effective_date, '2000-01-01') <= @V_Pay_Date
-                                                                      AND COALESCE(gar2.expiry_date, '2099-01-01') >= @V_Pay_Date
-                                                                      AND gar2.pay_cycle = COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '')
-                                                                      AND gar.garnishment_type_id = gar2.garnishment_type_id
-                                                                      AND COALESCE(gar.state, '') = COALESCE(gar2.state, '')
-                                                                      AND COALESCE(gar.identifier, '') = COALESCE(gar2.identifier, '')
-                                                                      AND COALESCE(gar.order_identifier, '') = COALESCE(gar2.order_identifier, '')
-                                                                      AND COALESCE(gar.case_identifier, '') = COALESCE(gar2.case_identifier, '')
-                                                                      --  AND gar2.is_active = 1							-- Uncomment if Garnishment must be active
-                                                                      AND gar2.is_deleted = 0
-          WHERE           ig.is_deleted = 0
-                          AND ig.invoice_group_id = @P_Invoice_Group_Id
-                          AND gar2.eor_employee_garnishment_id IS NULL
+																	 AND gar.is_deleted = 0
+           WHERE           ig.is_deleted = 0
+                          AND ig.invoice_group_id = @P_Invoice_Group_Id 
+						  and COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '')
+							 IN ('D','Q','SA')
+						
           GROUP           BY
             gar.eor_employee_id,
             gar.garnishment_type_id,
@@ -2599,7 +2594,7 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
             ig.invoice_group_id,
             tch.timecard_header_id,
             emp.eor_employee_id
-*/
+
           -- Check for Employee being paid as more than 1 Employee Type within a Project when Client Flag set (Just Smuggler initially) 
           IF OBJECT_ID('tempdb..#zz_employee_types') IS NOT NULL
             DROP TABLE #zz_employee_types
