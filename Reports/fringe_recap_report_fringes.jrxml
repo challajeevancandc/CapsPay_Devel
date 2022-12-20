@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="3.3000000000000003"/>
-	<property name="ireport.x" value="202"/>
+	<property name="ireport.x" value="1339"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -123,7 +123,8 @@ $P{pWorkState},
 $P{pResState},
 $P{pAggregateBy},
 $P{peor},
-$P{pUserId}]]>
+$P{pUserId},
+1]]>
 	</queryString>
 	<field name="aggregate_by" class="java.lang.String"/>
 	<field name="aggregate_by_value" class="java.lang.String"/>
@@ -800,8 +801,10 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Client_Name}]]></textFieldExpression>
 			</textField>
-			<textField isStretchWithOverflow="true">
-				<reportElement uuid="56e8797d-2401-4ed2-8e51-36ba0c1af5dd" mode="Opaque" x="437" y="19" width="312" height="14" forecolor="#333300" backcolor="#FFFFCC"/>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="56e8797d-2401-4ed2-8e51-36ba0c1af5dd" mode="Opaque" x="437" y="19" width="312" height="14" forecolor="#333300" backcolor="#FFFFCC">
+					<printWhenExpression><![CDATA[]]></printWhenExpression>
+				</reportElement>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.5" lineColor="#999999"/>
 					<topPen lineWidth="0.5" lineColor="#999999"/>
@@ -1166,7 +1169,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{fee_wcomp}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="bd8dbbfb-452b-487a-ae94-0353435db224" key="textField-10" x="568" y="1" width="34" height="12"/>
+				<reportElement uuid="bd8dbbfb-452b-487a-ae94-0353435db224" key="textField-10" x="567" y="1" width="34" height="12"/>
 				<box rightPadding="2">
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1206,7 +1209,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$V{fringeLineSubTotal}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="0daef4f4-b5bc-43b9-9381-1a1a7f93d2e9" key="textField-10" x="636" y="1" width="36" height="12"/>
+				<reportElement uuid="0daef4f4-b5bc-43b9-9381-1a1a7f93d2e9" key="textField-10" x="637" y="1" width="36" height="12"/>
 				<box rightPadding="2">
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1219,7 +1222,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{fee_handling}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="d317be31-56b3-4da3-94c0-fc90e0c17996" key="textField-10" x="422" y="1" width="38" height="12"/>
+				<reportElement uuid="d317be31-56b3-4da3-94c0-fc90e0c17996" key="textField-10" x="423" y="1" width="38" height="12"/>
 				<box rightPadding="2">
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1232,7 +1235,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{tax_FUI}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="575c7f38-d6bf-4ac1-92c7-47a5cac4d4aa" key="textField-10" x="385" y="1" width="37" height="12"/>
+				<reportElement uuid="575c7f38-d6bf-4ac1-92c7-47a5cac4d4aa" key="textField-10" x="386" y="1" width="37" height="12"/>
 				<box rightPadding="2">
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1245,7 +1248,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{tax_MEDI}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="f89a6496-937d-47d1-9046-c9d7365e5699" key="textField-10" x="348" y="1" width="38" height="12"/>
+				<reportElement uuid="f89a6496-937d-47d1-9046-c9d7365e5699" key="textField-10" x="349" y="1" width="38" height="12"/>
 				<box rightPadding="2">
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1271,7 +1274,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[($P{pAggregateBy} == null || $P{pAggregateBy}.compareTo("Invoice") == 0) ? $F{union_id} : $F{invoice_numbers}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="6e7fd3fd-76bd-489e-9aad-a653b2f78b89" key="textField-10" x="233" y="1" width="38" height="12"/>
+				<reportElement uuid="6e7fd3fd-76bd-489e-9aad-a653b2f78b89" key="textField-10" x="232" y="1" width="38" height="12"/>
 				<box rightPadding="2">
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1364,7 +1367,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$V{lineSubTotal}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="ba481200-fc69-43a3-bd2f-5d269a9d0b6e" key="textField-10" x="600" y="1" width="36" height="12"/>
+				<reportElement uuid="ba481200-fc69-43a3-bd2f-5d269a9d0b6e" key="textField-10" x="602" y="1" width="36" height="12"/>
 				<box rightPadding="2">
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>

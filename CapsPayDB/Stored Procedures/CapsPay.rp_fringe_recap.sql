@@ -1,3 +1,6 @@
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office_Id                 VARCHAR(50),
                                             @P_Client_Id              VARCHAR(MAX),
                                             @P_Project_Id             VARCHAR(MAX),
@@ -18,9 +21,10 @@ CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office_Id                 VARCHA
                                             @P_Res_State              VARCHAR(50),
                                             @P_Aggregate_By           VARCHAR(50),
                                             @P_Eor                    BIGINT,
-                                            @P_User_Id                BIGINT
+                                            @P_User_Id                BIGINT,
+											@P_Report_id              INT --1 for Fringe Recap Report (Fringe Totals by Employee)
+																		  --0 for Fringe Recap Report														
 AS
-
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -33,6 +37,11 @@ AS
       DECLARE @Logo_Path VARCHAR(8000) --VARBINARY(8000)
       DECLARE @Sql NVARCHAR(MAX);
       DECLARE @V_Param_String VARCHAR(MAX);
+
+	  DECLARE @Show_Proj_Name BIT = IIF((@P_Batch_From IS NOT NULL 
+									  OR @P_Invoice_Num_From IS NOT NULL 
+									  OR @P_Invoice_Group_Id_From IS NOT NULL
+									  OR @P_Project_Id IS NOT NULL), 1,0)
 
       IF ISNULL(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from dev IDE, not Application
         BEGIN
@@ -1415,7 +1424,59 @@ AS
       FROM   #tmpgross
       GROUP  BY
         idinvoice
+		DECLARE @projects_count INT;
+	SELECT @projects_count=COUNT(DISTINCT batch.Project_Id)
+      FROM       #tmpkeys
+      INNER JOIN Capspay.Pa_Batch batch ON #tmpkeys.idbatch = batch.batch_id
+                                           AND batch.is_deleted = 0
+      INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
+	  WHERE @Show_Proj_Name=0
 
+	  DROP TABLE IF EXISTS #projnames
+		SELECT DISTINCT
+			   CASE
+				   WHEN @P_Aggregate_By = 'Invoice' THEN
+					   CAST(inv.Invoice_Num AS VARCHAR(20))
+				   WHEN @P_Aggregate_By = 'CPJN' THEN
+					   ISNULL(CONVERT(VARCHAR, cliProd.Prod_Job_Num + ' : ' + cliProd.Description), '')
+				   WHEN @P_Aggregate_By = 'Project' THEN
+					   p.Proj_Name
+				   WHEN @P_Aggregate_By = 'Employee' THEN
+					   i.ssn
+				   ELSE
+					   CAST(inv.Invoice_Num AS VARCHAR(20))
+			   END AS aggregate_by_value,
+			   i.idclient,
+			   STUFF(
+			   (
+				   SELECT DISTINCT
+						  CONCAT(',', proj.Proj_Name)
+				   FROM #tmpkeys t
+					   JOIN CapsPay.Pa_Batch pb
+						   ON t.idbatch = pb.Batch_Id
+					   JOIN CapsPay.Cl_Project proj
+						   ON proj.Project_Id = pb.Project_Id
+				   WHERE t.idclient = i.idclient
+				   FOR XML PATH('')
+			   ),
+			   1,
+			   1,
+			   ''
+					) AS Proj_Name
+		INTO #projnames
+		FROM #tmpkeys i
+			JOIN CapsPay.Pr_Invoice inv
+				ON i.idinvoice = inv.Invoice_Id
+			LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cliProd
+				ON i.idclient_prod_job_num = cliProd.Client_Prod_Job_Num_Id
+			JOIN CapsPay.Pa_Batch b
+				ON i.idbatch = b.Batch_Id
+			JOIN CapsPay.Cl_Project p
+				ON p.Project_Id = b.Project_Id
+		WHERE (
+				  @projects_count = 1
+				  OR @Show_Proj_Name = 1
+			  );
       --
       --Final Result
       --
@@ -1452,7 +1513,7 @@ AS
                  END AS aggregate_by_value,
                  MIN(#tmpkeys.min_work_date) AS min_work_date,
                  MAX(#tmpkeys.max_work_date) AS max_work_date,
-                 MAX(proj.proj_name) AS Proj_Name,
+                 '' AS Proj_Name,
                  CASE
                    WHEN @P_Aggregate_By = 'Project'
                          OR @P_Aggregate_By = 'Invoice' THEN
@@ -1653,7 +1714,7 @@ AS
                  #fragg.am_customer_num,
                  #fragg.client_name,
                  #fragg.client_type,
-                 #fragg.proj_name,
+                 ISNULL(projnames.proj_name,'') AS proj_name,
                  #fragg.job_number,
                  MIN(#fragg.min_work_date) AS inv_min_work_date,
                  MAX(#fragg.max_work_date) AS inv_max_work_date,
@@ -1818,13 +1879,15 @@ AS
                                    ELSE
                                      CAST(inv.invoice_num AS VARCHAR(20))
                                  END) = #fragg.aggregate_by_value)
+	  LEFT JOIN #projnames projnames ON projnames.aggregate_by_value = #fragg.aggregate_by_value
+	  AND projnames.idclient = #fragg.idclient
       GROUP      BY
         #fragg.aggregate_by_value,
         #fragg.idclient,
         #fragg.am_customer_num,
         #fragg.client_name,
         #fragg.client_type,
-        #fragg.proj_name,
+        ISNULL(projnames.proj_name,''),
         #fragg.job_number,
         #tmpkeys.ideor_employee,
         #tmpkeys.ssn,
@@ -1852,7 +1915,7 @@ AS
                  #fragg.am_customer_num,
                  #fragg.client_name,
                  #fragg.client_type,
-                 #fragg.proj_name,
+                 ISNULL(projnames.proj_name,'') AS proj_name,
                  #fragg.job_number,
                  MIN(#fragg.min_work_date) AS inv_min_work_date,
                  MAX(#fragg.max_work_date) AS inv_max_work_date,
@@ -1929,6 +1992,8 @@ AS
                                                            AND cliProd.is_deleted = 0
       INNER JOIN #fragg ON inv_grp.client_id = #fragg.idclient
                            AND billing.aggregate_by_value = #fragg.aggregate_by_value
+	  LEFT JOIN #projnames projnames ON projnames.aggregate_by_value = #fragg.aggregate_by_value
+	  AND projnames.idclient = #fragg.idclient
       GROUP      BY
         billing.aggregate_by,
         billing.aggregate_by_value,
@@ -1944,7 +2009,7 @@ AS
         #fragg.am_customer_num,
         #fragg.client_name,
         #fragg.client_type,
-        #fragg.proj_name,
+        ISNULL(projnames.proj_name,''),
         #fragg.job_number,
         billing.fee_description,
         #fragg.batches,
