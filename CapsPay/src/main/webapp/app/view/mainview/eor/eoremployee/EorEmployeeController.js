@@ -6156,12 +6156,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				margin : '5 0 0 0',
 				columns : 2,
 				reference : 'rd' + record.get('internalParamName') + i,
+				itemId : 'exemptExpiryRadio',
 				listeners : {					
 					change: function(rb, newValue, oldValue, eOpts){
 						var state = Ext.ComponentQuery.query('#stateW4Combo')[0].getValue();
 						var date = new Date();
 						var rDate = date.setFullYear(new Date().getFullYear() + 1, 1, 15);						
-						//var exemptExpiryDate = me.lookupReference('stateExemptExpiry').getValue();
 						if((paramValue == true || newValue.paramValue == true) && state == 'CA'){
 							if(newValue.paramValue == true){								
 								var exemptExpiryDate = Ext.ComponentQuery.query('#stateExemptExpiryDate')[0];
@@ -6175,12 +6175,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					name : 'paramValue',
 					itemId : 'rdgrp' + i,
 					inputValue : true,
-					checked : paramValue
+					checked : paramValue,
+					uncheckedValue:false
 				}, {
 					boxLabel : 'No',
 					margin : '0 0 0 10',
 					name : 'paramValue',
 					checked : !paramValue,
+					uncheckedValue: false,
 					inputValue : false
 				}]
 			}]
@@ -6188,7 +6190,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		return cmb;
 	},
 	
-	createDateField : function(record, i, defaultValues) {		
+	createDateField : function(record, i, defaultValues) {	
+		var me = this,
+		view = me.getView();			
 		var exemptExpiryDateField = Ext.create('Ext.form.Panel', {
 			layout : {
 				type : 'column',
@@ -6229,11 +6233,24 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				reference : 'stateExemptExpiry',
 				itemId : 'stateExemptExpiryDate',
 				name : 'paramValue',
+				value : record.get('paramValue'),
+				listeners : {
+					change : function(cmpObj, newValue, oldValue, eOpts){
+						var date = new Date();				
+						var exemptExpiryRadioBtn = view.down('#exemptExpiryRadio');  
+						if(newValue < date && exemptExpiryRadioBtn){							
+						exemptExpiryRadioBtn.setValue({
+							paramValue : false
+						});
+						}else{
+							exemptExpiryRadioBtn.setValue({
+							paramValue : true
+						});
+						}						
+					}
+				}
 			}]
 		});
-		if (record.get('paramValue') != '') {
-			Ext.ComponentQuery.query('#stateExemptExpiryDate')[0].setValue(record.get('paramValue'));
-		}
 		return exemptExpiryDateField;
 	},
 
