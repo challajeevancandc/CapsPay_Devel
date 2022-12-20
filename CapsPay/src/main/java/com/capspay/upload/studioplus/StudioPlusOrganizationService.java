@@ -3,6 +3,11 @@ package com.capspay.upload.studioplus;
 import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX_RAW;
 
 import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.lang.StringUtils;
 import org.apache.http.HttpEntity;
@@ -14,7 +19,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
+import com.capspay.dao.client.ProjectDao;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
+import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.quartz.schedule.vo.ProjectInfoVO;
+import com.capspay.quartz.schedule.vo.StudioPlusFileUploadDto;
+import com.capspay.service.client.ClientService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.FileUploadFinishInput;
 import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
@@ -22,7 +33,10 @@ import com.capspay.upload.studioplus.vo.FileUploadInput;
 import com.capspay.upload.studioplus.vo.FileUploadReadyDto;
 import com.capspay.upload.studioplus.vo.Input;
 import com.capspay.upload.studioplus.vo.Request;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
+import com.capspay.utils.FileUploadDestinationEnum;
+import com.capspay.utils.UploadTypeEnum;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -36,6 +50,15 @@ public class StudioPlusOrganizationService {
 
 	@Autowired
 	StudioPlusAuthenticateService studioPlusAuthenticateService;
+	
+	@Autowired
+	ProjectDao projectDao;
+	
+	@Autowired
+	StudioPlusUserService studioPlusUserService;
+	
+	@Autowired
+	ClientService clientService;
 
 
 	public CreateOrgResponse createOrgProcess(FileDataVO fileDataVO) throws Exception {
@@ -257,6 +280,103 @@ public class StudioPlusOrganizationService {
 		}
 		
 		return fileUploadFinishResponse;
+	}
+	
+	public void uploadFileProcess(StudioPlusFileUploadDto fileUploadDto) throws Exception {
+		logger.info("StudioPlusOrganizationService -> uploadFileToStuidioPlus");
+		String errorMsg="";
+		String fileName="";
+		ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(fileUploadDto.getProjectId());
+		FileDataVO fileDetailsVo = new FileDataVO();
+		
+		fileDetailsVo.setFileName(fileUploadDto.getFileName());
+		fileDetailsVo.setProjectId(fileUploadDto.getProjectId());
+		fileDetailsVo.setProjectName(projectInfoVO.getProjectName());
+		fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
+		fileDetailsVo.setClientId(fileUploadDto.getClientId());
+		fileDetailsVo.setClientName(projectInfoVO.getClientName());
+		fileDetailsVo.setClientOrganizationId(projectInfoVO.getClientOrgId());
+		fileDetailsVo.setStudioPlusRequest(true);
+		fileDetailsVo.setStudioPlusUserRequest(true);
+		
+		try {
+			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
+				if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
+					logger.debug(fileUploadDto.getClientId()+" - > Client onboarded");	
+					if(projectInfoVO.getIsStudioPlusFolderCreated() == null || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
+						//Create Org structure on Studio+
+						logger.debug(fileUploadDto.getSource()+" - "+fileUploadDto.getSourceId()+" -> org creation"+fileUploadDto.getClientId()+"|"+fileUploadDto.getProjectId());
+						CreateOrgResponse createOrgResponse = this.createOrgProcess(fileDetailsVo);
+						if(createOrgResponse.getErrors() == null) {
+							projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
+							logger.debug("Folder creation done");
+							List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(fileDetailsVo.getClientId());
+							for(StudioPlusClientCoordinatorDto coordinator : coordinatorList ) {
+								studioPlusUserService.addUserToOrgProcess(fileDetailsVo, coordinator);
+							}
+						}else {
+							errorMsg = errorMsg+"Error contacting Studio+ for "+fileUploadDto.getSource()+" - "+fileUploadDto.getSourceId();
+							logger.error(errorMsg);
+							for(int i=0;i<createOrgResponse.getErrors().length;i++) {
+								logger.error(createOrgResponse.getErrors()[i].getMessage());
+							}
+							throw new Exception(errorMsg);
+						}
+					}
+				}
+				fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); 
+				fileName=fileUploadDto.getFileName();
+				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName+".pdf");
+				if (resultFile.exists()) {
+					fileDetailsVo = prepareUploadMetaData(fileDetailsVo, fileUploadDto);
+					FileUploadFinishResponseDto response = this.uploadFileToStudioPlus(fileDetailsVo);
+					System.out.println(response.toString());
+					logger.info("file uoload status - "+response.getStatus());
+					
+				}else {
+					errorMsg=fileUploadDto.getSource()+" - "+fileUploadDto.getSourceId()+"| File : "+fileName+".pdf, "+"Not avialable on location.";
+					throw new Exception(errorMsg);
+				}
+			}else {
+				logger.debug("Studio Plus Properties are not configured");
+			}
+		}catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			errorMsg = errorMsg.isEmpty() ? "Error Processing file upload for "+fileUploadDto.getSource()+" - "+fileUploadDto.getSourceId()+"\n" : errorMsg;
+			throw new Exception(errorMsg);
+		}		
+	}
+	
+	FileDataVO prepareUploadMetaData(FileDataVO fileDataVO, StudioPlusFileUploadDto fileUploadDto){
+		logger.info("StudioPlusOrganizationService -> prepareUploadMetaData" +fileUploadDto.getSource()+" - "+fileUploadDto.getSourceId());
+		Calendar cal = Calendar.getInstance();
+		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
+		String day = null;
+		String month = null;
+		Map<String, String> studioPlusMap = new HashMap<>();
+		String[]filename=fileDataVO.getFileName().split("_");
+		StringBuffer name = new StringBuffer();
+		for(int i=0; i<filename.length-2; i++) {
+			name.append(i==0 ? filename[i] : "_"+filename[i]);
+		}
+		fileDataVO.setUploadFileName(name.toString());
+		if(StringUtils.isNotEmpty(fileUploadDto.getWeekStartDate())) {
+			try {
+				cal.setTime(ft.parse(fileUploadDto.getWeekStartDate()));
+				cal.add(Calendar.DATE, cal.get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY  ?  Calendar.FRIDAY - cal.get(Calendar.DAY_OF_WEEK) : 6 );
+				//extracting day & Month of date, Month starts from 0
+				day = cal.get(Calendar.DAY_OF_MONTH) < 10 ? "0"+cal.get(Calendar.DAY_OF_MONTH) : cal.get(Calendar.DAY_OF_MONTH)+"";
+				month = (cal.get(Calendar.MONTH)+1 < 10 ? "0"+(cal.get(Calendar.MONTH)+1) : (cal.get(Calendar.MONTH)+1)+"");
+			} catch (java.text.ParseException e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			}
+		}		
+		studioPlusMap.put("CategoryName", ApplicationConstants.STUDIO_PLUS_CATEGORY);
+		studioPlusMap.put("InvoiceType", UploadTypeEnum.INVOICE.toString().equals(fileUploadDto.getUploadType()) ? ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_NORMAL 
+				: ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_AUDIT);
+		studioPlusMap.put("WeekEnding", month+day);
+		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
+		return fileDataVO;
 	}
 
 }

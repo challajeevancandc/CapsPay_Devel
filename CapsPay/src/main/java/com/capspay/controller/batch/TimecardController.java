@@ -583,10 +583,23 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 
+
 	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName,
 			String sscn, int eorId) throws Exception {
 		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
+	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody 
+	public JSONObject uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
+		logger.info("timecardController -> uploadReviewTimecardFile" + batchId);
+		JSONObject jsonVo = new JSONObject();
+		String fileName=file.getOriginalFilename();
+		String newFileName = null;
+		String rndchars = RandomStringUtils.randomAlphanumeric(8);
+		if(fileName.indexOf(".")>0){
+			newFileName = fileName.substring(0, fileName.lastIndexOf("."));
+			newFileName+="_"+batchId+"_"+rndchars;
+		}	
 		try {
 			firstName = escapeHtml(firstName);
 			lastName = escapeHtml(lastName);
@@ -602,8 +615,8 @@ public class TimecardController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/timecardController/getWarningListForBatch", method = RequestMethod.GET,headers = "Accept=application/json")
-	public @ResponseBody
-	List<TimeCardMessageDto> getWarningListForBatch(Long batchId) throws Exception {
+	@ResponseBody
+	public List<TimeCardMessageDto> getWarningListForBatch(Long batchId) throws Exception {
 		logger.info("TimecardController -> getWarningListForBatch");
 		
 		try {
@@ -612,6 +625,30 @@ public class TimecardController extends ErrorHandlingController {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
+	}
+	
+	@RequestMapping(value = "/timecardController/generateSelectTcrReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public JSONObject generateSelectTcrReport(String params) throws Exception{
+		logger.info("TimecardController -> generateSelectTcrReport");
+		params = escapeHtml(params);
+		params = unescapeHtml(params);
+		Map<String, String> parameter = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>(){});
+		JSONObject jsonVo = new JSONObject();
+		String batchId=parameter.get("batch_key");
+		try {
+			Map<String, String> results = timecardService.generateTcReport(parameter);
+			timecardService.processSelectTcrReport(results, parameter);
+			jsonVo.put("status", "Success" );
+			jsonVo.put("msg", "Reports uploaded successfully for Batch "+batchId);
+		} catch (Exception e) {
+			jsonVo.put("status", "Error Uploading File for "+batchId);
+			jsonVo.put("msg", e.getMessage());
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw new Exception("Error while uploading file for "+batchId+"\n"+e.getMessage());		
+		}finally {
+			return jsonVo;
+		}	
 	}
 
 	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
