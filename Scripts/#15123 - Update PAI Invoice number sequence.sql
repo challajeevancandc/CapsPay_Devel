@@ -1,0 +1,1 @@
+ALTER SEQUENCE CapsPay.seq_pai_invoice_number RESTART WITH 1500114767
