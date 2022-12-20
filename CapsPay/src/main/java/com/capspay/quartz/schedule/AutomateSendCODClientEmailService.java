@@ -118,8 +118,8 @@ public class AutomateSendCODClientEmailService {
 		message.append("\nBatch Number			: ").append(batchnumber);
 		message.append("\nWork Dates			: ").append(workPeriod);
 		message.append("\nInvoice Number			: ").append(invoiceNumber);
-		message.append("\nTotal Invoice Ammount		: ").append(totalinvoiceAmmount);
-		message.append("\n\nShould you have any question about the invoice amount or need a copy of the invoice, please do not hesitate to contact your payroll coordinator, copied here.\r\n"
+		message.append("\nTotal Invoice Amount		: ").append(totalinvoiceAmmount);
+		message.append("\n\nIf you have any questions about the invoice amount or need a copy of the invoice, please do not hesitate to contact your payroll coordinator, copied here.\r\n"
 				+ "Thank you in advance for your time, we look forward to hearing from you soon!");
 		message.append("\n\nThanks\nCapsPay Team");
 		try {
