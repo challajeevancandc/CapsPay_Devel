@@ -30,12 +30,21 @@ CREATE TABLE [CapsPay].[Pr_Deduction_Type]
 [Gl_Acct_Debit] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Gl_Acct_Credit] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Send_To_AP] [bit] NOT NULL CONSTRAINT [Pr_Deduction_Type_Is_Send_To_AP] DEFAULT ((1)),
-[Is_Agent_Fee] [bit] NULL CONSTRAINT [DF__Pr_Deduct__Is_Ag__294ABD6] DEFAULT ((0)),
-[Is_401k_Deduction] [bit] NULL CONSTRAINT [DF__Pr_Deduct__Is_40__74B45738] DEFAULT ((0)),
+[Is_Agent_Fee] [bit] NULL CONSTRAINT [DF_Pr_Deduction_Type_Is_Agent_Fee] DEFAULT ((0)),
+[Is_401k_Deduction] [bit] NULL CONSTRAINT [DF_Pr_Deduction_Type_Is_401k_Deduction] DEFAULT ((0)),
 [Is_AICP_401K] [BIT] NOT NULL CONSTRAINT [DF_Pr_Deduction_Type_Is_AICP_401K] DEFAULT((0))
+ CONSTRAINT [PK_Pr_Deduction_Type] PRIMARY KEY CLUSTERED 
+(
+	[Deduction_Type_Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Deduction_Type] )
+)
 GO
-ALTER TABLE [CapsPay].[Pr_Deduction_Type] ADD CONSTRAINT [PK_Pr_Deduction_Type] PRIMARY KEY CLUSTERED  ([Deduction_Type_Id]) ON [PRIMARY]
-GO
+--ALTER TABLE [CapsPay].[Pr_Deduction_Type] ADD CONSTRAINT [PK_Pr_Deduction_Type] PRIMARY KEY CLUSTERED  ([Deduction_Type_Id]) ON [PRIMARY]
+--GO
 ALTER TABLE [CapsPay].[Pr_Deduction_Type] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Deduction_Type_Deduction_Class_Id_Pr_Deduction_Class] FOREIGN KEY ([Deduction_Class_Id]) REFERENCES [CapsPay].[Pr_Deduction_Class] ([Deduction_Class_Id])
 GO
