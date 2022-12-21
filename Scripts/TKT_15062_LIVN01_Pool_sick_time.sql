@@ -56,6 +56,7 @@ SELECT
     First_Worked_Date
 FROM CapsPay.Sick_Time_Accrual_Processed_Data  (NOLOCK)
 WHERE Client_Id = 13106
+and rule_id not in (27,28,29,30)
 GO
 
 INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data
@@ -104,6 +105,7 @@ SELECT
     First_Worked_Date
 FROM CapsPay.Sick_Time_Accrual_Processed_History_Data  (NOLOCK)
 WHERE Client_Id = 13106
+and rule_id not in (27,28,29,30)
 GO
 
 --DELETE FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data
