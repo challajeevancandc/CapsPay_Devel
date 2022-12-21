@@ -1852,8 +1852,8 @@ AS
       JOIN   #tmp_final_data calcData ON procData.employee_accrual_id = calcData.employeeaccrualid
                                          AND calcData.employeeaccrualid IS NOT NULL
       WHERE  procData.is_deleted = 0
-             AND calcData.is_pool = 0
-
+             AND calcData.is_pool = 0			 
+		
 		UPDATE msg SET msg.is_Rehire=1
 		FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data msg
 		JOIN #employee_work_days_final empfnl ON empfnl.Rule_Id = msg.Rule_Id
@@ -1861,6 +1861,30 @@ AS
 		AND msg.Client_Id=empfnl.client_id
 		AND empfnl.is_rehire=1
 		WHERE msg.Is_Rehire=0;
+
+		SELECT msg.Client_Id,msg.Eor_Employee_Id,msg.Rule_Id,MIN(empfnl.work_start_date) AS work_start_date,empfnl.rehired_days
+		INTO #minworkdateforrehirecompare
+		FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data msg
+		JOIN #employee_work_days_final empfnl ON empfnl.Rule_Id = msg.Rule_Id
+		AND empfnl.eor_employee_id = msg.Eor_Employee_Id
+		AND msg.Client_Id=empfnl.client_id
+	    AND empfnl.is_deleted=0
+		WHERE msg.Is_Rehire=0
+		GROUP BY msg.Client_Id,msg.Eor_Employee_Id,msg.Rule_Id,empfnl.rehired_days;
+	
+		SELECT msg.Client_Id,msg.Eor_Employee_Id,msg.Rule_Id,msg.Migrated_Last_Worked_Date,mwg.work_start_date,DATEDIFF(DAY,msg.Migrated_Last_Worked_Date,mwg.work_start_date) AS daysdiff,mwg.rehired_days
+		INTO #migratedrehireemployeeslist
+		FROM #minworkdateforrehirecompare mwg
+		JOIN CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data msg ON msg.Client_Id = mwg.Client_Id
+		AND msg.Eor_Employee_Id = mwg.Eor_Employee_Id AND msg.Rule_Id = mwg.Rule_Id
+
+		UPDATE msg SET msg.is_Rehire=1
+		FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data msg
+		JOIN #migratedrehireemployeeslist empfnl ON empfnl.Rule_Id = msg.Rule_Id
+		AND empfnl.eor_employee_id = msg.Eor_Employee_Id
+		AND msg.Client_Id=empfnl.client_id
+		WHERE msg.Is_Rehire=0
+		AND empfnl.daysdiff>rehired_days;
 
 			SELECT client_id,
              client_sick_time_pool_id,
@@ -1934,6 +1958,7 @@ AS
 			AND sr.Employee_Min_Work_Days<=(msg.Migrated_Total_Number_Of_Days+msg.Total_Number_Of_Days)
 			AND sr.Wait_Period_Days<=DATEDIFF(DAY,msg.Migrated_First_Work_Start_Date,GETDATE())
 			AND sr.Record_type='Standard'
+			AND msg.Is_Rehire=0
 			
 			DROP TABLE IF EXISTS #noteligible
 			SELECT DISTINCT msg.Eor_Employee_Id,msg.Client_Id,msg.Rule_Id,msg.Migrated_Employees_Sick_Time_Eligibility_Data_Id
@@ -1958,6 +1983,16 @@ AS
 			JOIN #tmp_final_raw_data sp ON sp.calcData_clientid = t.Client_Id
 			AND sp.calcData_eoremployeeid = t.Eor_Employee_Id
 			AND sp.calcData_rule_id = t.Rule_Id;
+
+			UPDATE sp SET sp.rehireDate=mwg.work_start_date
+			FROM #noteligible t
+			JOIN #tmp_final_raw_data sp ON sp.calcData_clientid = t.Client_Id
+			AND sp.calcData_eoremployeeid = t.Eor_Employee_Id
+			AND sp.calcData_rule_id = t.Rule_Id
+			JOIN #migratedrehireemployeeslist mwg ON mwg.Client_Id = t.Client_Id
+			AND mwg.Eor_Employee_Id = t.Eor_Employee_Id
+			AND mwg.Rule_Id = t.Rule_Id;
+			
 
       UPDATE procData
       SET    procData.Total_Worked_Hours = iif(rdata.isrehire = 1, rdata.totalworkedhours, procData.total_worked_hours
