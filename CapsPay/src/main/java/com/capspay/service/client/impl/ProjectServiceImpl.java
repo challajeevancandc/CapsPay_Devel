@@ -706,7 +706,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if(projectInfo != null){
 				int isProjectOnboardedBefore = projectInfo.getIsStudioPlusFolderCreated();
 				if((CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) != 0 || CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) != 0) && 
-						(CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) > 0) || CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) > 0) {
+						(CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) == 1) || CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) == 1) {
 					try {
 						if(projectDto.getDeleted() == 0) {
 							projectDto = createFolderOnStusioPlus(projectDto, projectInfo, isNewProject);
@@ -727,14 +727,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						throw new Exception(msg);
 					}
 				} else {
-					if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1) {
-						throw new Exception("Client is neither Onboarded to Studio+ nor Enabled for Automation");
+					if(projectDto.getIsOnboardedToStudioPlus() == 1 && isProjectOnboardedBefore == 0) {
+								throw new Exception("Client is neither Onboarded to Studio+ nor Enabled for Automation");
 					}
 				}
 			}
 			
 			if(projectInfo != null) {
-				if(CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) > 0) {
+				if(CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) == 1) {
 					if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1 
 							&& projectDto.getIsWhiteListedInIPCP()!=null && projectDto.getIsWhiteListedInIPCP()==1) {
 						logger.info(projectDto.getProjectId()+" - Start White Listing on IPCP");
@@ -764,7 +764,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							
 					}
 				}else {
-					if(CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP()) > 0) {
+					if(CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP()) == 1 && projectInfo.getIsIpcpFolderCreated() == 0 ) {
 						throw new Exception("Client is not Enabled for Automation");
 					}
 				}

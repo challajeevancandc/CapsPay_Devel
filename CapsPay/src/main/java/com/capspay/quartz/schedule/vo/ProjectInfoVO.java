@@ -24,6 +24,8 @@ public class ProjectInfoVO implements Serializable {
 	private String diskFormat;
 	
 	private Integer isEnabledForAutomation;
+	
+	private Integer isIpcpFolderCreated;
 
 	public String getProjectName() {
 		return projectName;
@@ -88,6 +90,13 @@ public class ProjectInfoVO implements Serializable {
 	public void setIsEnabledForAutomation(Integer isEnabledForAutomation) {
 		this.isEnabledForAutomation = isEnabledForAutomation;
 	}
-	
-	
+
+	public Integer getIsIpcpFolderCreated() {
+		return isIpcpFolderCreated;
+	}
+
+	public void setIsIpcpFolderCreated(Integer isIpcpFolderCreated) {
+		this.isIpcpFolderCreated = isIpcpFolderCreated;
+	}
+
 }
