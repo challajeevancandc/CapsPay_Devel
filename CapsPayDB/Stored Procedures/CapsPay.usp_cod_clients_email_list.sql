@@ -84,6 +84,7 @@ AS
                             AND ig.Is_ACH_Debit                                                       = 1
                             AND ig.Is_ACH_Debit_Approved                                              = 0
                             AND ig.Is_Sent_To_Accounting                                              = 0
+							AND pb.Batch_Type NOT IN ('Adjustment','FeeOnly','Reissue-Checks')
                             AND DATEDIFF(MINUTE, ig.ACH_Debit_Date, GETDATE())                          >= cpro.FR_First_Follow_Up_Hours*60
                             AND
                                 (
