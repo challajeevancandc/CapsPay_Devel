@@ -32,7 +32,7 @@ VALUES
     '9999-12-31', -- taxterminationdate - date
     NULL,   -- listvalues - varchar(5000)
     NULL,   -- defaultvalue - varchar(30)
-    0,   -- sortorder - smallint
+    100,   -- sortorder - smallint
     '',   -- helptext - varchar(256)
     1,   -- Is_Current_State_W4 - bit
     NULL    -- uTaxID - varchar(50)
