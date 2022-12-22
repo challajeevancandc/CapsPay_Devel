@@ -75,9 +75,9 @@ public class AutomateSendCODClientEmailService {
 				commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email", "No list found to send mail");
 			}
 		}else {
-			commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email", "Schedule Job " + scheduleJob +" is not avaliable");
+			commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email", "Schedule job " + scheduleJob +" interval is not enabled.");
 		}
-		commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email", "Email sending process ENDED");
+		commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email", "Email sending process Finished");
 	}
 	
 	public String sendMail(CodClientEmailDto details) {
@@ -93,6 +93,7 @@ public class AutomateSendCODClientEmailService {
 		String workPeriod = details.getWorkPeriod();
 		String invoiceNumber = details.getInvoiceNumber();
 		BigDecimal totalinvoiceAmmount = details.getInvoiceAmount();
+		String subject = "";
 		StringBuilder message = new StringBuilder();
 		String environmentName = "";
 		if (!"PROD".equals(serverEnvironment)) {
@@ -110,8 +111,12 @@ public class AutomateSendCODClientEmailService {
 			emailStatus = "Email Address not avaliable";
 			return emailStatus;
 		}
-		String subject = environmentName+"Payment Due Notification ";
-
+		if(details.getBatchId().contains(",")) {
+			subject = environmentName+"Payment Due Notification ";
+		}else {
+			subject = environmentName+"Payment Due Notification for invoice "+details.getInvoiceNumber() ;
+		}
+		
 		message.append("Hello Client, Please advise us on the payment status of the following approved pending invoice:" );
 		message.append("\n\nClient Name			: ").append(clientName);
 		message.append("\nProject				: ").append(project);
