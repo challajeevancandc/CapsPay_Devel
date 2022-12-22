@@ -142,6 +142,8 @@ CREATE NONCLUSTERED INDEX Ix_Cl_Project_Is_Deleted ON CapsPay.Cl_Project ( Is_De
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Project_Proj_Name] ON [CapsPay].[Cl_Project] ([Proj_Name]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [ix_Cl_Project_Client_Id_Job_Number_Is_Deleted] ON [CapsPay].[Cl_Project] ([Client_Id], [Job_Number], [Is_Deleted]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Cl_Project] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Budget_Type_Id_Cl_Budget_Type] FOREIGN KEY ([Budget_Type_Id]) REFERENCES [CapsPay].[Cl_Budget_Type] ([Budget_Type_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Project] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Client_Billing_Contact_Id_Cl_Client_Billing_Contact] FOREIGN KEY ([Client_Billing_Contact_Id]) REFERENCES [CapsPay].[Cl_Client_Billing_Contact] ([Client_Billing_Contact_Id])
