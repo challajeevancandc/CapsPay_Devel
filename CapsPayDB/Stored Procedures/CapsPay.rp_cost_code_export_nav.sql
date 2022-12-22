@@ -6,7 +6,7 @@ SET ANSI_NULLS ON
 
 GO
 
-ALTER PROCEDURE [CapsPay].[rp_cost_code_export_nav] (@P_Invoice_Number_From BIGINT,
+CREATE PROCEDURE [CapsPay].[rp_cost_code_export_nav] (@P_Invoice_Number_From BIGINT,
                                                         @P_Invoice_Number_To   BIGINT,
                                                         @P_Rpt_Format          VARCHAR(50),
                                                         @P_User_Id             INT,
@@ -1223,21 +1223,21 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
         MAX(#tresult.tk1_val),
         #tresult.tk1_val_fringe,
         MAX(#tresult.work_date);
-
+/*
       SELECT data_record
       FROM   #texport
       ORDER  BY
         record_order,
         rec_id
-
+*/
  
-select substring(ssn, 0, 9), ',',
+select substring(social_security, 0, 9), ',',
 substring(employee_name, 0, 30), ',',
-invoice_number, ',',
+convert(varchar(7), invoice_number), ',',
 format(invoice_date, 'mmddyyyy'),
 format(check_week_ending_date, 'mmddyyyy'),
-substring(cpono, 6),
-substring(tk1_val, 5),
+substring(pono, 1, 6),
+substring(tk1_val, 1, 5),
 rate,
 regular_hours,
 regular_pay,
@@ -1257,8 +1257,8 @@ remarks
 from #tresult
  
 
-select * from #tworking
-select * from #tresult
+--select * from #tworking
+--select * from #tresult
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
 
