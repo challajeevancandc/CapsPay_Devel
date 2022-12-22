@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="381"/>
+	<property name="ireport.y" value="242"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -939,11 +939,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "pay_checks_earnings_features.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport isUsingCache="true">
-<<<<<<< HEAD
-				<reportElement uuid="5ad025e5-11d7-4f98-be65-d0dde7bd6023" x="0" y="132" width="572" height="40"/>
-=======
 				<reportElement uuid="5ad025e5-11d7-4f98-be65-d0dde7bd6023" x="0" y="122" width="572" height="50"/>
->>>>>>> 196ab85456 (#14597 Jasper changes for paycheck Features)
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
