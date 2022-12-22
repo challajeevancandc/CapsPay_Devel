@@ -283,15 +283,13 @@ BEGIN
                                     pay_period_end
                                 );
 END;
-SELECT *
-FROM #tworking_pp
-ORDER BY id;
+
 IF (@P_Report_Id = 5)
 BEGIN
     DECLARE @biweek_start_date2 DATE = '01/01/2023';
     DECLARE @start_date2 DATE = @biweek_start_date2;
     DECLARE @end_date2 DATE = DATEADD(DAY, 13, @biweek_start_date2);
-	PRINT @end_date2
+
     DROP TABLE IF EXISTS #biweekly_dates2;
 
     CREATE TABLE #biweekly_dates2
@@ -300,7 +298,7 @@ BEGIN
         bi_weekly_start_date DATE,
         bi_weekly_end_date DATE
     );
-    WHILE (YEAR(@end_date) <= 2025)
+    WHILE (YEAR(@end_date2) <= 2025)
     BEGIN
         INSERT INTO #biweekly_dates2
         (
@@ -332,6 +330,10 @@ BEGIN
     WHERE (wp.pay_period_end
     BETWEEN bi_weekly_start_date AND bi_weekly_end_date);
 END;
+SELECT *
+FROM #tworking_pp
+ORDER BY id;
+
 IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
 DROP TABLE #tworking_pp;
 END;
