@@ -38,7 +38,8 @@ sp.Eor_Employee_Id IN (1492356,
 1891550,
 1492613,
 1811174,
-1906761)
+1906761,
+1492608)
 
 UPDATE sp SET sp.Total_Sick_Time_Availble=72,Is_Eligible=1,sp.Last_Run_Date=GETDATE()
 FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
@@ -60,7 +61,8 @@ sp.Eor_Employee_Id IN (1492987,
 1851145,
 1868599,
 1878311,
-1890525
+1890525,
+1492870
 )
 
 INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data
