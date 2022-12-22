@@ -423,6 +423,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						checkPrintParams.put("pReportId","3");
 					}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
 						checkPrintParams.put("pReportId","4");
+					}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2")) {
+						checkPrintParams.put("pReportId","5");
 					}
 					
 					File reportFile = buildJasperCheckPdf(report, checkPrintParams, fileServerReportPath, fileServerOutPath, job.getInvoiceGroupId()+"");
