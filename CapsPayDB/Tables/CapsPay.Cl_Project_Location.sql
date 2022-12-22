@@ -26,6 +26,8 @@ CREATE NONCLUSTERED INDEX [IX_Cl_Project_Location_Location_Id_Is_Deleted] ON [Ca
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Project_Location_Project_Id_Is_Deleted] ON [CapsPay].[Cl_Project_Location] ([Project_Id], [Is_Deleted]) INCLUDE ([Addr_Line_1], [City], [Country], [Geocode], [Location_Id], [Project_Location_Id], [State], [Update_Count], [Zip]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [ix_Cl_Project_Location_Location_Id_Project_Id_Is_Deleted] ON [CapsPay].[Cl_Project_Location] ([Location_Id], [Project_Id], [Is_Deleted]) INCLUDE ([Addr_Line_1], [City], [State], [Zip], [Country]) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Project_Location_State] ON [CapsPay].[Cl_Project_Location] ([State]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Project_Location] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Location_Location_Id_Su_Location] FOREIGN KEY ([Location_Id]) REFERENCES [CapsPay].[Su_Location] ([Location_Id])

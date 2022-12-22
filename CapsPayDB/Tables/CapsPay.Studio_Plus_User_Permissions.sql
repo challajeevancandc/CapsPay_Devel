@@ -14,3 +14,5 @@ CREATE TABLE [CapsPay].[Studio_Plus_User_Permissions]
 GO
 ALTER TABLE [CapsPay].[Studio_Plus_User_Permissions] ADD CONSTRAINT [PK_Studio_Plus_User_Permissions] PRIMARY KEY CLUSTERED ([Studio_Plus_User_Permission_Id]) WITH (FILLFACTOR=70) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [ix_Studio_Plus_User_Permissions_Client_Id_Project_Id_Security_User_Id_Studio_Permission_Id_Is_Deleted] ON [CapsPay].[Studio_Plus_User_Permissions] ([Client_Id], [Project_Id], [Security_User_Id], [Studio_Permission_Id], [Is_Deleted]) ON [PRIMARY]
+GO

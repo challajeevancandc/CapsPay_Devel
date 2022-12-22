@@ -48,6 +48,8 @@ CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Updated_By] ON [CapsPay].[Sys_Se
 GO
 CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_User_Id] ON [CapsPay].[Sys_Security_User] ([User_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [ix_Sys_Security_User_Office_Id_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Office_Id], [Is_Deleted]) INCLUDE ([First_Name], [Last_Name]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Sys_Security_User] WITH NOCHECK ADD CONSTRAINT [FK_Sys_Security_User_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
 ALTER TABLE [CapsPay].[Sys_Security_User] WITH NOCHECK ADD CONSTRAINT [FK_Sys_Security_User_Office_Id_Ax_Office] FOREIGN KEY ([Office_Id]) REFERENCES [CapsPay].[Ax_Office] ([Office_Id])
