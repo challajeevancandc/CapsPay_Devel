@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Upload_File_Details]
 (
-[Upload_File_Id] [bigint] NOT NULL IDENTITY(1, 1),
+[Upload_File_Id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
 [Invoice_Group_Id] [bigint] NULL,
 [Upload_File_Name] [varchar] (300) COLLATE SQL_Latin1_General_CP1_CI_AS NULL CONSTRAINT [DF__Upload_Fi__Uploa__4C7CA0E8] DEFAULT (NULL),
 [File_Reference_Id] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL CONSTRAINT [DF__Upload_Fi__File___4D70C521] DEFAULT (NULL),
