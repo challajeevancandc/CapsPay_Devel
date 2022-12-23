@@ -492,6 +492,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							this.eorEmployeeDao.deleteEorEmployeeClientRehire(eorEmployeeClientRehireId);
 						}
 					}
+					employeeId=eorEmployeeDataDto.getEorEmployeeId();
 					BeanUtils.copyProperties(eorEmployeeClientRehire, eorEmployeeDataDto);
 				}
 				if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId())==0)
