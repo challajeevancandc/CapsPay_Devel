@@ -149,7 +149,7 @@ AS
 					   AND ps.Pay_Date>=''12/05/2019''			   
 					   AND ps.Check_Number IS NOT NULL
 					   AND ISNULL(pp.payment_status,'''')!=''V''
-					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 300 rows only';
+					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 1000 rows only';
 
 					   --PRINT @sql;
 					   EXEC sp_executesql @sql;
