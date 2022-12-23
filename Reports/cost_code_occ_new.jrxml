@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.253944402704753"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="67"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -454,7 +454,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "<br>" +
 ($F{TK10_name}.equals("") || $F{TK10_name} == null)) ? $F{tk1_val} + " - " + ($F{ccostdesc} == null?"":$F{ccostdesc}) : ""]]></variableExpression>
 	</variable>
 	<variable name="vCostCodeTotalDescription2" class="java.lang.String">
-		<variableExpression><![CDATA[$F{tk1_val} + " - " + ($F{ccostdesc} == null?"":$F{ccostdesc})]]></variableExpression>
+		<variableExpression><![CDATA[$F{tk1_val} ]]></variableExpression>
 	</variable>
 	<group name="Group1B_caggregate" isStartNewPage="true" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{caggregate}]]></groupExpression>
