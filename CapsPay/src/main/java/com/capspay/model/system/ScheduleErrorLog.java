@@ -35,6 +35,9 @@ public class ScheduleErrorLog implements Serializable {
 	
 	//Review Files Upload
 	public static final String REVIEW_FILES_UPLOAD_JOB = "Review_Files_Upload";
+	
+	//Auto Send Cod Client Email
+		public static final String FR_FOLLOW_UP_JOB = "FR_Follow_Up";
 	/**
 	 * 
 	 */

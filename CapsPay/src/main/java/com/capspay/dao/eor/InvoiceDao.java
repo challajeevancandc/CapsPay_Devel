@@ -104,8 +104,6 @@ public interface InvoiceDao {
 	
 	List <CodClientEmailDto> getCodClientEmailDetails();
 	
-	String getScheduleStatus(String scheduleJob);
-	
 	void updateFrFirstFollowUp(Long invoiceGroupId);
 	
 	void updateFrFollowUp(Long invoiceGroupId);

@@ -532,12 +532,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		logger.info("InvoiceDaoImpl -> getCodClientEmailDetails");
 		return sessionTemplate.selectList("invoiceSqlMap.getCodClientEmailDetails");
 	}
-
-	@Override
-	public String getScheduleStatus(String scheduleJob) {
-		return sessionTemplate.selectOne("invoiceSqlMap.getScheduleStatus", scheduleJob);
-	}
-
+	
 	@Override
 	public void updateFrFirstFollowUp(Long invoiceGroupId) {
 		sessionTemplate.update("invoiceSqlMap.updateFrFirstFollowUp", invoiceGroupId);

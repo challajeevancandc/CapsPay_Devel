@@ -473,12 +473,6 @@
 		EXEC capspay.usp_cod_clients_email_list
 	</select>
 	
-	<select id="getScheduleStatus" parameterType="java.lang.String" resultType="java.lang.String">
-		SELECT	'true' AS schedule
-		FROM	CapsPay.Schedule_Jobs 
-		WHERE	Schedule_Job   = #{scheduleJob}
-    	AND 	Is_Deleted = 0; 
-	</select>
 	<update id="updateFrFirstFollowUp" parameterType="java.lang.Long">
 		UPDATE ing
 		SET
