@@ -65,6 +65,12 @@ sp.Eor_Employee_Id IN (1492987,
 1492870
 )
 
+UPDATE sp SET sp.Is_Eligible=1,sp.Last_Run_Date=GETDATE()
+FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
+WHERE sp.rule_id=1 AND sp.Client_Sick_Time_Pool_Id=5
+AND isnull(Is_Eligible,0)=0
+AND sp.Eor_Employee_Id =1492501
+
 INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data
     (
         Client_Sick_Time_Pool_Id,
