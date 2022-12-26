@@ -6261,15 +6261,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				value : record.get('paramValue'),
 				listeners : {
 					change : function(cmpObj, newValue, oldValue, eOpts){
-						var date = new Date();				
+						var date = Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat());
+						var changedDate = Ext.util.Format.date(new Date(newValue), Helper.getDefaultDateFormat());	
 						var exemptExpiryRadioBtn = view.down('#exemptExpiryRadio');  
-						if(newValue < date && exemptExpiryRadioBtn){							
+						if(changedDate >= date && exemptExpiryRadioBtn){							
 						exemptExpiryRadioBtn.setValue({
-							paramValue : false
+							paramValue : true
 						});
 						}else{
 							exemptExpiryRadioBtn.setValue({
-							paramValue : true
+							paramValue : false
 						});
 						}						
 					}
