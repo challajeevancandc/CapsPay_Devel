@@ -129,7 +129,7 @@ public class AutomateSendCODClientEmailService {
 		if(details.getInvoiceNumber().contains(",")) {
 			subject = environmentName+"Payment Due Notification ";
 		}else {
-			subject = environmentName+"Payment Due Notification for invoice "+details.getInvoiceNumber() ;
+			subject = environmentName+"Payment Due Notification for Invoice "+details.getInvoiceNumber() ;
 		}
 		
 		message.append("Hello Client, Please advise us on the payment status of the following approved pending invoice:" );
