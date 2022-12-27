@@ -135,7 +135,7 @@ AS
 		JOIN #workdates w ON w.invoiceGroupId = t.invoiceGroupId
 
 		DROP TABLE IF EXISTS #clientName
-		SELECT clientName.invoiceGroupId,STRING_AGG(clientName.clientName,',') AS clientName
+		SELECT clientName.invoiceGroupId,STRING_AGG(clientName.clientName,', ') AS clientName
 		INTO #clientName
 		FROM (
 		SELECT DISTINCT invoiceGroupId, clientName
@@ -143,7 +143,7 @@ AS
 		GROUP BY clientName.invoiceGroupId
 
 		DROP TABLE IF EXISTS #projectName
-		SELECT projectName.invoiceGroupId,STRING_AGG(projectName.projectName,',') AS projectName
+		SELECT projectName.invoiceGroupId,STRING_AGG(projectName.projectName,', ') AS projectName
 		INTO #projectName
 		FROM (
 		SELECT DISTINCT invoiceGroupId, projectName
@@ -151,7 +151,7 @@ AS
 		GROUP BY projectName.invoiceGroupId
 
 		DROP TABLE IF EXISTS #batchId
-		SELECT batchId.invoiceGroupId,STRING_AGG(batchId.batchId,',') AS batchId
+		SELECT batchId.invoiceGroupId,STRING_AGG(batchId.batchId,', ') AS batchId
 		INTO #batchId
 		FROM (
 		SELECT DISTINCT invoiceGroupId, batchId
@@ -159,7 +159,7 @@ AS
 		GROUP BY batchId.invoiceGroupId
 
 		DROP TABLE IF EXISTS #invoiceNumber
-		SELECT invoiceNumber.invoiceGroupId,STRING_AGG(invoiceNumber.invoiceNumber,',') AS invoiceNumber
+		SELECT invoiceNumber.invoiceGroupId,STRING_AGG(invoiceNumber.invoiceNumber,', ') AS invoiceNumber
 		INTO #invoiceNumber
 		FROM (
 		SELECT DISTINCT invoiceGroupId, invoiceNumber
