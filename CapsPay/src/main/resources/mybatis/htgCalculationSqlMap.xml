@@ -595,7 +595,9 @@
 			meal_interval_5_amt AS interval5Amount,
 			is_meal_interval_5_pay_hour AS isPayHour5,
 			meal_interval_x_max AS intervalXMax,
-			ISNULL(is_weekly_meal, 0) AS isWeeklyMeal
+			ISNULL(is_weekly_meal, 0) AS isWeeklyMeal,
+			ISNULL(MP_Elapsed_Min, 0) AS elapsedMinMPs,
+			ISNULL(MP_Elapsed_Max, 0) AS elapsedMaxMPs
 		FROM   Capspay.Hg_meal_penalty_meal WITH (NOLOCK)
 		WHERE  meal_penalty_detail_id = #{mpRuleDetailId} AND Is_Deleted=0
 		ORDER BY isWeeklyMeal, meal_number

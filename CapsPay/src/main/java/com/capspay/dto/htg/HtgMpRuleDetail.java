@@ -35,6 +35,9 @@ public class HtgMpRuleDetail implements Serializable {
 
 	private int intervalXMax;
 	private int isWeeklyMeal;
+	
+	private BigDecimal elapsedMinMPs;
+	private BigDecimal elapsedMaxMPs;
 
 	List<HtgMpRuleDetailIntervals> intervalList;
 
@@ -212,6 +215,22 @@ public class HtgMpRuleDetail implements Serializable {
 
 	public void setIsWeeklyMeal(int isWeeklyMeal) {
 		this.isWeeklyMeal = isWeeklyMeal;
+	}
+
+	public BigDecimal getElapsedMinMPs() {
+		return elapsedMinMPs;
+	}
+
+	public void setElapsedMinMPs(BigDecimal elapsedMinMPs) {
+		this.elapsedMinMPs = elapsedMinMPs;
+	}
+
+	public BigDecimal getElapsedMaxMPs() {
+		return elapsedMaxMPs;
+	}
+
+	public void setElapsedMaxMPs(BigDecimal elapsedMaxMPs) {
+		this.elapsedMaxMPs = elapsedMaxMPs;
 	}
 
 }
