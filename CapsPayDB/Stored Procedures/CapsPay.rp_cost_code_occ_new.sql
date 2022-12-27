@@ -4662,27 +4662,27 @@ INSERT INTO #stt_fringes
                                                   WHEN isnull((tk4_val), '') = '' THEN
                                                     ''
                                                   ELSE
-                                                    concat('|', tk4_val)
+                                                    CONCAT('|', tk4_val)
                                                 END), (CASE
-                                                         WHEN isnull((tk5_val), '') = '' THEN
+                                                         WHEN ISNULL((tk5_val), '') = '' THEN
                                                            ''
                                                          ELSE
-                                                           concat('|', tk5_val)
+                                                           CONCAT('|', tk5_val)
                                                        END), (CASE
-                                                                WHEN isnull((tk6_val), '') = '' THEN
+                                                                WHEN ISNULL((tk6_val), '') = '' THEN
                                                                   ''
                                                                 ELSE
-                                                                  concat('|', tk6_val)
+                                                                  CONCAT('|', tk6_val)
                                                               END), (CASE
-                                                                       WHEN isnull((tk7_val), '') = '' THEN
+                                                                       WHEN ISNULL((tk7_val), '') = '' THEN
                                                                          ''
                                                                        ELSE
-                                                                         concat('|', tk7_val)
+                                                                         CONCAT('|', tk7_val)
                                                                      END), (CASE
-                                                                              WHEN isnull((tk8_val), '') = '' THEN
+                                                                              WHEN ISNULL((tk8_val), '') = '' THEN
                                                                                 ''
                                                                               ELSE
-                                                                                concat('|', tk8_val)
+                                                                                CONCAT('|', tk8_val)
                                                                             END)) AS cost_code,
                    tk1_name,
                    tk2_name,
@@ -4804,46 +4804,46 @@ INSERT INTO #stt_fringes
               tk6_val,
               tk7_val,
               tk8_val,
-              concat((CASE
-                        WHEN isnull(tk1_val, '') = '' THEN
+              CONCAT((CASE
+                        WHEN ISNULL(tk1_val, '') = '' THEN
                           ''
                         ELSE
                           tk1_val
                       END), (CASE
-                               WHEN isnull(tk2_val, '') = '' THEN
+                               WHEN ISNULL(tk2_val, '') = '' THEN
                                  ''
                                ELSE
-                                 concat('|', tk2_val)
+                                 CONCAT('|', tk2_val)
                              END), (CASE
-                                      WHEN isnull(tk3_val, '') = '' THEN
+                                      WHEN ISNULL(tk3_val, '') = '' THEN
                                         ''
                                       ELSE
-                                        concat('|', tk3_val)
+                                        CONCAT('|', tk3_val)
                                     END), (CASE
-                                             WHEN isnull(tk4_val, '') = '' THEN
+                                             WHEN ISNULL(tk4_val, '') = '' THEN
                                                ''
                                              ELSE
-                                               concat('|', tk4_val)
+                                               CONCAT('|', tk4_val)
                                            END), (CASE
-                                                    WHEN isnull(tk5_val, '') = '' THEN
+                                                    WHEN ISNULL(tk5_val, '') = '' THEN
                                                       ''
                                                     ELSE
-                                                      concat('|', tk5_val)
+                                                      CONCAT('|', tk5_val)
                                                   END), (CASE
-                                                           WHEN isnull(tk6_val, '') = '' THEN
+                                                           WHEN ISNULL(tk6_val, '') = '' THEN
                                                              ''
                                                            ELSE
-                                                             concat('|', tk6_val)
+                                                             CONCAT('|', tk6_val)
                                                          END), (CASE
-                                                                  WHEN isnull(tk7_val, '') = '' THEN
+                                                                  WHEN ISNULL(tk7_val, '') = '' THEN
                                                                     ''
                                                                   ELSE
-                                                                    concat('|', tk7_val)
+                                                                    CONCAT('|', tk7_val)
                                                                 END), (CASE
-                                                                         WHEN isnull(tk8_val, '') = '' THEN
+                                                                         WHEN ISNULL(tk8_val, '') = '' THEN
                                                                            ''
                                                                          ELSE
-                                                                           concat('|', tk8_val)
+                                                                           CONCAT('|', tk8_val)
                                                                        END))
 
             INSERT #tresult
@@ -4905,36 +4905,36 @@ INSERT INTO #stt_fringes
                     user_name,
                     parameters)
             SELECT aggregateby,
-                   concat((CASE
-                             WHEN isnull((tk1_val), '') = '' THEN
+                   CONCAT((CASE
+                             WHEN ISNULL((tk1_val), '') = '' THEN
                                ''
                              ELSE
                                tk1_val
                            END), (CASE
-                                    WHEN isnull((tk2_val), '') = '' THEN
+                                    WHEN ISNULL((tk2_val), '') = '' THEN
                                       ''
                                     ELSE
-                                      concat('|', tk2_val)
+                                      CONCAT('|', tk2_val)
                                   END), (CASE
-                                           WHEN isnull((tk3_val), '') = '' THEN
+                                           WHEN ISNULL((tk3_val), '') = '' THEN
                                              ''
                                            ELSE
-                                             concat('|', tk3_val)
+                                             CONCAT('|', tk3_val)
                                          END), (CASE
-                                                  WHEN isnull((tk4_val), '') = '' THEN
+                                                  WHEN ISNULL((tk4_val), '') = '' THEN
                                                     ''
                                                   ELSE
-                                                    concat('|', tk4_val)
+                                                    CONCAT('|', tk4_val)
                                                 END), (CASE
-                                                         WHEN isnull((tk5_val), '') = '' THEN
+                                                         WHEN ISNULL((tk5_val), '') = '' THEN
                                                            ''
                                                          ELSE
-                                                           concat('|', tk5_val)
+                                                           CONCAT('|', tk5_val)
                                                        END), (CASE
-                                                                WHEN isnull((tk6_val), '') = '' THEN
+                                                                WHEN ISNULL((tk6_val), '') = '' THEN
                                                                   ''
                                                                 ELSE
-                                                                  concat('|', tk6_val)
+                                                                  CONCAT('|', tk6_val)
                                                               END), (CASE
                                                                        WHEN isnull((tk7_val), '') = '' THEN
                                                                          ''
@@ -5451,7 +5451,7 @@ INSERT INTO #stt_fringes
                    tk8_val,
                    tk9_val,
                    tk10_val,
-			      IIF(REPLACE(occupation,'(','-') LIKE '%-%', SUBSTRING(occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))),occupation) AS  occupation,
+			      IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR Description LIKE '%- %', SUBSTRING(occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))),occupation) AS  occupation,
                    union_name,
                    is_corp,
                    employee_name,
@@ -5649,7 +5649,7 @@ INSERT INTO #stt_fringes
                    tk8_val,
                    tk9_val,
                    tk10_val,
-                 IIF(REPLACE(occupation,'(','-') LIKE '%-%', SUBSTRING(occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))),occupation) AS occupation,
+                 MAX(IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR Description LIKE '%- %', SUBSTRING( occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))), occupation)) AS occupation,
                    union_name,
                    MAX(is_corp) AS is_corp,
                    ideor_employee,
@@ -5788,7 +5788,7 @@ INSERT INTO #stt_fringes
               tk8_val,
               tk9_val,
               tk10_val,
-          IIF(REPLACE(occupation,'(','-') LIKE '%-%', SUBSTRING(occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))),occupation) ,
+         -- IIF(REPLACE(occupation,'(','-') LIKE '% -%', SUBSTRING(occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))),occupation) ,
               union_name,
               ideor_employee,
               employee_name,
@@ -5847,7 +5847,7 @@ INSERT INTO #stt_fringes
                    tk8_val,
                    tk9_val,
                    tk10_val,
-                  IIF(REPLACE(occupation,'(','-') LIKE '%-%', SUBSTRING(occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))),occupation)  AS  occupation,
+                  IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR Description LIKE '%- %', SUBSTRING(occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))),occupation)  AS  occupation,
                    union_name,
                    is_corp,
                    employee_name,
