@@ -28,7 +28,9 @@ CREATE TABLE [CapsPay].[Hg_Meal_Penalty_Meal]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Weekly_Meal] BIT NULL
+[Is_Weekly_Meal] [BIT] NULL,
+[MP_Elapsed_Min] [DECIMAL] (9, 2) NULL,
+[MP_Elapsed_Max] [DECIMAL] (9, 2) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Meal_Penalty_Meal] ADD CONSTRAINT [PK_Hg_Meal_Penalty_Meal] PRIMARY KEY CLUSTERED  ([Meal_Penalty_Meal_Id]) ON [PRIMARY]

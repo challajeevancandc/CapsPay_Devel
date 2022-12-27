@@ -106,6 +106,12 @@ public class MpRuleHeaderDetail implements Serializable {
 	@Column(name = "Is_Weekly_Meal")
 	private Integer isWeeklyMeal;
 	
+	@Column(name = "MP_Elapsed_Min")
+	private BigDecimal elapsedMinMPs;
+	
+	@Column(name = "MP_Elapsed_Max")
+	private BigDecimal elapsedMaxMPs;
+	
 
 	public Integer getMpRuleMealId() {
 		return mpRuleMealId;
@@ -337,6 +343,22 @@ public class MpRuleHeaderDetail implements Serializable {
 
 	public void setIsWeeklyMeal(Integer isWeeklyMeal) {
 		this.isWeeklyMeal = isWeeklyMeal;
+	}
+
+	public BigDecimal getElapsedMinMPs() {
+		return elapsedMinMPs;
+	}
+
+	public void setElapsedMinMPs(BigDecimal elapsedMinMPs) {
+		this.elapsedMinMPs = elapsedMinMPs;
+	}
+
+	public BigDecimal getElapsedMaxMPs() {
+		return elapsedMaxMPs;
+	}
+
+	public void setElapsedMaxMPs(BigDecimal elapsedMaxMPs) {
+		this.elapsedMaxMPs = elapsedMaxMPs;
 	}
 
 }
