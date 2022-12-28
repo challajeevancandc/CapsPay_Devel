@@ -13,28 +13,6 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_export_nav] (@P_Invoice_Number_From BIG
                                                         @P_Eor_Id              TINYINT)
 AS
   BEGIN
-  /*
-
-1328664 -- lots of different payment types
-select inv.invoice_num, ba.batch_id
-from capspay.pr_invoice inv
-join capspay.pa_batch ba
-on inv.invoice_id = ba.invoice_id
-and inv.is_deleted = 0
-and ba.is_deleted = 0
-and ba.batch_id = 1328664
-select * from capspay.pr_pay_type where pay_type = '201'
-exec [CapsPay].[rp_cost_code_export_nav] @P_Invoice_Number_From = 1001092101,
-                                                        @P_Invoice_Number_To   = 1001092101,
-                                                        @P_Rpt_Format          = 'CSV',
-                                                        @P_User_Id             = 707,
-                                                        @P_Eor_Id              = 1
-
-
-
-
-
-  */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
