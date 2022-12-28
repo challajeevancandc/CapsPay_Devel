@@ -106,9 +106,7 @@ SELECT
 FROM CapsPay.Sick_Time_Accrual_Processed_History_Data  (NOLOCK)
 WHERE Client_Id = 13106
 and rule_id not in (27,28,29,30)
+Order by Processeed_History_Id
 GO
-
---DELETE FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data
---WHERE Client_Sick_Time_Pool_Id = 11
 
 
