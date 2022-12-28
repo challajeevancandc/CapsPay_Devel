@@ -156,7 +156,7 @@ exec [CapsPay].[rp_cost_code_export_nav] @P_Invoice_Number_From = 1001092101,
         (
            rec_id       BIGINT IDENTITY NOT NULL PRIMARY KEY,
            record_order INT,
-           data_record  VARCHAR(1000)
+           data_record  VARCHAR(4000)
         )
 
 	   CREATE INDEX IX_#texport_record_order ON #texport(record_order) INCLUDE(rec_id,data_record)
@@ -744,43 +744,65 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
 		on w.idpay_type = pt.Pay_Type_Id
 		and pt.is_deleted = 0;
 
+		-- 2022-12-27
 	  update #tworking
 	  set 
-	  regular_pay = case when scale >= 0 and scale < 1.5 then transaction_amount else 0 end,
-	  regular_hours = case when scale >= 0 and scale < 1.5 then earnings_units else 0 end,
-	  ot_1_5_pay = case when scale >= 1.5 and scale < 2 then transaction_amount else 0 end,
-	  ot_1_5_hours = case when scale >= 1.5 and scale < 2 then earnings_units else 0 end,
-	  ot_2_0_pay = case when scale >= 2.0 and scale < 3 then transaction_amount else 0 end,
-	  ot_2_0_hours = case when scale >= 2.0 and scale < 3 then earnings_units else 0 end,
-      ot_3_0_pay = case when scale >= 3.0 and scale < 4 then transaction_amount else 0 end,
-	  ot_3_0_hours = case when scale >= 3.0 and scale < 4 then earnings_units else 0 end,
-	  ot_4_0_pay = case when scale >= 4.0 then transaction_amount else 0 end,
-	  ot_4_0_hours = case when scale >= 4.0 then earnings_units else 0 end
+	  regular_pay = 0,
+	  regular_hours = 0,
+	  ot_1_5_pay = 0,
+	  ot_1_5_hours = 0,
+	  ot_2_0_pay = 0,
+	  ot_2_0_hours = 0,
+      ot_3_0_pay = 0,
+	  ot_3_0_hours = 0,
+	  ot_4_0_pay = 0,
+	  ot_4_0_hours = 0,
+	  total_ot_pay = 0,
+	  total_ot_hours = 0,
+	  total_hours = 0,
+	  total_misc_pay = 0,
+	  total_pay = 0
+	  from #tworking
+	  where record_type != 'EARNINGS'
+
+
+	  update #tworking
+	  set 
+	  regular_pay = case when scale >= 0 and scale < 1.5 then ISNULL(transaction_amount, 0) else 0 end,
+	  regular_hours = case when scale >= 0 and scale < 1.5 then ISNULL(earnings_units, 0) else 0 end,
+	  ot_1_5_pay = case when scale >= 1.5 and scale < 2 then ISNULL(transaction_amount, 0) else 0 end,
+	  ot_1_5_hours = case when scale >= 1.5 and scale < 2 then ISNULL(earnings_units, 0) else 0 end,
+	  ot_2_0_pay = case when scale >= 2.0 and scale < 3 then ISNULL(transaction_amount, 0) else 0 end,
+	  ot_2_0_hours = case when scale >= 2.0 and scale < 3 then ISNULL(earnings_units, 0) else 0 end,
+      ot_3_0_pay = case when scale >= 3.0 and scale < 4 then ISNULL(transaction_amount, 0) else 0 end,
+	  ot_3_0_hours = case when scale >= 3.0 and scale < 4 then ISNULL(earnings_units, 0) else 0 end,
+	  ot_4_0_pay = case when scale >= 4.0 then ISNULL(transaction_amount, 0) else 0 end,
+	  ot_4_0_hours = case when scale >= 4.0 then ISNULL(earnings_units, 0) else 0 end
 	  from #tworking
 	  where record_type = 'EARNINGS'
 
 	  update #tworking
 	  set 
-	  total_ot_hours =  ot_1_5_hours + 	  ot_2_0_hours + 	  ot_3_0_hours +  ot_4_0_hours
+	  total_ot_hours =  ISNULL(ot_1_5_hours,0) + 	  ISNULL(ot_2_0_hours, 0) + 	  ISNULL(ot_3_0_hours, 0) +  ISNULL(ot_4_0_hours, 0)
 	  from #tworking
 	  where record_type = 'EARNINGS'
 
 	  update #tworking
 	  set 
-	  total_ot_pay =  ot_1_5_pay + 	  ot_2_0_pay + 	  ot_3_0_pay +  ot_4_0_pay,
-	  total_ot_hours =  ot_1_5_hours + 	  ot_2_0_hours + 	  ot_3_0_hours +  ot_4_0_hours
+	  total_ot_pay =  ISNULL(ot_1_5_pay, 0) + 	  ISNULL(ot_2_0_pay, 0) + 	  ISNULL(ot_3_0_pay, 0) +  ISNULL(ot_4_0_pay, 0),
+	  total_ot_hours =  ISNULL(ot_1_5_hours, 0) + 	  ISNULL(ot_2_0_hours, 0) + 	  ISNULL(ot_3_0_hours, 0) +  ISNULL(ot_4_0_hours, 0)
 	  from #tworking
 	  where record_type = 'EARNINGS'
 
 	  update #tworking
 	  set 
-	  total_pay =  transaction_amount
+	  total_pay =  ISNULL(transaction_amount, 0)
 	  from #tworking 
 	  where record_type = 'EARNINGS'
 
 	  update #tworking
 	  set 
-	  total_misc_pay =  transaction_amount
+	  total_misc_pay =  ISNULL(transaction_amount, 0)
 	  from #tworking 
 	  where record_type = 'EARNINGS'
 	  and is_misc_pay = 1;
@@ -848,7 +870,27 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
                    idfee_type,
                    cc_overhead_type_description,
                    deduction_aggregate_name,
-				   scale)
+				   scale,
+				  regular_pay,
+				  regular_hours,
+				  ot_1_5_pay,
+				  ot_1_5_hours,
+				  ot_2_0_pay,
+				  ot_2_0_hours,
+				  ot_3_0_pay,
+				  ot_3_0_hours,
+				  ot_4_0_pay,
+				  ot_4_0_hours,
+				  total_ot_pay,
+				  total_ot_hours,
+				  total_hours,
+				  total_misc_pay,
+				  total_pay,
+				  fringe,
+				  salary_rate,
+				  remarks,
+				  is_misc_pay
+)
       SELECT record_type,
              invoice_number,
              invoice_date,
@@ -931,7 +973,26 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
              idfee_type,
              overhead_type_description,
              employee_last_name,
-			 scale
+			 scale,
+			regular_pay,
+			regular_hours,
+			ot_1_5_pay,
+			ot_1_5_hours,
+			ot_2_0_pay,
+			ot_2_0_hours,
+			ot_3_0_pay,
+			ot_3_0_hours,
+			ot_4_0_pay,
+			ot_4_0_hours,
+			total_ot_pay,
+			total_ot_hours,
+			total_hours,
+			total_misc_pay,
+			total_pay,
+			fringe,
+			salary_rate,
+			remarks,
+			is_misc_pay
       FROM   #tworking
 
       SELECT *
@@ -1086,8 +1147,34 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
 
       -- If there are no earnings records, then it is a batch fee only billing and we must create a "dummy employee" earnings record using fringe record info
       --
+	UPDATE r
+	SET total_hours = ISNULL(regular_hours, 0) + ISNULL(ot_1_5_hours, 0) + ISNULL(ot_2_0_hours, 0) + ISNULL(ot_3_0_hours, 0) + ISNULL(ot_4_0_hours, 0)
+	FROM #tresult r
 
+	UPDATE r
+	SET fringe = 0
+	FROM #tresult r
+	WHERE fringe is null;
 
+	UPDATE r
+	SET total_misc_pay = 0
+	FROM #tresult r
+	WHERE total_misc_pay is null;
+
+	UPDATE r
+	SET salary_rate = 0
+	FROM #tresult r
+	WHERE salary_rate is null;
+
+	UPDATE r
+	SET total_hours = 0
+	FROM #tresult r
+	WHERE total_hours is null;
+
+	UPDATE r
+	SET remarks = ''
+	FROM #tresult r
+	WHERE remarks is null;
 
       SELECT @Earnings_Record_Count = COUNT(*)
       FROM   #tresult
@@ -1125,140 +1212,65 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
       INSERT #texport
              (record_order,
               data_record)
-      SELECT 1 AS record_order,
-             CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.invoice_number), ''), 10, ' ')
-             + @Field_Delimiter + (CASE
-                                     WHEN tResult.original_work_date IS NULL THEN
-                                       SPACE(8)
-                                     ELSE
-                                       REPLACE(CONVERT(VARCHAR, tResult.original_work_date, 101), '/', '')
-                                   END) + @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.pono), ''), 10, ' ') + @Field_Delimiter +
-             CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.cattype), ''), 10, ' ') +
-             @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.tk1_val), ''), 6, ' ') + @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.formatted_social_security), ''), 11, ' ')
-             +
-             @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.employee_name), ''), 25, ' ') + @Field_Delimiter + CapsPay.rpad('0', 6, ' ') + @Field_Delimiter +
-             CapsPay.rpad(isnull(CONVERT(VARCHAR,
-                             tResult.earnings_units), ''), 6, ' ') + @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, CONVERT(NUMERIC(9, 2), ROUND(tResult.rate, 2))), ''), 9, ' ') +
-             @Field_Delimiter
-             +
-             CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.overtime_amount), ''), 9, ' ') + @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.earnings_amount), ''), 9, ' ') + @Field_Delimiter +
-             CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.check_number), ''), 10, ' ') + @Field_Delimiter + (CASE
-                                                                                                           WHEN tResult.check_date IS NULL THEN
-                                                                                                             SPACE(10)
-                                                                                                           ELSE
-                                                                                                             REPLACE(CONVERT(VARCHAR(10), tResult.check_date, 101), '/', '')
-                                                                                                         END) + @Field_Delimiter + CapsPay.rpad(isnull(tResult.employee_address1, ''), 50, ' ') +
-             @Field_Delimiter
-             +
-             CapsPay.rpad(isnull(tResult.employee_address2, ''), 50, ' ') + @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.employee_city), ''), 50, ' ') + @Field_Delimiter + CapsPay.rpad(
-             isnull(CONVERT(VARCHAR, tResult.employee_state), ''), 2, ' ') + @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.employee_zip), ''), 16, ' ') + @Field_Delimiter + SPACE(20) +
-             @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR, isnull(tResult.fica, 0.00)
-                                                          + isnull(tResult.medicare, 0)), 10, ' ') + @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR, isnull(tResult.fui, 0.00)), 10, ' ') +
-             @Field_Delimiter
-             +
-             CapsPay.rpad(
-             CONVERT(VARCHAR, isnull(tResult.sui, 0.00)), 10, ' ') + @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR, isnull(tResult.wc, 0.00)), 10, ' ') + @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR,
-             isnull(tResult.handling_fee, 0.00)), 10, ' ') + @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR, isnull(tResult.phw, 0.00)), 10, ' ') + @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR,
-                                                                                                                                                                             isnull(tResult.phw,
-                                                                                                                                                                             0.00)), 10, ' ') +
-             @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR, isnull(tResult.phw, 0.00)), 10, ' ') + @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR, isnull(tResult.holiday, 0.00)), 10, ' ') +
-             @Field_Delimiter
-             +
-             CapsPay.rpad(CONVERT(VARCHAR, isnull(tResult.vacation, 0.00)), 10, ' ') + @Field_Delimiter +
-             --	'\n\r'
-             --	'\r'
-             ''
-      FROM   #tresultfinal tResult
-      WHERE  ((isnull(tresult.vacation, 0))
-			+ (isnull(tresult.holiday, 0))
-			+ (isnull(tresult.overtime_amount, 0))
-			  + (isnull(tresult.earnings_amount, 0)
-               + isnull(tResult.rate, 0)
-               + isnull(tResult.earnings_units, 0)) <> 0)
-      ORDER  BY
-        tResult.invoice_number,
-        tResult.social_security,
-        tResult.original_work_date,
-        tResult.tk1_val
+	   SELECT 1, CONCAT('"SOCIAL",',
+       '"NAME",',
+       '"INVOICE",',
+       '"CKDATE",',
+       '"WKENDDATE",',
+       '"EPISODE_NUM",',
+       '"ACCOUNT",',
+       '"RATE",',
+       '"REGHRS",',
+       '"REGPAY",',
+       '"OT15X",',
+       '"OT2X",',
+       '"OT3X",',
+       '"OT4X",',
+       '"TOTOTHRS",',
+       '"TOTOTPAY",',
+       '"TOTHRS",',
+       '"MISCPAY",',
+       '"TOTPAY",',
+       '"FRINGE",',
+       '"SALARY_RATE",',
+       '"TC_WK_ENDING_DATE"')
 
       INSERT #texport
              (record_order,
               data_record)
-      SELECT 2 AS record_order,
-             CapsPay.rpad(isnull(CONVERT(VARCHAR, #tresult.invoice_number), ''), 10, ' ')
-             + @Field_Delimiter + (CASE
-                                     WHEN #tresult.invoice_date IS NULL THEN
-                                       SPACE(8)
-                                     ELSE
-                                       REPLACE(CONVERT(VARCHAR, MAX(#tresult.invoice_date), 101), '/', '')
-                                   END) + @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, #tresult.pono), ''), 10, ' ') + @Field_Delimiter +
-             CapsPay.rpad(isnull(CONVERT(VARCHAR, #tresult.cattype), ''), 10, ' ') +
-             @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, #tresult.tk1_val_fringe), ''), 6, ' ') + @Field_Delimiter + CapsPay.rpad(LEFT(isnull(#tresult.deduction_aggregate, ''), 11), 11, ' ') +
-             @Field_Delimiter
-             + CapsPay.rpad(LEFT(isnull(#tresult.deduction_aggregate_name, ''), 25), 25, ' ') + @Field_Delimiter + CapsPay.rpad('0', 6, ' ') + @Field_Delimiter + CapsPay.rpad('0', 6, ' ') + @Field_Delimiter +
-             CapsPay.rpad('0', 9, ' ') + @Field_Delimiter + CapsPay.rpad('0', 9, ' ') + @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, SUM(isnull(#tresult.transaction_amount, 0))), ''), 9, ' ') +
-             @Field_Delimiter +
-             '0000000000' + @Field_Delimiter + (CASE
-                                                  WHEN #tresult.invoice_date IS NULL THEN
-                                                    SPACE (8)
-                                                  ELSE
-                                                    REPLACE(CONVERT(VARCHAR, #tresult.invoice_date, 101), '/', '')
-                                                END) + @Field_Delimiter + ''
-      FROM   #tresult
-      WHERE  #tresult.record_type IN('Billing', 'Fringe', 'BatchBilling')
-      GROUP  BY
-        #tresult.invoice_number,
-        #tresult.pono,
-        #tresult.cattype,
-        #tresult.tk1_val_fringe,
-        #tresult.invoice_date,
-        #tresult.fringe_section_category,
-        #tresult.deduction_aggregate,
-        #tresult.deduction_aggregate_name
-      ORDER  BY
-        #tresult.invoice_number,
-        #tresult.fringe_section_category,
-        MAX(#tresult.fringe_code),
-        #tresult.cattype,
-        MAX(#tresult.tk1_val),
-        #tresult.tk1_val_fringe,
-        MAX(#tresult.work_date);
-/*
+select 2, CONCAT('"',
+substring(social_security, 0, 9),
+'",',
+'"', substring(employee_name, 0, 30), '",', 
+'"', convert(varchar(10), invoice_number), '",', 
+'"', format(invoice_date, 'MMddyyyy'), '",',
+'"', format(check_week_ending_date, 'MMddyyyy'), '",',
+-- substring(pono, 1, 6),
+'"', SPACE(1), '",',
+'"', tk1_val, '",',
+'"', CONVERT(VARCHAR, rate), '",',
+'"', CONVERT(VARCHAR, regular_hours), '",',
+'"', CONVERT(VARCHAR, regular_pay), '",',
+'"', CONVERT(VARCHAR, ot_1_5_hours), '",',
+'"', CONVERT(VARCHAR, ot_2_0_hours), '",',
+'"', CONVERT(VARCHAR, ot_3_0_hours), '",',
+'"', CONVERT(VARCHAR, ot_4_0_hours), '",',
+'"', CONVERT(VARCHAR, total_ot_hours), '",',
+'"', CONVERT(VARCHAR, total_ot_pay), '",',
+'"', CONVERT(VARCHAR, total_hours), '",',
+'"', CONVERT(VARCHAR, total_misc_pay), '",',
+'"', CONVERT(VARCHAR, total_pay), '",',
+'"', CONVERT(VARCHAR, fringe), '",',
+'"', CONVERT(VARCHAR, rate), '",',
+'"', format(original_week_ending_date, 'MMddyyyy'),'"')
+from #tresult
+
       SELECT data_record
       FROM   #texport
       ORDER  BY
         record_order,
         rec_id
-*/
- 
-select substring(social_security, 0, 9), ',',
-substring(employee_name, 0, 30), ',',
-convert(varchar(7), invoice_number), ',',
-format(invoice_date, 'mmddyyyy'),
-format(check_week_ending_date, 'mmddyyyy'),
-substring(pono, 1, 6),
-substring(tk1_val, 1, 5),
-rate,
-regular_hours,
-regular_pay,
-ot_1_5_hours,
-ot_2_0_hours,
-ot_3_0_hours,
-ot_4_0_hours,
-total_ot_hours,
-total_ot_pay,
-total_hours,
-total_misc_pay,
-total_pay,
-fringe,
-salary_rate,
-original_week_ending_date,
-remarks
-from #tresult
- 
 
---select * from #tworking
---select * from #tresult
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
 
