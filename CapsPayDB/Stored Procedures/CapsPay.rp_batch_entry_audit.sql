@@ -17,7 +17,7 @@ CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARC
                                                   @P_Report_Id              TINYINT,--1 - Batch Entry Audit, 2 - Features, 3 - BMP
                                                   @P_Is_Gtn_Process         BIT
 AS
-   BEGIN
+  		BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -1262,115 +1262,115 @@ AS
                                                                                                   WHEN isnull(Tks.tk1_name, '') = '' THEN
                                                                                                     ''
                                                                                                   ELSE
-                                                                                                    concat(Tks.tk1_name, ' : <b>', LEFT(iif(isnull(tcga.tk1_val, '')='', tcg.tk1_val, tcga.tk1_val)
-                                                                                                                                        + REPLICATE('^', 20), 20), '</b>')
+                                                                                                    CONCAT(Tks.tk1_name, ' : <b>', iif(isnull(tcga.tk1_val, '')='', tcg.tk1_val, tcga.tk1_val)
+                                                                                                                                         , '</b>','&nbsp;','&nbsp;')
                                                                                                 END, CASE
                                                                                                        WHEN isnull(Tks.tk2_name, '') = '' THEN
                                                                                                          ''
                                                                                                        ELSE
-                                                                                                         concat(Tks.tk2_name, ' : <b>', LEFT(iif(isnull(tcga.tk2_val, '')='', tcg.tk2_val, tcga.tk2_val)
-                                                                                                                                             + REPLICATE('^', 20), 20), '</b>')
+                                                                                                         CONCAT(Tks.tk2_name, ' : <b>', iif(isnull(tcga.tk2_val, '')='', tcg.tk2_val, tcga.tk2_val)
+                                                                                                                                             , '</b>','&nbsp;','&nbsp;')
                                                                                                      END, CASE
                                                                                                             WHEN isnull(Tks.tk3_name, '') = '' THEN
                                                                                                               ''
                                                                                                             ELSE
-                                                                                                              concat(Tks.tk3_name, ' : <b>', LEFT(iif(isnull(tcga.tk3_val, '')='', tcg.tk3_val,
+                                                                                                              CONCAT(Tks.tk3_name, ' : <b>', iif(isnull(tcga.tk3_val, '')='', tcg.tk3_val,
                                                                                                                                                   tcga.tk3_val)
-                                                                                                                                                  + REPLICATE('^', 20), 20), '</b>')
+                                                                                                                                                  , '</b>','&nbsp;','&nbsp;')
                                                                                                           END, CASE
                                                                                                                  WHEN isnull(Tks.tk4_name, '') = '' THEN
                                                                                                                    ''
                                                                                                                  ELSE
-                                                                                                                   concat(Tks.tk4_name, ' : <b>', LEFT(iif(isnull(tcga.tk4_val, '')='', tcg.tk4_val,
+                                                                                                                   CONCAT(Tks.tk4_name, ' : <b>', iif(isnull(tcga.tk4_val, '')='', tcg.tk4_val,
                                                                                                                                                        tcga.tk4_val)
-                                                                                                                                                       + REPLICATE('^', 20), 20), '</b>')
+                                                                                                                                                       , '</b>','&nbsp;','&nbsp;')
                                                                                                                END, CASE
                                                                                                                       WHEN isnull(Tks.tk5_name, '') = '' THEN
                                                                                                                         ''
                                                                                                                       ELSE
-                                                                                                                        concat(Tks.tk5_name, ' : <b>', LEFT(
+                                                                                                                        CONCAT(Tks.tk5_name, ' : <b>', 
                                                                                                                         iif(isnull(tcga.tk5_val, '')='', tcg.tk5_val,
                                                                                                                         tcga.tk5_val)
-                                                                                                                        + REPLICATE('^', 20), 20), '</b>')
+                                                                                                                        , '</b>','&nbsp;','&nbsp;')
                                                                                                                     END, '</SPAN>')), '^', '&nbsp;'), REPLACE((
                  concat('<SPAN STYLE="white-space: pre">', CASE
                  WHEN isnull(Tks.tk3_name, '') = '' THEN
                    ''
                  ELSE
-                   concat(Tks.tk3_name, ' : <b>', LEFT(
+                   CONCAT(Tks.tk3_name, ' : <b>', 
                    iif(isnull(tcga.tk3_val, '')='', tcg.tk3_val,
                    tcga.tk3_val)
-                   + REPLICATE('^', 20), 20), '</b>')
+                   , '</b>','&nbsp;','&nbsp;')
                        END, CASE
                               WHEN isnull(Tks.tk2_name, '') = ''
                             THEN
                                 ''
                               ELSE
-                                concat(Tks.tk2_name, ' : <b>',
-                                LEFT(iif( isnull(tcga.tk2_val,
+                                CONCAT(Tks.tk2_name, ' : <b>',
+                                iif( isnull(tcga.tk2_val,
                                      '')='',
                                      tcg.tk2_val, tcga.tk2_val)
-                                     + REPLICATE('^', 20), 20),
-                                '</b>')
+                                     ,
+                                '</b>','&nbsp;','&nbsp;')
                             END, CASE
                                    WHEN isnull(Tks.tk1_name, '')
                                         = '' THEN
                                      ''
                                    ELSE
-                                     concat(Tks.tk1_name,
-                                     ' : <b>', LEFT(
+                                    concat(Tks.tk1_name,
+                                     ' : <b>', 
                                      iif(isnull(tcga.tk1_val, ''
                                      )='',
                                      tcg.tk1_val, tcga.tk1_val)
-                                     + REPLICATE('^', 20), 20),
-                                     '</b>')
+                                     ,
+                                     '</b>','&nbsp;','&nbsp;')
                                  END, CASE
                                         WHEN
                  isnull(Tks.tk4_name, '') = ''
                                       THEN
                                           ''
                                         ELSE
-                 concat(Tks.tk4_name, ' : <b>',
-                 LEFT(
+                 CONCAT(Tks.tk4_name, ' : <b>',
+                
                  iif(isnull(tcga.tk4_val, '')='', tcg.tk4_val, tcga.tk4_val)
-                 + REPLICATE('^', 20), 20), '</b>')
+                 , '</b>','&nbsp;','&nbsp;')
                                       END, CASE
                                              WHEN isnull(Tks.tk5_name, '') = '' THEN
                                                ''
                                              ELSE
-                                               concat(Tks.tk5_name, ' : <b>', LEFT(iif(isnull(tcga.tk5_val, '')='', tcg.tk5_val, tcga.tk5_val)
-                                                                                   + REPLICATE('^', 20), 20), '</b>')
+                                              concat(Tks.tk5_name, ' : <b>', iif(isnull(tcga.tk5_val, '')='', tcg.tk5_val, tcga.tk5_val)
+                                                                                   , '</b>','&nbsp;','&nbsp;')
                                            END, '</SPAN>')), '^', '&nbsp;'))AS Ac_ln1,
                  REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
                                                                       WHEN isnull(Tks.tk6_name, '') = '' THEN
                                                                         ''
                                                                       ELSE
-                                                                        concat(Tks.tk6_name, ' : <b>', LEFT(iif(isnull(tcga.tk6_val, '')='', tcg.tk6_val, tcga.tk6_val)
-                                                                                                            + REPLICATE('^', 20), 20), '</b>')
+                                                                        concat(Tks.tk6_name, ' : <b>', iif(isnull(tcga.tk6_val, '')='', tcg.tk6_val, tcga.tk6_val)
+                                                                                                            , '</b>','&nbsp;','&nbsp;')
                                                                     END, CASE
                                                                            WHEN isnull(Tks.tk7_name, '') = '' THEN
                                                                              ''
                                                                            ELSE
-                                                                             concat(Tks.tk7_name, ' : <b>', LEFT(iif(isnull(tcga.tk7_val, '')='', tcg.tk7_val, tcga.tk7_val)
-                                                                                                                 + REPLICATE('^', 20), 20), '</b>')
+                                                                             concat(Tks.tk7_name, ' : <b>', iif(isnull(tcga.tk7_val, '')='', tcg.tk7_val, tcga.tk7_val)
+                                                                                                                 , '</b>','&nbsp;','&nbsp;')
                                                                          END, CASE
                                                                                 WHEN isnull(Tks.tk8_name, '') = '' THEN
                                                                                   ''
                                                                                 ELSE
-                                                                                  concat(Tks.tk8_name, ' : <b>', LEFT(iif(isnull(tcga.tk8_val, '')='', tcg.tk8_val, tcga.tk8_val)
-                                                                                                                      + REPLICATE('^', 20), 20), '</b>')
+                                                                                  concat(Tks.tk8_name, ' : <b>', iif(isnull(tcga.tk8_val, '')='', tcg.tk8_val, tcga.tk8_val)
+                                                                                                                      , '</b>','&nbsp;','&nbsp;')
                                                                               END, CASE
                                                                                      WHEN isnull(Tks.tk9_name, '') = '' THEN
                                                                                        ''
                                                                                      ELSE
-                                                                                       concat(Tks.tk9_name, ' : <b>', LEFT(iif(isnull(tcga.tk9_val, '')='', tcg.tk9_val, tcga.tk9_val)
-                                                                                                                           + REPLICATE('^', 20), 20), '</b>')
+                                                                                       concat(Tks.tk9_name, ' : <b>',iif(isnull(tcga.tk9_val, '')='', tcg.tk9_val, tcga.tk9_val)
+                                                                                                                           , '</b>','&nbsp;','&nbsp;')
                                                                                    END, CASE
                                                                                           WHEN isnull(Tks.tk10_name, '') = '' THEN
                                                                                             ''
                                                                                           ELSE
-                                                                                            concat(Tks.tk10_name, ' : <b>', LEFT(iif(isnull(tcga.tk10_val, '')='', tcg.tk10_val, tcga.tk10_val)
-                                                                                                                                 + REPLICATE('^', 20), 20), '</b>')
+                                                                                            concat(Tks.tk10_name, ' : <b>', iif(isnull(tcga.tk10_val, '')='', tcg.tk10_val, tcga.tk10_val)
+                                                                                                                                 , '</b>','&nbsp;','&nbsp;')
                                                                                         END, '</SPAN>')), '^', '&nbsp;') AS Ac_ln2,
                  COALESCE(tcga.tk1_val, Tcg.tk1_val, '') AS tk1_val,
                  isnull(tcga.tk2_val, Tcg.tk2_val) AS tk2_val,
@@ -1459,53 +1459,53 @@ AS
                                                                                          WHEN isnull(Tks.tk1_name, '') = '' THEN
                                                                                            ''
                                                                                          ELSE
-                                                                                           concat(Tks.tk1_name, ' : <b>', LEFT(iif(isnull(tcga.tk1_val, '')='', tcg.tk1_val, tcga.tk1_val)
-                                                                                                                               + REPLICATE('^', 20), 20), '</b>')
+                                                                                           CONCAT(Tks.tk1_name, ' : <b>', iif(isnull(tcga.tk1_val, '')='', tcg.tk1_val, tcga.tk1_val)
+                                                                                                                               , '</b>','&nbsp;','&nbsp;')
                                                                                        END, CASE
                                                                                               WHEN isnull(Tks.tk2_name, '') = '' THEN
                                                                                                 ''
                                                                                               ELSE
-                                                                                                concat(Tks.tk2_name, ' : <b>', LEFT(iif(isnull(tcga.tk2_val, '')='', tcg.tk2_val, tcga.tk2_val)
-                                                                                                                                    + REPLICATE('^', 20), 20), '</b>')
+                                                                                               concat(Tks.tk2_name, ' : <b>', iif(isnull(tcga.tk2_val, '')='', tcg.tk2_val, tcga.tk2_val)
+                                                                                                                                    , '</b>','&nbsp;','&nbsp;')
                                                                                             END, CASE
                                                                                                    WHEN isnull(Tks.tk3_name, '') = '' THEN
                                                                                                      ''
                                                                                                    ELSE
-                                                                                                     concat(Tks.tk3_name, ' : <b>', LEFT(iif(isnull(tcga.tk3_val, '')='', tcg.tk3_val, tcga.tk3_val)
-                                                                                                                                         + REPLICATE('^', 20), 20), '</b>')
+                                                                                                    CONCAT(Tks.tk3_name, ' : <b>', iif(isnull(tcga.tk3_val, '')='', tcg.tk3_val, tcga.tk3_val)
+                                                                                                                                         , '</b>','&nbsp;','&nbsp;')
                                                                                                  END, CASE
                                                                                                         WHEN isnull(Tks.tk4_name, '') = '' THEN
                                                                                                           ''
                                                                                                         ELSE
-                                                                                                          concat(Tks.tk4_name, ' : <b>', LEFT(iif(isnull(tcga.tk4_val, '')='', tcg.tk4_val,
+                                                                                                          CONCAT(Tks.tk4_name, ' : <b>', iif(isnull(tcga.tk4_val, '')='', tcg.tk4_val,
                                                                                                                                               tcga.tk4_val)
-                                                                                                                                              + REPLICATE('^', 20), 20), '</b>')
+                                                                                                                                              , '</b>','&nbsp;','&nbsp;')
                                                                                                       END, CASE
                                                                                                              WHEN isnull(Tks.tk5_name, '') = '' THEN
                                                                                                                ''
                                                                                                              ELSE
-                                                                                                               concat(Tks.tk5_name, ' : <b>', LEFT(iif(isnull(tcga.tk5_val, '')='', tcg.tk5_val,
+                                                                                                               concat(Tks.tk5_name, ' : <b>', iif(isnull(tcga.tk5_val, '')='', tcg.tk5_val,
                                                                                                                                                    tcga.tk5_val)
-                                                                                                                                                   + REPLICATE('^', 20), 20), '</b>')
+                                                                                                                                                   , '</b>','&nbsp;','&nbsp;')
                                                                                                            END, '</SPAN>')), '^', '&nbsp;'), REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
                                                                                                                                                       WHEN isnull(Tks.tk3_name, '') = '' THEN
                                                                                                                                                         ''
                                                                                                                                                       ELSE
-                                                                                                                                                        concat(Tks.tk3_name, ' : <b>', LEFT(
+                                                                                                                                                        concat(Tks.tk3_name, ' : <b>', 
                                                                                                                                                         iif(isnull(tcga.tk3_val, '')='', tcg.tk3_val,
                                                                                                                                                         tcga.tk3_val)
-                                                                                                                                                        + REPLICATE('^', 20), 20), '</b>')
+                                                                                                                                                       , '</b>','&nbsp;','&nbsp;')
                                                                                                                                                             END, CASE
                                                                                                                                                                    WHEN isnull(Tks.tk2_name, '') = ''
                                                                                                                                                                  THEN
                                                                                                                                                                      ''
                                                                                                                                                                    ELSE
                                                                                                                                                                      concat(Tks.tk2_name, ' : <b>',
-                                                                                                                                                                     LEFT(iif( isnull(tcga.tk2_val, '')=
+                                                                                                                                                                     iif( isnull(tcga.tk2_val, '')=
                                                                                                                                                                           '',
                                                                                                                                                                           tcg.tk2_val, tcga.tk2_val)
-                                                                                                                                                                          + REPLICATE('^', 20), 20),
-                                                                                                                                                                     '</b>')
+                                                                                                                                                                          ,
+                                                                                                                                                                     '</b>','&nbsp;','&nbsp;')
                                                                                                                                                                  END, CASE
                                                                                                                                                                         WHEN isnull(Tks.tk1_name, '') =
                                                                                                                                                                              ''
@@ -1513,13 +1513,13 @@ AS
                                                                                                                                                                           ''
                                                                                                                                                                         ELSE
                                                                                                                                                                           concat(Tks.tk1_name, ' : <b>',
-                                                                                                                                                                          LEFT(
+                                                                                                                                                                          
                                                                                                                                                                           iif(isnull(tcga.tk1_val, '')=
                                                                                                                                                                           ''
                                                                                                                                                                           ,
                                                                                                                                                                           tcg.tk1_val, tcga.tk1_val)
-                                                                                                                                                                          + REPLICATE('^', 20), 20),
-                                                                                                                                                                          '</b>')
+                                                                                                                                                                         ,
+                                                                                                                                                                          '</b>','&nbsp;','&nbsp;')
                                                                                                                                                                       END, CASE
                                                                                                                                                                              WHEN
                                                                                                                                                       isnull(Tks.tk4_name, '') = ''
@@ -1527,46 +1527,46 @@ AS
                                                                                                                                                                                ''
                                                                                                                                                                              ELSE
                                                                                                                                                       concat(Tks.tk4_name, ' : <b>',
-                                                                                                                                                      LEFT(
+                                                                                                                                                      
         iif(isnull(tcga.tk4_val, '')='', tcg.tk4_val, tcga.tk4_val)
-        + REPLICATE('^', 20), 20), '</b>')
+        , '</b>','&nbsp;','&nbsp;')
                              END, CASE
                                     WHEN isnull(Tks.tk5_name, '') = '' THEN
                                       ''
                                     ELSE
-                                      concat(Tks.tk5_name, ' : <b>', LEFT(iif(isnull(tcga.tk5_val, '')='', tcg.tk5_val, tcga.tk5_val)
-                                                                          + REPLICATE('^', 20), 20), '</b>')
+                                      concat(Tks.tk5_name, ' : <b>', iif(isnull(tcga.tk5_val, '')='', tcg.tk5_val, tcga.tk5_val)
+                                                                          , '</b>','&nbsp;','&nbsp;')
                                   END, '</SPAN>')), '^', '&nbsp;')),
         REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
                                                              WHEN isnull(Tks.tk6_name, '') = '' THEN
                                                                ''
                                                              ELSE
-                                                               concat(Tks.tk6_name, ' : <b>', LEFT(iif(isnull(tcga.tk6_val, '')='', tcg.tk6_val, tcga.tk6_val)
-                                                                                                   + REPLICATE('^', 20), 20), '</b>')
+                                                               concat(Tks.tk6_name, ' : <b>', iif(isnull(tcga.tk6_val, '')='', tcg.tk6_val, tcga.tk6_val)
+                                                                                                   , '</b>','&nbsp;','&nbsp;')
                                                            END, CASE
                                                                   WHEN isnull(Tks.tk7_name, '') = '' THEN
                                                                     ''
                                                                   ELSE
-                                                                    concat(Tks.tk7_name, ' : <b>', LEFT(iif(isnull(tcga.tk7_val, '')='', tcg.tk7_val, tcga.tk7_val)
-                                                                                                        + REPLICATE('^', 20), 20), '</b>')
+                                                                    concat(Tks.tk7_name, ' : <b>', iif(isnull(tcga.tk7_val, '')='', tcg.tk7_val, tcga.tk7_val)
+                                                                                                        , '</b>','&nbsp;','&nbsp;')
                                                                 END, CASE
                                                                        WHEN isnull(Tks.tk8_name, '') = '' THEN
                                                                          ''
                                                                        ELSE
-                                                                         concat(Tks.tk8_name, ' : <b>', LEFT(iif(isnull(tcga.tk8_val, '')='', tcg.tk8_val, tcga.tk8_val)
-                                                                                                             + REPLICATE('^', 20), 20), '</b>')
+                                                                         concat(Tks.tk8_name, ' : <b>', iif(isnull(tcga.tk8_val, '')='', tcg.tk8_val, tcga.tk8_val)
+                                                                                                             , '</b>','&nbsp;','&nbsp;')
                                                                      END, CASE
                                                                             WHEN isnull(Tks.tk9_name, '') = '' THEN
                                                                               ''
                                                                             ELSE
-                                                                              concat(Tks.tk9_name, ' : <b>', LEFT(iif(isnull(tcga.tk9_val, '')='', tcg.tk9_val, tcga.tk9_val)
-                                                                                                                  + REPLICATE('^', 20), 20), '</b>')
+                                                                              concat(Tks.tk9_name, ' : <b>', iif(isnull(tcga.tk9_val, '')='', tcg.tk9_val, tcga.tk9_val)
+                                                                                                                  , '</b>','&nbsp;','&nbsp;')
                                                                           END, CASE
                                                                                  WHEN isnull(Tks.tk10_name, '') = '' THEN
                                                                                    ''
                                                                                  ELSE
-                                                                                   concat(Tks.tk10_name, ' : <b>', LEFT(iif(isnull(tcga.tk10_val, '')='', tcg.tk10_val, tcga.tk10_val)
-                                                                                                                        + REPLICATE('^', 20), 20), '</b>')
+                                                                                   concat(Tks.tk10_name, ' : <b>', iif(isnull(tcga.tk10_val, '')='', tcg.tk10_val, tcga.tk10_val)
+                                                                                                                        , '</b>','&nbsp;','&nbsp;')
                                                                                END, '</SPAN>')), '^', '&nbsp;'),
         COALESCE(tcga.tk1_val, Tcg.tk1_val, ''),
         isnull(tcga.tk2_val, Tcg.tk2_val),
@@ -2932,14 +2932,14 @@ AS
       FROM   #tmp_results
 
       CREATE TABLE #tmp_errors
-        (
+       (
            first_name         VARCHAR(50),
            last_name          VARCHAR(50),
            ssn                VARCHAR(10),
            timecard_header_id BIGINT,
            error_message      VARCHAR(MAX)
         );
-
+		
       IF(@P_Report_Id = 1)
         BEGIN
             INSERT INTO #tmp_errors
@@ -3240,5 +3240,4 @@ AS
       IF OBJECT_ID('tempdb..#tmp_pre_results') IS NOT NULL
         DROP TABLE #tmp_pre_results
   END;
-
 GO
