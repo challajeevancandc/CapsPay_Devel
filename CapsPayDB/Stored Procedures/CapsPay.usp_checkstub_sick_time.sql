@@ -1044,7 +1044,8 @@ INSERT INTO #taccrual2
             ON ps.Pay_Sheet_Id = acc.pay_sheet_id
                AND ps.Is_Deleted = 0
     WHERE ISNULL(Is_Covid_Sick_Time, 0) = 0
-          AND ps.Pay_Sheet_Id = @V_Pay_Sheet_Id;
+          AND ps.Pay_Sheet_Id = @V_Pay_Sheet_Id
+		  AND acc.Pay_Type_Id is NULL;
 
 
     INSERT INTO #tworking1
