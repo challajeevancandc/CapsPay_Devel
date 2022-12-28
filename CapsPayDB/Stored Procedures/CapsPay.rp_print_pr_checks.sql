@@ -32,7 +32,7 @@ AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-      DECLARE @V_Earnings_Rows_Per_Page INT = 10;
+      DECLARE @V_Earnings_Rows_Per_Page INT = 9;
 
       DECLARE @V_Is_Prod INT = 1;
       DECLARE @V_Deduction_Rows_Per_Page INT = 20;
@@ -3640,7 +3640,7 @@ AS
                 OR note_holiday_paid != 'None';
 
       -- Update check pages
-      SET @V_Earnings_Rows_Per_Page = 10;
+      SET @V_Earnings_Rows_Per_Page = 9;
       SET @V_Deduction_Rows_Per_Page = 20;
       SET @V_Contribution_Rows_Per_Page = 3;
 
