@@ -113,7 +113,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeDataList.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
 		eorEmployeeDataList.agentNum = me.lookupReference('nfAgentNumber').getValue();
 		eorEmployeeDataList.agentName = me.lookupReference('nfAgentName').getValue();
-		eorEmployeeDataList.termDate = me.lookupReference('dtTermDate').getValue();
+		eorEmployeeDataList.termDate = me.lookupReference('dtTermDate').getRawValue();
 		eorEmployeeDataList.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
 		eorEmployeeDataList.clientEmployeeAlternateID = me.lookupReference('tfClientEmployeeAlternateID').getValue();
 
