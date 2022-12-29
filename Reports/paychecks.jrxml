@@ -920,7 +920,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="250">
 			<subreport>
-				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="1" width="572" height="120"/>
+				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="1" width="572" height="110"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -957,7 +957,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "EmployerContributions.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="9dd65edd-61c6-4835-b560-8c18e8ba2b30" x="0" y="121" width="572" height="40"/>
+				<reportElement uuid="9dd65edd-61c6-4835-b560-8c18e8ba2b30" x="0" y="111" width="572" height="50"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -1264,6 +1264,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<reportElement uuid="412b487e-cb0d-4cb5-bbad-568e350c76bb" x="373" y="143" width="168" height="29">
 					<printWhenExpression><![CDATA[($F{payment_type}).equals("C")
  && $F{void_status}.equals(0)
+ && $F{check_page}.equals(1)
 &&( $F{void_watermark_text}== null ||
 !$F{void_watermark_text}.startsWith("Void"))
 && $P{pPrintCheck}.equals(true)

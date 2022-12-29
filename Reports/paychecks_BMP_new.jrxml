@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="432"/>
+	<property name="ireport.y" value="288"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -916,7 +916,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="245">
 			<subreport>
-				<reportElement uuid="30fcbb40-131f-4f34-b398-e1ecf3f82a98" x="0" y="1" width="572" height="120"/>
+				<reportElement uuid="30fcbb40-131f-4f34-b398-e1ecf3f82a98" x="0" y="1" width="572" height="110"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -953,7 +953,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "EmployerContributions.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="afaa5779-390e-4494-927d-6b42314d68c4" x="0" y="121" width="572" height="40"/>
+				<reportElement uuid="afaa5779-390e-4494-927d-6b42314d68c4" x="0" y="111" width="572" height="50"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -1260,6 +1260,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<reportElement uuid="ae86fca7-445b-40c1-afd2-1c88a92a118f" x="373" y="143" width="168" height="29">
 					<printWhenExpression><![CDATA[($F{payment_type}).equals("C")
  && $F{void_status}.equals(0)
+ && $F{check_page}.equals(1)
 &&( $F{void_watermark_text}== null ||
 !$F{void_watermark_text}.startsWith("Void"))
 && $P{pPrintCheck}.equals(true)
