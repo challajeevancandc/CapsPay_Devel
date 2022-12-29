@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsControll
 	populateClientProtocolsList : function() {
 		var me = this;
 		
-		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ClProctocolFrFollowUpHour_RW', null)) {
+		if (!Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('ClClientProtocolsCOD', null)) {
 			me.lookupReference('frFirstFollowUpHours').disable();
 			me.lookupReference('frFollowUpHours').disable();
 		}
