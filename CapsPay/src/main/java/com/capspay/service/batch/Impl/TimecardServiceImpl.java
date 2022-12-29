@@ -41,6 +41,7 @@ import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dao.projects.ProjectLocationDao;
+import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.batch.ApproveBatchDto;
@@ -91,10 +92,16 @@ import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.JsonUtil;
 import com.capspay.utils.ReviewFileUploadUtilEnum;
 import com.capspay.utils.URLConstants;
+import com.capspay.utils.reports.ReportEvent;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.export.ooxml.JRDocxExporter;
+import net.sf.jasperreports.engine.util.JRLoader;
+import net.sf.jasperreports.export.SimpleExporterInput;
+import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
 
 @Service("timecardService")
 @Transactional
@@ -143,6 +150,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	
 	@Autowired
 	StudioPlusOrganizationService studioPlusOrganizationService;
+	
+	@Autowired
+	SubmitReportDao submitReportDao;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
@@ -1119,4 +1129,42 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 		}
 		//return "{'success': true, 'msg': 'File uploded successfully'}";
 	}
+	
+	@Override
+	public void processUploadNotes(Map<String, String> resultMap, Map<String, String> parameter) throws Exception {
+		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
+		String fileName="";
+		
+		fileName = parameter.get("clientName")+"_"+parameter.get("projectName")+"_NOTES REPORT_"+parameter.get("batchId");
+		auditRow = submitReportDao.getSubmitAuditRowById(Integer.parseInt(resultMap.get("reportAuditId")));
+		
+		
+		try {
+			File jPrintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), auditRow.getFileName()+ ".jprint");
+			if (jPrintFile.exists() && jPrintFile.canRead() && jPrintFile.length() != 0) {
+				
+				JasperPrint resultFile = (JasperPrint) JRLoader.loadObjectFromFile(environment.getProperty("FILESERVER_TMPPATH") + auditRow.getFileName()+ ".jprint");
+				JRDocxExporter exporter = new JRDocxExporter();
+
+				exporter.setExporterInput(new SimpleExporterInput(resultFile));
+				exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(environment.getProperty("FILESERVER_OUTPATH") + fileName + ".docx"));
+				exporter.exportReport();
+				
+				StudioPlusFileUploadDto fileUploadDto = new StudioPlusFileUploadDto();
+				fileUploadDto.setClientId(Integer.parseInt(parameter.get("clientId")));
+				fileUploadDto.setProjectId(Integer.parseInt(parameter.get("projectId")));
+				fileUploadDto.setSource("Batch");
+				fileUploadDto.setSourceId(Integer.parseInt(parameter.get("batchId")));
+				fileUploadDto.setUploadType("Pre-Invoice");
+				fileUploadDto.setFileName(fileName);
+				fileUploadDto.setFileExtension(ApplicationConstants.STR_PERIOD + auditRow.getFileExt());
+				studioPlusOrganizationService.uploadFileProcess(fileUploadDto);
+			}else {
+				jPrintFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+				throw new Exception("Notes Report not found");
+			}
+		}catch (Exception e) {
+			throw new Exception("Error while uploading file");
+		}	
+	}	
 }

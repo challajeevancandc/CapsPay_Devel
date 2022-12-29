@@ -326,7 +326,8 @@ public class StudioPlusOrganizationService {
 				}
 				fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); 
 				fileName=fileUploadDto.getFileName();
-				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName+".pdf");
+				
+				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName+fileUploadDto.getFileExtension());
 				if (resultFile.exists()) {
 					fileDetailsVo = prepareUploadMetaData(fileDetailsVo, fileUploadDto);
 					FileUploadFinishResponseDto response = this.uploadFileToStudioPlus(fileDetailsVo);
@@ -336,7 +337,7 @@ public class StudioPlusOrganizationService {
 				}else {
 					errorMsg=fileUploadDto.getSource()+" - "+fileUploadDto.getSourceId()+"| File : "+fileName+".pdf, "+"Not avialable on location.";
 					throw new Exception(errorMsg);
-				}
+				}	
 			}else {
 				logger.debug("Studio Plus Properties are not configured");
 			}

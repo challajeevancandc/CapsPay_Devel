@@ -4079,5 +4079,67 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			Ext.Msg.alert('Info', 'Client not onboarded on Studio Plus. Reports upload did not initiate');
 			return;
 		}	
+	},
+	onUploadNotesReportBtnClick: function(){
+		var me = this;
+		var clientDetails = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord();
+		var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
+		if(isClientOnboardedToStudioPlus == 1){
+			if(me.checkBatchSelectedOrNot()){
+				var paramsObjects = {
+					clientName : Ext.ComponentQuery.query('#headerClientComboItemId')[0].getRawValue().split('-')[0].trim(),
+					projectName : Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getRawValue(),
+					batchId : Helper.getBatchId(),
+					clientId : Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue(),
+					projectId : Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue(),
+					updateUser : Helper.getLoginUserId(),
+					clientId : Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue(),
+					projectId : Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue()
+				};
+				var params = {
+					params : Ext.encode(paramsObjects)
+				};
+				Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload');
+				Ext.Ajax.request({
+				url : "timecardController/uploadNotesReport",
+				timeout : 360000,
+				method : 'POST',
+				headers : {
+				"Accept" : "application/json"
+				},
+				params : params,
+				success : function(response) {
+					try {
+						var obj = Ext.decode(response.responseText);
+						if(obj.msg!=null){
+							Ext.Msg.alert(obj.status, obj.msg);
+							if(obj.status=='Success'){
+								function hide_message() {
+						    		Ext.defer(function() {
+						        		Ext.MessageBox.hide();
+						    		}, 10000);
+							}
+							hide_message();
+							}
+					   }
+					} catch (ex) {
+						// Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						}
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					}
+				}			
+			});
+			}
+		}else if(isClientOnboardedToStudioPlus == 0){
+			Ext.Msg.alert('Info', 'Client not onboarded on Studio Plus. Reports upload did not initiate');
+			return;
+		}	
 	}
 });

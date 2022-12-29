@@ -8,6 +8,7 @@ public class StudioPlusFileUploadDto {
 	private String uploadType;
 	private String fileName;
 	private String weekStartDate;
+	private String fileExtension;
 	
 	
 	public Integer getClientId() {
@@ -52,5 +53,11 @@ public class StudioPlusFileUploadDto {
 	public void setWeekStartDate(String weekStartDate) {
 		this.weekStartDate = weekStartDate;
 	}
-	
+	public String getFileExtension() {
+		return fileExtension;
+	}
+	public void setFileExtension(String fileExtension) {
+		this.fileExtension = fileExtension;
+	}
+
 }

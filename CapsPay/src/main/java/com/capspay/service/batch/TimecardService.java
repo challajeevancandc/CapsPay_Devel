@@ -94,4 +94,6 @@ public interface TimecardService {
 	public List<TimeCardMessageDto> getWarningListForBatch(Long batchId) throws Exception;
 	
 	public void processSelectTcrReport(Map<String, String> resultMap, Map<String, String> parameter) throws Exception;
+	
+	void processUploadNotes(Map<String, String> resultMap, Map<String, String> parameter) throws Exception;
 }
