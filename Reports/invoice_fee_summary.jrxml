@@ -3,8 +3,8 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.2000000000000006"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="192"/>
+	<property name="ireport.x" value="314"/>
+	<property name="ireport.y" value="46"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -690,7 +690,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textFieldExpression><![CDATA[$F{Client_Name}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="5fec0227-88c5-4fee-aeba-147e0b6b51d3" stretchType="RelativeToTallestObject" mode="Opaque" x="359" y="19" width="210" height="14" forecolor="#333300" backcolor="#FFFFCC"/>
+				<reportElement uuid="5fec0227-88c5-4fee-aeba-147e0b6b51d3" mode="Opaque" x="359" y="19" width="210" height="14" forecolor="#333300" backcolor="#FFFFCC"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.5" lineColor="#999999"/>
 					<topPen lineWidth="0.5" lineColor="#999999"/>
