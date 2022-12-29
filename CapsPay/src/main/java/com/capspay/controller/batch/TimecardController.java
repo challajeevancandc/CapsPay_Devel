@@ -805,5 +805,48 @@ public class TimecardController extends ErrorHandlingController {
 			return jsonVo;
 		}	
 	}
+	
+	@RequestMapping(value = "/timecardController/uploadNotesReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public JSONObject uploadNotesReport(String params) throws Exception{
+		logger.info("TimecardController -> uploadNotesReport");
+		params = escapeHtml(params);
+		params = unescapeHtml(params);
+		Map<String, String> parameter = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>(){});
+		JSONObject jsonVo = new JSONObject();
+		String batchId = parameter.get("batchId");
+		String updateUser = parameter.get("updateUser");
+		try {	
+			batchId = escapeHtml(batchId);
+			updateUser = escapeHtml(updateUser);
+			if(batchId != null) {
+				batchId = sanitizePathTraversal(batchId);
+			}
+			if(updateUser != null) {
+				updateUser = sanitizePathTraversal(updateUser);
+			}
+			Integer reportId = 0;
+			Map<String, String> parameters = new LinkedHashMap<String, String>();
+			reportId = submitReportService.getReportId("TJ_NOTES");
+			parameters.put("Batch_Id", batchId);
+			parameters.put("reportId", reportId.toString());
+			parameters.put("Rpt_Fmt", "DOCX");
+			parameters.put("User_Id", updateUser);
+			parameters.put("isCrystal", "0");
+			parameters.put("pdfOnly", "0");
+			parameters.put("userViewable", "1");
+			parameters.put("reportName", "Notes Report");
+			Map<String, String> results = submitReportService.buildReport(parameters);		
+			timecardService.processUploadNotes(results, parameter);
+			
+		} catch (Exception e) {
+			jsonVo.put("status", "Error Uploading Notes for "+batchId);
+			jsonVo.put("msg", e.getMessage());
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw new Exception("Error while uploading file for "+batchId+"\n"+e.getMessage());		
+		}finally {
+			return jsonVo;
+		}	
+	}
 
 }

@@ -751,6 +751,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				reference : 'btnUploadSelectTcr',
 				hidden : false,
 				handler : 'onUploadSelectTcrBtnClick'
+			},			{
+				xtype : 'button',
+				text : 'Upload Notes Report',
+				reference : 'btnUploadNotesReport',
+				hidden : false,
+				handler : 'onUploadNotesReportBtnClick'
 			}]
 		}],
 
