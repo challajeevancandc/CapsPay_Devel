@@ -519,7 +519,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "<br>" +
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="false"/>
 					</textElement>
-					<textFieldExpression><![CDATA[($F{ccattype}==null?"":$F{ccattype}) + " - " + ($F{ccatdesc}==null?"":$F{ccatdesc})]]></textFieldExpression>
+					<textFieldExpression><![CDATA[($F{ccattype}==null?"":$F{ccattype}) + ($F{ccatdesc}==null?"":" - ")+ ($F{ccatdesc}==null?"":$F{ccatdesc})]]></textFieldExpression>
 				</textField>
 				<staticText>
 					<reportElement uuid="c8a2bcf6-9292-4345-b74e-70a9c3b8b245" key="staticText-37" mode="Opaque" x="294" y="0" width="63" height="13" backcolor="#FFFF99"/>
@@ -1695,7 +1695,7 @@ Total]]></text>
 					<font fontName="Arial" size="7" isBold="true" isItalic="false"/>
 					<paragraph leftIndent="2" rightIndent="2"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$P{pProject_from} != null && !$P{pProject_from}.isEmpty() ? ($F{project_name} != null ? $F{project_name} : "") : ""]]></textFieldExpression>
+				<textFieldExpression><![CDATA[($F{project_name} != null ? $F{project_name} : "") ]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
 				<reportElement uuid="3dfb2675-7c96-4d19-b865-9cdbc4ecc5fb" x="3" y="0" width="83" height="36">
