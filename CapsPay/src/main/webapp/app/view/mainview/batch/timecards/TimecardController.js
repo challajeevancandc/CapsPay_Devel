@@ -3958,7 +3958,10 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 	
 	onUploadSelectTcrBtnClick: function(){
 		var me = this;
-		if (me.checkBatchSelectedOrNot()) {
+		var clientDetails = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord();
+		var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
+		if(isClientOnboardedToStudioPlus == 1){
+			if (me.checkBatchSelectedOrNot()) {
 			var paramsObject = {
 				reportName : "caps_tc_batch",
 				clientName : Ext.ComponentQuery.query('#headerClientComboItemId')[0].getRawValue().split('-')[0].trim(),
@@ -4011,7 +4014,11 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 					}
 				}			
 			});	
-		}
+			}
+		}else if(isClientOnboardedToStudioPlus == 0){
+			Ext.Msg.alert('Info', 'Client not onboarded on Studio Plus. Reports upload did not initiate');
+			return;
+		}	
 	},
 	onUploadNotesReportBtnClick: function(){
 		var me = this;
@@ -4073,8 +4080,6 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 		}else if(isClientOnboardedToStudioPlus == 0){
 			Ext.Msg.alert('Info', 'Client not onboarded on Studio Plus. Reports upload did not initiate');
 			return;
-		}
-		
+		}	
 	}
-	
 });

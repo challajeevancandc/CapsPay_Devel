@@ -1121,6 +1121,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 			fileUploadDto.setSourceId(Integer.parseInt(parameter.get("batch_key")));
 			fileUploadDto.setUploadType("Pre-Invoice");
 			fileUploadDto.setFileName(fileName);
+			fileUploadDto.setFileExtension(".pdf");
 			studioPlusOrganizationService.uploadFileProcess(fileUploadDto);
 			
 		} catch (Exception e) {
