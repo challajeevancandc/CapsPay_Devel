@@ -974,20 +974,58 @@ INSERT INTO #taccrual2
 		   Is_Display_YTD_Sick_Time_Used,
 		   Pay_Type_Id
     FROM #taccrual2
+	WHERE ISNULL(Is_Covid_Sick_Time,0)=0
+	AND Pay_Type_Id IS NULL
+    ORDER BY work_state,
+             IIF(Verbiage = 'CA COVID-19 Supp Sick - COVID-19',
+                 1,
+                 IIF(Verbiage = 'CA COVID-19 Supp Sick - Covered Reason', 2, 
+				 IIF(Verbiage = 'Available SF Emergency Leave Hours',3,0)));
+
+    INSERT INTO #taccrual
+    (
+        employee_accrual_id,
+        work_state,
+        city,
+        hours,
+        accrued_hours,
+        taken_hours,
+        Is_Show_Last_Pay_Period_Balance,
+        Is_Covid_Sick_Time,
+        pay_sheet_id,
+        Verbiage,
+		rule_id,
+		Is_Display_YTD_Sick_Time_Used,
+		Pay_Type_Id
+    )
+    SELECT employee_accrual_id,
+           work_state,
+           city,
+           hours,
+           accrued_hours,
+           taken_hours,
+           Is_Show_Last_Pay_Period_Balance,
+           Is_Covid_Sick_Time,
+           pay_sheet_id,
+           Verbiage,
+		   rule_id,
+		   Is_Display_YTD_Sick_Time_Used,
+		   Pay_Type_Id
+    FROM #taccrual2
+	WHERE (ISNULL(Is_Covid_Sick_Time,0)=1
+	OR Pay_Type_Id IS NOT NULL)
     ORDER BY work_state,
              IIF(Verbiage = 'CA COVID-19 Supp Sick - COVID-19',
                  1,
                  IIF(Verbiage = 'CA COVID-19 Supp Sick - Covered Reason', 2, 
 				 IIF(Verbiage = 'Available SF Emergency Leave Hours',3,0)));
   
-
     UPDATE #taccrual
-    SET row_num = IIF((table_id % 3) != 0, table_id % 3, 3);
-
+    SET row_num = IIF((table_id % 3) != 0, table_id % 3, 3)
+	WHERE Pay_Type_Id IS NULL;
 	UPDATE #taccrual
     SET row_num = IIF((table_id % 4) != 0, table_id % 4, 4)
-	WHERE @V_Pay_Type_Id IS NOT NULL;
-
+	WHERE Pay_Type_Id IS NOT NULL;
     INSERT INTO #tworking1
     (
         is_accrual,
@@ -1021,9 +1059,8 @@ INSERT INTO #taccrual2
                AND ps.Is_Deleted = 0
     WHERE ISNULL(Is_Covid_Sick_Time, 0) = 0
           AND ps.Pay_Sheet_Id = @V_Pay_Sheet_Id
-		  AND acc.Pay_Type_Id is NULL;
-
-
+		  AND acc.Pay_Type_Id is NULL
+		  AND acc.Is_Show_Last_Pay_Period_Balance=1;
     INSERT INTO #tworking1
     (
         is_accrual,
@@ -1367,9 +1404,8 @@ LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
 	 AND sr.Is_Deleted=0 AND sr.Rule_Name !='GENERAL SICK TIME'
 LEFT JOIN CapsPay.Pr_Pay_Type ptr ON w1.Pay_Type_Id=ptr.Pay_Type_Id
 	 AND ptr.Is_Deleted=0 AND  ptr.Pay_Type='675'
-	  WHERE   is_accrual = 0 
-	  AND ISNULL(Is_Covid_Sick_Time, 0)=1 AND w1.rule_id=0 
-          OR
+	  WHERE    ISNULL(Is_Covid_Sick_Time, 0)=0 AND IIF( ptr.Pay_Type_Id IS NOT NULL ,1,0)=0
+          and
           (
               is_accrual = 1
               AND
@@ -1378,6 +1414,47 @@ LEFT JOIN CapsPay.Pr_Pay_Type ptr ON w1.Pay_Type_Id=ptr.Pay_Type_Id
                   OR work_state1 IS NOT NULL
               )
           )	  )a
+    ORDER BY a.work_state1,
+             IIF(Is_Covid_Sick_Time = 1, 99, IIF(Is_Sf_Pay_Type=1, 100, is_accrual)),
+             Is_Covid_Sick_Time OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
+
+		    INSERT INTO #tresultser
+			 SELECT * FROM ( 
+			 SELECT DISTINCT 
+	       w1.is_accrual,
+           w1.pay_date,
+           w1.work_state1,
+           w1.city1,
+           w1.hours1 AS  hours1,
+		  --w1.hours1,
+           w1.accrued_hours1,
+           w1.work_state2,
+           w1.city2,
+           w1.hours2,
+           w1.accrued_hours2,
+           w1.work_state3,
+           w1.city3,
+           w1.hours3,
+           w1.accrued_hours3,
+           w1.Is_Show_Last_Pay_Period_Balance1,
+           w1.Is_Show_Last_Pay_Period_Balance2,
+           w1.Is_Show_Last_Pay_Period_Balance3,
+           ISNULL(w1.Is_Covid_Sick_Time, 0) AS Is_Covid_Sick_Time,
+           w1.pay_sheet_id,
+           w1.Verbiage1,
+           w1.Verbiage2,
+		   IIF(ISNULL(w1.Is_Display_YTD_Sick_Time_Used1,0)=1,w1.taken_hours1,NULL) AS taken_hours1,
+		   IIF(ISNULL(w1.Is_Display_YTD_Sick_Time_Used2,0)=1,w1.taken_hours2,NULL) AS taken_hours2,
+		   IIF(ISNULL(w1.Is_Display_YTD_Sick_Time_Used3,0)=1,w1.taken_hours3,NULL) AS taken_hours3,
+		  IIF( ptr.Pay_Type_Id IS NOT NULL ,1,0) AS Is_Sf_Pay_Type
+    FROM #tworking1 w1 
+LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
+	 AND sr.Is_Deleted=0 AND sr.Rule_Name !='GENERAL SICK TIME'
+LEFT JOIN CapsPay.Pr_Pay_Type ptr ON w1.Pay_Type_Id=ptr.Pay_Type_Id
+	 AND ptr.Is_Deleted=0 AND  ptr.Pay_Type='675'
+	  WHERE   is_accrual = 0 
+	  AND ISNULL(Is_Covid_Sick_Time, 0)=1 OR IIF( ptr.Pay_Type_Id IS NOT NULL ,1,0)=1
+          	  )a
     ORDER BY a.work_state1,
              IIF(Is_Covid_Sick_Time = 1, 99, IIF(Is_Sf_Pay_Type=1, 100, is_accrual)),
              Is_Covid_Sick_Time OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
