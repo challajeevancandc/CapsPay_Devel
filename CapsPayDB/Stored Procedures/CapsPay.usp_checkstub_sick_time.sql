@@ -11,7 +11,7 @@ BEGIN
 
     DECLARE @V_Pay_Sheet_Id BIGINT = @P_Pay_Sheet_Id;
     DECLARE @V_Sql NVARCHAR(MAX);
-		DECLARE @V_Pay_Type_Id INT =(SELECT Pay_Type_Id FROM CapsPay.Pr_Pay_Type WHERE Pay_Type='675');
+		DECLARE @V_Pay_Type_Id INT =(SELECT Pay_Type_Id FROM CapsPay.Pr_Pay_Type WHERE Pay_Type='675' AND Is_Deleted=0);
 
     DROP TABLE IF EXISTS #accrued_hours;
 
@@ -1197,8 +1197,8 @@ INSERT INTO #taccrual2
 		   
     FROM #taccrual a1
     WHERE a1.Is_Covid_Sick_Time = 0
-		 AND a1.table_id<=3
-		 AND ISNULL(a1.Pay_Type_Id,0)!=0;
+		-- AND a1.table_id<=4
+		 AND ISNULL(a1.Pay_Type_Id,0)=@V_Pay_Type_Id;
 
     INSERT INTO #tworking1
     (
