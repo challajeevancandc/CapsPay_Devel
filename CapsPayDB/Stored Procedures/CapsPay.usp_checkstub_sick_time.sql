@@ -1084,7 +1084,7 @@ INSERT INTO #taccrual2
     WHERE ISNULL(Is_Covid_Sick_Time, 0) = 0
           AND ps.Pay_Sheet_Id = @V_Pay_Sheet_Id
 		  AND acc.Pay_Type_Id is NULL
-		  AND acc.Is_Show_Last_Pay_Period_Balance=1;
+		  --AND acc.Is_Show_Last_Pay_Period_Balance=1;
     INSERT INTO #tworking1
     (
         is_accrual,
