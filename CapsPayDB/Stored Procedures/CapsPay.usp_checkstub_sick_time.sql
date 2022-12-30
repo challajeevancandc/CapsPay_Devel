@@ -1062,7 +1062,8 @@ INSERT INTO #taccrual2
 		   rule_id,
 		   Pay_Type_Id
     FROM #taccrual
-    WHERE ISNULL(Is_Covid_Sick_Time, 0) = 0;
+    WHERE ISNULL(Is_Covid_Sick_Time, 0) = 0
+	          AND Pay_Type_Id is NULL;
 
     INSERT INTO #tworking1
     (
