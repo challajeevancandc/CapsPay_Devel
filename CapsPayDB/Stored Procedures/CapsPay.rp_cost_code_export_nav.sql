@@ -20,7 +20,27 @@ AS
       DECLARE @Username VARCHAR(100)
       DECLARE @Earnings_Record_Count INT; -- VARBINARY(8000)
       DECLARE @Invoicedate DATE; -- VARBINARY(8000)
+	  /*
+			DECLARE @RC int
+			DECLARE @P_Invoice_Number_From bigint=1001092101
+			DECLARE @P_Invoice_Number_To bigint=1001092101
+			DECLARE @P_Rpt_Format varchar(50)='NAV'
+			DECLARE @P_User_Id int=707
+			DECLARE @P_Eor_Id tinyint=1
 
+			-- TODO: Set parameter values here.
+
+			EXECUTE @RC = [CapsPay].[rp_cost_code_export_nav] 
+			   @P_Invoice_Number_From
+			  ,@P_Invoice_Number_To
+			  ,@P_Rpt_Format
+			  ,@P_User_Id
+			  ,@P_Eor_Id
+			GO
+
+
+
+	  */
 
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
@@ -716,7 +736,7 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
 		and pt.is_deleted = 0;
 
 		update w
-		set w.is_misc_pay = pt.Is_Misc
+		set w.is_misc_pay = CASE WHEN pt.Is_Misc = 1 OR pt.Is_Other_Pay = 1 OR pt.Is_Expense = 1 THEN 1 ELSE 0 END
 		FROM #tworking w
 		JOIN capspay.pr_pay_type pt
 		on w.idpay_type = pt.Pay_Type_Id
@@ -758,6 +778,7 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
 	  ot_4_0_hours = case when scale >= 4.0 then ISNULL(earnings_units, 0) else 0 end
 	  from #tworking
 	  where record_type = 'EARNINGS'
+	  and is_misc_pay = 0
 
 	  update #tworking
 	  set 
@@ -787,7 +808,7 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
 
 	  update #tworking
 	  set 
-	  fringe = ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(sui, 0) + ISNULL(fui, 0) + ISNULL(wc, 0) 
+	  fringe = ISNULL(phw, 0) + ISNULL(handling_fee, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(sui, 0) + ISNULL(fui, 0) + ISNULL(wc, 0) 
 	  from #tworking
 	  where record_type != 'EARNINGS'
 
@@ -1213,6 +1234,39 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
        '"SALARY_RATE",',
        '"TC_WK_ENDING_DATE"')
 
+
+	   select social_security,
+employee_name,
+invoice_number,
+invoice_date,
+check_week_ending_date,
+tk1_val,
+rate,
+SUM(regular_hours) regular_hours,
+SUM(regular_pay) regular_pay,
+SUM(ot_1_5_hours) ot_1_5_hours,
+SUM(ot_2_0_hours) ot_2_0_hours,
+SUM(ot_3_0_hours) ot_3_0_hours,
+SUM(ot_4_0_hours) ot_4_0_hours,
+SUM(total_ot_hours) total_ot_hours,
+SUM(total_ot_pay) total_ot_pay,
+SUM(total_hours) total_hours,
+SUM(total_misc_pay) total_misc_pay,
+SUM(total_pay) total_pay,
+SUM(fringe) fringe,
+-- rate,
+original_week_ending_date
+into #tresultagg
+from #tresult
+group by social_security,
+employee_name,
+invoice_number,
+invoice_date,
+check_week_ending_date,
+tk1_val,
+rate,
+original_week_ending_date
+
       INSERT #texport
              (record_order,
               data_record)
@@ -1241,13 +1295,22 @@ substring(social_security, 0, 9),
 '"', CONVERT(VARCHAR, fringe), '",',
 '"', CONVERT(VARCHAR, rate), '",',
 '"', format(original_week_ending_date, 'MMddyyyy'),'"')
-from #tresult
+from #tresultagg
 
       SELECT data_record
       FROM   #texport
       ORDER  BY
         record_order,
         rec_id
+
+--		select * from #tworking
+
+--		select * from #tresult
+
+
+
+      IF OBJECT_ID('tempdb..#tResultagg') IS NOT NULL
+        DROP TABLE #tresultagg
 
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
