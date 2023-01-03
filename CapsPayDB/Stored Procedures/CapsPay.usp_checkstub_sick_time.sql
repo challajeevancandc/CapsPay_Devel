@@ -635,6 +635,7 @@ INSERT INTO #taccrual2
                AND acc_hours.city = stapd.City
                AND acc_hours.work_state = stapd.Work_State
                AND acc_hours.is_pool = 0
+			   AND acc_hours.rule_id = stapd.rule_id
         INNER JOIN CapsPay.Sick_Time_Accrual_Rule sick
             ON sick.Rule_Id = stapd.rule_id
                AND ISNULL(sick.City, '') = ISNULL(stapd.City, '')
@@ -823,6 +824,7 @@ INSERT INTO #taccrual2
                AND acc_hours.client_id = stapd.Client_Sick_Time_Pool_Id
                AND acc_hours.city = stapd.City
                AND acc_hours.work_state = stapd.Work_State
+			      AND acc_hours.rule_id = stapd.rule_id
                AND acc_hours.is_pool = 1
         INNER JOIN CapsPay.Sick_Time_Accrual_Rule sick
             ON sick.Rule_Id = stapd.rule_id
