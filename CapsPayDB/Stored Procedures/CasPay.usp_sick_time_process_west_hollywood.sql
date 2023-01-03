@@ -402,21 +402,21 @@ AS
             ON #tmp_sick_accrual_rule(state)
             INCLUDE(City)
 
-          --IF OBJECT_ID('tempdb..#tmp_client_cap') IS NOT NULL
-          --  DROP TABLE #tmp_client_cap
+          IF OBJECT_ID('tempdb..#tmp_client_cap') IS NOT NULL
+            DROP TABLE #tmp_client_cap
 
-          --SELECT client_id,
-          --       am_customer_num,
-          --       25 AS Accrual_Min_Hours,
-          --       80 AS Max_Accrual_Per_Year,
-          --       80 AS Balance_Carry_Over_Cap,
-          --       1 AS Rule_Id,
-          --       'CA' AS Work_State,
-          --       '' AS City
-          --INTO   #tmp_client_cap
-          --FROM   CapsPay.Cl_Client
-          --WHERE  am_customer_num = 'warn23'
-          --       AND 1 = 2
+          SELECT client_id,
+                 am_customer_num,
+                 25 AS Accrual_Min_Hours,
+                 80 AS Max_Accrual_Per_Year,
+                 80 AS Balance_Carry_Over_Cap,
+                 1 AS Rule_Id,
+                 'CA' AS Work_State,
+                 '' AS City
+          INTO   #tmp_client_cap
+          FROM   CapsPay.Cl_Client
+          WHERE  am_customer_num = 'warn23'
+                 AND 1 = 2
 
 			DROP TABLE IF EXISTS #Sick_Time_City_Zip_Code_Mapping
 			CREATE TABLE #Sick_Time_City_Zip_Code_Mapping
