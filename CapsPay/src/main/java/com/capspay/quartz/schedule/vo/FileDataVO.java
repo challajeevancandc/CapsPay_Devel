@@ -74,7 +74,7 @@ public class FileDataVO {
 	
 	private String uploadFileName;
 	private Boolean isReviewFile;
-	
+	private String fileExtn;
 	
 	public String getFileName() {
 		return fileName;
@@ -441,6 +441,12 @@ public class FileDataVO {
 	}
 	public void setIsReviewFile(Boolean isReviewFile) {
 		this.isReviewFile = isReviewFile;
+	}
+	public String getFileExtn() {
+		return fileExtn;
+	}
+	public void setFileExtn(String fileExtn) {
+		this.fileExtn = fileExtn;
 	}
 	
 }
