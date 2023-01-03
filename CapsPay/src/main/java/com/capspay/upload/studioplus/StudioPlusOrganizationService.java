@@ -183,13 +183,14 @@ public class StudioPlusOrganizationService {
 	private FileUploadInput prepareFileUploadReadyRequest(FileDataVO  fileDataVO) { 
 		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
 		FileUploadInput input = new FileUploadInput();
+		String extn = fileDataVO.getFileExtn()==null ? ".pdf" : fileDataVO.getFileExtn();
 		
 		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
 		input.setProjectMlId(clientId+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getClientId()+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getProjectId());
 		if(fileDataVO.getIsReviewFile()!=null && fileDataVO.getIsReviewFile()==true) {
-			input.setFileName(fileDataVO.getUploadFileName()+".pdf");
+			input.setFileName(fileDataVO.getUploadFileName()+extn);
 		}else {
-			input.setFileName(fileDataVO.getFileName()+".pdf");
+			input.setFileName(fileDataVO.getFileName()+extn);
 		}
 		input.setCategoryName(fileDataVO.getStudioPlusMetadataMap().get("CategoryName"));
 		input.setWeekEnding(fileDataVO.getStudioPlusMetadataMap().get("WeekEnding"));
@@ -203,12 +204,13 @@ public class StudioPlusOrganizationService {
 		FileUploadFinishResponseDto fileUploadFinishResponse = null;
 		String token   = fileDataVO.getStudioPlusToken();
 		String entityContent = "";
+		String extn = fileDataVO.getFileExtn()==null ? ".pdf" : fileDataVO.getFileExtn();
 		
 		try {
 			//Prepare file upload request
-			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName()+extn);
 			//System.out.println(file.getName()+" | "+file.getName()+".pdf");
-			HttpEntity entity = GraphQLUtil.callPutAPI(uploadUrl, file, fileDataVO.getFileName()+".pdf");
+			HttpEntity entity = GraphQLUtil.callPutAPI(uploadUrl, file, fileDataVO.getFileName()+extn);
 
 			if(entity != null) {
 				logger.debug("Uploaded file to presigned url");
@@ -298,6 +300,7 @@ public class StudioPlusOrganizationService {
 		fileDetailsVo.setClientOrganizationId(projectInfoVO.getClientOrgId());
 		fileDetailsVo.setStudioPlusRequest(true);
 		fileDetailsVo.setStudioPlusUserRequest(true);
+		fileDetailsVo.setFileExtn(StringUtils.isEmpty(fileUploadDto.getFileExtension()) ? null : fileUploadDto.getFileExtension());
 		
 		try {
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
