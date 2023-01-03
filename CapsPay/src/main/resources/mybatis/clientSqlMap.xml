@@ -65,7 +65,6 @@
                     t1.is_egnyte AS isEgnyte,
                     t2.user_id AS updateUserId,
                     t1.Project_Category_id AS projectCategoryId,
-
                     t1.Is_AICP_401K AS isAicp401k,
                     dpt.department_id AS departmentId,
             		dpt.department_name AS amDepartment,
