@@ -2437,8 +2437,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				ddSortDto.setIsFMSRequest(1);
 				if(StringUtils.isBlank(ddSortDto.getBankName())) {
 					errorMessage = "'Bank Name' is a required field";
-				}else if(ddSortDto.getBankName().length() > 50) {
-					errorMessage = "'Bank Name' should not exceed 50 characters";
+				}else if(ddSortDto.getBankName().length() > 78) {
+					errorMessage = "'Bank Name' should not exceed 78 characters";
 				}
 				if(StringUtils.isBlank(ddSortDto.getBankAccount())) {
 					errorMessage += errorMessage.length() > 0 ? " | 'Bank Account' is a required field" : " 'Bank Account' is a required field";
