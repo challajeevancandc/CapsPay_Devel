@@ -140,7 +140,7 @@ INSERT INTO CapsPay.Rp_Report_Param
     Updated_By
 )
 (SELECT  (SELECT Report_Id FROM CapsPay.Rp_Report WHERE Report_Name=@Report_Name AND Is_Deleted=0),    -- Report_Id - int
-   (SELECT Param_Id FROM CapsPay.Rp_Param WHERE Param_Name='pSickAccural' AND Is_Deleted=0 ),    -- Param_Id - smallint
+   (SELECT Param_Id FROM CapsPay.Rp_Param WHERE Param_Name='pSickAccrual' AND Is_Deleted=0 ),    -- Param_Id - smallint
     3, -- Display_Order - smallint
     NULL,    -- Param_Code - varchar(255)
     NULL,    -- Param_Prompt - varchar(255)
