@@ -1,5 +1,4 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 
@@ -80,6 +79,7 @@ CREATE TABLE #tmp_sick_accrual_rule
 	Available_Balance_Cap int
 
 );
+
 IF @P_Report_Id = 1
 BEGIN
 
@@ -101,6 +101,7 @@ BEGIN
                                             );
 END;
 ELSE
+
     IF @P_Report_Id = 2
     BEGIN
         INSERT INTO #tmp_sick_accrual_rule
@@ -114,6 +115,21 @@ ELSE
               AND sr.Is_Deleted = 0
               AND sr.Is_Active = 1;
     END;
+ELSE
+    IF @P_Report_Id = 4
+    BEGIN
+        INSERT INTO #tmp_sick_accrual_rule
+        SELECT sr.Rule_Id,
+		sr.Rule_Name,
+		sr.Available_Balance_Cap
+        FROM CapsPay.Sick_Time_Accrual_Rule sr
+        WHERE sr.Rule_Name IN ( 'SF PUBLIC HEALTH EMERGENCY LEAVE'
+                              )
+              AND sr.Is_Deleted = 0
+              AND sr.Is_Active = 1;
+			 
+    END;
+
     ELSE
     BEGIN
         INSERT INTO #tmp_sick_accrual_rule
@@ -125,8 +141,7 @@ ELSE
               AND sr.Is_Deleted = 0
               AND sr.Is_Active = 1;
     END;
-END;
-;
+
 
         CREATE TABLE #tmp_employee_sick_time_data
             (
