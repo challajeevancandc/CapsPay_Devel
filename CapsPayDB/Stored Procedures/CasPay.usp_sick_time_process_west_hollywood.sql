@@ -375,7 +375,7 @@ AS
                          poolsick.front_load_all_employees AS front_load_hours,
                          poolsick.is_active,
                          poolsick.is_deleted,
-                         cl.client_id,
+                         NULL AS client_id,
                          NULL AS eoremployeeid,
                          poolsick.is_force_eligibility,
                          NULL AS client_sick_time_rule_id,
@@ -518,7 +518,7 @@ AS
                  AND ISNULL(tcg.g_hours, 0) != 0
                  AND (pt.is_sicktime_accrual = 1
                        OR tcg.is_pay_type_sick_time_accrual = 1
-                       OR pt.pay_type IN ('SICK', '91', '432', '328', '004'))
+                       OR pt.pay_type IN ('SICK', '91', '432', '328', '004','680','681','682','675'))
 
           IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
             DROP TABLE #tmp;
@@ -566,7 +566,7 @@ AS
           LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                    AND tcha.is_deleted = 0
           WHERE      (pt.is_sicktime_accrual = 1
-                       OR pt.pay_type IN ('SICK', '91', '432', '328', '004','680','681','682'))
+                       OR pt.pay_type IN ('SICK', '91', '432', '328', '004','680','681','682','675'))
                      AND pb.is_deleted = 0
                      AND tch.is_sick_time_processed = 0
 
