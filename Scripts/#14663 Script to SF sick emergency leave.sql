@@ -218,8 +218,10 @@ cl.Client_Id,
 
 		  UPDATE wh SET wh.employeeType='FT'
 		  FROM #workedHours wh 
-		  
+		  JOIN #workDetails wd ON wd.Client_Id = wh.Client_Id
+		  AND wd.Eor_Employee_Id = wh.Eor_Employee_Id
 		  WHERE workedHours>=40
+		  AND wd.Pay_Date <'10/01/2022'
 		  AND NOT EXISTS(SELECT 1
 		  FROM #workedHours iwh
 		  WHERE iwh.Client_Id=wh.Client_Id
@@ -232,7 +234,13 @@ cl.Client_Id,
 		  FROM #workedHours wh
 		  WHERE wh.employeeType IS NULL
 		  
+		  DROP TABLE IF EXISTS #workedHours_new
+			  SELECT Client_Id,Am_Customer_Num,Eor_Employee_Id,SUM(workedHours) AS workedHours,wh.employeeType
+		  INTO #workedHours_new
+		  FROM #workedHours wh
+		  GROUP BY Client_Id,Am_Customer_Num,Eor_Employee_Id,wh.employeeType
 
+		 
 		  DROP TABLE IF EXISTS #sickTakenHours;
 		  SELECT Client_Id,Am_Customer_Num,Eor_Employee_Id,SUM(Sick_Taken_Hours) AS Sick_Time_Hours,Sick_Taken_Pay_Type
 		  INTO #sickTakenHours
@@ -242,7 +250,7 @@ cl.Client_Id,
 		  DROP TABLE IF EXISTS #covidSickTime;
 SELECT DISTINCT wh.Client_Id, wh.Am_Customer_Num, cl.Client_Name, empm.SSN, RIGHT(empm.SSN, 4) AS last4SSN, empm.First_Name, empm.Last_Name, wh.Eor_Employee_Id, wh.workedHours, wh.employeeType, st.Sick_Time_Hours AS sickTimeHours, st.Sick_Taken_Pay_Type AS sickTakenPayType, wd.workDays, md.lastWorkedDate, md.lastPaidDate, IIF(wh.employeeType='FT', 80, (wh.workedHours / wd.workDays)) AS CovidAccruedHours
 INTO #covidSickTime
-FROM #workedHours wh
+FROM #workedHours_new wh
      JOIN(SELECT Client_Id, Am_Customer_Num, Eor_Employee_Id, SUM(workDays) AS workDays
           FROM #workedDays
           GROUP BY Client_Id, Am_Customer_Num, Eor_Employee_Id) AS wd ON wh.Client_Id=wd.Client_Id AND wh.Eor_Employee_Id=wd.Eor_Employee_Id
@@ -252,15 +260,12 @@ FROM #workedHours wh
      JOIN CapsPay.Cl_Client cl ON cl.Client_Id=wh.Client_Id AND cl.Is_Deleted=0
      JOIN #maxdates md ON md.Client_Id=wh.Client_Id AND md.Eor_Employee_Id=wh.Eor_Employee_Id;
 
-		  SELECT * FROM #covidSickTime wh
-		 WHERE wh.employeeType='pt'
-		  ORDER BY wh.workedHours desc
+	SELECT * FROM #covidSickTime
 		  --WHERE wh.employeeType='ft'
 
-		  SELECT * FROM #covidSickTime WHERE Eor_Employee_Id=1827822
 
-		  SELECT * FROM #workedHours WHERE Eor_Employee_Id=1827822
-		  SELECT * FROM #workDetails WHERE Eor_Employee_Id=1827822
+		  --SELECT * FROM #workedHours WHERE Eor_Employee_Id=1827822
+		  --SELECT * FROM #workDetails WHERE Eor_Employee_Id=1827822
 
 	
 		/*
