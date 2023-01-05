@@ -18,7 +18,7 @@ SELECT
         'SAN FRANCISCO'                      AS City,
         0                                    AS Total_Worked_Hours,
         0                                    AS Total_Sick_Time_Available,
-        SUM(tcg.G_Hours)                     AS Total_Sick_Time_Taken,
+        SUM(tcg.Sick_Time_Hours)             AS Total_Sick_Time_Taken,
         MAX(tcg.Work_End_Date)               AS Last_Worked_Date,
         MAX(ps.Pay_Date)                     AS Last_Paid_Date,
         CONVERT(DATE, NULL)                  AS Rehire_Date,
