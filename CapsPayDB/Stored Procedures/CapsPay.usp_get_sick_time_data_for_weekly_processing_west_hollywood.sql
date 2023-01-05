@@ -173,7 +173,7 @@ AS
                                    FROM   #tmp_sick_accrual_rule
                                    WHERE  is_active = 1
                                           AND is_deleted = 0)
-                 AND pt.pay_type NOT IN ('SICK', '91', '432', '328', '004','680','681','682','675');
+                 AND pt.pay_type NOT IN ('SICK', '91', '432', '328', '004','680','681','682');
 
       INSERT INTO #zz_hourly_cards_list
       SELECT     tcg.timecard_header_id,
@@ -296,7 +296,7 @@ AS
                                    FROM   #tmp_sick_accrual_rule
                                    WHERE  is_active = 1
                                           AND is_deleted = 0)
-                 AND pt.pay_type NOT IN ('SICK', '91', '432', '328', '004','680','681','682','675');
+                 AND pt.pay_type NOT IN ('SICK', '91', '432', '328', '004','680','681','682');
 
       INSERT INTO #zz_hourly_cards_list
       SELECT     tcg.timecard_header_id,
