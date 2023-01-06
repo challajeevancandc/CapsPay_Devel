@@ -106,7 +106,7 @@ GROUP BY
 
 UPDATE
         sp
-SET sp.Total_Sick_Time_Taken=ISNULL(sp.Total_Sick_Time_Taken,0)+ISNULL(a.Total_Sick_Time_Available,0),
+SET sp.Total_Sick_Time_Taken=ISNULL(sp.Total_Sick_Time_Taken,0)+ISNULL(a.Total_Sick_Time_Taken,0),
         sp.prev_year_sick_time_available=ISNULL(sp.prev_year_sick_time_available,0)-ISNULL(a.prev_year_sick_time_available,0),
         sp.Last_Worked_Date = a.Last_Worked_Date,
         sp.Last_Paid_Date = a.Last_Paid_Date,
