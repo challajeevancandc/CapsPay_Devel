@@ -216,17 +216,39 @@ cl.Client_Id,
 		  FROM #workDetails
 		  GROUP BY Client_Id,Eor_Employee_Id
 
+		  DROP TABLE IF EXISTS #workedDays_eligile
+		  SELECT Client_Id,Am_Customer_Num,Eor_Employee_Id,SUM(workDays) AS workedHours, CONVERT(VARCHAR(10),NULL) AS employeeType
+		  INTO #workedDays_eligile
+		  FROM #workedDays
+		  GROUP BY Client_Id,Am_Customer_Num,Eor_Employee_Id
+		  HAVING SUM(workDays)>60
+
+		    DROP TABLE IF EXISTS #work_start_eligile
+		    SELECT Client_Id,Am_Customer_Num,Eor_Employee_Id,MIN(Work_Start_Date) AS workedHours, CONVERT(VARCHAR(10),NULL) AS employeeType
+		  INTO #work_start_eligile
+		  FROM #workedDays
+		  GROUP BY Client_Id,Am_Customer_Num,Eor_Employee_Id
+		  HAVING MIN(Work_Start_Date)<'10/01/2022'
+
+	
 		  UPDATE wh SET wh.employeeType='FT'
 		  FROM #workedHours wh 
 		  JOIN #workDetails wd ON wd.Client_Id = wh.Client_Id
 		  AND wd.Eor_Employee_Id = wh.Eor_Employee_Id
 		  WHERE workedHours>=40
-		  AND wd.Pay_Date <'10/01/2022'
 		  AND NOT EXISTS(SELECT 1
 		  FROM #workedHours iwh
 		  WHERE iwh.Client_Id=wh.Client_Id
 		  AND iwh.Eor_Employee_Id=wh.Eor_Employee_Id
 		  AND iwh.workedHours<40)
+		  AND EXISTS (SELECT 1
+		  FROM #work_start_eligile iwh
+		  WHERE iwh.Client_Id=wh.Client_Id
+		  AND iwh.Eor_Employee_Id=wh.Eor_Employee_Id)
+		  AND EXISTS (SELECT 1
+		  FROM #workedDays_eligile iwh
+		  WHERE iwh.Client_Id=wh.Client_Id
+		  AND iwh.Eor_Employee_Id=wh.Eor_Employee_Id)
 
 		  
 		  		  UPDATE wh SET wh.employeeType='PT'
@@ -248,7 +270,7 @@ cl.Client_Id,
 		  GROUP BY Client_Id,Am_Customer_Num,Eor_Employee_Id,Sick_Taken_Pay_Type;
 		  
 		  DROP TABLE IF EXISTS #covidSickTime;
-SELECT DISTINCT wh.Client_Id, wh.Am_Customer_Num, cl.Client_Name, empm.SSN, RIGHT(empm.SSN, 4) AS last4SSN, empm.First_Name, empm.Last_Name, wh.Eor_Employee_Id, wh.workedHours, wh.employeeType, st.Sick_Time_Hours AS sickTimeHours, st.Sick_Taken_Pay_Type AS sickTakenPayType, wd.workDays, md.lastWorkedDate, md.lastPaidDate, IIF(wh.employeeType='FT', 80, (wh.workedHours / wd.workDays)) AS CovidAccruedHours
+SELECT DISTINCT wh.Client_Id, wh.Am_Customer_Num, cl.Client_Name, empm.SSN, RIGHT(empm.SSN, 4) AS last4SSN, empm.First_Name, empm.Last_Name, wh.Eor_Employee_Id, wh.workedHours, wh.employeeType, st.Sick_Time_Hours AS sickTimeHours, st.Sick_Taken_Pay_Type AS sickTakenPayType, wd.workDays, md.lastWorkedDate, md.lastPaidDate, IIF(wh.employeeType='FT', 80, (wh.workedHours / 52*2)) AS AccruedHours
 INTO #covidSickTime
 FROM #workedHours_new wh
      JOIN(SELECT Client_Id, Am_Customer_Num, Eor_Employee_Id, SUM(workDays) AS workDays
@@ -260,8 +282,10 @@ FROM #workedHours_new wh
      JOIN CapsPay.Cl_Client cl ON cl.Client_Id=wh.Client_Id AND cl.Is_Deleted=0
      JOIN #maxdates md ON md.Client_Id=wh.Client_Id AND md.Eor_Employee_Id=wh.Eor_Employee_Id;
 
-	SELECT * FROM #covidSickTime
-		  --WHERE wh.employeeType='ft'
+	SELECT * FROM #covidSickTime 
+		--  WHERE employeeType='ft'
+
+
 
 
 		  --SELECT * FROM #workedHours WHERE Eor_Employee_Id=1827822
