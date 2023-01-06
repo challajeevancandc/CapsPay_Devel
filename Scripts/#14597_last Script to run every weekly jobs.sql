@@ -27,9 +27,7 @@ SELECT
         CONVERT(DATE, GETDATE())             AS last_run_date,
         0                                    AS Num_Worked_Days,
         1                                    AS Is_Eligible,
-        SUM(CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE())
-		THEN 0
-		ELSE tcg.Sick_Time_Hours END)                                    AS Prev_Year_Sick_Time_Available,
+        0                                    AS Prev_Year_Sick_Time_Available,
         0                                    AS Partial_Hours,
         @SickRuleFT                          AS Rule_Id,
         0                                    AS Is_Deleted,
@@ -107,7 +105,7 @@ GROUP BY
 UPDATE
         sp
 SET sp.Total_Sick_Time_Taken=ISNULL(sp.Total_Sick_Time_Taken,0)+ISNULL(a.Total_Sick_Time_Taken,0),
-        sp.prev_year_sick_time_available=ISNULL(sp.prev_year_sick_time_available,0)-ISNULL(a.prev_year_sick_time_available,0),
+        sp.prev_year_sick_time_available=0,
         sp.Last_Worked_Date = a.Last_Worked_Date,
         sp.Last_Paid_Date = a.Last_Paid_Date,
         sp.Last_Run_Date = a.last_run_date
