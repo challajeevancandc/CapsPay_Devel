@@ -788,7 +788,7 @@
 	
 	<select id="getEorEmployeeCheckAmount" parameterType="java.util.Map" resultType="java.math.BigDecimal">
 		<![CDATA[
-		       SELECT Sum(pay.Amount) AS amount
+		       SELECT ISNULL(Sum(pay.Amount),0) AS amount
 				FROM   CapsPay.Ps_Payment pay WITH (NOLOCK)
 				       JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 				         ON ps.Pay_Sheet_Id = pay.Pay_Sheet_Id
