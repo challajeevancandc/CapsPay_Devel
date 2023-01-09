@@ -2084,7 +2084,8 @@ public class HtgServiceImpl implements HtgService
 						&& isWeeklyMeal3DetailsSet==0) {
 					mealDetail = weeklyRuleDetails.get(2);
 					intervalList = mealDetail.getIntervalList();
-					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
+					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
+							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
 					currentTime = runningTime.subtract(excess);
 					invadedTime = excess;
 					meal1UsedInterals=0;
@@ -2097,7 +2098,8 @@ public class HtgServiceImpl implements HtgService
 						&& isWeeklyMeal2DetailsSet==0) {
 					mealDetail = weeklyRuleDetails.get(1);
 					intervalList = mealDetail.getIntervalList();
-					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
+					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
+							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
 					currentTime = runningTime.subtract(excess);
 					invadedTime = excess;
 					meal2UsedInterals=0;
@@ -2110,7 +2112,8 @@ public class HtgServiceImpl implements HtgService
 						&& isWeeklyMeal1DetailsSet==0) {
 					mealDetail = weeklyRuleDetails.get(0);
 					intervalList = mealDetail.getIntervalList();
-					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
+					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
+							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
 					currentTime = runningTime.subtract(excess);
 					invadedTime = excess;
 					meal1UsedInterals=0;
