@@ -328,6 +328,7 @@ AS
                                                                 AND t1.eor_employee_id = t2.eor_employee_id
                                                                 AND t1.work_state = t2.work_state
                                                                 AND COALESCE(t1.city, '') = COALESCE(t2.city, '')
+																AND t1.Rule_Id=t2.rule_id
                                                                 AND t2.last_run_date = (SELECT MAX(t4.last_run_date)
                                                                                         FROM   CapsPay.Sick_Time_Accrual_Processed_Data t4
                                                                                         WHERE  t4.client_id = t2.client_id
@@ -405,6 +406,7 @@ AS
                                                                     AND t1.eor_employee_id = t2.eor_employee_id
                                                                     AND t1.work_state = t2.work_state
                                                                     AND COALESCE(t1.city, '') = COALESCE(t2.city, '')
+																	AND t1.Rule_Id=t2.rule_id
                                                                     AND t2.last_run_date = (SELECT MAX(t4.last_run_date)
                                                                                             FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data t4
                                                                                             WHERE  t4.client_sick_time_pool_id = t2.client_sick_time_pool_id
@@ -447,13 +449,15 @@ AS
              eor_employee_id,
              work_state,
              isnull(city, '') AS city,
+			 rule_id,
              SUM(total_worked_hours) AS total_worked_hours
       INTO   #emphours
       FROM   (SELECT client_id,
                      eor_employee_id,
                      sick_time_hours AS total_worked_hours,
                      work_state,
-                     city
+                     city,
+					  rule_id
               FROM   #employee_work_days_final
               WHERE  is_deleted = 0
                      AND is_current_hours = 0) AS a
@@ -461,7 +465,8 @@ AS
         client_id,
         eor_employee_id,
         work_state,
-        city;
+        city,
+		 rule_id;
 
       SELECT emph.client_id,
              sr.rule_id,
