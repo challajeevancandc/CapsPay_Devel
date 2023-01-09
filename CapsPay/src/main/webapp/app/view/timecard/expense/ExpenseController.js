@@ -231,8 +231,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		me.currentForm = me.lookupReference('timecardExpenseForm');
 		me.currentGrid = me.lookupReference('timecardExpenseGrid');
 		var formFieldValues = me.currentForm.getValues();
-		var milCount = 0;
-		var currentGridValues = me.currentGrid.store.data.items;
 		formFieldValues.deleted = 0;
 		var selectedExpense = me.lookupReference('expenseCombo').getSelectedRecord();
 		
@@ -244,12 +242,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				buttons : Ext.Msg.OK 
 			});
 			return;
-		}
-		for(var i=0; i<currentGridValues.length; i++){
-		  if(currentGridValues[i].data.expenseCode == "MIL" && selectedExpense.getData().expenseCode == "MIL"){
-				milCount = milCount + 1;
-		   } 
-		}		
+		}	
 		formFieldValues.expenseName = selectedExpense.getData().expenseName;
 		formFieldValues.timecardHeaderId = me.timecardHeaderId;
 		formFieldValues.batchId = Helper.getBatchId();
@@ -332,24 +325,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 							}
 						}
 					});
-				} else {
-					if(milCount > 0){
-						Ext.Msg.show({
-							title : 'Warning',
-							msg : 'If you are adding MILEAGE Tax again,it can add more than one taxable mileage expenses one from timecard and another from reimbursement screen.',
-							icon : Ext.Msg.WARNING,
-							buttons : Ext.Msg.YESNO,
-							fn : function(btn) {
-								if (btn === 'yes') {
-									me.saveOrUpdateExpense(formFieldValues, me.currentGrid, me.currentForm);
-								} else {
-									return;
-								}
-							}
-						});
-					}else{
-						me.saveOrUpdateExpense(formFieldValues, me.currentGrid, me.currentForm);
-					}
+				} else{
+					me.saveOrUpdateExpense(formFieldValues, me.currentGrid, me.currentForm);
 				}
 			}
 		}
@@ -647,8 +624,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 							// Hide the progress bar upon success of operation
 							Ext.MessageBox.hide();
 						}
-					}
-					if (record.expenseCode == "MIL"){
 						me.updateCount++;
 					}
 				} catch (ex) {
@@ -762,5 +737,26 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				}
 			}
 		}
-	}
+	},
+	
+	beforeExpenseClosed :function (panel, eOpts ){
+		var me = this;
+		var oneDaySagTimecardView = Ext.ComponentQuery.query('onedaysagtimecard')[0];
+		if (oneDaySagTimecardView != undefined) {
+			if(me.updateCount > 0){
+					Ext.MessageBox.show({
+					msg : 'Loading, please wait...',
+					progressText : 'Please wait...',
+					width : 300,
+					wait : true,
+					waitConfig : {
+						interval : 150
+					}
+				});
+				//Helper.showProgressWin('Loading...', 'Please wait...');
+				var oneDaySagTimecardViewController = oneDaySagTimecardView.getController();
+				oneDaySagTimecardViewController.loadSagOrExtraExistingTimecard(oneDaySagTimecardViewController.timecardHeaderId, oneDaySagTimecardViewController.timecardType, "Refresh");
+			}							
+		}
+	} 
 });

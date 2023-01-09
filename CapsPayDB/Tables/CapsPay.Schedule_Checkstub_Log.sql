@@ -7,7 +7,7 @@ CREATE TABLE [CapsPay].[Schedule_Checkstub_Log](
 	[Error_Message] [VARCHAR](1000) NULL,
 	[Is_Deleted] [BIT] NULL,
 	[Updated_On] [DATETIME] NULL,
- CONSTRAINT [PK_Schedule_Checkstub_Audit_Error_Log] PRIMARY KEY CLUSTERED 
+ CONSTRAINT [PK_Schedule_Checkstub_Log] PRIMARY KEY CLUSTERED 
 (
 	[Audit_Id] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
