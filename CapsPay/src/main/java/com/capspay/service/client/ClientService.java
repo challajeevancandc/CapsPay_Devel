@@ -55,4 +55,6 @@ public interface ClientService {
 
 	Integer getEorIdByClientId(Integer clientId)throws Exception;
 	
+	List<ProjectDto> getOnboardedToStudioPlusProjectsRemaningForClient(Integer clientId, Integer userId) throws Exception;
+	
 }

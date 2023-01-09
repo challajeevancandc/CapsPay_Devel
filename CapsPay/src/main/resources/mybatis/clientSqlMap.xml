@@ -317,7 +317,7 @@
 			FROM capspay.Cl_Project with (nolock) 
 			WHERE Client_Id= #{clientId} AND Is_Deleted=0 AND Is_Active=1 AND ISNULL(Is_Studio_Plus_Folder_Created,0)=1
     </select>
-    
+   
     <select id="getStudioPlusUserPermisionList" parameterType="java.util.Map" resultType="com.capspay.dto.client.StudioPlusClientCoordinatorDto">
 		EXEC CapsPay.usp_studio_plus_co_permission_list #{clientId}
     </select>
@@ -364,5 +364,30 @@
 		        AND Studio_Permission_Id = #{permisionValue}
 				AND is_deleted = 0;
     </update>
+    	<select id="getOnboardedToStudioPlusProjectsRemaningForClient" parameterType="java.util.Map" resultType="com.capspay.dto.client.ProjectDto">
+		SELECT 
+    		cp.Project_Id as projectId, 
+			cp.proj_name as ProjectName, 
+			ISNULL(cp.Is_Studio_Plus_Folder_Created,0) as isOnboardedToStudioPlus
+		FROM
+    		CapsPay.Cl_Project cp
+		WHERE
+    		cp.Client_Id                         = #{clientId}
+    		AND cp.Is_Deleted                    = 0
+			AND cp.Is_Active						 = 1
+    		AND ISNULL(cp.Is_Studio_Plus_Folder_Created,0) = 1
+			AND  NOT EXISTS 
+			( 
+				SELECT
+           			stud.Project_Id
+        		FROM
+            		CapsPay.Studio_Plus_User_Permissions stud
+        		WHERE
+        			stud.Project_Id				= cp.Project_Id
+            		AND stud.Client_Id			= cp.Client_Id
+            		AND stud.Security_User_Id 	= #{userId}
+            		AND stud.Is_Deleted       	= 0 
+			)
+    </select>
     
 </mapper>

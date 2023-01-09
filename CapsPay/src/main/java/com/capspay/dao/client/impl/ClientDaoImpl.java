@@ -260,5 +260,14 @@ public class ClientDaoImpl implements ClientDao {
 		logger.info("ClientDaoImpl -> getEorIdByClientId");
 		return sessionTemplate.selectOne("clientHeaderComboSqlMap.getEorIdByClientId", clientId);
 	}
+	
+	@Override
+	public List<ProjectDto> getOnboardedToStudioPlusProjectsRemaningForClient(Integer clientId, Integer userId) throws Exception {
+		logger.info("ClientDaoImpl -> getOnboardedToStudioPlusProjectsForClient");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("userId", userId);
+		return sessionTemplate.selectList("clientSqlMap.getOnboardedToStudioPlusProjectsRemaningForClient", params);
+	}
 
 }

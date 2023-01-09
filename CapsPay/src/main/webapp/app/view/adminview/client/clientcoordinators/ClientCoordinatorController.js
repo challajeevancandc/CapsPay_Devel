@@ -80,6 +80,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorCo
 	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
+		formValues.isAddCoordToStudioPlus = 0;
 		var me = this;
 		// Validating form data
 		if (!currentForm.isValid()) {
@@ -104,6 +105,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorCo
 								me.disableButtonsOnListReload(currentForm);
 								// reload grid data if isGridListRefresh = true
 								me.reloadGrid(currentGrid, currentForm);
+								me.giveCoordinatorPremissionTOStudioPlusProject(formValues);
 							}
 						}
 					}
@@ -120,5 +122,37 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorCo
 				}
 			}
 		});
-	}
+	},
+	
+	giveCoordinatorPremissionTOStudioPlusProject : function(formValues){
+		var me = this;
+		formValues.isAddCoordToStudioPlus = 1;
+		Ext.Ajax.setTimeout(6000000);
+		Ext.Ajax.request({
+			url : 'clientCoordinatorController/saveOrUpdateClientCoordinator',
+			timeout : 6000000, // 120 seconds
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						
+					}
+				} catch (ex) {
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		
+	});
+}
+	
 });
