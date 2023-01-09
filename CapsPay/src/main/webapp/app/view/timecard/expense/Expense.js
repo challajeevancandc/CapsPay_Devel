@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 	layout : 'border',
 	modal : true,
 	autoShow : true,
-	closable : true,
+	closable : false,
 	width : 950,
 	height : 550,
 	title : 'TimeCard Expenses',
@@ -507,7 +507,6 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 
 	],
 	listeners : {
-		afterrender : 'onExpenseViewRender',
-		beforeclose :'beforeExpenseClosed'
+		afterrender : 'onExpenseViewRender'
 	}
 });

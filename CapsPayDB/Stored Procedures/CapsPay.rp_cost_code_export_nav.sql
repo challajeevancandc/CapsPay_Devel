@@ -1208,7 +1208,6 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
                    vacation = NULL
         END
 
-		/*
       INSERT #texport
              (record_order,
               data_record)
@@ -1234,7 +1233,7 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
        '"FRINGE",',
        '"SALARY_RATE",',
        '"TC_WK_ENDING_DATE"')
-	   */
+
 
 	   select social_security,
 employee_name,

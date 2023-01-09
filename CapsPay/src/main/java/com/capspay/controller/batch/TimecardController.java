@@ -838,8 +838,7 @@ public class TimecardController extends ErrorHandlingController {
 			parameters.put("reportName", "Notes Report");
 			Map<String, String> results = submitReportService.buildReport(parameters);		
 			timecardService.processUploadNotes(results, parameter);
-			jsonVo.put("status", "Success" );
-			jsonVo.put("msg", "Notes Report uploaded successfully for Batch "+batchId);
+			
 		} catch (Exception e) {
 			jsonVo.put("status", "Error Uploading Notes for "+batchId);
 			jsonVo.put("msg", e.getMessage());

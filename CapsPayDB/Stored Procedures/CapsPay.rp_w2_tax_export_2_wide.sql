@@ -2,8 +2,8 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide] 
-													(@P_Eor_Id      VARCHAR(50) = 1,
+
+CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide] (@P_Eor_Id      VARCHAR(50) = 1,
                                                       @P_Client_Id   VARCHAR(50) = NULL,
                                                       @P_Project_Id  VARCHAR(50) = NULL,
                                                       @P_Ssn_From    VARCHAR(12) = NULL,
@@ -29,14 +29,15 @@ DECLARE @P_Client_Id varchar(50)
 DECLARE @P_Project_Id varchar(50) 
 DECLARE @P_Ssn_From varchar(12) = '000000000'
 DECLARE @P_Ssn_To varchar(12) = '999999999'
-DECLARE @P_Year char(4) = '2022'
+
+DECLARE @P_Year char(4) = '2019'
 DECLARE @P_Rpt_Fmt varchar(50) = 'TXT'
 DECLARE @P_User_Id varchar(50)  = '707'
-DECLARE @P_Is_Reissued varchar(10) = '1'
+DECLARE @P_Is_Reissued varchar(10) = '0'
 DECLARE @P_Is_Static varchar(10) = '0'
 DECLARE @P_W2_Type varchar(10) = '0'
 
-EXECUTE @RC = capspay.rp_w2_tax_export_2_wide
+EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide] 
    @P_Eor_Id
   ,@P_Client_Id
   ,@P_Project_Id
@@ -53,8 +54,8 @@ GO
 
 	  */
       DECLARE
-        @Ppaydate_From DATETIME = '2022-01-01 00:00:00',
-        @Ppaydate_To   DATETIME = '2022-12-31 23:59:59';
+        @Ppaydate_From DATETIME = '2017-01-01 00:00:00',
+        @Ppaydate_To   DATETIME = '2017-12-31 23:59:59';
 
 		IF @P_Year IS NULL
 			SET @P_Year = CONVERT(CHAR(4), YEAR(GETDATE()) - 1)
@@ -125,9 +126,6 @@ GO
 
       IF OBJECT_ID('tempdb..#tmp_all_keys') IS NOT NULL
         DROP TABLE #tmp_all_keys;
-
-      IF OBJECT_ID('tempdb..#union_employee_list') IS NOT NULL
-        DROP TABLE #union_employee_list;
 
       CREATE TABLE #tmp_all_keys
         (
@@ -2036,33 +2034,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                       ideor_employee,
                       ssn,
                       description,
-                      w2_code
-					  union all
-						select k.ideor_employee,
-							ps.ssn,
-							'FF' as w2_code, 
-							LEFT(ISNULL(pt.Description, 'ICHRA REIMBURSEMENT - NON-TAXABLE'), 20) as deduction_class_description,
-							SUM(ISNULL(tcg.g_gross, 0)) AS amount,
-							SUM(ISNULL(tcg.g_gross, 0)) AS wages,
-                            CONCAT('0001', '') AS sort_order
-						FROM   #tmp_all_keys k
-								Join capspay.ps_pay_sheet ps  (NOLOCK)
-								on k.idpay_sheet = ps.pay_sheet_id
-							join capspay.tc_timecard_header tch (NOLOCK)
-								ON tch.pay_sheet_id = ps.pay_sheet_id
-								AND tch.is_deleted = 0
-							join capspay.tc_timecard_gross tcg (NOLOCK)
-								on tch.timecard_header_id = tcg.timecard_header_id
-								and tcg.is_deleted = 0
-							JOIN capspay.pr_pay_type pt (NOLOCK)
-								ON tcg.pay_type_id = pt.pay_type_id
-								and pt.is_deleted = 0 
-								and pt.pay_type = '594'
-							group by k.ideor_employee, 
-								ps.ssn, 
-								pt.description,
-								YEAR(ps.pay_date)
-					  ) t_box12_items
+                      w2_code) t_box12_items
             ORDER  BY
               ssn,
               ideor_employee,
@@ -2510,39 +2482,6 @@ join capspay.pr_tax_type tt (NOLOCK)
             FROM   #tmp_w2_final
                    JOIN #box13_checked ON #tmp_W2_Final.ideor_employee = #box13_checked.eor_employee_id
                                             AND YEAR(#box13_checked.pay_date) = YEAR(@P_YEAR)
-
-			SELECT tch.Eor_Employee_Id
-			INTO #union_employee_list
-			FROM #tmp_all_keys ps
-			JOIN capspay.Tc_Timecard_Header tch (NOLOCK)
-				ON ps.idpay_sheet = tch.Pay_Sheet_Id
-				AND tch.is_deleted = 0
-			JOIN capspay.tc_timecard_gross tcg (NOLOCK)
-				ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-				AND tcg.is_deleted = 0
-			JOIN capspay.Hg_Schedule_Occupation hso (NOLOCK)
-				ON tcg.Schedule_Occupation_Id = hso.Schedule_Occupation_Id
-				AND hso.is_deleted = 0
-			JOIN capspay.Hg_Schedule sch (nolock)
-				ON hso.Schedule_Id = sch.Schedule_Id
-				AND sch.is_deleted = 0
-			JOIN CapsPay.Hg_Union_Contract ucon (nolock)
-				ON sch.Union_Contract_Id = ucon.Union_Contract_Id
-				and ucon.is_deleted = 0
-			JOIN capspay.Ax_Union_Local uloc (nolock)
-			on ucon.Union_Local_Id  = uloc.Union_Local_Id
-			AND uloc.is_deleted = 0
-			and (uloc.Is_Non_Union = 0 AND uloc.Union_Id NOT IN ('NON', 'NON-OTHER', 'NONE'))
-			GROUP BY tch.Eor_Employee_Id;
-			-- select * from capspay.Ax_Union_Local where is_deleted = 0 and Is_Non_Union = 0 order by union_id
-			-- select * from capspay.Ax_Union_Local where is_deleted = 0 and (Union_Id NOT IN ('NON', 'NON-OTHER', 'NONE') AND Is_Non_Union = 0) order by union_id
-			-- select * from capspay.Ax_Union_Local where is_deleted = 0 and (Union_Id IN ('NON', 'NON-OTHER', 'NONE') OR Is_Non_Union = 1) order by union_id
-
-            UPDATE #tmp_w2_final
-            SET    #tmp_w2_final.box13 = '0X0',
-                   #tmp_w2_final.is_retirement_plan = 1
-            FROM   #tmp_w2_final
-                   JOIN #union_employee_list ON #tmp_W2_Final.ideor_employee = #union_employee_list.eor_employee_id;
 
             SELECT ideor_employee,
                    SUM(deduction_amount) box10_amount
@@ -3069,17 +3008,8 @@ join capspay.pr_tax_type tt (NOLOCK)
 			UPDATE #tmp_w2_final SET box3 = 127200.00 WHERE (box3 between 127100 and 127300) and (box4 = 7886.40) AND @p_year = 2017;
 			UPDATE #tmp_w2_final SET box3 = 128400.00 WHERE (box3 between 128300 and 128500) and (box4 = 7960.80) AND @p_year = 2018;
 			UPDATE #tmp_w2_final SET box3 = 132900.00 WHERE (box3 between 132800 and 133000) and (box4 = 8239.80) AND @p_year = 2019;
-			UPDATE #tmp_w2_final SET box3 = 137700.00 WHERE (box3 > 137700) AND @p_year = 2020;
-			UPDATE #tmp_w2_final SET box3 = 137700.00 WHERE (box4 >= 8537.40) AND @p_year = 2020;
-			UPDATE #tmp_w2_final SET box4 = 8537.40 WHERE (box4 > 8537.40) AND @p_year = 2020;
-			UPDATE #tmp_w2_final SET box3 = 142800.00 WHERE (box3 > 142800) AND @p_year = 2021;
-			UPDATE #tmp_w2_final SET box3 = 142800.00 WHERE (box4 >= 8853.60) AND @p_year = 2021;
-			UPDATE #tmp_w2_final SET box4 = 8853.60 WHERE (box4 > 8853.60) AND @p_year = 2021;
-			UPDATE #tmp_w2_final SET box3 = 147000.00 WHERE (box3 > 147000) AND @p_year = 2022;
-			UPDATE #tmp_w2_final SET box3 = 147000.00 WHERE (box4 >= 9114.00) AND @p_year = 2022;
-			UPDATE #tmp_w2_final SET box4 =   9114.00 WHERE (box4 > 9114.00) AND @p_year = 2022;
 
-
+			
 			DELETE 
 			FROM #tmp_w2_final
 			WHERE (
@@ -3393,9 +3323,6 @@ join capspay.pr_tax_type tt (NOLOCK)
 
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box11_static' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_box11_static
-
-		IF OBJECT_ID('tempdb..#union_employee_list') IS NOT NULL
-			DROP TABLE #union_employee_list;
-	
+		
   END 
 
