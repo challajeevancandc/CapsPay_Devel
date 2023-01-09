@@ -63,6 +63,7 @@ public interface ClientDao {
 			Integer updateUser, Integer permisionValue) throws Exception;
 
 	Integer getEorIdByClientId(Integer clientId);
-
+	
+	List<ProjectDto> getOnboardedToStudioPlusProjectsRemaningForClient(Integer clientId, Integer userId) throws Exception;
 
 }

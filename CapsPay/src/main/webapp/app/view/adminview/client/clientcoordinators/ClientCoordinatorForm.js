@@ -94,5 +94,10 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorFo
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		}]
+	},{
+		xtype : 'displayfield',
+		value : 0,
+		name : 'isAddCoordToStudioPlus',
+		hidden : true
 	}]
 });

@@ -84,27 +84,31 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 		logger.info("ClientCoordinatorController -> saveOrUpdateClientCoordinator");
 		try {
 			clientCoordinatorDto = encodeClass(ClientCoordinatorDto.class, clientCoordinatorDto);
-			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
-				StudioPlusClientCoordinatorDto currentCoordinator = new StudioPlusClientCoordinatorDto();
-				UserDto user = clientCoordinatorService.getUserDetailsById(clientCoordinatorDto.getSecurityUserId());
-				currentCoordinator.setUserId(user.getSecurityUserId());
-				currentCoordinator.setEmail(user.getEmail());
-				currentCoordinator.setFirstName(user.getFirstName());
-				currentCoordinator.setLastName(user.getLastName());
-				if(clientCoordinatorDto.getDeleted()!=null && clientCoordinatorDto.getDeleted()!=1) {
-					currentCoordinator.setIsAdd(1);
-					currentCoordinator.setIsRemove(0);
-				}else {
-					currentCoordinator.setIsAdd(0);
-					currentCoordinator.setIsRemove(1);
-				}
-				
-				clientCoordinatorDto = clientCoordinatorService.saveOrUpdaeStudioPlusCoordinators(clientCoordinatorDto.getClientId(), clientCoordinatorDto.getClientName(), clientCoordinatorDto.getUpdateUser(), clientCoordinatorDto, currentCoordinator);
+			if(clientCoordinatorDto.getIsAddCoordToStudioPlus() != 1) {
+				clientCoordinatorDto = this.clientCoordinatorService.saveOrUpdateClientCoordinator(clientCoordinatorDto);
+				return clientCoordinatorDto;
 			}else {
-			logger.debug("Studio Plus Properties are not configured");
+				if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
+					StudioPlusClientCoordinatorDto currentCoordinator = new StudioPlusClientCoordinatorDto();
+					UserDto user = clientCoordinatorService.getUserDetailsById(clientCoordinatorDto.getSecurityUserId());
+					currentCoordinator.setUserId(user.getSecurityUserId());
+					currentCoordinator.setEmail(user.getEmail());
+					currentCoordinator.setFirstName(user.getFirstName());
+					currentCoordinator.setLastName(user.getLastName());
+					if(clientCoordinatorDto.getDeleted()!=null && clientCoordinatorDto.getDeleted()!=1) {
+						currentCoordinator.setIsAdd(1);
+						currentCoordinator.setIsRemove(0);
+					}else {
+						currentCoordinator.setIsAdd(0);
+						currentCoordinator.setIsRemove(1);
+					}
+					
+					clientCoordinatorDto = clientCoordinatorService.saveOrUpdaeStudioPlusCoordinators(clientCoordinatorDto.getClientId(), clientCoordinatorDto.getClientName(), clientCoordinatorDto.getUpdateUser(), clientCoordinatorDto, currentCoordinator);
+				}else {
+				logger.debug("Studio Plus Properties are not configured");
+				}
+				return clientCoordinatorDto;
 			}
-			clientCoordinatorDto = this.clientCoordinatorService.saveOrUpdateClientCoordinator(clientCoordinatorDto);
-			return clientCoordinatorDto;
 		}catch (Exception e) {
 			throw e;
 		}

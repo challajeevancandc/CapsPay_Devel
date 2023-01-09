@@ -166,7 +166,6 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 		isClientOnboardedToStudioPlus = this.checkIsClientOnboardedToStudioPlus(clientId);
 		try {
 			if(isClientOnboardedToStudioPlus != null && isClientOnboardedToStudioPlus.intValue() == 1) {
-				List<ProjectDto> projectList = clientService.getOnboardedToStudioPlusProjectsForClient(clientId);
 				FileDataVO fileDataVO = new FileDataVO();
 				fileDataVO.setClientId(clientId);
 				List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getStudioPlusUserPermisionList(clientId);
@@ -174,8 +173,16 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 				if(currentCoordinator != null) {
 					List<Integer> currentCoordinators = clientCoordinatorDao.getStudioPlusCoordinatorsList(clientId);
 					if(!currentCoordinators.contains(currentCoordinator.getUserId()) ||
-							(currentCoordinators.contains(currentCoordinator.getUserId()) && clientCoordinatorDto.getDeleted()==1)) {
-						coordinatorList.add(currentCoordinator);
+							(currentCoordinators.contains(currentCoordinator.getUserId()) && clientCoordinatorDto.getDeleted()==1 || clientCoordinatorDto.getDeleted()==0)) {
+						int isRepeateCoord = 0;
+						for(StudioPlusClientCoordinatorDto coord : coordinatorList) {
+							if(coord.getUserId().equals(currentCoordinator.getUserId())) {
+								isRepeateCoord = 1;
+							}
+						}
+						if(isRepeateCoord == 0){
+							coordinatorList.add(currentCoordinator);
+						}
 					}
 				}
 				List<StudioPlusClientCoordinatorDto> addcoordinatorList = coordinatorList.stream().filter(e -> e.getIsAdd()==1)
@@ -189,6 +196,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 				String projectIds = "";
 				
 				for(StudioPlusClientCoordinatorDto coordinator : addcoordinatorList) {
+					List<ProjectDto> projectList = clientService.getOnboardedToStudioPlusProjectsRemaningForClient(clientId, coordinator.getUserId());
 					for(ProjectDto project : projectList) {
 						counter+=1;
 						fileDataVO.setProjectId(project.getProjectId());
@@ -207,7 +215,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 									message.append("-  "+addMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
 									logger.error(addMemberToOrgResponse.getErrors()[i].getMessage());
 								}
-								throw new Exception("Error while adding coordinators to the folders for client "+clientName);
+								continue;
 							}else {
 								clientService.insertStudioPlusUserPermision(fileDataVO,coordinator,updateUser,StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 								projectIds = projectIds+project.getProjectId()+",";
@@ -220,7 +228,6 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 							this.sendErrorEmail("Error adding coordinators to Studio+ folder", message.toString());
 							throw new Exception("Error while adding coordinators - '"+coordinator.getEmail()+", to folders of the client '"+clientName+"'.");
 						}
-			
 					}
 					if(projectIds.length()>0) {
 						//updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
@@ -231,6 +238,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 				counter=0;
 				projectIds = "";
 				for(StudioPlusClientCoordinatorDto coordinator : removecoordinatorList) {
+					List<ProjectDto> projectList = clientService.getOnboardedToStudioPlusProjectsForClient(clientId);
 					for(ProjectDto project : projectList) {
 						counter+=1;
 						fileDataVO.setProjectId(project.getProjectId());
@@ -249,7 +257,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 									message.append("-  "+removeMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
 									logger.error(removeMemberToOrgResponse.getErrors()[i].getMessage());
 								}
-								throw new Exception("Error while removing coordinators from the folders for client "+clientName);
+								continue;
 							}else {
 								clientService.updateStudioPlusUserPermision(fileDataVO,coordinator,updateUser,StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 								projectIds = projectIds+project.getProjectId()+",";

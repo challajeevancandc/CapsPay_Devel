@@ -22,6 +22,7 @@ public class ClientCoordinatorDto implements Serializable {
 	private String coordinatorOffice;
 	private Integer officeId;
 	private String email;
+	private Integer isAddCoordToStudioPlus;
 
 	public Integer getClientCoordinatorId() {
 		return clientCoordinatorId;
@@ -142,4 +143,12 @@ public class ClientCoordinatorDto implements Serializable {
 	public void setEmail(String email) {
 		this.email = email;
 	}
+
+	public Integer getIsAddCoordToStudioPlus() {
+		return isAddCoordToStudioPlus;
+	}
+
+	public void setIsAddCoordToStudioPlus(Integer isAddCoordToStudioPlus) {
+		this.isAddCoordToStudioPlus = isAddCoordToStudioPlus;
+	}	
 }
