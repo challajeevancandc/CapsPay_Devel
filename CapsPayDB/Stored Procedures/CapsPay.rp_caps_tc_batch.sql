@@ -588,7 +588,7 @@ AS
                         OR tch.Timecard_Header_Id = @P_Timecard_Header_Id
                     )
                 AND tch.Is_Deleted = 0
-                AND ((CASE
+                AND (((CASE
                           WHEN ISNULL(@P_Only_Flagged, 0) = 0
                               THEN
                               1
@@ -611,7 +611,7 @@ AS
                               0
                       END
                      ) = 1
-                    )
+                    ) OR (@P_Only_Having_Notes=1 and @P_Only_Flagged=1))
                 AND ISNULL(tch.Timecard_Type_Id, '') <> 5
         ORDER BY
                 EmployeeName,
