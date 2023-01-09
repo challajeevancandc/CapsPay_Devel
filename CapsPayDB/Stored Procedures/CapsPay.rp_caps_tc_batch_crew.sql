@@ -403,7 +403,7 @@ fringe_PF As
                       AND (@P_Timecard_Header_Id IS NULL
                             OR tch.timecard_header_id = @P_Timecard_Header_Id)
                       AND tch.is_deleted = 0
-                      AND ((CASE
+                      AND (((CASE
                               WHEN isnull(@P_Only_Flagged, 0) = 0 THEN
                                 1
                               WHEN tch.is_flagged = @P_Only_Flagged THEN
@@ -418,7 +418,7 @@ fringe_PF As
                                 1
                               ELSE
                                 0
-                            END) = 1)
+                            END) = 1)OR (@P_Only_Having_Notes=1 AND @P_Only_Having_Notes=1))
                       AND isnull(tch.timecard_type_id, '') <> 5
       ORDER           BY
         employeename,
