@@ -35,69 +35,6 @@ AS
       DECLARE @Debug INT = 1;
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-
-	  /*
-	  select ps.pay_date, ps.pay_sheet_id, ded.ps_deduction_id
-	  from 
-	  capspay.ps_pay_sheet ps 
-	  join 	  capspay.ps_deduction ded
-	  on ps.pay_sheet_id = ded.pay_sheet_id
-	  and ps.is_deleted = 0
-	  and ded.is_deleted = 0
-	  join capspay.eo_eor_employee_minor_trust_fund mtd
-	  on ded.eor_employee_minor_trust_fund_id = mtd.eor_employee_minor_trust_fund_id
-select * from capspay.aa_eor
-update capspay.aa_eor set addr_line_2 = '' where eor_id=2
-DECLARE @RC int
-DECLARE @P_Office_Id_From int
-DECLARE @P_Client_Name_From varchar(100)
-DECLARE @P_Client_Name_To varchar(100)
-DECLARE @P_Proj_Name_From varchar(100)
-DECLARE @P_Proj_Name_To varchar(100)
-DECLARE @P_Invoice_Group_Id_From int
-DECLARE @P_Invoice_Group_Id_To int
-DECLARE @P_Invoice_Number_From bigint=1001128928
-DECLARE @P_Invoice_Number_To bigint=1001128928
-DECLARE @P_Batch_Id_From int
-DECLARE @P_Batch_Id_To int
-DECLARE @P_Invoice_Date_From date
-DECLARE @P_Invoice_Date_To date
-DECLARE @P_Check_Date_From date
-DECLARE @P_Check_Date_To date
-DECLARE @P_Invoice_State smallint
-DECLARE @P_Order_By varchar(100)
-DECLARE @P_Eor_Id tinyint
-DECLARE @P_User_Id int=707
-
-EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle] 
-   @P_Office_Id_From
-  ,@P_Client_Name_From
-  ,@P_Client_Name_To
-  ,@P_Proj_Name_From
-  ,@P_Proj_Name_To
-  ,@P_Invoice_Group_Id_From
-  ,@P_Invoice_Group_Id_To
-  ,@P_Invoice_Number_From
-  ,@P_Invoice_Number_To
-  ,@P_Batch_Id_From
-  ,@P_Batch_Id_To
-  ,@P_Invoice_Date_From
-  ,@P_Invoice_Date_To
-  ,@P_Check_Date_From
-  ,@P_Check_Date_To
-  ,@P_Invoice_State
-  ,@P_Order_By
-  ,@P_Eor_Id
-  ,@P_User_Id
-
-
-
-
-
-	  */
-
-
-
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
       IF OBJECT_ID('tempdb..#tmpbatch_types') IS NOT NULL
@@ -467,14 +404,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
                                   WHEN eor_employee_deduction_id IS NOT NULL THEN
                                     'DED'
                                 END,
-             -- #rp_invoice.employee_name = concat(eem.last_name, ' ', eem.first_name),
-			 #rp_invoice.employee_name = concat(
-										LTRIM(RTRIM(ISNULL(eem.first_name, ''))), 
-										CASE WHEN LTRIM(RTRIM(ISNULL(eem.first_name, ''))) != '' THEN ' ' ELSE '' END, 
-										LTRIM(RTRIM(ISNULL(eem.Middle_Initial, ''))), 
-										CASE WHEN LTRIM(RTRIM(ISNULL(eem.Middle_Initial, ''))) != '' THEN ' ' ELSE '' END, 
-										LTRIM(RTRIM(ISNULL(eem.last_name, '')))
-										),
+             #rp_invoice.employee_name = concat(eem.last_name, ' ', eem.first_name),
              #rp_invoice.ssn = eem.ssn,
              #rp_invoice.vendor_no = LEFT(COALESCE(vend.[am_vendor_no], ''), 15),
              #rp_invoice.vendor_name = LEFT(COALESCE(vend.[vendor_name], ''), 50),

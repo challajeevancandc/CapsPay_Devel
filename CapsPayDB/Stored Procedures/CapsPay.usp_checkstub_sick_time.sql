@@ -635,7 +635,6 @@ INSERT INTO #taccrual2
                AND acc_hours.city = stapd.City
                AND acc_hours.work_state = stapd.Work_State
                AND acc_hours.is_pool = 0
-			   AND acc_hours.rule_id = stapd.rule_id
         INNER JOIN CapsPay.Sick_Time_Accrual_Rule sick
             ON sick.Rule_Id = stapd.rule_id
                AND ISNULL(sick.City, '') = ISNULL(stapd.City, '')
@@ -824,7 +823,6 @@ INSERT INTO #taccrual2
                AND acc_hours.client_id = stapd.Client_Sick_Time_Pool_Id
                AND acc_hours.city = stapd.City
                AND acc_hours.work_state = stapd.Work_State
-			      AND acc_hours.rule_id = stapd.rule_id
                AND acc_hours.is_pool = 1
         INNER JOIN CapsPay.Sick_Time_Accrual_Rule sick
             ON sick.Rule_Id = stapd.rule_id
@@ -1369,22 +1367,22 @@ IF EXISTS (SELECT 1 FROM #tworking1 w1  JOIN CapsPay.Sick_Time_Accrual_Rule sr O
            w1.accrued_hours1,
            '' AS  work_state2,
            '' AS city2,
-           NULL  AS hours2,
-           NULL AS accrued_hours2,
+           0 AS hours2,
+           0 AS accrued_hours2,
            '' AS work_state3,
            '' AS city3,
-           NULL AS hours3,
-           NULL AS accrued_hours3,
+           0 AS hours3,
+           0 AS accrued_hours3,
            w1.Is_Show_Last_Pay_Period_Balance1,
-           NULL AS Is_Show_Last_Pay_Period_Balance2,
-           NULL asIs_Show_Last_Pay_Period_Balance3,
+           w1.Is_Show_Last_Pay_Period_Balance2,
+           w1.Is_Show_Last_Pay_Period_Balance3,
 		   ISNULL(w1.Is_Covid_Sick_Time, 0) AS Is_Covid_Sick_Time,
            w1.pay_sheet_id,
            w1.Verbiage1,
            w1.Verbiage2,
 		   IIF(W1.Is_Display_YTD_Sick_Time_Used1=1,w1.taken_hours1,NULL) AS taken_hours1 ,
-		   NULL AS taken_hours2,
-		   NULL AS taken_hours3,
+		   0 AS taken_hours2,
+		   0 AS taken_hours3,
 		   0 AS Is_Sf_Pay_Type
 		  FROM #tworking1 w1 LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
 	 AND sr.Is_Deleted=0 AND sr.Rule_Name='GENERAL SICK TIME'

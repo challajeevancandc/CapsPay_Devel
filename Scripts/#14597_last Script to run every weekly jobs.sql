@@ -18,9 +18,7 @@ SELECT
         'SAN FRANCISCO'                      AS City,
         0                                    AS Total_Worked_Hours,
         0                                    AS Total_Sick_Time_Available,
-        SUM(CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE())
-		THEN tcg.Sick_Time_Hours
-		ELSE 0 END)                     AS Total_Sick_Time_Taken,
+        SUM(tcg.G_Hours)                     AS Total_Sick_Time_Taken,
         MAX(tcg.Work_End_Date)               AS Last_Worked_Date,
         MAX(ps.Pay_Date)                     AS Last_Paid_Date,
         CONVERT(DATE, NULL)                  AS Rehire_Date,
@@ -75,7 +73,6 @@ FROM
 WHERE
         pb.Is_Deleted                = 0
         AND ig.Is_Sent_To_Accounting = 1
-		AND tch.Is_Sick_Time_Processed=0
         AND tcg.Work_State           = 'CA'
         AND tcg.Pay_Type IN (
                                 '675'
@@ -102,10 +99,11 @@ GROUP BY
         --rule_id,
         tcg.Pay_Type_Id;
 
+
 UPDATE
         sp
-SET sp.Total_Sick_Time_Taken=ISNULL(sp.Total_Sick_Time_Taken,0)+ISNULL(a.Total_Sick_Time_Taken,0),
-        sp.prev_year_sick_time_available=0,
+SET
+        sp.Total_Sick_Time_Taken = a.Total_Sick_Time_Taken,
         sp.Last_Worked_Date = a.Last_Worked_Date,
         sp.Last_Paid_Date = a.Last_Paid_Date,
         sp.Last_Run_Date = a.last_run_date
@@ -116,7 +114,7 @@ FROM
             ON a.Client_Id            = sp.Client_Id
                AND  a.Eor_Employee_Id = sp.Eor_Employee_Id
                AND  sp.rule_id        = a.Rule_Id
-               AND  a.Pay_Type_Id     = sp.Pay_Type_Id
+               AND  a.Pay_Type_Id     = sp.Pay_Type_Id;
 
 
 INSERT INTO CapsPay.Sick_Time_Accrual_Processed_Data

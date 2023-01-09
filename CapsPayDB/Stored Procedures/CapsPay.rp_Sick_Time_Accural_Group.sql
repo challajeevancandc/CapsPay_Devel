@@ -79,7 +79,7 @@ CREATE TABLE #tmp_sick_accrual_rule
 	Available_Balance_Cap int
 
 );
-
+BEGIN
 IF @P_Report_Id = 1
 BEGIN
 
@@ -141,7 +141,8 @@ ELSE
               AND sr.Is_Deleted = 0
               AND sr.Is_Active = 1;
     END;
-
+END;
+;
 
         CREATE TABLE #tmp_employee_sick_time_data
             (

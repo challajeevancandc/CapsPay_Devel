@@ -52,7 +52,7 @@
 	</background>
 	<detail>
 		<band height="9">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{Is_Covid_Sick_Time}]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="f8cca038-4505-458b-b71e-553ebf3fb79f" x="0" y="0" width="284" height="9"/>
 				<textElement verticalAlignment="Middle">
@@ -77,7 +77,7 @@
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{Verbiage1}+ " : "+$F{hours1}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{Verbiage1}+ " - "+$F{hours1}]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>

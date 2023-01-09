@@ -375,7 +375,7 @@ AS
                          poolsick.front_load_all_employees AS front_load_hours,
                          poolsick.is_active,
                          poolsick.is_deleted,
-                         NULL AS client_id,
+                         cl.client_id,
                          NULL AS eoremployeeid,
                          poolsick.is_force_eligibility,
                          NULL AS client_sick_time_rule_id,
@@ -402,21 +402,21 @@ AS
             ON #tmp_sick_accrual_rule(state)
             INCLUDE(City)
 
-          IF OBJECT_ID('tempdb..#tmp_client_cap') IS NOT NULL
-            DROP TABLE #tmp_client_cap
+          --IF OBJECT_ID('tempdb..#tmp_client_cap') IS NOT NULL
+          --  DROP TABLE #tmp_client_cap
 
-          SELECT client_id,
-                 am_customer_num,
-                 25 AS Accrual_Min_Hours,
-                 80 AS Max_Accrual_Per_Year,
-                 80 AS Balance_Carry_Over_Cap,
-                 1 AS Rule_Id,
-                 'CA' AS Work_State,
-                 '' AS City
-          INTO   #tmp_client_cap
-          FROM   CapsPay.Cl_Client
-          WHERE  am_customer_num = 'warn23'
-                 AND 1 = 2
+          --SELECT client_id,
+          --       am_customer_num,
+          --       25 AS Accrual_Min_Hours,
+          --       80 AS Max_Accrual_Per_Year,
+          --       80 AS Balance_Carry_Over_Cap,
+          --       1 AS Rule_Id,
+          --       'CA' AS Work_State,
+          --       '' AS City
+          --INTO   #tmp_client_cap
+          --FROM   CapsPay.Cl_Client
+          --WHERE  am_customer_num = 'warn23'
+          --       AND 1 = 2
 
 			DROP TABLE IF EXISTS #Sick_Time_City_Zip_Code_Mapping
 			CREATE TABLE #Sick_Time_City_Zip_Code_Mapping
@@ -518,7 +518,7 @@ AS
                  AND ISNULL(tcg.g_hours, 0) != 0
                  AND (pt.is_sicktime_accrual = 1
                        OR tcg.is_pay_type_sick_time_accrual = 1
-                       OR pt.pay_type IN ('SICK', '91', '432', '328', '004','680','681','682','675'))
+                       OR pt.pay_type IN ('SICK', '91', '432', '328', '004'))
 
           IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
             DROP TABLE #tmp;
@@ -566,7 +566,7 @@ AS
           LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                    AND tcha.is_deleted = 0
           WHERE      (pt.is_sicktime_accrual = 1
-                       OR pt.pay_type IN ('SICK', '91', '432', '328', '004','680','681','682','675'))
+                       OR pt.pay_type IN ('SICK', '91', '432', '328', '004','680','681','682'))
                      AND pb.is_deleted = 0
                      AND tch.is_sick_time_processed = 0
 

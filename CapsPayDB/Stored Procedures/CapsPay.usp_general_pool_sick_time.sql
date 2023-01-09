@@ -59,14 +59,14 @@ BEGIN
            tcg.Work_Start_Date,
            tcg.Work_End_Date,
            CASE
-               WHEN tcg.Pay_Type NOT IN ('SICK', '91', '432', '328', '004','680','681','682','675') THEN
+               WHEN tcg.Pay_Type NOT IN ( 'SICK', '91', '432', '328' ) THEN
                    tcg.G_Hours
                ELSE
                    0
            END AS Total_Worked_Hours,
            tcg.Sick_Time_Hours,
            CASE
-               WHEN tcg.Pay_Type IN ('SICK', '91', '432', '328', '004','680','681','682','675') THEN
+               WHEN tcg.Pay_Type IN ( 'SICK', '91', '432', '328' ) THEN
                    tcg.G_Hours
                ELSE
                    0
@@ -116,7 +116,7 @@ BEGIN
         JOIN CapsPay.Pr_Pay_Type pt
             ON pt.Pay_Type_Id = tcg.Pay_Type_Id
                AND pt.Is_Deleted = 0
-              AND (pt.Is_Sicktime_Accrual = 1 OR pt.Pay_Type IN ('SICK', '91', '432', '328', '004','680','681','682','675'))
+              AND (pt.Is_Sicktime_Accrual = 1 OR pt.Pay_Type IN ('SICK', '91', '432', '328'))
     WHERE ig.Is_Sent_To_Accounting = 1
           AND cl.Is_Sick_Time_Accrual = 1
           AND ps.Pay_Date >= @P_Start_Date

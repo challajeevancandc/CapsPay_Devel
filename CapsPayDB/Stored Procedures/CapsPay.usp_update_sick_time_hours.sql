@@ -50,7 +50,7 @@ AS
       LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       WHERE      (pt.is_sicktime_accrual = 1
-                   OR pt.pay_type IN ('SICK', '91', '432', '328', '004','680','681','682','675'))
+                   OR pt.pay_type IN ('SICK', '91', '432', '328', '004','680','681','682'))
                  AND isnull(tcha.is_negative_adjustment, 0) = 0
                  AND pb.is_deleted = 0
                  AND tch.is_sick_time_processed = 0
