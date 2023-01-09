@@ -203,6 +203,8 @@ AS
                 #tmp        t
             LEFT JOIN
                 #tmp_colist tcolist
-                    ON tcolist.id = t.id;
+                    ON tcolist.id = t.id
+					WHERE ISNULL(t.frFirstFollowUpHours,0) >0
+					AND ISNULL(t.frFollowUpHours,0)>0;
 
     END;
