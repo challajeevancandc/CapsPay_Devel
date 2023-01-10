@@ -1276,7 +1276,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 
 	public  Map<String,String> buildStoredProcedureReport(Map<String, String> paramsCopy, ReportComboDto report, File baseDir, String eorExportDir, boolean usingOutPath) throws Exception {
-
+		logger.info("SubmitReportServiceImpl -> buildStoredProcedureReport");
 		Map<String, String> results = new HashMap<String, String>();
 
 		String rptName = report.getReportName().replaceAll("[^\\d|^\\w]", "_");
@@ -1294,6 +1294,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			uniqueFilename = paramsCopy.get("pInvoice_from");
 			if(report.getReportCode().contains("TELEMAX") && uniqueFilename != null && uniqueFilename.length() > 6) {
 				uniqueFilename = "A"+uniqueFilename.substring(uniqueFilename.length()-6);
+				logger.info("Unique file name for TELEMAX : "+uniqueFilename);
 			}			
 		} else if (report.getReportCode().startsWith("TJ_EQUIFAXWK")) {
 			if (paramsCopy.get("peor").equalsIgnoreCase("1")) {
@@ -1443,7 +1444,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 			System.err.println(callParms);
-			
+			logger.info("The query params for telemax3: "+callParms);
 			ResultSet rs = cs.executeQuery();
 			callSproc.setEndTime();
 
@@ -1452,6 +1453,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			if ((fileExt != null) && (!fileExt.isEmpty())) {
 				printFile = uniqueFilename + "." + fileExt; // params.get("fileExt");
 			}
+			logger.info("The base directory path is: " +baseDir);
+			logger.info("Print results file is : " +printFile);
 			bfw = new BufferedWriter(new FileWriter(new File(baseDir, printFile)));
 			ReportEvent fileWrite = new ReportEvent("Writing to File " + printFile);
 			reportEvents.add(fileWrite);
@@ -1461,6 +1464,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					XSSFSheet sheet = workbook.createSheet(uniqueFilename);
 					int rowCount = 0;
 					int colCount =rs.getMetaData().getColumnCount();
+					logger.info("Column count in metadata : " +colCount);
 					Row header = sheet.createRow(0);
 					for(int i=0;i<colCount;i++) {
 						header.createCell(i).setCellValue(rs.getMetaData().getColumnName(i+1));
@@ -1471,6 +1475,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							dataRow.createCell(j).setCellValue(rs.getString(j+1));
 						}
 					}
+					logger.info("Row count in metadata : " +rowCount);
 					FileOutputStream out = new FileOutputStream(
 							new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+printFile));
 					workbook.write(out);
@@ -2245,7 +2250,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									parameters.put("pInvoice_to", invoiceNumber);
 									parameters.put("reportFormat", clientDiskReport.getReportFormats());
 									parameters.put("pRptFmt", clientDiskReport.getReportFormats());
-									
+									logger.info("Entered into buildStoredProcedureReport: " +invoiceGroupId);
 									buildStoredProcedureReport(parameters, clientDiskReport, baseDir, exportDirectory, true);
 								}
 							}
