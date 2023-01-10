@@ -31,7 +31,7 @@ public class CategoryTypeController extends ErrorHandlingController {
 	@Autowired
 	private CategoryTypeService categoryTypeService;
 
-	@RequestMapping(value = "/categoryTypeController/getCategoryTypeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/categoryTypeController/getCategoryTypeList", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody
 	public List<CategoryTypeDto> getCategoryTypeList(Integer eorId) throws Exception {
 		logger.info("CategoryTypeController -> getCategoryTypeList");

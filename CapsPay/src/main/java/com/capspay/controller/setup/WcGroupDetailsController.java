@@ -46,7 +46,7 @@ public class WcGroupDetailsController extends ErrorHandlingController {
 	ExcelExportService excelExportService;
 	
 
-	@RequestMapping(value = "/wcGroupDetailsController/getWcGroupDetailList", method = RequestMethod.GET)
+	@RequestMapping(value = "/wcGroupDetailsController/getWcGroupDetailList", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	List<WcGroupDetailDto> getWcGroupDetailList(Integer wcGroupId, String state) throws Exception {
 		logger.info("WcGroupDetailController -> getWcGroupDetailList");

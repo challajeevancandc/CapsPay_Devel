@@ -32,7 +32,7 @@ public class WcGroupController extends ErrorHandlingController {
 	@Autowired
 	private WcGroupService wcGroupService;
 
-	@RequestMapping(value = "/wcGroupController/getWcGroupList", method = RequestMethod.GET)
+	@RequestMapping(value = "/wcGroupController/getWcGroupList", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody
 	public List<WcGroupDto> getWcGroupList() throws Exception {
 		logger.info("WcGroupController -> getWcGroupList");
