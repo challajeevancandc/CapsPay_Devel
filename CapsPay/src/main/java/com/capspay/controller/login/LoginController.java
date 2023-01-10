@@ -26,7 +26,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
+//import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -219,13 +219,13 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	SystemSecurityQuestionDto getSecurityQuestionsForUser(@RequestBody ForgotPasswordDto forgotPasswordDto) throws Exception {
 		logger.info("LoginController -> getSystemSecurityQuestionList");
 		if(forgotPasswordDto.getUserId() == null) {
-			throw new UsernameNotFoundException("Invalid request");
+			throw new Exception("Invalid request");
 		}
 		String userId = CommonUtil.Decrypt(forgotPasswordDto.getUserId());
 		//check user id exist or not
 		UserDto userDto = loginService.getUserByUserName(userId);
 		if(userDto == null) {
-			throw new UsernameNotFoundException("Invalid request");
+			throw new Exception("Invalid request");
 		}
 		return loginService.getSecurityQuestionsForUser(userId);
 	}
@@ -234,7 +234,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	String generateForgetPasswordLink(@RequestBody ForgotPasswordDto forgotPasswordDto, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> generateUpdatePwdLink");
 		if(forgotPasswordDto.getUserId() == null) {
-			throw new UsernameNotFoundException("Invalid request");
+			throw new Exception("Invalid request");
 		}
 		String userId = CommonUtil.Decrypt(forgotPasswordDto.getUserId());
 		//check user id exist or not
