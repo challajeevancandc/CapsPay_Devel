@@ -182,7 +182,7 @@ public class ClientController extends ErrorHandlingController {
 		return this.clientService.getClientTkComboList(eorId, clientId, clientName);
 	}
 	
-	@RequestMapping(value = "/clientController/getProdCoNumbers", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientController/getProdCoNumbers", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody
 	public List<ClientProdCoHierarchyDto> getProdCoNumbers(Integer clientId, Long ccProdCo) throws Exception {
 		logger.info("ClientController -> getProdCoNumbers");

@@ -888,7 +888,7 @@ public class FmsController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	 @RequestMapping(value = "/fmsController/getEorEmployeeSearchByParams", method = RequestMethod.GET)
+	 @RequestMapping(value = "/fmsController/getEorEmployeeSearchByParams", method = RequestMethod.GET, headers = "Accept=application/json")
 	    public @ResponseBody
 		ResponseList<List<EorEmployeeSearchDto>> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection) throws Exception {
 			logger.info("FMS Controller -> getEorEmployeeSearchByParams");
@@ -932,7 +932,7 @@ public class FmsController extends ErrorHandlingController {
 			}
 		}
 	 
-	 @RequestMapping(value = "/fmsController/getW4StateParamsList", method = RequestMethod.GET)
+	 @RequestMapping(value = "/fmsController/getW4StateParamsList", method = RequestMethod.GET, headers = "Accept=application/json")
 	    @ResponseBody
 		public List<FMSW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId, Integer userId) throws Exception {
 			logger.info("FMS Controller -> getW4StateParamsList");

@@ -30,7 +30,7 @@ public class AdjustDeductionsController extends ErrorHandlingController {
     @Autowired
     AdjustTaxesService adjustTaxesService;
     
-    @RequestMapping(value = "/adjustDeductionsController/getAdjustEorEmployeeList", method = RequestMethod.GET)
+    @RequestMapping(value = "/adjustDeductionsController/getAdjustEorEmployeeList", method = RequestMethod.GET, headers = "Accept=application/json")
     @ResponseBody
 	public List<AdjustBillingEmployeeComboDto> getAdjustEorEmployeeList(Long invoiceGroupId) throws Exception {
 		logger.info("AdjustDeductionsController -> getAdjustEorEmployeeList");
@@ -39,7 +39,7 @@ public class AdjustDeductionsController extends ErrorHandlingController {
 		return eorTaxEmployeeList;
 	}
     
-    @RequestMapping(value = "/adjustDeductionsController/getAdjustPostTaxDeductionList", method = RequestMethod.GET)
+    @RequestMapping(value = "/adjustDeductionsController/getAdjustPostTaxDeductionList", method = RequestMethod.GET, headers = "Accept=application/json")
     @ResponseBody
 	public List<AdjustDeductionTaxDto> getAdjustEorTaxList(Long invoiceGroupId, Long eorEmployeeId) throws Exception {
 		logger.info("AdjustDeductionsController -> getAdjustPostTaxDeductionList");
