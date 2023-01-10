@@ -52,7 +52,7 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 		}
     }
 
-    @RequestMapping(value = "/projectEmployeeController/getProjectEmployeeSearchByLookUp", method = RequestMethod.GET)
+    @RequestMapping(value = "/projectEmployeeController/getProjectEmployeeSearchByLookUp", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectEmployeeDto> getProjectEmployeeSearchByLookUp(Integer projectId, Integer clientEmployeeId) throws Exception {
 		logger.info("projectEmployeeController -> getProjectEmployeeSearchByLookUp");
@@ -64,7 +64,7 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 		}
 	}
     
-	@RequestMapping(value = "/projectEmployeeController/getProjectEmployeeExpenseList", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectEmployeeController/getProjectEmployeeExpenseList", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId) throws Exception {
 		logger.info("projectEmployeeController -> getProjectEmployeeExpenseList");
