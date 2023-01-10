@@ -116,10 +116,10 @@ public class TimecardDeduction implements Serializable {
 	private String bankRoute;*/
 	
 	@Column(name = "Is_Deleted")
-	private int deleted;
+	private Integer deleted;
 	
 	@Column(name = "Update_Count")
-	private int updateCount;
+	private Integer updateCount;
 	
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
@@ -378,19 +378,19 @@ public class TimecardDeduction implements Serializable {
 		this.bankRoute = bankRoute;
 	}*/
 
-	public int getDeleted() {
+	public Integer getDeleted() {
 		return deleted;
 	}
 
-	public void setDeleted(int deleted) {
+	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
 
-	public int getUpdateCount() {
+	public Integer getUpdateCount() {
 		return updateCount;
 	}
 
-	public void setUpdateCount(int updateCount) {
+	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
 

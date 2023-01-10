@@ -17,16 +17,16 @@ public class CrewTimecardDayDto implements Serializable {
 
 	private Long timecardHeaderId;
 
-	private int contractId = 0;
+	private Integer contractId = 0;
 
 	private int gridIndex = 0;
 	private Integer locationId;
 	private String locationCode; // not in use
-	private int projectLocationId = 0;
-	private int clientProductionJobNumberId = 0;
-	private int occupationId; // not in use
+	private Integer projectLocationId = 0;
+	private Integer clientProductionJobNumberId = 0;
+	private Integer occupationId; // not in use
 	private String occupationCode;
-	private int contractUnionScheduleOccupationId = 0; // not in use
+	private Integer contractUnionScheduleOccupationId = 0; // not in use
 	private String jobTitle;
 	private String gridDate;
 	private String startOfWeek;
@@ -56,7 +56,7 @@ public class CrewTimecardDayDto implements Serializable {
 	private int isProduction = 0;
 	private int isIdle = 0;
 	// private int isStuntAdjustment;
-	private int isHoliday = 0;
+	private Integer isHoliday = 0;
 	private int isTravel = 0;
 
 	private Integer isWaiveMp1 = 0;
@@ -70,7 +70,7 @@ public class CrewTimecardDayDto implements Serializable {
 	private BigDecimal sagMakeUpWardFromIn = BigDecimal.ZERO;
 	private BigDecimal sagMakeUpWardFromOut = BigDecimal.ZERO;
 	private BigDecimal timeIn = BigDecimal.ZERO;
-	private int isNdb = 0;
+	private Integer isNdb = 0;
 	private int isHalfDay = 0;
 	private BigDecimal ndbTimeIn = BigDecimal.ZERO;
 	private BigDecimal ndbTimeOut = BigDecimal.ZERO;
@@ -147,8 +147,8 @@ public class CrewTimecardDayDto implements Serializable {
 	private BigDecimal paid1xHours = BigDecimal.ZERO;// not in ui
 	private BigDecimal paidAllHours = BigDecimal.ZERO;// not in ui
 	private int isHourcardDay = 0; // not in ui
-	private int deleted = 0;
-	private int updateCount = 0;
+	private Integer deleted = 0;
+	private Integer updateCount = 0;
 	private Date updatedOn;
 	private int updatedBy = 0;
 	private String sickOrVacation;
@@ -174,7 +174,7 @@ public class CrewTimecardDayDto implements Serializable {
 	private String unionId;
 	private String rateUnits; // not in ui
 	private BigDecimal scaleRate = BigDecimal.ZERO;
-	private int unionLocalId = 0;
+	private Integer unionLocalId = 0;
 	private int isCalcError = 0; // not in ui
 	private String geocode;
 
@@ -194,7 +194,7 @@ public class CrewTimecardDayDto implements Serializable {
 	private BigDecimal rvCalculatedHours = BigDecimal.ZERO;
 	
 
-	private int isContractUnionHoliday = 0;
+	private Integer isContractUnionHoliday = 0;
 	private String holidayName; // not in ui
 	private String otRuleName;
 	private String npRuleName;
@@ -248,11 +248,11 @@ public class CrewTimecardDayDto implements Serializable {
 		this.timecardHeaderId = timecardHeaderId;
 	}
 
-	public int getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(int contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -280,27 +280,27 @@ public class CrewTimecardDayDto implements Serializable {
 		this.locationCode = locationCode;
 	}
 
-	public int getProjectLocationId() {
+	public Integer getProjectLocationId() {
 		return projectLocationId;
 	}
 
-	public void setProjectLocationId(int projectLocationId) {
+	public void setProjectLocationId(Integer projectLocationId) {
 		this.projectLocationId = projectLocationId;
 	}
 
-	public int getClientProductionJobNumberId() {
+	public Integer getClientProductionJobNumberId() {
 		return clientProductionJobNumberId;
 	}
 
-	public void setClientProductionJobNumberId(int clientProductionJobNumberId) {
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
-	public int getOccupationId() {
+	public Integer getOccupationId() {
 		return occupationId;
 	}
 
-	public void setOccupationId(int occupationId) {
+	public void setOccupationId(Integer occupationId) {
 		this.occupationId = occupationId;
 	}
 
@@ -312,11 +312,11 @@ public class CrewTimecardDayDto implements Serializable {
 		this.occupationCode = occupationCode;
 	}
 
-	public int getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(int contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -504,11 +504,11 @@ public class CrewTimecardDayDto implements Serializable {
 		this.isIdle = isIdle;
 	}
 
-	public int getIsHoliday() {
+	public Integer getIsHoliday() {
 		return isHoliday;
 	}
 
-	public void setIsHoliday(int isHoliday) {
+	public void setIsHoliday(Integer isHoliday) {
 		this.isHoliday = isHoliday;
 	}
 
@@ -560,11 +560,11 @@ public class CrewTimecardDayDto implements Serializable {
 		this.timeIn = timeIn;
 	}
 
-	public int getIsNdb() {
+	public Integer getIsNdb() {
 		return isNdb;
 	}
 
-	public void setIsNdb(int isNdb) {
+	public void setIsNdb(Integer isNdb) {
 		this.isNdb = isNdb;
 	}
 
@@ -1176,19 +1176,19 @@ public class CrewTimecardDayDto implements Serializable {
 		this.isHourcardDay = isHourcardDay;
 	}
 
-	public int getDeleted() {
+	public Integer getDeleted() {
 		return deleted;
 	}
 
-	public void setDeleted(int deleted) {
+	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
 
-	public int getUpdateCount() {
+	public Integer getUpdateCount() {
 		return updateCount;
 	}
 
-	public void setUpdateCount(int updateCount) {
+	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
 
@@ -1384,11 +1384,11 @@ public class CrewTimecardDayDto implements Serializable {
 		this.scaleRate = scaleRate;
 	}
 
-	public int getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(int unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
 
@@ -1424,11 +1424,11 @@ public class CrewTimecardDayDto implements Serializable {
 		this.np1xAmount = np1xAmount;
 	}
 
-	public int getIsContractUnionHoliday() {
+	public Integer getIsContractUnionHoliday() {
 		return isContractUnionHoliday;
 	}
 
-	public void setIsContractUnionHoliday(int isContractUnionHoliday) {
+	public void setIsContractUnionHoliday(Integer isContractUnionHoliday) {
 		this.isContractUnionHoliday = isContractUnionHoliday;
 	}
 
