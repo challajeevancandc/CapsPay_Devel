@@ -1080,5 +1080,21 @@ public class FmsController extends ErrorHandlingController {
 		}
 	 }
 	
-
+		/* #15359 - get EOR employee details API */
+	 @RequestMapping(value = "/fmsController/getFindEmployeeDetailsByParams", method = RequestMethod.GET, headers = "Accept=application/json" )
+	 public @ResponseBody
+		 List<EorEmployeeDataDto> getFindEmployeeDetailsByParams(@RequestParam Integer eorId,  @RequestParam String ssn, @RequestParam Integer employeeTypeId) throws Exception {
+			logger.info("FMS Controller -> getFindEmployeeDetailsByParams");
+			int eorEmployeeId=0;
+			List<EorEmployeeDataDto> eorEmployeeDataDtos =null;
+			EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();				
+				eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn,eorId,employeeTypeId);
+				if(eorEmpMappingDto != null){
+					eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
+					eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
+				}else {
+					throw new Exception("SSN not Present in CapsPay");
+				}
+			return  eorEmployeeDataDtos;
+		}
 } 
