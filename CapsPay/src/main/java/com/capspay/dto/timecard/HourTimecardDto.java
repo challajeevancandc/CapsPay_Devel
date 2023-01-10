@@ -160,7 +160,7 @@ public class HourTimecardDto implements Serializable {
 	private Long timecardHeaderOverridenFromId;
 	private Integer isOverride;
 	private int isHomeState;
-	private int isPensionAdjustment = 0;
+	private Integer isPensionAdjustment = 0;
 	
 	private Integer homeStateLocationId;
 	private Integer homeStateProjectLocationId;
@@ -1204,11 +1204,11 @@ public class HourTimecardDto implements Serializable {
 		this.isHomeState = isHomeState;
 	}
 
-	public int getIsPensionAdjustment() {
+	public Integer getIsPensionAdjustment() {
 		return isPensionAdjustment;
 	}
 
-	public void setIsPensionAdjustment(int isPensionAdjustment) {
+	public void setIsPensionAdjustment(Integer isPensionAdjustment) {
 		this.isPensionAdjustment = isPensionAdjustment;
 	}
 
