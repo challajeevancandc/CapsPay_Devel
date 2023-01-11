@@ -1085,12 +1085,13 @@ public class FmsController extends ErrorHandlingController {
 	 public @ResponseBody
 		 List<EorEmployeeDataDto> getFindEmployeeDetailsByParams(@RequestParam Integer eorId,  @RequestParam String ssn, @RequestParam Integer employeeTypeId) throws Exception {
 			logger.info("FMS Controller -> getFindEmployeeDetailsByParams");
+			ssn=ssn.trim();
 			ssn = escapeHtml(ssn);
 			ssn = unescapeHtml(ssn);
 			int eorEmployeeId=0;
 			List<EorEmployeeDataDto> eorEmployeeDataDtos =null;
 			EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();		
-			if(ssn != null && !ssn.isBlank() && !ssn.isEmpty()) {
+			if(ssn != null && !ssn.isEmpty()) {
 				eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn,eorId,employeeTypeId);
 				if(eorEmpMappingDto != null ){
 					eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
