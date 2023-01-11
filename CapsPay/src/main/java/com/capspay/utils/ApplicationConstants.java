@@ -165,10 +165,7 @@ public class ApplicationConstants {
 	public static final String EOR_EMPLOYEEID_NOTMATCHING="EmployeeId is not matching with the combination ssn,eorId and employeeTypeId";
 	public static final String ExcludePwd = "Password should not contain Organization name";
 	public static final String CORPSTATEID_DUPLICATE  = "Corporation State can not be duplicated";
-	public static final String RECORDS_DELETED="Records Deleted  Successfully";
-	
-	
-	
-	
+	public static final String RECORDS_DELETED="Records Deleted  Successfully";	
+	public static final String I9FORM_EMPTY="I9 Information Is Mandatory To Create New Employee";	
 	
 }
