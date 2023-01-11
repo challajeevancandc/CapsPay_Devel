@@ -1,5 +1,6 @@
 package com.capspay.controller.fms;
 
+import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -28,6 +29,9 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.UpdateBatchDto;
+import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.eor.EmployeeFormDataDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
@@ -39,7 +43,9 @@ import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.FMSDirectDepositDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
+import com.capspay.dto.eor.I9FormDto;
 import com.capspay.dto.eor.PaperlessW2Dto;
+import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.PayrollInputDto;
@@ -48,7 +54,11 @@ import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.client.ClientService;
+import com.capspay.service.client.ProjectService;
+import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.EorEmployeeService;
+import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
@@ -58,9 +68,7 @@ import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.capspay.service.client.*;
-import com.capspay.service.client.impl.ClientServiceImpl;
-import com.capspay.dto.client.ClientDto;
+
 
 @RestController
 public class FmsController extends ErrorHandlingController {
@@ -1018,5 +1026,99 @@ public class FmsController extends ErrorHandlingController {
 		}
 	 }
 	
-
+		/* #15359 - get EOR employee details API */
+	 @RequestMapping(value = "/fmsController/getFindEmployeeDetailsByParams", method = RequestMethod.GET, headers = "Accept=application/json" )
+	 public @ResponseBody
+		 List<EorEmployeeDataDto> getFindEmployeeDetailsByParams(@RequestParam Integer eorId,  @RequestParam String ssn, @RequestParam Integer employeeTypeId) throws Exception {
+			logger.info("FMS Controller -> getFindEmployeeDetailsByParams");
+			ssn=ssn.trim();
+			ssn = escapeHtml(ssn);
+			ssn = unescapeHtml(ssn);
+			int eorEmployeeId=0;
+			List<EorEmployeeDataDto> eorEmployeeDataDtos =null;
+			EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();		
+			if(ssn != null && !ssn.isEmpty()) {
+				eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn,eorId,employeeTypeId);
+				if(eorEmpMappingDto != null ){
+					eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
+					eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
+				}else {
+					throw new Exception(ApplicationConstants.Invalid_SSN);
+				}
+			}else {
+					throw new Exception(ApplicationConstants.Empty_SSN);
+				}
+			return  eorEmployeeDataDtos;
+		}
+	 
+	 @RequestMapping(value = "/fmsController/saveEmployeeDataByForm", method = RequestMethod.POST, headers = "Accept=application/json")
+	 public @ResponseBody
+	 EorEmployeeMappingDataDto saveEmployeeDataByForm(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
+		
+		 
+	 	 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
+	 	 W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
+		 EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
+		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+		// Get the date today using Calendar object.
+		 Date today = Calendar.getInstance().getTime();
+		 String effectiveDate = df.format(today);
+	 	 if(i9FormData.getSsn() != null) {
+			EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
+			
+			eorEmployeeDataDto.setBirthDate(i9FormData.getBirthDate());
+			eorEmployeeDataDto.setCitizenStatus(i9FormData.getCitizenStatus());
+			eorEmployeeDataDto.setDeleted(i9FormData.getDeleted());
+			eorEmployeeDataDto.setEmail(i9FormData.getEmail());
+			eorEmployeeDataDto.setEmployeeStatus(i9FormData.getEmployeeStatus());
+			eorEmployeeDataDto.setEmployeeType(i9FormData.getEmployeeType());
+			eorEmployeeDataDto.setEmployeeTypeId(i9FormData.getEmployeeTypeId());
+			eorEmployeeDataDto.setEorEmployeeMasterId(i9FormData.getEorEmployeeMasterId());
+			eorEmployeeDataDto.setEorHireDate(i9FormData.getEorHireDate());
+			eorEmployeeDataDto.setEorId(i9FormData.getEorId());
+			eorEmployeeDataDto.setFirstName(i9FormData.getFirstName());
+			eorEmployeeDataDto.setMiddleInitial(i9FormData.getMiddleInitial());
+			eorEmployeeDataDto.setLastName(i9FormData.getLastName());
+			eorEmployeeDataDto.setGender(i9FormData.getGender());
+			eorEmployeeDataDto.setIsCompletedI9Received(1);
+			eorEmployeeDataDto.setNraExpiryDate(i9FormData.getNraExpiryDate());
+			eorEmployeeDataDto.setpAddressLine1(i9FormData.getAddressLine1());
+			eorEmployeeDataDto.setpAddressLine2(i9FormData.getAddressLine2());
+			eorEmployeeDataDto.setpAddressType("P");
+			eorEmployeeDataDto.setPayFrequency(i9FormData.getPayFrequency());
+			eorEmployeeDataDto.setpCity(i9FormData.getCity());
+			eorEmployeeDataDto.setpCountry(i9FormData.getCountry());
+			eorEmployeeDataDto.setpEffectiveDate(effectiveDate);
+			eorEmployeeDataDto.setPhone1(i9FormData.getPhone1());
+			eorEmployeeDataDto.setPhone2(i9FormData.getPhone2());
+			eorEmployeeDataDto.setpZip(i9FormData.getZip());
+			eorEmployeeDataDto.setpState(i9FormData.getState());
+			eorEmployeeDataDto.setSource(i9FormData.getSource());
+			eorEmployeeDataDto.setSsn(i9FormData.getSsn());
+			eorEmployeeDataDto.setUpdateUser(i9FormData.getUpdateUser());
+			eorEmployeeDataDto.setPermanentAddressIsLatest(1);
+			eorEmployeeDataDto.setCurrentW4FederalFilingStatus(w4FormData.getFilingStatus());
+			eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(w4FormData.getExtraWithholding());
+			eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(w4FormData.getIsMultipleJobs());
+			eorEmployeeDataDto.setCurrentW4FederalDependentAmounts(w4FormData.getDependentAmounts());
+			eorEmployeeDataDto.setCurrentW4FederalOtherIncome(w4FormData.getOtherIncome());
+			eorEmployeeDataDto.setCurrentW4FederalDeductions(w4FormData.getDeductions());
+			eorEmployeeDataDto.setCurrentW4FederalIsFwtExempt(w4FormData.getIsFwtExempt());
+			eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(w4FormData.getExemptExpiry());
+			eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
+			eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
+						
+			eorEmployeeDataDto = eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);		
+			//eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn() ,eorEmployeeDataDto.getEorId(),eorEmployeeDataDto.getEmployeeTypeId());
+			eorEmpMappingDto.setEmployeeTypeId(eorEmployeeDataDto.getEmployeeTypeId());
+			eorEmpMappingDto.setEorId(eorEmployeeDataDto.getEorId());
+			eorEmpMappingDto.setEorEmployeeCurrentW4FederalId(eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId());
+			eorEmpMappingDto.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+			eorEmpMappingDto.setEorEmployeeMasterId(eorEmployeeDataDto.getEorEmployeeMasterId());
+			eorEmpMappingDto.setpEorEmployeeAddressId(eorEmployeeDataDto.getpEorEmployeeAddressId());
+	 	 }else {
+			throw new Exception(ApplicationConstants.I9FORM_EMPTY);
+	 	 }			
+			return eorEmpMappingDto;			
+	    }
 } 
