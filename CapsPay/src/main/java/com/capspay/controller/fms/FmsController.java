@@ -1089,13 +1089,17 @@ public class FmsController extends ErrorHandlingController {
 			ssn = unescapeHtml(ssn);
 			int eorEmployeeId=0;
 			List<EorEmployeeDataDto> eorEmployeeDataDtos =null;
-			EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();				
+			EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();		
+			if(ssn != null && !ssn.isBlank() && !ssn.isEmpty()) {
 				eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn,eorId,employeeTypeId);
-				if(eorEmpMappingDto != null){
+				if(eorEmpMappingDto != null ){
 					eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
 					eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
 				}else {
-					throw new Exception("SSN not Present in CapsPay");
+					throw new Exception(ApplicationConstants.Invalid_SSN);
+				}
+			}else {
+					throw new Exception(ApplicationConstants.Empty_SSN);
 				}
 			return  eorEmployeeDataDtos;
 		}
