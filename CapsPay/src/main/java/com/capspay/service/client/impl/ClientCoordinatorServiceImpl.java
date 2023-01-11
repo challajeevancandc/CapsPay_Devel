@@ -213,7 +213,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 										: "Error while adding coordinators to folders of the client "+clientName+" for below reason\n");
 								for(int i=0; i<addMemberToOrgResponse.getErrors().length; i++) {
 									message.append("-  "+addMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
-									logger.error(addMemberToOrgResponse.getErrors()[i].getMessage());
+									logger.info(addMemberToOrgResponse.getErrors()[i].getMessage());
 								}
 								continue;
 							}else {
@@ -221,7 +221,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 								projectIds = projectIds+project.getProjectId()+",";
 							}
 						}catch (Exception e) {
-							logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
+							logger.info("total projs - "+projectList.size()+" | Counter - "+counter);
 							if(projectIds.length()>0) {
 								//updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
 							}
@@ -243,7 +243,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 						counter+=1;
 						fileDataVO.setProjectId(project.getProjectId());
 						fileDataVO.setProjectName(project.getProjectName());
-						logger.debug("Remove User Provision to the folder in Studio+");
+						logger.info("Remove User Provision to the folder in Studio+");
 						if(counter%30 == 0) {
 							fileDataVO.setStudioPlusToken(null);
 						}
@@ -255,7 +255,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 										: "Error while removing coordinators from folders of the client "+clientName+" for below reason \n");
 								for(int i=0; i<removeMemberToOrgResponse.getErrors().length; i++) {
 									message.append("-  "+removeMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
-									logger.error(removeMemberToOrgResponse.getErrors()[i].getMessage());
+									logger.info(removeMemberToOrgResponse.getErrors()[i].getMessage());
 								}
 								continue;
 							}else {
@@ -266,7 +266,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 							if(projectIds.length()>0) {
 								//updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
 							}
-							logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
+							logger.info("total projs - "+projectList.size()+" | Counter - "+counter);
 							this.sendErrorEmail("Error removing coordinators from Studio+ folder", message.toString());
 							throw new Exception("Error while removing coordinator - '"+coordinator.getEmail()+"', from folders of the client - '"+clientName+"'.");
 						}

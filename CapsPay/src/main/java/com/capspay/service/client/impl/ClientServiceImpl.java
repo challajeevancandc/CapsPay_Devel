@@ -523,7 +523,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	@Override
 	public List<ProjectDto> getOnboardedToStudioPlusProjectsRemaningForClient(Integer clientId, Integer userId)
 			throws Exception {
-		return clientDao.getOnboardedToStudioPlusProjectsRemaningForClient(clientId, clientId);
+		return clientDao.getOnboardedToStudioPlusProjectsRemaningForClient(clientId, userId);
 	}
 
 }
