@@ -86,10 +86,10 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorCo
 		if (!currentForm.isValid()) {
 			return;
 		}
-		Ext.Ajax.setTimeout(6000000);
+		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : currentForm.url,
-			timeout : 6000000, // 120 seconds
+			timeout : 600000, // 120 seconds
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {
@@ -127,10 +127,10 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorCo
 	giveCoordinatorPremissionTOStudioPlusProject : function(formValues){
 		var me = this;
 		formValues.isAddCoordToStudioPlus = 1;
-		Ext.Ajax.setTimeout(6000000);
+		Ext.Ajax.setTimeout(1500000);
 		Ext.Ajax.request({
 			url : 'clientCoordinatorController/saveOrUpdateClientCoordinator',
-			timeout : 6000000, // 120 seconds
+			timeout : 1500000, // 120 seconds
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {
