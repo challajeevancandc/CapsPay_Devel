@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang.StringUtils;
@@ -67,7 +68,7 @@ public class ClientController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	ResponseList<List<ClientDto>> getClientsLists(@RequestParam Integer clientId, @RequestParam Integer eorId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, 
+	ResponseList<List<ClientDto>> getClientsLists(@RequestParam @Nullable Integer clientId, @RequestParam Integer eorId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, 
 				@RequestParam String sortColumn, @RequestParam String sortOrder,  String filter) {
 		logger.info("ClientController -> getClientsLists");
 		try {
