@@ -3,6 +3,8 @@ package com.capspay.controller.client;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -103,7 +105,7 @@ public class ProjectController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/projectController/getProjectList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	ResponseList<List<ProjectDto>> getProjectList(@RequestParam Integer clientId, @RequestParam Integer projectId, @RequestParam Integer isExternalUser, @RequestParam Integer page, 
+	ResponseList<List<ProjectDto>> getProjectList(@RequestParam Integer clientId, @RequestParam @Nullable  Integer projectId, @RequestParam Integer isExternalUser, @RequestParam Integer page, 
 			@RequestParam Integer startIndex, @RequestParam String sortColumn, @RequestParam String sortOrder, String filter) throws Exception {
 		logger.info("projectController -> getProjectList");
 		List<ProjectDto> projectDtoList = new ArrayList<ProjectDto>();
