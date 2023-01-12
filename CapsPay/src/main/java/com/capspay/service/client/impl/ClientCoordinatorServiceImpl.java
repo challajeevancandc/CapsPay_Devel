@@ -201,7 +201,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 						counter+=1;
 						fileDataVO.setProjectId(project.getProjectId());
 						fileDataVO.setProjectName(project.getProjectName());
-						logger.info("Add User Provision to the folder in Studio+");
+						logger.debug("Add User Provision to the folder in Studio+");
 						if(counter%30 == 0) {
 							fileDataVO.setStudioPlusToken(null);
 						}
