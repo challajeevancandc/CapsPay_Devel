@@ -71,6 +71,7 @@ import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 
@@ -1019,7 +1020,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 
 				// check for occupation button
-				if(crewTimecardDto.getOccupationId() != null && timecardDayDto.getOccupationId() > 0  && timecardDayDto.getOccupationId() != crewTimecardDto.getOccupationId()) {
+				if(crewTimecardDto.getOccupationId() != null && CommonUtil.nullCheck(timecardDayDto.getOccupationId()) > 0  && timecardDayDto.getOccupationId() != crewTimecardDto.getOccupationId()) {
 					crewTimecardDto.setIsOccFound(1);
 				} else  if(crewTimecardDto.getIsVenueJobTitleDaySplit() == 1) {
 					crewTimecardDto.setIsOccFound(1);

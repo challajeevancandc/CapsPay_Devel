@@ -82,9 +82,9 @@
       	INNER JOIN capspay.cl_project proj WITH (NOLOCK) on proj.project_id=t1.project_id and proj.is_deleted=0
       	INNER JOIN capspay.cl_client cl WITH (NOLOCK) on cl.client_id = proj.client_id and cl.is_deleted=0
       	WHERE  t1.is_deleted = 0
-               AND project_id = #{projectId}
-               AND batch_status = 'Open'
-               AND batch_type = #{batchType}
+               AND t1.project_id = #{projectId}
+               AND t1.batch_status = 'Open'
+               AND t1.batch_type = #{batchType}
                AND ((usr.project_id is not null AND usr.project_id=t1.project_id) OR (usr.client_id is not null and usr.project_id is null and usr.client_id=cl.client_id) OR usr.client_id is null)
       	ORDER BY t1.batch_id DESC;
     </select>
