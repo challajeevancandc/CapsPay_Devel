@@ -60,17 +60,17 @@ $arguments = @("/scripts1:$($scriptsFolderPath)", "/s2:$($TargetServer)", "/data
 
 # Delete the folders older than 5 builds
 
-[int]$CurrentBuildNum = $logfolder.split("\")[-1]
-$MainFolder = (get-item $logfolder ).parent.FullName
-$folders = Get-ChildItem -Path $MainFolder
-
-foreach($folder in $folders.name){
-
-if ([int]$folder -le ($CurrentBuildNum-$BuildCleanupCount)){
-
-remove-item -path $MainFolder\$folder  -Force -Recurse -ErrorAction SilentlyContinue
-
-#Write-Output $MainFolder\$folder 
-}
-
-}
+#[int]$CurrentBuildNum = $logfolder.split("\")[-1]
+#$MainFolder = (get-item $logfolder ).parent.FullName
+#$folders = Get-ChildItem -Path $MainFolder
+#
+#foreach($folder in $folders.name){
+#
+#if ([int]$folder -le ($CurrentBuildNum-$BuildCleanupCount)){
+#
+#remove-item -path $MainFolder\$folder  -Force -Recurse -ErrorAction SilentlyContinue
+#
+##Write-Output $MainFolder\$folder 
+#}
+#
+#}
