@@ -274,7 +274,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 			// Save/Update
 			if (projectDto.getProjectId() == null || projectDto.getProjectId() <= 0) {
-				if(projectDto.getIsTaxIncentiveProject() == null) {
+				if(projectDto.getIsTaxIncentiveProject() == null && projectDto.getIsExternalUser() != 1){		
 					throw new Exception("Cannot create project - Tax Incentive Project must be choosen");
 				}
 				if (duplicateProjectName) {
