@@ -141,8 +141,18 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				sortParams = "firstName " + sortDirection;
 			} else if ("ssn".equalsIgnoreCase(sortColumn)) {
 				sortParams = "ssn " + sortDirection;
-			}
-
+			} else if("alternateEmployeeID".equalsIgnoreCase(sortColumn)) {
+				sortParams = "alternateEmployeeID " + sortDirection;
+			} else if("employeeType".equalsIgnoreCase(sortColumn)) {
+				sortParams = "employeeType " + sortDirection;
+			} else if("state".equalsIgnoreCase(sortColumn)) {
+				sortParams = "state " + sortDirection;
+		    } else if("phone".equalsIgnoreCase(sortColumn)) {
+			    sortParams = "phone " + sortDirection;
+		    } else if("corporationName".equalsIgnoreCase(sortColumn)) {
+			    sortParams = "corporationName " + sortDirection;
+		}
+			
 			return eorEmployeeDao.getEorEmployeeSearchByParams(eorId, searchType, searchBy, startIndex, pageSize, sortParams.toString(), 0, clientId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
