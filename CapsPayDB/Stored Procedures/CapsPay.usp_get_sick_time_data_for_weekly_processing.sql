@@ -1222,7 +1222,6 @@ AS
                                                                                                        AND org.eor_employee_id = a.eor_employee_id
                                                                                                        AND org.rule_id = a.rule_id;
 
-      UPDATE Wf
 	 UPDATE Wf
       SET    wf.first_worked_date = fempwd.work_start_date
       FROM   #tmp_weekly_final_data wf
