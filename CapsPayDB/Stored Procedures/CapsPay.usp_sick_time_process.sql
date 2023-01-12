@@ -1114,7 +1114,7 @@ AS
                  JOIN (SELECT *,
                               lag(work_end_date)
                                 OVER (
-                                  PARTITION BY iif(client_sick_time_pool_id IS NOT NULL, client_sick_time_pool_id, client_id), eor_employee_id, work_state, city
+                                  PARTITION BY iif(client_sick_time_pool_id IS NOT NULL, client_sick_time_pool_id, client_id), eor_employee_id, work_state, city,Rule_Id
                                   ORDER BY work_end_date ) AS pwe
                        FROM   #employee_work_days
                        WHERE  is_negative_line = 0
@@ -1138,19 +1138,23 @@ AS
 															AND sickRule.is_deleted = 0
 															AND sickrule.is_active = 1
 															AND sickRule.city = COALESCE(tcg.city, '')
+															--AND sickRule.Rule_Id = tcg.Rule_Id
 															AND sickRule.Record_type='standard'
 			LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=tcg.work_state
 																AND sickpool.city = COALESCE(tcg.city, '')
+																--AND sickRule.Rule_Id = tcg.Rule_Id
 																AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
 																AND sickpool.Record_type='Client_Sick_Pool'
 																AND sickpool.effective_date<=tcg.Work_Start_Date)
 			LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid AND clientemployee.State=tcg.work_state
 																AND clientemployee.city = COALESCE(tcg.city, '')
+																--AND clientemployee.Rule_Id = tcg.Rule_Id
 																AND tcg.eor_employee_id=clientemployee.eoremployeeid
 																AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
 																AND clientemployee.Record_type='Client_Employee')
 			LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid AND client.State=tcg.work_state
 																AND client.city = COALESCE(tcg.city, '')
+																--AND client.Rule_Id = tcg.Rule_Id
 																AND client.client_sick_time_rule_id IS NOT NULL
 																AND client.Record_type='Client'
 																AND client.effective_date<=tcg.Work_Start_Date)
@@ -1257,7 +1261,7 @@ AS
 
           SELECT row_number()
                    OVER(
-                     PARTITION BY iif(oewd.client_sick_time_pool_id IS NOT NULL, oewd.client_sick_time_pool_id, oewd.client_id), oewd.eor_employee_id, oewd.work_state, oewd.city
+                     PARTITION BY iif(oewd.client_sick_time_pool_id IS NOT NULL, oewd.client_sick_time_pool_id, oewd.client_id), oewd.eor_employee_id, oewd.work_state, oewd.city,oewd.Rule_Id
                      ORDER BY oewd.work_end_date) AS rownum,
                  oewd.*
           INTO   #employee_work_days_final
@@ -1271,6 +1275,7 @@ AS
                                     eor_employee_id,
                                     work_state,
                                     city,
+									Rule_Id,
                                     MAX(prev_work_end_date) AS Prev_Work_End_Date
                              FROM   #employee_work_days_final
                              WHERE  #employee_Work_Days_Final.is_rehire = 1
@@ -1279,11 +1284,13 @@ AS
                               client_sick_time_pool_id,
                               eor_employee_id,
                               work_state,
-                              city) od ON iif(od.client_sick_time_pool_id IS NOT NULL, od.client_sick_time_pool_id, od.client_id) =
+                              city,
+							  Rule_Id) od ON iif(od.client_sick_time_pool_id IS NOT NULL, od.client_sick_time_pool_id, od.client_id) =
                                           iif(ed.client_sick_time_pool_id IS NOT NULL, ed.client_sick_time_pool_id, ed.client_id)
                                           AND od.eor_employee_id = ed.eor_employee_id
                                           AND od.work_state = ed.work_state
                                           AND ed.city = od.city
+										  AND ed.Rule_Id=od.Rule_Id
                                           AND ed.work_start_date <= od.prev_work_end_date
           WHERE  Ed.client_sick_time_pool_id IS NULL
 
@@ -1294,6 +1301,7 @@ AS
                                     eor_employee_id,
                                     work_state,
                                     city,
+									Rule_Id,
                                     MAX(prev_work_end_date) AS Prev_Work_End_Date
                              FROM   #employee_work_days_final
                              WHERE  #employee_Work_Days_Final.is_rehire = 1
@@ -1301,10 +1309,12 @@ AS
                               client_sick_time_pool_id,
                               eor_employee_id,
                               work_state,
-                              city) od ON od.client_sick_time_pool_id = ed.client_sick_time_pool_id
+                              city,
+							  Rule_Id) od ON od.client_sick_time_pool_id = ed.client_sick_time_pool_id
                                           AND od.eor_employee_id = ed.eor_employee_id
                                           AND od.work_state = ed.work_state
                                           AND ed.city = od.city
+										  AND od.Rule_Id = ed.Rule_Id
                                           AND ed.work_start_date <= od.prev_work_end_date
           WHERE  Ed.client_sick_time_pool_id IS NOT NULL
 
@@ -1337,6 +1347,7 @@ AS
                  eor_employee_id,
                  work_state,
                  city,
+				 Rule_Id,
                  MIN(work_start_date) AS Work_Start_Date,
                  MAX(work_end_date) AS Work_End_Date
           INTO   #first_work_date_empwd_pool
@@ -1345,7 +1356,8 @@ AS
             client_sick_time_pool_id,
             eor_employee_id,
             work_state,
-            city
+            city,
+			Rule_Id
 
 		SELECT DISTINCT 
 				 client_sick_time_pool_id,
@@ -1504,15 +1516,18 @@ AS
 															   AND t2.record_type='Standard'
 				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (t1.Client_Id = sickpool.clientid AND sickpool.State=t1.work_state
 																	 AND sickpool.city = COALESCE(t1.city, '')
+																	 AND sickpool.Rule_Id=t1.rule_id
                                                                      AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
 																	 AND sickpool.Record_type='Client_Sick_Pool')
 				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (t1.client_id = clientemployee.clientid AND clientemployee.State=t1.work_state
 																	 AND clientemployee.city = COALESCE(t1.city, '')
+																	 AND clientemployee.Rule_Id=t1.rule_id
 				                                                     AND t1.eor_employee_id=clientemployee.eoremployeeid
                                                                      AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
 																	 AND clientemployee.Record_type='Client_Employee')
 				 LEFT JOIN #tmp_sick_accrual_rule client ON  (t1.client_id = client.clientid AND client.State=t1.work_state
 																	 AND client.city = COALESCE(t1.city, '')
+																	 AND client.Rule_Id=t1.rule_id
                                                                      AND client.client_sick_time_rule_id IS NOT NULL
 																	 AND client.Record_type='Client')
                        LEFT JOIN #tmp_client_cap warncap ON warncap.client_id = t1.client_id
@@ -1540,15 +1555,18 @@ AS
 																 AND sr.record_type='Standard'
 				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (sp.Client_Id = sickpool.clientid AND sickpool.State=sp.work_state
 																	 AND sickpool.city = COALESCE(sp.city, '')
+																	 AND sickpool.Rule_Id=sp.rule_id
                                                                      AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
 																	 AND sickpool.Record_type='Client_Sick_Pool')
 				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (sp.client_id = clientemployee.clientid AND clientemployee.State=sp.work_state
 																	 AND clientemployee.city = COALESCE(sp.city, '')
+																	 AND clientemployee.Rule_Id=sp.rule_id
 				                                                     AND sp.eor_employee_id=clientemployee.eoremployeeid
                                                                      AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
 																	 AND clientemployee.Record_type='Client_Employee')
 				 LEFT JOIN #tmp_sick_accrual_rule client ON  (sp.client_id = client.clientid AND client.State=sp.work_state
 																	 AND client.city = COALESCE(sp.city, '')
+																	 AND client.Rule_Id=sp.rule_id
                                                                      AND client.client_sick_time_rule_id IS NOT NULL
 																	 AND client.Record_type='Client')
                              WHERE  NOT EXISTS (SELECT 1
