@@ -52,6 +52,7 @@ import com.capspay.service.timecard.DeductionService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.HtgConstants;
 
@@ -305,7 +306,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				} else {
 					timecardDay.setContractUnionScheduleOccupationId(timecardDayDto.getContractUnionScheduleOccupationId());
 
-					if (timecardDayDto.getOccupationId() == 0) {
+					if (CommonUtil.nullCheck(timecardDayDto.getOccupationId()) == 0) {
 						timecardDay.setOccupationId(null);
 					} else {
 						timecardDay.setOccupationId(timecardDayDto.getOccupationId());
@@ -484,7 +485,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 							tcg.setLocationId(timecardDayDto.getLocationId());
 						}
 						
-						if (timecardDayDto.getProjectLocationId() > 0) {
+						if (CommonUtil.nullCheck(timecardDayDto.getProjectLocationId()) > 0) {
 							tcg.setProjectLocationId(timecardDayDto.getProjectLocationId());
 							tcg.setGeoCode(timecardDayDto.getGeocode());
 						} else {
@@ -492,7 +493,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 							tcg.setGeoCode(crewTimecardDto.getGeocode());
 						}
 
-						if (timecardDayDto.getClientProductionJobNumberId() > 0) {
+						if (CommonUtil.nullCheck(timecardDayDto.getClientProductionJobNumberId()) > 0) {
 							tcg.setClientProductionJobNumberId(timecardDayDto.getClientProductionJobNumberId());
 						} else {
 							tcg.setClientProductionJobNumberId(timecardHeader.getClientProductionJobNumberId());

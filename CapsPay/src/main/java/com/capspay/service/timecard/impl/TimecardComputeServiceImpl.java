@@ -87,6 +87,7 @@ import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.HtgConstants;
 import com.capspay.utils.HtgServiceHelper;
@@ -1746,7 +1747,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		params.put("unionContractId", tch.getContractUnionId());
 		params.put("scheduleId", tch.getScheduleId());
 
-		if (tcd.getContractUnionScheduleOccupationId() > 0) {
+		if (CommonUtil.nullCheck(tcd.getContractUnionScheduleOccupationId()) > 0) {
 			params.put("scheduleOccupationId", tcd.getContractUnionScheduleOccupationId());
 		} else {
 			params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
@@ -1835,7 +1836,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		params.put("unionContractId", tch.getContractUnionId());
 		params.put("scheduleId", tch.getScheduleId());
 
-		if (tcd.getContractUnionScheduleOccupationId() > 0) {
+		if (CommonUtil.nullCheck(tcd.getContractUnionScheduleOccupationId()) > 0) {
 			params.put("scheduleOccupationId", tcd.getContractUnionScheduleOccupationId());
 		} else {
 			params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
@@ -1907,7 +1908,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		params.put("unionContractId", tch.getContractUnionId());
 		params.put("scheduleId", tch.getScheduleId());
 
-		if (tcd.getContractUnionScheduleOccupationId() > 0) {
+		if (CommonUtil.nullCheck(tcd.getContractUnionScheduleOccupationId()) > 0) {
 			params.put("scheduleOccupationId", tcd.getContractUnionScheduleOccupationId());
 		} else {
 			params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
@@ -2012,7 +2013,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			params.put("unionContractId", tch.getContractUnionId());
 			params.put("scheduleId", tch.getScheduleId());
 
-			if (tcd.getContractUnionScheduleOccupationId() > 0) {
+			if (CommonUtil.nullCheck(tcd.getContractUnionScheduleOccupationId()) > 0) {
 				params.put("scheduleOccupationId", tcd.getContractUnionScheduleOccupationId());
 			} else {
 				params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
@@ -2091,7 +2092,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		params.put("unionContractId", tch.getContractUnionId());
 		params.put("scheduleId", tch.getScheduleId());
 
-		if (tcd.getContractUnionScheduleOccupationId() > 0) {
+		if (CommonUtil.nullCheck(tcd.getContractUnionScheduleOccupationId()) > 0) {
 			params.put("scheduleOccupationId", tcd.getContractUnionScheduleOccupationId());
 		} else {
 			params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
@@ -2140,7 +2141,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		params.put("unionContractId", tch.getContractUnionId());
 		params.put("scheduleId", tch.getScheduleId());
 
-		if (tcd.getContractUnionScheduleOccupationId() > 0) {
+		if (CommonUtil.nullCheck(tcd.getContractUnionScheduleOccupationId()) > 0) {
 			params.put("scheduleOccupationId", tcd.getContractUnionScheduleOccupationId());
 		} else {
 			params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
@@ -2283,7 +2284,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		params.put("unionContractId", tch.getContractUnionId());
 		params.put("scheduleId", tch.getScheduleId());
 
-		if (tcd.getContractUnionScheduleOccupationId() > 0) {
+		if (CommonUtil.nullCheck(tcd.getContractUnionScheduleOccupationId()) > 0) {
 			params.put("scheduleOccupationId", tcd.getContractUnionScheduleOccupationId());
 		} else {
 			params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
@@ -2410,7 +2411,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		params.put("unionContractId", crewTimecardDto.getContractUnionId());
 		params.put("scheduleId", crewTimecardDto.getScheduleId());
 
-		if (tcd.getContractUnionScheduleOccupationId() > 0) {
+		if (CommonUtil.nullCheck(tcd.getContractUnionScheduleOccupationId()) > 0) {
 			params.put("scheduleOccupationId", tcd.getContractUnionScheduleOccupationId());
 		} else {
 			params.put("scheduleOccupationId", crewTimecardDto.getContractUnionScheduleOccupationId());
