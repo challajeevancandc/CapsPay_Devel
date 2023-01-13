@@ -1051,9 +1051,9 @@ public class FmsController extends ErrorHandlingController {
 			return  eorEmployeeDataDtos;
 		}
 	 
-	 @RequestMapping(value = "/fmsController/saveEmployeeDataByForm", method = RequestMethod.POST, headers = "Accept=application/json")
+	 @RequestMapping(value = "/fmsController/createEmployeeDataByForm", method = RequestMethod.POST, headers = "Accept=application/json")
 	 public @ResponseBody
-	 EorEmployeeMappingDataDto saveEmployeeDataByForm(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
+	 EorEmployeeMappingDataDto createEmployeeDataByForm(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
 		
 		 
 	 	 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
@@ -1065,7 +1065,7 @@ public class FmsController extends ErrorHandlingController {
 		 String effectiveDate = df.format(today);
 	 	 if(i9FormData.getSsn() != null) {
 			EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
-			
+			eorEmployeeDataDto.setIsFMSRequest(1);
 			eorEmployeeDataDto.setBirthDate(i9FormData.getBirthDate());
 			eorEmployeeDataDto.setCitizenStatus(i9FormData.getCitizenStatus());
 			eorEmployeeDataDto.setDeleted(i9FormData.getDeleted());
@@ -1120,5 +1120,84 @@ public class FmsController extends ErrorHandlingController {
 			throw new Exception(ApplicationConstants.I9FORM_EMPTY);
 	 	 }			
 			return eorEmpMappingDto;			
-	    }
+	 }
+	 
+	 @RequestMapping(value = "/fmsController/updateEmployeeDataByForm", method = RequestMethod.POST, headers = "Accept=application/json")
+	 public @ResponseBody
+	 EorEmployeeMappingDataDto updateEmployeeDataByForm(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
+		
+		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
+		 
+	 	 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
+	 	 W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
+	 	 EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
+		 eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(i9FormData.getSsn() ,i9FormData.getEorId(),i9FormData.getEmployeeTypeId());
+		 if(eorEmpMappingDto !=null  ) {
+			 // AddressId mapping
+			if(CommonUtil.nullCheck(eorEmployeeDataDto.getpEorEmployeeAddressId())==0) {
+				eorEmployeeDataDto.setpEorEmployeeAddressId(eorEmpMappingDto.getpEorEmployeeAddressId());
+			}
+			// W4FedId mapping
+			if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId())==0) {
+				eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId((eorEmpMappingDto.getEorEmployeeW4FederalId()));
+			}
+		}
+		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+		// Get the date today using Calendar object.
+		 Date today = Calendar.getInstance().getTime();
+		 String effectiveDate = df.format(today);
+	 	 if(i9FormData.getSsn() != null && i9FormData.getEorId() != null) {
+			
+			eorEmployeeDataDto.setIsFMSRequest(1);
+			eorEmployeeDataDto.setBirthDate(i9FormData.getBirthDate());
+			eorEmployeeDataDto.setCitizenStatus(i9FormData.getCitizenStatus());
+			eorEmployeeDataDto.setDeleted(i9FormData.getDeleted());
+			eorEmployeeDataDto.setEmail(i9FormData.getEmail());
+			eorEmployeeDataDto.setEmployeeStatus(i9FormData.getEmployeeStatus());
+			eorEmployeeDataDto.setEmployeeType(i9FormData.getEmployeeType());
+			eorEmployeeDataDto.setEmployeeTypeId(i9FormData.getEmployeeTypeId());
+			eorEmployeeDataDto.setEorEmployeeId(i9FormData.getEorEmployeeId());
+			eorEmployeeDataDto.setEorEmployeeMasterId(i9FormData.getEorEmployeeMasterId());
+			eorEmployeeDataDto.setEorHireDate(i9FormData.getEorHireDate());
+			eorEmployeeDataDto.setEorId(i9FormData.getEorId());
+			eorEmployeeDataDto.setFirstName(i9FormData.getFirstName());
+			eorEmployeeDataDto.setMiddleInitial(i9FormData.getMiddleInitial());
+			eorEmployeeDataDto.setLastName(i9FormData.getLastName());
+			eorEmployeeDataDto.setGender(i9FormData.getGender());
+			eorEmployeeDataDto.setIsCompletedI9Received(1);
+			eorEmployeeDataDto.setNraExpiryDate(i9FormData.getNraExpiryDate());
+			eorEmployeeDataDto.setpAddressLine1(i9FormData.getAddressLine1());
+			eorEmployeeDataDto.setpAddressLine2(i9FormData.getAddressLine2());
+			eorEmployeeDataDto.setpAddressType("P");
+			eorEmployeeDataDto.setPayFrequency(i9FormData.getPayFrequency());
+			eorEmployeeDataDto.setpCity(i9FormData.getCity());
+			eorEmployeeDataDto.setpCountry(i9FormData.getCountry());
+			eorEmployeeDataDto.setpEffectiveDate(effectiveDate);
+			eorEmployeeDataDto.setPhone1(i9FormData.getPhone1());
+			eorEmployeeDataDto.setPhone2(i9FormData.getPhone2());
+			eorEmployeeDataDto.setpZip(i9FormData.getZip());
+			eorEmployeeDataDto.setpState(i9FormData.getState());
+			eorEmployeeDataDto.setSource(i9FormData.getSource());
+			eorEmployeeDataDto.setSsn(i9FormData.getSsn());
+			eorEmployeeDataDto.setUpdateUser(i9FormData.getUpdateUser());
+			eorEmployeeDataDto.setPermanentAddressIsLatest(1);
+			eorEmployeeDataDto.setCurrentW4FederalFilingStatus(w4FormData.getFilingStatus());
+			eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(w4FormData.getExtraWithholding());
+			eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(w4FormData.getIsMultipleJobs());
+			eorEmployeeDataDto.setCurrentW4FederalDependentAmounts(w4FormData.getDependentAmounts());
+			eorEmployeeDataDto.setCurrentW4FederalOtherIncome(w4FormData.getOtherIncome());
+			eorEmployeeDataDto.setCurrentW4FederalDeductions(w4FormData.getDeductions());
+			eorEmployeeDataDto.setCurrentW4FederalIsFwtExempt(w4FormData.getIsFwtExempt());
+			eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(w4FormData.getExemptExpiry());
+			eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
+			eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
+			eorEmployeeDataDto.setUpdateCount(0);
+						
+			eorEmployeeDataDto = eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);		
+			eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn() ,eorEmployeeDataDto.getEorId(),eorEmployeeDataDto.getEmployeeTypeId());
+	 	 }else {
+			throw new Exception("Invalid Form Details");
+	 	 }			
+		return eorEmpMappingDto;			
+	 }
 } 
