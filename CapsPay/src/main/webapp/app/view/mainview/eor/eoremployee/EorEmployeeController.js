@@ -559,6 +559,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			w9Received.disable();
 			lastW9VerifiedDate.disable();
 		}
+		var eorEmployeeId = me.lookupReference('txtEorEmployeeId').getValue();
+		if(eorEmployeeId == ""){
+			me.lookupReference('addEorEmployeeDataNote').disable();
+			me.lookupReference('clearEorEmployeeDataNote').disable();
+		}
 	},
 
 	checkIsUserAuthorizedEorEmployeeData : function() {
@@ -1136,6 +1141,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					var isDirectDepositCb = me.lookupReference('isDirectDepositCb');
 					if (isDirectDepositCb) {
 						isDirectDepositCb.setValue(eorEmployeeDataRecord.get('isDirectDeposit'));
+					}
+					if(eorEmployeeDataRecord.data.eorEmployeeId > 0){
+						me.lookupReference('addEorEmployeeDataNote').enable();
+						me.lookupReference('clearEorEmployeeDataNote').enable();
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
