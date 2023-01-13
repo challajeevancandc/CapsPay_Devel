@@ -107,7 +107,7 @@ public class LoginServiceImpl implements LoginService {
 		//filter response
 		userDto.setFirstName(ApplicationConstants.EMPTY_STRING);
 		userDto.setLastName(ApplicationConstants.EMPTY_STRING);
-		userDto.setEmail(ApplicationConstants.EMPTY_STRING);
+		//userDto.setEmail(ApplicationConstants.EMPTY_STRING);
 		userDto.setPhone(ApplicationConstants.EMPTY_STRING);
 		userDto.setSecurityAnswer1(ApplicationConstants.EMPTY_STRING);
 		userDto.setSecurityAnswer2(ApplicationConstants.EMPTY_STRING);
