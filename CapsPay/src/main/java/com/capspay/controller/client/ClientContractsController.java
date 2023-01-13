@@ -69,7 +69,7 @@ public class ClientContractsController extends ErrorHandlingController {
 		clientContractDto = encodeClass(ClientContractDto.class, clientContractDto);
 		return clientContractService.copyClientContracts(clientContractDto);
 	}
-	@RequestMapping(value = "clientContractsController/deleteclientContracts", method = RequestMethod.POST)
+	@RequestMapping(value = "clientContractsController/deleteclientContracts", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String deleteclientContracts(@RequestBody List<ClientContractDto> clientContractDto)throws Exception{
 		logger.info("clientContractsController -> deleteclientContracts");

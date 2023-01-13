@@ -54,7 +54,7 @@ public class FringeRuleAssignmentController extends ErrorHandlingController {
 		fringeRuleAssignmentDto = encodeClass(FringeRuleAssignmentDto.class, fringeRuleAssignmentDto);
 		return this.fringeRuleAssignmentService.saveOrUpdateFringeRuleAssignment(fringeRuleAssignmentDto);
 	}
-	@RequestMapping(value = "fringeRuleAssignmentController/deleteFringeRuleAssignment", method = RequestMethod.POST)
+	@RequestMapping(value = "fringeRuleAssignmentController/deleteFringeRuleAssignment", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String deleteFringeRuleAssignment(@RequestBody List<FringeRuleAssignmentDto> fringeRuleAssignmentDto)throws Exception{
 		logger.info("fringeRuleAssignmentController -> deleteFringeRuleAssignment");

@@ -56,7 +56,7 @@ public class ConsecDayRuleAssignmentController extends ErrorHandlingController {
 		consecDayRuleAssignmentDto = encodeClass(ConsecDayRuleAssignmentDto.class, consecDayRuleAssignmentDto);
 		return this.consecDayRuleAssignmentService.saveOrUpdateConsecDayRuleAssignment(consecDayRuleAssignmentDto);
 	}
-	@RequestMapping(value = "consecDayRuleAssignmentController/deleteConsecRuleAssignment", method = RequestMethod.POST)
+	@RequestMapping(value = "consecDayRuleAssignmentController/deleteConsecRuleAssignment", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String deleteConsecRuleAssignment(@RequestBody List<ConsecDayRuleAssignmentDto> consecDayRuleAssignmentDto)throws Exception{
 		logger.info("consecDayRuleAssignmentController -> deleteConsecRuleAssignment");

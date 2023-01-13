@@ -140,7 +140,7 @@ public class ContractUnionController extends ErrorHandlingController {
 		}
 
 	}
-	@RequestMapping(value = "contractUnionController/deleteContractUnion", method = RequestMethod.POST)
+	@RequestMapping(value = "contractUnionController/deleteContractUnion", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String deleteContractUnion(@RequestBody List<ContractUnionDto> contractUnionDto)throws Exception{
 		logger.info("contractUnionController -> deleteConsecRuleAssignment");
