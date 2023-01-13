@@ -1531,6 +1531,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"inactive" : "BANKRUPTCY",
 				"inactiveDescription" : "Bankruptcy Order received"
+			}, {
+				"inactive" : "CANCELLED DUE TO COVID",
+				"inactiveDescription" : "Due to COVID all student loans are cancelled"
+			}, {
+				"inactive" : "NO ACTIVITY",
+				"inactiveDescription" : "No activity in last 5 years"
 			}]
 		},
 		// For Garnishment Pay Cycle Combo List
