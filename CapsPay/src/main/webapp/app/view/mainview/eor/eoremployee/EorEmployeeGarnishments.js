@@ -346,7 +346,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						valueField : 'inactive',
 						displayField : 'inactiveDescription',
 						queryMode : 'local',
-						width : 450,
+						width : 500,
 						margin : '0 0 0 10',
 						bind : {
 							store : '{garnishmentInactiveReasonList}',
@@ -659,7 +659,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						displayField : 'inactiveDescription',
 						queryMode : 'local',
 						anchor : '30%',
-						width : 420,
+						width : 500,
 						margin : '0 0 0 10',
 						bind : {
 							store : '{garnishmentInactiveReasonList}',
@@ -914,7 +914,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						displayField : 'inactiveDescription',
 						queryMode : 'local',
 						anchor : '30%',
-						width : 300,
+						width : 410,
 						margin : '0 0 0 10',
 						bind : {
 							store : '{garnishmentInactiveReasonList}',
@@ -1219,7 +1219,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						valueField : 'inactive',
 						displayField : 'inactiveDescription',
 						queryMode : 'local',
-						width : 400,
+						width : 480,
 						margin : '5 0 0 10',
 						bind : {
 							store : '{garnishmentInactiveReasonList}',
@@ -1577,7 +1577,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						valueField : 'inactive',
 						displayField : 'inactiveDescription',
 						queryMode : 'local',
-						width : 350,
+						width : 500,
 						margin : '0 0 0 10',
 						bind : {
 							store : '{garnishmentInactiveReasonList}',
