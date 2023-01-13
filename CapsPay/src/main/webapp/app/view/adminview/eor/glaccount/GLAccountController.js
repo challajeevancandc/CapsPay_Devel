@@ -19,6 +19,7 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountController', {
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.eorId = eorCmb.getValue();
+		formFieldValues.userId = Helper.getLoginData().userId;
 		// Mixin - function to save the form
 		// update the record
 		if (formFieldValues.glAccountId != null && formFieldValues.glAccountId != '') {
