@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchModel', {
 			model : 'CapsPay.model.eor.EorEmployee',
 			autoLoad : false,
 			autoDestroy : true,
-			remoteSort : false,
+			remoteSort : true,
 			pageSize : 100,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
