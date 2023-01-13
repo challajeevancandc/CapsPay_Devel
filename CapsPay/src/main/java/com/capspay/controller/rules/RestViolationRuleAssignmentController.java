@@ -54,7 +54,7 @@ public class RestViolationRuleAssignmentController extends ErrorHandlingControll
 		restViolationRuleAssignmentDto = encodeClass(RestViolationRuleAssignmentDto.class, restViolationRuleAssignmentDto);
 		return this.restViolationRuleAssignmentService.saveOrUpdateRestViolationRuleAssignment(restViolationRuleAssignmentDto);
 	}
-	@RequestMapping(value = "restViolationRuleAssignmentController/deleteRestviolRuleAssignment", method = RequestMethod.POST)
+	@RequestMapping(value = "restViolationRuleAssignmentController/deleteRestviolRuleAssignment", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String deleteRestviolRuleAssignment(@RequestBody List<RestViolationRuleAssignmentDto> restViolationRuleAssignmentDto)throws Exception{
 		logger.info("restViolationRuleAssignmentController -> deleteRestviolRuleAssignment");

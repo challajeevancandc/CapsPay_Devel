@@ -37,7 +37,7 @@ public class ExpenseDefinitionController extends ErrorHandlingController {
 		return expenseDefinitionService.getExpenseDefinitionList();
 	}
 
-	@RequestMapping(value = "/expenseDefinitionController/saveOrUpdateExpenseDefinition", method = RequestMethod.POST)
+	@RequestMapping(value = "/expenseDefinitionController/saveOrUpdateExpenseDefinition", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ExpenseDefinitionDto saveOrUpdateExpenseDefinition(@RequestBody ExpenseDefinitionDto expenseDefinitionDto) throws Exception {
 		logger.info("ExpenseDefinitionController -> saveOrUpdateExpenseDefinition");

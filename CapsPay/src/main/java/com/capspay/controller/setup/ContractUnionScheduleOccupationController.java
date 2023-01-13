@@ -70,7 +70,7 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 		occupationType = escapeHtml(occupationType);
 		return contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByColumns(occupationCode, occupationType);
 	}
-	@RequestMapping(value = "contractUnionScheduleOccupationController/deleteContractUnionScheduleOccupation", method = RequestMethod.POST)
+	@RequestMapping(value = "contractUnionScheduleOccupationController/deleteContractUnionScheduleOccupation", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String deleteContractUnionScheduleOccupation(@RequestBody List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDto)throws Exception{
 		logger.info("contractUnionScheduleOccupationController -> deleteContractUnionScheduleOccupation");

@@ -56,7 +56,7 @@ public class MinimumCallSetupController extends ErrorHandlingController {
 		}
 
 	}
-	@RequestMapping(value = "contractUnionScheduleOccupationController/deleteMinCallSetup", method = RequestMethod.POST)
+	@RequestMapping(value = "contractUnionScheduleOccupationController/deleteMinCallSetup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String deleteMinCallSetup(@RequestBody List<MinimumCallSetupDto> minimumCallSetupDto)throws Exception{
 		logger.info("MinimumCallSetupController -> deleteMinCallSetup");

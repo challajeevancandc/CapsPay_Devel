@@ -50,7 +50,7 @@ public class ContractWorkLocationController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	@RequestMapping(value = "contractWorkLocationController/deleteContractWorkLocation", method = RequestMethod.POST)
+	@RequestMapping(value = "contractWorkLocationController/deleteContractWorkLocation", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String deleteContractWorkLocation(@RequestBody List<ContractWorkLocationDto> contractWorkLocationDto)throws Exception{
 		logger.info("contractWorkLocationController -> deleteContractWorkLocation");
