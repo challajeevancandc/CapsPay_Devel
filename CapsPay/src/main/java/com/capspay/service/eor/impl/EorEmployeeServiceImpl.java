@@ -126,9 +126,30 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeSearchByParams");
 		try {
-			
+			if ((sortColumn == null) || (sortColumn.length() < 1)) {
+				sortColumn = "last_name ";
+			}
+			if ((sortDirection == null) || (sortDirection.length() < 1)) {
 				sortDirection = "ASC";
-				String sortParams = "lastName " + sortDirection;
+			}
+			String sortParams = null;
+			if ("lastName".equalsIgnoreCase(sortColumn)) {
+				sortParams = "lastName " + sortDirection;
+			} else if ("firstName".equalsIgnoreCase(sortColumn)) {
+				sortParams = "firstName " + sortDirection;
+			} else if ("ssn".equalsIgnoreCase(sortColumn)) {
+				sortParams = "ssn " + sortDirection;
+			} else if("alternateEmployeeID".equalsIgnoreCase(sortColumn)) {
+				sortParams = "alternateEmployeeID " + sortDirection;
+			} else if("employeeType".equalsIgnoreCase(sortColumn)) {
+				sortParams = "employeeType " + sortDirection;
+			} else if("state".equalsIgnoreCase(sortColumn)) {
+				sortParams = "state " + sortDirection;
+		    } else if("phone".equalsIgnoreCase(sortColumn)) {
+			    sortParams = "phone " + sortDirection;
+		    } else if("corporationName".equalsIgnoreCase(sortColumn)) {
+			    sortParams = "corporationName " + sortDirection;
+		    }
 					
 			return eorEmployeeDao.getEorEmployeeSearchByParams(eorId, searchType, searchBy, startIndex, pageSize, sortParams.toString(), 0, clientId);
 		} catch (Exception e) {
