@@ -42,7 +42,7 @@ public class OTRuleAssignmentController extends ErrorHandlingController {
 		return otRuleAssignmentDtoList;
 	}
 	
-	@RequestMapping(value = "/otRuleAssignmentController/saveOrUpdateOTRuleAssignment", method = RequestMethod.POST)
+	@RequestMapping(value = "/otRuleAssignmentController/saveOrUpdateOTRuleAssignment", method = RequestMethod.POST,headers = "Accept=application/json")
 	@ResponseBody
 	public OTRuleAssignmentDto saveOrUpdateOTRuleAssignment(@RequestBody OTRuleAssignmentDto otRuleAssignmentDto) throws Exception {
 		logger.info("OTRuleAssignmentController -> saveOrUpdateOTRuleAssignment");
@@ -50,7 +50,7 @@ public class OTRuleAssignmentController extends ErrorHandlingController {
 		otRuleAssignmentDto = this.otRuleAssignmentService.saveOrUpdateOTRuleAssignment(otRuleAssignmentDto);
 		return otRuleAssignmentDto;
 	}
-	@RequestMapping(value = "otRuleAssignmentController/deleteOTRuleAssignment", method = RequestMethod.POST)
+	@RequestMapping(value = "otRuleAssignmentController/deleteOTRuleAssignment", method = RequestMethod.POST,headers = "Accept=application/json")
 	@ResponseBody
 	public String deleteOTRuleAssignment(@RequestBody List<OTRuleAssignmentDto> otRuleAssignmentDto)throws Exception{
 		logger.info("OTRuleAssignmentController -> deleteOTRuleAssignment");
