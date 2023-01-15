@@ -298,7 +298,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		ProjEmpDto.setZip(timecardDetails.getJSONObject(0).getString("Location"));
 		//Check for proj emp.
 		
-		ProjEmpDto = crewTimecardDao.getAutomationProjectEmpDetails(ProjEmpDto);
+		//ProjEmpDto = crewTimecardDao.getAutomationProjectEmpDetails(ProjEmpDto);
 		
 		Contract contract = new Contract();
 		CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
