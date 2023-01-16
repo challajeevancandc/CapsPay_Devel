@@ -97,7 +97,7 @@ public class AutomateSendCODClientEmailService {
 	
 	public String sendMail(CodClientEmailDto details) {
 		String emailStatus = "";
-		String toAddress = details.getEmailRecipients().trim();
+		String toAddress = details.getEmailRecipients();
 		Boolean checkEmailAddress = toAddress.isEmpty();
 		String ccAddress = details.getCoEmail();
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
@@ -115,13 +115,22 @@ public class AutomateSendCODClientEmailService {
 			environmentName = serverEnvironment + " - ";
 		}
 		if(toAddress != null && toAddress != "" && !checkEmailAddress) {
+			String[]emailAddress = toAddress.split(",");
+			StringBuffer email = new StringBuffer();
 			final String PATTERN = "^[_A-Za-z0-9-\\+]+(\\.[_A-Za-z0-9-]+)*@[A-Za-z0-9-]+(\\.[A-Za-z0-9]+)*(\\.[A-Za-z]{2,})$";
 			Pattern pattern = Pattern.compile(PATTERN);
-			Matcher matcher = pattern.matcher(toAddress);
-			if(!matcher.matches()){
-				emailStatus = details.getEmailRecipients()+" is not valid email address";
+			for(int i=0; i<=emailAddress.length-1; i++) {
+				Matcher matcher = pattern.matcher(emailAddress[i].trim());
+				if(matcher.matches()){
+					email.append(i==0 ? emailAddress[i] : ","+emailAddress[i]);
+				  }
+			}
+			if(email.toString().isEmpty()) {
+				emailStatus = "No valid Email Address Avaliable";
 				return emailStatus;
-			  }
+			}
+			details.setEmailRecipients(email.toString());
+			toAddress = details.getEmailRecipients();
 		}else {
 			emailStatus = "Email Address not avaliable";
 			return emailStatus;
