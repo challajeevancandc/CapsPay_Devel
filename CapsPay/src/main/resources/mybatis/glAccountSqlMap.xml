@@ -14,7 +14,7 @@
 		        t1.updated_by AS updateUser,
 		        sys.user_id AS userId
 		FROM    capspay.pr_gl_acct t1
-		        LEFT OUTER JOIN capspay.sys_security_user sys ON sys.updated_by = t1.updated_by AND sys.is_deleted = 0
+		        LEFT OUTER JOIN capspay.sys_security_user sys ON sys.Security_User_Id = t1.updated_by AND sys.is_deleted = 0
 		WHERE   t1.is_deleted = 0
 			  	${filterParams}
 		ORDER BY ${sortParams}
