@@ -313,7 +313,7 @@
 	</update>
 	
 	 <select id="getReportGroupAutomationDetailList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ReportGroupAutomationDetailDto">
-		SELECT     
+		SELECT DISTINCT   
 			report.report_id AS reportId,
 			report.report_name AS reportName,
 			report.Is_Crystal AS isCrystal,
@@ -362,6 +362,7 @@
 	    LEFT JOIN  Capspay.Rp_Report_Group_Detail_Project groupDetailProject  WITH (NOLOCK) ON report.report_id = groupDetailProject.report_id
 	                                                                            AND groupDetailProject.project_id = #{projectId}
 	                                                                            AND groupDetailProject.is_deleted = 0
+	                                                                            AND groupDetailProject.report_group_id = #{reportGroupId}
 	    WHERE      groupDetail.report_group_id = #{reportGroupId}
 	               AND report.is_deleted = 0
 	               AND groupDetail.is_deleted = 0
