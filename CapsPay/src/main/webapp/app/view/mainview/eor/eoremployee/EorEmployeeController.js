@@ -4454,6 +4454,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			directDeposit.updateDatetime = null;
 			directDeposit.createDatetime = null;
 			directDeposit.isPaperlessCheckStub = isPaperlessCheckstub;
+			directDeposit.updateUser = Helper.getLoginUserId();
+			directDeposit.userId = Helper.getLoginData().userId;
 			eorEmployeeDirectDepositDto.push(directDeposit);
 		}
 		if (eorEmployeeDirectDepositDto.length == 0) {
