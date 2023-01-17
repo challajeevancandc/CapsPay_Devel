@@ -142,9 +142,6 @@ INSERT INTO [CapsPay].[Tc_Timecard_Gross_new] with(tablock)
       ,[Is_Taxable]
       ,[G_Pension_Hours]
       ,[Is_From_Calc]
-	  ,Schedule_Occupation_Id
-	  ,Tc_Fringe_Payout_Id
-	  ,Tc_Timecard_Day_Hnw_Payout_Id
       ,[Is_Deleted]
       ,[Update_Count]
       ,[Updated_On]
@@ -236,9 +233,6 @@ INSERT INTO [CapsPay].[Tc_Timecard_Gross_new] with(tablock)
       ,[Is_Taxable]
       ,[G_Pension_Hours]
       ,[Is_From_Calc]
-	  ,Schedule_Occupation_Id
-	  ,Tc_Fringe_Payout_Id
-	  ,Tc_Timecard_Day_Hnw_Payout_Id
       ,[Is_Deleted]
       ,[Update_Count]
       ,[Updated_On]
