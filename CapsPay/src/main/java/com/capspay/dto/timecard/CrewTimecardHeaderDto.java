@@ -485,6 +485,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private String agentName;
 	private String agentAddress;
 	
+	private Integer totalWeeklyMps=0;
+	
 
 	public int getIsMinWageError() {
 		return isMinWageError;
@@ -2333,6 +2335,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setAgentAddress(String agentAddress) {
 		this.agentAddress = agentAddress;
+	}
+
+	public Integer getTotalWeeklyMps() {
+		return totalWeeklyMps;
+	}
+
+	public void setTotalWeeklyMps(Integer totalWeeklyMps) {
+		this.totalWeeklyMps = totalWeeklyMps;
 	}
 	
 }

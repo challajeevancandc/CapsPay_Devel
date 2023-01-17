@@ -70,7 +70,8 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Header]
 [Is_Auto] [bit] NOT NULL CONSTRAINT [DF__Tc_Timeca__Is_Au__24A2230A] DEFAULT ((0)),
 [Tc_Automation_Tracking_Id] Varchar(100) NULL,
 [Tc_Doc_Page_Num] Varchar(20) NULL,
-[Is_Rework_Required] TINYINT NOT NULL CONSTRAINT [DF_Tc_Timecard_Header_Is_Rework_Required] DEFAULT ((0))
+[Is_Rework_Required] TINYINT NOT NULL CONSTRAINT [DF_Tc_Timecard_Header_Is_Rework_Required] DEFAULT ((0)),
+[Total_Weekly_Mps] INT NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header] ADD CONSTRAINT [PK_Tc_Timecard_Header] PRIMARY KEY CLUSTERED  ([Timecard_Header_Id]) ON [PRIMARY]

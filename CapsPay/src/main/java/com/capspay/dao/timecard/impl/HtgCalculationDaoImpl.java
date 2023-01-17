@@ -259,4 +259,9 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		String expenses = sessionTemplate.selectOne("htgCalculationSqlMap.checkExpenseDefinitionActiveorNot", expenseDefinitionId);
 		return expenses;
 	}
+	
+	@Override
+	public Integer getWeeklyMpsforTC(Integer projectEmpId) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getWeeklyMpsforTC", projectEmpId);
+	}
 }

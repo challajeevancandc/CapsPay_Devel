@@ -210,6 +210,9 @@ public class TimecardHeader implements Serializable {
     
     @Column(name = "Is_Auto")
     private Integer isAuto = 0;
+    
+    @Column(name = "Total_Weekly_Mps")
+    private Integer totalWeeklyMps;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -723,4 +726,12 @@ public class TimecardHeader implements Serializable {
 		this.isAuto = isAuto;
 	}
 
+	public Integer getTotalWeeklyMps() {
+		return totalWeeklyMps;
+	}
+
+	public void setTotalWeeklyMps(Integer totalWeeklyMps) {
+		this.totalWeeklyMps = totalWeeklyMps;
+	}
+	
 }
