@@ -418,11 +418,23 @@ Ext.define('CapsPay.Application', {
         			method : 'GET',
         			success : function(response) {
         				var result = Ext.decode(response.responseText);
-        				console.log('success');
+        				function timeOut() {
+						    		Ext.defer(function() {
+						        		console.log("Check Session Sucess");
+						    		}, 30000);
+							}
+							timeOut();
+        				
         				if(result.securedToken == null){
         					var accessToken = window.myvar;
         					if(!accessToken){
-        						console.log("No accessToken");
+							function timeOut() {
+						    		Ext.defer(function() {
+						        		console.log("No accessToken in check session in app js");
+						    		}, 30000);
+							}
+							timeOut();
+									
         						location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
         						return;
         					}
@@ -438,7 +450,22 @@ Ext.define('CapsPay.Application', {
         						success : function(response) {
         							try {
         								var result = Ext.decode(response.responseText);
+        								if(result == null || result == undefined){
+											function timeOut() {
+						    					Ext.defer(function() {
+						        					console.log("Result is blank");
+						    					}, 30000);
+											}
+											timeOut();										
+										}
+										
         								if (result.length > 1) {
+										function timeOut() {
+						    					Ext.defer(function() {
+						        					console.log("User Id count is "+ result.length);
+						    					}, 30000);
+											}
+										timeOut();
         									var loginUsers = Ext.create('CapsPay.view.loginusers.LoginUsers');
         									var loginUsersController = loginUsers.getController();
         									loginUsersController.parentViewController = this;
@@ -446,6 +473,12 @@ Ext.define('CapsPay.Application', {
         									var counter = 0;
     			    						me.checkSessionTimeout(counter);
         								} else {
+											function timeOut() {
+						    					Ext.defer(function() {
+						        					console.log("User id is 1");
+						    					}, 30000);
+											}
+											timeOut();
         			    					if (result[0].loginSuccess) {
         			    						Helper.setLoginData(result[0]);
         			    						Helper.setUserData(result[0]);
@@ -549,7 +582,12 @@ Ext.define('CapsPay.Application', {
         							}
         						},
         						failure : function(response) {
-        							console.log("No accessToken");
+									function timeOut() {
+						    					Ext.defer(function() {
+						        					console.log("No accessToken in application js");
+						    					}, 30000);
+											}
+											timeOut();
         							window.localStorage.clear();
         							//Ext.Msg.alert('Status', 'Internal server error, Please try later');
         		            	    location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
