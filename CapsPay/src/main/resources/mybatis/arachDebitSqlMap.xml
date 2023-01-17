@@ -5,7 +5,7 @@
 <mapper namespace="arachDebitSqlMap">
     
     <select id="getARACHDebitInvoiceList" parameterType ="java.util.Map" resultType="com.capspay.dto.eor.ARACHDebitsDto">
-		EXEC Capspay.rp_ar_ach_debit_get_invoice_list #{clientId}, #{projectId}, #{invoiceGroupFrom}, #{invoiceGroupTo}, #{invoiceNumberFrom}, #{invoiceNumberTo}, #{invoiceDateFrom}, #{invoiceDateTo}, #{paymentDueDateFrom}, #{paymentDueDateTo}, #{creditTerms}, #{isPaymentOnHold}, #{isACHDebitSpecialRequirements}, #{eorId}, #{userId};	   
+		EXEC Capspay.rp_ar_ach_debit_get_invoice_list #{clientId}, #{projectId}, #{invoiceGroupFrom}, #{invoiceGroupTo}, #{invoiceNumberFrom}, #{invoiceNumberTo}, #{invoiceDateFrom}, #{invoiceDateTo}, #{paymentDueDateFrom}, #{paymentDueDateTo}, #{creditTerms}, #{isPaymentOnHold}, #{isACHDebitSpecialRequirements},0, #{eorId}, #{userId};	   
     </select>
 
 </mapper>
