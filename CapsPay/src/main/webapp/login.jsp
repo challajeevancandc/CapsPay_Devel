@@ -26,9 +26,6 @@
 		buildNumber = "0";
 	}
 	String securedToken = (String)request.getSession().getAttribute("securedToken"); 
-	ArrayList securedTokenNames = (ArrayList)request.getSession().getAttributeNames();
-	
-	
 %>
 
 <c:set var="serverEnvironment" scope="session" value="<%=serverEnvironment %>" />
@@ -221,8 +218,6 @@
 	    	window.stop();
 	    	window.location.href="about:blank";
 	    }
-	 var currentTokenNames = "<%=securedTokenNames%>";
-	 window.alert("currentTokenNames"+"-"+currentTokenNames);
 	 var currentToken = "<%=securedToken%>";
 	 window.alert("currentToken"+"-"+currentToken);	 	
 			// used by okta auth.js
