@@ -103,13 +103,13 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Gross_new](
 	[G_Pension_Units] [decimal](9, 2) NULL,
 	[Is_Cfwt_Exempt] [bit] NULL,
 	[Created_On] datetime not null default getdate()
- CONSTRAINT [PK_Tc_Timecard_Gross_new1] PRIMARY KEY NONCLUSTERED 
-(
-	[Timecard_Gross_Id] ASC,
-	[Created_On] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+-- CONSTRAINT [PK_Tc_Timecard_Gross_new1] PRIMARY KEY NONCLUSTERED 
+--(
+--	[Timecard_Gross_Id] ASC,
+--	[created_On] ASC
+--)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) 
-ON [Partition_By_Year_PS]([Created_On])
+--ON [Partition_By_Year_PS]([created_On])
 GO
 ---
 ----   Run Load script
@@ -301,7 +301,7 @@ INSERT INTO [CapsPay].[Tc_Timecard_Gross_new] with(tablock)
       ,[G_Pension_Units]
       ,[Is_Cfwt_Exempt]
 	  ,[updated_on] as [created_on]
-  FROM [CapsPay].[Tc_Timecard_Gross] with(nolock)
+  FROM [Caps_Pay_Payroll_Dev_Redesign].[CapsPay].[Tc_Timecard_Gross] with(nolock)
   order by [updated_on]
           ,[Timecard_Gross_Id];
 
@@ -482,6 +482,4 @@ GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Gross_new] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_new_Union_Local_Id]
 GO
 
---sp_rename 'Capspay.Tc_Timecard_Gross','Tc_Timecard_Gross_old_BKP';
 
---sp_rename 'Capspay.Tc_Timecard_Gross_new','Tc_Timecard_Gross';
