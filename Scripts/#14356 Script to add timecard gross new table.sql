@@ -487,38 +487,38 @@ GO
 ----Part4-------------------
 ----/*
 --------------table rename------------------------------------------
-sp_rename 'Capspay.Tc_Timecard_Gross','Tc_Timecard_Gross_oldpt';
+sp_rename 'Capspay.Tc_Timecard_Gross','Tc_Timecard_Gross_old';
 GO
 sp_rename 'Capspay.Tc_Timecard_Gross_new','Tc_Timecard_Gross';
 GO
 
 ----Part5-------------------
 ------------------------primary key rename-------------
-sp_rename 'capspay.Tc_Timecard_Gross_oldpt.PK_Tc_Timecard_Gross','PK_Tc_Timecard_Gross_oldpt'
+sp_rename 'capspay.Tc_Timecard_Gross_old.PK_Tc_Timecard_Gross','PK_Tc_Timecard_Gross_Old'
 GO
 
 ------------foreign keys rename------------
-sp_rename 'capspay.FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract','FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract_Oldpt';
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract','FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract_Old';
 GO
-sp_rename 'capspay.FK_Tc_Timecard_Gross_Location_Id_Su_Location','FK_Tc_Timecard_Gross_Location_Id_Su_Location_Oldpt';
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Location_Id_Su_Location','FK_Tc_Timecard_Gross_Location_Id_Su_Location_Old';
 GO
-sp_rename 'capspay.FK_Tc_Timecard_Gross_Occupation_Id_Em_Occupation','FK_Tc_Timecard_Gross_Occupation_Id_Em_Occupation_Oldpt';
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Occupation_Id_Em_Occupation','FK_Tc_Timecard_Gross_Occupation_Id_Em_Occupation_Old';
 GO
-sp_rename 'capspay.FK_Tc_Timecard_Gross_Pay_Type_Id_Pr_Pay_Type','FK_Tc_Timecard_Gross_Pay_Type_Id_Pr_Pay_Type_Oldpt';
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Pay_Type_Id_Pr_Pay_Type','FK_Tc_Timecard_Gross_Pay_Type_Id_Pr_Pay_Type_Old';
 GO
-sp_rename 'capspay.FK_Tc_Timecard_Gross_Project_Employee_Id_Em_Project_Employee','FK_Tc_Timecard_Gross_Project_Employee_Id_Em_Project_Employee_Oldpt';
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Project_Employee_Id_Em_Project_Employee','FK_Tc_Timecard_Gross_Project_Employee_Id_Em_Project_Employee_Old';
 GO
-sp_rename 'capspay.FK_Tc_Timecard_Gross_Project_Location_Id_Cl_Project_Location','FK_Tc_Timecard_Gross_Project_Location_Id_Cl_Project_Location_Oldpt';
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Project_Location_Id_Cl_Project_Location','FK_Tc_Timecard_Gross_Project_Location_Id_Cl_Project_Location_Old';
 GO
-sp_rename 'capspay.FK_Tc_Timecard_Gross_Schedule_Occupation_Id_Hg_Schedule_Occupation','FK_Tc_Timecard_Gross_Schedule_Occupation_Id_Hg_Schedule_Occupation_Oldpt';
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Schedule_Occupation_Id_Hg_Schedule_Occupation','FK_Tc_Timecard_Gross_Schedule_Occupation_Id_Hg_Schedule_Occupation_Old';
 GO
---sp_rename 'capspay.FK_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id_Tc_Timecard_Day','FK_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id_Tc_Timecard_Day_Oldpt';
+--sp_rename 'capspay.FK_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id_Tc_Timecard_Day','FK_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id_Tc_Timecard_Day_Old';
 --GO
-sp_rename 'capspay.FK_Tc_Timecard_Gross_Timecard_Day_Id_Tc_Timecard_Day','FK_Tc_Timecard_Gross_Timecard_Day_Id_Tc_Timecard_Day_Oldpt';
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Timecard_Day_Id_Tc_Timecard_Day','FK_Tc_Timecard_Gross_Timecard_Day_Id_Tc_Timecard_Day_Old';
 GO
-sp_rename 'capspay.FK_Tc_Timecard_Gross_Timecard_Header_Id_Tc_Timecard_Header','FK_Tc_Timecard_Gross_Timecard_Header_Id_Tc_Timecard_Header_Oldpt';
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Timecard_Header_Id_Tc_Timecard_Header','FK_Tc_Timecard_Gross_Timecard_Header_Id_Tc_Timecard_Header_Old';
 GO
-sp_rename 'capspay.FK_Tc_Timecard_Gross_Union_Local_Id_Ax_Union_Local','FK_Tc_Timecard_Gross_Union_Local_Id_Ax_Union_Local_Oldpt';
+sp_rename 'capspay.FK_Tc_Timecard_Gross_Union_Local_Id_Ax_Union_Local','FK_Tc_Timecard_Gross_Union_Local_Id_Ax_Union_Local_Old';
 GO
 
 ----------------default constraints----------------
