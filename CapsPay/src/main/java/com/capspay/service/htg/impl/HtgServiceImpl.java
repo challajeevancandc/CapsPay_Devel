@@ -1732,9 +1732,26 @@ public class HtgServiceImpl implements HtgService
 		int mealDetailIndex = 0;
 		int mealNumber = 0;
 		int isSecondHalfMP = 0;
+		int isWeekChanged=0;
 		int  occuredMealPenalities=0;
 		totalWeeklyMPs=tch.getTotalWeeklyMPs();
-
+		
+		if(isWeekChanged==0 && tch.getTimecardDayList().indexOf(tcd)>0 
+				&& tcd.getGridConsecutiveDay()-tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1).getGridConsecutiveDay()<0) {
+			
+			totalWeeklyMPs=0;
+			tch.setTotalWeeklyMPs(totalWeeklyMPs);
+			isWeekChanged=1;
+		}else{
+			if(tch.getTimecardDayList().get(0).getGridConsecutiveDay()>1 && tch.getTimecardDayList().indexOf(tcd)==0) {
+				tch.getProjectEmployeeId();
+				totalWeeklyMPs=htgCalculationDao.getWeeklyMpsforTC(tch.getProjectEmployeeId());
+				tch.setTotalWeeklyMPs(totalWeeklyMPs);
+			}else {
+				totalWeeklyMPs=tch.getTotalWeeklyMPs();
+			}
+		}
+		
 		if (tch.getTimecardType().equals("1DSAG") && tcd.getIsNdb() == 1 && tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) == 0) {
 			tch.setIsSucces(1);
 			tch.getMessageList().add(new MessageDto(0, "NDB DOES NOT HAVE START AND END TIMES AND HAS BEEN IGNORED ON " + sdfShort.format(gDate)));

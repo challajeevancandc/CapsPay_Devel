@@ -1454,6 +1454,20 @@
 	<select id="getStateminCallhours" parameterType="java.util.Map" resultType="java.math.BigDecimal">
 		EXEC [CapsPay].[usp_get_state_min_call_hours] #{unionLocalId}, #{locationId}, #{workState}, #{workDate}
 	</select>
+
+    <select id="getWeeklyMpsforTC" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		;WITH tch
+		AS
+		(
+		SELECT th.Timecard_Header_Id,th.Start_Of_Week,ISNULL(th.Total_Weekly_Mps, 0) AS totalWeeklyMps, ROW_NUMBER() OVER(ORDER BY th.Start_Of_Week desc) AS rnum 
+		FROM CapsPay.Tc_Timecard_Header th
+		JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = th.Batch_Id AND pb.Is_Deleted=0
+		JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+		JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
+		WHERE th.Project_Employee_Id=#{projectEmpId} AND th.Is_Deleted=0
+		)
+		SELECT tch.totalWeeklyMps FROM tch WHERE tch.rnum=2
+    </select>
     
 	<!-- <select id="getScaleRateDetails" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto">
 	

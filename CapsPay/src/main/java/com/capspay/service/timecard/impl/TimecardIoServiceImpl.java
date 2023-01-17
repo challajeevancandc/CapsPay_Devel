@@ -236,6 +236,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 		}
 		timecardHeader.setCalcError(crewTimecardDto.getIsCalcError());
+        timecardHeader.setTotalWeeklyMps(crewTimecardDto.getTotalWeeklyMps());
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		
 		if (timecardHeader.getCalcError() == 1 && crewTimecardDto.getIsClientUser() == 1 && crewTimecardDto.getIsMinWageError() == 0) {
