@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Tc_Timecard_Gross]
 (
-[Timecard_Gross_Id] [bigint] NOT NULL IDENTITY(28805475, 1) NOT FOR REPLICATION,
+[Timecard_Gross_Id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
 [Timecard_Header_Id] [bigint] NULL,
 [Timecard_Day_Id] [bigint] NULL,
 [Tk1_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
