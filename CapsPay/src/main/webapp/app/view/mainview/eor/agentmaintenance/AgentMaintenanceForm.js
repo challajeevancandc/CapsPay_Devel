@@ -153,23 +153,17 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 		fieldLabel : 'Phone 1',
 		maxLength : 20,
 		maxWidth : 300,
-		name : 'phone1',
-		maskType : 'phone',
-		maskRe : /[+0-9]/
+		name : 'phone1'
 	}, {
 		fieldLabel : 'Phone 2',
 		maxLength : 20,
 		maxWidth : 300,
-		name : 'phone2',
-		maskType : 'phone',
-		maskRe : /[+0-9]/
+		name : 'phone2'
 	}, {
 		fieldLabel : 'Fax',
 		maxLength : 20,
 		maxWidth : 300,
-		name : 'fax',
-		maskType : 'phone',
-		maskRe : /[+0-9]/
+		name : 'fax'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
