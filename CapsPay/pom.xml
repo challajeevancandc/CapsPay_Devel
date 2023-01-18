@@ -503,13 +503,13 @@
 		<dependency>
 			<groupId>com.okta.jwt</groupId>
 			<artifactId>okta-jwt-verifier</artifactId>
-			<version>0.4.0</version>
+			<version>0.5.7</version>
 		</dependency>
 
 		<dependency>
 			<groupId>com.okta.jwt</groupId>
 			<artifactId>okta-jwt-verifier-impl</artifactId>
-			<version>0.4.0</version>
+			<version>0.5.7</version>
 			<scope>runtime</scope>
 			<exclusions>
 				<exclusion>

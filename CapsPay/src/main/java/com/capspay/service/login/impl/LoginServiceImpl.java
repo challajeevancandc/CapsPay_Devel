@@ -3,9 +3,11 @@ package com.capspay.service.login.impl;
 
 import java.security.SecureRandom;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.ResourceBundle;
 
@@ -123,6 +125,8 @@ public class LoginServiceImpl implements LoginService {
 
 	public List<UserDto> verifyUserOktaCredentials(String acessToken) throws Exception {
 		try {
+		logger.info("loginServiceImpl -> verifyUserOktaCredentials");
+		logger.info("acessToken in verifyUserOktaCredentials" +acessToken);
 		System.out.println("acessToken :  " +  acessToken);
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 		String issuer = resource.getString("issuer");
@@ -131,18 +135,24 @@ public class LoginServiceImpl implements LoginService {
         AccessTokenVerifier jwtVerifier = JwtVerifiers.accessTokenVerifierBuilder()
         		.setIssuer(issuer).setAudience("api://capspay")
         		.setConnectionTimeout(Duration.ofSeconds(1)) // defaults to 1000ms
-        		.setReadTimeout(Duration.ofSeconds(1)) // defaults to 1000ms
+        		.setRetryMaxElapsed(Duration.ofSeconds(1)) // defaults to 1000ms
         		.build();
+        logger.info("jwtVerifier in verifyUserOktaCredentials" + jwtVerifier);
         Jwt jwt = jwtVerifier.decode(acessToken);
+        logger.info("JWT in verifyUserOktaCredentials : " + jwt);
+        logger.info("JWT in verifyUserOktaCredentials : " + jwt.getTokenValue());
         oktaExpireDate = jwt.getExpiresAt().toString();
+        logger.info("oktaExpireDate in verifyUserOktaCredentials : " + oktaExpireDate );
         String oktaUserId = (String) jwt.getClaims().get("sub");
+        logger.info("oktaUserId in verifyUserOktaCredentials : " + oktaUserId);
         List<String> usersList = loginDao.getCapsPayUserId(oktaUserId);
+        logger.info("userList in verifyUserOktaCredentials" + usersList);
         List<UserDto> usersdataList = new ArrayList<UserDto>();
         UserDto userDto = new UserDto();
         int errorCount = 0;
         Boolean isInvoiceDataToFMS = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
         boolean queueStatus = environment.getProperty("QUEUE_ENABLED") == null ? false : Boolean.parseBoolean(environment.getProperty("QUEUE_ENABLED"));
-		
+		logger.info("queueStatus in verifyUserOktaCredentials : " + queueStatus);
         for (String ut : usersList) {
 					userDto = loginDao.getUserByUserName(ut);
 				
