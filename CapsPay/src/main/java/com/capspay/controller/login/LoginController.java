@@ -75,12 +75,15 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@ResponseBody
 	public UserDto login(@RequestBody LoginCredentialsDto loginDetails, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("LoginController -> login");
+		logger.info("request in Login : " + request.toString());
 		UserDto userDto = new UserDto();
 		LoginCredentialsDto ld = new LoginCredentialsDto();
 		ld = encodeClass(LoginCredentialsDto.class, loginDetails);
+		logger.info("login detail in Login : "+ ld.toString());
 		ld.setPwrd(CommonUtil.Decrypt(ld.getPwrd()));
 		userDto = loginService.verifyUserCredentials(ld.getUserId(), ld.getPwrd());
 		HttpSession session= request.getSession(false);
+		logger.info("Session in Login  : " + session);
 		if(session != null) {
 			session.invalidate();
 		}
@@ -92,6 +95,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		userDto.setSecurityAnswerSalt("");
 		
 		boolean queueStatus = environment.getProperty("QUEUE_ENABLED") == null ? false : Boolean.parseBoolean(environment.getProperty("QUEUE_ENABLED"));
+		logger.info("Queue status in login : "+ queueStatus);
 		userDto.setQueueEnabled(queueStatus);
 		if(userDto.isLoginSuccess() == true) {
 			logger.info("LoginController -> After Login Success");
@@ -114,12 +118,16 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@ResponseBody
 	public List<UserDto> oktaValidate(@RequestBody OktaValidateRequest oktaValidateRequest, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> oktaValidate");
+		logger.info("Request in oktaValidate : " + request.toString());
 		List<UserDto> userDto = new ArrayList<UserDto>();
 		OktaValidateRequest oktaReq = new OktaValidateRequest();
 		oktaReq = encodeClass(OktaValidateRequest.class, oktaValidateRequest);
+		logger.info("OktaReq in oktaValidate : " + oktaReq.toString());
 		String accessToken = oktaReq.getAccessToken();
 		userDto = loginService.verifyUserOktaCredentials(accessToken);
+		logger.info("Users in oktaValidate : " + userDto.toString());
 		HttpSession session= request.getSession(false);
+		logger.info("session in oktaValidate : " +session.toString());
 		if(session != null) {
 			session.invalidate();
 		}
@@ -135,8 +143,9 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@ResponseBody
 	public UserDto logout(HttpServletResponse response, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> logout");
+		logger.info("request in logout : "+ request.toString());
 		HttpSession session= request.getSession(false);
-		logger.info("Session from logout : " + session);
+		logger.debug("Session from logout : " + session.toString());
 		if(session != null) {
 			session.invalidate();
 		}
@@ -263,9 +272,13 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@RequestMapping(value = "/auth", method = RequestMethod.POST, headers = "Accept=application/json")
 	public AuthDto auth(@RequestBody LoginCredentialsDto loginDetails, HttpSession session, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> auth");
+		logger.info("loginDetails detain in Auth : " + loginDetails.toString());
+		logger.info("session detain in Auth : " + session.toString());
+		logger.info("request detain in Auth : " + request.toString());
 		loginDetails = encodeClass(LoginCredentialsDto.class, loginDetails);
 		AuthDto dto = new AuthDto();
 		UserDto userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPwrd());
+		logger.info("login info in Auth : "+ userDto.toString());
 		String token = null;
 		if(userDto.isLoginSuccess() == true) {
 			token = Base64Util.generateToken(loginDetails.getUserId(), loginDetails.getPwrd());
@@ -279,8 +292,10 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@RequestMapping(value = "/loginController/checkSession", method = RequestMethod.GET,headers = "Accept=application/json")
 	public UserDto auth(HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("LoginController -> checkSession");
+		logger.info("Request came to CheckSession : " +request.toString());
 		Map<String, Object> map = new HashMap<String, Object>();
 		Object secureToken = request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
+		logger.info("Token in CheckSession : "+ secureToken);
 		UserDto dto = new UserDto();
 		if(secureToken == null) {
 			logger.info("LoginController -> checkSession: token is null in the reqest");
@@ -292,9 +307,10 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		} else {
 			logger.info("LoginController -> checkSession: token exist");
 			Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
+			logger.info("tokenTime : "+tokenTime);
 			Long currentTime = new Date().getTime();
 			Long timeLogin =((currentTime - (tokenTime == null?0:tokenTime)) / (1000*60));
-			
+			logger.info("timeLogin : "+ timeLogin);
 			if ( timeLogin.intValue() <= 60) {//120
 				//request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
 				dto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
@@ -418,7 +434,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		
 	        else 
 	        	response = ApplicationConstants.HVIBEENPWNED_STRONG;
-	        
+	        logger.info("Response from getPwnedPassword : "+ response.toString());
 	    	logger.info("LoginController   -> getPwnedPassword : end");
 	    
 				return response;
