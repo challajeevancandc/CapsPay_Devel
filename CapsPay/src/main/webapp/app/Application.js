@@ -297,6 +297,7 @@ Ext.define('CapsPay.Application', {
 	
 	launch: function () {
     	//initialize the tooltip
+    	debugger;
 		var me = this;
     	Ext.tip.QuickTipManager.init();
     	var windowName = this.getParameterByName("windowName");
@@ -308,11 +309,13 @@ Ext.define('CapsPay.Application', {
    
     	if(windowName == "") {
     		// Check to see the current value of the localStorage key
+    		debugger;
             var loggedIn = sessionStorage.getItem("CapsPayLoggedIn");
             if (window.isForgetPassword != undefined && window.isForgetPassword == 1) {
             	Ext.Ajax.request({
         			url : 'loginController/getUserDetailsForgotPwd?data='+window.forgetPwdData,
         			success : function(conn, response, options, eOpts) {
+						debugger;
         				var result = Ext.JSON.decode(conn.responseText, true);
         				var forgetPasswordView = Ext.widget('forget-password');
                     	Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(result.userId, 25, false));
@@ -321,6 +324,7 @@ Ext.define('CapsPay.Application', {
                     	return;
         			},
         			failure : function(conn, response, options, eOpts) {
+						debugger;
         				Ext.Msg.show({
         					title : 'Error',
         					msg : 'Invalid request',
@@ -333,7 +337,7 @@ Ext.define('CapsPay.Application', {
             }
             if(window.isExternal == 1) {
             	var loggedIn = sessionStorage.getItem("CapsPayLoggedIn");
-            	
+    			debugger;
             	Ext.Ajax.request({
         			url : 'loginController/checkSession',
         			timeout : 360000,
@@ -341,6 +345,7 @@ Ext.define('CapsPay.Application', {
         			method : 'GET',
         			success : function(response) {
         				if(Ext.isEmpty(response.responseText)){
+							debugger;
         					Ext.widget('login');
         					return;
         				}
@@ -400,6 +405,7 @@ Ext.define('CapsPay.Application', {
 						}
         			},
         			failure : function(response){
+							debugger;
         				console.log('fail check session from gtn');
         				status = false;
         				 // This ternary operator determines the value of the TutorialLoggedIn key.
@@ -419,6 +425,7 @@ Ext.define('CapsPay.Application', {
         			async : false,
         			method : 'GET',
         			success : function(response) {
+							debugger;
         				var result = Ext.decode(response.responseText);
         				function timeOut() {
 						    		Ext.defer(function() {
@@ -440,7 +447,7 @@ Ext.define('CapsPay.Application', {
         						location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
         						return;
         					}
-        	            	
+        	            	debugger;
         	            	Ext.Ajax.request({
         	            		url : 'loginController/oktaValidate',
         						timeout : 360000,
@@ -451,6 +458,7 @@ Ext.define('CapsPay.Application', {
         						},
         						jsonData : {'accessToken' : accessToken},
         						success : function(response) {
+									debugger;
         							try {
         								var result = Ext.decode(response.responseText);
         								if(result == null || result == undefined){
@@ -461,7 +469,7 @@ Ext.define('CapsPay.Application', {
 											}
 											timeOut();										
 										}
-										
+										debugger;
         								if (result.length > 1) {
 										function timeOut() {
 						    					Ext.defer(function() {
@@ -482,6 +490,7 @@ Ext.define('CapsPay.Application', {
 						    					}, 30000);
 											}
 											timeOut();
+											debugger;
         			    					if (result[0].loginSuccess) {
         			    						Helper.setLoginData(result[0]);
         			    						Helper.setUserData(result[0]);
@@ -553,6 +562,7 @@ Ext.define('CapsPay.Application', {
         			    						Ext.Ajax.setDefaultHeaders({
         			    							'securedToken' : result[0].securedToken
         			    						});
+        			    						debugger;
         			    						Ext.util.Cookies.set("CNC", Helper.encryptData(new Date().getTime()));
         			    						Ext.util.Cookies.set("user", localStorage.getItem('userId'));
         			    						if (result[0].systemMessage != undefined && result[0].systemMessage != "") {
@@ -564,6 +574,7 @@ Ext.define('CapsPay.Application', {
         			    								buttons : Ext.Msg.OK
         			    							});
         			    						}
+        			    						debugger;
         			    						var counter = 0;
         			    						me.checkSessionTimeout(counter);
         			    						
@@ -585,6 +596,7 @@ Ext.define('CapsPay.Application', {
         							}
         						},
         						failure : function(response) {
+									debugger;
 									function timeOut() {
 						    					Ext.defer(function() {
 						        					console.log("No accessToken in application js");
@@ -598,6 +610,7 @@ Ext.define('CapsPay.Application', {
         						}
         	            	});
         				} else {
+							debugger;
         					Helper.setUserData(result);
         					Helper.setLoginData(result);
     						// end
@@ -611,6 +624,7 @@ Ext.define('CapsPay.Application', {
     							'securedToken' : result.securedToken
     						});
     						window.myvar=result.securedToken
+    						debugger;
     						if (result.systemMessage != undefined && result.systemMessage != "") {
     							Ext.get('prodMaintenanceMessage').update(systemMsg);
     							Ext.Msg.show({
@@ -631,6 +645,7 @@ Ext.define('CapsPay.Application', {
         				
         			},
         			failure : function(response){
+						debugger;
         				console.log('fail check session from server');
         				status = false;
         				 // This ternary operator determines the value of the TutorialLoggedIn key.
@@ -648,6 +663,7 @@ Ext.define('CapsPay.Application', {
             
             }
     	} else {
+			debugger;
     		// added secured token
 //			Ext.Ajax.setDefaultHeaders({
 //				'securedToken': window.myvar//localStorage.getItem('securedToken')
@@ -693,7 +709,7 @@ Ext.define('CapsPay.Application', {
     				venueShowMaint = "0";
     			}
     		}
-    		
+    		debugger;
     		var ssnLabel = "";
     		if(Helper.isVenue(clientType, timecardType )) {
     			ssnLabel = "EID";
@@ -707,7 +723,7 @@ Ext.define('CapsPay.Application', {
     		if( authSplitUnit == null || authSplitUnit.length < 1) {
     			authSplitUnit = "0";
     		}
-    		
+    		debugger;
     		var isAdmin = (sessionStorage.getItem("tc_isMasterAdmin") == "1") ? true : false;
     		var auth_editFringe = (sessionStorage.getItem("tc_editFringe") == "1") ? true : false;
     		var auth_rwPriv = (sessionStorage.getItem("tc_isTimecardPermission") == "1") ? true : false;
@@ -765,6 +781,7 @@ Ext.define('CapsPay.Application', {
     	}
     	
     	Ext.Ajax.on('beforerequest', function(conn, response, options, e) {
+		debugger;
     		Ext.Ajax.setDefaultHeaders({
 				'securedToken' : window.myvar,
 				'X-Frame-Option': 'SAMEORIGIN'
@@ -773,6 +790,7 @@ Ext.define('CapsPay.Application', {
     	
     	Ext.Ajax.on('requestcomplete', function(conn, response, options, e) {
     		if(response.status == 200 && conn._defaultHeaders && conn._defaultHeaders.securedToken) {
+		debugger;
     			Ext.util.Cookies.set("CNC", Helper.encryptData(new Date().getTime()));
     			Ext.util.Cookies.set("user", localStorage.getItem('userId'));
     		}
@@ -780,6 +798,7 @@ Ext.define('CapsPay.Application', {
     	
         Ext.Ajax.on('requestexception', function(conn, response, options, e) {
         	  // do stuff
+        	  debugger;
         	var message = '';
         	if (response.status == 440) {
         		message = 'Your session is expired/timeout. Please login again.';
@@ -799,7 +818,7 @@ Ext.define('CapsPay.Application', {
    			} else if (response.status == 408) {
    				message = "Request Timedout";
    			}
-        	
+        	debugger;
         	// show message if any thing happend wrong
         	if(response.status != -1 && ! Ext.isEmpty(message)) {
 	        	Ext.Msg.show({
@@ -824,7 +843,8 @@ Ext.define('CapsPay.Application', {
 							    url : 'loginController/logout',
 								timeout : 360000,
 								method : 'GET',
-								success : function(response) {							
+								success : function(response) {	
+									debugger;						
 									console.log("external  logout");
 									window.myvar='';
 									Helper.otherServicesLogout();
@@ -834,6 +854,7 @@ Ext.define('CapsPay.Application', {
 									
 								},
 								failure : function(response) {
+									debugger;
 									window.localStorage.clear();
 									//window.location.reload();
 				            		return;
@@ -868,6 +889,7 @@ Ext.define('CapsPay.Application', {
 			url : 'loginController/checkSession',
 			method : 'GET',
 			success : function(response) {
+				debugger;
 				var result = Ext.decode(response.responseText);
 				console.log('checksession success');
 				if(result.securedToken != null){
@@ -882,13 +904,14 @@ Ext.define('CapsPay.Application', {
 					if (mainView) {
 						mainView.destroy();
 					}
-					
+					debugger;
 					sessionStorage.removeItem("CapsPayLoggedIn");
 						//Helper.capsPayLogout();
 						Helper.setIsAdminApp(true);
 						Ext.Ajax.setDefaultHeaders ({
 							'securedToken' : ''
 						});
+						debugger;
 						var oktaLoginUrl = window.oktaLoginUrl;
                         var internalOktaSessionCloseUrl = window.internalOktaSessionCloseUrl;
                         var externalOktaSessionCloseUrl = window.externalOktaSessionCloseUrl;
@@ -906,10 +929,12 @@ Ext.define('CapsPay.Application', {
 							headers : {
 								'Access-Control-Allow-Origin': "*"
 							},
-							success : function(response) {							
+							success : function(response) {	
+								debugger;						
 								console.log("internal okta logout");
 							},
 							failure : function(response) {
+								debugger;
 								console.error("Failed internalOktaSessionCloseUrl");
 							}
 						});
@@ -925,9 +950,11 @@ Ext.define('CapsPay.Application', {
 							},
 							cors : true,
 							success : function(response) {
+								debugger;
 								console.log('external logout success');
 							},
 							failure : function(response) {
+								debugger;
 								console.error("error occurred external session close");
 							}
 						});
@@ -937,12 +964,14 @@ Ext.define('CapsPay.Application', {
 							method : 'GET',
 							async : false,
 							success : function(response) {	
+								debugger;
 								console.log("capspay  logout");
 								Helper.otherServicesLogout();
 								
 								var authClient= window.authClient;
 								authClient.signOut()
 								.then(function() {
+									debugger;
 									console.log('successfully logged out');
 								})
 								.fail(function(err) {
@@ -965,6 +994,7 @@ Ext.define('CapsPay.Application', {
 							});
 								},
 							failure : function(response) {
+								debugger;
 								Helper.otherServicesLogout();
 								console.log("capspay  logout fail");
 								return;
@@ -973,6 +1003,7 @@ Ext.define('CapsPay.Application', {
 						});
 					}
 						else	{
+							debugger;
 					var mainView = Ext.ComponentQuery.query('app-main')[0];
 					if (mainView) {
 						mainView.destroy();
@@ -987,7 +1018,8 @@ Ext.define('CapsPay.Application', {
 					    url : 'loginController/logout',
 						timeout : 360000,
 						method : 'GET',
-						success : function(response) {							
+						success : function(response) {
+							debugger;							
 							console.log("Timedout  logout");
 							window.myvar='';
 							Helper.otherServicesLogout();
@@ -1009,6 +1041,7 @@ Ext.define('CapsPay.Application', {
 							clearTimeout(timeout);
 						},
 						failure : function(response) {
+							debugger;
 							window.localStorage.clear();
 		            		return;
 						}

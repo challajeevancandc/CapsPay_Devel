@@ -46,6 +46,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		response.setHeader("X-Frame-Option", "SAMEORIGIN");
 		// No security for Java scripts and login page.
 		String params = request.getQueryString();
+		logger.info("response in preHandle"+response.toString());
+		logger.info("Params in preHandle :" +params);
 		if(params!=null) {
 			Pattern p = Pattern.compile("[`~@^|{}]");
 			Matcher hasSpecialChar = p.matcher(params);
@@ -79,12 +81,13 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 
 			Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
 			String sessionToken = (String) request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
+			logger.info("Session in preHandle "+ sessionToken);
 			if(sessionToken != null) {
 				isSecured = true;
 			}
 			// Check whether request contains token or not.
 			String securedToken = request.getHeader("securedtoken");
-
+			logger.info("Secured Token in preHandle : "+ securedToken);
 			if(sessionToken == null ) {
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
@@ -104,6 +107,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					&& !shortURL.contains("noteController")
 					&& !timecardGetSkip) {
 				boolean status = this.getAuthorizationStatus(userDto, shortURL);
+				logger.info("Status in prehandle : " +status);
 				if(!status) {
 					response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 					return false;
@@ -115,7 +119,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 								? Integer.parseInt(request.getParameter("isExternalUser")) : (
 										request.getParameterMap().containsKey("clientUser") && StringUtils.isNotBlank(request.getParameter("clientUser"))
 										? Integer.parseInt(request.getParameter("clientUser")) : 0); 
-						
+						logger.info("External user in preHandle : " + isExternalUser);
 						if(isExternalUser==1 && StringUtils.isNotBlank(request.getParameter("projectId")) && userDto.getProjectId()>0
 								&& Integer.parseInt(request.getParameter("projectId"))!=userDto.getProjectId()) {
 							return false;
@@ -210,7 +214,9 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			if(userDto.getUserId() == null) {
 				return false;
 			}
+			logger.info("Key in getAuthorizationStatus : "+key);
 			status = userService.checkAccessToAPI(key);
+			logger.info("Status in getAuthorizationStatus : "+ status);
 			if(status == null) {
 				status = userService.authorizeUser(userDto.getSecurables(), shortURL, userDto.getSecurityUserId());
 				CompletableFuture.runAsync(() -> {
@@ -254,6 +260,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 	private  boolean getCokie(HttpServletRequest request) throws Exception {
 		Cookie[] cookies = request.getCookies();
 		//StringBuilder builder = new StringBuilder();
+		logger.info("request in getCokie : "+ request.toString());
 		boolean status = false;
 		if (cookies != null) {
 			for (Cookie cookie : cookies) {
@@ -275,10 +282,12 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				}
 			}
 		}
+		logger.info("Status in getCookie : " + status);
 		return status;
 	}
 	
 	private  boolean checkAuthorizationGtnRpt(HttpServletRequest request) throws Exception {
+		logger.info("request in checkAuthorizationGtnRpt : "+ request);
 		Cookie[] cookies = request.getCookies();
 		boolean status = true;
 		String shortURL = request.getRequestURL().toString().split("CapsPay/")[1];
@@ -304,6 +313,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				}
 			}
 		}
+		logger.info("Status in checkAuthorizationGtnRpt : "+status);
 		return status;
 	}
 
@@ -319,12 +329,14 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 	 * @throws IOException
 	 */
 	private Boolean validateAPIFromEtcVenue(HttpServletRequest request, HttpServletResponse response) throws ParseException, IOException {
+		logger.info("Request in validateAPIFromEtcVenue : " + request.toString());
 		if(request.getRequestURL().toString().contains("/venueInterfaceController/")
 				|| request.getRequestURL().toString().contains("/etcController/")
 				|| request.getRequestURL().toString().contains("/eorEmployeeController/getPSDCode")
 				|| request.getRequestURL().toString().contains("/projectLocationController/UpdateProjectLocation")
 				|| request.getRequestURL().toString().contains("/fmsController/")) {
 			String authHeader = request.getHeader("Authorization");
+			logger.info("AuthHeader in  validateAPIFromEtcVenue : "+authHeader );
 			Date date = null;
 			if(authHeader == null) {
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
@@ -336,6 +348,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			SimpleDateFormat formatter =new SimpleDateFormat("E MMM dd yyyy HH:mm:ss");  
 			date = formatter.parse(dateStr);
 			long minutes = com.capspay.utils.DateUtil.differenceTwoDatesInMinutes(new Date(), date);
+			logger.info("Minutes in validateAPIFromEtcVenue : "+ minutes);
 			if(minutes >= 240) {
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
