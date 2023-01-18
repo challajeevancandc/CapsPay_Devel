@@ -59,8 +59,7 @@ INSERT INTO CapsPay.Eo_Eor_Employee_W4_State
     Created_On,
     Updated_On,
     Updated_By,
-    Is_Current_State_W4,
-    Exempt_Expiry_Date
+    Is_Current_State_W4
 )
 
 
