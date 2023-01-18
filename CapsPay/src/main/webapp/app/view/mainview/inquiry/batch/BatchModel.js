@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 		batchStatusComboList : {
 			fields : ['batchStatus', 'batchStatusDescription'],
 			data : [{
-				"batchStatus" : "*",
+				"batchStatus" : "All",
 				"batchStatusDescription" : "Any status"
 			}, {
 				"batchStatus" : "Open",
