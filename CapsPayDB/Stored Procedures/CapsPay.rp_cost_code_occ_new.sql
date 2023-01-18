@@ -54,7 +54,15 @@ AS
             @V_User_Id               INT,
             @V_Report_Id             TINYINT,
 			@V_Is_Gtn_Process          BIT
-
+       DECLARE @Show_Proj_Name BIT = IIF(
+                                  (
+                                      @P_Batch_Id_From IS NOT NULL
+                                      OR @P_Invoice_Number_From IS NOT NULL
+                                      OR @P_Invoice_Group_Id_From IS NOT NULL
+                                      OR @P_Project_Id IS NOT NULL
+                                  ),
+                                  1,
+                                  0);
 	SET @V_Office_Id			 =	@P_Office_Id			 
 	SET @V_Client_Id			 =	@P_Client_Id			 
 	SET @V_Project_Id			 =	@P_Project_Id			 
@@ -3145,8 +3153,66 @@ INSERT INTO #stt_fringes
                i.idpay_card) hol
       WHERE  hol.holiday_accrued_amount != 0
 	  
+	  DECLARE @projects_count INT;
+	SELECT @projects_count=COUNT(DISTINCT batch.Project_Id)
+      FROM       #tworking
+      INNER JOIN Capspay.Pa_Batch batch ON #tworking.idbatch = batch.batch_id
+                                           AND batch.is_deleted = 0
+      INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
+	  WHERE @Show_Proj_Name=0
 
+	  DROP TABLE IF EXISTS #projnames
+		SELECT DISTINCT
+			  (CASE
+                   WHEN @V_Aggregate_By = 'Invoice' THEN
+                     CONVERT(VARCHAR, i.invoice_number)
+                   WHEN @V_Aggregate_By = 'Job' THEN
+                     i.project_name
+                   WHEN @V_Aggregate_By = 'Employee' THEN
+                     CONVERT(VARCHAR, i.ideor_employee)
+                   ELSE
+                     CONVERT(VARCHAR, i.invoice_number)
+                 END) AS aggregate_by_value,
+			   i.idclient,
+			   STUFF(
+			   (
+				   SELECT DISTINCT
+						  CONCAT(',', proj.Proj_Name)
+				   FROM #tworking t
+					   JOIN CapsPay.Pa_Batch pb
+						   ON t.idbatch = pb.Batch_Id
+					   JOIN CapsPay.Cl_Project proj
+						   ON proj.Project_Id = pb.Project_Id
+				   WHERE t.idclient = i.idclient
+				   FOR XML PATH('')
+			   ),
+			   1,
+			   1,
+			   ''
+					) AS Proj_Name
+		INTO #projnames
+		FROM #tworking i
+			JOIN CapsPay.Pr_Invoice inv
+				ON i.idinvoice = inv.Invoice_Id
+	  JOIN CapsPay.Pa_Batch b
+				ON i.idbatch = b.Batch_Id
+			JOIN CapsPay.Cl_Project p
+				ON p.Project_Id = b.Project_Id
+		WHERE (
+				  @projects_count = 1
+				  OR @Show_Proj_Name = 1
+			  );
 
+		UPDATE
+        wt
+SET
+        wt.project_name = ISNULL(proj.Proj_Name,'')
+		FROM
+        #tworking  wt
+     JOIN
+        #projnames proj
+            ON proj.aggregate_by_value = wt.aggregateby
+               AND  proj.idclient      = wt.idclient;
 
       IF @V_Report_Id = 1
         BEGIN
@@ -5649,7 +5715,7 @@ INSERT INTO #stt_fringes
                    tk8_val,
                    tk9_val,
                    tk10_val,
-                 MAX(IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING( occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))), occupation)) AS occupation,
+                IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING( occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))), occupation) AS occupation,
                    union_name,
                    MAX(is_corp) AS is_corp,
                    ideor_employee,
@@ -5788,7 +5854,7 @@ INSERT INTO #stt_fringes
               tk8_val,
               tk9_val,
               tk10_val,
-         -- IIF(REPLACE(occupation,'(','-') LIKE '% -%', SUBSTRING(occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))),occupation) ,
+			  IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING( occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))), occupation),
               union_name,
               ideor_employee,
               employee_name,
