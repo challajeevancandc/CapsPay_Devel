@@ -46,7 +46,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		response.setHeader("X-Frame-Option", "SAMEORIGIN");
 		// No security for Java scripts and login page.
 		String params = request.getQueryString();
-		logger.info("response in preHandle"+response.toString());
+		logger.info("request in preHandle"+request);
 		logger.info("Params in preHandle :" +params);
 		if(params!=null) {
 			Pattern p = Pattern.compile("[`~@^|{}]");
