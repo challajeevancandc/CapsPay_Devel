@@ -1,11 +1,11 @@
 package com.capspay.controller.rules;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -38,22 +38,29 @@ public class PoolEmployeeSickTimeAccrualController  extends ErrorHandlingControl
 
 	@RequestMapping(value = "/poolEmployeeSickTimeAccrualController/getPoolEmployeeSickTimeAccrualList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<PoolEmployeeSickTimeAccrualDto> getPoolEmployeeSickTimeAccrualList(Integer sickTimeAccrualRuleId) throws Exception {
+	List<PoolEmployeeSickTimeAccrualDto> getPoolEmployeeSickTimeAccrualList(Integer sickTimeAccrualRuleId, Integer clientSickTimePoolId) throws Exception {
 		logger.info("PoolEmployeeSickTimeAccrualController -> getPoolEmployeeSickTimeAccrualList");
-		return poolEmployeeSickTimeAccrualService.getPoolEmployeeSickTimeAccrualList(sickTimeAccrualRuleId);
+		List<PoolEmployeeSickTimeAccrualDto> PoolEmployeeSickTimeAccrualList = new ArrayList<PoolEmployeeSickTimeAccrualDto>();
+		try {					
+			PoolEmployeeSickTimeAccrualList =this.poolEmployeeSickTimeAccrualService.getPoolEmployeeSickTimeAccrualList(sickTimeAccrualRuleId, clientSickTimePoolId);			
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+		return PoolEmployeeSickTimeAccrualList;
 	}
 	
 	@RequestMapping(value = "/poolEmployeeSickTimeAccrualController/getRuleNameByPoolId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<SickTimeAccrualRulesDto> getRuleNameByPoolId(Integer clientSickTimePoolId) throws Exception {
 		logger.info("poolEmployeeSickTimeAccrualController -> getRuleNameByPoolId");
-		return poolEmployeeSickTimeAccrualService.getRuleNameByPoolId(clientSickTimePoolId);
+		List<SickTimeAccrualRulesDto> RuleNameByPoolIdList = new ArrayList<SickTimeAccrualRulesDto>();		
+		try {			
+			RuleNameByPoolIdList = this.poolEmployeeSickTimeAccrualService.getRuleNameByPoolId(clientSickTimePoolId);			
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+		return RuleNameByPoolIdList;		
 	}
-	
-	/**
-	 * For adding/Updating/Deleting Sick Time Accrual Rules
-	 * @throws Exception 
-	 * 
-	 */
-	
 }

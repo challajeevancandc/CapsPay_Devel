@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmploye
 		var me = this;
 		var poolNameCmb = cmb;
 		var ruleNameCmb = me.lookupReference('poolSickTimeAccrualRuleName');
-		var ruleLocalStore = ruleNameCmb.getStore('poolSickTimeAccrualRulesComboList');
+		var ruleLocalStore = me.getStore('poolSickTimeAccrualRulesComboList');
 		ruleLocalStore.removeAll();
 		ruleNameCmb.clearValue();
 		if (poolNameCmb.getValue()) {
@@ -42,6 +42,7 @@ Ext.define('CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmploye
 	onRuleNameSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var ruleNameCmb = me.lookupReference('poolSickTimeAccrualRuleName');
+		var poolNameCmb = me.lookupReference('poolEmployeeCombo');
 		var poolEmployeeStore = me.getStore('poolEmployeeSickTimeAccrualList');
 		// clear store of grid
 		poolEmployeeStore.removeAll();
@@ -50,7 +51,8 @@ Ext.define('CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmploye
 		if (ruleNameCmb.getValue()) {
 			// To populate Contract Union Schedule List based on UnionLocalId
 			poolEmployeeStore.getProxy().setExtraParams({
-				'sickTimeAccrualRuleId' : ruleNameCmb.getValue()
+				'sickTimeAccrualRuleId' : ruleNameCmb.getValue(),
+				'clientSickTimePoolId' : poolNameCmb.getValue()
 			});
 			poolEmployeeStore.load();
 			// Searching the save button

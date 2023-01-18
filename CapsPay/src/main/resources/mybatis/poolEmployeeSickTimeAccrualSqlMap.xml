@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="poolEmployeeSickTimeAccrualSqlMap">
     
-    <select id="getPoolEmployeeSickTimeAccrualList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.PoolEmployeeSickTimeAccrualDto">
+    <select id="getPoolEmployeeSickTimeAccrualList" parameterType="java.util.Map" resultType="com.capspay.dto.rules.PoolEmployeeSickTimeAccrualDto">
     	SELECT sr.Rule_Name,
     			empm.SSN,
 	    		empm.First_Name,
@@ -20,7 +20,7 @@
 				JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = spe.Eor_Employee_Id AND emp.Is_Deleted=0
 				JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0
 		WHERE	spe.Client_Sick_Time_Pool_Id=#{clientSickTimePoolId} AND spe.is_deleted = 0
-				AND (#{ruleId} IS NULL OR sr.Rule_Id=#{ruleId})
+				AND (#{sickTimeAccrualRuleId} IS NULL OR sr.Rule_Id=#{sickTimeAccrualRuleId})
     </select>
     
     <select id="getRuleNameByPoolId" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.SickTimeAccrualRulesDto">
@@ -28,7 +28,7 @@
     					sr.Rule_Id AS sickTimeAccrualRuleId
 		FROM 	CapsPay.Pool_Employee_Sick_Time_Accrual spe
 				JOIN CapsPay.Sick_Time_Accrual_Rule sr ON spe.Sick_Time_Rule_Id=sr.Rule_Id AND sr.Is_Deleted =0 AND sr.Is_Active = 1
-		WHERE 	spe.Client_Sick_Time_Pool_Id=5 
+		WHERE 	spe.Client_Sick_Time_Pool_Id= #{clientSickTimePoolId}
 				AND spe.is_deleted = 0
     </select>
 </mapper>

@@ -12,12 +12,12 @@ Ext.define('CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmploye
 			'CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmployeeSickTimeAccrualForm'],
 	controller : 'rules-poolemployeesicktimeaccrual-viewctrl',
 	viewModel : {
-		type : 'rules-poolsicktimeaccrualrules-viewmodel'
+		type : 'rules-poolemployeesicktimeaccrual-viewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
 	gridReference : 'poolEmployeeSickTimeAccrualGrid',
 	formReference : 'poolEmployeeSickTimeAccrualForm',
-	// End
+	
 	layout : {
 		type : 'border',
 		align : 'stretch',

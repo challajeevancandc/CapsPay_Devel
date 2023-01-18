@@ -8,7 +8,7 @@ import com.capspay.model.rules.PoolEmployeeSickTimeAccrual;
 
 public interface PoolEmployeeSickTimeAccrualDao {
 
-	List<PoolEmployeeSickTimeAccrualDto> getPoolEmployeeSickTimeAccrualList(Integer sickTimeAccrualRuleId);
+	List<PoolEmployeeSickTimeAccrualDto> getPoolEmployeeSickTimeAccrualList(Integer sickTimeAccrualRuleId, Integer clientSickTimePoolId);
 
 	List<SickTimeAccrualRulesDto> getRuleNameByPoolId(Integer clientSickTimePoolId) throws Exception;
 }

@@ -12,8 +12,7 @@ Ext.define('CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmploye
 		/* ClientEmployeeSickTimeAccrual store declaration */
 		poolEmployeeSickTimeAccrualList : {
 			model : 'CapsPay.model.rules.PoolEmployeeSickTimeAccrual',
-			autoLoad : true,
-			autoDestroy : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'poolEmployeeSickTimeAccrualController/getPoolEmployeeSickTimeAccrualList',
