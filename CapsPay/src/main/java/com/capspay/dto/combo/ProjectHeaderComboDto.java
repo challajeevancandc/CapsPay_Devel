@@ -17,7 +17,7 @@ public class ProjectHeaderComboDto implements Serializable {
 	private Integer isWaiveMP;
 	private Integer isNoBillingCutOffs;
 	private Integer isEmailReportsToClient;
-	private Integer isZipReports;
+	private Integer isZipReports = 0;
 	private Integer isSendCheckToClient;
 	private String checkStubDetail;
 	private Integer isOptionToWaiveMP;
