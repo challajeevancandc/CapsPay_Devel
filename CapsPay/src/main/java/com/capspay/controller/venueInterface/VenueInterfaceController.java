@@ -132,6 +132,9 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			if(projectHeaderComboDto.getIsCFWTExempt() == null) {
 				projectHeaderComboDto.setIsCFWTExempt(0);
 			}
+			if(projectHeaderComboDto.getIsZipReports() == null) {
+				projectHeaderComboDto.setIsZipReports(0);
+			}
 			BeanUtils.copyProperties(projectDto, projectHeaderComboDto);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
