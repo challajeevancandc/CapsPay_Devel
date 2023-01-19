@@ -1,5 +1,5 @@
 --irs_levy script
-UPDATE garn SET garn.Is_Active=0,garn.Inactive_Reason='NO ACTIVITY',garn.Updated_On=GETDATE(),
+UPDATE garn SET garn.Is_Active=0,garn.Inactive_Reason='CANCELLED',garn.Updated_On=GETDATE(),
 garn.Updated_By=10347
 FROM CapsPay.Eo_Eor_Employee_Garnishment garn
 WHERE Is_Deleted=0 AND is_active=1 AND
