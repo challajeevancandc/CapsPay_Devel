@@ -1373,22 +1373,7 @@ AS
                    WHEN ISNULL(clAddr.production_company, '') != '' THEN
                      clAddr.production_company
                    ELSE
-                     STUFF((SELECT   DISTINCT
-                                                 concat(',', cli1.Client_Name)
-                                      FROM       #tmpkeys tskey1
-                                      INNER JOIN Capspay.Pr_Invoice inv1 ON tskey1.idinvoice=Inv1.Invoice_Id
-                                                                            AND Inv1.is_deleted = 0
-                                      INNER JOIN Capspay.Pa_Batch batch1 ON Inv1.invoice_id = Batch1.invoice_id
-                                                                            AND Batch1.is_deleted = 0
-                                      INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
-                                                                             AND Proj1.is_deleted = 0
-									  INNER JOIN CapsPay.Cl_Client cli1 ON cli1.Client_Id = proj1.Client_Id
-																		AND cli1.Is_Deleted=0
-                                      WHERE      #tmpkeys.idclient=tskey1.idclient
-                                      ORDER      BY
-                                       concat(',', cli1.Client_Name)
-                                      FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '')
-                 END AS Client_Name,
+                     cli.Client_Name END AS Client_Name,
                  COALESCE(inv_cli.am_customer_num, cli.am_customer_num) AS am_customer_num,
                  STUFF((SELECT     DISTINCT
                                    ',' + hType.contract_type
@@ -1453,7 +1438,7 @@ AS
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON #tmpkeys.idclient_prod_job_num = cliProd.client_prod_job_num_id
                                                            AND cliProd.is_deleted = 0
       GROUP      BY
-        cli.client_id,#tmpkeys.idinvoice,clAddr.production_company,#tmpkeys.idclient,
+        cli.client_id,
         CASE
           WHEN isnull(clAddr.production_company, '') != '' THEN
             clAddr.production_company
