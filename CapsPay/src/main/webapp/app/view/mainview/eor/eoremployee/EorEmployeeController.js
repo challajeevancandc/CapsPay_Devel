@@ -3037,6 +3037,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.getStore('eorEmployeeDataNoteList').removeAll();
 		me.lookupReference('eorEmployeeEmergencyContactForm').reset();
 		me.lookupReference('stateW4Cmb').reset();
+		me.lookupReference('addEorEmployeeDataNote').disable();
+		me.lookupReference('clearEorEmployeeDataNote').disable();
 
 		var isDirectDepositCb = me.lookupReference('isDirectDepositCb');
 		if (isDirectDepositCb) {
