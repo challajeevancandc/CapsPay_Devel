@@ -611,7 +611,7 @@ AS
                               0
                       END
                      ) = 1
-                    ) OR (@P_Only_Having_Notes=1 and @P_Only_Flagged=1))
+                    ) OR (IIF(@P_Only_Having_Notes=1 AND txt.notes=@P_Only_Having_Notes,1,0)=1 or IIF(@P_Only_Flagged=1 AND tch.Is_Flagged=1,1,0)=1))
                 AND ISNULL(tch.Timecard_Type_Id, '') <> 5
         ORDER BY
                 EmployeeName,
