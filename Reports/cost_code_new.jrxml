@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.253944402704753"/>
-	<property name="ireport.x" value="754"/>
+	<property name="ireport.x" value="736"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -1695,7 +1695,7 @@ Total]]></text>
 					<font fontName="Arial" size="7" isBold="true" isItalic="false"/>
 					<paragraph leftIndent="2" rightIndent="2"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$P{pProject_from} != null && !$P{pProject_from}.isEmpty() ? ($F{project_name} != null ? $F{project_name} : "") : ""]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{project_name} != null ? $F{project_name} : ""]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
 				<reportElement uuid="3dfb2675-7c96-4d19-b865-9cdbc4ecc5fb" x="3" y="0" width="83" height="36">
