@@ -943,7 +943,7 @@ BEGIN TRY
 				        AND ag.Is_Deleted=0 AND ag.Is_Active=1
 			WHERE emp.Eor_Id = @P_Eor_Id
 				  AND eorclient.Client_Employee_Alternate_Id = @P_Filter_Id
-				  AND eorclient.client_id = @P_Client_Id;
+				 
         END
     SET @Totsql =CONCAT('Insert Into #tmp_results Select * From #tmp_pre_results ', ' ' )
                  + @Sql_Order_By;
