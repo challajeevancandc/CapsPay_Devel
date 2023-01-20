@@ -1,3 +1,5 @@
+IF NOT EXISTS (SELECT 1 FROM CapsPay.Rp_Report WHERE Report_Name='Payroll Check Generic AEG (Mon-Sun)' AND Is_Deleted=0)
+BEGIN
 DECLARE @Report_Code VARCHAR(100)='CHECK_GENERIC_AEG_2'
 
 INSERT INTO CapsPay.Rp_Report
@@ -47,7 +49,7 @@ VALUES
     'PDF',                                 -- Report_Formats - varchar(45)
     NULL                                   -- Sproc - varchar(45)
     );
------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------
 INSERT INTO CapsPay.Rp_Report_Param
 (
     Report_Id,
@@ -65,12 +67,7 @@ INSERT INTO CapsPay.Rp_Report_Param
     Updated_By
 )
 SELECT
-    (
-        SELECT Report_Id
-        FROM CapsPay.Rp_Report
-        WHERE Report_Code =@Report_Code
-              AND Is_Deleted = 0
-    ),
+    rpr.Report_Id,
     Param_Id,
     Display_Order,
     Param_Code,
@@ -86,8 +83,18 @@ SELECT
 FROM CapsPay.Rp_Report_Param AS rrp
     JOIN CapsPay.Rp_Report rpr
         ON rpr.Report_Id = rrp.Report_Id
-WHERE rpr.Report_Code = 'CHECK_GENERIC_AEG';
-
+WHERE rpr.Report_Code = 'CHECK_GENERIC_AEG'
+	AND EXISTS (
+        SELECT Report_Id
+        FROM CapsPay.Rp_Report
+        WHERE Report_Code =@Report_Code
+              AND Is_Deleted = 0
+    );
+END
+ELSE 
+BEGIN
+PRINT 'Already EXISTS'
+end
 
 
 
