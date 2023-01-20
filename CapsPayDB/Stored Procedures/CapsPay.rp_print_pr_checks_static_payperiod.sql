@@ -1,3 +1,6 @@
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id                TINYINT,
                                                                  @P_User_Id               INT,
                                                                  @P_Client_Id             VARCHAR(MAX),
@@ -166,7 +169,10 @@ CREATE TABLE #tworking_pp
 		   is_reissue_prior_year_check   BIT,
            is_lastpage                   BIT,
 		   worked_hours					 DECIMAL(9,2),
-		   non_worked_hours				 DECIMAL(9,2)
+		   non_worked_hours				 DECIMAL(9,2),
+		   proj_work_site_employer_address    VARCHAR(255),
+           proj_productioncompany             VARCHAR(150),
+		   proj_customer_name                 VARCHAR(100)
         );
 
 EXECUTE CapsPay.rp_print_pr_checks
