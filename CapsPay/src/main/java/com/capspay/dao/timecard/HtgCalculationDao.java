@@ -99,5 +99,5 @@ public interface HtgCalculationDao {
 	
 	String checkExpenseDefinitionActiveorNot(Integer expenseDefinitionId);
 	
-	Integer getWeeklyMpsforTC(Integer timecardHeaderId);
+	Integer getWeeklyMpsforTC(Long timecardHeaderId, Integer projectEmpId);
 }
