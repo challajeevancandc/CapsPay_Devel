@@ -297,7 +297,7 @@ AS
 		   non_worked_hours  DECIMAL(9,2),
 		   proj_work_site_employer_address    VARCHAR(255),
            proj_productioncompany             VARCHAR(150),
-		   proj_customer_name                 VARCHAR(100),
+		   proj_customer_name                 VARCHAR(100)
         );
 
       CREATE NONCLUSTERED COLUMNSTORE INDEX Idx_tworking_pay_sheet_id
@@ -5388,7 +5388,10 @@ INSERT INTO #tworking_pp
 			 ISNULL(is_reissue_prior_year_check, 0) AS is_reissue_prior_year_check,
              is_lastpage,
 			 worked_hours,
-			 non_worked_hours
+			 non_worked_hours,
+			 proj_work_site_employer_address,
+             proj_productioncompany,
+		     proj_customer_name 
       FROM   #tworking
       WHERE  ISNULL(dont_print, 0) = 0
 	  AND CASE WHEN ISNULL(@P_Print_Check,0)=1 AND ISNULL(is_paperless, 0)=1 THEN 0 ELSE 1 END=1
