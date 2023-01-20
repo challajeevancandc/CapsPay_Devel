@@ -275,7 +275,10 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	}
 	
 	@Override
-	public Integer getWeeklyMpsforTC(Integer projectEmpId) {
-		return sessionTemplate.selectOne("htgCalculationSqlMap.getWeeklyMpsforTC", projectEmpId);
+	public Integer getWeeklyMpsforTC(Long timecardHeaderId, Integer projectEmpId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectEmpId", projectEmpId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getWeeklyMpsforTC", params);
 	}
 }
