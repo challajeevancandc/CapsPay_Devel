@@ -49,6 +49,11 @@ VALUES
     'PDF',                                 -- Report_Formats - varchar(45)
     NULL                                   -- Sproc - varchar(45)
     );
+
+
+
+DECLARE @Report_Id INT=(SELECT Report_Id FROM CapsPay.Rp_Report WHERE Report_Name='Payroll Check Generic AEG (Mon-Sun)' AND Is_Deleted=0)
+
 ---------------------------------------------------------------------------------------------
 INSERT INTO CapsPay.Rp_Report_Param
 (
@@ -67,7 +72,7 @@ INSERT INTO CapsPay.Rp_Report_Param
     Updated_By
 )
 SELECT
-    rpr.Report_Id,
+    @Report_Id,
     Param_Id,
     Display_Order,
     Param_Code,
@@ -83,13 +88,10 @@ SELECT
 FROM CapsPay.Rp_Report_Param AS rrp
     JOIN CapsPay.Rp_Report rpr
         ON rpr.Report_Id = rrp.Report_Id
+		AND rrp.Is_Deleted=0
 WHERE rpr.Report_Code = 'CHECK_GENERIC_AEG'
-	AND EXISTS (
-        SELECT Report_Id
-        FROM CapsPay.Rp_Report
-        WHERE Report_Code =@Report_Code
-              AND Is_Deleted = 0
-    );
+AND rpr.Is_Deleted=0
+
 END
 ELSE 
 BEGIN
