@@ -586,6 +586,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				return false;
 			}
 		}
+		if (me.lookupReference('projectCategoryCmb').getRawValue().length < 1) {
+			if (Helper.isClientUser()) {
+				Helper.showMessage('Error', 'A Tracking Key set has not been defined for this client, so you cannot create a project. Please contact CAPS support', null, Ext.MessageBox.ERROR);
+				return false;
+			} else {
+				Helper.showMessage('Error', 'You must select a Tracking Key set before saving', null, Ext.MessageBox.ERROR);
+				me.lookupReference('projectCategoryCmb').focus();
+				return false;
+			}
+		}
 
 		if (me.lookupReference('reportGroupIdCmb').getRawValue().length < 1) {
 			if (Helper.isClientUser()) {
@@ -924,6 +934,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			me.lookupReference('projectSpecialRuleCb').setValue(Helper.getCurrentClientData().projectSpecialRuleId);
 			me.lookupReference('amDepartmentCmb').setValue(Helper.getCurrentClientData().departmentId);
 			me.lookupReference('isSickTimeAccrualCb').setValue(Helper.getCurrentClientData().isSickTimeAccrual);
+			me.lookupReference('projectCategoryCmb').setValue(Helper.getCurrentClientData().projectCategoryId);
 
 			var isWaiveMPCb = me.lookupReference('isWaiveMPCb');
 			var isOptionToWaiveMPCb = me.lookupReference('isOptionToWaiveMPCb');
@@ -1013,8 +1024,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if(isClientOnboardedToStudioPlus == 1 || isClientEnabledForAutomation == 1){
 			me.lookupReference('isOnboardedToStudioPlus').setValue(1);
 		}
-		var projectCategoryId= clientDetails.get('projectCategoryId');
-		me.lookupReference('projectCategoryCmb').setValue(projectCategoryId);
+		/*var projectCategoryId= clientDetails.get('projectCategoryId');
+		me.lookupReference('projectCategoryCmb').setValue(projectCategoryId);*/
 	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {

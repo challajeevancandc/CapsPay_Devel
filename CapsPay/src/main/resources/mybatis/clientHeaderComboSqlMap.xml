@@ -78,6 +78,7 @@
 	        COALESCE(t1.is_send_check_to_client, 0) AS isSendCheckToClient,
 	        COALESCE(t1.check_stub_detail, 'none') AS checkStubDetail,
 	        COALESCE(t1.is_no_billing_cutoffs, 0) AS isNoBillingCutoffs,
+	        COALESCE(t1.project_category_id, '') AS projectCategoryId,
 	        t1.is_allow_employee_punches AS isAllowEmployeePunch,
 	        t1.is_force_sui_on_res AS isForceSuiOnRes,
 	        t1.is_force_wc_on_res AS isForceWcOnRes,
