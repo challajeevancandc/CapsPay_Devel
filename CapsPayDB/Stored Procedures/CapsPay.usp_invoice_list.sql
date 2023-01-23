@@ -416,9 +416,9 @@ AS
             SELECT          DISTINCT
                     Ofc.Office_id AS Officeid,
                     Ofc.Office_abrev AS Officename,
-                    LEFT(Igbi.Clientname, LEN(Igbi.Clientname) - 1) AS Clientname,
+                    Igbi.Clientname AS Clientname,
                     Ig.Client_id AS Clientid,
-                    LEFT(Igbi.Projectname, LEN(Igbi.Projectname) - 1) AS Projectname,
+                    Igbi.Projectname AS Projectname,
                     Ig.Invoice_group_id AS Invoicegroupid,
                     Igbi.Invoicelist AS Invoicelist,
                     Igbi.Batchlist AS Batchlist,
