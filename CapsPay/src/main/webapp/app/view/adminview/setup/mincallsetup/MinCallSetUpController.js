@@ -143,8 +143,8 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
-			Helper.showProgressWin('Loading...', 'Please wait...');
-			me.selectedGridRecord = selectedRecord;
+			//Helper.showProgressWin('Loading...', 'Please wait...');
+			//me.selectedGridRecord = selectedRecord;
 			// Getting the current form object
 			me.currentForm = me.lookupReference('minCallSetUpForm');
 			// load dependent combo and record in form
