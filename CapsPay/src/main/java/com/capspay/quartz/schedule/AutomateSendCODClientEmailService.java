@@ -66,6 +66,9 @@ public class AutomateSendCODClientEmailService {
 								&& details.getAchDebitedHours() >= details.getFrFirstFollowUpHours())){
 							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", "Ready to send First FR Email.");
 							emailStatus = sendMail(details);
+							if(emailStatus.contains("Break")){
+								break;
+							}
 							if(emailStatus.contains("successfully")) {
 								invoiceDao.updateFrFirstFollowUp(details.getinvoiceGroupId());
 							}
@@ -75,6 +78,9 @@ public class AutomateSendCODClientEmailService {
 							int sentEmailCount = details.getFrFollowedUpCount() - 1;
 							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", "Ready to send FR Email for count time " + sentEmailCount );
 							emailStatus = sendMail(details);
+							if(emailStatus.contains("Break")){
+								break;
+							}
 							if(emailStatus.contains("successfully")) {
 								invoiceDao.updateFrFollowUp(details.getinvoiceGroupId());
 							}
@@ -90,7 +96,7 @@ public class AutomateSendCODClientEmailService {
 			
 		}catch(Exception e) {
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email", e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email", "Breaked in exception");
 		}
 		commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email", "Email sending process Finished");
 	}
@@ -113,6 +119,10 @@ public class AutomateSendCODClientEmailService {
 		String environmentName = "";
 		if (!"PROD".equals(serverEnvironment)) {
 			environmentName = serverEnvironment + " - ";
+		}
+		if(environmentName.contains("${siteEnv}") ) {
+			emailStatus = "Break";
+			return emailStatus;
 		}
 		if(toAddress != null && toAddress != "" && !checkEmailAddress) {
 			String[]emailAddress = toAddress.split(",");
@@ -153,10 +163,10 @@ public class AutomateSendCODClientEmailService {
 		message.append("\n\nThanks\nCapsPay Team");
 		try {
 			emailService.sendEmail(toAddress, ccAddress, subject, message.toString());
-			emailStatus = "Email successfully sent to " + details.getEmailRecipients();
+			emailStatus = "Email successfully sent";
 			return emailStatus;
 		} catch(Exception e){
-			emailStatus = "Failed sending Email to "+ details.getEmailRecipients();
+			emailStatus = "Failed sending Email";
 			return emailStatus;
 		}
 	}
