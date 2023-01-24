@@ -143,4 +143,6 @@ public interface EorEmployeeService {
 
 	Integer getValidUserAccess(String eorData,String eorTab) throws Exception;
 
+	String employeeValidationCheck(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
+
 	}
