@@ -593,16 +593,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				return false;
 			}
 		}
-		if (me.lookupReference('projectCategoryCmb').getRawValue().length < 1) {
-			if (Helper.isClientUser()) {
-				Helper.showMessage('Error', 'A Tracking Key set has not been defined for this client, so you cannot create a project. Please contact CAPS support', null, Ext.MessageBox.ERROR);
-				return false;
-			} else {
-				Helper.showMessage('Error', 'You must select a Tracking Key set before saving', null, Ext.MessageBox.ERROR);
-				me.lookupReference('projectCategoryCmb').focus();
-				return false;
-			}
-		}
 
 		if (me.lookupReference('reportGroupIdCmb').getRawValue().length < 1) {
 			if (Helper.isClientUser()) {
