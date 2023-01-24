@@ -586,6 +586,7 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName,
 			String sscn, int eorId) throws Exception {
+
 		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
 		try {
 			firstName = escapeHtml(firstName);
