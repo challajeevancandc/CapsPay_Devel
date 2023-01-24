@@ -1016,6 +1016,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		
 		me.lookupReference('isOnboardedToIPCP').disable();
 		me.lookupReference('isAssessmentType').disable();
+		if(!Helper.isInternalUser()){
+			me.lookupReference('isTaxIncentiveProject').hide();
+		}
 		var clientDetails = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord();
 		var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
 		var isClientEnabledForAutomation = clientDetails.get('isEnabledForAutomation');
