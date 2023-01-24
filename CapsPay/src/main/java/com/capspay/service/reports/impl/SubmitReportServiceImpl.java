@@ -648,7 +648,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		ReportEvent buildStartEvent = new ReportEvent("'" + reportName + "' Build Start");
 		reportEvents.add(buildStartEvent);
-
+		fileName = fileName == null ? "" : fileName;
 		File sourceFile = new File(environment.getProperty("FILESERVER_RPTPATH"), fileName);
 		if (!sourceFile.exists()) {
 			String message = "Report " + reportName + " cannot be found on the server in '" + environment.getProperty("FILESERVER_RPTPATH") + "' " + "Please be sure it has been compiled and placed on the server.";
