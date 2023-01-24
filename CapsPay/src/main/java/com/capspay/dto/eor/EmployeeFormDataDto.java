@@ -8,6 +8,7 @@ public class EmployeeFormDataDto implements Serializable {
 	
 	private I9FormDto i9FormDto;
 	private W4FormDto w4FormDto;
+	private W9FormDto w9FormDto;
 		
 	public I9FormDto getI9FormDto() {
 		return i9FormDto;
@@ -20,5 +21,11 @@ public class EmployeeFormDataDto implements Serializable {
 	}
 	public void setW4FormDto(W4FormDto w4FormDto) {
 		this.w4FormDto = w4FormDto;
+	}
+	public W9FormDto getW9FormDto() {
+		return w9FormDto;
+	}
+	public void setW9FormDto(W9FormDto w9FormDto) {
+		this.w9FormDto = w9FormDto;
 	}
 }
