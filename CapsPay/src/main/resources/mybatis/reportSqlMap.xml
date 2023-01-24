@@ -150,8 +150,7 @@
 	  INNER JOIN CapsPay.Cl_Client cl  WITH (NOLOCK) ON cl.Client_Id = t1.Client_Id AND cl.Is_Deleted = 0
 	  WHERE     t1.Is_Deleted = 0
 	            ${searchValue}
-	  ORDER BY ${orderBy}
-	            OFFSET 0 ROWS FETCH NEXT 3000 ROWS ONLY;
+	  ORDER BY ${orderBy};
     </select>
     
      <select id="getSourceSqlData" parameterType="com.capspay.dto.reports.ReportParamsDto" resultType="com.capspay.dto.reports.ParamsComboDto">	
