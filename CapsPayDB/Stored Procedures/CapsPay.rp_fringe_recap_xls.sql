@@ -1374,7 +1374,7 @@ AS
                      clAddr.production_company
                    ELSE
                      cli.Client_Name END AS Client_Name,
-                 COALESCE(inv_cli.am_customer_num, cli.am_customer_num) AS am_customer_num,
+                 COALESCE(cli.am_customer_num,'') AS am_customer_num,
                  STUFF((SELECT     DISTINCT
                                    ',' + hType.contract_type
                         FROM       Capspay.Cl_Project proj2
@@ -1424,15 +1424,15 @@ AS
       FROM       #tmpkeys
       INNER JOIN Capspay.Pa_Batch batch ON #tmpkeys.idbatch = batch.batch_id
                                            AND batch.is_deleted = 0
-      LEFT JOIN  Capspay.Pr_Invoice inv ON batch.invoice_id = inv.invoice_id
+      INNER JOIN  Capspay.Pr_Invoice inv ON batch.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
-      LEFT JOIN  Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
+      INNER JOIN  Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
                                                      AND inv_grp.is_deleted = 0
-      LEFT JOIN  Capspay.Cl_Project inv_proj ON inv_grp.project_id = inv_proj.project_id
-      LEFT JOIN  Capspay.Cl_Client inv_cli ON inv_grp.client_id = inv_cli.client_id
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-      INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
-      LEFT JOIN  Capspay.Cl_Client_Billing_Contact clAddr ON cli.client_id = clAddr.client_id
+	   AND proj.Is_Deleted=0
+     INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
+	 AND CLI.Is_Deleted=0
+     LEFT JOIN  Capspay.Cl_Client_Billing_Contact clAddr ON cli.client_id = clAddr.client_id
                                                              AND clAddr.addr_type = 'P'
                                                              AND clAddr.is_deleted = 0
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON #tmpkeys.idclient_prod_job_num = cliProd.client_prod_job_num_id
@@ -1445,7 +1445,7 @@ AS
           ELSE
             cli.client_name
         END,
-        COALESCE(inv_cli.am_customer_num, cli.am_customer_num),
+       COALESCE(cli.am_customer_num,'') ,
         CASE
           WHEN @Paggregateby = 'Invoice' THEN
             CAST(inv.invoice_num AS VARCHAR(20))
@@ -1461,6 +1461,7 @@ AS
         END
       ORDER      BY
         aggregate_by_value
+
 
       --  ------------------
       --  output table
