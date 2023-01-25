@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="142"/>
+	<property name="ireport.y" value="0"/>
 	<property name="ireport.callouts" value="##Fri Dec 23 14:25:11 PST 2011"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -190,7 +190,7 @@ $F{Addr_Country} + "<br>" +
 $F{billTo_Addr_Line_1} + ($F{billTo_Addr_Line_2} != null ? " " + $F{billTo_Addr_Line_2} : "") + "<br>" +
 $F{billTo_Addr_City} + " " + $F{billTo_Addr_State} + " " + $F{billTo_Addr_Zip} + "<br>" +
 $F{billTo_Addr_Country} + "<br>" +
-"Attn: " + $F{billTo_contact} + "</span>"
+"Attn: " + $F{billTo_contact} + "</span><br>"
 )]]></variableExpression>
 		<initialValueExpression><![CDATA[]]></initialValueExpression>
 	</variable>
@@ -878,7 +878,7 @@ $F{remit_Country} + "<br>" +
 		</band>
 	</title>
 	<pageHeader>
-		<band height="129">
+		<band height="133">
 			<textField>
 				<reportElement uuid="eec0017a-7778-4c76-9d57-4798409465a6" x="115" y="1" width="284" height="67" forecolor="#999999"/>
 				<textElement verticalAlignment="Top" markup="html">
