@@ -5,12 +5,14 @@ GO
 SET ANSI_NULLS ON
 
 GO
-
-CREATE PROCEDURE [CapsPay].[rp_cost_code_export_nav] (@P_Invoice_Number_From BIGINT,
+CREATE PROCEDURE [CapsPay].[rp_cost_code_export_nav] 
+(
+														@P_Invoice_Number_From BIGINT,
                                                         @P_Invoice_Number_To   BIGINT,
                                                         @P_Rpt_Format          VARCHAR(50),
                                                         @P_User_Id             INT,
-                                                        @P_Eor_Id              TINYINT)
+                                                        @P_Eor_Id              TINYINT
+)
 AS
   BEGIN
       SET Nocount ON;
@@ -20,27 +22,8 @@ AS
       DECLARE @Username VARCHAR(100)
       DECLARE @Earnings_Record_Count INT; -- VARBINARY(8000)
       DECLARE @Invoicedate DATE; -- VARBINARY(8000)
-	  /*
-			DECLARE @RC int
-			DECLARE @P_Invoice_Number_From bigint=1001092101
-			DECLARE @P_Invoice_Number_To bigint=1001092101
-			DECLARE @P_Rpt_Format varchar(50)='NAV'
-			DECLARE @P_User_Id int=707
-			DECLARE @P_Eor_Id tinyint=1
 
-			-- TODO: Set parameter values here.
-
-			EXECUTE @RC = [CapsPay].[rp_cost_code_export_nav] 
-			   @P_Invoice_Number_From
-			  ,@P_Invoice_Number_To
-			  ,@P_Rpt_Format
-			  ,@P_User_Id
-			  ,@P_Eor_Id
-			GO
-
-
-
-	  */
+	  DROP TABLE IF EXISTS #tresultagg;
 
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
@@ -147,7 +130,9 @@ AS
 		   fringe    			     DECIMAL(18,2),
 		   salary_rate			     DECIMAL(16,4),
 		   remarks   			     VARCHAR(50),
-		   is_misc_pay               BIT
+		   is_misc_pay               BIT,
+           custprdno                 VARCHAR(20),
+           prddesc                   VARCHAR(40)
         )
 
       CREATE TABLE #texport
@@ -672,6 +657,7 @@ AS
            is_sent_to_accounting      SMALLINT
         );
 
+
       EXECUTE CapsPay.rp_stt_cost_code_export
         NULL,
         NULL,
@@ -684,7 +670,6 @@ AS
         NULL,
         NULL,
         @P_Eor_Id
-
 
 --ALTER TABLE #tworking ADD CONSTRAINT pk_#tworking PRIMARY KEY (recid)
 
@@ -808,9 +793,9 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
 
 	  update #tworking
 	  set 
-	  fringe = ISNULL(phw, 0) + ISNULL(handling_fee, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(sui, 0) + ISNULL(fui, 0) + ISNULL(wc, 0) 
+	  fringe = ISNULL(phw, 0) + ISNULL(handling_fee, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(sui, 0) + ISNULL(fui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
 	  from #tworking
-	  where record_type != 'EARNINGS'
+	  where record_type != 'EARNINGS';
 
       INSERT INTO #tresult
                   (record_type,
@@ -888,7 +873,9 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
 				  fringe,
 				  salary_rate,
 				  remarks,
-				  is_misc_pay
+				  is_misc_pay,
+				  custprdno,
+                  prddesc
 )
       SELECT record_type,
              invoice_number,
@@ -991,9 +978,11 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
 			fringe,
 			salary_rate,
 			remarks,
-			is_misc_pay
+			is_misc_pay,
+            custprdno,
+            prddesc
       FROM   #tworking
-
+	  -- #2023-01-20
       SELECT *
       INTO   #tresultclone
       FROM   #tresult
@@ -1112,7 +1101,9 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
              SUM(phw) AS phw,
              SUM(holiday) AS holiday,
              SUM(vacation) AS vacation,
-             check_week_ending_date
+             check_week_ending_date,
+             custprdno,
+             prddesc
       INTO   #tresultfinal
       FROM   #tresult
       GROUP  BY
@@ -1142,13 +1133,19 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
         employee_city,
         employee_state,
         employee_zip,
-        check_week_ending_date;
+        check_week_ending_date,
+        custprdno,
+        prddesc
+;
 
       -- If there are no earnings records, then it is a batch fee only billing and we must create a "dummy employee" earnings record using fringe record info
       --
 	UPDATE r
 	SET total_hours = ISNULL(regular_hours, 0) + ISNULL(ot_1_5_hours, 0) + ISNULL(ot_2_0_hours, 0) + ISNULL(ot_3_0_hours, 0) + ISNULL(ot_4_0_hours, 0)
 	FROM #tresult r
+
+
+--	select * from #tresult where employee_name like 'BRADY%' and fringe_code = 'SDI'
 
 	UPDATE r
 	SET fringe = 0
@@ -1241,6 +1238,7 @@ employee_name,
 invoice_number,
 invoice_date,
 check_week_ending_date,
+custprdno,
 tk1_val,
 rate,
 SUM(regular_hours) regular_hours,
@@ -1266,7 +1264,8 @@ invoice_date,
 check_week_ending_date,
 tk1_val,
 rate,
-original_week_ending_date
+original_week_ending_date,
+custprdno
 
       INSERT #texport
              (record_order,
@@ -1278,7 +1277,6 @@ substring(social_security, 0, 9),
 '"', convert(varchar(10), invoice_number), '",', 
 '"', format(invoice_date, 'MMddyyyy'), '",',
 '"', format(check_week_ending_date, 'MMddyyyy'), '",',
--- substring(pono, 1, 6),
 '"', SPACE(1), '",',
 '"', tk1_val, '",',
 '"', CONVERT(VARCHAR, rate), '",',
@@ -1303,12 +1301,6 @@ from #tresultagg
       ORDER  BY
         record_order,
         rec_id
-
---		select * from #tworking
-
---		select * from #tresult
-
-
 
       IF OBJECT_ID('tempdb..#tResultagg') IS NOT NULL
         DROP TABLE #tresultagg
@@ -1339,6 +1331,7 @@ from #tresultagg
 
       IF OBJECT_ID('tempdb..#stt_batch_billings') IS NOT NULL
         DROP TABLE #stt_batch_billings
+
   END
 
 GO
