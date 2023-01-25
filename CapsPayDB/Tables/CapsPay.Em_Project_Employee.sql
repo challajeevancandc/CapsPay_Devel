@@ -62,7 +62,12 @@ AS
                    updated_on,
                    updated_by,
                    department_id,
-                   source)
+                   source,
+				   Notes,
+				   Is_Pay_To_Agent,
+				   Agent_Id, 
+				   Agent_Num
+				   )
       SELECT     dd.project_employee_id,
                  dd.project_id,
                  dd.employee_id,
@@ -84,7 +89,11 @@ AS
                  dd.updated_on,
                  dd.updated_by,
                  dd.department_id,
-                 dd.source
+                 dd.source,
+				 dd.Notes,
+				 dd.Is_Pay_To_Agent,
+				 dd.Agent_Id, 
+				 dd.Agent_Num
       FROM       Inserted id
       INNER JOIN Deleted dd ON id.project_employee_id = dd.project_employee_id
   END 
