@@ -19,7 +19,7 @@ CREATE TABLE [CapsPay].[Em_Project_Employee_History](
 	[Is_Overtime_Exempt] [BIT] NULL,
 	[Is_Restrict_To_8_Per_Day] [BIT] NULL,
 	[Is_Allow_Pay_Below_Scale] [BIT] NULL,
-	[Accrual_Paid_Unworked_Hol] [DECIMAL](9, 2) NULL CONSTRAINT [DF__Em_Projec__Accru__F6B80E7] DEFAULT ((0.00)),
+	[Accrual_Paid_Unworked_Hol] [DECIMAL](9, 2) NULL CONSTRAINT [DF_Em_Project_Employee__History_Accrual_Paid_Unworked_Hol] DEFAULT ((0.00)),
 	[Card_Number] [VARCHAR](25) NULL,
 	[Is_Active] [BIT] NULL CONSTRAINT [DF__Em_Projec__Is_Ac__21E90E3] DEFAULT ((1)),
 	[Is_Pay_Expense_Sep_Check] [BIT] NULL,

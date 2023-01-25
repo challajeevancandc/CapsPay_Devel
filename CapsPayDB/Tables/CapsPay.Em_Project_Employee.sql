@@ -65,7 +65,7 @@ AS
                    source,
 				   Notes,
 				   Is_Pay_To_Agent,
-				   Agent_Id, 
+				   Agent_Id,
 				   Agent_Num,
 				   Is_Draft
 				   )
@@ -93,7 +93,7 @@ AS
                  dd.source,
 				 dd.Notes,
 				 dd.Is_Pay_To_Agent,
-				 dd.Agent_Id, 
+				 dd.Agent_Id,
 				 dd.Agent_Num,
 				 dd.Is_Draft
       FROM       Inserted id
