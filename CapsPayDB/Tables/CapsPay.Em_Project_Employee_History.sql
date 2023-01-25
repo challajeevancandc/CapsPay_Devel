@@ -32,7 +32,8 @@ CREATE TABLE [CapsPay].[Em_Project_Employee_History](
     [Notes] [varchar](500) NULL,
     [Is_Pay_To_Agent] [bit] NULL,
     [Agent_Id] [int] NULL,
-    [Agent_Num] [varchar] (10)  NULL
+    [Agent_Num] [varchar] (10)  NULL,
+	[Is_Draft] [bit] NULL CONSTRAINT [DF_Em_Project_Employee_History_Is_Draft] DEFAULT(0)
 ) ON [PRIMARY]
 
 GO

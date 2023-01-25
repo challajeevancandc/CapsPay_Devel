@@ -21,7 +21,8 @@ CREATE TABLE [CapsPay].[Em_Employee_History](
 	[Updated_On] [DATETIME] NULL,
 	[Updated_By] [INT] NULL,
 	[Eor_Employee_Id] [INT] NULL,
-	[Source] [VARCHAR](50) NULL
+	[Source] [VARCHAR](50) NULL,
+	[Is_Draft] [BIT] NULL CONSTRAINT [DF_Em_Employee_History_Is_Draft] DEFAULT(0)
 ) ON [PRIMARY]
 
 GO

@@ -66,7 +66,8 @@ AS
 				   Notes,
 				   Is_Pay_To_Agent,
 				   Agent_Id, 
-				   Agent_Num
+				   Agent_Num,
+				   Is_Draft
 				   )
       SELECT     dd.project_employee_id,
                  dd.project_id,
@@ -93,7 +94,8 @@ AS
 				 dd.Notes,
 				 dd.Is_Pay_To_Agent,
 				 dd.Agent_Id, 
-				 dd.Agent_Num
+				 dd.Agent_Num,
+				 dd.Is_Draft
       FROM       Inserted id
       INNER JOIN Deleted dd ON id.project_employee_id = dd.project_employee_id
   END 
