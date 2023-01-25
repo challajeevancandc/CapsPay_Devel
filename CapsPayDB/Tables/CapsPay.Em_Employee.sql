@@ -46,7 +46,8 @@ AS
                    updated_on,
                    updated_by,
                    eor_employee_id,
-                   source)
+                   source,
+				   Is_Draft)
       SELECT     dd.employee_id,
                  dd.client_id,
                  dd.last_name,
@@ -62,7 +63,8 @@ AS
                  dd.updated_on,
                  dd.updated_by,
                  dd.eor_employee_id,
-                 dd.source
+                 dd.source,
+				 dd.Is_Draft
       FROM       Inserted id
       INNER JOIN Deleted dd ON id.Employee_Id = dd.Employee_Id
   END 

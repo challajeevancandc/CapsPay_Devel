@@ -28,7 +28,12 @@ CREATE TABLE [CapsPay].[Em_Project_Employee_History](
 	[Updated_On] [DATETIME] NULL,
 	[Updated_By] [INT] NULL,
 	[Department_Id] [TINYINT] NULL,
-	[Source] [VARCHAR] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL CONSTRAINT [DF__Em_Projec__Sourc__51DB7E60] DEFAULT (NULL)
+	[Source] [VARCHAR] (50) CONSTRAINT [DF_Em_Project_Employee__History_Source] DEFAULT (NULL),
+    [Notes] [varchar](500) NULL,
+    [Is_Pay_To_Agent] [bit] NULL,
+    [Agent_Id] [int] NULL,
+    [Agent_Num] [varchar] (10)  NULL,
+	[Is_Draft] [bit] NULL CONSTRAINT [DF_Em_Project_Employee_History_Is_Draft] DEFAULT(0)
 ) ON [PRIMARY]
 
 GO
