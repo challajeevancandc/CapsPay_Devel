@@ -242,8 +242,8 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
-			Helper.showProgressWin('Loading...', 'Please wait...');
-			me.selectedGridRecord = selectedRecord;
+			//Helper.showProgressWin('Loading...', 'Please wait...');
+			//me.selectedGridRecord = selectedRecord;
 			// Getting the current form object
 			me.currentForm = me.lookupReference('fringeRuleAssignmentForm');
 			// load dependent combo and record in form
