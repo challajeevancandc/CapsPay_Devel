@@ -838,7 +838,7 @@
 			AND cl_emp.Client_Id=tc.clientId
 			WHERE tc.isMaskSSN=1 
 			                   AND
-                   (
+                   
                        ((
                            tc.taxId IS NOT NULL
                            AND ISNULL(tc.taxId, '') != 'N/A'
@@ -849,23 +849,12 @@
 							 AND cl_emp.Eor_Employee_Id=emp.Eor_Employee_Id
 							 AND tc.eorId=emp.Eor_Id)
 					   ))
-                       OR
-                       (
-					   (
-                           tc.taxId IS NULL
-                           OR ISNULL(tc.taxId, '') = 'N/A'
-						   AND cl_emp.Is_Corp_Ind = 0
-                       ) OR (cl_emp.Eor_Employee_Id IS NOT NULL
-							 AND NOT EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
-							 WHERE emp.Employee_Type_Id=2
-							 AND cl_emp.Eor_Employee_Id=emp.Eor_Employee_Id
-							 AND tc.eorId=emp.Eor_Id)
-					   )
-                   ))
+              
                    AND cl_emp.Is_Deleted = 0
-			AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name,cl_emp.First_Name),',',''),' ',''),'''','')
+			AND (REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name,cl_emp.First_Name),',',''),' ',''),'''','')
+			OR REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name,cl_emp.Last_Name),',',''),' ',''),'''',''))
 			
-			UPDATE tc 
+				UPDATE tc 
 			SET tc.ssn=cl_emp.Ssn,
 			tc.isMaskSSN=0,
 			tc.employeeId=cl_emp.Employee_Id
@@ -874,32 +863,25 @@
 			AND cl_emp.Client_Id=tc.clientId
 			WHERE tc.isMaskSSN=1 
 			                   AND
-                   (
-                       ((
-                           tc.taxId IS NOT NULL
-                           AND ISNULL(tc.taxId, '') != 'N/A'
-                           AND cl_emp.Is_Corp_Ind = 1
-                       ) OR (cl_emp.Eor_Employee_Id IS NOT NULL
-							 AND EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
-							 WHERE emp.Employee_Type_Id=2
-							 AND cl_emp.Eor_Employee_Id=emp.Eor_Employee_Id
-							 AND tc.eorId=emp.Eor_Id)
-					   ))
-                       OR
+                   
                        (
 					   (
                            tc.taxId IS NULL
                            OR ISNULL(tc.taxId, '') = 'N/A'
 						   AND cl_emp.Is_Corp_Ind = 0
-                       ) OR (cl_emp.Eor_Employee_Id IS NOT NULL
-							 AND NOT EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
-							 WHERE emp.Employee_Type_Id=2
+                       ) OR (tc.taxId IS NULL
+                           OR ISNULL(tc.taxId, '') = 'N/A'
+						   AND 
+					   cl_emp.Eor_Employee_Id IS NOT NULL
+							 AND  EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
+							 WHERE emp.Employee_Type_Id!=2
 							 AND cl_emp.Eor_Employee_Id=emp.Eor_Employee_Id
 							 AND tc.eorId=emp.Eor_Id)
 					   )
-                   ))
+                   )
                    AND cl_emp.Is_Deleted = 0
-			AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name,cl_emp.Last_Name),',',''),' ',''),'''','')
+			AND (REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name,cl_emp.First_Name),',',''),' ',''),'''','')
+			OR REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name,cl_emp.Last_Name),',',''),' ',''),'''',''))
 			
 			UPDATE tc 
 			SET tc.ssn=cl_emp.Ssn,
