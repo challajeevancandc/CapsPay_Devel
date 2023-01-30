@@ -1092,7 +1092,7 @@ public class FmsController extends ErrorHandlingController {
 			 String effectiveDate = df.format(today);
 			EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
 			
-			if( w9FormDto !=null && !"CORP".equalsIgnoreCase(w9FormDto.getEmployeeType())) {
+			if( i9FormData != null && !"CORP".equalsIgnoreCase(i9FormData.getEmployeeType()) ) {
 				eorEmployeeDataDto.setIsFMSRequest(1);
 				eorEmployeeDataDto.setBirthDate(i9FormData.getBirthDate());
 				eorEmployeeDataDto.setCitizenStatus(i9FormData.getCitizenStatus());
@@ -1149,7 +1149,7 @@ public class FmsController extends ErrorHandlingController {
 				}
 			}
 			
-			if(w9FormDto !=null && "CORP".equalsIgnoreCase(w9FormDto.getEmployeeType())) {
+			if(i9FormData == null && w9FormDto !=null && "CORP".equalsIgnoreCase(w9FormDto.getEmployeeType())) {
 				eorEmployeeDataDto.setIsFMSRequest(1);
 				eorEmployeeDataDto.setBirthDate(w9FormDto.getBirthDate());
 				eorEmployeeDataDto.setCitizenStatus(w9FormDto.getCitizenStatus());
