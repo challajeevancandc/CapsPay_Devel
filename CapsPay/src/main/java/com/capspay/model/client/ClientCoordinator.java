@@ -31,7 +31,7 @@ public class ClientCoordinator implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Coordinator_Id")
 	private Integer clientCoordinatorId;
-
+	
 	@Column(name = "Client_Id")
 	private Integer clientId;
 
@@ -50,11 +50,11 @@ public class ClientCoordinator implements Serializable {
 	@Column(name = "Coordinator_Type")
 	private String coordinatorType;
 
-	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
+	@OneToOne(orphanRemoval = false, fetch = FetchType.EAGER)
 	@JoinColumn(name = "Coordinator_User_Id", updatable = false, insertable = false)
 	User userObj;
 
-	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
+	@OneToOne(orphanRemoval = false, fetch = FetchType.EAGER)
 	@JoinColumn(name = "Client_Id", updatable = false, insertable = false)
 	Client clientObj;
 
@@ -65,7 +65,7 @@ public class ClientCoordinator implements Serializable {
 	public void setClientCoordinatorId(Integer clientCoordinatorId) {
 		this.clientCoordinatorId = clientCoordinatorId;
 	}
-
+ 
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -113,21 +113,21 @@ public class ClientCoordinator implements Serializable {
 	public void setCoordinatorType(String coordinatorType) {
 		this.coordinatorType = coordinatorType;
 	}
-
-	public User getUserObj() {
-		return userObj;
-	}
-
-	public void setUserObj(User userObj) {
-		this.userObj = userObj;
-	}
-
-	public Client getClientObj() {
-		return clientObj;
-	}
-
-	public void setClientObj(Client clientObj) {
-		this.clientObj = clientObj;
-	}
+	
+	public User getUserObj() { 
+		return userObj; 
+		}
+	  
+	public void setUserObj(User userObj) { 
+		this.userObj = userObj; 
+		}
+	 
+	public Client getClientObj() { 
+		return clientObj; 
+		}
+	 
+	public void setClientObj(Client clientObj) { 
+		this.clientObj = clientObj; 
+		}
 
 }
