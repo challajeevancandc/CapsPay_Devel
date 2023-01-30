@@ -756,6 +756,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				text : 'Upload Notes Report',
 				reference : 'btnUploadNotesReport',
 				hidden : false,
+				hidden : true,
 				handler : 'onUploadNotesReportBtnClick'
 			}]
 		}],
