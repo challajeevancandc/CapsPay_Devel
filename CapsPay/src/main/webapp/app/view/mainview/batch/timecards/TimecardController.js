@@ -3104,6 +3104,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 		me.setButtonsDisabled();
 		me.getTimecardList();
+		
+		if(Helper.isInternalUser()){
+			me.lookupReference('btnUploadNotesReport').setHidden(false);
+		}
 	},
 
 	setButtonsEnabled : function() {
