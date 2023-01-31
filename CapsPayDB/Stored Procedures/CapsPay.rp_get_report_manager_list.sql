@@ -41,7 +41,8 @@ AS
                       OR iif(@P_Based_On = 'Batch', rp.batch_id, iif(@P_Based_On = 'Invoice Group', rp.invoice_group_id, iif(@P_Based_On = 'Client', invGrp.client_id, @P_Based_On_Id))) =
                          @P_Based_On_Id)
                 AND (@P_Report_Types IS NULL OR @P_Report_Types='ALL'
-                      OR rp.report_submit_type = @P_Report_Types)
+                      OR (@P_Report_Types='User Submitted' AND (rp.report_submit_type = 'UserSubmitted' OR rp.report_submit_type = 'User Submitted'))
+					  OR (@P_Report_Types != 'User Submitted' AND (rp.report_submit_type = @P_Report_Types)) 
                 AND (@P_Program_Types IS NULL
                       OR rp.is_crystal = @P_Program_Types)
       ORDER     BY
