@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmploye
 	onRuleNameSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var ruleNameCmb = me.lookupReference('poolSickTimeAccrualRuleName');
-		var poolNameCmb = me.lookupReference('poolEmployeeCombo');
+		var poolNameCmb = me.lookupReference('poolEmployeeComboList');
 		var poolEmployeeStore = me.getStore('poolEmployeeSickTimeAccrualList');
 		// clear store of grid
 		poolEmployeeStore.removeAll();
@@ -71,6 +71,7 @@ Ext.define('CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmploye
 			'eorId' : Helper.getEorId()
 		});
 		clientSickTimePoolListStore.load();
+		
 	},
 	
 	onEnterKeyPressed : function(field, e) {
@@ -166,6 +167,8 @@ Ext.define('CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmploye
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.ruleName = me.lookupReference('sickTimeAccrualRuleName').getRawValue();
+		formFieldValues.clientSickTimePoolId = me.lookupReference('poolEmployeeComboList').getValue();
+		formFieldValues.poolEmployeeSickTimeAccrualId = me.currentGrid.getSelectionModel().getSelection()[0].data.poolEmployeeSickTimeAccrualId;
 		formFieldValues.clientId = clientCmb.getValue();
 		formFieldValues.userId = Helper.getLoginData().userId;
 		if (me.currentForm.isValid() && me.isValidContent()) {

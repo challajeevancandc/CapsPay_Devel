@@ -6,6 +6,8 @@
     
     <select id="getPoolEmployeeSickTimeAccrualList" parameterType="java.util.Map" resultType="com.capspay.dto.rules.PoolEmployeeSickTimeAccrualDto">
     	SELECT sr.Rule_Name as ruleName,
+    	        spe.Sick_Time_Rule_Id AS sickTimeAccrualRuleId,
+    	        spe.Pool_Employee_Sick_Time_Accrual_Id AS poolEmployeeSickTimeAccrualId,
     			empm.SSN,
 	    		empm.First_Name as firstName,
 	    		empm.Last_Name as lastName,

@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmploye
 			queryMode : 'local',
 			valueField : 'clientSickTimePoolId',
 			displayField : 'poolName',
-			reference : 'poolEmployeeCombo',
+			reference : 'poolEmployeeComboList',
 			name : 'clientSickTimePoolId',
 			listeners : {
 				select : 'onPoolNameSelect'
@@ -139,7 +139,7 @@ Ext.define('CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmploye
 	}, {
 		xtype : 'rules-poolemployeesicktimeaccrualform',
 		region : 'south',
-		//url : 'poolEmployeeSickTimeAccrualController/getPoolEmployeeSickTimeAccrualList',
+		url : 'poolEmployeeSickTimeAccrualController/saveOrUpdatePoolEmployeeSickTimeAccrual',
 		flex : 1,
 		maxHeight : 350,
 		split : true,

@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.rules.PoolEmployeeSickTimeAccrualDao;
 import com.capspay.dto.rules.PoolEmployeeSickTimeAccrualDto;
 import com.capspay.dto.rules.SickTimeAccrualRulesDto;
+import com.capspay.model.rules.PoolEmployeeSickTimeAccrual;
 
 /**
  * DB layer for pool_sick_time_accrual_rule(PoolSickTimeAccrualRules) table
@@ -64,5 +65,17 @@ public class PoolEmployeeSickTimeAccrualDaoImpl implements PoolEmployeeSickTimeA
 			throw e;
 		}
 		return RuleNameByPoolIdList;
+	}
+
+	@Override
+	public PoolEmployeeSickTimeAccrual saveOrUpdatePoolEmployeeSickTimeAccrual(PoolEmployeeSickTimeAccrual poolEmployeeSickTimeAccrual) {
+		logger.info("PoolEmployeeSickTimeAccrualDaoImpl -> saveOrUpdatePoolEmployeeSickTimeAccrual");
+		try {
+			poolEmployeeSickTimeAccrual = entityManager.merge(poolEmployeeSickTimeAccrual);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+		return poolEmployeeSickTimeAccrual;
 	}
 }	

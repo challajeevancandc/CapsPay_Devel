@@ -46,6 +46,19 @@ Ext.define('CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmploye
 					rootProperty : ''
 				}
 			}
+		},
+		sickTimeAccrualRulesComboList : {
+			model : 'CapsPay.model.rules.SickTimeAccrualRules',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'sickTimeAccrualRulesController/getSickTimeAccrualRulesComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	/* declaration end */
 	}

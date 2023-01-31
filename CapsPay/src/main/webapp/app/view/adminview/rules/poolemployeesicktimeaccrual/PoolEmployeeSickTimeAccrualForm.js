@@ -99,22 +99,22 @@ Ext.define('CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmploye
 		margin : '5 0 0 0',
 		items : [{
 			xtype : 'combo',
-			selectOnFocus : true,
 			fieldLabel : 'Sick Time Accrual',
 			labelWidth : 120,
 			width : 250,
-			name : 'sickTimeAccrualRuleId',
+			allowBlank : false,
 			bind : {
 				store : '{sickTimeAccrualRulesComboList}'
 			},
 			listConfig : {
 				minWidth : 200
 			},
-			allowBlank : false,
+			selectOnFocus : true,
+			queryMode : 'local',
 			valueField : 'sickTimeAccrualRuleId',
 			displayField : 'ruleName',
 			reference : 'sickTimeAccrualRuleName',
-			queryMode : 'local'
+			name : 'sickTimeAccrualRuleId'
 		}, {
 			xtype : 'numberfield',
 			fieldLabel : 'Front Load Hours',

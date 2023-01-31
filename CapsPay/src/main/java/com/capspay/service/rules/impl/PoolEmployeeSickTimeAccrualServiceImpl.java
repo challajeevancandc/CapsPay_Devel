@@ -1,10 +1,12 @@
 package com.capspay.service.rules.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.rules.PoolEmployeeSickTimeAccrualDao;
 import com.capspay.dto.rules.PoolEmployeeSickTimeAccrualDto;
 import com.capspay.dto.rules.SickTimeAccrualRulesDto;
+import com.capspay.model.rules.PoolEmployeeSickTimeAccrual;
+import com.capspay.model.rules.PoolSickTimeAccrualRules;
 import com.capspay.service.rules.PoolEmployeeSickTimeAccrualService;
 
 /**
@@ -60,5 +64,27 @@ public class PoolEmployeeSickTimeAccrualServiceImpl implements PoolEmployeeSickT
 			throw e;
 		}
 		return RuleNameByPoolIdList;		
+	}
+
+	@Override
+	public PoolEmployeeSickTimeAccrualDto saveOrUpdatePoolEmployeeSickTimeAccrual(PoolEmployeeSickTimeAccrualDto poolEmployeeSickTimeAccrualDto) throws Exception {
+		logger.info("PoolEmployeeSickTimeAccrualServiceImpl -> saveOrUpdatePoolEmployeeSickTimeAccrual");
+		try {
+			PoolEmployeeSickTimeAccrual poolEmployeeSickTimeAccrual = new PoolEmployeeSickTimeAccrual();
+			BeanUtils.copyProperties(poolEmployeeSickTimeAccrualDto, poolEmployeeSickTimeAccrual);
+			if (poolEmployeeSickTimeAccrual.getPoolEmployeeSickTimeAccrualId() == null || poolEmployeeSickTimeAccrual.getPoolEmployeeSickTimeAccrualId() < 1) {
+				poolEmployeeSickTimeAccrual.setPoolEmployeeSickTimeAccrualId(null);
+				poolEmployeeSickTimeAccrual.setUpdateCount(0);
+			} else {
+				poolEmployeeSickTimeAccrual.setUpdateCount(poolEmployeeSickTimeAccrualDto.getUpdateCount() + 1);
+			}
+			poolEmployeeSickTimeAccrual.setUpdateDatetime(new Date());
+			poolEmployeeSickTimeAccrual = this.poolEmployeeSickTimeAccrualDao.saveOrUpdatePoolEmployeeSickTimeAccrual(poolEmployeeSickTimeAccrual);
+			BeanUtils.copyProperties(poolEmployeeSickTimeAccrual, poolEmployeeSickTimeAccrualDto);
+			return poolEmployeeSickTimeAccrualDto;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}	
 	}
 }

@@ -6,6 +6,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.rules.PoolEmployeeSickTimeAccrualDto;
+import com.capspay.dto.rules.PoolSickTimeAccrualRulesDto;
 import com.capspay.dto.rules.SickTimeAccrualRulesDto;
 import com.capspay.service.rules.PoolEmployeeSickTimeAccrualService;
 
@@ -63,4 +65,13 @@ public class PoolEmployeeSickTimeAccrualController  extends ErrorHandlingControl
 		}
 		return RuleNameByPoolIdList;		
 	}
+	
+	@RequestMapping(value = "/poolEmployeeSickTimeAccrualController/saveOrUpdatePoolEmployeeSickTimeAccrual", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	PoolEmployeeSickTimeAccrualDto saveOrUpdatePoolEmployeeSickTimeAccrual(@RequestBody PoolEmployeeSickTimeAccrualDto poolEmployeeSickTimeAccrualDto) throws Exception {
+		logger.info("PoolEmployeeSickTimeAccrualController -> saveOrUpdatePoolEmployeeSickTimeAccrual");
+		poolEmployeeSickTimeAccrualDto = encodeClass(PoolEmployeeSickTimeAccrualDto.class, poolEmployeeSickTimeAccrualDto);
+		return this.poolEmployeeSickTimeAccrualService.saveOrUpdatePoolEmployeeSickTimeAccrual(poolEmployeeSickTimeAccrualDto);
+	}
+
 }
