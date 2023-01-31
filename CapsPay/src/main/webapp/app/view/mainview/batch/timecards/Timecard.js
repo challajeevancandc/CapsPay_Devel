@@ -749,7 +749,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				xtype : 'button',
 				text : 'Upload Select TCRs',
 				reference : 'btnUploadSelectTcr',
-				hidden : false,
+				hidden : true,
 				handler : 'onUploadSelectTcrBtnClick'
 			},	{
 				xtype : 'button',
