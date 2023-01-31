@@ -603,31 +603,48 @@ public class HtgServiceImpl implements HtgService
 		if (htgDetails.getIsHideDriveTime() == 0 && timecardDay.getTravelHours().compareTo(BigDecimal.ZERO) > 0) {
 			// Add drive time/ travel hours for 1X
 			
-			TimecardGrossDto tcg = new TimecardGrossDto();
+			TimecardGrossDto tcg = null;
 			BigDecimal gross = BigDecimal.ZERO;
 			BigDecimal mult = BigDecimal.ZERO;
 			if(otRule.getIsDriveTimeOtCalc()==1) {
-				mult=modifiedPunchList.get(modifiedPunchList.size()-1).getMultiplier();
-				gross=timecardDay.getHourlyPayRate().multiply(timecardDay.getTravelHours()).setScale(2, RoundingMode.HALF_UP)
-						.multiply(mult.divide(new BigDecimal(100), 1, RoundingMode.HALF_UP)).setScale(2, RoundingMode.HALF_UP);
-				tcg.setMultiplier(mult);
+				for(HtgDayPunchData pdata: modifiedPunchList) {
+					if("TRVD".equals(pdata.getPunchType())) {
+						tcg = new TimecardGrossDto();
+						mult=pdata.getMultiplier();
+						gross=timecardDay.getHourlyPayRate().multiply(pdata.getPunchTime()).setScale(2, RoundingMode.HALF_UP)
+								.multiply(mult.divide(new BigDecimal(100), 1, RoundingMode.HALF_UP)).setScale(2, RoundingMode.HALF_UP);
+						tcg.setMultiplier(mult);
+						tcg.setPayTypeCode("TRVT");
+						tcg.setMp1Units(0);
+						tcg.setMp2Units(0);
+						tcg.setHours(pdata.getPunchTime());
+						tcg.setActualWorkHours(BigDecimal.ZERO);
+						tcg.setCalcPayRate(timecardDay.getHourlyPayRate());
+						tcg.setGross(gross);
+						tcg.setPensionHours(pdata.getPunchTime());
+						tcg.setHourlyPayRate(timecardDay.getHourlyPayRate());
+						timecardDay.setTotalGross(timecardDay.getTotalGross().add(tcg.getGross()));
+						timecardDay.getTimecardGrossList().add(tcg);
+					}
+				}
 			}else {
+				tcg = new TimecardGrossDto();
 				mult=new BigDecimal(100);
 				gross=timecardDay.getHourlyPayRate().multiply(timecardDay.getTravelHours()).setScale(2, RoundingMode.HALF_UP);
 				tcg.setMultiplier(mult);
+				tcg.setPayTypeCode("TRVT");
+				tcg.setMp1Units(0);
+				tcg.setMp2Units(0);
+				tcg.setHours(timecardDay.getTravelHours());
+				tcg.setActualWorkHours(BigDecimal.ZERO);
+				tcg.setCalcPayRate(timecardDay.getHourlyPayRate());
+				tcg.setGross(gross);
+				tcg.setPensionHours(timecardDay.getTravelHours());
+				tcg.setHourlyPayRate(timecardDay.getHourlyPayRate());
+				timecardDay.setTotalGross(timecardDay.getTotalGross().add(tcg.getGross()));
+				timecardDay.getTimecardGrossList().add(tcg);
 			}
 			
-			tcg.setPayTypeCode("TRVT");
-			tcg.setMp1Units(0);
-			tcg.setMp2Units(0);
-			tcg.setHours(timecardDay.getTravelHours());
-			tcg.setActualWorkHours(BigDecimal.ZERO);
-			tcg.setCalcPayRate(timecardDay.getHourlyPayRate());
-			tcg.setGross(gross);
-			tcg.setPensionHours(timecardDay.getTravelHours());
-			tcg.setHourlyPayRate(timecardDay.getHourlyPayRate());
-			timecardDay.setTotalGross(timecardDay.getTotalGross().add(tcg.getGross()));
-			timecardDay.getTimecardGrossList().add(tcg);
 		}
 	}
 	
@@ -3483,31 +3500,55 @@ public class HtgServiceImpl implements HtgService
 							
 							// Mark punch data as completed
 							htgDayPunchData.setIsCalculated(1);
-							if(tcd.getTravelHours().compareTo(BigDecimal.ZERO)>0) {
-								HtgDayPunchData DTpunchData = new HtgDayPunchData();
+							if(tcd.getTravelHours().compareTo(BigDecimal.ZERO)>0 && tcd.getTimeOut().compareTo(htgDayPunchData.getEndTime())==0) {
+								HtgDayPunchData DTpunchData;
 								int travelIndicator=otRule.getCurrentIndicator();
+								BigDecimal regWorkedHrs=otRuleDetailMultipliers.get(0).getRuleHours();
+								BigDecimal elapsedTravelHrs=BigDecimal.ZERO;
 								
 								if(hoursWorked.add(tcd.getTravelHours()).compareTo(otRuleMultiplier.getRuleHours())<=0 ) {
+									DTpunchData = new HtgDayPunchData();
 									DTpunchData.setMultiplier(otRuleMultiplier.getRuleMultiplier());
+									DTpunchData.setPunchType(TC_STATUS_TRAVEL);
+									DTpunchData.setIsActualWork(htgDayPunchData.getIsActualWork());
+									DTpunchData.setIsGuaranteedWork(htgDayPunchData.getIsGuaranteedWork());
+									DTpunchData.setIsTravel(0);
+									DTpunchData.setIsOnGoldTime(0);
+									DTpunchData.setIsCalculated(1);
+									DTpunchData.setPunchTime(tcd.getTravelHours());
+									correctPunchList.add(DTpunchData);
 								}else {
-									for(int k=otRule.getCurrentIndicator(); k<otRuleDetailMultipliers.size(); k++) {
-										if(hoursWorked.add(tcd.getTravelHours()).compareTo(otRuleDetailMultipliers.get(k).getRuleHours())>0
-												&& (k+1)<otRuleDetailMultipliers.size()
-												&& hoursWorked.add(tcd.getTravelHours()).compareTo(otRuleDetailMultipliers.get(k+1).getRuleHours())<=0) {
+									//otRule.getCurrentIndicator()
+									for(int k=0;k<otRuleDetailMultipliers.size()-1; k++) {
+										if(hoursWorked.add(tcd.getTravelHours()).compareTo(otRuleDetailMultipliers.get(0).getRuleHours())>0) {
+												//&& (k==0 || 
+													//	((k+1)>0 && hoursWorked.add(tcd.getTravelHours().subtract(elapsedTravelHrs)).compareTo(otRuleDetailMultipliers.get(k+1).getRuleHours())<=0))) {
 											travelIndicator=k+1;
-											break;
+											if(hoursWorked.compareTo(otRuleDetailMultipliers.get(travelIndicator).getRuleHours())==0) {
+												continue;
+											}
+											BigDecimal tvPunchTime = hoursWorked.add(tcd.getTravelHours().subtract(elapsedTravelHrs))
+													.compareTo(otRuleDetailMultipliers.get(travelIndicator).getRuleHours())>0
+													? tcd.getTravelHours().subtract(elapsedTravelHrs).subtract(otRuleDetailMultipliers.get(travelIndicator).getRuleHours().subtract(hoursWorked) ) 
+													: tcd.getTravelHours().subtract(elapsedTravelHrs);
+											DTpunchData = new HtgDayPunchData();
+											DTpunchData.setMultiplier(otRuleDetailMultipliers.get(travelIndicator).getRuleMultiplier());
+											DTpunchData.setPunchType(TC_STATUS_TRAVEL);
+											DTpunchData.setIsActualWork(htgDayPunchData.getIsActualWork());
+											DTpunchData.setIsGuaranteedWork(htgDayPunchData.getIsGuaranteedWork());
+											DTpunchData.setIsTravel(0);
+											DTpunchData.setIsOnGoldTime(0);
+											DTpunchData.setIsCalculated(1);
+											DTpunchData.setPunchTime(tvPunchTime);
+											correctPunchList.add(DTpunchData);
+											elapsedTravelHrs=elapsedTravelHrs.add(DTpunchData.getPunchTime());
+											if(tcd.getTravelHours().subtract(elapsedTravelHrs).compareTo(BigDecimal.ZERO)==0) {
+												break;
+											}
 										}
 									}
-									DTpunchData.setMultiplier(otRuleDetailMultipliers.get(travelIndicator).getRuleMultiplier());
+									//DTpunchData.setMultiplier(otRuleDetailMultipliers.get(travelIndicator).getRuleMultiplier());
 								}	
-								DTpunchData.setPunchType(TC_STATUS_TRAVEL);
-								DTpunchData.setIsActualWork(htgDayPunchData.getIsActualWork());
-								DTpunchData.setIsGuaranteedWork(htgDayPunchData.getIsGuaranteedWork());
-								DTpunchData.setIsTravel(0);
-								DTpunchData.setIsOnGoldTime(0);
-								DTpunchData.setIsCalculated(1);
-								DTpunchData.setPunchTime(tcd.getTravelHours());
-								correctPunchList.add(DTpunchData);
 							}
 							break;
 						} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) < 0) {
