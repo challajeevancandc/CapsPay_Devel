@@ -198,7 +198,9 @@ AS
 				 Is_Auto_Mode=0,
 				 Auto_Fields_Updated_On=NULL,
 				 Auto_Fields_Updated_By=NULL,
-				 Is_Ready_To_Print=0
+				 Is_Ready_To_Print=0,
+				 FR_First_Followed_Up_On=NULL,
+				 FR_Followed_Up_Count=NULL
           WHERE  invoice_group_id = @P_Invoice_Group_Id
 
           SET @V_Ing_Rows = @@ROWCOUNT
