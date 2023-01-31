@@ -214,7 +214,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		return userDto1;
 	}
 	
-	@RequestMapping(value = "/loginController/getSecurityQuestionsForUser", method = RequestMethod.GET,headers = "Accept=application/json")
+	@RequestMapping(value = "/loginController/getSecurityQuestionsForUser", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	SystemSecurityQuestionDto getSecurityQuestionsForUser(@RequestBody ForgotPasswordDto forgotPasswordDto) throws Exception {
 		logger.info("LoginController -> getSystemSecurityQuestionList");
