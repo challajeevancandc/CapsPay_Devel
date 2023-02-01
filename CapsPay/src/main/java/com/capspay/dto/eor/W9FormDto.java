@@ -32,7 +32,8 @@ public class W9FormDto implements Serializable{
     private String payFrequency;
     private String corpName;
     private Integer updateCount;
-    private Integer updateUser;	
+    private Integer updateUser;
+    private String source;
     
     /* Permanent Address fields */
     private String addressLine1;
@@ -233,5 +234,11 @@ public class W9FormDto implements Serializable{
 	}
 	public void setZip(String zip) {
 		this.zip = zip;
+	}
+	public String getSource() {
+		return source;
+	}
+	public void setSource(String source) {
+		this.source = source;
 	}
 }
