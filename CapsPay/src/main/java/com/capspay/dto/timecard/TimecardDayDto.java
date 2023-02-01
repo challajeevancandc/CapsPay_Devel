@@ -59,7 +59,7 @@ public class TimecardDayDto implements Serializable {
 	private BigDecimal sagMakeUpWardFromOut;
 	private BigDecimal timeIn;
 	private Integer isNdb;
-	private Integer isHalfDay;
+	private Integer isHalfDay=0;
 	private BigDecimal ndbTimeIn;
 	private BigDecimal ndbTimeOut;
 	private BigDecimal meal1TimeOut;
