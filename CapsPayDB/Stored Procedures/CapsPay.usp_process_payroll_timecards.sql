@@ -846,7 +846,9 @@
                            tc.taxId IS NOT NULL
                            AND ISNULL(tc.taxId, '') != 'N/A'
                            AND cl_emp.Is_Corp_Ind = 1
-                       ) OR (cl_emp.Eor_Employee_Id IS NOT NULL
+                       ) OR ( tc.taxId IS NOT NULL
+                           AND ISNULL(tc.taxId, '') != 'N/A' AND 
+					   cl_emp.Eor_Employee_Id IS NOT NULL
 							 AND EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
 							 WHERE emp.Employee_Type_Id=2
 							 AND cl_emp.Eor_Employee_Id=emp.Eor_Employee_Id
@@ -1276,7 +1278,9 @@
                            tc.taxId IS NOT NULL
                            AND ISNULL(tc.taxId, '') != 'N/A'
                            AND clemp.Is_Corp_Ind = 1
-                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+                       ) OR ( tc.taxId IS NOT NULL
+                           AND ISNULL(tc.taxId, '') != 'N/A' AND 
+					   clemp.Eor_Employee_Id IS NOT NULL
 							 AND EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
 							 WHERE emp.Employee_Type_Id=2
 							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
@@ -1390,7 +1394,9 @@
                            tc.taxId IS NOT NULL
                            AND ISNULL(tc.taxId, '') != 'N/A'
                            AND clemp.Is_Corp_Ind = 1
-                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+                       ) OR (tc.taxId IS NOT NULL
+                           AND ISNULL(tc.taxId, '') != 'N/A' AND 
+					   clemp.Eor_Employee_Id IS NOT NULL
 							 AND EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
 							 WHERE emp.Employee_Type_Id=2
 							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
@@ -1528,7 +1534,9 @@
                            tc.taxId IS NOT NULL
                            AND ISNULL(tc.taxId, '') != 'N/A'
                            AND clemp.Is_Corp_Ind = 1
-                       ) OR (clemp.Eor_Employee_Id IS NOT NULL
+                       ) OR (tc.taxId IS NOT NULL
+                           AND ISNULL(tc.taxId, '') != 'N/A' AND 
+					   clemp.Eor_Employee_Id IS NOT NULL
 							 AND EXISTS (SELECT 1 FROM CapsPay.Eo_Eor_Employee emp
 							 WHERE emp.Employee_Type_Id=2
 							 AND clemp.Eor_Employee_Id=emp.Eor_Employee_Id
