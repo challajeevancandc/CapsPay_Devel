@@ -43,7 +43,7 @@ public class HtgTimecardDayDto implements Serializable {
 	private BigDecimal meal2TimeIn = BigDecimal.ZERO;
 	private int isWalkingMeal2;
 
-	private int isHalfDay;
+	private Integer isHalfDay=0;
 
 	private BigDecimal travelHours = BigDecimal.ZERO; // Drive Time
 	private BigDecimal unPaidTravelHoursFrom = BigDecimal.ZERO;
@@ -341,11 +341,11 @@ public class HtgTimecardDayDto implements Serializable {
 		this.isWalkingMeal2 = isWalkingMeal2;
 	}
 
-	public int getIsHalfDay() {
+	public Integer getIsHalfDay() {
 		return isHalfDay;
 	}
 
-	public void setIsHalfDay(int isHalfDay) {
+	public void setIsHalfDay(Integer isHalfDay) {
 		this.isHalfDay = isHalfDay;
 	}
 
