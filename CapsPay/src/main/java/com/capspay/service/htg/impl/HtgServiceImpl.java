@@ -3529,8 +3529,10 @@ public class HtgServiceImpl implements HtgService
 											}
 											BigDecimal tvPunchTime = hoursWorked.add(tcd.getTravelHours().subtract(elapsedTravelHrs))
 													.compareTo(otRuleDetailMultipliers.get(travelIndicator).getRuleHours())>0
-													? tcd.getTravelHours().subtract(elapsedTravelHrs).subtract(otRuleDetailMultipliers.get(travelIndicator).getRuleHours().subtract(hoursWorked) ) 
-													: tcd.getTravelHours().subtract(elapsedTravelHrs);
+													? ( tcd.getTravelHours().subtract(elapsedTravelHrs).compareTo(otRuleDetailMultipliers.get(travelIndicator).getRuleHours().subtract(hoursWorked))>0 
+															? otRuleDetailMultipliers.get(travelIndicator).getRuleHours().subtract(hoursWorked)
+															: tcd.getTravelHours().subtract(elapsedTravelHrs)
+													): tcd.getTravelHours().subtract(elapsedTravelHrs);
 											DTpunchData = new HtgDayPunchData();
 											DTpunchData.setMultiplier(otRuleDetailMultipliers.get(travelIndicator).getRuleMultiplier());
 											DTpunchData.setPunchType(TC_STATUS_TRAVEL);
