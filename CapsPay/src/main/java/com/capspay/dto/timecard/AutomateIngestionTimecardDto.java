@@ -285,7 +285,7 @@ public class AutomateIngestionTimecardDto {
 	private BigDecimal sagMakeUpWardFromOut = BigDecimal.ZERO;
 	private BigDecimal timeIn = BigDecimal.ZERO;
 	private int isNdb = 0;
-	private int isHalfDay = 0;
+	private Integer isHalfDay = 0;
 	private BigDecimal ndbTimeIn = BigDecimal.ZERO;
 	private BigDecimal ndbTimeOut = BigDecimal.ZERO;
 	private BigDecimal meal1TimeOut = BigDecimal.ZERO;
@@ -2481,11 +2481,11 @@ public class AutomateIngestionTimecardDto {
 		this.isNdb = isNdb;
 	}
 
-	public int getIsHalfDay() {
+	public Integer getIsHalfDay() {
 		return isHalfDay;
 	}
 
-	public void setIsHalfDay(int isHalfDay) {
+	public void setIsHalfDay(Integer isHalfDay) {
 		this.isHalfDay = isHalfDay;
 	}
 
