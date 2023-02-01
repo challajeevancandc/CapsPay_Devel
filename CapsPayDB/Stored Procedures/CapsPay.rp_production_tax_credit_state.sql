@@ -1339,6 +1339,14 @@ AS
       SELECT *
       FROM   #fragg
 
+	  DROP TABLE IF EXISTS #sum_gross
+	  SELECT idtimecard_header,SUM(Total_gross) AS Total_gross
+	  INTO #sum_gross
+	  FROM #tmpgross
+	  GROUP BY 
+	  idtimecard_header
+
+
       --  ------------------
       --  output table
       --  ------------------
@@ -1426,8 +1434,8 @@ AS
                  #fragg.aggregate_by_value AS Order_by_1,
                  #tmpkeys.payee AS Order_by_2,
 				 SUM(ISNULL(tax.state_tax,0))*IIF(SUM(isnull(Pcgross.total_gross, 0))=0,1,SUM(isnull(Pcgross.total_gross, 0)))/
-				 IIF(SUM(isnull(sumGross.total_gross, 0))=0,1,SUM(isnull(sumGross.total_gross, 0))) AS state_tax
-				  FROM     #tmpkeys
+				 IIF(SUM(isnull(sumGross.total_gross, 0))=0,1,SUM(isnull(sumGross.total_gross, 0)))/2 AS state_tax
+      FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpkeys.idtimecard_header = Tch.timecard_header_id
                                                    AND Tch.is_deleted = 0
       INNER JOIN Capspay.Pa_Batch batch ON Tch.batch_id = Batch.batch_id
@@ -1499,24 +1507,7 @@ AS
 	  LEFT JOIN #tmptax tax ON tax.idscheduleoccupation = #tmpkeys.idscheduleoccupation AND tax.idtimecard_header = #tmpkeys.idtimecard_header
 	  AND tax.ideor_employee = #tmpkeys.ideor_employee AND #tmpkeys.idunionlocal=tax.idunionlocal
 	  AND #tmpkeys.state=tax.state
-	  LEFT JOIN (			 SELECT Pcgross.idtimecard_header,
-                         Pcgross.idclient_prod_job_num,
-                         Pcgross.idunionlocal,
-                        -- Pcgross.idscheduleoccupation,
-                         SUM(isnull(Pcgross.taxable_gross, 0)) AS Taxable_gross,
-                         SUM(isnull(Pcgross.vac_gross, 0)) AS Vac_gross,
-                         SUM(isnull(Pcgross.total_gross, 0)) AS Total_gross,
-                         MIN(Pcgross.work_start_date) AS Work_start_date,
-                         MAX(Pcgross.work_end_date) AS Work_end_date,
-                         SUM(isnull(Pcgross.pay_units, 0)) AS Pay_units
-						 --INTO #sum_gross
-                  FROM   #tmpgross pcGross
-                  GROUP  BY
-                   Pcgross.idtimecard_header,
-                   Pcgross.idclient_prod_job_num,
-                   Pcgross.idunionlocal) sumGross ON #tmpkeys.idtimecard_header = Pcgross.idtimecard_header
-                                                            AND #tmpkeys.idclient_prod_job_num = Pcgross.idclient_prod_job_num
-                                                            AND #tmpkeys.idunionlocal = Pcgross.idunionlocal
+	  LEFT JOIN #sum_gross sumgross ON sumgross.idtimecard_header = #tmpkeys.idtimecard_header
       GROUP      BY
         Cli.client_id,
         #fragg.aggregate_by_value,
