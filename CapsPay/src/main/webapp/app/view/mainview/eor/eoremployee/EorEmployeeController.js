@@ -1142,7 +1142,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					if (isDirectDepositCb) {
 						isDirectDepositCb.setValue(eorEmployeeDataRecord.get('isDirectDeposit'));
 					}
-					if(eorEmployeeDataRecord.data.eorEmployeeId > 0){
+					if(eorEmployeeDataRecord.data.eorEmployeeId > 0 && ( (Permission.isUserAuthorized('EorEmployee_RO', null) &&
+					 !Permission.isUserAuthorized('EorEmployeeNotePrivs_RW', null)) || (!Permission.isUserAuthorized('EorEmployee', null)) )  ){
 						me.lookupReference('addEorEmployeeDataNote').enable();
 						me.lookupReference('clearEorEmployeeDataNote').enable();
 					}
