@@ -26,12 +26,12 @@
     </select>
     
     <select id="getRuleNameByPoolId" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.SickTimeAccrualRulesDto">
-    	SELECT DISTINCT sr.Rule_Name AS ruleName,
+       	SELECT DISTINCT sr.Rule_Name AS ruleName,
     					sr.Rule_Id AS sickTimeAccrualRuleId
-		FROM 	CapsPay.Pool_Employee_Sick_Time_Accrual spe
-				JOIN CapsPay.Sick_Time_Accrual_Rule sr ON spe.Sick_Time_Rule_Id=sr.Rule_Id AND sr.Is_Deleted =0 AND sr.Is_Active = 1
-		WHERE 	spe.Client_Sick_Time_Pool_Id= #{clientSickTimePoolId}
-				AND spe.is_deleted = 0
+		FROM 	Capspay.Pool_Sick_Time_Accrual_Rule cs
+				JOIN CapsPay.Sick_Time_Accrual_Rule sr ON cs.Sick_Time_Rule_Id=sr.Rule_Id AND sr.Is_Deleted =0 AND sr.Is_Active = 1
+		WHERE 	cs.Client_Sick_Time_Pool_Id= #{clientSickTimePoolId}		  
+				
 				
     </select>
 </mapper>
