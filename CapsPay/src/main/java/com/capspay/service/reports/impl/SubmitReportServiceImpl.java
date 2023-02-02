@@ -2056,6 +2056,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											}
 											fileName = buildCrystalPDF(invoiceGroupReport, parameters, null, isAutomated);
 										} else {
+											if (invoiceGroupReport.getReportName().equalsIgnoreCase("Invoice Wage/Payroll Register (CPJ#)")) {
+												parameters.put("pAggregateBy", "CPJN");
+											}
 											fileName = buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated, false);
 										}
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
@@ -2644,6 +2647,9 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		parameters.put("pIsGTN", "true");
 		parameters.put("idCrystal", "0");
 		parameters.put("fileExt", "jprint");
+		if(report.getReportName().equalsIgnoreCase("Invoice Wage/Payroll Register (CPJ#)")) {
+			parameters.put("pIsGtnProcess", "false");
+		}
 		ReportAuditDto auditRowDto = AuditReportUtil.buildInitialAuditRow(parameters);
 		// This is an intermediate file not visible to the user so override the
 		// default setting
