@@ -1339,12 +1339,20 @@ AS
       SELECT *
       FROM   #fragg
 
-	  DROP TABLE IF EXISTS #sum_gross
-	  SELECT idtimecard_header,SUM(Total_gross) AS Total_gross
-	  INTO #sum_gross
-	  FROM #tmpgross
-	  GROUP BY 
-	  idtimecard_header
+
+DROP TABLE IF EXISTS #sum_gross;
+SELECT 
+       ideor_employee,
+              SUM(Total_gross) AS Total_gross
+INTO #sum_gross
+FROM #tmpgross
+    JOIN #tmpkeys
+        ON #tmpkeys.idtimecard_header = #tmpgross.idtimecard_header
+           AND #tmpkeys.idscheduleoccupation = #tmpgross.Idscheduleoccupation
+           AND #tmpkeys.idunionlocal = #tmpgross.Idunionlocal
+           AND #tmpkeys.idclient_prod_job_num = #tmpgross.Idclient_prod_job_num
+GROUP BY ideor_employee
+        
 
 
       --  ------------------
@@ -1434,7 +1442,7 @@ AS
                  #fragg.aggregate_by_value AS Order_by_1,
                  #tmpkeys.payee AS Order_by_2,
 				 SUM(ISNULL(tax.state_tax,0))*IIF(SUM(isnull(Pcgross.total_gross, 0))=0,1,SUM(isnull(Pcgross.total_gross, 0)))/
-				 IIF(SUM(isnull(sumGross.total_gross, 0))=0,1,SUM(isnull(sumGross.total_gross, 0)))/2 AS state_tax
+				 IIF((isnull(sumGross.total_gross, 0))=0,1,(isnull(sumGross.total_gross, 0))) AS state_tax
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpkeys.idtimecard_header = Tch.timecard_header_id
                                                    AND Tch.is_deleted = 0
@@ -1507,7 +1515,8 @@ AS
 	  LEFT JOIN #tmptax tax ON tax.idscheduleoccupation = #tmpkeys.idscheduleoccupation AND tax.idtimecard_header = #tmpkeys.idtimecard_header
 	  AND tax.ideor_employee = #tmpkeys.ideor_employee AND #tmpkeys.idunionlocal=tax.idunionlocal
 	  AND #tmpkeys.state=tax.state
-	  LEFT JOIN #sum_gross sumgross ON sumgross.idtimecard_header = #tmpkeys.idtimecard_header
+	  LEFT JOIN #sum_gross sumgross ON sumgross.ideor_employee = #tmpkeys.ideor_employee
+	  --AND sumgross.Idclient_prod_job_num = #tmpkeys.idclient_prod_job_num AND sumgross.Idunionlocal = billing.idunionlocal
       GROUP      BY
         Cli.client_id,
         #fragg.aggregate_by_value,
@@ -1529,7 +1538,8 @@ AS
         #tmpkeys.job_desc,
         IIF(Ps.Eor_loan_out_corp_id IS NOT NULL,IIF(CHARINDEX('/',Ps.Payee)>0,SUBSTRING(Ps.Payee,1,Charindex('/',Ps.Payee)-1),Loan_out.corp_name), NULL),
         Loan_out.fed_id,
-        isnull(CONVERT(VARCHAR, Eor.logo_path), '')
+        isnull(CONVERT(VARCHAR, Eor.logo_path), ''),
+		sumgross.Total_gross
       UNION
       SELECT     Billing.aggregate_by AS Aggregate_by,
                  Billing.aggregate_by_value,
