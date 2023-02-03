@@ -1123,8 +1123,23 @@ public class FmsController extends ErrorHandlingController {
 		 EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
 		 PayrollInput payrollInput = new PayrollInput();
 		 Gson gson = new Gson();
-		 
-		 String source = i9FormData.getSource() == null ? w9FormDto.getSource() : i9FormData.getSource();
+		 		  
+		 String source=ApplicationConstants.EMPTY_STRING;
+		 String ssnCheck=ApplicationConstants.EMPTY_STRING;
+		  if(i9FormData !=null) {
+			  source=i9FormData.getSource();
+			  ssnCheck=i9FormData.getSsn();
+		  }
+		  if (w9FormDto!=null){			  
+			 source=w9FormDto.getSource();
+			 ssnCheck=w9FormDto.getSsn();
+		 }
+		  if(ApplicationConstants.EMPTY_STRING.equals(source)) {
+			  throw new Exception(ApplicationConstants.EMPTY_STRING);
+		  }
+		  if(ApplicationConstants.EMPTY_STRING.equals(ssnCheck)) {
+			  throw new Exception(ApplicationConstants.Empty_SSN);
+		 }
 	 	 // convert your data to json
 		 String employeeFormDataList = gson.toJson(employeeFormDataDto);		 
 		 payrollInput.setPayrollInput(employeeFormDataList);								
@@ -1135,24 +1150,31 @@ public class FmsController extends ErrorHandlingController {
 		 payrollInput.setIsProcessed(0);
 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, i9FormData.getUpdateUser());
 		 
-		 String ssnCheck = i9FormData.getSsn() == null ? w9FormDto.getSsn() : i9FormData.getSsn();
 		
-		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssnCheck))) {
-			throw new Exception(ApplicationConstants.Empty_SSN);
-		 }
 		 Integer ssnCount=0;
 		 ssnCount=this.eorEmployeeDao.isSSNValid(ssnCheck);
 		//check whether new/existing EOR
-		 if(CommonUtil.nullCheck(ssnCount) == 0) {
-			 eorEmployeeDataDto = getEmployeeMappingDataByForm(employeeFormDataDto);
-			 eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
-		 }else if(CommonUtil.nullCheck(ssnCount) == 1) {				
+		 				
+		 eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEmployeeTypeId());
+		if(CommonUtil.nullCheck(ssnCount) == 1 && eorEmpMappingDto !=null) {
 			//combination check (ssn && eorId) || (ssn emptypeId) || (ssn && eorId && empTypeId)
-			 throw new Exception("Employee Already Exists");
-		 }
-							
-		 eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEmployeeTypeId()); 	 
-		 return eorEmpMappingDto;		
+			throw new Exception("Employee Already Exists");
+		}else {
+			eorEmployeeDataDto = getEmployeeMappingDataByForm(employeeFormDataDto);
+			eorEmployeeDataDto =	eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+		}
+		eorEmpMappingDto.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+		eorEmpMappingDto.setEorEmployeeMasterId(eorEmployeeDataDto.getEorEmployeeMasterId());
+		eorEmpMappingDto.setEorId(eorEmployeeDataDto.getEorId());
+		eorEmpMappingDto.setSsn(eorEmployeeDataDto.getSsn());
+		eorEmpMappingDto.setpEorEmployeeAddressId(eorEmployeeDataDto.getpEorEmployeeAddressId());
+		eorEmpMappingDto.setEmployeeTypeId(eorEmployeeDataDto.getEmployeeTypeId());
+		eorEmpMappingDto.setEorEmployeeCorporationId(eorEmployeeDataDto.getEorEmployeeCorporationId());
+		eorEmpMappingDto.setEorEmployeeW4FederalId(eorEmployeeDataDto.getEorEmployeeW4FederalId());
+		eorEmpMappingDto.setEorEmployeeCurrentW4FederalId(eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId());
+		eorEmpMappingDto.setEorEmployeeEmergencyContactId(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getEorEmployeeEmergencyContactId());
+		eorEmpMappingDto.setMailingEorEmployeeAddressId(eorEmployeeDataDto.getMailingEorEmployeeAddressId());
+		return eorEmpMappingDto;		
 	 }
 	 
 	 public EorEmployeeDataDto getEmployeeMappingDataByForm(EmployeeFormDataDto employeeFormDataDto) throws Exception {
@@ -1290,7 +1312,7 @@ public class FmsController extends ErrorHandlingController {
 		// Get the date today using Calendar object.
 		 Date today = Calendar.getInstance().getTime();
 		 String effectiveDate = df.format(today);
-	 	 if(i9FormData.getSsn() != null && i9FormData.getEorId() != null) {			
+	 	 if(eorEmpMappingDto!= null ) {			
 			eorEmployeeDataDto.setIsFMSRequest(1);
 			eorEmployeeDataDto.setBirthDate(i9FormData.getBirthDate());
 			eorEmployeeDataDto.setCitizenStatus(i9FormData.getCitizenStatus());
@@ -1299,7 +1321,7 @@ public class FmsController extends ErrorHandlingController {
 			eorEmployeeDataDto.setEmployeeStatus(i9FormData.getEmployeeStatus());
 			eorEmployeeDataDto.setEmployeeType(i9FormData.getEmployeeType());
 			eorEmployeeDataDto.setEmployeeTypeId(eorEmpMappingDto.getEmployeeTypeId());
-			eorEmployeeDataDto.setEorEmployeeId(i9FormData.getEorEmployeeId());
+			eorEmployeeDataDto.setEorEmployeeId(eorEmpMappingDto.getEorEmployeeId());
 			eorEmployeeDataDto.setEorEmployeeMasterId(eorEmpMappingDto.getEorEmployeeMasterId());
 			eorEmployeeDataDto.setEorHireDate(i9FormData.getEorHireDate());
 			eorEmployeeDataDto.setEorId(eorEmpMappingDto.getEorId());
