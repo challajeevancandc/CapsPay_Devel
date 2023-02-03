@@ -1,6 +1,7 @@
 package com.capspay.utils;
 
 import java.io.UnsupportedEncodingException;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -187,7 +188,11 @@ public class CommonUtil {
 		return value = value == null ? 0 : value;
 	
 	}
-
+	public static BigDecimal nullCheck(BigDecimal value) 
+	{
+		return value = value == null ? BigDecimal.ZERO : value;
+	
+	}
 	public static StringBuilder getFilterParams(String filterParam) {
 		StringBuilder filterParams = new StringBuilder();
 		if (filterParam != null && !filterParam.isEmpty()) {

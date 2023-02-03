@@ -1267,11 +1267,11 @@ public class FmsController extends ErrorHandlingController {
 	 	 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
 	 	 W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
 	 	 EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
+	 	 
 	 	 PayrollInput payrollInput = new PayrollInput();
 		 Gson gson = new Gson();
 	 	 // convert your data to json
-		 String employeeFormDataList = gson.toJson(employeeFormDataDto);
-		 
+		 String employeeFormDataList = gson.toJson(employeeFormDataDto);		 
 		 payrollInput.setPayrollInput(employeeFormDataList);								
 		 payrollInput.setPackageTrackingId(null);
 		 payrollInput.setPayrollInputSource(i9FormData.getSource());
@@ -1280,10 +1280,12 @@ public class FmsController extends ErrorHandlingController {
 		 payrollInput.setIsProcessed(0);
 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, i9FormData.getUpdateUser());
 		 
+		 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(i9FormData.getEorId(), i9FormData.getEorEmployeeId());
+		 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
 		 eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(i9FormData.getSsn() ,i9FormData.getEorId(),i9FormData.getEmployeeTypeId());
 		 if(eorEmpMappingDto !=null && CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeMasterId())==0  ) {
 			 throw new Exception(ApplicationConstants.EOR_MASTERID_NOTMATCHING);			
-		}
+		 }
 		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
 		// Get the date today using Calendar object.
 		 Date today = Calendar.getInstance().getTime();
@@ -1324,8 +1326,7 @@ public class FmsController extends ErrorHandlingController {
 			eorEmployeeDataDto.setPermanentAddressIsLatest(1);
 			// AddressId mapping
 			eorEmployeeDataDto.setpEorEmployeeAddressId(eorEmpMappingDto.getpEorEmployeeAddressId());
-			
-			if(w4FormData != null){
+			if(w4FormData !=null) {
 				eorEmployeeDataDto.setCurrentW4FederalFilingStatus(w4FormData.getFilingStatus());
 				eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(w4FormData.getExtraWithholding());
 				eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(w4FormData.getIsMultipleJobs());
@@ -1336,10 +1337,24 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(w4FormData.getExemptExpiry());
 				eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
 				eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
-				eorEmployeeDataDto.setUpdateCount(0);
 				// W4FedId mapping
 				eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId((eorEmpMappingDto.getEorEmployeeW4FederalId()));
-			}
+				eorEmployeeDataDto.setUpdateCount(0);				
+			}else {				
+				eorEmployeeDataDto.setCurrentW4FederalFilingStatus(eorEmployeeData.getCurrentW4FederalFilingStatus());
+				eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(eorEmployeeData.getCurrentW4FederalExtraWithholding());
+				eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(eorEmployeeData.getCurrentW4FederalIsMultipleJobs());
+				eorEmployeeDataDto.setCurrentW4FederalDependentAmounts(eorEmployeeData.getCurrentW4FederalDependentAmounts());
+				eorEmployeeDataDto.setCurrentW4FederalOtherIncome(eorEmployeeData.getCurrentW4FederalOtherIncome());
+				eorEmployeeDataDto.setCurrentW4FederalDeductions(eorEmployeeData.getCurrentW4FederalDeductions());
+				eorEmployeeDataDto.setCurrentW4FederalIsFwtExempt(eorEmployeeData.getCurrentW4FederalIsFwtExempt());
+				eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(eorEmployeeData.getCurrentW4FederalExemptExpiry());
+				eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
+				eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
+				// W4FedId mapping
+				eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId((eorEmpMappingDto.getEorEmployeeW4FederalId()));
+				eorEmployeeDataDto.setUpdateCount(0);			
+			}			
 			eorEmployeeDataDto = eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);		
 			eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn() ,eorEmployeeDataDto.getEorId(),eorEmployeeDataDto.getEmployeeTypeId());
 	 	 }else {
