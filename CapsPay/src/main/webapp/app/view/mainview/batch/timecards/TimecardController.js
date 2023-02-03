@@ -3347,9 +3347,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				} else {
 					me.lookupReference('cloneTimecardBtn').hide();
 				}
-				if (eorId != 1) {
+				/*if (eorId != 1) {
 					me.lookupReference('newTimecardBtn').hide();
-				}
+				}*/
 				if (!Helper.isVenueClient()) {
 					me.lookupReference('tbPointZeroBtn').show();
 				}
