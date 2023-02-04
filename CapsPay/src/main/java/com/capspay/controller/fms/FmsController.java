@@ -1095,25 +1095,15 @@ public class FmsController extends ErrorHandlingController {
 		 ssnCount=this.eorEmployeeDao.isSSNValid(ssnCheck);
 		//check whether new/existing EOR
 		 				
-		 eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEmployeeTypeId());
+		 eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssnCheck, i9FormData.getEorId(), i9FormData.getEmployeeTypeId());
 		if(CommonUtil.nullCheck(ssnCount) == 1 && eorEmpMappingDto !=null) {
 			//combination check (ssn && eorId) || (ssn emptypeId) || (ssn && eorId && empTypeId)
 			throw new Exception("Employee Already Exists");
 		}else {
 			eorEmployeeDataDto = getEmployeeMappingDataByForm(employeeFormDataDto);
-			eorEmployeeDataDto =	eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+			eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 		}
-		eorEmpMappingDto.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
-		eorEmpMappingDto.setEorEmployeeMasterId(eorEmployeeDataDto.getEorEmployeeMasterId());
-		eorEmpMappingDto.setEorId(eorEmployeeDataDto.getEorId());
-		eorEmpMappingDto.setSsn(eorEmployeeDataDto.getSsn());
-		eorEmpMappingDto.setpEorEmployeeAddressId(eorEmployeeDataDto.getpEorEmployeeAddressId());
-		eorEmpMappingDto.setEmployeeTypeId(eorEmployeeDataDto.getEmployeeTypeId());
-		eorEmpMappingDto.setEorEmployeeCorporationId(eorEmployeeDataDto.getEorEmployeeCorporationId());
-		eorEmpMappingDto.setEorEmployeeW4FederalId(eorEmployeeDataDto.getEorEmployeeW4FederalId());
-		eorEmpMappingDto.setEorEmployeeCurrentW4FederalId(eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId());
-		eorEmpMappingDto.setEorEmployeeEmergencyContactId(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getEorEmployeeEmergencyContactId());
-		eorEmpMappingDto.setMailingEorEmployeeAddressId(eorEmployeeDataDto.getMailingEorEmployeeAddressId());
+		eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEmployeeTypeId());
 		return eorEmpMappingDto;		
 	 }
 	 

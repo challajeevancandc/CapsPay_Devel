@@ -6,10 +6,17 @@ public class EmployeeFormDataDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 	
+	private PackageTrackingDetailsDto packageTrackingDetailsDto;
 	private I9FormDto i9FormDto;
 	private W4FormDto w4FormDto;
 	private W9FormDto w9FormDto;
-		
+	
+	public PackageTrackingDetailsDto getPackageTrackingDetailsDto() {
+		return packageTrackingDetailsDto;
+	}
+	public void setPackageTrackingDetailsDto(PackageTrackingDetailsDto packageTrackingDetailsDto) {
+		this.packageTrackingDetailsDto = packageTrackingDetailsDto;
+	}
 	public I9FormDto getI9FormDto() {
 		return i9FormDto;
 	}
