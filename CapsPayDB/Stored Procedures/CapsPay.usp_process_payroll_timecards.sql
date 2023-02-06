@@ -73,7 +73,7 @@
 				unionLocalId INT,
 				unionId VARCHAR(30),
 				contractType VARCHAR(40),
-				occupationCode VARCHAR(30),
+				occupationCode VARCHAR(250),
 				updateUser INT,
 				isClientUser BIT NOT NULL
 					DEFAULT ((0)),
