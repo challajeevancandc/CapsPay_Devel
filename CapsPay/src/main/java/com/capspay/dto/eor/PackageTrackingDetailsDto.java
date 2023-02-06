@@ -7,8 +7,9 @@ public class PackageTrackingDetailsDto implements Serializable {
 	private static final long serialVersionUID = 1L;
 	private String packageTrackingId;	
 	private String capspayTrackingId;
+	private String childPackageTrackingId;
 	private String fileKeys;
-	private String tcDocumentPageNumbers;
+	private String documentPageNumbers;
 	private Integer clientId; 
 	private Integer projectId;
 	
@@ -24,17 +25,23 @@ public class PackageTrackingDetailsDto implements Serializable {
 	public void setCapspayTrackingId(String capspayTrackingId) {
 		this.capspayTrackingId = capspayTrackingId;
 	}
+	public String getChildPackageTrackingId() {
+		return childPackageTrackingId;
+	}
+	public void setChildPackageTrackingId(String childPackageTrackingId) {
+		this.childPackageTrackingId = childPackageTrackingId;
+	}
 	public String getFileKeys() {
 		return fileKeys;
 	}
 	public void setFileKeys(String fileKeys) {
 		this.fileKeys = fileKeys;
 	}
-	public String getTcDocumentPageNumbers() {
-		return tcDocumentPageNumbers;
+	public String getDocumentPageNumbers() {
+		return documentPageNumbers;
 	}
-	public void setTcDocumentPageNumbers(String tcDocumentPageNumbers) {
-		this.tcDocumentPageNumbers = tcDocumentPageNumbers;
+	public void setDocumentPageNumbers(String documentPageNumbers) {
+		this.documentPageNumbers = documentPageNumbers;
 	}
 	public Integer getClientId() {
 		return clientId;

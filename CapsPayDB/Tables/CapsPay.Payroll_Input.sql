@@ -10,8 +10,9 @@ CREATE TABLE [CapsPay].[Payroll_Input](
 	[Updated_On] [datetime] NULL,
 	[Updated_By] [int] NULL,
 	[Is_Errored] [bit] NOT NULL CONSTRAINT DF_Payroll_Input_Is_Errored DEFAULT ((0)),
-	 [Is_Processed] [bit] NOT NULL CONSTRAINT DF_Payroll_Input_Is_Processed DEFAULT ((0)),
-	 [Payroll_Input_Sent]  [varchar](MAX) NULL,
+	[Is_Processed] [bit] NOT NULL CONSTRAINT DF_Payroll_Input_Is_Processed DEFAULT ((0)),
+	[Payroll_Input_Sent]  [varchar](MAX) NULL,
+	[Child_Package_Tracking_Id] [varchar](200) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Payroll_Input] ADD CONSTRAINT [PK_Payroll_Input] PRIMARY KEY CLUSTERED  ([Payroll_Input_Id]) ON [PRIMARY]

@@ -1212,7 +1212,7 @@ public class FmsController extends ErrorHandlingController {
 			eorEmployeeDataDto.setSsn(i9FormData.getSsn());
 			eorEmployeeDataDto.setUpdateUser(i9FormData.getUpdateUser());
 			eorEmployeeDataDto.setPermanentAddressIsLatest(1);
-			if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getFilingStatus()))) {
+			if(w4FormData == null) {
 				eorEmployeeDataDto.setCurrentW4FederalFilingStatus("5");
 				eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(BigDecimal.ZERO);
 				eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(0);
