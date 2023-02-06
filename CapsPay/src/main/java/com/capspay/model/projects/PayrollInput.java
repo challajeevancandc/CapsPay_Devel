@@ -58,7 +58,7 @@ public class PayrollInput implements Serializable {
 	private Integer updatedBy;
 	
 	@Column(name = "Child_Package_Tracking_Id")
-	private Integer childPackageTrackingId;
+	private String childPackageTrackingId;
 	
 	public Long getPayrollInputId() {
 		return payrollInputId;
@@ -164,11 +164,12 @@ public class PayrollInput implements Serializable {
 		this.updatedBy = updatedBy;
 	}
 
-	public Integer getChildPackageTrackingId() {
+	public String getChildPackageTrackingId() {
 		return childPackageTrackingId;
 	}
 
-	public void setChildPackageTrackingId(Integer childPackageTrackingId) {
+	public void setChildPackageTrackingId(String childPackageTrackingId) {
 		this.childPackageTrackingId = childPackageTrackingId;
 	}
+
 }
