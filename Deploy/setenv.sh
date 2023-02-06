@@ -1,7 +1,7 @@
 #!/bin/sh
 # setenv.sh - Set Tomcat execution options
 #
-export JAVA_OPTS="-Xms2048m -Xmx2048m newrelicAgentSetupValue"
+export JAVA_OPTS="-Xms2048m -Xmx2048m"
 JAVA_HOME=/usr/java/latest
 export LD_LIBRARY_PATH=/opt/tomcat/lib
 
