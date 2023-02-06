@@ -416,6 +416,8 @@ IIF(tcb.update_count = 0 and ucr.is_negative_adjustment=1 and ucr.batch_type = '
           FROM         #tmp_unconsol_rows tch
           INNER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                     AND  tch.is_negative_adjustment=0   AND tc_ded.is_deleted = 0
+		  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = tch.Invoice_Id
+		  AND inv.Is_Deleted=0
 
           UPDATE tc_ded
           SET    amount = 0.00,
