@@ -168,8 +168,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListModel', {
 				"statusId" : "Sent to GL",
 				"statusValue" : "Sent to GL"
 			}, {
-				"statusId" : "SUBMITTED/ETC",
-				"statusValue" : "SUBMITTED/ETC"
+				"statusId" : "SubmittedETC",
+				"statusValue" : "Submitted/ETC"
 			}]
 		},
 		
