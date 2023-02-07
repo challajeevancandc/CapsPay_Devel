@@ -376,6 +376,8 @@ IIF(tcb.update_count = 0 and ucr.is_negative_adjustment=1 and ucr.batch_type = '
           INNER JOIN      Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                                   AND tc_ded.is_deleted = 0
           INNER JOIN Capspay.Eo_Eor_Employee_Deduction eor_ded ON eor_ded.eor_employee_deduction_id = tc_ded.eor_employee_deduction_id
+		  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = tch.Invoice_Id
+		  AND inv.Is_Deleted=0
           WHERE      (eor_ded.effective_date > @V_Pay_Date
                                      OR eor_ded.is_active = 0
                                      OR eor_ded.is_deleted = 1)
@@ -387,6 +389,8 @@ IIF(tcb.update_count = 0 and ucr.is_negative_adjustment=1 and ucr.batch_type = '
           INNER JOIN      Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                                   AND tc_ded.is_deleted = 0
           INNER JOIN Capspay.Hg_Union_Contract_Deduction un_ded ON un_ded.union_contract_deduction_id = tc_ded.union_contract_deduction_id
+		  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = tch.Invoice_Id
+		  AND inv.Is_Deleted=0
           WHERE      (un_ded.effective_date > @V_Pay_Date
                                      OR un_ded.is_active = 0
                                      OR un_ded.is_deleted = 1)
@@ -398,6 +402,8 @@ IIF(tcb.update_count = 0 and ucr.is_negative_adjustment=1 and ucr.batch_type = '
           INNER JOIN      Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                                   AND tc_ded.is_deleted = 0
           INNER JOIN Capspay.Pa_Batch_Deduction pb_ded ON tc_ded.batch_deduction_id = pb_ded.batch_deduction_id
+		  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = tch.Invoice_Id
+		  AND inv.Is_Deleted=0
           WHERE      pb_ded.is_deleted = 1
 					AND tch.Is_Negative_Adjustment= 0
 
