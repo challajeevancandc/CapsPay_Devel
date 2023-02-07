@@ -19,19 +19,12 @@ public class W9FormDto implements Serializable{
     private String citizenStatus;
     private Integer employeeTypeId;
     private String employeeType = ApplicationConstants.EMPTY_STRING;
-    private Integer isW9Received;
     private String corpType;
-    private String fedId;
-    private Integer isActive;
-    private Integer eorEmployeeCorporationId;
     private Integer exemptPayeeCode;
     private Integer FATCAReportingCode;
     private String birthDate;
-    private String eorHireDate;
     private String email;
     private String payFrequency;
-    private String corpName;
-    private Integer updateCount;
     private Integer updateUser;
     private String source;
     
@@ -42,6 +35,8 @@ public class W9FormDto implements Serializable{
 	private String state;
 	private String country;
 	private String zip;
+	
+	private EorEmployeeCorporationDto eorEmployeeCorporationDto;
 	
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
@@ -114,36 +109,12 @@ public class W9FormDto implements Serializable{
 	}
 	public void setEmployeeType(String employeeType) {
 		this.employeeType = employeeType;
-	}
-	public Integer getIsW9Received() {
-		return isW9Received;
-	}
-	public void setIsW9Received(Integer isW9Received) {
-		this.isW9Received = isW9Received;
-	}
+	}	
 	public String getCorpType() {
 		return corpType;
 	}
 	public void setCorpType(String corpType) {
 		this.corpType = corpType;
-	}
-	public String getFedId() {
-		return fedId;
-	}
-	public void setFedId(String fedId) {
-		this.fedId = fedId;
-	}
-	public Integer getIsActive() {
-		return isActive;
-	}
-	public void setIsActive(Integer isActive) {
-		this.isActive = isActive;
-	}
-	public Integer getEorEmployeeCorporationId() {
-		return eorEmployeeCorporationId;
-	}
-	public void setEorEmployeeCorporationId(Integer eorEmployeeCorporationId) {
-		this.eorEmployeeCorporationId = eorEmployeeCorporationId;
 	}
 	public Integer getExemptPayeeCode() {
 		return exemptPayeeCode;
@@ -163,12 +134,6 @@ public class W9FormDto implements Serializable{
 	public void setBirthDate(String birthDate) {
 		this.birthDate = birthDate;
 	}
-	public String getEorHireDate() {
-		return eorHireDate;
-	}
-	public void setEorHireDate(String eorHireDate) {
-		this.eorHireDate = eorHireDate;
-	}
 	public String getEmail() {
 		return email;
 	}
@@ -181,20 +146,8 @@ public class W9FormDto implements Serializable{
 	public void setPayFrequency(String payFrequency) {
 		this.payFrequency = payFrequency;
 	}
-	public String getCorpName() {
-		return corpName;
-	}
-	public void setCorpName(String corpName) {
-		this.corpName = corpName;
-	}
 	public Integer getUpdateUser() {
 		return updateUser;
-	}
-	public Integer getUpdateCount() {
-		return updateCount;
-	}
-	public void setUpdateCount(Integer updateCount) {
-		this.updateCount = updateCount;
 	}
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
@@ -240,5 +193,11 @@ public class W9FormDto implements Serializable{
 	}
 	public void setSource(String source) {
 		this.source = source;
+	}
+	public EorEmployeeCorporationDto getEorEmployeeCorporationDto() {
+		return eorEmployeeCorporationDto;
+	}
+	public void setEorEmployeeCorporationDto(EorEmployeeCorporationDto eorEmployeeCorporationDto) {
+		this.eorEmployeeCorporationDto = eorEmployeeCorporationDto;
 	}
 }
