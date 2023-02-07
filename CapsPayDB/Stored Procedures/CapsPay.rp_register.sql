@@ -43,6 +43,9 @@ BEGIN
       DECLARE @I INT=0
       DECLARE @J INT=0
       DECLARE @Sql NVARCHAR(MAX);
+	  
+	  IF @P_Client_Prod_Job_Num_Id = ''
+	   SET @P_Client_Prod_Job_Num_Id = NULL
 
       IF ISNULL(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from dev IDE, not Application
         BEGIN
