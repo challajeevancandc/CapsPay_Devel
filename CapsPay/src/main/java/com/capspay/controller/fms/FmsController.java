@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.batch.UpdateBatchDto;
@@ -44,6 +45,7 @@ import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.FMSDirectDepositDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.I9FormDto;
+import com.capspay.dto.eor.PackageTrackingDetailsDto;
 import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
@@ -96,6 +98,9 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	PayrollInputDao payrollInputDao;
+	
+	@Autowired
+	TimecardDao timecardDao;
 		
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -1059,6 +1064,7 @@ public class FmsController extends ErrorHandlingController {
 		 
 		 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
 		 W9FormDto w9FormDto = employeeFormDataDto.getW9FormDto();
+		 PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
 		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
 		 EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
 		 PayrollInput payrollInput = new PayrollInput();
@@ -1083,12 +1089,17 @@ public class FmsController extends ErrorHandlingController {
 	 	 // convert your data to json
 		 String employeeFormDataList = gson.toJson(employeeFormDataDto);		 
 		 payrollInput.setPayrollInput(employeeFormDataList);								
-		 payrollInput.setPackageTrackingId(null);
+		 payrollInput.setPackageTrackingId(trackingDetailsData.getPackageTrackingId());
+		 payrollInput.setChildPackageTrackingId(trackingDetailsData.getChildPackageTrackingId());
 		 payrollInput.setPayrollInputSource(source);
 		 payrollInput.setPayrollInputType("CREATE_EMPLOYEE");
 		 payrollInput.setIsErrored(0);
 		 payrollInput.setIsProcessed(0);
+		// Saving to Payroll_Input Table
 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, i9FormData.getUpdateUser());
+		 //Updating Is_Review Column in File_Input Table to 1
+		 Long batchId=Long.parseLong(trackingDetailsData.getCapspayTrackingId()+"");
+		 timecardDao.updateFileReviewFlag(batchId, i9FormData.getUpdateUser(), trackingDetailsData.getFileKeys());
 		 
 		
 		 Integer ssnCount=0;
@@ -1185,7 +1196,7 @@ public class FmsController extends ErrorHandlingController {
 			eorEmployeeDataDto.setEmployeeStatus(w9FormDto.getEmployeeStatus());
 			eorEmployeeDataDto.setEmployeeType(w9FormDto.getEmployeeType());
 			eorEmployeeDataDto.setEmployeeTypeId(w9FormDto.getEmployeeTypeId());
-			eorEmployeeDataDto.setEorHireDate(w9FormDto.getEorHireDate());
+			eorEmployeeDataDto.setEorHireDate(effectiveDate);
 			eorEmployeeDataDto.setEorId(w9FormDto.getEorId());
 			eorEmployeeDataDto.setFirstName(w9FormDto.getFirstName().toUpperCase());
 			eorEmployeeDataDto.setMiddleInitial(w9FormDto.getMiddleInitial().toUpperCase());
@@ -1198,12 +1209,24 @@ public class FmsController extends ErrorHandlingController {
 			eorEmployeeDataDto.setpCity(w9FormDto.getCity());
 			eorEmployeeDataDto.setpCountry(w9FormDto.getCountry());
 			eorEmployeeDataDto.setpEffectiveDate(effectiveDate);
-			eorEmployeeDataDto.setIsW9Received(null);
-			eorEmployeeDataDto.setIsW9VerificationSuccess(null);
+			eorEmployeeDataDto.setUpdateUser(w9FormDto.getUpdateUser());
+			eorEmployeeDataDto.setIsW9Received(1);
+			eorEmployeeDataDto.setLastW9VerifiedDate(effectiveDate);
+			//eorEmployeeDataDto.setIsW9Received(null);
+			//eorEmployeeDataDto.setIsW9VerificationSuccess(null);
 			eorEmployeeDataDto.setCorpType(w9FormDto.getCorpType());
-			eorEmployeeDataDto.getEorEmployeeCorporationDto().setFedId(w9FormDto.getFedId());
-			eorEmployeeDataDto.getEorEmployeeCorporationDto().setCorpName(w9FormDto.getCorpName());
-			eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(0);
+			eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
+			eorEmployeeDataDto.getEorEmployeeCorporationDto().setFedId(w9FormDto.getEorEmployeeCorporationDto().getFedId());
+			eorEmployeeDataDto.getEorEmployeeCorporationDto().setCorpName(w9FormDto.getEorEmployeeCorporationDto().getCorpName());
+			eorEmployeeDataDto.getEorEmployeeCorporationDto().setAddress1(w9FormDto.getEorEmployeeCorporationDto().getAddress1());
+			eorEmployeeDataDto.getEorEmployeeCorporationDto().setAddress2(w9FormDto.getEorEmployeeCorporationDto().getAddress2());
+			eorEmployeeDataDto.getEorEmployeeCorporationDto().setCity(w9FormDto.getEorEmployeeCorporationDto().getCity());
+			eorEmployeeDataDto.getEorEmployeeCorporationDto().setState(w9FormDto.getEorEmployeeCorporationDto().getState());
+			eorEmployeeDataDto.getEorEmployeeCorporationDto().setCountry(w9FormDto.getEorEmployeeCorporationDto().getCountry());
+			eorEmployeeDataDto.getEorEmployeeCorporationDto().setZip(w9FormDto.getEorEmployeeCorporationDto().getZip());
+			eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationStateDtoList(w9FormDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList());			
+			eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateUser(w9FormDto.getUpdateUser());
+			//eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(0);
 		}
 			
 		eorEmployeeService.employeeValidationCheck(eorEmployeeDataDto);			
@@ -1218,6 +1241,7 @@ public class FmsController extends ErrorHandlingController {
 		 
 	 	 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
 	 	 W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
+	 	 PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
 	 	 EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
 	 	 
 	 	 PayrollInput payrollInput = new PayrollInput();
@@ -1225,12 +1249,17 @@ public class FmsController extends ErrorHandlingController {
 	 	 // convert your data to json
 		 String employeeFormDataList = gson.toJson(employeeFormDataDto);		 
 		 payrollInput.setPayrollInput(employeeFormDataList);								
-		 payrollInput.setPackageTrackingId(null);
+		 payrollInput.setPackageTrackingId(trackingDetailsData.getPackageTrackingId());
+		 payrollInput.setChildPackageTrackingId(trackingDetailsData.getChildPackageTrackingId());
 		 payrollInput.setPayrollInputSource(i9FormData.getSource());
 		 payrollInput.setPayrollInputType("UPDATE_EMPLOYEE");
 		 payrollInput.setIsErrored(0);
 		 payrollInput.setIsProcessed(0);
+		 // Saving to Payroll_Input Table
 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, i9FormData.getUpdateUser());
+		 //Updating Is_Review Column in File_Input Table to 1
+		 Long batchId=Long.parseLong(trackingDetailsData.getCapspayTrackingId()+"");
+		 timecardDao.updateFileReviewFlag(batchId, i9FormData.getUpdateUser(), trackingDetailsData.getFileKeys());
 		 
 		 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(i9FormData.getEorId(), i9FormData.getEorEmployeeId());
 		 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
@@ -1250,7 +1279,7 @@ public class FmsController extends ErrorHandlingController {
 			eorEmployeeDataDto.setEmail(i9FormData.getEmail());
 			eorEmployeeDataDto.setEmployeeStatus(i9FormData.getEmployeeStatus());
 			eorEmployeeDataDto.setEmployeeType(i9FormData.getEmployeeType());
-			eorEmployeeDataDto.setEmployeeTypeId(eorEmpMappingDto.getEmployeeTypeId());
+			eorEmployeeDataDto.setEmployeeTypeId(i9FormData.getEmployeeTypeId());
 			eorEmployeeDataDto.setEorEmployeeId(eorEmpMappingDto.getEorEmployeeId());
 			eorEmployeeDataDto.setEorEmployeeMasterId(eorEmpMappingDto.getEorEmployeeMasterId());
 			eorEmployeeDataDto.setEorHireDate(i9FormData.getEorHireDate());
@@ -1306,7 +1335,8 @@ public class FmsController extends ErrorHandlingController {
 				// W4FedId mapping
 				eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId((eorEmpMappingDto.getEorEmployeeW4FederalId()));
 				eorEmployeeDataDto.setUpdateCount(0);			
-			}			
+			}
+			eorEmployeeService.employeeValidationCheck(eorEmployeeDataDto);
 			eorEmployeeDataDto = eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);		
 			eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn() ,eorEmployeeDataDto.getEorId(),eorEmployeeDataDto.getEmployeeTypeId());
 	 	 }else {

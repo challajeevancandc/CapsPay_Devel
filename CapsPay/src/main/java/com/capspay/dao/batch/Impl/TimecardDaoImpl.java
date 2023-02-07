@@ -564,4 +564,13 @@ public class TimecardDaoImpl implements TimecardDao {
 		return sessionTemplate.selectList("timecardSqlMap.getTcReviewBatchFileReferenceId", batchId);
 	}
 	
+	@Override
+	public Integer updateFileReviewFlag(Long batchId, Integer updateUser, String fileRefId) {
+		logger.info("TimecardDaoImpl -> updateReviewFlag");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		params.put("fileRefId", fileRefId);
+		return sessionTemplate.update("timecardSqlMap.updateFileReviewFlag", params);
+	}
 }
