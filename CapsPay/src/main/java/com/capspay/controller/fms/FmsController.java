@@ -1141,7 +1141,7 @@ public class FmsController extends ErrorHandlingController {
 			 ssnCheck=w9FormDto.getSsn();
 		 }
 		  if(ApplicationConstants.EMPTY_STRING.equals(source)) {
-			  throw new Exception(ApplicationConstants.EMPTY_STRING);
+			  throw new Exception(ApplicationConstants.EmptySource);
 		  }
 		  if(ApplicationConstants.EMPTY_STRING.equals(ssnCheck)) {
 			  throw new Exception(ApplicationConstants.Empty_SSN);
@@ -1157,9 +1157,13 @@ public class FmsController extends ErrorHandlingController {
 		 payrollInput.setIsProcessed(0);
 		// Saving to Payroll_Input Table
 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, i9FormData.getUpdateUser());
-		 //Updating Is_Review Column in File_Input Table to 1
-		 Long batchId=Long.parseLong(trackingDetailsData.getCapspayTrackingId()+"");
-		 timecardDao.updateFileReviewFlag(batchId, i9FormData.getUpdateUser(), trackingDetailsData.getFileKeys());
+		 if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(trackingDetailsData.getCapspayTrackingId()))) {
+			//Updating Is_Review Column in File_Input Table to 1
+			 Long batchId=Long.parseLong(trackingDetailsData.getCapspayTrackingId()+"");
+			 if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(trackingDetailsData.getFileKeys()))) {
+				 timecardDao.updateFileReviewFlag(batchId, i9FormData.getUpdateUser(), trackingDetailsData.getFileKeys());
+			 }
+		  }
 		 
 		
 		 Integer ssnCount=0;
@@ -1275,18 +1279,20 @@ public class FmsController extends ErrorHandlingController {
 			//eorEmployeeDataDto.setIsW9Received(null);
 			//eorEmployeeDataDto.setIsW9VerificationSuccess(null);
 			eorEmployeeDataDto.setCorpType(w9FormDto.getCorpType());
-			eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
-			eorEmployeeDataDto.getEorEmployeeCorporationDto().setFedId(w9FormDto.getEorEmployeeCorporationDto().getFedId());
-			eorEmployeeDataDto.getEorEmployeeCorporationDto().setCorpName(w9FormDto.getEorEmployeeCorporationDto().getCorpName());
-			eorEmployeeDataDto.getEorEmployeeCorporationDto().setAddress1(w9FormDto.getEorEmployeeCorporationDto().getAddress1());
-			eorEmployeeDataDto.getEorEmployeeCorporationDto().setAddress2(w9FormDto.getEorEmployeeCorporationDto().getAddress2());
-			eorEmployeeDataDto.getEorEmployeeCorporationDto().setCity(w9FormDto.getEorEmployeeCorporationDto().getCity());
-			eorEmployeeDataDto.getEorEmployeeCorporationDto().setState(w9FormDto.getEorEmployeeCorporationDto().getState());
-			eorEmployeeDataDto.getEorEmployeeCorporationDto().setCountry(w9FormDto.getEorEmployeeCorporationDto().getCountry());
-			eorEmployeeDataDto.getEorEmployeeCorporationDto().setZip(w9FormDto.getEorEmployeeCorporationDto().getZip());
-			eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationStateDtoList(w9FormDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList());			
-			eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateUser(w9FormDto.getUpdateUser());
-			//eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(0);
+			EorEmployeeCorporationDto eorEmployeeCorporationDto = new EorEmployeeCorporationDto();
+			eorEmployeeCorporationDto.setIsActive(1);
+			eorEmployeeCorporationDto.setFedId(w9FormDto.getEorEmployeeCorporationDto().getFedId());
+			eorEmployeeCorporationDto.setCorpName(w9FormDto.getEorEmployeeCorporationDto().getCorpName());
+			eorEmployeeCorporationDto.setAddress1(w9FormDto.getEorEmployeeCorporationDto().getAddress1());
+			eorEmployeeCorporationDto.setAddress2(w9FormDto.getEorEmployeeCorporationDto().getAddress2());
+			eorEmployeeCorporationDto.setCity(w9FormDto.getEorEmployeeCorporationDto().getCity());
+			eorEmployeeCorporationDto.setState(w9FormDto.getEorEmployeeCorporationDto().getState());
+			eorEmployeeCorporationDto.setCountry(w9FormDto.getEorEmployeeCorporationDto().getCountry());
+			eorEmployeeCorporationDto.setZip(w9FormDto.getEorEmployeeCorporationDto().getZip());
+			eorEmployeeCorporationDto.setEorEmployeeCorporationStateDtoList(w9FormDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList());			
+			eorEmployeeCorporationDto.setUpdateUser(w9FormDto.getUpdateUser());
+			eorEmployeeDataDto.setEorEmployeeCorporationDto(eorEmployeeCorporationDto);
+			//eorEmployeeCorporationDto.setUpdateCount(0);
 		}
 			
 		eorEmployeeService.employeeValidationCheck(eorEmployeeDataDto);			
@@ -1317,9 +1323,13 @@ public class FmsController extends ErrorHandlingController {
 		 payrollInput.setIsProcessed(0);
 		 // Saving to Payroll_Input Table
 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, i9FormData.getUpdateUser());
-		 //Updating Is_Review Column in File_Input Table to 1
-		 Long batchId=Long.parseLong(trackingDetailsData.getCapspayTrackingId()+"");
-		 timecardDao.updateFileReviewFlag(batchId, i9FormData.getUpdateUser(), trackingDetailsData.getFileKeys());
+		 if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(trackingDetailsData.getCapspayTrackingId()))) {
+			//Updating Is_Review Column in File_Input Table to 1
+			 Long batchId=Long.parseLong(trackingDetailsData.getCapspayTrackingId()+"");
+			 if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(trackingDetailsData.getFileKeys()))) {
+				 timecardDao.updateFileReviewFlag(batchId, i9FormData.getUpdateUser(), trackingDetailsData.getFileKeys());
+			 }
+		 }	 
 		 
 		 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(i9FormData.getEorId(), i9FormData.getEorEmployeeId());
 		 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
