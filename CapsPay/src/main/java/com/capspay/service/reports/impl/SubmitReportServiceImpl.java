@@ -2179,9 +2179,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 												dict.put(PdfName.PAGES, pdfPages);
 											}
 											pdfCopy.addPage(pdfCopy.getImportedPage(pdfReader, ++page));
+											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " +" copy: "+copy+" , page: "+page);
+											}
+											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " + " copy: "+copy);
 										}
+											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName);
 									}
-								}
+											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc);
+								
 							}
 							collatedPDF.close();
 						} catch (IOException ioe) {
