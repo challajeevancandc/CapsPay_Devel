@@ -820,7 +820,13 @@ public class FmsController extends ErrorHandlingController {
 				if(eorEmployeeDirectDepositDto.get(0).getEorEmployeePaymentId() == null || eorEmployeeDirectDepositDto.get(0).getEorEmployeePaymentId() < 1) {
 					eorEmployeeService.deleteEorEmployeeDirectDepositDataByEorEmployeeId(eorEmployeeDirectDepositDto.get(0).getEorEmployeeId(),eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 				}
-				
+
+				for(EorEmployeeDirectDepositDto ddFlagDto:eorEmployeeDirectDepositDto) {
+					if(ddFlagDto.getIsDirectDeposit()==1){
+						eorEmployeeDao.updateIsDirectDepositFlag(ddFlagDto);
+						break;
+						}
+					}
 				eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositDto);
 				errorMessage = "Direct Deposit information updated successfully";
 			}
