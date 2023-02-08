@@ -26,6 +26,9 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
+	  IF @P_Client_Prod_Job_Num_Id=''
+		SET @P_Client_Prod_Job_Num_Id=NULL
+
       DECLARE @Sql NVARCHAR(Max);
 
       -- Temp tables   
