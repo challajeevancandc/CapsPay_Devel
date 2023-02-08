@@ -147,6 +147,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListModel', {
 				"statusId" : "Submitted",
 				"statusValue" : "Submitted to CAPS - Sent to CAPS by client "
 			}, {
+				"statusId" : "SubmittedETC",
+				"statusValue" : "Submitted/ETC"
+			}, {
 				"statusId" : "Approved",
 				"statusValue" : "Review Complete"
 			}, {
@@ -167,9 +170,6 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListModel', {
 			}, {
 				"statusId" : "Sent to GL",
 				"statusValue" : "Sent to GL"
-			}, {
-				"statusId" : "SubmittedETC",
-				"statusValue" : "Submitted/ETC"
 			}]
 		},
 		

@@ -91,7 +91,7 @@ AS
                    CASE WHEN 0 = 1
                              AND pb.Is_Rxd_From_Client = 1
                              AND pb.Batch_Status = 'Open' THEN 'Submitted'
-					    WHEN pb.Is_Etc_Batch = 1  AND pb.Batch_Status = 'Submitted' THEN 'SubmittedETC' 
+					    WHEN pb.Is_Etc_Batch = 1  AND pb.Batch_Status = 'Submitted' THEN 'Submitted/ETC' 
                         WHEN ig.Is_Finalized IS NULL THEN pb.Batch_Status
                         WHEN ig.Is_Finalized = 0 THEN 'Pre-Invoiced'
 						WHEN ig.Is_Sent_To_Accounting=1 THEN 'Sent to GL'
