@@ -38,7 +38,7 @@ public class SNSSendMessage extends CommonProducer {
 	@Override
 	public boolean sendToQueue(String obj, String type, Priority priority, String invoiceGroupId) throws Exception {
 		try {
-			logger.info("Sent To Queue has started ");
+		//	logger.info("Sent To Queue has started ");
 			Map<String, MessageAttributeValue> messageAttributes = new HashMap<>();
 			MessageAttributeValue messageAttributeValue = new MessageAttributeValue();
 			messageAttributeValue.setDataType(String.class.getSimpleName());

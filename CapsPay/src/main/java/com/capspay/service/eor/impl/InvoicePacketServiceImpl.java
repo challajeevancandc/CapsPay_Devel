@@ -179,7 +179,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 						throw new Exception(errorMsg);
 					}
 				}else {
-					logger.error("Client not onboarded on studio Plus. Reports upload not initiated");
+			//		logger.error("Client not onboarded on studio Plus. Reports upload not initiated");
 					errorMsg = errorMsg+"Client not onboarded on studio Plus. Reports upload not initiated";
 				}
 			}else {
@@ -241,16 +241,16 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "No Token");
 					authResponse = uploadAPIService.authenticate();
 				}
-				logger.info("upload file start - "+preInvoiceAuditDto.getInvoiceGroupId());
+	//			logger.info("upload file start - "+preInvoiceAuditDto.getInvoiceGroupId());
 				//Start file Upload to FMS
 				commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Upload File Started");
 				responseMap = uploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap, authResponse);
 				commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Upload File Completed");
 				try {
 					String status = environment.getProperty("PROD_JOB_SERVER");
-					logger.debug("Status " + status);
+	//				logger.debug("Status " + status);
 					if(status != null && status.equals("Y")) {
-						logger.debug("before deleting all files");
+	//					logger.debug("before deleting all files");
 						if(batchEntryResultFile.exists()) {
 							batchEntryResultFile.delete();
 						}
@@ -268,7 +268,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 						
 		} catch (Exception e) {
 			errorMsg = errorMsg+" | "+"Error while Processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id";
-			logger.error("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
+	//		logger.error("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			//throw new Exception("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
 		}

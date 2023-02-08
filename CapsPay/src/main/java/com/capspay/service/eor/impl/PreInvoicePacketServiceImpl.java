@@ -160,7 +160,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			}
 			
 			
-			logger.info(preInvoiceAuditDto.getInvoiceGroupId()+"->"+fileName);
+	//		logger.info(preInvoiceAuditDto.getInvoiceGroupId()+"->"+fileName);
 			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
 			FileDataVO fileDetailsVo = new FileDataVO();
 			
@@ -177,24 +177,24 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			fileDetailsVo.setStudioPlusUserRequest(true);
 			
 			// Start of reports upload
-			logger.info("isClientOnboarded - "+projectInfoVO.getIsStudioPlusClientFolderCreated());
+//			logger.info("isClientOnboarded - "+projectInfoVO.getIsStudioPlusClientFolderCreated());
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 				if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
-					logger.info(preInvoiceAuditDto.getClientId()+" - > Client onboarded");
+	//				logger.info(preInvoiceAuditDto.getClientId()+" - > Client onboarded");
 					//Create Org structure on Studio+
 					if(projectInfoVO.getIsStudioPlusFolderCreated() == null || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
-						logger.info(preInvoiceAuditDto.getInvoiceGroupId()+" -> org creation"+preInvoiceAuditDto.getClientId()+"|"+preInvoiceAuditDto.getProjectId());
+	//					logger.info(preInvoiceAuditDto.getInvoiceGroupId()+" -> org creation"+preInvoiceAuditDto.getClientId()+"|"+preInvoiceAuditDto.getProjectId());
 						CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
 						if(createOrgResponse.getErrors() == null) {
 							projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
-							logger.info("Folder creation done");
+		//					logger.info("Folder creation done");
 							List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(fileDetailsVo.getClientId());
 							for(StudioPlusClientCoordinatorDto coordinator : coordinatorList ) {
 								studioPlusUserService.addUserToOrgProcess(fileDetailsVo, coordinator);
 							}
 						}else {
 							errorMsg = errorMsg+"Error contacting Studio+ for Invoice group ID "+preInvoiceAuditDto.getInvoiceGroupId();
-							logger.error(errorMsg);
+		//					logger.error(errorMsg);
 							for(int i=0;i<createOrgResponse.getErrors().length;i++) {
 								logger.error(createOrgResponse.getErrors()[i].getMessage());
 							}
@@ -206,15 +206,15 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 
 					//Create Org structure on FMS
 					if(fileDetailsVo.getProjectOrganizationId() == null) {
-						logger.info("Creating Org structure on FMS");
+		//				logger.info("Creating Org structure on FMS");
 						fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 					}
 					if(projectInfoVO.getClientOrgId() != null) {
-						logger.info("Update FMS client org - "+preInvoiceAuditDto.getClientId());
+		//				logger.info("Update FMS client org - "+preInvoiceAuditDto.getClientId());
 						createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
 					}
 					if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
-						logger.info("Update FMS project org - "+preInvoiceAuditDto.getProjectId());
+		//				logger.info("Update FMS project org - "+preInvoiceAuditDto.getProjectId());
 						createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
 					}
 
@@ -247,7 +247,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 
 							FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
 							System.out.println(response.toString());
-							logger.info("file uoload status - "+response.getStatus());
+		//					logger.info("file uoload status - "+response.getStatus());
 							status = "ok".equalsIgnoreCase(response.getStatus()) ? true : false;
 							fileDetailsVo.setFileUploadedtoStudioPlus(status);
 
@@ -277,11 +277,11 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					throw new Exception(errorMsg);
 				}
 			}else {
-				logger.info("Studio Plus Properties are not configured");
+	//			logger.info("Studio Plus Properties are not configured");
 			}
 			
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+	//		logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			errorMsg = errorMsg.isEmpty() ? "Error Processing Invoice group id " + preInvoiceAuditDto.getInvoiceGroupId() +"\n" : errorMsg;
 			throw new Exception(errorMsg);
 		}

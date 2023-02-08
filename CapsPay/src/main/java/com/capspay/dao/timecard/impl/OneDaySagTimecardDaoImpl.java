@@ -160,7 +160,7 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 	
 	@Override
 	public List<KeyValuePairDto> getPayDetails(Long timecardHeaderId) {
-		logger.info("OneDaySagTimecardDaoImpl -> getBatchOtherPayDefAndAssignment");
+		logger.info("OneDaySagTimecardDaoImpl -> getPayDetails");
 		return sessionTemplate.selectList("oneDaySagTimecardSqlMap.getPayDetails", timecardHeaderId);
 	}
 	
@@ -177,7 +177,7 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 	
 	@Override
 	public ExpenseScaleRateData getExpenseDefAndAssignmentList(Integer clientId, String expenseCode, Integer hireLocationId, Integer contractUnionScheduleOccupationId, Integer contractUnionId, Integer contractId, Long batchId, Integer scheduleId, String contractType) {
-		logger.info("OneDaySagTimecardDaoImpl -> getBatchExpenseDefAndAssignmentList");
+		logger.info("OneDaySagTimecardDaoImpl -> getExpenseDefAndAssignmentList");
 		
 		ExpenseScaleRateData expenseScaleRate = new ExpenseScaleRateData();
 		Map<String, Object> params  = new HashMap<String, Object>();

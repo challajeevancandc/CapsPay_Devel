@@ -155,7 +155,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	
 	@Override
 	public void unDeleteTimecards(Integer updateUser, String timecardHeaderId, String hourTimecardHeaderId) {
-		logger.info("TimecardDaoImpl -> deleteTimecards");
+		logger.info("CrewTimecardDaoImpl -> unDeleteTimecards");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("hourTimecardHeaderId", Long.parseLong(hourTimecardHeaderId));
@@ -167,7 +167,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public List<AutomateIngestionTimecardDto> getAutomateTimecards(Long PayrollInputId, Long batchId, Integer userId) {
-		logger.info("TimecardDaoImpl -> getAutomateTimecards");
+		logger.info("CrewTimecardDaoImpl -> getAutomateTimecards");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("PayrollInputId", PayrollInputId);
 		params.put("batchId", batchId);
@@ -178,7 +178,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	
 	@Override
 	public void updatePayrollInputProcessed(Long payrollInputId, Integer status) {
-		logger.info("TimecardDaoImpl -> updatePayrollInputProcessed");
+		logger.info("CrewTimecardDaoImpl -> updatePayrollInputProcessed");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("payrollInputId", payrollInputId);
 		params.put("status", status);
@@ -188,7 +188,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	
 	@Override
 	public void updatePayrollInputErrored(Long payrollInputId, Integer status) {
-		logger.info("TimecardDaoImpl -> updatePayrollInputErrored");
+		logger.info("CrewTimecardDaoImpl -> updatePayrollInputErrored");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("payrollInputId", payrollInputId);
 		params.put("status", status);
@@ -197,7 +197,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	
 	@Override
 	public String getPayrollInput(Long payrollInputId) {
-		logger.info("TimecardDaoImpl -> getPayrollInput");
+		logger.info("CrewTimecardDaoImpl -> getPayrollInput");
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getPayrollInput", payrollInputId); 
 	}
 	

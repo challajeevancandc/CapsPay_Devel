@@ -352,7 +352,7 @@ public class UploadAPIService {
 		} catch (UnsupportedEncodingException e1) {
 			e1.printStackTrace();
 		}
-		LOGGER.info("Tenant exist in FMS ");
+//		LOGGER.info("Tenant exist in FMS ");
 		AuthResponse authResponse = authenticate();
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
@@ -367,7 +367,7 @@ public class UploadAPIService {
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			FileReferenceVO FileReferenceVO = objectMapper.readValue(responseEntity.getContent(), FileReferenceVO.class);
-			LOGGER.info(FileReferenceVO.getSuccess() + "");
+//			LOGGER.info(FileReferenceVO.getSuccess() + "");
 			return FileReferenceVO.getResult();
 		} catch (Exception e) {
 			System.err.println("Error occurred in API : " + e.getMessage());

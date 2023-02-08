@@ -98,7 +98,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	
 	@Override
 	public TimecardHeaderDto getTimecardHeaderDetail(Long timecardHeaderId) {
-		logger.info("HourTimecardDaoImpl -> getOccupationDetail");
+		logger.info("HourTimecardDaoImpl -> getTimecardHeaderDetail");
 		return sessionTemplate.selectOne("hourTimecardSqlMap.getTimecardHeaderDetail", timecardHeaderId);
 	}
 	
@@ -139,7 +139,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	
 	@Override
 	public TimecardHeaderTrackingKeys saveOrUpdateTimecardHeaderTrackingkeys(TimecardHeaderTrackingKeys timecardHeaderTrackingKeys) {
-		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardHeader");
+		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardHeaderTrackingkeys");
 		timecardHeaderTrackingKeys = entityManager.merge(timecardHeaderTrackingKeys);
 		return timecardHeaderTrackingKeys;
 	}
@@ -168,7 +168,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	
 	@Override
 	public TimecardDayDto getExistingTimecardDetails(Long timecardHeaderId, String workStartDate/*, Integer contractId, Integer occupationId, Integer projectLocationId, Integer unionLocalId, Integer contractUnionScheduleId*/) {
-		logger.info("HourTimecardDaoImpl -> getTimecardDayId");
+		logger.info("HourTimecardDaoImpl -> getExistingTimecardDetails");
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("workStartDate", workStartDate);
@@ -221,7 +221,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	
 	@Override
 	public void updatePayCodesForFringes(Long timecardHeaderId, Long batchId) {
-		logger.info("HourTimecardDaoImpl -> updatePayCodes");
+		logger.info("HourTimecardDaoImpl -> updatePayCodesForFringes");
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("batchId", batchId);
@@ -230,7 +230,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	
 	@Override
 	public void deleteOverridenExpenseOtherPay(Long timecardHeaderId) {
-		logger.info("HourTimecardDaoImpl -> overrideTimecard");
+		logger.info("HourTimecardDaoImpl -> deleteOverridenExpenseOtherPay");
 		this.sessionTemplate.update("hourTimecardSqlMap.deleteOverridenExpenseOtherPayByTimecardHeaderId", timecardHeaderId);
 		
 	}
