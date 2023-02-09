@@ -1,5 +1,7 @@
 package com.capspay.service.gtn.impl;
 
+import static com.capspay.utils.GtnConstants.PENSION_BATCH;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
@@ -114,7 +116,11 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			InvoiceGroup invoiceGroup = getEntityById(InvoiceGroup.class, invoiceGroupId);
 			invoiceGroup.setIsDeleted(0);
 			invoiceGroup.setPayDate(payDate);
-			invoiceGroup.setStatus("Running");
+			if(batchInfo.getBatchType().equalsIgnoreCase(PENSION_BATCH)) {
+				invoiceGroup.setStatus("Processed");
+			}else {
+				invoiceGroup.setStatus("Running");
+			}
 			invoiceGroup.setFinalizedDate(null);
 			invoiceGroup.setBankId(null);
 			invoiceGroup.setBankDdId(null);
@@ -168,7 +174,11 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			
 			
 			invoiceGroup.setPayDate(payDate);
-			invoiceGroup.setStatus("Running");
+			if(batchInfo.getBatchType().equalsIgnoreCase(PENSION_BATCH)) {
+				invoiceGroup.setStatus("Processed");
+			}else {
+				invoiceGroup.setStatus("Running");
+			}
 			invoiceGroup.setFinalizedDate(null);
 			invoiceGroup.setBankId(null);
 			invoiceGroup.setBankDdId(null);

@@ -89,4 +89,6 @@ public class GtnConstants {
 	public static final String STR_ZERO_ZERO = "00";
 	public static final String STR_NINTY_NINE = "99";
 	public static final String DUPLICATE = "Duplicate";
+	
+	public static final String PENSION_BATCH = "PensionOnly";
 }

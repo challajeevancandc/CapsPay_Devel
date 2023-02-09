@@ -210,6 +210,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			}, {
 				"batchType" : "FeeOnly",
 				"batchTypeDesc" : "FeeOnly"
+			}, {
+				"batchType" : "PensionOnly",
+				"batchTypeDesc" : "PensionOnly"
 			}
 			// ...
 			]

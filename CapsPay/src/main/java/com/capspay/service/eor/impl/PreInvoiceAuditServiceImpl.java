@@ -6,6 +6,7 @@ import static com.capspay.utils.GtnConstants.ERRORED;
 import static com.capspay.utils.GtnConstants.INVOICED;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
+import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -58,6 +59,7 @@ import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.GtnConstants;
 import com.capspay.utils.ProcessTypeEnum;
+import com.capspay.service.batch.TimecardService;
 
 
 @Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
@@ -105,6 +107,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	EmailService emailService;
+	
+	@Autowired
+	TimecardService timecardService;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -364,8 +369,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 		
 			if (StringUtils.isBlank(batchInfo.getAdjustmentType()) || !batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
-				result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));		//main job
-			} else {
+					result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));		//main job
+				}else {
 				if (batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
 					// Create offsetting deduction and recoup
 					gtnService.processVoidAdjustments(invoiceGroupId, updateUser, batchInfo.getVoidType(), batchInfo.getIsNetReturned()); //sp
@@ -626,6 +631,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		String approveStatus = preInvoiceAuditDto.getApprovalStatus() == null ? "0" : preInvoiceAuditDto.getApprovalStatus();
 		String autoMode = preInvoiceAuditDto.getIsAutoMode() == null ? "N" : preInvoiceAuditDto.getIsAutoMode();
 		int isFinalized  = 1;
+		String batchType = timecardService.getBatchTypeByInvoiceGroupId(invoiceGroupId);
+		
 		if(preInvoiceAuditDto.getInvoiceRpName() != null) {
 			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), preInvoiceAuditDto.getInvoiceRpName());
 			if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
@@ -643,7 +650,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), "RUNNING", 1);
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
 			try {
-			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
+				if(batchType.equalsIgnoreCase(PENSION_BATCH)){
+					result.setStatus(PROCESSED);
+				}else {
+					result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
+				}
 			logger.debug("Finalize: Run gtn completed with status "+ result.getStatus() +" for invoice group id "+ invoiceGroupId);
 				if(autoMode != null && autoMode.equalsIgnoreCase("Y") && result.getStatus() != null && result.getStatus().equalsIgnoreCase(ERRORED)) {
 					String subject = EMPTY_STRING;
@@ -709,7 +720,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				//&& result.getIsFinalized()==1 
 				&& !StringUtils.isBlank(approveStatus) 
 				&& (approveStatus.equalsIgnoreCase("1") || approveStatus.equalsIgnoreCase("2"))
-				&& autoMode.equalsIgnoreCase("Y")) {
+				&& autoMode.equalsIgnoreCase("Y")
+				&& !batchType.equalsIgnoreCase(PENSION_BATCH)){
 			
 		
 				PrintJobDto printJobDto = new PrintJobDto();
@@ -950,5 +962,39 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
  		
 		preInvoiceAuditDao.updateInvoiceGroup(invoiceGroups.get(0).getInvoiceGroups(), checkPrintDate,
 				invoiceGroups.get(0).getApprovalStatus(), invoiceGroups.get(0).getUpdateUser(), isAutoMode);		
+	}
+	
+	@Override
+	public PreInvoiceAuditDto ProcressPensionBatch(Long batchId, Integer updateUser) throws Exception {
+		
+		// Check whether invoice group is already assigned. If not create invoice group, invoice #, invoice
+		GtnBatchInfoDto batchInfo = gtnService.getBatchInfo(batchId);
+		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
+		if (batchInfo.getBatchStatus().equalsIgnoreCase("Approved")) {
+			batchInfo = gtnService.createInvoiceGroup(batchId, updateUser, DateUtil.getCurrentDate());
+			Long invoiceGroupId = batchInfo.getInvoiceGroupId();
+			
+			final String payDate = DateUtil.getCurrentDate();		
+			
+			result.setInvoiceGroupId(invoiceGroupId);
+			result.setClientId(batchInfo.getClientId());
+			result.setEorId(batchInfo.getEorId());
+			result.setPayDate(payDate);
+			result.setBatchId(batchId);
+			
+			gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
+			gtnService.createPaySheetsW4StateByInvoiceGroup(invoiceGroupId, updateUser, payDate);
+			
+		} else if (batchInfo.getBatchStatus().equalsIgnoreCase(INVOICED)) {
+			result.setInvoiceGroupId(batchInfo.getInvoiceGroupId());
+			if (batchInfo.getProcessStatus().equalsIgnoreCase(RUNNING)) {
+				result.setStatus(RUNNING);
+			} else {
+				result.setStatus(INVOICED);
+			}
+		} else {
+			result.setStatus("Open");
+		}
+		return result;
 	}
 }

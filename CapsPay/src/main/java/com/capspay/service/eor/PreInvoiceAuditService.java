@@ -51,4 +51,6 @@ public interface PreInvoiceAuditService {
 
 	void updateInvoiceGroupAutoSave(List<PreInvoiceAuditDto> invoiceGroups) throws Exception;
 
+	PreInvoiceAuditDto ProcressPensionBatch(Long batchId, Integer updateUser) throws Exception;
+
 	}

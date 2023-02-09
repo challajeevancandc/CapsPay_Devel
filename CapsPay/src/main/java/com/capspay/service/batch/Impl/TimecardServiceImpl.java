@@ -1166,5 +1166,15 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 		}catch (Exception e) {
 			throw new Exception("Error while uploading file");
 		}	
-	}	
+	}
+
+	@Override
+	public String getBatchTypeByBatchId(Long batchId) throws Exception {
+		return this.batchDao.getBatchTypeByBatchId(batchId) ;
+	}
+	
+	@Override
+	public String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception {
+		return this.batchDao.getBatchTypeByInvoiceGroupId(invoiceGroupId) ;
+	}
 }
