@@ -1195,4 +1195,14 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 		}	
         return validFilename;
 	}
+
+	@Override
+	public String getBatchTypeByBatchId(Long batchId) throws Exception {
+		return this.batchDao.getBatchTypeByBatchId(batchId) ;
+	}
+	
+	@Override
+	public String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception {
+		return this.batchDao.getBatchTypeByInvoiceGroupId(invoiceGroupId) ;
+	}
 }

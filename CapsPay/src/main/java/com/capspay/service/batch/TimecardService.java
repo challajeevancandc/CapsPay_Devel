@@ -98,4 +98,8 @@ public interface TimecardService {
 	void processUploadNotes(Map<String, String> resultMap, Map<String, String> parameter) throws Exception;
 
 	String validateFilename(String filename) throws Exception;
+	
+	String getBatchTypeByBatchId(Long batchId) throws Exception;
+	
+	String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 }

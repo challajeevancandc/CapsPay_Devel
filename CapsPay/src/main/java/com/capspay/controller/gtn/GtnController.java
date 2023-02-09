@@ -3,6 +3,7 @@ package com.capspay.controller.gtn;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
+import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 
 import java.awt.PrintJob;
 import java.io.File;
@@ -175,9 +176,15 @@ public class GtnController  extends ErrorHandlingController {
 		int isPensionAdjustment = 0;
 		isPensionAdjustment = preInvoiceAuditService.getPositiveTimecardsByBatch(batchId);
 		PreInvoiceAuditDto preInvoice = null;
+		String batchType = timecardService.getBatchTypeByBatchId(batchId);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		if (queueStatus != null && queueStatus.equals("true")) {
 			try {
+				if(batchType.equalsIgnoreCase(PENSION_BATCH)){
+					preInvoice = preInvoiceAuditService.ProcressPensionBatch(batchId, updateUser);
+					this.doInvoicingForPensionBatch(preInvoice);
+					return preInvoice;
+				}
 				 preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchId, updateUser, isPensionAdjustment);
 				 if(isPensionAdjustment == 1) {
 					this.doPreInvoiceForAdjustments(preInvoice, updateUser, queueStatus);
@@ -203,7 +210,7 @@ public class GtnController  extends ErrorHandlingController {
 		gtnService.processPensionAdjustments(preInvoice.getInvoiceGroupId(), preInvoice.getPayDate(), updateUser);
 		
 		//update Invoice group Status as finalized
-		gtnService.updateInvoiceGroupStatus(preInvoice.getInvoiceGroupId(), updateUser, preInvoice.getPayDate(), preInvoice.getStatus(), 1);
+			gtnService.updateInvoiceGroupStatus(preInvoice.getInvoiceGroupId(), updateUser, preInvoice.getPayDate(), preInvoice.getStatus(), 1);
 		if (queueStatus != null && queueStatus.equals("true")) {
 			preInvoice.setAutomated(true);
 			preInvoice.setProcessState(ProcessTypeEnum.getPrcessTypeStatusByType(ProcessTypeEnum.GTN.name())); 
@@ -764,7 +771,9 @@ public class GtnController  extends ErrorHandlingController {
 		String batchStatus = timecardService.getBatchStatus(batchId); // batchdto
 		List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
 		List<String> returnErrorList = new ArrayList<String>();
-
+		
+		String batchType = timecardService.getBatchTypeByBatchId(batchId);
+		
 		if(batchStatus!=null && batchStatus.equals("Approved")) {
 		//	logger.info("Batch already approved skipping approve process");
 		}else {
@@ -790,6 +799,13 @@ public class GtnController  extends ErrorHandlingController {
 			String queueStatus = environment.getProperty("QUEUE_ENABLED");
 			if (queueStatus != null && queueStatus.equals("true")) {
 				try {
+					if(batchType.equalsIgnoreCase(PENSION_BATCH)){
+						preInvoice = preInvoiceAuditService.ProcressPensionBatch(batchId, userId);
+						preInvoice.setErrorList(returnErrorList);
+						preInvoice.setBatchId(batchId);
+						this.doInvoicingForPensionBatch(preInvoice);
+						return preInvoice;
+					}
 					 preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchId, userId, isPensionAdjustment);
 					 preInvoice.setErrorList(returnErrorList);
 					 if(isPensionAdjustment == 1) {
@@ -1160,7 +1176,6 @@ public class GtnController  extends ErrorHandlingController {
         cal.set(Calendar.MILLISECOND, 0);  
         return cal.getTime(); 
     }
-	
 	@RequestMapping(value = "/gtnController/achDebitApprove", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	String achDebitApprove(@RequestParam Long invoiceGroupId, @RequestParam Integer updateUser, @RequestParam Integer eorId, @RequestParam Integer isFinalized) throws Exception {
@@ -1171,5 +1186,14 @@ public class GtnController  extends ErrorHandlingController {
 		invoiceService.sendFundRecMail(invoiceGroupId);
 		invoiceService.sendInvoiceToQueue(invoiceGroupId, eorId, isFinalized, updateUser);
 		return "Success";
+	}
+	private PreInvoiceAuditDto doInvoicingForPensionBatch(PreInvoiceAuditDto invoiceGroupDto)throws Exception {
+		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
+		String queueStatus = environment.getProperty("QUEUE_ENABLED");
+		if (queueStatus != null && queueStatus.equals("true")) {
+			submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
+		}
+		invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
+		return invoiceGroupDto;
 	}
 }

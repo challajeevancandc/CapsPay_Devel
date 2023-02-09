@@ -2937,7 +2937,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 				if (batchStatus == "Approved" && !Helper.isClientUser() && preInvoiceBtn) {
 					preInvoiceBtn.show();
-					if (batchType.toUpperCase() == "Reissue-Checks".toUpperCase() || me.isPensionAdjustment == 1) {
+					if (batchType.toUpperCase() == "Reissue-Checks".toUpperCase() || batchType.toUpperCase() == "PensionOnly".toUpperCase() || me.isPensionAdjustment == 1) {
 						preInvoiceBtn.setText('Invoice');
 						approveOrPreInvoiceBtn.setText('Approve/Invoice Batch');
 						
@@ -3114,7 +3114,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				me.lookupReference('tbReOpenBatchBtn').show();
 				me.lookupReference('reviewBatchBtn').show();
 				if (batchInformation.batchType 
-						&& (batchInformation.batchType.toUpperCase() == "Reissue-Checks".toUpperCase() 
+						&& (batchInformation.batchType.toUpperCase() == "Reissue-Checks".toUpperCase() || batchType.toUpperCase() == "PensionOnly".toUpperCase()
 						|| me.isPensionAdjustment == 1)) {
 					me.lookupReference('tbApproveOrPreInvoiceBatchBtn').setText('Approve/Invoice Batch');
 				}
@@ -3124,7 +3124,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				me.lookupReference('tbPreInvoiceBtn').show();
 				me.lookupReference('tbApproveOrPreInvoiceBatchBtn').show();
 				if (batchInformation.batchType 
-						&& (batchInformation.batchType.toUpperCase() == "Reissue-Checks".toUpperCase() 
+						&& (batchInformation.batchType.toUpperCase() == "Reissue-Checks".toUpperCase() || batchType.toUpperCase() == "PensionOnly".toUpperCase()
 						|| me.isPensionAdjustment == 1)) {
 					me.lookupReference('tbApproveOrPreInvoiceBatchBtn').setText('Approve/Invoice Batch');
 				}
@@ -3317,7 +3317,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('tbPreInvoiceBtn').show();
 			me.lookupReference('tbApproveOrPreInvoiceBatchBtn').show();
 			if (batchType
-					&& (batchType.toUpperCase() == "Reissue-Checks".toUpperCase() 
+					&& (batchType.toUpperCase() == "Reissue-Checks".toUpperCase() || batchType.toUpperCase() == "PensionOnly".toUpperCase()
 					|| me.isPensionAdjustment == 1)) {
 				me.lookupReference('tbApproveOrPreInvoiceBatchBtn').setText('Approve/Invoice Batch');
 			} else {
@@ -3332,7 +3332,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				me.lookupReference('tbApproveBatchBtn').show();
 				me.lookupReference('tbApproveOrPreInvoiceBatchBtn').show();
 				if (batchType
-						&& (batchType.toUpperCase() == "Reissue-Checks".toUpperCase() 
+						&& (batchType.toUpperCase() == "Reissue-Checks".toUpperCase() || batchType.toUpperCase() == "PensionOnly".toUpperCase()
 						|| me.isPensionAdjustment == 1)) {
 					me.lookupReference('tbApproveOrPreInvoiceBatchBtn').setText('Approve/Invoice Batch');
 				} else {

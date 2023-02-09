@@ -70,6 +70,10 @@ public interface BatchDao {
 	public void updateReviewBatchDetails(Long batchId, Long payrollInputId, String batchStatus, Integer updateUserId);
 	
 	void updatedReviewLogByFileName(String fineName, String status, Long batchId, Integer updatedBy);
+	
+	String getBatchTypeByBatchId(Long batchId) throws Exception;
+	
+	String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 
 	String getBatchTypeByBatchId(Long batchId) throws Exception;
 	
