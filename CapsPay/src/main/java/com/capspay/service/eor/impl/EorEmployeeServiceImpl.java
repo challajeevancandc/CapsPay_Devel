@@ -2881,6 +2881,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))){
 			errorMsg+= ApplicationConstants.EmptySource;				
+		}
+			//Validation for corp
+		if(!StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType()) && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP") && eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
+			this.validateEorEmployeeCorpData(eorEmployeeDataDto.getEorEmployeeCorporationDto());
 		}		
 		if(!StringUtils.isBlank(errorMsg)) {
 			throw new Exception(errorMsg);

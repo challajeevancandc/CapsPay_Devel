@@ -24,9 +24,12 @@ public class W9FormDto implements Serializable{
     private Integer FATCAReportingCode;
     private String birthDate;
     private String email;
+    private String phone1;
+    private String phone2;
     private String payFrequency;
     private Integer updateUser;
     private String source;
+    private Integer deleted=0;
     
     /* Permanent Address fields */
     private String addressLine1;
@@ -140,6 +143,18 @@ public class W9FormDto implements Serializable{
 	public void setEmail(String email) {
 		this.email = email;
 	}
+	public String getPhone1() {
+		return phone1;
+	}
+	public void setPhone1(String phone1) {
+		this.phone1 = phone1;
+	}
+	public String getPhone2() {
+		return phone2;
+	}
+	public void setPhone2(String phone2) {
+		this.phone2 = phone2;
+	}
 	public String getPayFrequency() {
 		return payFrequency;
 	}
@@ -193,6 +208,12 @@ public class W9FormDto implements Serializable{
 	}
 	public void setSource(String source) {
 		this.source = source;
+	}
+	public Integer getDeleted() {
+		return deleted;
+	}
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
 	}
 	public EorEmployeeCorporationDto getEorEmployeeCorporationDto() {
 		return eorEmployeeCorporationDto;

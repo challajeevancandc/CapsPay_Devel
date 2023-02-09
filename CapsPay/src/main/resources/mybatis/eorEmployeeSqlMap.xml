@@ -1283,4 +1283,11 @@
         WHERE SSN=#{ssn} AND Is_Deleted=0
         ORDER BY 1 DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
     </select>
+    
+    <select id="updateExistCorpToInactive" parameterType="java.util.Map">
+    	UPDATE CapsPay.Eo_Eor_Employee
+		SET Status= 'I', Updated_On=GETDATE(), Updated_By=#{updateUser}
+		WHERE Eor_Employee_Id=#{eorEmployeeId}
+	</select>
+    
 </mapper>

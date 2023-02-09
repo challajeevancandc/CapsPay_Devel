@@ -916,4 +916,13 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		return mp;
 	}
 	
+	@Override
+    public void updateExistCorpToInactive(Integer eorEmployeeCorporationId, Integer updateUser, Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> updateExistCorpToInactive");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeCorporationId", eorEmployeeCorporationId);
+		params.put("updateUser", updateUser);
+		params.put("eorEmployeeId", eorEmployeeId);
+		sessionTemplate.update("eorEmployeeSqlMap.updateExistCorpToInactive", params);
+    }
 }
