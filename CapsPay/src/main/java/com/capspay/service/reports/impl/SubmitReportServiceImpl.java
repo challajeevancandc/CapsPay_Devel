@@ -2179,27 +2179,28 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 												dict.put(PdfName.PAGES, pdfPages);
 											}
 											pdfCopy.addPage(pdfCopy.getImportedPage(pdfReader, ++page));
-	//										logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " +" copy: "+copy+" , page: "+page);
+											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " +" copy: "+copy+" , page: "+page);
 											}
-	//										logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " + " copy: "+copy);
+											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " + " copy: "+copy);
 										}
-	//										logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName);
+											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName);
 									}
-	//										logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc);
+											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc);
 								
 							}
 							collatedPDF.close();
 						} catch (IOException ioe) {
 							preInvoiceAudit.setErrorMessage(ioe.getLocalizedMessage());
-					     	logger.error(ioe.toString(), ioe);
+							logger.info("Exception in Class : "+ioe.getStackTrace()[1].getClassName()+" and Method : "+ioe.getStackTrace()[1].getMethodName()+" : "+ioe.getMessage());
+					     	//logger.error(ioe.toString(), ioe);
 							return preInvoiceAudit;
 						} catch (DocumentException e) {
 							preInvoiceAudit.setErrorMessage(e.getLocalizedMessage());
-							logger.error(e.toString(), e);
+							logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 							return preInvoiceAudit;
 						} catch (Exception e) {
 							preInvoiceAudit.setErrorMessage(e.getLocalizedMessage());
-							logger.error(e.toString(), e);
+							logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 							return preInvoiceAudit;
 						} finally {
 							IOUtils.closeQuietly(fos);
@@ -2227,7 +2228,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 						
 						//submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
-						preInvoiceAudit.setReportAuditId(collatedAuditRow.getReportAuditId());
+						preInvoiceAudit.setReportAuditId(collatedAuditRow.getReportAuditId());;
 						
 						if (preInvoiceAudit.getIsSubmitReport() == 0) {
 							gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.PROCESSED);
