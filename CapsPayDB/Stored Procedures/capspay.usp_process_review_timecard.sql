@@ -206,12 +206,16 @@ BEGIN
 		AND tch.Is_Rework_Required=2
 		AND tch.Is_Calc_Error=0
 
+
+		/*
             UPDATE pb
             SET pb.Batch_Status = 'Completed-ING',
                 pb.Updated_By = @P_User_Id,
                 pb.Updated_On = GETDATE()
             FROM CapsPay.Pa_Batch pb
 			WHERE pb.Batch_Id=@batch_Id;
+
+			*/
 		
             INSERT INTO CapsPay.File_Review_Log
             (
