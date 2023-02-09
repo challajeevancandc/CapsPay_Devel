@@ -446,7 +446,7 @@ public class GtnController  extends ErrorHandlingController {
 						
 				}
 			}catch (Exception e) {
-			//	logger.info("Entered Into catch block");
+				logger.info("Entered Into catch block");
 				throw new Exception(e.getMessage().contains(":") ? e.getMessage().split(":")[1] : e.getMessage());
 			}
 			
@@ -588,7 +588,7 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(value = "/gtnController/getReportAuditIdByFuzzyName", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public Map<String, Object> getReportAuditIdByFuzzyName(Integer invoiceGroupId, String invoiceNumber, String batchNumber, Integer isFinalized, String reportName ) throws Exception {
-		logger.info("printReports -> getReportAuditIdByFuzzyName");
+		logger.info("GtnController -> getReportAuditIdByFuzzyName");
 		invoiceNumber = escapeHtml(invoiceNumber);
 		batchNumber = escapeHtml(batchNumber);
 		reportName = escapeHtml(reportName);
@@ -832,7 +832,7 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			return fileName;
 		} catch (Exception e) {
-	//		logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw new Exception("Error while uploading file");
 		}
 	}

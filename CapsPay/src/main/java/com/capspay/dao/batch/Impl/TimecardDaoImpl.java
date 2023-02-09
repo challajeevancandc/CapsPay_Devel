@@ -121,7 +121,7 @@ public class TimecardDaoImpl implements TimecardDao {
 
 	@Override
 	public TimecardHeaderDetailsDto getBatchTotals(Long batchId) {
-		logger.info("TimecardDaoImpl -> getTimecardHeaderDetails");
+		logger.info("TimecardDaoImpl -> getBatchTotals");
 		return sessionTemplate.selectOne("timecardSqlMap.getBatchTotals", batchId);
 	}
 
@@ -451,7 +451,7 @@ public class TimecardDaoImpl implements TimecardDao {
 	
 	@Override
 	public List<ApproveBatchDto> getBatchErrors(Long batchId) {
-		logger.info("TimecardDaoImpl -> getBatchDetails");
+		logger.info("TimecardDaoImpl -> getBatchErrors");
 		List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
@@ -478,7 +478,7 @@ public class TimecardDaoImpl implements TimecardDao {
 	
 	@Override
 	public String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) {
-		logger.info("TimecardDaoImpl -> getSSNListForCloneTimecards");
+		logger.info("TimecardDaoImpl -> cloneTimecards");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("eorEmployeeIds", eorEmployeeIds);
@@ -505,7 +505,7 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	public Integer isHomePlanContract(Integer contractId) {
-		logger.info("TimecardDaoImpl -> getSSNListForCloneTimecards");
+		logger.info("TimecardDaoImpl -> isHomePlanContract");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("contractId", contractId);
 		return sessionTemplate.selectOne("timecardSqlMap.isHomePlanContract", params);

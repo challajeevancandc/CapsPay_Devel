@@ -145,6 +145,7 @@ public class ConsumerProcessService {
 	
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
+		logger.info("ConsumerProcessService -> processConsumer");
 		try {
 			ThreadPoolExecutor threadPoolExecutor = this.getThreadPoolExecutor(type);
 			int activeCount = threadPoolExecutor.getActiveCount();
@@ -166,7 +167,7 @@ public class ConsumerProcessService {
 					throw new Exception("Thread pool is busy with pending requests, Retry count max limit is reached ");
 				}
 				// Wait for 1 minute if thread pool is busy
-				logger.info("TPool is busy waiting for 1 min" + retryCount);
+		//		logger.info("TPool is busy waiting for 1 min" + retryCount);
 				Thread.sleep(10000);
 				retryCount = retryCount + 1;
 				this.processConsumer(type, messageStr, message, invoiceGroupId, retryCount);
@@ -184,6 +185,7 @@ public class ConsumerProcessService {
 	}
 	
 	private Map<String,String> prepareInvoiceMessage(String invoiceGroupId, String type) {
+		logger.info("ConsumerProcessService -> prepareInvoiceMessage");
 		String message = "Invoice reached maximum retry count in queue. Please rerun again in sometime.";
 		Map<String,String> map = new HashMap<String, String>();
 		map.put("invoiceGroupId",invoiceGroupId);
@@ -194,6 +196,7 @@ public class ConsumerProcessService {
 	}
 
 	private ThreadPoolExecutor getThreadPoolExecutor(String type) {
+		logger.info("ConsumerProcessService -> getThreadPoolExecutor");
 		ThreadPoolExecutor threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceGtn;
 		if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE)) {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceInvoice;
@@ -212,10 +215,11 @@ public class ConsumerProcessService {
 	}
 
 	public void processConsumerByType(String type, String messageData, Message message)throws Exception {
+		logger.info("ConsumerProcessService -> processConsumerByType");
 		ObjectMapper mapper = new ObjectMapper();
 		Long invoiceGroupId = null;
 		Long batchId = null;
-		logger.info("Message Id in the consumer Process " + message.getJMSMessageID());
+//		logger.info("Message Id in the consumer Process " + message.getJMSMessageID());
 		if(type == null) {
 			return;
 		} 
@@ -224,16 +228,16 @@ public class ConsumerProcessService {
 				PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
 				invoiceGroupId = preInvoiceBatchDataVO.getResult().getInvoiceGroupId();
 				gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_GTN));
-				logger.info("Completed Update Invoice Process Status :" + invoiceGroupId);
+	//			logger.info("Completed Update Invoice Process Status :" + invoiceGroupId);
 				int isPensionAdjustment = preInvoiceBatchDataVO.getIsPensionAdjustment();
-				logger.info("Invoice group with pension adjustment flag :" + isPensionAdjustment);
+	//			logger.info("Invoice group with pension adjustment flag :" + isPensionAdjustment);
 				preInvoiceAuditService.runAfterGtnProcessFromConsumer(preInvoiceBatchDataVO.getBatchInfo(), preInvoiceBatchDataVO.getResult(), preInvoiceBatchDataVO.getUpdatedUser());
 				this.runInvoice(preInvoiceBatchDataVO.getBatchInfo().getBatchId(), preInvoiceBatchDataVO.getResult(), isPensionAdjustment);
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE)) {
 				PreInvoiceAuditDto preInvoiceAuditDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
 				invoiceGroupId = preInvoiceAuditDto.getInvoiceGroupId();
 				gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_INVOICE));
-				logger.info("Invoice Group Id in the Invoice Process " + invoiceGroupId);				
+	//			logger.info("Invoice Group Id in the Invoice Process " + invoiceGroupId);				
 				preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RPT)) {
 				PreInvoiceAuditDto preInvoice = mapper.readValue(messageData, PreInvoiceAuditDto.class) ;
@@ -273,15 +277,15 @@ public class ConsumerProcessService {
 					payrollInput.setCreatedUser(Integer.parseInt(environment.getProperty("IPCP_USER")));
 					logger.info("Inserting Json into Payroll_input table");
 					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput);*/
-					logger.info("Porcess start for TC creation");
+	//				logger.info("Porcess start for TC creation");
 					Long payrolInputId = Long.parseLong(messageData.trim());
 					Integer userId = Integer.parseInt(environment.getProperty("IPCP_USER"));
 					try {
 						if(payrolInputId!=null && payrolInputId>0) {
-							logger.info("Creating batch for Json on - "+payrolInputId);
+	//						logger.info("Creating batch for Json on - "+payrolInputId);
 							batchId = batchService.automateSaveOrUpdateBatch(payrolInputId, userId);
 							if(batchId!=null) {
-								logger.info("Creating timecard for batch - "+batchId);
+	//							logger.info("Creating timecard for batch - "+batchId);
 								crewTimecardService.automateSaveOrUpdateTimecard(payrolInputId, batchId, userId);
 								AutomationInput inputObj = new AutomationInput();
 								JSONObject json = new JSONObject(((TextMessage) message).getText());
@@ -311,7 +315,7 @@ public class ConsumerProcessService {
 								    }
 							}
 						}
-						logger.info("Process end for TC creation");	
+//						logger.info("Process end for TC creation");	
 						
 					}catch (Exception e) {
 						if(batchId==null) {
@@ -379,6 +383,7 @@ public class ConsumerProcessService {
 	}
 
 	private void runInvoice(Long batchId, PreInvoiceAuditDto preInvoice, int isPensionAdjustment) throws Exception {
+		logger.info("ConsumerProcessService -> runInvoice");
 		try {
 			Integer updateUser = preInvoice.getUpdateUser();
 			if(isPensionAdjustment == 1) {
@@ -407,7 +412,8 @@ public class ConsumerProcessService {
 
 	
 	private void printChecks(List<PrintJobDto> printJobs) throws Exception {
-		logger.info("Entered into checks prting into method " + printJobs.get(0).getInvoiceGroupId());
+		logger.info("ConsumerProcessService -> printChecks");
+	//	logger.info("Entered into checks printing into method " + printJobs.get(0).getInvoiceGroupId());
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
 		
@@ -419,13 +425,13 @@ public class ConsumerProcessService {
         
 		for (PrintJobDto printJobDto : printJobs) {
 			gtnCalculationService.updateInvoiceGroupStatus(printJobDto.getInvoiceGroupId(), GtnConstants.RUNNING);
-			logger.info("Updated Running Status for " + printJobDto.getInvoiceGroupId());
+//			logger.info("Updated Running Status for " + printJobDto.getInvoiceGroupId());
 			printJobDto.setPrintType(PrintType.CHECK);
 			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
 		}
 		checkPrintService.updateChecksPrintedDate(invoiceGroupIds);
 		printJobs = checkPrintService.printChecks(printJobs);
-		logger.info("Re-generating Reports after checks printed");
+//		logger.info("Re-generating Reports after checks printed");
 		int count = 0;
 		int copies = 0;
 		String msg= "";

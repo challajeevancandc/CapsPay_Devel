@@ -184,7 +184,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	
 	@Override
 	public ReportComboDto getReportByDiskFormat(String diskFormat) {
-		logger.info("SubmitReportDaoImpl -> getReportById");
+		logger.info("SubmitReportDaoImpl -> getReportByDiskFormat");
 		return (ReportComboDto) sessionTemplate.selectOne("reportSqlMap.getReportByDiskFormat", diskFormat);
 	}
 

@@ -447,7 +447,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	@Transactional(readOnly = true)
 	public byte[] generateTcReportForEtc(Map<String, String> parameters) throws Exception {
-		logger.info("TimecardServiceImpl -> generateTcReport");
+		logger.info("TimecardServiceImpl -> generateTcReportForEtc");
 		try {
 			ReportComboDto report = new ReportComboDto();
 			report.setReportName((String) parameters.get("reportName"));
@@ -839,7 +839,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void insertHtgMessages(List<TimeCardMessageDto> timecardMessageList) throws Exception {
-		logger.info("TimecardServiceImpl -> getErrorsListForBatch");
+		logger.info("TimecardServiceImpl -> insertHtgMessages");
 		TimecardMessage timecardMessage = new TimecardMessage();
 		for (TimeCardMessageDto timecardMessageDto : timecardMessageList) {
 			BeanUtils.copyProperties(timecardMessage, timecardMessageDto);

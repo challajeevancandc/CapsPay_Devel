@@ -460,7 +460,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public int updateInvoiceGroupPayDate(final Long invoiceGroupId, final String payDate, Integer updateUser) {
-		logger.info("GtnCalculationDaoImpl -> updateInvoiceGroupStatus");
+		logger.info("GtnCalculationDaoImpl -> updateInvoiceGroupPayDate");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
@@ -685,7 +685,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public void saveInvoiceLog(GtnInvoiceLog invoiceLog) {
-		logger.info("GtnCalculationDaoImpl -> invoiceLog" + " Invoice Log " + invoiceLog.getInvoiceGroupId());
+		logger.info("GtnCalculationDaoImpl -> saveInvoiceLog" + " Invoice Log " + invoiceLog.getInvoiceGroupId());
 		entityManager.persist(invoiceLog);
 		entityManager.flush();
 	}

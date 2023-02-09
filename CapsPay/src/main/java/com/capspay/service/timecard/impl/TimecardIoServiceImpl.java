@@ -862,7 +862,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void deleteTimecardGross(final Long timecardHeaderId, final Integer updateUser) throws Exception {
-		logger.info("CrewTimecardServiceImpl -> deleteTimecardGross");
+		logger.info("TimecardIoServiceImpl -> deleteTimecardGross");
 		timecardDao.deleteTimecardGross(timecardHeaderId, updateUser);
 		timecardDao.deleteTrackingKeysetValues(timecardHeaderId, updateUser);
 	}
@@ -870,14 +870,14 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void updatePayCodes(Long timecardHeaderId, Long batchId) throws Exception {
-		logger.info("CrewTimecardServiceImpl -> updatePayCodes");
+		logger.info("TimecardIoServiceImpl -> updatePayCodes");
 		timecardDao.updatePayCodes(timecardHeaderId, batchId);
 	}
 	
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void updateSickTimeHours(Long timecardHeaderId) throws Exception {
-		logger.info("CrewTimecardServiceImpl -> updateSickTimeHours");
+		logger.info("TimecardIoServiceImpl -> updateSickTimeHours");
 		timecardDao.updateSickTimeHours(timecardHeaderId);
 	}
 
@@ -1130,7 +1130,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void saveOrUpdateTimecardNotes(NoteDto noteDto) throws Exception {
-		logger.info("CrewTimecardServiceImpl -> saveOrUpdateTimecardNotes");
+		logger.info("TimecardIoServiceImpl -> saveOrUpdateTimecardNotes");
 		Note note = new Note();
 		BeanUtils.copyProperties(note, noteDto);
 		
@@ -1199,7 +1199,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 	@Override
 	public List<ExpenseDto> checkExistingProjectEmployeeExpenses(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
-		logger.info("CrewTimecardServiceImpl -> checkExistingProjectEmployeeExpenses");
+		logger.info("TimecardIoServiceImpl -> checkExistingProjectEmployeeExpenses");
 		List<ProjectEmployeeExpenseDto> projEmpExpenseList = expenseDao.getExpenseListByProjEmp(crewTimecardDto.getProjectEmployeeId(), crewTimecardDto.getOccupationId(), crewTimecardDto.getTimecardHeaderId());
 		
 		List<Integer> expenseDefId = expenseDao.getExpenseDefIds(crewTimecardDto.getTimecardHeaderId());

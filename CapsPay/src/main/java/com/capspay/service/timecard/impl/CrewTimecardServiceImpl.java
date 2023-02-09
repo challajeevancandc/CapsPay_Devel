@@ -648,7 +648,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardHeaderDetail(Long timecardHeaderId, String timecardType,
 			boolean isFirstCompute) throws Exception {
-		logger.info("CrewTimecardServiceImpl -> getTimecardHeaderDetail");
+		logger.info("CrewTimecardServiceImpl -> getCrewTimecardHeaderDetail");
 		try {
 			CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
 			// Get header detail
@@ -2150,7 +2150,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public void unDeleteTimecards(Integer updateUser, String timecardHeaderId, String hourTimecardHeaderId) throws Exception {
-		logger.info("TimecardServiceImpl -> deleteTimecards");
+		logger.info("CrewTimecardServiceImpl -> unDeleteTimecards");
 		crewTimecardDao.unDeleteTimecards(updateUser, timecardHeaderId, hourTimecardHeaderId);
 	}
 	
@@ -2161,7 +2161,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		 * List<ClientDto> clientLst = (List<ClientDto>) testTimecards.get(0);
 		 * List<ProjectDto> projLst = (List<ProjectDto>) testTimecards.get(1);
 		 */
-		logger.info("TimecardServiceImpl -> AutomateSaveOrUpdateTimecard");
+		logger.info("CrewTimecardServiceImpl -> automateSaveOrUpdateTimecard");
 		//saveProjectEmployee(payrollInputId, userId);
 		List<AutomateIngestionTimecardDto> automateTimecards =null;
 		List<CrewTimecardHeaderDto> timecardsToCompute = new ArrayList<CrewTimecardHeaderDto>();
@@ -2185,7 +2185,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		for(String trackingId : trackingIds) {
-			logger.info("processing timecards for tracking id - "+trackingId);
+//			logger.info("processing timecards for tracking id - "+trackingId);
 			timecardList = automateTimecards.stream().filter(e->trackingId.equals(e.getTimeCardTrackingId()))
 							.collect(Collectors.toList());
 			System.out.println(timecardList.get(0).getTimecardHeaderId());
@@ -2195,7 +2195,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						timecardList.get(0).getClientId(), timecardList.get(0).getProjectId(), batchId, timecardList.get(0).getSsn(), 
 						timecardList.get(0).getEorEmployeeId(), timecardList.get(0).getTimecardHeaderId(), timecardList.get(0).getTimecardType());
 				
-				logger.info("copying properties to timeCardHeader - "+crewTimecardHeaderDto.getTimecardHeaderId());
+//				logger.info("copying properties to timeCardHeader - "+crewTimecardHeaderDto.getTimecardHeaderId());
 				org.springframework.beans.BeanUtils.copyProperties(timecardList.get(0), crewTimecardHeaderDto, "timecardDayList");
 				crewTimecardHeaderDto.setNotes("Timecard page number "+timecardList.get(0).getTcDocumentPageNumbers()+" in payroll file");
 				crewTimecardHeaderDto.setCreatedOn(strDate);
@@ -2207,7 +2207,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				for(AutomateIngestionTimecardDto tc : timecardList) {
 					for(CrewTimecardDayDto day : crewTimecardHeaderDto.getTimecardDayList()) {
 						if(tc.getGridDate().equals(day.getGridDate())) {
-							logger.info("copying properties to timeCardDay -"+day.getGridDate()+"|"+day.getTimecardDayId());
+//							logger.info("copying properties to timeCardDay -"+day.getGridDate()+"|"+day.getTimecardDayId());
 							org.springframework.beans.BeanUtils.copyProperties(tc, day);
 							day.setDistantProdFeeCap(tc.getDayDistantProdFeeCap());
 							day.setLocationCode(tc.getDayLocationCode());

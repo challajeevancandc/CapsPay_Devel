@@ -1290,7 +1290,7 @@ import com.symmetry.ste.FederalFilingStatus;
 
 	@Override
 	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId) {
-		logger.info("getEorEmployeeCheckAmount");
+		logger.info("GtnCalculationServiceImpl -> getEorEmployeeCheckAmount");
 		return gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId);
 
 	}
@@ -1314,6 +1314,7 @@ import com.symmetry.ste.FederalFilingStatus;
 
 	@Override
 	public void updateInvoiceProcesStatus(Long invoiceGroupId, int status) {
+		logger.info("GtnCalculationServiceImpl -> updateInvoiceProcesStatus");
 		gtnCalculationDao.updateInvoiceProcesStatus(invoiceGroupId, status);
 		
 	}
@@ -1329,6 +1330,7 @@ import com.symmetry.ste.FederalFilingStatus;
 
 	@Override
 	public List<ReportGroupAutomationDetailDto> getReportGroupDetailsByInvGrp(long invoiceGroupId) throws Exception {
+		logger.info("GtnCalculationServiceImpl -> getReportGroupDetailsByInvGrp");
 		return checkPrintingDao.getReportGroupDetailsByInvGrp(invoiceGroupId);
 	}
 

@@ -1538,7 +1538,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Override
 	public File displayReport(String reportName, Integer userId, HttpServletResponse response) {
-		logger.info("GtnController -> displayReport" + reportName);
+		logger.info("SubmitReportServiceImpl -> displayReport" + reportName);
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
 		File resultFile = null;
@@ -1825,7 +1825,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
 	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {		
-		
+		logger.info("SubmitReportServiceImpl -> generateReports");
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
 		if (invoiceGroupId == null && preInvoiceAudit.getInvoiceNumber() != null) {
 			invoiceGroupId = invoiceDao.getInvoiceGroupIdByInvoiceNum(preInvoiceAudit.getInvoiceNumber());
@@ -1875,14 +1875,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					preInvoiceAudit.setErrorMessage("Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!");
 				} else {
 					// Invoice has report group set up. Execute reports based on order.
-					logger.info("reportGroupId :: " + reportGroupId + " projectId : " +  projectId);
+//					logger.info("reportGroupId :: " + reportGroupId + " projectId : " +  projectId);
 					List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
 					
 					if (automationDetail.size() == 0) {
 						// If not reports set up under report group
 						String errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
 						preInvoiceAudit.setErrorMessage(errorMessage);
-						logger.error(errorMessage);
+//						logger.error(errorMessage);
 					} else {
 						
 						parameters = new HashMap<String, String>();
@@ -2179,19 +2179,19 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 												dict.put(PdfName.PAGES, pdfPages);
 											}
 											pdfCopy.addPage(pdfCopy.getImportedPage(pdfReader, ++page));
-											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " +" copy: "+copy+" , page: "+page);
+	//										logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " +" copy: "+copy+" , page: "+page);
 											}
-											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " + " copy: "+copy);
+	//										logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " + " copy: "+copy);
 										}
-											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName);
+	//										logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName);
 									}
-											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc);
+	//										logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc);
 								
 							}
 							collatedPDF.close();
 						} catch (IOException ioe) {
 							preInvoiceAudit.setErrorMessage(ioe.getLocalizedMessage());
-							logger.error(ioe.toString(), ioe);
+					     	logger.error(ioe.toString(), ioe);
 							return preInvoiceAudit;
 						} catch (DocumentException e) {
 							preInvoiceAudit.setErrorMessage(e.getLocalizedMessage());
@@ -2215,7 +2215,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						collatedAuditRow.setRemoveDatetime(null);
 						// gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.RUNNING);
 						
-						logger.info("invoiceGroupId : " + invoiceGroupId);
+	//					logger.info("invoiceGroupId : " + invoiceGroupId);
 						if (preInvoiceAudit.getIsSubmitReport() == 0) {
 							collatedAuditRow = gtnCalculationService.saveReportAuditRow(collatedAuditRow);
 						} else {
@@ -3045,7 +3045,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	}
 
 	public Integer getReportAuditIdByFuzzyName(Integer invoiceGroupId) {
-		logger.info("SubmitReportServiceImpl -> getSubmitReportParams");
+		logger.info("SubmitReportServiceImpl -> getReportAuditIdByFuzzyName");
 		String reportName =  ReportCollatedNameType.EDIT.name()+"_"+invoiceGroupId;
 		String fuzzyName = "%"+reportName;
 		return submitReportDao.getReportAuditIdByFuzzyName(fuzzyName);
@@ -3084,7 +3084,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	 */
 	@Override
 	public Map<String, Object> getReportAuditIdByFuzzyNameForPreinvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId, String reportName) throws Exception {
-		logger.info("SubmitReportServiceImpl -> getReportAuditIdByFuzzyName" + invoiceNumber +  " , " + batchNumber);
+		logger.info("SubmitReportServiceImpl -> getReportAuditIdByFuzzyNameForPreinvoice" + invoiceNumber +  " , " + batchNumber);
 		Map<String, Object> map = new HashMap<String, Object>();
 		if(reportName.equalsIgnoreCase("Pre Invoice Audit")) {
 			reportName = this.prepareReportNameByType(reportName, invoiceGroupId.toString());
@@ -3148,7 +3148,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	 */
 	@Override
 	public Integer getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName) {
-		logger.info("SubmitReportServiceImpl -> displayBatchEntryAuditReport");
+		logger.info("SubmitReportServiceImpl -> getBatchEntryAuditIdByFuzzyName");
 		String fuzzyName =  reportName.contains("Client") ? "client_batch_entry_audit%" : "batch_entry_audit%";
 		fuzzyName = fuzzyName +"_edit_"+invoiceGroupId;
 		return submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
@@ -3156,7 +3156,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	
 	@Override
 	public ReportAuditDto getBatchEntryAuditDataByFuzzyName(Long invoiceGroupId, String reportName) throws Exception {
-		System.out.println("SubmitReportServiceImpl -> displayBatchEntryAuditReport");	
+		System.out.println("SubmitReportServiceImpl -> getBatchEntryAuditDataByFuzzyName");	
 		String fuzzyName = null;
 		if(reportName.equalsIgnoreCase("Batch Entry Audit")  || reportName.equalsIgnoreCase("Client Batch Entry Audit")) {
 			fuzzyName = reportName.contains("Client") ? "client_batch_entry_audit%" : "batch_entry_audit%";
@@ -3369,7 +3369,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	}
 	
 	Map<String,String> buildSagXmlFile(Map<String, String> paramsCopy, ReportComboDto report, File baseDir, String eorExportDir, boolean useOutPath) throws Exception {
-		logger.info("SagEcFileController -> buildSagXmlFile");
+		logger.info("SubmitReportServiceImpl -> buildSagXmlFile");
 		
 		Map<String, String> results = new HashMap<String, String>();
 

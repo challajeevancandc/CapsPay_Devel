@@ -128,13 +128,13 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	
 	@Override
 	public void updateInvoiceGroupsForCheck(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception {
-		logger.info("CheckPrintDaoImpl -> updateInvoiceGroup");
+		logger.info("CheckPrintDaoImpl -> updateInvoiceGroupsForCheck");
 		sessionTemplate.update("checkPrintSqlMap.updateInvoiceGroupsForCheck", checkPrintingDtos);
 	}
 	
 	@Override
 	public void updateChecksPrintedDate(List<Long> invoiceGroupIds) {
-		logger.info("CheckPrintDaoImpl -> updateInvoiceGroup" + " Invoice Group Ids " + invoiceGroupIds);
+		logger.info("CheckPrintDaoImpl -> updateChecksPrintedDate" + " Invoice Group Ids " + invoiceGroupIds);
 		sessionTemplate.update("checkPrintSqlMap.updateChecksPrintedDate", invoiceGroupIds);
 	}
 	
@@ -176,7 +176,7 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	
 	@Override
 	public void updateFlagForAutoChecksPrint(Long invoiceGroupId, boolean status) {
-		logger.info("CheckPrintDaoImpl -> updatePayDateInPaySheet");
+		logger.info("CheckPrintDaoImpl -> updateFlagForAutoChecksPrint");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("status", status);

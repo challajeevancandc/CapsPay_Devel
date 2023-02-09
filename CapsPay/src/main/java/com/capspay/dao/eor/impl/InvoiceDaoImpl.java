@@ -154,7 +154,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 
 	@Override
 	public Integer getReportGroupByProjectId(Integer projectId) {
-		logger.info("InvoiceDaoImpl -> getInvoiceGroupById" + " Project Id " + projectId);
+		logger.info("InvoiceDaoImpl -> getReportGroupByProjectId" + " Project Id " + projectId);
 		return rptSessionTemplate.selectOne("invoiceSqlMap.getReportGroupByProjectId", projectId);
 	}
 
