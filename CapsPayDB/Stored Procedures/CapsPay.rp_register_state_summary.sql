@@ -80,7 +80,7 @@ AS
       IF @P_Client_Prod_Job_Num_Id != ''
         BEGIN
             SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
-                     + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
+                     + REPLACE(''''+@P_Client_Prod_Job_Num_Id+'''', ',', ' UNION ALL Select ')
         END
       ELSE
         BEGIN
