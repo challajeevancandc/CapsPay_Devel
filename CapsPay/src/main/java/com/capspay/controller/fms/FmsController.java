@@ -181,6 +181,15 @@ public class FmsController extends ErrorHandlingController {
 					throw new Exception(ApplicationConstants.Invalid_Bank_Account_Number);
 				}
 			}
+			//capture payload into payrollInput
+			 PayrollInput payrollInput = new PayrollInput();
+			 payrollInput.setPayrollInput(mapper.writeValueAsString(fmsDirectDepositDto));	
+			 payrollInput.setPayrollInputSource("");
+			 payrollInput.setPayrollInputType("DD");
+			 payrollInput.setIsErrored(0);
+			 payrollInput.setPackageTrackingId(eorEmployeeDirectDepositDto.get(0).getSsn());
+			 payrollInput.setIsProcessed(0);
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 			String errorMessage = "";
 			String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
 			if(CommonUtil.nullCheck(fmsDirectDepositDto.getIsDirectDepositActive()) == 0) {
