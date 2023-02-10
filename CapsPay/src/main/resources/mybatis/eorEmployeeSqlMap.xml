@@ -1025,7 +1025,7 @@
 		       LEFT JOIN CapsPay.Eo_Eor_Employee_Payment emp_pay ON emp_pay.Eor_Employee_Id = emp.Eor_Employee_Id
 		                                                            AND emp_pay.Is_Deleted = 0
 		WHERE  empm.Is_Deleted = 0
-		       AND emp.Status IN ('A','D')
+		       AND emp.Status IN ('A','D','P')
 		       AND empm.SSN = #{ssn}
 		       AND ((#{employeeTypeId}=2 AND ISNULL(emp.Employee_Type_Id, 0)=2)  OR (ISNULL(emp.Employee_Type_Id, 0) != 2 AND #{employeeTypeId}!=2))
     </select>
@@ -1043,7 +1043,7 @@
 		WHERE  pay.Is_Deleted = 0
 		       AND emp_m.SSN = #{ssn}
 		       AND ((#{employeeTypeId}=2 AND ISNULL(emp.Employee_Type_Id, 0)=2)  OR (ISNULL(emp.Employee_Type_Id, 0) != 2 AND #{employeeTypeId}!=2))
-		       AND emp.Status IN ('A','D');
+		       AND emp.Status IN ('A','D','P');
     </update>
     
     <update id="updateEorEmployeeDirectDepositFlagForFMS" parameterType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
@@ -1056,8 +1056,8 @@
 		                                           AND emp.Is_Deleted = 0
 		WHERE  emp_m.Is_Deleted = 0
 		       AND emp_m.SSN = #{ssn}
-		       AND ISNULL(emp.Employee_Type_Id, 0) = #{employeeTypeId}
-		       AND emp.Status IN ('A','D');
+		       AND ((#{employeeTypeId}=2 AND ISNULL(emp.Employee_Type_Id, 0)=2)  OR (ISNULL(emp.Employee_Type_Id, 0) != 2 AND #{employeeTypeId}!=2))
+		       AND emp.Status IN ('A','D','P');
     </update>
     
     <update id="updateMaryandStateW4Param" parameterType="java.util.Map">
