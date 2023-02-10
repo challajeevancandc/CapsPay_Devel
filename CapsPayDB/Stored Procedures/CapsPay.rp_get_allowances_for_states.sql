@@ -209,7 +209,7 @@ AS
                            FROM       #tmp_ig_employee_states s2
                            INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed_max ON s2.eor_employee_id = w4_fed_max.eor_employee_id
                            WHERE      w4_fed_max.is_deleted = 0
-                                       AND DATEADD(d,DATEDIFF(d,0,w4_fed_max.effective_date),0)<= s2.info_date
+                                      AND CONVERT(DATE, w4_fed_max.effective_date) <= s2.info_date
                            GROUP      BY
                             w4_fed_max.eor_employee_id) w4_effective ON eor_emp.eor_employee_id = w4_effective.eor_employee_id
           INNER JOIN      Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON w4_effective.eor_employee_id = w4_fed.eor_employee_id
