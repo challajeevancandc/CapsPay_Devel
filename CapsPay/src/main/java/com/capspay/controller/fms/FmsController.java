@@ -43,6 +43,8 @@ import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.PayrollInputDto;
+import com.capspay.model.projects.PayrollInput;
+import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
 import com.capspay.service.batch.TimecardService;
@@ -82,7 +84,10 @@ public class FmsController extends ErrorHandlingController {
 		
 	@Autowired
 	private ClientService clientService;
-		
+
+	@Autowired
+	PayrollInputDao payrollInputDao;
+			
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
