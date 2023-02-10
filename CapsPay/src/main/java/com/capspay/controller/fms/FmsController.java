@@ -184,10 +184,9 @@ public class FmsController extends ErrorHandlingController {
 			//capture payload into payrollInput
 			 PayrollInput payrollInput = new PayrollInput();
 			 payrollInput.setPayrollInput(mapper.writeValueAsString(fmsDirectDepositDto));	
-			 payrollInput.setPayrollInputSource("");
+			 payrollInput.setPayrollInputSource(fmsDirectDepositDto.getDirectDeposits().get(0).getUserId());
 			 payrollInput.setPayrollInputType("DD");
 			 payrollInput.setIsErrored(0);
-			 payrollInput.setPackageTrackingId(eorEmployeeDirectDepositDto.get(0).getSsn());
 			 payrollInput.setIsProcessed(0);
 			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 			String errorMessage = "";
