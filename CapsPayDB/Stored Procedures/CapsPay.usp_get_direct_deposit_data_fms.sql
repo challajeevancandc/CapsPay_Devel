@@ -21,9 +21,9 @@ BEGIN
                         JOIN CapsPay.Eo_Eor_Employee_Payment pay
                             ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
                                AND pay.Is_Deleted = 0
-                               AND emp.Status IN ('A','D')
+                               AND emp.Status IN ('A','D','P')
                     WHERE empm.Is_Deleted = 0
-                          AND ISNULL(emp.Employee_Type_Id, 0) in (1, 2)
+                          --AND ISNULL(emp.Employee_Type_Id, 0) in (1, 2)
                           AND pay.Split_By = 'F'
                           AND empm.SSN = @P_SSN
                           AND NOT EXISTS
@@ -43,9 +43,9 @@ BEGIN
                         JOIN CapsPay.Eo_Eor_Employee_Payment pay
                             ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
                                AND pay.Is_Deleted = 0
-                               AND emp.Status IN ('A','D')
+                               AND emp.Status IN ('A','D','P')
                     WHERE empm.Is_Deleted = 0
-                          AND ISNULL(emp.Employee_Type_Id, 0) in (1, 2)
+                          --AND ISNULL(emp.Employee_Type_Id, 0) in (1, 2)
                           AND empm.SSN = @P_SSN
                     GROUP BY empm.SSN,
                              empm.First_Name,
@@ -67,7 +67,7 @@ BEGIN
 		  CONVERT(BIT,ISNULL(eo.Is_Direct_Deposit,0)) AS isDirectDeposit,
            ePay.Split_By AS splitBy,
            IIF(@msg IS NOT NULL, 1, 0) AS isComplex,
-		   IIF(eo.Employee_Type_Id=1,'I',IIF(eo.Employee_Type_Id=2,'C','O')) as forCorps
+		   IIF(eo.Employee_Type_Id=2,'C','I') as forCorps
     FROM CapsPay.Eo_Eor_Employee_Master empm
         INNER JOIN CapsPay.Eo_Eor_Employee eo
             ON eo.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
@@ -79,8 +79,8 @@ BEGIN
             ON emptype.Employee_Type_Id = eo.Employee_Type_Id
                AND emptype.Is_Deleted = 0
     WHERE ePay.Is_Deleted = 0
-          AND eo.Status IN ('A','D')
-		  AND eo.Employee_Type_Id in (1,2)
+          AND eo.Status IN ('A','D','P')
+		  --AND eo.Employee_Type_Id in (1,2)
           AND empm.SSN = @P_SSN
 		  AND ISNULL(eo.Is_Direct_Deposit,0)=1;
 END;
