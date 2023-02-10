@@ -160,6 +160,20 @@ AS
           SET @V_Tot_Rows = @V_Payment_Rows + @V_Ig_Rows
                             + @V_Bank_Check_Rows+@V_Paysheet_Rows
           SET @P_Rows_Updated = @V_Tot_Rows
+		  
+IF EXISTS(SELECT 1
+		            FROM   Capspay.Pa_Batch pb
+                 INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
+                 INNER JOIN #tmp_invoice_group_id ig ON ig.invoice_group_id = inv.invoice_group_id
+          WHERE  pb.is_deleted = 0
+                 AND inv.is_deleted = 0 AND  pb.Batch_Type='PensionOnly' AND pb.Is_Deleted=0)
+				 BEGIN
+			
+		DECLARE @P_Row_Count_Op INT;
+		EXEC CapsPay.usp_unconsol_invoice_group @P_Invoice_Group_Id = @P_Invoice_Group_Id,                 -- bigint
+		                                        @P_User_Id = @P_User_Id,                          -- int
+		                                        @P_Row_Count_Op = @P_Row_Count_Op OUTPUT -- int
+							 END 
       END Try
 
       BEGIN Catch
