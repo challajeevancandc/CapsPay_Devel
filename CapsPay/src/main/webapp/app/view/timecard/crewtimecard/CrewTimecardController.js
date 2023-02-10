@@ -6148,6 +6148,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var timecardHeaderData = me.lookupReference('timecardHeaderPanel').getValues();
 						delete timecardHeaderData.lastName;
 						delete timecardHeaderData.firstName;
+						delete timecardHeaderData.ssn;
 						Ext.apply(me.crewTimecardData, timecardHeaderData);
 						// load crew timecard
 						me.loadHeaderDetail(me.crewTimecardData, 'Read');
