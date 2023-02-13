@@ -478,7 +478,7 @@ $P{only_having_notes}]]>
 					<imageExpression><![CDATA[$F{logo_path}]]></imageExpression>
 				</image>
 				<textField isStretchWithOverflow="true">
-					<reportElement uuid="6bd003c7-9af1-4cf5-b336-9b66a25b8cc8" x="22" y="1" width="83" height="36">
+					<reportElement uuid="6bd003c7-9af1-4cf5-b336-9b66a25b8cc8" x="22" y="1" width="83" height="45">
 						<printWhenExpression><![CDATA[$F{logo_path}.equals("")]]></printWhenExpression>
 					</reportElement>
 					<textElement>
