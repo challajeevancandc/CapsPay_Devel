@@ -34,7 +34,8 @@ SELECT  tcg.Timecard_Gross_Id
 ,tcg.Is_Holidayable
 ,tcg.Is_Vacationable
 ,tcg.Is_Taxable
-,tcg.G_Pension_Hours
+,CASE WHEN pb.Batch_Type ='Pensiononly' THEN tcg.G_Hours ELSE tcg.G_Pension_Hours END AS G_Pension_Hours
+,CASE WHEN pb.Batch_Type ='Pensiononly' THEN tcg.G_Gross ELSE 0 END AS Pension_Amount
 ,tcg.Is_From_Calc
 ,tcg.Schedule_Occupation_Id
 ,tcg.Tc_Fringe_Payout_Id
