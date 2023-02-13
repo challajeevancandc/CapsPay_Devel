@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.eor.VoidAdjustmentDao;
+import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
@@ -108,6 +109,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	TimecardService timecardService;
+	
+	@Autowired
+	GtnCalculationDao gtnCalculationDao;
 
 	@Autowired
 	InvoiceDao invoiceDao;
@@ -654,6 +658,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
 			try {
 				if(batchType.equalsIgnoreCase(PENSION_BATCH)){
+					gtnCalculationDao.updatetFlagsForSkipAutoChecksPrint(invoiceGroupId);
 					result.setStatus(PROCESSED);
 				}else {
 					result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
