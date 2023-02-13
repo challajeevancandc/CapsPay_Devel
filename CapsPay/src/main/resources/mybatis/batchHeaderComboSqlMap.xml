@@ -160,6 +160,7 @@
                          t1.updated_by as updateUser,
                          t1.location_id AS locationId,
                          t1.project_location_id AS projectLocationId,
+                         t1.Arrival_Date_Time AS arrivalDate,
                          ISNULL(isTimecardReview,0) AS isTimecardReview,
                          ISNULL(enableTCReviewLog,0) AS enableTCReviewLog,
                          ISNULL(upl.enableUploadButton,0) AS enableUploadButton
