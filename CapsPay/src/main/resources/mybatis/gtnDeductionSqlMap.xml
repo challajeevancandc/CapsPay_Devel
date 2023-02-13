@@ -44,7 +44,7 @@
   
 		SELECT  SUM(IIF(tcg.Pay_Type_Code LIKE '%VAC%', tcg.G_Gross, 0)) AS vacationGross,
 		        SUM(IIF(tcg.Pay_Type_Code LIKE '%HOL%', tcg.G_Gross, 0)) AS holidayGross
-		FROM    CapsPay.Tc_Timecard_Gross tcg
+		FROM    CapsPay.vw_tc_timecard_gross tcg
 		WHERE   tcg.Timecard_Header_Id = #{timecardHeaderId}
 		        AND tcg.Is_Deleted = 0
 		GROUP BY tcg.Timecard_Header_Id;  

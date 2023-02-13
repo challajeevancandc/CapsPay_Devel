@@ -77,7 +77,7 @@
     <select id="checkExpenceDefinitionInUse" resultType="java.lang.Long">
     	SELECT     TOP 1 tch.timecard_header_id
 		FROM       Capspay.Tc_Timecard_Header tch (NOLOCK)
-		INNER JOIN Capspay.Tc_Expense tce (NOLOCK) ON tce.timecard_header_id = tch.timecard_header_id
+		INNER JOIN CapsPay.vw_Tc_Expense tce (NOLOCK) ON tce.timecard_header_id = tch.timecard_header_id
 		                                              AND tce.is_deleted = 0
 		                                              AND tch.is_deleted = 0
 		INNER JOIN  CapsPay.As_Expense_Definition aed ON aed.expense_definition_id = tce.expense_definition_id

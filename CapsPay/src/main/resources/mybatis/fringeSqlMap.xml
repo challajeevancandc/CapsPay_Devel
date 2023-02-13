@@ -109,14 +109,14 @@
      
      <select id="fetchCurrentPaycardGrossFringeForTimecardHeader" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
        SELECT SUM(g_gross)
-       FROM   Capspay.Tc_Timecard_Gross WITH (NOLOCK) 
+       FROM   CapsPay.vw_tc_timecard_gross WITH (NOLOCK) 
        WHERE  timecard_header_id = #{timecardHeaderId}
               AND SUBSTRING(pay_type_code, 1, 3) = 'FR-'
               AND is_deleted = 0 
      </select>
      
      <select id="deleteTimecardGrossFringeByPrimaryHeaderKey" parameterType="java.lang.Long">
-		UPDATE Capspay.Tc_Timecard_Gross
+		UPDATE CapsPay.vw_tc_timecard_gross
 		SET    is_deleted = 1,
 		       is_from_calc = 0
 		WHERE  timecard_header_id = #{timecardHeaderId}
@@ -185,7 +185,7 @@
 	
 	<select id="getActualWorkedHours" parameterType="java.util.Map" resultType="java.math.BigDecimal">
 	    SELECT  SUM(SCALE * actual_work_hours) AS actualWorkedHours
-	    FROM    CapsPay.tc_timecard_gross WITH (NOLOCK) 
+	    FROM    CapsPay.vw_tc_timecard_gross WITH (NOLOCK) 
 	    WHERE   Is_Deleted = 0
 	            AND Timecard_Header_Id = #{timecardHeaderId}
 	            AND Timecard_Day_Id = #{timecardDayId}
@@ -206,7 +206,7 @@
 		        INNER JOIN Capspay.Tc_Timecard_Day tcd WITH ( NOLOCK ) ON Tch.timecard_header_id = Tcd.timecard_header_id
 		                                                              AND Tcd.is_deleted = 0
 		                                                              AND Tch.contract_id = #{contractId}
-		        INNER JOIN Capspay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+		        INNER JOIN CapsPay.vw_tc_timecard_gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
 		                                                              AND tcg.timecard_day_id = tcd.timecard_day_id
 		                                                              AND tcg.is_deleted = 0
 		        INNER JOIN Capspay.Tc_Fringe tcf WITH ( NOLOCK ) ON Tcd.timecard_day_id = Tcf.timecard_day_id
@@ -447,17 +447,17 @@
 		UPDATE  CapsPay.Tc_Timecard_Header
 		SET     total_gross = COALESCE(( SELECT SUM(pay_amount)
 		                                 FROM   ( SELECT    g_gross AS pay_amount
-		                                          FROM      Capspay.Tc_Timecard_Gross
+		                                          FROM      CapsPay.vw_tc_timecard_gross
 		                                          WHERE     timecard_header_id = #{timecardHeaderId}
 		                                                    AND is_deleted = 0
 		                                          UNION ALL
 		                                          SELECT    expense_amount
-		                                          FROM      Capspay.Tc_Expense
+		                                          FROM      CapsPay.vw_Tc_Expense
 		                                          WHERE     timecard_header_id = #{timecardHeaderId}
 		                                                    AND is_deleted = 0
 		                                          UNION ALL
 		                                          SELECT    other_pay_total_gross
-		                                          FROM      Capspay.Tc_Other_Pay
+		                                          FROM      CapsPay.vw_Tc_Other_Pay
 		                                          WHERE     timecard_header_id = #{timecardHeaderId}
 		                                                    AND is_deleted = 0
 		                                        ) AS a
@@ -467,7 +467,7 @@
 		                                                     THEN #{startOfWeek}
 		                                                     ELSE work_start_date
 		                                                END AS work_start_date
-		                                      FROM      CapsPay.Tc_Timecard_Gross
+		                                      FROM      CapsPay.vw_tc_timecard_gross
 		                                      WHERE     timecard_header_id = #{timecardHeaderId}
 		                                                AND is_deleted = 0
 		                                      UNION ALL
@@ -475,7 +475,7 @@
 		                                                     THEN #{startOfWeek}
 		                                                     ELSE expense_date
 		                                                END
-		                                      FROM      CapsPay.Tc_Expense
+		                                      FROM      CapsPay.vw_Tc_Expense
 		                                      WHERE     timecard_header_id = #{timecardHeaderId}
 		                                                AND is_deleted = 0
 		                                      UNION ALL
@@ -483,13 +483,13 @@
 		                                                     THEN #{startOfWeek}
 		                                                     ELSE other_pay_date
 		                                                END
-		                                      FROM      CapsPay.Tc_Other_Pay
+		                                      FROM      CapsPay.vw_Tc_Other_Pay
 		                                      WHERE     timecard_header_id = #{timecardHeaderId}
 		                                                AND is_deleted = 0
 		                                    ) AS a
 		                        ),
 		        union_local_id = ( SELECT   tcg.union_local_id
-		                           FROM     CapsPay.Tc_Timecard_Gross tcg
+		                           FROM     CapsPay.vw_tc_timecard_gross tcg
 		                                    INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
 		                           WHERE    tcg.timecard_header_id = #{timecardHeaderId}
 		                                    AND tcg.is_deleted = 0

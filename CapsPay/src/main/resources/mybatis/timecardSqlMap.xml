@@ -403,7 +403,7 @@
      
      <update id="changeLocationForTimecardGross" parameterType = "java.util.Map">
      
-		UPDATE  Capspay.tc_timecard_gross
+		UPDATE  CapsPay.vw_tc_timecard_gross
 		SET     location_id = #{targetLocationId},
 				project_location_id = #{targetProjectLocationId},
 				work_state = #{targetWorkState},
@@ -710,7 +710,7 @@
 		                    ON tch.Pay_Sheet_Id       = ps.Pay_Sheet_Id
 		                       AND  tch.Is_Deleted    = 0
 		            JOIN
-		                CapsPay.Tc_Timecard_Gross  tcg
+		                CapsPay.vw_tc_timecard_gross  tcg
 		                    ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
 		                       AND  tcg.Is_Deleted    = 0
 		            JOIN
