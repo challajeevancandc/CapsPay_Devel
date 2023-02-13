@@ -787,8 +787,17 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
 	  set 
 	  total_misc_pay =  ISNULL(transaction_amount, 0)
 	  from #tworking 
-	  where record_type = 'EARNINGS'
-	  and is_misc_pay = 1;
+	  where (record_type = 'EARNINGS'
+	  and is_misc_pay = 1) 
+	  
+	  update #tworking
+	  set 
+	  total_misc_pay =  ISNULL(transaction_amount, 0),
+	  total_pay =  ISNULL(transaction_amount, 0)
+	  from #tworking 
+	  where (record_type = 'BILLING'
+	  and fringe_code = 'DEDUCTION')
+	  ;
 
 	  update #tworking
 	  set 
@@ -1273,7 +1282,7 @@ substring(social_security, 0, 9),
 '"', convert(varchar(10), invoice_number), '",', 
 '"', format(invoice_date, 'MMddyyyy'), '",',
 '"', format(check_week_ending_date, 'MMddyyyy'), '",',
-'"', RTRIM(substring(ISNULL(custprdno, SPACE(5)), 1, 6)),'",',
+'"', RTRIM(ISNULL(custprdno, SPACE(1))),'",',
 -- '"', SPACE(1), '",',
 '"', tk1_val, '",',
 '"', CONVERT(VARCHAR, rate), '",',

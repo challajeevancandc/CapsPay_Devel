@@ -237,4 +237,6 @@ public interface EorEmployeeDao {
 
 	Map<String,Integer> getEmployeeMasterIdBySsn(String ssn);
 	
+	void updateExistCorpToInactive(Integer eorEmployeeCorporationId, Integer updateUser, Integer eorEmployeeId);
+	
 }

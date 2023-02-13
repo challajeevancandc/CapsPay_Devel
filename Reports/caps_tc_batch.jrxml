@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.6105100000000008"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="36"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -477,11 +477,11 @@ $P{only_having_notes}]]>
 					<imageExpression><![CDATA[$F{logo_path}]]></imageExpression>
 				</image>
 				<textField isStretchWithOverflow="true">
-					<reportElement uuid="939ab696-cf88-4614-8e8a-5331ad20f958" x="2" y="11" width="83" height="36">
+					<reportElement uuid="939ab696-cf88-4614-8e8a-5331ad20f958" x="2" y="3" width="83" height="44">
 						<printWhenExpression><![CDATA[$F{logo_path}.equals("")]]></printWhenExpression>
 					</reportElement>
 					<textElement>
-						<font fontName="Arial" size="12"/>
+						<font fontName="Arial" size="10" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
 				</textField>

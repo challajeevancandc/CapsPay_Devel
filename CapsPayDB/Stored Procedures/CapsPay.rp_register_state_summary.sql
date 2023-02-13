@@ -26,6 +26,9 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
+	  IF @P_Client_Prod_Job_Num_Id=''
+		SET @P_Client_Prod_Job_Num_Id=NULL
+
       DECLARE @Sql NVARCHAR(Max);
 
       -- Temp tables   
@@ -68,7 +71,7 @@ AS
 
       EXEC sp_executesql
         @Sql
-
+		DROP TABLE IF EXISTS #tmp_client_prod_job_num_id
       CREATE TABLE #tmp_client_prod_job_num_id
         (
            client_prod_job_num_id VARCHAR(15)
@@ -77,7 +80,7 @@ AS
       IF @P_Client_Prod_Job_Num_Id != ''
         BEGIN
             SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
-                     + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
+                     + REPLACE(''''+@P_Client_Prod_Job_Num_Id+'''', ',', ' UNION ALL Select ')
         END
       ELSE
         BEGIN
@@ -87,7 +90,7 @@ AS
 
       EXEC sp_executesql
         @Sql
-
+		DROP TABLE IF EXISTS #tmp_union_local_id
       CREATE TABLE #tmp_union_local_id
         (
            union_local_id INT
@@ -98,7 +101,7 @@ AS
       
       EXEC Sp_executesql
         @Sql;
-      
+		DROP TABLE IF EXISTS #tmp_contract_id      
       CREATE TABLE #tmp_contract_id
         (
            contract_id INT
@@ -109,12 +112,12 @@ AS
       
       EXEC Sp_executesql
         @Sql;
-
+				DROP TABLE IF EXISTS #tmpkeys
       CREATE TABLE #tmpkeys
         (
            pay_sheet_id       BIGINT
         )
-
+				DROP TABLE IF EXISTS #tmp_gross_lines
       CREATE TABLE #tmp_gross_lines
         (
            timecard_header_id     BIGINT,
@@ -136,7 +139,7 @@ AS
 
       CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
         ON #tmp_gross_lines(timecard_header_id)
-
+				DROP TABLE IF EXISTS #tmp_tcg_work_date_pay_sheets
       CREATE TABLE #tmp_tcg_work_date_pay_sheets
         (
            pay_sheet_id INT
@@ -144,7 +147,7 @@ AS
 
       CREATE INDEX Ix_#tmp_tcg_work_date_pay_sheets_pay_sheet_id
         ON #tmp_tcg_work_date_pay_sheets(pay_sheet_id)
-
+				DROP TABLE IF EXISTS #tmp_tcg_cpjn_pay_sheets
       CREATE TABLE #tmp_tcg_cpjn_pay_sheets
         (
            pay_sheet_id INT

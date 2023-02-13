@@ -96,4 +96,8 @@ public interface TimecardService {
 	public void processSelectTcrReport(Map<String, String> resultMap, Map<String, String> parameter) throws Exception;
 	
 	void processUploadNotes(Map<String, String> resultMap, Map<String, String> parameter) throws Exception;
+	
+	String getBatchTypeByBatchId(Long batchId) throws Exception;
+	
+	String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 }

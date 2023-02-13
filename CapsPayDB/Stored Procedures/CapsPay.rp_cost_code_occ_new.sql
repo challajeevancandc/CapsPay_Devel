@@ -283,7 +283,7 @@ AS
            tk8_name                  VARCHAR(20),
            tk9_name                  VARCHAR(20),
            tk10_name                 VARCHAR(20),
-           project_name              VARCHAR(100),
+           project_name              VARCHAR(4000),
            idproject                 VARCHAR(255),
            job_number                VARCHAR(50),
            invoice_date              DATE,
@@ -371,7 +371,7 @@ AS
            tk8_name              VARCHAR(20),
            tk9_name              VARCHAR(20),
            tk10_name             VARCHAR(20),
-           project_name          VARCHAR(45),
+           project_name          VARCHAR(4000),
            job_number            VARCHAR(255),
            invoice_date          DATE,
            --	work_date DATE,
@@ -3114,19 +3114,25 @@ INSERT INTO #stt_fringes
       INTO   #tworkingclone
       FROM   #tworking
 
-      UPDATE #tworking
-      SET    idbatch_group = i.idbatch_group
-      FROM   #tworking w
-             INNER JOIN(SELECT aggregateby,
-                               -- MAX(idbatch) /* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT idbatch)*/ AS idbatch_group
-                               STUFF((SELECT DISTINCT
-                                             concat(',', idbatch)
-                                      FROM   #tworkingclone twc
-                                      WHERE  #tworkingclone.aggregateby = twc.aggregateby
-                                      FOR Xml Path ('')), 1, 1, '') AS idbatch_group
-                        FROM   #tworkingclone
-                        GROUP  BY
-                         aggregateby) i ON i.aggregateby = w.aggregateby
+DROP TABLE IF EXISTS #tmpbatch_distinct;
+SELECT DISTINCT
+       aggregateby,
+       idbatch AS idbatch_group
+INTO #tmpbatch_distinct
+FROM #tworkingclone;
+
+DROP TABLE IF EXISTS #tmpbatch;
+SELECT aggregateby,
+       -- MAX(idbatch) /* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT idbatch)*/ AS idbatch_group
+       STRING_AGG(idbatch_group, ',') AS idbatch_group
+INTO #tmpbatch
+FROM #tmpbatch_distinct
+GROUP BY aggregateby;
+UPDATE #tworking
+SET idbatch_group = i.idbatch_group
+FROM #tworking w
+    INNER JOIN #tmpbatch i
+        ON i.aggregateby = w.aggregateby;
 
       --
       --	for features, indicator for Hol Accrual	
@@ -3161,7 +3167,7 @@ INSERT INTO #stt_fringes
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
 	  WHERE @Show_Proj_Name=0
 
-	  DROP TABLE IF EXISTS #projnames
+	  DROP TABLE IF EXISTS #projnames_distinct
 		SELECT DISTINCT
 			  (CASE
                    WHEN @V_Aggregate_By = 'Invoice' THEN
@@ -3174,23 +3180,8 @@ INSERT INTO #stt_fringes
                      CONVERT(VARCHAR, i.invoice_number)
                  END) AS aggregate_by_value,
 			   i.idclient,
-			   STUFF(
-			   (
-				   SELECT DISTINCT
-						  CONCAT(',', proj.Proj_Name)
-				   FROM #tworking t
-					   JOIN CapsPay.Pa_Batch pb
-						   ON t.idbatch = pb.Batch_Id
-					   JOIN CapsPay.Cl_Project proj
-						   ON proj.Project_Id = pb.Project_Id
-				   WHERE t.idclient = i.idclient
-				   FOR XML PATH('')
-			   ),
-			   1,
-			   1,
-			   ''
-					) AS Proj_Name
-		INTO #projnames
+			   p.Proj_Name
+		INTO #projnames_distinct
 		FROM #tworking i
 			JOIN CapsPay.Pr_Invoice inv
 				ON i.idinvoice = inv.Invoice_Id
@@ -3203,6 +3194,18 @@ INSERT INTO #stt_fringes
 				  OR @Show_Proj_Name = 1
 			  );
 
+
+	  DROP TABLE IF EXISTS #projnames
+		SELECT 
+		     i.aggregate_by_value,
+			   i.idclient,
+			  STRING_AGG( i.Proj_Name,',') AS Proj_Name
+		INTO #projnames
+		FROM #projnames_distinct i
+		GROUP BY
+		    i.aggregate_by_value,
+			   i.idclient
+		
 		UPDATE
         wt
 SET
@@ -5517,7 +5520,7 @@ SET
                    tk8_val,
                    tk9_val,
                    tk10_val,
-			      IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING(occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))),occupation) AS  occupation,
+			      IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING(occupation,0,CHARINDEX('-', REPLACE(occupation,'(','-'))),occupation) AS  occupation,
                    union_name,
                    is_corp,
                    employee_name,
@@ -5715,7 +5718,7 @@ SET
                    tk8_val,
                    tk9_val,
                    tk10_val,
-                IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING( occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))), occupation) AS occupation,
+                IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING( occupation,0,CHARINDEX('-', REPLACE(occupation,'(','-'))), occupation) AS occupation,
                    union_name,
                    MAX(is_corp) AS is_corp,
                    ideor_employee,
@@ -5854,7 +5857,7 @@ SET
               tk8_val,
               tk9_val,
               tk10_val,
-			  IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING( occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))), occupation),
+			  IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING( occupation,0,CHARINDEX('-', REPLACE(occupation,'(','-'))), occupation),
               union_name,
               ideor_employee,
               employee_name,
@@ -5913,7 +5916,7 @@ SET
                    tk8_val,
                    tk9_val,
                    tk10_val,
-                  IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING(occupation,-1,CHARINDEX('-', REPLACE(occupation,'(','-'))),occupation)  AS  occupation,
+                  IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING(occupation,0,CHARINDEX('-', REPLACE(occupation,'(','-'))),occupation)  AS  occupation,
                    union_name,
                    is_corp,
                    employee_name,
