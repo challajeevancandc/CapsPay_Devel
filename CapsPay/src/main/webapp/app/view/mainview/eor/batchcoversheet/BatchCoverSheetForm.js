@@ -107,23 +107,7 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 					fieldLabel: 'PROJECT TYPE',
 					name : 'projectType',
 					reference : 'projectType'
-				}, {
-					xtype : 'radiogroup',
-					fieldLabel: 'CONTRACT TYPE',
-					reference : 'contractType',
-					margin : '7 0 0 0',
-					columns: 2,
-					vertical: true,
-					items: [{				    	 
-				    	 boxLabel: 'UNION',
-				    	 name: 'contractType',
-				    	 inputValue: 'UNION'
-				    }, {
-				    	boxLabel: 'NON-UNION',
-				    	name: 'contractType',
-				    	inputValue: 'NON-UNION'
-				    }]
-				}, {
+				},  {
 					xtype : 'displayfield',
 					fieldLabel : 'Blank',
 					labelStyle : 'visibility:hidden'
@@ -135,11 +119,6 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 					fieldLabel: 'STATE',
 					name : 'state',
 					reference : 'state'
-				}, {
-					fieldLabel: 'W/C TYPE',
-					name : 'wcType',
-					reference : 'wcType',
-					readOnly : false
 				}]
 			},{
 				xtype : 'container',
@@ -180,24 +159,7 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 					name : 'dueDate',
 					reference : 'dueDate',
 					labelStyle: 'font-weight: bold;'
-				}, {
-					xtype : 'radiogroup',
-					fieldLabel: 'RUNNER',
-					reference : 'runner',
-					margin : '5 0 0 15',
-					width: 370,
-					columns: 2,
-					vertical: true,
-					items: [{				    	 
-				    	 boxLabel: 'AM',
-				    	 name: 'runner',
-				    	 inputValue: 'AM'
-				    }, {
-				    	boxLabel: 'PM',
-				    	name: 'runner',
-				    	inputValue: 'PM'
-				    }]
-				}, {
+				},  {
 					xtype : 'radiogroup',
 					fieldLabel: 'EXTERNAL',
 					reference : 'payrollSource',
@@ -275,22 +237,11 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 					name : 'qcqaUpdatedUser',
 					reference : 'qcqaUpdatedUser'
 				}, {
-					xtype : 'radiogroup',
+					xtype : 'textfield',
 					fieldLabel: 'DUPLICATE CHECK',
+					name : 'duplicateCheck',
 					reference : 'duplicateCheck',
-					margin : '5 0 0 15',
-					width: 370,
-					columns: 2,
-					vertical: true,
-					items: [{				    	 
-				    	 boxLabel: 'QC',
-				    	 name: 'duplicateCheck',
-				    	 inputValue: 'QC'
-				    }, {
-				    	boxLabel: 'COORD',
-				    	name: 'duplicateCheck',
-				    	inputValue: 'COORD'
-				    }]
+					margin : '5 0 0 15'					
 				}]
 			}]
 		}]
@@ -333,9 +284,9 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 					columns: 2,
 					vertical: true,
 					items: [{				    	 
-				    	 boxLabel: 'RUNNER',
+				    	 boxLabel: 'FEDEX',
 				    	 name: 'checkDelivery',
-				    	 inputValue: 'RUNNER'
+				    	 inputValue: 'FEDEX'
 				    }, {
 				    	boxLabel: 'PICK-UP',
 				    	name: 'checkDelivery',
@@ -361,14 +312,18 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 				    	 name: 'invoiceDelivery',
 				    	 inputValue: 'EMAIL'
 				    }, {
-				    	boxLabel: 'RUNNER',
+				    	boxLabel: 'FEDEX',
 				    	name: 'invoiceDelivery',
-				    	inputValue: 'RUNNER'
+				    	inputValue: 'FEDEX'
+				    },{
+				    	boxLabel: 'STUDIO+',
+				    	name: 'invoiceDelivery',
+				    	inputValue: 'STUDIO+'
 				    }, {
 				    	boxLabel: 'EGNYTE',
 				    	name: 'invoiceDelivery',
 				    	inputValue: 'EGNYTE'
-				    }, {
+				    },  {
 				    	boxLabel: 'OTHER',
 				    	name: 'invoiceDelivery',
 				    	inputValue: 'OTHER'
@@ -650,13 +605,6 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 					width : 300,
 					readOnly : true,
 					name : 'auditSentUpdatedOn'
-				}, {
-					xtype : 'datefield',
-					fieldLabel: 'INVOICE SENT',
-					width : 300,
-					format : 'm/d/Y H:i:s',
-					name : 'invoiceSent',
-					reference : 'invoiceSent'
 				}]
 			}, {
 				xtype : 'container',
@@ -677,102 +625,8 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 				}]
 			}]
 		}]
-	}, {
-		xtype : 'fieldset',
-		title : 'INVOICING PROTOCOL',
-		collapsible : false,
-		style: 'border: 1px solid;',
-		width : 760,
-		items : [{
-			xtype : 'container',
-			layout : 'hbox',
-			items : [{
-				xtype : 'displayfield',
-				fieldLabel: 'NUMBER OF INVOICES',
-				labelWidth : 150,
-				labelStyle: 'font-weight: bold;',
-				width: 250,
-				name : 'invoiceCopies'
-			}, {
-				xtype : 'radiogroup',
-				fieldLabel: 'CHECK PRINT LOCATION',
-				labelWidth : 150,
-				margin : '0 0 0 10',
-				columns: 3,
-				width: 300,
-				vertical: true,
-				reference : 'officeAbbreviation',
-				items: [{				    	 
-			    	 boxLabel: 'LA',
-			    	 name: 'officeAbbreviation',
-			    	 inputValue: 'LA'
-			    }, {
-			    	boxLabel: 'NY',
-			    	name: 'officeAbbreviation',
-			    	inputValue: 'NY'
-			    }, {
-			    	boxLabel: 'Other',
-			    	name: 'officeAbbreviation',
-			    	inputValue: 'Other'
-			    }]
-			}]
-		}, {
-			xtype : 'container',
-			layout : 'hbox',
-			defaults : {
-				xtype : 'checkbox',
-				inputValue : 1,
-				uncheckedValue : 0
-			},
-			items : [{
-				fieldLabel: 'MAIL ALL CHECKS',
-				name : 'isMailChecks',
-				labelWidth : 150,
-				width: 250,
-				reference : 'isMailChecks'
-			}, {
-				fieldLabel: 'RETURN CHECKS TO COORDINATOR',
-				margin : '0 0 0 10',
-				labelWidth : 198,
-				width: 270,
-				name : 'isChecksReturnToCoordinator',
-				reference : 'isChecksReturnToCoordinator'
-			}, {
-				fieldLabel: 'CHECK COPIES',
-				margin : '0 0 0 10',
-				labelWidth : 90,
-				width: 100,
-				name : 'isCheckCopies',
-				reference : 'isCheckCopies'
-			}]
-		}, {
-			xtype : 'container',
-			layout : 'hbox',
-			defaults : {
-				xtype : 'checkbox',
-				inputValue : 1,
-				uncheckedValue : 0
-			},
-			items : [{
-				fieldLabel: 'MAIL CHECKS EXCEPT FOR THESE NAMES',
-				name : 'isMailChecksExceptForTheseNames',
-				labelWidth : 255,
-				width: 250,
-				reference : 'isMailChecksExceptForTheseNames'
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				margin : '0 0 0 20',
-				width: 270,
-				labelStyle : 'visibility:hidden'
-			}, {
-				fieldLabel: 'INVOICE ONLY',
-				margin : '0 0 0 10',
-				labelWidth : 90,
-				width: 100,
-				name : 'isInvoiceOnly',
-				reference : 'isInvoiceOnly'
-			}]
-		}]
+	}, {			
+				xtype : 'radiogroup',				
+				reference : 'officeAbbreviation'			
 	}]
 });
