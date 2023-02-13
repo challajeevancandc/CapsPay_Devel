@@ -108,7 +108,6 @@ AS
            jobnumber              VARCHAR(100),
            customernumber         VARCHAR(100),
            pensionhours           DECIMAL(20, 6),
-           pensionAmount           DECIMAL(20, 6),
            paidamount             DECIMAL(20, 6),
            paymentstatus          VARCHAR(100),
            ischecknumbersassigned BIT,
@@ -143,8 +142,6 @@ AS
              job_number AS jobNumber,
              am_customer_num AS customerNumber,
              SUM(g_pension_hours) AS pensionHours,
-             SUM(pension_Amount) AS pensionAmount,
-
              SUM(IIF(payment_status = 'Paid'
                      AND @P_Payment_Status IN (1, 2), g_gross, 0)) AS paidAmount,
              payment_status AS paymentStatus,
@@ -177,8 +174,6 @@ AS
                               Job_num.prod_job_num AS Job_number,
                               Cl.am_customer_num,
                               Tcg.g_pension_hours,
-                              Tcg.pension_Amount,
-
                               IIF((Ps.check_number IS NOT NULL
                                     OR Tcha.is_negative_adjustment = 1)
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,
@@ -289,8 +284,6 @@ AS
                               Job_num.prod_job_num AS Job_number,
                               Cl.am_customer_num,
                               Tcg.g_pension_hours,
-                              Tcg.pension_Amount,
-
                               IIF((Ps.check_number IS NOT NULL
                                     OR Tcha.is_negative_adjustment = 1)
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,
@@ -398,8 +391,6 @@ AS
                               Job_num.prod_job_num AS Job_number,
                               Cl.am_customer_num,
                               0 AS G_pension_hours,
-                              0 AS pension_Amount,
-
                               IIF((Ps.check_number IS NOT NULL
                                     OR Tcha.is_negative_adjustment = 1)
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,
@@ -511,8 +502,6 @@ AS
                               Job_num.prod_job_num AS Job_number,
                               Cl.am_customer_num,
                               0 AS G_pension_hours,
-                              0 AS pension_Amount,
-
                               IIF((Ps.check_number IS NOT NULL
                                     OR Tcha.is_negative_adjustment = 1)
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,
@@ -670,8 +659,6 @@ AS
              '' AS Job_number,
              '' AS Am_customer_num,
              SUM(pensionhours) AS G_pension_hours,
-             SUM(pensionAmount) AS pension_Amount,
-
              SUM(paidamount) AS paidAmount,
              '' AS Payment_status,
              0 AS IsCheckNumbersAssigned,
