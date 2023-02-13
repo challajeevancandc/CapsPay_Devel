@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_get_timecard_totals]
+Create PROCEDURE [CapsPay].[usp_get_timecard_totals]
     (
         @P_Timecard_Header_Id BIGINT
     )
@@ -58,7 +58,7 @@ AS
                                            ')'
                                        ) AS keyField ,
                                  SUM(tcg.G_Gross) AS valueField
-                        FROM     CapsPay.vw_tc_timecard_gross tcg
+                        FROM     CapsPay.tc_timecard_gross tcg
                                  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                                               AND tch.Is_Deleted = 0
                         WHERE    tcg.Is_Deleted = 0
@@ -87,7 +87,7 @@ AS
                         SELECT   2 AS sortOrder ,
                                  'Meal Penalties/Allowances/Buy-Outs (MP)' AS keyField ,
                                  SUM(tcg.G_Gross) AS valueField
-                        FROM     CapsPay.vw_tc_timecard_gross tcg
+                        FROM     CapsPay.tc_timecard_gross tcg
                         WHERE    tcg.Is_Deleted = 0
                                  AND tcg.Pay_Type_Code LIKE 'MP%'
                                  AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
@@ -98,7 +98,7 @@ AS
                         SELECT   2.1 AS sortOrder ,
                                  'Rest Violation Penalties (RV)' AS keyField ,
                                  SUM(tcg.G_Gross) AS valueField
-                        FROM     CapsPay.vw_tc_timecard_gross tcg
+                        FROM     CapsPay.tc_timecard_gross tcg
                         WHERE    tcg.Is_Deleted = 0
                                  AND tcg.Pay_Type_Code LIKE 'RESTV%'
                                  AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
@@ -109,7 +109,7 @@ AS
                         SELECT   2.2 AS sortOrder ,
                                  'Night Premiums (NP)' AS keyField ,
                                  SUM(tcg.G_Gross) AS valueField
-                        FROM     CapsPay.vw_tc_timecard_gross tcg
+                        FROM     CapsPay.tc_timecard_gross tcg
                         WHERE    tcg.Is_Deleted = 0
                                  AND tcg.Pay_Type_Code LIKE 'NP%'
                                  AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
@@ -120,7 +120,7 @@ AS
                         SELECT   2.2 AS sortOrder ,
                                  'Long Day Penalties (LD)' AS keyField ,
                                  SUM(tcg.G_Gross) AS valueField
-                        FROM     CapsPay.vw_tc_timecard_gross tcg
+                        FROM     CapsPay.tc_timecard_gross tcg
                         WHERE    tcg.Is_Deleted = 0
                                  AND tcg.Pay_Type_Code LIKE 'LD%'
                                  AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
@@ -143,7 +143,7 @@ AS
                                'Total' AS keyField ,
                                SUM(valueField) AS valueField
                         FROM   (   SELECT tcg.G_Gross AS valueField
-                                   FROM   CapsPay.vw_tc_timecard_gross tcg
+                                   FROM   CapsPay.tc_timecard_gross tcg
                                    WHERE  tcg.Is_Deleted = 0
                                           AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
                                           AND tcg.Pay_Type_Code NOT LIKE 'FR%'
@@ -189,7 +189,7 @@ AS
                            ) AS keyField ,
                      SUM(tcg.G_Gross) AS valueField
             INTO     #tmp_fringe_totals
-            FROM     CapsPay.vw_tc_timecard_gross tcg
+            FROM     CapsPay.tc_timecard_gross tcg
             WHERE    tcg.Is_Deleted = 0
                      AND tcg.Pay_Type_Code LIKE 'FR%'
                      AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id

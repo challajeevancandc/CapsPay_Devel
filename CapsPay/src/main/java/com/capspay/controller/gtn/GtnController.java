@@ -171,6 +171,7 @@ public class GtnController  extends ErrorHandlingController {
 			try {
 				if(batchType.equalsIgnoreCase(PENSION_BATCH)){
 					preInvoice = preInvoiceAuditService.ProcressPensionBatch(batchId, updateUser);
+					preInvoice.setUpdateUser(updateUser);
 					this.doInvoicingForPensionBatch(preInvoice);
 					return preInvoice;
 				}
@@ -713,6 +714,7 @@ public class GtnController  extends ErrorHandlingController {
 						preInvoice = preInvoiceAuditService.ProcressPensionBatch(batchId, userId);
 						preInvoice.setErrorList(returnErrorList);
 						preInvoice.setBatchId(batchId);
+						preInvoice.setUpdateUser(userId);
 						this.doInvoicingForPensionBatch(preInvoice);
 						return preInvoice;
 					}
