@@ -45,7 +45,7 @@ AS
 
           --Update pay_type in tc gross table using gross mapping;
           UPDATE CapsPay.vw_tc_timecard_gross
-          SET    Tc_timecard_gross.pay_type = pay.sugm_pay_type
+          SET    vw_tc_timecard_gross.pay_type = pay.sugm_pay_type
           FROM   (SELECT          Tcg.timecard_gross_id,
                                   ISNULL(Sugm.pay_type_code, '') AS Sugm_pay_type
                   FROM            Capspay.Tc_Timecard_Header tch
@@ -114,12 +114,12 @@ AS
                   WHERE           tch.batch_id = @P_Batch_Id
                                   AND tch.timecard_header_id = @P_Timecard_Header_Id
                                   AND tch.is_deleted = 0) pay
-          WHERE  Tc_Timecard_Gross.timecard_gross_id = pay.timecard_gross_id
-                 AND (Tc_Timecard_Gross.pay_type <= ' '
-                       OR Tc_Timecard_Gross.pay_type IS NULL
+          WHERE  vw_tc_timecard_gross.timecard_gross_id = pay.timecard_gross_id
+                 AND (vw_tc_timecard_gross.pay_type <= ' '
+                       OR vw_tc_timecard_gross.pay_type IS NULL
                        OR CapsPay.vw_tc_timecard_gross.pay_type LIKE '---')
-                 AND Tc_Timecard_Gross.timecard_header_id = @P_Timecard_Header_Id
-                 AND Tc_Timecard_Gross.is_deleted = 0
+                 AND vw_tc_timecard_gross.timecard_header_id = @P_Timecard_Header_Id
+                 AND vw_tc_timecard_gross.is_deleted = 0
 
           --Update tc_gross pay_type flags;
           UPDATE CapsPay.vw_tc_timecard_gross
