@@ -444,7 +444,7 @@ AS
                         tcg.pay_type_id,
                         tch.pay_sheet_id
              FROM       Capspay.Tc_Timecard_Header tch (Nolock)
-             INNER JOIN Capspay.Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+             INNER JOIN CapsPay.vw_tc_timecard_gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                   AND tcg.is_deleted = 0
              INNER JOIN Capspay.Pa_Batch pb (Nolock) ON pb.batch_id = tch.batch_id
                                                         AND pb.is_deleted = 0
@@ -463,7 +463,7 @@ AS
                         tce.pay_type_id,
                         tch.pay_sheet_id
              FROM       Capspay.Tc_Timecard_Header tch (Nolock)
-             INNER JOIN Capspay.Tc_Expense tce (Nolock) ON tce.timecard_header_id = tch.timecard_header_id
+             INNER JOIN CapsPay.vw_tc_expense tce (Nolock) ON tce.timecard_header_id = tch.timecard_header_id
                                                            AND tce.is_deleted = 0
              INNER JOIN Capspay.Pa_Batch pb (Nolock) ON pb.batch_id = tch.batch_id
                                                         AND pb.is_deleted = 0
@@ -483,7 +483,7 @@ AS
                          tco.pay_type_id,
                          tch.pay_sheet_id
               FROM       Capspay.Tc_Timecard_Header tch (Nolock)
-              INNER JOIN Capspay.Tc_Other_Pay tco (Nolock) ON tco.timecard_header_id = tch.timecard_header_id
+              INNER JOIN CapsPay.vw_Tc_Other_Pay tco (Nolock) ON tco.timecard_header_id = tch.timecard_header_id
                                                               AND tco.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch pb (Nolock) ON pb.batch_id = tch.batch_id
                                                          AND pb.is_deleted = 0

@@ -597,7 +597,7 @@ AS
             FROM   CapsPay.Hg_Union_Contract_Benefit_Group bg
             JOIN   CapsPay.Hg_Union_Contract uncont ON uncont.union_contract_id = bg.union_contract_id
                                                        AND uncont.is_deleted = 0
-            JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.contract_id = uncont.contract_id
+            JOIN   CapsPay.vw_tc_timecard_gross tcg ON tcg.contract_id = uncont.contract_id
                                                     AND tcg.union_local_id = uncont.union_local_id
                                                     AND tcg.is_deleted = 0
             JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
@@ -666,7 +666,7 @@ AS
                                                              AND ig.is_deleted = 0
                    INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                              AND tcd.is_deleted = 0
-                   INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+                   INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
                                                                AND tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.is_deleted = 0
                    INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
@@ -808,7 +808,7 @@ AS
                                                         AND inv.is_deleted = 0
                    INNER JOIN CapsPay.Pr_Invoice_Group ig ON inv.invoice_group_id = ig.invoice_group_id
                                                              AND ig.is_deleted = 0
-                   INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                   INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.is_deleted = 0
                    INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                          AND proj.is_deleted = 0
@@ -941,7 +941,7 @@ AS
                                                         AND inv.is_deleted = 0
                    INNER JOIN CapsPay.Pr_Invoice_Group ig ON inv.invoice_group_id = ig.invoice_group_id
                                                              AND ig.is_deleted = 0
-                   INNER JOIN CapsPay.Tc_Expense tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                   INNER JOIN CapsPay.vw_tc_expense tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                         AND tcg.is_deleted = 0
                    INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                          AND proj.is_deleted = 0
@@ -1075,7 +1075,7 @@ AS
                                                          AND inv.is_deleted = 0
                     INNER JOIN CapsPay.Pr_Invoice_Group ig ON inv.invoice_group_id = ig.invoice_group_id
                                                               AND ig.is_deleted = 0
-                    INNER JOIN CapsPay.Tc_Other_Pay tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN CapsPay.vw_Tc_Other_Pay tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                            AND tcg.is_deleted = 0
                     INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                           AND proj.is_deleted = 0
@@ -1221,7 +1221,7 @@ AS
                                                                 AND tch.is_deleted = 0
                    INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                              AND tcd.is_deleted = 0
-                   INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+                   INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
                                                                AND tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.is_deleted = 0
                    INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
@@ -1361,7 +1361,7 @@ AS
                                                      AND pb.is_deleted = 0
                    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                 AND tch.is_deleted = 0
-                   INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                   INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.is_deleted = 0
                    INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                          AND proj.is_deleted = 0
@@ -1493,7 +1493,7 @@ AS
                                                      AND pb.is_deleted = 0
                    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                 AND tch.is_deleted = 0
-                   INNER JOIN CapsPay.Tc_Expense tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                   INNER JOIN CapsPay.vw_tc_expense tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                         AND tcg.is_deleted = 0
                    INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                          AND proj.is_deleted = 0
@@ -1625,7 +1625,7 @@ AS
                                                       AND pb.is_deleted = 0
                     INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                  AND tch.is_deleted = 0
-                    INNER JOIN CapsPay.Tc_Other_Pay tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN CapsPay.vw_Tc_Other_Pay tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                            AND tcg.is_deleted = 0
                     INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                           AND proj.is_deleted = 0
@@ -2169,7 +2169,7 @@ SELECT     tcf.timecard_header_id,
                                                                            AND frld.is_deleted = 0
                           INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
                                                                                  AND sched_occ.is_deleted = 0
-                          INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tchk.timecard_header_id
+                          INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tchk.timecard_header_id
                                                                       AND tcd.timecard_day_id = tcg.timecard_day_id
                                                                       AND tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
                           LEFT JOIN  CapsPay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
@@ -2202,7 +2202,7 @@ SELECT     tcf.timecard_header_id,
                                                                  AND sched.is_deleted = 0
                          INNER JOIN CapsPay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
                                                                          AND un_cont.is_deleted = 0
-                         INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.contract_id = un_cont.contract_id
+                         INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.contract_id = un_cont.contract_id
                                                                      AND tcg.union_local_id = un_cont.union_local_id
                                                                      AND un_cont.is_deleted = 0
                                                                      AND tcg.timecard_header_id = tchk.timecard_header_id
@@ -2306,7 +2306,7 @@ SELECT     tcf.timecard_header_id,
                                  un.union_local_id,
                                  MAX(tcg.schedule_occupation_id) AS Schedule_Occupation_Id
                           FROM   #tmp_tch_keys tchk
-                          JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tchk.timecard_header_id
+                          JOIN   CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tchk.timecard_header_id
                                                                   AND tcg.is_deleted = 0
                           JOIN   CapsPay.Hg_Contract cont ON cont.contract_id = tcg.contract_id
                                                              AND cont.is_deleted = 0
@@ -2729,7 +2729,7 @@ SELECT     tcf.timecard_header_id,
                                                           AND sched.is_deleted = 0
                   INNER JOIN CapsPay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
                                                                   AND un_cont.is_deleted = 0
-                  INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.contract_id = un_cont.contract_id
+                  INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.contract_id = un_cont.contract_id
                                                               AND tcg.union_local_id = un_cont.union_local_id
                                                               AND un_cont.is_deleted = 0
                                                               AND tcg.timecard_header_id = tchk.timecard_header_id

@@ -115,7 +115,7 @@ AS
               FROM       #tmp_results res
               INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK) ON res.paysheetid = tch.pay_sheet_id
                                                                     AND tch.is_deleted = 0
-              JOIN       CapsPay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+              JOIN       CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                           AND tcg.is_deleted = 0
               JOIN		 CapsPay.Su_Location loc on loc.location_id=tcg.location_id;
 
@@ -137,7 +137,7 @@ AS
               FROM       #tmp_results res
               INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK) ON res.paysheetid = tch.pay_sheet_id
                                                                     AND tch.is_deleted = 0
-              JOIN       CapsPay.Tc_Expense tce (NOLOCK) ON tch.timecard_header_id = tce.timecard_header_id
+              JOIN       CapsPay.vw_tc_expense tce (NOLOCK) ON tch.timecard_header_id = tce.timecard_header_id
                                                             AND tce.is_deleted = 0
               JOIN		 CapsPay.Su_Location loc on loc.location_id=tce.location_id
 			  WHERE      isnull(tch.timecard_type_id, 0) != 5;
@@ -160,7 +160,7 @@ AS
               FROM       #tmp_results res
               INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK) ON res.paysheetid = tch.pay_sheet_id
                                                                     AND tch.is_deleted = 0
-              JOIN       CapsPay.Tc_Other_Pay tco (NOLOCK) ON tch.timecard_header_id = tco.timecard_header_id
+              JOIN       CapsPay.vw_Tc_Other_Pay tco (NOLOCK) ON tch.timecard_header_id = tco.timecard_header_id
                                                               AND tco.is_deleted = 0
               JOIN		 CapsPay.Su_Location loc on loc.location_id=tch.location_id
 			  WHERE      isnull(tch.timecard_type_id, 0) != 5;

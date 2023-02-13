@@ -190,7 +190,7 @@ AS
                                                                      OR cl.client_id IN (@P_Client_Id))
                        INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                       AND tcd.is_deleted = 0
-                       INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                       INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                         AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                         AND tcg.is_deleted = 0
                        LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
@@ -359,7 +359,7 @@ AS
                                                                AND cl.is_deleted = 0
                                                                AND (@P_Client_Id IS NULL
                                                                      OR cl.client_id IN (@P_Client_Id))
-                       INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                       INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                         AND tcg.is_deleted = 0
                        LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                                  AND inv.is_deleted = 0
@@ -528,7 +528,7 @@ AS
                                                                AND cl.is_deleted = 0
                                                                AND (@P_Client_Id IS NULL
                                                                      OR cl.client_id IN (@P_Client_Id))
-                       INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                       INNER JOIN      CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                                  AND tce.is_deleted = 0
                        LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                                  AND inv.is_deleted = 0
@@ -697,7 +697,7 @@ AS
                                                                 AND cl.is_deleted = 0
                                                                 AND (@P_Client_Id IS NULL
                                                                       OR cl.client_id IN (@P_Client_Id))
-                        INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                        INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                                     AND tco.is_deleted = 0
                         LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                                   AND inv.is_deleted = 0
@@ -873,7 +873,7 @@ AS
                                                                      OR cl.client_id IN (@P_Client_Id))
                        INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                       AND tcd.is_deleted = 0
-                       INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                       INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                         AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                         AND tcg.is_deleted = 0
                        LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
@@ -1019,7 +1019,7 @@ AS
                                                                AND cl.is_deleted = 0
                                                                AND (@P_Client_Id IS NULL
                                                                      OR cl.client_id IN (@P_Client_Id))
-                       INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                       INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                         AND tcg.is_deleted = 0
                        LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                                  AND inv.is_deleted = 0
@@ -1165,7 +1165,7 @@ AS
                                                                AND cl.is_deleted = 0
                                                                AND (@P_Client_Id IS NULL
                                                                      OR cl.client_id IN (@P_Client_Id))
-                       INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                       INNER JOIN      CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                                  AND tce.is_deleted = 0
                        LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                                  AND inv.is_deleted = 0
@@ -1312,7 +1312,7 @@ AS
                                                                 AND cl.is_deleted = 0
                                                                 AND (@P_Client_Id IS NULL
                                                                       OR cl.client_id IN (@P_Client_Id))
-                        INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                        INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                                     AND tco.is_deleted = 0
                         LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                                   AND inv.is_deleted = 0
@@ -1801,7 +1801,7 @@ AS
           FROM       #stt_earnings_clone1 e
           INNER JOIN Capspay.Pr_Pay_Type payType ON e.idpay_type = payType.pay_type_id
                                                     AND payType.is_deleted = 0
-          LEFT JOIN  Capspay.Tc_Timecard_Gross_Alloc tcga ON tcga.timecard_gross_id = e.timecard_gross_id
+          LEFT JOIN  CapsPay.vw_tc_timecard_gross_Alloc tcga ON tcga.timecard_gross_id = e.timecard_gross_id
                                                              AND tcga.is_deleted = 0;
 
           TRUNCATE TABLE #stt_earnings;

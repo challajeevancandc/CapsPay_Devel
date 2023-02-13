@@ -236,7 +236,7 @@ AS
                            cp.client_id,
                            cp.project_id,
                            MAX(tcg.work_end_date) AS most_recent
-                FROM       Capspay.Tc_Timecard_Gross tcg
+                FROM       CapsPay.vw_tc_timecard_gross tcg
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                              AND tch.is_deleted = 0
                 INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = ISNULL(tch.eor_employee_id, 0)

@@ -367,7 +367,7 @@ AS
 				   JOIN #tmp_all_keys tmp ON tcb_tax.timecard_header_id = tmp.adj_timecard_header_id
 				   JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tmp.adj_timecard_header_id
 													   AND tcd.is_deleted = 0
-				   JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+				   JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
 														 AND tcg.is_deleted = 0
 			WHERE  tcg.work_start_date = tcb_tax.work_date
 				   AND tcb_tax.is_deleted = 0
@@ -379,7 +379,7 @@ AS
 				   JOIN #tmp_all_keys tmp ON tcb_fee.timecard_header_id = tmp.adj_timecard_header_id
 				   JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tmp.adj_timecard_header_id
 													   AND tcd.is_deleted = 0
-				   JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+				   JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
 														 AND tcg.is_deleted = 0
 			WHERE  tcg.work_start_date = tcb_fee.work_date
 				   AND tcb_fee.is_deleted = 0
@@ -391,7 +391,7 @@ AS
 				   JOIN #tmp_all_keys tmp ON tcb_wc.timecard_header_id = tmp.adj_timecard_header_id
 				   JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tmp.adj_timecard_header_id
 													   AND tcd.is_deleted = 0
-				   JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+				   JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
 														 AND tcg.is_deleted = 0
 			WHERE  tcg.work_start_date = tcb_wc.work_date
 				   AND tcb_wc.is_deleted = 0

@@ -57,7 +57,7 @@ AS
                                               AND pb.is_deleted = 0
                 JOIN   Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                          AND tch.is_deleted = 0
-                JOIN   Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                JOIN   CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                         AND tcg.is_deleted = 0
                 WHERE  inv.invoice_group_id = @P_Invoice_Group_Id
                        AND tcg.is_taxable = 1

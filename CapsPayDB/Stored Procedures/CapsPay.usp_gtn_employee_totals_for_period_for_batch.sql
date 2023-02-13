@@ -49,7 +49,7 @@ AS
                   FROM       CapsPay.Tc_Timecard_Header tch ( NOLOCK )
                   INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
-                  INNER JOIN CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+                  INNER JOIN CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                          AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                          AND tcg.is_deleted = 0
                   INNER JOIN Capspay.Hg_Contract cont (Nolock) ON cont.contract_id = isnull(tcg.contract_id, tch.contract_id)
@@ -80,7 +80,7 @@ AS
                              tcg.pay_type_code AS Pay_Type_Code,
                              tcg.is_deleted
                   FROM       CapsPay.Tc_Timecard_Header tch
-                  INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                  INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                               AND tcg.is_deleted = 0
                   INNER JOIN Capspay.Hg_Contract cont (Nolock) ON cont.contract_id = isnull(tcg.contract_id, tch.contract_id)
                                                                   AND cont.is_deleted = 0
@@ -111,7 +111,7 @@ AS
                              exp_def.expense_code AS Pay_Type_Code,
                              tce.is_deleted
                   FROM       CapsPay.Tc_Timecard_Header tch
-                  INNER JOIN CapsPay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                  INNER JOIN CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                        AND tce.is_deleted = 0
                   INNER JOIN Capspay.Hg_Contract cont (Nolock) ON cont.contract_id = tch.contract_id
                                                                   AND cont.is_deleted = 0
@@ -143,7 +143,7 @@ AS
                              other_pay_def.other_pay_code AS Pay_Type_Code,
                              tco.is_deleted
                   FROM       CapsPay.Tc_Timecard_Header tch
-                  INNER JOIN CapsPay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                  INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                          AND tco.is_deleted = 0
                   INNER JOIN Capspay.Hg_Contract cont (Nolock) ON cont.contract_id = tch.contract_id
                                                                   AND cont.is_deleted = 0

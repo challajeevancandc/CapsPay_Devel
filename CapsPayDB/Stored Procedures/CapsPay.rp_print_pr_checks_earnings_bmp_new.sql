@@ -114,7 +114,7 @@ AS
              FROM            CapsPay.Tc_Timecard_Header tch ( NOLOCK )
              INNER JOIN      CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                             AND tcd.is_deleted = 0
-             INNER JOIN      CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+             INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                          AND tcd.timecard_day_id = tcg.timecard_day_id
                                                                          AND tcg.is_deleted = 0
              INNER JOIN      CapsPay.Em_Occupation occ ( NOLOCK ) ON occ.occupation_id = COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id)
@@ -159,7 +159,7 @@ AS
 							 tcg.Work_State AS workState,
 							 ISNULL(Szip.City,'') AS city
              FROM            CapsPay.Tc_Timecard_Header tch ( NOLOCK )
-             INNER JOIN      CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+             INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                          AND tcg.is_deleted = 0
              INNER JOIN      CapsPay.Em_Occupation occ ( NOLOCK ) ON occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
              -- AND occ.Is_Deleted = 0
@@ -205,7 +205,7 @@ AS
 							 tce.Work_State AS workState,
 							 ISNULL(Szip.City,'') AS city
              FROM            CapsPay.Tc_Timecard_Header tch ( NOLOCK )
-             INNER JOIN      CapsPay.Tc_Expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
+             INNER JOIN      CapsPay.vw_tc_expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
                                                                   AND tce.is_deleted = 0
              INNER JOIN      CapsPay.Cl_Project_Location proj_loc ( NOLOCK ) ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id)
              INNER JOIN      CapsPay.Su_Location loc ( NOLOCK ) ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
@@ -252,7 +252,7 @@ AS
 							 tco.Work_State AS workState,
 							 ISNULL(Szip.City,'') AS city
               FROM            CapsPay.Tc_Timecard_Header tch ( NOLOCK )
-              INNER JOIN      CapsPay.Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
+              INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
                                                                      AND tco.is_deleted = 0
               INNER JOIN      CapsPay.Em_Occupation occ ( NOLOCK ) ON occ.occupation_id = tch.occupation_id
               INNER JOIN      CapsPay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
@@ -310,7 +310,7 @@ AS
 					 INNER JOIN Capspay.ps_pay_Sheet ps ON tch.pay_sheet_id=ps.Pay_Sheet_id and ps.is_deleted = 0
 					 INNER JOIN      CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
 																	AND tcd.is_deleted = 0
-					 INNER JOIN      CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+					 INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
 																				 AND tcd.timecard_day_id = tcg.timecard_day_id
 																				 AND tcg.is_deleted = 0
 					 INNER JOIN      CapsPay.Em_Occupation occ ( NOLOCK ) ON occ.occupation_id = COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id)
@@ -356,7 +356,7 @@ AS
 									 ISNULL(Szip.City,'') AS city
 					 FROM            CapsPay.Tc_Timecard_Header tch ( NOLOCK )
 					 INNER JOIN Capspay.ps_pay_Sheet ps ON tch.pay_sheet_id=ps.Pay_Sheet_id and ps.is_deleted = 0
-					 INNER JOIN      CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+					 INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
 																				 AND tcg.is_deleted = 0
 					 INNER JOIN      CapsPay.Em_Occupation occ ( NOLOCK ) ON occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
 					 -- AND occ.Is_Deleted = 0
@@ -403,7 +403,7 @@ AS
 									 ISNULL(Szip.City,'') AS city
 					 FROM            CapsPay.Tc_Timecard_Header tch ( NOLOCK )
 					 INNER JOIN Capspay.ps_pay_Sheet ps ON tch.pay_sheet_id=ps.Pay_Sheet_id and ps.is_deleted = 0
-					 INNER JOIN      CapsPay.Tc_Expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
+					 INNER JOIN      CapsPay.vw_tc_expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
 																		  AND tce.is_deleted = 0
 					 INNER JOIN      CapsPay.Cl_Project_Location proj_loc ( NOLOCK ) ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id)
 					 INNER JOIN      CapsPay.Su_Location loc ( NOLOCK ) ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
@@ -451,7 +451,7 @@ AS
 									 ISNULL(Szip.City,'') AS city
 					  FROM            CapsPay.Tc_Timecard_Header tch ( NOLOCK )
 					  INNER JOIN Capspay.ps_pay_Sheet ps ON tch.pay_sheet_id=ps.Pay_Sheet_id and ps.is_deleted = 0
-					  INNER JOIN      CapsPay.Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
+					  INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
 																			 AND tco.is_deleted = 0
 					  INNER JOIN      CapsPay.Em_Occupation occ ( NOLOCK ) ON occ.occupation_id = tch.occupation_id
 					  INNER JOIN      CapsPay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
@@ -703,7 +703,7 @@ AS
                                            AND pt.is_deleted = 0
       LEFT JOIN  CapsPay.Su_Tracking_Key_Set tk_set ON tk_set.tracking_key_set_id = cl.tracking_key_set_id
                                                        AND tk_set.is_deleted = 0
-      LEFT JOIN  CapsPay.Tc_Expense tce ON tce.timecard_header_id = tcg.timecard_header_id
+      LEFT JOIN  CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tcg.timecard_header_id
                                            AND tce.is_deleted = 0
                                            AND tce.expense_definition_id IS NOT NULL
       LEFT JOIN  CapsPay.As_Expense_Definition exp_def ON exp_def.am_pay_code = tcg.pay_type

@@ -211,7 +211,7 @@ GO
 	  INNER JOIN Capspay.tc_timecard_header tch  (NOLOCK) 
 		on ba.batch_id = tch.batch_id
 		AND tch.is_deleted = 0
-	  INNER JOIN Capspay.tc_timecard_gross tcg (NOLOCK)
+	  INNER JOIN CapsPay.vw_tc_timecard_gross tcg (NOLOCK)
 		ON tch.timecard_header_id = tcg.timecard_header_id
 			AND tcg.is_deleted = 0
 	  INNER JOIN #tmp_pay_type_id (NOLOCK)
@@ -252,7 +252,7 @@ GO
 	  INNER JOIN Capspay.tc_timecard_header tch  (NOLOCK) 
 		on ba.batch_id = tch.batch_id
 		AND tch.is_deleted = 0
-	  INNER JOIN Capspay.tc_expense tcg (NOLOCK)
+	  INNER JOIN CapsPay.vw_tc_expense tcg (NOLOCK)
 		ON tch.timecard_header_id = tcg.timecard_header_id
 			AND tcg.is_deleted = 0
 	  INNER JOIN #tmp_pay_type_id (NOLOCK)
@@ -293,7 +293,7 @@ GO
 	  INNER JOIN Capspay.tc_timecard_header tch  (NOLOCK) 
 		on ba.batch_id = tch.batch_id
 		AND tch.is_deleted = 0
-	  INNER JOIN Capspay.Tc_Other_Pay tcg (NOLOCK)
+	  INNER JOIN CapsPay.vw_Tc_Other_Pay tcg (NOLOCK)
 		ON tch.timecard_header_id = tcg.timecard_header_id
 			AND tcg.is_deleted = 0
 	  INNER JOIN #tmp_pay_type_id (NOLOCK)
@@ -341,7 +341,7 @@ tce.G_Gross AS box_1,
 tce.timecard_gross_id as id,
 'tc_timecard_gross' as source
 FROM #tmp_keys (NOLOCK)
-INNER JOIN CapsPay.Tc_Timecard_Gross tce (NOLOCK)
+INNER JOIN CapsPay.vw_tc_timecard_gross tce (NOLOCK)
 	ON #tmp_keys.timecard_header_id = tce.timecard_header_id
 INNER JOIN CapsPay.Pr_Pay_Type pt  (NOLOCK) ON pt.Pay_Type_Id = tce.Pay_Type_Id
 	AND pt.is_deleted = 0
@@ -359,7 +359,7 @@ tce.expense_amount AS box_1,
 tce.timecard_expense_id as id,
 'tc_timecard_expense' as source
 FROM #tmp_keys (NOLOCK)
-INNER JOIN CapsPay.Tc_Expense tce (NOLOCK)
+INNER JOIN CapsPay.vw_tc_expense tce (NOLOCK)
 	ON #tmp_keys.timecard_header_id = tce.timecard_header_id
 	AND tce.is_deleted = 0
 INNER JOIN CapsPay.Pr_Pay_Type pt  (NOLOCK) ON pt.Pay_Type_Id = tce.Pay_Type_Id
@@ -380,7 +380,7 @@ tce.[Other_Pay_Total_Gross] AS box_1,
 tce.timecard_other_pay_id as id,
 'tc_timecard_other_pay' as source
 FROM #tmp_keys 
-JOIN CapsPay.Tc_Other_Pay tce (NOLOCK)
+JOIN CapsPay.vw_Tc_Other_Pay tce (NOLOCK)
 	ON #tmp_keys.timecard_header_id = tce.timecard_header_id
 		AND tce.is_deleted = 0
 INNER JOIN CapsPay.Pr_Pay_Type pt  (NOLOCK) ON pt.Pay_Type_Id = tce.Pay_Type_Id

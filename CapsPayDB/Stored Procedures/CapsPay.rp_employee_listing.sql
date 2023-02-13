@@ -419,7 +419,7 @@ AS
               INNER JOIN Capspay.Cl_Client clc ON proj.client_id = clc.client_id
               INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                              AND tcHed.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Gross tcGross ON tcHed.timecard_header_id = tcGross.timecard_header_id
+              INNER JOIN CapsPay.vw_tc_timecard_gross tcGross ON tcHed.timecard_header_id = tcGross.timecard_header_id
                                                               AND tcGross.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
                                                        AND sheet.is_deleted = 0
@@ -477,7 +477,7 @@ AS
               INNER JOIN Capspay.Cl_Client clc ON proj.client_id = clc.client_id
               INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                              AND tcHed.is_deleted = 0
-              INNER JOIN Capspay.Tc_Expense expense ON tcHed.timecard_header_id = expense.timecard_header_id
+              INNER JOIN CapsPay.vw_tc_expense expense ON tcHed.timecard_header_id = expense.timecard_header_id
                                                        AND expense.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
                                                        AND sheet.is_deleted = 0
@@ -535,7 +535,7 @@ AS
               INNER JOIN Capspay.Cl_Client clc ON proj.client_id = clc.client_id
               INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                              AND tcHed.is_deleted = 0
-              INNER JOIN Capspay.Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
+              INNER JOIN CapsPay.vw_Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
                                                        AND other.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
                                                        AND sheet.is_deleted = 0

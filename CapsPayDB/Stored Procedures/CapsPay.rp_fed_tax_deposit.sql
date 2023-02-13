@@ -822,7 +822,7 @@ AS
                          FROM       #tmpkeysps
                          INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON #tmpkeysps.idpay_sheet = tcHeader.pay_sheet_id
                                                                            AND tcHeader.is_deleted = 0
-                         INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcHeader.timecard_header_id = tcg.timecard_header_id
+                         INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcHeader.timecard_header_id = tcg.timecard_header_id
                                                                      AND tcg.is_deleted = 0
                          LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcHeader.timecard_header_id = tcha.timecard_header_id
                                                                                   AND tcha.is_deleted = 0
@@ -912,7 +912,7 @@ AS
       INNER JOIN [CapsPay].Pr_Tax_Type taxType ON eor_tax.tax_type_id = taxType.tax_type_id
                                                   AND taxType.is_fed = 1
                                                   AND taxType.is_deleted = 0
-      -- INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcHeader.timecard_header_id = tcg.timecard_header_id
+      -- INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcHeader.timecard_header_id = tcg.timecard_header_id
                                                   -- AND tcg.is_deleted = 0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcHeader.timecard_header_id = tcha.timecard_header_id
                                                                AND tcha.is_deleted = 0

@@ -249,7 +249,7 @@ AS
                          FROM            Capspay.Tc_Timecard_Header tch
                          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                         AND tcd.is_deleted = 0
-                         INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                         INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                           AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                           AND tcg.is_deleted = 0
                          LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
@@ -260,7 +260,7 @@ AS
                          SELECT          tcg.g_gross AS pay_amount,
                                          ps.pay_sheet_id
                          FROM            Capspay.Tc_Timecard_Header tch
-                         INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                         INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                           AND tcg.is_deleted = 0
                          LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                     AND ps.is_deleted = 0
@@ -271,7 +271,7 @@ AS
                          SELECT          tce.expense_amount AS pay_amount,
                                          ps.pay_sheet_id
                          FROM            Capspay.Tc_Timecard_Header tch
-                         INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                         INNER JOIN      CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                                    AND tce.is_deleted = 0
                          LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                     AND ps.is_deleted = 0
@@ -282,7 +282,7 @@ AS
                           SELECT          tco.other_pay_total_gross AS pay_amount,
                                           ps.pay_sheet_id
                           FROM            Capspay.Tc_Timecard_Header tch
-                          INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                          INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                                       AND tco.is_deleted = 0
                           LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                      AND ps.is_deleted = 0
@@ -304,7 +304,7 @@ AS
                                         AND pb.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-      INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+      INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                   AND tcg.is_deleted = 0
       INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON tcg.timecard_header_id = eor_tax.timecard_header_id
                                                AND eor_tax.is_deleted = 0

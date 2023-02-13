@@ -157,7 +157,7 @@ AS
                          pt.is_overtime_pay,
                          pt.is_regular_pay,
                          sched_occ.description AS occ_description
-              FROM       Capspay.Tc_Timecard_Gross tcg
+              FROM       CapsPay.vw_tc_timecard_gross tcg
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tch.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
@@ -196,7 +196,7 @@ AS
                          pt.is_overtime_pay,
                          pt.is_regular_pay,
                          sched_occ.description AS occ_description
-              FROM       Capspay.Tc_Expense tce
+              FROM       CapsPay.vw_tc_expense tce
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                            AND tch.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
@@ -235,7 +235,7 @@ AS
                          pt.is_overtime_pay,
                          pt.is_regular_pay,
                          sched_occ.description AS occ_description
-              FROM       Capspay.Tc_Other_Pay tco
+              FROM       CapsPay.vw_Tc_Other_Pay tco
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
                                                            AND tch.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id

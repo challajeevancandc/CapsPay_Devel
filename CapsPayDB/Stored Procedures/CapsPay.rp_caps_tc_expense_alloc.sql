@@ -43,7 +43,7 @@ AS
                 IIF(tk_set.Is_Tk8_Allow = 1, tk_set.tk8_name, NULL) AS tk8_name,
                 IIF(tk_set.Is_Tk9_Allow = 1, tk_set.tk9_name, NULL) AS tk9_name,
                 IIF(tk_set.Is_Tk10_Allow = 1, tk_set.tk10_name, NULL) AS tk10_name
-        FROM    CapsPay.Tc_Expense tce
+        FROM    CapsPay.vw_tc_expense tce
                 LEFT JOIN CapsPay.Tc_Timecard_Expense_Alloc tce_alloc ON tce_alloc.timecard_expense_id = tce.timecard_expense_id
                                                               AND tce_alloc.is_deleted = 0
                 INNER JOIN CapsPay.As_Expense_Definition exp_def ON exp_def.expense_definition_id = tce.expense_definition_id

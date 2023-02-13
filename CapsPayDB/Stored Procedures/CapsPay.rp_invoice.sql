@@ -141,7 +141,7 @@ AS
                                                      AND office.is_deleted = 0
               INNER JOIN Capspay.Tc_Timecard_Header tched ON sheet.pay_sheet_id = tched.pay_sheet_id
                                                              AND tched.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Gross tcgross ON tched.timecard_header_id = tcgross.timecard_header_id
+              INNER JOIN CapsPay.vw_tc_timecard_gross tcgross ON tched.timecard_header_id = tcgross.timecard_header_id
                                                               AND tcgross.is_deleted = 0
               WHERE      inv_grp.eor_id = @P_Eor
                          AND (@P_Invoice_Group_From IS NULL
@@ -414,7 +414,7 @@ AS
                                                                AND batch.is_deleted = 0
                           INNER JOIN Capspay.Tc_Timecard_Header tched ON batch.batch_id = tched.batch_id
                                                                          AND tched.is_deleted = 0
-                          INNER JOIN Capspay.Tc_Timecard_Gross tcgross ON tched.timecard_header_id = tcgross.timecard_header_id
+                          INNER JOIN CapsPay.vw_tc_timecard_gross tcgross ON tched.timecard_header_id = tcgross.timecard_header_id
                                                                           AND tcgross.is_deleted = 0
                           GROUP      BY
                             inv1.invoice_id
@@ -431,7 +431,7 @@ AS
                                                                AND batch.is_deleted = 0
                           INNER JOIN Capspay.Tc_Timecard_Header tched ON batch.batch_id = tched.batch_id
                                                                          AND tched.is_deleted = 0
-                          INNER JOIN Capspay.Tc_Expense tce ON tched.timecard_header_id = tce.timecard_header_id
+                          INNER JOIN CapsPay.vw_tc_expense tce ON tched.timecard_header_id = tce.timecard_header_id
                                                                AND tce.is_deleted = 0
                           UNION
                           SELECT     inv1.invoice_id,
@@ -446,7 +446,7 @@ AS
                                                                AND batch.is_deleted = 0
                           INNER JOIN Capspay.Tc_Timecard_Header tched ON batch.batch_id = tched.batch_id
                                                                          AND tched.is_deleted = 0
-                          INNER JOIN Capspay.Tc_Other_Pay tco ON tched.timecard_header_id = tco.timecard_header_id
+                          INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tched.timecard_header_id = tco.timecard_header_id
                                                                  AND tco.is_deleted = 0)zz
                   GROUP  BY
                    invoice_id) dates ON inv.invoice_id = dates.invoice_id
@@ -512,7 +512,7 @@ AS
                                                                AND batch.is_deleted = 0
                           INNER JOIN Capspay.Tc_Timecard_Header tched ON batch.batch_id = tched.batch_id
                                                                          AND tched.is_deleted = 0
-                          INNER JOIN Capspay.Tc_Timecard_Gross tcgross ON tched.timecard_header_id = tcgross.timecard_header_id
+                          INNER JOIN CapsPay.vw_tc_timecard_gross tcgross ON tched.timecard_header_id = tcgross.timecard_header_id
                                                                           AND tcgross.is_deleted = 0
                           INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                                     AND eor.is_deleted = 0
@@ -543,7 +543,7 @@ AS
                                                                AND batch.is_deleted = 0
                           INNER JOIN Capspay.Tc_Timecard_Header tched ON batch.batch_id = tched.batch_id
                                                                          AND tched.is_deleted = 0
-                          INNER JOIN Capspay.Tc_Expense tce ON tched.timecard_header_id = tce.timecard_header_id
+                          INNER JOIN CapsPay.vw_tc_expense tce ON tched.timecard_header_id = tce.timecard_header_id
                                                                AND tce.is_deleted = 0
                           INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                                     AND eor.is_deleted = 0
@@ -573,7 +573,7 @@ AS
                                                                AND batch.is_deleted = 0
                           INNER JOIN Capspay.Tc_Timecard_Header tched ON batch.batch_id = tched.batch_id
                                                                          AND tched.is_deleted = 0
-                          INNER JOIN Capspay.Tc_Other_Pay tco ON tched.timecard_header_id = tco.timecard_header_id
+                          INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tched.timecard_header_id = tco.timecard_header_id
                                                                  AND tco.is_deleted = 0
                           INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                                     AND eor.is_deleted = 0

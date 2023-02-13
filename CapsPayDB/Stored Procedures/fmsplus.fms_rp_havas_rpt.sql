@@ -43,7 +43,7 @@ select distinct
 	,tcg.Schedule_Occupation_Id
 	--,d = STUFF((
  	--  select distinct ', ' + convert(varchar,tg.work_start_date,101) 
- 	--  		from  capspay.tc_timecard_gross tg
+ 	--  		from  CapsPay.vw_tc_timecard_gross tg
 	--	INNER JOIN	 capspay.tc_timecard_header h on tg.Timecard_Header_Id = h.Timecard_Header_Id
 	--		and tg.Is_Deleted = 0 and h.Is_Deleted = 0
 	--	inner join  capspay.ps_pay_sheet ps on h.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -75,7 +75,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	 capspay.tc_timecard_gross tcg
+	 CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join 
@@ -117,7 +117,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	 capspay.tc_timecard_gross tcg
+	 CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join 
@@ -140,7 +140,7 @@ select distinct
 	,iv.Invoice_Num
 	,tg.Schedule_Occupation_Id
 	,tg.work_start_date into #tt
-        from  capspay.tc_timecard_gross tg
+        from  CapsPay.vw_tc_timecard_gross tg
 		INNER JOIN	 capspay.tc_timecard_header h on tg.Timecard_Header_Id = h.Timecard_Header_Id
 			and tg.Is_Deleted = 0 and h.Is_Deleted = 0
 		inner join  capspay.ps_pay_sheet ps on h.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -195,7 +195,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	 capspay.tc_timecard_gross tcg
+	 CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join #tt t on 	paysht.Eor_Employee_Id=t.Eor_Employee_Id
@@ -219,7 +219,7 @@ order by
  --       from #zz zz
 	--	join capspay.ps_pay_sheet paysht on zz.eor_employee_id = paysht.eor_employee_id
  --       join capspay.Pr_Invoice inv on zz.Invoice_Num = inv.Invoice_Num
-	--	join capspay.tc_timecard_gross tcg on  zz.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
+	--	join CapsPay.vw_tc_timecard_gross tcg on  zz.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
 --where zz.eor_employee_id = paysht.eor_employee_id
 --			and zz.Invoice_Num = inv.Invoice_Num
 --			and zz.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
@@ -260,7 +260,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	 capspay.tc_timecard_gross tcg
+	 CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join 
@@ -324,7 +324,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	 capspay.tc_timecard_gross tcg
+	 CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join
@@ -369,7 +369,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	 capspay.tc_expense tce
+	 CapsPay.vw_tc_expense tce
 		on hed.timecard_header_id = tce.timecard_header_id 
 		and tce.Is_Deleted = 0
 inner join 
@@ -408,7 +408,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	 capspay.tc_other_pay tco
+	 CapsPay.vw_Tc_Other_Pay tco
 		on hed.timecard_header_id = tco.timecard_header_id 
 		and tco.Is_Deleted = 0
 inner join 

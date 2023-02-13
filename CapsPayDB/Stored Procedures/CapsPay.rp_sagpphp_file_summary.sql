@@ -254,7 +254,7 @@ AS
                      ''
                  END AS bene_employer_code,
                  COALESCE(MAX(proj.principal_photo_start_date), (SELECT     MIN(tcg.work_start_date)
-                                                                 FROM       Capspay.Tc_Timecard_Gross tcg
+                                                                 FROM       CapsPay.vw_tc_timecard_gross tcg
                                                                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                                  INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                                  WHERE      pb.project_id = MAX(ig.project_id))) AS dateStartOfPhoto,

@@ -652,7 +652,7 @@ GO
                  MAX(scale_rate.effective_date) AS V_start_date
       INTO       #scale_v_start
       FROM       #fringe_data frd
-      INNER JOIN Capspay.Tc_Timecard_Gross tcg ON frd.timecard_header_id = tcg.timecard_header_id
+      INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON frd.timecard_header_id = tcg.timecard_header_id
                                                   AND frd.timecard_day_id = tcg.timecard_day_id
                                                   AND frd.schedule_occupation_id = tcg.schedule_occupation_id
       LEFT JOIN  Capspay.Hg_Scale_Rate scale_rate ON scale_rate.schedule_occupation_id = tcg.schedule_occupation_id
@@ -666,7 +666,7 @@ GO
                  MIN(scale_rate.effective_date) AS V_end_date
       INTO       #scale_v_end
       FROM       #fringe_data frd
-      INNER JOIN Capspay.Tc_Timecard_Gross tcg ON frd.timecard_header_id = tcg.timecard_header_id
+      INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON frd.timecard_header_id = tcg.timecard_header_id
                                                   AND frd.timecard_day_id = tcg.timecard_day_id
                                                   AND frd.schedule_occupation_id = tcg.schedule_occupation_id
       LEFT JOIN  Capspay.Hg_Scale_Rate scale_rate ON scale_rate.schedule_occupation_id = tcg.schedule_occupation_id
@@ -686,7 +686,7 @@ GO
                       END)) AS Benefit_hourly_scale_rate
       INTO       #sched_occ_scale_rate
       FROM       #fringe_data frd
-      INNER JOIN Capspay.Tc_Timecard_Gross tcg ON frd.timecard_header_id = tcg.timecard_header_id
+      INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON frd.timecard_header_id = tcg.timecard_header_id
                                                   AND frd.timecard_day_id = tcg.timecard_day_id
                                                   AND frd.schedule_occupation_id = tcg.schedule_occupation_id
       LEFT JOIN  Capspay.Hg_Scale_Rate scale_rate ON scale_rate.schedule_occupation_id = tcg.schedule_occupation_id

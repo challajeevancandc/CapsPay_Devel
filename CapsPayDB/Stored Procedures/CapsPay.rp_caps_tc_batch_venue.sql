@@ -285,7 +285,7 @@ AS
                                                   SUM(isnull(tce.expense_amount, 0)) AS Expense_Amount,
                                                   NULL AS prev_value
                                        FROM       Capspay.Tc_Timecard_Header tch
-                                       INNER JOIN Capspay.Tc_Expense tce ON tch.timecard_header_id = tce.timecard_header_id
+                                       INNER JOIN CapsPay.vw_tc_expense tce ON tch.timecard_header_id = tce.timecard_header_id
                                                                             AND 0 = tce.is_deleted
                                        INNER JOIN Capspay.As_Expense_Definition exp_def ON tce.expense_definition_id = exp_def.expense_definition_id
                                                                                            AND 0 = exp_def.is_deleted
@@ -338,7 +338,7 @@ AS
                                                                                      END)) AS fringe_costcode_VAC,
                                   SUM(g_gross) AS fringe_gross_VAC
                        FROM       Capspay.Tc_Timecard_Header tch
-                       INNER JOIN Capspay.Tc_Timecard_Gross e ON tch.timecard_header_id = e.timecard_header_id
+                       INNER JOIN CapsPay.vw_tc_timecard_gross e ON tch.timecard_header_id = e.timecard_header_id
                                                                  AND 0 = e.is_deleted
                        WHERE      tch.batch_id = @P_Batch_Id
                                   AND (@P_Timecard_Header_Id IS NULL
@@ -372,7 +372,7 @@ AS
                                                                                      END)) AS fringe_costcode_HOL,
                                   SUM(g_gross) AS fringe_gross_HOL
                        FROM       Capspay.Tc_Timecard_Header tch
-                       INNER JOIN Capspay.Tc_Timecard_Gross e ON tch.timecard_header_id = e.timecard_header_id
+                       INNER JOIN CapsPay.vw_tc_timecard_gross e ON tch.timecard_header_id = e.timecard_header_id
                                                                  AND 0 = e.is_deleted
                        WHERE      tch.batch_id = @P_Batch_Id
                                   AND (@P_Timecard_Header_Id IS NULL
@@ -406,7 +406,7 @@ AS
                                                                                      END)) AS fringe_costcode_OTH,
                                   SUM(g_gross) AS fringe_gross_OTH
                        FROM       Capspay.Tc_Timecard_Header tch
-                       INNER JOIN Capspay.Tc_Timecard_Gross e ON tch.timecard_header_id = e.timecard_header_id
+                       INNER JOIN CapsPay.vw_tc_timecard_gross e ON tch.timecard_header_id = e.timecard_header_id
                                                                  AND 0 = e.is_deleted
                        WHERE      tch.batch_id = @P_Batch_Id
                                   AND (@P_Timecard_Header_Id IS NULL
@@ -455,7 +455,7 @@ AS
                                                                                    END) AS fringe_costcode_PF,
                                   SUM(tcg.g_gross) AS fringe_gross_PF
                        FROM       Capspay.Tc_Timecard_Header tch
-                       INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                       INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                                    AND 0 = tcg.is_deleted
                        WHERE      (tch.batch_id = @P_Batch_Id)
                                   AND (@P_Timecard_Header_Id IS NULL

@@ -24,7 +24,7 @@ AS
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                         AND tcd.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+              INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
                                                           AND tcg.is_deleted = 0
               INNER JOIN Capspay.Su_Location loc ON loc.location_id = COALESCE(tcg.Location_Id,tcd.location_id, tch.location_id)
               WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
@@ -40,7 +40,7 @@ AS
 					 ORDER BY st_min_wage.Effective_Date DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY) AS min_wage,
                          iif(tcg.hourly_pay_rate > 0, tcg.hourly_pay_rate, tch.hourly_pay_rate) AS Negotian_Rate
               FROM       Capspay.Tc_Timecard_Header tch
-              INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+              INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                           AND tcg.is_deleted = 0
               INNER JOIN Capspay.Su_Location loc ON loc.location_id = isnull(tcg.location_id, tch.location_id)
               WHERE      tch.timecard_header_id = @P_Timecard_Header_Id

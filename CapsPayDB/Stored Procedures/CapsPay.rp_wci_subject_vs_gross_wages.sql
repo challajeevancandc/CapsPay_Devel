@@ -579,7 +579,7 @@ BEGIN
 	  JOIN capspay.tc_timecard_header tch
 	  on t.timecard_header_id = tch.Timecard_Header_Id
 	  and tch.is_deleted = 0
-	  JOIN CapsPay.Tc_Timecard_gross tcg
+	  JOIN CapsPay.vw_tc_timecard_gross tcg
 	  ON t.timecard_header_id = tcg.timecard_header_id
 		AND tcg.is_deleted = 0
 	  JOIN Capspay.pr_pay_type pt
@@ -626,7 +626,7 @@ BEGIN
 	  JOIN capspay.tc_timecard_header tch
 	  on t.timecard_header_id = tch.Timecard_Header_Id
 	  and tch.is_deleted = 0
-	  JOIN CapsPay.Tc_Expense tce
+	  JOIN CapsPay.vw_tc_expense tce
 	  ON t.timecard_header_id = tce.timecard_header_id
 		AND tce.is_deleted = 0
 	  JOIN Capspay.pr_pay_type pt
@@ -671,7 +671,7 @@ BEGIN
 	  JOIN capspay.tc_timecard_header tch
 	  on t.timecard_header_id = tch.Timecard_Header_Id
 	  and tch.is_deleted = 0
-	  JOIN CapsPay.Tc_Other_Pay tco
+	  JOIN CapsPay.vw_Tc_Other_Pay tco
 	  ON t.timecard_header_id = tco.timecard_header_id
 		AND tco.is_deleted = 0
 	  join capspay.em_occupation occ

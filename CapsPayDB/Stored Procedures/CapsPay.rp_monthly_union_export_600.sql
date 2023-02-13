@@ -1183,7 +1183,7 @@ AS
                       FROM   #generic_keys) t
               JOIN   Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_day_id = isnull(T.idtimecard_day, Tcd.timecard_day_id)
                                                     AND Tcd.is_deleted = 0
-              JOIN   Capspay.Tc_Timecard_Gross tcg ON T.idtimecard_header = Tcg.timecard_header_id
+              JOIN   CapsPay.vw_tc_timecard_gross tcg ON T.idtimecard_header = Tcg.timecard_header_id
                                                       AND Tcg.timecard_day_id = Tcd.timecard_day_id
                                                       AND T.idscheduleoccupation = isnull(Tcg.schedule_occupation_id, Tcd.schedule_occupation_id)
                                                       AND Tcg.is_deleted = 0
@@ -1210,7 +1210,7 @@ AS
                              idtimecard_header,
                              idscheduleoccupation
                       FROM   #generic_keys) t
-              JOIN   Capspay.Tc_Timecard_Gross tcg ON T.idtimecard_header = Tcg.timecard_header_id
+              JOIN   CapsPay.vw_tc_timecard_gross tcg ON T.idtimecard_header = Tcg.timecard_header_id
                                                       AND T.idscheduleoccupation = Tcg.schedule_occupation_id
                                                       AND Tcg.is_deleted = 0
                                                       AND Tcg.is_pensionable = 1
@@ -1237,7 +1237,7 @@ AS
                              idtimecard_header,
                              idscheduleoccupation
                       FROM   #generic_keys) T
-              JOIN   Capspay.Tc_Expense Tcg ON T.idtimecard_header = Tcg.timecard_header_id
+              JOIN   CapsPay.vw_tc_expense Tcg ON T.idtimecard_header = Tcg.timecard_header_id
                                                AND T.idscheduleoccupation = Tcg.schedule_occupation_id
                                                AND Tcg.is_deleted = 0
                                                AND Tcg.is_fringeable = 1
@@ -1263,7 +1263,7 @@ AS
                              idtimecard_header,
                              idscheduleoccupation
                       FROM   #generic_keys) t
-              JOIN   Capspay.Tc_Other_Pay tcg ON t.idtimecard_header = tcg.timecard_header_id
+              JOIN   CapsPay.vw_Tc_Other_Pay tcg ON t.idtimecard_header = tcg.timecard_header_id
                                                  AND t.idscheduleoccupation = tcg.schedule_occupation_id
                                                  AND tcg.is_deleted = 0
                                                  AND tcg.is_fringeable = 1
@@ -1293,7 +1293,7 @@ AS
                      MIN(pcg.work_state) AS work_state,
                      MIN(pcg.hourly_scale_rate) AS hourly_pay_rate
               FROM   #generic_keys t
-              JOIN   Capspay.Tc_Timecard_Gross pcg ON t.idtimecard_header = pcg.timecard_header_id
+              JOIN   CapsPay.vw_tc_timecard_gross pcg ON t.idtimecard_header = pcg.timecard_header_id
                                                       AND t.idscheduleoccupation = pcg.schedule_occupation_id
                                                       AND pcg.is_deleted = 0
               GROUP  BY
@@ -1307,7 +1307,7 @@ AS
              proj.project_id,
              MIN(pcg.work_start_date) AS hire_date
       INTO   #t_hire_dates
-      FROM   Capspay.Tc_Timecard_Gross pcg
+      FROM   CapsPay.vw_tc_timecard_gross pcg
       JOIN   Capspay.Tc_Timecard_Header tch ON pcg.timecard_header_id = tch.timecard_header_id
                                                AND tch.is_deleted = 0
                                                AND pcg.is_deleted = 0
@@ -1504,7 +1504,7 @@ AS
               FROM   #generic_keys t
               JOIN   Capspay.Tc_Timecard_Day tcd ON isnull(t.idtimecard_day, tcd.timecard_day_id) = tcd.timecard_day_id
                                                     AND tcd.is_deleted = 0
-              JOIN   Capspay.Tc_Timecard_Gross tcg ON t.idtimecard_header = tcg.timecard_header_id
+              JOIN   CapsPay.vw_tc_timecard_gross tcg ON t.idtimecard_header = tcg.timecard_header_id
                                                       AND t.idscheduleoccupation = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
                                                       AND tcg.is_deleted = 0
                                                       AND tcg.is_pensionable = 1
@@ -1622,7 +1622,7 @@ AS
                          0
                      END AS travel_pay
               FROM   #generic_keys t
-              JOIN   Capspay.Tc_Timecard_Gross tcg ON t.idtimecard_header = tcg.timecard_header_id
+              JOIN   CapsPay.vw_tc_timecard_gross tcg ON t.idtimecard_header = tcg.timecard_header_id
                                                       AND t.idscheduleoccupation = tcg.schedule_occupation_id
                                                       AND tcg.is_deleted = 0
                                                       AND tcg.is_pensionable = 1
@@ -1723,7 +1723,7 @@ AS
               FROM   #generic_keys t
               JOIN   Capspay.Tc_Timecard_Header tch ON t.idtimecard_header = tch.timecard_header_id
                                                        AND tch.is_deleted = 0
-              JOIN   Capspay.Tc_Expense tcg ON t.idtimecard_header = tcg.timecard_header_id
+              JOIN   CapsPay.vw_tc_expense tcg ON t.idtimecard_header = tcg.timecard_header_id
                                                AND t.idscheduleoccupation = tcg.schedule_occupation_id
                                                AND tcg.is_deleted = 0
                                                AND tcg.is_fringeable = 1
@@ -1823,7 +1823,7 @@ AS
               FROM   #generic_keys t
               JOIN   Capspay.Tc_Timecard_Header tch ON t.idtimecard_header = tch.timecard_header_id
                                                        AND tch.is_deleted = 0
-              JOIN   Capspay.Tc_Other_Pay tcg ON t.idtimecard_header = tcg.timecard_header_id
+              JOIN   CapsPay.vw_Tc_Other_Pay tcg ON t.idtimecard_header = tcg.timecard_header_id
                                                  AND t.idscheduleoccupation = tcg.schedule_occupation_id
                                                  AND tcg.is_deleted = 0
                                                  AND tcg.is_fringeable = 1

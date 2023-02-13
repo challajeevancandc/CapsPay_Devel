@@ -421,7 +421,7 @@ AS
              INNER JOIN #tmpscrkeysps ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
              INNER JOIN Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
                                                        AND Tcd.is_deleted = 0
-             INNER JOIN Capspay.Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
+             INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
                                                          AND Tcg.timecard_day_id = Tcd.timecard_day_id
                                                          AND Tcg.is_deleted = 0
              INNER JOIN Capspay.Ax_Union_Local un ON Un.union_local_id = isnull(Tcg.union_local_id, Tch.union_local_id)
@@ -443,7 +443,7 @@ AS
                         isnull(Tcha.is_void_check, 0) AS Is_void_check
              FROM       Capspay.Tc_Timecard_Header tch
              INNER JOIN #tmpscrkeysps ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
-             INNER JOIN Capspay.Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
+             INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
                                                          AND Tcg.is_deleted = 0
              INNER JOIN Capspay.Ax_Union_Local un ON Un.union_local_id = isnull(Tcg.union_local_id, Tch.union_local_id)
                                                      AND Un.is_deleted = 0
@@ -465,7 +465,7 @@ AS
                         isnull(Tcha.is_void_check, 0) AS Is_void_check
              FROM       Capspay.Tc_Timecard_Header tch
              INNER JOIN #tmpscrkeysps ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
-             INNER JOIN Capspay.Tc_Expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
+             INNER JOIN CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                   AND Tce.is_deleted = 0
              INNER JOIN Capspay.Ax_Union_Local un ON Un.union_local_id = Tch.union_local_id
                                                      AND Un.is_deleted = 0
@@ -487,7 +487,7 @@ AS
                          isnull(Tcha.is_void_check, 0) AS Is_void_check
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN #tmpscrkeysps ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
-              INNER JOIN Capspay.Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
+              INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                      AND Tco.is_deleted = 0
               INNER JOIN Capspay.Ax_Union_Local un ON Un.union_local_id = Tch.union_local_id
                                                       AND Un.is_deleted = 0

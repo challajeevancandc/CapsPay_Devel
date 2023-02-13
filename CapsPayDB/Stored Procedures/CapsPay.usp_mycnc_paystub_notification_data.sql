@@ -68,7 +68,7 @@ AS
               FROM       #tmp_results res
               INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK) ON res.paysheetid = tch.pay_sheet_id
                                                                     AND tch.is_deleted = 0
-              JOIN       CapsPay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+              JOIN       CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                           AND tcg.is_deleted = 0
 
 			  CREATE CLUSTERED INDEX IX_#tmp_gross_details_PaysheetId ON #tmp_gross_details (paysheetid);

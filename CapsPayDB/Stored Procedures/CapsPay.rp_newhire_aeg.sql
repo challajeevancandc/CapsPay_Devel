@@ -281,7 +281,7 @@ INNER JOIN
 		ON paysht.Pay_sheet_id = hed.pay_sheet_id
 		AND hed.is_deleted = 0
 INNER JOIN 
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id
 		and tcg.is_deleted = 0
 LEFT JOIN 
@@ -326,7 +326,7 @@ INNER JOIN
 		ON paysht.Pay_sheet_id = hed.pay_sheet_id
 		AND hed.is_deleted = 0
 INNER JOIN 
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id
 		and tcg.is_deleted = 0
 WHERE  

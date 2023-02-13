@@ -312,7 +312,7 @@ AS
                  proj_emp.Updated_By = tch.updated_by,
                  proj_emp.Source = tt.timecard_type
           FROM   CapsPay.Em_Project_Employee proj_emp
-                 JOIN CapsPay.Tc_Timecard_Gross tcg ON proj_emp.project_employee_id = tcg.project_employee_id
+                 JOIN CapsPay.vw_tc_timecard_gross tcg ON proj_emp.project_employee_id = tcg.project_employee_id
                                                        AND proj_emp.is_deleted = 0
                  JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tch.is_deleted = 0

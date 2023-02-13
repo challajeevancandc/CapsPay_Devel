@@ -48,7 +48,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id
 		and hed.is_deleted = 0
 inner join 
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.Timecard_Header_Id = tcg.timecard_header_id
 		and tcg.Is_Deleted = 0
 inner join 
@@ -92,7 +92,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id
 		and hed.is_deleted = 0
 inner join 
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.Timecard_Header_Id = tcg.timecard_header_id
 		and tcg.Is_Deleted = 0
 inner join 
@@ -136,7 +136,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id
 		and hed.is_deleted = 0
 inner join 
-	capspay.tc_other_pay tco
+	CapsPay.vw_Tc_Other_Pay tco
 		on hed.Timecard_Header_Id = tco.timecard_header_id
 		and tco.Is_Deleted = 0
 inner join 
@@ -178,7 +178,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id
 		and hed.is_deleted = 0
 inner join 
-	capspay.tc_expense tce
+	CapsPay.vw_tc_expense tce
 		on hed.Timecard_Header_Id = tce.timecard_header_id
 		and tce.Is_Deleted = 0
 inner join 
@@ -238,7 +238,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id
 		and hed.is_deleted = 0
 inner join 
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.Timecard_Header_Id = tcg.timecard_header_id
 		and tcg.Is_Deleted = 0
 inner join 
@@ -302,7 +302,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id
 		and hed.is_deleted = 0
 inner join 
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.Timecard_Header_Id = tcg.timecard_header_id
 		and tcg.Is_Deleted = 0
 inner join 
@@ -366,7 +366,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id
 		and hed.is_deleted = 0
 inner join 
-	capspay.tc_other_pay tco
+	CapsPay.vw_Tc_Other_Pay tco
 		on hed.Timecard_Header_Id = tco.timecard_header_id
 		and tco.Is_Deleted = 0
 inner join 
@@ -428,7 +428,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id
 		and hed.is_deleted = 0
 inner join 
-	capspay.tc_expense tce
+	CapsPay.vw_tc_expense tce
 		on hed.Timecard_Header_Id = tce.timecard_header_id
 		and tce.Is_Deleted = 0
 inner join 

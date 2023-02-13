@@ -134,7 +134,7 @@ AS
                                                        AND Tch.Is_deleted = 0
           INNER JOIN Capspay.Tc_timecard_day tcd ON Tcd.Timecard_header_id = tch.Timecard_Header_Id
                                                     AND Tcd.Is_deleted = 0
-          INNER JOIN Capspay.Tc_timecard_gross tcg ON Tcg.Timecard_header_id = tch.Timecard_Header_Id
+          INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON Tcg.Timecard_header_id = tch.Timecard_Header_Id
 													  AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                                                       AND Tcd.Is_deleted = 0
           GROUP      BY
@@ -152,7 +152,7 @@ AS
 																   AND Tch.Is_deleted = 0
 					  INNER JOIN Capspay.Tc_timecard_day tcd ON Tcd.Timecard_header_id = tch.Timecard_Header_Id
 																AND Tcd.Is_deleted = 0
-					  INNER JOIN Capspay.Tc_timecard_gross tcg ON Tcg.Timecard_header_id = tch.Timecard_Header_Id
+					  INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON Tcg.Timecard_header_id = tch.Timecard_Header_Id
 																  AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
 																  AND Tcd.Is_deleted = 0
 			)
@@ -177,7 +177,7 @@ AS
           FROM            #tmp_tc_list ttc
           INNER JOIN      Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
                                                             AND Tch.Is_deleted = 0
-          INNER JOIN      Capspay.Tc_timecard_gross tcg ON Tcg.Timecard_header_id = Ttc.Timecard_header_id
+          INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON Tcg.Timecard_header_id = Ttc.Timecard_header_id
                                                            AND Tcg.Is_deleted = 0
           INNER JOIN      Capspay.Em_project_employee proj_emp ON Proj_emp.Project_employee_id = Tch.Project_employee_id
                                                                   AND Proj_emp.Is_deleted = 0
@@ -201,7 +201,7 @@ AS
 				  FROM            #tmp_tc_list ttc
 				  INNER JOIN      Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
 																	AND Tch.Is_deleted = 0
-				  INNER JOIN      Capspay.Tc_timecard_gross tcg ON Tcg.Timecard_header_id = Ttc.Timecard_header_id
+				  INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON Tcg.Timecard_header_id = Ttc.Timecard_header_id
 																   AND Tcg.Is_deleted = 0
 				  INNER JOIN      Capspay.Em_project_employee proj_emp ON Proj_emp.Project_employee_id = Tch.Project_employee_id
 																		  AND Proj_emp.Is_deleted = 0
@@ -234,7 +234,7 @@ AS
           INNER JOIN      Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
                                                             AND Tch.Is_deleted = 0
                                                             AND isnull(Tch.Timecard_type_id, 0) != 5
-          INNER JOIN      Capspay.Tc_expense tce ON Tce.Timecard_header_id = Ttc.Timecard_header_id
+          INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.Timecard_header_id = Ttc.Timecard_header_id
                                                     AND Tce.Is_deleted = 0
           INNER JOIN      Capspay.As_expense_definition ed ON Ed.Expense_definition_id = Tce.Expense_definition_id
                                                               AND Ed.Is_deleted = 0
@@ -262,7 +262,7 @@ AS
           INNER JOIN      Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
                                                             AND Tch.Is_deleted = 0
                                                             AND isnull(Tch.Timecard_type_id, 0) != 5
-          INNER JOIN      Capspay.Tc_expense tce ON Tce.Timecard_header_id = Ttc.Timecard_header_id
+          INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.Timecard_header_id = Ttc.Timecard_header_id
                                                     AND Tce.Is_deleted = 0
           INNER JOIN      Capspay.As_expense_definition ed ON Ed.Expense_definition_id = Tce.Expense_definition_id
                                                               AND Ed.Is_deleted = 0
@@ -293,7 +293,7 @@ AS
           INNER JOIN      Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
                                                             AND Tch.Is_deleted = 0
                                                             AND isnull(Tch.Timecard_type_id, 0) != 5
-          INNER JOIN      Capspay.Tc_other_pay tco ON Tco.Timecard_header_id = Ttc.Timecard_header_id
+          INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON Tco.Timecard_header_id = Ttc.Timecard_header_id
                                                       AND Tco.Is_deleted = 0
           INNER JOIN      Capspay.Em_project_employee proj_emp ON Proj_emp.Project_employee_id = Tch.Project_employee_id
                                                                   AND Proj_emp.Is_deleted = 0
@@ -316,7 +316,7 @@ AS
 					  INNER JOIN      Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
 																		AND Tch.Is_deleted = 0
 																		AND isnull(Tch.Timecard_type_id, 0) != 5
-					  INNER JOIN      Capspay.Tc_other_pay tco ON Tco.Timecard_header_id = Ttc.Timecard_header_id
+					  INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON Tco.Timecard_header_id = Ttc.Timecard_header_id
 																  AND Tco.Is_deleted = 0
 					  INNER JOIN      Capspay.Em_project_employee proj_emp ON Proj_emp.Project_employee_id = Tch.Project_employee_id
 																			  AND Proj_emp.Is_deleted = 0

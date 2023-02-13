@@ -1118,7 +1118,7 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
       FROM   #stt_earnings e
              INNER JOIN CapsPay.ps_pay_sheet ON ps_pay_sheet.pay_sheet_id = e.idpay_sheet
                                         AND ps_pay_sheet.Is_deleted = 0
-             --INNER JOIN CapsPay.Tc_Timecard_Gross pcGross ON e.idpay_card_gross = pcGross.Timecard_Gross_Id
+             --INNER JOIN CapsPay.vw_tc_timecard_gross pcGross ON e.idpay_card_gross = pcGross.Timecard_Gross_Id
              INNER JOIN CapsPay.hg_schedule_occupation hgScheduleOcc ON e.idscheduleoccupation = hgScheduleOcc.Schedule_Occupation_Id
              INNER JOIN CapsPay.hg_schedule hgSchedule ON hgScheduleOcc.Schedule_Id = hgSchedule.Schedule_Id
              INNER JOIN CapsPay.hg_union_contract unCont ON hgSchedule.Union_Contract_Id = unCont.Union_Contract_Id

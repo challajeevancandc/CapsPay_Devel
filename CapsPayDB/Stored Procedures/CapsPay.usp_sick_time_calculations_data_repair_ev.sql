@@ -47,7 +47,7 @@ AS
                                                                          AND ftwe.eor_employee_id = sheet.eor_employee_id
                     JOIN       CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                  AND tch.is_deleted = 0
-                    JOIN       CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                    JOIN       CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                 AND tcg.is_deleted = 0
 					LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
                     INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id

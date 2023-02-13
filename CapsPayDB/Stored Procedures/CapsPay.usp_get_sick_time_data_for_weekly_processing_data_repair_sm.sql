@@ -64,7 +64,7 @@ AS
                tcg.Sick_Time_Hours ,  
                tcg.Is_Deleted  
         INTO   #tcgross  
-        FROM   CapsPay.Tc_Timecard_Gross tcg  
+        FROM   CapsPay.vw_tc_timecard_gross tcg  
                JOIN #tmp_tch_id tch ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id  
                JOIN CapsPay.Tc_Timecard_Header tcho ON tcho.Timecard_Header_Id = tcg.Timecard_Header_Id  
                                                        AND tcho.Is_Deleted = 0  

@@ -35,7 +35,7 @@ AS
                      IIF(Tcg.hourly_pay_rate=0,Tcg.g_calc_pay_rate,Tcg.hourly_pay_rate), ' (', Tcg.Pay_type_code, ')') As Keyfield,
                      Sum(Tcg.G_gross) AS Valuefield,
 				 REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.') AS Account
-          FROM       Capspay.Tc_timecard_gross Tcg
+          FROM       CapsPay.vw_tc_timecard_gross Tcg
           INNER JOIN Capspay.Tc_timecard_header Tch ON Tch.Timecard_header_id = Tcg.Timecard_header_id
                                                        AND Tch.Is_deleted = 0
 	     LEFT JOIN capspay.tc_timecard_day tcd ON tcd.timecard_day_id=tcg.timecard_day_id AND tcd.is_deleted=0
@@ -65,7 +65,7 @@ AS
                  concat(format(ISNULL(Tcg.Work_start_date,tcd.g_date), 'MM-dd'), ' - (',tcd.G_Work_Day_Num,') ','Meal Penalties/Allowances/Buy-Outs (MP) ',CONVERT(VARCHAR,SUM(tcg.G_Mp1units)),' / ',CONVERT(VARCHAR,SUM(tcg.G_Mp2units))) AS Keyfield,
                  SUM(Tcg.G_gross) AS Valuefield,
 			  REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.') AS Account
-          FROM   Capspay.Tc_timecard_gross tcg
+          FROM   CapsPay.vw_tc_timecard_gross tcg
 		LEFT JOIN capspay.tc_timecard_day tcd ON tcd.timecard_day_id=tcg.timecard_day_id AND tcd.is_deleted=0
           WHERE  Tcg.Is_deleted = 0
                  AND Tcg.Pay_type_code LIKE 'MP%'
@@ -80,7 +80,7 @@ AS
                  Concat(format(ISNULL(Tcg.Work_start_date,tcd.g_date), 'MM-dd'), ' - (',tcd.G_Work_Day_Num,') ','Rest Violation Penalties (RV)') AS Keyfield,
                  SUM(Tcg.G_gross) AS Valuefield,
 			  REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.') AS Account
-          FROM   Capspay.Tc_timecard_gross tcg
+          FROM   CapsPay.vw_tc_timecard_gross tcg
 		LEFT JOIN capspay.tc_timecard_day tcd ON tcd.timecard_day_id=tcg.timecard_day_id AND tcd.is_deleted=0
           WHERE  Tcg.Is_deleted = 0
                  AND Tcg.Pay_type_code LIKE 'RESTV%'
@@ -96,7 +96,7 @@ AS
                  Concat(format(ISNULL(Tcg.Work_start_date,tcd.g_date), 'MM-dd'), ' - (',tcd.G_Work_Day_Num,') ','Night Premiums (NP)') AS Keyfield,
                  SUM(Tcg.G_gross) AS Valuefield,
 			  REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.') AS Account
-          FROM   Capspay.Tc_timecard_gross tcg
+          FROM   CapsPay.vw_tc_timecard_gross tcg
 		LEFT JOIN capspay.tc_timecard_day tcd ON tcd.timecard_day_id=tcg.timecard_day_id AND tcd.is_deleted=0
           WHERE  Tcg.Is_deleted = 0
                  AND Tcg.Pay_type_code LIKE 'NP%'
@@ -112,7 +112,7 @@ AS
                  Concat(format(ISNULL(Tcg.Work_start_date,tcd.g_date), 'MM-dd'), ' - (',tcd.G_Work_Day_Num,') ','Long Day Penalties (LD)') AS Keyfield,
                  SUM(Tcg.G_gross) AS Valuefield,
 			  REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.') AS Account
-          FROM   Capspay.Tc_timecard_gross tcg
+          FROM   CapsPay.vw_tc_timecard_gross tcg
 		LEFT JOIN capspay.tc_timecard_day tcd ON tcd.timecard_day_id=tcg.timecard_day_id AND tcd.is_deleted=0
           WHERE  Tcg.Is_deleted = 0
                  AND Tcg.Pay_type_code LIKE 'LD%'
@@ -129,7 +129,7 @@ AS
                              concat(format(Tce.Expense_date, 'MM-dd'), ' - ', 'Expenses: ', Exp_def.Expense_description) AS Keyfield,
                              SUM(Tce.Expense_amount) AS Valuefield,
 					    REPLACE(CONCAT(tce.Tk1_Val,'.',tce.Tk2_Val,'.',tce.Tk3_Val,'.',tce.Tk4_Val,'.',tce.Tk5_Val,'.',tce.Tk6_Val,'.',tce.Tk7_Val,'.',tce.Tk8_Val,'.',tce.Tk9_Val,'.',tce.Tk10_Val),'..','.') AS Account
-                  FROM       Capspay.Tc_expense tce
+                  FROM       CapsPay.vw_tc_expense tce
                   INNER JOIN Capspay.As_expense_definition exp_def ON Exp_def.Expense_definition_id = Tce.Expense_definition_id
                                                                       AND Exp_def.Is_deleted = 0
                   WHERE      Tce.Is_deleted = 0
@@ -144,7 +144,7 @@ AS
                      Concat(format(Tcg.Other_Pay_Date, 'MM-dd'), ' - Other Pay: ',other_pay_def.Description) As Keyfield,
                      Sum(Tcg.Other_Pay_Total_Gross) AS Valuefield,
 				 REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.') AS Account
-          FROM       Capspay.Tc_Other_Pay Tcg
+          FROM       CapsPay.vw_Tc_Other_Pay Tcg
           INNER JOIN Capspay.Tc_timecard_header Tch ON Tch.Timecard_header_id = Tcg.Timecard_header_id
                                                        AND Tch.Is_deleted = 0
 	     INNER JOIN CapsPay.As_Other_Pay_Definition other_pay_def ON other_pay_def.Other_Pay_Definition_Id = Tcg.Other_Pay_Definition_Id AND other_pay_def.Is_Deleted=0
@@ -162,13 +162,13 @@ AS
                                SUM(valueField) AS valueField,
 							   NULL AS Account
                         FROM   (   SELECT tcg.G_Gross AS valueField
-                                   FROM   CapsPay.Tc_Timecard_Gross tcg
+                                   FROM   CapsPay.vw_tc_timecard_gross tcg
                                    WHERE  tcg.Is_Deleted = 0
                                           AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
                                           AND tcg.Pay_Type_Code NOT LIKE 'FR%'
                                    UNION ALL
                                    SELECT tcg.Expense_Amount AS valueField
-                                   FROM   CapsPay.Tc_Expense tcg
+                                   FROM   CapsPay.vw_tc_expense tcg
                                           INNER JOIN CapsPay.As_Expense_Definition exp_def ( NOLOCK ) ON exp_def.Expense_Definition_Id = tcg.Expense_Definition_Id
                                                                                                          AND exp_def.Is_Deleted = 0
                                    WHERE  tcg.Is_Deleted = 0
@@ -176,7 +176,7 @@ AS
                                           AND exp_def.Expense_Code NOT LIKE 'FR%'
                                    UNION ALL
                                    SELECT tcg.Other_Pay_Total_Gross AS valueField
-                                   FROM   CapsPay.Tc_Other_Pay tcg
+                                   FROM   CapsPay.vw_Tc_Other_Pay tcg
                                           INNER JOIN CapsPay.As_Other_Pay_Definition exp_def ( NOLOCK ) ON exp_def.Other_Pay_Definition_Id = tcg.Other_Pay_Definition_Id
                                                                                                            AND exp_def.Is_Deleted = 0
                                    WHERE  tcg.Is_Deleted = 0

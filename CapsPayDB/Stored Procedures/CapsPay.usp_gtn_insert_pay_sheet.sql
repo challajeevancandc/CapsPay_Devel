@@ -527,7 +527,7 @@ BEGIN
                 ON pb.Invoice_Id = inv.Invoice_Id
             INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
                 ON tch.Batch_Id = pb.Batch_Id
-            INNER JOIN CapsPay.Tc_Expense tce WITH (NOLOCK)
+            INNER JOIN CapsPay.vw_tc_expense tce WITH (NOLOCK)
                 ON tch.Timecard_Header_Id = tce.Timecard_Header_Id
                    AND tce.Is_Deleted = 0
             INNER JOIN CapsPay.As_Expense_Definition expense_def WITH (NOLOCK)
@@ -559,7 +559,7 @@ BEGIN
         Rev_Mask_Corp = expptf.Rev_Mask_Corp,
         Pay_Type_Id = expptf.Pay_Type_Id
     FROM expensePayTypeFlags expptf
-        INNER JOIN CapsPay.Tc_Expense tce
+        INNER JOIN CapsPay.vw_tc_expense tce
             ON expptf.Timecard_Expense_Id = tce.Timecard_Expense_Id;
 
     ;WITH otherPayPayTypeFlags
@@ -588,7 +588,7 @@ BEGIN
                 ON pb.Invoice_Id = inv.Invoice_Id
             INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
                 ON tch.Batch_Id = pb.Batch_Id
-            INNER JOIN CapsPay.Tc_Other_Pay tco WITH (NOLOCK)
+            INNER JOIN CapsPay.vw_Tc_Other_Pay tco WITH (NOLOCK)
                 ON tch.Timecard_Header_Id = tco.Timecard_Header_Id
                    AND tco.Is_Deleted = 0
             INNER JOIN CapsPay.As_Other_Pay_Definition other_pay_def WITH (NOLOCK)
@@ -618,6 +618,6 @@ BEGIN
         Rev_Mask_Corp = opptf.Rev_Mask_Corp,
         Pay_Type_Id = opptf.Pay_Type_Id
     FROM otherPayPayTypeFlags opptf
-        INNER JOIN CapsPay.Tc_Other_Pay tco
+        INNER JOIN CapsPay.vw_Tc_Other_Pay tco
             ON opptf.Timecard_Other_Pay_Id = tco.Timecard_Other_Pay_Id;
 END;

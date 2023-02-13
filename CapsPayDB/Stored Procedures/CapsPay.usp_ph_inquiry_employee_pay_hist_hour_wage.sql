@@ -70,7 +70,7 @@ AS
                             END AS Payeecorp,
                             Ps.eor_employee_id AS Eoremployeeid,
                             @P_Pay_Sheet_Id Paysheetid
-                 FROM       Capspay.Tc_Timecard_Gross tcg
+                 FROM       CapsPay.vw_tc_timecard_gross tcg
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                               AND Tch.is_deleted = 0
                  INNER JOIN Capspay.Em_Project_Employee proj_emp ON Proj_emp.project_employee_id = Tch.project_employee_id
@@ -116,7 +116,7 @@ AS
                             END AS Payeecorp,
                             Ps.eor_employee_id AS Eoremployeeid,
                             @P_Pay_Sheet_Id Paysheetid
-                 FROM       Capspay.Tc_Expense Tce
+                 FROM       CapsPay.vw_tc_expense Tce
                  INNER JOIN Capspay.Tc_Timecard_Header Tch ON Tch.timecard_header_id = Tce.timecard_header_id
                                                               AND Tch.is_deleted = 0
                                                               AND Tch.timecard_type_id != 5
@@ -165,7 +165,7 @@ AS
                              END AS Payeecorp,
                              Ps.eor_employee_id AS Eoremployeeid,
                              @P_Pay_Sheet_Id Paysheetid
-                  FROM       Capspay.Tc_Other_Pay tco
+                  FROM       CapsPay.vw_Tc_Other_Pay tco
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tco.timecard_header_id
                                                                AND Tch.is_deleted = 0
                                                                AND Tch.timecard_type_id != 5

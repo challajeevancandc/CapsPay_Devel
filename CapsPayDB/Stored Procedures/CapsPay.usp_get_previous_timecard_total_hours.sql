@@ -34,7 +34,7 @@ AS
                                       ELSE 0
                                  END
                              ) AS totalWorkedHours
-                   FROM   CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK )
+                   FROM   CapsPay.vw_tc_timecard_gross tcg WITH ( NOLOCK )
                           INNER JOIN CapsPay.Tc_Timecard_Day tcd WITH ( NOLOCK ) ON tcd.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                                                     AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                           INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
@@ -79,7 +79,7 @@ AS
                                       ELSE 0
                                  END
                              ) AS totalWorkedHours
-                   FROM   CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK )
+                   FROM   CapsPay.vw_tc_timecard_gross tcg WITH ( NOLOCK )
                           INNER JOIN CapsPay.Tc_Timecard_Day tcd WITH ( NOLOCK ) ON tcd.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                                                     AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                           INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id

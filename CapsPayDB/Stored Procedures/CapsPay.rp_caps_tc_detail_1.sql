@@ -107,7 +107,7 @@ AS
                                                                           AND day_date = g_date
                        WHERE      days.timecard_header_id = @P_Timecard_Header_Id
 				   AND ISNULL(tch.timecard_type_id,'')<>5) tch
-				   LEFT JOIN (SELECT DISTINCT Timecard_Day_Id FROM CapsPay.Tc_Timecard_Gross tcg WHERE tcg.Timecard_Header_Id=@P_Timecard_Header_Id AND tcg.Is_Deleted=0) AS tc_days_in_gross
+				   LEFT JOIN (SELECT DISTINCT Timecard_Day_Id FROM CapsPay.vw_tc_timecard_gross tcg WHERE tcg.Timecard_Header_Id=@P_Timecard_Header_Id AND tcg.Is_Deleted=0) AS tc_days_in_gross
 				   ON tch.Timecard_Day_Id=tc_days_in_gross.Timecard_Day_Id
       LEFT OUTER JOIN (SELECT DISTINCT
                               timecard_header_id AS timecard_header_id,
@@ -121,7 +121,7 @@ AS
                        WHERE  timecard_header_id = @P_Timecard_Header_Id) tc_x ON tc_x.timecard_header_id = tch.timecard_header_id
       LEFT JOIN       (SELECT tcg.timecard_day_id,
                               SUM(isnull(tcg.g_gross, 0)) AS g_gross
-                       FROM   Capspay.Tc_Timecard_Gross tcg
+                       FROM   CapsPay.vw_tc_timecard_gross tcg
                        WHERE  tcg.timecard_header_id = @P_Timecard_Header_Id
                               AND tcg.is_deleted = 0
                        GROUP  BY

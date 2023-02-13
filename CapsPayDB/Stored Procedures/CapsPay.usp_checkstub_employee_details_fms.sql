@@ -242,7 +242,7 @@ AS
                          FROM   #tmp_results res
                          JOIN   CapsPay.Tc_Timecard_Header tch ON res.paysheetid = tch.pay_sheet_id
                                                                   AND tch.is_deleted = 0
-                         JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                         JOIN   CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                  AND tcg.is_deleted = 0
                          GROUP  BY
                           res.paysheetid) AS a ON a.paysheetid = rs.paysheetid;
@@ -259,7 +259,7 @@ AS
               FROM       #tmp_results res
               INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK) ON res.paysheetid = tch.pay_sheet_id
                                                                     AND tch.is_deleted = 0
-              JOIN       CapsPay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+              JOIN       CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                           AND tcg.is_deleted = 0
               UNION ALL
               SELECT     tce.expense_amount AS pay_amount,
@@ -267,7 +267,7 @@ AS
               FROM       #tmp_results res
               INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK) ON res.paysheetid = tch.pay_sheet_id
                                                                     AND tch.is_deleted = 0
-              JOIN       CapsPay.Tc_Expense tce (NOLOCK) ON tch.timecard_header_id = tce.timecard_header_id
+              JOIN       CapsPay.vw_tc_expense tce (NOLOCK) ON tch.timecard_header_id = tce.timecard_header_id
                                                             AND tce.is_deleted = 0
               WHERE      isnull(tch.timecard_type_id, 0) != 5
               UNION ALL
@@ -276,7 +276,7 @@ AS
               FROM       #tmp_results res
               INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK) ON res.paysheetid = tch.pay_sheet_id
                                                                     AND tch.is_deleted = 0
-              JOIN       CapsPay.Tc_Other_Pay tco (NOLOCK) ON tch.timecard_header_id = tco.timecard_header_id
+              JOIN       CapsPay.vw_Tc_Other_Pay tco (NOLOCK) ON tch.timecard_header_id = tco.timecard_header_id
                                                               AND tco.is_deleted = 0
               WHERE      isnull(tch.timecard_type_id, 0) != 5) AS tmp_tcg
       GROUP  BY

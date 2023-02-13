@@ -131,7 +131,7 @@ AS
 		on ee.employee_type_id = et.employee_type_id
 		and et.is_deleted = 0
 		and et.employee_type != 'CORP'
-		join capspay.tc_timecard_gross tcg (nolock)
+		join CapsPay.vw_tc_timecard_gross tcg (nolock)
 		on tch.timecard_header_id = tcg.Timecard_Header_Id
 		and tcg.is_deleted = 0
 		and tcg.Is_Taxable = 1
@@ -239,7 +239,7 @@ AS
 		on ee.employee_type_id = et.employee_type_id
 		and et.is_deleted = 0
 		and et.employee_type != 'CORP'
-		join capspay.tc_expense tce (nolock)
+		join CapsPay.vw_tc_expense tce (nolock)
 		on tch.timecard_header_id = tce.Timecard_Header_Id
 		and tce.Is_Taxable = 1
 		and tce.is_deleted = 0
@@ -348,7 +348,7 @@ AS
 		on ee.employee_type_id = et.employee_type_id
 		and et.is_deleted = 0
 		and et.employee_type != 'CORP'
-		join capspay.tc_other_pay tco (nolock)
+		join CapsPay.vw_Tc_Other_Pay tco (nolock)
 		on tch.timecard_header_id = tco.Timecard_Header_Id
 		and tco.is_deleted = 0
 		and tco.Is_Taxable = 1

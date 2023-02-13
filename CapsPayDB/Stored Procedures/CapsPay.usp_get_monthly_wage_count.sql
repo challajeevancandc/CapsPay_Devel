@@ -49,7 +49,7 @@ AS
                  FROM            #tmp_batches pb
                  INNER JOIN      Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
                                                                    AND tch.is_deleted = 0
-                 INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                 INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                  LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
                                                                          AND proj_loc.is_deleted = 0
                  LEFT OUTER JOIN Capspay.Su_Location loc ON loc.location_id = isnull(proj_loc.location_id, tch.location_id)
@@ -68,7 +68,7 @@ AS
                                  1 AS monthToDateCount
                  FROM            #tmp_batches pb
                  INNER JOIN      Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
-                 INNER JOIN      Capspay.Tc_Expense tce ON tch.timecard_header_id = tce.timecard_header_id
+                 INNER JOIN      CapsPay.vw_tc_expense tce ON tch.timecard_header_id = tce.timecard_header_id
                                                            AND tch.is_deleted = 0
                                                            AND isnull(tch.timecard_type_id, 0) != 5
                  LEFT OUTER JOIN Capspay.Su_Location loc ON loc.location_id = COALESCE(tce.location_id, tch.location_id)
@@ -87,7 +87,7 @@ AS
                                   1 AS monthToDateCount
                   FROM            #tmp_batches pb
                   INNER JOIN      Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
-                  INNER JOIN      Capspay.Tc_Other_Pay tco ON tch.timecard_header_id = tco.timecard_header_id
+                  INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON tch.timecard_header_id = tco.timecard_header_id
                                                               AND tch.is_deleted = 0
                                                               AND isnull(tch.timecard_type_id, 0) != 5
                   LEFT OUTER JOIN Capspay.Su_Location loc ON loc.location_id = tch.location_id
