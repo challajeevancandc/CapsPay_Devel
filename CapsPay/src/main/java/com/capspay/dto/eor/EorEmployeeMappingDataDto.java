@@ -14,7 +14,7 @@ public class EorEmployeeMappingDataDto
 	private Long eorEmployeeCurrentW4FederalId;
 	private Long eorEmployeeEmergencyContactId;
 	private Integer mailingEorEmployeeAddressId;
-	
+	private String exceptionMessage;
 	
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
@@ -82,7 +82,11 @@ public class EorEmployeeMappingDataDto
 	public void setEorEmployeeCurrentW4FederalId(Long eorEmployeeCurrentW4FederalId) {
 		this.eorEmployeeCurrentW4FederalId = eorEmployeeCurrentW4FederalId;
 	}
-	
-	
-	
+	public String getExceptionMessage() {
+		return exceptionMessage;
+	}
+	public void setExceptionMessage(String exceptionMessage) {
+		this.exceptionMessage = exceptionMessage;
+	}
+		
 }

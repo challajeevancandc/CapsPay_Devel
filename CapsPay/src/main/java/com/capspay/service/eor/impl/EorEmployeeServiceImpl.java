@@ -2739,21 +2739,21 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public String employeeValidationCheck(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		String errorMsg = "";
 		 
-		 if(StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
-				errorMsg+= "'SSN' is a required field";		
-			}else {
-				if ((eorEmployeeDataDto.getSsn().length()!=9 || !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
-						|| eorEmployeeDataDto.getSsn().equals("123-45-6789")  || eorEmployeeDataDto.getSsn().equals("123456789")) {
-					errorMsg += errorMsg.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
-				}else if (eorEmployeeDataDto.getSsn().substring(0, 3).equals("000") || eorEmployeeDataDto.getSsn().substring(0, 3).equals("666")) {
-					errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
-				}else if (eorEmployeeDataDto.getSsn().substring(3, 5).equals("00")) {
-					errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
-				}else if (eorEmployeeDataDto.getSsn().substring(5, 9).equals("0000")){
-					errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
-				}
+		if(StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
+			errorMsg+= "'SSN' is a required field";		
+		}else {
+			if ((eorEmployeeDataDto.getSsn().length()!=9 || !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
+					|| eorEmployeeDataDto.getSsn().equals("123-45-6789")  || eorEmployeeDataDto.getSsn().equals("123456789")) {
+				errorMsg += errorMsg.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
+			}else if (eorEmployeeDataDto.getSsn().substring(0, 3).equals("000") || eorEmployeeDataDto.getSsn().substring(0, 3).equals("666")) {
+				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
+			}else if (eorEmployeeDataDto.getSsn().substring(3, 5).equals("00")) {
+				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
+			}else if (eorEmployeeDataDto.getSsn().substring(5, 9).equals("0000")){
+				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
 			}
-		 
+		}
+		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getFirstName())) {
 				errorMsg += errorMsg.length()>0 ? " | 'firstName' is a required field" : "'firstName' is a required field" ;
 		}else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", eorEmployeeDataDto.getFirstName().trim())) {
@@ -2819,10 +2819,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				
 			}
 		}
-		if(StringUtils.isBlank(eorEmployeeDataDto.getPayFrequency())) {
-			errorMsg += errorMsg.length()>0 ? " | 'payFrequency' is a required field" : "'payFrequency' is a required field" ;
-		}
-		
+			
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpAddressLine1())) {
 			errorMsg += errorMsg.length()>0 ? " | 'AddressLine1' is a required field" : "'AddressLine1' is a required field" ;		  
 		}
@@ -2835,7 +2832,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}else {
 			if((eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") || eorEmployeeDataDto.getpCountry().equalsIgnoreCase("CA"))
 							&& StringUtils.isBlank(eorEmployeeDataDto.getpState())){
-				errorMsg += errorMsg.length()>0 ? " | 'State' is a required field" : "'pState' is a required field" ;
+				errorMsg += errorMsg.length()>0 ? " | 'State' is a required field" : "'State' is a required field" ;
 			}
 		}
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpZip())) {
@@ -2853,12 +2850,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				errorMsg += errorMsg.length()>0 ? " | Zip is not valid for "+eorEmployeeDataDto.getpCountry() : "Zip is not valid for "+eorEmployeeDataDto.getpCountry();
 			}
 		
-		
-		if(StringUtils.isBlank(eorEmployeeDataDto.getEorHireDate())) {
-			errorMsg += errorMsg.length()>0 ? " | 'eorHireDate' is a required field" : "'eorHireDate' is a required field" ;		  
-		}
 		if(StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
-			errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;		  
+			errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;
+			Calendar cal = Calendar.getInstance();
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");		
+			cal.add(Calendar.YEAR, -100); // to get previous year add -1
+			Date nextYear = cal.getTime();
+			String strDate = sdf.format(nextYear);
+			eorEmployeeDataDto.setBirthDate(strDate);
 		}else {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 			Date dob =sdf.parse(eorEmployeeDataDto.getBirthDate()); 
@@ -2873,22 +2872,19 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
 			}
 		} 		 
-		if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorId())==0){
-			errorMsg+= ApplicationConstants.Empty_EorId;
-		} 
+		 
 		if(CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId())==0){
 			errorMsg+= ApplicationConstants.Empty_EmployeeTypeID;
-		}
-		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))){
-			errorMsg+= ApplicationConstants.EmptySource;				
-		}
-			//Validation for corp
+		}		
+		//Validation for corp
 		if(!StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType()) && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP") && eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
 			this.validateEorEmployeeCorpData(eorEmployeeDataDto.getEorEmployeeCorporationDto());
-		}		
-		if(!StringUtils.isBlank(errorMsg)) {
-			throw new Exception(errorMsg);
-		}
-		return null;
+		}				
+		return errorMsg;
+	}
+	
+	@Override
+	public void insertPermanentAddress(EorEmployeeDataDto eorEmployeeDataDto) {
+	 eorEmployeeDao.insertPermanentAddress(eorEmployeeDataDto);
 	}
 }

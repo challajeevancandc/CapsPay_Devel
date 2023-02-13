@@ -21,8 +21,8 @@ public class W4FormDto implements Serializable {
     private String exemptExpiry;
     private String dateOfEmployment;
     private String employerIdentificationNumber;
-    private Integer isDeleted;
-    private String userId;
+    private Integer deleted=0;
+    private Integer updateUser;
     
     //W4 Personal Details
     private String ssn;
@@ -121,17 +121,17 @@ public class W4FormDto implements Serializable {
 	public void setEmployerIdentificationNumber(String employerIdentificationNumber) {
 		this.employerIdentificationNumber = employerIdentificationNumber;
 	}
-	public Integer getIsDeleted() {
-		return isDeleted;
+	public Integer getDeleted() {
+		return deleted;
 	}
-	public void setIsDeleted(Integer isDeleted) {
-		this.isDeleted = isDeleted;
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
 	}
-	public String getUserId() {
-		return userId;
+	public Integer getUpdateUser() {
+		return updateUser;
 	}
-	public void setUserId(String userId) {
-		this.userId = userId;
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
 	}
 	public String getSsn() {
 		return ssn;
