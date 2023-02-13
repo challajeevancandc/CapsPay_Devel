@@ -44,9 +44,10 @@ AS
               
 
           --Update pay_type in tc gross table using gross mapping;
-          UPDATE CapsPay.vw_tc_timecard_gross
-          SET    vw_tc_timecard_gross.pay_type = pay.sugm_pay_type
-          FROM   (SELECT          Tcg.timecard_gross_id,
+          UPDATE tcg
+          SET    tcg.pay_type = pay.sugm_pay_type
+          FROM   capspay.vw_tc_timecard_gross tcg
+		  JOIN (SELECT          Tcg.timecard_gross_id,
                                   ISNULL(Sugm.pay_type_code, '') AS Sugm_pay_type
                   FROM            Capspay.Tc_Timecard_Header tch
                   INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = Pb.batch_id
@@ -114,15 +115,16 @@ AS
                   WHERE           tch.batch_id = @P_Batch_Id
                                   AND tch.timecard_header_id = @P_Timecard_Header_Id
                                   AND tch.is_deleted = 0) pay
-          WHERE  vw_tc_timecard_gross.timecard_gross_id = pay.timecard_gross_id
-                 AND (vw_tc_timecard_gross.pay_type <= ' '
-                       OR vw_tc_timecard_gross.pay_type IS NULL
-                       OR CapsPay.vw_tc_timecard_gross.pay_type LIKE '---')
-                 AND vw_tc_timecard_gross.timecard_header_id = @P_Timecard_Header_Id
-                 AND vw_tc_timecard_gross.is_deleted = 0
+		   
+          on  tcg.timecard_gross_id = pay.timecard_gross_id
+                 WHERE (tcg.pay_type <= ' '
+                       OR tcg.pay_type IS NULL
+                       OR tcg.pay_type LIKE '---')
+                 AND tcg.timecard_header_id = @P_Timecard_Header_Id
+                 AND tcg.is_deleted = 0
 
           --Update tc_gross pay_type flags;
-          UPDATE CapsPay.vw_tc_timecard_gross
+          UPDATE tcgross
           SET    is_other_pay = ISNULL(pt.is_other_pay, 0),
                  is_vacationable = ISNULL(pt.is_vacation, 0),
                  is_taxable = ISNULL(pt.is_taxable, 0),
@@ -146,13 +148,14 @@ AS
                                      WHEN ISNULL(pt.is_fringeable, 0) = 0 THEN
                                        0
                                      ELSE
-                                       g_pension_hours
+                                       tcgross.g_pension_hours
                                    END,
                  sick_time_hours = IIF(pt.is_sicktime_accrual = 0, 0, IIF(pt.is_sicktime_accrual = 1
-                                                                          AND tch.is_sick_time_accrual = 1, sick_time_hours, 0)),
+                                                                          AND tch.is_sick_time_accrual = 1, tcgross.sick_time_hours, 0)),
                  is_pay_type_sick_time_accrual = pt.is_sicktime_accrual,
                  scale = IIF(tcg.g_mult BETWEEN 100 AND 8000, ROUND(tcg.g_mult / 100, 4), pt.scale)
           FROM   CapsPay.vw_tc_timecard_gross tcg
+		  JOIN CapsPay.Tc_Timecard_Gross tcgross ON tcg.Timecard_Gross_Id=tcgross.Timecard_Gross_Id
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                               AND tch.is_deleted = 0
                  INNER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type = IIF(tcg.pay_type IS NULL
@@ -162,7 +165,7 @@ AS
                  AND tch.batch_id = @P_Batch_Id
                  AND Tcg.timecard_header_id = @P_Timecard_Header_Id
 
-          UPDATE CapsPay.vw_tc_expense
+          UPDATE tcexpense
           SET    is_vacation = pt.is_vacation,
                  is_taxable = pt.is_taxable,
                  is_expense = pt.is_expense,
@@ -201,6 +204,7 @@ AS
           FROM   Capspay.Tc_Timecard_Header tch
                  INNER JOIN CapsPay.vw_tc_expense tce ON tch.timecard_header_id = tce.timecard_header_id
                                                       AND tce.is_deleted = 0
+				JOIN CapsPay.Tc_Expense tcexpense ON tce.Timecard_Expense_Id=tcexpense.Timecard_Expense_Id
                  INNER JOIN Capspay.As_Expense_Definition expense_def ON tce.expense_definition_id = expense_def.expense_definition_id
                                                                          AND expense_def.is_deleted = 0
                  INNER JOIN Capspay.Pr_Pay_Type pt ON expense_def.am_pay_code = pt.pay_type
@@ -209,7 +213,7 @@ AS
                  AND tch.batch_id = @P_Batch_Id
                  AND tch.timecard_header_id = @P_Timecard_Header_Id;
 
-          UPDATE CapsPay.vw_Tc_Other_Pay
+          UPDATE tcotherpay
           SET    is_vacation = pt.is_vacation,
                  is_taxable = pt.is_taxable,
                  is_expense = pt.is_expense,
@@ -246,7 +250,8 @@ AS
           FROM   Capspay.Tc_Timecard_Header tch
                  INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tch.timecard_header_id = tco.timecard_header_id
                                                         AND tco.is_deleted = 0
-                 INNER JOIN Capspay.As_Other_Pay_Definition expense_def ON tco.other_pay_definition_id = expense_def.other_pay_definition_id
+                 INNER JOIN CapsPay.Tc_Other_Pay tcotherpay ON tcotherpay.Timecard_Other_Pay_Id=tco.Timecard_Other_Pay_Id
+				 INNER JOIN Capspay.As_Other_Pay_Definition expense_def ON tco.other_pay_definition_id = expense_def.other_pay_definition_id
                                                                            AND expense_def.is_deleted = 0
                  INNER JOIN Capspay.Pr_Pay_Type pt ON expense_def.am_pay_code = pt.pay_type
                                                       AND pt.is_deleted = 0
