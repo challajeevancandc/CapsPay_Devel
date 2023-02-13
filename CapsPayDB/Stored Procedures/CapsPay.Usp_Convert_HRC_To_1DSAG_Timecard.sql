@@ -81,9 +81,9 @@ BEGIN
 		and ISNULL(ig.Is_Sent_To_Accounting, 0) = 0
 		and ISNULL(ig.Is_Finalized, 0) = 0
 
-		update CapsPay.vw_tc_timecard_gross
-		SET tc_timecard_gross.[Work_Status] = itc.Work_Status,
-		tc_timecard_gross.G_Gross = itc.Paid_Rate
+		update tcg
+		SET tcg.[Work_Status] = itc.Work_Status,
+		tcg.G_Gross = itc.Paid_Rate
 		from capspay.Vi_Interface_Batch ifba
 		join capspay.vi_interface_timecard itc
 		on ifba.Interface_Batch_Id = itc.Interface_Batch_Id
