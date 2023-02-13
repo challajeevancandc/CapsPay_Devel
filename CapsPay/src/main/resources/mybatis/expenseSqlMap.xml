@@ -33,7 +33,7 @@
 	        t1.Project_Location_Id AS projectLocationId,
 		    t1.Project_Employee_Expense_Id AS projectEmployeeExpenseId,
 		    t2.Is_Active AS isActive
-	FROM    CapsPay.Tc_Expense t1 WITH (NOLOCK) 
+	FROM    CapsPay.vw_Tc_Expense t1 WITH (NOLOCK) 
 	        INNER JOIN CapsPay.As_Expense_Definition t2  WITH (NOLOCK) ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
 	WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}
 	        AND t1.Is_Deleted = 0
@@ -72,7 +72,7 @@
 	        t1.Project_Location_Id AS projectLocationId,
 		    t1.Project_Employee_Expense_Id AS projectEmployeeExpenseId,
 		    t2.Is_Active AS isActive
-	FROM    CapsPay.Tc_Expense t1 WITH (NOLOCK) 
+	FROM    CapsPay.vw_Tc_Expense t1 WITH (NOLOCK) 
 	        INNER JOIN CapsPay.As_Expense_Definition t2  WITH (NOLOCK) ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
 	WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}
 	        AND t1.Is_Deleted = 0
@@ -96,14 +96,14 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 	
 	<select id="getTotalExpenses" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
 		SELECT  SUM(tce.expense_amount) AS totalExpenses
-		FROM    Capspay.Tc_Expense tce WITH (NOLOCK) 
+		FROM    CapsPay.vw_Tc_Expense tce WITH (NOLOCK) 
 		WHERE   tce.timecard_header_id = #{timecardHeaderId}
 		        AND tce.is_deleted = 0;  
 	</select>
 	
 	<select id="getTotalFringeableExpenses" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
 		 SELECT    SUM(ISNULL(tce.Expense_Amount, 0)) AS totalExpenses
-	     FROM      CapsPay.Tc_Expense tce WITH (NOLOCK) 
+	     FROM      CapsPay.vw_Tc_Expense tce WITH (NOLOCK) 
 	               INNER JOIN CapsPay.As_Expense_Definition ed  WITH (NOLOCK) ON tce.Expense_Definition_Id = ed.Expense_Definition_Id
 	               AND ed.Is_Deleted = 0
 	               AND ed.Is_Fringeable = 1
@@ -125,11 +125,11 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 	</update>
 	
 	<update id="deleteAllExpenseForTimecard" parameterType="java.util.Map">
-		UPDATE  CapsPay.tc_expense
+		UPDATE  CapsPay.vw_Tc_Expense
 		SET     Is_Deleted = 1,
 		        updated_on = GETDATE(),
 		        Updated_By = #{updateUser}
-		FROM    CapsPay.tc_expense t1
+		FROM    CapsPay.vw_Tc_Expense t1
 		        INNER JOIN CapsPay.as_expense_definition t2 ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
 		WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}
 		        AND t2.EXPENSE_CODE IN ( 'CAR', 'MIL', 'PROP', 'WARD' )
@@ -138,7 +138,7 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 	
 	<select id="checkForDuplicateTimecardExpense" parameterType="java.util.Map" resultType="java.lang.Long" >
 		SELECT  MAX(t1.timecard_expense_id) AS timecardExpenseId
-		FROM    Capspay.Tc_Expense t1 WITH ( NOLOCK )
+		FROM    CapsPay.vw_Tc_Expense t1 WITH ( NOLOCK )
 		WHERE   t1.is_deleted = 0
 		        AND t1.timecard_header_id = #{timecardHeaderId}
 		        AND t1.expense_definition_id = #{expenseDefinitionId}
@@ -153,7 +153,7 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 	</select>
 	
 	<update id="deleteTimecardExpenseById" parameterType="java.lang.Long">
-		UPDATE  CapsPay.tc_expense
+		UPDATE  CapsPay.vw_Tc_Expense
 		SET     te.deleted = 1
 		WHERE   timecard_expense_id = #{timecardExpenseId};
 	</update>
@@ -327,7 +327,7 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 		          expns.occupation_id AS expenseOccupationId,
 		          tce.project_employee_expense_id
 		FROM      CapsPay.Em_Project_Employee_Expense expns  WITH (NOLOCK)
-		LEFT JOIN CapsPay.Tc_Expense tce  WITH (NOLOCK) ON expns.project_employee_expense_id = tce.project_employee_expense_id
+		LEFT JOIN CapsPay.vw_Tc_Expense tce  WITH (NOLOCK) ON expns.project_employee_expense_id = tce.project_employee_expense_id
 		                                    AND tce.timecard_header_id = #{timecardHeaderId}
 		                                    AND tce.is_deleted = 0
 		INNER JOIN CapsPay.As_Expense_Definition expd  WITH (NOLOCK) ON expd.expense_definition_id = expns.expense_definition_id
@@ -341,13 +341,13 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 	</select>
 	<select id="getMaxWorkEndDateByTimecardId" parameterType="java.lang.Long" resultType="java.lang.String">
 		SELECT MAX(work_end_date)
-		FROM   CapsPay.Tc_Timecard_Gross WITH (NOLOCK)
+		FROM   CapsPay.vw_tc_timecard_gross WITH (NOLOCK)
 		WHERE  timecard_header_id = #{timecardHeaderId}
 		       AND is_deleted = 0
     </select>
     <select id="getExpenseDefIds" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT DISTINCT Expense_Definition_Id
-		FROM   CapsPay.Tc_Expense WITH (NOLOCK)
+		FROM   CapsPay.vw_Tc_Expense WITH (NOLOCK)
 		WHERE  Timecard_Header_Id = #{timecardHeaderId}
 		       AND Is_Deleted = 0 
 	</select>

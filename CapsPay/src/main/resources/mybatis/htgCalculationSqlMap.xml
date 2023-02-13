@@ -13,7 +13,7 @@
 		                                       AND pb.is_deleted = 0
 		INNER JOIN      Capspay.tc_TimeCard_Day tcd WITH (NOLOCK) ON tch.timecard_header_id = tcd.timecard_header_id
 		                                               AND tcd.is_deleted = 0
-		LEFT OUTER JOIN Capspay.tc_TimeCard_Gross tcg WITH (NOLOCK) ON tcd.timecard_day_id = tcg.timecard_day_id
+		LEFT OUTER JOIN CapsPay.vw_tc_timecard_gross tcg WITH (NOLOCK) ON tcd.timecard_day_id = tcg.timecard_day_id
 		                                                 AND tcg.pay_type_code IN ('REG', 'OREG', 'DAY', 'WEEK')
 		                                                 AND tcg.g_gross > 0
 		                                                 AND tcg.is_deleted = 0
@@ -55,7 +55,7 @@
 		                                         AND pr.is_deleted = 0
 		INNER JOIN      Capspay.Tc_timecard_day tcd WITH (NOLOCK) ON tcd.timecard_header_id = tch.timecard_header_id
 		                                               AND tcd.is_deleted = 0
-		LEFT OUTER JOIN Capspay.Tc_timecard_gross tcg WITH (NOLOCK) ON tcg.timecard_day_id = tcd.timecard_day_id
+		LEFT OUTER JOIN CapsPay.vw_tc_timecard_gross tcg WITH (NOLOCK) ON tcg.timecard_day_id = tcd.timecard_day_id
 		                                                 AND tcg.pay_type_code IN ('REG', 'OREG', 'DAY', 'WEEK',
 		                                                                           'TRVD', 'IDLE')
 		                                                 AND tcg.is_deleted = 0
@@ -1257,7 +1257,7 @@
 	                  tcg.hourly_pay_rate AS prevRate,
 	                  tcd.G_Date AS gridDate
 			FROM       Capspay.Tc_timecard_day tcd WITH (Nolock)
-			INNER JOIN Capspay.Tc_timecard_gross tcg WITH (Nolock) ON tcg.timecard_day_id = tcd.timecard_day_id
+			INNER JOIN CapsPay.vw_tc_timecard_gross tcg WITH (Nolock) ON tcg.timecard_day_id = tcd.timecard_day_id
 			                                                          AND tcg.pay_type_code IN ('REG', 'OREG', 'DAY', 'WEEK',
 			                                                                                    'TRVD', 'IDLE')
 			                                                          AND tcg.is_deleted = 0
@@ -1430,7 +1430,7 @@
 	;with expenses
 	AS(
 	Select distinct tce.Expense_Definition_Id
-	From CapsPay.tc_expense tce with (nolock)
+	From CapsPay.vw_Tc_Expense tce with (nolock)
 	Where tce.Timecard_Header_Id=#{timecardHeaderId}
 	 and tce.is_deleted=0)
 	
