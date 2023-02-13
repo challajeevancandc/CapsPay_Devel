@@ -124,7 +124,7 @@ AS
                     FROM            Capspay.Tc_Timecard_Header tch
                     INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                    AND tcd.is_deleted = 0
-                    INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                      AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                      AND tcg.is_deleted = 0
                     LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
@@ -141,7 +141,7 @@ AS
                                     ROUND(tcg.g_gross, 2) AS pay_amount,
                                     tch.pay_sheet_id
                     FROM            Capspay.Tc_Timecard_Header tch
-                    INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                      AND tcg.is_deleted = 0
                     LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                             AND tch_tk.is_deleted = 0
@@ -157,7 +157,7 @@ AS
                                     ROUND(tce.expense_amount, 2) AS pay_amount,
                                     tch.pay_sheet_id
                     FROM            Capspay.Tc_Timecard_Header tch
-                    INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN      CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                               AND tce.is_deleted = 0
                     LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                             AND tch_tk.is_deleted = 0
@@ -173,7 +173,7 @@ AS
                                     ROUND(tco.other_pay_total_gross, 2) AS pay_amount,
                                     tch.pay_sheet_id
                     FROM            Capspay.Tc_Timecard_Header tch
-                    INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                                 AND tco.is_deleted = 0
                     LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                             AND tch_tk.is_deleted = 0
@@ -485,7 +485,7 @@ AS
               FROM            Capspay.Tc_Timecard_Header tch
               INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                              AND tcd.is_deleted = 0
-              INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                AND tcg.is_deleted = 0
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
@@ -502,7 +502,7 @@ AS
                               tcg.g_gross AS pay_amount,
                               tch.pay_sheet_id
               FROM            Capspay.Tc_Timecard_Header tch
-              INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.is_deleted = 0
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                       AND tch_tk.is_deleted = 0
@@ -518,7 +518,7 @@ AS
                               tce.expense_amount AS pay_amount,
                               tch.pay_sheet_id
               FROM            Capspay.Tc_Timecard_Header tch
-              INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+              INNER JOIN      CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                         AND tce.is_deleted = 0
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                       AND tch_tk.is_deleted = 0
@@ -534,7 +534,7 @@ AS
                               tco.other_pay_total_gross AS pay_amount,
                               tch.pay_sheet_id
               FROM            Capspay.Tc_Timecard_Header tch
-              INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+              INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                           AND tco.is_deleted = 0
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                       AND tch_tk.is_deleted = 0

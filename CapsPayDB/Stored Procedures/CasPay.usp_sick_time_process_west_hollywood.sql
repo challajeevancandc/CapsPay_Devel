@@ -510,7 +510,7 @@ AS
           FROM   #tmp_paysheet ps
                  JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                         AND tch.is_deleted = 0
-                 JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                 JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                        AND tcg.is_deleted = 0
                  JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                                                 AND pt.is_deleted = 0
@@ -552,7 +552,7 @@ AS
           INNER JOIN #tmp_paysheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
           INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                     AND tcd.is_deleted = 0
-          INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+          INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                       AND tcg.is_deleted = 0
                                                       AND tcg.timecard_day_id = tcd.timecard_day_id
 													  AND tcg.Work_State='CA'
@@ -635,7 +635,7 @@ AS
                 SET    neg.sick_time_hours = -1 * tcgo.sick_time_hours
                 FROM   #tmp neg
                        JOIN CapsPay.Tc_Timecard_Header tcho ON neg.timecard_header_adjusted_from_id = tcho.timecard_header_id
-                       JOIN CapsPay.Tc_Timecard_Gross tcgo ON tcgo.timecard_header_id = tcho.timecard_header_id
+                       JOIN CapsPay.vw_tc_timecard_gross tcgo ON tcgo.timecard_header_id = tcho.timecard_header_id
                                                               AND tcgo.is_deleted = 0
                                                               AND tcgo.work_start_date = neg.work_start_date
                                                               AND tcgo.work_end_date = neg.work_end_date
@@ -646,7 +646,7 @@ AS
 
                 UPDATE tcg
                 SET    tcg.Sick_Time_Hours = #tmp.sick_time_hours
-                FROM   CapsPay.Tc_Timecard_Gross tcg
+                FROM   CapsPay.vw_tc_timecard_gross tcg
                        JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
                 WHERE  tcg.sick_time_hours != #tmp.sick_time_hours;
 
@@ -699,7 +699,7 @@ AS
 
                 UPDATE tcg
                 SET    tcg.Sick_Time_Hours = #tmp.sick_time_hours
-                FROM   CapsPay.Tc_Timecard_Gross tcg
+                FROM   CapsPay.vw_tc_timecard_gross tcg
                        JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
                 WHERE  tcg.sick_time_hours != #tmp.sick_time_hours
                        AND IsCalculated = 2;
@@ -727,7 +727,7 @@ AS
 
 			  UPDATE tcg
                 SET    tcg.Sick_Time_Hours = i.G_Hours
-				FROM   CapsPay.Tc_Timecard_Gross tcg
+				FROM   CapsPay.vw_tc_timecard_gross tcg
 					   JOIN #tmp_emp_greater_1_pay_range i ON i.Timecard_Gross_Id = tcg.Timecard_Gross_Id
                 WHERE  tcg.sick_time_hours != i.G_Hours
 
@@ -779,7 +779,7 @@ AS
                 SET    neg.sick_time_hours = -1 * tcgo.sick_time_hours
                 FROM   #tmp neg
                        JOIN CapsPay.Tc_Timecard_Header tcho ON neg.timecard_header_adjusted_from_id = tcho.timecard_header_id
-                       JOIN CapsPay.Tc_Timecard_Gross tcgo ON tcgo.timecard_header_id = tcho.timecard_header_id
+                       JOIN CapsPay.vw_tc_timecard_gross tcgo ON tcgo.timecard_header_id = tcho.timecard_header_id
                                                               AND tcgo.is_deleted = 0
                                                               AND tcgo.work_start_date = neg.work_start_date
                                                               AND tcgo.work_end_date = neg.work_end_date
@@ -790,7 +790,7 @@ AS
 
                 UPDATE tcg
                 SET    tcg.Sick_Time_Hours = #tmp.sick_time_hours
-                FROM   CapsPay.Tc_Timecard_Gross tcg
+                FROM   CapsPay.vw_tc_timecard_gross tcg
                        JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
                 WHERE  tcg.sick_time_hours != #tmp.sick_time_hours;
             -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -844,7 +844,7 @@ AS
                                                     AND ig.is_deleted = 0
           JOIN       CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                        AND tch.is_deleted = 0 
-          JOIN       CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+          JOIN       CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                       AND tcg.is_deleted = 0 AND tcg.Work_State='CA'
           LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                    AND tcha.is_deleted = 0
@@ -935,7 +935,7 @@ AS
           LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                    AND tcha.is_deleted = 0
           --AND tcha.Is_Negative_Adjustment = 1
-          INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id AND tcg.Work_State='CA'
+          INNER JOIN CapsPay.vw_tc_timecard_gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id AND tcg.Work_State='CA'
           INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                                                AND pt.is_deleted = 0
           INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)

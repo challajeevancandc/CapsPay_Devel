@@ -235,7 +235,7 @@ AS
                              tce.timecard_header_id,
                              tce.expense_amount AS pay_amount,
                              tce.pay_type_id AS Pay_Type_Id
-                  FROM       CapsPay.Tc_Expense tce
+                  FROM       CapsPay.vw_tc_expense tce
                   INNER JOIN CapsPay.Tc_Timecard_Header tcheader ON tce.timecard_header_id = tcheader.timecard_header_id
                                                                     AND tce.is_deleted = 0
                   UNION ALL
@@ -243,7 +243,7 @@ AS
                              tco.timecard_header_id,
                              tco.other_pay_total_gross AS pay_amount,
                              tco.pay_type_id AS Pay_Type_Id
-                  FROM       CapsPay.Tc_Other_Pay tco
+                  FROM       CapsPay.vw_Tc_Other_Pay tco
                   INNER JOIN CapsPay.Tc_Timecard_Header tcheader ON tco.timecard_header_id = tcheader.timecard_header_id
                                                                     AND tco.is_deleted = 0
                   UNION ALL
@@ -251,7 +251,7 @@ AS
                              tcg.timecard_header_id,
                              tcg.g_gross AS pay_amount,
                              tcg.pay_type_id AS Pay_Type_Id
-                  FROM       CapsPay.Tc_Timecard_Gross tcg
+                  FROM       CapsPay.vw_tc_timecard_gross tcg
                   INNER JOIN CapsPay.Tc_Timecard_Header tcheader ON tcg.timecard_header_id = tcheader.timecard_header_id
                                                                     AND tcg.is_deleted = 0) pcg ON pcg.timecard_header_id = tch.timecard_header_id
       LEFT JOIN  CapsPay.Pr_Pay_Type payType ON pcg.pay_type_id = payType.pay_type_id

@@ -49,7 +49,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id
 		and hed.is_deleted = 0
 inner join 
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id
 		and tcg.is_deleted = 0
 inner join
@@ -94,7 +94,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id
 		and hed.is_deleted = 0
 inner join 
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id
 		and tcg.is_deleted = 0
 inner join
@@ -144,7 +144,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id
 		and hed.is_deleted = 0
 inner join 
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id
 		and tcg.is_deleted = 0
 INNER JOIN
@@ -163,7 +163,7 @@ group by
 	paysht.Eor_Employee_Id
 ) zz
 inner join 
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on zz.id = tcg.Timecard_Gross_Id
 inner join 
 	capspay.tc_timecard_header hed

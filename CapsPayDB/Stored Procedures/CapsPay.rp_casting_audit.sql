@@ -302,7 +302,7 @@ AS
                                            AND batch.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tched ON batch.batch_id = tched.batch_id
                                                      AND tched.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Gross tcgross ON tched.timecard_header_id = tcgross.timecard_header_id
+      INNER JOIN CapsPay.vw_tc_timecard_gross tcgross ON tched.timecard_header_id = tcgross.timecard_header_id
                                                       AND tcgross.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type payType ON tcgross.pay_type_id = payType.pay_type_id
       INNER JOIN Capspay.Ax_Office office ON prgroup.office_id = office.office_id
@@ -361,7 +361,7 @@ AS
                                            AND batch.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tched ON batch.batch_id = tched.batch_id
                                                      AND tched.is_deleted = 0
-      INNER JOIN Capspay.Tc_Expense expense ON tched.timecard_header_id = expense.timecard_header_id
+      INNER JOIN CapsPay.vw_tc_expense expense ON tched.timecard_header_id = expense.timecard_header_id
                                                AND expense.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type payType ON expense.pay_type_id = payType.pay_type_id
       INNER JOIN Capspay.Ax_Office office ON prgroup.office_id = office.office_id
@@ -419,7 +419,7 @@ AS
                                            AND batch.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tched ON batch.batch_id = tched.batch_id
                                                      AND tched.is_deleted = 0
-      INNER JOIN Capspay.Tc_Other_Pay other ON tched.timecard_header_id = other.timecard_header_id
+      INNER JOIN CapsPay.vw_Tc_Other_Pay other ON tched.timecard_header_id = other.timecard_header_id
                                                AND other.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type payType ON other.pay_type_id = payType.pay_type_id
       INNER JOIN Capspay.Ax_Office office ON prgroup.office_id = office.office_id

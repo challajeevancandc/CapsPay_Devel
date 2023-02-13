@@ -65,7 +65,7 @@ exp_agg As(SELECT     iif(NOT(expense_code = 'KIT'
                                                   NULL AS prev_value
 									FROM       Capspay.Tc_Timecard_Header tch
 									   INNER JOIN CapsPay.Pa_Batch pb on tch.Batch_Id=pb.Batch_Id and pb.Is_Deleted=0
-                                       INNER JOIN Capspay.Tc_Expense tce ON tch.timecard_header_id = tce.timecard_header_id
+                                       INNER JOIN CapsPay.vw_tc_expense tce ON tch.timecard_header_id = tce.timecard_header_id
                                                                             AND 0 = tce.is_deleted
                                        INNER JOIN Capspay.As_Expense_Definition exp_def ON tce.expense_definition_id = exp_def.expense_definition_id
                                                                                            AND 0 = exp_def.is_deleted
@@ -207,7 +207,7 @@ fringe_PF As
                                   SUM(tcg.g_gross) AS fringe_gross_PF
 					FROM       Capspay.Tc_Timecard_Header tch
                        INNER JOIN CapsPay.Pa_Batch pb on tch.Batch_Id=pb.Batch_Id and pb.Is_Deleted=0
-                       INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                       INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                                    AND 0 = tcg.is_deleted
                        WHERE      (pb.batch_id = @P_Batch_Id)
                                   AND (@P_Timecard_Header_Id IS NULL

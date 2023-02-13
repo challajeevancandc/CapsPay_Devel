@@ -153,7 +153,7 @@ INNER JOIN
 	CapsPay.Tc_Timecard_Header tched	ON ps_ps.Pay_Sheet_id = tched.Pay_Sheet_Id
 										and tched.Is_Deleted = 0
 INNER JOIN
-	CapsPay.Tc_Timecard_Gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
+	CapsPay.vw_tc_timecard_gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
 										and tcgross.is_deleted = 0
 INNER JOIN
 	CapsPay.Cl_Client cl_c				ON pr_ig.Client_Id = cl_c.Client_Id
@@ -167,7 +167,7 @@ GROUP BY
 	ps_ps.Eor_Employee_Id
 ) zz
 INNER JOIN
-	CapsPay.Tc_Timecard_Gross tcgross ON zz.Timecard_gross_id = tcgross.Timecard_Gross_Id
+	CapsPay.vw_tc_timecard_gross tcgross ON zz.Timecard_gross_id = tcgross.Timecard_Gross_Id
 		AND tcgross.Is_Deleted = 0
 INNER JOIN
 	CapsPay.Tc_Timecard_header tched	ON tcgross.Timecard_Header_Id = tched.Timecard_Header_Id
@@ -208,7 +208,7 @@ INNER JOIN
 	CapsPay.Tc_Timecard_Header tched	ON ps_ps.Pay_Sheet_id = tched.Pay_Sheet_Id
 										and tched.Is_Deleted = 0
 INNER JOIN
-	CapsPay.Tc_Timecard_Gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
+	CapsPay.vw_tc_timecard_gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
 										and tcgross.is_deleted = 0
 INNER JOIN
 	CapsPay.Cl_Client cl_c				ON pr_ig.Client_Id = cl_c.Client_Id
@@ -238,7 +238,7 @@ INNER JOIN
 	CapsPay.Tc_Timecard_Header tched	ON ps_ps.Pay_Sheet_id = tched.Pay_Sheet_Id
 										and tched.Is_Deleted = 0
 INNER JOIN
-	CapsPay.Tc_Timecard_Gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
+	CapsPay.vw_tc_timecard_gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
 										and tcgross.is_deleted = 0
 INNER JOIN
 	CapsPay.Cl_Client cl_c				ON pr_ig.Client_Id = cl_c.Client_Id
@@ -251,7 +251,7 @@ GROUP BY
 	ps_ps.Eor_Employee_Id
 ) zz
 INNER JOIN
-	CapsPay.Tc_Timecard_Gross pc_pcg ON zz.idpay_card_gross = pc_pcg.Timecard_Gross_Id
+	CapsPay.vw_tc_timecard_gross pc_pcg ON zz.idpay_card_gross = pc_pcg.Timecard_Gross_Id
 		AND pc_pcg.Is_Deleted = 0
 
 )
@@ -259,7 +259,7 @@ GROUP BY
 	ps_ps.Eor_Employee_Id
 ) zz
 INNER JOIN
-	CapsPay.Tc_Timecard_Gross pc_pcg ON zz.idpay_card_gross = pc_pcg.Timecard_Gross_Id
+	CapsPay.vw_tc_timecard_gross pc_pcg ON zz.idpay_card_gross = pc_pcg.Timecard_Gross_Id
 		AND pc_pcg.Is_Deleted = 0
 INNER JOIN
 	CapsPay.Tc_Timecard_header tched ON pc_pcg.Timecard_Header_Id = tched.Timecard_Header_Id
@@ -302,7 +302,7 @@ INNER JOIN
 	CapsPay.Tc_Timecard_Header tched	ON ps_ps.Pay_Sheet_id = tched.Pay_Sheet_Id
 										and tched.Is_Deleted = 0
 INNER JOIN
-	CapsPay.Tc_Timecard_Gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
+	CapsPay.vw_tc_timecard_gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
 										and tcgross.is_deleted = 0
 INNER JOIN
 	CapsPay.Cl_Client cl_c				ON pr_ig.Client_Id = cl_c.Client_Id
@@ -316,7 +316,7 @@ GROUP BY
 
 SELECT DISTINCT
 	ps_ps.Eor_Employee_Id
-	--,jobtitle = stuff((select distinct ' || ' + convert(varchar(30), hg.description) from CapsPay.Tc_Timecard_gross tcgross 
+	--,jobtitle = stuff((select distinct ' || ' + convert(varchar(30), hg.description) from CapsPay.vw_tc_timecard_gross tcgross 
 	--JOIN	CapsPay.Hg_Schedule_occupation hg		on tcgross.schedule_occupation_id = hg.Schedule_Occupation_Id 
 	--JOIN	CapsPay.Tc_Timecard_Header tched		on tcgross.timecard_header_id = tched.timecard_header_id 
 	--												and tcgross.is_deleted = 0
@@ -337,7 +337,7 @@ INNER JOIN
 	CapsPay.Tc_Timecard_Header tched	ON ps_ps.Pay_Sheet_id = tched.Pay_Sheet_Id
 										and tched.Is_Deleted = 0
 INNER JOIN
-	CapsPay.Tc_Timecard_Gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
+	CapsPay.vw_tc_timecard_gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
 										and tcgross.is_deleted = 0
 INNER JOIN
 	CapsPay.Cl_Client cl_c				ON pr_ig.Client_Id = cl_c.Client_Id
@@ -375,7 +375,7 @@ INNER JOIN
 	CapsPay.Tc_Timecard_Header tched	ON ps_ps.Pay_Sheet_id = tched.Pay_Sheet_Id
 										and tched.Is_Deleted = 0
 INNER JOIN
-	CapsPay.Tc_Timecard_Gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
+	CapsPay.vw_tc_timecard_gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
 										and tcgross.is_deleted = 0
 INNER JOIN
 	CapsPay.Cl_Client cl_c				ON pr_ig.Client_Id = cl_c.Client_Id
@@ -396,7 +396,7 @@ group by
 	;
 
 
-	select  distinct  tched.Eor_Employee_Id, hg.description into #tt from CapsPay.Tc_Timecard_gross tcgross 
+	select  distinct  tched.Eor_Employee_Id, hg.description into #tt from CapsPay.vw_tc_timecard_gross tcgross 
 	JOIN	CapsPay.Hg_Schedule_occupation hg		on tcgross.schedule_occupation_id = hg.Schedule_Occupation_Id 
 	JOIN	CapsPay.Tc_Timecard_Header tched		on tcgross.timecard_header_id = tched.timecard_header_id 
 													and tcgross.is_deleted = 0

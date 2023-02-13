@@ -23,7 +23,7 @@ AS
              FROM   CapsPay.Tc_Timecard_Header tch ( NOLOCK )
                     INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
                                                                          AND tcd.Is_Deleted = 0
-                    INNER JOIN CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                                                                            AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                                                                            AND tcg.Is_Deleted = 0
                     INNER JOIN CapsPay.Pa_Batch pb ( NOLOCK ) ON pb.Batch_Id = tch.Batch_Id
@@ -49,7 +49,7 @@ AS
                     tce.Expense_Amount AS pay_amount,
                     ps.Pay_Sheet_Id
              FROM   CapsPay.Tc_Timecard_Header tch ( NOLOCK )
-                    INNER JOIN CapsPay.Tc_Expense tce ( NOLOCK ) ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
+                    INNER JOIN CapsPay.vw_tc_expense tce ( NOLOCK ) ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
                                                                     AND tce.Is_Deleted = 0
                     INNER JOIN CapsPay.Pa_Batch pb ( NOLOCK ) ON pb.Batch_Id = tch.Batch_Id
                                                                  AND pb.Is_Deleted = 0
@@ -74,7 +74,7 @@ AS
                      tco.Other_Pay_Total_Gross AS pay_amount,
                      ps.Pay_Sheet_Id
               FROM   CapsPay.Tc_Timecard_Header tch ( NOLOCK )
-                     INNER JOIN CapsPay.Tc_Other_Pay tco ( NOLOCK ) ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
+                     INNER JOIN CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
                                                                        AND tco.Is_Deleted = 0
                      INNER JOIN CapsPay.Pa_Batch pb ( NOLOCK ) ON pb.Batch_Id = tch.Batch_Id
                                                                   AND pb.Is_Deleted = 0

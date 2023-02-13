@@ -112,7 +112,7 @@ AS
                    FROM            CapsPay.Tc_Timecard_Header tch
                    INNER JOIN      CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                   AND tcd.is_deleted = 0
-                   INNER JOIN      CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                   INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                     AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                     AND tcg.is_deleted = 0
                    INNER JOIN      CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
@@ -140,7 +140,7 @@ AS
                                    SUM(iif(Exp_def.is_taxable = 1, isnull(Tce.expense_amount, 0), 0)) AS Expense_taxamount,
                                    SUM(iif(Exp_def.is_taxable = 0, isnull(Tce.expense_amount, 0), 0)) AS Expense_nontaxamount
                    FROM            CapsPay.Tc_Timecard_Header Tch
-                   INNER JOIN      CapsPay.Tc_Expense Tce ON Tce.timecard_header_id = Tch.timecard_header_id
+                   INNER JOIN      CapsPay.vw_tc_expense Tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                              AND Tce.is_deleted = 0
                    INNER JOIN      CapsPay.As_Expense_Definition Exp_def ON Exp_def.expense_definition_id = Tce.expense_definition_id
                                                                             AND Exp_def.is_deleted = 0
@@ -168,7 +168,7 @@ AS
                                    Ps.check_number,
                                    SUM(isnull(Tco.other_pay_total_gross, 0)) AS Other_pay_taxable_amount
                    FROM            CapsPay.Tc_Timecard_Header Tch
-                   INNER JOIN      CapsPay.Tc_Other_Pay Tco ON Tco.timecard_header_id = Tch.timecard_header_id
+                   INNER JOIN      CapsPay.vw_Tc_Other_Pay Tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                                AND Tco.is_deleted = 0
                    INNER JOIN      CapsPay.Ps_Pay_Sheet Ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                               AND Ps.is_deleted = 0

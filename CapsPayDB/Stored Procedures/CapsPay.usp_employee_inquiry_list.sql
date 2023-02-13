@@ -69,7 +69,7 @@ AS
       SELECT tch.timecard_header_id,
              proj_emp.eor_employee_id
       FROM   Capspay.Tc_Timecard_Header tch
-      JOIN   Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+      JOIN   CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                               AND tcg.is_deleted = 0
       JOIN   #tmp_proj_emp proj_emp ON proj_emp.project_employee_id = ISNULL(tcg.project_employee_id, tch.project_employee_id)
       WHERE  tch.eor_employee_id = @P_Eor_Employee_Id
@@ -92,7 +92,7 @@ AS
            occupationcode         VARCHAR(100),
            paycode                VARCHAR(100),
            payunits               DECIMAL(9, 2),
-           --SELECT TOP 10 * FROM CapsPay.Tc_Timecard_Gross
+           --SELECT TOP 10 * FROM CapsPay.vw_tc_timecard_gross
            payamount              DECIMAL(20, 6),
            hourlyscalerate        DECIMAL(16, 6),
            payrate                DECIMAL(16, 6),
@@ -185,7 +185,7 @@ AS
                                                                 AND tch.is_deleted = 0
               INNER JOIN      Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
                                                              AND Tcd.is_deleted = 0
-              INNER JOIN      Capspay.Tc_Timecard_Gross Tcg ON Tcg.timecard_header_id = tch.timecard_header_id
+              INNER JOIN      CapsPay.vw_tc_timecard_gross Tcg ON Tcg.timecard_header_id = tch.timecard_header_id
                                                                AND Tcg.timecard_day_id = Tcd.timecard_day_id
               INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = temptch.eor_employee_id
                                                              AND emp.is_deleted = 0
@@ -293,7 +293,7 @@ AS
               FROM            #temp_tch temptch
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = temptch.timecard_header_id
                                                                 AND tch.is_deleted = 0
-              INNER JOIN      Capspay.Tc_Timecard_Gross Tcg ON Tcg.timecard_header_id = tch.timecard_header_id
+              INNER JOIN      CapsPay.vw_tc_timecard_gross Tcg ON Tcg.timecard_header_id = tch.timecard_header_id
               INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = temptch.eor_employee_id
                                                              AND emp.is_deleted = 0
               INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
@@ -402,7 +402,7 @@ AS
                                                                 AND tch.is_deleted = 0
               INNER JOIN      Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id
                                                      AND Pb.is_deleted = 0
-              INNER JOIN      Capspay.Tc_Expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
+              INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                         AND Tce.is_deleted = 0
                                                         AND tch.timecard_type_id != 5
               INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = temptch.eor_employee_id
@@ -513,7 +513,7 @@ AS
                                                                 AND tch.is_deleted = 0
               INNER JOIN      Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id
                                                      AND Pb.is_deleted = 0
-              INNER JOIN      Capspay.Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
+              INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                           AND Tco.is_deleted = 0
                                                           AND tch.timecard_type_id != 5
               INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = temptch.eor_employee_id

@@ -1207,7 +1207,7 @@ and t.pay_type_description is null;
 		join capspay.tc_timecard_header tch (nolock)
 		on ba.batch_id = tch.batch_id
 		and tch.is_deleted = 0
-		join capspay.tc_expense tce (nolock)
+		join CapsPay.vw_tc_expense tce (nolock)
 		on tch.timecard_header_id = tce.timecard_header_id
 		and tce.is_deleted = 0;
 

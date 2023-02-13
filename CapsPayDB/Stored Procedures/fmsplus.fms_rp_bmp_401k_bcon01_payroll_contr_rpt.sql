@@ -71,7 +71,7 @@ SET @V_End = DATEADD(wk,DATEDIFF(wk,0,GETDATE()),6) ; -- ending saturday of this
 			on paysht.pay_sheet_id = hed.pay_sheet_id
 			and hed.is_deleted = 0
 	inner join 
-		capspay.tc_timecard_gross tcg
+		CapsPay.vw_tc_timecard_gross tcg
 			on hed.timecard_header_id = tcg.timecard_header_id
 			and tcg.is_deleted = 0
 	INNER JOIN
@@ -105,7 +105,7 @@ SET @V_End = DATEADD(wk,DATEDIFF(wk,0,GETDATE()),6) ; -- ending saturday of this
 			on paysht.pay_sheet_id = hed.pay_sheet_id
 			and hed.is_deleted = 0
 	inner join 
-		capspay.tc_other_pay tco
+		CapsPay.vw_Tc_Other_Pay tco
 			on hed.timecard_header_id = tco.timecard_header_id
 			and tco.is_deleted = 0
 	INNER JOIN
@@ -139,7 +139,7 @@ SET @V_End = DATEADD(wk,DATEDIFF(wk,0,GETDATE()),6) ; -- ending saturday of this
 			on paysht.pay_sheet_id = hed.pay_sheet_id
 			and hed.is_deleted = 0
 	inner join 
-		capspay.tc_expense tce
+		CapsPay.vw_tc_expense tce
 			on hed.timecard_header_id = tce.timecard_header_id
 			and tce.is_deleted = 0
 	INNER JOIN
@@ -396,7 +396,7 @@ FROM
 					on paysht.pay_sheet_id = hed.pay_sheet_id
 					and hed.is_deleted = 0
 			inner join 
-				capspay.tc_timecard_gross tcg
+				CapsPay.vw_tc_timecard_gross tcg
 					on hed.Timecard_Header_Id = tcg.Timecard_Header_Id
 					and tcg.Is_Deleted = 0
 			INNER JOIN
@@ -447,7 +447,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join 
@@ -490,7 +490,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join 
@@ -537,7 +537,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0		
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 INNER JOIN

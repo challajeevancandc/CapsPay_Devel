@@ -99,7 +99,7 @@ AS
                                                AND pb.is_deleted = 0
                    JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                    AND proj.is_deleted = 0
-				   JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+				   JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
             WHERE  tch.is_sick_time_processed = 1
                    AND proj.client_id IN (SELECT *
                                           FROM   #tmp_client_id)
@@ -141,7 +141,7 @@ AS
                                                AND pb.is_deleted = 0
                    JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                    AND proj.is_deleted = 0
-				   JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+				   JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
             WHERE  tch.is_sick_time_processed = 1
                    AND proj.client_id IN (SELECT *
                                           FROM   #tmp_client_id)
@@ -178,7 +178,7 @@ AS
             FROM   CapsPay.Tc_Timecard_Header tch
                    JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                    AND ps.is_deleted = 0
-            JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+            JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
 			WHERE  tch.is_sick_time_processed = 1
                    AND @P_Is_Delete_Data = 1
                    AND (@P_SSN IS NULL
@@ -410,7 +410,7 @@ FROM CapsPay.Cl_Client WHERE Am_Customer_Num='warn23'
                                                             AND ig.is_deleted = 0
                   JOIN       CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                AND tch.is_deleted = 0
-                  JOIN       CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                  JOIN       CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                               AND tcg.is_deleted = 0
                   LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
 				  INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -506,7 +506,7 @@ CREATE INDEX IX_#tmp_cur_first_start_date ON #tmp_cur_first_start_date(Client_Id
 								LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
 																						AND tcha.Is_Deleted = 0
 								--AND tcha.Is_Negative_Adjustment = 1
-								INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+								INNER JOIN CapsPay.vw_tc_timecard_gross tcg WITH ( NOLOCK ) ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
 								INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id
 																	 AND pt.Is_Deleted = 0
 								INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.Project_Location_Id = COALESCE(tcg.Project_Location_Id, tch.Project_Location_Id)
@@ -558,7 +558,7 @@ CREATE INDEX IX_#tmp_cur_first_start_date ON #tmp_cur_first_start_date(Client_Id
 								LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
 																						AND tcha.Is_Deleted = 0
 								--AND tcha.Is_Negative_Adjustment = 1
-								INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+								INNER JOIN CapsPay.vw_tc_timecard_gross tcg WITH ( NOLOCK ) ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
 								INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id
 																	 AND pt.Is_Deleted = 0
 								INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.Project_Location_Id = COALESCE(tcg.Project_Location_Id, tch.Project_Location_Id)
@@ -822,7 +822,7 @@ CREATE INDEX IX_#tmp_cur_first_start_date ON #tmp_cur_first_start_date(Client_Id
           SET @V_Prev_Data = 1/*CASE
                                WHEN EXISTS (SELECT 1
                                             FROM   #tmp_tch_id tch
-                                            JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                            JOIN   CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                                     AND tcg.is_deleted = 0
                                             JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.invoice_group_id = tch.invoice_group_id
                                                                               AND ps.is_deleted = 0
@@ -835,7 +835,7 @@ CREATE INDEX IX_#tmp_cur_first_start_date ON #tmp_cur_first_start_date(Client_Id
           SET @V_Cur_Data = 1/*CASE
                               WHEN EXISTS (SELECT 1
                                            FROM   #tmp_tch_id tch
-                                           JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                           JOIN   CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                                    AND tcg.is_deleted = 0
                                            JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.invoice_group_id = tch.invoice_group_id
                                                                              AND ps.is_deleted = 0
@@ -851,7 +851,7 @@ CREATE INDEX IX_#tmp_cur_first_start_date ON #tmp_cur_first_start_date(Client_Id
           INTO   #tmp_igpaydates
           FROM   #tmp_tch_id tc
 		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tc.timecard_header_id AND tch.Is_Deleted=0
-          JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+          JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
 		  WHERE tcg.Work_Start_Date>='01/01/2014'
 
           DECLARE @minworkeddate DATE;

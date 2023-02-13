@@ -171,7 +171,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join
@@ -197,7 +197,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join
@@ -249,7 +249,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join 
@@ -311,7 +311,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join 
@@ -355,7 +355,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_expense tce
+	CapsPay.vw_tc_expense tce
 		on hed.timecard_header_id = tce.timecard_header_id 
 		and tce.Is_Deleted = 0
 inner join 
@@ -399,7 +399,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_other_pay tco
+	CapsPay.vw_Tc_Other_Pay tco
 		on hed.timecard_header_id = tco.timecard_header_id 
 		and tco.Is_Deleted = 0
 inner join 
@@ -676,7 +676,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join 
@@ -732,7 +732,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_expense tce
+	CapsPay.vw_tc_expense tce
 		on hed.timecard_header_id = tce.timecard_header_id 
 		and tce.Is_Deleted = 0
 inner join 
@@ -781,7 +781,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_other_pay tco
+	CapsPay.vw_Tc_Other_Pay tco
 		on hed.timecard_header_id = tco.timecard_header_id 
 		and tco.Is_Deleted = 0
 inner join 

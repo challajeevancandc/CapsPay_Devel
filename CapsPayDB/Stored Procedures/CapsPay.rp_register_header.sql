@@ -66,7 +66,7 @@ AS
                     FROM       Capspay.Tc_Timecard_Header tch
                     INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                               AND tch.is_deleted = 0
-                    INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
                                                                 AND tcg.timecard_header_id = tch.timecard_header_id
                                                                 AND tcg.is_deleted = 0
                     WHERE      tch.is_deleted = 0
@@ -78,7 +78,7 @@ AS
                                tcg.work_start_date AS Work_Start_Date,
                                tcg.work_end_date AS Work_End_Date
                     FROM       Capspay.Tc_Timecard_Header tch
-                    INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                 AND tcg.is_deleted = 0
                     WHERE      tch.is_deleted = 0
                                AND tcg.timecard_day_id IS NULL
@@ -90,7 +90,7 @@ AS
                                tce.expense_date AS Work_Start_Date,
                                tce.expense_date AS Work_End_Date
                     FROM       Capspay.Tc_Timecard_Header tch
-                    INNER JOIN Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                          AND tce.is_deleted = 0
                     WHERE      tch.is_deleted = 0
                                AND tce.expense_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To
@@ -101,7 +101,7 @@ AS
                                tco.other_pay_date AS Work_Start_Date,
                                tco.other_pay_date AS Work_End_Date
                     FROM       Capspay.Tc_Timecard_Header tch
-                    INNER JOIN Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                            AND tco.is_deleted = 0
                     WHERE      tch.is_deleted = 0
                                AND tco.other_pay_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To) AS a
@@ -191,7 +191,7 @@ AS
                     INNER JOIN #tmp_keys tk ON tk.pay_sheet_id = tch.pay_sheet_id
                     INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                               AND tch.is_deleted = 0
-                    INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
                                                                 AND tcg.timecard_header_id = tch.timecard_header_id
                                                                 AND tcg.is_deleted = 0
                     WHERE      tch.is_deleted = 0
@@ -203,7 +203,7 @@ AS
                                tcg.work_end_date AS Work_End_Date
                     FROM       Capspay.Tc_Timecard_Header tch
                     INNER JOIN #tmp_keys tk ON tk.pay_sheet_id = tch.pay_sheet_id
-                    INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                 AND tcg.is_deleted = 0
                     WHERE      tch.is_deleted = 0
                                AND tcg.timecard_day_id IS NULL
@@ -215,7 +215,7 @@ AS
                                tce.expense_date AS Work_End_Date
                     FROM       Capspay.Tc_Timecard_Header tch
                     INNER JOIN #tmp_keys tk ON tk.pay_sheet_id = tch.pay_sheet_id
-                    INNER JOIN Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                          AND tce.is_deleted = 0
                     WHERE      tch.is_deleted = 0
                     UNION ALL
@@ -226,7 +226,7 @@ AS
                                tco.other_pay_date AS Work_End_Date
                     FROM       Capspay.Tc_Timecard_Header tch
                     INNER JOIN #tmp_keys tk ON tk.pay_sheet_id = tch.pay_sheet_id
-                    INNER JOIN Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                            AND tco.is_deleted = 0
                     WHERE      tch.is_deleted = 0) AS a
         END;

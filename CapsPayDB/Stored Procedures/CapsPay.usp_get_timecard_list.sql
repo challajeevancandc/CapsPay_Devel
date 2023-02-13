@@ -225,7 +225,7 @@ AS
         FROM
                 CapsPay.Tc_Timecard_Header itch
             LEFT JOIN
-                CapsPay.Tc_Timecard_Gross  tcg
+                CapsPay.vw_tc_timecard_gross  tcg
                     ON itch.Timecard_Header_Id = tcg.Timecard_Header_Id
                        AND  tcg.Is_Deleted     = 0
         WHERE

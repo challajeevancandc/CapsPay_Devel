@@ -173,7 +173,7 @@ AS
              tch.eor_employee_id,
 			 tch.Is_Negative_Adjustment
       INTO   #tmp_tc_gross
-      FROM   CapsPay.Tc_Timecard_Gross tcg
+      FROM   CapsPay.vw_tc_timecard_gross tcg
       JOIN   #tmp_timecards tch ON tcg.timecard_header_id = tch.timecard_header_id
       JOIN   CapsPay.Hg_Schedule_Occupation sch_occ ON sch_occ.schedule_occupation_id = tcg.schedule_occupation_id
                                                        AND sch_occ.is_deleted = 0
@@ -188,7 +188,7 @@ AS
              sch_occ.schedule_occupation_id,
              tch.eor_employee_id,
 			 tch.Is_Negative_Adjustment
-      FROM   CapsPay.Tc_Expense tcg
+      FROM   CapsPay.vw_tc_expense tcg
       JOIN   #tmp_timecards tch ON tcg.timecard_header_id = tch.timecard_header_id
       JOIN   CapsPay.Hg_Schedule_Occupation sch_occ ON sch_occ.schedule_occupation_id = tcg.schedule_occupation_id
                                                        AND sch_occ.is_deleted = 0
@@ -203,7 +203,7 @@ AS
              sch_occ.schedule_occupation_id,
              tch.eor_employee_id,
 			 tch.Is_Negative_Adjustment
-      FROM   CapsPay.Tc_Other_Pay tcg
+      FROM   CapsPay.vw_Tc_Other_Pay tcg
       JOIN   #tmp_timecards tch ON tcg.timecard_header_id = tch.timecard_header_id
       JOIN   CapsPay.Hg_Schedule_Occupation sch_occ ON sch_occ.schedule_occupation_id = tcg.schedule_occupation_id
                                                        AND sch_occ.is_deleted = 0

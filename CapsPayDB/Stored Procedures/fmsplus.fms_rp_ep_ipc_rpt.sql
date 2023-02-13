@@ -124,7 +124,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join 
@@ -214,7 +214,7 @@ FROM
 				on paysht.pay_sheet_id = hed.pay_sheet_id
 				and hed.is_deleted = 0
 		inner join 
-			capspay.tc_timecard_gross tcg
+			CapsPay.vw_tc_timecard_gross tcg
 				on hed.Timecard_Header_Id = tcg.Timecard_Header_Id
 				and tcg.Is_Deleted = 0
 		INNER JOIN
@@ -273,7 +273,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join 
@@ -323,7 +323,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 where 
@@ -367,7 +367,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 where 
@@ -535,7 +535,7 @@ INNER JOIN
 		on paysht.pay_sheet_id = hed.pay_sheet_id
 		and hed.is_deleted = 0
 INNER JOIN
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.Timecard_Header_Id = tcg.Timecard_Header_Id
 		and tcg.Is_Deleted = 0
 INNER JOIN

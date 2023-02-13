@@ -68,7 +68,7 @@ inner join
 		ON paysht.Pay_Sheet_Id = hed.Pay_Sheet_Id	
 		AND hed.is_deleted = 0
 inner join 
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id
 		and tcg.is_deleted = 0
 inner join
@@ -131,7 +131,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join 
@@ -208,7 +208,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join 
@@ -294,7 +294,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join 
@@ -354,7 +354,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join 
@@ -406,7 +406,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join 
@@ -455,7 +455,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join
@@ -616,7 +616,7 @@ inner join
 		on paysht.pay_sheet_id = hed.pay_sheet_id 
 		and hed.Is_Deleted = 0
 inner join
-	capspay.tc_timecard_gross tcg
+	CapsPay.vw_tc_timecard_gross tcg
 		on hed.timecard_header_id = tcg.timecard_header_id 
 		and tcg.Is_Deleted = 0
 inner join

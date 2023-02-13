@@ -2527,7 +2527,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 
 				BEGIN TRANSACTION expenses;
 
-				INSERT INTO CapsPay.Tc_Expense
+				INSERT INTO CapsPay.vw_tc_expense
 				(
 					Expense_Definition_Id,
 					Timecard_Header_Id,

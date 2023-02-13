@@ -705,7 +705,7 @@ BEGIN
                MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, tcg.work_start_date)) AS min_work_date,
                MAX(IIF(tcAdjust.is_negative_adjustment = 1, NULL, tcg.work_end_date)) AS max_work_date
         FROM #tmptimecardheader tch
-            INNER JOIN CapsPay.Tc_Timecard_Gross tcg
+            INNER JOIN CapsPay.vw_tc_timecard_gross tcg
                 ON tcg.Timecard_Header_Id = tch.idtimecard_header
                    AND tcg.Is_Deleted = 0
             LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadjust
@@ -774,7 +774,7 @@ BEGIN
 			   MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, expense.expense_date)) AS min_work_date,
                MAX(IIF(tcAdjust.is_negative_adjustment = 1, NULL, expense.expense_date)) AS max_work_date
         FROM #tmptimecardheader tch
-            INNER JOIN CapsPay.Tc_Expense expense
+            INNER JOIN CapsPay.vw_tc_expense expense
                 ON expense.Timecard_Header_Id = tch.idtimecard_header
                    AND expense.Is_Deleted = 0
             LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadjust
@@ -842,7 +842,7 @@ BEGIN
 			   MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, other.other_pay_date)) AS min_work_date,
                MAX(IIF(tcAdjust.is_negative_adjustment = 1, NULL, other.other_pay_date)) AS max_work_date
         FROM #tmptimecardheader tch
-            INNER JOIN CapsPay.Tc_Other_Pay other
+            INNER JOIN CapsPay.vw_Tc_Other_Pay other
                 ON other.Timecard_Header_Id = tch.idtimecard_header
             LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcAdjust
                 ON tch.idtimecard_header = tcAdjust.Timecard_Header_Id

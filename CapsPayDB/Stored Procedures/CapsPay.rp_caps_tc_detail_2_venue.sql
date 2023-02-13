@@ -350,7 +350,7 @@ AS
                                            WHEN tcg.g_mult > 200 THEN
                                              /* 2015-03-24 not sure how to handle this, sending constant of 2*/
                                              (SELECT COUNT(DISTINCT tcg2.g_mult)
-                                              FROM   Capspay.Tc_Timecard_Gross tcg2
+                                              FROM   CapsPay.vw_tc_timecard_gross tcg2
                                               WHERE  tcg2.timecard_header_id = tch.timecard_header_id
                                                      AND tcg2.is_deleted = 0
                                                      AND tcg2.g_mult <= tcg.g_mult
@@ -364,7 +364,7 @@ AS
                                                                         AND tcd.is_deleted = 0
                               INNER JOIN Capspay.Cl_Project_Location cpl ON cpl.project_location_id = COALESCE(tcd.project_location_id, tch.project_location_id)
                                                                             AND cpl.is_deleted = 0
-                              LEFT JOIN  Capspay.Tc_Timecard_Gross tcg ON tcd.timecard_day_id = tcg.timecard_day_id
+                              LEFT JOIN  CapsPay.vw_tc_timecard_gross tcg ON tcd.timecard_day_id = tcg.timecard_day_id
                                                                           AND tcg.is_deleted = 0
                                                                           AND tcg.g_mult != 0
                               LEFT JOIN  Capspay.Hg_Schedule_Occupation sch ON sch.schedule_occupation_id = tcd.schedule_occupation_id

@@ -508,7 +508,7 @@ AS
       FROM       Capspay.Pa_Batch batch
       INNER JOIN Capspay.Tc_Timecard_Header tch ON batch.batch_id = tch.batch_id
                                                      AND tch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Other_Pay other ON tcH.timecard_header_id = other.timecard_header_id
+      INNER JOIN CapsPay.vw_Tc_Other_Pay other ON tcH.timecard_header_id = other.timecard_header_id
                                                AND other.is_deleted = 0
       INNER JOIN Capspay.As_Other_Pay_Definition other_pay ON other.other_pay_definition_id = other_pay.other_pay_definition_id
       LEFT JOIN [CapsPay].Hg_Schedule_Occupation hgSchOcc (Nolock) ON other.schedule_occupation_id = hgSchOcc.schedule_occupation_id

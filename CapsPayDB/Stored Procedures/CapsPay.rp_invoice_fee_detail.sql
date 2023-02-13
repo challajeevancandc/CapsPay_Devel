@@ -126,7 +126,7 @@ AS
       FROM       Capspay.Pa_Batch batch
       INNER JOIN Capspay.Tc_Timecard_Header tched ON batch.batch_id = tched.batch_id
                                                      AND tched.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Gross tcgross ON tched.timecard_header_id = tcgross.timecard_header_id
+      INNER JOIN CapsPay.vw_tc_timecard_gross tcgross ON tched.timecard_header_id = tcgross.timecard_header_id
                                                       AND tcgross.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type payType ON tcgross.pay_type_id = payType.pay_type_id
                                                 AND payType.is_deleted = 0
@@ -181,7 +181,7 @@ AS
       FROM       Capspay.Pa_Batch batch
       INNER JOIN Capspay.Tc_Timecard_Header tched ON batch.batch_id = tched.batch_id
                                                      AND tched.is_deleted = 0
-      INNER JOIN Capspay.Tc_Expense tce ON tched.timecard_header_id = tce.timecard_header_id
+      INNER JOIN CapsPay.vw_tc_expense tce ON tched.timecard_header_id = tce.timecard_header_id
                                            AND tce.is_deleted = 0
       INNER JOIN Capspay.As_Expense_Definition expense ON tce.expense_definition_id = expense.expense_definition_id
                                                           AND expense.is_deleted = 0
@@ -237,7 +237,7 @@ AS
       FROM       Capspay.Pa_Batch batch
       INNER JOIN Capspay.Tc_Timecard_Header tched ON batch.batch_id = tched.batch_id
                                                      AND tched.is_deleted = 0
-      INNER JOIN Capspay.Tc_Other_Pay tco ON tched.timecard_header_id = tco.timecard_header_id
+      INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tched.timecard_header_id = tco.timecard_header_id
                                              AND tco.is_deleted = 0
       INNER JOIN Capspay.As_Other_Pay_Definition Other ON tco.other_pay_definition_id = Other.other_pay_definition_id
       INNER JOIN Capspay.Cl_Project_Location proj_loc ON tched.project_location_id = proj_loc.project_location_id

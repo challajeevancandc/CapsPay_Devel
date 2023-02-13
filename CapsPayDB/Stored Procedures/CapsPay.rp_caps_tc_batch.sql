@@ -50,7 +50,7 @@ AS
                    INNER JOIN 
 						CapsPay.Tc_Timecard_Header tch ON pb.Batch_Id = tch.Batch_Id and tch.Is_Deleted=0
                    INNER JOIN
-                       CapsPay.Tc_Timecard_Gross  tcg
+                       CapsPay.vw_tc_timecard_gross  tcg
                            ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
                               AND 0 = tcg.Is_Deleted
                WHERE
@@ -284,7 +284,7 @@ AS
                    INNER JOIN 
 						CapsPay.Tc_Timecard_Header tch ON pb.Batch_Id = tch.Batch_Id and tch.Is_Deleted=0
                            INNER JOIN
-                               CapsPay.Tc_Expense            tce
+                               CapsPay.vw_tc_expense            tce
                                    ON tch.Timecard_Header_Id = tce.Timecard_Header_Id
                                       AND 0 = tce.Is_Deleted
                            INNER JOIN

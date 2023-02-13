@@ -564,7 +564,7 @@ AS
                           FROM       #tmpKeys
                           INNER JOIN CapsPay.Tc_timecard_header tched ON #tmpkeys.idpay_sheet = tcHed.pay_sheet_id
                                                                          AND tcHed.is_deleted = 0
-                          INNER JOIN CapsPay.Tc_timecard_gross gross ON tched.timecard_header_id = gross.timecard_header_id
+                          INNER JOIN CapsPay.vw_tc_timecard_gross gross ON tched.timecard_header_id = gross.timecard_header_id
                                                                         AND gross.is_deleted = 0
                           GROUP      BY
                             #tmpkeys.ideor_employee,
@@ -581,7 +581,7 @@ AS
                           FROM       #tmpKeys
                           INNER JOIN CapsPay.Tc_timecard_header tched ON #tmpkeys.idpay_sheet = tcHed.pay_sheet_id
                                                                          AND tcHed.is_deleted = 0
-                          INNER JOIN CapsPay.Tc_expense expense ON tched.timecard_header_id = expense.timecard_header_id
+                          INNER JOIN CapsPay.vw_tc_expense expense ON tched.timecard_header_id = expense.timecard_header_id
                                                                    AND expense.is_deleted = 0
                           GROUP      BY
                             #tmpkeys.ideor_employee,
@@ -598,7 +598,7 @@ AS
                           FROM       #tmpKeys
                           INNER JOIN CapsPay.Tc_timecard_header tched ON #tmpkeys.idpay_sheet = tcHed.pay_sheet_id
                                                                          AND tcHed.is_deleted = 0
-                          INNER JOIN CapsPay.Tc_other_pay other ON tched.timecard_header_id = other.timecard_header_id
+                          INNER JOIN CapsPay.vw_Tc_Other_Pay other ON tched.timecard_header_id = other.timecard_header_id
                                                                    AND other.is_deleted = 0
                           GROUP      BY
                             #tmpkeys.ideor_employee,

@@ -14,7 +14,7 @@ AS
       SET Nocount ON;
 	 SET TRANSACTION Isolation Level READ Uncommitted;
 
-      UPDATE Capspay.Tc_Expense
+      UPDATE CapsPay.vw_tc_expense
       SET    is_vacation = Pt.is_vacation,
              is_taxable = Pt.is_taxable,
              is_expense = Pt.is_expense,
@@ -36,7 +36,7 @@ AS
 		   Scale=pt.Scale,
 		   Is_Session=pt.Is_Other_Pay
       FROM   Capspay.Tc_Timecard_Header tch
-             INNER JOIN Capspay.Tc_Expense tce ON Tch.timecard_header_id = Tce.timecard_header_id
+             INNER JOIN CapsPay.vw_tc_expense tce ON Tch.timecard_header_id = Tce.timecard_header_id
                                                   AND Tce.is_deleted = 0
              INNER JOIN Capspay.As_Expense_Definition expense_def ON Tce.expense_definition_id = Expense_def.expense_definition_id
                                                                      AND Expense_def.is_deleted = 0
@@ -48,27 +48,27 @@ AS
 	 --Updating schedule occupation id and work state for expenses and other pay
 	 UPDATE tce
 	 SET Schedule_Occupation_Id=occ.Schedule_Occupation_Id
-	 FROM CapsPay.Tc_Expense tce
+	 FROM CapsPay.vw_tc_expense tce
 	 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tce.Timecard_Header_Id AND tch.Is_Deleted=0
 	 INNER JOIN CapsPay.Em_Occupation occ ON occ.Occupation_Id = tch.Occupation_Id AND occ.Is_Deleted=0
 	 WHERE tch.Timecard_Header_Id=@P_Timecard_Header_Id
 
 	 UPDATE tce
 	 SET Work_State=loc.Loc_State
-	 FROM CapsPay.Tc_Expense tce
+	 FROM CapsPay.vw_tc_expense tce
 	 INNER JOIN CapsPay.Su_Location loc ON loc.Location_Id = tce.Location_Id AND loc.Is_Deleted=0
 	 WHERE tce.Timecard_Header_Id=@P_Timecard_Header_Id
 
 	 UPDATE tco
 	 SET Schedule_Occupation_Id=occ.Schedule_Occupation_Id
-	 FROM CapsPay.Tc_Other_Pay tco
+	 FROM CapsPay.vw_Tc_Other_Pay tco
 	 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tco.Timecard_Header_Id AND tch.Is_Deleted=0
 	 INNER JOIN CapsPay.Em_Occupation occ ON occ.Occupation_Id = tch.Occupation_Id AND occ.Is_Deleted=0
 	 WHERE tch.Timecard_Header_Id=@P_Timecard_Header_Id
 
 	 UPDATE tco
 	 SET Work_State=loc.Loc_State
-	 FROM CapsPay.Tc_Other_Pay tco
+	 FROM CapsPay.vw_Tc_Other_Pay tco
 	 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tco.Timecard_Header_Id AND tch.Is_Deleted=0
 	 INNER JOIN CapsPay.Su_Location loc ON loc.Location_Id = tch.Location_Id AND loc.Is_Deleted=0
 	 WHERE tco.Timecard_Header_Id=@P_Timecard_Header_Id

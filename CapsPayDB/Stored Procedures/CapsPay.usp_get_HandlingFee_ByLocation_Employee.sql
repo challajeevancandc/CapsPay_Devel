@@ -57,7 +57,7 @@ INSERT INTO #temp_gross_list_detail
 	INNER JOIN	CapsPay.Tc_Timecard_Header tch
 			ON tch.Batch_Id = pb.Batch_Id
 				 AND tch.Is_Deleted=0
-    INNER JOIN CapsPay.Tc_Timecard_Gross tcg
+    INNER JOIN CapsPay.vw_tc_timecard_gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
 	LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
@@ -92,7 +92,7 @@ INSERT INTO #temp_gross_list_detail
 	INNER JOIN	CapsPay.Tc_Timecard_Header tch
 			ON tch.Batch_Id = pb.Batch_Id
 				 AND tch.Is_Deleted=0
-    INNER JOIN CapsPay.Tc_Expense tce
+    INNER JOIN CapsPay.vw_tc_expense tce
             ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tce.Is_Deleted = 0
     INNER JOIN CapsPay.Cl_Project_Location cpl
@@ -131,7 +131,7 @@ INSERT INTO #temp_gross_list_detail
 	INNER JOIN	CapsPay.Tc_Timecard_Header tch
 			ON tch.Batch_Id = pb.Batch_Id
 				 AND tch.Is_Deleted=0
-    INNER JOIN CapsPay.Tc_Other_Pay tco
+    INNER JOIN CapsPay.vw_Tc_Other_Pay tco
             ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tco.Is_Deleted = 0
     INNER JOIN CapsPay.Cl_Project_Location cpl

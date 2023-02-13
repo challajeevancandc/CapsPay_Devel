@@ -54,9 +54,9 @@ AS
                          JOIN   CapsPay.Tc_Timecard_Header tch_new ON tch_new.batch_id = pb.batch_id
                                                                       AND tch_new.is_deleted = 0
                                                                       AND tch_new.eor_employee_id = ps.eor_employee_id
-                         JOIN   CapsPay.Tc_Timecard_Gross tcg_new ON tcg_new.timecard_header_id = tch_new.timecard_header_id
+                         JOIN   CapsPay.vw_tc_timecard_gross tcg_new ON tcg_new.timecard_header_id = tch_new.timecard_header_id
                                                                      AND tcg_new.is_deleted = 0
-                         JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                         JOIN   CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                  AND tcg.is_deleted = 0
                          JOIN   #tmp_non_sym_data sym ON ((sym.state = tcg.work_state
                                                            AND sym.state = tcg_new.work_state)

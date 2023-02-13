@@ -379,7 +379,7 @@ AS
                          MAX(tcg.union_local_id) AS idUnionLocal,
                          STUFF((SELECT     DISTINCT
                                            concat(',', tgross.work_state)
-                                FROM       Capspay.Tc_Timecard_Gross tgross
+                                FROM       CapsPay.vw_tc_timecard_gross tgross
                                 INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON tgross.timecard_header_id = tcHeader.timecard_header_id
                                                                                   AND tcHeader.is_deleted = 0
                                 WHERE      tcHeader.pay_sheet_id = ps.pay_sheet_id
@@ -405,7 +405,7 @@ AS
                          END AS work_days,
                          SUM(isnull(tcg.g_pension_hours, 0)) AS pension_hours,
                          SUM(tcg.g_gross) AS pay_amounts
-              FROM       Capspay.Tc_Timecard_Gross tcg
+              FROM       CapsPay.vw_tc_timecard_gross tcg
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tcg.timecard_header_id = tch.timecard_header_id
                                                            AND tch.is_deleted = 0
               LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
@@ -482,7 +482,7 @@ AS
                          MAX(unLocal.union_local_id) AS idUnionLocal,
                          STUFF((SELECT     DISTINCT
                                            concat(',', tgross.work_state)
-                                FROM       Capspay.Tc_Timecard_Gross tgross
+                                FROM       CapsPay.vw_tc_timecard_gross tgross
                                 INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON tgross.timecard_header_id = tcHeader.timecard_header_id
                                                                                   AND tcHeader.is_deleted = 0
                                 WHERE      tcHeader.pay_sheet_id = ps.pay_sheet_id
@@ -503,7 +503,7 @@ AS
                          END AS work_days,
                          SUM(iif(tce.is_fringeable = 1, iif(tce.expense_quantity = 0, 1.0, tce.expense_quantity), 0)) AS pension_hours,
                          SUM(tce.expense_amount) AS pay_amounts
-              FROM       Capspay.Tc_Expense tce
+              FROM       CapsPay.vw_tc_expense tce
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tce.timecard_header_id = tch.timecard_header_id
                                                            AND tch.is_deleted = 0
               LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
@@ -580,7 +580,7 @@ AS
                          MAX(unLocal.union_local_id) AS idUnionLocal,
                          STUFF((SELECT     DISTINCT
                                            concat(',', tgross.work_state)
-                                FROM       Capspay.Tc_Timecard_Gross tgross
+                                FROM       CapsPay.vw_tc_timecard_gross tgross
                                 INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON tgross.timecard_header_id = tcHeader.timecard_header_id
                                                                                   AND tcHeader.is_deleted = 0
                                 WHERE      tcHeader.pay_sheet_id = ps.pay_sheet_id
@@ -601,7 +601,7 @@ AS
                          END AS work_days,
                          SUM(iif(tco.is_fringeable = 1, iif(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0)) AS pension_hours,
                          SUM(tco.other_pay_total_gross) AS pay_amounts
-              FROM       Capspay.Tc_Other_Pay tco
+              FROM       CapsPay.vw_Tc_Other_Pay tco
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tco.timecard_header_id = tch.timecard_header_id
                                                            AND tch.is_deleted = 0
               LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id

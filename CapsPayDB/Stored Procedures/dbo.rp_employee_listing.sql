@@ -442,7 +442,7 @@ AS
              INNER JOIN CapsPay.Cl_Client clc			ON proj.Client_Id = clc.Client_Id
              INNER JOIN CapsPay.Tc_Timecard_Header tcHed	ON batch.Batch_Id = tcHed.Batch_Id
 															AND	tcHed.Is_Deleted = 0
-             INNER JOIN CapsPay.Tc_Timecard_Gross tcGross	ON tcHed.Timecard_Header_Id = tcGross.Timecard_Header_Id
+             INNER JOIN CapsPay.vw_tc_timecard_gross tcGross	ON tcHed.Timecard_Header_Id = tcGross.Timecard_Header_Id
 															AND tcGross.Is_Deleted = 0
              INNER JOIN CapsPay.Ps_Pay_Sheet sheet			ON tcHed.Pay_Sheet_Id = sheet.Pay_Sheet_Id
 															AND sheet.Is_Deleted = 0
@@ -494,7 +494,7 @@ AS
              INNER JOIN CapsPay.Cl_Client clc				ON proj.Client_Id = clc.Client_Id
              INNER JOIN CapsPay.Tc_Timecard_Header tcHed	ON batch.Batch_Id = tcHed.Batch_Id
 															AND	tcHed.Is_Deleted = 0
-             INNER JOIN CapsPay.Tc_Expense expense			ON tcHed.Timecard_Header_Id = expense.Timecard_Header_Id
+             INNER JOIN CapsPay.vw_tc_expense expense			ON tcHed.Timecard_Header_Id = expense.Timecard_Header_Id
 															AND expense.Is_Deleted = 0
              INNER JOIN CapsPay.Ps_Pay_Sheet sheet			ON tcHed.Pay_Sheet_Id = sheet.Pay_Sheet_Id
 															AND sheet.Is_Deleted = 0
@@ -546,7 +546,7 @@ AS
              INNER JOIN CapsPay.Cl_Client clc				ON proj.Client_Id = clc.Client_Id
              INNER JOIN CapsPay.Tc_Timecard_Header tcHed	ON batch.Batch_Id = tcHed.Batch_Id
 															AND	tcHed.Is_Deleted = 0
-             INNER JOIN CapsPay.Tc_Other_Pay other			ON tcHed.Timecard_Header_Id = other.Timecard_Header_Id
+             INNER JOIN CapsPay.vw_Tc_Other_Pay other			ON tcHed.Timecard_Header_Id = other.Timecard_Header_Id
 															AND other.Is_Deleted = 0
              INNER JOIN CapsPay.Ps_Pay_Sheet sheet			ON tcHed.Pay_Sheet_Id = sheet.Pay_Sheet_Id
 															AND sheet.Is_Deleted = 0

@@ -1219,7 +1219,7 @@ AS
                                                     AND pb.is_deleted = 0
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                AND tch.is_deleted = 0
-                  INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                  INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                               AND tcg.is_deleted = 0
                   WHERE      invg.is_deleted = 0
                              AND invg.invoice_group_id = @P_Invoice_Group_Id
@@ -1236,7 +1236,7 @@ AS
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                AND tch.is_deleted = 0
                                                                AND tch.timecard_type_id != 5
-                  INNER JOIN Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                  INNER JOIN CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                        AND tce.is_deleted = 0
                   WHERE      invg.is_deleted = 0
                              AND invg.invoice_group_id = @P_Invoice_Group_Id
@@ -1253,7 +1253,7 @@ AS
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                AND tch.is_deleted = 0
                                                                AND tch.timecard_type_id != 5
-                  INNER JOIN Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                  INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                          AND tco.is_deleted = 0
                   WHERE      invg.is_deleted = 0
                              AND invg.invoice_group_id = @P_Invoice_Group_Id

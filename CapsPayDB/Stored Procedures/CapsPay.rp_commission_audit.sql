@@ -282,7 +282,7 @@ AS
                          tcg.work_start_date AS min_work_date,
                          tcg.work_end_date AS max_work_date
               FROM       Capspay.Tc_Timecard_Header tch
-              INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+              INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                           AND tcg.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                 AND pb.is_deleted = 0
@@ -342,7 +342,7 @@ AS
                          tcg.expense_date AS min_work_date,
                          tcg.expense_date AS max_work_date
               FROM       Capspay.Tc_Timecard_Header tch
-              INNER JOIN Capspay.Tc_Expense tcg ON tch.timecard_header_id = tcg.timecard_header_id
+              INNER JOIN CapsPay.vw_tc_expense tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                    AND tcg.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                 AND pb.is_deleted = 0
@@ -402,7 +402,7 @@ AS
                          tcg.other_pay_date AS min_work_date,
                          tcg.other_pay_date AS max_work_date
               FROM       Capspay.Tc_Timecard_Header tch
-              INNER JOIN Capspay.Tc_Other_Pay tcg ON tch.timecard_header_id = tcg.timecard_header_id
+              INNER JOIN CapsPay.vw_Tc_Other_Pay tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                      AND tcg.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                 AND pb.is_deleted = 0
@@ -586,19 +586,19 @@ AS
                   FROM   (SELECT     pc.timecard_header_id,
                                      tcg.g_gross AS pay_amount
                           FROM       #tmp_keys_pc pc
-                          INNER JOIN Capspay.Tc_Timecard_Gross tcg ON pc.timecard_header_id = tcg.timecard_header_id
+                          INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON pc.timecard_header_id = tcg.timecard_header_id
                                                                       AND tcg.is_deleted = 0
                           UNION ALL
                           SELECT     pc.timecard_header_id,
                                      tcg.expense_amount AS gross
                           FROM       #tmp_keys_pc pc
-                          INNER JOIN Capspay.Tc_Expense tcg ON pc.timecard_header_id = tcg.timecard_header_id
+                          INNER JOIN CapsPay.vw_tc_expense tcg ON pc.timecard_header_id = tcg.timecard_header_id
                                                                AND tcg.is_deleted = 0
                           UNION ALL
                           SELECT     pc.timecard_header_id,
                                      tcg.other_pay_total_gross AS gross
                           FROM       #tmp_keys_pc pc
-                          INNER JOIN Capspay.Tc_Other_Pay tcg ON pc.timecard_header_id = tcg.timecard_header_id
+                          INNER JOIN CapsPay.vw_Tc_Other_Pay tcg ON pc.timecard_header_id = tcg.timecard_header_id
                                                                  AND tcg.is_deleted = 0) AS tc_gross
                   GROUP  BY
                    timecard_header_id) tcg ON #tmp_Keys.timecard_header_id = tcg.timecard_header_id

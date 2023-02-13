@@ -17,7 +17,7 @@ AS
 
       IF @V_Batch_Id IS NULL SET @V_Batch_Id=(SELECT batch_id FROM CapsPay.Tc_Timecard_Header WHERE timecard_header_id=@P_Timecard_Header_Id)
 
-	  INSERT   INTO CapsPay.Tc_Timecard_Gross
+	  INSERT   INTO CapsPay.vw_tc_timecard_gross
                 ( Timecard_Header_Id ,
                   Timecard_Day_Id ,
                   Tk1_Val ,
@@ -196,7 +196,7 @@ AS
                         0 ,
                         tcd.G_Is_Work
                 FROM    CapsPay.Tc_Timecard_Day tcd
-                        LEFT JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+                        LEFT JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                                                               AND tcg.Is_Deleted = 0
                         JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
                                                               AND tch.Is_Deleted = 0
@@ -313,7 +313,7 @@ AS
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
-      INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+      INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
                                                        AND tcg.timecard_header_id = tch.timecard_header_id
                                                        AND tcg.is_deleted = 0
       LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id)
@@ -435,7 +435,7 @@ AS
 					  0 AS pensionGross,
 					  0 AS pensionUnits
       FROM            Capspay.Tc_Timecard_Header tch
-      INNER JOIN      Capspay.Tc_Expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
+      INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                 AND Tce.is_deleted = 0
       LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = isnull(Tce.project_location_id, Tch.project_location_id)
                                                               AND Proj_loc.is_deleted = 0
@@ -559,7 +559,7 @@ AS
 					  0 AS pensionGross,
 					  0 AS pensionUnits
       FROM            Capspay.Tc_Timecard_Header tch
-      INNER JOIN      Capspay.Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
+      INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                   AND tco.is_deleted = 0
       LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = Tch.project_location_id
                                                               AND Proj_loc.is_deleted = 0

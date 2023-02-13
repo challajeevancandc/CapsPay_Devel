@@ -110,7 +110,7 @@ AS
 				 AND ps.invoice_group_id = @V_Invoice_Group_Id
                  INNER JOIN      Capspay.Tc_Timecard_Day tcd WITH (INDEX (IX_Tc_Timecard_Day_Timecard_Header_Id_Is_Deleted)) ON tcd.timecard_header_id = tch.timecard_header_id
                                                                 AND tcd.is_deleted = 0
-                 INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                 INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                   AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                   AND tcg.is_deleted = 0
 				 WHERE tcg.is_compable = 1
@@ -160,7 +160,7 @@ AS
 				 INNER JOIN Capspay.Tc_Timecard_Header tch WITH (INDEX (IX_Tc_Timecard_Header_Pay_Sheet_Id_Is_Deleted)) on tch.Pay_Sheet_Id=ps.Pay_Sheet_Id and tch.Is_Deleted=0
 				 LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		 AND tcha.Is_Deleted = 0
-                 INNER JOIN      Capspay.Tc_Expense tce WITH (INDEX (IX_Tc_Expense_Timecard_Header_Id_Is_Deleted_Is_Compable)) ON tce.timecard_header_id = tch.timecard_header_id
+                 INNER JOIN      CapsPay.vw_tc_expense tce WITH (INDEX (IX_Tc_Expense_Timecard_Header_Id_Is_Deleted_Is_Compable)) ON tce.timecard_header_id = tch.timecard_header_id
                                                            AND tce.is_deleted = 0
                  LEFT JOIN       CapsPay.Tc_Timecard_Expense_Alloc tcea ON tcea.timecard_expense_id = tce.timecard_expense_id
                                                                            AND tcea.is_deleted = 0
@@ -220,7 +220,7 @@ AS
 				  INNER JOIN Capspay.Tc_Timecard_Header tch WITH (INDEX (IX_Tc_Timecard_Header_Pay_Sheet_Id_Is_Deleted)) on tch.Pay_Sheet_Id=ps.Pay_Sheet_Id and tch.Is_Deleted=0
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		  AND tcha.Is_Deleted = 0
-                  INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                  INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                               AND tco.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tch.project_location_id
                                                                           AND proj_loc.is_deleted = 0
@@ -254,7 +254,7 @@ AS
                     tk9_val = ISNULL(tcga.tk9_val, tcg.tk9_val),
                     tk10_val = ISNULL(tcga.tk10_val, tcg.tk10_val)
 				From #tmp_gross_lines tcg
-				JOIN CapsPay.Tc_Timecard_Gross_Alloc tcga on tcg.timecard_gross_id=tcga.Timecard_Gross_Id and tcga.Is_Deleted=0
+				JOIN CapsPay.vw_tc_timecard_gross_Alloc tcga on tcg.timecard_gross_id=tcga.Timecard_Gross_Id and tcga.Is_Deleted=0
 				Where tcg.timecard_gross_id is not null;
 
 				Update tcg 

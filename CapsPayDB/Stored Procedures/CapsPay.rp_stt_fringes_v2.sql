@@ -470,15 +470,15 @@ WHERE (aa_eor.Eor_Id = @P_Eor_Id)
 
 	INSERT INTO #tmpPCCostCodes(ideor,idcost_group,idtimecard_header,tk1_val)
 	SELECT DISTINCT f.ideor, f.idcost_group, gross.Timecard_Header_Id AS idtimecard_header, gross.tk1_val 
-	FROM CapsPay.Tc_Timecard_Gross gross JOIN #stt_fringes f ON gross.Timecard_Header_Id = f.idtimecard_header;
+	FROM CapsPay.vw_tc_timecard_gross gross JOIN #stt_fringes f ON gross.Timecard_Header_Id = f.idtimecard_header;
 	
 	INSERT INTO #tmpPCCostCodes(ideor,idcost_group,idtimecard_header,tk1_val)
 	SELECT DISTINCT f.ideor, f.idcost_group, expense.Timecard_Header_Id AS idtimecard_header, expense.tk1_val 
-	FROM CapsPay.Tc_Expense expense JOIN #stt_fringes f ON expense.Timecard_Header_Id = f.idtimecard_header;
+	FROM CapsPay.vw_tc_expense expense JOIN #stt_fringes f ON expense.Timecard_Header_Id = f.idtimecard_header;
 
 	INSERT INTO #tmpPCCostCodes(ideor,idcost_group,idtimecard_header,tk1_val)
 	SELECT DISTINCT f.ideor, f.idcost_group, other.Timecard_Header_Id AS idtimecard_header, other.tk1_val 
-	FROM CapsPay.Tc_Other_Pay other JOIN #stt_fringes f ON other.Timecard_Header_Id = f.idtimecard_header;
+	FROM CapsPay.vw_Tc_Other_Pay other JOIN #stt_fringes f ON other.Timecard_Header_Id = f.idtimecard_header;
 
 
 	UPDATE #tmpPCCostCodes SET idcat_type = CapsPay.fn_get_idcat_type(tk1_val, ideor, idcost_group);
@@ -505,7 +505,7 @@ WHERE (aa_eor.Eor_Id = @P_Eor_Id)
 	JOIN CapsPay.fr_fringe_line fl ON fl.fr_Fringe_Line_Id  = zz.idfr_fringe_line 
 		--AND fl.Is_Deleted = 0
 		/*removed is_deleted=0, because used fringe lines deleted */
-	JOIN CapsPay.Tc_Timecard_Gross gross ON zz.idTimecard_header = gross.Timecard_Header_Id
+	JOIN CapsPay.vw_tc_timecard_gross gross ON zz.idTimecard_header = gross.Timecard_Header_Id
 		AND gross.Is_Deleted = 0
 	JOIN CapsPay.cc_overhead_type coh ON coh.Eor_Id = zz.ideor
 		AND coh.overhead_type = fl.overhead_type
@@ -536,7 +536,7 @@ WHERE (aa_eor.Eor_Id = @P_Eor_Id)
 	JOIN CapsPay.fr_fringe_line fl ON fl.fr_Fringe_Line_Id  = zz.idfr_fringe_line 
 		--AND fl.Is_Deleted = 0
 		/*removed is_deleted=0, because used fringe lines deleted */
-	JOIN CapsPay.Tc_Expense expense ON zz.idTimecard_header = expense.Timecard_Header_Id
+	JOIN CapsPay.vw_tc_expense expense ON zz.idTimecard_header = expense.Timecard_Header_Id
 		AND expense.Is_Deleted = 0
 	JOIN CapsPay.cc_overhead_type coh ON coh.Eor_Id = zz.ideor
 		AND coh.overhead_type = fl.overhead_type
@@ -567,7 +567,7 @@ WHERE (aa_eor.Eor_Id = @P_Eor_Id)
 	JOIN CapsPay.fr_fringe_line fl ON fl.fr_Fringe_Line_Id  = zz.idfr_fringe_line 
 		--AND fl.Is_Deleted = 0
 		/*removed is_deleted=0, because used fringe lines deleted */
-	JOIN CapsPay.Tc_Other_Pay other ON zz.idTimecard_header = other.Timecard_Header_Id
+	JOIN CapsPay.vw_Tc_Other_Pay other ON zz.idTimecard_header = other.Timecard_Header_Id
 		AND other.Is_Deleted = 0
 	JOIN CapsPay.cc_overhead_type coh ON coh.Eor_Id = zz.ideor
 		AND coh.overhead_type = fl.overhead_type

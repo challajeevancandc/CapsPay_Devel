@@ -62,7 +62,7 @@ BEGIN
 		on tch.batch_id = ba.batch_id
 		and ba.is_deleted = 0
 	    and ba.batch_status = 'Open'
-		join capspay.tc_timecard_gross tcg
+		join CapsPay.vw_tc_timecard_gross tcg
 		on tch.timecard_header_id = tcg.timecard_header_id
 		and tcg.is_deleted = 0
 		JOIN capspay.tc_timecard_type from_tt
@@ -81,7 +81,7 @@ BEGIN
 		and ISNULL(ig.Is_Sent_To_Accounting, 0) = 0
 		and ISNULL(ig.Is_Finalized, 0) = 0
 
-		update capspay.tc_timecard_gross
+		update CapsPay.vw_tc_timecard_gross
 		SET tc_timecard_gross.[Work_Status] = itc.Work_Status,
 		tc_timecard_gross.G_Gross = itc.Paid_Rate
 		from capspay.Vi_Interface_Batch ifba
@@ -96,7 +96,7 @@ BEGIN
 		and tch.is_deleted = 0
 		and ISNULL(itc.Timecard_Header_Id, 0) != 0
 		and ISNULL(tch.batch_id, 0) != 0
-		join capspay.tc_timecard_gross tcg
+		join CapsPay.vw_tc_timecard_gross tcg
 		on tch.timecard_header_id = tcg.timecard_header_id
 		and tcg.is_deleted = 0
 		join capspay.pa_batch ba
@@ -134,7 +134,7 @@ BEGIN
 		and tch.is_deleted = 0
 		and ISNULL(itc.Timecard_Header_Id, 0) != 0
 		and ISNULL(tch.batch_id, 0) != 0
-		join capspay.tc_timecard_gross tcg
+		join CapsPay.vw_tc_timecard_gross tcg
 		on tch.timecard_header_id = tcg.timecard_header_id
 		and tcg.is_deleted = 0
 		join capspay.tc_timecard_day tcd

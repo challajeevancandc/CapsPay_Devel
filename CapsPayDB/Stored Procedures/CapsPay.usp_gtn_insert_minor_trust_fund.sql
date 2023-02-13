@@ -42,7 +42,7 @@ AS
                              sched_occ.schedule_occupation_id AS schedule_occupation_id,
                              tcg.g_gross AS pay_amount,
 					    tcg.Timecard_Header_Id AS Timecard_Header_Id
-                  FROM       CapsPay.Tc_Timecard_Gross tcg
+                  FROM       CapsPay.vw_tc_timecard_gross tcg
                   JOIN       CapsPay.Tc_Timecard_Header tch (NOLOCK) ON tch.timecard_header_id = tcg.timecard_header_id
                                                                         AND tch.is_deleted = 0
                   INNER JOIN CapsPay.Tc_Timecard_Day tcd (NOLOCK) ON tcd.timecard_day_id = tcg.timecard_day_id
@@ -66,7 +66,7 @@ AS
                              sched_occ.schedule_occupation_id,
                              tcg.g_gross AS pay_amount,
 					    tcg.Timecard_Header_Id AS Timecard_Header_Id
-                  FROM       CapsPay.Tc_Timecard_Gross tcg
+                  FROM       CapsPay.vw_tc_timecard_gross tcg
                   JOIN       CapsPay.Tc_Timecard_Header tch (NOLOCK) ON tch.timecard_header_id = tcg.timecard_header_id
                                                                         AND tch.is_deleted = 0
                   INNER JOIN CapsPay.Tc_Timecard_Day tcd (NOLOCK) ON tcd.timecard_day_id = tcg.timecard_day_id
@@ -91,7 +91,7 @@ AS
                              sched_occ.schedule_occupation_id,
                              tce.expense_amount AS pay_amount,
 					    tce.Timecard_Header_Id AS Timecard_Header_Id
-                  FROM       CapsPay.Tc_Expense tce
+                  FROM       CapsPay.vw_tc_expense tce
                   JOIN       CapsPay.Tc_Timecard_Header tch (NOLOCK) ON tch.timecard_header_id = tce.timecard_header_id
                                                                         AND tch.is_deleted = 0
                   INNER JOIN Capspay.Em_Occupation occ (NOLOCK) ON occ.occupation_id = tch.occupation_id
@@ -117,7 +117,7 @@ AS
                              sched_occ.schedule_occupation_id,
                              tco.other_pay_total_gross AS pay_amount,
 					    tco.Timecard_Header_Id AS Timecard_Header_Id
-                  FROM       CapsPay.Tc_Other_Pay tco
+                  FROM       CapsPay.vw_Tc_Other_Pay tco
                   JOIN       CapsPay.Tc_Timecard_Header tch (NOLOCK) ON tch.timecard_header_id = tco.timecard_header_id
                                                                         AND tch.is_deleted = 0
                   INNER JOIN Capspay.Em_Occupation occ (NOLOCK) ON occ.occupation_id = tch.occupation_id

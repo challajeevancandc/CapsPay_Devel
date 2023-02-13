@@ -311,7 +311,7 @@ AS
 			 max(gross.work_end_date) AS work_end_date,
 			 SUM(gross.G_Hours) AS total_hours,
 			 SUM(gross.G_Gross) as taxable_wages
-	  FROM	 CapsPay.Tc_Timecard_Gross gross
+	  FROM	 CapsPay.vw_tc_timecard_gross gross
 			 INNER JOIN CapsPay.Tc_Timecard_Header tched	on gross.Timecard_Header_Id = tched.Timecard_Header_Id
 															and tched.Is_Deleted = 0
 															and gross.Is_Deleted = 0
@@ -334,7 +334,7 @@ AS
 			 max(expense.Expense_Date) AS work_end_date,
 			 1 AS total_hours,
 			 SUM(expense.Expense_Amount) as taxable_wages
-	  FROM	 CapsPay.Tc_Expense expense
+	  FROM	 CapsPay.vw_tc_expense expense
 			 INNER JOIN CapsPay.Tc_Timecard_Header tched	on expense.Timecard_Header_Id = tched.Timecard_Header_Id
 															and tched.Is_Deleted = 0
 															and expense.Is_Deleted = 0
@@ -357,7 +357,7 @@ AS
 			 max(other.Other_Pay_Date) AS work_end_date,
 			 1 AS total_hours,
 			 SUM(other.Other_Pay_Total_Gross) as taxable_wages
-	  FROM	 CapsPay.Tc_Other_Pay other
+	  FROM	 CapsPay.vw_Tc_Other_Pay other
 			 INNER JOIN CapsPay.Tc_Timecard_Header tched	on other.Timecard_Header_Id = tched.Timecard_Header_Id
 															and tched.Is_Deleted = 0
 															and other.Is_Deleted = 0

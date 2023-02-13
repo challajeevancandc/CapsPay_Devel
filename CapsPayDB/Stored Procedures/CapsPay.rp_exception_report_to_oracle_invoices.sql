@@ -165,7 +165,7 @@ AS
       INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                            AND bat.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Gross tcGross ON tch.timecard_header_id = tcGross.timecard_header_id
+      INNER JOIN CapsPay.vw_tc_timecard_gross tcGross ON tch.timecard_header_id = tcGross.timecard_header_id
                                                       AND tcGross.is_deleted = 0
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
       WHERE      tcGross.is_taxable = 1
@@ -195,7 +195,7 @@ AS
       INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                            AND bat.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
-      INNER JOIN Capspay.Tc_Expense expense ON tch.timecard_header_id = expense.timecard_header_id
+      INNER JOIN CapsPay.vw_tc_expense expense ON tch.timecard_header_id = expense.timecard_header_id
                                                AND expense.is_deleted = 0
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
       WHERE      expense.is_taxable = 1
@@ -225,7 +225,7 @@ AS
       INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                            AND bat.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
-      INNER JOIN Capspay.Tc_Other_Pay other ON tch.timecard_header_id = other.timecard_header_id
+      INNER JOIN CapsPay.vw_Tc_Other_Pay other ON tch.timecard_header_id = other.timecard_header_id
                                                AND other.is_deleted = 0
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
       WHERE      other.is_taxable = 1
@@ -438,7 +438,7 @@ AS
       INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                            AND bat.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Gross tcGross ON tch.timecard_header_id = tcGross.timecard_header_id
+      INNER JOIN CapsPay.vw_tc_timecard_gross tcGross ON tch.timecard_header_id = tcGross.timecard_header_id
                                                       AND tcGross.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type pay_type ON tcGross.pay_type_id = pay_type.pay_type_id
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
@@ -471,7 +471,7 @@ AS
       INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                            AND bat.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
-      INNER JOIN Capspay.Tc_Expense expense ON tch.timecard_header_id = expense.timecard_header_id
+      INNER JOIN CapsPay.vw_tc_expense expense ON tch.timecard_header_id = expense.timecard_header_id
                                                AND expense.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type pay_type ON expense.pay_type_id = pay_type.pay_type_id
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
@@ -504,7 +504,7 @@ AS
       INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                            AND bat.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
-      INNER JOIN Capspay.Tc_Other_Pay other ON tch.timecard_header_id = other.timecard_header_id
+      INNER JOIN CapsPay.vw_Tc_Other_Pay other ON tch.timecard_header_id = other.timecard_header_id
                                                AND other.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type pay_type ON other.pay_type_id = pay_type.pay_type_id
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id

@@ -94,7 +94,7 @@ AS
                                tcg.Occupation_Id ,
                                emp.Eor_Employee_Id
                         FROM   #tmp_emp_List emp
-                               JOIN CapsPay.Tc_Timecard_Gross tcg ON 1 = 1
+                               JOIN CapsPay.vw_tc_timecard_gross tcg ON 1 = 1
                                                                      AND tcg.Is_Deleted = 0
                                JOIN CapsPay.Hg_Union_Contract uncont ON uncont.Contract_Id = tcg.Contract_Id
                                                                         AND uncont.Union_Local_Id = tcg.Union_Local_Id
@@ -158,7 +158,7 @@ AS
                    @P_Clone_Timecard_Header_Id AS Clone_Timecard_Header_Id
             INTO   #tmp_clone_tc_proj_emp
             FROM   CapsPay.Tc_Timecard_Header tch
-                   INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                   INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                                                                AND tcg.Is_Deleted = 0
                    INNER JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Project_Employee_Id = tcg.Project_Employee_Id
                                                                       AND proj_emp.Is_Deleted = 0
@@ -211,7 +211,7 @@ AS
                    @P_Clone_Timecard_Header_Id AS Clone_Timecard_Header_Id
             INTO   #tmp_clone_tc_occ
             FROM   CapsPay.Tc_Timecard_Header tch
-                   INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                   INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                                                                AND tcg.Is_Deleted = 0
                    INNER JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Project_Employee_Id = tcg.Project_Employee_Id
                                                                       AND proj_emp.Is_Deleted = 0
@@ -946,7 +946,7 @@ AS
                                AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
             -- TC Gross creation
-            INSERT INTO CapsPay.Tc_Timecard_Gross (   Timecard_Header_Id ,
+            INSERT INTO CapsPay.vw_tc_timecard_gross (   Timecard_Header_Id ,
                                                       Timecard_Day_Id ,
                                                       Tk1_Val ,
                                                       Tk2_Val ,
@@ -1130,7 +1130,7 @@ AS
                                                                                   AND clone_tch.Is_Deleted = 0
                                INNER JOIN CapsPay.Tc_Timecard_Day clone_tcd ON clone_tcd.Timecard_Header_Id = clone_tch.Timecard_Header_Id
                                                                                AND clone_tcd.Is_Deleted = 0
-                               INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = clone_tch.Timecard_Header_Id
+                               INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Header_Id = clone_tch.Timecard_Header_Id
                                                                            AND tcg.Timecard_Day_Id = clone_tcd.Timecard_Day_Id
                                                                            AND tcg.Is_Deleted = 0
                                INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Temp_Id = clone_tcd.Timecard_Day_Id
@@ -1226,7 +1226,7 @@ AS
                                AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
             -- TC Expense creation
-            INSERT INTO CapsPay.Tc_Expense (   Expense_Definition_Id ,
+            INSERT INTO CapsPay.vw_tc_expense (   Expense_Definition_Id ,
                                                Timecard_Header_Id ,
                                                Client_Prod_Job_Num_Id ,
                                                Tk1_Val ,
@@ -1330,7 +1330,7 @@ AS
                         FROM   CapsPay.Tc_Timecard_Header tch
                                INNER JOIN CapsPay.Tc_Timecard_Header clone_tch ON tch.Temp_Id = clone_tch.Timecard_Header_Id
                                                                                   AND clone_tch.Is_Deleted = 0
-                               INNER JOIN CapsPay.Tc_Expense clone_tce ON clone_tce.Timecard_Header_Id = clone_tch.Timecard_Header_Id
+                               INNER JOIN CapsPay.vw_tc_expense clone_tce ON clone_tce.Timecard_Header_Id = clone_tch.Timecard_Header_Id
                                                                           AND clone_tce.Is_Deleted = 0
 							   INNER JOIN CapsPay.As_Expense_Definition aed ON aed.expense_definition_id = clone_tce.expense_definition_id 
 							   AND aed.is_deleted = 0
@@ -1339,7 +1339,7 @@ AS
                                AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
             -- TC Other Pay creation
-            INSERT INTO CapsPay.Tc_Other_Pay (   Other_Pay_Definition_Id ,
+            INSERT INTO CapsPay.vw_Tc_Other_Pay (   Other_Pay_Definition_Id ,
                                                  Timecard_Header_Id ,
                                                  Timecard_Day_Id ,
                                                  Other_Pay_Date ,
@@ -1433,7 +1433,7 @@ AS
                         FROM   CapsPay.Tc_Timecard_Header tch
                                INNER JOIN CapsPay.Tc_Timecard_Header clone_tch ON tch.Temp_Id = clone_tch.Timecard_Header_Id
                                                                                   AND clone_tch.Is_Deleted = 0
-                               INNER JOIN CapsPay.Tc_Other_Pay clone_tco ON clone_tco.Timecard_Header_Id = clone_tch.Timecard_Header_Id
+                               INNER JOIN CapsPay.vw_Tc_Other_Pay clone_tco ON clone_tco.Timecard_Header_Id = clone_tch.Timecard_Header_Id
                                                                             AND clone_tco.Is_Deleted = 0
                         WHERE  tch.Is_Deleted = 0
                                AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
@@ -1537,10 +1537,10 @@ AS
 			AS
 			(SELECT DISTINCT tcg.Timecard_Gross_Id
 			FROM   #timecardids tch 
-			INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id)
+			INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id)
             UPDATE tcg
             SET    Temp_Id = NULL
-            FROM   CapsPay.Tc_Timecard_Gross tcg
+            FROM   CapsPay.vw_tc_timecard_gross tcg
 			JOIN tempgrossids tcgids ON tcgids.Timecard_Gross_Id = tcg.Timecard_Gross_Id
 
             UPDATE CapsPay.Tc_Fringe
@@ -1550,16 +1550,16 @@ AS
                                                                 AND tch.Is_Deleted = 0
             WHERE  tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
-            UPDATE CapsPay.Tc_Expense
+            UPDATE CapsPay.vw_tc_expense
             SET    Temp_Id = NULL
-            FROM   CapsPay.Tc_Expense tce
+            FROM   CapsPay.vw_tc_expense tce
                    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tce.Timecard_Header_Id
                                                                 AND tch.Is_Deleted = 0
             WHERE  tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
-            UPDATE CapsPay.Tc_Other_Pay
+            UPDATE CapsPay.vw_Tc_Other_Pay
             SET    Temp_Id = NULL
-            FROM   CapsPay.Tc_Other_Pay tco
+            FROM   CapsPay.vw_Tc_Other_Pay tco
                    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tco.Timecard_Header_Id
                                                                 AND tch.Is_Deleted = 0
             WHERE  tch.Temp_Id = @P_Clone_Timecard_Header_Id;

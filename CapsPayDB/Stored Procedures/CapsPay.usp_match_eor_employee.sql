@@ -45,7 +45,7 @@ AS
                      tcg.occupation_id,
                      tcg.schedule_occupation_id
           INTO       #tmp_tcg
-          FROM       CapsPay.Tc_Timecard_Gross tcg
+          FROM       CapsPay.vw_tc_timecard_gross tcg
           INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
           LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tchadj ON tchadj.timecard_header_id = tch.timecard_header_id
                                                                      AND tchadj.is_deleted = 0
@@ -157,13 +157,13 @@ AS
           FROM   #tmp_tcg t1
                  INNER JOIN #tmp_new_proj_employee_details t2 ON t2.schedule_occupation_id = t1.schedule_occupation_id;
 
-          UPDATE CapsPay.Tc_Timecard_Gross
+          UPDATE CapsPay.vw_tc_timecard_gross
           SET    project_employee_id = t2.project_employee_id,
                  occupation_id = t2.occupation_id,
                  schedule_occupation_id = t2.schedule_occupation_id,
                  updated_on = GETDATE(),
                  updated_by = @P_User_Id
-          FROM   CapsPay.Tc_Timecard_Gross tcg
+          FROM   CapsPay.vw_tc_timecard_gross tcg
                  INNER JOIN #tmp_tcg t2 ON t2.timecard_gross_id = tcg.timecard_gross_id;
 
           -- Read old TCs with old Client Emp
@@ -250,7 +250,7 @@ AS
                                                                                        AND prjEmp.is_deleted = 0
                                        JOIN      CapsPay.Tc_Timecard_Header tch ON tch.project_employee_id = prjEmp.project_employee_id
                                                                                    AND tch.is_deleted = 0
-                                       LEFT JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.project_employee_id = prjEmp.project_employee_id
+                                       LEFT JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.project_employee_id = prjEmp.project_employee_id
                                                                                   AND tcg.occupation_id = occ.occupation_id
                                                                                   AND tcg.timecard_header_id = tch.timecard_header_id
                                                                                   AND tcg.is_deleted = 0
@@ -272,7 +272,7 @@ AS
                                        FROM      CapsPay.Em_Project_Employee prjEmp
                                        JOIN      CapsPay.Tc_Timecard_Header tch ON tch.project_employee_id = prjEmp.project_employee_id
                                                                                    AND tch.is_deleted = 0
-                                       LEFT JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.project_employee_id = prjEmp.project_employee_id
+                                       LEFT JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.project_employee_id = prjEmp.project_employee_id
                                                                                   AND tcg.timecard_header_id = tch.timecard_header_id
                                                                                   AND tcg.is_deleted = 0
                                        WHERE     prjEmp.project_employee_id = @P_Old_Project_Employee_Id
@@ -291,7 +291,7 @@ AS
                                                                                        AND prjEmp.is_deleted = 0
                                        JOIN      CapsPay.Tc_Timecard_Header tch ON tch.project_employee_id = prjEmp.project_employee_id
                                                                                    AND tch.is_deleted = 0
-                                       LEFT JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.project_employee_id = prjEmp.project_employee_id
+                                       LEFT JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.project_employee_id = prjEmp.project_employee_id
                                                                                   AND tcg.timecard_header_id = tch.timecard_header_id
                                                                                   AND tcg.is_deleted = 0
                                        WHERE     clEmp.employee_id = @P_Old_Client_Employee_Id

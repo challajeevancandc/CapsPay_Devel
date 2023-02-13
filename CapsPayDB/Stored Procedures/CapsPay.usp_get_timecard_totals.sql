@@ -58,7 +58,7 @@ AS
                                            ')'
                                        ) AS keyField ,
                                  SUM(tcg.G_Gross) AS valueField
-                        FROM     CapsPay.Tc_Timecard_Gross tcg
+                        FROM     CapsPay.vw_tc_timecard_gross tcg
                                  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                                               AND tch.Is_Deleted = 0
                         WHERE    tcg.Is_Deleted = 0
@@ -87,7 +87,7 @@ AS
                         SELECT   2 AS sortOrder ,
                                  'Meal Penalties/Allowances/Buy-Outs (MP)' AS keyField ,
                                  SUM(tcg.G_Gross) AS valueField
-                        FROM     CapsPay.Tc_Timecard_Gross tcg
+                        FROM     CapsPay.vw_tc_timecard_gross tcg
                         WHERE    tcg.Is_Deleted = 0
                                  AND tcg.Pay_Type_Code LIKE 'MP%'
                                  AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
@@ -98,7 +98,7 @@ AS
                         SELECT   2.1 AS sortOrder ,
                                  'Rest Violation Penalties (RV)' AS keyField ,
                                  SUM(tcg.G_Gross) AS valueField
-                        FROM     CapsPay.Tc_Timecard_Gross tcg
+                        FROM     CapsPay.vw_tc_timecard_gross tcg
                         WHERE    tcg.Is_Deleted = 0
                                  AND tcg.Pay_Type_Code LIKE 'RESTV%'
                                  AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
@@ -109,7 +109,7 @@ AS
                         SELECT   2.2 AS sortOrder ,
                                  'Night Premiums (NP)' AS keyField ,
                                  SUM(tcg.G_Gross) AS valueField
-                        FROM     CapsPay.Tc_Timecard_Gross tcg
+                        FROM     CapsPay.vw_tc_timecard_gross tcg
                         WHERE    tcg.Is_Deleted = 0
                                  AND tcg.Pay_Type_Code LIKE 'NP%'
                                  AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
@@ -120,7 +120,7 @@ AS
                         SELECT   2.2 AS sortOrder ,
                                  'Long Day Penalties (LD)' AS keyField ,
                                  SUM(tcg.G_Gross) AS valueField
-                        FROM     CapsPay.Tc_Timecard_Gross tcg
+                        FROM     CapsPay.vw_tc_timecard_gross tcg
                         WHERE    tcg.Is_Deleted = 0
                                  AND tcg.Pay_Type_Code LIKE 'LD%'
                                  AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
@@ -132,7 +132,7 @@ AS
                         FROM   (   SELECT 3 AS sortOrder ,
                                           'Expenses' AS keyField ,
                                           SUM(tce.Expense_Amount) AS valueField
-                                   FROM   CapsPay.Tc_Expense tce
+                                   FROM   CapsPay.vw_tc_expense tce
                                    WHERE  tce.Is_Deleted = 0
                                           AND tce.Timecard_Header_Id = @P_Timecard_Header_Id
                                ) AS a
@@ -143,13 +143,13 @@ AS
                                'Total' AS keyField ,
                                SUM(valueField) AS valueField
                         FROM   (   SELECT tcg.G_Gross AS valueField
-                                   FROM   CapsPay.Tc_Timecard_Gross tcg
+                                   FROM   CapsPay.vw_tc_timecard_gross tcg
                                    WHERE  tcg.Is_Deleted = 0
                                           AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
                                           AND tcg.Pay_Type_Code NOT LIKE 'FR%'
                                    UNION ALL
                                    SELECT tcg.Expense_Amount AS valueField
-                                   FROM   CapsPay.Tc_Expense tcg
+                                   FROM   CapsPay.vw_tc_expense tcg
                                           INNER JOIN CapsPay.As_Expense_Definition exp_def ( NOLOCK ) ON exp_def.Expense_Definition_Id = tcg.Expense_Definition_Id
                                                                                                          AND exp_def.Is_Deleted = 0
                                    WHERE  tcg.Is_Deleted = 0
@@ -157,7 +157,7 @@ AS
                                           AND exp_def.Expense_Code NOT LIKE 'FR%'
                                    UNION ALL
                                    SELECT tcg.Other_Pay_Total_Gross AS valueField
-                                   FROM   CapsPay.Tc_Other_Pay tcg
+                                   FROM   CapsPay.vw_Tc_Other_Pay tcg
                                           INNER JOIN CapsPay.As_Other_Pay_Definition exp_def ( NOLOCK ) ON exp_def.Other_Pay_Definition_Id = tcg.Other_Pay_Definition_Id
                                                                                                            AND exp_def.Is_Deleted = 0
                                    WHERE  tcg.Is_Deleted = 0
@@ -189,7 +189,7 @@ AS
                            ) AS keyField ,
                      SUM(tcg.G_Gross) AS valueField
             INTO     #tmp_fringe_totals
-            FROM     CapsPay.Tc_Timecard_Gross tcg
+            FROM     CapsPay.vw_tc_timecard_gross tcg
             WHERE    tcg.Is_Deleted = 0
                      AND tcg.Pay_Type_Code LIKE 'FR%'
                      AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id

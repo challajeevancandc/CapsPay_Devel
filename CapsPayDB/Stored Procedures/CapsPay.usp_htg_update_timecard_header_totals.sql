@@ -27,7 +27,7 @@ AS
                             NULL AS Timecard_Other_Pay_Id,
                             tcg.g_gross AS pay_amount
                  FROM       Capspay.Tc_Timecard_Header tch
-                 INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                 INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
                  WHERE      tch.is_deleted = 0
 			  -- Including Fringe Amounts as per ticket #1033
@@ -42,7 +42,7 @@ AS
                             NULL AS Timecard_Other_Pay_Id,
                             tce.expense_amount AS pay_amount
                  FROM       Capspay.Tc_Timecard_Header tch
-                 INNER JOIN Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                 INNER JOIN CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                       AND tce.is_deleted = 0
                  INNER JOIN Capspay.As_Expense_Definition exp_def ON exp_def.expense_definition_id = tce.expense_definition_id
                                                                      AND exp_def.is_deleted = 0
@@ -58,7 +58,7 @@ AS
                              tco.timecard_other_pay_id AS Timecard_Other_Pay_Id,
                              tco.other_pay_total_gross AS pay_amount
                   FROM       Capspay.Tc_Timecard_Header tch
-                  INNER JOIN Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                  INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                          AND tco.is_deleted = 0
                   INNER JOIN Capspay.As_Other_Pay_Definition other_pay_def ON other_pay_def.other_pay_definition_id = tco.other_pay_definition_id
                                                                               AND other_pay_def.is_deleted = 0

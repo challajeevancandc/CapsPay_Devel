@@ -132,7 +132,7 @@ AS
                 ded.deduction_type_id
       INTO      #tmp_timecards
       FROM      CapsPay.Tc_Timecard_Header tch
-      JOIN      CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+      JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                  AND tcg.is_deleted = 0
       JOIN      CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                        AND pb.is_deleted = 0
@@ -199,7 +199,7 @@ AS
              tch.deduction_type_id,
              tch.pr_vendor_id
       INTO   #tmp_tc_gross
-      FROM   CapsPay.Tc_Timecard_Gross tcg
+      FROM   CapsPay.vw_tc_timecard_gross tcg
       JOIN   #tmp_timecards tch ON tcg.timecard_header_id = tch.timecard_header_id
       JOIN   CapsPay.Hg_Schedule_Occupation sch_occ ON sch_occ.schedule_occupation_id = tcg.schedule_occupation_id
                                                        AND sch_occ.is_deleted = 0
@@ -221,7 +221,7 @@ AS
              tch.invoice_id,
              tch.deduction_type_id,
              tch.pr_vendor_id
-      FROM   CapsPay.Tc_Expense tcg
+      FROM   CapsPay.vw_tc_expense tcg
       JOIN   #tmp_timecards tch ON tcg.timecard_header_id = tch.timecard_header_id
       JOIN   CapsPay.Hg_Schedule_Occupation sch_occ ON sch_occ.schedule_occupation_id = tcg.schedule_occupation_id
                                                        AND sch_occ.is_deleted = 0
@@ -243,7 +243,7 @@ AS
              tch.invoice_id,
              tch.deduction_type_id,
              tch.pr_vendor_id
-      FROM   CapsPay.Tc_Other_Pay tcg
+      FROM   CapsPay.vw_Tc_Other_Pay tcg
       JOIN   #tmp_timecards tch ON tcg.timecard_header_id = tch.timecard_header_id
       JOIN   CapsPay.Hg_Schedule_Occupation sch_occ ON sch_occ.schedule_occupation_id = tcg.schedule_occupation_id
                                                        AND sch_occ.is_deleted = 0

@@ -452,7 +452,7 @@ BEGIN
 
     SELECT DISTINCT ig.Invoice_Group_Id
     INTO   #tmp_inv_num
-    FROM   CapsPay.Tc_Timecard_Gross tcg
+    FROM   CapsPay.vw_tc_timecard_gross tcg
            JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                   AND tch.Is_Deleted = 0
            JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
@@ -545,7 +545,7 @@ BEGIN
 
     SELECT @Grosssubject = SUM(earnings_total)
     FROM   (   SELECT SUM(tcg.G_Gross) AS earnings_total
-               FROM   CapsPay.Tc_Timecard_Gross tcg
+               FROM   CapsPay.vw_tc_timecard_gross tcg
                       JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                              AND tch.Is_Deleted = 0
                       JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
@@ -554,7 +554,7 @@ BEGIN
                WHERE  tcg.Is_Deleted = 0
                UNION ALL
                SELECT ISNULL(SUM(tcg.Other_Pay_Total_Gross), 0) AS earnings_total
-               FROM   CapsPay.Tc_Other_Pay tcg
+               FROM   CapsPay.vw_Tc_Other_Pay tcg
                       JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                              AND tch.Is_Deleted = 0
                       JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id

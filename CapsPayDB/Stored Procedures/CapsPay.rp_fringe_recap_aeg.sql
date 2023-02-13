@@ -260,7 +260,7 @@ AS
                                                     AND proj.is_deleted = 0
               INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
                                                   AND cli.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Gross pcGross ON pcGross.timecard_header_id = tch.timecard_header_id
+              INNER JOIN CapsPay.vw_tc_timecard_gross pcGross ON pcGross.timecard_header_id = tch.timecard_header_id
                                                               AND pcGross.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tch.pay_sheet_id = sheet.pay_sheet_id
                                                        AND sheet.is_deleted = 0
@@ -326,7 +326,7 @@ AS
                                                     AND proj.is_deleted = 0
               INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
                                                   AND cli.is_deleted = 0
-              INNER JOIN Capspay.Tc_Expense pcGross ON pcGross.timecard_header_id = tch.timecard_header_id
+              INNER JOIN CapsPay.vw_tc_expense pcGross ON pcGross.timecard_header_id = tch.timecard_header_id
                                                        AND pcGross.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tch.pay_sheet_id = sheet.pay_sheet_id
                                                        AND sheet.is_deleted = 0
@@ -391,7 +391,7 @@ AS
                                                     AND proj.is_deleted = 0
               INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
                                                   AND cli.is_deleted = 0
-              INNER JOIN Capspay.Tc_Other_Pay pcGross ON pcGross.timecard_header_id = tch.timecard_header_id
+              INNER JOIN CapsPay.vw_Tc_Other_Pay pcGross ON pcGross.timecard_header_id = tch.timecard_header_id
                                                          AND pcGross.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tch.pay_sheet_id = sheet.pay_sheet_id
                                                        AND sheet.is_deleted = 0
@@ -451,7 +451,7 @@ AS
                                                    AND batch.is_deleted = 0
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = batch.batch_id
                                                            AND tch.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Gross pcgross ON pcgross.timecard_header_id = tch.timecard_header_id
+              INNER JOIN CapsPay.vw_tc_timecard_gross pcgross ON pcgross.timecard_header_id = tch.timecard_header_id
                                                               AND pcgross.is_deleted = 0
               INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
                                                     AND proj.is_deleted = 0
@@ -556,7 +556,7 @@ AS
                                                               AND emp_type.is_deleted = 0
               INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                         AND tcd.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+              INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                           AND tcg.timecard_day_id = tcd.timecard_day_id
                                                           AND #tmpkeys.idclient_prod_job_num = COALESCE(tcg.client_prod_job_num_id, tcd.client_prod_job_num_id, tch.client_prod_job_num_id, 0)
                                                           AND tcg.is_deleted = 0
@@ -618,7 +618,7 @@ AS
                                                             AND eor_emp.is_deleted = 0
               INNER JOIN Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = eor_emp.employee_type_id
                                                               AND emp_type.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+              INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                           AND #tmpkeys.idclient_prod_job_num = COALESCE(tcg.client_prod_job_num_id, tch.client_prod_job_num_id, 0)
                                                           AND tcg.is_deleted = 0
               INNER JOIN Capspay.Pr_Pay_Type pay_type ON tcg.pay_type_id = pay_type.pay_type_id
@@ -680,7 +680,7 @@ AS
                                                             AND eor_emp.is_deleted = 0
               INNER JOIN Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = eor_emp.employee_type_id
                                                               AND emp_type.is_deleted = 0
-              INNER JOIN Capspay.Tc_Expense tcg ON tch.timecard_header_id = tcg.timecard_header_id
+              INNER JOIN CapsPay.vw_tc_expense tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                    AND #tmpkeys.idclient_prod_job_num = COALESCE(tcg.client_prod_job_num_id, tch.client_prod_job_num_id, 0)
                                                    AND tcg.is_deleted = 0
               INNER JOIN Capspay.Pr_Pay_Type pay_type ON tcg.pay_type_id = pay_type.pay_type_id
@@ -741,7 +741,7 @@ AS
                                                             AND eor_emp.is_deleted = 0
               INNER JOIN Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = eor_emp.employee_type_id
                                                               AND emp_type.is_deleted = 0
-              INNER JOIN Capspay.Tc_Other_Pay tcg ON tch.timecard_header_id = tcg.timecard_header_id
+              INNER JOIN CapsPay.vw_Tc_Other_Pay tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                      AND #tmpkeys.idclient_prod_job_num = isnull(tch.client_prod_job_num_id, 0)
                                                      AND tcg.is_deleted = 0
               INNER JOIN Capspay.Pr_Pay_Type pay_type ON tcg.pay_type_id = pay_type.pay_type_id

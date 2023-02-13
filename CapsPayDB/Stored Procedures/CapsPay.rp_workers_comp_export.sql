@@ -467,7 +467,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                         k.timecard_header_id = tch.timecard_header_id
                                                                                 AND     tch.is_deleted       = 0
                                                                                 JOIN
-                                                                                        capspay.Tc_Timecard_gross tcg (NOLOCK)
+                                                                                        CapsPay.vw_tc_timecard_gross tcg (NOLOCK)
                                                                                 ON
                                                                                         tch.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                                                 AND     tcg.is_deleted         = 0
@@ -553,7 +553,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                 AND     tch.Is_Deleted       = 0
                                                                                 AND     tch.is_deleted       = 0
                                                                                 JOIN
-                                                                                        capspay.Tc_Other_Pay tco (NOLOCK)
+                                                                                        CapsPay.vw_Tc_Other_Pay tco (NOLOCK)
                                                                                 ON
                                                                                         tch.Timecard_Header_Id = tco.Timecard_Header_Id
                                                                                 AND     tco.is_deleted         = 0
@@ -617,7 +617,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                         k.timecard_header_id = tch.timecard_header_id
                                                                                 AND     tch.is_deleted       = 0
                                                                                 JOIN
-                                                                                        capspay.Tc_expense tce (NOLOCK)
+                                                                                        CapsPay.vw_tc_expense tce (NOLOCK)
                                                                                 ON
                                                                                         tch.Timecard_Header_Id = tce.Timecard_Header_Id
                                                                                 AND     tce.is_deleted         = 0
@@ -733,7 +733,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                 k.timecard_header_id = tch.timecard_header_id
                                                                                         AND     tch.is_deleted       = 0
                                                                                         JOIN
-                                                                                                capspay.Tc_Timecard_gross tcg (NOLOCK)
+                                                                                                CapsPay.vw_tc_timecard_gross tcg (NOLOCK)
                                                                                         ON
                                                                                                 tch.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                                                         AND     tcg.is_deleted         = 0
@@ -832,7 +832,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                 k.timecard_header_id = tch.timecard_header_id
                                                                                         AND     tch.is_deleted       = 0
                                                                                         JOIN
-                                                                                                capspay.Tc_Other_Pay tco (NOLOCK)
+                                                                                                CapsPay.vw_Tc_Other_Pay tco (NOLOCK)
                                                                                         ON
                                                                                                 tch.Timecard_Header_Id = tco.Timecard_Header_Id
                                                                                         AND     tco.is_deleted         = 0
@@ -935,7 +935,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                 k.timecard_header_id = tch.timecard_header_id
                                                                                         AND     tch.is_deleted       = 0
                                                                                         JOIN
-                                                                                                capspay.Tc_expense tce (NOLOCK)
+                                                                                                CapsPay.vw_tc_expense tce (NOLOCK)
                                                                                         ON
                                                                                                 tch.Timecard_Header_Id = tce.Timecard_Header_Id
                                                                                         AND     tce.is_deleted         = 0
@@ -1069,7 +1069,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                         k.timecard_header_id = tch.timecard_header_id
                                                                                                 AND     tch.is_deleted       = 0
                                                                                                 JOIN
-                                                                                                        capspay.Tc_Timecard_gross tcg (NOLOCK)
+                                                                                                        CapsPay.vw_tc_timecard_gross tcg (NOLOCK)
                                                                                                 ON
                                                                                                         tch.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                                                                 AND     tcg.is_deleted         = 0
@@ -1167,7 +1167,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                         k.timecard_header_id = tch.timecard_header_id
                                                                                                 AND     tch.is_deleted       = 0
                                                                                                 JOIN
-                                                                                                        capspay.Tc_Other_Pay tco (NOLOCK)
+                                                                                                        CapsPay.vw_Tc_Other_Pay tco (NOLOCK)
                                                                                                 ON
                                                                                                         tch.Timecard_Header_Id = tco.Timecard_Header_Id
                                                                                                 AND     tco.is_deleted         = 0
@@ -1265,7 +1265,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                         k.timecard_header_id = tch.timecard_header_id
                                                                                                 AND     tch.is_deleted       = 0
                                                                                                 JOIN
-                                                                                                        capspay.Tc_expense tce (NOLOCK)
+                                                                                                        CapsPay.vw_tc_expense tce (NOLOCK)
                                                                                                 ON
                                                                                                         tch.Timecard_Header_Id = tce.Timecard_Header_Id
                                                                                                 AND     tce.is_deleted         = 0
@@ -1386,7 +1386,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                                 k.timecard_header_id = tch.timecard_header_id
                                                                                                         AND     tch.is_deleted       = 0
                                                                                                         JOIN
-                                                                                                                capspay.Tc_Timecard_gross tcg (NOLOCK)
+                                                                                                                CapsPay.vw_tc_timecard_gross tcg (NOLOCK)
                                                                                                         ON
                                                                                                                 tch.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                                                                         AND     tcg.is_deleted         = 0
@@ -1469,7 +1469,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                         AND     k.timecard_header_id = tch.timecard_header_id
                                                                                                         AND     tch.is_deleted       = 0
                                                                                                         JOIN
-                                                                                                                capspay.Tc_Other_Pay tco (NOLOCK)
+                                                                                                                CapsPay.vw_Tc_Other_Pay tco (NOLOCK)
                                                                                                         ON
                                                                                                                 tch.Timecard_Header_Id = tco.Timecard_Header_Id
                                                                                                         AND     tco.is_deleted         = 0
@@ -1547,7 +1547,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                         AND     k.timecard_header_id = tch.timecard_header_id
                                                                                                         AND     tch.is_deleted       = 0
                                                                                                         JOIN
-                                                                                                                capspay.Tc_expense tce (NOLOCK)
+                                                                                                                CapsPay.vw_tc_expense tce (NOLOCK)
                                                                                                         ON
                                                                                                                 tch.Timecard_Header_Id = tce.Timecard_Header_Id
                                                                                                         AND     tce.is_deleted         = 0
@@ -1648,7 +1648,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                                 AND     tch.Timecard_Header_Id = k.timecard_header_id
                                                                                                                 AND     tch.is_deleted         = 0
                                                                                                                 JOIN
-                                                                                                                        capspay.Tc_Timecard_gross tcg (NOLOCK)
+                                                                                                                        CapsPay.vw_tc_timecard_gross tcg (NOLOCK)
                                                                                                                 ON
                                                                                                                         tch.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                                                                                 AND     tcg.is_deleted         = 0
@@ -1726,7 +1726,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                                         k.timecard_header_id = tch.timecard_header_id
                                                                                                                 AND     tch.is_deleted       = 0
                                                                                                                 JOIN
-                                                                                                                        capspay.Tc_Other_Pay tco (NOLOCK)
+                                                                                                                        CapsPay.vw_Tc_Other_Pay tco (NOLOCK)
                                                                                                                 ON
                                                                                                                         tch.Timecard_Header_Id = tco.Timecard_Header_Id
                                                                                                                 AND     tco.is_deleted         = 0
@@ -1804,7 +1804,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                                         k.timecard_header_id = tch.timecard_header_id
                                                                                                                 AND     tch.is_deleted       = 0
                                                                                                                 JOIN
-                                                                                                                        capspay.Tc_expense tce (NOLOCK)
+                                                                                                                        CapsPay.vw_tc_expense tce (NOLOCK)
                                                                                                                 ON
                                                                                                                         tch.Timecard_Header_Id = tce.Timecard_Header_Id
                                                                                                                 AND     tce.is_deleted         = 0
@@ -1905,7 +1905,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                                                 k.timecard_header_id = tch.timecard_header_id
                                                                                                                         AND     tch.is_deleted       = 0
                                                                                                                         JOIN
-                                                                                                                                capspay.Tc_Timecard_gross tcg (NOLOCK)
+                                                                                                                                CapsPay.vw_tc_timecard_gross tcg (NOLOCK)
                                                                                                                         ON
                                                                                                                                 tch.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                                                                                         AND     tcg.is_deleted         = 0
@@ -1983,7 +1983,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                                                 k.timecard_header_id = tch.timecard_header_id
                                                                                                                         AND     tch.is_deleted       = 0
                                                                                                                         JOIN
-                                                                                                                                capspay.Tc_Other_Pay tco (NOLOCK)
+                                                                                                                                CapsPay.vw_Tc_Other_Pay tco (NOLOCK)
                                                                                                                         ON
                                                                                                                                 tch.Timecard_Header_Id = tco.Timecard_Header_Id
                                                                                                                         AND     tco.is_deleted         = 0
@@ -2061,7 +2061,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                                                 k.timecard_header_id = tch.timecard_header_id
                                                                                                                         AND     tch.is_deleted       = 0
                                                                                                                         JOIN
-                                                                                                                                capspay.Tc_expense tce (NOLOCK)
+                                                                                                                                CapsPay.vw_tc_expense tce (NOLOCK)
                                                                                                                         ON
                                                                                                                                 tch.Timecard_Header_Id = tce.Timecard_Header_Id
                                                                                                                         AND     tce.is_deleted         = 0
@@ -2880,7 +2880,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                                                                         AND     tch.is_deleted       = 0
                                                                                                                                                         AND     tch.is_deleted       = 0
                                                                                                                                                         JOIN
-                                                                                                                                                                capspay.tc_timecard_gross tcg (NOLOCK)
+                                                                                                                                                                CapsPay.vw_tc_timecard_gross tcg (NOLOCK)
                                                                                                                                                         ON
                                                                                                                                                                 tch.timecard_header_id = tcg.timecard_header_id
                                                                                                                                                         AND     tcg.is_deleted         = 0

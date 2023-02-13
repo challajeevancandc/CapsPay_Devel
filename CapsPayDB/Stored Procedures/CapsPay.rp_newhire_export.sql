@@ -223,7 +223,7 @@ AS
 					AND ig.Is_Checks_Printed = 1
 				  INNER JOIN CapsPay.Tc_Timecard_Header tcHed	on paysht.Pay_Sheet_Id = tcHed.Pay_Sheet_Id
 																and tcHed.Is_Deleted = 0
-                  INNER JOIN CapsPay.Tc_Timecard_Gross tcGross	on tcHed.Timecard_Header_Id = tcGross.Timecard_Header_Id
+                  INNER JOIN CapsPay.vw_tc_timecard_gross tcGross	on tcHed.Timecard_Header_Id = tcGross.Timecard_Header_Id
 																and tcGross.Is_Deleted = 0
                   UNION 
 				  SELECT     paysht.Eor_Employee_Id
@@ -236,7 +236,7 @@ AS
 					AND ig.Is_Checks_Printed = 1
 				  INNER JOIN CapsPay.Tc_Timecard_Header tcHed	on paysht.Pay_Sheet_Id = tcHed.Pay_Sheet_Id
 																and tcHed.Is_Deleted = 0
-                  INNER JOIN CapsPay.Tc_Expense tce	on tcHed.Timecard_Header_Id = tce.Timecard_Header_Id
+                  INNER JOIN CapsPay.vw_tc_expense tce	on tcHed.Timecard_Header_Id = tce.Timecard_Header_Id
 																and tce.Is_Deleted = 0
 				  UNION 
 				  SELECT     paysht.Eor_Employee_Id
@@ -249,7 +249,7 @@ AS
 					AND ig.Is_Checks_Printed = 1
 				  INNER JOIN CapsPay.Tc_Timecard_Header tcHed	on paysht.Pay_Sheet_Id = tcHed.Pay_Sheet_Id
 																and tcHed.Is_Deleted = 0
-                  INNER JOIN CapsPay.Tc_Other_Pay tco	on tcHed.Timecard_Header_Id = tco.Timecard_Header_Id
+                  INNER JOIN CapsPay.vw_Tc_Other_Pay tco	on tcHed.Timecard_Header_Id = tco.Timecard_Header_Id
 																and tco.Is_Deleted = 0
 				  ) nonZeroGross ON #nHire.Eor_Employee_Id = nonZeroGross.Eor_Employee_Id
       LEFT JOIN  CapsPay.Sys_Security_User ss_user ON ss_user.Security_User_Id = @P_UserId

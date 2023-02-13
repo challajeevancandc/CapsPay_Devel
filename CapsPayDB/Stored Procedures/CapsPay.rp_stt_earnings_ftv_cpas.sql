@@ -390,7 +390,7 @@ AS
 																and tcadj.Is_Deleted = 0
           INNER JOIN CapsPay.Ps_Pay_Sheet paysht	on tched.Pay_Sheet_Id = paysht.Pay_Sheet_Id
                                      AND paysht.Is_Deleted = 0
-          INNER JOIN CapsPay.Tc_Timecard_Gross tcGross	on tched.Timecard_Header_Id = tcGross.Timecard_Header_Id
+          INNER JOIN CapsPay.vw_tc_timecard_gross tcGross	on tched.Timecard_Header_Id = tcGross.Timecard_Header_Id
                                           AND tcGross.Is_Deleted = 0
           INNER JOIN CapsPay.Pr_Pay_Type payType	on tcGross.Pay_Type_Id = payType.Pay_Type_Id
           INNER JOIN CapsPay.Aa_Eor aeor		on prgroup.Eor_Id = aeor.Eor_Id
@@ -745,7 +745,7 @@ AS
 																and tcadj.Is_Deleted = 0
           INNER JOIN CapsPay.Ps_Pay_Sheet paysht	on tched.Pay_Sheet_Id = paysht.Pay_Sheet_Id
                                      AND paysht.Is_Deleted = 0
-          INNER JOIN CapsPay.Tc_Expense expense	on tched.Timecard_Header_Id = expense.Timecard_Header_Id
+          INNER JOIN CapsPay.vw_tc_expense expense	on tched.Timecard_Header_Id = expense.Timecard_Header_Id
                                           AND expense.Is_Deleted = 0
 		INNER JOIN CapsPay.Su_Location loc	on expense.Location_Id = loc.Location_id
           INNER JOIN CapsPay.Pr_Pay_Type payType	on expense.Pay_Type_Id = payType.Pay_Type_Id
@@ -1102,7 +1102,7 @@ AS
 																and tcadj.Is_Deleted = 0
           INNER JOIN CapsPay.Ps_Pay_Sheet paysht	on tched.Pay_Sheet_Id = paysht.Pay_Sheet_Id
                                      AND paysht.Is_Deleted = 0
-          INNER JOIN CapsPay.Tc_Other_Pay other	on tched.Timecard_Header_Id = other.Timecard_Header_Id
+          INNER JOIN CapsPay.vw_Tc_Other_Pay other	on tched.Timecard_Header_Id = other.Timecard_Header_Id
                                           AND other.Is_Deleted = 0
 		INNER JOIN CapsPay.Su_Location loc	on tched.Location_Id = loc.Location_id
           INNER JOIN CapsPay.Pr_Pay_Type payType	on other.Pay_Type_Id = payType.Pay_Type_Id
@@ -1338,7 +1338,7 @@ AS
           FROM      #stt_earnings_clone1 e
           JOIN      CapsPay.Pr_Pay_Type payType ON e.idpay_type = payType.Pay_Type_Id
                                            AND payType.Is_Deleted = 0
-          LEFT JOIN CapsPay.Tc_Timecard_Gross_Alloc tcga ON tcga.Timecard_Gross_Id = e.idtimecard_gross
+          LEFT JOIN CapsPay.vw_tc_timecard_gross_Alloc tcga ON tcga.Timecard_Gross_Id = e.idtimecard_gross
                                                         AND tcga.Is_Deleted = 0;
 
           TRUNCATE TABLE #stt_earnings;

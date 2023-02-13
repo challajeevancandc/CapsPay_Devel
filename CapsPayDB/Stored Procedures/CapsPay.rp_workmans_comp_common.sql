@@ -386,7 +386,7 @@ AS
                                                AND tch.Is_Deleted = 0
 			 LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tch_adj ON tch_adj.Timecard_Header_Id = tch.Timecard_Header_Id
 		AND tch_adj.Is_Deleted = 0
-             INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+             INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                                                      AND tcg.Is_Deleted = 0
              INNER JOIN CapsPay.pr_pay_type payType ON payType.Pay_Type_Id = tcg.Pay_Type_Id
 

@@ -63,7 +63,7 @@ AS
                                                                               AND tch.is_deleted = 0
                  INNER JOIN      CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tcd.timecard_header_id = tch.timecard_header_id
                                                                            AND tcd.is_deleted = 0
-                 INNER JOIN      CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+                 INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                              AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                              AND tcg.is_deleted = 0
                  LEFT JOIN       CapsPay.Cl_Project_Location proj_loc ( NOLOCK ) ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id)
@@ -105,7 +105,7 @@ AS
                                                                               AND tch.is_deleted = 0
                  INNER JOIN      CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tcd.timecard_header_id = tch.timecard_header_id
                                                                            AND tcd.is_deleted = 0
-                 INNER JOIN      CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+                 INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                              AND tcg.is_deleted = 0
                  LEFT JOIN       CapsPay.Cl_Project_Location proj_loc ( NOLOCK ) ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id)
                                                                                     AND proj_loc.is_deleted = 0
@@ -145,7 +145,7 @@ AS
                                                         AND pb.is_deleted = 0
                  INNER JOIN      CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON pb.batch_id = tch.batch_id
                                                                               AND tch.is_deleted = 0
-                 INNER JOIN      CapsPay.Tc_Expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
+                 INNER JOIN      CapsPay.vw_tc_expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
                                                                       AND tce.is_deleted = 0
                  LEFT JOIN       CapsPay.Cl_Project_Location proj_loc ( NOLOCK ) ON proj_loc.project_location_id = ISNULL(tce.project_location_id, tch.project_location_id)
                                                                                     AND proj_loc.is_deleted = 0
@@ -189,7 +189,7 @@ AS
                                                          AND pb.is_deleted = 0
                   INNER JOIN      CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON pb.batch_id = tch.batch_id
                                                                                AND tch.is_deleted = 0
-                  INNER JOIN      CapsPay.Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
+                  INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
                                                                          AND tco.is_deleted = 0
                   LEFT JOIN       CapsPay.Cl_Project_Location proj_loc ( NOLOCK ) ON proj_loc.project_location_id = tch.project_location_id
                                                                                      AND proj_loc.is_deleted = 0

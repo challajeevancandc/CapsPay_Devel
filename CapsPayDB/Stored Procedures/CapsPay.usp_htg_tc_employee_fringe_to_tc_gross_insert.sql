@@ -127,7 +127,7 @@ AS
                         INNER JOIN Capspay.Tc_Timecard_Day tcd (NOLOCK) ON tcd.timecard_header_id = tch.timecard_header_id
                                                                            AND tcd.is_deleted = 0
                                                                            AND tch.Timecard_Header_Id = @P_Timecard_Header_Id
-                        INNER JOIN Capspay.Tc_Timecard_Gross tcg (NOLOCK) ON tcg.timecard_header_id = tch.timecard_header_id
+                        INNER JOIN CapsPay.vw_tc_timecard_gross tcg (NOLOCK) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                              AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                              AND tcg.is_deleted = 0
                         INNER JOIN Capspay.Pa_Batch pb (NOLOCK) ON pb.batch_id = tch.batch_id
@@ -250,7 +250,7 @@ AS
                         0 AS is_override_sick_time_hours,
                         0 AS sick_time_hours
                  FROM   Capspay.Tc_Timecard_Header tch (NOLOCK)
-                        INNER JOIN Capspay.Tc_Expense tce (NOLOCK) ON tce.timecard_header_id = tch.timecard_header_id
+                        INNER JOIN CapsPay.vw_tc_expense tce (NOLOCK) ON tce.timecard_header_id = tch.timecard_header_id
                                                                       AND tce.is_deleted = 0
                                                                       AND tch.Timecard_Header_Id = @P_Timecard_Header_Id
                         INNER JOIN Capspay.Pa_Batch pb (NOLOCK) ON pb.batch_id = tch.batch_id
@@ -375,7 +375,7 @@ AS
                          0 AS is_override_sick_time_hours,
                          0 AS sick_time_hours
                   FROM   Capspay.Tc_Timecard_Header tch (NOLOCK)
-                         INNER JOIN Capspay.Tc_Other_Pay tco (NOLOCK) ON tco.timecard_header_id = tch.timecard_header_id
+                         INNER JOIN CapsPay.vw_Tc_Other_Pay tco (NOLOCK) ON tco.timecard_header_id = tch.timecard_header_id
                                                                          AND tco.is_deleted = 0
                                                                          AND tch.Timecard_Header_Id = @P_Timecard_Header_Id
                          INNER JOIN Capspay.Pa_Batch pb (NOLOCK) ON pb.batch_id = tch.batch_id
@@ -1200,7 +1200,7 @@ AS
           IF Object_id('tempdpb..#tmp_timecard_gross_remap') IS NOT NULL
             DROP TABLE #tmp_timecard_gross_remap
 
-          UPDATE Capspay.Tc_Timecard_Gross
+          UPDATE CapsPay.vw_tc_timecard_gross
           SET    tk1_val = t1.tk1_val,
                  tk2_val = t1.tk2_val,
                  tk3_val = t1.tk3_val,
@@ -1264,13 +1264,13 @@ AS
                  union_id = t1.union_id,
                  project_location_id = t1.project_location_id
           FROM   #tmp_batch_pcg_inserts t1
-                 JOIN Capspay.Tc_Timecard_Gross tcg ON t1.timecard_gross_id = tcg.timecard_gross_id
+                 JOIN CapsPay.vw_tc_timecard_gross tcg ON t1.timecard_gross_id = tcg.timecard_gross_id
                                                        AND tcg.is_deleted = 0
                  LEFT JOIN Capspay.Pr_Pay_Type t2 ON T1.pay_type_id = T2.pay_type_id
                                                      AND T2.is_deleted = 0
           WHERE  Substring(Tcg.pay_type_code, 1, 3) != 'FR-'
 
-          UPDATE Capspay.Tc_Timecard_Gross
+          UPDATE CapsPay.vw_tc_timecard_gross
           SET    tk1_val = t1.tk1_val,
                  tk2_val = t1.tk2_val,
                  tk3_val = t1.tk3_val,
@@ -1334,7 +1334,7 @@ AS
                  union_id = t1.union_id,
                  project_location_id = t1.project_location_id
           FROM   #tmp_batch_pcg_inserts t1
-                 JOIN Capspay.Tc_Timecard_Gross tcg ON t1.timecard_gross_id = tcg.timecard_gross_id
+                 JOIN CapsPay.vw_tc_timecard_gross tcg ON t1.timecard_gross_id = tcg.timecard_gross_id
                                                        AND tcg.is_deleted = 0
                  LEFT JOIN Capspay.Pr_Pay_Type t2 ON T1.pay_type_id = T2.pay_type_id
                                                      AND T2.is_deleted = 0

@@ -110,7 +110,7 @@ AS
                                    FROM   CapsPay.Tc_Timecard_Header tch
                                           INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
                                                                                     AND tcd.Is_Deleted = 0
-                                          INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
+                                          INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                                                       AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                                                                                       AND tcg.Is_Deleted = 0
                                           INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
@@ -184,7 +184,7 @@ AS
                                                 ) AS Client_prod_job_num_id ,
                                           'expense' AS Lines
                                    FROM   CapsPay.Tc_Timecard_Header tch
-                                          INNER JOIN CapsPay.Tc_Expense tce ON tch.Timecard_Header_Id = tce.Timecard_Header_Id
+                                          INNER JOIN CapsPay.vw_tc_expense tce ON tch.Timecard_Header_Id = tce.Timecard_Header_Id
                                                                                AND tce.Is_Deleted = 0
                                           INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
                                                                             AND pb.Is_Deleted = 0
@@ -257,7 +257,7 @@ AS
                                           tch.Client_Prod_Job_Num_Id ,
                                           'otherpay' AS Lines
                                    FROM   CapsPay.Tc_Timecard_Header tch
-                                          INNER JOIN CapsPay.Tc_Other_Pay tco ON tch.Timecard_Header_Id = tco.Timecard_Header_Id
+                                          INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tch.Timecard_Header_Id = tco.Timecard_Header_Id
                                                                                  AND tco.Is_Deleted = 0
                                           INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
                                                                             AND pb.Is_Deleted = 0

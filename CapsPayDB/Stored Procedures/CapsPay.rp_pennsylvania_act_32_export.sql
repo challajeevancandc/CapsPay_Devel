@@ -198,7 +198,7 @@ AS
              SUM(gross.employee_wages)
       FROM   (SELECT     tch.pay_sheet_id,
                          SUM(tcg.g_gross) AS employee_wages
-              FROM       Capspay.Tc_Timecard_Gross tcg
+              FROM       CapsPay.vw_tc_timecard_gross tcg
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tch.is_deleted = 0
                                                            AND tcg.is_deleted = 0
@@ -208,7 +208,7 @@ AS
               UNION ALL
               SELECT     tch.pay_sheet_id,
                          SUM(tce.expense_amount) AS employee_wages
-              FROM       Capspay.Tc_Expense tce
+              FROM       CapsPay.vw_tc_expense tce
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                            AND tch.is_deleted = 0
                                                            AND tce.is_deleted = 0
@@ -218,7 +218,7 @@ AS
               UNION ALL
               SELECT     tch.pay_sheet_id,
                          SUM(tco.other_pay_total_gross) AS employee_wages
-              FROM       Capspay.Tc_Other_Pay tco
+              FROM       CapsPay.vw_Tc_Other_Pay tco
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
                                                            AND tch.is_deleted = 0
                                                            AND tco.is_deleted = 0

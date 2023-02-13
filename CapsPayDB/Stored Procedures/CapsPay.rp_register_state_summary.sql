@@ -194,7 +194,7 @@ AS
                     FROM            Capspay.Tc_Timecard_Header tch (Nolock)
                     INNER JOIN      Capspay.Tc_Timecard_Day tcd (Nolock) ON tcd.timecard_header_id = tch.timecard_header_id
                                                                             AND tcd.is_deleted = 0
-                    INNER JOIN      Capspay.Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN      CapsPay.vw_tc_timecard_gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                               AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                               AND tcg.is_deleted = 0
                     INNER JOIN      Capspay.Pa_Batch pb (Nolock) ON pb.batch_id = tch.batch_id
@@ -239,7 +239,7 @@ AS
                                     un.union_local_id,
 									ig.Invoice_Group_Id
                     FROM            Capspay.Tc_Timecard_Header tch (Nolock)
-                    INNER JOIN      Capspay.Tc_Expense tce (Nolock) ON tce.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN      CapsPay.vw_tc_expense tce (Nolock) ON tce.timecard_header_id = tch.timecard_header_id
                                                                        AND tce.is_deleted = 0
                     INNER JOIN      Capspay.Pa_Batch pb (Nolock) ON pb.batch_id = tch.batch_id
                                                                     AND pb.is_deleted = 0
@@ -285,7 +285,7 @@ AS
                                     un.union_local_id,
 									ig.Invoice_Group_Id
                     FROM            Capspay.Tc_Timecard_Header tch (Nolock)
-                    INNER JOIN      Capspay.Tc_Other_Pay tco (Nolock) ON tco.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN      CapsPay.vw_Tc_Other_Pay tco (Nolock) ON tco.timecard_header_id = tch.timecard_header_id
                                                                          AND tco.is_deleted = 0
                     INNER JOIN      Capspay.Pa_Batch pb (Nolock) ON pb.batch_id = tch.batch_id
                                                                     AND pb.is_deleted = 0
@@ -342,7 +342,7 @@ AS
                                                         AND Ofc.is_deleted = 0
                     INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                  AND tch.is_deleted = 0
-                    INNER JOIN Capspay.Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
+                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
                                                                 AND Tcg.is_deleted = 0
                     LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON Cpjn.client_prod_job_num_id = COALESCE(Tcg.client_prod_job_num_id, Pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0)
                                                                       AND Cpjn.is_deleted = 0
@@ -409,7 +409,7 @@ AS
                                                         AND Ofc.is_deleted = 0
                     INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                  AND tch.is_deleted = 0
-                    INNER JOIN Capspay.Tc_Expense tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
+                    INNER JOIN CapsPay.vw_tc_expense tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
                                                          AND Tcg.is_deleted = 0
                     LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON Cpjn.client_prod_job_num_id = COALESCE(Tcg.client_prod_job_num_id, Pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0)
                                                                       AND Cpjn.is_deleted = 0
@@ -476,7 +476,7 @@ AS
                                                         AND Ofc.is_deleted = 0
                     INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                  AND tch.is_deleted = 0
-                    INNER JOIN Capspay.Tc_Other_Pay tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
+                    INNER JOIN CapsPay.vw_Tc_Other_Pay tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
                                                            AND Tcg.is_deleted = 0
                     LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON Cpjn.client_prod_job_num_id = COALESCE(Tch.client_prod_job_num_id, Pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0)
                                                                       AND Cpjn.is_deleted = 0
@@ -549,7 +549,7 @@ AS
                     INNER JOIN      #tmpkeys ON #tmpkeys.pay_sheet_id = Tch.pay_sheet_id
                     INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcd.is_deleted = 0
-                    INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
+                    INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
                                                                      AND Tcg.timecard_day_id = Tcd.timecard_day_id
                                                                      AND Tcg.is_deleted = 0
                     INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = COALESCE(Tcg.occupation_id, Tcd.occupation_id, Tch.occupation_id)
@@ -591,7 +591,7 @@ AS
                                     un_local.union_local_id
                     FROM            Capspay.Tc_Timecard_Header tch
                     INNER JOIN      #tmpkeys ON #tmpkeys.pay_sheet_id = Tch.pay_sheet_id
-                    INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
+                    INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
                                                                      AND Tcg.is_deleted = 0
                     INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = COALESCE(Tcg.occupation_id, Tch.occupation_id)
                                                                  AND Occ.is_deleted = 0
@@ -633,7 +633,7 @@ AS
                                     un_local.union_local_id
                     FROM            Capspay.Tc_Timecard_Header tch
                     INNER JOIN      #tmpkeys ON #tmpkeys.pay_sheet_id = Tch.pay_sheet_id
-                    INNER JOIN      Capspay.Tc_Expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
+                    INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                               AND Tce.is_deleted = 0
                     INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
                                                                  AND occ.is_deleted = 0
@@ -675,7 +675,7 @@ AS
                                     un_local.union_local_id
                     FROM            Capspay.Tc_Timecard_Header tch
                     INNER JOIN      #tmpkeys ON #tmpkeys.pay_sheet_id = Tch.pay_sheet_id
-                    INNER JOIN      Capspay.Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
+                    INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                                 AND Tco.is_deleted = 0
                     INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
                                                                  AND occ.is_deleted = 0

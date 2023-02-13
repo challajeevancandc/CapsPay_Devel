@@ -353,7 +353,7 @@ FROM (
       FROM       #tmpkeys
       INNER JOIN capspay.tc_timecard_header tch ON #tmpkeys.timecard_header_id = tch.timecard_header_id
                                         AND tch.is_deleted = 0
-      INNER JOIN capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+      INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                               AND tcg.is_deleted = 0
       INNER JOIN capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                        AND ps.is_deleted = 0
@@ -376,7 +376,7 @@ UNION ALL
       FROM       #tmpkeys
       INNER JOIN capspay.tc_timecard_header tch ON #tmpkeys.timecard_header_id = tch.timecard_header_id
                                         AND tch.is_deleted = 0
-      INNER JOIN capspay.Tc_Expense tcg ON tch.timecard_header_id = tcg.timecard_header_id
+      INNER JOIN CapsPay.vw_tc_expense tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                               AND tcg.is_deleted = 0
       INNER JOIN capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                        AND ps.is_deleted = 0
@@ -399,7 +399,7 @@ UNION ALL
       FROM       #tmpkeys
       INNER JOIN capspay.tc_timecard_header tch ON #tmpkeys.timecard_header_id = tch.timecard_header_id
                                         AND tch.is_deleted = 0
-      INNER JOIN capspay.Tc_Other_Pay tcg ON tch.timecard_header_id = tcg.timecard_header_id
+      INNER JOIN CapsPay.vw_Tc_Other_Pay tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                               AND tcg.is_deleted = 0
       INNER JOIN capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                        AND ps.is_deleted = 0

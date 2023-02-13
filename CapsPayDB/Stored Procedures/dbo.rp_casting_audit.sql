@@ -271,7 +271,7 @@ AS
 													and batch.is_Deleted = 0
 	INNER JOIN			CapsPay.Tc_Timecard_Header tched	on batch.Batch_id = tched.Batch_Id		
 															and tched.Is_Deleted = 0
-	INNER JOIN			CapsPay.Tc_Timecard_Gross tcgross	on tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
+	INNER JOIN			CapsPay.vw_tc_timecard_gross tcgross	on tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
 															and tcgross.Is_Deleted = 0
 	INNER JOIN			CapsPay.Pr_Pay_Type payType			on tcgross.Pay_Type_Id = payType.Pay_Type_Id
 	INNER JOIN			CapsPay.Ax_Office office			on prgroup.Office_Id = office.Office_Id
@@ -331,7 +331,7 @@ AS
 													and batch.is_Deleted = 0
 	INNER JOIN			CapsPay.Tc_Timecard_Header tched	on batch.Batch_id = tched.Batch_Id		
 															and tched.Is_Deleted = 0
-	INNER JOIN			CapsPay.Tc_Expense expense	on tched.Timecard_Header_Id = expense.Timecard_Header_Id
+	INNER JOIN			CapsPay.vw_tc_expense expense	on tched.Timecard_Header_Id = expense.Timecard_Header_Id
 															and expense.Is_Deleted = 0
 	INNER JOIN			CapsPay.Pr_Pay_Type payType			on expense.Pay_Type_Id = payType.Pay_Type_Id
 	INNER JOIN			CapsPay.Ax_Office office			on prgroup.Office_Id = office.Office_Id
@@ -390,7 +390,7 @@ AS
 													and batch.is_Deleted = 0
 	INNER JOIN			CapsPay.Tc_Timecard_Header tched	on batch.Batch_id = tched.Batch_Id		
 															and tched.Is_Deleted = 0
-	INNER JOIN			CapsPay.Tc_Other_Pay other	on tched.Timecard_Header_Id = other.Timecard_Header_Id
+	INNER JOIN			CapsPay.vw_Tc_Other_Pay other	on tched.Timecard_Header_Id = other.Timecard_Header_Id
 															and other.Is_Deleted = 0
 	INNER JOIN			CapsPay.Pr_Pay_Type payType			on other.Pay_Type_Id = payType.Pay_Type_Id
 	INNER JOIN			CapsPay.Ax_Office office			on prgroup.Office_Id = office.Office_Id
