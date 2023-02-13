@@ -913,4 +913,21 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("eorEmployeeId", eorEmployeeId);
 		sessionTemplate.update("eorEmployeeSqlMap.updateExistCorpToInactive", params);
     }
+	
+	@Override
+	public void insertPermanentAddress(EorEmployeeDataDto eorEmployeeDataDto) {
+		logger.info("EorEmployeeDaoImpl -> updateExistCorpToInactive");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeDataDto.getEorEmployeeId());
+		params.put("pAddressLine1", eorEmployeeDataDto.getpAddressLine1());
+		params.put("pAddressLine2", eorEmployeeDataDto.getpAddressLine2());
+		params.put("pCity", eorEmployeeDataDto.getpCity());
+		params.put("pState", eorEmployeeDataDto.getpState());
+		params.put("pZip", eorEmployeeDataDto.getpZip());
+		params.put("pCountry", eorEmployeeDataDto.getpCountry());
+		params.put("phone1", eorEmployeeDataDto.getPhone1());
+		params.put("updateUser", eorEmployeeDataDto.getUpdateUser());
+		sessionTemplate.insert("eorEmployeeSqlMap.insertPermanentAddress", params);
+	}
 }
