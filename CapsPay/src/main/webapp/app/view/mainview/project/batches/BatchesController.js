@@ -1200,10 +1200,23 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.currentGrid = me.lookupReference('batchesGrid');
 		var arrivalTime = me.lookupReference('txtArrivalTime').getRawValue();
 		var trailingZero = "0";
-		if (arrivalTime.indexOf(":") == 1 && arrivalTime != undefined) {
-			arrivalTime = trailingZero.concat(arrivalTime);
-		}
-
+		//if (arrivalTime.indexOf(":") == 1 && arrivalTime != undefined) {
+		//	arrivalTime = trailingZero.concat(arrivalTime);
+		//}
+		/*#14519 - Add Additional Batch Arrival Date & Time Validations - Ticket Changes*/
+		if (arrivalTime != undefined) {
+		var arrivalTimeHH = arrivalTime.split(":").shift();
+        var arrivalTimeMM = arrivalTime.split(":").pop();
+        if(arrivalTimeHH.length == 1){
+        arrivalTimeHH = trailingZero.concat(arrivalTimeHH);
+        }
+        arrivalTimeHH = arrivalTimeHH.concat(":");
+        if(arrivalTimeMM.length == 1){
+        arrivalTimeMM = trailingZero.concat(arrivalTimeMM);
+        }
+        arrivalTime = arrivalTimeHH.concat(arrivalTimeMM);
+        }
+       
 		var batchesForm1 = me.lookupReference('batchesForm1').getValues();
 		var batchesForm2 = me.lookupReference('batchesForm2').getValues();
 		var formValues = batchesForm2;
@@ -1308,14 +1321,26 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				txtArrivalDate.focus();
 				return false;
 			}
-			 var isValid = /^([0-1]?[0-9]|2[0-4]):([0-5][0-9])?$/.test(txtArrivalTime.getRawValue());
+			 var isValid = /^([0-1]?[0-9]|2[0-4]):[0-5]?[0-9]$/.test(txtArrivalTime.getRawValue());
 			
 			 if(!isValid){
 				Helper.showMessage('Error', 'Invalid arrival time. Please follow format HH:MM', null, Ext.MessageBox.ERROR);
 				txtArrivalTime.focus();
 				return false;
 			}
-			
+			/*#14519 - Add Additional Batch Arrival Date & Time Validations - Ticket Changes*/
+			var nowDate = new Date();
+			var past = new Date(txtArrivalDate.getRawValue());
+			var dayCount = 0;
+			while (nowDate >= past) {
+			dayCount++;
+			past.setDate(past.getDate() + 1);
+		   }		
+		   if(dayCount>10){
+			     Helper.showMessage('Error', 'Arrival Date cannot be more than 10 days prior of current date.', null, Ext.MessageBox.ERROR);
+			     txtArrivalDate.focus();
+				 return false;
+		    }
 			 if ((txtArrivalDate.getRawValue() > Ext.Date.format(timestamp ,'Y-m-d')) ||
 				   (txtArrivalDate.getRawValue() == Ext.Date.format(timestamp ,'Y-m-d') && arrivalTime > Ext.Date.format(timestamp ,'H:i'))){
 				 Helper.showMessage('Error', 'The Arrival Date and Time entered cannot be future date and/or time', null, Ext.MessageBox.ERROR);
