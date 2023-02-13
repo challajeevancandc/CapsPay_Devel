@@ -22,6 +22,7 @@ public class BatchHeaderComboDto implements Serializable {
 	private Integer isTimecardReview;
 	private Integer enableTCReviewLog;
 	private Integer enableUploadButton;
+	private String arrivalDate;
 
 	public Long getBatchId() {
 		return batchId;
@@ -149,5 +150,13 @@ public class BatchHeaderComboDto implements Serializable {
 
 	public void setEnableUploadButton(Integer enableUploadButton) {
 		this.enableUploadButton = enableUploadButton;
+	}
+
+	public String getArrivalDate() {
+		return arrivalDate;
+	}
+
+	public void setArrivalDate(String arrivalDate) {
+		this.arrivalDate = arrivalDate;
 	}	
 }
