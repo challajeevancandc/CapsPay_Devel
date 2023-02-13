@@ -48,13 +48,13 @@ BEGIN
         DEFAULT,      -- Is_Generic_Disk_Export - bit
         DEFAULT,      -- Is_Deleted - bit
         DEFAULT,      -- Update_Count - int
-        NULL,         -- Updated_On - datetime
-        NULL,         -- Updated_By - int
-        DEFAULT,      -- Is_Crystal - bit
-        'Cost_report_MS.jasper',         -- File_Name - varchar(100)
+        GETDATE(),         -- Updated_On - datetime
+        10347,         -- Updated_By - int
+        0,      -- Is_Crystal - bit
+        'cost_code_report_MS.jasper',         -- File_Name - varchar(100)
         DEFAULT,      -- Output_File_Name_Style - smallint
         DEFAULT,      -- Is_Database_Connection - bit
-        NULL,         -- Report_Formats - varchar(45)
+        'PDF,CSV',         -- Report_Formats - varchar(45)
         NULL          -- Sproc - varchar(45)
         );
     -----------------------------------------------------------------------------------------
