@@ -94,6 +94,12 @@ Ext.define('CapsPay.model.inquiry.Employee', {
 	}, {
 		name : 'paymentStatus',
 		type : 'string'
+	}, {
+		name : 'batchType',
+		type : 'string'
+	}, {
+		name : 'pensionAmount',
+		type : 'float'
 	}]
 
 });

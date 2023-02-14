@@ -195,6 +195,37 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 					rootProperty : ''
 				}
 			}
+		},
+
+		batchTypeList : {
+			fields : ['batchType', 'batchTypeDesc'],
+			data : [{
+				"batchType" : "Crew",
+				"batchTypeDesc" : "Crew"
+			}, {
+				"batchType" : "Actors",
+				"batchTypeDesc" : "Actors"
+			}, {
+				"batchType" : "Extras",
+				"batchTypeDesc" : "Extras"
+			}, {
+				"batchType" : "Accr-Payout",
+				"batchTypeDesc" : "Accr-Payout"
+			}, {
+				"batchType" : "Adjustment",
+				"batchTypeDesc" : "Adjustment"
+			}, {
+				"batchType" : "Reissue-Checks",
+				"batchTypeDesc" : "Reissue-Checks"
+			}, {
+				"batchType" : "FeeOnly",
+				"batchTypeDesc" : "FeeOnly"
+			}, {
+				"batchType" : "PensionOnly",
+				"batchTypeDesc" : "PensionOnly"
+			}
+			// ...
+			]
 		}
 	}
 

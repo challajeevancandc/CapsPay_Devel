@@ -5,7 +5,7 @@
 <mapper namespace="employeeInquirySqlMap">
 	<select id="getEmployeeInquiryDetails" parameterType="java.util.Map" resultType="com.capspay.dto.inquiry.EmployeeInquiryDto">
 	
-		EXEC Capspay.usp_employee_inquiry_list #{eorEmployeeId}, #{clientId}, #{projectId}, #{unionLocalId}, #{occupationCode}, #{payType}, #{batchId}, #{voucherNumber}, #{checkNumber}, #{isAllWorkDates}, #{workStartDateFrom}, #{workStartDateTo}, #{isAllCheckDates}, #{checkDateFrom}, #{checkDateTo}, #{consolidatedBy}, #{paymentStatus}, #{orderBy}, #{startIndex}, #{pageSize};
+		EXEC Capspay.usp_employee_inquiry_list #{eorEmployeeId}, #{clientId}, #{projectId}, #{unionLocalId}, #{occupationCode}, #{payType}, #{batchId}, #{voucherNumber}, #{checkNumber}, #{isAllWorkDates}, #{workStartDateFrom}, #{workStartDateTo}, #{isAllCheckDates}, #{checkDateFrom}, #{checkDateTo}, #{consolidatedBy}, #{paymentStatus}, #{orderBy}, #{startIndex}, #{pageSize}, #{batchType};
 		
 	</select>
 	

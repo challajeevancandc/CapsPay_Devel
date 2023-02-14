@@ -417,7 +417,7 @@ public class SubmitReportController extends ErrorHandlingController {
 			String workStartDateFrom, String workStartDateTo,
 			Integer isAllCheckDates, String checkDateFrom, String checkDateTo,
 			Integer consolidatedBy, Integer paymentStatus, Integer startIndex,
-			String sortColumn, String sortOrder, Integer pageSize) throws Exception {
+			String sortColumn, String sortOrder, Integer pageSize, String batchType) throws Exception {
 		logger.info("SubmitReportController -> getEmployeeInquiryList");
 		sortOrder = escapeHtml(sortOrder);
 		sortColumn = escapeHtml(sortColumn);
@@ -435,7 +435,7 @@ public class SubmitReportController extends ErrorHandlingController {
 						checkNumber, isAllWorkDates, workStartDateFrom,
 						workStartDateTo, isAllCheckDates, checkDateFrom,
 						checkDateTo, consolidatedBy, paymentStatus, startIndex,
-						sortColumn, sortOrder, pageSize);
+						sortColumn, sortOrder, pageSize, batchType);
 		employeeInquiryDto = employeeInquirydetailsList.get(employeeInquirydetailsList.size() - 1);
 		employeeInquirydetailsList.remove(employeeInquirydetailsList.size() - 1);
 		totalRecords = employeeInquiryDto.getOffsetRecordsCount();
@@ -490,7 +490,7 @@ public class SubmitReportController extends ErrorHandlingController {
 			String workStartDateFrom, String workStartDateTo,
 			Integer isAllCheckDates, String checkDateFrom, String checkDateTo,
 			Integer consolidatedBy, Integer paymentStatus, Integer startIndex,
-			String sortColumn, String sortOrder, Integer pageSize, HttpServletResponse response) throws Exception {
+			String sortColumn, String sortOrder, Integer pageSize, String batchType, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> getEmployeeInquiryList");
 		sortOrder = escapeHtml(sortOrder);
 		sortColumn = escapeHtml(sortColumn);
@@ -503,7 +503,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		occupationCode = escapeHtml(occupationCode);
 		List<EmployeeInquiryDto> employeeInquiryDetailList = new ArrayList<EmployeeInquiryDto>();
 		
-		employeeInquiryDetailList = employeeInquiryService.getEmployeeInquiryList(eorEmployeeId, clientId, projectId, unionLocalId, occupationCode, payType, batchId, voucherNumber, checkNumber, isAllWorkDates, workStartDateFrom, workStartDateTo, isAllCheckDates, checkDateFrom, checkDateTo, consolidatedBy, paymentStatus, startIndex, sortColumn, sortOrder, pageSize);
+		employeeInquiryDetailList = employeeInquiryService.getEmployeeInquiryList(eorEmployeeId, clientId, projectId, unionLocalId, occupationCode, payType, batchId, voucherNumber, checkNumber, isAllWorkDates, workStartDateFrom, workStartDateTo, isAllCheckDates, checkDateFrom, checkDateTo, consolidatedBy, paymentStatus, startIndex, sortColumn, sortOrder, pageSize, batchType);
 		
 		if (employeeInquiryDetailList != null && !employeeInquiryDetailList.isEmpty()) {
 			
