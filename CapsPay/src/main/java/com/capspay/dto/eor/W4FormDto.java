@@ -3,6 +3,8 @@ package com.capspay.dto.eor;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
+import com.capspay.utils.ApplicationConstants;
+
 public class W4FormDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -16,7 +18,8 @@ public class W4FormDto implements Serializable {
     private Integer isMultipleJobs;    
     private BigDecimal dependentAmounts;
     private BigDecimal otherIncome;
-    private BigDecimal deductions;    
+    private BigDecimal deductions;
+    private String employeeType = ApplicationConstants.EMPTY_STRING;
     private Integer isFwtExempt;
     private String exemptExpiry;
     private String dateOfEmployment;
@@ -96,6 +99,12 @@ public class W4FormDto implements Serializable {
 	}
 	public void setDeductions(BigDecimal deductions) {
 		this.deductions = deductions;
+	}
+	public String getEmployeeType() {
+		return employeeType;
+	}
+	public void setEmployeeType(String employeeType) {
+		this.employeeType = employeeType;
 	}
 	public Integer getIsFwtExempt() {
 		return isFwtExempt;
