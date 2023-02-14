@@ -202,7 +202,7 @@ AS
                                                                       AND Tcg.is_deleted = 0      
               INNER JOIN      Capspay.Pa_Batch Pb ON Pb.batch_id = Tch.batch_id      
                                                      AND Pb.is_deleted = 0  
-												AND	 (@P_Batch_type is null Or pb.batch_type in (@P_Batch_type))
+												AND	 (@P_Batch_type = ' ' Or pb.batch_type in (@P_Batch_type))
               INNER JOIN      Capspay.Cl_Project Proj ON Proj.project_id = Pb.project_id      
                                                          AND Proj.is_deleted = 0      
               INNER JOIN      Capspay.Cl_Client Cl ON Cl.client_id = Proj.client_id      
@@ -312,7 +312,7 @@ AS
                                                                       AND Tcg.is_deleted = 0      
               INNER JOIN      Capspay.Pa_Batch Pb ON Pb.batch_id = Tch.batch_id      
                                                      AND Pb.is_deleted = 0      
-													 AND	 (@P_Batch_type is null Or pb.batch_type in (@P_Batch_type))
+													 AND	 (@P_Batch_type = ' ' Or pb.batch_type in (@P_Batch_type))
               INNER JOIN      Capspay.Cl_Project Proj ON Proj.project_id = Pb.project_id      
                                                          AND Proj.is_deleted = 0      
               INNER JOIN      Capspay.Cl_Client Cl ON Cl.client_id = Proj.client_id      
@@ -416,7 +416,7 @@ AS
                                                                 AND tch.is_deleted = 0      
               INNER JOIN      Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id      
                                                      AND Pb.is_deleted = 0      
-													 AND	 (@P_Batch_type is null Or pb.batch_type in (@P_Batch_type))
+													 AND	 (@P_Batch_type = ' ' Or pb.batch_type in (@P_Batch_type))
               INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id      
                                                         AND Tce.is_deleted = 0      
                                                         AND tch.timecard_type_id != 5      
@@ -530,7 +530,7 @@ AS
                                                                 AND tch.is_deleted = 0      
               INNER JOIN      Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id      
                                                      AND Pb.is_deleted = 0      
-													 AND	 (@P_Batch_type is null Or pb.batch_type in (@P_Batch_type))
+													 AND	 (@P_Batch_type = ' ' Or pb.batch_type in (@P_Batch_type))
               INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id      
                                                           AND Tco.is_deleted = 0      
                                                           AND tch.timecard_type_id != 5      
