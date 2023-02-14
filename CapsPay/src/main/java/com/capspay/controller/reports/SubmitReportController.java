@@ -704,6 +704,21 @@ public class SubmitReportController extends ErrorHandlingController {
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
 			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Pension Hours");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Pension Amount");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Payment Status");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
 
 			List<ExcelRowData> rowList = new ArrayList<ExcelRowData>();
 			// Create respective rows
@@ -860,6 +875,24 @@ public class SubmitReportController extends ErrorHandlingController {
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(employeeInquiry.getVoucherNumber());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.DECIMAL);
+				columnData.setStyleType(ExcelStyleTypeEnum.DECIMAL);
+				columnData.setColumnValue(employeeInquiry.getPensionHours() == null ? null : employeeInquiry.getPensionHours().toString());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.DECIMAL);
+				columnData.setStyleType(ExcelStyleTypeEnum.DECIMAL);
+				columnData.setColumnValue(employeeInquiry.getPensionAmount() == null ? null : employeeInquiry.getPensionAmount().toString());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(employeeInquiry.getPaymentStatus());
 				columnDataList.add(columnData);
 				
 				row.setExcelColumnDataList(columnDataList);
