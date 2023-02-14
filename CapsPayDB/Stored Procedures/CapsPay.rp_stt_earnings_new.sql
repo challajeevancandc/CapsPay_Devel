@@ -335,7 +335,7 @@ AS
                                                      AND ig.is_deleted = 0
             INNER JOIN [Capspay].Tc_Timecard_Day tcd ON Tcd.timecard_header_id = tch.timecard_header_id
                                                         AND Tcd.is_deleted = 0
-            INNER JOIN [Capspay].Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = tch.timecard_header_id
+            INNER JOIN Capspay.vw_Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = tch.timecard_header_id
                                                           AND Tcg.timecard_day_id = Tcd.timecard_day_id
                                                           AND Tcg.is_deleted = 0
             INNER JOIN [CapsPay].Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
@@ -681,7 +681,7 @@ AS
                                                AND inv.is_deleted = 0
             INNER JOIN [CapsPay].Pr_Invoice_Group ig ON inv.invoice_group_id = ig.invoice_group_id
                                                      AND ig.is_deleted = 0
-            INNER JOIN [Capspay].Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = tch.timecard_header_id
+            INNER JOIN Capspay.vw_Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = tch.timecard_header_id
                                                           AND Tcg.is_deleted = 0
             INNER JOIN [CapsPay].Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                                  AND ps.is_deleted = 0
@@ -1740,7 +1740,7 @@ AS
             --                                              AND invg.is_deleted = 0
             INNER JOIN [Capspay].Tc_Timecard_Day tcd ON Tcd.timecard_header_id = tch.timecard_header_id
                                                         AND Tcd.is_deleted = 0
-            INNER JOIN [Capspay].Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+            INNER JOIN Capspay.vw_Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                           AND tcg.timecard_day_id = Tcd.timecard_day_id
                                                           AND tcg.is_deleted = 0
             INNER JOIN [CapsPay].Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
@@ -2039,7 +2039,7 @@ AS
             --                                       AND inv.is_deleted = 0
             --INNER JOIN [CapsPay].Pr_Invoice_Group invg ON inv.invoice_group_id = invg.invoice_group_id
             --                                              AND invg.is_deleted = 0
-            INNER JOIN [Capspay].Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+            INNER JOIN Capspay.vw_Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                           AND tcg.is_deleted = 0
             INNER JOIN [CapsPay].Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0

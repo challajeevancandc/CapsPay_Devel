@@ -373,7 +373,7 @@ DECLARE @P_Office TINYINT
                                                    AND ps.is_deleted = 0
       JOIN   [CapsPay].Tc_Timecard_Header tch (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
                                                           AND tch.is_deleted = 0
-      JOIN   [CapsPay].Tc_Timecard_Gross tcg (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+      JOIN   Capspay.vw_Tc_Timecard_Gross tcg (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
                                                          AND tcg.is_deleted = 0
       JOIN   [CapsPay].Eo_Eor_Employee eor_emp (Nolock) ON ps.eor_employee_id = eor_emp.eor_employee_id
                                                            AND eor_emp.is_deleted = 0
