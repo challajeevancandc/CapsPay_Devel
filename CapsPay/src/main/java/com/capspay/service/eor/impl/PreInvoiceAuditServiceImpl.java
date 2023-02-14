@@ -655,7 +655,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
 			try {
 				if(batchType.equalsIgnoreCase(PENSION_BATCH)){
-					gtnCalculationDao.updatetFlagsForSkipAutoChecksPrint(invoiceGroupId);
 					result.setStatus(PROCESSED);
 				}else {
 					result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
@@ -744,6 +743,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				printJobLst.add(printJobDto);
 				
 				gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, invoiceGroupId+"");
+			}
+		
+			if(batchType.equalsIgnoreCase(PENSION_BATCH)){
+				gtnCalculationDao.updatetFlagsForSkipAutoChecksPrint(invoiceGroupId);
 			}
 
 			
