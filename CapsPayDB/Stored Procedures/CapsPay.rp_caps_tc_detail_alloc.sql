@@ -534,7 +534,7 @@ AS
                                      0
                                  END AS card_has_set_dismissal
                       FROM       CapsPay.vw_tc_timecard_gross AS tcg
-                      LEFT JOIN  CapsPay.vw_tc_timecard_gross_Alloc AS tca ON tcg.timecard_gross_id = tca.timecard_gross_id
+                      LEFT JOIN  CapsPay.tc_timecard_gross_Alloc AS tca ON tcg.timecard_gross_id = tca.timecard_gross_id
                                                                            AND (tcg.is_split IS NULL
                                                                                  OR tcg.is_split = 1)
                                                                            AND tca.is_deleted = 0

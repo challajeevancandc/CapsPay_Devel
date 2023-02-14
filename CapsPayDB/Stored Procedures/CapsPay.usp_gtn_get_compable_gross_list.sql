@@ -338,7 +338,7 @@ AS
                     tk9_val = ISNULL(tcga.tk9_val, tcg.tk9_val),
                     tk10_val = ISNULL(tcga.tk10_val, tcg.tk10_val)
 				From #tmp_gross_lines tcg
-				JOIN CapsPay.vw_tc_timecard_gross_Alloc tcga on tcg.timecard_gross_id=tcga.Timecard_Gross_Id and tcga.Is_Deleted=0
+				JOIN CapsPay.tc_timecard_gross_Alloc tcga on tcg.timecard_gross_id=tcga.Timecard_Gross_Id and tcga.Is_Deleted=0
 				Where tcg.timecard_gross_id is not null;
 
 				Update tcg 

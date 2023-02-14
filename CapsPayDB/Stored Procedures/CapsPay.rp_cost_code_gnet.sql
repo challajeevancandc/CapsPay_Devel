@@ -2406,7 +2406,7 @@ AS
           FROM       #stt_earnings_clone1 e
           INNER JOIN Capspay.Pr_Pay_Type payType ON e.idpay_type = payType.pay_type_id
                                                     AND payType.is_deleted = 0
-          LEFT JOIN  CapsPay.vw_tc_timecard_gross_Alloc tcga ON tcga.timecard_gross_id = e.timecard_gross_id
+          LEFT JOIN  CapsPay.tc_timecard_gross_Alloc tcga ON tcga.timecard_gross_id = e.timecard_gross_id
                                                              AND tcga.is_deleted = 0;
 
           TRUNCATE TABLE #stt_earnings;
