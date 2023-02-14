@@ -572,7 +572,7 @@ AS
                                                                              AND tcHeader.is_deleted = 0
                          LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcHeader.timecard_header_id = tcha.timecard_header_id
                                                                                   AND tcha.is_deleted = 0
-                         INNER JOIN [CapsPay].Tc_Timecard_Gross pcGross ON tcHeader.timecard_header_id = pcGross.timecard_header_id
+                         INNER JOIN Capspay.vw_Tc_Timecard_Gross pcGross ON tcHeader.timecard_header_id = pcGross.timecard_header_id
                                                                            AND pcGross.is_deleted = 0
                          /*
                                                   INNER JOIN [CapsPay].pc_pay_card_gross pcGross ON #tmpKeysPS.Pay_Sheet_Id = pcGross.Pay_Sheet_Id
@@ -621,7 +621,7 @@ AS
                               FROM       [CapsPay].Tc_Timecard_Header tcHeader
                               LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcHeader.timecard_header_id = tcha.timecard_header_id
                                                                                        AND tcha.is_deleted = 0
-                              INNER JOIN [CapsPay].Tc_Timecard_Gross pcGross ON tcHeader.timecard_header_id = pcGross.timecard_header_id
+                              INNER JOIN Capspay.vw_Tc_Timecard_Gross pcGross ON tcHeader.timecard_header_id = pcGross.timecard_header_id
                                                                                 AND pcGross.is_deleted = 0
                               WHERE      tcHeader.pay_sheet_id = #tmpkeysps.pay_sheet_id
                                          AND pcGross.work_state = eor_tax.state

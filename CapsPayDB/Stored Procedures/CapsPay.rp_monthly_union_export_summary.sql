@@ -1091,7 +1091,7 @@ AS
                                            AND Ps_Pay_Sheet.is_deleted = 0
       --INNER JOIN [CapsPay].pc_pay_card_gross pcGross ON e.idpay_card_gross = pcGross.idpay_card_gross
       --                                        AND pcGross.Is_Deleted = 0
-      INNER JOIN [CapsPay].Tc_Timecard_Gross pcGross ON e.idpay_card_gross = pcGross.timecard_gross_id
+      INNER JOIN Capspay.vw_Tc_Timecard_Gross pcGross ON e.idpay_card_gross = pcGross.timecard_gross_id
                                                         AND pcGross.is_deleted = 0
       INNER JOIN [CapsPay].Hg_Schedule_Occupation hgScheduleOcc ON pcGross.schedule_occupation_id = hgScheduleOcc.schedule_occupation_id
       INNER JOIN [CapsPay].Hg_Schedule hgSchedule ON hgScheduleOcc.schedule_id = hgSchedule.schedule_id
@@ -1484,7 +1484,7 @@ AS
              MIN(pcg.work_start_date) AS work_start_date,
              SUM(ISNULL(pcg.g_gross, 0)) pay_amount
       INTO   #paid_amounts
-      FROM   [CapsPay].Tc_Timecard_Gross pcg
+      FROM   Capspay.vw_Tc_Timecard_Gross pcg
       JOIN   (SELECT DISTINCT
                      idtimecard_day
               FROM   #tFringe) f ON pcg.timecard_day_id = f.idtimecard_day
