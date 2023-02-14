@@ -102,7 +102,7 @@ AS
                                                       AND 0 = Cl.is_deleted
               INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tch.timecard_header_id = Tcd.timecard_header_id
                                                              AND 0 = Tcd.is_deleted
-              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON Tcd.timecard_day_id = Tcg.timecard_day_id
+              INNER JOIN      CapsPay.tc_timecard_gross tcg ON Tcd.timecard_day_id = Tcg.timecard_day_id
                                                                AND Tcg.is_deleted = 0
               INNER JOIN      Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
                                                                       AND 0 = Proj_emp.is_deleted
@@ -209,7 +209,7 @@ AS
                               concat(4000, Other_pay_def.am_pay_code) AS Sortorder,
                               CONVERT(DECIMAL(20, 6), isnull(O.other_pay_total_gross, 0)) AS G_gross
               FROM            Capspay.Tc_Timecard_Header tch
-              INNER JOIN      CapsPay.vw_Tc_Other_Pay o ON Tch.timecard_header_id = O.timecard_header_id
+              INNER JOIN      CapsPay.Tc_Other_Pay o ON Tch.timecard_header_id = O.timecard_header_id
                                                         AND 0 = O.is_deleted
               INNER JOIN      Capspay.As_Other_Pay_Definition other_pay_def ON O.other_pay_definition_id = Other_pay_def.other_pay_definition_id
               LEFT OUTER JOIN Capspay.Tc_Timecard_Day tcd ON O.timecard_day_id = Tcd.timecard_day_id

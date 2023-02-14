@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-Create PROCEDURE [CapsPay].[usp_get_timecard_totals]
+CREATE PROCEDURE [CapsPay].[usp_get_timecard_totals]
     (
         @P_Timecard_Header_Id BIGINT
     )
@@ -132,7 +132,7 @@ AS
                         FROM   (   SELECT 3 AS sortOrder ,
                                           'Expenses' AS keyField ,
                                           SUM(tce.Expense_Amount) AS valueField
-                                   FROM   CapsPay.vw_tc_expense tce
+                                   FROM   CapsPay.tc_expense tce
                                    WHERE  tce.Is_Deleted = 0
                                           AND tce.Timecard_Header_Id = @P_Timecard_Header_Id
                                ) AS a
@@ -149,7 +149,7 @@ AS
                                           AND tcg.Pay_Type_Code NOT LIKE 'FR%'
                                    UNION ALL
                                    SELECT tcg.Expense_Amount AS valueField
-                                   FROM   CapsPay.vw_tc_expense tcg
+                                   FROM   CapsPay.tc_expense tcg
                                           INNER JOIN CapsPay.As_Expense_Definition exp_def ( NOLOCK ) ON exp_def.Expense_Definition_Id = tcg.Expense_Definition_Id
                                                                                                          AND exp_def.Is_Deleted = 0
                                    WHERE  tcg.Is_Deleted = 0
@@ -157,7 +157,7 @@ AS
                                           AND exp_def.Expense_Code NOT LIKE 'FR%'
                                    UNION ALL
                                    SELECT tcg.Other_Pay_Total_Gross AS valueField
-                                   FROM   CapsPay.vw_Tc_Other_Pay tcg
+                                   FROM   CapsPay.Tc_Other_Pay tcg
                                           INNER JOIN CapsPay.As_Other_Pay_Definition exp_def ( NOLOCK ) ON exp_def.Other_Pay_Definition_Id = tcg.Other_Pay_Definition_Id
                                                                                                            AND exp_def.Is_Deleted = 0
                                    WHERE  tcg.Is_Deleted = 0

@@ -57,11 +57,11 @@ AS
                  JOIN #v_tch_id_list tchid ON tch.timecard_header_id = tchid.timecard_header_id
                                               AND tch.is_deleted = 99
 
-          UPDATE CapsPay.vw_tc_timecard_gross
+          UPDATE CapsPay.tc_timecard_gross
           SET    is_deleted = 0,
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
-          FROM   CapsPay.vw_tc_timecard_gross tcg
+          FROM   CapsPay.tc_timecard_gross tcg
                  JOIN #v_tch_id_list tchid ON tcg.timecard_header_id = tchid.timecard_header_id
                                               AND tcg.is_deleted = 99
 
@@ -102,11 +102,11 @@ AS
                  JOIN #v_tch_id_list tchid ON tcb.timecard_header_id = tchid.timecard_header_id
                                               AND tcb.is_deleted = 99
 
-          UPDATE CapsPay.vw_tc_expense
+          UPDATE CapsPay.tc_expense
           SET    is_deleted = 0,
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
-          FROM   CapsPay.vw_tc_expense tce
+          FROM   CapsPay.tc_expense tce
                  JOIN #v_tch_id_list tchid ON tce.timecard_header_id = tchid.timecard_header_id
                                               AND tce.is_deleted = 99
 
@@ -126,11 +126,11 @@ AS
                  JOIN #v_tch_id_list tchid ON tcd.timecard_header_id = tchid.timecard_header_id
                                               AND tcd.is_deleted = 99
 
-          UPDATE CapsPay.vw_Tc_Other_Pay
+          UPDATE CapsPay.Tc_Other_Pay
           SET    is_deleted = 0,
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
-          FROM   CapsPay.vw_Tc_Other_Pay tco
+          FROM   CapsPay.Tc_Other_Pay tco
                  JOIN #v_tch_id_list tchid ON tco.timecard_header_id = tchid.timecard_header_id
                                               AND tco.is_deleted = 99
 
