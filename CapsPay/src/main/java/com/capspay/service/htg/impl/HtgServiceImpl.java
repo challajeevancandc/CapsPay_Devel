@@ -1716,14 +1716,14 @@ public class HtgServiceImpl implements HtgService
 		int isSecondHalfMP = 0;
 		int isWeekChanged=0;
 		if(isWeekChanged==0 && tch.getTimecardDayList().indexOf(tcd)>0 
-				&& tcd.getGridConsecutiveDay()-tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1).getGridConsecutiveDay()<0) {
-			
+				&& (tcd.getGridConsecutiveDay()-tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1).getGridConsecutiveDay()<0
+					|| (tcd.getGridConsecutiveDay()==1 &&
+							tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1).getGridConsecutiveDay()==0) )) {		
 			totalWeeklyMPs=0;
 			tch.setTotalWeeklyMPs(totalWeeklyMPs);
 			isWeekChanged=1;
 		}else{
 			if(tch.getTimecardDayList().get(0).getGridConsecutiveDay()>1 && tch.getTimecardDayList().indexOf(tcd)==0) {
-				tch.getProjectEmployeeId();
 				totalWeeklyMPs=htgCalculationDao.getWeeklyMpsforTC(tch.getTimecardHeaderId(),tch.getProjectEmployeeId());
 				tch.setTotalWeeklyMPs(totalWeeklyMPs);
 			}else {
