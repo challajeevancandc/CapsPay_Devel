@@ -3380,7 +3380,7 @@ AS
       SET    #stt_fringes.work_date = tc_timecard_gross.work_start_date,
              #stt_fringes.work_state = tc_timecard_gross.work_state
       FROM   #stt_fringes
-             JOIN [CapsPay].tc_timecard_Gross ON #stt_Fringes.idtimecard_header = tc_timecard_gross.timecard_header_id
+             JOIN Capspay.vw_Tc_Timecard_Gross ON #stt_Fringes.idtimecard_header = tc_timecard_gross.timecard_header_id
                                        AND tc_timecard_Gross.Is_Deleted = 0;
 
       INSERT INTO #tworking

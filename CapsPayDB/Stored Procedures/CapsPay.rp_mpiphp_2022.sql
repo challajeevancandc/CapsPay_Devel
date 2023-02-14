@@ -1074,7 +1074,7 @@ GO
                      END) AS effective_scale_rate
       INTO       #tmp_fringe_effective_scale_rate
       FROM       #fringe_data fd
-      JOIN       [CapsPay].Tc_Timecard_Gross pcGross ON fd.timecard_header_id = pcGross.timecard_header_id
+      JOIN       Capspay.vw_Tc_Timecard_Gross pcGross ON fd.timecard_header_id = pcGross.timecard_header_id
                                                         AND fd.timecard_day_id = pcGross.timecard_day_id
                                                         AND pcGross.schedule_occupation_id = fd.schedule_occupation_id
                                                         AND pcGross.is_deleted = 0
@@ -1106,7 +1106,7 @@ SET    #mpip_keys.group_effective_date = g_date;
 
       ;WITH cte AS (SELECT iap_hours ,pcGross.g_pension_hours
       FROM   #mpip_keys keys
-             JOIN [CapsPay].Tc_Timecard_Gross pcGross ON keys.timecard_header_id = pcGross.timecard_header_id
+             JOIN Capspay.vw_Tc_Timecard_Gross pcGross ON keys.timecard_header_id = pcGross.timecard_header_id
                                                          AND keys.timecard_day_id = pcGross.timecard_day_id
                                                          AND pcGross.schedule_occupation_id = keys.schedule_occupation_id
                                                          AND pcGross.is_deleted = 0
@@ -1145,7 +1145,7 @@ SET    #mpip_keys.group_effective_date = g_date;
                  END) AS Iap_hours
       INTO   #iap_hours
       FROM   #mpip_keys keys
-      JOIN   [CapsPay].Tc_Timecard_Gross pcGross ON keys.timecard_header_id = pcGross.timecard_header_id
+      JOIN   Capspay.vw_Tc_Timecard_Gross pcGross ON keys.timecard_header_id = pcGross.timecard_header_id
                                                     AND keys.timecard_day_id = pcGross.timecard_day_id
                                                     AND pcGross.schedule_occupation_id = keys.schedule_occupation_id
                                                     AND pcGross.is_deleted = 0
@@ -1191,7 +1191,7 @@ SET    #mpip_keys.group_effective_date = g_date;
                              fd.group_effective_date AS Fringe_effective_date,
                              fd.pay_rate
                       FROM   #fringe_data fd
-                      JOIN   [CapsPay].Tc_Timecard_Gross pcg ON pcg.timecard_day_id = fd.timecard_day_id
+                      JOIN   Capspay.vw_Tc_Timecard_Gross pcg ON pcg.timecard_day_id = fd.timecard_day_id
                                                                 AND pcg.is_deleted = 0
                       JOIN   [CapsPay].Pr_Pay_Type pt ON pcg.pay_type_id = pt.pay_type_id
                                                          AND pt.is_fringeable = 1) t1
@@ -1663,7 +1663,7 @@ SELECT #tmptcunits.pay_sheet_id,
       FROM       #fringe_data
       INNER JOIN [CapsPay].Tc_Timecard_Header payCard ON #fringe_Data.pay_card_id = payCard.timecard_header_id
                                                          AND payCard.is_deleted = 0
-      INNER JOIN [CapsPay].Tc_Timecard_Gross pcGross ON payCard.timecard_header_id = pcGross.timecard_header_id
+      INNER JOIN Capspay.vw_Tc_Timecard_Gross pcGross ON payCard.timecard_header_id = pcGross.timecard_header_id
                                                         AND pcGross.schedule_occupation_id = #fringe_Data.schedule_occupation_id
                                                         AND pcGross.is_deleted = 0
       JOIN       [CapsPay].Pr_Pay_Type pt ON pcGross.pay_type_id = pt.pay_type_id
@@ -1855,7 +1855,7 @@ SELECT #tmptcunits.pay_sheet_id,
       JOIN   [CapsPay].Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                  AND tch.is_deleted = 0
                                                  AND mpi.timecard_header_id = tch.timecard_header_id
-      JOIN   [CapsPay].Tc_Timecard_Gross pcg ON tch.timecard_header_id = pcg.timecard_header_id
+      JOIN   Capspay.vw_Tc_Timecard_Gross pcg ON tch.timecard_header_id = pcg.timecard_header_id
                                                 AND pcg.is_deleted = 0
                                                 AND pcg.schedule_occupation_id = mpi.schedule_occupation_id
       JOIN   [CapsPay].Pr_Pay_Type pt ON pcg.pay_type_id = pt.pay_type_id
@@ -1915,7 +1915,7 @@ SELECT #tmptcunits.pay_sheet_id,
               JOIN   [CapsPay].Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                          AND tch.timecard_header_id = mpi.timecard_header_id
                                                          AND tch.is_deleted = 0
-              JOIN   [CapsPay].Tc_Timecard_Gross pcg ON tch.timecard_header_id = pcg.timecard_header_id
+              JOIN   Capspay.vw_Tc_Timecard_Gross pcg ON tch.timecard_header_id = pcg.timecard_header_id
                                                         AND pcg.timecard_header_id = mpi.timecard_header_id
                                                         AND pcg.is_deleted = 0
                                                         AND pcg.schedule_occupation_id = mpi.schedule_occupation_id
@@ -2055,7 +2055,7 @@ SELECT #tmptcunits.pay_sheet_id,
               FROM   #mpip_keys) keys
       JOIN   [CapsPay].Tc_Timecard_Header pc ON keys.timecard_header_id = pc.timecard_header_id
                                                 AND pc.is_deleted = 0
-      JOIN   [CapsPay].Tc_Timecard_Gross pcg ON keys.timecard_header_id = pcg.timecard_header_id
+      JOIN   Capspay.vw_Tc_Timecard_Gross pcg ON keys.timecard_header_id = pcg.timecard_header_id
                                                 AND pcg.is_deleted = 0
                                                 -- AND pcg.Pay_Card_Id = pc.Pay_Card_Id
                                                 AND pcg.g_pension_hours != 0
@@ -2142,7 +2142,7 @@ SELECT #tmptcunits.pay_sheet_id,
       FROM       #mpip_keys2
       INNER JOIN [CapsPay].Tc_Timecard_Header tcHeader ON tcHeader.timecard_header_id = #mpip_Keys2.timecard_header_id
                                                           AND tcHeader.is_deleted = 0
-      INNER JOIN [CapsPay].Tc_Timecard_Gross tcg ON tcHeader.timecard_header_id = tcg.timecard_header_id
+      INNER JOIN Capspay.vw_Tc_Timecard_Gross tcg ON tcHeader.timecard_header_id = tcg.timecard_header_id
                                                     AND tcg.is_deleted = 0
                                                     AND tcHeader.is_deleted = 0
       WHERE      tcg.is_pensionable = 1

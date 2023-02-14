@@ -397,7 +397,7 @@ GO
              LEFT JOIN [CapsPay].cl_client_billing_contact clAddr ON cli.Client_Id = clAddr.Client_Id
                                                            AND clAddr.Is_Deleted = 0
                                                            AND clAddr.addr_type = 'P'
-             INNER JOIN [CapsPay].tc_timecard_gross pcGross ON tcHeader.Timecard_header_Id = pcGross.Timecard_header_Id
+             INNER JOIN Capspay.vw_Tc_Timecard_Gross pcGross ON tcHeader.Timecard_header_Id = pcGross.Timecard_header_Id
                                                      AND tcDay.Timecard_day_Id = pcGross.Timecard_day_Id
                                                      AND pcGross.Is_Deleted = 0
              INNER JOIN [CapsPay].eo_eor_employee eor_emp ON tcHeader.eor_employee_id = eor_emp.eor_employee_id
