@@ -171,6 +171,58 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 				"drillId" : "4",
 				"drillIdDescription" : "EOR-EMPLOYEE"
 			}]
+		},
+		
+		// For Eor Employee Customer Num search
+		eorEmployeeCustomerNum : {
+			fields : [{
+				name : 'clientId',
+				type : 'int'
+			}, {
+				name : 'amCustomerNum',
+				type : 'string'
+			}],
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getEorEmployeeCustomerNum',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+
+		batchTypeList : {
+			fields : ['batchType', 'batchTypeDesc'],
+			data : [{
+				"batchType" : "Crew",
+				"batchTypeDesc" : "Crew"
+			}, {
+				"batchType" : "Actors",
+				"batchTypeDesc" : "Actors"
+			}, {
+				"batchType" : "Extras",
+				"batchTypeDesc" : "Extras"
+			}, {
+				"batchType" : "Accr-Payout",
+				"batchTypeDesc" : "Accr-Payout"
+			}, {
+				"batchType" : "Adjustment",
+				"batchTypeDesc" : "Adjustment"
+			}, {
+				"batchType" : "Reissue-Checks",
+				"batchTypeDesc" : "Reissue-Checks"
+			}, {
+				"batchType" : "FeeOnly",
+				"batchTypeDesc" : "FeeOnly"
+			}, {
+				"batchType" : "PensionOnly",
+				"batchTypeDesc" : "PensionOnly"
+			}
+			// ...
+			]
 		}
 	}
 

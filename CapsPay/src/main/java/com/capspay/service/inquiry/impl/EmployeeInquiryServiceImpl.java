@@ -30,10 +30,10 @@ public class EmployeeInquiryServiceImpl implements EmployeeInquiryService {
 	@Override
 	public List<EmployeeInquiryDto> getEmployeeInquiryList(Integer eorEmployeeId, Integer clientId, Integer projectId, Integer unionLocalId, String occupationCode, Integer payType, Long batchId, String voucherNumber, String checkNumber, Integer isAllWorkDates 
 			, String workStartDateFrom, String workStartDateTo, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer consolidatedBy, Integer paymentStatus, Integer startIndex 
-			, String sortColumn, String sortOrder, Integer pageSize) throws Exception {
+			, String sortColumn, String sortOrder, Integer pageSize,String batchType) throws Exception {
 		logger.info("EmployeeInquiryServiceImpl -> getEmployeeInquiryList");
 		try {
-			return this.employeeInquiryDao.getEmployeeInquiryList(eorEmployeeId, clientId, projectId, unionLocalId, occupationCode, payType, batchId, voucherNumber, checkNumber, isAllWorkDates, workStartDateFrom, workStartDateTo, isAllCheckDates, checkDateFrom, checkDateTo, consolidatedBy, paymentStatus, startIndex, sortColumn, sortOrder, pageSize);
+			return this.employeeInquiryDao.getEmployeeInquiryList(eorEmployeeId, clientId, projectId, unionLocalId, occupationCode, payType, batchId, voucherNumber, checkNumber, isAllWorkDates, workStartDateFrom, workStartDateTo, isAllCheckDates, checkDateFrom, checkDateTo, consolidatedBy, paymentStatus, startIndex, sortColumn, sortOrder, pageSize, batchType);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;

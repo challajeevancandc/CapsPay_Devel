@@ -143,7 +143,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		var eorEmployeeId = currentForm.eorEmployeeId;
 		var batchId = currentForm.batchId;
 		var checkNumber = currentForm.checkNumber;
-
 		if ((eorEmployeeId == null || eorEmployeeId == undefined) && (batchId == null || batchId == undefined) && (checkNumber == null || checkNumber == undefined)) {
 			Helper.showMessage("Error", "You must enter either an SSN or a check number or a batch number.", Ext.MessageBox.ERROR);
 		} else {
@@ -332,7 +331,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 				'checkDateFrom' : currentForm.checkDateFrom,
 				'checkDateTo' : currentForm.checkDateTo,
 				'consolidatedBy' : consolidatedBy,
-				'paymentStatus' : paymentStatus
+				'paymentStatus' : paymentStatus,
+				'batchType' : currentForm.batchType
 			});
 			employeeInquiryListStore.load(function(records, operation, success) {
 				if (success) {
@@ -346,6 +346,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 					me.lookupReference('totalPensionUnits').setValue(result.totalsData.pensionHours);
 					me.lookupReference('totalAmount').setValue(result.totalsData.payAmount);
 					me.lookupReference('totalPaid').setValue(result.totalsData.paidAmount);
+			
 				}
 			});
 		} else {

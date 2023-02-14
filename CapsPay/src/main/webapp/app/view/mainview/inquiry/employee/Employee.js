@@ -323,6 +323,28 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					listeners : {
 						select : 'onSelectConsolidateBy'
 					}
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					multiSelect: true,
+					fieldLabel : 'Batch Type',
+					margin : '0 0 0 10',
+					labelWidth : 70,
+					width : 280,
+					valueField : 'batchType',
+					displayField : 'batchTypeDesc',
+					queryMode : 'local',
+					forceSelection : true,
+					listConfig : {
+						minWidth : 150,
+						getInnerTpl : function() {
+							return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {batchTypeDesc} </div>';
+						}
+					},
+					bind : {
+						store : '{batchTypeList}'
+					},
+					name : 'batchType'
 				}]
 			}, {
 				xtype : 'fieldcontainer',
@@ -423,6 +445,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 		viewConfig : {
 			// based upon adjustment change the row color of grid row
 			getRowClass : function(record, rowIndex, rowParams, store) {
+			 if(record.get('batchType') != null && record.get('batchType') == "PensionOnly"){  
+                	return 'bw-grid-worklist-purple-cp';
+				}
 				if (record.get('isAdjustment') === 1) {
 					if (record.get('isCheckNumbersAssigned') === 1) {
 						return 'bw-grid-adjustment-cp';
@@ -620,6 +645,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 			dataIndex : 'pensionHours',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
 			minWidth : 90
+		}, {
+			text : 'Pension Amount',
+			dataIndex : 'pensionAmount',
+			renderer : Ext.util.Format.numberRenderer('0.00'),
+			minWidth : 100
 		}, {
 			text : 'Payment Status',
 			dataIndex : 'paymentStatus',

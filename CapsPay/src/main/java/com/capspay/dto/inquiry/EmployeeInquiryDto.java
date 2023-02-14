@@ -40,6 +40,8 @@ public class EmployeeInquiryDto implements Serializable {
 	private Integer IsAdjustment;
 	private String ssn;
 	private String jobNumber;
+	private BigDecimal pensionAmount;
+	private String batchType;
 	
 	public String getProjectName() {
 		return projectName;
@@ -295,6 +297,22 @@ public class EmployeeInquiryDto implements Serializable {
 
 	public void setJobNumber(String jobNumber) {
 		this.jobNumber = jobNumber;
+	}
+
+	public BigDecimal getPensionAmount() {
+		return pensionAmount;
+	}
+
+	public void setPensionAmount(BigDecimal pensionAmount) {
+		this.pensionAmount = pensionAmount;
+	}
+
+	public String getBatchType() {
+		return batchType;
+	}
+
+	public void setBatchType(String batchType) {
+		this.batchType = batchType;
 	}
 	
 }
