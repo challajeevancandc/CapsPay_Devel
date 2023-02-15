@@ -930,4 +930,51 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("updateUser", eorEmployeeDataDto.getUpdateUser());
 		sessionTemplate.insert("eorEmployeeSqlMap.insertPermanentAddress", params);
 	}
+	
+	@Override
+	public void insertMailingAddress(EorEmployeeDataDto eorEmployeeDataDto) {
+		logger.info("EorEmployeeDaoImpl -> updateExistCorpToInactive");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeDataDto.getEorEmployeeId());
+		params.put("pAddressLine1", eorEmployeeDataDto.getMailingAddressLine1());
+		params.put("pAddressLine2", eorEmployeeDataDto.getMailingAddressLine2());
+		params.put("pCity", eorEmployeeDataDto.getMailingCity());
+		params.put("pState", eorEmployeeDataDto.getMailingState());
+		params.put("pZip", eorEmployeeDataDto.getMailingZip());
+		params.put("pCountry", eorEmployeeDataDto.getMailingCountry());
+		params.put("phone1", eorEmployeeDataDto.getPhone1());
+		params.put("updateUser", eorEmployeeDataDto.getUpdateUser());
+		sessionTemplate.insert("eorEmployeeSqlMap.insertMailingAddress", params);
+	}
+	
+	@Override
+	public void insertW4Fed(EorEmployeeDataDto eorEmployeeDataDto) {
+		logger.info("EorEmployeeDaoImpl -> insertW4Fed");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeDataDto.getEorEmployeeId());
+		params.put("currentW4FederalEffectiveDate", eorEmployeeDataDto.getCurrentW4FederalEffectiveDate());
+		params.put("currentW4FederalFilingStatus", eorEmployeeDataDto.getCurrentW4FederalFilingStatus());
+		params.put("currentW4FederalIsFwtExempt", eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt());
+		params.put("currentW4FederalExemptExpiry", eorEmployeeDataDto.getCurrentW4FederalExemptExpiry());
+		params.put("currentW4FederalIsSuiResState", eorEmployeeDataDto.getCurrentW4FederalIsSuiResState());
+		params.put("currentW4FederalIsSpecifySuiState", eorEmployeeDataDto.getCurrentW4FederalIsSpecifySuiState());
+		params.put("currentW4FederalSuiState", eorEmployeeDataDto.getCurrentW4FederalSuiState());
+		params.put("currentW4FederalIsIrsStatusLock", eorEmployeeDataDto.getCurrentW4FederalIsIrsStatusLock());
+		params.put("currentW4FederalIsMultipleJobs", eorEmployeeDataDto.getCurrentW4FederalIsMultipleJobs());
+		params.put("currentW4FederalDependentAmounts", eorEmployeeDataDto.getCurrentW4FederalDependentAmounts());
+		params.put("currentW4FederalOtherIncome", eorEmployeeDataDto.getCurrentW4FederalOtherIncome());
+		params.put("currentW4FederalDeductions", eorEmployeeDataDto.getCurrentW4FederalDeductions());
+		params.put("currentW4FederalJobPensionTotal", eorEmployeeDataDto.getCurrentW4FederalJobPensionTotal());
+		params.put("updateUser", eorEmployeeDataDto.getUpdateUser());
+		sessionTemplate.insert("eorEmployeeSqlMap.insertW4Fed", params);
+	}
+	
+	@Override
+	public String getCitizenStatusByMasterId(Integer eorEmployeeMasterId) {
+		logger.info("EorEmployeeDaoImpl -> getCitizenStatusByMasterId");
+		String citizen = sessionTemplate.selectOne("eorEmployeeSqlMap.getEmployeeMasterIdBySsn", eorEmployeeMasterId);
+		return citizen;
+	}
 }

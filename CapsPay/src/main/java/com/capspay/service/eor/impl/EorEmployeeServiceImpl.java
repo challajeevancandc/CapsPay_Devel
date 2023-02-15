@@ -534,6 +534,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeDataDto.setpSchoolDistrictCode(avd.getSchoolDistrictCode());
 							eorEmployeeDataDto.setpTransitDistrictCode(avd.getTransitDistrictCode());
 						} else {
+							eorEmployeeDataDto.setAddressMessage("Error in Permanent Address");
 							throw new Exception("Not able to geocode address. Please verify");
 						}
 					} else {
@@ -658,6 +659,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeDataDto.setMailingSchoolDistrictCode(avd.getSchoolDistrictCode());
 							eorEmployeeDataDto.setMailingTransitDistrictCode(avd.getTransitDistrictCode());
 						} else {
+							eorEmployeeDataDto.setAddressMessage("Error in Mailing Address");
 							throw new Exception("Not able to geocode address. Please verify");
 						}
 					} else {
@@ -2847,7 +2849,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		 
 		if(CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId())==0){
 			errorMsg+= ApplicationConstants.Empty_EmployeeTypeID;
-		}		
+		}
+		if(CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser()) == 0) {
+			errorMsg += errorMsg.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";
+		}
+		if(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()).isEmpty()) {
+			errorMsg += errorMsg.length()>0 ? " | 'Source' cannot be null/empty" : "'Source' cannot be null/empty" ;
+		}
 		//Validation for corp
 		if(!StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType()) && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP") && eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
 			this.validateEorEmployeeCorpData(eorEmployeeDataDto.getEorEmployeeCorporationDto());
@@ -2858,5 +2866,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	@Override
 	public void insertPermanentAddress(EorEmployeeDataDto eorEmployeeDataDto) {
 	 eorEmployeeDao.insertPermanentAddress(eorEmployeeDataDto);
+	}
+	
+	@Override
+	public void insertMailingAddress(EorEmployeeDataDto eorEmployeeDataDto) {
+	 eorEmployeeDao.insertMailingAddress(eorEmployeeDataDto);
+	}
+	
+	@Override
+	public void insertW4Fed(EorEmployeeDataDto eorEmployeeDataDto) {
+	 eorEmployeeDao.insertW4Fed(eorEmployeeDataDto);
 	}
 }

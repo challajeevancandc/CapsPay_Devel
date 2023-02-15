@@ -179,6 +179,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private String loiUpdateDatetime;
 	private int isFMSRequest = 0;
 	private Integer isRetainMasterData;
+	private String addressMessage;
 	
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
@@ -1398,6 +1399,14 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setIsRetainMasterData(Integer isRetainMasterData) {
 		this.isRetainMasterData = isRetainMasterData;
+	}
+
+	public String getAddressMessage() {
+		return addressMessage;
+	}
+
+	public void setAddressMessage(String addressMessage) {
+		this.addressMessage = addressMessage;
 	}
 	
 }
