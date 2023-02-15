@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_employee_inquiry_list] (@P_Eor_Employee_Id INT,      
+CREATE  PROCEDURE [CapsPay].[usp_employee_inquiry_list] (@P_Eor_Employee_Id INT,      
                                                         @P_Client_Id       INT,      
                                                         @P_Project_Id      INT,      
                                                         @P_Union_Local_Id  INT,      
@@ -23,7 +23,7 @@ CREATE PROCEDURE [CapsPay].[usp_employee_inquiry_list] (@P_Eor_Employee_Id INT,
                                                         @P_Order_By        VARCHAR(100),      
                                                         @P_Pageoffset      SMALLINT,      
                                                         @P_Pagelimit       SMALLINT,    
-              @P_Batch_type VARCHAR(100))      
+														@P_Batch_type VARCHAR(100))      
 AS      
     SET NOCOUNT ON;      
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;      
@@ -37,8 +37,20 @@ AS
         DROP TABLE #tmp_result;      
       
       IF OBJECT_ID('tempdb..#tmp_pre_result') IS NOT NULL      
-        DROP TABLE #tmp_pre_result;      
-      
+        DROP TABLE #tmp_pre_result;  
+       
+	   DROP TABLE IF EXISTS #tmp_Batch_Type;
+
+            CREATE TABLE #tmp_Batch_Type
+        (
+           Batch_Type NVARCHAR(20)
+                             );
+
+      SET @Sql = N'INSERT INTO #tmp_Batch_Type Select ''' + REPLACE(@P_Batch_type, ',', ''' UNION ALL Select ''')+'''';
+	  PRINT @Sql;
+      EXEC sp_executesql @Sql;
+	  
+      DROP TABLE IF EXISTS #tmp_proj_emp
       SELECT     proj_emp.project_employee_id,      
                  cl_emp.eor_employee_id      
       INTO       #tmp_proj_emp      
@@ -50,8 +62,9 @@ AS
                  AND cl_emp.eor_employee_id = @P_Eor_Employee_Id      
       
       CREATE INDEX Ix_#tmp_proj_emp      
-        ON #tmp_proj_emp(project_employee_id, eor_employee_id)      
-      
+        ON #tmp_proj_emp(project_employee_id, eor_employee_id)  
+		
+      DROP TABLE IF EXISTS #temp_tch
       CREATE TABLE #temp_tch      
         (      
            timecard_header_id BIGINT,      
@@ -202,7 +215,7 @@ AS
                                                                       AND Tcg.is_deleted = 0      
               INNER JOIN      Capspay.Pa_Batch Pb ON Pb.batch_id = Tch.batch_id      
                                                      AND Pb.is_deleted = 0  
-												AND	 (@P_Batch_type = ' ' Or pb.batch_type in (@P_Batch_type))
+												AND	 (ISNULL(@P_Batch_type,'')='' Or pb.batch_type in (SELECT Batch_Type FROM #tmp_Batch_Type))
               INNER JOIN      Capspay.Cl_Project Proj ON Proj.project_id = Pb.project_id      
                                                          AND Proj.is_deleted = 0      
               INNER JOIN      Capspay.Cl_Client Cl ON Cl.client_id = Proj.client_id      
@@ -312,7 +325,7 @@ AS
                                                                       AND Tcg.is_deleted = 0      
               INNER JOIN      Capspay.Pa_Batch Pb ON Pb.batch_id = Tch.batch_id      
                                                      AND Pb.is_deleted = 0      
-													 AND	 (@P_Batch_type = ' ' Or pb.batch_type in (@P_Batch_type))
+													 AND	 (ISNULL(@P_Batch_type,'')='' Or pb.batch_type in (SELECT Batch_Type FROM #tmp_Batch_Type))
               INNER JOIN      Capspay.Cl_Project Proj ON Proj.project_id = Pb.project_id      
                                                          AND Proj.is_deleted = 0      
               INNER JOIN      Capspay.Cl_Client Cl ON Cl.client_id = Proj.client_id      
@@ -416,7 +429,7 @@ AS
                                                                 AND tch.is_deleted = 0      
               INNER JOIN      Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id      
                                                      AND Pb.is_deleted = 0      
-													 AND	 (@P_Batch_type = ' ' Or pb.batch_type in (@P_Batch_type))
+													 AND	 (ISNULL(@P_Batch_type,'')='' Or pb.batch_type in (SELECT Batch_Type FROM #tmp_Batch_Type))
               INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id      
                                                         AND Tce.is_deleted = 0      
                                                         AND tch.timecard_type_id != 5      
@@ -530,7 +543,7 @@ AS
                                                                 AND tch.is_deleted = 0      
               INNER JOIN      Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id      
                                                      AND Pb.is_deleted = 0      
-													 AND	 (@P_Batch_type = ' ' Or pb.batch_type in (@P_Batch_type))
+													 AND	 (ISNULL(@P_Batch_type,'')='' OR pb.batch_type in (SELECT Batch_Type FROM #tmp_Batch_Type))
               INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id      
                                                           AND Tco.is_deleted = 0      
                                                           AND tch.timecard_type_id != 5      
