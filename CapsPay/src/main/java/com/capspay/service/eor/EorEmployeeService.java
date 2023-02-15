@@ -149,4 +149,8 @@ public interface EorEmployeeService {
 	String employeeValidationCheck(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
 	
 	void insertPermanentAddress(EorEmployeeDataDto eorEmployeeDataDto);
-	}
+	
+	void insertMailingAddress(EorEmployeeDataDto eorEmployeeDataDto);
+	
+	void insertW4Fed(EorEmployeeDataDto eorEmployeeDataDto);
+}
