@@ -106,7 +106,6 @@ AS
            occupationcode         VARCHAR(100),      
            paycode                VARCHAR(100),      
            payunits               DECIMAL(9, 2),      
-           --SELECT TOP 10 * FROM CapsPay.Tc_Timecard_Gross      
            payamount              DECIMAL(20, 6),      
            hourlyscalerate        DECIMAL(16, 6),      
            payrate                DECIMAL(16, 6),      
@@ -158,7 +157,8 @@ AS
              voucher_number AS voucherNumber,      
              job_number AS jobNumber,      
              am_customer_num AS customerNumber,      
-             SUM(IIF(batchtype !='PensionOnly',0, g_pension_hours)) AS pensionHours,
+             --SUM(IIF(batchtype !='PensionOnly',0, g_pension_hours)) AS pensionHours,
+             SUM(g_pension_hours) AS pensionHours,
 			 SUM(pension_Amount) AS pensionAmount,	     
              SUM(IIF(payment_status = 'Paid'      
                      AND @P_Payment_Status IN (1, 2), g_gross, 0)) AS paidAmount,      
