@@ -1432,7 +1432,7 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeDataDto.setMiddleInitial(i9FormData.getMiddleInitial());
 				eorEmployeeDataDto.setLastName(i9FormData.getLastName());
 				eorEmployeeDataDto.setGender(i9FormData.getGender());
-				eorEmployeeDataDto.setIsCompletedI9Received(1);
+				eorEmployeeDataDto.setIsCompletedI9Received(i9FormData.getIsCompletedI9Received());
 				eorEmployeeDataDto.setNraExpiryDate(i9FormData.getNraExpiryDate());
 				eorEmployeeDataDto.setpAddressLine1(i9FormData.getAddressLine1());
 				eorEmployeeDataDto.setpAddressLine2(i9FormData.getAddressLine2());
