@@ -1200,7 +1200,7 @@ AS
           IF Object_id('tempdpb..#tmp_timecard_gross_remap') IS NOT NULL
             DROP TABLE #tmp_timecard_gross_remap
 
-          UPDATE CapsPay.vw_tc_timecard_gross
+          UPDATE Capspay.Tc_Timecard_Gross
           SET    tk1_val = t1.tk1_val,
                  tk2_val = t1.tk2_val,
                  tk3_val = t1.tk3_val,
@@ -1270,7 +1270,7 @@ AS
                                                      AND T2.is_deleted = 0
           WHERE  Substring(Tcg.pay_type_code, 1, 3) != 'FR-'
 
-          UPDATE CapsPay.vw_tc_timecard_gross
+          UPDATE Capspay.Tc_Timecard_Gross
           SET    tk1_val = t1.tk1_val,
                  tk2_val = t1.tk2_val,
                  tk3_val = t1.tk3_val,

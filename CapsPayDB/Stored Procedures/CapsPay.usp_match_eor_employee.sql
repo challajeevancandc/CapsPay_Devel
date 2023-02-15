@@ -157,7 +157,7 @@ AS
           FROM   #tmp_tcg t1
                  INNER JOIN #tmp_new_proj_employee_details t2 ON t2.schedule_occupation_id = t1.schedule_occupation_id;
 
-          UPDATE CapsPay.vw_tc_timecard_gross
+          UPDATE Capspay.Tc_Timecard_Gross
           SET    project_employee_id = t2.project_employee_id,
                  occupation_id = t2.occupation_id,
                  schedule_occupation_id = t2.schedule_occupation_id,

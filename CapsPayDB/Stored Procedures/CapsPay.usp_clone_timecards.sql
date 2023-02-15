@@ -946,7 +946,7 @@ AS
                                AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
             -- TC Gross creation
-            INSERT INTO CapsPay.vw_tc_timecard_gross (   Timecard_Header_Id ,
+            INSERT INTO Capspay.Tc_Timecard_Gross (   Timecard_Header_Id ,
                                                       Timecard_Day_Id ,
                                                       Tk1_Val ,
                                                       Tk2_Val ,
