@@ -992,21 +992,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 	},
     /*#14519 - Add Additional Batch Arrival Date & Time Validations - Ticket Changes*/
-	onApproveBatchBtnClick : function(btn) {
-	var me = this;
-	var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-		var record = Helper.getCurrentBatchDetailByBatchId(batchId);				
-	var date1 = new Date(record[0].arrivalDate);
-				var date2 = new Date();
-			    var startDate=date1;
-			   var endDate=date2;
-			   var inverse=false;
-			   if(date1>date2)
-			   {
-			       startDate=date2;
+    monthDiff : function(){
+	        var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		    var record = Helper.getCurrentBatchDetailByBatchId(batchId);
+		    var date1 = new Date(record[0].arrivalDate);
+		    var date2 = new Date();
+		    var startDate=date1;
+		    var endDate=date2;
+		    var inverse=false;
+		    if(date1>date2)
+		    {
+		           startDate=date2;
 			       endDate=date1;
 			       inverse=true;
-			   }
+		    }
 		    var yearsDifference=endDate.getFullYear()-startDate.getFullYear();
 		    var monthsDifference=endDate.getMonth()-startDate.getMonth();
 		    var daysDifference=endDate.getDate()-startDate.getDate();
@@ -1020,16 +1019,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		    {
 		        monthCorrection=-1;
 		    }		
-		    var monthsdiff =  (inverse?-1:1)*(yearsDifference*12+monthsDifference+monthCorrection);		    
-		   if(monthsdiff > 3){
-			//  Helper.showMessage("Warning", "Batch Arrival Date is at least 3 months prior of current date. Please update if necessary.", btn, Ext.MessageBox.WARNING);
+		    var monthsdiff =  (inverse?-1:1)*(yearsDifference*12+monthsDifference+monthCorrection);		
+		    return monthsdiff;
+    },    
+	onApproveBatchBtnClick : function(btn) {
+	   var me = this;
+	   var monthsdiff = me.monthDiff();
+		   if(monthsdiff > 3){			
 			  Ext.Msg.show({
 						title : 'Warning',
 						msg : 'Batch Arrival Date is at least 3 months prior of current date. Please update if necessary.',
 						buttons : Ext.Msg.OK,
 						icon : Ext.MessageBox.WARNING,
 						fn : function(btn) {
-							if (btn == 'ok') {								
+							if (btn == 'ok' || btn === 'cancel') {								
 								me.onApproveBatchBtnClick1(btn);						
 						    } 
 						}
@@ -3431,51 +3434,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	/*#14519 - Add Additional Batch Arrival Date & Time Validations - Ticket Changes*/
 	onApproveOrPreInvoiceBatchClick : function(process) {
 	var me = this;
-	var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-		var record = Helper.getCurrentBatchDetailByBatchId(batchId);
-				
-	var date1 = new Date(record[0].arrivalDate);
-				var date2 = new Date();
-			    var startDate=date1;
-			   var endDate=date2;
-			   var inverse=false;
-			   if(date1>date2)
-			   {
-			       startDate=date2;
-			       endDate=date1;
-			       inverse=true;
-			   }
-		
-		    //Calculate the differences between the start and end dates
-		    var yearsDifference=endDate.getFullYear()-startDate.getFullYear();
-		    var monthsDifference=endDate.getMonth()-startDate.getMonth();
-		    var daysDifference=endDate.getDate()-startDate.getDate();
-		    var roundUpFractionalMonths = true;
-		    var monthCorrection=0;
-		    //If roundUpFractionalMonths is true, check if an extra month needs to be added from rounding up.
-		    //The difference is done by ceiling (round up), e.g. 3 months and 1 day will be 4 months.
-		    if(roundUpFractionalMonths===true && daysDifference>0)
-		    {
-		        monthCorrection=1;
-		    }
-		    //If the day difference between the 2 months is negative, the last month is not a whole month.
-		    else if(roundUpFractionalMonths!==true && daysDifference<0)
-		    {
-		        monthCorrection=-1;
-		    }
-		
-		    var monthsdiff =  (inverse?-1:1)*(yearsDifference*12+monthsDifference+monthCorrection);
-		    
-		    console.log(monthsdiff);
-		   if(monthsdiff > 3){
-			//  Helper.showMessage("Warning", "Batch Arrival Date is at least 3 months prior of current date. Please update if necessary.", btn, Ext.MessageBox.WARNING);
+	var monthsdiff = me.monthDiff();
+		   if(monthsdiff > 3){			
 			  Ext.Msg.show({
 						title : 'Warning',
 						msg : 'Batch Arrival Date is at least 3 months prior of current date. Please update if necessary.',
 						buttons : Ext.Msg.OK,
 						icon : Ext.MessageBox.WARNING,
 						fn : function(btn) {
-							if (btn == 'ok') {								
+							if (btn == 'ok' || btn === 'cancel') {								
 								me.onApproveOrPreInvoiceBatchClick1(process);						
 						    } 
 						}
