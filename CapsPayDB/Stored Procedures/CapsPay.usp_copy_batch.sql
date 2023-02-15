@@ -1332,7 +1332,7 @@ AS
 					 and ISNULL(tch.timecard_type_id,0)!=5
 
           -- pay-card-gross just for hour-cards
-          INSERT INTO CapsPay.vw_tc_timecard_gross
+          INSERT INTO Capspay.Tc_Timecard_Gross
                       (timecard_header_id,
                        timecard_day_id,
                        tk1_val,

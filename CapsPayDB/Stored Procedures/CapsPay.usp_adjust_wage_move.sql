@@ -231,7 +231,7 @@ AS
                                                                         AND new_proj_emp.department_id = proj_emp.department_id
           WHERE  tch.is_deleted = 0
 
-          UPDATE CapsPay.vw_tc_timecard_gross
+          UPDATE Capspay.Tc_Timecard_Gross
           SET    project_employee_id = new_proj_emp.project_employee_id
           FROM   Capspay.Tc_Timecard_Header tch
                  INNER JOIN #tmp_move_timecards zz ON ivs.Timecard_header_id = zz.timecard_header_id

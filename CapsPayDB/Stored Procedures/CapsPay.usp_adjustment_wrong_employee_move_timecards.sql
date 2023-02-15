@@ -1289,7 +1289,7 @@ AS
                      AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
                      AND Tch_new.batch_id = @P_Cred_Debt_Batch_Id
 
-          INSERT INTO CapsPay.vw_tc_timecard_gross
+          INSERT INTO Capspay.Tc_Timecard_Gross
                       (timecard_header_id,
                        timecard_day_id,
                        tk1_val,
@@ -1859,7 +1859,7 @@ AS
                                                               AND Tch.is_deleted = 0
           WHERE  Tch.batch_id = @P_Cred_Debt_Batch_Id
 
-          UPDATE CapsPay.vw_tc_timecard_gross
+          UPDATE Capspay.Tc_Timecard_Gross
           SET    temp_id = NULL
           FROM   CapsPay.vw_tc_timecard_gross tcg
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcg.timecard_header_id
@@ -2410,7 +2410,7 @@ AS
                      AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
                      AND Tch_new.batch_id = @P_Cred_Debt_Batch_Id
 
-          INSERT INTO CapsPay.vw_tc_timecard_gross
+          INSERT INTO Capspay.Tc_Timecard_Gross
                       (timecard_header_id,
                        timecard_day_id,
                        tk1_val,
@@ -2974,7 +2974,7 @@ AS
                                                               AND Tch.is_deleted = 0
           WHERE  Tch.batch_id = @P_Cred_Debt_Batch_Id
 
-          UPDATE CapsPay.vw_tc_timecard_gross
+          UPDATE Capspay.Tc_Timecard_Gross
           SET    temp_id = NULL
           FROM   CapsPay.vw_tc_timecard_gross tcg
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcg.timecard_header_id

@@ -1,6 +1,6 @@
 SET Quoted_identifier ON
 
-Go
+GO
 
 SET Ansi_nulls ON
 
@@ -62,7 +62,7 @@ AS
                  JOIN #v_tch_id_list tchid ON tch.timecard_header_id = tchid.timecard_header_id
                                               AND tch.is_deleted = 0
 
-          UPDATE CapsPay.vw_tc_timecard_gross
+          UPDATE Capspay.Tc_Timecard_Gross
           SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
