@@ -198,7 +198,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 					startIndex : 0,
 					sortColumn : 'checkDate',
 					sortOrder : 'ASC', 
+					batchType : currentForm.batchType,
 					pageSize : 10000 // change
+					 
 			};
 			me.sendAjaxRequestforEmployeeInquiryCsv('submitReportController/getEmployeeInquiryForCsv', paramsObject);
 		} else {
@@ -212,7 +214,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 				+ paramsObject.voucherNumber + "&checkNumber=" + paramsObject.checkNumber + "&isAllWorkDates=" + paramsObject.isAllWorkDates + "&workStartDateFrom=" + paramsObject.workStartDateFrom + "&workStartDateTo=" 
 				+ paramsObject.workStartDateTo + "&isAllCheckDates=" + paramsObject.isAllCheckDates + "&checkDateFrom=" + paramsObject.checkDateFrom + "&checkDateTo=" + paramsObject.checkDateTo + "&consolidatedBy=" 
 				+ paramsObject.consolidatedBy + "&paymentStatus=" + paramsObject.paymentStatus + "&startIndex=" + 0 +
-				"&sortColumn=" + paramsObject.sortColumn + "&sortOrder=" + paramsObject.sortOrder + "&pageSize=" + 10000, "_blank"); // change hardcoded values
+				"&sortColumn=" + paramsObject.sortColumn + "&sortOrder=" + paramsObject.sortOrder + "&pageSize=" + 10000 + "&batchType=" + paramsObject.batchType, "_blank"); // change hardcoded values
 		return;		
 	},
 
@@ -313,6 +315,16 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		} else {
 			consolidatedBy = 2;
 		}
+		var batchTypevar =  currentForm.batchType;
+		var batchType = '';
+		if (batchTypevar.length > 1) {
+			for (var i = 0; i < batchTypevar.length; i++ ) {
+				batchType = batchType +( i == 0 ? batchTypevar[i] : ',' + batchTypevar[i]);
+			}
+			
+		}else {
+		batchType = batchTypevar;
+		}
 		if (me.lookupReference('txtEorEmployeeId').getValue() > 0) {
 			employeeInquiryListStore.getProxy().setExtraParams({
 				'eorEmployeeId' : me.lookupReference('txtEorEmployeeId').getValue(), // currentForm.ssn,
@@ -332,7 +344,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 				'checkDateTo' : currentForm.checkDateTo,
 				'consolidatedBy' : consolidatedBy,
 				'paymentStatus' : paymentStatus,
-				'batchType' : currentForm.batchType
+				'batchType' : batchType	
+		//		'batchType' : currentForm.batchType
 			});
 			employeeInquiryListStore.load(function(records, operation, success) {
 				if (success) {
