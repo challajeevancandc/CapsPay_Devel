@@ -3,6 +3,9 @@ package com.capspay.service.batch.Impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.PERCENT;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA;
+import static com.capspay.utils.ApplicationConstants.Valid_Name_Pattern;
+import static com.capspay.utils.ApplicationConstants.Filename_Empty;
+import static com.capspay.utils.ApplicationConstants.Validated_Filename_Empty;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 
 import java.io.File;
@@ -13,6 +16,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
@@ -1136,6 +1141,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 		String fileName="";
 		
 		fileName = parameter.get("clientName")+"_"+parameter.get("projectName")+"_NOTES REPORT_"+parameter.get("batchId");
+		fileName = this.validateFilename(fileName);
 		auditRow = submitReportDao.getSubmitAuditRowById(Integer.parseInt(resultMap.get("reportAuditId")));
 		
 		
@@ -1176,5 +1182,20 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 	@Override
 	public String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception {
 		return this.batchDao.getBatchTypeByInvoiceGroupId(invoiceGroupId) ;
+	}
+	@Override
+	public String validateFilename(String filename) throws Exception {
+		String validFilename = filename;
+		if(validFilename != null) {
+	        Pattern pattern = Pattern.compile(Valid_Name_Pattern);
+	        Matcher matcher = pattern.matcher(validFilename);
+	        validFilename = matcher.find() ? validFilename.replaceAll(Valid_Name_Pattern, " ") : validFilename;
+	        if(validFilename.isEmpty() || validFilename == null) {
+	        	throw new Exception(Validated_Filename_Empty);
+	        }
+		}else {
+			throw new Exception(Filename_Empty);
+		}	
+        return validFilename;
 	}
 }

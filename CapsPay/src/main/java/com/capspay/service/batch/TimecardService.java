@@ -100,4 +100,6 @@ public interface TimecardService {
 	String getBatchTypeByBatchId(Long batchId) throws Exception;
 	
 	String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
+	
+	String validateFilename(String filename) throws Exception;
 }
