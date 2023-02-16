@@ -47,6 +47,11 @@ WHERE w4state.State='CA' AND w4state.Internal_Param_Name LIKE '%exempt%'
 AND w4state.Value ='TRUE' AND w4state.Is_Deleted=0
 GROUP BY w4state.Eor_Employee_Id,w4state.State
 
+SELECT t.Eor_Employee_Id,w4st.Effective_Date
+INTO #eff
+FROM #tmp t
+JOIN CapsPay.Eo_Eor_Employee_W4_State w4st ON w4st.Eor_Employee_W4_State_Id = t.Eor_Employee_W4_State_Id
+
 INSERT INTO CapsPay.Eo_Eor_Employee_W4_State
 (
     Eor_Employee_Id,
@@ -65,9 +70,9 @@ INSERT INTO CapsPay.Eo_Eor_Employee_W4_State
 
 SELECT DISTINCT     t.Eor_Employee_Id AS Eor_Employee_Id,
     'CA' AS State,
-    GETDATE() AS Effective_Date,
+    e.Effective_Date AS Effective_Date,
     'EXEMPTEXPIRY' AS Internal_Param_Name,
-    '2023-02-15' AS Value,
+    '2024-02-15' AS Value,
     0 AS Is_Deleted,
     0 AS Update_Count,
     GETDATE() AS Created_On,
@@ -76,4 +81,5 @@ SELECT DISTINCT     t.Eor_Employee_Id AS Eor_Employee_Id,
     1 AS Is_Current_State_W4
 FROM #tmp t
 JOIN CapsPay.Eo_Eor_Employee_W4_State w4state ON w4state.Eor_Employee_W4_State_Id = t.Eor_Employee_W4_State_Id
+JOIN #eff e ON e.Eor_Employee_Id = w4state.Eor_Employee_Id
 WHERE w4state.Is_Deleted=0
