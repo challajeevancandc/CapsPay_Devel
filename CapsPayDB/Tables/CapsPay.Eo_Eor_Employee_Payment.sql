@@ -6,7 +6,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Payment]
 [Bank_Route] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Acct_Type] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Bank_Acct] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Limit_Amount] [decimal] (16, 2) NULL CONSTRAINT [DF_Eo_Eor_Employee_Payment_Limit_Amount] DEFAULT ((0.00)),
+[Limit_Amount] [DECIMAL] (16, 2) NULL CONSTRAINT [DF_Eo_Eor_Employee_Payment_Limit_Amount] DEFAULT ((0.00)),
 [Prenote_Status] [varchar] (2) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Prenote_Status_Date] [date] NULL,
 [Sequence] [int] NULL CONSTRAINT [DF_Eo_Eor_Employee_Payment_Sequence] DEFAULT ((0)),
