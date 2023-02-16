@@ -95,6 +95,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SagEcFileService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.service.eor.InvoiceService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
@@ -170,6 +171,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	InvoiceDao invoiceDao;
+	
+	@Autowired
+	InvoiceService invoiceService;
 	
 	@Autowired
 	EorDao eorDao;
@@ -2193,6 +2197,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							preInvoiceAudit.setErrorMessage(ioe.getLocalizedMessage());
 							logger.info("Exception in Class : "+ioe.getStackTrace()[1].getClassName()+" and Method : "+ioe.getStackTrace()[1].getMethodName()+" : "+ioe.getMessage());
 					     	//logger.error(ioe.toString(), ioe);
+							preInvoiceAudit.setStatus("ERRORED");
+							submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
+							invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), "SUBMIT-REPORTS", "Reports generation failed, Please rerun invoice group.");
+							logger.error(ioe.toString(), ioe);
 							return preInvoiceAudit;
 						} catch (DocumentException e) {
 							preInvoiceAudit.setErrorMessage(e.getLocalizedMessage());
@@ -2226,11 +2234,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
 							collatedAuditRow.setReportAuditId(reportAudit.getReportAuditId());
 						}
-						
+			
 						//submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
-						preInvoiceAudit.setReportAuditId(collatedAuditRow.getReportAuditId());;
-						
-						if (preInvoiceAudit.getIsSubmitReport() == 0) {
+						preInvoiceAudit.setReportAuditId(collatedAuditRow.getReportAuditId());
+				if (preInvoiceAudit.getIsSubmitReport() == 0) {
 							gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.PROCESSED);
 						}
 					
