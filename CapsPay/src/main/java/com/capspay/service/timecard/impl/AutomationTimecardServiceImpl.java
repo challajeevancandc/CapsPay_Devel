@@ -657,7 +657,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				}else {
 					throw new ConnectionFailureException(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
 				}
-				throw new Exception("retry send bach to IPCP -"+retryCount);
+				throw new ConnectionFailureException("retry send bach to IPCP -"+retryCount);
 			}
 			
 		}catch (ConnectionFailureException e) {
