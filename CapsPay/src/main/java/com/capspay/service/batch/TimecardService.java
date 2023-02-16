@@ -96,4 +96,6 @@ public interface TimecardService {
 	public void processSelectTcrReport(Map<String, String> resultMap, Map<String, String> parameter) throws Exception;
 	
 	void processUploadNotes(Map<String, String> resultMap, Map<String, String> parameter) throws Exception;
+
+	String validateFilename(String filename) throws Exception;
 }
