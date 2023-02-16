@@ -236,11 +236,5 @@ public interface EorEmployeeDao {
 	
 	void updateExistCorpToInactive(Integer eorEmployeeCorporationId, Integer updateUser, Integer eorEmployeeId);
 	
-	void insertPermanentAddress(EorEmployeeDataDto eorEmployeeDataDto);
-	
-	void insertMailingAddress(EorEmployeeDataDto eorEmployeeDataDto);
-	
-	void insertW4Fed(EorEmployeeDataDto eorEmployeeDataDto);
-	
 	String getCitizenStatusByMasterId(Integer eorEmployeeMasterId);
 }
