@@ -12,7 +12,7 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Payment]
 [Payment_Type] [varchar] (1) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [Pr_Invoice_Payment_Payment_Type] DEFAULT (''),
 [Payment_Status] [varchar] (1) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [Pr_Invoice_Payment_Payment_Status] DEFAULT (''),
 [Payment_Number] [smallint] NOT NULL CONSTRAINT [Pr_Invoice_Payment_Payment_Number] DEFAULT ((0)),
-[Bank_Name] capspay.Bank_Name CONSTRAINT [Pr_Invoice_Payment_Bank_Name] DEFAULT (''),
+[Bank_Name] [varchar] (78) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [Pr_Invoice_Payment_Bank_Name] DEFAULT (''),
 [Bank_Route] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [Pr_Invoice_Payment_Bank_Route] DEFAULT (''),
 [Bank_Acct] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [Pr_Invoice_Payment_Bank_Acct] DEFAULT (''),
 [Acct_Type] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [Pr_Invoice_Payment_Acct_Type] DEFAULT ('C'),
