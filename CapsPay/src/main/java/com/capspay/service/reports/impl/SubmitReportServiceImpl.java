@@ -93,6 +93,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SagEcFileService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.service.eor.InvoiceService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
@@ -168,6 +169,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	InvoiceDao invoiceDao;
+	
+	@Autowired
+	InvoiceService invoiceService;
 	
 	@Autowired
 	EorDao eorDao;
@@ -2202,6 +2206,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							collatedPDF.close();
 						} catch (IOException ioe) {
 							preInvoiceAudit.setErrorMessage(ioe.getLocalizedMessage());
+							preInvoiceAudit.setStatus("ERRORED");
+							submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
+							invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), "SUBMIT-REPORTS", "Reports generation failed, Please rerun invoice group.");
 							logger.error(ioe.toString(), ioe);
 							return preInvoiceAudit;
 						} catch (DocumentException e) {
@@ -2237,7 +2244,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							collatedAuditRow.setReportAuditId(reportAudit.getReportAuditId());
 						}
 						
-						//submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
 						preInvoiceAudit.setReportAuditId(collatedAuditRow.getReportAuditId());
 						
 						if (preInvoiceAudit.getIsSubmitReport() == 0) {
