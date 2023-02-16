@@ -2,7 +2,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Payment]
 (
 [Eor_Employee_Payment_Id] [int] NOT NULL IDENTITY(64119, 1) NOT FOR REPLICATION,
 [Eor_Employee_Id] [int] NULL,
-[Bank_Name] CapsPay.Bank_Name,
+[Bank_Name] [varchar] (78) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Bank_Route] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Acct_Type] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Bank_Acct] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
