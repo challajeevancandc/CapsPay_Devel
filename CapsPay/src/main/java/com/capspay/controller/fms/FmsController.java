@@ -1318,10 +1318,10 @@ public class FmsController extends ErrorHandlingController {
 			}else {
 				eorEmployeeDataDto.setCurrentW4FederalFilingStatus(w4FormData.getFilingStatus());
 				eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(w4FormData.getExtraWithholding());
-				eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(w4FormData.getIsMultipleJobs());
-				eorEmployeeDataDto.setCurrentW4FederalDependentAmounts(w4FormData.getDependentAmounts());
-				eorEmployeeDataDto.setCurrentW4FederalOtherIncome(w4FormData.getOtherIncome());
-				eorEmployeeDataDto.setCurrentW4FederalDeductions(w4FormData.getDeductions());
+				eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(CommonUtil.nullCheck(w4FormData.getIsMultipleJobs()) == 0 ? 0 : w4FormData.getIsMultipleJobs());
+				eorEmployeeDataDto.setCurrentW4FederalDependentAmounts(CommonUtil.nullCheck(w4FormData.getDependentAmounts()) == BigDecimal.ZERO ? BigDecimal.ZERO : w4FormData.getDependentAmounts());
+				eorEmployeeDataDto.setCurrentW4FederalOtherIncome(CommonUtil.nullCheck(w4FormData.getOtherIncome()) == BigDecimal.ZERO ? BigDecimal.ZERO : w4FormData.getOtherIncome());
+				eorEmployeeDataDto.setCurrentW4FederalDeductions(CommonUtil.nullCheck(w4FormData.getDeductions()) == BigDecimal.ZERO ? BigDecimal.ZERO :w4FormData.getDeductions());
 				eorEmployeeDataDto.setCurrentW4FederalIsFwtExempt(w4FormData.getIsFwtExempt());
 				eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(w4FormData.getExemptExpiry());
 				eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
@@ -1329,6 +1329,7 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeDataDto.setMailingAddressLine1(w4FormData.getAddressLine1());
 				eorEmployeeDataDto.setMailingAddressLine2(w4FormData.getAddressLine2());
 				eorEmployeeDataDto.setMailingAddressType("M");
+				eorEmployeeDataDto.setMailingEffectiveDate(effectiveDate);
 				eorEmployeeDataDto.setMailingCity(w4FormData.getCity());
 				eorEmployeeDataDto.setMailingState(w4FormData.getState());
 				eorEmployeeDataDto.setMailingCountry(w4FormData.getCountry());
