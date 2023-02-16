@@ -1602,6 +1602,11 @@ public class FmsController extends ErrorHandlingController {
 				noteDto.setDeleted(0);
 				saveOrUpdateNote(noteDto);
 				eorEmployeeDataDto.setMessage(" Not able to geocode address. Please verify");
+				if (eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId() != null) {
+					this.eorEmployeeDao.updateEorEmployeeCurrentW4Federal(eorEmployeeDataDto.getEorEmployeeId());
+					eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId(null);
+					eorEmployeeService.insertW4Fed(eorEmployeeDataDto);
+				}
 			}finally {
 				eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEmployeeTypeId());
 				eorEmpMappingDto.setExceptionMessage(eorEmployeeDataDto.getMessage());
