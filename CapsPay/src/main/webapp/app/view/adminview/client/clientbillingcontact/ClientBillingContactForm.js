@@ -198,12 +198,42 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 		vtype : 'multipleMails',
 		maxLength : 1000
 	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'Worksite Employer',
-		maxWidth : 400,
-		name : 'worksiteEmployer',
-		reference : 'txtWorksiteEmployer',
-		maxLength : 90
+		xtype : 'container',
+		margin : '0 0 5 0',
+		layout : 'hbox',
+	    defaults : {
+			inputValue : 1,
+			uncheckedValue : 0
+		},
+		items : [{
+		    xtype : 'displayfield',
+			fieldLabel : 'Employer',
+			maxWidth : 100,
+			width : '50%',
+			name : 'isEmployer',
+			reference : 'isEmployer'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Worksite',
+			maxWidth : 100,
+		    labelWidth : 50,
+			width : '50%',
+			margin : '0 0 0 25',
+			checked : true,
+			name : 'isWorksite',
+			reference : 'isWorksite'
+			
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Staffing',
+			maxWidth : 100,
+			labelWidth : 50,
+			width : '50%',
+			margin : '0 0 0 20',
+			name : 'isStaffing',
+			reference : 'isStaffing'
+			
+		}]
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Check Address 1',
