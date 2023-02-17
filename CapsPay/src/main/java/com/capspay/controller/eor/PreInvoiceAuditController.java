@@ -90,6 +90,7 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 		this.preInvoiceAuditService = preInvoiceAuditService;
 	}
 	
+	/*
 	@RequestMapping(value = "/preInvoiceAuditController/getOfficeId", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody
 	public Integer getOfficeId(String officeId, String eorId,HttpServletResponse response, HttpServletRequest request) throws Exception {
@@ -97,6 +98,7 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 		Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(Integer.parseInt(officeId), Integer.parseInt(eorId));
 		return bankId;
 	}
+	*/
 	@RequestMapping(value = "/preInvoiceAuditController/getInvoiceGroupFinalizeStatus", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody
 	public Integer getInvoiceGroupFinalizeStatus(String invoiceGroupId, HttpServletResponse response, HttpServletRequest request) throws Exception {
