@@ -235,7 +235,7 @@ AS
           SET    project_employee_id = new_proj_emp.project_employee_id
           FROM   Capspay.Tc_Timecard_Header tch
                  INNER JOIN #tmp_move_timecards zz ON ivs.Timecard_header_id = zz.timecard_header_id
-                 INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                 INNER JOIN CapsPay.tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                              AND tcg.is_deleted = 0
                  INNER JOIN Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tcg.project_employee_id
                  INNER JOIN Capspay.Em_Employee cl_emp ON cl_emp.eor_employee_id = tch.eor_employee_id
