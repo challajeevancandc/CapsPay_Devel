@@ -797,12 +797,5 @@
 		        AND ( tcm.Process_Type = 'Fringe' OR tcm.Process_Type = 'HTG');    
      
      </select>
-     
-    <select id="updateFileReviewFlag" parameterType="java.util.Map">
-    	UPDATE CapsPay.File_Input
-		SET Is_Reviewed=1,Updated_On=GETDATE(),Updated_By=#{updateUser}
-		WHERE File_Reference_Id=#{fileRefId}
-		AND Batch_Id=#{batchId}
-	</select>
     
 </mapper>
