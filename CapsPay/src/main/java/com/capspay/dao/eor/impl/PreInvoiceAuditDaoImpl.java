@@ -336,11 +336,12 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	}
 	
 	@Override
-	public Integer getBankIdForOfficeLoc(Integer officeId, Integer eorId) {
+	public Integer getBankIdForOfficeLoc(Integer officeId, Integer eorId, Long invoiceGroupId) {
 		logger.info("PreInvoiceAuditDaoImpl -> getBankIdForOfficeLoc");
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("officeId", officeId);
 		parameters.put("eorId", eorId);
+		parameters.put("invoiceGroupId", invoiceGroupId);
 		Integer bankId = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getBankIdForOfficeLoc", parameters);
 		return bankId;
 	}

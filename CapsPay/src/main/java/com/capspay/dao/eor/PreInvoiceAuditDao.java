@@ -69,5 +69,5 @@ public interface PreInvoiceAuditDao {
 	
 	Integer getInvoiceGroupFinalizeStatus(String invoiceGroupId);
 
-	Integer getBankIdForOfficeLoc(Integer officeId, Integer eorId);
+	Integer getBankIdForOfficeLoc(Integer officeId, Integer eorId, Long invoiceGroupId);
 }

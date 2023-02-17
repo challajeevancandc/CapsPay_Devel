@@ -717,7 +717,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 				PrintJobDto printJobDto = new PrintJobDto();
 				List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
-				Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDto.getOfficeId(), eorId);
+				Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDto.getOfficeId(), eorId, preInvoiceAuditDto.getInvoiceGroupId());
 				printJobDto.setInvoiceGroupId(invoiceGroupId);
 				printJobDto.setClientId(clientId);
 				printJobDto.setEorId(eorId);
