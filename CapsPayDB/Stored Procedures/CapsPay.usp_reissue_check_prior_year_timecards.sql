@@ -847,7 +847,7 @@ AS
                                                     AND tcd_new.is_deleted = 0
       WHERE      tcf.is_deleted = 0
 
-      INSERT INTO CapsPay.vw_tc_expense
+      INSERT INTO CapsPay.tc_expense
                   (expense_definition_id,
                    timecard_header_id,
                    client_prod_job_num_id,
@@ -949,7 +949,7 @@ AS
                  tce.pay_type_id,
                  tce.project_employee_expense_id,
 				 tce.is_worked_hours
-      FROM       CapsPay.vw_tc_expense tce
+      FROM       CapsPay.tc_expense tce
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                    AND tch.is_deleted = 0
       INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
@@ -957,7 +957,7 @@ AS
                                                        AND tch_new.is_deleted = 0
       WHERE      tce.is_deleted = 0
 
-      INSERT INTO CapsPay.vw_Tc_Other_Pay
+      INSERT INTO CapsPay.Tc_Other_Pay
                   (other_pay_definition_id,
                    timecard_header_id,
                    timecard_day_id,
