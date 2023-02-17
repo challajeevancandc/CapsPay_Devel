@@ -44,6 +44,10 @@ Is_Sales BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Sales DEFAULT (
 Is_Receive_AR_Communications BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Receive_AR_Communications DEFAULT ((0)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+Is_Worksite BIT NOT NULL  CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Worksite DEFAULT ((0)),
+Is_Staffing BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Staffing DEFAULT ((0)),
+
+
  CONSTRAINT [PK_Cl_Client_Billing_Contact] PRIMARY KEY CLUSTERED 
 (
 	[Client_Billing_Contact_Id] ASC
