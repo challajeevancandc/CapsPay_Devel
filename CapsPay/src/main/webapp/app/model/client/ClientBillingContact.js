@@ -149,5 +149,11 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 	}, {
 		name : 'isReceiveARCommunications',
 		type : 'int'
+	}, {
+		name : 'isWorksite',
+		type : 'int'
+	}, {
+		name : 'isStaffing',
+		type : 'int'
 	}]
 });
