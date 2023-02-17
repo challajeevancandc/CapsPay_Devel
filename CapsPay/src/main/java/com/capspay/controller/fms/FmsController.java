@@ -1177,13 +1177,6 @@ public class FmsController extends ErrorHandlingController {
 		 payrollInput.setIsProcessed(0);
 		// Saving to Payroll_Input Table
 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
-		 if(!ApplicationConstants.EMPTY_STRING.equals(capspayTrackingId)) {
-			//Updating Is_Review Column in File_Input Table to 1
-			 Long batchId=Long.parseLong(capspayTrackingId+"");
-			 if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(trackingDetailsData.getFileKeys()))) {
-				 timecardDao.updateFileReviewFlag(batchId, user, trackingDetailsData.getFileKeys());
-			 }
-		  }
 		 
 		 String errMsg = "";
 		 if(StringUtils.isBlank(ssnCheck)) {
@@ -1326,15 +1319,17 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(w4FormData.getExemptExpiry());
 				eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
 				eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
-				eorEmployeeDataDto.setMailingAddressLine1(w4FormData.getAddressLine1());
-				eorEmployeeDataDto.setMailingAddressLine2(w4FormData.getAddressLine2());
-				eorEmployeeDataDto.setMailingAddressType("M");
-				eorEmployeeDataDto.setMailingEffectiveDate(effectiveDate);
-				eorEmployeeDataDto.setMailingCity(w4FormData.getCity());
-				eorEmployeeDataDto.setMailingState(w4FormData.getState());
-				eorEmployeeDataDto.setMailingCountry(w4FormData.getCountry());
-				eorEmployeeDataDto.setMailingZip(w4FormData.getZip());
-				eorEmployeeDataDto.setMailingAddressIsLatest(1);
+				if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip()))) {
+					eorEmployeeDataDto.setMailingAddressLine1(w4FormData.getAddressLine1());
+					eorEmployeeDataDto.setMailingAddressLine2(w4FormData.getAddressLine2());
+					eorEmployeeDataDto.setMailingAddressType("M");
+					eorEmployeeDataDto.setMailingEffectiveDate(effectiveDate);
+					eorEmployeeDataDto.setMailingCity(w4FormData.getCity());
+					eorEmployeeDataDto.setMailingState(w4FormData.getState());
+					eorEmployeeDataDto.setMailingCountry(w4FormData.getCountry());
+					eorEmployeeDataDto.setMailingZip(w4FormData.getZip());
+					eorEmployeeDataDto.setMailingAddressIsLatest(1);
+				}				
 			}
 		 }
 			
@@ -1394,14 +1389,7 @@ public class FmsController extends ErrorHandlingController {
 		 payrollInput.setIsProcessed(0);
 		 // Saving to Payroll_Input Table
 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
-		 if(!ApplicationConstants.EMPTY_STRING.equals(capspayTrackingId)) {
-			//Updating Is_Review Column in File_Input Table to 1
-			 Long batchId=Long.parseLong(capspayTrackingId+"");
-			 if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(trackingDetailsData.getFileKeys()))) {
-				 timecardDao.updateFileReviewFlag(batchId, user, trackingDetailsData.getFileKeys());
-			 }
-		 }	 
-		 
+		 		 
 		 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
 		 if(eorEmployeeDataDtos.isEmpty()) {
 			 throw new Exception("EOR Employee with the combination eorId and eorEmployeeId doesn't exist");

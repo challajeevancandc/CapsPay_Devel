@@ -2908,6 +2908,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		eorEmployeePermanentAddress.setpZip(eorEmployeeDataDto.getpZip());
 		eorEmployeePermanentAddress.setpIsLatest(1);
 		eorEmployeePermanentAddress.setpUpdateUser(eorEmployeeDataDto.getUpdateUser());
+		eorEmployeePermanentAddress.setpUpdateDatetime(new Date());
 		eorEmployeePermanentAddress.setpDeleted(0);
 		eorEmployeePermanentAddress.setpAddressLine1(eorEmployeeDataDto.getpAddressLine1());			
 		eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress);
