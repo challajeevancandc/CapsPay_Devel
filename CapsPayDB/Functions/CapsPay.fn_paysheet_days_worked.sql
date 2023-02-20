@@ -24,14 +24,14 @@ SELECT DATEPART(MONTH,work_date) cMth,
 	DATEPART(YEAR, work_date) cYear
 FROM (	
 	SELECT DISTINCT(work_start_date) AS work_date
-	FROM CapsPay.vw_Tc_Timecard_Gross tcGross WITH (NOLOCK)
+	FROM CapsPay.Tc_Timecard_Gross tcGross WITH (NOLOCK)
 	INNER JOIN CapsPay.Tc_Timecard_Header tcHed		on tcGross.Timecard_Header_Id = tcHed.Timecard_Header_Id
 													and tcHed.Is_Deleted = 0
 	WHERE Pay_Sheet_Id = @p_idPay_sheet
 		AND tcGross.Is_Deleted = 0
 	GROUP BY work_start_date
 	UNION SELECT DISTINCT(work_date) AS work_date
-FROM CapsPay.vw_Tc_Timecard_Gross tcGross WITH (NOLOCK) 
+FROM CapsPay.Tc_Timecard_Gross tcGross WITH (NOLOCK) 
 		INNER JOIN CapsPay.Tc_Timecard_Header tcHed		on tcGross.Timecard_Header_Id = tcHed.Timecard_Header_Id
 														and tcGross.Is_Deleted = 0,
 		(SELECT DATEADD(DD, (a.a + (10 * b.a)), th.Start_Of_Week) AS work_date
