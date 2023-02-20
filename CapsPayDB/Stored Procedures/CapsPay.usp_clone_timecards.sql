@@ -1548,7 +1548,7 @@ AS
 
             UPDATE CapsPay.tc_expense
             SET    Temp_Id = NULL
-            FROM   CapsPay.vw_tc_expense tce
+            FROM   CapsPay.tc_expense tce
                    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tce.Timecard_Header_Id
                                                                 AND tch.Is_Deleted = 0
             WHERE  tch.Temp_Id = @P_Clone_Timecard_Header_Id;
