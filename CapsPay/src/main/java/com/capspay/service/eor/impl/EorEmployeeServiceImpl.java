@@ -2826,7 +2826,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
-			errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;
+			//errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;
 			Calendar cal = Calendar.getInstance();
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");		
 			cal.add(Calendar.YEAR, -100); // to get previous year add -1
