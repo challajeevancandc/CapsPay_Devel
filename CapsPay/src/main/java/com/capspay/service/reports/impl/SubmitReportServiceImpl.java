@@ -1311,7 +1311,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 
 		paramsCopy.put("uniqFilename", uniqueFilename);
-
 		String reportFormat = paramsCopy.get("reportFormat"); 
 		if (report.isDiskExport()) {
 			String expF = report.getReportFormats();
