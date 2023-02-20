@@ -174,16 +174,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 		employeeCitizenStatusList : {
 			fields : ['citizenId', 'citizenDes'],
 			data : [{
-				"citizenId" : "C",
+				"citizenId" : "C",//1
 				"citizenDes" : "Citizen"
 			}, {
-				"citizenId" : "G",
+				"citizenId" : "G",//3
 				"citizenDes" : "Green Card"
 			}, {
-				"citizenId" : "A",
+				"citizenId" : "A",//4
 				"citizenDes" : "Non-res alien"
 			}, {
-				"citizenId" : "N",
+				"citizenId" : "N",//2
 				"citizenDes" : "Non-citizen"
 			}, {
 				"citizenId" : "",

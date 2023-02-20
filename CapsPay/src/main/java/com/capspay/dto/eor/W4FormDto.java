@@ -32,12 +32,12 @@ public class W4FormDto implements Serializable {
     private String lastName;
     private String firstName;
     private String middleInitial;
-    private String AddressLine1;
-	private String AddressLine2;
-	private String City;
-	private String State;
-	private String Country;
-	private String Zip;
+    private String addressLine1;
+	private String addressLine2;
+	private String city;
+	private String state;
+	private String country;
+	private String zip;
 	
 	
 	public Integer getEorId() {
@@ -167,39 +167,40 @@ public class W4FormDto implements Serializable {
 		this.middleInitial = middleInitial;
 	}
 	public String getAddressLine1() {
-		return AddressLine1;
+		return addressLine1;
 	}
 	public void setAddressLine1(String addressLine1) {
-		AddressLine1 = addressLine1;
+		this.addressLine1 = addressLine1;
 	}
 	public String getAddressLine2() {
-		return AddressLine2;
+		return addressLine2;
 	}
 	public void setAddressLine2(String addressLine2) {
-		AddressLine2 = addressLine2;
+		this.addressLine2 = addressLine2;
 	}
 	public String getCity() {
-		return City;
+		return city;
 	}
 	public void setCity(String city) {
-		City = city;
+		this.city = city;
 	}
 	public String getState() {
-		return State;
+		return state;
 	}
 	public void setState(String state) {
-		State = state;
+		this.state = state;
 	}
 	public String getCountry() {
-		return Country;
+		return country;
 	}
 	public void setCountry(String country) {
-		Country = country;
+		this.country = country;
 	}
 	public String getZip() {
-		return Zip;
+		return zip;
 	}
 	public void setZip(String zip) {
-		Zip = zip;
-	}	
+		this.zip = zip;
+	}
+	
 }
