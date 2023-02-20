@@ -126,8 +126,8 @@ public class PrinterServiceImpl implements PrinterService {
 			printJob.setPrintStatus(PrintStatus.ERRORED);
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		} finally {
-			//if (printJob.getPrintType().equals(PrintType.CHECK))
-				//FileUtils.deleteQuietly(file);
+			if (printJob.getPrintType().equals(PrintType.CHECK))
+				FileUtils.deleteQuietly(file);
 		}
 	}
 }

@@ -3797,4 +3797,23 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		
 	}
 	
+	@Override
+	public void updateInvoiceStatusAsRunning(List<Long> invoiceGroupIds, Integer updatedUser) throws Exception {
+		logger.info("SubmitReportServiceImpl -> updateInvoiceStatusAsRunning");	
+		List<InvoiceGroupDto> invoiceGroups = gtnCalculationService.getInvoiceGroupsStatus(StringUtils.join(invoiceGroupIds, ','));
+		for(InvoiceGroupDto invoiceGroup:invoiceGroups) {
+			if(invoiceGroup.getStatus().equals(GtnConstants.RUNNING)) {
+				throw new Exception("Invoice is in running State for printing checks");
+			}
+		}
+	
+			for(long invoiceGroupId:invoiceGroupIds)
+			{
+				gtnCalculationService.saveInvoiceLog(invoiceGroupId, updatedUser, GtnConstants.RUNNING);
+			}
+			
+			gtnCalculationService.updateInvoiceGroupsStatus(StringUtils.join(invoiceGroupIds, ','),GtnConstants.RUNNING);
+			
+	}
+	
 }

@@ -836,5 +836,11 @@
 			WHERE Invoice_Group_Id = #{invoiceGroupId}
 		</foreach>
 	</update>
+
+	 <update id="updateInvoiceProcesStatuses" parameterType="java.util.Map">
+			UPDATE CapsPay.Pr_Invoice_Group
+			SET Status = #{status}
+			WHERE Invoice_Group_Id in (${invoiceGroupIds});
 	
+	</update>
 </mapper>

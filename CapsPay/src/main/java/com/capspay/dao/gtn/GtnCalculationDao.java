@@ -218,4 +218,8 @@ public interface GtnCalculationDao {
 	int setAutoChecksPrinted(final Long invoiceGroupId);
 
 	int updatetFlagsForSkipAutoChecksPrint(Long invoiceGroupId);
+
+	List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId);
+
+	void updateInvoiceGroupStatus(String invoiceGroupIds, String status);
 }

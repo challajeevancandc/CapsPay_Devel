@@ -92,4 +92,6 @@ public interface SubmitReportService {
 	
 	public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception;
 
+	void updateInvoiceStatusAsRunning(List<Long> invoiceGroupIds, Integer updatedUser) throws Exception;
+
 }
