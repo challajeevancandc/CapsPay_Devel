@@ -1,9 +1,7 @@
 SET QUOTED_IDENTIFIER OFF;
-
 GO
 
 SET ANSI_NULLS ON;
-
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_aegempdedlim] @pClient_from      VARCHAR(50),
@@ -564,7 +562,7 @@ AS
                           FROM       #tmpKeys
                           INNER JOIN CapsPay.Tc_timecard_header tched ON #tmpkeys.idpay_sheet = tcHed.pay_sheet_id
                                                                          AND tcHed.is_deleted = 0
-                          INNER JOIN CapsPay.vw_tc_timecard_gross gross ON tched.timecard_header_id = gross.timecard_header_id
+                          INNER JOIN CapsPay.tc_timecard_gross gross ON tched.timecard_header_id = gross.timecard_header_id
                                                                         AND gross.is_deleted = 0
                           GROUP      BY
                             #tmpkeys.ideor_employee,
@@ -581,7 +579,7 @@ AS
                           FROM       #tmpKeys
                           INNER JOIN CapsPay.Tc_timecard_header tched ON #tmpkeys.idpay_sheet = tcHed.pay_sheet_id
                                                                          AND tcHed.is_deleted = 0
-                          INNER JOIN CapsPay.vw_tc_expense expense ON tched.timecard_header_id = expense.timecard_header_id
+                          INNER JOIN CapsPay.tc_expense expense ON tched.timecard_header_id = expense.timecard_header_id
                                                                    AND expense.is_deleted = 0
                           GROUP      BY
                             #tmpkeys.ideor_employee,
@@ -598,7 +596,7 @@ AS
                           FROM       #tmpKeys
                           INNER JOIN CapsPay.Tc_timecard_header tched ON #tmpkeys.idpay_sheet = tcHed.pay_sheet_id
                                                                          AND tcHed.is_deleted = 0
-                          INNER JOIN CapsPay.vw_Tc_Other_Pay other ON tched.timecard_header_id = other.timecard_header_id
+                          INNER JOIN CapsPay.Tc_Other_Pay other ON tched.timecard_header_id = other.timecard_header_id
                                                                    AND other.is_deleted = 0
                           GROUP      BY
                             #tmpkeys.ideor_employee,
@@ -666,3 +664,4 @@ AS
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
         DROP TABLE #tmpKeys;
   END; 
+GO
