@@ -1315,7 +1315,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String reportFormat = paramsCopy.get("reportFormat"); 
 		if (report.isDiskExport()) {
 			String expF = report.getReportFormats();
-			if ((expF != null) && (expF.length() < 4)) {
+			expF = expF.trim();
+			if ((expF != null) && (expF.length() <= 4)) {
 				paramsCopy.remove("preportFormat");
 				paramsCopy.put("preportFormat", expF);
 				reportFormat = expF;
