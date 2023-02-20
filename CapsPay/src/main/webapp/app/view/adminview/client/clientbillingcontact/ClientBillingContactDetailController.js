@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 		formFieldValues.clientId = clientCmb.getValue();
 		formFieldValues.addressType = me.lookupReference('addressTypeCmb').getSelectedRecord().get('addressType');
 		// Mixin - function to save the form
-		if (me.currentForm.isValid() && !(me.isValidContent(formFieldValues.clientBillingContactId, me.lookupReference('addressTypeCmb').getValue())) && Validation.isValidZipCode(this.lookupReference('countryCombo'), me.lookupReference('stateCombo'), me.lookupReference('txtZip'))) {
+		if (me.currentForm.isValid() && !(me.isValidContent(formFieldValues.clientBillingContactId, me.lookupReference('addressTypeCmb').getValue(),formFieldValues.isWorksite,formFieldValues.isStaffing)) && Validation.isValidZipCode(this.lookupReference('countryCombo'), me.lookupReference('stateCombo'), me.lookupReference('txtZip'))) {
 			if (formFieldValues.clientBillingContactId != null && formFieldValues.clientBillingContactId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
@@ -85,7 +85,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 		me.lookupReference('txtBillingClient').setValue(clientCmb.getRawValue());
 	},
 
-	isValidContent : function(clientBillingContactId, addressType) {
+	isValidContent : function(clientBillingContactId, addressType, isWorksite, isStaffing) {
 		var me = this;
 		if (addressType == 'Main') {
 			var gridListStore = me.lookupReference('clientBillingContactGrid').getStore();
@@ -97,6 +97,10 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					return true;
 				}
 			}
+		}
+		if(isWorksite == 1 && isStaffing == 1){
+		Helper.showMessage('Error', 'Only one Employer can be selected.', null, Ext.MessageBox.ERROR);
+		return true;
 		}
 		return false;
 	},
