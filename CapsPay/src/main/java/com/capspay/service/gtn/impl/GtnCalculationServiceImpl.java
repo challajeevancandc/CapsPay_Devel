@@ -1350,5 +1350,13 @@ import com.symmetry.ste.FederalFilingStatus;
 		logger.info("getEmployeeHandlingFee");
 		return gtnCalculationDao.getEmployeeHandlingFee(invoiceGroupId);
 	}
+	
+	@Override
+	public void updateInvoiceGroupsStatus(String invoiceGroupIds,String status) throws Exception {
+		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsStatus");
+		gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupIds,status);
+		
+	}
+	
 }
 
