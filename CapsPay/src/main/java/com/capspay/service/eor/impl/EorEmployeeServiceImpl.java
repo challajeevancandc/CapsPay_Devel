@@ -545,6 +545,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeDataDto.setpSchoolDistrictCode(avd.getSchoolDistrictCode());
 							eorEmployeeDataDto.setpTransitDistrictCode(avd.getTransitDistrictCode());
 						} else {
+							eorEmployeeDataDto.setAddressMessage("Error in Permanent Address");
 							throw new Exception("Not able to geocode address. Please verify");
 						}
 					} else {
@@ -669,6 +670,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeDataDto.setMailingSchoolDistrictCode(avd.getSchoolDistrictCode());
 							eorEmployeeDataDto.setMailingTransitDistrictCode(avd.getTransitDistrictCode());
 						} else {
+							eorEmployeeDataDto.setAddressMessage("Error in Mailing Address");
 							throw new Exception("Not able to geocode address. Please verify");
 						}
 					} else {
@@ -2737,6 +2739,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	
 	@Override
 	public String employeeValidationCheck(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> employeeValidationCheck");
 		String errorMsg = "";
 		 
 		if(StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
@@ -2851,7 +2854,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
-			errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;
+			//errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;
 			Calendar cal = Calendar.getInstance();
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");		
 			cal.add(Calendar.YEAR, -100); // to get previous year add -1
@@ -2875,7 +2878,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		 
 		if(CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId())==0){
 			errorMsg+= ApplicationConstants.Empty_EmployeeTypeID;
-		}		
+		}
+		if(CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser()) == 0) {
+			errorMsg += errorMsg.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";
+		}
+		if(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()).isEmpty()) {
+			errorMsg += errorMsg.length()>0 ? " | 'Source' cannot be null/empty" : "'Source' cannot be null/empty" ;
+		}
 		//Validation for corp
 		if(!StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType()) && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP") && eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
 			this.validateEorEmployeeCorpData(eorEmployeeDataDto.getEorEmployeeCorporationDto());
@@ -2885,6 +2894,77 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	
 	@Override
 	public void insertPermanentAddress(EorEmployeeDataDto eorEmployeeDataDto) {
-	 eorEmployeeDao.insertPermanentAddress(eorEmployeeDataDto);
+		logger.info("EorEmployeeServiceImpl -> insertPermanentAddress");
+		
+		EorEmployeePermanentAddress eorEmployeePermanentAddress = new EorEmployeePermanentAddress();
+		eorEmployeePermanentAddress.setpEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+		eorEmployeePermanentAddress.setpAddressLine1(eorEmployeeDataDto.getpAddressLine1());
+		eorEmployeePermanentAddress.setpAddressLine2(eorEmployeeDataDto.getpAddressLine2());
+		eorEmployeePermanentAddress.setpEffectiveDate(eorEmployeeDataDto.getpEffectiveDate());
+		eorEmployeePermanentAddress.setpAddressType(eorEmployeeDataDto.getpAddressType());
+		eorEmployeePermanentAddress.setpCity(eorEmployeeDataDto.getpCity());
+		eorEmployeePermanentAddress.setpState(eorEmployeeDataDto.getpState());
+		eorEmployeePermanentAddress.setpCountry(eorEmployeeDataDto.getpCountry());
+		eorEmployeePermanentAddress.setpZip(eorEmployeeDataDto.getpZip());
+		eorEmployeePermanentAddress.setpIsLatest(1);
+		eorEmployeePermanentAddress.setpUpdateUser(eorEmployeeDataDto.getUpdateUser());
+		eorEmployeePermanentAddress.setpUpdateDatetime(new Date());
+		eorEmployeePermanentAddress.setpDeleted(0);
+		eorEmployeePermanentAddress.setpAddressLine1(eorEmployeeDataDto.getpAddressLine1());			
+		eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress);
+	}
+	
+	@Override
+	public void insertMailingAddress(EorEmployeeDataDto eorEmployeeDataDto) {
+		logger.info("EorEmployeeServiceImpl -> insertMailingAddress");
+		
+		EorEmployeeMailingAddress eorEmployeeMailingAddress = new EorEmployeeMailingAddress();
+		eorEmployeeMailingAddress.setMailingEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+		eorEmployeeMailingAddress.setMailingAddressLine1(eorEmployeeDataDto.getMailingAddressLine1());
+		eorEmployeeMailingAddress.setMailingAddressLine2(eorEmployeeDataDto.getMailingAddressLine2());
+		eorEmployeeMailingAddress.setMailingAddressType(eorEmployeeDataDto.getMailingAddressType());
+		eorEmployeeMailingAddress.setMailingEffectiveDate(eorEmployeeDataDto.getMailingEffectiveDate());
+		eorEmployeeMailingAddress.setMailingCity(eorEmployeeDataDto.getMailingCity());
+		eorEmployeeMailingAddress.setMailingState(eorEmployeeDataDto.getMailingState());
+		eorEmployeeMailingAddress.setMailingCountry(eorEmployeeDataDto.getMailingCountry());
+		eorEmployeeMailingAddress.setMailingZip(eorEmployeeDataDto.getMailingZip());
+		eorEmployeeMailingAddress.setMailingIsLatest(1);
+		eorEmployeeMailingAddress.setMailingUpdateUser(eorEmployeeDataDto.getUpdateUser());
+		eorEmployeeMailingAddress.setMailingUpdateDatetime(new Date());	
+		eorEmployeeMailingAddress.setMailingIsMailingActive(1);
+		eorEmployeeMailingAddress.setMailingDeleted(0);				
+		eorEmployeeMailingAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeeMailingAddress(eorEmployeeMailingAddress);
+	}
+	
+	@Override
+	public void insertW4Fed(EorEmployeeDataDto eorEmployeeDataDto) {
+		logger.info("EorEmployeeServiceImpl -> insertW4Fed");
+		
+		EorEmployeeCurrentW4Federal eorEmployeeCurrentW4Federal = new EorEmployeeCurrentW4Federal();
+		eorEmployeeCurrentW4Federal.setCurrentW4FedEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalFilingStatus(eorEmployeeDataDto.getCurrentW4FederalFilingStatus());
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalEffectiveDate(eorEmployeeDataDto.getCurrentW4FederalEffectiveDate());
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalExtraWithholding(eorEmployeeDataDto.getCurrentW4FederalExtraWithholding());
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalIsFwtExempt(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt());
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalExemptExpiry(eorEmployeeDataDto.getCurrentW4FederalExemptExpiry());
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalIsSuiResState(0);
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalIsSpecifySuiState(0);
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalSuiState(eorEmployeeDataDto.getCurrentW4FederalSuiState());
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalIsIrsStatusLock(0);
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalUpdateDatetime(new Date());
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalCreateDatetime(new Date());
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalUpdateCount(0);
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalUpdateUser(eorEmployeeDataDto.getUpdateUser());
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalDeleted(0);
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalIsLatest(1);
+		eorEmployeeCurrentW4Federal.setIsCurrentW4Federal(1);
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalNumAllowances(null);
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalIsMultipleJobs(eorEmployeeDataDto.getCurrentW4FederalIsMultipleJobs());
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalDependentAmounts(eorEmployeeDataDto.getCurrentW4FederalDependentAmounts());
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalOtherIncome(eorEmployeeDataDto.getCurrentW4FederalOtherIncome());
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalDeductions(eorEmployeeDataDto.getCurrentW4FederalDeductions());
+		eorEmployeeCurrentW4Federal.setIncludeGTLIncomeInFIT(0);
+		eorEmployeeCurrentW4Federal.setCurrentW4FederalJobPensionTotal(BigDecimal.ZERO);		
+		eorEmployeeCurrentW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeCurrentW4Federal(eorEmployeeCurrentW4Federal);
 	}
 }

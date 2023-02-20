@@ -148,7 +148,7 @@ AS
            dcheck         DATE,
            nchkamt        DECIMAL(28,2),
            cdeptname      VARCHAR(30),
-           cbankname      VARCHAR(35),
+           cbankname      VARCHAR(78),
            cbankacc       VARCHAR(20),
            cdescript      VARCHAR(35),
            cdeptype       VARCHAR(10),
@@ -299,8 +299,8 @@ AS
 
       IF OBJECT_ID('tempdb..#treport') IS NOT NULL
         DROP TABLE #treport
-  END 
-
+  END;
+  GO
 
 
 

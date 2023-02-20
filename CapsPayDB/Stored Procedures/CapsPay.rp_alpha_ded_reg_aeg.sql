@@ -1,3 +1,8 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[rp_alpha_ded_reg_aeg] @Pinvoicegroup_From VARCHAR(50),
                                                   @Pinvoicegroup_To   VARCHAR(50),
                                                   @Pclient_From       VARCHAR(50),
@@ -488,7 +493,7 @@ BEGIN
                          MAX(tcGross.work_end_date) AS work_end_date,
 						 #tfilterpaysheet.pay_date AS pay_date
               FROM       Capspay.Tc_timecard_header tcHed
-              INNER JOIN CapsPay.vw_tc_timecard_gross tcGross ON tcHed.timecard_header_id = tcGross.timecard_header_id
+              INNER JOIN CapsPay.tc_timecard_gross tcGross ON tcHed.timecard_header_id = tcGross.timecard_header_id
                                                               AND tcGross.is_deleted = 0
                                                               AND tcHed.is_deleted = 0
               INNER JOIN Capspay.Pa_batch batch ON batch.batch_id = tcHed.batch_id
@@ -517,7 +522,7 @@ BEGIN
                          MAX(expense.expense_date) AS work_end_date,
 						 #tfilterpaysheet.pay_date AS pay_date
               FROM       Capspay.Tc_timecard_header tcHed
-              INNER JOIN CapsPay.vw_tc_expense expense ON tcHed.timecard_header_id = expense.timecard_header_id
+              INNER JOIN CapsPay.tc_expense expense ON tcHed.timecard_header_id = expense.timecard_header_id
                                                        AND expense.is_deleted = 0
                                                        AND tcHed.is_deleted = 0
               INNER JOIN Capspay.Pa_batch batch ON batch.batch_id = tcHed.batch_id
@@ -546,7 +551,7 @@ BEGIN
                          MAX(other.other_pay_date) AS work_end_date,
 						 #tfilterpaysheet.pay_date AS pay_date
               FROM       Capspay.Tc_timecard_header tcHed
-              INNER JOIN CapsPay.vw_Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
+              INNER JOIN CapsPay.Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
                                                        AND other.is_deleted = 0
                                                        AND tcHed.is_deleted = 0
               INNER JOIN Capspay.Pa_batch batch ON batch.batch_id = tcHed.batch_id
@@ -787,4 +792,5 @@ BEGIN
 
       IF OBJECT_ID('tempdb..#tmp_job_id') IS NOT NULL
         DROP TABLE #tmp_job_id
-  END 
+  END;
+  GO

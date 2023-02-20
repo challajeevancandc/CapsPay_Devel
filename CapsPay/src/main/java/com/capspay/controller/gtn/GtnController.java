@@ -424,7 +424,19 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("autoPrintChecks has started " + printJobs.get(0).getInvoiceGroupId());
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		logger.info("Invoice Group Id is :" + printJobs.get(0).getInvoiceGroupId());
-				
+		List<Long> invoiceGroupIds = new ArrayList<Long>();
+		for (PrintJobDto printJobDto : printJobs) {
+			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
+		}
+		try {
+		logger.info("gtnController -> before updateInvoiceStatusAsRunning");
+		submitReportService.updateInvoiceStatusAsRunning(invoiceGroupIds, printJobs.get(0).getUserId());
+		logger.info("gtnController -> after updateInvoiceStatusAsRunning");		
+		}catch(Exception e){
+			//throw e;
+			return printJobs;
+		}
+		
 		if(!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && !"NULLPRINTER".equalsIgnoreCase(printJobs.get(0).getPrinter().getPrinterName().toString())) {
 			logger.info("Entered Into If Condition" + printJobs.get(0).getInvoiceGroupId());
 			try {
@@ -943,7 +955,7 @@ public class GtnController  extends ErrorHandlingController {
 					logger.info("gtnController -> setting up dto obj for chk print queue");
 					PrintJobDto printJobDto = new PrintJobDto();
 					List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
-					Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDto.getOfficeId(), preInvoiceAuditDto.getEorId());
+					Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDto.getOfficeId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getInvoiceGroupId());
 					printJobDto.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
 					printJobDto.setClientId(preInvoiceAuditDto.getClientId());
 					printJobDto.setEorId(preInvoiceAuditDto.getEorId());
@@ -1019,7 +1031,7 @@ public class GtnController  extends ErrorHandlingController {
 						&& preInvoiceAuditDto.getCheckPrintDate()== null){
 					throw new Exception(preInvoiceAuditDto.getInvoiceGroupId()+" - Check Print Date is required for selected Approval Status");
 				}else {
-					Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDto.getOfficeId(), preInvoiceAuditDto.getEorId());
+					Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDto.getOfficeId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getInvoiceGroupId());
 					if(bankId == null) {
 						throw new Exception(preInvoiceAuditDto.getInvoiceGroupId()+" - Bank is not mapped to selected reacord's office location");
 					}

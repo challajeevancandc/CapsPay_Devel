@@ -112,6 +112,13 @@ public class ClientBillingContactServiceImpl extends ConcurrencyControllServiceU
 			if (clientBillingContact.getIsReceiveARCommunications() == null) {
 				clientBillingContact.setIsReceiveARCommunications(0);
 			}
+			if (clientBillingContact.getIsWorksite() == null) {
+				clientBillingContact.setIsWorksite(0);
+			}
+			if (clientBillingContact.getIsStaffing() == null) {
+				clientBillingContact.setIsStaffing(0);
+			}
+			
 			clientBillingContact.setUpdateDatetime(new Date());
 			clientBillingContact = this.clientBillingContactDao.saveOrUpdateClientBillingContact(clientBillingContact);
 			BeanUtils.copyProperties(clientBillingContact, clientBillingContactDto);

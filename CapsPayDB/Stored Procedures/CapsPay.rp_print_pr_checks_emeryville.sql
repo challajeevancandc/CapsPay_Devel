@@ -1,3 +1,8 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_emeryville] @P_Eor_Id                TINYINT,
                                                 @P_User_Id               INT,
                                                 @P_Client_Id             VARCHAR(MAX),
@@ -206,7 +211,7 @@ AS
            pay_period_end                DATE,
            check_pay_period_override     VARCHAR(25),
            bank_id                       BIGINT,
-           bank_name                     VARCHAR(35),
+           bank_name                     VARCHAR(78),
            bank_city                     VARCHAR(20),
            bank_state                    VARCHAR(15),
            bank_route                    VARCHAR(9),
@@ -217,7 +222,7 @@ AS
            check_number                  VARCHAR(50),
            check_amount                  DECIMAL(18, 2),
            check_amount_words            VARCHAR(1000),
-           dd_bank_name                  VARCHAR(45),
+           dd_bank_name                  VARCHAR(78),
            direct_deposit_amount         DECIMAL(18, 2),
            check_stub_notes              VARCHAR(1000),
            print_check_date              VARCHAR(50),
@@ -5144,4 +5149,4 @@ AS
         DROP TABLE #tmp_gross_ytd_lines_ps;
   ----------------------------------------------------------------------------------------------------
   END;
-
+  GO

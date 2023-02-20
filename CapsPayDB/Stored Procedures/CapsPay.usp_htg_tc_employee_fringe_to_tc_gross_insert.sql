@@ -1200,7 +1200,7 @@ AS
           IF Object_id('tempdpb..#tmp_timecard_gross_remap') IS NOT NULL
             DROP TABLE #tmp_timecard_gross_remap
 
-          UPDATE CapsPay.vw_tc_timecard_gross
+          UPDATE Capspay.Tc_Timecard_Gross
           SET    tk1_val = t1.tk1_val,
                  tk2_val = t1.tk2_val,
                  tk3_val = t1.tk3_val,
@@ -1264,13 +1264,13 @@ AS
                  union_id = t1.union_id,
                  project_location_id = t1.project_location_id
           FROM   #tmp_batch_pcg_inserts t1
-                 JOIN CapsPay.vw_tc_timecard_gross tcg ON t1.timecard_gross_id = tcg.timecard_gross_id
+                 JOIN CapsPay.tc_timecard_gross tcg ON t1.timecard_gross_id = tcg.timecard_gross_id
                                                        AND tcg.is_deleted = 0
                  LEFT JOIN Capspay.Pr_Pay_Type t2 ON T1.pay_type_id = T2.pay_type_id
                                                      AND T2.is_deleted = 0
           WHERE  Substring(Tcg.pay_type_code, 1, 3) != 'FR-'
 
-          UPDATE CapsPay.vw_tc_timecard_gross
+          UPDATE Capspay.Tc_Timecard_Gross
           SET    tk1_val = t1.tk1_val,
                  tk2_val = t1.tk2_val,
                  tk3_val = t1.tk3_val,
@@ -1334,7 +1334,7 @@ AS
                  union_id = t1.union_id,
                  project_location_id = t1.project_location_id
           FROM   #tmp_batch_pcg_inserts t1
-                 JOIN CapsPay.vw_tc_timecard_gross tcg ON t1.timecard_gross_id = tcg.timecard_gross_id
+                 JOIN CapsPay.tc_timecard_gross tcg ON t1.timecard_gross_id = tcg.timecard_gross_id
                                                        AND tcg.is_deleted = 0
                  LEFT JOIN Capspay.Pr_Pay_Type t2 ON T1.pay_type_id = T2.pay_type_id
                                                      AND T2.is_deleted = 0

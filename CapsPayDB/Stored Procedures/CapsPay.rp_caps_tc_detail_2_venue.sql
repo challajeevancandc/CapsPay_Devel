@@ -350,7 +350,7 @@ AS
                                            WHEN tcg.g_mult > 200 THEN
                                              /* 2015-03-24 not sure how to handle this, sending constant of 2*/
                                              (SELECT COUNT(DISTINCT tcg2.g_mult)
-                                              FROM   CapsPay.vw_tc_timecard_gross tcg2
+                                              FROM   CapsPay.tc_timecard_gross tcg2
                                               WHERE  tcg2.timecard_header_id = tch.timecard_header_id
                                                      AND tcg2.is_deleted = 0
                                                      AND tcg2.g_mult <= tcg.g_mult
@@ -433,6 +433,6 @@ AS
         g_date,
         g_work_zone,
         g_grid_index
-  END
+  END;
 
 GO 

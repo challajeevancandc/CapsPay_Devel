@@ -1,6 +1,6 @@
 SET Quoted_identifier ON
 
-Go
+GO
 
 SET Ansi_nulls ON
 
@@ -62,11 +62,11 @@ AS
                  JOIN #v_tch_id_list tchid ON tch.timecard_header_id = tchid.timecard_header_id
                                               AND tch.is_deleted = 0
 
-          UPDATE CapsPay.vw_tc_timecard_gross
+          UPDATE tcg
           SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
-          FROM   CapsPay.vw_tc_timecard_gross tcg
+          FROM   Capspay.Tc_Timecard_Gross tcg
                  JOIN #v_tch_id_list tchid ON tcg.timecard_header_id = tchid.timecard_header_id
                                               AND tcg.is_deleted = 0
 
@@ -107,11 +107,11 @@ AS
                  JOIN #v_tch_id_list tchid ON tcb.timecard_header_id = tchid.timecard_header_id
                                               AND tcb.is_deleted = 0
 
-          UPDATE CapsPay.vw_tc_expense
+          UPDATE tce
           SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
-          FROM   CapsPay.vw_tc_expense tce
+          FROM   CapsPay.tc_expense tce
                  JOIN #v_tch_id_list tchid ON tce.timecard_header_id = tchid.timecard_header_id
                                               AND tce.is_deleted = 0
 
@@ -131,11 +131,11 @@ AS
                  JOIN #v_tch_id_list tchid ON tcd.timecard_header_id = tchid.timecard_header_id
                                               AND tcd.is_deleted = 0
 
-          UPDATE CapsPay.vw_Tc_Other_Pay
+          UPDATE tco
           SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
-          FROM   CapsPay.vw_Tc_Other_Pay tco
+          FROM   CapsPay.Tc_Other_Pay tco
                  JOIN #v_tch_id_list tchid ON tco.timecard_header_id = tchid.timecard_header_id
                                               AND tco.is_deleted = 0
 

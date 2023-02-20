@@ -53,6 +53,8 @@ public class ClientBillingContactDto implements Serializable {
 	private Integer isProductionAccountants;
 	private Integer isSales;
 	private Integer isReceiveARCommunications;
+	private Integer isWorksite;
+	private Integer isStaffing;
 
 	public Integer getClientBillingContactId() {
 		return clientBillingContactId;
@@ -412,6 +414,22 @@ public class ClientBillingContactDto implements Serializable {
 
 	public void setIsReceiveARCommunications(Integer isReceiveARCommunications) {
 		this.isReceiveARCommunications = isReceiveARCommunications;
+	}
+
+	public Integer getIsWorksite() {
+		return isWorksite;
+	}
+
+	public void setIsWorksiteEmployer(Integer isWorksite) {
+		this.isWorksite = isWorksite;
+	}
+
+	public Integer getIsStaffing() {
+		return isStaffing;
+	}
+
+	public void setIsStaffing(Integer isStaffing) {
+		this.isStaffing = isStaffing;
 	}
 
 }

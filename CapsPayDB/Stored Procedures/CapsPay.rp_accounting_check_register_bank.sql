@@ -178,7 +178,7 @@ AS
               payment_total DECIMAL(18, 2),
               bank_acct VARCHAR(50),
               bank_route VARCHAR(50),
-              bank_name VARCHAR(50),
+              bank_name VARCHAR(78),
               acct_type VARCHAR(50),
               payment_type VARCHAR(50),
               payment_status VARCHAR(50),

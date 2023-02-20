@@ -101,6 +101,4 @@ public interface TimecardDao {
 	public List<FileInputDto> getTcReviewBatchFileReferenceId(Long batchId);
 	
 	public List<TimeCardMessageDto> getWarningListForBatch(Long batchId);
-	
-	public Integer updateFileReviewFlag(Long batchId, Integer updateUser, String fileRefId);
 }

@@ -161,24 +161,32 @@ AS
                             + @V_Bank_Check_Rows+@V_Paysheet_Rows
           SET @P_Rows_Updated = @V_Tot_Rows
 		  
-IF EXISTS(SELECT 1
-		            FROM   Capspay.Pa_Batch pb
-                 INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                 INNER JOIN #tmp_invoice_group_id ig ON ig.invoice_group_id = inv.invoice_group_id
-          WHERE  pb.is_deleted = 0
-                 AND inv.is_deleted = 0 AND  pb.Batch_Type='PensionOnly' AND pb.Is_Deleted=0)
-				 BEGIN
-			
-		DECLARE @P_Row_Count_Op INT;
-		EXEC CapsPay.usp_unconsol_invoice_group @P_Invoice_Group_Id = @P_Invoice_Group_Id,                 -- bigint
-		                                        @P_User_Id = @P_User_Id,                          -- int
-		                                        @P_Row_Count_Op = @P_Row_Count_Op OUTPUT -- int
-							 END 
-      END Try
+
+
+		  IF EXISTS
+(
+    SELECT 1
+    FROM #tmp_invoice_group_id ig
+        INNER JOIN CapsPay.Pr_Invoice inv
+            ON ig.invoice_group_id = inv.Invoice_Group_Id
+               AND inv.Is_Deleted = 0
+        INNER JOIN CapsPay.Pa_Batch pb
+            ON inv.Invoice_Id = pb.Invoice_Id
+               AND pb.Is_Deleted = 0
+    WHERE pb.Batch_Type = 'PensionOnly'
+)
+BEGIN
+
+    DECLARE @P_Row_Count_Op INT;
+    EXEC CapsPay.usp_unconsol_invoice_group @P_Invoice_Group_Id = @P_Invoice_Group_Id, -- bigint
+                                            @P_User_Id = @P_User_Id,                   -- int
+                                            @P_Row_Count_Op = @P_Row_Count_Op OUTPUT;  -- int
+END;
+ END Try
 
       BEGIN Catch
           THROW 1, @V_Error_Msg, 1;
-      END Catch
+      END Catch;
   END
 
 Go 

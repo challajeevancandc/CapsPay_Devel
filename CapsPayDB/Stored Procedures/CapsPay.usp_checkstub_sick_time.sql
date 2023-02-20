@@ -1,6 +1,8 @@
-SET QUOTED_IDENTIFIER ON;
-SET ANSI_NULLS ON;
+SET ANSI_NULLS ON
 GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[usp_checkstub_sick_time]
 (@P_Pay_Sheet_Id BIGINT)
 AS
@@ -132,7 +134,7 @@ BEGIN
         INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK)
             ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
                AND tch.Is_Deleted = 0
-        INNER JOIN CapsPay.vw_tc_timecard_gross tcg (NOLOCK)
+        INNER JOIN CapsPay.tc_timecard_gross tcg (NOLOCK)
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project_Location proj_loc (NOLOCK)
@@ -164,7 +166,7 @@ BEGIN
         INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK)
             ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
                AND tch.Is_Deleted = 0
-        INNER JOIN CapsPay.vw_tc_expense tce (NOLOCK)
+        INNER JOIN CapsPay.tc_expense tce (NOLOCK)
             ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tce.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project_Location proj_loc (NOLOCK)
@@ -196,7 +198,7 @@ BEGIN
         INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK)
             ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
                AND tch.Is_Deleted = 0
-        INNER JOIN CapsPay.vw_Tc_Other_Pay tco (NOLOCK)
+        INNER JOIN CapsPay.Tc_Other_Pay tco (NOLOCK)
             ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tco.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project_Location proj_loc (NOLOCK)

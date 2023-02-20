@@ -730,7 +730,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 				PrintJobDto printJobDto = new PrintJobDto();
 				List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
-				Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDto.getOfficeId(), eorId);
+				Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDto.getOfficeId(), eorId, preInvoiceAuditDto.getInvoiceGroupId());
 				printJobDto.setInvoiceGroupId(invoiceGroupId);
 				printJobDto.setClientId(clientId);
 				printJobDto.setEorId(eorId);
@@ -743,13 +743,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				printJobLst.add(printJobDto);
 				
 				gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, invoiceGroupId+"");
-			}
-		
-			if(batchType.equalsIgnoreCase(PENSION_BATCH)){
-				gtnCalculationDao.updatetFlagsForSkipAutoChecksPrint(invoiceGroupId);
-			}
-
-			
+			}	
 	}
 	
 	public void runReports(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception {

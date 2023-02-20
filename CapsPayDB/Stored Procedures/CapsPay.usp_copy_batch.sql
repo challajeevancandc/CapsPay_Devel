@@ -1084,7 +1084,7 @@ AS
             Tcd.g_date;
 
           -- Insert project-employee expenses when copying into the same project
-          INSERT INTO CapsPay.vw_tc_expense
+          INSERT INTO CapsPay.tc_expense
                       (expense_definition_id,
                        timecard_header_id,
                        tk1_val,
@@ -1145,7 +1145,7 @@ AS
 					 and ISNULL(tch.timecard_type_id,0)!=5
 
           -- Insert project-employee expenses when copying into the same project
-          INSERT INTO CapsPay.vw_tc_expense
+          INSERT INTO CapsPay.tc_expense
                       (expense_definition_id,
                        timecard_header_id,
                        tk1_val,
@@ -1206,7 +1206,7 @@ AS
 					 and ISNULL(tch.timecard_type_id,0)!=5
 
           -- Copy timecard expenses when copying to a same project from timecard
-          INSERT INTO CapsPay.vw_tc_expense
+          INSERT INTO CapsPay.tc_expense
                       (expense_definition_id,
                        timecard_header_id,
                        tk1_val,
@@ -1253,7 +1253,7 @@ AS
                      @P_User_Id AS Updated_by,
                      Tce.project_location_id AS Project_location_id,
                      tce.project_employee_expense_id
-          FROM       CapsPay.vw_tc_expense tce
+          FROM       CapsPay.tc_expense tce
           INNER JOIN #tmp_copy_batch zz ON Zz.timecard_header_id = Tce.timecard_header_id
 		  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = zz.timecard_header_id_new AND tch.Is_Deleted=0
 		  INNER JOIN CapsPay.As_Expense_Definition aed ON aed.expense_definition_id = Tce.expense_definition_id
@@ -1268,7 +1268,7 @@ AS
 					 and ISNULL(tch.timecard_type_id,0)!=5
 
           -- Copy timecard expenses when copying to a same project from timecard
-          INSERT INTO CapsPay.vw_tc_expense
+          INSERT INTO CapsPay.tc_expense
                       (expense_definition_id,
                        timecard_header_id,
                        tk1_val,
@@ -1315,7 +1315,7 @@ AS
                      @P_User_Id AS Updated_by,
                      Tce.project_location_id AS Project_location_id,
                      tce.project_employee_expense_id
-          FROM       CapsPay.vw_tc_expense tce
+          FROM       CapsPay.tc_expense tce
           INNER JOIN #tmp_copy_batch zz ON Zz.timecard_header_id = Tce.timecard_header_id
 		  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tce.Timecard_Header_Id AND tch.Is_Deleted=0
 		  INNER JOIN CapsPay.As_Expense_Definition aed ON aed.expense_definition_id = Tce.expense_definition_id
@@ -1330,7 +1330,7 @@ AS
 					 and ISNULL(tch.timecard_type_id,0)!=5
 
           -- pay-card-gross just for hour-cards
-          INSERT INTO CapsPay.vw_tc_timecard_gross
+          INSERT INTO Capspay.Tc_Timecard_Gross
                       (timecard_header_id,
                        timecard_day_id,
                        tk1_val,
@@ -1516,7 +1516,7 @@ AS
           INNER JOIN      #tmp_copy_batch Zz ON Tchnew.timecard_header_id = Zz.timecard_header_id_new
                                                 AND ISNULL(Tchnew.timecard_type_id, 0) = 5
           INNER JOIN      Capspay.Tc_Timecard_Day Tcdnew ON Tcdnew.timecard_header_id = Zz.timecard_header_id_new
-          INNER JOIN      CapsPay.vw_tc_timecard_gross Tcg ON Tcg.timecard_header_id = Zz.timecard_header_id
+          INNER JOIN      CapsPay.tc_timecard_gross Tcg ON Tcg.timecard_header_id = Zz.timecard_header_id
                                                            AND Tcg.timecard_day_id = Tcdnew.temp_id
           INNER JOIN      Capspay.Em_Occupation Occ ON Occ.occupation_id = tcg.occupation_id
           INNER JOIN      Capspay.Em_Occupation Occ_new ON Occ_new.project_employee_id = Zz.project_employee_id_new

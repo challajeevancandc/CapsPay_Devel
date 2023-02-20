@@ -210,8 +210,12 @@
 	</update>
 	
 	<select id="getBankIdForOfficeLoc" parameterType="java.util.Map" resultType="java.lang.Integer">
-		SELECT Bank_Id FROM capspay.Office_Bank_Mapping WITH (NOLOCK) 
-		WHERE office_id=#{officeId} AND Eor_Id = #{eorId} AND is_deleted=0
+		SELECT ofc.Bank_Id
+		FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+		JOIN CapsPay.Office_Bank_Mapping ofc WITH (NOLOCK) ON ofc.Eor_Id = ig.Eor_Id
+		AND ofc.Office_Id = ig.Office_Id
+		WHERE ig.Invoice_Group_Id=#{invoiceGroupId}
+		ORDER BY 1 DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
 	</select>
 	
 	<select id="getAutoChecksList" resultType="com.capspay.dto.eor.PreInvoiceAuditDto">

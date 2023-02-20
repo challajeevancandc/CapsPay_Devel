@@ -1,11 +1,11 @@
 CREATE TABLE [CapsPay].[Cl_Client_Billing_Contact]
 (
-[Client_Billing_Contact_Id] [int] NOT NULL IDENTITY(10037, 1) NOT FOR REPLICATION,
-[Client_Id] [int] NULL,
-[Addr_Type] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Addr_Line_1] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Addr_Line_2] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[City] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Client_Billing_Contact_Id] [INT] NOT NULL IDENTITY(10037, 1) NOT FOR REPLICATION,
+[Client_Id] [INT] NULL,
+[Addr_Type] [VARCHAR] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Addr_Line_1] [VARCHAR] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Addr_Line_2] [VARCHAR] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[City] [VARCHAR] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [State] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Zip] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Country] [varchar] (25) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
@@ -44,6 +44,10 @@ Is_Sales BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Sales DEFAULT (
 Is_Receive_AR_Communications BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Receive_AR_Communications DEFAULT ((0)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+Is_Worksite BIT NOT NULL  CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Worksite DEFAULT ((1)),
+Is_Staffing BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Staffing DEFAULT ((0)),
+
+
  CONSTRAINT [PK_Cl_Client_Billing_Contact] PRIMARY KEY CLUSTERED 
 (
 	[Client_Billing_Contact_Id] ASC

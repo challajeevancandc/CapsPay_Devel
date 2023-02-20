@@ -1,3 +1,8 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[usp_dd_pos_to_bank] (@P_Bank_Id      TINYINT,
                                                 @P_Payment_Type VARCHAR(1),
                                                 @P_Order_By     VARCHAR(100),
@@ -45,7 +50,7 @@ AS
            employeebankaccountnumber             VARCHAR(20),
            employerbankaccountnumber             VARCHAR(20),
            payee                                 VARCHAR(200),
-           bankname                              VARCHAR(50),
+           bankname                              VARCHAR(78),
            eorid                                 TINYINT,
            corpcode                              VARCHAR(8),
            paymenttypeindication                 VARCHAR(1),
@@ -341,4 +346,5 @@ AS
 
       EXEC Sp_executesql
         @V_Sql
-  END
+  END;
+  GO

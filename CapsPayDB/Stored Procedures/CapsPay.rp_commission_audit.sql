@@ -1,3 +1,8 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[rp_commission_audit] @pOffice            VARCHAR(50),
                                             @pClient_from       VARCHAR(MAX),
                                             @pProject_from      VARCHAR(MAX),
@@ -282,7 +287,7 @@ AS
                          tcg.work_start_date AS min_work_date,
                          tcg.work_end_date AS max_work_date
               FROM       Capspay.Tc_Timecard_Header tch
-              INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+              INNER JOIN CapsPay.tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                           AND tcg.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                 AND pb.is_deleted = 0
@@ -342,7 +347,7 @@ AS
                          tcg.expense_date AS min_work_date,
                          tcg.expense_date AS max_work_date
               FROM       Capspay.Tc_Timecard_Header tch
-              INNER JOIN CapsPay.vw_tc_expense tcg ON tch.timecard_header_id = tcg.timecard_header_id
+              INNER JOIN CapsPay.tc_expense tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                    AND tcg.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                 AND pb.is_deleted = 0
@@ -402,7 +407,7 @@ AS
                          tcg.other_pay_date AS min_work_date,
                          tcg.other_pay_date AS max_work_date
               FROM       Capspay.Tc_Timecard_Header tch
-              INNER JOIN CapsPay.vw_Tc_Other_Pay tcg ON tch.timecard_header_id = tcg.timecard_header_id
+              INNER JOIN CapsPay.Tc_Other_Pay tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                      AND tcg.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                 AND pb.is_deleted = 0
@@ -666,6 +671,6 @@ AS
 
       IF OBJECT_ID('tempdb..#treport') IS NOT NULL
         DROP TABLE #treport
-  END
+  END;
 
 Go 

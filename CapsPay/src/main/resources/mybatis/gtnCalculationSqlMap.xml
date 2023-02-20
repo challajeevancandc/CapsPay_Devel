@@ -848,4 +848,10 @@
 	<select id="getEmployeeHandlingFee" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.EOREmployeeHandlingFeeDto">
 		EXEC CapsPay.usp_get_HandlingFee_ByLocation_Employee #{invoiceGroupId};
 	</select>
+	 <update id="updateInvoiceProcesStatuses" parameterType="java.util.Map">
+			UPDATE CapsPay.Pr_Invoice_Group
+			SET Status = #{status}
+			WHERE Invoice_Group_Id in (${invoiceGroupIds});
+	
+	</update>
 </mapper>

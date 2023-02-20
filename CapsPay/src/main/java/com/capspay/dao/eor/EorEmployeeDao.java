@@ -239,5 +239,5 @@ public interface EorEmployeeDao {
 	
 	void updateExistCorpToInactive(Integer eorEmployeeCorporationId, Integer updateUser, Integer eorEmployeeId);
 	
-	void insertPermanentAddress(EorEmployeeDataDto eorEmployeeDataDto);
+	String getCitizenStatusByMasterId(Integer eorEmployeeMasterId);
 }

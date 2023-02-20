@@ -11,7 +11,7 @@ CREATE TABLE [CapsPay].[Ps_Payment]
 [Payment_Number] [smallint] NULL CONSTRAINT [DF_Ps_Payment_Payment_Number] DEFAULT ((0)),
 [Amount] [decimal] (18, 2) NULL,
 [Check_Number] [int] NULL,
-[Bank_Name] capspay.Bank_Name,
+[Bank_Name] [varchar] (78) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Bank_Route] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Acct_Type] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Bank_Acct] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,

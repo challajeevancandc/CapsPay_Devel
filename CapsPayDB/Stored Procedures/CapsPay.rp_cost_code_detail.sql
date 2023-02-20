@@ -351,7 +351,7 @@ AS
       INNER JOIN Capspay.Cl_Client cl ON proj.client_id = cl.client_id
       INNER JOIN Capspay.Ax_Office office ON pb.office_id = office.office_id
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON ps.eor_employee_id = eor_emp.eor_employee_id
-      INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                   AND tcg.is_deleted = 0
       INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                               AND un.is_deleted = 0
@@ -424,7 +424,7 @@ AS
       INNER JOIN Capspay.Cl_Client cl ON proj.client_id = cl.client_id
       INNER JOIN Capspay.Ax_Office office ON pb.office_id = office.office_id
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON ps.eor_employee_id = eor_emp.eor_employee_id
-      INNER JOIN CapsPay.vw_tc_expense tcg ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN CapsPay.tc_expense tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                            AND tcg.is_deleted = 0
       INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = tch.union_local_id
                                               AND un.is_deleted = 0
@@ -497,7 +497,7 @@ AS
       INNER JOIN Capspay.Cl_Client cl ON proj.client_id = cl.client_id
       INNER JOIN Capspay.Ax_Office office ON pb.office_id = office.office_id
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON ps.eor_employee_id = eor_emp.eor_employee_id
-      INNER JOIN CapsPay.vw_Tc_Other_Pay tcg ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN CapsPay.Tc_Other_Pay tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                              AND tcg.is_deleted = 0
       INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = tch.union_local_id
                                               AND un.is_deleted = 0

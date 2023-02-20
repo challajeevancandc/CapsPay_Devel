@@ -1290,52 +1290,10 @@
 		WHERE Eor_Employee_Id=#{eorEmployeeId}
 	</select>
     
-    <insert id="insertPermanentAddress" parameterType="java.util.Map">
-    	INSERT INTO CapsPay.Eo_Eor_Employee_Address(
-   			Eor_Employee_Id,
-   			Effective_Date,
-   			Addr_Type,
-   			Addr_Line_1,
-   			Addr_Line_2,
-   			City,
-   			State,
-   			Zip,
-   			Country,
-   			Phone,
-   			Addr_Geocode,
-   			Municipality_Code,
-   			School_District_Code,
-   			Transit_District_code,
-   			Is_Mailing_Active,
-   			Is_Deleted,
-   			Update_Count,
-   			Created_On,
-   			Updated_On,
-   			Updated_By,
-   			Is_Latest	
-   		)VALUES(
-   			#{eorEmployeeId},
-   			GETDATE(),
-   			'P',
-   			#{pAddressLine1},
-   			#{pAddressLine2},
-			#{pCity},
-			#{pState},
-			#{pZip}, 
-			#{pCountry},
-			#{phone1},
-			NULL,
-			NULL,
-			NULL,
-			NULL,
-			0,
-			0,
-			0,
-			GETDATE(),
-			NULL,
-			#{updateUser},
-			1
-   		)
-    </insert>
-    
+    <select id="getCitizenStatusByMasterId" parameterType="java.lang.Integer" resultType="java.lang.String" >
+	    SELECT Citizen_Status AS citizenStatus 
+		FROM CapsPay.Eo_Eor_Employee_Master 
+		WHERE Eor_Employee_Master_Id = #{eorEmployeeMasterId} 
+		AND Is_Deleted=0
+    </select>		    
 </mapper>

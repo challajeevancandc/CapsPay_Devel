@@ -150,6 +150,12 @@ public class ClientBillingContact implements Serializable {
 	
 	@Column(name = "Is_Receive_AR_Communications")
 	private Integer isReceiveARCommunications;
+	
+	@Column(name = "Is_Worksite")
+	private Integer isWorksite;
+	
+	@Column(name = "Is_Staffing")
+	private Integer isStaffing;
 
 	public Integer getClientBillingContactId() {
 		return clientBillingContactId;
@@ -485,6 +491,22 @@ public class ClientBillingContact implements Serializable {
 
 	public void setIsReceiveARCommunications(Integer isReceiveARCommunications) {
 		this.isReceiveARCommunications = isReceiveARCommunications;
+	}
+
+	public Integer getIsWorksite() {
+		return isWorksite;
+	}
+
+	public void setIsWorksite(Integer isWorksite) {
+		this.isWorksite = isWorksite;
+	}
+
+	public Integer getIsStaffing() {
+		return isStaffing;
+	}
+
+	public void setIsStaffing(Integer isStaffing) {
+		this.isStaffing = isStaffing;
 	}
 
 }

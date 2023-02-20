@@ -3,6 +3,7 @@ package com.capspay.queue.rabbit;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
+import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -417,7 +418,12 @@ public class ConsumerProcessService {
 		logger.debug("Entered into checks prting into method " + printJobs.get(0).getInvoiceGroupId());
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
-		
+		String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJobs.get(0).getInvoiceGroupId());
+		if(batchType.equalsIgnoreCase(PENSION_BATCH)) {
+			gtnCalculationService.updateInvoiceGroupStatus(printJobs.get(0).getInvoiceGroupId(), GtnConstants.PROCESSED);
+			gtnCalculationService.setChecksPrinted(printJobs.get(0).getInvoiceGroupId());
+			return;
+		}
 		String errorMessage = checkPrintService.getLockNotificationEmail(printJobs.get(0).getBankId());
 		if(errorMessage!=null) {
 			invoiceService.saveInvoiceMessage(printJobs.get(0).getInvoiceGroupId(), printJobs.get(0).getUserId(), "GTN-CHECK", errorMessage);

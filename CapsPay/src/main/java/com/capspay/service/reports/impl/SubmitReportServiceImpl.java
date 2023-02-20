@@ -93,6 +93,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SagEcFileService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.service.eor.InvoiceService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
@@ -168,6 +169,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	InvoiceDao invoiceDao;
+	
+	@Autowired
+	InvoiceService invoiceService;
 	
 	@Autowired
 	EorDao eorDao;
@@ -2191,18 +2195,21 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 												dict.put(PdfName.PAGES, pdfPages);
 											}
 											pdfCopy.addPage(pdfCopy.getImportedPage(pdfReader, ++page));
-											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " +" copy: "+copy+" , page: "+page);
+											//logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " +" copy: "+copy+" , page: "+page);
 											}
-											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " + " copy: "+copy);
+											//logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " + " copy: "+copy);
 										}
-											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName);
+											//logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName);
 									}
-											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc);
+											//logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc);
 								
 							}
 							collatedPDF.close();
 						} catch (IOException ioe) {
 							preInvoiceAudit.setErrorMessage(ioe.getLocalizedMessage());
+							preInvoiceAudit.setStatus("ERRORED");
+							submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
+							invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), "SUBMIT-REPORTS", "Reports generation failed, Please rerun invoice group.");
 							logger.error(ioe.toString(), ioe);
 							return preInvoiceAudit;
 						} catch (DocumentException e) {
@@ -2238,7 +2245,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							collatedAuditRow.setReportAuditId(reportAudit.getReportAuditId());
 						}
 						
-						//submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
 						preInvoiceAudit.setReportAuditId(collatedAuditRow.getReportAuditId());
 						
 						if (preInvoiceAudit.getIsSubmitReport() == 0) {
@@ -2759,7 +2765,11 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), inputFilename);
 			JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), pdfFile.getAbsolutePath());
 			startPdf.setEndTime();
-
+			File fileCheck = new File(environment.getProperty("FILESERVER_TMPPATH"), pdfFile.getName());			
+			logger.info(" does "+pdfFile.getName()+" exist ? : "+fileCheck.exists());
+			if(fileCheck.exists()) {
+				logger.info(pdfFile.getName()+" file exists and size of the file is "+FileUtils.sizeOf(fileCheck)+" bytes");
+			}
 			// Delete the intermediate .jprint
 			FileUtils.deleteQuietly(jprintFile);
 			gtnCalculationService.removeAuditRowById(deleteParams);
@@ -3799,6 +3809,25 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			gtnCalculationService.updateInvoiceGroupsStatus(invoiceGroupIds);
 		}
 		
+	}
+	
+	@Override
+	public void updateInvoiceStatusAsRunning(List<Long> invoiceGroupIds, Integer updatedUser) throws Exception {
+		logger.info("SubmitReportServiceImpl -> updateInvoiceStatusAsRunning");	
+		List<InvoiceGroupDto> invoiceGroups = gtnCalculationService.getInvoiceGroupsStatus(StringUtils.join(invoiceGroupIds, ','));
+		for(InvoiceGroupDto invoiceGroup:invoiceGroups) {
+			if(invoiceGroup.getStatus().equals(GtnConstants.RUNNING)) {
+				throw new Exception("Invoice is in running State for printing checks");
+			}
+		}
+	
+			for(long invoiceGroupId:invoiceGroupIds)
+			{
+				gtnCalculationService.saveInvoiceLog(invoiceGroupId, updatedUser, GtnConstants.RUNNING);
+			}
+			
+			gtnCalculationService.updateInvoiceGroupsStatus(StringUtils.join(invoiceGroupIds, ','),GtnConstants.RUNNING);
+			
 	}
 	
 }
