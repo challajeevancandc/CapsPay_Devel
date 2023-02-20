@@ -785,7 +785,7 @@ GO
                     FROM       Capspay.Tc_Timecard_Header tch
                     INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                               AND tcd.is_deleted = 0
-                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                 AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                 AND tcg.is_deleted = 0
                     LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id)
@@ -801,7 +801,7 @@ GO
                     SELECT     tch.pay_sheet_id,
                                case when ISNULL(tcg.work_state, '') = '' THEN proj_loc.Country end as work_state
                     FROM       Capspay.Tc_Timecard_Header tch
-                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                 AND tcg.is_deleted = 0
                     LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tcg.project_location_id, tch.project_location_id)
                                                                        AND proj_loc.is_deleted = 0
@@ -1080,7 +1080,7 @@ GO
 						 tcg.Exp_Mask_Corp,
 						 tcg.Rev_Mask,
 						 tcg.Rev_Mask_Corp
-              FROM       CapsPay.vw_tc_timecard_gross tcg
+              FROM       CapsPay.tc_timecard_gross tcg
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tch.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
@@ -1102,7 +1102,7 @@ GO
 						 tce.Exp_Mask_Corp,
 						 tce.Rev_Mask,
 						 tce.Rev_Mask_Corp
-              FROM       CapsPay.vw_tc_expense tce
+              FROM       CapsPay.tc_expense tce
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                            AND tch.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id)
@@ -1124,7 +1124,7 @@ GO
 						 tco.Exp_Mask_Corp,
 						 tco.Rev_Mask,
 						 tco.Rev_Mask_Corp
-              FROM       CapsPay.vw_Tc_Other_Pay tco
+              FROM       CapsPay.Tc_Other_Pay tco
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
                                                            AND tch.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tch.project_location_id

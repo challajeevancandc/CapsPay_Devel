@@ -1,4 +1,5 @@
 SET QUOTED_IDENTIFIER ON
+GO
 SET ANSI_NULLS ON
 
 GO
@@ -378,7 +379,7 @@ AS
       FROM   (SELECT     DISTINCT
                          tcg.work_state,
                          tks.idpay_sheet
-              FROM       CapsPay.vw_tc_timecard_gross tcg
+              FROM       CapsPay.tc_timecard_gross tcg
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tch.is_deleted = 0
               INNER JOIN #tmp_keys tks ON tch.pay_sheet_id = tks.idpay_sheet
@@ -387,7 +388,7 @@ AS
               SELECT     DISTINCT
                          tce.work_state,
                          tks.idpay_sheet
-              FROM       CapsPay.vw_tc_expense tce
+              FROM       CapsPay.tc_expense tce
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                            AND tch.is_deleted = 0
               INNER JOIN #tmp_keys tks ON tch.pay_sheet_id = tks.idpay_sheet
@@ -396,7 +397,7 @@ AS
               SELECT     DISTINCT
                          tco.work_state,
                          tks.idpay_sheet
-              FROM       CapsPay.vw_Tc_Other_Pay tco
+              FROM       CapsPay.Tc_Other_Pay tco
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
                                                            AND tch.is_deleted = 0
               INNER JOIN #tmp_keys tks ON tch.pay_sheet_id = tks.idpay_sheet

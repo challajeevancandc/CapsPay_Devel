@@ -327,7 +327,7 @@ AS
                         tcg.timecard_header_id,
                         tcg.g_gross AS pay_amount
              FROM       Capspay.Tc_timecard_header tch
-             INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+             INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                          AND tcg.is_deleted = 0
              INNER JOIN Capspay.Pr_pay_type ppt ON tcg.pay_type_id = ppt.pay_type_id
                                                    AND ppt.is_deleted = 0
@@ -344,7 +344,7 @@ AS
                         tco.timecard_header_id,
                         tco.other_pay_total_gross AS pay_amount
              FROM       Capspay.Tc_timecard_header tch
-             INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+             INNER JOIN CapsPay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                     AND tco.is_deleted = 0
              INNER JOIN Capspay.Pr_pay_type ppt ON tco.pay_type_id = ppt.pay_type_id
                                                    AND ppt.is_deleted = 0
@@ -361,7 +361,7 @@ AS
                          tce.timecard_header_id,
                          tce.expense_amount AS pay_amount
               FROM       Capspay.Tc_timecard_header tch
-              INNER JOIN CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
+              INNER JOIN CapsPay.tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                    AND tce.is_deleted = 0
               INNER JOIN Capspay.Pr_pay_type ppt ON tce.pay_type_id = ppt.pay_type_id
                                                     AND ppt.is_deleted = 0
