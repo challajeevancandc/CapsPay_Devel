@@ -2183,13 +2183,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 												dict.put(PdfName.PAGES, pdfPages);
 											}
 											pdfCopy.addPage(pdfCopy.getImportedPage(pdfReader, ++page));
-											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " +" copy: "+copy+" , page: "+page);
+											//logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " +" copy: "+copy+" , page: "+page);
 											}
-											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " + " copy: "+copy);
+											//logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName+"  , " + " copy: "+copy);
 										}
-											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName);
+											//logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc+" , "+"ReportName: "+rptFileName+" , KeyName: "+keyName);
 									}
-											logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc);
+											//logger.info("invoiceGroupId: "+invoiceGroupId+" , User: "+ preInvoiceAudit.getUpdateUser()+" , "+ "groupCopies: "+gc);
 								
 							}
 							collatedPDF.close();
@@ -2755,7 +2755,11 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), inputFilename);
 			JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), pdfFile.getAbsolutePath());
 			startPdf.setEndTime();
-
+			File fileCheck = new File(environment.getProperty("FILESERVER_TMPPATH"), pdfFile.getName());			
+			logger.info(" does "+pdfFile.getName()+" exist ? : "+fileCheck.exists());
+			if(fileCheck.exists()) {
+				logger.info(pdfFile.getName()+" file exists and size of the file is "+FileUtils.sizeOf(fileCheck)+" bytes");
+			}
 			// Delete the intermediate .jprint
 			FileUtils.deleteQuietly(jprintFile);
 			gtnCalculationService.removeAuditRowById(deleteParams);
