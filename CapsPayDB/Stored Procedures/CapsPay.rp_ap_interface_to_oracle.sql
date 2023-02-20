@@ -1,9 +1,7 @@
 SET Quoted_identifier OFF
-
 Go
 
 SET Ansi_nulls ON
-
 Go
 
 CREATE PROCEDURE [CapsPay].[rp_ap_interface_to_oracle] (
@@ -1519,7 +1517,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
                                                               AND ps.is_deleted = 0
                    JOIN   Capspay.Tc_Timecard_Header tch (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                      AND tch.is_deleted = 0
-                   JOIN   CapsPay.vw_tc_timecard_gross tcg (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+                   JOIN   CapsPay.tc_timecard_gross tcg (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
                                                                     AND tcg.is_deleted = 0
                    GROUP  BY
                     ps.pay_sheet_id) agg ON agg.pay_sheet_id = #rp_Invoice.pay_sheet_id;
@@ -1691,6 +1689,6 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
 
       IF OBJECT_ID('tempdb..#rp_invoice') IS NOT NULL
         DROP TABLE #rp_invoice
-  END
-Go
+  END;
+GO
 
