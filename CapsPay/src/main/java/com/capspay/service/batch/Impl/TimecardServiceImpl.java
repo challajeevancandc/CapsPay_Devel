@@ -1102,7 +1102,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 			auditRow.setFileName(fileName);
 		}
 		auditRow.setFileExt("jprint");
-		
+		fileName = this.validateFilename(fileName);
 		try {
 			if(resultMap.containsKey("ERROR") && resultMap.get("ERROR") != null) {
 				throw new Exception();
@@ -1111,7 +1111,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 			if(reportName.startsWith("caps_tc_batch")) {
 				File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), reportName);
 				if (jprintFile.exists() && jprintFile.canRead() && jprintFile.length() != 0) {
-					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), auditRow.getFileName()+".pdf");
+					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName+".pdf");
 					JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
 				} else {
 					// Jprint file not found
@@ -1141,7 +1141,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 		String fileName="";
 		
 		fileName = parameter.get("clientName")+"_"+parameter.get("projectName")+"_NOTES REPORT_"+parameter.get("batchId");
-		fileName = this.validateFilename(fileName);
+		//fileName = this.validateFilename(fileName);
 		auditRow = submitReportDao.getSubmitAuditRowById(Integer.parseInt(resultMap.get("reportAuditId")));
 		
 		
