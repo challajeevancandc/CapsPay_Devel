@@ -1348,9 +1348,9 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 
 	@Override
-	public void updateInvoiceGroupsStatus(String invoiceGroupIds,String status) throws Exception {
-		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsStatus");
-		gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupIds,status);
+	public Integer getInvoiceGroupsProcessStatus(String invoiceGroupIds)throws Exception{
+		logger.info("GtnCalculationServiceImpl -> getInvoiceGroupsProcessStatus");
+		return gtnCalculationDao.getInvoiceGroupsProcessStatus(invoiceGroupIds);
 		
 	}
 	

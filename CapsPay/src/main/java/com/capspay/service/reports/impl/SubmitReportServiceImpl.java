@@ -97,6 +97,7 @@ import com.capspay.service.reports.SagEcFileService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.GtnConstants;
@@ -3802,21 +3803,14 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	}
 	
 	@Override
-	public void updateInvoiceStatusAsRunning(List<Long> invoiceGroupIds, Integer updatedUser) throws Exception {
-		logger.info("SubmitReportServiceImpl -> updateInvoiceStatusAsRunning");	
-		List<InvoiceGroupDto> invoiceGroups = gtnCalculationService.getInvoiceGroupsStatus(StringUtils.join(invoiceGroupIds, ','));
-		for(InvoiceGroupDto invoiceGroup:invoiceGroups) {
-			if(invoiceGroup.getStatus().equals(GtnConstants.QUEUE)) {
-				throw new Exception("Invoice is in running state for printing cheques");
-			}
+	public void checkInvoiceProcessStatus(List<Long> invoiceGroupIds, Integer updatedUser) throws Exception
+	{
+		Integer processStatus=gtnCalculationService.getInvoiceGroupsProcessStatus(StringUtils.join(invoiceGroupIds, ','));
+		if(CommonUtil.nullCheck(processStatus)>0)
+		{
+			throw new Exception("Invoice is in cheque print state for printing cheques");
 		}
-			for(long invoiceGroupId:invoiceGroupIds)
-			{
-				gtnCalculationService.saveInvoiceLog(invoiceGroupId, updatedUser, GtnConstants.QUEUE);
-			}
-			
-			gtnCalculationService.updateInvoiceGroupsStatus(StringUtils.join(invoiceGroupIds, ','),GtnConstants.QUEUE);
-			
-	}
 	
+	}
+
 }
