@@ -222,5 +222,5 @@ public interface GtnCalculationDao {
 	
 	List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId);
 
-	void updateInvoiceGroupStatus(String invoiceGroupIds, String status);
+	Integer  getInvoiceGroupsProcessStatus(String invoiceGroupIds);
 }

@@ -429,8 +429,8 @@ public class GtnController  extends ErrorHandlingController {
 			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
 		}
 		try {
-		logger.info("gtnController -> updateInvoiceStatusAsRunning");
-		submitReportService.updateInvoiceStatusAsRunning(invoiceGroupIds, printJobs.get(0).getUserId());
+		logger.info("gtnController -> checkInvoiceProcessStatus");
+		submitReportService.checkInvoiceProcessStatus(invoiceGroupIds, printJobs.get(0).getUserId());
 		}catch(Exception e){
 			//throw e;
 			return printJobs;

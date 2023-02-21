@@ -838,13 +838,13 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEmployeeHandlingFee", invoiceGroupId);
 	}
 	
-	
-	public void updateInvoiceGroupStatus(String invoiceGroupIds,  String status) {
-		logger.info("GtnCalculationDaoImpl -> updateInvoiceProcesStatus" + " Invoice Group Id " + invoiceGroupIds + " Status " + status);
+	@Override
+	public Integer  getInvoiceGroupsProcessStatus(String invoiceGroupIds) {
+		logger.info("GtnCalculationDaoImpl -> getInvoiceGroupsProcessStatus" + " Invoice Group Id " + invoiceGroupIds );
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupIds", invoiceGroupIds);
-		params.put("status", status);
-		sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceProcesStatuses", params);
+		return sessionTemplate.selectOne("gtnCalculationSqlMap.getInvoiceProcessStatusCount", invoiceGroupIds);
+		
 	}
 	
 }
