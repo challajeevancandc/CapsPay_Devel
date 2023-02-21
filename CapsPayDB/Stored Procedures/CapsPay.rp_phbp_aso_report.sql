@@ -379,7 +379,7 @@ AS
                          MAX(tcg.union_local_id) AS idUnionLocal,
                          STUFF((SELECT     DISTINCT
                                            concat(',', tgross.work_state)
-                                FROM       CapsPay.vw_tc_timecard_gross tgross
+                                FROM       CapsPay.tc_timecard_gross tgross
                                 INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON tgross.timecard_header_id = tcHeader.timecard_header_id
                                                                                   AND tcHeader.is_deleted = 0
                                 WHERE      tcHeader.pay_sheet_id = ps.pay_sheet_id
@@ -482,7 +482,7 @@ AS
                          MAX(unLocal.union_local_id) AS idUnionLocal,
                          STUFF((SELECT     DISTINCT
                                            concat(',', tgross.work_state)
-                                FROM       CapsPay.vw_tc_timecard_gross tgross
+                                FROM       CapsPay.tc_timecard_gross tgross
                                 INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON tgross.timecard_header_id = tcHeader.timecard_header_id
                                                                                   AND tcHeader.is_deleted = 0
                                 WHERE      tcHeader.pay_sheet_id = ps.pay_sheet_id
@@ -580,7 +580,7 @@ AS
                          MAX(unLocal.union_local_id) AS idUnionLocal,
                          STUFF((SELECT     DISTINCT
                                            concat(',', tgross.work_state)
-                                FROM       CapsPay.vw_tc_timecard_gross tgross
+                                FROM       CapsPay.tc_timecard_gross tgross
                                 INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON tgross.timecard_header_id = tcHeader.timecard_header_id
                                                                                   AND tcHeader.is_deleted = 0
                                 WHERE      tcHeader.pay_sheet_id = ps.pay_sheet_id

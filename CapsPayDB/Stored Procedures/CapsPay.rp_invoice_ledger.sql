@@ -333,7 +333,7 @@ exec capspay.rp_invoice_ledger
 											and batch.Is_Deleted = 0
 	  INNER JOIN CapsPay.Tc_Timecard_Header tcHed	on batch.Batch_Id = tcHed.Batch_Id
 													and tcHed.Is_Deleted = 0
-      INNER JOIN CapsPay.vw_tc_timecard_gross tcGross	on tcHed.Timecard_Header_Id = tcGross.Timecard_Header_Id
+      INNER JOIN CapsPay.tc_timecard_gross tcGross	on tcHed.Timecard_Header_Id = tcGross.Timecard_Header_Id
 													AND tcGross.Is_Deleted = 0
 	  GROUP BY #tmpKeys.idInvoice
 	  UNION ALL 
@@ -345,7 +345,7 @@ exec capspay.rp_invoice_ledger
 											and batch.Is_Deleted = 0
 	  INNER JOIN CapsPay.Tc_Timecard_Header tcHed	on batch.Batch_Id = tcHed.Batch_Id
 													and tcHed.Is_Deleted = 0
-      INNER JOIN CapsPay.vw_tc_expense Expense	on tcHed.Timecard_Header_Id = Expense.Timecard_Header_Id
+      INNER JOIN CapsPay.tc_expense Expense	on tcHed.Timecard_Header_Id = Expense.Timecard_Header_Id
 													AND Expense.Is_Deleted = 0
 	  GROUP BY #tmpKeys.idInvoice
 	  UNION ALL 
@@ -357,7 +357,7 @@ exec capspay.rp_invoice_ledger
 											and batch.Is_Deleted = 0
 	  INNER JOIN CapsPay.Tc_Timecard_Header tcHed	on batch.Batch_Id = tcHed.Batch_Id
 													and tcHed.Is_Deleted = 0
-      INNER JOIN CapsPay.vw_Tc_Other_Pay Other	on tcHed.Timecard_Header_Id = Other.Timecard_Header_Id
+      INNER JOIN CapsPay.Tc_Other_Pay Other	on tcHed.Timecard_Header_Id = Other.Timecard_Header_Id
 													AND Other.Is_Deleted = 0
 	  GROUP BY #tmpKeys.idInvoice)zz
 	  GROUP BY idinvoice

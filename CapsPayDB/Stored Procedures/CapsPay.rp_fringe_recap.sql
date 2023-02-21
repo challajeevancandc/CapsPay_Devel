@@ -450,7 +450,7 @@ AS
               INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
               INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                              AND tcHed.is_deleted = 0
-              INNER JOIN CapsPay.vw_tc_timecard_gross gross ON tcHed.timecard_header_id = gross.timecard_header_id
+              INNER JOIN CapsPay.tc_timecard_gross gross ON tcHed.timecard_header_id = gross.timecard_header_id
                                                             AND gross.is_deleted = 0
               LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcAdjust ON tcHed.timecard_header_id = tcAdjust.timecard_header_id
                                                                            AND tcAdjust.is_deleted = 0
@@ -539,7 +539,7 @@ AS
               INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
               INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                              AND tcHed.is_deleted = 0
-              INNER JOIN CapsPay.vw_tc_expense expense ON tcHed.timecard_header_id = expense.timecard_header_id
+              INNER JOIN CapsPay.tc_expense expense ON tcHed.timecard_header_id = expense.timecard_header_id
                                                        AND expense.is_deleted = 0
               LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcAdjust ON tcHed.timecard_header_id = tcAdjust.timecard_header_id
                                                                            AND tcAdjust.is_deleted = 0
@@ -628,7 +628,7 @@ AS
               INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
               INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                              AND tcHed.is_deleted = 0
-              INNER JOIN CapsPay.vw_Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
+              INNER JOIN CapsPay.Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
                                                        AND other.is_deleted = 0
               LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcAdjust ON tcHed.timecard_header_id = tcAdjust.timecard_header_id
                                                                            AND tcAdjust.is_deleted = 0

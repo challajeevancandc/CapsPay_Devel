@@ -1190,9 +1190,9 @@ AS
 	 (SELECT tch.Timecard_Header_Id,MAX(tcg.Timecard_Gross_Id) AS max_Timecard_Gross_Id
 	 FROM #stt_deductions
 	 INNER JOIN CapsPay.Tc_Timecard_Header tch ON #stt_deductions.idtimecard_header=tch.Timecard_Header_Id AND tch.Is_Deleted=0
-	 INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+	 INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
 	 GROUP BY tch.Timecard_Header_Id) max_tcg_id ON max_tcg_id.Timecard_Header_Id=#stt_deductions.idtimecard_header
-	 INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Gross_Id = max_tcg_id.max_Timecard_Gross_Id AND tcg.Is_Deleted=0
+	 INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.Timecard_Gross_Id = max_tcg_id.max_Timecard_Gross_Id AND tcg.Is_Deleted=0
 	 INNER JOIN CapsPay.Em_Occupation occ ON occ.Occupation_Id = tcg.Occupation_Id AND occ.Is_Deleted=0
 	 INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Occupation_Id = occ.Schedule_Occupation_Id AND sched_occ.Is_Deleted=0
 
