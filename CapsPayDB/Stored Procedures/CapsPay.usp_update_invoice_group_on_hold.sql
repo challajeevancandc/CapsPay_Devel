@@ -33,25 +33,70 @@ AS
                 EXEC sp_executesql @Sql;
             END;
 
+		SELECT DISTINCT ig.Invoice_Group_Id
+			INTO #bankmismatchinvg
+		FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+		JOIN #tmp_invg_id invg ON invg.invoice_group_id = ig.Invoice_Group_Id
+		JOIN CapsPay.Office_Bank_Mapping ofc ON ofc.Eor_Id = ig.Eor_Id
+		AND ofc.Office_Id = ig.Office_Id
+		WHERE ofc.Bank_Id != ig.Bank_Id AND ig.Is_Deleted=0
 
-        UPDATE  capspay.pr_invoice_group
-        SET     is_on_hold = @P_Is_On_Hold,
-                is_sent_to_accounting = 1,
-				hold_release_on = GETDATE(),
-				is_ready_to_push_fms = 1,
-				is_auto_invoice_report_sent=0
-        WHERE   invoice_group_id IN ( SELECT * FROM #tmp_invg_id )
-                AND is_checks_printed = 1
-                AND is_finalized = 1
-                AND is_sent_to_accounting = 0
-                AND is_deleted = 0;
+		BEGIN TRY
+        BEGIN TRAN errored;
+			UPDATE ig SET ig.Status='Errored',ig.Updated_On=GETDATE()
+			FROM CapsPay.Pr_Invoice_Group ig
+			JOIN #bankmismatchinvg igmismatch ON igmismatch.Invoice_Group_Id = ig.Invoice_Group_Id;
+
+			INSERT INTO CapsPay.Pr_Invoice_Messages
+				(Invoice_Id, 
+				 Invoice_Sheet_Id, 
+				 Message_Type, 
+				 Message, 
+				 Is_Deleted, 
+				 Created_On, 
+				 Created_By, 
+				 Invoice_Group_Id, 
+				 Severity)
+			SELECT NULL,
+					NULL,
+					'GTN',
+					'Bank id mapped from different eor, unfinalize and rerun invoice group '+CONVERT(VARCHAR(50),Invoice_Group_Id),
+					0,
+					GETDATE(),
+					NULL,
+					Invoice_Group_Id,
+					'E'
+			FROM #bankmismatchinvg
+		COMMIT TRAN errored;
+		END TRY
+		BEGIN CATCH
+		ROLLBACK TRAN errored;
+		END CATCH
+
+        UPDATE  ig
+        SET     ig.is_on_hold = @P_Is_On_Hold,
+                ig.is_sent_to_accounting = 1,
+				ig.hold_release_on = GETDATE(),
+				ig.is_ready_to_push_fms = 1,
+				ig.is_auto_invoice_report_sent=0
+        FROM CapsPay.Pr_Invoice_Group ig
+		WHERE   ig.invoice_group_id IN ( SELECT * FROM #tmp_invg_id )
+                AND ig.is_checks_printed = 1
+                AND ig.is_finalized = 1
+                AND ig.is_sent_to_accounting = 0
+                AND ig.is_deleted = 0
+				AND ig.Status='Processed'
+				AND NOT EXISTS(SELECT 1
+				FROM #bankmismatchinvg invg
+				WHERE invg.Invoice_Group_Id=ig.Invoice_Group_Id);
 
 		UPDATE pb SET pb.ECAD=CASE WHEN ((pb.Batch_Type='Adjustment' OR pb.Batch_Type='Reissue-Checks') AND ig.Net_Amount=0) THEN NULL ELSE CONVERT(DATE,ig.Hold_Release_On) END
 		FROM CapsPay.Pr_Invoice_Group ig
 		JOIN CapsPay.Pr_Invoice inv ON Inv.Invoice_Group_Id = Ig.Invoice_Group_Id AND inv.Is_Deleted=0
 		JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = Inv.Invoice_Id AND pb.Is_Deleted=0
 		WHERE ig.Invoice_Group_Id IN (SELECT * FROM #tmp_invg_id)
-		AND ISNULL(pb.ECAD,'')='' AND ISNULL(pb.Is_Do_Not_Display_Checks,0)=0;
+		AND ISNULL(pb.ECAD,'')='' AND ISNULL(pb.Is_Do_Not_Display_Checks,0)=0
+		AND ig.Status='Processed';
 
 		/* moving functionality to:  CapsPay.usp_update_invoice_total
         UPDATE  capspay.Pr_Invoice
