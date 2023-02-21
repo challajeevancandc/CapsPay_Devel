@@ -1,6 +1,6 @@
-SET Quoted_identifier ON
+SET QUOTED_IDENTIFIER ON
 
-Go
+GO
 
 SET Ansi_nulls ON
 
@@ -817,7 +817,7 @@ GO
                     SELECT     tch.pay_sheet_id,
                                case when isnull(loc.loc_state, '') = '' then loc.Country else loc.State end AS work_state
                     FROM       Capspay.Tc_Timecard_Header tch
-                    INNER JOIN CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN CapsPay.tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                          AND tce.is_deleted = 0
                     LEFT JOIN  Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id)
                                                                        AND proj_loc.is_deleted = 0

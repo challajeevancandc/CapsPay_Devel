@@ -15,7 +15,7 @@ CREATE PROCEDURE [CapsPay].[rp_401kloan_payment_aeg] @P_Office_From       VARCHA
                                                     @P_Batch_From        VARCHAR(50),-- Transaction or Batch number
                                                     @P_Batch_To          VARCHAR(50),-- Transaction or Batch number
                                                     @P_Invoice_Date_From VARCHAR(50),-- invoice date
-                                                    @P_Invoice_Date_To   VARCHAR(50),-- invoice date
+													@P_Invoice_Date_To   VARCHAR(50),-- invoice date
                                                     @P_Due_Date_From     VARCHAR(50),-- Due Date
                                                     @P_Due_Date_To       VARCHAR(50),-- Due Date
                                                     @P_Check_Date_From   VARCHAR(50),-- Deposit Check date
@@ -353,7 +353,7 @@ AS
              INNER JOIN #tworking t ON t.ideor_employee = tch.eor_employee_id
              INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                        AND tcd.is_deleted = 0
-             INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+             INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                          AND tcg.timecard_day_id = tcd.timecard_day_id
                                                          AND tcg.is_deleted = 0
              INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -369,7 +369,7 @@ AS
                         tch.eor_employee_id
              FROM       Capspay.Tc_Timecard_Header tch
              INNER JOIN #tworking t ON t.ideor_employee = tch.eor_employee_id
-             INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+             INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                          AND tcg.is_deleted = 0
              INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                AND pb.is_deleted = 0
@@ -385,7 +385,7 @@ AS
                         tch.eor_employee_id
              FROM       Capspay.Tc_Timecard_Header tch
              INNER JOIN #tworking t ON t.ideor_employee = tch.eor_employee_id
-             INNER JOIN CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
+             INNER JOIN CapsPay.tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                   AND tce.is_deleted = 0
              INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                AND pb.is_deleted = 0
@@ -400,7 +400,7 @@ AS
                          tch.eor_employee_id
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN #tworking t ON t.ideor_employee = tch.eor_employee_id
-              INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+              INNER JOIN CapsPay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                      AND tco.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                 AND pb.is_deleted = 0
