@@ -3290,7 +3290,7 @@ public class HtgServiceImpl implements HtgService
 						
 						} else if (DAY6.equalsIgnoreCase(codNextDayRule.getProcessOption())
 								|| DAY7.equalsIgnoreCase(codNextDayRule.getProcessOption())
-								|| DEFAULT.equalsIgnoreCase(codRule.getProcessOption()) 
+								|| DEFAULT.equalsIgnoreCase(codRule == null ? "" : codRule.getProcessOption()) 
 								|| "Holiday".equalsIgnoreCase(codNextDayRule.getProcessOption())) {
 							// iterate with new COD- OT multiplier
 							if (!isCodBandAssigned) {
