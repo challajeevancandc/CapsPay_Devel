@@ -3807,10 +3807,9 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		List<InvoiceGroupDto> invoiceGroups = gtnCalculationService.getInvoiceGroupsStatus(StringUtils.join(invoiceGroupIds, ','));
 		for(InvoiceGroupDto invoiceGroup:invoiceGroups) {
 			if(invoiceGroup.getStatus().equals(GtnConstants.RUNNING)) {
-				throw new Exception("Invoice is in running State for printing checks");
+				throw new Exception("Invoice is in running state for printing cheques");
 			}
 		}
-	
 			for(long invoiceGroupId:invoiceGroupIds)
 			{
 				gtnCalculationService.saveInvoiceLog(invoiceGroupId, updatedUser, GtnConstants.RUNNING);
