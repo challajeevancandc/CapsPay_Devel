@@ -97,7 +97,7 @@ CREATE TABLE #tworking_pp
            pay_period_end                DATE,
            check_pay_period_override     VARCHAR(25),
            idbank                       BIGINT,
-           bank_name                     VARCHAR(50),
+           bank_name                     VARCHAR(78),
            bank_city                     VARCHAR(20),
            bank_state                    VARCHAR(15),
            bank_route                    VARCHAR(9),
