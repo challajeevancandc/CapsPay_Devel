@@ -2030,9 +2030,14 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            misc_pay,  
            fringe_pay,  
            vac_pay  
-    FROM #tmpcrtx  
-    WHERE tx_work_start IS NOT NULL  
-          AND tx_work_end IS NOT NULL;  
+     FROM #tmpcrtx  #tmpcrkeys
+    WHERE #tmpcrkeys.tx_work_start IS NOT NULL  
+          AND #tmpcrkeys.tx_work_end IS NOT NULL
+		  ORDER BY #tmpcrkeys.invoice_id,  
+             #tmpcrkeys.pay_sheet_id,  
+             tx_cost_code,  
+             tx_sort,  
+             tx_description;  
   
   
     INSERT INTO #tmpcrtx1  
@@ -2295,17 +2300,18 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
     ORDER BY category_code,  
              cost_code,  
              #tmpcrtx.invoice_id,  
-             #tmpcrtx.pay_sheet_id,  
-             #tmpcrtx.tx_type,  
-             cost_code_occupation,  
-             #tmpcrtx.tx_work_state,  
-             #tmpcrtx.tx_union_name,  
-             #tmpcrtx.tx_work_start,  
-             #tmpcrtx.tx_work_end,  
-             #tmpcrtx.tx_sort,  
-             #tmpcrtx.tx_description,  
-             #tmpcrtx.tx_units;  
-  
+             #tmpcrtx.pay_sheet_id--,  
+             --#tmpcrtx.tx_type,  
+             --cost_code_occupation,  
+             --#tmpcrtx.tx_work_state,  
+             --#tmpcrtx.tx_union_name,  
+             --#tmpcrtx.tx_work_start,  
+             --#tmpcrtx.tx_work_end,  
+             --#tmpcrtx.tx_sort,  
+             --#tmpcrtx.tx_description,  
+             --#tmpcrtx.tx_units;  
+
+ 
     SET IDENTITY_INSERT #tmpcragg2 ON;  
   
     INSERT #tmpcragg2  
@@ -2744,7 +2750,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
     FROM #tmpcragg;  
   
     SET IDENTITY_INSERT #tmpcragg5 OFF;  
-  
+
     --  this is for report 'Print When Expression' only  
     UPDATE #tmpcragg  
     SET totalrownum =  
@@ -2761,6 +2767,14 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
     --  Client/Project/Employee data  
     PRINT 'C';  
   
+  DROP TABLE IF EXISTS #tmpinvoice
+  SELECT invoice_id,
+             FORMAT(MIN(tx_work_start),'MM/dd/yyyy') AS inv_min_work_date,
+             FORMAT(MAX(tx_work_end),'MM/dd/yyyy') AS inv_max_work_date
+      INTO   #tmpinvoice
+      FROM   #tmpcragg
+      GROUP  BY invoice_id
+
     SELECT DISTINCT  
            office.Process_Center_Name AS Process_Center_Name,  
            ISNULL(office.Addr_Line_1, '') AS Addr_Line_1,  
@@ -2865,11 +2879,17 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            loan_out.Corp_Name AS corp_name,  
            loan_out.Fed_Id AS fed_id,  
            ig.Invoice_Group_Id AS invoice_group_id,  
-           ig.Pay_Date AS pay_date,  
+           ps.Pay_Date AS pay_date,  
            clb.Addr_Line_1 AS cl_Addr_Line_1,  
            clb.Addr_Line_2 AS cl_Addr_Line_2,  
            clb.State AS cl_State,  
-           clb.Zip AS cl_zip  
+           clb.Zip AS cl_zip ,
+		   clb.City AS cl_city,
+		           CONCAT(
+                     ISNULL(clb.Contact_Last_Name, ''),
+                     IIF(ISNULL(clb.Contact_Last_Name, '') != '', CONCAT(', ', ISNULL(clb.Contact_First_Name, '')), '')
+                 ) AS ATTN,
+				            CONCAT(tinv.inv_min_work_date,' - ',tinv.inv_max_work_date)AS payenddate
     INTO #tmpcrregister  
     FROM  
     (SELECT DISTINCT invoice_id, pay_sheet_id FROM #tmpcrkeys) AS #tmpcrkeys  
@@ -2896,20 +2916,22 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
         LEFT JOIN CapsPay.Cl_Client_Billing_Contact clb  
             ON clb.Client_Id = cl.Client_Id  
                AND clb.Is_Deleted = 0  
-               AND clb.Addr_Type = 'P';  
+               AND clb.Addr_Type = 'P'
+			   JOIN #tmpinvoice tinv ON tinv.invoice_id = #tmpcrkeys.invoice_id
+			   ;  
     --  final RS  
     DROP TABLE IF EXISTS #pre_result;  
     SELECT REPLACE(#tmpcrregister.Process_Center_Name, '&amp;', '&') AS Process_Center_Name,  
-           #tmpcrregister.Addr_Line_1,  
+           #tmpcrregister.Addr_Line_1 ,  
            #tmpcrregister.Addr_Line_2,  
-           #tmpcrregister.Addr_City,  
-           #tmpcrregister.Addr_State,  
-           #tmpcrregister.Addr_Zip,  
-           #tmpcrregister.Addr_Country,  
+           #tmpcrregister.Addr_City AS City,  
+           #tmpcrregister.Addr_State AS State,  
+           #tmpcrregister.Addr_Zip AS Zip,  
+           #tmpcrregister.Addr_Country AS country,  
            #tmpcrregister.phone,  
            #tmpcrregister.fax,  
            #tmpcrregister.email,  
-           #tmpcragg.category_code,  
+           CONCAT('ACCOUNT', ' ', cost_code, ' ', tx_occupation) AS costcodegroup,  
            REPLACE(#tmpcragg.category_desc, '&amp;', '&') AS category_desc,  
            #tmpcragg.cost_code,  
            REPLACE(#tmpcragg.cost_code_desc, '&amp;', '&') AS cost_code_desc,  
@@ -2920,30 +2942,31 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            REPLACE(#tmpcrregister.client_type, '&amp;', '&') AS client_type,  
            REPLACE(#tmpcrregister.Proj_Name, '&amp;', '&') AS Proj_Name,  
            #tmpcrregister.job_number,  
-           #tmpcrregister.invoice_num,  
-           #tmpcrregister.batches,  
+           #tmpcrregister.invoice_num AS invoicenum,  
+           #tmpcrregister.batches AS batchId,  
            #tmpcrregister.project_employee_id AS idProject_employee,  
            #tmpcrregister.eor_employee_id AS ideor_employee,  
-           #tmpcrregister.SSN,  
+           ISNULL(RIGHT(#tmpcrregister.SSN,4),'') AS ssn,  
            #tmpcrregister.payee,  
            REPLACE(#tmpcrregister.corp_name, '&amp;', '&') AS corp_name,  
            #tmpcrregister.fed_id,  
-           #tmpcrregister.invoice_group_id AS idInvoice_group,  
-           #tmpcrregister.pay_date,  
+           #tmpcrregister.invoice_group_id AS Invoice_Group_Id,  
+           #tmpcrregister.pay_date AS invoicedate,  
            #tmpcragg.tx_type,  
            REPLACE(#tmpcragg.tx_occupation, '&amp;', '&') AS tx_occupation,  
-           #tmpcragg.tx_work_state,  
+           #tmpcragg.tx_work_state AS wcstate,  
            REPLACE(#tmpcragg.tx_union_name, '&amp;', '&') AS tx_union_name,  
            #tmpcragg.tx_work_start,  
-           #tmpcragg.tx_work_end,  
-           #tmpcragg.tx_description,  
-           #tmpcragg.tx_units,  
-           CASE  
+           #tmpcragg.tx_work_end, 
+		   #tmpcrregister.pay_date AS pay_date,
+           ISNULL(#tmpcragg.tx_description,'') AS Description,  
+           ISNULL(#tmpcragg.tx_units,0) AS Hours,  
+          ISNULL( CASE  
                WHEN #tmpcragg.tx_rate = 0 THEN  
                    NULL  
                ELSE  
                    #tmpcragg.tx_rate  
-           END AS tx_rate,  
+           END,0) AS rate,  
            CASE  
                WHEN #tmpcragg.tx_rate = 0 THEN  
                    NULL  
@@ -2951,21 +2974,27 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
                    lu.Description  
            END AS tx_rate_type,  
            #tmpcragg.tx_scale,  
-           #tmpcragg.tx_amount,  
+           isnull(#tmpcragg.tx_amount,0) AS pay,  
            #tmpcragg.rownum,  
            #tmpcragg.totalrownum,  
            #tmpcrregister.invoice_num AS aggregate_by,  
-           @V_Eor_Name AS eor_name,  
+           @V_Eor_Name AS Corp_Code, 
+		   @V_Eor_Name AS crop_name,
            @V_Logo_Path AS logo_path,  
            @V_User_Name AS UserName,  
-           fringe_pay,  
-           vac_pay,  
-           misc_pay,  
+           ISNULL(fringe_pay,0)AS fringe_pay,  
+           ISNULL(vac_pay,0) AS Vac_Hol_Pay,  
+           ISNULL(misc_pay,0) AS misc_pay,  
            cl_Addr_Line_1,  
            cl_Addr_Line_2,  
            cl_State,  
-           cl_zip  
-    INTO #pre_result  
+           cl_zip  ,
+		   cl_city,
+		    ATTN AS ATTN,
+			NULL AS invoice,
+			NULL AS Timecard_Header_Id,
+			payenddate AS payenddate
+    --INTO #pre_result  
     FROM #tmpcragg  
         INNER JOIN #tmpcrregister  
             ON #tmpcrregister.invoice_id = #tmpcragg.invoice_id  
@@ -3001,138 +3030,8 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
              #tmpcragg.tx_type,  
              #tmpcragg.rownum,  
              #tmpcragg.tx_sort,  
-             #tmpcragg.tx_description,  
-             #tmpcragg.tx_units,  
-             #tmpcragg.tx_rate,  
-             #tmpcragg.tx_scale,  
-             #tmpcragg.tx_amount;  
-  
-    DROP TABLE IF EXISTS #result;  
-    CREATE TABLE #result  
-    (  
-        Payee VARCHAR(200),  
-        ssn VARCHAR(20),  
-        --Eor_Employee_Id INT,  
-        Pay_Date DATE,  
-        Invoice_Group_Id BIGINT,  
-        Invoice BIGINT,  
-        Corp_Code VARCHAR(100),  
-        Corp_Name VARCHAR(200),  
-        Addr_Line_1 VARCHAR(200),  
-        Addr_Line_2 VARCHAR(200),  
-        City VARCHAR(200),  
-        [State] VARCHAR(20),  
-        Zip VARCHAR(20),  
-        logo_Path VARCHAR(8000),  
-        Client_Name VARCHAR(20),  
-        cl_Addr_Line_1 VARCHAR(100),  
-        cl_Addr_Line_2 VARCHAR(100),  
-        cl_City VARCHAR(100),  
-        cl_State VARCHAR(100),  
-        cl_Phone1 VARCHAR(100),  
-        cl_Phone2 VARCHAR(100),  
-        cl_zip VARCHAR(20),  
-        ATTN VARCHAR(100),  
-        invoicenum BIGINT,  
-        invoicedate VARCHAR(20),  
-        payenddate VARCHAR(20),  
-        wcstate VARCHAR(10),  
-        Proj_Name VARCHAR(200),  
-        costcodegroup VARCHAR(250),  
-        batchId BIGINT,  
-        Timecard_Header_Id BIGINT,  
-        [Description] VARCHAR(100),  
-        [Hours] DECIMAL(18, 2),  
-        Rate DECIMAL(18, 2),  
-        Misc_Pay DECIMAL(18, 2),  
-        Fringe_Pay DECIMAL(18, 2),  
-        Vac_Hol_Pay DECIMAL(18, 2),  
-        Total_Hours DECIMAL(18, 2),  
-        Total_Pay DECIMAL(18, 2),  
-        Eor_Employee_Id BIGINT,  
-        pay DECIMAL(18, 2),  
-  cost_code INT   
-    );  
-  
-  
-    INSERT INTO #result  
-    (  
-        Payee,  
-        ssn,  
-        Pay_Date,  
-        Corp_Code,  
-        Corp_Name,  
-        Addr_Line_1,  
-        Addr_Line_2,  
-        City,  
-        State,  
-        Zip,  
-        logo_Path,  
-        Client_Name,  
-        cl_Addr_Line_1,  
-        cl_Addr_Line_2,  
-        cl_City,  
-        cl_State,  
-        cl_zip,  
-        ATTN,  
-        invoicenum,  
-        invoicedate,  
-        payenddate,  
-        wcstate,  
-        Proj_Name,  
-        costcodegroup,  
-        batchId,  
-        Timecard_Header_Id,  
-        Description,  
-        Hours,  
-        Rate,  
-        Misc_Pay,  
-        Fringe_Pay,  
-        Vac_Hol_Pay,  
-        Eor_Employee_Id,  
-        pay,  
-  cost_code  
-    )  
-    SELECT payee,  
-           RIGHT(SSN, 4) AS ssn,  
-           pay_date,  
-           eor_name AS Corp_Code,  
-           eor_name AS Corp_Name,  
-           Addr_Line_1 AS Addr_Line_1,  
-           Addr_Line_2 AS Addr_Line_2,  
-           Addr_City AS City,  
-           Addr_State AS State,  
-           Addr_Zip AS Zip,  
-           CONVERT(VARCHAR(100), logo_path) AS logo_path,  
-           Client_Name,  
-           cl_Addr_Line_1 AS cl_Addr_Line_1,  
-           cl_Addr_Line_2 AS cl_Addr_Line_2,  
-           cl_Addr_Line_2 AS cl_City,  
-           cl_State AS cl_State,  
-           cl_zip AS cl_zip,  
-           NULL AS ATTN,  
-           invoice_num AS invoicenum,  
-           pay_date AS invoicedate,  
-           pay_date AS payenddate,  
-           tx_work_state AS wcstate,  
-           Proj_Name AS Proj_Name,  
-           CONCAT('ACCOUNT', ' ', cost_code, ' ', tx_occupation) AS costcodegroup,  
-           batches AS batchId,  
-           NULL AS Timecard_Header_Id,  
-           ISNULL(tx_description,'') AS Description,  
-           isnull(tx_units  ,0) AS Hours,  
-           isnull(tx_rate   ,0) AS Rate,  
-           isnull(misc_pay  ,0) AS Misc_Pay,  
-           isnull(fringe_pay,0) AS Fringe_Pay,  
-           isnull(vac_pay   ,0) AS Vac_Hol_Pay,  
-           ideor_employee AS Eor_Employee_Id,  
-           ISNULL(tx_amount,0) AS pay,  
-     cost_code  
-    FROM #pre_result;  
-  
-  
-    SELECT *  
-    FROM #result;  
+             #tmpcragg.tx_description
+			 ;  
   
     IF OBJECT_ID('tempdb..#tmpCRKeys') IS NOT NULL  
         DROP TABLE #tmpcrkeys;  
