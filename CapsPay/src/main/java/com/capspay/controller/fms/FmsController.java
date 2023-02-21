@@ -1334,6 +1334,7 @@ public class FmsController extends ErrorHandlingController {
 							eorEmployeeDataDto.setMailingState(w4FormData.getState());
 							eorEmployeeDataDto.setMailingCountry(w4FormData.getCountry());
 							eorEmployeeDataDto.setMailingZip(w4FormData.getZip());
+							eorEmployeeDataDto.setMailingIsMailingActive(1);
 							eorEmployeeDataDto.setMailingAddressIsLatest(1);
 					}
 				}								
