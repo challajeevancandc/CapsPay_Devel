@@ -1,6 +1,6 @@
 SET Quoted_identifier OFF
 
-Go
+GO
 
 SET Ansi_nulls ON
 
@@ -168,7 +168,7 @@ AS
              INNER JOIN Capspay.Ax_Office office ON batch.office_id = office.office_id
              INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                             AND tcHed.is_deleted = 0
-             INNER JOIN CapsPay.vw_tc_timecard_gross tcGross ON tcHed.timecard_header_id = tcGross.timecard_header_id
+             INNER JOIN CapsPay.tc_timecard_gross tcGross ON tcHed.timecard_header_id = tcGross.timecard_header_id
                                                              AND tcGross.is_deleted = 0
              WHERE      prgroup.eor_id = @P_Eor
                         AND (@P_Invoice_Group_From IS NULL
@@ -224,7 +224,7 @@ AS
              INNER JOIN Capspay.Ax_Office office ON batch.office_id = office.office_id
              INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                             AND tcHed.is_deleted = 0
-             INNER JOIN CapsPay.vw_tc_expense expense ON tcHed.timecard_header_id = expense.timecard_header_id
+             INNER JOIN CapsPay.tc_expense expense ON tcHed.timecard_header_id = expense.timecard_header_id
                                                       AND expense.is_deleted = 0
              WHERE      prgroup.eor_id = @P_Eor
                         AND (@P_Invoice_Group_From IS NULL
@@ -279,7 +279,7 @@ AS
              INNER JOIN Capspay.Ax_Office office ON batch.office_id = office.office_id
              INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                             AND tcHed.is_deleted = 0
-             INNER JOIN CapsPay.vw_Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
+             INNER JOIN CapsPay.Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
                                                       AND other.is_deleted = 0
              WHERE      prgroup.eor_id = @P_Eor
                         AND (@P_Invoice_Group_From IS NULL

@@ -1,6 +1,12 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER OFF
+GO
+
 CREATE PROCEDURE [CapsPay].[rp_monthly_union_export_600] @P_Office              TINYINT,
-                                                         @P_Client_Id           VARCHAR(Max),
-                                                         @P_Project_Id          VARCHAR(Max),
+                                                         @P_Client_Id           VARCHAR(MAX),
+                                                         @P_Project_Id          VARCHAR(MAX),
                                                          @P_Invoice_Group_From  BIGINT,
                                                          @P_Invoice_Group_To    BIGINT,
                                                          @P_Invoice_From        BIGINT,
@@ -1293,7 +1299,7 @@ AS
                      MIN(pcg.work_state) AS work_state,
                      MIN(pcg.hourly_scale_rate) AS hourly_pay_rate
               FROM   #generic_keys t
-              JOIN   CapsPay.vw_tc_timecard_gross pcg ON t.idtimecard_header = pcg.timecard_header_id
+              JOIN   CapsPay.tc_timecard_gross pcg ON t.idtimecard_header = pcg.timecard_header_id
                                                       AND t.idscheduleoccupation = pcg.schedule_occupation_id
                                                       AND pcg.is_deleted = 0
               GROUP  BY
@@ -1307,7 +1313,7 @@ AS
              proj.project_id,
              MIN(pcg.work_start_date) AS hire_date
       INTO   #t_hire_dates
-      FROM   CapsPay.vw_tc_timecard_gross pcg
+      FROM   CapsPay.tc_timecard_gross pcg
       JOIN   Capspay.Tc_Timecard_Header tch ON pcg.timecard_header_id = tch.timecard_header_id
                                                AND tch.is_deleted = 0
                                                AND pcg.is_deleted = 0
