@@ -164,6 +164,8 @@ public class AutomateChecksPrintService {
 								printJobDto.setApprovalStatus(preInvoiceAuditDto.getApprovalStatus());
 								printJobDto.setCheckPrintDate(preInvoiceAuditDto.getCheckPrintDate());
 								printJobDto.setBankId(preInvoiceAuditDto.getBankId());
+								logger.info("Bank Id - "+preInvoiceAuditDto.getBankId()+"set at scheduler->automateChecksPrintService before "
+										+ "pushing to queue for invgrp Id-"+preInvoiceAuditDto.getInvoiceGroupId());
 								printJobDto.setUserId(updateUser);
 
 								printJobLst.add(printJobDto);
