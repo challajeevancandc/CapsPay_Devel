@@ -659,7 +659,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				}else {
 					result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
 				}
-			logger.debug("Finalize: Run gtn completed with status "+ result.getStatus() +" for invoice group id "+ invoiceGroupId);
+			logger.info("Finalize: Run gtn completed with status "+ result.getStatus() +" for invoice group id "+ invoiceGroupId);
 				if(autoMode != null && autoMode.equalsIgnoreCase("Y") && result.getStatus() != null && result.getStatus().equalsIgnoreCase(ERRORED)) {
 					String subject = EMPTY_STRING;
 					String toAddresses = EMPTY_STRING;
@@ -731,6 +731,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				PrintJobDto printJobDto = new PrintJobDto();
 				List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
 				Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDto.getOfficeId(), eorId, preInvoiceAuditDto.getInvoiceGroupId());
+				logger.info("Bank Id - "+bankId+" set at before Pushing to queue, for Invgrp Id "+invoiceGroupId);
 				printJobDto.setInvoiceGroupId(invoiceGroupId);
 				printJobDto.setClientId(clientId);
 				printJobDto.setEorId(eorId);

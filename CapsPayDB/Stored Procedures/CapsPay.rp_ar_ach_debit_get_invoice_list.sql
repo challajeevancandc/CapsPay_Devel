@@ -104,7 +104,7 @@ GO
            bank_route VARCHAR(15) DEFAULT (''),
            bank_acct VARCHAR(20) DEFAULT (''),
            acct_type VARCHAR(10) DEFAULT (''),
-           bank_name VARCHAR(45) DEFAULT (''),
+           bank_name VARCHAR(78) DEFAULT (''),
            comments NVARCHAR(255) DEFAULT (''),
            sequence INT DEFAULT (1),
            client_bank_id BIGINT

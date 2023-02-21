@@ -194,8 +194,8 @@
 		EXEC capspay.usp_process_review_timecard #{payrollInputId}, #{userId}
 	</select>
 	
-	<select id="getFileInputIdsForBatch" parameterType="java.lang.Long" resultType="java.lang.Integer">
-		select File_Input_Id from capspay.file_input WITH (NOLOCK) where Batch_Id=#{batchId} 
+	<select id="getFileInputIdsForBatch" parameterType="java.util.Map" resultType="java.lang.Integer">
+		select File_Input_Id from capspay.file_input WITH (NOLOCK) where Batch_Id=#{batchId} AND Upload_File_Name=#{fileName}
 		AND ISNULL(Is_Reviewed, 0)=0 AND ISNULL(Is_Deleted, 0)=0
 	</select>
 	

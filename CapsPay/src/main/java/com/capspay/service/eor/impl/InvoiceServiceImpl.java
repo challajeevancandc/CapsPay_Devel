@@ -319,6 +319,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 					PrintJobDto printJobDto = new PrintJobDto();
 					List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
 					Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(invoiceAuditDto.getOfficeId(), eorId, invoiceGroupId);
+					logger.info("Bank Id - "+bankId+" set before pushing it to print queue for invgrp Id "+invoiceGroupId);
 					printJobDto.setInvoiceGroupId(invoiceGroupId);
 					printJobDto.setClientId(invoiceAuditDto.getClientId());
 					printJobDto.setEorId(eorId);

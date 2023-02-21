@@ -429,9 +429,8 @@ public class GtnController  extends ErrorHandlingController {
 			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
 		}
 		try {
-		logger.info("gtnController -> before updateInvoiceStatusAsRunning");
+		logger.info("gtnController -> updateInvoiceStatusAsRunning");
 		submitReportService.updateInvoiceStatusAsRunning(invoiceGroupIds, printJobs.get(0).getUserId());
-		logger.info("gtnController -> after updateInvoiceStatusAsRunning");		
 		}catch(Exception e){
 			//throw e;
 			return printJobs;
@@ -952,10 +951,11 @@ public class GtnController  extends ErrorHandlingController {
 					&& (approvalStatus.equalsIgnoreCase("1") || approvalStatus.equalsIgnoreCase("2"))
 					&& autoMode.equalsIgnoreCase("Y")) {
 				
-					logger.info("gtnController -> setting up dto obj for chk print queue");
+					logger.info(preInvoiceAuditDto.getInvoiceGroupId()+" | gtnController -> setting up dto obj for chk print queue");
 					PrintJobDto printJobDto = new PrintJobDto();
 					List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
 					Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDto.getOfficeId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getInvoiceGroupId());
+					logger.info("bank Id - "+ bankId+"retivred and set for Inv grp Id -> "+preInvoiceAuditDto.getInvoiceGroupId());
 					printJobDto.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
 					printJobDto.setClientId(preInvoiceAuditDto.getClientId());
 					printJobDto.setEorId(preInvoiceAuditDto.getEorId());
