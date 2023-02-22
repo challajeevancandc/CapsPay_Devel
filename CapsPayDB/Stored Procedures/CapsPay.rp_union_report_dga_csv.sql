@@ -1524,7 +1524,7 @@ BEGIN
                                                         AND sched.is_deleted = 0
                 INNER JOIN CapsPay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
                                                                 AND un_cont.is_deleted = 0
-                INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.contract_id = un_cont.contract_id
+                INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.contract_id = un_cont.contract_id
                                                             AND tcg.union_local_id = un_cont.union_local_id
                                                             AND un_cont.is_deleted = 0
                                                             AND tcg.timecard_header_id = tchk.timecard_header_id
@@ -1555,7 +1555,7 @@ SELECT     tcf.timecard_header_id,
                                                                 AND sched.is_deleted = 0
                         INNER JOIN CapsPay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
                                                                         AND un_cont.is_deleted = 0
-                        INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.contract_id = un_cont.contract_id
+                        INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.contract_id = un_cont.contract_id
                                                                     AND tcg.union_local_id = un_cont.union_local_id
                                                                     AND un_cont.is_deleted = 0
                                                                     AND tcg.timecard_header_id = tchk.timecard_header_id
@@ -1581,7 +1581,7 @@ SELECT                              tcf.timecard_header_id,
                                                                         AND frld.is_deleted = 0
                         INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
                                                                                 AND sched_occ.is_deleted = 0
-                        INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tchk.timecard_header_id
+                        INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tchk.timecard_header_id
                                                                     AND tcd.timecard_day_id = tcg.timecard_day_id
                                                                     AND tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
                         LEFT JOIN  CapsPay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
@@ -1601,7 +1601,7 @@ SELECT                              tcf.timecard_header_id,
                                  un.union_local_id,
                                  MAX(tcg.schedule_occupation_id) AS Schedule_Occupation_Id INTO #temp_sq3
                           FROM   #tmp_tch_keys tchk
-                          JOIN   CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tchk.timecard_header_id
+                          JOIN   CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tchk.timecard_header_id
                                                                   AND tcg.is_deleted = 0
                           JOIN   CapsPay.Hg_Contract cont ON cont.contract_id = tcg.contract_id
                                                              AND cont.is_deleted = 0

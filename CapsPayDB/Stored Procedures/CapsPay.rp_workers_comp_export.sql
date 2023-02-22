@@ -1,3 +1,8 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                              @P_Office              TINYINT,
                                               @P_Client_Id          VARCHAR(MAX),
@@ -2880,7 +2885,7 @@ CREATE PROCEDURE [CapsPay].[rp_workers_comp_export] (
                                                                                                                                                         AND     tch.is_deleted       = 0
                                                                                                                                                         AND     tch.is_deleted       = 0
                                                                                                                                                         JOIN
-                                                                                                                                                                CapsPay.vw_tc_timecard_gross tcg (NOLOCK)
+                                                                                                                                                                CapsPay.tc_timecard_gross tcg (NOLOCK)
                                                                                                                                                         ON
                                                                                                                                                                 tch.timecard_header_id = tcg.timecard_header_id
                                                                                                                                                         AND     tcg.is_deleted         = 0

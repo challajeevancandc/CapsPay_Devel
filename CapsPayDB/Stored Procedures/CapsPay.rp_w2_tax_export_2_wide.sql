@@ -1035,7 +1035,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 					ON ba.batch_id = tch.batch_id
 						AND ba.is_deleted = 0
 						AND ba.project_id IN (41883, 43757, 43832, 44401, 45010, 45512, 50181, 50182, 53327) AND ba.is_deleted = 0
-				JOIN CapsPay.vw_tc_timecard_gross tcg
+				JOIN CapsPay.tc_timecard_gross tcg
 					on tcg.Timecard_Header_Id = tch.Timecard_Header_Id
 					and tcg.is_deleted = 0
 				join capspay.Su_Location loc
@@ -2517,7 +2517,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 			JOIN capspay.Tc_Timecard_Header tch (NOLOCK)
 				ON ps.idpay_sheet = tch.Pay_Sheet_Id
 				AND tch.is_deleted = 0
-			JOIN CapsPay.vw_tc_timecard_gross tcg (NOLOCK)
+			JOIN CapsPay.tc_timecard_gross tcg (NOLOCK)
 				ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
 				AND tcg.is_deleted = 0
 			JOIN capspay.Hg_Schedule_Occupation hso (NOLOCK)
@@ -2989,7 +2989,7 @@ join capspay.pr_tax_type tt (NOLOCK)
             JOIN   (SELECT tcg.timecard_header_id AS Timecard_Header_Id,
                            tcg.work_start_date AS Work_Start_Date,
                            tcg.work_end_date AS Work_End_Date
-                    FROM   CapsPay.vw_tc_timecard_gross tcg
+                    FROM   CapsPay.tc_timecard_gross tcg
                     WHERE  tcg.work_state = 'CA'
                            -- AND tcg.timecard_header_id = tch.timecard_header_id
                            AND tcg.is_deleted = 0
@@ -2997,7 +2997,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                     SELECT tce.timecard_header_id,
                            tce.expense_date,
                            tce.expense_date
-                    FROM   CapsPay.vw_tc_expense tce
+                    FROM   CapsPay.tc_expense tce
                     WHERE  tce.work_state = 'CA'
                            AND tce.is_deleted = 0
                     --AND tce.timecard_header_id = tch.timecard_header_id
@@ -3005,7 +3005,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                     SELECT tco.timecard_header_id,
                            tco.other_pay_date,
                            tco.other_pay_date
-                    FROM   CapsPay.vw_Tc_Other_Pay tco
+                    FROM   CapsPay.Tc_Other_Pay tco
                     WHERE  tco.work_state = 'CA'
                            AND tco.is_deleted = 0
                    --AND tco.timecard_header_id = tch.timecard_header_id
@@ -3036,19 +3036,19 @@ join capspay.pr_tax_type tt (NOLOCK)
             JOIN   (SELECT tcg.timecard_header_id AS Timecard_Header_Id,
                            tcg.work_start_date AS Work_Start_Date,
                            tcg.work_end_date AS Work_End_Date
-                    FROM   CapsPay.vw_tc_timecard_gross tcg
+                    FROM   CapsPay.tc_timecard_gross tcg
                     WHERE  tcg.is_deleted = 0
                     UNION ALL
                     SELECT tce.timecard_header_id,
                            tce.expense_date,
                            tce.expense_date
-                    FROM   CapsPay.vw_tc_expense tce
+                    FROM   CapsPay.tc_expense tce
                     WHERE  tce.is_deleted = 0
                     UNION ALL
                     SELECT tco.timecard_header_id,
                            tco.other_pay_date,
                            tco.other_pay_date
-                    FROM   CapsPay.vw_Tc_Other_Pay tco
+                    FROM   CapsPay.Tc_Other_Pay tco
                     WHERE  tco.is_deleted = 0) pcg ON pcg.timecard_header_id = tch.timecard_header_id
             GROUP  BY
               k.ideor_employee;
