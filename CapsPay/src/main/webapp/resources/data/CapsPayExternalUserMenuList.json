@@ -158,7 +158,8 @@
 	{'text':"Report Manager",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportmanager',securableName : "RpReportManager", categoryName : 'report-category', isEorHeaderDependent : true, isHelpFile : false},
 	{'text':"Submit Reports",'leaf':true,'iconCls':"table-icon",'xtype':'main-reports-submitreport',securableName : "RpReportSub1", categoryName : 'report-category', isEorHeaderDependent : true, isHelpFile : false},
 	{'text':"Report Group",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportgroup',securableName : "RpReportGroup", categoryName : 'report-category', isHelpFile : false},
-	{'text':"Report Group Detail",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportgroupdetail',securableName : "RpReportGroupDetail", categoryName : 'report-category', isHelpFile : false}
+	{'text':"Report Group Detail",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportgroupdetail',securableName : "RpReportGroupDetail", categoryName : 'report-category', isHelpFile : false},
+	{'text':"Upload Report",'leaf':true,'iconCls':"table-icon",'xtype':'reports-uploadreport',securableName : "RpUploadReport", categoryName : 'report-category', isHelpFile : false}
 
 ]
 }

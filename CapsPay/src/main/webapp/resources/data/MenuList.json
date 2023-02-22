@@ -123,7 +123,8 @@
 {'text':"Reports",'iconCls':"content-icon","expanded":true,
 	'children':[
 	{'text':"Report Group",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportgroup'},
-	{'text':"Report Group Detail",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportgroupdetail'}
+	{'text':"Report Group Detail",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportgroupdetail'},
+	{'text':"Upload Report",'leaf':true,'iconCls':"table-icon",'xtype':'reports-uploadreport'}
 	]
 }
 ]
