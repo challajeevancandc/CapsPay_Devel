@@ -2452,7 +2452,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         	var jobs = {};
         	var currentForm = me.lookupReference('invoiceGroupForm').getValues();
         	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
-        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'), eorId);
+        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'), eorId, selectedRecord[i].get('invoiceGroupId'));
         	var status = selectedRecord[i].getData().invoiceGroupStatus.toUpperCase();
         	
         	if(isAutoModeFlag =='Y' && (status == 'READY TO PRINT' || status == 'PROCESSED-CP(H)' || status == 'SENT TO GL')) {
@@ -2503,7 +2503,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         	var jobs = {};
         	var currentForm = me.lookupReference('invoiceGroupForm').getValues();
         	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
-        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'), eorId);
+        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'), eorId, selectedRecord[i].get('invoiceGroupId'));
         	var status = selectedRecord[i].getData().invoiceGroupStatus.toUpperCase();
         
 			 index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));

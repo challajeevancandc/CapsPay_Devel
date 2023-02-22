@@ -746,7 +746,7 @@ onSaveAutoClick : function() {
 	        	var jobs = {};
 	        	var currentForm = me.lookupReference('preInvoiceAuditForm').getValues();
 	        	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
-	        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'), eorId);
+	        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'), eorId, selectedRecord[i].get('invoiceGroupId'));
 	        	var isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
 	        	var isAchDebit = selectedRecord[i].get('isAchDebit');
 	        	
@@ -796,7 +796,7 @@ onSaveAutoClick : function() {
 	        	var jobs = {};
 	        	var currentForm = me.lookupReference('preInvoiceAuditForm').getValues();
 	        	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
-	        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'), eorId);
+	        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'), eorId, selectedRecord[i].get('invoiceGroupId'));
 	        	var isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
 				index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
 	 			if(index >= 0) {

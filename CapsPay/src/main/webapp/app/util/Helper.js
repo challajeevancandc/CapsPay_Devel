@@ -1001,11 +1001,12 @@ getInvoiceStatus : function(invoiceGroupId) {
 		return status;
 	},
 	
-	getBankId : function(officeId, eorId) {
+	getBankId : function(officeId, eorId, invoiceGroupId) {
 		var status = '';
 		var paramsObject = {
 				officeId : officeId,
-				eorId : eorId
+				eorId : eorId,
+				invoiceGroupId : invoiceGroupId
 		};
 		Ext.Ajax.request({
 			url : 'preInvoiceAuditController/getOfficeId',
