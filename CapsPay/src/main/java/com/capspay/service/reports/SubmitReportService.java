@@ -92,6 +92,6 @@ public interface SubmitReportService {
 	
 	public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception;
 
-	void checkInvoiceProcessStatus(List<Long> invoiceGroupIds, Integer updatedUser) throws Exception;
+	List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds) throws Exception;
 
 }

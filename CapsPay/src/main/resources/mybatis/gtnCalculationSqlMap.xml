@@ -846,4 +846,7 @@
 		SELECT 1 FROM CapsPay.Pr_Invoice_Group WHERE process_status=2 AND Invoice_Group_Id in (${invoiceGroupIds});
 	</select>	
 	
-</mapper>
+<select id="getInvoiceIdsBYProcessStatus" parameterType="java.util.Map" resultType="java.util.List" >
+  	SELECT Invoice_Group_Id as invoiceGroupIds FROM CapsPay.Pr_Invoice_Group WITH (NOLOCK) WHERE process_status=2 AND Is_Deleted=0 AND Invoice_Group_Id in (${invoiceGroupIds});
+    </select>
+    </mapper>

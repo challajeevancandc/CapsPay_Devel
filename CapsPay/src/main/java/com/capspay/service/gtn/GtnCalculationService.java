@@ -172,5 +172,5 @@ public interface GtnCalculationService {
 
 	int updatetFlagsForSkipAutoChecksPrint(Long invoiceGroupId);
 
-	Integer getInvoiceGroupsProcessStatus(String string) throws Exception;
+	List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds) throws Exception;
 }

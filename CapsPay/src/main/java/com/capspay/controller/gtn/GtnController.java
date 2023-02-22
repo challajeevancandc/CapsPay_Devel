@@ -434,14 +434,13 @@ public class GtnController  extends ErrorHandlingController {
 		for (PrintJobDto printJobDto : printJobs) {
 			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
 		}
+	
 		try {
-		logger.info("gtnController -> checkInvoiceProcessStatus");
-		submitReportService.checkInvoiceProcessStatus(invoiceGroupIds, printJobs.get(0).getUserId());
+			invoiceGroupIds =submitReportService.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
 		}catch(Exception e){
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			//throw e;
-			return printJobs;
 		}
-		
 		if(!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && !"NULLPRINTER".equalsIgnoreCase(printJobs.get(0).getPrinter().getPrinterName().toString())) {
 		//	logger.info("Entered Into If Condition" + printJobs.get(0).getInvoiceGroupId());
 			try {
@@ -464,12 +463,19 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			
 		}else {
+
 		//	logger.info("Entered Into else Condition");
 			for(PrintJobDto printJob : printJobs) {
 			//	logger.info("updatingInvoiceProcessStatus as 'QUEUE_TYPE_CHKPRINT'" + printJob.getInvoiceGroupId());
 				gtnCalculationService.updateInvoiceProcesStatus(printJob.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
 			//	logger.info("Entered into updatetFlagsForSkipAutoChecksPrint" + printJob.getInvoiceGroupId());
 				gtnCalculationService.updatetFlagsForSkipAutoChecksPrint(printJob.getInvoiceGroupId());
+			logger.info("Entered Into else Condition");
+			for(Long invcGrpIds : invoiceGroupIds) {
+				logger.info("updatingInvoiceProcessStatus as 'QUEUE_TYPE_CHKPRINT'" + invcGrpIds);
+				gtnCalculationService.updateInvoiceProcesStatus(invcGrpIds, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
+				logger.info("Entered into updatetFlagsForSkipAutoChecksPrint" + invcGrpIds);
+				gtnCalculationService.updatetFlagsForSkipAutoChecksPrint(invcGrpIds);
 			}
 		}
 	//	logger.info("returning printjobs " + printJobs);

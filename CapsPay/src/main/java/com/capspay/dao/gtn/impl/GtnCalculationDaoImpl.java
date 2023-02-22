@@ -836,11 +836,11 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		logger.info("GtnCalculationDaoImpl -> updateInvoiceProcesStatus" + " Invoice Group Id " + invoiceGroupIds + " Status " + status);
 
 	@Override
-	public Integer  getInvoiceGroupsProcessStatus(String invoiceGroupIds) {
-		logger.info("GtnCalculationDaoImpl -> getInvoiceGroupsProcessStatus" + " Invoice Group Id " + invoiceGroupIds );
+	public List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds){
+		logger.info("GtnCalculationDaoImpl -> getInvoiceGroupIdsByProcessStatus");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupIds", invoiceGroupIds);
-		return sessionTemplate.selectOne("gtnCalculationSqlMap.getInvoiceProcessStatusCount", invoiceGroupIds);
-		
+		invoiceGroupIds = sessionTemplate.selectList("gtnCalculationSqlMap.getInvoiceGroupIdsByProcessStatus", invoiceGroupIds);
+		return invoiceGroupIds;
 	}
 }
