@@ -1352,11 +1352,11 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
-	public Integer getInvoiceGroupsProcessStatus(String invoiceGroupIds)throws Exception{
-		logger.info("GtnCalculationServiceImpl -> getInvoiceGroupsProcessStatus");
-		return gtnCalculationDao.getInvoiceGroupsProcessStatus(invoiceGroupIds);
+	public List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds){
+		logger.info("GtnCalculationServiceImpl -> getInvoiceGroupIdsByProcessStatus");
+		invoiceGroupIds = gtnCalculationDao.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
+		return invoiceGroupIds;	
 		
 	}
-	
 }
 

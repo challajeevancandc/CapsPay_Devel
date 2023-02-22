@@ -3819,14 +3819,14 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	}
 	
 	@Override
-	public void checkInvoiceProcessStatus(List<Long> invoiceGroupIds, Integer updatedUser) throws Exception
-	{
-		Integer processStatus=gtnCalculationService.getInvoiceGroupsProcessStatus(StringUtils.join(invoiceGroupIds, ','));
-		if(CommonUtil.nullCheck(processStatus)>0)
+	public List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds) throws Exception{
+		
+		List<Long> invcGrpIds=gtnCalculationService.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
+		for(Long invcGroupids:invcGrpIds)
 		{
-			throw new Exception("Invoice is in cheque print state for printing cheques");
+			invoiceGroupIds.remove(invcGroupids);
 		}
-	
+		return invoiceGroupIds;
 	}
 
 }
