@@ -449,7 +449,7 @@ AS
               --AND Occ.is_deleted = 0      
               INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id      
                                                                           AND Sched_occ.is_deleted = 0      
-              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps WITH  ON Ps.pay_sheet_id = Tch.pay_sheet_id      
+              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id      
                                                                                                                   AND Ps.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_id = Pb.invoice_id      
                                                         AND Inv.is_deleted = 0      
