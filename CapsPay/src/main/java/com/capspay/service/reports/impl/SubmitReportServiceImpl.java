@@ -1482,6 +1482,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					logger.info("Row count in metadata : " +rowCount);
 					FileOutputStream out = new FileOutputStream(
 							new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+printFile));
+					if(report.getReportCode()!=null && report.getReportCode().contains("TELEMAX")) {
+						FileOutputStream outDir = new FileOutputStream(
+								new File(baseDir+"/"+printFile));
+						workbook.write(outDir);
+					}
 					workbook.write(out);
 					workbook.close();
 				}
