@@ -16,6 +16,17 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 		FROM CapsPay.Payroll_Input WITH (NOLOCK)
 		WHERE is_processed=0 AND Is_Errored=0 AND Payroll_Input_Type='TIMECARD'
 
+		BEGIN TRY
+			BEGIN TRAN markProcessedDuplicates
+				UPDATE pinp SET pinp.Is_Processed=1
+				FROM CapsPay.Payroll_Input pinp
+				JOIN #tmp t ON t.payrollInputId=pinp.Payroll_Input_Id
+				WHERE t.rownum>1
+			COMMIT TRAN markProcessedDuplicates;
+		END TRY
+		BEGIN CATCH
+			ROLLBACK TRAN markProcessedDuplicates;
+		END CATCH
 
 		SELECT JSON_VALUE(Payroll_Input, '$.PackageHeader.Project') AS project,
 		Payroll_Input_Id AS payrollInputId , Package_Tracking_Id AS packageTrackingId
