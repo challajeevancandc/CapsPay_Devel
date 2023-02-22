@@ -83,7 +83,7 @@ AS
       SELECT tch.timecard_header_id,      
              proj_emp.eor_employee_id      
       FROM   Capspay.Tc_Timecard_Header tch      
-      JOIN   Capspay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id      
+      JOIN   Capspay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id      
                                               AND tcg.is_deleted = 0      
       JOIN   #tmp_proj_emp proj_emp ON proj_emp.project_employee_id = ISNULL(tcg.project_employee_id, tch.project_employee_id)      
       WHERE  tch.eor_employee_id = @P_Eor_Employee_Id      

@@ -1,6 +1,11 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE CapsPay.Usp_Convert_HRC_To_1DSAG_Timecard
 ( 
-	@Interface_Batch_Id BIGINT = null
+	@Interface_Batch_Id BIGINT = NULL
 ) 
 AS 
 BEGIN 
@@ -62,7 +67,7 @@ BEGIN
 		on tch.batch_id = ba.batch_id
 		and ba.is_deleted = 0
 	    and ba.batch_status = 'Open'
-		join CapsPay.vw_tc_timecard_gross tcg
+		join CapsPay.tc_timecard_gross tcg
 		on tch.timecard_header_id = tcg.timecard_header_id
 		and tcg.is_deleted = 0
 		JOIN capspay.tc_timecard_type from_tt
@@ -96,7 +101,7 @@ BEGIN
 		and tch.is_deleted = 0
 		and ISNULL(itc.Timecard_Header_Id, 0) != 0
 		and ISNULL(tch.batch_id, 0) != 0
-		join CapsPay.vw_tc_timecard_gross tcg
+		join CapsPay.tc_timecard_gross tcg
 		on tch.timecard_header_id = tcg.timecard_header_id
 		and tcg.is_deleted = 0
 		join capspay.pa_batch ba
@@ -134,7 +139,7 @@ BEGIN
 		and tch.is_deleted = 0
 		and ISNULL(itc.Timecard_Header_Id, 0) != 0
 		and ISNULL(tch.batch_id, 0) != 0
-		join CapsPay.vw_tc_timecard_gross tcg
+		join CapsPay.tc_timecard_gross tcg
 		on tch.timecard_header_id = tcg.timecard_header_id
 		and tcg.is_deleted = 0
 		join capspay.tc_timecard_day tcd
