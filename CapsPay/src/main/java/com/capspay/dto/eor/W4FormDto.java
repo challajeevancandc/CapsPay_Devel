@@ -26,6 +26,8 @@ public class W4FormDto implements Serializable {
     private String employerIdentificationNumber;
     private Integer deleted=0;
     private Integer updateUser;
+    private String source;
+    private String exceptionMessage;
     
     //W4 Personal Details
     private String ssn;
@@ -141,6 +143,18 @@ public class W4FormDto implements Serializable {
 	}
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+	public String getSource() {
+		return source;
+	}
+	public void setSource(String source) {
+		this.source = source;
+	}
+	public String getExceptionMessage() {
+		return exceptionMessage;
+	}
+	public void setExceptionMessage(String exceptionMessage) {
+		this.exceptionMessage = exceptionMessage;
 	}
 	public String getSsn() {
 		return ssn;

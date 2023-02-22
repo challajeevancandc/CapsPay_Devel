@@ -29,6 +29,7 @@ public class W9FormDto implements Serializable{
     private String payFrequency;
     private Integer updateUser;
     private String source;
+    private String exceptionMessage;
     private Integer deleted=0;
     
     /* Permanent Address fields */
@@ -208,6 +209,12 @@ public class W9FormDto implements Serializable{
 	}
 	public void setSource(String source) {
 		this.source = source;
+	}	
+	public String getExceptionMessage() {
+		return exceptionMessage;
+	}
+	public void setExceptionMessage(String exceptionMessage) {
+		this.exceptionMessage = exceptionMessage;
 	}
 	public Integer getDeleted() {
 		return deleted;
