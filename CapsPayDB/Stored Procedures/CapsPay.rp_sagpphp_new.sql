@@ -1,3 +1,8 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
 CREATE PROCEDURE [CapsPay].[rp_sagpphp_new] @P_Office_Id              TINYINT,
                                             @P_Client_Id              VARCHAR(MAX),
                                             @P_Union_Local_Id         VARCHAR(MAX),
@@ -448,7 +453,7 @@ BEGIN
 
     SELECT DISTINCT ig.Invoice_Group_Id
     INTO   #tmp_inv_num
-    FROM   CapsPay.vw_tc_timecard_gross tcg
+    FROM   CapsPay.tc_timecard_gross tcg
            JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                   AND tch.Is_Deleted = 0
            JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
@@ -729,3 +734,4 @@ BEGIN
         DROP TABLE #includecolumnNames;
 
 END;
+GO

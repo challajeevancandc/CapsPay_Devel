@@ -2851,14 +2851,14 @@ AS
       UPDATE #tworking
       SET    work_date = tcg.work_start_date
       FROM   #tworking
-             JOIN CapsPay.vw_tc_timecard_gross tcg ON #tworking.idpay_card_gross_related = tcg.timecard_gross_id
+             JOIN CapsPay.tc_timecard_gross tcg ON #tworking.idpay_card_gross_related = tcg.timecard_gross_id
                                                    AND #tworking.work_date IS NULL
                                                    AND #tworking.idpay_card_gross_related IS NOT NULL
 
       UPDATE #tworking
       SET    original_work_date = tcg.work_start_date
       FROM   #tworking
-             JOIN CapsPay.vw_tc_timecard_gross tcg ON #tworking.idpay_card_gross_related = tcg.timecard_gross_id
+             JOIN CapsPay.tc_timecard_gross tcg ON #tworking.idpay_card_gross_related = tcg.timecard_gross_id
                                                    AND #tworking.original_work_date IS NULL
                                                    AND #tworking.idpay_card_gross_related IS NOT NULL
 
