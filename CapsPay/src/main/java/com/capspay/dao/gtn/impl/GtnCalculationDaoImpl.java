@@ -9,6 +9,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import org.apache.commons.lang.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -838,9 +839,10 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	@Override
 	public List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds){
 		logger.info("GtnCalculationDaoImpl -> getInvoiceGroupIdsByProcessStatus");
+		String inParam=StringUtils.join(invoiceGroupIds, ',');
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupIds", invoiceGroupIds);
-		invoiceGroupIds = sessionTemplate.selectList("gtnCalculationSqlMap.getInvoiceGroupIdsByProcessStatus", invoiceGroupIds);
-		return invoiceGroupIds;
+		params.put("invoiceGroupIds",inParam );
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getInvoiceGroupIdsByProcessStatus", params);
+		
 	}
 }

@@ -842,11 +842,10 @@
 			SET Status = #{status}
 			WHERE Invoice_Group_Id in (${invoiceGroupIds});
 
-	<select id="getInvoiceProcessStatusCount" parameterType="java.util.Map" resultType="java.lang.Integer">
-		SELECT 1 FROM CapsPay.Pr_Invoice_Group WHERE process_status=2 AND Invoice_Group_Id in (${invoiceGroupIds});
-	</select>	
-	
-<select id="getInvoiceIdsBYProcessStatus" parameterType="java.util.Map" resultType="java.util.List" >
-  	SELECT Invoice_Group_Id as invoiceGroupIds FROM CapsPay.Pr_Invoice_Group WITH (NOLOCK) WHERE process_status=2 AND Is_Deleted=0 AND Invoice_Group_Id in (${invoiceGroupIds});
+<select id="getInvoiceGroupIdsByProcessStatus" parameterType="java.util.Map" resultType="java.lang.Long">
+  	SELECT Invoice_Group_Id FROM CapsPay.Pr_Invoice_Group WITH (NOLOCK) 
+  	WHERE process_status=2 
+  		  AND Is_Deleted=0
+  		  AND Invoice_Group_Id in (${invoiceGroupIds});
     </select>
     </mapper>
