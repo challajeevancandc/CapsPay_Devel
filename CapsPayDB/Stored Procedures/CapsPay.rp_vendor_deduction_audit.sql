@@ -1,3 +1,8 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[rp_vendor_deduction_audit] @P_Client_Id           VARCHAR(MAX),
                                                        @P_Project_Id          VARCHAR(MAX),
                                                        @P_Vendor_Code         VARCHAR(MAX),
@@ -132,7 +137,7 @@ AS
                 ded.deduction_type_id
       INTO      #tmp_timecards
       FROM      CapsPay.Tc_Timecard_Header tch
-      JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+      JOIN      CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                  AND tcg.is_deleted = 0
       JOIN      CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                        AND pb.is_deleted = 0
@@ -704,4 +709,5 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_deduction_code_id') IS NOT NULL
         DROP TABLE #tmp_deduction_code_id
-  END 
+  END;
+  GO
