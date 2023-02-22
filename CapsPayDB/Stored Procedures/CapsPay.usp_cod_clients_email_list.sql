@@ -127,7 +127,7 @@ AS
 		FROM #tmp t
 		JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id=t.invoiceGroupId AND ps.Is_Deleted=0		
 		JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
-		JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+		JOIN CapsPay.tc_timecard_gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
 		GROUP BY t.invoiceGroupId
 		
 		UPDATE t SET t.workPeriod=CONCAT(FORMAT(Work_Start_Date,'MM/dd/yyyy'),' - ', FORMAT(Work_End_Date,'MM/dd/yyyy'))
