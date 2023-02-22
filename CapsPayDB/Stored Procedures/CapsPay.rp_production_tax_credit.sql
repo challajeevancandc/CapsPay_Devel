@@ -524,7 +524,7 @@ AS
                          sched_occ.description
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN #tmp_keys_ps ON #tmp_Keys_Ps.pay_sheet_id = tch.pay_sheet_id
-              INNER JOIN CapsPay.vw_tc_expense tcg ON tcg.timecard_header_id = tch.timecard_header_id
+              INNER JOIN CapsPay.tc_expense tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                    AND tcg.is_deleted = 0
               INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tcg.schedule_occupation_id
                                                                      AND sched_occ.is_deleted = 0
