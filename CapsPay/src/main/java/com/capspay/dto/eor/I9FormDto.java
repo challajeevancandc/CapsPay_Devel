@@ -30,6 +30,7 @@ public class I9FormDto implements Serializable {
     private Integer deleted=0;
     private Integer updateUser;
     private Integer isCompletedI9Received = 0;
+    private String exceptionMessage;
     
     /* Permanent Address fields */
     private String addressLine1;
@@ -177,6 +178,12 @@ public class I9FormDto implements Serializable {
 	}
 	public void setIsCompletedI9Received(Integer isCompletedI9Received) {
 		this.isCompletedI9Received = isCompletedI9Received;
+	}
+	public String getExceptionMessage() {
+		return exceptionMessage;
+	}
+	public void setExceptionMessage(String exceptionMessage) {
+		this.exceptionMessage = exceptionMessage;
 	}
 	public String getAddressLine1() {
 		return addressLine1;
