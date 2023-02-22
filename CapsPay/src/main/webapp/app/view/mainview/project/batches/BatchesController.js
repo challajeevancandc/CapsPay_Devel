@@ -1321,7 +1321,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				txtArrivalDate.focus();
 				return false;
 			}
-			 var isValid = /^([0-1]?[0-9]|2[0-4]):[0-5]?[0-9]$/.test(txtArrivalTime.getRawValue());
+			 var isValid = /^([0-1]?[0-9]|2[0-3]):[0-5]?[0-9]$/.test(txtArrivalTime.getRawValue());
 			
 			 if(!isValid){
 				Helper.showMessage('Error', 'Invalid arrival time. Please follow format HH:MM', null, Ext.MessageBox.ERROR);
