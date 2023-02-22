@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="346"/>
+	<property name="ireport.y" value="216"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -13,7 +13,7 @@
 		<parameterDescription><![CDATA[EOR]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pUserId" class="java.lang.String">
+	<parameter name="pUserId" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pInvoiceGroup_from" class="java.lang.String">
@@ -24,26 +24,26 @@
 		<parameterDescription><![CDATA[Invoice Group]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_from" class="java.lang.String">
+	<parameter name="pBatch_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Batch Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_to" class="java.lang.String">
+	<parameter name="pBatch_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Batch Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_from" class="java.lang.String">
+	<parameter name="pSSN_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Social Security]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_to" class="java.lang.String">
+	<parameter name="pSSN_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Social Security]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckNumber_from" class="java.lang.Long"/>
-	<parameter name="pCheckNumber_to" class="java.lang.Long"/>
-	<parameter name="pCheckDate_from" class="java.lang.String"/>
-	<parameter name="pCheckDate_to" class="java.lang.String"/>
+	<parameter name="pCheckNumber_from" class="java.lang.Long" isForPrompting="false"/>
+	<parameter name="pCheckNumber_to" class="java.lang.Long" isForPrompting="false"/>
+	<parameter name="pCheckDate_from" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pCheckDate_to" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="SUBREPORT_DIR" class="java.lang.String">
 		<defaultValueExpression><![CDATA[".\\"]]></defaultValueExpression>
 	</parameter>
@@ -51,17 +51,17 @@
 		<parameterDescription><![CDATA[Generate Actual Payroll Checks]]></parameterDescription>
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckType" class="java.lang.String"/>
-	<parameter name="pRadioButton" class="java.lang.String"/>
-	<parameter name="pSentToGLOnly" class="java.lang.String">
+	<parameter name="pCheckType" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pRadioButton" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pSentToGLOnly" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pPrinter" class="java.lang.String"/>
-	<parameter name="pOrderBy" class="java.lang.String"/>
-	<parameter name="pClient_from" class="java.lang.String">
+	<parameter name="pPrinter" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pOrderBy" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pClient_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pIsGTN" class="java.lang.Boolean">
+	<parameter name="pIsGTN" class="java.lang.Boolean" isForPrompting="false">
 		<parameterDescription><![CDATA[Generate Actual Payroll Checks]]></parameterDescription>
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
@@ -191,6 +191,7 @@
 	<field name="proj_work_site_employer_address" class="java.lang.String"/>
 	<field name="proj_productioncompany" class="java.lang.String"/>
 	<field name="proj_customer_name" class="java.lang.String"/>
+	<field name="Is_Staffing" class="java.lang.String"/>
 	<variable name="pay_to" class="java.lang.String">
 		<variableExpression><![CDATA[$F{employee_name} + "\n"
 + ( ($F{is_pay_to_agent}==1) ? ($F{agent_name} + "\n") : "" )
@@ -777,13 +778,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="39">
 			<staticText>
-				<reportElement uuid="45e679aa-70e8-477e-bddd-e5dc9cd61779" x="0" y="3" width="70" height="9"/>
-				<textElement>
-					<font size="6" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Worksite Employer]]></text>
-			</staticText>
-			<staticText>
 				<reportElement uuid="753cfa8c-1718-4de3-86bc-85cf2bbaa39d" x="0" y="12" width="70" height="9"/>
 				<textElement>
 					<font size="6" isBold="true"/>
@@ -917,6 +911,13 @@ $F{check_pay_period_override}]]></textFieldExpression>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{state_allowance}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="75650ec0-8465-403f-9dad-071b534bf11e" x="0" y="3" width="70" height="9"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{Is_Staffing}.equals("0") ? "Worksite Employer": "Staffing Employer")]]></textFieldExpression>
 			</textField>
 		</band>
 		<band height="9">
@@ -1059,7 +1060,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="7" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Worksite Employer:"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[($F{Is_Staffing}.equals("0") ? "Worksite Employer": "Staffing Employer")]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="4970df63-7096-44d1-887e-470b29b20ef6" x="78" y="0" width="300" height="11">
@@ -1268,6 +1269,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<reportElement uuid="37eb6be5-88e9-427b-b49e-5335adcc69b3" x="373" y="143" width="168" height="29">
 					<printWhenExpression><![CDATA[($F{payment_type}).equals("C")
  && $F{void_status}.equals(0)
+ && $F{check_page}.equals(1)
 &&( $F{void_watermark_text}== null ||
 !$F{void_watermark_text}.startsWith("Void"))
 && $P{pPrintCheck}.equals(true)
