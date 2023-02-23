@@ -464,12 +464,6 @@ public class GtnController  extends ErrorHandlingController {
 			
 		}else {
 
-		//	logger.info("Entered Into else Condition");
-			for(PrintJobDto printJob : printJobs) {
-			//	logger.info("updatingInvoiceProcessStatus as 'QUEUE_TYPE_CHKPRINT'" + printJob.getInvoiceGroupId());
-				gtnCalculationService.updateInvoiceProcesStatus(printJob.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
-			//	logger.info("Entered into updatetFlagsForSkipAutoChecksPrint" + printJob.getInvoiceGroupId());
-				gtnCalculationService.updatetFlagsForSkipAutoChecksPrint(printJob.getInvoiceGroupId());
 			logger.info("Entered Into else Condition");
 			for(Long invcGrpIds : invoiceGroupIds) {
 				logger.info("updatingInvoiceProcessStatus as 'QUEUE_TYPE_CHKPRINT'" + invcGrpIds);
