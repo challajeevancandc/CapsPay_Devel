@@ -194,8 +194,8 @@
 		EXEC capspay.usp_process_review_timecard #{payrollInputId}, #{userId}
 	</select>
 	
-	<select id="getFileInputIdsForBatch" parameterType="java.util.Map" resultType="java.lang.Integer">
-		select File_Input_Id from capspay.file_input WITH (NOLOCK) where Batch_Id=#{batchId} AND Upload_File_Name=#{fileName}
+	<select id="getFileInputIdsForBatch" parameterType="java.lang.Long" resultType="java.lang.Integer">
+		select File_Input_Id from capspay.file_input WITH (NOLOCK) where Batch_Id=#{batchId} 
 		AND ISNULL(Is_Reviewed, 0)=0 AND ISNULL(Is_Deleted, 0)=0
 	</select>
 	
@@ -233,11 +233,10 @@
 	</update>
 	
 	<select id="getReviewLogIdForFile" parameterType="java.util.Map" resultType="java.lang.Integer">
-		SELECT DISTINCT fl.File_Input_Id FROM 
-		CapsPay.File_Review_Log fl WITH (NOLOCK)
-		INNER JOIN CapsPay.File_Input WITH (NOLOCK) fi ON fl.File_Input_Id=fi.File_Input_Id
+		SELECT DISTINCT fi.File_Input_Id FROM 
+		CapsPay.File_Input fi WITH (NOLOCK) 
 		WHERE fi.Upload_File_Name=#{fileName} AND fi.Batch_Id=#{batchId}
-		AND fi.Is_Reviewed=0 AND fi.Is_Deleted=0
+		AND ISNULL(fi.Is_Reviewed, 0)=0 AND ISNULL(fi.Is_Deleted, 0)=0
 	</select>
 	
 	<select id="getBatchTypeByBatchId" parameterType="java.lang.Long" resultType="java.lang.String">
