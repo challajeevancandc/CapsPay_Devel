@@ -357,7 +357,10 @@ public class ConsumerProcessService {
 				msg.append("\n\nThanks\nCapsPay Team");
 				emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
 			}else if(e.getMessage() != null && !e.getMessage().isEmpty()&& !(type.equalsIgnoreCase("TIMECARD"))) {
-					String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
+					String toAddresses = environment.getProperty("BANK_LOCK_EMAIL");
+					if(e.getMessage().contains("has been locked") && e.getMessage().contains("while generating the next check sequence") && environment.getProperty("BANK_LOCK_EMAIL") != null && environment.getProperty("BANK_LOCK_EMAIL") != "") {
+						toAddresses = environment.getProperty("BANK_LOCK_EMAIL")  ;					        
+					}
 					String ccAddresses = EMPTY_STRING;
 					StringBuilder msg = new StringBuilder();
 					ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
@@ -367,6 +370,9 @@ public class ConsumerProcessService {
 						environmentName = " in "+serverEnvironment;
 					}
 					String subject = "Invoice Group Id " + invoiceGroupId + " Errored "+environmentName;
+			        if (e.getMessage().contains("has been locked") && e.getMessage().contains("while generating the next check sequence")) {
+						subject = "Invoice Group Id " + invoiceGroupId + " Errored (Bank Locked) "  + environmentName;
+					}
 					msg.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in ").append( type ).append(" Process" ).append("\n" );
 					msg.append(e.getMessage()).append(" \n");
 					msg.append("\n\nThanks\nCapsPay Team");
