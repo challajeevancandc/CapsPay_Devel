@@ -1330,6 +1330,9 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeDataDto.setCurrentW4FederalEffectiveDate("");
 			}else {
 				eorEmployeeDataDto.setCurrentW4FederalFilingStatus(w4FormData.getFilingStatus());
+				if(i9FormData.getEmployeeTypeId().equals(3)) {
+					eorEmployeeDataDto.setCurrentW4FederalFilingStatus("4");
+				}
 				eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(w4FormData.getExtraWithholding());
 				eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(CommonUtil.nullCheck(w4FormData.getIsMultipleJobs()) == 0 ? 0 : w4FormData.getIsMultipleJobs());
 				eorEmployeeDataDto.setCurrentW4FederalDependentAmounts(CommonUtil.nullCheck(w4FormData.getDependentAmounts()) == BigDecimal.ZERO ? BigDecimal.ZERO : w4FormData.getDependentAmounts());

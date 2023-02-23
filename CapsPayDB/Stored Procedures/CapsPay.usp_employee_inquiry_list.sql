@@ -202,7 +202,7 @@ AS
                               Tcd.timecard_day_id,    
          Pb.Batch_Type AS batchType    
               FROM            #temp_tch temptch      
-              INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (INDEX(Ix_tc_timecard_header_is_deleted)) ON tch.timecard_header_id = temptch.timecard_header_id      
+              INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = temptch.timecard_header_id      
                                                                 AND tch.is_deleted = 0      
               INNER JOIN      Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Tch.timecard_header_id      
                                                              AND Tcd.is_deleted = 0      
@@ -228,8 +228,8 @@ AS
               -- AND Occ.is_deleted = 0      
               INNER JOIN      Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id      
                                                                           AND Sched_occ.is_deleted = 0      
-              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet Ps WITH (INDEX(Ix_ps_pay_sheet_eor_employee_id_is_deleted)) ON Ps.pay_sheet_id = Tch.pay_sheet_id      
-                                                                                                                  AND Ps.eor_employee_id = temptch.eor_employee_id      
+              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet Ps  ON Ps.pay_sheet_id = Tch.pay_sheet_id  
+                                             AND Ps.eor_employee_id = temptch.eor_employee_id      
                                              AND Ps.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice Inv ON Inv.invoice_id = Pb.invoice_id      
                                                         AND Inv.is_deleted = 0      
@@ -338,8 +338,8 @@ AS
               -- AND Occ.is_deleted = 0      
               INNER JOIN      Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id      
                                                                           AND Sched_occ.is_deleted = 0      
-              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet Ps WITH (INDEX(Ix_ps_pay_sheet_eor_employee_id_is_deleted)) ON Ps.pay_sheet_id = Tch.pay_sheet_id      
-                                                                                                                  AND Ps.is_deleted = 0      
+              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet Ps ON Ps.pay_sheet_id = Tch.pay_sheet_id      
+                                                                 AND Ps.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice Inv ON Inv.invoice_id = Pb.invoice_id      
                                                         AND Inv.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice_Group Ig ON Ig.invoice_group_id = Inv.invoice_group_id      
@@ -449,7 +449,7 @@ AS
               --AND Occ.is_deleted = 0      
               INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id      
                                                                           AND Sched_occ.is_deleted = 0      
-              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps WITH (INDEX(Ix_ps_pay_sheet_eor_employee_id_is_deleted)) ON Ps.pay_sheet_id = Tch.pay_sheet_id      
+              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id      
                                                                                                                   AND Ps.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_id = Pb.invoice_id      
                                                         AND Inv.is_deleted = 0      
@@ -563,7 +563,7 @@ AS
               --AND Occ.is_deleted = 0      
               INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id      
                                                                           AND Sched_occ.is_deleted = 0      
-              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps WITH (INDEX(Ix_ps_pay_sheet_eor_employee_id_is_deleted)) ON Ps.pay_sheet_id = Tch.pay_sheet_id      
+              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id      
                                                                                                                   AND Ps.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_id = Pb.invoice_id      
                                                         AND Inv.is_deleted = 0      
