@@ -832,10 +832,6 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		
 	}
 	
-
-	public void updateInvoiceGroupStatus(String invoiceGroupIds,  String status) {
-		logger.info("GtnCalculationDaoImpl -> updateInvoiceProcesStatus" + " Invoice Group Id " + invoiceGroupIds + " Status " + status);
-
 	@Override
 	public List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds){
 		logger.info("GtnCalculationDaoImpl -> getInvoiceGroupIdsByProcessStatus");
