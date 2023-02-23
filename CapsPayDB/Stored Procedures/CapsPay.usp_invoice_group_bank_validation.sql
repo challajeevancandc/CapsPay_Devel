@@ -13,7 +13,7 @@ DROP TABLE IF EXISTS #tmp;
 SELECT NULL Invoice_Id,
        NULL Invoice_Sheet_Id,
        'GTN-CHECK' Message_Type,
-       CONCAT('**ERROR** invoice group: ', @P_Invoice_Group_Id, ' has incorrect bank details. Please provide valid bank details ') Message,
+       CONCAT('Bank Id mapped from different eor, unfinalize and return invoice group', @P_Invoice_Group_Id) Message,
        0 Is_Deleted,
        GETDATE() Created_On,
        0 Created_By,
