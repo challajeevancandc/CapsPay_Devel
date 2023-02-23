@@ -1415,7 +1415,7 @@ public class FmsController extends ErrorHandlingController {
 		}
 			
 		String errMsg = eorEmployeeService.employeeValidationCheck(eorEmployeeDataDto);
-		 if(eorEmployeeDataDto.getIsCompletedI9Received() == 0) {
+		 if(eorEmployeeDataDto.getIsCompletedI9Received() == 0 && w9FormData == null) {
 			 eorEmployeeDataDto.setEmployeeStatus("D");
 		 }
 		 if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
@@ -1497,9 +1497,9 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeDataDto.setEorEmployeeMasterId(eorEmpMappingDto.getEorEmployeeMasterId());
 				eorEmployeeDataDto.setEorHireDate(i9FormData.getEorHireDate());
 				eorEmployeeDataDto.setEorId(eorEmpMappingDto.getEorId());
-				eorEmployeeDataDto.setFirstName(i9FormData.getFirstName());
-				eorEmployeeDataDto.setMiddleInitial(i9FormData.getMiddleInitial());
-				eorEmployeeDataDto.setLastName(i9FormData.getLastName());
+				eorEmployeeDataDto.setFirstName(i9FormData.getFirstName().toUpperCase());
+				eorEmployeeDataDto.setMiddleInitial(i9FormData.getMiddleInitial().toUpperCase());
+				eorEmployeeDataDto.setLastName(i9FormData.getLastName().toUpperCase());
 				eorEmployeeDataDto.setGender(i9FormData.getGender());
 				eorEmployeeDataDto.setIsCompletedI9Received(i9FormData.getIsCompletedI9Received());
 				eorEmployeeDataDto.setNraExpiryDate(i9FormData.getNraExpiryDate());
@@ -1611,9 +1611,9 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setEorEmployeeMasterId(eorEmpMappingDto.getEorEmployeeMasterId());
 						eorEmployeeDataDto.setEorHireDate(effectiveDate);
 						eorEmployeeDataDto.setEorId(eorEmpMappingDto.getEorId());
-						eorEmployeeDataDto.setFirstName(w9FormData.getFirstName());
-						eorEmployeeDataDto.setMiddleInitial(w9FormData.getMiddleInitial());
-						eorEmployeeDataDto.setLastName(w9FormData.getLastName());
+						eorEmployeeDataDto.setFirstName(w9FormData.getFirstName().toUpperCase());
+						eorEmployeeDataDto.setMiddleInitial(w9FormData.getMiddleInitial().toUpperCase());
+						eorEmployeeDataDto.setLastName(w9FormData.getLastName().toUpperCase());
 						eorEmployeeDataDto.setGender(w9FormData.getGender());
 						eorEmployeeDataDto.setpAddressLine1(w9FormData.getAddressLine1());
 						eorEmployeeDataDto.setpAddressLine2(w9FormData.getAddressLine2());
@@ -1660,21 +1660,25 @@ public class FmsController extends ErrorHandlingController {
 				throw new Exception(errMsg);
 			}
 			eorEmployeeDataDto.setAlternateEmployeeID(eorEmployeeData.getAlternateEmployeeID());
-			eorEmployeeDataDto.setClientEmployeeAlternateID(eorEmployeeData.getClientEmployeeAlternateID());
-			eorEmployeeDataDto.setClientHireDate(eorEmployeeData.getClientHireDate());
-			eorEmployeeDataDto.setRehireDate(eorEmployeeData.getRehireDate());
-			eorEmployeeDataDto.setClientId(eorEmployeeData.getClientId());
+			eorEmployeeDataDto.setAgentId(eorEmployeeData.getAgentId());
+			eorEmployeeDataDto.setAgentName(eorEmployeeData.getAgentName());
+			eorEmployeeDataDto.setAgentNum(eorEmployeeData.getAgentNum());
+			eorEmployeeDataDto.setIsPayToAgent(eorEmployeeData.getIsPayToAgent());
 			eorEmployeeDataDto.setHomeVenue(eorEmployeeData.getHomeVenue());
+			eorEmployeeDataDto.setIsExpenseOnSepCheck(eorEmployeeData.getIsExpenseOnSepCheck());
+			eorEmployeeDataDto.setCheckMemo(eorEmployeeData.getCheckMemo());
+			eorEmployeeDataDto.setWarningMessage(eorEmployeeData.getWarningMessage());
 			eorEmployeeDataDto.setHomeDivision(eorEmployeeData.getHomeDivision());
 			eorEmployeeDataDto.setHomeDepartment(eorEmployeeData.getHomeDepartment());
 			eorEmployeeDataDto.setEthnicity(eorEmployeeData.getEthnicity());
 			eorEmployeeDataDto.setIsSsnVerified(eorEmployeeData.getIsSsnVerified());
 			eorEmployeeDataDto.setTermDate(eorEmployeeData.getTermDate());
-			eorEmployeeDataDto.setClientTermDate1(eorEmployeeData.getClientTermDate1());
-			eorEmployeeDataDto.setClientTermDate2(eorEmployeeData.getClientTermDate2());
-			if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
+			eorEmployeeDataDto.setPaystubNotificationOptIn(eorEmployeeData.getPaystubNotificationOptIn());
+			eorEmployeeDataDto.setIsPaperlessW2OptIn(eorEmployeeData.getIsPaperlessW2OptIn());
+			
+			if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D") && w9FormData == null) {
 				eorEmployeeDataDto.setIsCompletedI9Received(0);
-			}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
+			}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A") && w9FormData == null) {
 				eorEmployeeDataDto.setIsCompletedI9Received(1);
 			}
 			try {
