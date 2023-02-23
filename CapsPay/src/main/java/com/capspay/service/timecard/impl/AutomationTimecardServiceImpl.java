@@ -618,7 +618,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	
 	@Override
 	public void updatedReviewLogByFileName(String fineName, String status, Long batchId, Integer updatedBy) {
-		logger.info("AutomationTimercardService -> updatedReviewLogForBatchFiles" + batchId);
+		logger.info("AutomationTimercardService -> updatedReviewLogByFileName" + batchId);
 		batchDao.updatedReviewLogByFileName(fineName, status, batchId, updatedBy);
 	}
 	

@@ -123,7 +123,7 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("fileName", fileName);
-		return sessionTemplate.selectOne("batchSqlMap.getFileInputIdsForBatch", params);
+		return sessionTemplate.selectOne("batchSqlMap.getReviewLogIdForFile", params);
 	}
 
 }
