@@ -465,6 +465,7 @@ public class GtnController  extends ErrorHandlingController {
 				gtnCalculationService.updatetFlagsForSkipAutoChecksPrint(invcGrpIds);
 			}
 		}
+
 		logger.info("returning printjobs " + printJobs);
 		return printJobs;
 	}
