@@ -423,6 +423,8 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("gtnController -> AutoPrintChecks");
 		logger.info("autoPrintChecks has started " + printJobs.get(0).getInvoiceGroupId());
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
+		List<PrintJobDto> printJobs2=new ArrayList<PrintJobDto>();
+	//	logger.info("Invoice Group Id is :" + printJobs.get(0).getInvoiceGroupId());
 		logger.info("Invoice Group Id is :" + printJobs.get(0).getInvoiceGroupId());
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		for (PrintJobDto printJobDto : printJobs) {
@@ -431,6 +433,16 @@ public class GtnController  extends ErrorHandlingController {
 	
 		try {
 			invoiceGroupIds =submitReportService.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
+			for(Long grpIds:invoiceGroupIds)
+			{
+				for(PrintJobDto prntJbs:printJobs) {
+					if(grpIds==prntJbs.getInvoiceGroupId())
+					{
+						printJobs2.add(prntJbs);
+					}
+				}
+			}
+			
 		}catch(Exception e){
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			//throw e;
@@ -438,9 +450,13 @@ public class GtnController  extends ErrorHandlingController {
 		if(!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && !"NULLPRINTER".equalsIgnoreCase(printJobs.get(0).getPrinter().getPrinterName().toString())) {
 			logger.info("Entered Into If Condition" + printJobs.get(0).getInvoiceGroupId());
 			try {
+
 				logger.info("Entered Into try block");
 				for(PrintJobDto printJob : printJobs) {
 					logger.info("Entered Into For Each Loop" + printJob.getInvoiceGroupId());
+			//	logger.info("Entered Into try block");
+				for(PrintJobDto printJob : printJobs2) {
+				//	logger.info("Entered Into For Each Loop" + printJob.getInvoiceGroupId());
 					if(gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())){
 						logger.info("IsBankMappingValid Condition is True");
 						printJob.setPrintType(PrintType.CHECK);
