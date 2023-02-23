@@ -837,11 +837,6 @@
 		</foreach>
 	</update>
 
-	 <update id="updateInvoiceProcesStatuses" parameterType="java.util.Map">
-			UPDATE CapsPay.Pr_Invoice_Group
-			SET Status = #{status}
-			WHERE Invoice_Group_Id in (${invoiceGroupIds});
-
 <select id="getInvoiceGroupIdsByProcessStatus" parameterType="java.util.Map" resultType="java.lang.Long">
   	SELECT Invoice_Group_Id FROM CapsPay.Pr_Invoice_Group WITH (NOLOCK) 
   	WHERE process_status=2 
