@@ -831,7 +831,6 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceGroupsStatus", invoiceGroupIds);
 		
 	}
-
 	@Override
 	public List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds){
 		logger.info("GtnCalculationDaoImpl -> getInvoiceGroupIdsByProcessStatus");
