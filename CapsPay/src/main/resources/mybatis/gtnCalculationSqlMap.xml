@@ -849,6 +849,7 @@
 		EXEC CapsPay.usp_get_HandlingFee_ByLocation_Employee #{invoiceGroupId};
 	</select>
 	<select id="getInvoiceGroupIdsByProcessStatus" parameterType="java.util.Map" resultType="java.lang.Long">
+
   	SELECT Invoice_Group_Id FROM CapsPay.Pr_Invoice_Group WITH (NOLOCK) 
   	WHERE process_status=2 
   		  AND Is_Deleted=0
