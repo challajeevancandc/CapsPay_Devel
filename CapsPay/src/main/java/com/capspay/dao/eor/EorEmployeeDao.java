@@ -240,4 +240,6 @@ public interface EorEmployeeDao {
 	void updateExistCorpToInactive(Integer eorEmployeeCorporationId, Integer updateUser, Integer eorEmployeeId);
 	
 	String getCitizenStatusByMasterId(Integer eorEmployeeMasterId);
+	
+	String getIsoByCountry(String country);
 }
