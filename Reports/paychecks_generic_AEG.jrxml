@@ -6,10 +6,14 @@
 	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 <<<<<<< HEAD
+<<<<<<< HEAD
 	<property name="ireport.y" value="0"/>
 =======
 	<property name="ireport.y" value="216"/>
 >>>>>>> ea18b8c6b5 (#15719 Altered original report and Deleted newly created report)
+=======
+	<property name="ireport.y" value="120"/>
+>>>>>>> e1622423b8 (#15719-Replaced Worksite with Worksite Employer and Staffing Employer in reports)
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>

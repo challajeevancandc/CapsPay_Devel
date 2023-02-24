@@ -191,6 +191,7 @@
 	<field name="proj_work_site_employer_address" class="java.lang.String"/>
 	<field name="proj_productioncompany" class="java.lang.String"/>
 	<field name="proj_customer_name" class="java.lang.String"/>
+	<field name="Is_Staffing" class="java.lang.String"/>
 	<variable name="pay_to" class="java.lang.String">
 		<variableExpression><![CDATA[$F{employee_name} + "\n"
 + ( ($F{is_pay_to_agent}==1) ? ($F{agent_name} + "\n") : "" )
@@ -777,13 +778,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="39">
 			<staticText>
-				<reportElement uuid="45e679aa-70e8-477e-bddd-e5dc9cd61779" x="0" y="3" width="70" height="9"/>
-				<textElement>
-					<font size="6" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Worksite Employer]]></text>
-			</staticText>
-			<staticText>
 				<reportElement uuid="753cfa8c-1718-4de3-86bc-85cf2bbaa39d" x="0" y="12" width="70" height="9"/>
 				<textElement>
 					<font size="6" isBold="true"/>
@@ -917,6 +911,13 @@ $F{check_pay_period_override}]]></textFieldExpression>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{state_allowance}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="3c45f187-4946-41ca-ab13-0983f98bc4a8" x="0" y="3" width="70" height="9"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{Is_Staffing}.equals("0") ? "Worksite Employer": "Staffing Employer")]]></textFieldExpression>
 			</textField>
 		</band>
 		<band height="9">
@@ -1059,7 +1060,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="7" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Worksite Employer:"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[($F{Is_Staffing}.equals("0") ? "Worksite Employer": "Staffing Employer")]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="4970df63-7096-44d1-887e-470b29b20ef6" x="78" y="0" width="300" height="11">
