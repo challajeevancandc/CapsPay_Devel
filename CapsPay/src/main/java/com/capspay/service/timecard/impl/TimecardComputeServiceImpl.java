@@ -423,7 +423,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			if(tcd.getTimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getTimeOut().compareTo(BigDecimal.ZERO) == 0
 					&& TC_STATUS_TRAVEL.equals(tcd.getWorkStatus()) && "NON".equals(tcd.getUnionId())){
-					tch.getMessageList().add(new MessageDto(0, "You must enter in/out times for "+new SimpleDateFormat("EEE, dd/MM/yyyy").format(DateUtil.parseDate(tcd.getGridDate()))));
+					tch.getMessageList().add(new MessageDto(0, "You must enter in/out times for "+new SimpleDateFormat("EEE, MM/dd/yyyy").format(DateUtil.parseDate(tcd.getGridDate()))));
 					tch.setIsSucces(0);
 			}	
 			
