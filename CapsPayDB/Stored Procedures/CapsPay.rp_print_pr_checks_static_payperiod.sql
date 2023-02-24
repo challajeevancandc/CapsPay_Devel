@@ -172,7 +172,8 @@ CREATE TABLE #tworking_pp
 		   non_worked_hours				 DECIMAL(9,2),
 		   proj_work_site_employer_address    VARCHAR(255),
            proj_productioncompany             VARCHAR(150),
-		   proj_customer_name                 VARCHAR(100)
+		   proj_customer_name                 VARCHAR(100),
+		   Is_Staffing                        BIT
         );
 
 EXECUTE CapsPay.rp_print_pr_checks
