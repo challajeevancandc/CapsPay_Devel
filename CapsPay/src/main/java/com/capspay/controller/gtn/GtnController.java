@@ -399,10 +399,39 @@ public class GtnController  extends ErrorHandlingController {
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
-		for (PrintJobDto printJobDto : printJobs) {
-			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
+		List<PrintJobDto> printJobs2=new ArrayList<PrintJobDto>();
+		for(PrintJobDto prntJbdto:printJobs)
+		{
+			invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
 		}
 		if (queueStatus != null && queueStatus.equals("true") && !(invoiceGroupIds.isEmpty())) {
+			try {
+				invoiceGroupIds =submitReportService.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
+				for(Long grpIds:invoiceGroupIds)
+				{
+					for(PrintJobDto prntJbs:printJobs) {
+						if(grpIds==prntJbs.getInvoiceGroupId())
+						{
+							printJobs2.add(prntJbs);
+											
+						}
+					}
+				}
+				
+			}catch(Exception e){
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				//throw e;
+			}
+			if(printJobs2.isEmpty()|| printJobs2==null || printJobs2.size()==0)
+				{
+				return printJobs;
+				}else {
+					for(PrintJobDto prtnJob:printJobs2) {
+						gtnCalculationService.updateInvoiceProcesStatus(prtnJob.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
+						
+					}
+				}
+			
 			submitReportService.updateInvoiceStatusAsRunning(invoiceGroupIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.CHKPRINT);
 		//	logger.info("The Updated Invoice Status For Invoice Group Id : " + invoiceGroupIds);
 			for(PrintJobDto PrintJobDto : printJobs) {
