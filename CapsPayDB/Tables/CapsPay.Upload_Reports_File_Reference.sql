@@ -1,0 +1,17 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE CapsPay.Upload_Reports_File_Reference
+(
+Upload_Reports_File_Reference_Id BIGINT NOT FOR REPLICATION,
+Invoice_Group_Id BIGINT,
+Report_File_Name VARCHAR(255),
+File_Reference_Id VARCHAR(200),
+Is_Deleted BIT NOT NULL CONSTRAINT [DF_Upload_Reports_File_Reference_Is_Deleted] DEFAULT ((0)),
+Created_On DATETIME NULL,
+Created_By INT NULL,
+) 
+GO
