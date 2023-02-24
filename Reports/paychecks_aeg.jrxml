@@ -186,6 +186,7 @@
 	<field name="is_reissue_prior_year_check" class="java.lang.Boolean"/>
 	<field name="worked_hours" class="java.math.BigDecimal"/>
 	<field name="non_worked_hours" class="java.math.BigDecimal"/>
+	<field name="Is_Staffing" class="java.lang.String"/>
 	<variable name="pay_to" class="java.lang.String">
 		<variableExpression><![CDATA[$F{employee_name} + "\n"
 + ( ($F{is_pay_to_agent}==1) ? ($F{agent_name} + "\n") : "" )
@@ -772,13 +773,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="39">
 			<staticText>
-				<reportElement uuid="7ff5e4eb-c111-4f4a-a725-5dc4d89e2cca" x="0" y="3" width="69" height="9"/>
-				<textElement>
-					<font size="6" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Worksite Employer]]></text>
-			</staticText>
-			<staticText>
 				<reportElement uuid="fcce4e1b-412d-44e5-a61a-f45c9b34ca4e" x="0" y="12" width="69" height="9"/>
 				<textElement>
 					<font size="6" isBold="true"/>
@@ -927,6 +921,13 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{state_allowance}]]></textFieldExpression>
 			</textField>
+			<textField>
+				<reportElement uuid="b59ec472-d9bf-415a-b34d-f205d716ef4d" x="0" y="3" width="69" height="9"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{Is_Staffing}.equals("0") ? "Worksite Employer": "Staffing Employer")]]></textFieldExpression>
+			</textField>
 		</band>
 		<band height="9">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
@@ -939,7 +940,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="7" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Worksite Employer:"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[($F{Is_Staffing}.equals("0") ? "Worksite Employer": "Staffing Employer")]]></textFieldExpression>
 			</textField>
 			<subreport>
 				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="0" width="572" height="188"/>
