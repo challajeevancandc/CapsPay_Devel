@@ -1141,7 +1141,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 		String fileName="";
 		
 		fileName = parameter.get("clientName")+"_"+parameter.get("projectName")+"_NOTES REPORT_"+parameter.get("batchId");
-		//fileName = this.validateFilename(fileName);
+		fileName = this.validateFilename(fileName);
 		auditRow = submitReportDao.getSubmitAuditRowById(Integer.parseInt(resultMap.get("reportAuditId")));
 		
 		
@@ -1189,7 +1189,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 		if(validFilename != null) {
 	        Pattern pattern = Pattern.compile(Valid_Name_Pattern);
 	        Matcher matcher = pattern.matcher(validFilename);
-	        validFilename = matcher.find() ? validFilename.replaceAll(Valid_Name_Pattern, " ") : validFilename;
+	        validFilename = matcher.find() ? validFilename.replaceAll(Valid_Name_Pattern, " ").trim().replaceAll("\\s+", " ") : validFilename;
 	        if(validFilename.isEmpty() || validFilename == null) {
 	        	throw new Exception(Validated_Filename_Empty);
 	        }
