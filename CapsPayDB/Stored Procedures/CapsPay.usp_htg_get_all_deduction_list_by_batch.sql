@@ -81,7 +81,7 @@ AS
                                                    AND cl.is_deleted = 0
            INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                           AND tcd.is_deleted = 0
-           INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+           INNER JOIN      CapsPay.tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                             AND tcd.timecard_day_id = tcg.timecard_day_id
                                                             AND tcg.is_deleted = 0
            INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id

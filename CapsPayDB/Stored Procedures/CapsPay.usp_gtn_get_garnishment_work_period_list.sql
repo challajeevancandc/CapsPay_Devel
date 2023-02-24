@@ -39,7 +39,7 @@ AS
                  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,cp.pay_frequency), eo.pay_frequency) as pay_frequency,
                  cp.garnishment_work_week AS garnishmentWorkWeek
       INTO       #zz_employee_info
-      FROM       CapsPay.vw_tc_timecard_gross tcg
+      FROM       CapsPay.tc_timecard_gross tcg
       INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
       INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_day_id
                                                 AND tch.timecard_header_id = tcd.timecard_header_id
@@ -119,6 +119,6 @@ AS
                   sheet.eor_employee_id,
                   t1.work_period) ytd ON ytd.eor_employee_id = t1.eor_employee_id
                                          AND t1.work_period = ytd.work_period
-  END
+  END;
 
 GO 

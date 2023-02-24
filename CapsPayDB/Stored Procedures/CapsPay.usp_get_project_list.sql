@@ -297,11 +297,11 @@ AS
 	 UNION ALL
 	 SELECT DISTINCT t.projectLocationId1
 	 FROM #tmp_pre_results t
-	 WHERE EXISTS(SELECT * From CapsPay.vw_tc_timecard_gross tch WHERE t.projectLocationId1=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId1 IS NOT NULL
+	 WHERE EXISTS(SELECT * From CapsPay.tc_timecard_gross tch WHERE t.projectLocationId1=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId1 IS NOT NULL
 	 UNION ALL
 	 SELECT DISTINCT t.projectLocationId1
 	 FROM #tmp_pre_results t
-	 WHERE EXISTS(SELECT * From CapsPay.vw_tc_expense tch WHERE t.projectLocationId1=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId1 IS NOT NULL) AS a
+	 WHERE EXISTS(SELECT * From CapsPay.tc_expense tch WHERE t.projectLocationId1=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId1 IS NOT NULL) AS a
 
 	 SELECT DISTINCT projectLocationId2
 	 INTO #tmp_projectLocationId2_in_use
@@ -316,11 +316,11 @@ AS
 	 UNION ALL
 	 SELECT DISTINCT t.projectLocationId2
 	 FROM #tmp_pre_results t
-	 WHERE EXISTS(SELECT * From CapsPay.vw_tc_timecard_gross tch WHERE t.projectLocationId2=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId2 IS NOT NULL
+	 WHERE EXISTS(SELECT * From CapsPay.tc_timecard_gross tch WHERE t.projectLocationId2=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId2 IS NOT NULL
 	 UNION ALL
 	 SELECT DISTINCT t.projectLocationId2
 	 FROM #tmp_pre_results t
-	 WHERE EXISTS(SELECT * From CapsPay.vw_tc_expense tch WHERE t.projectLocationId2=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId2 IS NOT NULL) AS a
+	 WHERE EXISTS(SELECT * From CapsPay.tc_expense tch WHERE t.projectLocationId2=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId2 IS NOT NULL) AS a
 
 	 SELECT DISTINCT projectLocationId3
 	 INTO #tmp_projectLocationId3_in_use
@@ -339,7 +339,7 @@ AS
 	 UNION ALL
 	 SELECT DISTINCT t.projectLocationId3
 	 FROM #tmp_pre_results t
-	 WHERE EXISTS(SELECT * From CapsPay.vw_tc_expense tch WHERE t.projectLocationId3=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId3 IS NOT NULL) AS a
+	 WHERE EXISTS(SELECT * From CapsPay.tc_expense tch WHERE t.projectLocationId3=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId3 IS NOT NULL) AS a
 
 	 SELECT DISTINCT projectLocationId4
 	 INTO #tmp_projectLocationId4_in_use
@@ -354,11 +354,11 @@ AS
 	 UNION ALL
 	 SELECT DISTINCT t.projectLocationId4
 	 FROM #tmp_pre_results t
-	 WHERE EXISTS(SELECT * From CapsPay.vw_tc_timecard_gross tch WHERE t.projectLocationId4=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId4 IS NOT NULL
+	 WHERE EXISTS(SELECT * From CapsPay.tc_timecard_gross tch WHERE t.projectLocationId4=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId4 IS NOT NULL
 	 UNION ALL
 	 SELECT DISTINCT t.projectLocationId4
 	 FROM #tmp_pre_results t
-	 WHERE EXISTS(SELECT * From CapsPay.vw_tc_expense tch WHERE t.projectLocationId4=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId4 IS NOT NULL) AS a
+	 WHERE EXISTS(SELECT * From CapsPay.tc_expense tch WHERE t.projectLocationId4=tch.Project_Location_Id AND tch.Is_Deleted=0) AND t.projectLocationId4 IS NOT NULL) AS a
 
 
 	   ALTER TABLE #tmp_pre_results

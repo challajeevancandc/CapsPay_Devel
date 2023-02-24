@@ -175,7 +175,7 @@ BEGIN
         JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Batch_Id = pb.Batch_Id
                AND tch.Is_Deleted = 0
-        JOIN CapsPay.vw_tc_timecard_gross tcg
+        JOIN CapsPay.tc_timecard_gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
         JOIN CapsPay.Ps_Pay_Sheet ps
