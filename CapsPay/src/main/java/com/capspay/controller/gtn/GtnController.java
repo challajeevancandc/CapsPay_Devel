@@ -399,29 +399,43 @@ public class GtnController  extends ErrorHandlingController {
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
+		List<Long> excludedinvoiceGrpIds = new ArrayList<Long>();
 		List<PrintJobDto> printJobs2=new ArrayList<PrintJobDto>();
 		for(PrintJobDto prntJbdto:printJobs)
-		{
+		{   
+			if(CommonUtil.nullCheck(prntJbdto.getIsReprintChecks())!=1)
 			invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
 		}
 		try {
-			invoiceGroupIds =submitReportService.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
-			for(Long grpIds:invoiceGroupIds)
-			{
-				for(PrintJobDto prntJbs:printJobs) {
-					if(grpIds==prntJbs.getInvoiceGroupId())
-					{
-						printJobs2.add(prntJbs);
-										
-					}
+			if(!invoiceGroupIds.isEmpty()) {
+			excludedinvoiceGrpIds = submitReportService.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
+		for(PrintJobDto prntJbdto:printJobs)
+		{   
+			if(CommonUtil.nullCheck(prntJbdto.getIsReprintChecks())==1) {
+				excludedinvoiceGrpIds.add(prntJbdto.getInvoiceGroupId());
+			}
+		}
+		for(Long grpIds:excludedinvoiceGrpIds)
+		{
+			for(PrintJobDto prntJbs:printJobs) {
+				if(grpIds==prntJbs.getInvoiceGroupId())
+				{
+					printJobs2.add(prntJbs);				
 				}
 			}
-			
+		}
+		}else {
+			printJobs2.addAll(printJobs);
+			for(PrintJobDto prntJb:printJobs2 ) {
+				excludedinvoiceGrpIds.add(prntJb.getInvoiceGroupId());
+			}
+		}
+		
 		}catch(Exception e){
 			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			//throw e;
 		}
-		if (queueStatus != null && queueStatus.equals("true") && !(invoiceGroupIds.isEmpty())) {
+		if (queueStatus != null && queueStatus.equals("true") && !(excludedinvoiceGrpIds.isEmpty())) {
 			if(printJobs2.isEmpty()|| printJobs2==null || printJobs2.size()==0)
 				{
 				return printJobs2;
@@ -432,7 +446,7 @@ public class GtnController  extends ErrorHandlingController {
 					}
 				}
 			
-			submitReportService.updateInvoiceStatusAsRunning(invoiceGroupIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.CHKPRINT);
+			submitReportService.updateInvoiceStatusAsRunning(excludedinvoiceGrpIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.CHKPRINT);
 		//	logger.info("The Updated Invoice Status For Invoice Group Id : " + invoiceGroupIds);
 			for(PrintJobDto PrintJobDto : printJobs2) {
 				List<PrintJobDto> updatedPrintJobs = Arrays.asList(PrintJobDto);
@@ -444,7 +458,12 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			
 		} else {
+			if(printJobs2.isEmpty()|| printJobs2==null || printJobs2.size()==0)
+			{
+			return printJobs2;
+			}else {
 			return this.printChecksWhenQueueFail(printJobs2, queueStatus);
+			}
 		}
 		
 		return printJobs2;
