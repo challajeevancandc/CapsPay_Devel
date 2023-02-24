@@ -1,16 +1,21 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE CapsPay.usp_mycnc_paystub_notification_data @P_Check_Date DATE
 AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-	  Declare @V_Check_Date DATE = ISNULL(@P_Check_Date,getdate());
+	  DECLARE @V_Check_Date DATE = ISNULL(@P_Check_Date,GETDATE());
 	  
       IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
         DROP TABLE #tmp_results;
 
       CREATE TABLE #tmp_results
-        (  empName Varchar(300) null,
+        (  empName VARCHAR(300) NULL,
 		   projecttitle   VARCHAR(50),
 		   checkDate        DATE,
 		   weekEndingDate DATE,
@@ -68,7 +73,7 @@ AS
               FROM       #tmp_results res
               INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK) ON res.paysheetid = tch.pay_sheet_id
                                                                     AND tch.is_deleted = 0
-              JOIN       CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+              JOIN       CapsPay.tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                           AND tcg.is_deleted = 0
 
 			  CREATE CLUSTERED INDEX IX_#tmp_gross_details_PaysheetId ON #tmp_gross_details (paysheetid);
