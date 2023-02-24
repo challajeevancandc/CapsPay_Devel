@@ -400,27 +400,27 @@ public class GtnController  extends ErrorHandlingController {
 		{
 			invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
 		}
-		if (queueStatus != null && queueStatus.equals("true") && !(invoiceGroupIds.isEmpty())) {
-			try {
-				invoiceGroupIds =submitReportService.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
-				for(Long grpIds:invoiceGroupIds)
-				{
-					for(PrintJobDto prntJbs:printJobs) {
-						if(grpIds==prntJbs.getInvoiceGroupId())
-						{
-							printJobs2.add(prntJbs);
-											
-						}
+		try {
+			invoiceGroupIds =submitReportService.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
+			for(Long grpIds:invoiceGroupIds)
+			{
+				for(PrintJobDto prntJbs:printJobs) {
+					if(grpIds==prntJbs.getInvoiceGroupId())
+					{
+						printJobs2.add(prntJbs);
+										
 					}
 				}
-				
-			}catch(Exception e){
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				//throw e;
 			}
+			
+		}catch(Exception e){
+			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			//throw e;
+		}
+		if (queueStatus != null && queueStatus.equals("true") && !(invoiceGroupIds.isEmpty())) {
 			if(printJobs2.isEmpty()|| printJobs2==null || printJobs2.size()==0)
 				{
-				return printJobs;
+				return printJobs2;
 				}else {
 					for(PrintJobDto prtnJob:printJobs2) {
 						gtnCalculationService.updateInvoiceProcesStatus(prtnJob.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
@@ -429,8 +429,12 @@ public class GtnController  extends ErrorHandlingController {
 				}
 			
 			submitReportService.updateInvoiceStatusAsRunning(invoiceGroupIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.CHKPRINT);
+
 			logger.debug("The Updated Invoice Status For Invoice Group Id : " + invoiceGroupIds);
 			for(PrintJobDto PrintJobDto : printJobs) {
+
+		//	logger.info("The Updated Invoice Status For Invoice Group Id : " + invoiceGroupIds);
+			for(PrintJobDto PrintJobDto : printJobs2) {
 				List<PrintJobDto> updatedPrintJobs = Arrays.asList(PrintJobDto);
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(updatedPrintJobs), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, PrintJobDto.getInvoiceGroupId()+"");
 				logger.debug("The Message Send Status : " + status);
@@ -440,10 +444,10 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			
 		} else {
-			return this.printChecksWhenQueueFail(printJobs, queueStatus);
+			return this.printChecksWhenQueueFail(printJobs2, queueStatus);
 		}
 		
-		return printJobs;
+		return printJobs2;
 	}
 	
 	@RequestMapping(value = "/gtnController/autoPrintChecks", method = RequestMethod.POST, headers = "Accept=application/json")

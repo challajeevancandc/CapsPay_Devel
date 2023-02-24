@@ -1333,7 +1333,7 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 
 	@Override
-	public List<InvoiceGroupDto> getInvoiceGroupsStatus(String invoiceGroupIds) throws Exception {
+	public List<String> getInvoiceGroupsStatus(String invoiceGroupIds) throws Exception {
 		logger.info("getInvoiceGroupsStatus - invoiceGroupIds : " + invoiceGroupIds);
 		return invoiceDao.getInvoiceGroupsStatus(invoiceGroupIds);	
 	}
