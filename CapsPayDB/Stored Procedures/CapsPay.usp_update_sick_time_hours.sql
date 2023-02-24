@@ -96,7 +96,7 @@ AS
 
       UPDATE tcg
       SET    tcg.Sick_Time_Hours = #tmp.sick_time_hours
-      FROM   CapsPay.vw_tc_timecard_gross tcg
+      FROM   CapsPay.tc_timecard_gross tcg
              JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
       WHERE  tcg.sick_time_hours != #tmp.sick_time_hours;
 	     -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -117,7 +117,7 @@ AS
 
 			  UPDATE tcg
                 SET    tcg.Sick_Time_Hours = i.G_Hours
-				FROM   CapsPay.vw_tc_timecard_gross tcg
+				FROM   CapsPay.tc_timecard_gross tcg
 					   JOIN #tmp_emp_greater_1_pay_range i ON i.Timecard_Gross_Id = tcg.Timecard_Gross_Id
                 WHERE  tcg.sick_time_hours != i.G_Hours
 
