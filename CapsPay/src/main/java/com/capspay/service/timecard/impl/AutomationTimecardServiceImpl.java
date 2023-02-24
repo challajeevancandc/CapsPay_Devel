@@ -657,9 +657,10 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				}else {
 					throw new ConnectionFailureException(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
 				}
-				if(4-retryCount<3) {
-					throw new ConnectionFailureException("retry send bach to IPCP -"+ (4-retryCount));
-				}
+				/*
+				 * if(4-retryCount<3) { throw new
+				 * ConnectionFailureException("retry send bach to IPCP -"+ (4-retryCount)); }
+				 */
 			}
 			
 		}catch (ConnectionFailureException e) {
@@ -694,9 +695,10 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		try {
 			if(retryCount>0) {
 				response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
-				if(4-retryCount<3) {
-					throw new Exception("retry send bach to IPCP -"+ (4-retryCount));
-				}
+				/*
+				 * if(4-retryCount<3) { throw new Exception("retry send bach to IPCP -"+
+				 * (4-retryCount)); }
+				 */
 			}
 		}catch (Exception e) {
 			int fileInputId=payrollInputDao.getReviewLogIdForFile(batchFileUploadDto.getBatchId(), fileDetailsVo.getFileName());
