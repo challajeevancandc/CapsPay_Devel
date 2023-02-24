@@ -60,7 +60,7 @@ AS
 			SELECT NULL,
 					NULL,
 					'GTN',
-					'Bank id mapped from different eor, unfinalize and rerun invoice group '+CONVERT(VARCHAR(50),Invoice_Group_Id),
+					'**ERROR** invoice group: '+CONVERT(VARCHAR(50),Invoice_Group_Id)+' has incorrect bank details. Please provide valid bank details ',
 					0,
 					GETDATE(),
 					NULL,
