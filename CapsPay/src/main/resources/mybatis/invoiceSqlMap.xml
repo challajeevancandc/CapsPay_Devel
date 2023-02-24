@@ -393,12 +393,12 @@
 		EXEC CapsPay.usp_process_funds_receive #{currentDate},#{userId};
 	</select>
 	
-		<select id="getInvoiceGroupsStatus" parameterType="java.util.Map" resultType="com.capspay.dto.eor.InvoiceGroupDto">
+		<select id="getInvoiceGroupsStatus" parameterType="java.util.Map" resultType="java.lang.String">
 		SELECT 
 			    status AS status
 		FROM    CapsPay.pr_invoice_group WITH (NOLOCK)
-		WHERE   invoice_group_id in (${invoiceGroupIds})
-		        AND is_deleted = 0; 	
+		WHERE   invoice_group_id in (ISNULL(${invoiceGroupIds},''))
+		        AND is_deleted = 0;		        
 	</select>
 	<select id="checkInvoiceGroupPreGtnErrorMessage" resultType ="java.lang.String" parameterType = "java.util.Map">
 		          SELECT     
