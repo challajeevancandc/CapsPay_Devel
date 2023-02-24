@@ -1174,7 +1174,7 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 			throw new Exception("Error while uploading file");
 		}	
 	}	
-	}
+	
 
 	@Override
 	public String validateFilename(String filename) throws Exception {
