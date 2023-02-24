@@ -3784,10 +3784,10 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	@Override
 	public void updateInvoiceStatusAsRunning(List<Long> invoiceGroupIds, boolean isAutomated, Integer updatedUser,
 			ProcessTypeEnum processTypeEnum) throws Exception {
-		
-		List<InvoiceGroupDto> invoiceGroups = gtnCalculationService.getInvoiceGroupsStatus(StringUtils.join(invoiceGroupIds, ','));
-		for(InvoiceGroupDto invoiceGroup:invoiceGroups) {
-			if(invoiceGroup.getStatus().equals(GtnConstants.QUEUE) || invoiceGroup.getStatus().equals(GtnConstants.RUNNING)) {
+		if(!"".equals(StringUtils.join(invoiceGroupIds, ','))) {
+		List<String> invoiceGrpStatus = gtnCalculationService.getInvoiceGroupsStatus(StringUtils.join(invoiceGroupIds, ','));
+		for(String status:invoiceGrpStatus) {
+			if(status.equalsIgnoreCase(GtnConstants.QUEUE) || status.equalsIgnoreCase(GtnConstants.RUNNING)) {
 				throw new Exception("Invoice is in running State in Queue");
 			}
 		}
@@ -3799,7 +3799,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			
 			gtnCalculationService.updateInvoiceGroupsStatus(invoiceGroupIds);
 		}
-		
+		}
 	}
 	
 	@Override

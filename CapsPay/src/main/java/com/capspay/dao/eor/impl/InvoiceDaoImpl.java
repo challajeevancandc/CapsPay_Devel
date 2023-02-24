@@ -474,7 +474,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 
 	@Override
-	public List<InvoiceGroupDto> getInvoiceGroupsStatus(String invoiceGroupIds) {
+	public List<String> getInvoiceGroupsStatus(String invoiceGroupIds) {
 		logger.info("InvoiceDaoImpl -> getInvoiceGroupsStatus");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupIds", invoiceGroupIds);

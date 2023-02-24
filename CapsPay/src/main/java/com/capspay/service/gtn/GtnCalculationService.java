@@ -164,7 +164,7 @@ public interface GtnCalculationService {
 
 	List<ReportGroupAutomationDetailDto> getReportGroupDetailsByInvGrp(long invoiceGroupId) throws Exception;
 
-	List<InvoiceGroupDto> getInvoiceGroupsStatus(String invoiceGroupIds) throws Exception;
+	List<String> getInvoiceGroupsStatus(String invoiceGroupIds) throws Exception;
 
 	void updateInvoiceGroupsStatus(List<Long> invoiceGroupIds) throws Exception;
 
