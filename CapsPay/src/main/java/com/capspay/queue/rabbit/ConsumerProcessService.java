@@ -452,7 +452,7 @@ public class ConsumerProcessService {
 			try {
 				if(!job.getIsAutoMode().equalsIgnoreCase("Y")) {
 					
-					gtnCalculationService.updateInvoiceProcesStatus(job.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
+					//gtnCalculationService.updateInvoiceProcesStatus(job.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
 					if(job.getErrorMessage() == null) {
 						msg += "Check Print has been submitted for " + job.getCountOfChecks() 
 						+ " Check(s): " + job.getFirstCheckNumber() + " through "
