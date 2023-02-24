@@ -128,7 +128,7 @@ AS
       FROM      CapsPay.Tc_Timecard_Header hdr
       LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = hdr.timecard_header_id
                                                               AND tcha.is_deleted = 0
-      JOIN      CapsPay.vw_tc_timecard_gross tcg ON hdr.timecard_header_id IN (tcg.timecard_header_id)
+      JOIN      CapsPay.tc_timecard_gross tcg ON hdr.timecard_header_id IN (tcg.timecard_header_id)
                                                  AND tcg.is_deleted = 0
       JOIN      #tmp_non_sym_data sym ON ((sym.state = tcg.work_state
                                            AND sym.state = tcg.work_state)
@@ -199,7 +199,7 @@ AS
                   FROM   CapsPay.Tc_Timecard_Billing_Tax tx
                   JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tx.timecard_header_id
                                                            AND tch.is_deleted = 0
-                  JOIN   CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id IN (tcg.timecard_header_id)
+                  JOIN   CapsPay.tc_timecard_gross tcg ON tch.timecard_header_id IN (tcg.timecard_header_id)
                                                           AND tcg.is_deleted = 0
                   JOIN   #tmp_non_sym_data sym ON ((sym.state = tcg.work_state
                                                     AND sym.state = tcg.work_state)
@@ -247,7 +247,7 @@ AS
                   FROM   CapsPay.Ps_Eor_Tax tx
                   JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tx.timecard_header_id
                                                            AND tch.is_deleted = 0
-                  JOIN   CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id IN (tcg.timecard_header_id)
+                  JOIN   CapsPay.tc_timecard_gross tcg ON tch.timecard_header_id IN (tcg.timecard_header_id)
                                                           AND tcg.is_deleted = 0
                   JOIN   #tmp_non_sym_data sym ON ((sym.state = tcg.work_state
                                                     AND sym.state = tcg.work_state)

@@ -1,4 +1,5 @@
 SET QUOTED_IDENTIFIER ON;
+GO
 SET ANSI_NULLS ON;
 GO
 
@@ -205,7 +206,7 @@ AS
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
                         JOIN
-                            CapsPay.vw_tc_expense            E
+                            CapsPay.tc_expense            E
                                 ON E.Timecard_Header_Id         = tch.Timecard_Header_Id
                                    AND  E.Is_Deleted            = 0
                         JOIN
@@ -244,7 +245,7 @@ AS
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
                         JOIN
-                            CapsPay.vw_tc_expense            E
+                            CapsPay.tc_expense            E
                                 ON E.Timecard_Header_Id         = tch.Timecard_Header_Id
                                    AND  E.Is_Deleted            = 0
                         JOIN
@@ -283,7 +284,7 @@ AS
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
                         JOIN
-                            CapsPay.vw_tc_expense            E
+                            CapsPay.tc_expense            E
                                 ON E.Timecard_Header_Id         = tch.Timecard_Header_Id
                                    AND  E.Is_Deleted            = 0
                         JOIN
@@ -322,7 +323,7 @@ AS
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
                         JOIN
-                            CapsPay.vw_tc_expense            E
+                            CapsPay.tc_expense            E
                                 ON E.Timecard_Header_Id         = tch.Timecard_Header_Id
                                    AND  E.Is_Deleted            = 0
                         JOIN
@@ -360,7 +361,7 @@ AS
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
                         JOIN
-                            CapsPay.vw_tc_expense            E
+                            CapsPay.tc_expense            E
                                 ON E.Timecard_Header_Id         = tch.Timecard_Header_Id
                                    AND  E.Is_Deleted            = 0
                         JOIN
@@ -398,7 +399,7 @@ AS
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
                         JOIN
-                            CapsPay.vw_tc_expense            E
+                            CapsPay.tc_expense            E
                                 ON E.Timecard_Header_Id         = tch.Timecard_Header_Id
                                    AND  E.Is_Deleted            = 0
                         JOIN
@@ -437,7 +438,7 @@ AS
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
                         JOIN
-                            CapsPay.vw_tc_expense            E
+                            CapsPay.tc_expense            E
                                 ON E.Timecard_Header_Id         = tch.Timecard_Header_Id
                                    AND  E.Is_Deleted            = 0
                         JOIN
@@ -476,7 +477,7 @@ AS
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
                         JOIN
-                            CapsPay.vw_tc_expense            E
+                            CapsPay.tc_expense            E
                                 ON E.Timecard_Header_Id         = tch.Timecard_Header_Id
                                    AND  E.Is_Deleted            = 0
                         JOIN
@@ -515,7 +516,7 @@ AS
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
                         JOIN
-                            CapsPay.vw_tc_expense            E
+                            CapsPay.tc_expense            E
                                 ON E.Timecard_Header_Id         = tch.Timecard_Header_Id
                                    AND  E.Is_Deleted            = 0
                         JOIN
@@ -554,7 +555,7 @@ AS
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
                         JOIN
-                            CapsPay.vw_tc_expense            E
+                            CapsPay.tc_expense            E
                                 ON E.Timecard_Header_Id         = tch.Timecard_Header_Id
                                    AND  E.Is_Deleted            = 0
                         JOIN
@@ -593,7 +594,7 @@ AS
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
                         JOIN
-                            CapsPay.vw_tc_expense            E
+                            CapsPay.tc_expense            E
                                 ON E.Timecard_Header_Id         = tch.Timecard_Header_Id
                                    AND  E.Is_Deleted            = 0
                         JOIN
@@ -632,7 +633,7 @@ AS
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
                         JOIN
-                            CapsPay.vw_tc_expense            E
+                            CapsPay.tc_expense            E
                                 ON E.Timecard_Header_Id         = tch.Timecard_Header_Id
                                    AND  E.Is_Deleted            = 0
                         JOIN
@@ -671,7 +672,7 @@ AS
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
                         JOIN
-                            CapsPay.vw_tc_expense            E
+                            CapsPay.tc_expense            E
                                 ON E.Timecard_Header_Id         = tch.Timecard_Header_Id
                                    AND  E.Is_Deleted            = 0
                         JOIN
@@ -710,7 +711,7 @@ AS
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
                         JOIN
-                            CapsPay.vw_tc_expense            E
+                            CapsPay.tc_expense            E
                                 ON E.Timecard_Header_Id         = tch.Timecard_Header_Id
                                    AND  E.Is_Deleted            = 0
                         JOIN
@@ -739,7 +740,7 @@ AS
         FROM
                 #timecards                    tc
             JOIN
-                CapsPay.vw_tc_expense            tce
+                CapsPay.tc_expense            tce
                     ON tce.Timecard_Header_Id       = tc.timecardHeaderId
                        AND  tce.Is_Deleted          = 0
             JOIN

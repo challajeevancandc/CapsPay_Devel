@@ -17,7 +17,7 @@ AS
 
       IF @V_Batch_Id IS NULL SET @V_Batch_Id=(SELECT batch_id FROM CapsPay.Tc_Timecard_Header WHERE timecard_header_id=@P_Timecard_Header_Id)
 
-	  INSERT   INTO CapsPay.vw_tc_timecard_gross
+	  INSERT   INTO CapsPay.tc_timecard_gross
                 ( Timecard_Header_Id ,
                   Timecard_Day_Id ,
                   Tk1_Val ,
@@ -196,7 +196,7 @@ AS
                         0 ,
                         tcd.G_Is_Work
                 FROM    CapsPay.Tc_Timecard_Day tcd
-                        LEFT JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+                        LEFT JOIN CapsPay.tc_timecard_gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                                                               AND tcg.Is_Deleted = 0
                         JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
                                                               AND tch.Is_Deleted = 0

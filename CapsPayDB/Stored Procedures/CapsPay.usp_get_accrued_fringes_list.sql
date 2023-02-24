@@ -57,7 +57,7 @@ AS
                        FROM       Capspay.Pa_Batch pb
                        INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
                                                                     AND tch.is_deleted = 0
-                       INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                       INNER JOIN CapsPay.tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                                    AND tcg.is_deleted = 0
                        WHERE      pb.batch_type = 'Accr-Payout'
                                   AND tcg.tc_fringe_payout_id IS NOT NULL
@@ -114,7 +114,7 @@ AS
                        FROM       Capspay.Pa_Batch pb
                        INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
                                                                     AND tch.is_deleted = 0
-                       INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                       INNER JOIN CapsPay.tc_timecard_gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                                    AND tcg.is_deleted = 0
                        WHERE      pb.batch_type = 'Accr-Payout'
                                   AND tcg.tc_fringe_payout_id IS NOT NULL
@@ -152,7 +152,7 @@ AS
       FROM       Capspay.Pa_Batch pb
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                    AND tch.is_deleted = 0
-      INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                   AND tcg.is_deleted = 0
       INNER JOIN Capspay.Tc_Fringe tcf ON tcf.tc_fringe_id = tcg.tc_fringe_payout_id
                                           AND tcf.is_deleted = 0

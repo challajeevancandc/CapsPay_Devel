@@ -62,7 +62,7 @@ AS
                        FROM       Capspay.Pa_Batch pb
                        INNER JOIN Capspay.Tc_Timecard_Header tch ON Pb.batch_id = Tch.batch_id
                                                                     AND Tch.is_deleted = 0
-                       INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                       INNER JOIN CapsPay.tc_timecard_gross tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                                    AND Tcg.is_deleted = 0
                        WHERE      Pb.project_id = @P_Project_Id
                                   AND Pb.batch_type = 'Accr-Payout'
@@ -75,10 +75,10 @@ AS
                                                                          AND Tch.is_deleted = 0
                        INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tch.timecard_header_id = Tcd.timecard_header_id
                                                                       AND Tcd.is_deleted = 0
-                       INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON Tcd.timecard_day_id = tcg.timecard_day_id
+                       INNER JOIN      CapsPay.tc_timecard_gross tcg ON Tcd.timecard_day_id = tcg.timecard_day_id
                                                                         AND tcg.is_deleted = 0
                        LEFT OUTER JOIN (SELECT     Tcg.tc_timecard_day_hnw_payout_id
-                                        FROM       CapsPay.vw_tc_timecard_gross tcg
+                                        FROM       CapsPay.tc_timecard_gross tcg
                                         INNER JOIN Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_day_id = Tcg.timecard_day_id
                                                                                   AND Tcg.is_deleted = 0
                                                                                   AND Tcd.is_deleted = 0
@@ -211,4 +211,5 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
         DROP TABLE #tmp_results;
-  END 
+  END;
+  GO
