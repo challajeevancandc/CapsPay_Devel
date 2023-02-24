@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-create PROCEDURE CapsPay.usp_invoice_group_bank_validation
+CREATE PROCEDURE CapsPay.usp_invoice_group_bank_validation
 (@P_Invoice_Group_Id BIGINT)
 AS
 BEGIN
@@ -13,7 +13,7 @@ DROP TABLE IF EXISTS #tmp;
 SELECT NULL Invoice_Id,
        NULL Invoice_Sheet_Id,
        'GTN-CHECK' Message_Type,
-       CONCAT('**ERROR** invoice group: ', @P_Invoice_Group_Id, ' has incorrect bank details. Please provide valid bank details ') Message,
+	   CONCAT('**ERROR** invoice group: ', @P_Invoice_Group_Id, ' has incorrect bank details. Please provide valid bank details ') Message,
        0 Is_Deleted,
        GETDATE() Created_On,
        0 Created_By,
