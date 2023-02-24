@@ -27,12 +27,12 @@ Ext.define('CapsPay.view.adminview.reports.uploadreport.UploadReportController',
 				return false;
 			}
 		}
-		var gridValue = this.currentGrid.store.data.items[0].data;
+		var gridValue = this.currentGrid.store.data;
 		// update the record
 		if (this.currentForm.isValid()) {
 			if (formFieldValues.uploadReportsId != null && formFieldValues.uploadReportsId != '') {
 				//formFieldValues.createdOn = gridValue.createdOn;
-				formFieldValues.createdBy = gridValue.createdBy; 
+				formFieldValues.createdBy = gridValue.items[0].data.createdBy; 
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 			} else { // new record saving
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);

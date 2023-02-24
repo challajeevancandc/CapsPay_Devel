@@ -102,6 +102,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private int processState;
 	private boolean isPensionAdjustment;
 	private String costCodeRpName;
+	private String costCodeRpFormat;
 	private UploadTypeEnum type;
 	private String approvalStatus;
 	private String checkPrintDate;
@@ -116,6 +117,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer bankId;
 	private String clientCoordinatorName;
 	private String batchListType;
+	private String rpName;
 	
 	public String getBatchListType() {
 		return batchListType;
@@ -867,5 +869,21 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setClientCoordinatorName(String clientCoordinatorName) {
 		this.clientCoordinatorName = clientCoordinatorName;
 	}
-	
+
+	public String getCostCodeRpFormat() {
+		return costCodeRpFormat;
+	}
+
+	public void setCostCodeRpFormat(String costCodeRpFormat) {
+		this.costCodeRpFormat = costCodeRpFormat;
+	}
+
+	public String getRpName() {
+		return rpName;
+	}
+
+	public void setRpName(String rpName) {
+		this.rpName = rpName;
+	}
+
 }

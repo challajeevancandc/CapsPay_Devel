@@ -48,6 +48,17 @@
         <property name="durability" value="true" />
     </bean>
     
+    <bean name="invoiceGroupPacketJobDetails"   class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
+        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleJobForInvoiceGroupPacketsAutomation" />
+        <property name="jobDataMap">
+            <map>
+                <entry key="automateInvoiceGroupPacketsService" value-ref="automateInvoiceGroupPacketsService" />
+            </map>
+        </property>
+        <property name="durability" value="true" />
+    </bean>
+    
+    
     <!-- Schedule Job For Funds Received -->
     <bean name="fundsReceiveJobDetails"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
         <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleFundsReceivedInvoicesAutomation" />
@@ -166,6 +177,12 @@
         <property name="jobDetail" ref="invoicePacketJobDetails" />
         <property name="cronExpression" value="0 0/15 * 1/1 * ? *" />
     </bean>
+    
+    <bean id="cronTriggerInvoiceGroupUpload"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="invoiceGroupPacketJobDetails" />
+        <property name="cronExpression" value="0 0/15 * 1/1 * ? *" />
+    </bean>
+    
 		<!-- Run the job every 30 Minutes -->
     <bean id="cronTriggerFundsReceived"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="fundsReceiveJobDetails" />
@@ -210,6 +227,7 @@
                  <ref bean="positivePayJobDetails" />
                  <ref bean="checkStubJobDetails" />
                  <ref bean="invoicePacketJobDetails" />
+                 <ref bean="invoiceGroupPacketJobDetails" />
                  <ref bean="fundsReceiveJobDetails" />
                  <ref bean="AutoChecksPrintJobDetails"/>  
                  <ref bean="AutoTimeCardCreationJobDetails"/>
@@ -229,6 +247,7 @@
                 <ref bean="cronTriggerHourly"/>
                 <ref bean="cronTriggerEvery4hours" />
                 <ref bean="cronTriggerInvoiceUpload" />
+                <ref bean="cronTriggerInvoiceGroupUpload" />
                 <ref bean="cronTriggerFundsReceived" /> 
                 <ref bean="cronTriggerAutoChecksPrint" />
                 <ref bean="cronTriggerAutoTcCreation" />
