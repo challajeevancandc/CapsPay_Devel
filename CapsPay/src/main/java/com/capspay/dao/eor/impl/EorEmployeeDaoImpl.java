@@ -920,4 +920,11 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		String citizen = sessionTemplate.selectOne("eorEmployeeSqlMap.getCitizenStatusByMasterId", eorEmployeeMasterId);
 		return citizen;
 	}
+	
+	@Override
+	public String getIsoByCountry(String country) {
+		logger.info("EorEmployeeDaoImpl -> getIsoByCountry");
+		String iso = sessionTemplate.selectOne("eorEmployeeSqlMap.getIsoByCountry", country);
+		return iso;
+	}
 }

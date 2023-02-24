@@ -1288,5 +1288,11 @@
 		FROM CapsPay.Eo_Eor_Employee_Master 
 		WHERE Eor_Employee_Master_Id = #{eorEmployeeMasterId} 
 		AND Is_Deleted=0
+    </select>
+    
+    <select id="getIsoByCountry" parameterType="java.lang.String" resultType="java.lang.String" >
+	    SELECT Iso AS iso 
+		FROM CapsPay.Sys_Iso_Country 
+		WHERE Country = #{country}
     </select>		    
 </mapper>
