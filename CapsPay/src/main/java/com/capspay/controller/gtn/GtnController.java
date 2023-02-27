@@ -442,8 +442,6 @@ public class GtnController  extends ErrorHandlingController {
 					}
 				}
 			
-
-		=======
 			submitReportService.updateInvoiceStatusAsRunning(excludedinvoiceGrpIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.CHKPRINT);
 		//	logger.info("The Updated Invoice Status For Invoice Group Id : " + invoiceGroupIds);
 			for(PrintJobDto PrintJobDto : printJobs2) {
