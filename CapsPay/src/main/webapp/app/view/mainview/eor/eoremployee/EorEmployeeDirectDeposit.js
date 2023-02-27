@@ -89,6 +89,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				dataIndex : 'accountType',
 				// flex : 1,
 				minWidth : 120
+			},{
+				text : 'Account Owner',
+				dataIndex : 'accountOwner',
+				//flex : 1,
+				minWidth : 120,
+				renderer: function(val, rec) {
+					if (val == 'S') {
+						return 'Self';
+					} else {
+						return 'Agent'
+					}
+				}
 			}, {
 				text : 'Bank Account',
 				dataIndex : 'bankAccount',
@@ -283,6 +295,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					            { boxLabel: 'Flat Amount',  name: 'splitBy', inputValue: 'F' },
 					            { boxLabel: 'Percent Amount', name: 'splitBy', inputValue: 'P' }
 					        ]
+						},{
+							xtype: 'radiogroup',
+					        fieldLabel: 'Account Owner',
+					        reference : 'accountOwner',
+					        margin : '70 0 30 -105',
+					        labelAlign : 'top',
+					        columns: 1,
+					        vertical: true,
+					        items: [
+					            { boxLabel: 'Self',  name: 'accountOwner', inputValue: 'S', checked : true },
+					            { boxLabel: 'Agent', name: 'accountOwner', inputValue: 'A' }
+					        ]
 						}, {
 							xtype : 'fieldcontainer',
 							anchor : '100%',
@@ -292,7 +316,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 							},
 							defaults : {
 								width : 100,
-								margin : '-1 0 0 10'
+								margin : '-1 0 0 70'
 							},
 							items :[{
 								xtype : 'displayfield',

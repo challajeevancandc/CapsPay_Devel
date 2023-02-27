@@ -72,6 +72,9 @@ public class EorEmployeeDirectDeposit implements Serializable {
 	
 	@Column(name = "Percent_Amount")
 	private Integer percentAmount;
+	
+	@Column(name = "Account_Owner")
+	private String accountOwner;
 
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
@@ -215,5 +218,13 @@ public class EorEmployeeDirectDeposit implements Serializable {
 
 	public void setPercentAmount(Integer percentAmount) {
 		this.percentAmount = percentAmount;
+	}
+
+	public String getAccountOwner() {
+		return accountOwner;
+	}
+
+	public void setAccountOwner(String accountOwner) {
+		this.accountOwner = accountOwner;
 	}
 }
