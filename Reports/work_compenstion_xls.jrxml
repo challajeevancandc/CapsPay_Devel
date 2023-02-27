@@ -123,7 +123,7 @@ $P{pUserId}]]>
 	<field name="cl_Phone2" class="java.lang.String"/>
 	<field name="ATTN" class="java.lang.String"/>
 	<field name="invoicenum" class="java.lang.Long"/>
-	<field name="idbatch" class="java.lang.Long"/>
+	<field name="idbatch" class="java.lang.String"/>
 	<field name="projectnum" class="java.lang.String"/>
 	<field name="invoicegroupId" class="java.lang.Long"/>
 	<field name="invoicedate" class="java.lang.String"/>
