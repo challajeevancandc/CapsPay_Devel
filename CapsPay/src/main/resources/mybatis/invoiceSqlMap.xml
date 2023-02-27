@@ -357,7 +357,7 @@
 		SELECT 
 			    status AS status
 		FROM    CapsPay.pr_invoice_group WITH (NOLOCK)
-		WHERE   invoice_group_id in (ISNULL(${invoiceGroupIds},''))
+		WHERE   invoice_group_id in (${invoiceGroupIds})
 		        AND is_deleted = 0;		        
 	</select>
 	<select id="checkInvoiceGroupPreGtnErrorMessage" resultType ="java.lang.String" parameterType = "java.util.Map">
