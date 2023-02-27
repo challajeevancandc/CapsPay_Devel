@@ -255,21 +255,21 @@ $P{pUserId}]]>
 					<textFieldExpression><![CDATA[$F{wcstate}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="e47e25b4-4e45-4a6f-8a7f-c6b322bc41fe" x="403" y="0" width="60" height="14"/>
+					<reportElement uuid="e47e25b4-4e45-4a6f-8a7f-c6b322bc41fe" x="463" y="0" width="125" height="14"/>
 					<textElement textAlignment="Left" verticalAlignment="Bottom">
 						<font fontName="Arial" size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{idbatch}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="f1fb8bd7-fe9f-4bf8-ad96-968abb23b010" x="543" y="0" width="157" height="14"/>
+					<reportElement uuid="f1fb8bd7-fe9f-4bf8-ad96-968abb23b010" x="663" y="0" width="37" height="14"/>
 					<textElement textAlignment="Left" verticalAlignment="Bottom">
 						<font fontName="Arial" size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{invoicegroupId}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="4563a899-2d98-46c0-9b82-f90be19c9e7a" x="342" y="0" width="61" height="14"/>
+					<reportElement uuid="4563a899-2d98-46c0-9b82-f90be19c9e7a" x="342" y="0" width="121" height="14"/>
 					<textElement textAlignment="Right" verticalAlignment="Bottom">
 						<font fontName="Arial" size="8" isBold="true"/>
 						<paragraph leftIndent="2"/>
@@ -277,7 +277,7 @@ $P{pUserId}]]>
 					<text><![CDATA[Batch : ]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="70cee771-33a8-4e48-a2b0-aa158a68d497" x="463" y="0" width="80" height="14"/>
+					<reportElement uuid="70cee771-33a8-4e48-a2b0-aa158a68d497" x="588" y="0" width="75" height="14"/>
 					<textElement textAlignment="Right" verticalAlignment="Bottom">
 						<font fontName="Arial" size="8" isBold="true"/>
 						<paragraph leftIndent="2"/>
@@ -539,7 +539,7 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{payenddate}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="1e466108-6b67-45e5-9490-ce43061892a2" x="406" y="116" width="294" height="20" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="1e466108-6b67-45e5-9490-ce43061892a2" x="406" y="116" width="294" height="10" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Arial" size="8"/>
 					<paragraph leftIndent="2"/>
