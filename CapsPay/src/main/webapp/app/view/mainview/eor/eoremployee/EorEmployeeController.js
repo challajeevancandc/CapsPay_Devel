@@ -4598,7 +4598,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				return false;
 			}
 		}*/
-		if(accountOwner.accountOwner == 'S' && me.lookupReference('cbPayToAgent').value == 1 &&  me.lookupReference('isDirectDepositCb').value == 1){
+		if(accountOwner.accountOwner == 'S' && me.lookupReference('cbPayToAgent').value == 1 ){
 		     Helper.showMessage('Payment Alert', "Please select Agent For Account Owner.", null, Ext.MessageBox.INFO);
 		     return false;
 		}
