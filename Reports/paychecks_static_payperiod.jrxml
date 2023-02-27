@@ -72,7 +72,7 @@
 	</parameter>
 	<parameter name="pReportId" class="java.lang.Integer"/>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_print_pr_checks_static_payperiod $P{peor}, $P{pUserId}, $P{pClient_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pSSN_from}, $P{pSSN_to}, $P{pCheckNumber_from}, $P{pCheckNumber_to}, $P{pCheckDate_from}, $P{pCheckDate_to},true, $P{pRadioButton}, $P{pSentToGLOnly},  $P{pOrderBy},$P{pShowDDDetails}, $P{pCheckStub}, 0, 0, $P{pIsGTN},$P{pReportId}]]>
+		<![CDATA[EXEC capspay.rp_print_pr_checks_static_payperiod $P{peor}, $P{pUserId}, $P{pClient_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pSSN_from}, $P{pSSN_to}, $P{pCheckNumber_from}, $P{pCheckNumber_to}, $P{pCheckDate_from}, $P{pCheckDate_to}, $P{pPrintCheck}, $P{pRadioButton}, $P{pSentToGLOnly},  $P{pOrderBy},$P{pShowDDDetails}, $P{pCheckStub}, 0, 0, $P{pIsGTN},$P{pReportId}]]>
 	</queryString>
 	<field name="idinvoice_group" class="java.lang.Long"/>
 	<field name="finalized_date" class="java.sql.Timestamp"/>
