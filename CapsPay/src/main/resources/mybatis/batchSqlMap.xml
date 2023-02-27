@@ -246,7 +246,7 @@
     </select>
     
     <select id="getBatchTypeByInvoiceGroupId" parameterType="java.lang.Long" resultType="java.lang.String">
-		SELECT pb.Batch_Type
+		SELECT distinct pb.Batch_Type
 		FROM CapsPay.pa_batch pb
 		JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
 		AND inv.Is_Deleted=0
