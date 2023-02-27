@@ -500,9 +500,6 @@ public class GtnController  extends ErrorHandlingController {
 			try {
 
 				logger.info("Entered Into try block");
-				for(PrintJobDto printJob : printJobs) {
-					logger.info("Entered Into For Each Loop" + printJob.getInvoiceGroupId());
-			//	logger.info("Entered Into try block");
 				for(PrintJobDto printJob : printJobs2) {
 				//	logger.info("Entered Into For Each Loop" + printJob.getInvoiceGroupId());
 					if(gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())){
