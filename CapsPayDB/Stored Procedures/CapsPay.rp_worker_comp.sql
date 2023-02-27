@@ -25,6 +25,7 @@ CREATE PROCEDURE [CapsPay].[rp_worker_comp]
     @P_Eor BIGINT,
     @P_User_Id BIGINT
 AS
+    
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -144,7 +145,7 @@ BEGIN
         WHERE Eor_Id = @P_Eor
               AND Is_Deleted = 0
     );
-
+	DROP TABLE IF EXISTS #projectbatch;
     DROP TABLE IF EXISTS #tmpkeys;
     DROP TABLE IF EXISTS #fragg;
     DROP TABLE IF EXISTS #tmpinvoice;
@@ -173,8 +174,8 @@ BEGIN
         ATTN VARCHAR(100),
         idInvoice BIGINT,
         invoicenum BIGINT,
-        idbatch BIGINT,
-        projectnum VARCHAR(100),
+        idbatch NVARCHAR(300),
+        projectnum NVARCHAR(300),
         invoicegroupId BIGINT,
         invoicedate DATE,
         idtimecard_header BIGINT,
@@ -186,6 +187,12 @@ BEGIN
         G_Gross DECIMAL(20, 2),
         ideor_loan_out_corp BIGINT
     );
+
+	CREATE TABLE #projectbatch
+	( aggregatedBy VARCHAR(100),
+	  projectnum NVARCHAR(max),
+	  idbatch NVARCHAR(max),
+	  );
 
     CREATE TABLE #tmp_client_id
     (
@@ -470,7 +477,15 @@ BEGIN
 		 CASE WHEN proj.Proj_Name=''
 		  THEN ''
 		  ELSE
-		  proj.Proj_Name END  AS  job_num
+		  proj.Proj_Name END  AS  job_num,
+		  CASE WHEN @P_Aggregate_By='Invoice'
+		  THEN inv.Invoice_Num
+		  WHEN @P_Aggregate_By='CPJN'
+		  THEN tcHed.Client_Prod_Job_Num_Id
+		  WHEN @P_Aggregate_By='Project'
+		  THEN batch.Project_Id
+		  WHEN @P_Aggregate_By='Employee'
+		  THEN sheet.Ssn ELSE '' END AS aggregatedBy 
     INTO #tmptimecardheader
     FROM CapsPay.Pr_Invoice_Group inv_grp
         INNER JOIN CapsPay.Pr_Invoice inv
@@ -705,7 +720,7 @@ BEGIN
                MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, tcg.work_start_date)) AS min_work_date,
                MAX(IIF(tcAdjust.is_negative_adjustment = 1, NULL, tcg.work_end_date)) AS max_work_date
         FROM #tmptimecardheader tch
-            INNER JOIN CapsPay.vw_tc_timecard_gross tcg
+            INNER JOIN CapsPay.tc_timecard_gross tcg
                 ON tcg.Timecard_Header_Id = tch.idtimecard_header
                    AND tcg.Is_Deleted = 0
             LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadjust
@@ -774,7 +789,7 @@ BEGIN
 			   MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, expense.expense_date)) AS min_work_date,
                MAX(IIF(tcAdjust.is_negative_adjustment = 1, NULL, expense.expense_date)) AS max_work_date
         FROM #tmptimecardheader tch
-            INNER JOIN CapsPay.vw_tc_expense expense
+            INNER JOIN CapsPay.tc_expense expense
                 ON expense.Timecard_Header_Id = tch.idtimecard_header
                    AND expense.Is_Deleted = 0
             LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadjust
@@ -842,7 +857,7 @@ BEGIN
 			   MIN(IIF(tcAdjust.is_negative_adjustment = 1, NULL, other.other_pay_date)) AS min_work_date,
                MAX(IIF(tcAdjust.is_negative_adjustment = 1, NULL, other.other_pay_date)) AS max_work_date
         FROM #tmptimecardheader tch
-            INNER JOIN CapsPay.vw_Tc_Other_Pay other
+            INNER JOIN CapsPay.Tc_Other_Pay other
                 ON other.Timecard_Header_Id = tch.idtimecard_header
             LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcAdjust
                 ON tch.idtimecard_header = tcAdjust.Timecard_Header_Id
@@ -885,6 +900,21 @@ BEGIN
       FROM   #tmpgross
       GROUP  BY idInvoice
 
+	   INSERT INTO #projectbatch
+	   (
+	       aggregatedBy,
+	       projectnum,
+	       idbatch
+	   )
+	
+	( SELECT  result.aggregatedBy,
+ STRING_AGG(result.job_num,',') AS projectnum,
+ STRING_AGG(result.idbatch,',') AS idbatch
+
+	FROM #tmptimecardheader result
+
+	GROUP BY result.aggregatedBy )
+	
 	SELECT tch.idtimecard_header, tch.cli_Corp_Name,tch.cli_Corp_Code,
            tch.cli_Addr_Line_1,
            tch.cli_Addr_Line_2,
@@ -901,20 +931,30 @@ BEGIN
            tch.invoicedate,
            CONCAT(inv.inv_min_work_date,' - ',inv.inv_max_work_date)AS payenddate,
            --details.projectnum,
+           projectbatch.projectnum AS projectnum,
+
+
            tch.cl_Phone1,tch.cl_Phone2,
            tch.ATTN,
-           tch.idbatch,
+           --tch.idbatch,
+		   projectbatch.idbatch AS idbatch,
            tch.employeename,
            tch.SSN,
            CONVERT(DECIMAL(20,2),SUM(gross.pay_amount)) AS G_Gross,
            SUM(gross.total_hours) AS total_hours,
 		   gross.Work_State
 		   INTO #tresult
+
     FROM #tmptimecardheader tch
         JOIN #tmpgross gross
             ON gross.idtimecard_header = tch.idtimecard_header
 		JOIN #tmpinvoice inv 
 			ON inv.idInvoice = gross.idInvoice
+			LEFT JOIN #projectbatch projectbatch
+			ON projectbatch.aggregatedBy = tch.aggregatedBy
+
+	
+			 
     GROUP BY tch.cli_Corp_Name,tch.cli_Corp_Code,tch.idtimecard_header,
              tch.cli_Addr_Line_1,
              tch.cli_Addr_Line_2,
@@ -930,15 +970,22 @@ BEGIN
              tch.invoicenum,tch.invoicegroupId,
              tch.invoicedate,
              CONCAT(inv.inv_min_work_date,' - ',inv.inv_max_work_date),
+           projectbatch.projectnum,
+
              tch.cl_Phone1,tch.cl_Phone2,
              tch.ATTN,
-             tch.idbatch,
+             --tch.idbatch,
+		   projectbatch.idbatch,
+
+
              tch.employeename,
              tch.SSN,
 			 gross.Work_State
     ORDER BY gross.Work_State;
+	
+	--SELECT * FROM #tresult
 
-	SELECT result.cli_Corp_Name,result.cli_Corp_Code,
+SELECT result.cli_Corp_Name,result.cli_Corp_Code,
            UPPER(result.cli_Addr_Line_1) AS cli_Addr_Line_1,
            UPPER(result.cli_Addr_Line_2) AS cli_Addr_Line_2,
            UPPER(result.cli_City) AS cli_City,
@@ -953,10 +1000,13 @@ BEGIN
            result.invoicenum,result.invoicegroupId,
            result.invoicedate,
            result.payenddate,
-           details.projectnum,
+           --STRING_AGG(details.projectnum,','),
+		  result.projectnum AS projectnum,
+
            result.cl_Phone1,result.cl_Phone2,
            result.ATTN,
-           result.idbatch,
+           --STRING_AGG(result.idbatch,','),
+		   result.idbatch AS idbatch,
            result.employeename,
            result.SSN,
            SUM(result.G_Gross) AS G_Gross,
@@ -972,6 +1022,8 @@ BEGIN
 	JOIN #tmpbilling_details details 
 			ON details.idtimecard_header = result.idtimecard_header
 				AND details.wcstate=result.Work_State
+				
+			
 	GROUP BY result.cli_Corp_Name,result.cli_Corp_Code,
            result.cli_Addr_Line_1,
            result.cli_Addr_Line_2,
@@ -987,15 +1039,20 @@ BEGIN
            result.invoicenum,result.invoicegroupId,
            result.invoicedate,
            result.payenddate,
-           details.projectnum,
+           --details.projectnum,
+		   result.projectnum,
+
            result.cl_Phone1,result.cl_Phone2,
            result.ATTN,
-           result.idbatch,
+           --result.idbatch,
+		   result.idbatch,
+
            result.employeename,
            result.SSN,
            details.Category,
            wc_Rate,
            wcstate 
 		   ORDER BY details.wcstate,result.employeename
+		   
 END
 GO
