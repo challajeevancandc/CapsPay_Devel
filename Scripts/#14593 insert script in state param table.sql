@@ -1,3 +1,12 @@
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM CapsPay.Symmetry_Taxes_State_Parms
+    WHERE internalparmname = 'EXEMPTEXPIRY'
+       
+)
+BEGIN
+
 INSERT INTO CapsPay.Symmetry_Taxes_State_Parms
 (
     stateabbrev,
@@ -67,7 +76,6 @@ INSERT INTO CapsPay.Eo_Eor_Employee_W4_State
     Is_Current_State_W4
 )
 
-
 SELECT DISTINCT     t.Eor_Employee_Id AS Eor_Employee_Id,
     'CA' AS State,
     e.Effective_Date AS Effective_Date,
@@ -83,3 +91,8 @@ FROM #tmp t
 JOIN CapsPay.Eo_Eor_Employee_W4_State w4state ON w4state.Eor_Employee_W4_State_Id = t.Eor_Employee_W4_State_Id
 JOIN #eff e ON e.Eor_Employee_Id = w4state.Eor_Employee_Id
 WHERE w4state.Is_Deleted=0
+END
+ELSE 
+BEGIN
+    PRINT 'Already EXISTS';
+END;
