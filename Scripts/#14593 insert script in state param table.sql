@@ -1,3 +1,12 @@
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM CapsPay.Symmetry_Taxes_State_Parms
+    WHERE internalparmname = 'EXEMPTEXPIRY'
+       
+)
+BEGIN
+
 INSERT INTO CapsPay.Symmetry_Taxes_State_Parms
 (
     stateabbrev,
@@ -40,31 +49,50 @@ VALUES
 	
 ---------------------------------------------------------------
 DROP TABLE IF EXISTS #tmp;
-SELECT w4state.Eor_Employee_Id,w4state.State,MAX(w4state.Eor_Employee_W4_State_Id) AS Eor_Employee_W4_State_Id,
-RIGHT(empm.SSN,4) AS last4ssn,empm.First_Name,empm.Last_Name
+SELECT w4state.Eor_Employee_Id,w4state.State,MAX(w4state.Eor_Employee_W4_State_Id) AS Eor_Employee_W4_State_Id
 INTO #tmp
 FROM CapsPay.Eo_Eor_Employee_W4_State w4state
-JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = w4state.Eor_Employee_Id AND emp.Is_Deleted=0
-JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0
 WHERE w4state.State='CA' AND w4state.Internal_Param_Name LIKE '%exempt%'
 AND w4state.Value ='TRUE' AND w4state.Is_Deleted=0
-GROUP BY w4state.Eor_Employee_Id,w4state.State,RIGHT(empm.SSN,4),empm.First_Name,empm.Last_Name
+GROUP BY w4state.Eor_Employee_Id,w4state.State
 
+SELECT t.Eor_Employee_Id,w4st.Effective_Date
+INTO #eff
+FROM #tmp t
+JOIN CapsPay.Eo_Eor_Employee_W4_State w4st ON w4st.Eor_Employee_W4_State_Id = t.Eor_Employee_W4_State_Id
 
+INSERT INTO CapsPay.Eo_Eor_Employee_W4_State
+(
+    Eor_Employee_Id,
+    State,
+    Effective_Date,
+    Internal_Param_Name,
+    Value,
+    Is_Deleted,
+    Update_Count,
+    Created_On,
+    Updated_On,
+    Updated_By,
+    Is_Current_State_W4
+)
 
-UPDATE w4state SET w4state.Value='2023-02-15',w4state.Effective_Date=GETDATE(),w4state.Updated_On=GETDATE(),w4state.Updated_By=10347
---SELECT DISTINCT     t.Eor_Employee_Id AS Eor_Employee_Id,
---    'CA' AS State,
---    GETDATE() AS Effective_Date,
---    'EXEMPTEXPIRY' AS Internal_Param_Name,
---    '2023-02-15' AS Value,
---    0 AS Is_Deleted,
---    0 AS Update_Count,
---    GETDATE() AS Created_On,
---    0 AS Updated_On,
---    10347 AS Updated_By,
---    1 AS Is_Current_State_W4
+SELECT DISTINCT     t.Eor_Employee_Id AS Eor_Employee_Id,
+    'CA' AS State,
+    e.Effective_Date AS Effective_Date,
+    'EXEMPTEXPIRY' AS Internal_Param_Name,
+    '2024-02-15' AS Value,
+    0 AS Is_Deleted,
+    0 AS Update_Count,
+    GETDATE() AS Created_On,
+    0 AS Updated_On,
+    10347 AS Updated_By,
+    1 AS Is_Current_State_W4
 FROM #tmp t
 JOIN CapsPay.Eo_Eor_Employee_W4_State w4state ON w4state.Eor_Employee_W4_State_Id = t.Eor_Employee_W4_State_Id
-
+JOIN #eff e ON e.Eor_Employee_Id = w4state.Eor_Employee_Id
 WHERE w4state.Is_Deleted=0
+END
+ELSE 
+BEGIN
+    PRINT 'Already EXISTS';
+END;
