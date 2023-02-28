@@ -1186,8 +1186,8 @@ public class FmsController extends ErrorHandlingController {
 		 Gson gson = new Gson();
 		 String employeeFormDataList = gson.toJson(employeeFormDataDto);		 
 		 payrollInput.setPayrollInput(employeeFormDataList);								
-		 payrollInput.setPackageTrackingId(packageTrackingId);
-		 payrollInput.setChildPackageTrackingId(childPackageTrackingId);
+		 payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(packageTrackingId)) ? "" : packageTrackingId);
+		 payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(childPackageTrackingId) ? "" : childPackageTrackingId);
 		 payrollInput.setPayrollInputSource(source);
 		 payrollInput.setPayrollInputType("CREATE_EMPLOYEE");
 		 payrollInput.setIsErrored(0);
@@ -1234,28 +1234,12 @@ public class FmsController extends ErrorHandlingController {
 			throw new Exception("Employee Already Exists");
 		}else {
 			try {
-			if(i9FormData!=null) {			
-
-			try {
-				eorEmployeeDataDto = createEmployeei9DataMapping(employeeFormDataDto);
-				if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US")) {
-					AddressVerificationData avd = new AddressVerificationData();
-					avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
-					avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
-					avd.setOriginalCity(eorEmployeeDataDto.getpCity());
-					avd.setOriginalState(eorEmployeeDataDto.getpState());
-					avd.setOriginalZip(eorEmployeeDataDto.getpZip());					
-					avd.setOriginalAddress(eorEmployeeDataDto.getpAddressLine1()
-							+ ApplicationConstants.STR_COMMA_SPACE + ApplicationConstants.EMPTY_STRING
-							+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpCity()
-							+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpState()
-							+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpZip()); 
-					avd = addressVerificationService.geoCodeAddress(avd);
-				if (!avd.isGeoCoded()) {
-					eorEmployeeDataDto.setEmployeeStatus("D");
-					eorEmployeeDataDto.setIsCompletedI9Received(0);					
-			    }
-			}
+				if(i9FormData!=null) {
+					eorEmployeeDataDto = createEmployeei9DataMapping(employeeFormDataDto);
+				}
+				if(w4FormData!=null) {
+					eorEmployeeDataDto = createEmployeeW4DataMapping(employeeFormDataDto);
+				}				
 			    eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 			}catch(Exception e) {
 				String addMsg = eorEmployeeDataDto.getMessage();
@@ -1266,26 +1250,6 @@ public class FmsController extends ErrorHandlingController {
 				}
 				eorEmployeeDataDto.setMessage(addMsg + " | Not able to geocode address. Please verify");	
 				eorEmployeeService.insertW4Fed(eorEmployeeDataDto);
-			}
-			//i9 save completed
-			}
-			if(w4FormData!=null) {
-			try {
-				eorEmployeeDataDto = createEmployeeW4DataMapping(employeeFormDataDto);
-			    eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
-			}catch(Exception e) {
-				String addMsg = eorEmployeeDataDto.getMessage();
-				 if(eorEmployeeDataDto.getAddressMessage().contains("Error in Mailing Address")) {
-					eorEmployeeService.insertMailingAddress(eorEmployeeDataDto);
-				}
-				eorEmployeeDataDto.setMessage(addMsg + " | Not able to geocode address. Please verify");	
-				eorEmployeeService.insertW4Fed(eorEmployeeDataDto);
-			}
-			//w4 save completed
-			}
-			}
-			catch(Exception e){
-			logger.info(e.getMessage());	
 			}finally {
 				eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEmployeeTypeId());
 				eorEmpMappingDto.setExceptionMessage(eorEmployeeDataDto.getMessage());
@@ -1293,187 +1257,7 @@ public class FmsController extends ErrorHandlingController {
 			}
 		}		
 	 }
-	 
-	 public EorEmployeeDataDto createEmployeei9DataMapping(EmployeeFormDataDto employeeFormDataDto) throws Exception {
-		 logger.info("fmsController -> createEmployeei9DataMapping");
-		 
-		 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
-		 //W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
-		 W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
-		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();	 
-		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
-			// Get the date today using Calendar object.
-		 Date today = Calendar.getInstance().getTime();
-		 String effectiveDate = df.format(today);
-		 
-			
-		 if( i9FormData != null && !"CORP".equalsIgnoreCase(i9FormData.getEmployeeType()) ) {
-		 	eorEmployeeDataDto.setIsFMSRequest(1);
-			eorEmployeeDataDto.setBirthDate(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? "" : i9FormData.getBirthDate());
-			eorEmployeeDataDto.setCitizenStatus(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getCitizenStatus())) ? "" : i9FormData.getCitizenStatus());
-			eorEmployeeDataDto.setDeleted(i9FormData.getDeleted());
-			eorEmployeeDataDto.setEmail(i9FormData.getEmail());
-			eorEmployeeDataDto.setEmployeeStatus(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getEmployeeStatus())) ? "" : i9FormData.getEmployeeStatus());
-			eorEmployeeDataDto.setEmployeeType(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getEmployeeType())) ? "" : i9FormData.getEmployeeType() );
-			eorEmployeeDataDto.setEmployeeTypeId(i9FormData.getEmployeeTypeId());
-			eorEmployeeDataDto.setEorHireDate(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getEorHireDate())) ? effectiveDate : i9FormData.getEorHireDate());
-			eorEmployeeDataDto.setEorId(i9FormData.getEorId());
-			eorEmployeeDataDto.setFirstName(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getFirstName())) ? "" : i9FormData.getFirstName().toUpperCase());
-			eorEmployeeDataDto.setMiddleInitial(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getMiddleInitial())) ? "" : i9FormData.getMiddleInitial().toUpperCase());
-			eorEmployeeDataDto.setLastName(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getLastName())) ? "" : i9FormData.getLastName().toUpperCase());
-			eorEmployeeDataDto.setGender(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getGender())) ? "N" : i9FormData.getGender());
-			eorEmployeeDataDto.setIsCompletedI9Received(CommonUtil.nullCheck(i9FormData.getIsCompletedI9Received())==0 ? 0 : i9FormData.getIsCompletedI9Received());
-			eorEmployeeDataDto.setNraExpiryDate(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getNraExpiryDate())) ? "" : i9FormData.getNraExpiryDate());
-			eorEmployeeDataDto.setpAddressLine1(i9FormData.getAddressLine1());
-			eorEmployeeDataDto.setpAddressLine2(i9FormData.getAddressLine2());
-			eorEmployeeDataDto.setpAddressType("P");
-			eorEmployeeDataDto.setPayFrequency(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getPayFrequency())) ? "W" : i9FormData.getPayFrequency());
-			eorEmployeeDataDto.setpCity(i9FormData.getCity());
-			eorEmployeeDataDto.setpCountry(i9FormData.getCountry());
-			eorEmployeeDataDto.setpEffectiveDate(effectiveDate);
-			eorEmployeeDataDto.setPhone1(i9FormData.getPhone1());
-			eorEmployeeDataDto.setPhone2(i9FormData.getPhone2());
-			eorEmployeeDataDto.setpZip(i9FormData.getZip());
-			eorEmployeeDataDto.setpState(i9FormData.getState());
-			eorEmployeeDataDto.setSource(i9FormData.getSource());
-			eorEmployeeDataDto.setSsn(i9FormData.getSsn());
-			eorEmployeeDataDto.setUpdateUser(i9FormData.getUpdateUser());
-			eorEmployeeDataDto.setPermanentAddressIsLatest(1);
-			eorEmployeeDataDto.setDeleted(0);
-			
-			//default fed w4 setup
-			eorEmployeeDataDto.setCurrentW4FederalFilingStatus("5");
-			eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(BigDecimal.ZERO);
-			eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(0);
-			eorEmployeeDataDto.setCurrentW4FederalDependentAmounts(BigDecimal.ZERO);
-			eorEmployeeDataDto.setCurrentW4FederalOtherIncome(BigDecimal.ZERO);
-			eorEmployeeDataDto.setCurrentW4FederalDeductions(BigDecimal.ZERO);
-			eorEmployeeDataDto.setCurrentW4FederalIsFwtExempt(0);
-			eorEmployeeDataDto.setCurrentW4FederalExemptExpiry("");
-			eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
-			eorEmployeeDataDto.setCurrentW4FederalEffectiveDate("");
-			
-			String errMsg = "";
-			if(i9FormData != null) {
-				errMsg = eorEmployeeService.i9EmployeeValidation(eorEmployeeDataDto);
-			}
-			if(w9FormData !=null) {
-				errMsg = eorEmployeeService.w9EmployeeValidation(eorEmployeeDataDto);
-			}				
-			 if(eorEmployeeDataDto.getIsCompletedI9Received() == 0 && w9FormData == null) {
-				 eorEmployeeDataDto.setEmployeeStatus("D");
-			 }
-			 
-			 if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
-				 eorEmployeeDataDto.setEmployeeStatus("D");
-				 eorEmployeeDataDto.setIsCompletedI9Received(0);
-				 eorEmployeeDataDto.setMessage(errMsg);
-			 }
-			 if(i9FormData != null || w9FormData!= null) {
-				 if((eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("C") || eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("G")) && eorEmployeeDataDto.getIsCompletedI9Received() == 1) {
-					 eorEmployeeDataDto.setEmployeeStatus("A");
-				 }else if(eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("A") || eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("N")) {
-					 eorEmployeeDataDto.setEmployeeStatus("D");
-					 eorEmployeeDataDto.setIsCompletedI9Received(0);
-				 }
-			 }			
-		 }
-		 return eorEmployeeDataDto;
-	 }
-
-	 public EorEmployeeDataDto createEmployeeW4DataMapping(EmployeeFormDataDto employeeFormDataDto) throws Exception {
-		 logger.info("fmsController -> createEmployeeW4DataMapping");
-		 //I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
-		 W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
-		 //W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
-		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();	 
-		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
-			// Get the date today using Calendar object.
-		 Date today = Calendar.getInstance().getTime();
-		 String effectiveDate = df.format(today);
-
-		 List<EorEmployeeDataDto> eorEmployeeDataDtos = this.getFindEmployeeDetailsByParams(w4FormData.getEorId(),  w4FormData.getSsn(), w4FormData.getEmployeeTypeId());
-
-		 if(eorEmployeeDataDtos.isEmpty()) {
-			 throw new Exception("EOR Employee with the combination eorId and eorEmployeeId doesn't exist");
-		 }
-		 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
-		 
-		 if(eorEmployeeData!=null) {
-		 BeanUtils.copyProperties(eorEmployeeData,eorEmployeeDataDto);
-			if(eorEmployeeData.getEmployeeTypeId().equals(3)) {
-				eorEmployeeDataDto.setCurrentW4FederalFilingStatus("4");
-			}else {
-				eorEmployeeDataDto.setCurrentW4FederalFilingStatus(w4FormData.getFilingStatus());
-			}
-		 }else {
-		eorEmployeeDataDto.setCurrentW4FederalFilingStatus(w4FormData.getFilingStatus());
-		 }
-		eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(w4FormData.getExtraWithholding());
-		eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(CommonUtil.nullCheck(w4FormData.getIsMultipleJobs()) == 0 ? 0 : w4FormData.getIsMultipleJobs());
-		eorEmployeeDataDto.setCurrentW4FederalDependentAmounts(CommonUtil.nullCheck(w4FormData.getDependentAmounts()) == BigDecimal.ZERO ? BigDecimal.ZERO : w4FormData.getDependentAmounts());
-		eorEmployeeDataDto.setCurrentW4FederalOtherIncome(CommonUtil.nullCheck(w4FormData.getOtherIncome()) == BigDecimal.ZERO ? BigDecimal.ZERO : w4FormData.getOtherIncome());
-		eorEmployeeDataDto.setCurrentW4FederalDeductions(CommonUtil.nullCheck(w4FormData.getDeductions()) == BigDecimal.ZERO ? BigDecimal.ZERO :w4FormData.getDeductions());
-		eorEmployeeDataDto.setCurrentW4FederalIsFwtExempt(w4FormData.getIsFwtExempt());
-		eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(w4FormData.getExemptExpiry());
-		eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
-		eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
-		
-			if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip()))) {
 	
-				if(((!(eorEmployeeData.getpAddressLine1().equalsIgnoreCase(w4FormData.getAddressLine1()) && 
-						eorEmployeeData.getpCity().equalsIgnoreCase(w4FormData.getCity()) && 
-						eorEmployeeData.getpState().equalsIgnoreCase(w4FormData.getState())&& 
-						eorEmployeeData.getpCountry().equalsIgnoreCase(w4FormData.getCountry()) && 
-						eorEmployeeData.getpZip().equalsIgnoreCase(w4FormData.getZip()))) && eorEmployeeData!=null) || eorEmployeeData == null)  {
-					eorEmployeeDataDto.setMailingAddressLine1(w4FormData.getAddressLine1());
-					eorEmployeeDataDto.setMailingAddressLine2(w4FormData.getAddressLine2());
-					eorEmployeeDataDto.setMailingAddressType("M");
-					eorEmployeeDataDto.setMailingEffectiveDate(effectiveDate);
-					eorEmployeeDataDto.setMailingCity(w4FormData.getCity());
-					eorEmployeeDataDto.setMailingState(w4FormData.getState());
-					eorEmployeeDataDto.setMailingCountry(w4FormData.getCountry());
-					eorEmployeeDataDto.setMailingZip(w4FormData.getZip());
-					eorEmployeeDataDto.setMailingIsMailingActive(1);
-					eorEmployeeDataDto.setMailingAddressIsLatest(1);
-			}				
-		}								
-			
-		 
-		 if( eorEmployeeData == null) {
-			eorEmployeeDataDto.setSsn(w4FormData.getSsn());
-			eorEmployeeDataDto.setEorId(w4FormData.getEorId());
-			eorEmployeeDataDto.setFirstName(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getFirstName())) ? "" : w4FormData.getFirstName().toUpperCase());
-			eorEmployeeDataDto.setMiddleInitial(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getMiddleInitial())) ? "" : w4FormData.getMiddleInitial().toUpperCase());
-			eorEmployeeDataDto.setLastName(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getLastName())) ? "" : w4FormData.getLastName().toUpperCase());
-			eorEmployeeDataDto.setEmployeeType(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getEmployeeType())) ? "" : w4FormData.getEmployeeType() );
-			eorEmployeeDataDto.setEmployeeTypeId(w4FormData.getEmployeeTypeId());
-			eorEmployeeDataDto.setEmployeeStatus("D");
-			eorEmployeeDataDto.setSource(w4FormData.getSource());
-			eorEmployeeDataDto.setUpdateUser(w4FormData.getUpdateUser());
-			eorEmployeeDataDto.setDeleted(0);
-			eorEmployeeDataDto.setIsCompletedI9Received(0);
-			eorEmployeeDataDto.setpAddressLine1(ApplicationConstants.EMPTY_STRING);
-			eorEmployeeDataDto.setpAddressLine2(ApplicationConstants.EMPTY_STRING);
-			eorEmployeeDataDto.setpCity(ApplicationConstants.EMPTY_STRING);
-			eorEmployeeDataDto.setpCountry(ApplicationConstants.EMPTY_STRING);
-			eorEmployeeDataDto.setpZip(ApplicationConstants.EMPTY_STRING);
-			eorEmployeeDataDto.setpState(ApplicationConstants.EMPTY_STRING);
-			eorEmployeeDataDto.setPayFrequency("W");								
-		 }	
-		String errMsg="";
-
-			errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
-
-		
-		 if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
-			 eorEmployeeDataDto.setEmployeeStatus("D");
-			 eorEmployeeDataDto.setIsCompletedI9Received(0);
-			 eorEmployeeDataDto.setMessage(errMsg);
-		 }
-		return eorEmployeeDataDto;
-	}
-	 
 	 @SuppressWarnings("finally")
 	@RequestMapping(value = "/fmsController/updateEmployeeDataByForm", method = RequestMethod.POST, headers = "Accept=application/json")
 	 public @ResponseBody
@@ -1488,7 +1272,6 @@ public class FmsController extends ErrorHandlingController {
 	 	 EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
 	 	 PayrollInput payrollInput = new PayrollInput();	 	 
 	 	 NoteDto noteDto = new NoteDto();
-	 	String errMsg = "";
 	 	 
 	 	 String source = "", ssn = "";
 		 Integer user = 0, eorId = 0, employeeTypeId = 0, eorEmployeeId =0;
@@ -1507,7 +1290,7 @@ public class FmsController extends ErrorHandlingController {
 			 employeeTypeId = w9FormData.getEmployeeTypeId();
 			 eorEmployeeId = w9FormData.getEorEmployeeId();
 		 }
-		 
+		 eorEmployeeDataDto.setUpdateUser(user);
 		 String packageTrackingId = trackingDetailsData != null ? trackingDetailsData.getPackageTrackingId() : ApplicationConstants.EMPTY_STRING;	
 		 String capspayTrackingId = trackingDetailsData != null ? trackingDetailsData.getCapspayTrackingId() : ApplicationConstants.EMPTY_STRING;
 		 String childPackageTrackingId = trackingDetailsData != null ? trackingDetailsData.getChildPackageTrackingId() : ApplicationConstants.EMPTY_STRING;
@@ -1515,8 +1298,8 @@ public class FmsController extends ErrorHandlingController {
 	 	 // convert your data to json
 		 String employeeFormDataList = gson.toJson(employeeFormDataDto);		 
 		 payrollInput.setPayrollInput(employeeFormDataList);								
-		 payrollInput.setPackageTrackingId(packageTrackingId);
-		 payrollInput.setChildPackageTrackingId(childPackageTrackingId);
+		 payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(packageTrackingId)) ? "" : packageTrackingId);
+		 payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(childPackageTrackingId) ? "" : childPackageTrackingId);
 		 payrollInput.setPayrollInputSource(source);
 		 payrollInput.setPayrollInputType("UPDATE_EMPLOYEE");
 		 payrollInput.setIsErrored(0);
@@ -1530,13 +1313,7 @@ public class FmsController extends ErrorHandlingController {
 		 }
 		 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
 		 BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
-		 eorEmployeeDataDto.setUpdateUser(user);
-		 eorEmployeeDataDto.setIsFMSRequest(1);
-		 if(i9FormData!=null) {
-			 if(eorEmployeeData.getEmployeeStatus().equalsIgnoreCase("A") && i9FormData.getEmployeeStatus().equalsIgnoreCase("D")) {
-				 throw new Exception("Employee with 'Active' status cannot be updated with 'Draft'");
-			 }
-		 }
+		 
 		 eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, eorId, employeeTypeId);
 		 if(eorEmpMappingDto !=null && CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeMasterId())==0  ) {
 			 throw new Exception(ApplicationConstants.EOR_MASTERID_NOTMATCHING);			
@@ -1546,172 +1323,23 @@ public class FmsController extends ErrorHandlingController {
 		 Date today = Calendar.getInstance().getTime();
 		 String effectiveDate = df.format(today);
 		 // when eorEmpMappingDto is not null
-	 	 if(eorEmpMappingDto!= null ) {	 		
+	 	 if(eorEmpMappingDto!= null ) {
 	 		 // when I9 is not null
-	 		 if(i9FormData != null) {
-				eorEmployeeDataDto.setBirthDate(i9FormData.getBirthDate());
-				eorEmployeeDataDto.setCitizenStatus(i9FormData.getCitizenStatus());
-				eorEmployeeDataDto.setDeleted(i9FormData.getDeleted());
-				eorEmployeeDataDto.setEmail(i9FormData.getEmail());
-				eorEmployeeDataDto.setEmployeeStatus(i9FormData.getEmployeeStatus());
-				eorEmployeeDataDto.setEmployeeType(i9FormData.getEmployeeType());
-				eorEmployeeDataDto.setEmployeeTypeId(i9FormData.getEmployeeTypeId());
-				eorEmployeeDataDto.setEorHireDate(i9FormData.getEorHireDate());
-				//eorEmployeeDataDto.setEorId(eorEmpMappingDto.getEorId());
-				eorEmployeeDataDto.setFirstName(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getFirstName())) ? "" : i9FormData.getFirstName().toUpperCase());
-				eorEmployeeDataDto.setMiddleInitial(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getMiddleInitial())) ? "" : i9FormData.getMiddleInitial().toUpperCase());
-				eorEmployeeDataDto.setLastName(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getLastName())) ? "" : i9FormData.getLastName().toUpperCase());	
-				eorEmployeeDataDto.setGender(i9FormData.getGender());
-				eorEmployeeDataDto.setIsCompletedI9Received(i9FormData.getIsCompletedI9Received());
-				eorEmployeeDataDto.setNraExpiryDate(i9FormData.getNraExpiryDate());
-				eorEmployeeDataDto.setpAddressLine1(i9FormData.getAddressLine1());
-				eorEmployeeDataDto.setpAddressLine2(i9FormData.getAddressLine2());
-				eorEmployeeDataDto.setpAddressType("P");
-				eorEmployeeDataDto.setPayFrequency(i9FormData.getPayFrequency());
-				eorEmployeeDataDto.setpCity(i9FormData.getCity());
-				eorEmployeeDataDto.setpCountry(i9FormData.getCountry());
-				eorEmployeeDataDto.setpEffectiveDate(effectiveDate);
-				eorEmployeeDataDto.setPhone1(i9FormData.getPhone1());
-				eorEmployeeDataDto.setPhone2(i9FormData.getPhone2());
-				eorEmployeeDataDto.setpZip(i9FormData.getZip());
-				eorEmployeeDataDto.setpState(i9FormData.getState());
-				eorEmployeeDataDto.setSource(i9FormData.getSource());
-				eorEmployeeDataDto.setSsn(eorEmpMappingDto.getSsn());
-				eorEmployeeDataDto.setUpdateUser(i9FormData.getUpdateUser());
-				eorEmployeeDataDto.setPermanentAddressIsLatest(1);
-				// AddressId mapping
-				eorEmployeeDataDto.setpEorEmployeeAddressId(eorEmpMappingDto.getpEorEmployeeAddressId());
-
-				errMsg = eorEmployeeService.i9EmployeeValidation(eorEmployeeDataDto);
-				
-				if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
-					throw new Exception(errMsg);
-				}
+	 		if(i9FormData!=null) {
+	 			if(eorEmployeeData.getEmployeeStatus().equalsIgnoreCase("A") && i9FormData.getEmployeeStatus().equalsIgnoreCase("D")) {
+	 				 throw new Exception("Employee with 'Active' status cannot be updated with 'Draft'");
+	 			 }
+				eorEmployeeDataDto = createEmployeei9DataMapping(employeeFormDataDto);
+			}
+			if(w4FormData!=null) {
+				eorEmployeeDataDto = createEmployeeW4DataMapping(employeeFormDataDto);
+			}	 		 
+	 		
+			try {
+				if(i9FormData != null || w9FormData != null) {
 					String citizenStatus = validateCitizenStatus(eorEmployeeDataDto);
 					eorEmployeeDataDto.setCitizenStatus(citizenStatus);
-				
-	 		 }
-	 		if(w4FormData !=null) {
-				if(w4FormData.getEmployeeTypeId().equals(3)) {
-					eorEmployeeDataDto.setCurrentW4FederalFilingStatus("4");
-				}
-				eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(w4FormData.getExtraWithholding());
-				eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(w4FormData.getIsMultipleJobs());
-				eorEmployeeDataDto.setCurrentW4FederalDependentAmounts(w4FormData.getDependentAmounts());
-				eorEmployeeDataDto.setCurrentW4FederalOtherIncome(w4FormData.getOtherIncome());
-				eorEmployeeDataDto.setCurrentW4FederalDeductions(w4FormData.getDeductions());
-				eorEmployeeDataDto.setCurrentW4FederalIsFwtExempt(w4FormData.getIsFwtExempt());
-				eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(w4FormData.getExemptExpiry());
-				eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
-				eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
-				// W4FedId mapping
-				eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId((eorEmpMappingDto.getEorEmployeeW4FederalId()));
-				//eorEmployeeDataDto.setUpdateCount(0);
-				if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip()))) {
-					eorEmployeeDataDto.setMailingEorEmployeeAddressId(eorEmpMappingDto.getMailingEorEmployeeAddressId());
-					eorEmployeeDataDto.setMailingAddressLine1(w4FormData.getAddressLine1());
-					eorEmployeeDataDto.setMailingAddressLine2(w4FormData.getAddressLine2());
-					eorEmployeeDataDto.setMailingAddressType("M");
-					eorEmployeeDataDto.setMailingCity(w4FormData.getCity());
-					eorEmployeeDataDto.setMailingState(w4FormData.getState());
-					eorEmployeeDataDto.setMailingCountry(w4FormData.getCountry());
-					eorEmployeeDataDto.setMailingZip(w4FormData.getZip());
-					eorEmployeeDataDto.setMailingIsMailingActive(1);
-					eorEmployeeDataDto.setMailingAddressIsLatest(1);					
-				}
-				errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
-				if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
-					throw new Exception(errMsg);
-				}
-			}
-
-	 		// when W9 is not null
-	 		 if(w9FormData != null) {
-	 			 if(w9FormData.getEmployeeType().equalsIgnoreCase("CORP") && w9FormData.getEmployeeTypeId() == 2) {
-	 				List<EorEmployeeCorporationDto> corporationDtoList = eorEmployeeService.getEorEmployeeCorporationById(eorEmployeeData.getEorEmployeeCorporationId());
-		 			//EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(w9FormData.getEorEmployeeCorporationDto().getFedId());
-		 			
-		 			if (eorEmployeeData.getEmployeeType().equalsIgnoreCase("CORP") && !(corporationDtoList.get(0).getFedId().equalsIgnoreCase(w9FormData.getEorEmployeeCorporationDto().getFedId()))) {
-		 			  //if existing corp has to be inactivated, call save or update here
-		 				eorEmployeeDao.updateExistCorpToInactive(eorEmployeeData.getEorEmployeeCorporationId(), user, eorEmployeeData.getEorEmployeeId());
-		 				eorEmployeeDataDto = createW9Employee(w9FormData);
-		 				eorEmployeeService.w9EmployeeValidation(eorEmployeeDataDto);
-		 				eorEmployeeDataDto = eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
-		 				verifyAndUpdateCorpStateDetails(eorEmployeeDataDto);
-		 				eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn() ,eorEmployeeDataDto.getEorId(),eorEmployeeDataDto.getEmployeeTypeId());
-		 				return eorEmpMappingDto;
-					}else {
-			 			eorEmployeeDataDto.setIsFMSRequest(1);
-						eorEmployeeDataDto.setBirthDate(w9FormData.getBirthDate());
-						eorEmployeeDataDto.setCitizenStatus(w9FormData.getCitizenStatus());
-						eorEmployeeDataDto.setDeleted(w9FormData.getDeleted());
-						eorEmployeeDataDto.setEmail(w9FormData.getEmail());
-						eorEmployeeDataDto.setEmployeeStatus(w9FormData.getEmployeeStatus());
-						eorEmployeeDataDto.setEmployeeType(w9FormData.getEmployeeType());
-						eorEmployeeDataDto.setEmployeeTypeId(w9FormData.getEmployeeTypeId());
-						eorEmployeeDataDto.setEorEmployeeId(eorEmpMappingDto.getEorEmployeeId());
-						eorEmployeeDataDto.setEorEmployeeMasterId(eorEmpMappingDto.getEorEmployeeMasterId());
-						eorEmployeeDataDto.setEorHireDate(effectiveDate);
-						eorEmployeeDataDto.setEorId(eorEmpMappingDto.getEorId());
-						eorEmployeeDataDto.setFirstName(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w9FormData.getFirstName())) ? "" : w9FormData.getFirstName().toUpperCase());
-						eorEmployeeDataDto.setMiddleInitial(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w9FormData.getMiddleInitial())) ? "" : w9FormData.getMiddleInitial().toUpperCase());
-						eorEmployeeDataDto.setLastName(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w9FormData.getLastName())) ? "" : w9FormData.getLastName().toUpperCase());	
-						eorEmployeeDataDto.setGender(w9FormData.getGender());
-						eorEmployeeDataDto.setpAddressLine1(w9FormData.getAddressLine1());
-						eorEmployeeDataDto.setpAddressLine2(w9FormData.getAddressLine2());
-						eorEmployeeDataDto.setpAddressType("P");
-						eorEmployeeDataDto.setPayFrequency("W");
-						eorEmployeeDataDto.setpCity(w9FormData.getCity());
-						eorEmployeeDataDto.setpCountry(w9FormData.getCountry());
-						eorEmployeeDataDto.setpEffectiveDate(effectiveDate);
-						eorEmployeeDataDto.setPhone1(w9FormData.getPhone1());
-						eorEmployeeDataDto.setPhone2(w9FormData.getPhone2());
-						eorEmployeeDataDto.setpZip(w9FormData.getZip());
-						eorEmployeeDataDto.setpState(w9FormData.getState());
-						eorEmployeeDataDto.setSource(w9FormData.getSource());
-						eorEmployeeDataDto.setSsn(eorEmpMappingDto.getSsn());
-						eorEmployeeDataDto.setUpdateUser(w9FormData.getUpdateUser());
-						eorEmployeeDataDto.setPermanentAddressIsLatest(1);
-						eorEmployeeDataDto.setIsW9Received(1);
-						eorEmployeeDataDto.setLastW9VerifiedDate(effectiveDate);
-						eorEmployeeDataDto.setIsCompletedI9Received(0);
-						eorEmployeeDataDto.setCorpType(w9FormData.getCorpType());
-						EorEmployeeCorporationDto eorEmployeeCorporationDto = new EorEmployeeCorporationDto();
-						eorEmployeeCorporationDto.setIsActive(1);
-						eorEmployeeCorporationDto.setDeleted(0);
-						eorEmployeeCorporationDto.setFedId(w9FormData.getEorEmployeeCorporationDto().getFedId());
-						eorEmployeeCorporationDto.setCorpName(w9FormData.getEorEmployeeCorporationDto().getCorpName());
-						eorEmployeeCorporationDto.setAddress1(w9FormData.getEorEmployeeCorporationDto().getAddress1());
-						eorEmployeeCorporationDto.setAddress2(w9FormData.getEorEmployeeCorporationDto().getAddress2());
-						eorEmployeeCorporationDto.setCity(w9FormData.getEorEmployeeCorporationDto().getCity());
-						eorEmployeeCorporationDto.setState(w9FormData.getEorEmployeeCorporationDto().getState());
-						eorEmployeeCorporationDto.setCountry(w9FormData.getEorEmployeeCorporationDto().getCountry());
-						eorEmployeeCorporationDto.setZip(w9FormData.getEorEmployeeCorporationDto().getZip());
-						eorEmployeeCorporationDto.setEorEmployeeCorporationStateDtoList(w9FormData.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList());			
-						eorEmployeeCorporationDto.setUpdateUser(w9FormData.getUpdateUser());
-						eorEmployeeDataDto.setEorEmployeeCorporationDto(eorEmployeeCorporationDto);
-						verifyAndUpdateCorpStateDetails(eorEmployeeDataDto);
-						errMsg = eorEmployeeService.w9EmployeeValidation(eorEmployeeDataDto);
-						
-						if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
-							throw new Exception(errMsg);
-						}
-							String citizenStatus = validateCitizenStatus(eorEmployeeDataDto);
-							eorEmployeeDataDto.setCitizenStatus(citizenStatus);
-
-					}
-	 			 }else {
-		 			 throw new Exception("Invalid W9 Details");
-		 		 }	 			
-	 		 }
-			
-			if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D") && i9FormData != null && w9FormData == null) {
-				eorEmployeeDataDto.setIsCompletedI9Received(0);
-			}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A") && i9FormData != null && w9FormData == null) {
-				eorEmployeeDataDto.setIsCompletedI9Received(1);
-			}
-			try {
-			  
+				}				  
 				eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 				String noteMsg = "The Address has been modified in the batch : " + capspayTrackingId;
 				noteDto.setParentTable("EOREM");
@@ -1723,6 +1351,9 @@ public class FmsController extends ErrorHandlingController {
 				saveOrUpdateNote(noteDto);
 			}catch(Exception e) {
 				String noteMsg = "";
+				if(e.getMessage().contains("Symmetry")) {
+					noteMsg = e.getMessage();
+				}
 				if(eorEmployeeDataDto.getAddressMessage().contains("Error in Permanent Address")){
 					noteMsg = "Not able to geocode address. Please verify for this permanent address |" + eorEmployeeDataDto.getpAddressLine1() + "|" + eorEmployeeDataDto.getpCity() + "|" + eorEmployeeDataDto.getpState() + "|" + eorEmployeeDataDto.getpCountry() + "|" + eorEmployeeDataDto.getpZip() + "|";
 					if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D") && eorEmployeeDataDto.getpEorEmployeeAddressId() == null){
@@ -1737,6 +1368,10 @@ public class FmsController extends ErrorHandlingController {
 					noteMsg = "Not able to geocode address. Please verify for this mailing address |" + eorEmployeeDataDto.getMailingAddressLine1() + "|" + eorEmployeeDataDto.getMailingCity() + "|" + eorEmployeeDataDto.getMailingState() + "|" + eorEmployeeDataDto.getMailingCountry() + "|" + eorEmployeeDataDto.getMailingZip() + "|";
 					if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D") && eorEmployeeDataDto.getMailingEorEmployeeAddressId() == null){
 						eorEmployeeService.insertMailingAddress(eorEmployeeDataDto);
+					}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D") && eorEmployeeDataDto.getpEorEmployeeAddressId() != null) {
+						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeDataDto.getEorEmployeeId(), "M");
+						eorEmployeeDataDto.setMailingEorEmployeeAddressId(null);
+						eorEmployeeService.insertMailingAddress(eorEmployeeDataDto);					
 					}				
 				}
 				noteDto.setParentTable("EOREM");
@@ -1840,5 +1475,229 @@ public class FmsController extends ErrorHandlingController {
 		}else {
 			return eorEmployeeDataDto.getCitizenStatus();
 		}	 
+	 }
+	 
+	 public EorEmployeeDataDto createEmployeei9DataMapping(EmployeeFormDataDto employeeFormDataDto) throws Exception {
+		 logger.info("fmsController -> createEmployeei9DataMapping");
+		 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
+		 //W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
+		 W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
+		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();	 
+		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+			// Get the date today using Calendar object.
+		 Date today = Calendar.getInstance().getTime();
+		 String effectiveDate = df.format(today);
+		 String errMsg = "";
+		 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(i9FormData.getEorId(), i9FormData.getEorEmployeeId());
+		 if(!eorEmployeeDataDtos.isEmpty()) {
+			 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
+			 BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
+		 }		 
+		 
+		 if(i9FormData != null ) {
+		 	eorEmployeeDataDto.setIsFMSRequest(1);
+			eorEmployeeDataDto.setBirthDate(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? "" : i9FormData.getBirthDate());
+			eorEmployeeDataDto.setCitizenStatus(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getCitizenStatus())) ? "" : i9FormData.getCitizenStatus());
+			eorEmployeeDataDto.setEmail(i9FormData.getEmail());
+			eorEmployeeDataDto.setEmployeeStatus(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getEmployeeStatus())) ? "" : i9FormData.getEmployeeStatus());
+			eorEmployeeDataDto.setEmployeeType(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getEmployeeType())) ? "" : i9FormData.getEmployeeType() );
+			eorEmployeeDataDto.setEmployeeTypeId(i9FormData.getEmployeeTypeId());
+			eorEmployeeDataDto.setEorHireDate(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getEorHireDate())) ? effectiveDate : i9FormData.getEorHireDate());
+			eorEmployeeDataDto.setEorId(i9FormData.getEorId());
+			eorEmployeeDataDto.setFirstName(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getFirstName())) ? "" : i9FormData.getFirstName().toUpperCase());
+			eorEmployeeDataDto.setMiddleInitial(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getMiddleInitial())) ? "" : i9FormData.getMiddleInitial().toUpperCase());
+			eorEmployeeDataDto.setLastName(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getLastName())) ? "" : i9FormData.getLastName().toUpperCase());
+			eorEmployeeDataDto.setGender(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getGender())) ? "N" : i9FormData.getGender());
+			eorEmployeeDataDto.setIsCompletedI9Received(CommonUtil.nullCheck(i9FormData.getIsCompletedI9Received())==0 ? 0 : i9FormData.getIsCompletedI9Received());
+			eorEmployeeDataDto.setNraExpiryDate(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getNraExpiryDate())) ? "" : i9FormData.getNraExpiryDate());
+			eorEmployeeDataDto.setpAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getAddressLine1())) ? "" : i9FormData.getAddressLine1());
+			eorEmployeeDataDto.setpAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getAddressLine2())) ? "" : i9FormData.getAddressLine2());
+			eorEmployeeDataDto.setpAddressType("P");
+			eorEmployeeDataDto.setPayFrequency(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getPayFrequency())) ? "W" : i9FormData.getPayFrequency());
+			eorEmployeeDataDto.setpCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getCity())) ? "" : i9FormData.getCity());
+			eorEmployeeDataDto.setpCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getCountry())) ? "" : i9FormData.getCountry());
+			eorEmployeeDataDto.setpEffectiveDate(effectiveDate);
+			eorEmployeeDataDto.setPhone1(i9FormData.getPhone1());
+			eorEmployeeDataDto.setPhone2(i9FormData.getPhone2());
+			eorEmployeeDataDto.setpZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getZip())) ? "" : i9FormData.getZip());
+			eorEmployeeDataDto.setpState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getState())) ? "" : i9FormData.getState());
+			eorEmployeeDataDto.setSource(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getSource())) ? "" : i9FormData.getSource());
+			eorEmployeeDataDto.setSsn(i9FormData.getSsn());
+			eorEmployeeDataDto.setUpdateUser(i9FormData.getUpdateUser());
+			eorEmployeeDataDto.setPermanentAddressIsLatest(1);
+			eorEmployeeDataDto.setDeleted(0);
+			
+			//default fed w4 setup
+			if(eorEmployeeDataDtos.isEmpty()) {
+				eorEmployeeDataDto.setCurrentW4FederalFilingStatus("5");
+				eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(BigDecimal.ZERO);
+				eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(0);
+				eorEmployeeDataDto.setCurrentW4FederalDependentAmounts(BigDecimal.ZERO);
+				eorEmployeeDataDto.setCurrentW4FederalOtherIncome(BigDecimal.ZERO);
+				eorEmployeeDataDto.setCurrentW4FederalDeductions(BigDecimal.ZERO);
+				eorEmployeeDataDto.setCurrentW4FederalIsFwtExempt(0);
+				eorEmployeeDataDto.setCurrentW4FederalExemptExpiry("");
+				eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
+				eorEmployeeDataDto.setCurrentW4FederalEffectiveDate("");
+				
+				if(i9FormData != null) {
+					errMsg = eorEmployeeService.i9EmployeeValidation(eorEmployeeDataDto);
+				}
+								
+				if(eorEmployeeDataDto.getIsCompletedI9Received() == 0) {
+					eorEmployeeDataDto.setEmployeeStatus("D");
+				}
+				 
+				if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
+					eorEmployeeDataDto.setEmployeeStatus("D");
+					eorEmployeeDataDto.setIsCompletedI9Received(0);
+					eorEmployeeDataDto.setMessage(errMsg);
+				}
+				if(i9FormData != null || w9FormData!= null) {
+					if((eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("C") || eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("G")) && eorEmployeeDataDto.getIsCompletedI9Received() == 1) {
+						eorEmployeeDataDto.setEmployeeStatus("A");
+					}else if(eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("A") || eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("N")) {
+						eorEmployeeDataDto.setEmployeeStatus("D");
+						eorEmployeeDataDto.setIsCompletedI9Received(0);
+					}
+				}			 
+				if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US")) {
+					AddressVerificationData avd = new AddressVerificationData();
+					avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
+					avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
+					avd.setOriginalCity(eorEmployeeDataDto.getpCity());
+					avd.setOriginalState(eorEmployeeDataDto.getpState());
+					avd.setOriginalZip(eorEmployeeDataDto.getpZip());					
+					avd.setOriginalAddress(eorEmployeeDataDto.getpAddressLine1()
+							+ ApplicationConstants.STR_COMMA_SPACE + ApplicationConstants.EMPTY_STRING
+							+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpCity()
+							+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpState()
+							+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpZip()); 
+					avd = addressVerificationService.geoCodeAddress(avd);
+				if (!avd.isGeoCoded()) {
+					eorEmployeeDataDto.setEmployeeStatus("D");
+					eorEmployeeDataDto.setIsCompletedI9Received(0);					
+			    }
+				}
+			}else if(!eorEmployeeDataDtos.isEmpty()) {
+				if(i9FormData != null) {
+					errMsg = eorEmployeeService.i9EmployeeValidation(eorEmployeeDataDto);
+				}
+				if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
+					throw new Exception(errMsg);
+				}
+				if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
+					eorEmployeeDataDto.setIsCompletedI9Received(0);
+				}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
+					eorEmployeeDataDto.setIsCompletedI9Received(1);
+				}
+			}			
+		 }			
+		 return eorEmployeeDataDto;
+	 }
+	 
+	 public EorEmployeeDataDto createEmployeeW4DataMapping(EmployeeFormDataDto employeeFormDataDto) throws Exception {
+		 logger.info("fmsController -> createEmployeei9DataMapping");
+		 
+		 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
+		 W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
+		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();	 
+		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+			// Get the date today using Calendar object.
+		 Date today = Calendar.getInstance().getTime();
+		 String effectiveDate = df.format(today);
+		 String errMsg = "";
+		 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(w4FormData.getEorId(), w4FormData.getEorEmployeeId());
+		 if(!eorEmployeeDataDtos.isEmpty()) {
+			 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
+			 BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
+		 }		 
+		 if(w4FormData.getEmployeeTypeId().equals(3)) {
+			 eorEmployeeDataDto.setCurrentW4FederalFilingStatus("4");
+		 }
+		 if(w4FormData != null && eorEmployeeDataDtos.isEmpty()) {
+		 	eorEmployeeDataDto.setIsFMSRequest(1);
+		 	eorEmployeeDataDto.setSsn(w4FormData.getSsn());
+			eorEmployeeDataDto.setEmployeeStatus("D");
+			eorEmployeeDataDto.setPayFrequency("W");
+			eorEmployeeDataDto.setEmployeeType(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getEmployeeType())) ? "" : w4FormData.getEmployeeType() );
+			eorEmployeeDataDto.setEmployeeTypeId(w4FormData.getEmployeeTypeId());			
+			eorEmployeeDataDto.setEorId(w4FormData.getEorId());
+			eorEmployeeDataDto.setFirstName(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getFirstName())) ? "" : w4FormData.getFirstName().toUpperCase());
+			eorEmployeeDataDto.setMiddleInitial(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getMiddleInitial())) ? "" : w4FormData.getMiddleInitial().toUpperCase());
+			eorEmployeeDataDto.setLastName(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getLastName())) ? "" : w4FormData.getLastName().toUpperCase());			
+			eorEmployeeDataDto.setIsCompletedI9Received(0);
+			eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+			eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+			eorEmployeeDataDto.setMailingAddressType("M");
+			eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+			eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+			eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+			eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+			eorEmployeeDataDto.setMailingIsMailingActive(1);
+			eorEmployeeDataDto.setMailingAddressIsLatest(1);
+			eorEmployeeDataDto.setSource(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getSource())) ? "" : w4FormData.getSource());
+			eorEmployeeDataDto.setUpdateUser(w4FormData.getUpdateUser());			
+			eorEmployeeDataDto.setDeleted(0);			
+			eorEmployeeDataDto.setCurrentW4FederalFilingStatus(w4FormData.getFilingStatus());
+			eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(w4FormData.getExtraWithholding());
+			eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(w4FormData.getIsMultipleJobs());
+			eorEmployeeDataDto.setCurrentW4FederalDependentAmounts(w4FormData.getDependentAmounts());
+			eorEmployeeDataDto.setCurrentW4FederalOtherIncome(w4FormData.getOtherIncome());
+			eorEmployeeDataDto.setCurrentW4FederalDeductions(w4FormData.getDeductions());
+			eorEmployeeDataDto.setCurrentW4FederalIsFwtExempt(w4FormData.getIsFwtExempt());
+			eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(w4FormData.getExemptExpiry());
+			eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
+			eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
+			eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+			eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+			eorEmployeeDataDto.setMailingAddressType("M");
+			eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+			eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+			eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+			eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+			eorEmployeeDataDto.setMailingIsMailingActive(1);
+			eorEmployeeDataDto.setMailingAddressIsLatest(1);
+			if(w4FormData != null) {
+				errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
+			}				 
+			if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
+				eorEmployeeDataDto.setEmployeeStatus("D");
+				eorEmployeeDataDto.setIsCompletedI9Received(0);
+				eorEmployeeDataDto.setMessage(errMsg);
+			}
+		  }else if(!eorEmployeeDataDtos.isEmpty()){
+			  if(!(eorEmployeeDataDto.getpAddressLine1().equalsIgnoreCase(w4FormData.getAddressLine1()) && 
+					eorEmployeeDataDto.getpCity().equalsIgnoreCase(w4FormData.getCity()) && 
+					eorEmployeeDataDto.getpState().equalsIgnoreCase(w4FormData.getState())&& 
+					eorEmployeeDataDto.getpCountry().equalsIgnoreCase(w4FormData.getCountry()) && 
+					eorEmployeeDataDto.getpZip().equalsIgnoreCase(w4FormData.getZip()))) {
+						eorEmployeeDataDto.setMailingAddressLine1(w4FormData.getAddressLine1());
+						eorEmployeeDataDto.setMailingAddressLine2(w4FormData.getAddressLine2());
+						eorEmployeeDataDto.setMailingAddressType("M");
+						eorEmployeeDataDto.setMailingCity(w4FormData.getCity());
+						eorEmployeeDataDto.setMailingState(w4FormData.getState());
+						eorEmployeeDataDto.setMailingCountry(w4FormData.getCountry());
+						eorEmployeeDataDto.setMailingZip(w4FormData.getZip());
+						eorEmployeeDataDto.setMailingIsMailingActive(1);
+						eorEmployeeDataDto.setMailingAddressIsLatest(1);
+			    }
+				eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(w4FormData.getExtraWithholding());
+				eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(w4FormData.getIsMultipleJobs());
+				eorEmployeeDataDto.setCurrentW4FederalDependentAmounts(w4FormData.getDependentAmounts());
+				eorEmployeeDataDto.setCurrentW4FederalOtherIncome(w4FormData.getOtherIncome());
+				eorEmployeeDataDto.setCurrentW4FederalDeductions(w4FormData.getDeductions());
+				eorEmployeeDataDto.setCurrentW4FederalIsFwtExempt(w4FormData.getIsFwtExempt());
+				eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(w4FormData.getExemptExpiry());
+				eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
+				eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
+				if(w4FormData != null) {
+					errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
+				}
+				if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
+					throw new Exception(errMsg);
+				}
+		   }			
+		 return eorEmployeeDataDto;
 	 }
 } 

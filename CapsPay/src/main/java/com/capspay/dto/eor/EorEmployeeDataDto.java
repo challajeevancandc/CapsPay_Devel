@@ -180,7 +180,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private String loiUpdateDatetime;
 	private int isFMSRequest = 0;
 	private Integer isRetainMasterData;
-	private String addressMessage;
+	private String addressMessage = ApplicationConstants.EMPTY_STRING;
 	
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
