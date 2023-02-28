@@ -1540,10 +1540,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeMaster = getEntityById(EorEmployeeMaster.class, eorEmployeeDataDto.getEorEmployeeMasterId());
 				checkConcurrencyControl(eorEmployeeMaster.getUpdateCount(), eorEmployeeDataDto.getUpdateCount());
 			}
-			
-			Integer eorId = this.eorEmployeeDao.getEorId(eorEmployeeDataDto.getProjectId());
-			eorEmployeeDataDto.setEorId(eorId);
-			
+			if(eorEmployeeDataDto.getProjectId() !=null && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) == 0) {
+				Integer eorId = this.eorEmployeeDao.getEorId(eorEmployeeDataDto.getProjectId());
+				eorEmployeeDataDto.setEorId(eorId);
+			}			
 			if (StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
 				throw new Exception("SSN cannot be empty");
 			}
