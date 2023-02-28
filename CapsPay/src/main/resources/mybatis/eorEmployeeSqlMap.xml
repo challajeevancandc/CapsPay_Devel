@@ -1122,7 +1122,7 @@
 		       LEFT JOIN CapsPay.Eo_Eor_Employee_Payment emp_pay ON emp_pay.Eor_Employee_Id = emp.Eor_Employee_Id
 		                                                            AND emp_pay.Is_Deleted = 0
 		WHERE  empm.Is_Deleted = 0
-		       AND emp.Status IN ('A','D')
+		       AND emp.Status IN ('A','D','P')
 		       AND empm.SSN = #{ssn}
     </select>
     
