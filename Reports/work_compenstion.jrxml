@@ -14,11 +14,11 @@
 	<parameter name="pCPJob_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_from" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pInvoiceGroup_from" class="java.lang.Long">
 		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_to" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pInvoiceGroup_to" class="java.lang.Long">
 		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -30,11 +30,11 @@
 		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_from" class="java.lang.Long">
+	<parameter name="pBatch_from" class="java.lang.Long" isForPrompting="false">
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_to" class="java.lang.Long">
+	<parameter name="pBatch_to" class="java.lang.Long" isForPrompting="false">
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -123,7 +123,7 @@ $P{pUserId}]]>
 	<field name="cl_Phone2" class="java.lang.String"/>
 	<field name="ATTN" class="java.lang.String"/>
 	<field name="invoicenum" class="java.lang.Long"/>
-	<field name="idbatch" class="java.lang.Long"/>
+	<field name="idbatch" class="java.lang.String"/>
 	<field name="projectnum" class="java.lang.String"/>
 	<field name="invoicegroupId" class="java.lang.Long"/>
 	<field name="invoicedate" class="java.lang.String"/>
