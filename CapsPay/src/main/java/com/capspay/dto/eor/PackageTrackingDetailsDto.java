@@ -12,6 +12,7 @@ public class PackageTrackingDetailsDto implements Serializable {
 	private String documentPageNumbers;
 	private Integer clientId; 
 	private Integer projectId;
+	private String fileName;
 	
 	public String getPackageTrackingId() {
 		return packageTrackingId;
@@ -54,5 +55,11 @@ public class PackageTrackingDetailsDto implements Serializable {
 	}
 	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
+	}
+	public String getFileName() {
+		return fileName;
+	}
+	public void setFileName(String fileName) {
+		this.fileName = fileName;
 	}
 }
