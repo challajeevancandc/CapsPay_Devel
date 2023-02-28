@@ -918,6 +918,7 @@
 		           AND emp_pay.eor_employee_payment_id != #{eorEmployeePaymentId}
 		           AND emp_pay.is_deleted = 0
 		           AND emp_mastr.ssn != #{ssn}
+		           AND ISNULL(emp_pay.Account_Owner,'')!= 'A' AND ISNULL(emp_pay.Account_Owner,'') !=''
   	</select>
   	
   	<select id="getEorEmployeeHeadTaxOptOutList" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto">
