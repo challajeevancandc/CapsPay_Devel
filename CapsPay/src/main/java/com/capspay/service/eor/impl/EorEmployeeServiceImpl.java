@@ -30,7 +30,6 @@ import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
-import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.eor.CnCAddressDto;
 import com.capspay.dto.eor.EorEmployeeAlternateClientDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
@@ -53,7 +52,6 @@ import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
-import com.capspay.model.common.Country;
 import com.capspay.model.eor.EorEmployeeClient;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeCorporation;
@@ -77,7 +75,6 @@ import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.utils.ApplicationConstants;
-
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 
@@ -2811,7 +2808,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				errorMsg += errorMsg.length()>0 ? " | 'State' is a required field" : "'State' is a required field" ;			
 		}else if(eorEmployeeDataDto.getpCountry().length()>2) {			
 				String iso = eorEmployeeDao.getIsoByCountry(eorEmployeeDataDto.getpCountry());
-				eorEmployeeDataDto.setpCountry(iso);
+				if(iso != null) {
+					eorEmployeeDataDto.setpCountry(iso);
+				}else {
+					eorEmployeeDataDto.setpCountry("");
+				}
 		}
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpZip())) {
@@ -2952,7 +2953,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				errorMsg += errorMsg.length()>0 ? " | 'State' is a required field" : "'State' is a required field" ;			
 		}else if(eorEmployeeDataDto.getMailingCountry().length()>2) {			
 			String iso = eorEmployeeDao.getIsoByCountry(eorEmployeeDataDto.getMailingCountry());
-			eorEmployeeDataDto.setMailingCountry(iso);
+			if(iso != null) {
+				eorEmployeeDataDto.setMailingCountry(iso);
+			}else {
+				eorEmployeeDataDto.setMailingCountry("");
+			}
 		}
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getMailingZip())) {
