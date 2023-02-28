@@ -1,6 +1,6 @@
 SET Quoted_identifier ON
 
-Go
+GO
 
 SET Ansi_nulls ON
 
@@ -117,7 +117,8 @@ AS
 				 Is_Auto_Mode=0,
 				 Auto_Fields_Updated_On=NULL,
 				 Auto_Fields_Updated_By=NULL,
-				 Is_Ready_To_Print=0
+				 Is_Ready_To_Print=0,
+				 Bank_Id=NULL
           FROM   Capspay.Pr_Invoice_Group ig
                  INNER JOIN #tmp_invoice_group_id tmp ON ig.invoice_group_id = tmp.invoice_group_id
           WHERE  is_finalized = 1

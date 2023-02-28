@@ -40,6 +40,7 @@ AS
 		JOIN CapsPay.Office_Bank_Mapping ofc ON ofc.Eor_Id = ig.Eor_Id
 		AND ofc.Office_Id = ig.Office_Id
 		WHERE ofc.Bank_Id != ig.Bank_Id AND ig.Is_Deleted=0
+		AND ig.Is_Auto_Mode=1
 
 		BEGIN TRY
         BEGIN TRAN errored;
