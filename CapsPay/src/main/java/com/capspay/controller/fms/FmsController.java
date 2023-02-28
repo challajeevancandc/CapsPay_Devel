@@ -1510,21 +1510,24 @@ public class FmsController extends ErrorHandlingController {
 			eorEmployeeDataDto.setGender(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getGender())) ? "N" : i9FormData.getGender());
 			eorEmployeeDataDto.setIsCompletedI9Received(CommonUtil.nullCheck(i9FormData.getIsCompletedI9Received())==0 ? 0 : i9FormData.getIsCompletedI9Received());
 			eorEmployeeDataDto.setNraExpiryDate(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getNraExpiryDate())) ? "" : i9FormData.getNraExpiryDate());
-			eorEmployeeDataDto.setpAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getAddressLine1())) ? "" : i9FormData.getAddressLine1());
-			eorEmployeeDataDto.setpAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getAddressLine2())) ? "" : i9FormData.getAddressLine2());
-			eorEmployeeDataDto.setpAddressType("P");
-			eorEmployeeDataDto.setPayFrequency(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getPayFrequency())) ? "W" : i9FormData.getPayFrequency());
-			eorEmployeeDataDto.setpCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getCity())) ? "" : i9FormData.getCity());
-			eorEmployeeDataDto.setpCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getCountry())) ? "" : i9FormData.getCountry());
 			eorEmployeeDataDto.setpEffectiveDate(effectiveDate);
 			eorEmployeeDataDto.setPhone1(i9FormData.getPhone1());
 			eorEmployeeDataDto.setPhone2(i9FormData.getPhone2());
+			eorEmployeeDataDto.setPayFrequency(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getPayFrequency())) ? "W" : i9FormData.getPayFrequency());
 			eorEmployeeDataDto.setpZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getZip())) ? "" : i9FormData.getZip());
-			eorEmployeeDataDto.setpState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getState())) ? "" : i9FormData.getState());
+			if(!ApplicationConstants.EMPTY_STRING.equals(eorEmployeeDataDto.getpZip())) {
+				eorEmployeeDataDto.setpAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getAddressLine1())) ? "" : i9FormData.getAddressLine1());
+				eorEmployeeDataDto.setpAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getAddressLine2())) ? "" : i9FormData.getAddressLine2());
+				eorEmployeeDataDto.setpAddressType("P");
+				eorEmployeeDataDto.setpCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getCity())) ? "" : i9FormData.getCity());
+				eorEmployeeDataDto.setpCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getCountry())) ? "" : i9FormData.getCountry());			
+				eorEmployeeDataDto.setpState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getState())) ? "" : i9FormData.getState());
+				eorEmployeeDataDto.setPermanentAddressIsLatest(1);
+			}
 			eorEmployeeDataDto.setSource(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getSource())) ? "" : i9FormData.getSource());
 			eorEmployeeDataDto.setSsn(i9FormData.getSsn());
 			eorEmployeeDataDto.setUpdateUser(i9FormData.getUpdateUser());
-			eorEmployeeDataDto.setPermanentAddressIsLatest(1);
+			
 			eorEmployeeDataDto.setDeleted(0);
 			
 			//default fed w4 setup
@@ -1649,15 +1652,17 @@ public class FmsController extends ErrorHandlingController {
 			eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(w4FormData.getExemptExpiry());
 			eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
 			eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
-			eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
-			eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
-			eorEmployeeDataDto.setMailingAddressType("M");
-			eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
-			eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
 			eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-			eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
-			eorEmployeeDataDto.setMailingIsMailingActive(1);
-			eorEmployeeDataDto.setMailingAddressIsLatest(1);
+			if(!ApplicationConstants.EMPTY_STRING.equals(eorEmployeeDataDto.getMailingZip())) {
+				eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+				eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+				eorEmployeeDataDto.setMailingAddressType("M");
+				eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+				eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+				eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+				eorEmployeeDataDto.setMailingIsMailingActive(1);
+				eorEmployeeDataDto.setMailingAddressIsLatest(1);
+			}
 			if(w4FormData != null) {
 				errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
 			}				 
