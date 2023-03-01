@@ -1384,10 +1384,7 @@ public class FmsController extends ErrorHandlingController {
 			
 			try {
 				if(w4FormData!=null) {
-		 			if(eorEmployeeData.getEmployeeStatus().equalsIgnoreCase("A") && i9FormData.getEmployeeStatus().equalsIgnoreCase("D")) {
-		 				 throw new Exception("Employee with 'Active' status cannot be updated with 'Draft'");
-		 			 }
-					eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);
+					eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto);
 					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 				}
 			}catch(Exception e) {
