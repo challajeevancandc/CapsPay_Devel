@@ -204,24 +204,24 @@ public class EtcController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
 		etcReportParams = encodeClass(EtcReportParameters.class, etcReportParams);
+		reportId = submitReportService.getCheckStubReportId(Integer.parseInt(etcReportParams.getProjectId()));
+		Map<String, String> params = new HashMap<String, String>();
+		params.put("pCheckNumber_from", etcReportParams.getCheckNumber());
+		params.put("pCheckNumber_to", etcReportParams.getCheckNumber());
+		params.put("pUserId", etcReportParams.getUserId());
+		params.put("peor", etcReportParams.getEorId());
+		//params.put("pCheckStub", etcReportParams.getIsCheckStub());
+		params.put("pCheckStub", "1");
+		params.put("reportId", reportId + EMPTY_STRING);
+		params.put("exportDirectory", "/var/export_dir");
+		params.put("isCrystal", "0");
+		params.put("pdfOnly", "1");
+		params.put("reportName", STR_USER_NAME);
+		params.put("reportSubmitType", "UserSubmitted");
+		params.put("userViewable", "1");
+		params.put("exportDirectory", "1");
         String fileRefId = submitReportService.fetchFileReferenceIdByCheckNum(etcReportParams.getCheckNumber(), etcReportParams.getSsnFrom());
-		if(fileRefId == null) {
-			reportId = submitReportService.getCheckStubReportId(Integer.parseInt(etcReportParams.getProjectId()));
-			Map<String, String> params = new HashMap<String, String>();
-			params.put("pCheckNumber_from", etcReportParams.getCheckNumber());
-			params.put("pCheckNumber_to", etcReportParams.getCheckNumber());
-			params.put("pUserId", etcReportParams.getUserId());
-			params.put("peor", etcReportParams.getEorId());
-			//params.put("pCheckStub", etcReportParams.getIsCheckStub());
-			params.put("pCheckStub", "1");
-			params.put("reportId", reportId + EMPTY_STRING);
-			params.put("exportDirectory", "/var/export_dir");
-			params.put("isCrystal", "0");
-			params.put("pdfOnly", "1");
-			params.put("reportName", STR_USER_NAME);
-			params.put("reportSubmitType", "UserSubmitted");
-			params.put("userViewable", "1");
-			params.put("exportDirectory", "1");
+		if(fileRefId != null) {			
 			Map<String, String> resultParam = this.submitReportService.buildReport(params);
 			// Get PDF file.
 			if (resultParam != null) {
@@ -254,7 +254,8 @@ public class EtcController extends ErrorHandlingController {
 				for(Object obj:res) {
 					result.putAll((Map<String,Object>)obj);
 				}
-				String fileLink = (String) result.get("filePath");			       
+				String fileLink = (String) result.get("filePath");				
+				if(fileLink != null) {
 				URL link = new URL(fileLink);			      
 			    ReadableByteChannel chh = Channels.newChannel(link.openStream());
 			    File resFile = new File(environment.getProperty("FILESERVER_OUTPATH")+etcReportParams.getCheckNumber()+".pdf");
@@ -266,6 +267,17 @@ public class EtcController extends ErrorHandlingController {
 				if (resFile != null && resFile.canRead()) {
 					return getBytesFromFile(resFile);
 				}			   
+				}else {
+					Map<String, String> resultParam = this.submitReportService.buildReport(params);
+					// Get PDF file.
+					if (resultParam != null) {
+						File report = submitReportService.displaySubmitReport(null, Integer.parseInt(resultParam.get("reportAuditId")), 4, response);
+						
+						if (report != null && report.canRead()) {
+							return getBytesFromFile(report);
+						}
+					} 
+				}
 			} catch (Exception e) {
 				System.err.println("Error occurred in API : " + e.getMessage());
 				throw e;
