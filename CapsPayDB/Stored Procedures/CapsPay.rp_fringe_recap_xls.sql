@@ -719,12 +719,15 @@ AS
               FROM       #tmpkeys
               INNER JOIN Capspay.Tc_Timecard_Header tched ON #tmpkeys.idtimecard_header = tched.timecard_header_id
                                                              AND tched.is_deleted = 0
-              LEFT JOIN  Capspay.Tc_Timecard_Gross tcgross ON #tmpkeys.idtimecard_header = tcgross.timecard_header_id
+              INNER JOIN CapsPay.Pa_Batch batch ON batch.Batch_Id = tched.Batch_Id AND batch.Is_Deleted = 0
+			  
+			  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = batch.Project_Id AND proj.Is_Deleted = 0
+			 LEFT JOIN  CapsPay.vw_tc_timecard_gross tcgross ON #tmpkeys.idtimecard_header = tcgross.timecard_header_id
                                                               AND tcgross.is_deleted = 0
-                                                              AND isnull(#tmpkeys.idclient_prod_job_num, 0) = isnull(tcgross.client_prod_job_num_id, 0)
+                                                              AND ISNULL(#tmpkeys.idclient_prod_job_num, 0) = COALESCE(tcgross.Client_Prod_Job_Num_Id, batch.client_prod_job_num_id, proj.client_prod_job_num_id, 0)
                                                               --AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tcgross.Schedule_Occupation_Id,0)
                                                               AND tcgross.is_deleted = 0
-              INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
+			  INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                         AND eor.is_deleted = 0
               LEFT JOIN  Capspay.Pr_Pay_Type payType ON tcgross.pay_type_id = payType.pay_type_id
               WHERE      (@Pworkstate IS NULL
