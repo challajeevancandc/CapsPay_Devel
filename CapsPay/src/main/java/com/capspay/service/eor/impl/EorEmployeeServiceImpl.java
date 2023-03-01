@@ -1682,7 +1682,23 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeData.setCreateDatetime(new Date());
 				eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
 				BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
-			}
+			}else if(eorEmployeeDataDto.getEorEmployeeMasterId() != null && eorEmployeeDataDto.getEorEmployeeMasterId() >= 1 &&  eorEmployeeDataDto.getEorEmployeeId() == null ) {
+				EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
+				eorEmpMappingDto = getEorEmployeeMappingData(eorEmployeeDataDto.getSsn() ,eorEmployeeDataDto.getEorId(),eorEmployeeDataDto.getEmployeeTypeId());
+				
+				if (eorEmployeeDataDto.getAgentId() == null || eorEmployeeDataDto.getAgentId() == 0) {
+					eorEmployeeDataDto.setAgentId(null);
+				}
+				// insert Eor Employee Data
+				BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeData);
+				if(eorEmpMappingDto!=null) {
+					eorEmployeeData.setEorEmployeeId(eorEmpMappingDto.getEorEmployeeId());
+					eorEmployeeDataDto.setEorEmployeeId(eorEmpMappingDto.getEorEmployeeId());
+					}
+				eorEmployeeData.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+				eorEmployeeData.setUpdateDatetime(new Date());
+				eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
+				}
 
 			// Current W4 Federal
 			if (eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId() == null || eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId() < 1) {
