@@ -1265,18 +1265,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{check_amount_words}]]></textFieldExpression>
 			</textField>
-			<image>
-				<reportElement uuid="37eb6be5-88e9-427b-b49e-5335adcc69b3" x="373" y="143" width="168" height="29">
-					<printWhenExpression><![CDATA[($F{payment_type}).equals("C")
- && $F{void_status}.equals(0)
- && $F{check_page}.equals(1)
-&&( $F{void_watermark_text}== null ||
-!$F{void_watermark_text}.startsWith("Void"))
-&& $P{pPrintCheck}.equals(true)
-&& ($F{check_amount}.compareTo(BigDecimal.ZERO) != 0)]]></printWhenExpression>
-				</reportElement>
-				<imageExpression><![CDATA["caps_check_signature.gif"]]></imageExpression>
-			</image>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="d13b3eed-1f05-4e94-8ed9-2edba9a5ede1" mode="Transparent" x="146" y="104" width="422" height="82" forecolor="#000000"/>
 				<textElement textAlignment="Right" verticalAlignment="Bottom" markup="none">
@@ -1376,6 +1364,17 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</textElement>
 				<text><![CDATA[Check VOID 180 Days From Date of Issue]]></text>
 			</staticText>
+			<image>
+				<reportElement uuid="119f559f-33c3-4244-a1e3-0b07f6769033" x="373" y="143" width="168" height="29">
+					<printWhenExpression><![CDATA[($F{payment_type}).equals("C")
+ && $F{void_status}.equals(0)
+&&( $F{void_watermark_text}== null ||
+!$F{void_watermark_text}.startsWith("Void"))
+&& $P{pPrintCheck}.equals(true)
+&& ($F{check_amount}.compareTo(BigDecimal.ZERO) != 0)]]></printWhenExpression>
+				</reportElement>
+				<imageExpression><![CDATA["caps_check_signature.gif"]]></imageExpression>
+			</image>
 		</band>
 		<band height="9">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
