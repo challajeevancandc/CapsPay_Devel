@@ -135,6 +135,16 @@ public class FmsController extends ErrorHandlingController {
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("FmsController -> saveEorEmployeeDraftData");
 		try {
+			ObjectMapper mapper = new ObjectMapper();		    
+			//capture payload into payrollInput
+			 PayrollInput payrollInput = new PayrollInput();
+			 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));	
+			 payrollInput.setPayrollInputSource(eorEmployeeDataDto.getUserId());
+			 payrollInput.setPayrollInputType("DraftData");
+			 payrollInput.setIsErrored(0);
+			 payrollInput.setIsProcessed(0);
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeDataDto.getUpdateUser()));
+			
 			eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
 			eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
