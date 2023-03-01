@@ -204,27 +204,24 @@ public class EtcController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
 		etcReportParams = encodeClass(EtcReportParameters.class, etcReportParams);
-		reportId = submitReportService.getCheckStubReportId(Integer.parseInt(etcReportParams.getProjectId()));
-		
-		Map<String, String> params = new HashMap<String, String>();
-		params.put("pCheckNumber_from", etcReportParams.getCheckNumber());
-		params.put("pCheckNumber_to", etcReportParams.getCheckNumber());
-		params.put("pUserId", etcReportParams.getUserId());
-		params.put("peor", etcReportParams.getEorId());
-		//params.put("pCheckStub", etcReportParams.getIsCheckStub());
-		params.put("pCheckStub", "1");
-		params.put("reportId", reportId + EMPTY_STRING);
-		params.put("exportDirectory", "/var/export_dir");
-		params.put("isCrystal", "0");
-		params.put("pdfOnly", "1");
-		params.put("reportName", STR_USER_NAME);
-		params.put("reportSubmitType", "UserSubmitted");
-		params.put("userViewable", "1");
-		params.put("exportDirectory", "1");
-
-       AuthResponse authResponse = authenticate();		
-		String fileRefId = submitReportService.fetchFileReferenceIdByCheckNum(etcReportParams.getCheckNumber(), etcReportParams.getSsnFrom());
-		if(fileRefId == null) {	
+        String fileRefId = submitReportService.fetchFileReferenceIdByCheckNum(etcReportParams.getCheckNumber(), etcReportParams.getSsnFrom());
+		if(fileRefId == null) {
+			reportId = submitReportService.getCheckStubReportId(Integer.parseInt(etcReportParams.getProjectId()));
+			Map<String, String> params = new HashMap<String, String>();
+			params.put("pCheckNumber_from", etcReportParams.getCheckNumber());
+			params.put("pCheckNumber_to", etcReportParams.getCheckNumber());
+			params.put("pUserId", etcReportParams.getUserId());
+			params.put("peor", etcReportParams.getEorId());
+			//params.put("pCheckStub", etcReportParams.getIsCheckStub());
+			params.put("pCheckStub", "1");
+			params.put("reportId", reportId + EMPTY_STRING);
+			params.put("exportDirectory", "/var/export_dir");
+			params.put("isCrystal", "0");
+			params.put("pdfOnly", "1");
+			params.put("reportName", STR_USER_NAME);
+			params.put("reportSubmitType", "UserSubmitted");
+			params.put("userViewable", "1");
+			params.put("exportDirectory", "1");
 			Map<String, String> resultParam = this.submitReportService.buildReport(params);
 			// Get PDF file.
 			if (resultParam != null) {
@@ -235,7 +232,8 @@ public class EtcController extends ErrorHandlingController {
 				}
 			} 
 		}else {
-            try {	
+            try {
+            	AuthResponse authResponse = authenticate();
             	ResponseData responseData = null;
             	Object[] res = null;
             	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
