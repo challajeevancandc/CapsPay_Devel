@@ -375,4 +375,13 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		logger.info("SubmitReportDaoImpl -> updateBatchInvoiceOfficeDDEffectiveDate");
 		sessionTemplate.update("reportSqlMap.updateBatchInvoiceOfficeDDEffectiveDate", invoiceGroups);
 	}
+	
+	@Override
+	public String fetchFileReferenceIdByCheckNum(String checkNumber, String ssn) {
+		logger.info("Entry into fetchFileReferenceIdByCheckNum ");
+		Map<String, Object> map = new HashMap<String, Object>();
+		map.put("checkNumber", checkNumber);
+		map.put("ssn", ssn);
+		return sessionTemplate.selectOne("eorSqlMap.fetchFileRefByOnlyCheck", map);
+	}
 }

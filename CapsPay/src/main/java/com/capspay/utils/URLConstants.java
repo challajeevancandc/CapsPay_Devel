@@ -46,4 +46,7 @@ public interface URLConstants {
 	
 	String CANCELLATION_CALL_FOR_IPCP="/api/services/app/IncomingFileDetails/ReOpenBatchInCapsPay";
 	
+	String EMPLOYEE_CHECK_IMG_INFO = "/api/services/app/EmployeeAppServices/GetEmployeeCheckImageInfo";
+	
+	
 }

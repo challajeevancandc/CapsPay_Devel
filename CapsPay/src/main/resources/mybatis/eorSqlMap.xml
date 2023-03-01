@@ -133,6 +133,13 @@
                AND  ps.check_number=#{checkNumber}
                AND ps.Eor_Employee_Id=#{eorEmployeeId}
   	  </select>
+  	  <select id="fetchFileRefByOnlyCheck" resultType="java.lang.String" parameterType="java.util.Map">
+			SELECT ps.file_reference_id FROM  CapsPay.Ps_Pay_Sheet AS ps 
+   				 WHERE ps.is_deleted = 0
+               AND  ps.check_number=#{checkNumber}
+               AND  ps.ssn=#{ssn}
+               ORDER BY 1 DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+      </select>
   	  <select id="fetchScheduleJobIntervalDetails" resultType="java.lang.Integer" parameterType="java.util.Map">
   	  
 		SELECT TOP 1 im.Is_Enabled

@@ -3817,5 +3817,10 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		}
 		return invoiceGroupIds;
 	}
+	
+	@Override
+	public String fetchFileReferenceIdByCheckNum(String checkNumber, String ssn) {
+		return submitReportDao.fetchFileReferenceIdByCheckNum(checkNumber, ssn);
+	}
 
 }
