@@ -222,7 +222,7 @@ public class EtcController extends ErrorHandlingController {
 		params.put("userViewable", "1");
 		params.put("exportDirectory", "1");
         String fileRefId = submitReportService.fetchFileReferenceIdByCheckNum(etcReportParams.getCheckNumber(), etcReportParams.getSsnFrom());
-		if(fileRefId != null) {			
+		if(fileRefId == null) {			
 			Map<String, String> resultParam = this.submitReportService.buildReport(params);
 			// Get PDF file.
 			if (resultParam != null) {
