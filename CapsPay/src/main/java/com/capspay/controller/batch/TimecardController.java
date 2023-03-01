@@ -583,23 +583,10 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 
-
 	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName,
 			String sscn, int eorId) throws Exception {
 		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
-	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Accept=application/json")
-	@ResponseBody 
-	public JSONObject uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
-		logger.info("timecardController -> uploadReviewTimecardFile" + batchId);
-		JSONObject jsonVo = new JSONObject();
-		String fileName=file.getOriginalFilename();
-		String newFileName = null;
-		String rndchars = RandomStringUtils.randomAlphanumeric(8);
-		if(fileName.indexOf(".")>0){
-			newFileName = fileName.substring(0, fileName.lastIndexOf("."));
-			newFileName+="_"+batchId+"_"+rndchars;
-		}	
 		try {
 			firstName = escapeHtml(firstName);
 			lastName = escapeHtml(lastName);
