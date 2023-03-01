@@ -7,8 +7,14 @@ import static com.capspay.utils.HtgConstants.HOMESTATE;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.net.URI;
+import java.net.URL;
+import java.nio.channels.Channels;
+import java.nio.channels.ReadableByteChannel;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -17,9 +23,18 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpGet;
+import org.apache.http.client.utils.URIBuilder;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -36,6 +51,8 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.htg.HtgService;
@@ -46,6 +63,10 @@ import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.HttpClientUtil;
+import com.capspay.utils.ResponseData;
+import com.capspay.utils.Result;
+import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.symmetry.ste.STEException;
@@ -94,6 +115,9 @@ public class EtcController extends ErrorHandlingController {
 	
 	@Autowired
     private EorEmployeeService eorEmployeeService;
+	
+	@Autowired
+	Environment environment;
 	
 	@RequestMapping(value = "/etcController/getGeocodeByAddress", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody AddressVerificationData getGeocodeByAddress(@RequestBody EtcAddressVerficationDto etcAddress) throws STEException {
@@ -199,14 +223,55 @@ public class EtcController extends ErrorHandlingController {
 		params.put("userViewable", "1");
 		params.put("exportDirectory", "1");
 
-		Map<String, String> resultParam = this.submitReportService.buildReport(params);
-		
-		// Get PDF file.
-		if (resultParam != null) {
-			File report = submitReportService.displaySubmitReport(null, Integer.parseInt(resultParam.get("reportAuditId")), 4, response);
-			
-			if (report != null && report.canRead()) {
-				return getBytesFromFile(report);
+       AuthResponse authResponse = authenticate();		
+		String fileRefId = submitReportService.fetchFileReferenceIdByCheckNum(etcReportParams.getCheckNumber(), etcReportParams.getSsnFrom());
+		if(fileRefId == null) {	
+			Map<String, String> resultParam = this.submitReportService.buildReport(params);
+			// Get PDF file.
+			if (resultParam != null) {
+				File report = submitReportService.displaySubmitReport(null, Integer.parseInt(resultParam.get("reportAuditId")), 4, response);
+				
+				if (report != null && report.canRead()) {
+					return getBytesFromFile(report);
+				}
+			} 
+		}else {
+            try {	
+            	ResponseData responseData = null;
+            	Object[] res = null;
+            	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
+				CloseableHttpClient client = HttpClients.createDefault();
+				HttpGet httpGet = new HttpGet(environment.getProperty("FMS_BASE_URL") + URLConstants.EMPLOYEE_CHECK_IMG_INFO);
+			    URI uri = new URIBuilder(httpGet.getURI())
+			      .addParameter("CheckSequence", etcReportParams.getCheckNumber())
+			      .addParameter("SSN", etcReportParams.getSsnFrom())			      
+			      .build();
+			    httpGet.setURI(uri);
+			    httpGet.addHeader("Authorization", "Bearer " + authResponse.getAccessToken());
+			    CloseableHttpResponse httpResponse = client.execute(httpGet);
+			    HttpEntity responseEntity  = httpResponse.getEntity();
+				ObjectMapper objectMapper = new ObjectMapper(); 
+				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+				responseData = objectMapper.readValue(responseEntity.getContent(), ResponseData.class);
+				res =objectMapper.convertValue(responseData.getResult(),Object[].class);				
+				for(Object obj:res) {
+					result.putAll((Map<String,Object>)obj);
+				}
+				String fileLink = (String) result.get("filePath");			       
+				URL link = new URL(fileLink);			      
+			    ReadableByteChannel chh = Channels.newChannel(link.openStream());
+			    File resFile = new File(environment.getProperty("FILESERVER_OUTPATH")+etcReportParams.getCheckNumber()+".pdf");
+				FileOutputStream fos = new FileOutputStream(resFile);
+				fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);
+				fos.close();
+				chh.close();
+				client.close();
+				if (resFile != null && resFile.canRead()) {
+					return getBytesFromFile(resFile);
+				}			   
+			} catch (Exception e) {
+				System.err.println("Error occurred in API : " + e.getMessage());
+				throw e;
 			}
 		} 
 		
@@ -513,5 +578,26 @@ public class EtcController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
+	}
+	private  AuthResponse authenticate() throws Exception {
+		Map<String, String> headers = new HashMap<String,String>();
+		ResponseVO responseVO = null;
+		AuthResponse authResponse = null;
+		try {
+			StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
+			input.setContentType("application/json");
+			headers.put("Content-Type", "application/json");
+			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
+			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
+			HttpEntity responseEntity  = httpResponse.getEntity();
+			ObjectMapper objectMapper = new ObjectMapper(); 
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+		} catch (Exception e) {
+			System.err.println("Error occurred in API : " + e.getMessage());
+			throw e;
+		}
+		return authResponse;
 	}
 }
