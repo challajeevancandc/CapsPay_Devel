@@ -35,6 +35,7 @@ public class ReportComboDto implements Serializable {
 	private boolean child; //
 	private boolean diskExport = false;
 	private int isTcReport = 0;
+	private String resultFileName;
 
 	public Integer getReportId() {
 		return reportId;
@@ -203,4 +204,14 @@ public class ReportComboDto implements Serializable {
 	public void setIsTcReport(int isTcReport) {
 		this.isTcReport = isTcReport;
 	}
+
+	public String getResultFileName() {
+		return resultFileName;
+	}
+
+	public void setResultFileName(String resultFileName) {
+		this.resultFileName = resultFileName;
+	}
+
+	
 }

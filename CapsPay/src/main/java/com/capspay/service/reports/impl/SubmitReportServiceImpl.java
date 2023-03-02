@@ -497,7 +497,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		reports.addAll(getChildReportsRecursively(mainReport.getReportId(), parameters));
 
 		for (ReportComboDto report : reports) {
-			report.setReportName(parameters.get("pCheckNumber_from"));
+			
+			report.setResultFileName(parameters.get("pCheckNumber_from"));
 			// Make a copy of the params so they can be reused.
 			Map<String, String> parametersCopy = copyMap(parameters);
 
@@ -610,7 +611,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		String uniqueFilename = ReportUtil.getUniqueFilename(reportName);
 		if(isScheduleFMS) {
-			uniqueFilename = reportName;
+			uniqueFilename = report.getResultFileName().replaceAll("[^\\d|^\\w]", "_");
 		}
 		if(parameters.containsKey("isInvoicePushToFMS") && parameters.get("isInvoicePushToFMS").equals("true") ) {
 			uniqueFilename = parameters.get("batchEntryFileName");
@@ -636,7 +637,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		if (reportFormatParameter == null) {
 			reportFormatParameter = "PDF";
 		}
-
 		parameters.put("reportName", reportName);// name of the report
 													// "Invoice / Tax Wage Statement"
 
