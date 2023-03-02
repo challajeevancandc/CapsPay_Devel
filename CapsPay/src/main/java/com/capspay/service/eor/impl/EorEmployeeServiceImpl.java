@@ -1706,6 +1706,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 				
 				eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
+				//eorEmployeeDataDto.setEorEmployeeId(eorEmployeeData.getEorEmployeeId());
+				BeanUtils.copyProperties(eorEmployeeData,eorEmployeeDataDto);
 				}
 
 			// Current W4 Federal
