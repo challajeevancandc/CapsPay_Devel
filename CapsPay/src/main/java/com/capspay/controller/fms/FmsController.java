@@ -1370,6 +1370,9 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeService.insertMailingAddress(eorEmployeeDataDto);					
 					}				
 				}
+				if(e.getMessage().contains("Employee with 'Active' status cannot be updated with 'Draft'")) {
+					throw new Exception(e.getMessage());
+				}
 				noteDto.setParentTable("EOREM");
 				noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
 				noteDto.setNote(noteMsg);
@@ -1416,18 +1419,24 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeService.insertMailingAddress(eorEmployeeDataDto);					
 					}				
 				}
-				noteDto.setParentTable("EOREM");
-				noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
-				noteDto.setNote(noteMsg);
-				noteDto.setUpdateDatetime(effectiveDate);
-				noteDto.setUpdateUser(user);
-				noteDto.setDeleted(0);
-				saveOrUpdateNote(noteDto);
-				eorEmployeeDataDto.setMessage(" Not able to geocode address. Please verify");
-				if (eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId() != null) {
-					this.eorEmployeeDao.updateEorEmployeeCurrentW4Federal(eorEmployeeDataDto.getEorEmployeeId());
-					eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId(null);
-					eorEmployeeService.insertW4Fed(eorEmployeeDataDto);
+				if(e.getMessage().contains("SSN")) {
+					throw new Exception(e.getMessage());
+				}else if(e.getMessage().contains("W4-A")) {
+					throw new Exception(e.getMessage());
+				}else {
+					noteDto.setParentTable("EOREM");
+					noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
+					noteDto.setNote(noteMsg);
+					noteDto.setUpdateDatetime(effectiveDate);
+					noteDto.setUpdateUser(user);
+					noteDto.setDeleted(0);
+					saveOrUpdateNote(noteDto);
+					eorEmployeeDataDto.setMessage(" Not able to geocode address. Please verify");
+					if (eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId() != null) {
+						this.eorEmployeeDao.updateEorEmployeeCurrentW4Federal(eorEmployeeDataDto.getEorEmployeeId());
+						eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId(null);
+						eorEmployeeService.insertW4Fed(eorEmployeeDataDto);
+					}
 				}
 			}		
 			
@@ -1539,7 +1548,11 @@ public class FmsController extends ErrorHandlingController {
 		 
 		 if(i9FormData != null ) {
 		 	eorEmployeeDataDto.setIsFMSRequest(1);
-			eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? "" : i9FormData.getBirthDate());
+		 	if(eorEmployeeDataDtos.isEmpty()) {
+		 		eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? "" : i9FormData.getBirthDate());
+		 	}else {
+		 		eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? eorEmployeeDataDto.getBirthDate() : i9FormData.getBirthDate());
+		 	}
 			eorEmployeeDataDto.setCitizenStatus(emptyString.equals(CommonUtil.nullCheck(i9FormData.getCitizenStatus())) ? "" : i9FormData.getCitizenStatus());
 			eorEmployeeDataDto.setEmail(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmail())) ? "" : i9FormData.getEmail());
 			eorEmployeeDataDto.setEmployeeStatus(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmployeeStatus())) ? "" : i9FormData.getEmployeeStatus());
@@ -1662,6 +1675,11 @@ public class FmsController extends ErrorHandlingController {
 			// Get the date today using Calendar object.
 		 Date today = Calendar.getInstance().getTime();
 		 String effectiveDate = df.format(today);
+		 if(i9FormData != null && w4FormData != null) {
+			 if(!CommonUtil.nullCheck(i9FormData.getSsn()).equals(CommonUtil.nullCheck(w4FormData.getSsn()))) {
+				 throw new Exception("I9 & W4 SSN Not Matched");
+			 }			 
+		 }
 		 String errMsg = ApplicationConstants.EMPTY_STRING, emptyString = ApplicationConstants.EMPTY_STRING;
 		 if(StringUtils.isBlank(w4FormData.getSsn())) {
 				errMsg+= "'SSN' is a required field";		
@@ -1725,16 +1743,17 @@ public class FmsController extends ErrorHandlingController {
 							eorEmployeeDataDto.setIsCompletedI9Received(0);
 							eorEmployeeDataDto.setMessage(errMsg);
 						}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
-							throw new Exception(errMsg);
+							throw new Exception(errMsg + "W4-A");
 						}				
 					}
 			   }
 		 } catch (Exception e) {
 				// TODO: handle exception
-			 if(w4FormData.getEmployeeTypeId().equals(3)) {
-				 eorEmployeeDataDto.setCurrentW4FederalFilingStatus("4");
-			 }
-			 if(w4FormData != null) {
+			 if(e.getMessage().contains("SSN")) {
+				 if(w4FormData.getEmployeeTypeId().equals(3)) {
+					 eorEmployeeDataDto.setCurrentW4FederalFilingStatus("4");
+				 }
+				 if(w4FormData != null) {
 				 	eorEmployeeDataDto.setIsFMSRequest(1);
 				 	eorEmployeeDataDto.setSsn(w4FormData.getSsn());
 					eorEmployeeDataDto.setEmployeeStatus("D");
@@ -1791,7 +1810,10 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setIsCompletedI9Received(0);
 						eorEmployeeDataDto.setMessage(errMsg);				
 					}
-				  }
+				}
+			 }else if(e.getMessage().contains("W4-A")) {
+				 throw new Exception(e.getMessage());
+			 }			 
 		 }		 
 		 return eorEmployeeDataDto;
 	 }

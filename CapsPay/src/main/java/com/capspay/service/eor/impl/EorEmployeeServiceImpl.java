@@ -2891,21 +2891,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 		}
 		
-		if(StringUtils.isBlank(eorEmployeeDataDto.getFirstName())) {
-				errorMsg += errorMsg.length()>0 ? " | 'firstName' is a required field" : "'firstName' is a required field" ;
-		}else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", eorEmployeeDataDto.getFirstName().trim())) {
+		if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", eorEmployeeDataDto.getFirstName().trim())) {
 			errorMsg += errorMsg.length()>0 ? " | 'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
 		}
 		
-		if(StringUtils.isBlank(eorEmployeeDataDto.getLastName())){
-			errorMsg += errorMsg.length()>0 ? " | 'lastName' is a required field" : "'lastName' is a required field" ;
-		}else if (!Pattern.matches("^[-_a-zA-Z.\\-\']+(\\s+[-_a-zA-Z.\\-\']+)*$", eorEmployeeDataDto.getLastName().trim())) {
+		if (!Pattern.matches("^[-_a-zA-Z.\\-\']+(\\s+[-_a-zA-Z.\\-\']+)*$", eorEmployeeDataDto.getLastName().trim())) {
 			errorMsg += errorMsg.length()>0 ? " | 'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
 		}
 		
-		if(StringUtils.isBlank(eorEmployeeDataDto.getEmployeeStatus())) {
-			errorMsg += errorMsg.length()>0 ? " | 'employeeStatus' is a required field" : "'employeeStatus' is a required field" ;
-		}else if (!Pattern.matches("A|N|I|T|D|P", eorEmployeeDataDto.getEmployeeStatus().trim())) { 
+		if (!Pattern.matches("A|N|I|T|D|P", eorEmployeeDataDto.getEmployeeStatus().trim())) { 
 			errorMsg += errorMsg.length()>0 ? " | Invalid 'employeeStatus' " : "Invalid 'employeeStatus'" ;
 		}else if(Pattern.matches("T", eorEmployeeDataDto.getEmployeeStatus().trim()) && StringUtils.isBlank(eorEmployeeDataDto.getTermDate())){
 			errorMsg += errorMsg.length()>0 ? " | You must have a valid 'Term Date' if Employee Status is Terminated" : "You must have a valid 'Term Date' if Employee Status is Terminated" ;
@@ -2938,20 +2932,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				
 			}
 		}
-			
-		if(StringUtils.isBlank(eorEmployeeDataDto.getMailingAddressLine1())) {
-			errorMsg += errorMsg.length()>0 ? " | 'AddressLine1' is a required field" : "'AddressLine1' is a required field" ;		  
-		}
-		if(StringUtils.isBlank(eorEmployeeDataDto.getMailingCity())) {
-			errorMsg += errorMsg.length()>0 ? " | 'City' is a required field" : "'City' is a required field" ;		  
-		}
 		
-		if(StringUtils.isBlank(eorEmployeeDataDto.getMailingCountry())) {
-			errorMsg += errorMsg.length()>0 ? " | 'Country' is a required field" : "'Country' is a required field" ;		  
-		}else if((eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US") || eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("CA"))
-							&& StringUtils.isBlank(eorEmployeeDataDto.getMailingState())){
-				errorMsg += errorMsg.length()>0 ? " | 'State' is a required field" : "'State' is a required field" ;			
-		}else if(eorEmployeeDataDto.getMailingCountry().length()>2) {			
+		if(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()).length()>2) {			
 			String iso = eorEmployeeDao.getIsoByCountry(eorEmployeeDataDto.getMailingCountry());
 			if(iso != null) {
 				eorEmployeeDataDto.setMailingCountry(iso);
@@ -2959,21 +2941,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeDataDto.setMailingCountry("");
 			}
 		}
-		
-		if(StringUtils.isBlank(eorEmployeeDataDto.getMailingZip())) {
-			errorMsg += errorMsg.length()>0 ? " | 'Zip' is a required field" : "'Zip' is a required field" ;		 
-		}else if(eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US") && (eorEmployeeDataDto.getMailingZip().length() < 5 
-					|| (eorEmployeeDataDto.getMailingZip().contains("-") ? !Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getMailingZip().split("-")[0]) :
-						!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getMailingZip())))){
-				errorMsg += errorMsg.length()>0 ? " | Zip code should be at least of 5 digits" : "Zip code should be at least of 5 digits";
-			}
-			if(!StringUtils.isBlank(eorEmployeeDataDto.getMailingCountry()) 
-					&& (eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US") || eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("USA"))
-					&& (eorEmployeeDataDto.getMailingZip().contains("-") ? !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getMailingZip()) :
-						!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getMailingZip()))){
-					//&& (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip()) || !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getpZip()))) {
-				errorMsg += errorMsg.length()>0 ? " | Zip is not valid for "+eorEmployeeDataDto.getMailingCountry() : "Zip is not valid for "+eorEmployeeDataDto.getMailingCountry();
-			}
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
 			 Calendar cal = Calendar.getInstance();
