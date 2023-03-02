@@ -78,7 +78,7 @@ AS
       -- Ticket# 1373  Updating tcg with batch's CPJN# if tcg has no CPJN#
       UPDATE tcg
       SET    Client_Prod_Job_Num_Id = pb.client_prod_job_num_id
-      FROM   CapsPay.vw_tc_timecard_gross tcg
+      FROM   CapsPay.tc_timecard_gross tcg
              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                           AND tch.is_deleted = 0
              INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -90,7 +90,7 @@ AS
       -- To update pay type sick time accrual
       UPDATE tcg
       SET    tcg.Is_Pay_Type_Sick_Time_Accrual = pt.is_sicktime_accrual
-      FROM   CapsPay.vw_tc_timecard_gross tcg
+      FROM   CapsPay.tc_timecard_gross tcg
              INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                           AND tch.is_deleted = 0
              INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type = IIF(tcg.pay_type IS NULL
@@ -825,7 +825,7 @@ AS
              0
       FROM   (SELECT STUFF((SELECT DISTINCT
                                    CONCAT(',', tcg.timecard_header_id)
-                            FROM   CapsPay.vw_tc_timecard_gross tcg
+                            FROM   CapsPay.tc_timecard_gross tcg
                             JOIN   Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                                      AND tch.is_deleted = 0
                                                                      AND tch.timecard_type_id = 5
@@ -897,7 +897,7 @@ AS
       FROM   (SELECT STUFF((SELECT     DISTINCT
                                        CONCAT(',', tcg.timecard_header_id)
                             FROM       Capspay.Tc_Timecard_Header tch
-                            INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                            INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                         AND tcg.is_deleted = 0
                             INNER JOIN Capspay.Hg_Contract con ON con.contract_id = tcg.contract_id
                                                                   AND con.is_deleted = 0
@@ -970,7 +970,7 @@ AS
                             FROM       Capspay.Tc_Timecard_Header tch
                             INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                       AND tcd.is_deleted = 0
-                            INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                            INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                         AND tcd.timecard_day_id = tcg.timecard_day_id
                                                                         AND tcg.is_deleted = 0
                             INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id)
@@ -1024,7 +1024,7 @@ AS
                             FROM       Capspay.Tc_Timecard_Header tch
                             INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                       AND tcd.is_deleted = 0
-                            INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                            INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                         AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                         AND tcg.is_deleted = 0
                             INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id)
@@ -1075,7 +1075,7 @@ AS
       FROM   (SELECT STUFF((SELECT    DISTINCT
                                       CONCAT(',', tch.timecard_header_id)
                             FROM      CapsPay.Tc_Timecard_Header tch
-                            JOIN      CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                            JOIN      CapsPay.tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                                 AND tce.is_deleted = 0
                             JOIN      CapsPay.As_Expense_Definition def ON def.expense_definition_id = tce.expense_definition_id
                                                                            AND def.is_deleted = 0
@@ -1186,7 +1186,7 @@ AS
 			  FROM  CapsPay.Pa_Batch pb
 							INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
 																		AND tch.Is_Deleted = 0
-							INNER JOIN CapsPay.vw_tc_expense tce ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
+							INNER JOIN CapsPay.tc_expense tce ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
 																	   AND tce.Is_Deleted=0
 							JOIN CapsPay.As_Expense_Definition exd ON exd.Expense_Definition_Id = tce.Expense_Definition_Id
 																					AND exd.Is_Deleted = 0
