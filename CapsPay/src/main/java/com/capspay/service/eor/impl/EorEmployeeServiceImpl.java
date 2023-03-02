@@ -1675,9 +1675,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if(eorEmpMappingDto!=null) {
 					eorEmployeeData.setEorEmployeeId(eorEmpMappingDto.getEorEmployeeId());
 					eorEmployeeDataDto.setEorEmployeeId(eorEmpMappingDto.getEorEmployeeId());
+					eorEmployeeData.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+					eorEmployeeData.setUpdateDatetime(new Date());
 					}
-				eorEmployeeData.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
-				eorEmployeeData.setUpdateDatetime(new Date());
+				else {
+					eorEmployeeData.setEorEmployeeId(null);
+					eorEmployeeData.setUpdateCount(0);
+					eorEmployeeData.setSource("MyCnC");
+					eorEmployeeData.setUpdateDatetime(new Date());
+					eorEmployeeData.setCreateDatetime(new Date());
+				}
+				
 				eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
 				}
 
