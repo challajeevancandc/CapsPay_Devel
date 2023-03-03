@@ -1373,6 +1373,9 @@ public class FmsController extends ErrorHandlingController {
 				if(e.getMessage().contains("Employee with 'Active' status cannot be updated with 'Draft'")) {
 					throw new Exception(e.getMessage());
 				}
+				if(e.getMessage().contains("I9-A")) {
+					throw new Exception(e.getMessage());
+				}
 				noteDto.setParentTable("EOREM");
 				noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
 				noteDto.setNote(noteMsg);
@@ -1648,11 +1651,11 @@ public class FmsController extends ErrorHandlingController {
 					errMsg = eorEmployeeService.i9EmployeeValidation(eorEmployeeDataDto);
 				}
 				if(!emptyString.equals(errMsg.trim())) {
-					if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
+					if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
 						eorEmployeeDataDto.setIsCompletedI9Received(0);
 						eorEmployeeDataDto.setMessage(errMsg);
-					}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
-						throw new Exception(errMsg);
+					}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
+						throw new Exception(errMsg + "I9-A");
 					}
 				}
 				if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
