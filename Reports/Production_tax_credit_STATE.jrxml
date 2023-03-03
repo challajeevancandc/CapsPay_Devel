@@ -187,7 +187,7 @@
 	<group name="project" isStartNewPage="true" isReprintHeaderOnEachPage="true" keepTogether="true">
 		<groupExpression><![CDATA[$F{Proj_Name}]]></groupExpression>
 		<groupHeader>
-			<band height="111">
+			<band height="114">
 				<textField>
 					<reportElement uuid="ba80612f-193e-4f4f-bc94-9e4b9883d274" x="217" y="6" width="717" height="19"/>
 					<textElement textAlignment="Center" markup="none">
@@ -279,7 +279,7 @@
 					<text><![CDATA[FUI]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="5cdb625c-1766-4c7a-aee9-b4f06d37da1f" x="816" y="75" width="42" height="35"/>
+					<reportElement uuid="5cdb625c-1766-4c7a-aee9-b4f06d37da1f" x="816" y="75" width="40" height="35"/>
 					<textElement textAlignment="Center">
 						<font fontName="Arial" isBold="true"/>
 					</textElement>
@@ -408,7 +408,7 @@
 		<groupFooter>
 			<band height="13">
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="14098606-983d-41ff-966f-8c7a6babaee0" x="816" y="0" width="42" height="13"/>
+					<reportElement uuid="14098606-983d-41ff-966f-8c7a6babaee0" x="816" y="0" width="40" height="13"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
@@ -446,7 +446,7 @@
 					<reportElement uuid="3452fc07-9619-4529-8965-2e5ad20dde40" x="0" y="0" width="1152" height="1"/>
 				</line>
 				<staticText>
-					<reportElement uuid="de516a7d-6b80-4553-8300-6a8afd87e0b2" x="528" y="1" width="83" height="12"/>
+					<reportElement uuid="de516a7d-6b80-4553-8300-6a8afd87e0b2" x="528" y="1" width="82" height="12"/>
 					<textElement textAlignment="Right">
 						<font fontName="Arial" isBold="true"/>
 					</textElement>
@@ -569,7 +569,7 @@
 				<textFieldExpression><![CDATA[$F{tax_FUI}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="efd13ad1-b834-4ddd-be2f-488be3d1836c" mode="Transparent" x="816" y="1" width="42" height="12" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="efd13ad1-b834-4ddd-be2f-488be3d1836c" mode="Transparent" x="816" y="1" width="40" height="12" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Center">
 					<font fontName="Arial" size="8"/>
 				</textElement>
