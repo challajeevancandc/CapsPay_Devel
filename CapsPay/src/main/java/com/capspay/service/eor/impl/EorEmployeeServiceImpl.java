@@ -2796,13 +2796,28 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpAddressLine1())) {
 			errorMsg += errorMsg.length()>0 ? " | 'AddressLine1' is a required field" : "'AddressLine1' is a required field" ;		  
+		}else if(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).length()>50) {
+			errorMsg += errorMsg.length()>0 ? " | 'AddressLine1' shouldn't exceed fifty characters" : "'AddressLine1' shouldn't exceed fifty characters" ;
+			eorEmployeeDataDto.setpAddressLine1(eorEmployeeDataDto.getpAddressLine1().substring(0, 50));
 		}
+		
+		if(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine2()).length()>50) {
+			errorMsg += errorMsg.length()>0 ? " | 'AddressLine2' shouldn't exceed fifty characters" : "'AddressLine2' shouldn't exceed fifty characters" ;
+			eorEmployeeDataDto.setpAddressLine2(eorEmployeeDataDto.getpAddressLine2().substring(0, 50));
+		}
+		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpCity())) {
 			errorMsg += errorMsg.length()>0 ? " | 'City' is a required field" : "'City' is a required field" ;		  
+		}else if(CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).length()>50) {
+			errorMsg += errorMsg.length()>0 ? " | 'City' shouldn't exceed fifty characters" : "'City' shouldn't exceed fifty characters" ;
+			eorEmployeeDataDto.setpCity(eorEmployeeDataDto.getpCity().substring(0, 50));
 		}
+		
 		if(CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).length()>2){
-			errorMsg += errorMsg.length()>0 ? " | 'State' shouldn't be more than two characters" : "'State' shouldn't be more than two characters" ;			
+			errorMsg += errorMsg.length()>0 ? " | 'State' shouldn't exceed two characters" : "'State' shouldn't exceed two characters" ;
+			eorEmployeeDataDto.setpState(eorEmployeeDataDto.getpState().substring(0, 2));
 		}
+		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpCountry())) {
 			errorMsg += errorMsg.length()>0 ? " | 'Country' is a required field" : "'Country' is a required field" ;		  
 		}else if((eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") || eorEmployeeDataDto.getpCountry().equalsIgnoreCase("CA"))
@@ -2819,18 +2834,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpZip())) {
 			errorMsg += errorMsg.length()>0 ? " | 'Zip' is a required field" : "'Zip' is a required field" ;		//2  
-		}else if(eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") && (eorEmployeeDataDto.getpZip().length() < 5 
-					|| (eorEmployeeDataDto.getpZip().contains("-") ? !Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip().split("-")[0]) :
+		}else if((eorEmployeeDataDto.getpZip().length() < 5 || (eorEmployeeDataDto.getpZip().contains("-") ? !Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip().split("-")[0]) :
 						!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getpZip())))){
 				errorMsg += errorMsg.length()>0 ? " | Zip code should be at least of 5 digits" : "Zip code should be at least of 5 digits";
 			}
-			if(!StringUtils.isBlank(eorEmployeeDataDto.getpCountry()) 
-					&& (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") || eorEmployeeDataDto.getpCountry().equalsIgnoreCase("USA"))
-					&& (eorEmployeeDataDto.getpZip().contains("-") ? !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getpZip()) :
-						!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getpZip()))){
-					//&& (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip()) || !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getpZip()))) {
-				errorMsg += errorMsg.length()>0 ? " | Zip is not valid for "+eorEmployeeDataDto.getpCountry() : "Zip is not valid for "+eorEmployeeDataDto.getpCountry();
-			}
+		if(!StringUtils.isBlank(eorEmployeeDataDto.getpCountry()) 
+				&& (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") || eorEmployeeDataDto.getpCountry().equalsIgnoreCase("USA"))
+				&& (eorEmployeeDataDto.getpZip().contains("-") ? !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getpZip()) :
+					!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getpZip()))){
+				//&& (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip()) || !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getpZip()))) {
+			errorMsg += errorMsg.length()>0 ? " | Zip is not valid for "+eorEmployeeDataDto.getpCountry() : "Zip is not valid for "+eorEmployeeDataDto.getpCountry();
+		}
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
 			//errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;
@@ -3033,8 +3047,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		eorEmployeePermanentAddress.setpIsLatest(1);
 		eorEmployeePermanentAddress.setpUpdateUser(eorEmployeeDataDto.getUpdateUser());
 		eorEmployeePermanentAddress.setpUpdateDatetime(new Date());
-		eorEmployeePermanentAddress.setpDeleted(0);
-		eorEmployeePermanentAddress.setpAddressLine1(eorEmployeeDataDto.getpAddressLine1());			
+		eorEmployeePermanentAddress.setpDeleted(0);			
 		eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress);
 	}
 	

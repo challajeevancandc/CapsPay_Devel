@@ -1655,7 +1655,7 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setIsCompletedI9Received(0);
 						eorEmployeeDataDto.setMessage(errMsg);
 					}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
-						throw new Exception(errMsg + "I9-A");
+						throw new Exception(errMsg + " | I9-A");
 					}
 				}
 				if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
@@ -1678,11 +1678,6 @@ public class FmsController extends ErrorHandlingController {
 			// Get the date today using Calendar object.
 		 Date today = Calendar.getInstance().getTime();
 		 String effectiveDate = df.format(today);
-		 if(i9FormData != null && w4FormData != null) {
-			 if(!CommonUtil.nullCheck(i9FormData.getSsn()).equals(CommonUtil.nullCheck(w4FormData.getSsn()))) {
-				 throw new Exception("I9 & W4 SSN Not Matched");
-			 }			 
-		 }
 		 String errMsg = ApplicationConstants.EMPTY_STRING, emptyString = ApplicationConstants.EMPTY_STRING;
 		 if(StringUtils.isBlank(w4FormData.getSsn())) {
 				errMsg+= "'SSN' is a required field";		
@@ -1700,6 +1695,11 @@ public class FmsController extends ErrorHandlingController {
 		 }
 		 if(!emptyString.equals(errMsg.trim())) {
 			 throw new Exception(errMsg);
+		 }
+		 if(i9FormData != null && w4FormData != null) {
+			 if(!CommonUtil.nullCheck(i9FormData.getSsn()).equals(CommonUtil.nullCheck(w4FormData.getSsn()))) {
+				 throw new Exception("I9 & W4 SSN Not Matched");
+			 }			 
 		 }
 		 try {
 			 List<EorEmployeeDataDto> eorEmployeeDataDtos = getFindEmployeeDetailsByParams(w4FormData.getEorId(), w4FormData.getSsn(), w4FormData.getEmployeeTypeId());
@@ -1746,7 +1746,7 @@ public class FmsController extends ErrorHandlingController {
 							eorEmployeeDataDto.setIsCompletedI9Received(0);
 							eorEmployeeDataDto.setMessage(errMsg);
 						}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
-							throw new Exception(errMsg + "W4-A");
+							throw new Exception(errMsg + " | W4-A");
 						}				
 					}
 			   }
