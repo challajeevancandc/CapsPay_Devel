@@ -161,9 +161,7 @@
 		<groupHeader>
 			<band height="30">
 				<staticText>
-					<reportElement uuid="4a7384f2-6d4a-4039-8eda-e5af5439f8fd" isPrintRepeatedValues="false" x="0" y="0" width="33" height="14" isPrintInFirstWholeBand="true" printWhenGroupChanges="Total">
-						<printWhenExpression><![CDATA[$V{PAGE_NUMBER}==1]]></printWhenExpression>
-					</reportElement>
+					<reportElement uuid="4a7384f2-6d4a-4039-8eda-e5af5439f8fd" isPrintRepeatedValues="false" x="0" y="0" width="33" height="14" isPrintInFirstWholeBand="true"/>
 					<textElement textAlignment="Left" verticalAlignment="Bottom">
 						<font fontName="Arial" size="8" isBold="true"/>
 						<paragraph leftIndent="2"/>
@@ -193,7 +191,7 @@
 					<textFieldExpression><![CDATA[$F{invoicenum}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement uuid="7e262e26-b2a9-440e-9ce9-8bf5fea73339" mode="Opaque" x="0" y="14" width="810" height="16" backcolor="#CCCCCC"/>
+					<reportElement uuid="7e262e26-b2a9-440e-9ce9-8bf5fea73339" mode="Opaque" x="0" y="15" width="810" height="15" backcolor="#CCCCCC"/>
 					<textElement verticalAlignment="Top">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
@@ -206,7 +204,7 @@
 					</graphicElement>
 				</line>
 				<line>
-					<reportElement uuid="be5fad14-e6b9-4e16-b2d3-35f62e1a44d7" x="0" y="29" width="810" height="1"/>
+					<reportElement uuid="2d089aa6-721c-4a27-9a74-627eb25ad5a5" x="0" y="29" width="810" height="1"/>
 					<graphicElement>
 						<pen lineWidth="0.5"/>
 					</graphicElement>
@@ -235,7 +233,7 @@
 						<printWhenExpression><![CDATA[$V{Total Pay}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
 					</reportElement>
 					<textElement textAlignment="Right">
-						<font fontName="Arial" size="6" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{Total Pay}]]></textFieldExpression>
 				</textField>
@@ -244,16 +242,16 @@
 						<printWhenExpression><![CDATA[$V{Total hours}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
 					</reportElement>
 					<textElement textAlignment="Right">
-						<font fontName="Arial" size="6" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{Total hours}]]></textFieldExpression>
 				</textField>
 				<textField pattern="$ #,##0.00">
-					<reportElement uuid="3ae4175b-7593-437e-a2f0-99420e3dc30b" x="740" y="0" width="70" height="10">
+					<reportElement uuid="3ae4175b-7593-437e-a2f0-99420e3dc30b" x="740" y="0" width="69" height="10">
 						<printWhenExpression><![CDATA[$V{Total Pay}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
 					</reportElement>
 					<textElement textAlignment="Right">
-						<font fontName="Arial" size="6" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{Total Pay}]]></textFieldExpression>
 				</textField>
@@ -262,7 +260,7 @@
 						<printWhenExpression><![CDATA[$V{MiscTotal}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
 					</reportElement>
 					<textElement textAlignment="Right">
-						<font fontName="Arial" size="6" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{MiscTotal}]]></textFieldExpression>
 				</textField>
@@ -271,7 +269,7 @@
 						<printWhenExpression><![CDATA[$V{VacTotal}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
 					</reportElement>
 					<textElement textAlignment="Right">
-						<font fontName="Arial" size="6" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{VacTotal}]]></textFieldExpression>
 				</textField>
@@ -280,7 +278,7 @@
 						<printWhenExpression><![CDATA[$V{fringetotal}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
 					</reportElement>
 					<textElement textAlignment="Right">
-						<font fontName="Arial" size="6" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{fringetotal}]]></textFieldExpression>
 				</textField>
@@ -301,14 +299,14 @@
 		<band height="150" splitType="Prevent">
 			<printWhenExpression><![CDATA[$V{PAGE_NUMBER}==1]]></printWhenExpression>
 			<staticText>
-				<reportElement uuid="54155f57-26fa-49ee-b551-d8592c8f8c6b" isPrintRepeatedValues="false" x="597" y="10" width="155" height="20" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true"/>
-				<textElement>
-					<font size="12" isBold="true"/>
+				<reportElement uuid="54155f57-26fa-49ee-b551-d8592c8f8c6b" isPrintRepeatedValues="false" x="546" y="10" width="220" height="36" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="17" isBold="true"/>
 				</textElement>
 				<text><![CDATA[ACCOUNTING REPORT]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="30082cad-4c37-4968-9c6c-0d666cc8683d" isPrintRepeatedValues="false" mode="Transparent" x="0" y="0" width="103" height="46" isRemoveLineWhenBlank="true">
+				<reportElement uuid="30082cad-4c37-4968-9c6c-0d666cc8683d" isPrintRepeatedValues="false" mode="Transparent" x="19" y="0" width="103" height="46" isRemoveLineWhenBlank="true">
 					<printWhenExpression><![CDATA[!$F{Corp_Name}.equals("")]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Top">
@@ -317,27 +315,27 @@
 				<textFieldExpression><![CDATA[$F{Corp_Name}]]></textFieldExpression>
 			</textField>
 			<image scaleImage="RetainShape">
-				<reportElement uuid="09750601-0e63-4e04-ac85-a1b5fe0bbe96" isPrintRepeatedValues="false" x="1" y="0" width="80" height="46">
+				<reportElement uuid="09750601-0e63-4e04-ac85-a1b5fe0bbe96" isPrintRepeatedValues="false" x="20" y="0" width="80" height="46">
 					<printWhenExpression><![CDATA[!$F{logo_Path}.equals("")]]></printWhenExpression>
 				</reportElement>
 				<imageExpression><![CDATA[$F{logo_Path}]]></imageExpression>
 			</image>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="751de7d9-d232-4b1b-88aa-cce81c932b5f" isPrintRepeatedValues="false" x="0" y="46" width="250" height="12" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="751de7d9-d232-4b1b-88aa-cce81c932b5f" isPrintRepeatedValues="false" x="19" y="46" width="250" height="12" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Addr_Line_1}+$F{Addr_Line_2}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="5bd41379-b13c-40d9-959b-d4c37817564f" isPrintRepeatedValues="false" x="0" y="58" width="250" height="12" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="5bd41379-b13c-40d9-959b-d4c37817564f" isPrintRepeatedValues="false" x="19" y="58" width="250" height="12" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{City}+", "+$F{State}+", "+$F{Zip}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="f1d24d83-134c-4467-83cd-c9762b9541bf" isPrintRepeatedValues="false" x="0" y="85" width="35" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true"/>
+				<reportElement uuid="f1d24d83-134c-4467-83cd-c9762b9541bf" isPrintRepeatedValues="false" x="19" y="85" width="35" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
 					<paragraph leftIndent="2"/>
@@ -345,35 +343,35 @@
 				<text><![CDATA[Client : ]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="5b30591c-01fa-488e-b562-40eac8267ede" isPrintRepeatedValues="false" x="59" y="87" width="213" height="14" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="5b30591c-01fa-488e-b562-40eac8267ede" isPrintRepeatedValues="false" x="62" y="87" width="213" height="14" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Client_Name}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="637622a1-8fad-4717-9024-7534a8e3472f" isPrintRepeatedValues="false" x="59" y="101" width="213" height="10" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="637622a1-8fad-4717-9024-7534a8e3472f" isPrintRepeatedValues="false" x="62" y="101" width="213" height="10" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cl_Addr_Line_1}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="57bf44b2-1359-4f45-bafd-0acb35e081ae" isPrintRepeatedValues="false" x="59" y="111" width="213" height="10" isRemoveLineWhenBlank="true" forecolor="#000000"/>
+				<reportElement uuid="57bf44b2-1359-4f45-bafd-0acb35e081ae" isPrintRepeatedValues="false" x="62" y="111" width="213" height="10" isRemoveLineWhenBlank="true" forecolor="#000000"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cl_City}+", "+$F{cl_State}+", "+$F{cl_zip}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="ccee145d-39a7-4d14-869a-e51c07be007a" isPrintRepeatedValues="false" x="59" y="121" width="29" height="10" isPrintInFirstWholeBand="true" printWhenGroupChanges="Total"/>
+				<reportElement uuid="ccee145d-39a7-4d14-869a-e51c07be007a" isPrintRepeatedValues="false" x="62" y="121" width="29" height="10" isPrintInFirstWholeBand="true" printWhenGroupChanges="Total"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<text><![CDATA[ATTN : ]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="fbe30004-80cf-43b0-b580-bd4911dd78a5" isPrintRepeatedValues="false" x="88" y="121" width="184" height="10" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="fbe30004-80cf-43b0-b580-bd4911dd78a5" isPrintRepeatedValues="false" x="91" y="121" width="184" height="10" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8"/>
 				</textElement>
@@ -387,7 +385,7 @@
 				<text><![CDATA[Invoice #          ]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="2a2c4bb3-80a7-4acf-b9d7-ebd4b57eab1e" isPrintRepeatedValues="false" x="586" y="107" width="61" height="15" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" printWhenGroupChanges="Total"/>
+				<reportElement uuid="2a2c4bb3-80a7-4acf-b9d7-ebd4b57eab1e" isPrintRepeatedValues="false" x="586" y="107" width="61" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" printWhenGroupChanges="Total"/>
 				<textElement textAlignment="Left" verticalAlignment="Top">
 					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
@@ -408,7 +406,7 @@
 				<text><![CDATA[:]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="f3511aad-0cf6-4c71-86da-e596e185a6c8" isPrintRepeatedValues="false" x="647" y="107" width="3" height="13" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" printWhenGroupChanges="Total"/>
+				<reportElement uuid="f3511aad-0cf6-4c71-86da-e596e185a6c8" isPrintRepeatedValues="false" x="647" y="107" width="3" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" printWhenGroupChanges="Total"/>
 				<textElement textAlignment="Left" verticalAlignment="Top">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
@@ -445,9 +443,9 @@
 				<textFieldExpression><![CDATA[$F{payenddate}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="bf55ed7d-3982-4d4e-908b-c6d8c8800c4e" isPrintRepeatedValues="false" x="650" y="107" width="116" height="15" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="bf55ed7d-3982-4d4e-908b-c6d8c8800c4e" isPrintRepeatedValues="false" x="650" y="107" width="116" height="16" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Top">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 					<paragraph leftIndent="2"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Proj_Name}]]></textFieldExpression>
@@ -470,7 +468,7 @@
 		</band>
 	</columnHeader>
 	<detail>
-		<band height="35">
+		<band height="42">
 			<staticText>
 				<reportElement uuid="1b22cff2-5a0d-47fe-a4ea-552ff3bac88e" isPrintRepeatedValues="false" mode="Opaque" x="0" y="0" width="100" height="14" printWhenGroupChanges="Total" backcolor="#FFFFFF"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
@@ -514,6 +512,7 @@
 				</reportElement>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
+					<paragraph rightIndent="1"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Hours}]]></textFieldExpression>
 			</textField>
@@ -523,6 +522,7 @@
 				</reportElement>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
+					<paragraph rightIndent="1"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Rate}]]></textFieldExpression>
 			</textField>
@@ -532,6 +532,7 @@
 				</reportElement>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
+					<paragraph rightIndent="1"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{pay}]]></textFieldExpression>
 			</textField>
@@ -541,6 +542,7 @@
 				</reportElement>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
+					<paragraph rightIndent="1"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Misc_Pay}]]></textFieldExpression>
 			</textField>
@@ -550,6 +552,7 @@
 				</reportElement>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
+					<paragraph rightIndent="1"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Fringe_Pay}]]></textFieldExpression>
 			</textField>
@@ -559,6 +562,7 @@
 				</reportElement>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
+					<paragraph rightIndent="1"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Vac_Hol_Pay}]]></textFieldExpression>
 			</textField>
@@ -568,15 +572,17 @@
 				</reportElement>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
+					<paragraph rightIndent="1"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{Total hours}]]></textFieldExpression>
 			</textField>
 			<textField pattern="$ #,##0.00">
-				<reportElement uuid="27f107df-b564-4edc-be24-183ea05207b9" x="740" y="17" width="70" height="10">
+				<reportElement uuid="27f107df-b564-4edc-be24-183ea05207b9" x="740" y="17" width="69" height="10">
 					<printWhenExpression><![CDATA[$V{Total Pay}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
+					<paragraph rightIndent="1"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{Total Pay}]]></textFieldExpression>
 			</textField>
@@ -637,18 +643,12 @@
 				<text><![CDATA[ Vac/Hol Pay]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="88c92d84-198d-426a-9068-1b242a619be9" isPrintRepeatedValues="false" mode="Opaque" x="740" y="0" width="70" height="14" printWhenGroupChanges="Total" backcolor="#FFFFFF"/>
+				<reportElement uuid="88c92d84-198d-426a-9068-1b242a619be9" isPrintRepeatedValues="false" mode="Opaque" x="740" y="0" width="69" height="14" printWhenGroupChanges="Total" backcolor="#FFFFFF"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[ Total Pay]]></text>
 			</staticText>
-			<line>
-				<reportElement uuid="9f8a5320-5f2c-45b4-bbb7-6c9df0b27674" isPrintRepeatedValues="false" x="0" y="0" width="802" height="1" printWhenGroupChanges="Total"/>
-				<graphicElement>
-					<pen lineWidth="0.5"/>
-				</graphicElement>
-			</line>
 			<line>
 				<reportElement uuid="516336fc-66f3-48dd-a43c-082e1907fb5d" isPrintRepeatedValues="false" x="0" y="14" width="810" height="1" printWhenGroupChanges="Total"/>
 				<graphicElement>
@@ -668,7 +668,7 @@
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="2f76dcec-fd25-4a30-af85-3249fa96b743" isPrintRepeatedValues="false" x="255" y="0" width="1" height="14" printWhenGroupChanges="Total"/>
+				<reportElement uuid="2f76dcec-fd25-4a30-af85-3249fa96b743" isPrintRepeatedValues="false" x="265" y="0" width="1" height="14" printWhenGroupChanges="Total"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
@@ -716,7 +716,7 @@
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="e0d60e22-9fae-456c-9e9e-54965c158645" isPrintRepeatedValues="false" x="810" y="0" width="1" height="14" printWhenGroupChanges="Total"/>
+				<reportElement uuid="e0d60e22-9fae-456c-9e9e-54965c158645" isPrintRepeatedValues="false" x="809" y="0" width="1" height="14" printWhenGroupChanges="Total"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
@@ -728,18 +728,19 @@
 				</graphicElement>
 			</line>
 			<staticText>
-				<reportElement uuid="788ddf27-2589-4a45-b264-d5f3522223d1" isPrintRepeatedValues="false" mode="Transparent" x="0" y="25" width="47" height="7" isPrintInFirstWholeBand="true">
-					<printWhenExpression><![CDATA[$F{work_days} !=null]]></printWhenExpression>
+				<reportElement uuid="788ddf27-2589-4a45-b264-d5f3522223d1" isPrintRepeatedValues="false" mode="Transparent" x="0" y="27" width="59" height="10" isRemoveLineWhenBlank="true" printWhenGroupChanges="Total">
+					<printWhenExpression><![CDATA[$F{work_days}==null]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Top">
-					<font fontName="Arial" size="6" isBold="false" isItalic="false"/>
+					<font fontName="Arial" size="8" isBold="false" isItalic="false"/>
+					<paragraph leftIndent="4"/>
 				</textElement>
 				<text><![CDATA[Dates Worked:]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="acd22cec-b132-49b6-a7d7-86e784b78525" isPrintRepeatedValues="false" x="47" y="25" width="230" height="7"/>
+				<reportElement uuid="acd22cec-b132-49b6-a7d7-86e784b78525" isPrintRepeatedValues="false" x="59" y="27" width="206" height="10"/>
 				<textElement textAlignment="Left">
-					<font fontName="Arial" size="6" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{work_days}]]></textFieldExpression>
 			</textField>
@@ -789,7 +790,7 @@
 				<text><![CDATA[ Vac/Hol Pay]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="6efdc197-fff4-4951-8d57-d3fd155f5dd1" x="740" y="48" width="70" height="14"/>
+				<reportElement uuid="6efdc197-fff4-4951-8d57-d3fd155f5dd1" x="740" y="48" width="69" height="14"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
@@ -824,14 +825,14 @@
 				<textFieldExpression><![CDATA[$V{VacTotal}]]></textFieldExpression>
 			</textField>
 			<textField pattern="$ #,##0.00">
-				<reportElement uuid="02fbc181-eab4-4b2b-8f9c-268f646c47fd" x="740" y="62" width="70" height="15"/>
+				<reportElement uuid="02fbc181-eab4-4b2b-8f9c-268f646c47fd" x="740" y="62" width="69" height="15"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{paytotal}]]></textFieldExpression>
 			</textField>
 			<line>
-				<reportElement uuid="28ad4295-a26e-48c2-8636-c2b930012d17" x="0" y="61" width="810" height="1"/>
+				<reportElement uuid="28ad4295-a26e-48c2-8636-c2b930012d17" x="0" y="62" width="810" height="1"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
@@ -879,7 +880,7 @@
 				<textFieldExpression><![CDATA[$V{fringetotal}]]></textFieldExpression>
 			</textField>
 			<textField pattern="$ #,##0.00">
-				<reportElement uuid="7ba3d8c7-d9d8-4157-84af-356fe7254e8c" x="740" y="1" width="70" height="10">
+				<reportElement uuid="7ba3d8c7-d9d8-4157-84af-356fe7254e8c" x="740" y="1" width="69" height="10">
 					<printWhenExpression><![CDATA[$V{Total Pay}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -888,13 +889,13 @@
 				<textFieldExpression><![CDATA[$V{Total Pay}]]></textFieldExpression>
 			</textField>
 			<line>
-				<reportElement uuid="e3713a54-567d-430e-b99b-94c19d514038" isPrintRepeatedValues="false" x="0" y="61" width="1" height="15" printWhenGroupChanges="Total"/>
+				<reportElement uuid="e3713a54-567d-430e-b99b-94c19d514038" isPrintRepeatedValues="false" x="0" y="62" width="1" height="15" printWhenGroupChanges="Total"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</line>
-			<line>
-				<reportElement uuid="7c13c267-350a-45df-aec5-bc65f8f6a5b9" isPrintRepeatedValues="false" x="809" y="61" width="1" height="15" printWhenGroupChanges="Total"/>
+			<line direction="BottomUp">
+				<reportElement uuid="7c13c267-350a-45df-aec5-bc65f8f6a5b9" isPrintRepeatedValues="false" x="809" y="62" width="1" height="14" printWhenGroupChanges="Total"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
