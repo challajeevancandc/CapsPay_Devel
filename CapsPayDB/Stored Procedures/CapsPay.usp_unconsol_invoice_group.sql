@@ -28,7 +28,7 @@ AS
 	  DECLARE @V_Is_Finalized BIT
 	  DECLARE @V_Pay_Date DATE = (SELECT Pay_Date FROM CapsPay.Pr_Invoice_Group WHERE Invoice_Group_Id=@P_Invoice_Group_Id)
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Invoice_Group_Id = 0
               OR @P_User_Id = 0
             BEGIN
@@ -122,6 +122,21 @@ AS
           SET @V_Tcd_Rows = @@ROWCOUNT
 
           --
+		   UPDATE pb
+			SET    batch_status = CASE
+                                  WHEN is_etc_batch = 1 OR Is_Internal_Use=0 THEN
+                                    'Submitted'
+                                  ELSE
+                                    'Approved'
+                                END,
+                 is_reviewed = 0,
+                 process_status = '',
+				 Invoice_Id = NULL
+				FROM   Capspay.Pa_Batch pb
+			JOIN CapsPay.Pr_Invoice inv
+			ON inv.Invoice_Id = pb.Invoice_Id
+          WHERE inv.invoice_group_id = @P_Invoice_Group_Id AND pb.Batch_Type = 'FeeOnly'
+
           UPDATE pb
           SET    batch_status = CASE
                                   WHEN is_etc_batch = 1 OR Is_Internal_Use=0 THEN
@@ -131,7 +146,7 @@ AS
                                 END,
                  is_reviewed = 0,
                  process_status = '',
-			  invoice_id=IIF((pb.batch_type IN('Adjustment', 'Reissue-Checks', 'FeeOnly')
+			  invoice_id=IIF((pb.batch_type IN('Adjustment', 'Reissue-Checks','FeeOnly')
                    OR (@V_Num_Batches > 1)),NULL,pb.invoice_id)
           FROM   Capspay.Pa_Batch pb
                  INNER JOIN #tmp_unconsol_rows ucr ON pb.batch_id = ucr.batch_id
