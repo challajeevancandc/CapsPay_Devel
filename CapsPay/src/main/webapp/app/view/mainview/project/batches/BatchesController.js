@@ -251,7 +251,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (Helper.getCurrentClientData().isHasOutstandingBalance == 1 && !Helper.isClientUser()) {
 			me.lookupReference('showHasOutstandingMsg').show();
 		}
-		me.enableOrDisableButtons(false, true, true, true, true, true);
+		me.enableOrDisableButtons(false, true, true, true, true, true, true);
 		if (Helper.isClientUser()) {
 			me.lookupReference('batchesGrid').columnManager.headerCt.enableColumnHide = false;
 			me.lookupReference('txtDueDate').hide();
@@ -380,7 +380,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('isDoNotDisplayChecks').enable();
 		me.lookupReference('eCAD').enable();
 		if (isClear == true) {
-			me.enableOrDisableButtons(false, true, true, true, true, true);
+			me.enableOrDisableButtons(false, true, true, true, true, true, true);
 		} 
 		me.setShootDateField();
 		me.setFieldValues();
@@ -400,7 +400,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 		// to load Batches
 		if (me.lookupReference('showBatchesCb').getValue() == true) {
-			me.enableOrDisableButtons(true, true, true, true, true, true);
+			me.enableOrDisableButtons(true, true, true, true, true, true, true);
 
 			batchStore.getProxy().setExtraParams({
 				'clientId' : clientCmb.getValue(),
@@ -410,7 +410,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			});
 			batchStore.load();
 		} else {
-			me.enableOrDisableButtons(false, true, true, true, true, true);
+			me.enableOrDisableButtons(false, true, true, true, true, true, true);
 			batchStore.getProxy().setExtraParams({
 				'clientId' : clientCmb.getValue(),
 				'projectId' : projectCmb.getValue(),
@@ -421,7 +421,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 	},
 
-	enableOrDisableButtons : function(saveBtn, deleteBtn, notesBtn, workBatchBtn, copyTCBtn, copyProjBtn) {
+	enableOrDisableButtons : function(saveBtn, deleteBtn, notesBtn, workBatchBtn, copyTCBtn, copyProjBtn, uploadFMSBtn) {
 		var me = this;
 		var onSave = me.lookupReference('tbSaveBtn');
 		var onDelete = me.lookupReference('tbDeleteBtn');
@@ -429,6 +429,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var onWorkBatch = me.lookupReference('tbWorkBatchBtn');
 		var onCopyTC = me.lookupReference('tbCopyTimeCardsBtn');
 		var onCopyProject = me.lookupReference('tbCopyToDiffProjectsBtn');
+		var onUploadFMS = me.lookupReference('tbUploadToFMSBtn');
 
 		if (saveBtn) {
 			onSave.setDisabled(true);
@@ -474,6 +475,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			} else {
 				onCopyProject.setDisabled(true);
 			}
+		}
+		
+		if (uploadFMSBtn) {
+			onUploadFMS.setDisabled(true);
+		} else {
+			onUploadFMS.setDisabled(false);
 		}
 	},
 
@@ -1001,9 +1008,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			// buttons like save/delete/duplicate
 			Ext.MessageBox.hide();
 			if (me.lookupReference('showBatchesCb').getValue() == true) {
-				me.enableOrDisableButtons(true, true, true, true, true, true);
+				me.enableOrDisableButtons(true, true, true, true, true, true, true);
 			} else {
-				me.enableOrDisableButtons(false, false, false, false, false, false);
+				me.enableOrDisableButtons(false, false, false, false, false, false, false);
 			}
 			if (Helper.isClientUser()) {
 				me.lookupReference('tbDeleteBtn').hide();
@@ -1039,7 +1046,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	refreshGrid : function() {
 		var me = this;
 		me.reloadGrid(me.lookupReference('batchesGrid'), me.lookupReference('batchesForm'));
-		me.enableOrDisableButtons(false, true, true, true, true, true);
+		me.enableOrDisableButtons(false, true, true, true, true, true, true);
 		me.lookupReference('locationCmb').getStore().load();
 		me.lookupReference('locationCmbExternal').getStore().load();
 		me.lookupReference('processingOfficeCmb').getStore().load();
@@ -1489,5 +1496,32 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	        return true;
 	    else
 	        return false;
-	}
+	},
+ onUploadToFMSBtnClick : function(btn) {
+    	var me = this;
+    	var fileinput = Ext.ComponentQuery.query('#uploadToFMS')[0];
+        // Programmatically click the file input field
+        fileinput.el.query('input[type=file]')[0].click();
+    },
+    
+ uploadFileToFMS : function(filefield, e) {
+    	var file = filefield.fileInputEl.dom.files[0];
+    	var batchId = this.lookupReference('batchesGrid').getSelection()[0].getData().batchId;
+    	Ext.Msg.alert('Info', 'File upload to FMS initiated and scheduled to upload in sometime');
+
+    	filefield.up('form').submit({
+          url: 'batchController/uploadBatchFileToFMS',
+   		  params : {'batchId' : batchId,
+					'createdBy': Helper.getLoginUserId()},
+   		success : function(form, action) {
+   			Ext.MessageBox.hide();
+   			/*Ext.Msg.alert('Message', 'File uploaded successfully');*/
+            Ext.Msg.alert('Info', 'File uploaded successfully and scanning is in progress.');
+   		  },
+   		  failure : function(form, action) {
+   			Ext.MessageBox.hide();
+   			Ext.Msg.alert('', action.response.responseText);
+   		  }		
+        });
+    }
 });
