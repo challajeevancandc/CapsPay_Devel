@@ -1228,7 +1228,12 @@ public class FmsController extends ErrorHandlingController {
 				}else if(eorEmployeeDataDto.getAddressMessage().contains("Error in Mailing Address")) {
 					eorEmployeeService.insertMailingAddress(eorEmployeeDataDto);
 				}
-				eorEmployeeDataDto.setMessage(addMsg + " | Not able to geocode address. Please verify");	
+				if(e.getMessage().contains("Symmetry")) {
+					eorEmployeeService.insertPermanentAddress(eorEmployeeDataDto);
+					eorEmployeeDataDto.setMessage(addMsg + " | " + e.getMessage());
+				}else {
+					eorEmployeeDataDto.setMessage(addMsg + " | Not able to geocode address. Please verify");
+				}	
 				eorEmployeeService.insertW4Fed(eorEmployeeDataDto);
 			}
 			
@@ -1556,6 +1561,11 @@ public class FmsController extends ErrorHandlingController {
 		 	}else {
 		 		eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? eorEmployeeDataDto.getBirthDate() : i9FormData.getBirthDate());
 		 	}
+		 	if(eorEmployeeDataDtos.isEmpty()) {
+		 		eorEmployeeDataDto.setEmail(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmail())) ? "" : i9FormData.getBirthDate());
+		 	}else {
+		 		eorEmployeeDataDto.setEmail(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmail())) ? eorEmployeeDataDto.getBirthDate() : i9FormData.getBirthDate());
+		 	}
 			eorEmployeeDataDto.setCitizenStatus(emptyString.equals(CommonUtil.nullCheck(i9FormData.getCitizenStatus())) ? "" : i9FormData.getCitizenStatus());
 			eorEmployeeDataDto.setEmail(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmail())) ? "" : i9FormData.getEmail());
 			eorEmployeeDataDto.setEmployeeStatus(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmployeeStatus())) ? "" : i9FormData.getEmployeeStatus());
@@ -1627,25 +1637,32 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setEmployeeStatus("D");
 						eorEmployeeDataDto.setIsCompletedI9Received(0);
 					}
-				}			 
-				if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US")) {
-					AddressVerificationData avd = new AddressVerificationData();
-					avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
-					avd.setOriginalAddress2(emptyString);
-					avd.setOriginalCity(eorEmployeeDataDto.getpCity());
-					avd.setOriginalState(eorEmployeeDataDto.getpState());
-					avd.setOriginalZip(eorEmployeeDataDto.getpZip());					
-					avd.setOriginalAddress(eorEmployeeDataDto.getpAddressLine1()
-							+ ApplicationConstants.STR_COMMA_SPACE + emptyString
-							+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpCity()
-							+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpState()
-							+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpZip()); 
-					avd = addressVerificationService.geoCodeAddress(avd);
-				if (!avd.isGeoCoded()) {
-					eorEmployeeDataDto.setEmployeeStatus("D");
-					eorEmployeeDataDto.setIsCompletedI9Received(0);					
-			    }
 				}
+				try {
+					if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US")) {
+						AddressVerificationData avd = new AddressVerificationData();
+						avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
+						avd.setOriginalAddress2(emptyString);
+						avd.setOriginalCity(eorEmployeeDataDto.getpCity());
+						avd.setOriginalState(eorEmployeeDataDto.getpState());
+						avd.setOriginalZip(eorEmployeeDataDto.getpZip());					
+						avd.setOriginalAddress(eorEmployeeDataDto.getpAddressLine1()
+								+ ApplicationConstants.STR_COMMA_SPACE + emptyString
+								+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpCity()
+								+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpState()
+								+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpZip()); 
+						avd = addressVerificationService.geoCodeAddress(avd);
+						if (!avd.isGeoCoded()) {
+							eorEmployeeDataDto.setEmployeeStatus("D");
+							eorEmployeeDataDto.setIsCompletedI9Received(0);					
+					    }
+					}
+				} catch (Exception e) {
+					// TODO: handle exception
+					eorEmployeeDataDto.setEmployeeStatus("D");
+					eorEmployeeDataDto.setIsCompletedI9Received(0);
+				}
+				
 			}else if(!eorEmployeeDataDtos.isEmpty()) {
 				if(i9FormData != null) {
 					errMsg = eorEmployeeService.i9EmployeeValidation(eorEmployeeDataDto);
@@ -1714,14 +1731,17 @@ public class FmsController extends ErrorHandlingController {
 				  if(!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(w4FormData.getAddressLine1()) && 
 						  CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(w4FormData.getCity()) && 
 						  CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).equalsIgnoreCase(w4FormData.getState())&& 
-						  CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(w4FormData.getCountry()) && 
-						  CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(w4FormData.getZip()))) {
+						  CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(w4FormData.getCountry()))) {
+					  if(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US") && !CommonUtil.nullCheck(eorEmployeeDataDto.getpZip().substring(0,5)).equalsIgnoreCase(w4FormData.getZip())) {
+						  eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+					  }else if(!CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(w4FormData.getZip())){
+						  eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+					  }					  
 					  	eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
 						eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
 						eorEmployeeDataDto.setMailingAddressType("M");
 						eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
 						eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
-						eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
 						eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
 						eorEmployeeDataDto.setMailingIsMailingActive(1);
 						eorEmployeeDataDto.setMailingAddressIsLatest(1);
@@ -1737,7 +1757,17 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getExemptExpiry())) ? "" : w4FormData.getExemptExpiry());
 					eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
 					eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
-					
+					if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1) {
+						Calendar cal = Calendar.getInstance();
+						 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+						 cal.add(Calendar.YEAR, +1); // to get previous year add -1
+						 cal.set(Calendar.MONTH, 1);	
+						 cal.set(Calendar.DATE, 15);	
+						 Date nextYearDate = cal.getTime();
+						 String strDate = sdf.format(nextYearDate);
+						 eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(strDate);
+					}
+					//W4 Employee Validation
 					if(w4FormData != null) {
 						errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
 					}
