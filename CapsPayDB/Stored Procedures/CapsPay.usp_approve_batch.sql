@@ -1289,6 +1289,17 @@ AS
 		WHERE  corp.isActiveCorp=0
  
 
+UPDATE tch
+SET tch.Is_Sick_Time_Processed = 1
+FROM CapsPay.Pa_Batch pb
+    JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Batch_Id = pb.Batch_Id
+           AND tch.Is_Deleted = 0
+WHERE pb.Batch_Id = @P_Batch_Id
+      AND pb.Batch_Type = 'PensionOnly'
+      AND pb.Is_Deleted = 0;
+
+
 ----------------------------------------------------------------------------------------------------------------------------
 -----------------------Warnings printing should always be last. Any new errors to be added and printed before this----------
 ----------------------------------------------------------------------------------------------------------------------------
