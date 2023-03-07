@@ -39,7 +39,7 @@ public class UploadReportDaoImpl implements UploadReportDao {
 	public List<UploadReportDto> getUploadReportList() throws Exception {
 		logger.info("UploadReportDaoImpl -> getUploadReportList");
 		List<UploadReportDto> resultList = new ArrayList<UploadReportDto>();
-		resultList = sessionTemplate.selectList("uploadRecordSqlMap.getUploadReportList");
+		resultList = sessionTemplate.selectList("uploadReportSqlMap.getUploadReportList");
 		return resultList;
 	}
 	

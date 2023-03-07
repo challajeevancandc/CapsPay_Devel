@@ -44,7 +44,7 @@
 		                                                 AND rp.is_deleted = 0
 		        INNER JOIN capspay.rp_report t1 ON t1.report_id = rp.report_id
 		                                           AND t1.is_deleted = 0
-		WHERE   p.param_name in ('pInvoiceGroup','pInvoice_Group')
+		WHERE   p.param_name in ('pInvoiceGroup','pInvoice_Group')
 		        AND p.is_deleted = 0
 		ORDER BY t1.report_name; 
 	 </select>

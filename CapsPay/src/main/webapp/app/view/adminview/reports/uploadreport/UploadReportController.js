@@ -14,28 +14,29 @@ Ext.define('CapsPay.view.adminview.reports.uploadreport.UploadReportController',
 
 	// overriding save functionality
 	onSaveBtnClick: function(btn) {
-		this.currentForm = this.lookupReference('uploadReportForm');
-		this.currentGrid = this.lookupReference('uploadReportGrid');
-		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.reportName = this.lookupReference('reportCmb').getRawValue();
-		formFieldValues.isUploadToFMS = this.lookupReference('isUploadToFMS').getValue().isUploadToFMS;
-		var gridReportcount = this.currentGrid.store.data.length;
+		var me=this;
+		me.currentForm = me.lookupReference('uploadReportForm');
+		me.currentGrid = me.lookupReference('uploadReportGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.reportName = me.lookupReference('reportCmb').getRawValue();
+		//formFieldValues.isUploadToFMS = me.lookupReference('isUploadToFMS').getValue().isUploadToFMS;
+		var gridReportcount = me.currentGrid.store.data.length;
 		var i;
 		for (i = 0; i < gridReportcount; i++) {
-			if (this.currentGrid.store.data.items[i].data.reportId == formFieldValues.reportId && (formFieldValues.uploadReportsId == null || formFieldValues.uploadReportsId == '')) {
+			if (me.currentGrid.store.data.items[i].data.reportId == formFieldValues.reportId && (formFieldValues.uploadReportsId == null || formFieldValues.uploadReportsId == '')) {
 				Helper.showMessage('Error', 'Report is already added...', null, Ext.MessageBox.ERROR);
 				return false;
 			}
 		}
-		var gridValue = this.currentGrid.store.data;
+		var gridValue = me.currentGrid.store.data;
 		// update the record
-		if (this.currentForm.isValid()) {
+		if (me.currentForm.isValid()) {
 			if (formFieldValues.uploadReportsId != null && formFieldValues.uploadReportsId != '') {
-				//formFieldValues.createdOn = gridValue.createdOn;
+				//formFieldValues.createdOn = gridValue.items[0].data.createdOn;
 				formFieldValues.createdBy = gridValue.items[0].data.createdBy; 
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	},

@@ -2,7 +2,7 @@
  
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="uploadRecordSqlMap">
+<mapper namespace="uploadReportSqlMap">
 
 	<select id="getUploadReportList" resultType="com.capspay.dto.reports.UploadReportDto">
 		SELECT 	ur.Upload_Reports_Id AS uploadReportsId,
@@ -14,7 +14,7 @@
 				ur.Created_By AS createdBy
 		FROM CapsPay.Upload_Reports ur
 		JOIN CapsPay.Rp_report rr ON rr.Report_id = ur.Report_Id AND
-		rr.Is_Deleted=0
+		rr.Is_Deleted=0 
 		WHERE ur.Is_Deleted=0
 	</select>
 

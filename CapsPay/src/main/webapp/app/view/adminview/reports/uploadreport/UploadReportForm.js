@@ -48,15 +48,18 @@ Ext.define('CapsPay.view.adminview.reports.uploadreport.UploadReportForm', {
 				reference: 'reportCmb',
 				name: 'reportId'
 			}, {
-				xtype: 'radiogroup',
+				xtype: 'checkbox',
 				fieldLabel: 'Upload To FMS',
 				labelWidth: 100,
 				labelAlign: 'right',
 				allowBlank: false,
 				vertical: true,
 				maxWidth: 250,
+				inputValue : 1,
+				uncheckedValue : 0,
 				width: '30%',
 				margin: '0 0 0 0',
+				name:'isUploadToFMS',
 				reference: 'isUploadToFMS',
 				items: [
 					{ boxLabel: 'Yes', name: 'isUploadToFMS', inputValue: 1 },

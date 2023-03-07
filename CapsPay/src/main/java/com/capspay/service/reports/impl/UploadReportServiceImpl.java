@@ -42,7 +42,8 @@ public class UploadReportServiceImpl extends ConcurrencyControllServiceUtility i
 				uploadReport.setUpdateUser(null);
 			} 
 			uploadReport.setUpdateDatetime(new Date());
-	
+			uploadReport.setCreatedOn(new Date());
+			//uploadReport.setIsUploadToFMS(uploadReport.getIsUploadToFMS());
 			uploadReport = uploadReportDao.saveOrUpateUploadReport(uploadReport);
 			BeanUtils.copyProperties(uploadReport, uploadReportDto);
 			return uploadReportDto;

@@ -38,7 +38,10 @@ Ext.define('CapsPay.model.reports.UploadReport', {
 	},{
 		name: 'updateUser',
 		type: 'int'
-	}, {
+	},{
+		name: 'createdOn',
+		type: 'date'
+	},{
 		name: 'createdBy',
 		type: 'int'
 	}]
