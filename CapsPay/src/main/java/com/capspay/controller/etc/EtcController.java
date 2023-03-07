@@ -26,11 +26,12 @@ import org.apache.commons.lang.StringUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpGet;
+import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.utils.URIBuilder;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,7 +66,6 @@ import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.ResponseData;
-import com.capspay.utils.Result;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -226,7 +226,7 @@ public class EtcController extends ErrorHandlingController {
 			// Get PDF file.
 			if (resultParam != null) {
 				File report = submitReportService.displaySubmitReport(null, Integer.parseInt(resultParam.get("reportAuditId")), 4, response);
-				
+				logger.info("Report generated from CapsPay");
 				if (report != null && report.canRead()) {
 					return getBytesFromFile(report);
 				}
@@ -238,15 +238,18 @@ public class EtcController extends ErrorHandlingController {
             	Object[] res = null;
             	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
 				CloseableHttpClient client = HttpClients.createDefault();
-				HttpGet httpGet = new HttpGet(environment.getProperty("FMS_BASE_URL") + URLConstants.EMPLOYEE_CHECK_IMG_INFO);
-			    URI uri = new URIBuilder(httpGet.getURI())
-			      .addParameter("CheckSequence", etcReportParams.getCheckNumber())
-			      .addParameter("SSN", etcReportParams.getSsnFrom())			      
-			      .build();
-			    httpGet.setURI(uri);
-			    httpGet.addHeader("Authorization", "Bearer " + authResponse.getAccessToken());
-			    CloseableHttpResponse httpResponse = client.execute(httpGet);
-			    HttpEntity responseEntity  = httpResponse.getEntity();
+				HttpPost httpPost = new HttpPost(environment.getProperty("FMS_BASE_URL") + URLConstants.EMPLOYEE_CHECK_IMG_INFO);
+			    URI uri = new URIBuilder(httpPost.getURI()).build();
+			    httpPost.setURI(uri);
+			    JSONObject json = new JSONObject();
+			    json.put("CheckSequence", etcReportParams.getCheckNumber());
+			    json.put("SSN", etcReportParams.getSsnFrom());
+			    HttpEntity e = new StringEntity(json.toString());
+			    httpPost.setEntity(e);
+			    httpPost.setHeader("Authorization", "Bearer " + authResponse.getAccessToken());			    
+			    httpPost.setHeader("Content-type", "application/json");
+			    CloseableHttpResponse httpResponse = client.execute(httpPost);
+			    HttpEntity responseEntity  = httpResponse.getEntity();			   
 				ObjectMapper objectMapper = new ObjectMapper(); 
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseData = objectMapper.readValue(responseEntity.getContent(), ResponseData.class);
@@ -265,22 +268,15 @@ public class EtcController extends ErrorHandlingController {
 				chh.close();
 				client.close();
 				if (resFile != null && resFile.canRead()) {
+					logger.info("Report exists in S3:"+resFile);
 					return getBytesFromFile(resFile);
 				}			   
 				}else {
-					Map<String, String> resultParam = this.submitReportService.buildReport(params);
-					// Get PDF file.
-					if (resultParam != null) {
-						File report = submitReportService.displaySubmitReport(null, Integer.parseInt(resultParam.get("reportAuditId")), 4, response);
-						
-						if (report != null && report.canRead()) {
-							return getBytesFromFile(report);
-						}
-					} 
+					throw new Exception("Unable to read the report from S3" ); 
 				}
 			} catch (Exception e) {
-				System.err.println("Error occurred in API : " + e.getMessage());
-				throw e;
+				logger.info("Error occurred in API : " + e.getMessage());				
+				throw new Exception("Error occurred in API : " + e.getMessage());
 			}
 		} 
 		
