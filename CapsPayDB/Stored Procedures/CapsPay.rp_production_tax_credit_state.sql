@@ -743,7 +743,7 @@ AS
 	  FROM #tmpkeys 
 	  JOIN CapsPay.Tc_Timecard_Header tch ON #tmpkeys.idbatch=tch.Batch_Id AND tch.Is_Deleted=0
 	  AND #tmpkeys.ideor_employee=tch.Eor_Employee_Id
-	  JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.timecard_header_id = tch.Timecard_Header_Id
+	  JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.timecard_header_id = #tmpkeys.idtimecard_header
                                                AND emp_tax.is_deleted = 0 AND EMP_TAX.Is_Employee_Tax=1
       WHERE  emp_tax.Tax_Type LIKE '%-SIT-%' AND 
 	emp_tax.state IN (SELECT work_state FROM   #tmpworkedstates)
@@ -765,7 +765,8 @@ AS
 	  INTO #tmptax
 	  FROM #taxkeys t
 	  JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.Ps_Eor_Tax_Id = t.Ps_Eor_Tax_Id
-
+	 AND  (@P_Work_State IS NULL
+                           OR (emp_tax.State = @P_Work_State))
 	 GROUP BY t.idscheduleoccupation,
 				t.idtimecard_header,
 				t.ideor_employee,
@@ -1441,8 +1442,9 @@ GROUP BY ideor_employee
                  isnull(CONVERT(VARCHAR, Eor.logo_path), '') AS Logo_path,
                  #fragg.aggregate_by_value AS Order_by_1,
                  #tmpkeys.payee AS Order_by_2,
-				 SUM(ISNULL(tax.state_tax,0))*IIF(SUM(isnull(Pcgross.total_gross, 0))=0,1,SUM(isnull(Pcgross.total_gross, 0)))/
-				 IIF((isnull(sumGross.total_gross, 0))=0,1,(isnull(sumGross.total_gross, 0))) AS state_tax
+				 --SUM(ISNULL(tax.state_tax,0))*IIF(SUM(isnull(Pcgross.total_gross, 0))=0,1,SUM(isnull(Pcgross.total_gross, 0)))/
+				 --IIF((isnull(sumGross.total_gross, 0))=0,1,(isnull(sumGross.total_gross, 0))) AS state_tax
+				 SUM(ISNULL(tax.state_tax,0)) AS state_tax
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpkeys.idtimecard_header = Tch.timecard_header_id
                                                    AND Tch.is_deleted = 0
