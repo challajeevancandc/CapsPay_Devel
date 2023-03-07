@@ -43,6 +43,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeAlternateClientDto;
 import com.capspay.dto.etc.EtcAddressVerficationDto;
@@ -118,6 +119,9 @@ public class EtcController extends ErrorHandlingController {
 	
 	@Autowired
 	Environment environment;
+	
+	@Autowired
+	CommonDao commonDao;
 	
 	@RequestMapping(value = "/etcController/getGeocodeByAddress", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody AddressVerificationData getGeocodeByAddress(@RequestBody EtcAddressVerficationDto etcAddress) throws STEException {
@@ -221,13 +225,17 @@ public class EtcController extends ErrorHandlingController {
 		params.put("reportSubmitType", "UserSubmitted");
 		params.put("userViewable", "1");
 		params.put("exportDirectory", "1");
+		
+		commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", etcReportParams.getSsnFrom());
+		
         String fileRefId = submitReportService.fetchFileReferenceIdByCheckNum(etcReportParams.getCheckNumber(), etcReportParams.getSsnFrom());
+        commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "fileRefId is "+ fileRefId);
 		if(fileRefId == null) {			
 			Map<String, String> resultParam = this.submitReportService.buildReport(params);
 			// Get PDF file.
 			if (resultParam != null) {
 				File report = submitReportService.displaySubmitReport(null, Integer.parseInt(resultParam.get("reportAuditId")), 4, response);
-				logger.info("Report generated from CapsPay");
+				commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "report generated from capspay");
 				if (report != null && report.canRead()) {
 					return getBytesFromFile(report);
 				}
@@ -269,14 +277,15 @@ public class EtcController extends ErrorHandlingController {
 				chh.close();
 				client.close();
 				if (resFile != null && resFile.canRead()) {
-					logger.info("Report exists in S3:"+resFile);
+					commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "report exist in s3 bucket");
 					return getBytesFromFile(resFile);
 				}			   
 				}else {
 					throw new Exception("Unable to read the report from S3" ); 
 				}
 			} catch (Exception e) {
-				logger.info("Error occurred in API : " + e.getMessage());				
+				//logger.info("Error occurred in API : " + e.getMessage());	
+				commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", e.getMessage().substring(100));
 				throw new Exception("Error occurred in API : " + e.getMessage());
 			}
 		} 
