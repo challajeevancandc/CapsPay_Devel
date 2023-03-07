@@ -41,7 +41,7 @@ AS
                             ig.FR_Followed_Up_Count                                                  AS frFollowedUpCount,
                             cpro.FR_First_Follow_Up_Hours                                            AS frFirstFollowUpHours,
                             cpro.FR_Follow_Up_Hours                                                  AS frFollowUpHours,
-                            ISNULL(cpro.Other_Invoice_Delivery, NULL)                                AS emailRecipients,
+                            ISNULL(cpro.Other_Invoice_Delivery, '')                                AS emailRecipients,
                             DATEDIFF(HOUR, ig.ACH_Debit_Date, GETDATE())                             AS achDebitedHours,
                             DATEDIFF(HOUR, ISNULL(ig.FR_First_Followed_Up_On, GETDATE()), GETDATE()) AS frFirstFollowedUpOnHours,
                             cl.Client_Id                                                             AS clientId,
@@ -183,28 +183,27 @@ AS
 		JOIN #invoiceNumber map ON map.invoiceGroupId = t.invoiceGroupId
 
 
-        SELECT DISTINCT
-                t.clientName,
-				t.projectName,
-				t.workPeriod,
-				t.invoiceNumber,
-				t.invoiceAmount,
-				t.batchId,
-				t.frFirstFollowedUpOn,
-				t.frFirstFollowUpHours,
-				t.emailRecipients,
-				t.achDebitedHours,
-				t.frFirstFollowedUpOnHours,
-				t.frFollowedUpCount,
-				t.frFollowUpHours,
-                tcolist.coEmail,
-				t.invoiceGroupId
-        FROM
-                #tmp        t
-            LEFT JOIN
-                #tmp_colist tcolist
-                    ON tcolist.id = t.id
-					WHERE ISNULL(t.frFirstFollowUpHours,0) >0
-					AND ISNULL(t.frFollowUpHours,0)>0;
 
-    END;
+    SELECT DISTINCT
+           ISNULL(t.clientName, '') AS clientName,
+           ISNULL(t.projectName, '') AS projectName,
+           ISNULL(t.workPeriod, '') AS workPeriod,
+           ISNULL(t.invoiceNumber, '') AS invoiceNumber,
+           ISNULL(t.invoiceAmount, 0) AS invoiceAmount,
+           ISNULL(t.batchId, '') AS batchId,
+           ISNULL(t.frFirstFollowedUpOn, 0) AS frFirstFollowedUpOn,
+           ISNULL(t.frFirstFollowUpHours, 0) AS frFirstFollowUpHours,
+           ISNULL(t.emailRecipients, '') AS emailRecipients,
+           ISNULL(t.achDebitedHours, 0) AS achDebitedHours,
+           ISNULL(t.frFirstFollowedUpOnHours, NULL) AS frFirstFollowedUpOnHours,
+           ISNULL(t.frFollowedUpCount, 0) AS frFollowedUpCount,
+           ISNULL(t.frFollowUpHours, 0) AS frFollowUpHours,
+           ISNULL(tcolist.coEmail, '') AS coEmail,
+           ISNULL(t.invoiceGroupId, 0) AS invoiceGroupId
+    FROM #tmp t
+        LEFT JOIN #tmp_colist tcolist
+            ON tcolist.id = t.id
+    WHERE ISNULL(t.frFirstFollowUpHours, 0) > 0
+          AND ISNULL(t.frFollowUpHours, 0) > 0;
+
+END;
