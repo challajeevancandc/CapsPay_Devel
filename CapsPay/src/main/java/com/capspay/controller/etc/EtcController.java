@@ -225,10 +225,10 @@ public class EtcController extends ErrorHandlingController {
 		params.put("userViewable", "1");
 		params.put("exportDirectory", "1");
 		
-		commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", etcReportParams.getSsnFrom());
+		commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "SSN is: "+etcReportParams.getSsnFrom());
 		
-        String fileRefId = submitReportService.fetchFileReferenceIdByCheckNum(etcReportParams.getCheckNumber(), etcReportParams.getSsnFrom());
-        commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "fileRefId is "+ fileRefId);
+        String fileRefId = submitReportService.fetchFileReferenceIdByCheckNum(etcReportParams.getCheckNumber());
+        commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "fileRefId is: "+ fileRefId);
 		if(fileRefId == null) {			
 			Map<String, String> resultParam = this.submitReportService.buildReport(params);
 			// Get PDF file.

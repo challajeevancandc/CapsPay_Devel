@@ -94,6 +94,6 @@ public interface SubmitReportService {
 
 	List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds) throws Exception;
 
-	String fetchFileReferenceIdByCheckNum(String checkNumber, String ssn);
+	String fetchFileReferenceIdByCheckNum(String checkNumber);
 
 }
