@@ -3003,6 +3003,23 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 		}
 		
+		if(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1()).length()>50) {
+			eorEmployeeDataDto.setMailingAddressLine1(eorEmployeeDataDto.getMailingAddressLine1().substring(0, 50));
+		}
+		
+		if(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine2()).length()>50) {
+			eorEmployeeDataDto.setMailingAddressLine2(eorEmployeeDataDto.getMailingAddressLine2().substring(0, 50));
+		}
+		
+		if(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCity()).length()>50) {
+			eorEmployeeDataDto.setMailingCity(eorEmployeeDataDto.getMailingCity().substring(0, 50));
+		}		
+		if(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingState()).length()>2) {
+			eorEmployeeDataDto.setMailingState(eorEmployeeDataDto.getMailingState().substring(0, 2));
+		}
+		if(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()).length()>10) {
+			eorEmployeeDataDto.setMailingZip(eorEmployeeDataDto.getMailingZip().substring(0, 10));
+		}
 		if(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()).length()>2) {			
 			String iso = eorEmployeeDao.getIsoByCountry(eorEmployeeDataDto.getMailingCountry());
 			if(iso != null) {
