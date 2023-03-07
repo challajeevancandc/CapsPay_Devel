@@ -65,5 +65,5 @@ public interface SubmitReportDao {
 
 	void updateBatchInvoiceOfficeDDEffectiveDate(List<Long> invoiceGroups);
 
-	String fetchFileReferenceIdByCheckNum(String checkNumber, String ssn);
+	String fetchFileReferenceIdByCheckNum(String checkNumber);
 }

@@ -377,11 +377,10 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	}
 	
 	@Override
-	public String fetchFileReferenceIdByCheckNum(String checkNumber, String ssn) {
+	public String fetchFileReferenceIdByCheckNum(String checkNumber) {
 		logger.info("Entry into fetchFileReferenceIdByCheckNum ");
 		Map<String, Object> map = new HashMap<String, Object>();
-		map.put("checkNumber", checkNumber);
-		map.put("ssn", ssn);
+		map.put("checkNumber", checkNumber);		
 		return sessionTemplate.selectOne("eorSqlMap.fetchFileRefByOnlyCheck", map);
 	}
 }
