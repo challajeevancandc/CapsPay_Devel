@@ -1623,12 +1623,16 @@ public class FmsController extends ErrorHandlingController {
 		 		eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? eorEmployeeDataDto.getBirthDate() : i9FormData.getBirthDate());
 		 	}
 		 	if(eorEmployeeDataDtos.isEmpty()) {
-		 		eorEmployeeDataDto.setEmail(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmail())) ? "" : i9FormData.getBirthDate());
+		 		eorEmployeeDataDto.setEmail(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmail())) ? "" : i9FormData.getEmail());
 		 	}else {
-		 		eorEmployeeDataDto.setEmail(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmail())) ? eorEmployeeDataDto.getBirthDate() : i9FormData.getBirthDate());
+		 		eorEmployeeDataDto.setEmail(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmail())) ? eorEmployeeDataDto.getEmail() : i9FormData.getEmail());
+		 	}
+		 	if(eorEmployeeDataDtos.isEmpty()) {
+		 		eorEmployeeDataDto.setPhone1(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPhone1())) ? "" : i9FormData.getPhone1());
+		 	}else {
+		 		eorEmployeeDataDto.setPhone1(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPhone1())) ? eorEmployeeDataDto.getPhone1() : i9FormData.getPhone1());
 		 	}
 			eorEmployeeDataDto.setCitizenStatus(emptyString.equals(CommonUtil.nullCheck(i9FormData.getCitizenStatus())) ? "" : i9FormData.getCitizenStatus());
-			eorEmployeeDataDto.setEmail(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmail())) ? "" : i9FormData.getEmail());
 			eorEmployeeDataDto.setEmployeeStatus(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmployeeStatus())) ? "" : i9FormData.getEmployeeStatus());
 			eorEmployeeDataDto.setEmployeeType(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmployeeType())) ? "" : i9FormData.getEmployeeType() );
 			eorEmployeeDataDto.setEmployeeTypeId(i9FormData.getEmployeeTypeId());
@@ -1641,7 +1645,6 @@ public class FmsController extends ErrorHandlingController {
 			eorEmployeeDataDto.setIsCompletedI9Received(CommonUtil.nullCheck(i9FormData.getIsCompletedI9Received())==0 ? 0 : i9FormData.getIsCompletedI9Received());
 			eorEmployeeDataDto.setNraExpiryDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getNraExpiryDate())) ? "" : i9FormData.getNraExpiryDate());
 			eorEmployeeDataDto.setpEffectiveDate(effectiveDate);
-			eorEmployeeDataDto.setPhone1(i9FormData.getPhone1());
 			eorEmployeeDataDto.setPhone2(i9FormData.getPhone2());
 			eorEmployeeDataDto.setPayFrequency(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPayFrequency())) ? "W" : i9FormData.getPayFrequency());
 			
@@ -1678,14 +1681,16 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
 				eorEmployeeDataDto.setCurrentW4FederalEffectiveDate("");
 				
-				if(i9FormData != null) {
-					errMsg = eorEmployeeService.i9EmployeeValidation(eorEmployeeDataDto);
+				if(ApplicationConstants.EMPTY_STRING.equals(eorEmployeeDataDto.getBirthDate())) {
+					eorEmployeeDataDto.setEmployeeStatus("D");
+					eorEmployeeDataDto.setIsCompletedI9Received(0);
 				}
-								
 				if(eorEmployeeDataDto.getIsCompletedI9Received() == 0) {
 					eorEmployeeDataDto.setEmployeeStatus("D");
 				}
-				 
+				if(i9FormData != null) {
+					errMsg = eorEmployeeService.i9EmployeeValidation(eorEmployeeDataDto);
+				}				 
 				if(!emptyString.equals(errMsg.trim())) {
 					eorEmployeeDataDto.setEmployeeStatus("D");
 					eorEmployeeDataDto.setIsCompletedI9Received(0);
@@ -1882,6 +1887,16 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
 					eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
 					eorEmployeeDataDto.setpUpdateDatetime(null);
+					if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1) {
+						Calendar cal = Calendar.getInstance();
+						 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+						 cal.add(Calendar.YEAR, +1); // to get previous year add -1
+						 cal.set(Calendar.MONTH, 1);	
+						 cal.set(Calendar.DATE, 15);	
+						 Date nextYearDate = cal.getTime();
+						 String strDate = sdf.format(nextYearDate);
+						 eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(strDate);
+					}
 					if(!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) || 
 							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) || 
 							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState())) ||
