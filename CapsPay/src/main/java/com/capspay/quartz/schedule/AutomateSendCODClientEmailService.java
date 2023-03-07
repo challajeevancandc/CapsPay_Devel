@@ -53,9 +53,9 @@ public class AutomateSendCODClientEmailService {
 			String scheduleJob = ScheduleErrorLog.FR_FOLLOW_UP_JOB;
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			
-			int isCheckIntervalEnabled = 0;
+			int isCheckIntervalEnabled = 1;
 			String emailStatus = "";
-			isCheckIntervalEnabled = CommonUtil.nullCheck(eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob));
+			//isCheckIntervalEnabled = CommonUtil.nullCheck(eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob));
 			if(isCheckIntervalEnabled == 1) {
 				List<CodClientEmailDto> CodClientEmailDetails = invoiceDao.getCodClientEmailDetails();
 				if(CodClientEmailDetails != null) {
@@ -66,21 +66,15 @@ public class AutomateSendCODClientEmailService {
 								&& details.getAchDebitedHours() >= details.getFrFirstFollowUpHours())){
 							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", "Ready to send First FR Email.");
 							emailStatus = sendMail(details);
-							if(emailStatus.contains("Break")){
-								break;
-							}
 							if(emailStatus.contains("successfully")) {
 								invoiceDao.updateFrFirstFollowUp(details.getinvoiceGroupId());
 							}
-							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", emailStatus );
+							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", emailStatus);
 						}else if(details.getFrFirstFollowedUpOn() != null && details.getFrFollowedUpCount() >= 1
 								&& details.getFrFirstFollowedUpOnHours() >= details.getFrFollowUpHours()) {
 							int sentEmailCount = details.getFrFollowedUpCount() - 1;
 							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", "Ready to send FR Email for count time " + sentEmailCount );
 							emailStatus = sendMail(details);
-							if(emailStatus.contains("Break")){
-								break;
-							}
 							if(emailStatus.contains("successfully")) {
 								invoiceDao.updateFrFollowUp(details.getinvoiceGroupId());
 							}
@@ -98,11 +92,15 @@ public class AutomateSendCODClientEmailService {
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email", "Breaked in exception");
 		}
-		commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email", "Email sending process Finished");
+		//commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email", "Email sending process Finished");
 	}
 	
+	@SuppressWarnings("finally")
 	public String sendMail(CodClientEmailDto details) {
 		String emailStatus = "";
+		String batchnumber = CommonUtil.nullCheck(details.getBatchId());
+	try {
+		
 		String toAddress = details.getEmailRecipients();
 		Boolean checkEmailAddress = toAddress.isEmpty();
 		String ccAddress = details.getCoEmail();
@@ -110,7 +108,6 @@ public class AutomateSendCODClientEmailService {
 		String serverEnvironment = resource.getString("serverEnvironment");
 		String clientName = details.getClientName();
 		String project = details.getProjectName();
-		String batchnumber = details.getBatchId();
 		String workPeriod = details.getWorkPeriod();
 		String invoiceNumber = details.getInvoiceNumber();
 		BigDecimal totalinvoiceAmmount = details.getInvoiceAmount();
@@ -120,10 +117,12 @@ public class AutomateSendCODClientEmailService {
 		if (!"PROD".equals(serverEnvironment)) {
 			environmentName = serverEnvironment + " - ";
 		}
-		if(environmentName.contains("${siteEnv}") ) {
-			emailStatus = "Break";
-			return emailStatus;
-		}
+		
+		  if(environmentName.contains("${siteEnv}") ) { 
+			  emailStatus = "Break"; 
+			  return emailStatus; 
+		  }
+		 
 		if(toAddress != null && toAddress != "" && !checkEmailAddress) {
 			String[]emailAddress = toAddress.split(",");
 			StringBuffer email = new StringBuffer();
@@ -136,13 +135,13 @@ public class AutomateSendCODClientEmailService {
 				  }
 			}
 			if(email.toString().isEmpty()) {
-				emailStatus = "No valid Email Address Avaliable";
+				emailStatus = batchnumber+" No valid Email Address Avaliable";
 				return emailStatus;
 			}
 			details.setEmailRecipients(email.toString());
 			toAddress = details.getEmailRecipients();
 		}else {
-			emailStatus = "Email Address not avaliable";
+			emailStatus = batchnumber+" Email Address not avaliable";
 			return emailStatus;
 		}
 		if(details.getInvoiceNumber().contains(",")) {
@@ -161,13 +160,15 @@ public class AutomateSendCODClientEmailService {
 		message.append("\n\nShould you have any question about the invoice amount or need a copy of the invoice, please do not hesitate to contact your payroll coordinator, copied here.\r\n"
 				+ "Thank you in advance for your time, we look forward to hearing from you soon!");
 		message.append("\n\nThanks\nCapsPay Team");
-		try {
 			emailService.sendEmail(toAddress, ccAddress, subject, message.toString());
-			emailStatus = "Email successfully sent";
+			emailStatus = batchnumber+" Email successfully sent";
 			return emailStatus;
 		} catch(Exception e){
-			emailStatus = "Failed sending Email";
+			emailStatus = batchnumber+" Failed sending Email";
 			return emailStatus;
+		}
+	finally {
+			return "";
 		}
 	}
 }
