@@ -2,16 +2,16 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[usp_mastertax_rts_sui_wages] (@P_Quarter_Start_Date DATETIME,
+CREATE PROCEDURE CapsPay.usp_mastertax_rts_sui_wages (
+														  @P_Quarter_Start_Date DATETIME,
                                                           @P_Quarter_End_Date   DATETIME,
                                                           @P_E_Mail_List        VARCHAR(Max),
                                                           @P_User_Id            BIGINT)
 AS
   BEGIN
   /* step #5 
-  
-  select * from zz_tables.sui_wages
-  exec [CapsPay].[usp_mastertax_rts_sui_wages] '2017-10-01', '2017-12-31 23:59:59', 'dwayne.bilka@castandcrew.com', 707
+  exec [CapsPay].[usp_mastertax_rts_sui_wages] '2023-01-01', '2023-03-31 23:59:59', 'dwayne.bilka@castandcrew.com', 707
+
   */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
@@ -86,6 +86,7 @@ AS
 
       PRINT concat('140 month 3 end    : ', format(@Month3_End, 'yyyy-MM-dd HH:mm:ss'));
 
+	  print concat('part #1 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
       SELECT     inv_grp.eor_id,
                  Aa_Eor.mastertax_code AS mastertax_eor,
                  eor_tax.state AS state,
@@ -130,6 +131,10 @@ AS
         taxType.tax_type_id,
         COALESCE(taxType.mastertax_code, taxType.tax_type),
         eemast.ssn;
+		
+		CREATE INDEX #tmp_allemps ON #allemps (eor_employee_id, tax_type_id);
+		print concat('part #1 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
+		print concat('part #2 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
 
       SELECT DISTINCT
              eor_employee_id
@@ -186,6 +191,10 @@ AS
         taxType.mastertax_code,
         eemast.ssn
 
+		
+		CREATE INDEX #tmp_sui_data ON #suta_data (eor_employee_id, tax_type_id);
+		print concat('part #2 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
+		print concat('part #3 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
       SELECT     inv_grp.eor_id,
                  Aa_Eor.mastertax_code AS mastertax_eor,
                  taxType.tax_type,
@@ -233,7 +242,10 @@ AS
         taxType.mastertax_code,
         eor_tax.state,
         eemast.ssn
-
+		
+		CREATE INDEX #tmp_sit_data ON #sit_data (eor_employee_id, tax_type_id);
+		print concat('part #3 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
+		print concat('part #4 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
       SELECT     inv_grp.eor_id,
                  Aa_Eor.mastertax_code AS mastertax_eor,
                  taxType.tax_type,
@@ -282,6 +294,9 @@ AS
         eor_tax.state,
         eemast.ssn
 
+		CREATE INDEX #tmp_wc_data ON #wc_data (eor_employee_id, tax_type_id);
+		print concat('part #4 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
+		print concat('part #5 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
       IF @Which_Quarter = 1
         BEGIN
             INSERT INTO Zz_tables.Sui_Wages
@@ -572,7 +587,7 @@ AS
               state,
               ssn
         END
-
+		print concat('part #5 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
       IF OBJECT_ID('tempdb..#allemps') IS NOT NULL
         DROP TABLE #allemps
 
