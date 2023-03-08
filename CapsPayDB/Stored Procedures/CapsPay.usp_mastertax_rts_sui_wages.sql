@@ -2,11 +2,14 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE CapsPay.usp_mastertax_rts_sui_wages (
+
+CREATE PROCEDURE [CapsPay].[usp_mastertax_rts_sui_wages] 
+(
 														  @P_Quarter_Start_Date DATETIME,
                                                           @P_Quarter_End_Date   DATETIME,
                                                           @P_E_Mail_List        VARCHAR(Max),
-                                                          @P_User_Id            BIGINT)
+                                                          @P_User_Id            BIGINT
+)
 AS
   BEGIN
   /* step #5 
