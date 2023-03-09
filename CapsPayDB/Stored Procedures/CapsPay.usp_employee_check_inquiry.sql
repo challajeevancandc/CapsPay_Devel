@@ -303,7 +303,8 @@ AS
                           NULL AS offsetRecordsCount,
                           '01-details' AS detail_type,
 						  psps.Short_Description AS stopPaymentStatus,
-						  pps.Short_Description AS checkStatus
+						  pps.Short_Description AS checkStatus,
+						  ps.File_Reference_Id AS fileRefId
           INTO            #tmp_pre_result
           FROM            CapsPay.Ps_Pay_Sheet ps
           INNER JOIN      #tmp_pay_sheets2 zz ON ps.pay_sheet_id = zz.pay_sheet_id
@@ -395,7 +396,8 @@ AS
           COUNT(*) AS offsetRecordsCount,
           '02-Totals' AS detail_type,
 		  '' AS Stop_Status,
-		  '' AS checkStatus
+		  '' AS checkStatus,
+		  '' AS fileRefId
           FROM   #tmp_pre_result;
 
           SELECT *
