@@ -36,7 +36,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
-import org.springframework.util.ObjectUtils;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -268,7 +267,7 @@ public class EtcController extends ErrorHandlingController {
 				responseData = objectMapper.readValue(responseEntity.getContent(), ResponseData.class);
 				commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "ResponseData Success Status:"+responseData.getSuccess());
 				res =objectMapper.convertValue(responseData.getResult(),Object[].class);
-				if(res != null || !ObjectUtils.isEmpty(res)) {
+				if(res != null) {
 					commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "retrieving data from res object");
 					for(Object obj:res) {
 					result.putAll((Map<String,Object>)obj);					
