@@ -3190,7 +3190,7 @@ FROM #tworking w
 			JOIN CapsPay.Cl_Project p
 				ON p.Project_Id = b.Project_Id
 		WHERE (
-				  @projects_count = 1
+				  @projects_count >= 1
 				  OR @Show_Proj_Name = 1
 			  );
 
@@ -3209,10 +3209,11 @@ FROM #tworking w
 		UPDATE
         wt
 SET
-        wt.project_name = ISNULL(proj.Proj_Name,'')
+        wt.project_name = IIF(@projects_count > 1
+				  AND  @Show_Proj_Name = 0, '',ISNULL(proj.Proj_Name,''))
 		FROM
         #tworking  wt
-     JOIN
+  LEFT   JOIN
         #projnames proj
             ON proj.aggregate_by_value = wt.aggregateby
                AND  proj.idclient      = wt.idclient;
