@@ -1,18 +1,28 @@
 package com.capspay.controller.projects;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.servlet.http.HttpServletResponse;
+
+import org.apache.commons.lang.RandomStringUtils;
+import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
@@ -20,6 +30,8 @@ import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.service.projects.BatchService;
+import com.capspay.utils.FileStatusEnum;
+import com.capspay.utils.ReviewFileUploadUtilEnum;
 
 @RestController
 public class BatchController extends ErrorHandlingController {
@@ -28,6 +40,12 @@ public class BatchController extends ErrorHandlingController {
 
 	@Autowired
 	private BatchService batchService;
+	
+	@Autowired
+	Environment environment;
+	
+	@Autowired
+	TimecardDao timecardDao;
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -179,5 +197,37 @@ public class BatchController extends ErrorHandlingController {
 	public void setBatchService(BatchService batchService) {
 		this.batchService = batchService;
 	}
+	
+	@RequestMapping(value = "/batchController/uploadBatchFileToFMS", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody 
+	public JSONObject uploadBatchFileToFMS(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
+		logger.info("batchController -> uploadBatchFileToFMS" + batchId);
+		JSONObject jsonVo = new JSONObject();
+		String fileName=file.getOriginalFilename();
+		String newFileName = null;
+		String rndchars = RandomStringUtils.randomAlphanumeric(8);
+		if(fileName.indexOf(".")>0){
+			newFileName = fileName.substring(0, fileName.lastIndexOf("."));
+			newFileName+="_"+batchId+"_"+rndchars;
+		}	
+		try {	
+			timecardDao.uploadReviewTimecardFile(newFileName ,batchId ,createdBy
+					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
+					, FileStatusEnum.FileUploadInitiated.getStatus());	
+			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),newFileName + fileName.substring(fileName.lastIndexOf("."),fileName.length()));
+			resultFile.createNewFile();
+			FileOutputStream fos = new FileOutputStream(resultFile);
+			fos.write(file.getBytes());
+			fos.close();
+			jsonVo.put("status", "Success" );
+			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
+			
+		} catch (Exception e) {
+			jsonVo.put("status", "Error");
+			jsonVo.put("msg", e.getMessage());
+			throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
+	  }
+		return jsonVo;
+	}	
 	
 }

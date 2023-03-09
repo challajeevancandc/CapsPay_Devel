@@ -1491,31 +1491,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	    else
 	        return false;
 	},
- onUploadToFMSBtnClick : function(btn) {
-    	var me = this;
-    	var fileinput = Ext.ComponentQuery.query('#uploadToFMS')[0];
-        // Programmatically click the file input field
-        fileinput.el.query('input[type=file]')[0].click();
-    },
-    
- uploadFileToFMS : function(filefield, e) {
-    	var file = filefield.fileInputEl.dom.files[0];
-    	var batchId = this.lookupReference('batchesGrid').getSelection()[0].getData().batchId;
-    	Ext.Msg.alert('Info', 'File upload to FMS initiated and scheduled to upload in sometime');
-
-    	filefield.up('form').submit({
-          url: 'batchController/uploadBatchFileToFMS',
-   		  params : {'batchId' : batchId,
-					'createdBy': Helper.getLoginUserId()},
-   		success : function(form, action) {
-   			Ext.MessageBox.hide();
-   			/*Ext.Msg.alert('Message', 'File uploaded successfully');*/
-            Ext.Msg.alert('Info', 'File uploaded successfully and scanning is in progress.');
-   		  },
-   		  failure : function(form, action) {
-   			Ext.MessageBox.hide();
-   			Ext.Msg.alert('', action.response.responseText);
-   		  }		
-        });
-    }
+	onUploadToFMSBtnClick: function(btn){
+		var me = this;
+		var uploadSearchWindow = Ext.create('CapsPay.view.common.uploadsearch.UploadToFMSSearch');
+		var ctlr = uploadSearchWindow.getController();
+		ctlr.tbUploadToFMSBtn = btn;
+		
+	},
 });

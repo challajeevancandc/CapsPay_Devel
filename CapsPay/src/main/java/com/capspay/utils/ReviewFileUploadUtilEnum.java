@@ -4,6 +4,7 @@ public enum ReviewFileUploadUtilEnum {
 	
 	payrollInputType1("TIMECARD"),
 	payrollInputType2("TIMECARD_REVIEW"),
+	payrollInputType3("Batch_Upload"),
 	source1("STUDIOPLUS"),
 	source2("CAPSPAY");
 	

@@ -68,6 +68,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 		}, {
 			text : 'Upload To FMS',
 			handler : 'onUploadToFMSBtnClick',
+			itemId : 'isUploadToFMSBtn',
 			reference : 'tbUploadToFMSBtn'
 		}, {
 			xtype : 'tbseparator',
@@ -1094,16 +1095,5 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			xtype : 'displayfield',
 			name : 'createdBy'
 		}]
-	},{
-		        xtype: 'form',
-		        hidden : true,
-		        items: {
-		            xtype: 'filefield',
-		            itemId : 'uploadToFMS',
-		            name : 'file',
-		            listeners: {
-		                change: 'uploadFileToFMS'
-		            }
-		        }
-		    }]
+	}]
 });
