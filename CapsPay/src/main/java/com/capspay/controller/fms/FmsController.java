@@ -1396,11 +1396,7 @@ public class FmsController extends ErrorHandlingController {
 		 			if(eorEmployeeData.getEmployeeStatus().equalsIgnoreCase("A") && i9FormData.getEmployeeStatus().equalsIgnoreCase("D")) {
 		 				 throw new Exception("Employee with 'Active' status cannot be updated with 'Draft'");
 		 			 }
-					eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);
-					if(i9FormData != null) {
-						String citizenStatus = validateCitizenStatus(eorEmployeeDataDto);
-						eorEmployeeDataDto.setCitizenStatus(citizenStatus);
-					}				  
+					eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);				  
 					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 					String noteMsg = "The Address has been modified in the batch : " + capspayTrackingId;
 					noteDto.setParentTable("EOREM");
@@ -1664,8 +1660,7 @@ public class FmsController extends ErrorHandlingController {
 			}
 			eorEmployeeDataDto.setSource(emptyString.equals(CommonUtil.nullCheck(i9FormData.getSource())) ? "" : i9FormData.getSource());
 			eorEmployeeDataDto.setSsn(i9FormData.getSsn());
-			eorEmployeeDataDto.setUpdateUser(i9FormData.getUpdateUser());
-			
+			eorEmployeeDataDto.setUpdateUser(i9FormData.getUpdateUser());			
 			eorEmployeeDataDto.setDeleted(0);
 			
 			//default fed w4 setup
@@ -1730,6 +1725,8 @@ public class FmsController extends ErrorHandlingController {
 				}
 				
 			}else if(!eorEmployeeDataDtos.isEmpty()) {
+				String citizenStatus = validateCitizenStatus(eorEmployeeDataDto);
+				eorEmployeeDataDto.setCitizenStatus(citizenStatus);
 				if(i9FormData != null) {
 					errMsg = eorEmployeeService.i9EmployeeValidation(eorEmployeeDataDto);
 				}
