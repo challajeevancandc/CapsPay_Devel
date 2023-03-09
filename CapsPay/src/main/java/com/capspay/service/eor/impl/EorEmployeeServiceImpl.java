@@ -2815,7 +2815,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		
 		if(CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).length()>2){
 			errorMsg += errorMsg.length()>0 ? " | 'State' shouldn't exceed two characters" : "'State' shouldn't exceed two characters" ;
-			eorEmployeeDataDto.setpState(eorEmployeeDataDto.getpState().substring(0, 2));
+			String iso = eorEmployeeDao.getIsoByCountry(eorEmployeeDataDto.getpState());
+			if(iso != null && !iso.equalsIgnoreCase("US")) {
+				eorEmployeeDataDto.setpCountry(iso);
+				eorEmployeeDataDto.setpState("");
+			}else {
+				eorEmployeeDataDto.setpState(eorEmployeeDataDto.getpState().substring(0, 2));
+			}			
 		}
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpCountry())) {
