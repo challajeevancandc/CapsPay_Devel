@@ -246,8 +246,6 @@ public class EtcController extends ErrorHandlingController {
             try { 
             	commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Fetching report from S3 fileRefId is: "+fileRefID);
             	AuthResponse authResponse = authenticate();
-            	
-            	commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Auth Response:"+authResponse.getAccessToken());
             	ResponseData responseData = null;
             	Object[] res = null;
             	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
@@ -268,20 +266,12 @@ public class EtcController extends ErrorHandlingController {
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseData = objectMapper.readValue(responseEntity.getContent(), ResponseData.class);
 				commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "ResponseData Success Status:"+responseData.getSuccess());
-				if(responseData.getError()!=null) {
-					commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Auth Response Error msg:"+responseData.getError().getMessage());
-				}
-				
 				res =objectMapper.convertValue(responseData.getResult(),Object[].class);
 				if(res != null) {
 					commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "retrieving data from res object");
 					for(Object obj:res) {
 					result.putAll((Map<String,Object>)obj);					
 				}
-				}else {
-					commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "res object is null");
-				}
-				
 				String fileLink = (String) result.get("filePath");		
 				if(fileLink != null) {
 				URL link = new URL(fileLink);			      
@@ -300,7 +290,12 @@ public class EtcController extends ErrorHandlingController {
 					commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "S3 filePath is null");
 					throw new Exception("Unable to read the report from S3" ); 
 				}
-            	
+				}else {
+					commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Unsuccessful Response");
+					if(responseData.getError()!=null) {
+						commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Response Error msg:"+responseData.getError().getMessage().substring(0,responseData.getError().getMessage().length()>99?99:responseData.getError().getMessage().length()));
+					}
+				}
 			} catch (Exception e) {
 				commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", e.getMessage().substring(0,e.getMessage().length()>99?99:e.getMessage().length()));
 				throw new Exception("Error occurred in API : " + e.getMessage());
