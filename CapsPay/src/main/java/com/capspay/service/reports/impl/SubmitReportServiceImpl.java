@@ -3830,8 +3830,9 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	}
 	
 	@Override
-	public String fetchFileReferenceIdByCheckNum(String checkNumber) {
+	public Map<String, String> fetchFileReferenceIdByCheckNum(String checkNumber) {
 		return submitReportDao.fetchFileReferenceIdByCheckNum(checkNumber);
+		
 	}
 
 }
