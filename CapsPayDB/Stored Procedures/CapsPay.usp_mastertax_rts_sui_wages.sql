@@ -14,10 +14,13 @@ AS
   BEGIN
   /* step #5 
   exec [CapsPay].[usp_mastertax_rts_sui_wages] '2023-01-01', '2023-03-31 23:59:59', 'dwayne.bilka@castandcrew.com', 707
-
+  exec #usp_mastertax_rts_sui_wages '2023-01-01', '2023-03-31 23:59:59', 'dwayne.bilka@castandcrew.com', 707
   */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
+
+      IF OBJECT_ID('tempdb..#tmpig') IS NOT NULL
+        DROP TABLE #tmpig
 
       IF OBJECT_ID('tempdb..#allemps') IS NOT NULL
         DROP TABLE #allemps
@@ -91,6 +94,7 @@ AS
 
 	  print concat('part #1 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
       SELECT     inv_grp.eor_id,
+				 inv_grp.Invoice_Group_Id,
                  Aa_Eor.mastertax_code AS mastertax_eor,
                  eor_tax.state AS state,
                  concat(SUBSTRING(taxType.mastertax_code, 1, 2), 'SUTA') AS mastertax_code,
@@ -128,6 +132,7 @@ AS
         AND emp_type.employee_type != 'CORP'
       GROUP      BY
         inv_grp.eor_id,
+		inv_grp.Invoice_Group_Id,
         Aa_Eor.mastertax_code,
         eor_tax.state,
         taxType.mastertax_code,
@@ -144,6 +149,13 @@ AS
       INTO   #tmpkeys
       FROM   #allemps;
 
+      SELECT DISTINCT
+			 eor_id,
+             invoice_group_id
+      INTO   #tmpig
+      FROM   #allemps;
+
+
       SELECT     inv_grp.eor_id,
                  Aa_Eor.mastertax_code AS mastertax_eor,
                  taxType.tax_type,
@@ -157,10 +169,10 @@ AS
                  SUM(eor_tax.amount_calculated_on) AS suta_Amount_Calculated_On,
                  SUM(eor_tax.amount) AS suta_tax
       INTO       #suta_data
-      FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
+      FROM       #tmpig inv_grp (Nolock)
       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON inv_grp.invoice_group_id = sheet.invoice_group_id
                                                           AND sheet.is_deleted = 0
-                                                          AND inv_grp.is_deleted = 0
+                                                          -- AND inv_grp.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                               AND tch.is_deleted = 0
                                                               AND sheet.is_deleted = 0
@@ -182,8 +194,6 @@ AS
                                               AND allemps.tax_type_id = eor_tax.tax_type_id
                                               AND (taxtype.tax_type LIKE '%SUTA-0%')
       WHERE      eor_tax.is_deleted = 0
-                 AND inv_grp.is_sent_to_accounting = 1
-                 AND inv_grp.pay_date BETWEEN @Month1_Start AND @Month3_End
                  AND emp_type.employee_type != 'CORP'
       GROUP      BY
         inv_grp.eor_id,
@@ -210,9 +220,8 @@ AS
                  SUM(eor_tax.amount_calculated_on) AS SIT_Amount_Calculated_On,
                  SUM(eor_tax.amount) AS SIT_tax
       INTO       #sit_data
-      FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
+      FROM       #tmpig inv_grp (Nolock)
       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON sheet.invoice_group_id = inv_grp.invoice_group_id
-                                                          AND inv_grp.is_deleted = 0
                                                           AND sheet.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.pay_sheet_id = sheet.pay_sheet_id
                                                               AND tch.is_deleted = 0
@@ -234,8 +243,6 @@ AS
                                               AND allemps.tax_type_id = eor_tax.tax_type_id
                                               AND taxtype.mastertax_code LIKE '%SIT%'
       WHERE      eor_tax.is_deleted = 0
-                 AND inv_grp.is_sent_to_accounting = 1
-                 AND inv_grp.pay_date BETWEEN @Month1_Start AND @Month3_End
                  AND emp_type.employee_type != 'CORP'
       GROUP      BY
         inv_grp.eor_id,
@@ -261,9 +268,8 @@ AS
                  SUM(eor_tax.amount_calculated_on) AS wc_Amount_Calculated_On,
                  SUM(eor_tax.amount) AS wc_tax
       INTO       #wc_data
-      FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
+      FROM       #tmpig inv_grp (Nolock)
       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON sheet.invoice_group_id = inv_grp.invoice_group_id
-                                                          AND inv_grp.is_deleted = 0
                                                           AND sheet.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.pay_sheet_id = sheet.pay_sheet_id
                                                               AND tch.is_deleted = 0
@@ -283,9 +289,7 @@ AS
                                                                  AND emp_type.is_deleted = 0
       JOIN       #tmpkeys (Nolock) ON #tmpkeys.eor_employee_id = sheet.eor_employee_id
       WHERE      eor_tax.is_deleted = 0
-                 AND inv_grp.is_sent_to_accounting = 1
                  AND taxType.tax_type = '35-000-0000-WC-000'
-                 AND inv_grp.pay_date BETWEEN @Month1_Start AND @Month3_End
                  AND emp_type.employee_type != 'CORP'
       GROUP      BY
         inv_grp.eor_id,
@@ -591,6 +595,10 @@ AS
               ssn
         END
 		print concat('part #5 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
+
+      IF OBJECT_ID('tempdb..#tmpig') IS NOT NULL
+        DROP TABLE #tmpig
+
       IF OBJECT_ID('tempdb..#allemps') IS NOT NULL
         DROP TABLE #allemps
 
@@ -606,5 +614,4 @@ AS
       IF OBJECT_ID('tempdb..#sit_data') IS NOT NULL
         DROP TABLE #sit_data
   END 
-
 GO
