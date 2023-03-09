@@ -53,9 +53,9 @@ public class AutomateSendCODClientEmailService {
 			String scheduleJob = ScheduleErrorLog.FR_FOLLOW_UP_JOB;
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			
-			int isCheckIntervalEnabled = 1;
+			int isCheckIntervalEnabled = 0;
 			String emailStatus = "";
-			//isCheckIntervalEnabled = CommonUtil.nullCheck(eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob));
+			isCheckIntervalEnabled = CommonUtil.nullCheck(eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob));
 			if(isCheckIntervalEnabled == 1) {
 				List<CodClientEmailDto> CodClientEmailDetails = invoiceDao.getCodClientEmailDetails();
 				if(CodClientEmailDetails != null) {
@@ -66,19 +66,25 @@ public class AutomateSendCODClientEmailService {
 								&& details.getAchDebitedHours() >= details.getFrFirstFollowUpHours())){
 							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", "Ready to send First FR Email.");
 							emailStatus = sendMail(details);
+							if(emailStatus.contains("Break")){
+								break;
+							}
 							if(emailStatus.contains("successfully")) {
 								invoiceDao.updateFrFirstFollowUp(details.getinvoiceGroupId());
 							}
-							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", emailStatus);
+							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email",emailStatus.substring(0, emailStatus.length()>100?99:emailStatus.length()));
 						}else if(details.getFrFirstFollowedUpOn() != null && details.getFrFollowedUpCount() >= 1
 								&& details.getFrFirstFollowedUpOnHours() >= details.getFrFollowUpHours()) {
 							int sentEmailCount = details.getFrFollowedUpCount() - 1;
 							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", "Ready to send FR Email for count time " + sentEmailCount );
 							emailStatus = sendMail(details);
+							if(emailStatus.contains("Break")){
+								break;
+							}
 							if(emailStatus.contains("successfully")) {
 								invoiceDao.updateFrFollowUp(details.getinvoiceGroupId());
 							}
-							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", emailStatus);
+							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", emailStatus.substring(0, emailStatus.length()>100?99:emailStatus.length()));
 						}
 					}
 				} else {
@@ -89,13 +95,13 @@ public class AutomateSendCODClientEmailService {
 			}
 			
 		}catch(Exception e) {
-			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email", "Breaked in exception");
+			
+			commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email",e.getMessage());
 		}
-		//commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email", "Email sending process Finished");
+		
 	}
 	
-	@SuppressWarnings("finally")
+
 	public String sendMail(CodClientEmailDto details) {
 		String emailStatus = "";
 		String batchnumber = CommonUtil.nullCheck(details.getBatchId());
@@ -167,8 +173,6 @@ public class AutomateSendCODClientEmailService {
 			emailStatus = batchnumber+" Failed sending Email";
 			return emailStatus;
 		}
-	finally {
-			return "";
-		}
+	
 	}
 }
