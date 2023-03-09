@@ -114,5 +114,52 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		var impStore = importGrid.getStore();
 		impStore.removeAll();
 		view.destroy();
+	},
+	onUploadToFMSClicked : function(filefield, e){
+	    var me = this, fileList = [];
+		var fileList = me.lookupReference('uploadSearchGrid').getSelectionModel().getSelection();
+		var tbUploadToFMSBtn= Ext.ComponentQuery.query('#isUploadToFMSBtn')[0];
+		if(fileList.length == 0){
+			Helper.showMessage('Warning', 'Please select files before upload', null, Ext.MessageBox.WARNING);
+			return;
+		}
+						
+		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		Ext.Msg.alert('Info', 'File upload to FMS initiated and scheduled to upload in sometime');
+		tbUploadToFMSBtn.disable();
+	    for(var i=0; i<fileList.length; i++){
+			var xhr = new XMLHttpRequest();
+	        var fd = new FormData();
+	        xhr.open("POST", 'batchController/uploadBatchFileToFMS', true);
+	      	//xhr.setRequestHeader('Content-Type', 'multipart/form-data');
+	      	//xhr.setRequestHeader('Accept', 'application/json');
+	        fd.append('fileList', fileList[i].data.file);
+	        fd.append('batchId', batchId);
+	        fd.append('createdBy', Helper.getLoginUserId());
+	        xhr.onreadystatechange = function () {
+            try {
+                if ((xhr.readyState === 4 || xhr.readyState === 2) && xhr.status === 200) {						
+                    //handle the answer, in order to detect any server side error
+                    if (xhr.responseText) {
+                        var response = Ext.decode(xhr.responseText);
+                        if (response && response.status == "Success") {
+	                     	if(me.tbUploadToFMSBtn)me.tbUploadToFMSBtn.disable();
+							//Ext.Msg.alert('Info', response.msg);
+                        }
+                        else if (response && response.status == "Error") {
+							Ext.MessageBox.hide();
+							Ext.Msg.alert('Info', response.msg);
+                        }	
+                    }
+                } 
+            } catch (e) { 				
+				Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + e.Message);
+			}
+          };
+        // Initiate a multipart/form-data upload
+        xhr.send(fd);	
+	  }
+	  me.onCancelClicked();
 	}
 });
