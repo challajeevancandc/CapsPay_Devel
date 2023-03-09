@@ -2201,8 +2201,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						} catch (IOException ioe) {
 							preInvoiceAudit.setErrorMessage(ioe.getLocalizedMessage());
 							logger.info("Exception in Class : "+ioe.getStackTrace()[1].getClassName()+" and Method : "+ioe.getStackTrace()[1].getMethodName()+" : "+ioe.getMessage());
-					     	//logger.error(ioe.toString(), ioe);
-							preInvoiceAudit.setStatus("ERRORED");
+							//preInvoiceAudit.setStatus("ERRORED");
+							if (preInvoiceAudit.getIsSentToAccounting()==1) {
+								gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.PROCESSED);
+							}else if(preInvoiceAudit.getIsSentToAccounting()== 0){
+								gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
+							}
 							submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
 							invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), "SUBMIT-REPORTS", "Reports generation failed, Please rerun invoice group.");
 							logger.error(ioe.toString(), ioe);

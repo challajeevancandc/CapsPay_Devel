@@ -26,7 +26,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 				invoiceGroupStatus : selectedRecord[i].get('invoiceGroupStatus'),
 				projectId : selectedRecord[i].get('projectId'),
 				isCheckReissue : selectedRecord[i].get('isCheckReissue'),
-				userId : Helper.getLoginUserId()
+				userId : Helper.getLoginUserId(),
+				isSentToAccounting:selectedRecord[i].get('isSentToAccounting')
 			};
 			preInvoiceAuditList.push(paramsObject);
 			
