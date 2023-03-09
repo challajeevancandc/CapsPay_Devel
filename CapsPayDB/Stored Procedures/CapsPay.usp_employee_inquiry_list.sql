@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE  PROCEDURE [CapsPay].[usp_employee_inquiry_list] (@P_Eor_Employee_Id INT,      
+CREATE PROCEDURE [CapsPay].[usp_employee_inquiry_list] (@P_Eor_Employee_Id INT,      
                                                         @P_Client_Id       INT,      
                                                         @P_Project_Id      INT,      
                                                         @P_Union_Local_Id  INT,      
@@ -195,7 +195,7 @@ AS
                               Tcg.g_pension_hours,
 							  Tcg.pension_Amount,      
                               IIF((Ps.check_number IS NOT NULL      
-                                    OR Tcha.is_negative_adjustment = 1)      
+                                    OR Tcha.is_negative_adjustment = 1 OR Ig.Is_Checks_Printed =1)      
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,      
                               IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
@@ -276,7 +276,7 @@ AS
                                               OR Ig.is_sent_to_accounting = 0))      
                                     OR (@P_Payment_Status = 2      
                                         AND ((Ps.check_number IS NOT NULL      
-                                               OR Tcha.is_negative_adjustment = 1)      
+                                               OR Tcha.is_negative_adjustment = 1 OR Ig.Is_Checks_Printed = 1)      
                                              AND Ig.is_sent_to_accounting = 1)))      
               UNION ALL      
               --Hour card expenses and fringe lines(for all gross lines which has timecard day id is null)      
@@ -308,7 +308,7 @@ AS
                               Tcg.g_pension_hours, 
 							  Tcg.pension_Amount,     
                               IIF((Ps.check_number IS NOT NULL      
-                                    OR Tcha.is_negative_adjustment = 1)      
+                                    OR Tcha.is_negative_adjustment = 1 OR ig.Is_Checks_Printed = 1)      
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,      
                               IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
@@ -386,7 +386,7 @@ AS
                                               OR Ig.is_sent_to_accounting = 0))      
                                     OR (@P_Payment_Status = 2      
                                          AND ((Ps.check_number IS NOT NULL      
-                                               OR Tcha.is_negative_adjustment = 1)      
+                                               OR Tcha.is_negative_adjustment = 1 OR ig.Is_Checks_Printed = 1)      
                                              AND Ig.is_sent_to_accounting = 1)))      
               UNION ALL      
               --Expenses      
@@ -417,8 +417,8 @@ AS
                               Cl.am_customer_num,      
                               0 AS G_pension_hours,
  							  0 AS pension_Amount,      
-                              IIF((Ps.check_number IS NOT NULL      
-                                    OR Tcha.is_negative_adjustment = 1)      
+                                  IIF((Ps.check_number IS NOT NULL      
+                                    OR Tcha.is_negative_adjustment = 1 OR ig.Is_Checks_Printed = 1)      
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,      
                               IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
@@ -500,7 +500,7 @@ AS
                                               OR Ig.is_sent_to_accounting = 0))      
                                     OR (@P_Payment_Status = 2      
                                         AND ((Ps.check_number IS NOT NULL      
-                                               OR Tcha.is_negative_adjustment = 1)      
+                                               OR Tcha.is_negative_adjustment = 1 OR ig.Is_Checks_Printed = 1)      
                                              AND Ig.is_sent_to_accounting = 1)))      
               UNION ALL      
               --Other Pay      
@@ -532,7 +532,7 @@ AS
                               0 AS G_pension_hours,
                               0 AS pension_Amount,      
                               IIF((Ps.check_number IS NOT NULL      
-                                    OR Tcha.is_negative_adjustment = 1)      
+                                    OR Tcha.is_negative_adjustment = 1 OR ig.Is_Checks_Printed = 1)      
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,      
                               IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
           IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
@@ -614,7 +614,7 @@ AS
                                               OR Ig.is_sent_to_accounting = 0))      
                                     OR (@P_Payment_Status = 2      
                                         AND ((Ps.check_number IS NOT NULL      
-                                               OR Tcha.is_negative_adjustment = 1)      
+                                               OR Tcha.is_negative_adjustment = 1 OR ig.Is_Checks_Printed = 1)      
                                     AND Ig.is_sent_to_accounting = 1)))) AS A      
       GROUP  BY      
         ssn,      
@@ -712,4 +712,4 @@ AS
       
       IF OBJECT_ID('tempdb..#tmp_pre_result') IS NOT NULL      
         DROP TABLE #tmp_pre_result;      
-  END 
+  END;
