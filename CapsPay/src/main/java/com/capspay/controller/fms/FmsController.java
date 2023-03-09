@@ -1482,7 +1482,7 @@ public class FmsController extends ErrorHandlingController {
 					noteMsg = "Not able to geocode address. Please verify for this mailing address |" + eorEmployeeDataDto.getMailingAddressLine1() + "|" + eorEmployeeDataDto.getMailingCity() + "|" + eorEmployeeDataDto.getMailingState() + "|" + eorEmployeeDataDto.getMailingCountry() + "|" + eorEmployeeDataDto.getMailingZip() + "|";
 					if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D") && eorEmployeeDataDto.getMailingEorEmployeeAddressId() == null){
 						eorEmployeeService.insertMailingAddress(eorEmployeeDataDto);
-					}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D") && eorEmployeeDataDto.getpEorEmployeeAddressId() != null) {
+					}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D") && eorEmployeeDataDto.getMailingEorEmployeeAddressId() != null) {
 						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeDataDto.getEorEmployeeId(), "M");
 						eorEmployeeDataDto.setMailingEorEmployeeAddressId(null);
 						eorEmployeeService.insertMailingAddress(eorEmployeeDataDto);					
@@ -1823,6 +1823,7 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getExemptExpiry())) ? "" : w4FormData.getExemptExpiry());
 					eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
 					eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
+					eorEmployeeDataDto.setSource(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getSource())) ? eorEmployeeDataDto.getSource() : w4FormData.getSource());
 					if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1) {
 						Calendar cal = Calendar.getInstance();
 						 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
