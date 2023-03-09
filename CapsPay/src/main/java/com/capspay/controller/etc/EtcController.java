@@ -65,6 +65,7 @@ import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.ResponseData;
 import com.capspay.utils.URLConstants;
@@ -223,13 +224,15 @@ public class EtcController extends ErrorHandlingController {
 		params.put("reportName", STR_USER_NAME);
 		params.put("reportSubmitType", "UserSubmitted");
 		params.put("userViewable", "1");
-		params.put("exportDirectory", "1");
-		
-		commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "SSN is: "+etcReportParams.getSsnFrom());
-		
-        String fileRefId = submitReportService.fetchFileReferenceIdByCheckNum(etcReportParams.getCheckNumber());
-        commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "fileRefId is: "+ fileRefId);
-		if(fileRefId == null) {			
+		params.put("exportDirectory", "1");				
+		commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "SSN from ETC:"+etcReportParams.getSsnFrom());
+		Map<String, String> map = submitReportService.fetchFileReferenceIdByCheckNum(etcReportParams.getCheckNumber());
+        String fileRefID = map.get("file_reference_id");
+        String ssn = map.get("Ssn");
+        commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "SSN from CapsPay:"+ssn);
+        commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "fileRefId is: "+fileRefID);
+       if(fileRefID == null) {
+			commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Generate new report frm capspay,fileRefId is: "+fileRefID);
 			Map<String, String> resultParam = this.submitReportService.buildReport(params);
 			// Get PDF file.
 			if (resultParam != null) {
@@ -240,7 +243,8 @@ public class EtcController extends ErrorHandlingController {
 				}
 			} 
 		}else {
-            try {
+            try { 
+            	commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Fetching report from S3 fileRefId is: "+fileRefID);
             	AuthResponse authResponse = authenticate();
             	ResponseData responseData = null;
             	Object[] res = null;
@@ -250,8 +254,8 @@ public class EtcController extends ErrorHandlingController {
 			    URI uri = new URIBuilder(httpPost.getURI()).build();
 			    httpPost.setURI(uri);
 			    JSONObject json = new JSONObject();
-			    json.put("CheckSequence", etcReportParams.getCheckNumber());
-			    json.put("SSN", etcReportParams.getSsnFrom());
+			    json.put("CheckSequence", CommonUtil.nullCheck(etcReportParams.getCheckNumber()));
+			    json.put("SSN",CommonUtil.nullCheck(ssn));
 			    HttpEntity e = new StringEntity(json.toString());
 			    httpPost.setEntity(e);
 			    httpPost.setHeader("Authorization", "Bearer " + authResponse.getAccessToken());			    
@@ -265,7 +269,7 @@ public class EtcController extends ErrorHandlingController {
 				for(Object obj:res) {
 					result.putAll((Map<String,Object>)obj);
 				}
-				String fileLink = (String) result.get("filePath");				
+				String fileLink = (String) result.get("filePath");		
 				if(fileLink != null) {
 				URL link = new URL(fileLink);			      
 			    ReadableByteChannel chh = Channels.newChannel(link.openStream());
@@ -280,10 +284,10 @@ public class EtcController extends ErrorHandlingController {
 					return getBytesFromFile(resFile);
 				}			   
 				}else {
+					commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "S3 filePath is null");
 					throw new Exception("Unable to read the report from S3" ); 
 				}
 			} catch (Exception e) {
-				//logger.info("Error occurred in API : " + e.getMessage());	
 				commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", e.getMessage().substring(100));
 				throw new Exception("Error occurred in API : " + e.getMessage());
 			}
