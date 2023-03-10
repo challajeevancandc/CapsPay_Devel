@@ -4,6 +4,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.io.File;
 import java.io.UnsupportedEncodingException;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -15,6 +16,15 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.client.utils.URIBuilder;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +56,8 @@ import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.quartz.schedule.AutomateCheckStubService;
 import com.capspay.quartz.schedule.UploadAPIService;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.inquiry.BatchInquiryService;
 import com.capspay.service.inquiry.DuplicatePaymentService;
 import com.capspay.service.inquiry.EmployeeCheckService;
@@ -56,15 +68,19 @@ import com.capspay.service.inquiry.PayrollHistoryService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.ExcludeSQLInjectionKeys;
+import com.capspay.utils.HttpClientUtil;
+import com.capspay.utils.ResponseData;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.ExcelColumnDataTypeEnum;
 import com.capspay.utils.ExcelExportService;
 import com.capspay.utils.ExcelStyleTypeEnum;
 import com.capspay.utils.ResponseList;
+import com.capspay.utils.URLConstants;
 import com.capspay.utils.reports.ExcelColumnData;
 import com.capspay.utils.reports.ExcelColumnHeader;
 import com.capspay.utils.reports.ExcelRowData;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @RestController
@@ -235,12 +251,57 @@ public class SubmitReportController extends ErrorHandlingController {
 		return this.submitReportService.buildReport(parameters);
 	}
 
-	@RequestMapping(produces = "application/pdf", value = "/submitReportController/displaySubmitReport", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/checkStubReportFromFMS", method = RequestMethod.POST, headers = "Accept=application/json")	
 	@ResponseBody
-	public FileSystemResource displaySubmitReport(Integer auditReportId, Integer userId, HttpServletResponse response) throws Exception {
-		logger.info("SubmitReportController -> displayReport");
-		File report = submitReportService.displaySubmitReport(null, auditReportId, userId, response);
-		return new FileSystemResource(report);
+	public String checkStubReportFromFMS(String checkNumber, String sscn) throws Exception  {
+		logger.info("SubmitReportController -> checkStubReportFromFMS"); 
+		checkNumber = escapeHtml(checkNumber);
+		sscn = escapeHtml(sscn);
+		try {
+				  AuthResponse authResponse = authenticate();
+	            	ResponseData responseData = null;
+	            	Object[] res = null;
+	            	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
+	            	CloseableHttpClient client = HttpClients.createDefault();
+					HttpPost httpPost = new HttpPost(environment.getProperty("FMS_BASE_URL") + URLConstants.EMPLOYEE_CHECK_IMG_INFO);
+				    URI uri = new URIBuilder(httpPost.getURI()).build();
+				    httpPost.setURI(uri);
+				    JSONObject json = new JSONObject();
+				    json.put("CheckSequence", checkNumber);
+				    json.put("SSN", sscn);
+				    HttpEntity e = new StringEntity(json.toString());
+				    httpPost.setEntity(e);
+				    httpPost.setHeader("Authorization", "Bearer " + authResponse.getAccessToken());			    
+				    httpPost.setHeader("Content-type", "application/json");
+				    CloseableHttpResponse httpResponse = client.execute(httpPost);
+				    HttpEntity responseEntity  = httpResponse.getEntity();			   
+					ObjectMapper objectMapper = new ObjectMapper(); 
+					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+					responseData = objectMapper.readValue(responseEntity.getContent(), ResponseData.class);
+					res =objectMapper.convertValue(responseData.getResult(),Object[].class);						
+					if(res != null) {
+					for(Object obj:res) {
+						result.putAll((Map<String,Object>)obj);
+					}				
+					client.close();
+					String filePath = result.get("filePath").toString();
+					if(filePath != null) {
+						return filePath;
+					}else {
+						throw new Exception("Unable to get the report from S3, filepath is null");
+					}
+					
+					}else {						
+						if(responseData.getError()!=null) {
+							logger.info("Response Error msg:"+responseData.getError().getMessage().substring(0,responseData.getError().getMessage().length()>99?99:responseData.getError().getMessage().length()));
+						}
+						throw new Exception("Unsuccessful Response");
+					}
+				} catch (Exception e) {
+					System.err.println("Error occurred in API : " + e.getMessage());
+					throw new Exception("Unable to get the report from S3");
+				}
+		
 	}
 
 	@RequestMapping(value = "/submitReportController/checkStubReport", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -1627,5 +1688,26 @@ public class SubmitReportController extends ErrorHandlingController {
 		parameters.put("userViewable", "1");
 		parameters.put("reportName", "Batch Cover Sheet");
 		return this.submitReportService.buildReport(parameters);
+	}
+	private  AuthResponse authenticate() throws Exception {
+		Map<String, String> headers = new HashMap<String,String>();
+		ResponseVO responseVO = null;
+		AuthResponse authResponse = null;
+		try {
+			StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
+			input.setContentType("application/json");
+			headers.put("Content-Type", "application/json");
+			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
+			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
+			HttpEntity responseEntity  = httpResponse.getEntity();
+			ObjectMapper objectMapper = new ObjectMapper(); 
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+		} catch (Exception e) {
+			System.err.println("Error occurred in API : " + e.getMessage());
+			throw e;
+		}
+		return authResponse;
 	}
 }

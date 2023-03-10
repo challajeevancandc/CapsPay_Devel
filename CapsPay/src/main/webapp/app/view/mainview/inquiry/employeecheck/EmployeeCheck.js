@@ -517,6 +517,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 			dataIndex : 'paymentType',
 			minWidth : 120,
 			hidden : true
+		}, {
+			text : 'File Reference Id',
+			dataIndex : 'fileRefId',
+			minWidth : 20,
+			hidden : true
 		}],
 		bind : {
 			store : '{employeeCheckList}'

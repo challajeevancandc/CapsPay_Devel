@@ -50,6 +50,7 @@ public class EmployeeCheckDto implements Serializable {
 	private String stopDate;
 	private String stopPaymentStatus;
 	private String checkStatus;
+	private String fileRefId;
 
 	public String getCheckNumber() {
 		return checkNumber;
@@ -369,6 +370,14 @@ public class EmployeeCheckDto implements Serializable {
 
 	public void setCheckStatus(String checkStatus) {
 		this.checkStatus = checkStatus;
+	}
+
+	public String getFileRefId() {
+		return fileRefId;
+	}
+
+	public void setFileRefId(String fileRefId) {
+		this.fileRefId = fileRefId;
 	}
 
 }
