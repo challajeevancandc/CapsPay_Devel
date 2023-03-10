@@ -27,21 +27,33 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		var selectedCheck = me.lookupReference('employeeCheckGrid').getSelection()[0];
 		if (selectedCheck != undefined) {
 			Helper.showMessage("Info", "Check# " + selectedCheck.get('checkNumber') + " is generating. Please wait ", btn, Ext.MessageBox.INFO);
-
-			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-			var clientId = selectedCheck.get('clientId');
-			var projectId = selectedCheck.get('projectId');
-			var paramsObject = {
-				checkNumber : selectedCheck.get('checkNumber'),
-				clientId : clientId,
-				projectId : projectId,
-				isCheckStub : 1,
-				userId : Helper.getLoginUserId(),
-				eorId : eorId,
-				userName : Helper.getLoginData().userId,
-				sscn : selectedCheck.get('payeeSSN')
-			};
-			me.sendAjaxRequestForReport('submitReportController/checkStubReport', paramsObject);
+			var fileRefId = selectedCheck.get('fileRefId');
+		    fileRefId = undefined;
+			console.log('fileRefId:',fileRefId);
+			if (fileRefId !=undefined && fileRefId != null){				
+				var paramsObject = {
+					checkNumber : selectedCheck.get('checkNumber'),
+					sscn : selectedCheck.get('payeeSSN')
+				};
+				console.log('checknumber:',paramsObject.checkNumber);
+				console.log('ssn:',paramsObject.sscn);
+				me.sendAjaxRequestForCheckReportFromFMS('submitReportController/checkStubReportFromFMS', paramsObject);				
+				} else {
+				var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+				var clientId = selectedCheck.get('clientId');
+				var projectId = selectedCheck.get('projectId');
+				var paramsObject = {
+					checkNumber : selectedCheck.get('checkNumber'),
+					clientId : clientId,
+					projectId : projectId,
+					isCheckStub : 1,
+					userId : Helper.getLoginUserId(),
+					eorId : eorId,
+					userName : Helper.getLoginData().userId,
+					sscn : selectedCheck.get('payeeSSN')
+				};
+				me.sendAjaxRequestForReport('submitReportController/checkStubReport', paramsObject);
+			}
 		} else {
 			Helper.showMessage("No Selection", "Please select a check in the list below", btn, Ext.MessageBox.INFO);
 		}
@@ -125,7 +137,42 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			console.log(err);
 		}
 	},
-	
+	sendAjaxRequestForCheckReportFromFMS : function(serviceUrl, paramsObject) {
+		var me = this;
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout : 360000,
+			method : 'POST',
+			headers : {
+				"Accept" : "application/json"
+			},
+			params : paramsObject,			
+			success : function(response) {
+				try {
+					var fmsUrl = response.responseText
+					console.log(response.responseText);
+					me.sendAjaxRequestforDisplayFMSReport(fmsUrl);
+					
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+
+	sendAjaxRequestforDisplayFMSReport : function(url) {
+		window.open(url);
+		return;
+	},
 	onCreateStopPaymentBtnClick : function() {
 		var me = this;
 		var selectedCheck = me.lookupReference('employeeCheckGrid').getSelection()[0];
