@@ -10,6 +10,7 @@ public class CountryDto implements Serializable {
 	private String displayOrder;
 	private String iso;
 	private String name;
+	private String countryCode;
 
 	public Integer getId() {
 		return id;
@@ -41,6 +42,14 @@ public class CountryDto implements Serializable {
 
 	public void setName(String name) {
 		this.name = name;
+	}
+
+	public String getCountryCode() {
+		return countryCode;
+	}
+
+	public void setCountryCode(String countryCode) {
+		this.countryCode = countryCode;
 	}
 
 }
