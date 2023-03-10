@@ -1303,5 +1303,11 @@
 	    SELECT Iso AS iso 
 		FROM CapsPay.Sys_Iso_Country 
 		WHERE Country = #{country}
+    </select>
+    
+    <select id="getCountryListByName" parameterType="java.lang.String" resultType="com.capspay.model.common.Country">
+		SELECT DISTINCT iso AS iso, country_code AS countryCode, country AS name
+		FROM CapsPay.Sys_Iso_Country WITH (NOLOCK)
+		WHERE (iso = #{country} OR country_code =#{country} OR Country = #{country} OR ISNULL(#{country},'')='')
     </select>		    
 </mapper>

@@ -39,6 +39,9 @@ public class Country implements Serializable {
 
 	@Column(name = "Country")
 	private String name;
+	
+	@Column(name = "Country_Code")
+	private String countryCode;
 
 	public Integer getId() {
 		return id;
@@ -70,6 +73,14 @@ public class Country implements Serializable {
 
 	public void setName(String name) {
 		this.name = name;
+	}
+
+	public String getCountryCode() {
+		return countryCode;
+	}
+
+	public void setCountryCode(String countryCode) {
+		this.countryCode = countryCode;
 	}
 
 }
