@@ -2040,6 +2040,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							// Then do InvoiceGrp reports, but if group is run-by-cpjn, skip the run-by-cpjn reports
 							for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
 								String fileName = "";
+								parameters.put("pAggregateBy", null);
 								if ((invoiceGroupReport.getIsCheck() == 0) && (!splitReportsByCPJN || (invoiceGroupReport.getIsRunByCPJN() == 0))) {
 
 									// if(report.getIsCrystal()==1){
