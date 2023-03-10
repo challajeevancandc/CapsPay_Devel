@@ -199,9 +199,14 @@ AS
 						OR (pb.Is_Internal_Use = 0 AND pb.Due_Date IS NULL)
 						OR (pb.Is_Etc_Batch = 1 AND pb.Due_Date IS NULL)
                         OR pb.Due_Date <= @P_To_Due_Date )
-                   AND ((@P_Batch_Status IS NULL AND (ig.Is_Sent_To_Accounting=0 OR ig.Invoice_Group_Id IS NULL)) OR @P_Batch_Status='All'
-				   OR ((pb.Is_Etc_Batch = 1) AND @P_Batch_Status ='SubmittedETC' AND pb.Batch_Status != ' ' AND pb.Batch_Status='Submitted')
-                        OR (CASE WHEN ig.Is_Finalized IS NULL THEN
+                   AND ((@P_Batch_Status IS NULL AND (ig.Is_Sent_To_Accounting=0 OR ig.Invoice_Group_Id IS NULL)) 
+					  OR @P_Batch_Status='All'
+					  OR (pb.Is_Etc_Batch = 1 AND EXISTS (SELECT * FROM batchstatus WHERE value='SubmittedETC')   AND pb.Batch_Status='Submitted')
+					  OR (pb.Is_Etc_Batch = 0 AND EXISTS (SELECT * FROM batchstatus WHERE value='Submitted')  AND pb.Batch_Status='Submitted')
+					  OR ( EXISTS (SELECT COUNT(*) FROM batchstatus WHERE   value IN ('Submitted','SubmittedETC') HAVING COUNT(*)>1 ) AND (pb.Is_Etc_Batch = 0 OR pb.Is_Etc_Batch = 1)AND pb.Batch_Status='Submitted'
+					  )
+                      OR (CASE WHEN @P_Batch_Status NOT LIKE '%Submitted%'
+					  THEN (CASE WHEN ig.Is_Finalized IS NULL THEN
                                  pb.Batch_Status
                             WHEN ig.Is_Finalized = 0 THEN
                                 'Pre-Invoiced'
