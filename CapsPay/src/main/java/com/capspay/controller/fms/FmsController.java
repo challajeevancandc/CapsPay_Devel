@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.PayrollInputDao;
@@ -56,6 +57,7 @@ import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.PayrollInputDto;
+import com.capspay.model.common.Country;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
@@ -120,6 +122,9 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	EmailService emailService;
+	
+	@Autowired
+	CommonDao commonDao;
 	
 	@Autowired
 	SymmetryAddressVerificationService addressVerificationService;
@@ -1551,6 +1556,12 @@ public class FmsController extends ErrorHandlingController {
 		 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
 		 //W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
 		 W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
+		 PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
+		 String capspayTrackingId = trackingDetailsData == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getCapspayTrackingId() == null ? ApplicationConstants.EMPTY_STRING  : trackingDetailsData.getCapspayTrackingId();
+		 Long batchId = null;
+		 if(!capspayTrackingId.equals(ApplicationConstants.EMPTY_STRING)) {
+			  batchId = Long.parseLong(capspayTrackingId); 
+		 }
 		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();	 
 		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
 			// Get the date today using Calendar object.
@@ -1687,7 +1698,7 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setIsCompletedI9Received(0);
 						eorEmployeeDataDto.setMessage(errMsg);
 					}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
-						throw new Exception(errMsg + " | I9-A");
+						throw new Exception(errMsg + batchId + " | I9-A");
 					}
 				}
 				if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
@@ -1705,7 +1716,13 @@ public class FmsController extends ErrorHandlingController {
 		 
 		 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
 		 W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
-		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();	 
+		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
+		 PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
+		 String capspayTrackingId = trackingDetailsData == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getCapspayTrackingId() == null ? ApplicationConstants.EMPTY_STRING  : trackingDetailsData.getCapspayTrackingId();
+		 Long batchId = null;
+		 if(!capspayTrackingId.equals(ApplicationConstants.EMPTY_STRING)) {
+			  batchId = Long.parseLong(capspayTrackingId); 
+		 }
 		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
 			// Get the date today using Calendar object.
 		 Date today = Calendar.getInstance().getTime();
@@ -1743,11 +1760,11 @@ public class FmsController extends ErrorHandlingController {
 				 eorEmployeeDataDto.setCurrentW4FederalFilingStatus("4");
 			 }
 			 if(!eorEmployeeDataDtos.isEmpty()){
-				  if(!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(w4FormData.getAddressLine1()) && 
-						  CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(w4FormData.getCity()) && 
-						  CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).equalsIgnoreCase(w4FormData.getState())&& 
-						  CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(w4FormData.getCountry()))) {
-					  if(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US") && !CommonUtil.nullCheck(eorEmployeeDataDto.getpZip().substring(0,5)).equalsIgnoreCase(w4FormData.getZip())) {
+				  if(!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(w4FormData.getAddressLine1().trim()) && 
+						  CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(w4FormData.getCity().trim()) && 
+						  CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).equalsIgnoreCase(w4FormData.getState().trim())&& 
+						  CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(w4FormData.getCountry().trim()))) {
+					  if(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US") && !CommonUtil.nullCheck(eorEmployeeDataDto.getpZip().substring(0,5)).equalsIgnoreCase(w4FormData.getZip().trim())) {
 						  eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
 					  }else if(!CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(w4FormData.getZip())){
 						  eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
@@ -1758,6 +1775,7 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
 						eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
 						eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+						eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
 						eorEmployeeDataDto.setMailingIsMailingActive(1);
 						eorEmployeeDataDto.setMailingAddressIsLatest(1);
 				    }
@@ -1773,7 +1791,8 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
 					eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
 					eorEmployeeDataDto.setSource(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getSource())) ? eorEmployeeDataDto.getSource() : w4FormData.getSource());
-					if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1) {
+					eorEmployeeDataDto.setUpdateUser(CommonUtil.nullCheck(w4FormData.getUpdateUser()));
+					if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1 && eorEmployeeDataDto.getCurrentW4FederalExemptExpiry().isEmpty()) {
 						Calendar cal = Calendar.getInstance();
 						 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 						 cal.add(Calendar.YEAR, +1); // to get previous year add -1
@@ -1792,7 +1811,7 @@ public class FmsController extends ErrorHandlingController {
 							eorEmployeeDataDto.setIsCompletedI9Received(0);
 							eorEmployeeDataDto.setMessage(errMsg);
 						}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
-							throw new Exception(errMsg + " | W4-A");
+							throw new Exception(errMsg + batchId + " | W4-A");
 						}				
 					}
 			   }
@@ -1837,7 +1856,7 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
 					eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
 					eorEmployeeDataDto.setpUpdateDatetime(null);
-					if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1) {
+					if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1 && eorEmployeeDataDto.getCurrentW4FederalExemptExpiry().isEmpty()) {
 						Calendar cal = Calendar.getInstance();
 						 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 						 cal.add(Calendar.YEAR, +1); // to get previous year add -1
@@ -1876,4 +1895,16 @@ public class FmsController extends ErrorHandlingController {
 		 }		 
 		 return eorEmployeeDataDto;
 	 }
+	 
+	 @RequestMapping(value = "/fmsController/getCountryList", method = RequestMethod.GET, headers = "Accept=application/json")
+	 public @ResponseBody List<Country> getCountryList(@RequestParam String country) {
+			List<Country> countryList = new ArrayList<Country>();
+			try {
+				 countryList = commonDao.getCountryListByName(CommonUtil.nullCheck(country));
+			} catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				throw e;
+			}
+			return countryList;
+		} 
 } 

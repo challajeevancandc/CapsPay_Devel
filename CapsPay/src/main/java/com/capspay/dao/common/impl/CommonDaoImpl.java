@@ -136,4 +136,11 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		}
 		
 	}
+	
+	@Override
+	public List<Country> getCountryListByName (String country) {
+		List<Country> countryList = new ArrayList<Country>();			
+		 countryList = sessionTemplate.selectList("eorEmployeeSqlMap.getCountryListByName", country);
+		 return countryList;
+	}	
 }
