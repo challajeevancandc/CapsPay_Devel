@@ -250,7 +250,13 @@ public class SubmitReportController extends ErrorHandlingController {
 		parameters.put("reportName", "Notes Report");
 		return this.submitReportService.buildReport(parameters);
 	}
-
+	@RequestMapping(produces = "application/pdf", value = "/submitReportController/displaySubmitReport", method = RequestMethod.GET)
+	@ResponseBody
+	public FileSystemResource displaySubmitReport(Integer auditReportId, Integer userId, HttpServletResponse response) throws Exception {
+		logger.info("SubmitReportController -> displayReport");
+		File report = submitReportService.displaySubmitReport(null, auditReportId, userId, response);
+		return new FileSystemResource(report);
+	}
 	@RequestMapping(value = "/submitReportController/checkStubReportFromFMS", method = RequestMethod.POST, headers = "Accept=application/json")	
 	@ResponseBody
 	public String checkStubReportFromFMS(String checkNumber, String sscn) throws Exception  {
