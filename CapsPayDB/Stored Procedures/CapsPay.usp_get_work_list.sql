@@ -195,29 +195,32 @@ AS
 							AND pb.Created_On<=@P_To_Due_Date)
                         OR pb.Due_Date >= @P_From_Due_Date )
 				   AND IIF(pb.is_etc_batch = 1 AND pb.batch_status = 'Rejected',1,0)=0
-                   AND (@P_To_Due_Date IS NULL
-						OR (pb.Is_Internal_Use = 0 AND pb.Due_Date IS NULL)
-						OR (pb.Is_Etc_Batch = 1 AND pb.Due_Date IS NULL)
-                        OR pb.Due_Date <= @P_To_Due_Date )
-                   AND ((@P_Batch_Status IS NULL AND (ig.Is_Sent_To_Accounting=0 OR ig.Invoice_Group_Id IS NULL)) 
-					  OR @P_Batch_Status='All'
-					  OR (pb.Is_Etc_Batch = 1 AND EXISTS (SELECT * FROM batchstatus WHERE value='SubmittedETC')   AND pb.Batch_Status='Submitted')
-					  OR (pb.Is_Etc_Batch = 0 AND EXISTS (SELECT * FROM batchstatus WHERE value='Submitted')  AND pb.Batch_Status='Submitted')
-					  OR ( EXISTS (SELECT COUNT(*) FROM batchstatus WHERE   value IN ('Submitted','SubmittedETC') HAVING COUNT(*)>1 ) AND (pb.Is_Etc_Batch = 0 OR pb.Is_Etc_Batch = 1)AND pb.Batch_Status='Submitted'
-					  )
-                      OR (CASE WHEN @P_Batch_Status NOT LIKE '%Submitted%'
-					  THEN (CASE WHEN ig.Is_Finalized IS NULL THEN
-                                 pb.Batch_Status
-                            WHEN ig.Is_Finalized = 0 THEN
-                                'Pre-Invoiced'
-							WHEN ig.Is_Sent_To_Accounting=1 THEN
-								 'Sent to GL'
-                            WHEN ig.Is_Check_Numbers_Assigned = 1 THEN
-                                'Invoiced-cp'
-                            WHEN ig.Is_Finalized = 1 THEN
-                                'Invoiced'
-                            ELSE ig.Status
-                            END ) IN (SELECT * FROM batchStatus))),
+                   AND (@P_To_Due_Date IS NULL  
+      OR (pb.Is_Internal_Use = 0 AND pb.Due_Date IS NULL)  
+      OR (pb.Is_Etc_Batch = 1 AND pb.Due_Date IS NULL)  
+                        OR pb.Due_Date <= @P_To_Due_Date )  
+                   AND ((@P_Batch_Status IS NULL AND (ig.Is_Sent_To_Accounting=0 OR ig.Invoice_Group_Id IS NULL))   
+       OR @P_Batch_Status='All'  
+       OR (pb.Is_Etc_Batch = 1 AND EXISTS (SELECT 1 FROM batchstatus WHERE value='SubmittedETC')  
+	   AND NOT EXISTS (SELECT 1 FROM batchstatus WHERE value='Submitted')  AND pb.Batch_Status='Submitted') 
+	    OR (pb.Is_Etc_Batch = 0 AND EXISTS (SELECT 1 FROM batchstatus WHERE value='Submitted')  
+	   AND NOT EXISTS (SELECT 1 FROM batchstatus WHERE value='SubmittedETC')  AND pb.Batch_Status='Submitted') 
+	  	 OR (EXISTS (SELECT 1 FROM batchstatus WHERE value='Submitted')  
+	   AND  EXISTS (SELECT 1 FROM batchstatus WHERE value='SubmittedETC')  AND pb.Batch_Status='Submitted') 
+                      OR (CASE WHEN @P_Batch_Status NOT LIKE '%Submitted%'  
+       THEN (CASE WHEN ig.Is_Finalized IS NULL THEN  
+                                 pb.Batch_Status  
+                            WHEN ig.Is_Finalized = 0 THEN  
+                                'Pre-Invoiced'  
+       WHEN ig.Is_Sent_To_Accounting=1 THEN  
+         'Sent to GL'  
+                            WHEN ig.Is_Check_Numbers_Assigned = 1 THEN  
+                                'Invoiced-cp'  
+                            WHEN ig.Is_Finalized = 1 THEN  
+                                'Invoiced'  
+                            ELSE ig.Status  
+                            END)  
+       ELSE '' END) IN (SELECT * FROM batchStatus))),  
             worklisttimecards
         AS (SELECT wls.*,
                    ISNULL(tc.Num_cards, 0) AS numberOfTimecards,
