@@ -1,8 +1,3 @@
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-
 	CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 	(
 		@P_Payroll_Input_Id BIGINT,
@@ -10,8 +5,6 @@ GO
 		@P_User_Id INT
 	)
 	AS
-	
-	
 	BEGIN
 		SET NOCOUNT ON;
 		SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -830,7 +823,6 @@ GO
 					PayRateOther DECIMAL(32, 6) '$.PayRateOther'
 				)
 			ORDER BY startOfWeek;
-			
 
 			/*****eor id mapping******************************************************/
 			UPDATE tc
@@ -896,89 +888,110 @@ GO
 			WHERE tc.isMaskSSN=1
 			AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name,cl_emp.Last_Name),',',''),' ',''),'''','')
 			
-			--militarytime
 
 			UPDATE tc
-			SET tc.mTimeIn = CONVERT(INT, tc.timeIn) + (CONVERT(DECIMAL(4, 2), tc.timeIn - CONVERT(INT, tc.timeIn)) / 0.6),
-		
-			tc.mNDBTimeOut = IIF(tc.NDBTimeOut < tc.timeIn, 24, 0)
-						 + (CONVERT(INT, tc.NDBTimeOut)
-							+ (CONVERT(DECIMAL(4, 2), tc.NDBTimeOut - CONVERT(INT, tc.NDBTimeOut)) / 0.6)
-						   ),
+			SET tc.mTimeIn = CONVERT(INT, tc.timeIn) + (CONVERT(DECIMAL(4, 2), tc.timeIn - CONVERT(INT, tc.timeIn)) / 0.6)
+			FROM #timecard_details tc
+			WHERE tc.timeIn IS NOT NULL;
 
-			tc.mNDBTimeIn = IIF((tc.NDBTimeIn < COALESCE(tc.NDBTimeOut, tc.timeIn) OR tc.NDBTimeIn < tc.timeIn), 24, 0)
-						+ (CONVERT(INT, tc.NDBTimeIn)
-						   + (CONVERT(DECIMAL(4, 2), tc.NDBTimeIn - CONVERT(INT, tc.NDBTimeIn)) / 0.6)
-						  ),
+			UPDATE tc
+			SET tc.mNDBTimeOut = IIF(tc.NDBTimeOut < tc.timeIn, 24, 0)
+								 + (CONVERT(INT, tc.NDBTimeOut)
+									+ (CONVERT(DECIMAL(4, 2), tc.NDBTimeOut - CONVERT(INT, tc.NDBTimeOut)) / 0.6)
+								   )
+			FROM #timecard_details tc
+			WHERE tc.NDBTimeOut IS NOT NULL;
 
-			tc.mMeal1TimeOut = IIF(
-							   (
-								   tc.meal1TimeOut < COALESCE(tc.NDBTimeIn, tc.NDBTimeOut, tc.timeIn)
-								   OR tc.meal1TimeOut < tc.NDBTimeOut
-								   OR tc.meal1TimeOut < tc.timeIn
-							   ),
-							   24,
-							   0)
-						   + (CONVERT(INT, tc.meal1TimeOut)
-							  + (CONVERT(DECIMAL(4, 2), tc.meal1TimeOut - CONVERT(INT, tc.meal1TimeOut)) / 0.6)
-							 ),
+			UPDATE tc
+			SET tc.mNDBTimeIn = IIF((tc.NDBTimeIn < COALESCE(tc.NDBTimeOut, tc.timeIn) OR tc.NDBTimeIn < tc.timeIn), 24, 0)
+								+ (CONVERT(INT, tc.NDBTimeIn)
+								   + (CONVERT(DECIMAL(4, 2), tc.NDBTimeIn - CONVERT(INT, tc.NDBTimeIn)) / 0.6)
+								  )
+			FROM #timecard_details tc
+			WHERE tc.NDBTimeIn IS NOT NULL;
 
-			tc.mMeal1TimeIn = IIF(
-							  (
-								  tc.meal1TimeIn < COALESCE(tc.meal1TimeOut, tc.NDBTimeIn, tc.NDBTimeOut, tc.timeIn)
-								  OR tc.meal1TimeIn < tc.NDBTimeIn
-								  OR tc.meal1TimeIn < tc.NDBTimeOut
-								  OR tc.meal1TimeIn < tc.timeIn
-							  ),
-							  24,
-							  0)
-						  + (CONVERT(INT, tc.meal1TimeIn)
-							 + (CONVERT(DECIMAL(4, 2), tc.meal1TimeIn - CONVERT(INT, tc.meal1TimeIn)) / 0.6)
-							),
+			UPDATE tc
+			SET tc.mMeal1TimeOut = IIF(
+									   (
+										   tc.meal1TimeOut < COALESCE(tc.NDBTimeIn, tc.NDBTimeOut, tc.timeIn)
+										   OR tc.meal1TimeOut < tc.NDBTimeOut
+										   OR tc.meal1TimeOut < tc.timeIn
+									   ),
+									   24,
+									   0)
+								   + (CONVERT(INT, tc.meal1TimeOut)
+									  + (CONVERT(DECIMAL(4, 2), tc.meal1TimeOut - CONVERT(INT, tc.meal1TimeOut)) / 0.6)
+									 )
+			FROM #timecard_details tc
+			WHERE meal1TimeOut IS NOT NULL;
 
-			tc.mMeal2TimeOut = IIF(
-							   (
-								   tc.meal2TimeOut < COALESCE(
-																 tc.meal1TimeIn,
-																 tc.meal1TimeOut,
-																 tc.NDBTimeIn,
-																 tc.NDBTimeOut,
-																 tc.timeIn
-															 )
-								   OR tc.meal2TimeOut < tc.meal1TimeOut
-								   OR tc.meal2TimeOut < tc.NDBTimeIn
-								   OR tc.meal2TimeOut < tc.NDBTimeOut
-								   OR tc.meal2TimeOut < tc.timeIn
-							   ),
-							   24,
-							   0)
-						   + (CONVERT(INT, tc.meal2TimeOut)
-							  + (CONVERT(DECIMAL(4, 2), tc.meal2TimeOut - CONVERT(INT, tc.meal2TimeOut)) / 0.6)
-							 ),
+			UPDATE tc
+			SET tc.mMeal1TimeIn = IIF(
+									  (
+										  tc.meal1TimeIn < COALESCE(tc.meal1TimeOut, tc.NDBTimeIn, tc.NDBTimeOut, tc.timeIn)
+										  OR tc.meal1TimeIn < tc.NDBTimeIn
+										  OR tc.meal1TimeIn < tc.NDBTimeOut
+										  OR tc.meal1TimeIn < tc.timeIn
+									  ),
+									  24,
+									  0)
+								  + (CONVERT(INT, tc.meal1TimeIn)
+									 + (CONVERT(DECIMAL(4, 2), tc.meal1TimeIn - CONVERT(INT, tc.meal1TimeIn)) / 0.6)
+									)
+			FROM #timecard_details tc
+			WHERE tc.meal1TimeIn IS NOT NULL;
 
-			tc.mMeal2TimeIn = IIF(
-							  (
-								  tc.meal2TimeIn < COALESCE(
-															   tc.meal2TimeOut,
-															   tc.meal1TimeIn,
-															   tc.meal1TimeOut,
-															   tc.NDBTimeIn,
-															   tc.NDBTimeOut,
-															   tc.timeIn
-														   )
-								  OR tc.meal2TimeIn < tc.meal1TimeIn
-								  OR tc.meal2TimeIn < tc.meal1TimeOut
-								  OR tc.meal2TimeIn < tc.NDBTimeIn
-								  OR tc.meal2TimeIn < tc.NDBTimeOut
-								  OR tc.meal2TimeIn < tc.timeIn
-							  ),
-							  24,
-							  0)
-						  + (CONVERT(INT, tc.meal2TimeIn)
-							 + (CONVERT(DECIMAL(4, 2), tc.meal2TimeIn - CONVERT(INT, tc.meal2TimeIn)) / 0.6)
-							),
-			tc.mTimeOut = IIF(
-						  (
+			UPDATE tc
+			SET tc.mMeal2TimeOut = IIF(
+									   (
+										   tc.meal2TimeOut < COALESCE(
+																		 tc.meal1TimeIn,
+																		 tc.meal1TimeOut,
+																		 tc.NDBTimeIn,
+																		 tc.NDBTimeOut,
+																		 tc.timeIn
+																	 )
+										   OR tc.meal2TimeOut < tc.meal1TimeOut
+										   OR tc.meal2TimeOut < tc.NDBTimeIn
+										   OR tc.meal2TimeOut < tc.NDBTimeOut
+										   OR tc.meal2TimeOut < tc.timeIn
+									   ),
+									   24,
+									   0)
+								   + (CONVERT(INT, tc.meal2TimeOut)
+									  + (CONVERT(DECIMAL(4, 2), tc.meal2TimeOut - CONVERT(INT, tc.meal2TimeOut)) / 0.6)
+									 )
+			FROM #timecard_details tc
+			WHERE tc.meal2TimeOut IS NOT NULL;
+
+			UPDATE tc
+			SET tc.mMeal2TimeIn = IIF(
+									  (
+										  tc.meal2TimeIn < COALESCE(
+																	   tc.meal2TimeOut,
+																	   tc.meal1TimeIn,
+																	   tc.meal1TimeOut,
+																	   tc.NDBTimeIn,
+																	   tc.NDBTimeOut,
+																	   tc.timeIn
+																   )
+										  OR tc.meal2TimeIn < tc.meal1TimeIn
+										  OR tc.meal2TimeIn < tc.meal1TimeOut
+										  OR tc.meal2TimeIn < tc.NDBTimeIn
+										  OR tc.meal2TimeIn < tc.NDBTimeOut
+										  OR tc.meal2TimeIn < tc.timeIn
+									  ),
+									  24,
+									  0)
+								  + (CONVERT(INT, tc.meal2TimeIn)
+									 + (CONVERT(DECIMAL(4, 2), tc.meal2TimeIn - CONVERT(INT, tc.meal2TimeIn)) / 0.6)
+									)
+			FROM #timecard_details tc
+			WHERE tc.meal2TimeIn IS NOT NULL;
+
+			UPDATE tc
+			SET tc.mTimeOut = IIF(
+								  (
 									  tc.timeOut < COALESCE(
 															   tc.meal2TimeIn,
 															   tc.meal2TimeOut,
@@ -1000,17 +1013,8 @@ GO
 							  + (CONVERT(INT, tc.timeOut)
 								 + (CONVERT(DECIMAL(4, 2), tc.timeOut - CONVERT(INT, tc.timeOut)) / 0.6)
 								)
-			FROM #timecard_details tc WITH (NOLOCK)
-			WHERE (tc.timeIn IS NOT NULL AND tc.timeIn NOT LIKE  '%.%')
-				AND (tc.NDBTimeOut IS NOT NULL AND tc.NDBTimeOut NOT LIKE '%.%')
-				AND (tc.NDBTimeIn IS NOT NULL AND tc.NDBTimeIn NOT LIKE '%.%')
-				AND (tc.meal1TimeOut IS NOT NULL AND tc.meal1TimeOut NOT LIKE '%.%')
-				AND (tc.meal1TimeIn IS NOT NULL AND tc.meal1TimeIn NOT LIKE '%.%')
-				AND (tc.meal2TimeOut IS NOT NULL AND tc.meal2TimeOut NOT LIKE '%.%')
-				AND (tc.mMeal2TimeIn IS NOT NULL AND tc.mMeal2TimeIn NOT LIKE '%.%')
-				AND (tc.meal2TimeOut IS NOT NULL AND tc.meal2TimeOut NOT LIKE '%.%')
-				AND (tc.timeOut IS NOT NULL AND tc.timeOut NOT LIKE '%.%');
-
+			FROM #timecard_details tc
+			WHERE tc.timeOut IS NOT NULL;
 
 			DROP TABLE IF EXISTS #startOfWeeks;
 
@@ -2943,5 +2947,4 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			THROW;
 		END CATCH;
 	END;
-	GO
 
