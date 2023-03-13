@@ -2826,8 +2826,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpCountry())) {
 			errorMsg += errorMsg.length()>0 ? " | 'Country' is a required field" : "'Country' is a required field" ;		  
-		}else if((eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") || eorEmployeeDataDto.getpCountry().equalsIgnoreCase("CA"))
-							&& StringUtils.isBlank(eorEmployeeDataDto.getpState())){
+		}else if(eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") && StringUtils.isBlank(eorEmployeeDataDto.getpState())){
 				errorMsg += errorMsg.length()>0 ? " | 'State' is a required field" : "'State' is a required field" ;			
 		}else if(eorEmployeeDataDto.getpCountry().length()>2) {			
 				String iso = eorEmployeeDao.getIsoByCountry(eorEmployeeDataDto.getpCountry());
