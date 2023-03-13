@@ -37,6 +37,7 @@ import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.EmployeeFormDataDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
@@ -1207,6 +1208,7 @@ public class FmsController extends ErrorHandlingController {
 		 String capspayTrackingId = trackingDetailsData != null ? trackingDetailsData.getCapspayTrackingId() : ApplicationConstants.EMPTY_STRING;
 		 String documentPageNumbers = trackingDetailsData == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getDocumentPageNumbers() == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getDocumentPageNumbers();
 		 String fileName = trackingDetailsData == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getFileName() == null ? ApplicationConstants.EMPTY_STRING  : trackingDetailsData.getFileName();
+		 Integer clientId = trackingDetailsData == null ? 0 : trackingDetailsData.getClientId() == null ? 0  : trackingDetailsData.getClientId();
 	 	 // convert your data to json
 		 Gson gson = new Gson();
 		 String employeeFormDataList = gson.toJson(employeeFormDataDto);		 
@@ -1224,43 +1226,52 @@ public class FmsController extends ErrorHandlingController {
 		 if(!ApplicationConstants.EMPTY_STRING.equals(exceptionMessage)) {
 			 throw new Exception(exceptionMessage);
 		 }
-		 if(StringUtils.isBlank(ssnCheck)) {
-			 errMsg+= "'SSN' is a required field";
-			 throw new Exception(errMsg);
-		 }else {
-			if ((ssnCheck.length()!=9 || !Pattern.matches("\\d{9}", ssnCheck))
-					|| ssnCheck.equals("123-45-6789")  || ssnCheck.equals("123456789")) {
-				errMsg += errMsg.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
-			}else if (ssnCheck.substring(0, 3).equals("000") || ssnCheck.substring(0, 3).equals("666")) {
-				errMsg += errMsg.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
-			}else if (ssnCheck.substring(3, 5).equals("00")) {
-				errMsg += errMsg.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
-			}else if (ssnCheck.substring(5, 9).equals("0000")){
-				errMsg += errMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
-			}
-			if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
-				 	String toAddresses = ApplicationConstants.EMPTY_STRING;
-					String ccAddresses = ApplicationConstants.EMPTY_STRING;
-					StringBuilder msg = new StringBuilder();
-					ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-					String serverEnvironment = resource.getString("serverEnvironment");
-					String environmentName = "";
-					if (!"PROD".equals(serverEnvironment)) {
-						toAddresses = environment.getProperty("NON_PROD_EMAILS");
+		 
+		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssnCheck))) {
+			errMsg+= "'SSN' is a required field";
+		}else if ((ssnCheck.length()!=9 || !Pattern.matches("\\d{9}", ssnCheck))
+				|| ssnCheck.equals("123-45-6789")  || ssnCheck.equals("123456789")) {
+			errMsg += errMsg.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
+		}else if (ssnCheck.substring(0, 3).equals("000") || ssnCheck.substring(0, 3).equals("666")) {
+			errMsg += errMsg.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
+		}else if (ssnCheck.substring(3, 5).equals("00")) {
+			errMsg += errMsg.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
+		}else if (ssnCheck.substring(5, 9).equals("0000")){
+			errMsg += errMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
+		}
+		if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
+			 	String toAddresses = ApplicationConstants.EMPTY_STRING;
+				String ccAddresses = ApplicationConstants.EMPTY_STRING;
+				StringBuilder msg = new StringBuilder();
+				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+				String serverEnvironment = resource.getString("serverEnvironment");
+				String environmentName = "";
+				if (!"PROD".equals(serverEnvironment)) {
+					toAddresses = environment.getProperty("NON_PROD_EMAILS");
+					environmentName = " in "+serverEnvironment;
+				}else if("PROD".equals(serverEnvironment)) {
+					List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(clientId);
+					for(StudioPlusClientCoordinatorDto coordinator : coordinatorList) {
+						toAddresses = coordinator.getEmail();
 						environmentName = " in "+serverEnvironment;
-					}else if("PROD".equals(serverEnvironment)) {
-						toAddresses = environment.getProperty("INVALID_SSN_NOTIFICATION_EMAIL");
-						environmentName = " in "+serverEnvironment;
+						String subject = "CAPSPay Employee Onboarding Through Ingestion " +environmentName;		        
+						msg.append("Dear Payroll Coordinator,\n\nThe following employee EOR could not be created or updated through ingestion, due to insufficient or invalid SSN details.").append("\n\n" );
+						msg.append("File Name : "+ fileName).append("\n\n");
+						msg.append("Batch Id : "+ capspayTrackingId).append("\n\n");
+						msg.append("Page Number(s) : "+ documentPageNumbers).append(" \n");
+						msg.append("\nThanks\nCapsPay Team");
+						emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
 					}
-					String subject = "CAPSPay Employee Onboarding Through Ingestion " +environmentName;		        
-					msg.append("Dear Payroll Coordinator,\n\nThe following employee EOR could not be created or updated through ingestion, due to insufficient or invalid SSN details.").append("\n\n" );
-					msg.append("File Name : "+ fileName).append("\n\n");
-					msg.append("Batch Id : "+ capspayTrackingId).append("\n\n");
-					msg.append("Page Number(s) : "+ documentPageNumbers).append(" \n");
-					msg.append("\nThanks\nCapsPay Team");
-					emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
 					throw new Exception(errMsg);
-			 }
+				}
+				String subject = "CAPSPay Employee Onboarding Through Ingestion " +environmentName;		        
+				msg.append("Dear Payroll Coordinator,\n\nThe following employee EOR could not be created or updated through ingestion, due to insufficient or invalid SSN details.").append("\n\n" );
+				msg.append("File Name : "+ fileName).append("\n\n");
+				msg.append("Batch Id : "+ capspayTrackingId).append("\n\n");
+				msg.append("Page Number(s) : "+ documentPageNumbers).append(" \n");
+				msg.append("\nThanks\nCapsPay Team");
+				emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
+				throw new Exception(errMsg);
 		 }
 		 if(StringUtils.isBlank(employeeType)) {
 			 errMsg += errMsg.length()>0 ? " | 'employeeType' is a required field" : "'employeeType' is a required field" ;		  
@@ -1817,31 +1828,43 @@ public class FmsController extends ErrorHandlingController {
 				 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
 				 BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
 			 }
-			 if(w4FormData.getEmployeeTypeId().equals(3)) {
-				 eorEmployeeDataDto.setCurrentW4FederalFilingStatus("4");
-			 }
+			 
 			 if(!eorEmployeeDataDtos.isEmpty()){
-				  if(!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(w4FormData.getAddressLine1().trim()) && 
-						  CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(w4FormData.getCity().trim()) && 
-						  CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).equalsIgnoreCase(w4FormData.getState().trim())&& 
+				 if(!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(w4FormData.getAddressLine1().trim()) && 
+						  CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(w4FormData.getCity().trim()) &&  
 						  CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(w4FormData.getCountry().trim()))) {
-					  if(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US") && !CommonUtil.nullCheck(eorEmployeeDataDto.getpZip().substring(0,5)).equalsIgnoreCase(w4FormData.getZip().trim())) {
-						  eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-					  }else if(!CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(w4FormData.getZip())){
-						  eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-					  }					  
-					  	eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
-						eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
-						eorEmployeeDataDto.setMailingAddressType("M");
-						eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
-						eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
-						eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
-						eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-						eorEmployeeDataDto.setMailingIsMailingActive(1);
-						eorEmployeeDataDto.setMailingAddressIsLatest(1);
-				    }
-				  
-				    eorEmployeeDataDto.setCurrentW4FederalFilingStatus(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getFilingStatus())) ? "" : w4FormData.getFilingStatus());
+					  if(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
+						   if(!CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).equalsIgnoreCase(w4FormData.getState().trim()) &&
+							  !CommonUtil.nullCheck(eorEmployeeDataDto.getpZip().substring(0,5)).equalsIgnoreCase(w4FormData.getZip().trim())) {
+							   eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+								eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+								eorEmployeeDataDto.setMailingAddressType("M");
+								eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+								eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+								eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+								eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+								eorEmployeeDataDto.setMailingIsMailingActive(1);
+								eorEmployeeDataDto.setMailingAddressIsLatest(1);
+						   }
+					  }else if(!CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
+						  if(!CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(w4FormData.getZip().trim())) {
+								   eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+									eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+									eorEmployeeDataDto.setMailingAddressType("M");
+									eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+									eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+									eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+									eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+									eorEmployeeDataDto.setMailingIsMailingActive(1);
+									eorEmployeeDataDto.setMailingAddressIsLatest(1);
+						   }
+					  }		
+				   }
+		 						  
+				    eorEmployeeDataDto.setCurrentW4FederalFilingStatus(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getFilingStatus())) ? eorEmployeeDataDto.getCurrentW4FederalFilingStatus() : w4FormData.getFilingStatus());
+				    if(w4FormData.getEmployeeTypeId().equals(3)) {
+						 eorEmployeeDataDto.setCurrentW4FederalFilingStatus("4");
+					 }
 					eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(CommonUtil.nullCheck(w4FormData.getExtraWithholding()) == BigDecimal.ZERO ? BigDecimal.ZERO : w4FormData.getExtraWithholding());
 					eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(CommonUtil.nullCheck(w4FormData.getIsMultipleJobs()) == 0 ? 0 :w4FormData.getIsMultipleJobs());
 					eorEmployeeDataDto.setCurrentW4FederalDependentAmounts(CommonUtil.nullCheck(w4FormData.getDependentAmounts()) == BigDecimal.ZERO ? BigDecimal.ZERO : w4FormData.getDependentAmounts());
@@ -1931,7 +1954,7 @@ public class FmsController extends ErrorHandlingController {
 							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) || 
 							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState())) ||
 							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) || 
-							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry()))) {
+							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip()))) {
 						eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
 						eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
 						eorEmployeeDataDto.setMailingAddressType("M");
