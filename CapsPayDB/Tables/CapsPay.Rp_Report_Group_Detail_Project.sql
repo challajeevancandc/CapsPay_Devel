@@ -24,7 +24,7 @@ PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
 WITH
 (
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Report_Group_Detail_Project_Id] )
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Rp_Report_Group_Detail_Project] )
 )
 GO
 --ALTER TABLE [CapsPay].[Rp_Report_Group_Detail_Project] ADD CONSTRAINT [PK_Rp_Report_Group_Detail_Project] PRIMARY KEY CLUSTERED  ([Report_Group_Detail_Project_Id]) ON [PRIMARY]
