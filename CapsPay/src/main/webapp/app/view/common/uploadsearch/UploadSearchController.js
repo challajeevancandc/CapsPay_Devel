@@ -115,6 +115,32 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		impStore.removeAll();
 		view.destroy();
 	},
+	
+	onFileChanges : function(filefield, file, value, e) {
+		var me = this, filesObj = [];
+		var files = filefield.fileInputEl.dom.files;
+		var newValue = file.replace(/^c:\\fakepath\\/i, '');
+		filefield.setRawValue(newValue);
+        if (files) {
+			if(files.length >= 101){
+				Helper.showMessage('Warning', 'Please select only 100 files', null, Ext.MessageBox.WARNING);
+				filefield.setRawValue("");
+				return;
+			}
+            for (var i = 0; i < files.length; i++){
+				if(files[i].type == "application/pdf" || files[i].type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+				|| files[i].type == "application/vnd.ms-excel" || files[i].type == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" || files[i].type == "text/plain" ){
+					filesObj.push({fileName : files[i].name, file: files[i]});
+				}				
+			} 
+        }
+        var importGrid = me.lookupReference('uploadSearchGrid');
+		var impStore = importGrid.getStore();
+		impStore.files=files;
+		impStore.loadData(filesObj);
+		importGrid.getSelectionModel().selectAll();
+	},
+	
 	onUploadToFMSClicked : function(filefield, e){
 	    var me = this, fileList = [];
 		var fileList = me.lookupReference('uploadSearchGrid').getSelectionModel().getSelection();

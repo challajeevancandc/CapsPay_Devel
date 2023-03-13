@@ -30,6 +30,7 @@ import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.service.projects.BatchService;
+import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ReviewFileUploadUtilEnum;
 
@@ -46,6 +47,9 @@ public class BatchController extends ErrorHandlingController {
 	
 	@Autowired
 	TimecardDao timecardDao;
+	
+	@Autowired
+	AutomationTimecardService automationTimecardService;
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -219,6 +223,7 @@ public class BatchController extends ErrorHandlingController {
 			FileOutputStream fos = new FileOutputStream(resultFile);
 			fos.write(file.getBytes());
 			fos.close();
+			automationTimecardService.updatedReviewLogByFileName(newFileName, FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
 			jsonVo.put("status", "Success" );
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
 			

@@ -1491,11 +1491,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	    else
 	        return false;
 	},
+	
 	onUploadToFMSBtnClick: function(btn){
 		var me = this;
 		var uploadSearchWindow = Ext.create('CapsPay.view.common.uploadsearch.UploadToFMSSearch');
 		var ctlr = uploadSearchWindow.getController();
-		ctlr.tbUploadToFMSBtn = btn;
-		
-	},
+		ctlr.tbUploadToFMSBtn = btn;	
+	}
 });

@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadToFMSSearch', {
 		buttonText : 'Select File...',
 		reference : 'importFileRef',
         listeners: {
-           change: 'onFileChange',
+           change: 'onFileChanges',
            afterrender: function (cmp) {
            		cmp.fileInputEl.set({
                 multiple: 'multiple'
