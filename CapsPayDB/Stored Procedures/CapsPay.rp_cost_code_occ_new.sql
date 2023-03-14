@@ -3159,13 +3159,16 @@ FROM #tworking w
                i.idpay_card) hol
       WHERE  hol.holiday_accrued_amount != 0
 	  
-	  DECLARE @projects_count INT;
-	SELECT @projects_count=COUNT(DISTINCT batch.Project_Id)
-      FROM       #tworking
+	 	  DROP TABLE IF EXISTS #projectcount
+	  	SELECT  #tworking.invoice_number,COUNT(DISTINCT batch.Project_Id) AS projectcount--,#tworking.aggregateby--,#tworking.idinvoice,#tworking.*
+     INTO #projectcount
+	 FROM       #tworking #tworking
       INNER JOIN Capspay.Pa_Batch batch ON #tworking.idbatch = batch.batch_id
                                            AND batch.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
 	  WHERE @Show_Proj_Name=0
+	  GROUP BY #tworking.invoice_number
+	
 
 	  DROP TABLE IF EXISTS #projnames_distinct
 		SELECT DISTINCT
@@ -3183,14 +3186,15 @@ FROM #tworking w
 			   p.Proj_Name
 		INTO #projnames_distinct
 		FROM #tworking i
-			JOIN CapsPay.Pr_Invoice inv
+		   JOIN #projectcount proj ON proj.invoice_number = i.invoice_number
+		    JOIN CapsPay.Pr_Invoice inv
 				ON i.idinvoice = inv.Invoice_Id
 	  JOIN CapsPay.Pa_Batch b
 				ON i.idbatch = b.Batch_Id
 			JOIN CapsPay.Cl_Project p
 				ON p.Project_Id = b.Project_Id
 		WHERE (
-				  @projects_count >= 1
+				  proj.projectcount >= 1
 				  OR @Show_Proj_Name = 1
 			  );
 
@@ -3209,14 +3213,16 @@ FROM #tworking w
 		UPDATE
         wt
 SET
-        wt.project_name = IIF(@projects_count > 1
+        wt.project_name = IIF(projectcount > 1
 				  AND  @Show_Proj_Name = 0, '',ISNULL(proj.Proj_Name,''))
 		FROM
         #tworking  wt
   LEFT   JOIN
         #projnames proj
             ON proj.aggregate_by_value = wt.aggregateby
-               AND  proj.idclient      = wt.idclient;
+               AND  proj.idclient      = wt.idclient
+			   --AND invoice_number=invoice_number
+         JOIN #projectcount projc ON projc.invoice_number = wt.invoice_number
 
       IF @V_Report_Id = 1
         BEGIN
