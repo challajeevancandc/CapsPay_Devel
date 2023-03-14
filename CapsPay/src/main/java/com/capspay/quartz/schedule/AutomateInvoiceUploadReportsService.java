@@ -32,7 +32,7 @@ import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
-import com.capspay.service.eor.InvoiceGroupPacketService;
+import com.capspay.service.eor.InvoiceUploadReportService;
 import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.CommonUtil;
@@ -48,9 +48,9 @@ import com.jcraft.jsch.Session;
  * @author vyella
  *
  */
-@Component("automateInvoiceGroupPacketsService")
-public class AutomateInvoiceGroupPacketsService {
-	private static final Logger logger = LoggerFactory.getLogger(AutomateInvoiceGroupPacketsService.class);
+@Component("automateInvoiceUploadReportsService")
+public class AutomateInvoiceUploadReportsService {
+	private static final Logger logger = LoggerFactory.getLogger(AutomateInvoiceUploadReportsService.class);
 
 	
 	@Autowired
@@ -75,7 +75,7 @@ public class AutomateInvoiceGroupPacketsService {
 	SubmitReportService submitReportService;
 	
 	@Autowired
-	InvoiceGroupPacketService invoiceGroupPacketService;
+	InvoiceUploadReportService invoiceUploadReportService;
 	
 
 	public String processInvoiceReporstsAutomation() {
@@ -118,7 +118,7 @@ public class AutomateInvoiceGroupPacketsService {
 						} else {
 							duplicateInvoices.add(preInvoiceAuditDto.getInvoiceGroupId().intValue());
 							commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "INVP Started, Interval "+interval+"Iteration :"+iterationCount);
-							map = invoiceGroupPacketService.processInvoicePacket(preInvoiceAuditDto, authResponse, map);
+							map = invoiceUploadReportService.processInvoicePacket(preInvoiceAuditDto, authResponse, map);
 							commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "INVP Completed, Interval "+interval+"Iteration :"+iterationCount);
 						}
 						iterationCount++;

@@ -612,7 +612,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			uniqueFilename = report.getResultFileName().replaceAll("[^\\d|^\\w]", "_");
 		}
 		if(parameters.containsKey("isInvoicePushToFMS") && parameters.get("isInvoicePushToFMS").equals("true") ) {
-			uniqueFilename = parameters.get("batchEntryFileName");
+			uniqueFilename = parameters.get("batchEntryFileName")== null? uniqueFilename: parameters.get("batchEntryFileName");
 		}
 		parameters.put("uniqFilename", uniqueFilename);
 		parameters.put("fileExt", "jprint");

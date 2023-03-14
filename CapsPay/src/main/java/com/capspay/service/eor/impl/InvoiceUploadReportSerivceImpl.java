@@ -1,6 +1,6 @@
 package com.capspay.service.eor.impl;
 
-import com.capspay.service.eor.InvoiceGroupPacketService;
+import com.capspay.service.eor.InvoiceUploadReportService;
 import static com.capspay.utils.ApplicationConstants.STR_PERIOD;
 
 import java.io.File;
@@ -55,8 +55,8 @@ import net.sf.jasperreports.engine.JasperExportManager;
  *
  */
 
-@Service(value = "invoiceGroupPacketService")
-public class InvoiceGroupPacketImpl implements InvoiceGroupPacketService {
+@Service(value = "invoiceUploadReportService")
+public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportService {
 	private static final Logger logger = LoggerFactory.getLogger(InvoicePacketServiceImpl.class);
 
 	@Autowired
