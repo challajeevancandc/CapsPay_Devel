@@ -3,7 +3,9 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_employee_inquiry_list] (@P_Eor_Employee_Id INT,      
+
+CREATE PROCEDURE [CapsPay].[usp_employee_inquiry_list] (
+														@P_Eor_Employee_Id INT,      
                                                         @P_Client_Id       INT,      
                                                         @P_Project_Id      INT,      
                                                         @P_Union_Local_Id  INT,      
@@ -21,8 +23,8 @@ CREATE PROCEDURE [CapsPay].[usp_employee_inquiry_list] (@P_Eor_Employee_Id INT,
                                                         @P_Consolidated_By TINYINT,--0 None, 1 batch, 2 check      
                                                         @P_Payment_Status  TINYINT,--1 both, 2 paid, 3 unpaid      
                                                         @P_Order_By        VARCHAR(100),      
-                                                        @P_Pageoffset      SMALLINT,      
-                                                        @P_Pagelimit       SMALLINT,    
+                                                        @P_Pageoffset      SMALLINT ,      
+                                                        @P_Pagelimit       SMALLINT ,    
 														@P_Batch_type VARCHAR(100))      
 AS      
     SET NOCOUNT ON;      
@@ -38,6 +40,8 @@ AS
       
       IF OBJECT_ID('tempdb..#tmp_pre_result') IS NOT NULL      
         DROP TABLE #tmp_pre_result;  
+
+	  DROP TABLE IF EXISTS #tmp_pre_result_data
        
 	   DROP TABLE IF EXISTS #tmp_Batch_Type;
 
@@ -83,7 +87,7 @@ AS
       SELECT tch.timecard_header_id,      
              proj_emp.eor_employee_id      
       FROM   Capspay.Tc_Timecard_Header tch      
-      JOIN   Capspay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id      
+      JOIN   Capspay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id      
                                               AND tcg.is_deleted = 0      
       JOIN   #tmp_proj_emp proj_emp ON proj_emp.project_employee_id = ISNULL(tcg.project_employee_id, tch.project_employee_id)      
       WHERE  tch.eor_employee_id = @P_Eor_Employee_Id      
@@ -131,43 +135,7 @@ AS
          
         )      
       
-      INSERT INTO #tmp_pre_result      
-      SELECT ssn AS ssn,      
-             emp_name AS employeeName,      
-             proj_name AS projectName,      
-             batch_id AS batchId,      
-             MIN(work_start_date) AS workStartDate,      
-             MAX(work_end_date) AS workEndDate,      
-             location AS locationCode,      
-             client_name AS clientName,      
-             occ_code AS occupationCode,      
-             pay_type AS PayCode,      
-             SUM(IIF(batchtype ='PensionOnly',0, g_hours)) AS payUnits,      
-             SUM(IIF(batchtype ='PensionOnly',0, g_gross)) AS payAmount,      
-             hourly_scale_rate AS hourlyScaleRate,      
-             pay_rate AS payRate,      
-             union_id AS unionId,      
-             contract_type AS contractType,      
-             agent AS agentNumber,      
-             invoice_num AS invoiceNumber,      
-             check_number AS checkNumber,      
-             check_date AS checkDate,      
-             rev_mask AS revMaskCorp,      
-             exp_mask AS expMaskCorp,      
-             voucher_number AS voucherNumber,      
-             job_number AS jobNumber,      
-             am_customer_num AS customerNumber,      
-             --SUM(IIF(batchtype !='PensionOnly',0, g_pension_hours)) AS pensionHours,
-             SUM(g_pension_hours) AS pensionHours,
-			 SUM(pension_Amount) AS pensionAmount,	     
-             SUM(IIF(payment_status = 'Paid'      
-                     AND @P_Payment_Status IN (1, 2), g_gross, 0)) AS paidAmount,      
-             payment_status AS paymentStatus,      
-             ischecknumbersassigned AS IsCheckNumbersAssigned,      
-             isadjustment AS IsAdjustment,      
-             IIF(@P_Consolidated_By = 0, timecard_day_id, @P_Consolidated_By) AS consolidatedBy,    
-             batchtype AS batchType    
-      FROM   (SELECT          emp_m.ssn AS Ssn,      
+SELECT          emp_m.ssn AS Ssn,      
                               CONCAT(emp_m.last_name, ' ', emp_m.first_name) AS Emp_name,      
                               Proj.proj_name,      
                               Pb.batch_id,      
@@ -194,15 +162,16 @@ AS
                               Cl.am_customer_num,      
                               Tcg.g_pension_hours,
 							  Tcg.pension_Amount,      
-                              IIF((Ig.Is_Checks_Printed =1      
+                            IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
                                     OR Tcha.is_negative_adjustment = 1)      
-                                  AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,      
+                                  AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,     
                               IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
                               Tcd.timecard_day_id,    
-         Pb.Batch_Type AS batchType    
+								Pb.Batch_Type AS batchType    
+			  INTO #tmp_pre_result_data
               FROM            #temp_tch temptch      
-              INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (INDEX(Ix_tc_timecard_header_is_deleted)) ON tch.timecard_header_id = temptch.timecard_header_id      
+              INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = temptch.timecard_header_id      
                                                                 AND tch.is_deleted = 0      
               INNER JOIN      Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Tch.timecard_header_id      
                                                              AND Tcd.is_deleted = 0      
@@ -215,7 +184,8 @@ AS
                                                                       AND Tcg.is_deleted = 0      
               INNER JOIN      Capspay.Pa_Batch Pb ON Pb.batch_id = Tch.batch_id      
                                                      AND Pb.is_deleted = 0  
-												AND	 (ISNULL(@P_Batch_type,'')='' Or pb.batch_type in (SELECT Batch_Type FROM #tmp_Batch_Type))
+												AND	 (ISNULL(@P_Batch_type,'')='' Or 
+															 EXISTS (SELECT Batch_Type FROM #tmp_Batch_Type t WHERE t.Batch_Type = pb.Batch_Type ))
               INNER JOIN      Capspay.Cl_Project Proj ON Proj.project_id = Pb.project_id      
                                                          AND Proj.is_deleted = 0      
               INNER JOIN      Capspay.Cl_Client Cl ON Cl.client_id = Proj.client_id      
@@ -228,8 +198,8 @@ AS
               -- AND Occ.is_deleted = 0      
               INNER JOIN      Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id      
                                                                           AND Sched_occ.is_deleted = 0      
-              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet Ps WITH (INDEX(Ix_ps_pay_sheet_eor_employee_id_is_deleted)) ON Ps.pay_sheet_id = Tch.pay_sheet_id      
-                                                                                                                  AND Ps.eor_employee_id = temptch.eor_employee_id      
+              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet Ps  ON Ps.pay_sheet_id = Tch.pay_sheet_id  
+                                             AND Ps.eor_employee_id = temptch.eor_employee_id      
                                              AND Ps.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice Inv ON Inv.invoice_id = Pb.invoice_id      
                                                         AND Inv.is_deleted = 0      
@@ -272,10 +242,10 @@ AS
                                               OR ISNULL(Tcg.work_end_date, tcd.g_date) <= @P_Work_End_Date)))      
                               AND (@P_Payment_Status = 1      
                                     OR (@P_Payment_Status = 3      
-                                        AND (ig.Is_Checks_Printed = 0     
+                                        AND (Ps.check_number IS NULL  AND ig.Is_Checks_Printed = 0     
                                               OR Ig.is_sent_to_accounting = 0))      
                                     OR (@P_Payment_Status = 2      
-                                        AND ((Ig.Is_Checks_Printed = 1     
+                                        AND ((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed = 1     
                                                OR Tcha.is_negative_adjustment = 1)      
                                              AND Ig.is_sent_to_accounting = 1)))      
               UNION ALL      
@@ -307,13 +277,14 @@ AS
                               Cl.am_customer_num,      
                               Tcg.g_pension_hours, 
 							  Tcg.pension_Amount,     
-                              IIF((ig.Is_Checks_Printed = 1      
+                              IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
                                     OR Tcha.is_negative_adjustment = 1)      
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,      
                               IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
                               NULL AS timecard_day_id ,    
-                              Pb.Batch_Type AS batchType    
+                              Pb.Batch_Type AS batchType
+			  --INTO #tmp_pre_result_data				  
               FROM            #temp_tch temptch      
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = temptch.timecard_header_id      
                                                                 AND tch.is_deleted = 0      
@@ -325,7 +296,8 @@ AS
                                                                       AND Tcg.is_deleted = 0      
               INNER JOIN      Capspay.Pa_Batch Pb ON Pb.batch_id = Tch.batch_id      
                                                      AND Pb.is_deleted = 0      
-													 AND	 (ISNULL(@P_Batch_type,'')='' Or pb.batch_type in (SELECT Batch_Type FROM #tmp_Batch_Type))
+													AND	 (ISNULL(@P_Batch_type,'')='' Or 
+															 EXISTS (SELECT Batch_Type FROM #tmp_Batch_Type t WHERE t.Batch_Type = pb.Batch_Type ))
               INNER JOIN      Capspay.Cl_Project Proj ON Proj.project_id = Pb.project_id      
                                                          AND Proj.is_deleted = 0      
               INNER JOIN      Capspay.Cl_Client Cl ON Cl.client_id = Proj.client_id      
@@ -338,8 +310,8 @@ AS
               -- AND Occ.is_deleted = 0      
               INNER JOIN      Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id      
                                                                           AND Sched_occ.is_deleted = 0      
-              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet Ps WITH (INDEX(Ix_ps_pay_sheet_eor_employee_id_is_deleted)) ON Ps.pay_sheet_id = Tch.pay_sheet_id      
-                                                                                                                  AND Ps.is_deleted = 0      
+              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet Ps ON Ps.pay_sheet_id = Tch.pay_sheet_id      
+                                                                 AND Ps.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice Inv ON Inv.invoice_id = Pb.invoice_id      
                                                         AND Inv.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice_Group Ig ON Ig.invoice_group_id = Inv.invoice_group_id      
@@ -381,13 +353,13 @@ AS
                                         AND (@P_Work_End_Date IS NULL      
                                               OR Tcg.work_end_date <= @P_Work_End_Date)))      
                               AND (@P_Payment_Status = 1      
-                                    OR (@P_Payment_Status = 3      
-                                        AND (ig.Is_Checks_Printed = 0     
+                                     OR (@P_Payment_Status = 3      
+                                        AND (Ps.check_number IS NULL  AND ig.Is_Checks_Printed = 0     
                                               OR Ig.is_sent_to_accounting = 0))      
                                     OR (@P_Payment_Status = 2      
-                                         AND ((Ig.Is_Checks_Printed = 1      
+                                        AND ((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed = 1     
                                                OR Tcha.is_negative_adjustment = 1)      
-                                             AND Ig.is_sent_to_accounting = 1)))      
+                                             AND Ig.is_sent_to_accounting = 1)))       
               UNION ALL      
               --Expenses      
               SELECT          emp_m.ssn AS Ssn,      
@@ -417,8 +389,8 @@ AS
                               Cl.am_customer_num,      
                               0 AS G_pension_hours,
  							  0 AS pension_Amount,      
-                                  IIF((ig.Is_Checks_Printed = 1      
-                                    OR Tcha.is_negative_adjustment = 1 )      
+                                IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
+                                    OR Tcha.is_negative_adjustment = 1)      
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,      
                               IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
@@ -429,8 +401,8 @@ AS
                                                                 AND tch.is_deleted = 0      
               INNER JOIN      Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id      
                                                      AND Pb.is_deleted = 0      
-													 AND	 (ISNULL(@P_Batch_type,'')='' Or pb.batch_type in (SELECT Batch_Type FROM #tmp_Batch_Type))
-              INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id      
+													 AND	 (ISNULL(@P_Batch_type,'')='' Or 
+															 EXISTS (SELECT Batch_Type FROM #tmp_Batch_Type t WHERE t.Batch_Type = pb.Batch_Type ))              INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id      
                                                         AND Tce.is_deleted = 0      
                                                         AND tch.timecard_type_id != 5      
               INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = temptch.eor_employee_id      
@@ -449,7 +421,7 @@ AS
               --AND Occ.is_deleted = 0      
               INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id      
                                                                           AND Sched_occ.is_deleted = 0      
-              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps WITH (INDEX(Ix_ps_pay_sheet_eor_employee_id_is_deleted)) ON Ps.pay_sheet_id = Tch.pay_sheet_id      
+              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id      
                                                                                                                   AND Ps.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_id = Pb.invoice_id      
                                                         AND Inv.is_deleted = 0      
@@ -495,13 +467,13 @@ AS
                                     OR (@P_Work_Start_Date IS NULL      
                                          OR Tce.expense_date BETWEEN @P_Work_Start_Date AND @P_Work_End_Date))      
                               AND (@P_Payment_Status = 1      
-                                    OR (@P_Payment_Status = 3      
-                                        AND (ig.Is_Checks_Printed = 0     
+                                     OR (@P_Payment_Status = 3      
+                                        AND (Ps.check_number IS NULL  AND ig.Is_Checks_Printed = 0     
                                               OR Ig.is_sent_to_accounting = 0))      
                                     OR (@P_Payment_Status = 2      
-                                        AND ((Ig.Is_Checks_Printed = 1      
+                                        AND ((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed = 1     
                                                OR Tcha.is_negative_adjustment = 1)      
-                                             AND Ig.is_sent_to_accounting = 1)))      
+                                             AND Ig.is_sent_to_accounting = 1)))       
               UNION ALL      
               --Other Pay      
               SELECT          emp_m.ssn AS Ssn,      
@@ -531,7 +503,7 @@ AS
                               Cl.am_customer_num,      
                               0 AS G_pension_hours,
                               0 AS pension_Amount,      
-                              IIF((ig.Is_Checks_Printed = 1      
+                             IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
                                     OR Tcha.is_negative_adjustment = 1)      
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,      
                               IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
@@ -543,7 +515,8 @@ AS
                                                                 AND tch.is_deleted = 0      
               INNER JOIN      Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id      
                                                      AND Pb.is_deleted = 0      
-													 AND	 (ISNULL(@P_Batch_type,'')='' OR pb.batch_type in (SELECT Batch_Type FROM #tmp_Batch_Type))
+													AND	 (ISNULL(@P_Batch_type,'')='' Or 
+															 EXISTS (SELECT Batch_Type FROM #tmp_Batch_Type t WHERE t.Batch_Type = pb.Batch_Type ))
               INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id      
                                                           AND Tco.is_deleted = 0      
                                                           AND tch.timecard_type_id != 5      
@@ -563,7 +536,7 @@ AS
               --AND Occ.is_deleted = 0      
               INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id      
                                                                           AND Sched_occ.is_deleted = 0      
-              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps WITH (INDEX(Ix_ps_pay_sheet_eor_employee_id_is_deleted)) ON Ps.pay_sheet_id = Tch.pay_sheet_id      
+              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id      
                                                                                                                   AND Ps.is_deleted = 0      
               LEFT OUTER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_id = Pb.invoice_id      
                                                         AND Inv.is_deleted = 0      
@@ -610,12 +583,51 @@ AS
                                          OR Tco.other_pay_date BETWEEN @P_Work_Start_Date AND @P_Work_End_Date))      
                               AND (@P_Payment_Status = 1      
                                     OR (@P_Payment_Status = 3      
-                                        AND (ig.Is_Checks_Printed = 0       
+                                        AND (Ps.check_number IS NULL  AND ig.Is_Checks_Printed = 0     
                                               OR Ig.is_sent_to_accounting = 0))      
                                     OR (@P_Payment_Status = 2      
-                                        AND ((Ig.Is_Checks_Printed = 1     
+                                        AND ((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed = 1     
                                                OR Tcha.is_negative_adjustment = 1)      
-                                    AND Ig.is_sent_to_accounting = 1)))) AS A      
+                                             AND Ig.is_sent_to_accounting = 1))) 
+
+
+      INSERT INTO #tmp_pre_result      
+      SELECT ssn AS ssn,      
+             emp_name AS employeeName,      
+             proj_name AS projectName,      
+             batch_id AS batchId,      
+             MIN(work_start_date) AS workStartDate,      
+             MAX(work_end_date) AS workEndDate,      
+             location AS locationCode,      
+             client_name AS clientName,      
+             occ_code AS occupationCode,      
+             pay_type AS PayCode,      
+             SUM(IIF(batchtype ='PensionOnly',0, g_hours)) AS payUnits,      
+             SUM(IIF(batchtype ='PensionOnly',0, g_gross)) AS payAmount,      
+             hourly_scale_rate AS hourlyScaleRate,      
+             pay_rate AS payRate,      
+             union_id AS unionId,      
+             contract_type AS contractType,      
+             agent AS agentNumber,      
+             invoice_num AS invoiceNumber,      
+             check_number AS checkNumber,      
+             check_date AS checkDate,      
+             rev_mask AS revMaskCorp,      
+             exp_mask AS expMaskCorp,      
+             voucher_number AS voucherNumber,      
+             job_number AS jobNumber,      
+             am_customer_num AS customerNumber,      
+             --SUM(IIF(batchtype !='PensionOnly',0, g_pension_hours)) AS pensionHours,
+             SUM(g_pension_hours) AS pensionHours,
+			 SUM(pension_Amount) AS pensionAmount,	     
+             SUM(IIF(payment_status = 'Paid'      
+                     AND @P_Payment_Status IN (1, 2), g_gross, 0)) AS paidAmount,      
+             payment_status AS paymentStatus,      
+             ischecknumbersassigned AS IsCheckNumbersAssigned,      
+             isadjustment AS IsAdjustment,      
+             IIF(@P_Consolidated_By = 0, timecard_day_id, @P_Consolidated_By) AS consolidatedBy,    
+             batchtype AS batchType    
+      FROM  #tmp_pre_result_data    
       GROUP  BY      
         ssn,      
         emp_name,      
