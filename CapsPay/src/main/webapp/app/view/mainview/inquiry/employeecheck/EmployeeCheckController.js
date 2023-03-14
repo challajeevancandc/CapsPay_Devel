@@ -27,19 +27,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		var selectedCheck = me.lookupReference('employeeCheckGrid').getSelection()[0];
 		if (selectedCheck != undefined) {
 			Helper.showMessage("Info", "Check# " + selectedCheck.get('checkNumber') + " is generating. Please wait ", btn, Ext.MessageBox.INFO);
-			var fileRefId = selectedCheck.get('fileRefId');
-		    console.log('fileRefId:',fileRefId);
+			var fileRefId = selectedCheck.get('fileRefId');		    
 			if (fileRefId !=undefined && fileRefId != null){				
 				var paramsObject = {
 					checkNumber : selectedCheck.get('checkNumber'),
 					sscn : selectedCheck.get('payeeSSN')
-				};
-				console.log('checknumber:',paramsObject.checkNumber);
-				console.log('ssn:',paramsObject.sscn);
+				};				
 				me.sendAjaxRequestForCheckReportFromFMS('submitReportController/checkStubReportFromFMS', paramsObject);	
-				console.log('Fetched report from S3 bucket');			
-				} else {
-				console.log('Generating report from CapsPay');	
+				} else {					
 				var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 				var clientId = selectedCheck.get('clientId');
 				var projectId = selectedCheck.get('projectId');
@@ -150,8 +145,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			params : paramsObject,			
 			success : function(response) {
 				try {
-					var fmsUrl = response.responseText
-					console.log(response.responseText);
+					var fmsUrl = response.responseText;					
 					me.sendAjaxRequestforDisplayFMSReport(fmsUrl);
 					
 				} catch (ex) {
