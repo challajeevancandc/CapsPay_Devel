@@ -1201,7 +1201,8 @@ public class FmsController extends ErrorHandlingController {
 						msg.append("\nThanks\nCapsPay Team");
 						emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
 					}
-					throw new Exception(errMsg);
+					eorEmpMappingDto.setExceptionMessage(errMsg);
+					return eorEmpMappingDto;
 				}
 				String subject = "CAPSPay Employee Onboarding Through Ingestion " +environmentName;		        
 				msg.append("Dear Payroll Coordinator,\n\nThe following employee EOR could not be created or updated through ingestion, due to insufficient or invalid SSN details.").append("\n\n" );
@@ -1210,7 +1211,8 @@ public class FmsController extends ErrorHandlingController {
 				msg.append("Page Number(s) : "+ documentPageNumbers).append(" \n");
 				msg.append("\nThanks\nCapsPay Team");
 				emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
-				throw new Exception(errMsg);
+				eorEmpMappingDto.setExceptionMessage(errMsg);
+				return eorEmpMappingDto;
 		 }
 		 if(StringUtils.isBlank(employeeType)) {
 			 errMsg += errMsg.length()>0 ? " | 'employeeType' is a required field" : "'employeeType' is a required field" ;		  
@@ -1221,7 +1223,8 @@ public class FmsController extends ErrorHandlingController {
 			 errMsg += errMsg.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";
 		 }
 		 if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
-			 throw new Exception(errMsg);
+			 eorEmpMappingDto.setExceptionMessage(errMsg);
+			 return eorEmpMappingDto;
 		 }
 		 Integer ssnCount=0;
 		 ssnCount=this.eorEmployeeDao.isSSNValid(ssnCheck);
@@ -1229,8 +1232,8 @@ public class FmsController extends ErrorHandlingController {
 		 				
 		 eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssnCheck, eorId, employeeTypeId);
 		if(CommonUtil.nullCheck(ssnCount) == 1 && eorEmpMappingDto !=null) {
-			//combination check (ssn && eorId) || (ssn emptypeId) || (ssn && eorId && empTypeId)
-			throw new Exception("Employee Already Exists");
+			eorEmpMappingDto.setExceptionMessage("Employee Already Exists");
+			return eorEmpMappingDto;
 		}else {
 			try {
 				if(i9FormData!=null) {
@@ -1269,7 +1272,8 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setMessage(addMsg + " | Not able to geocode address. Please verify");	
 					eorEmployeeService.insertW4Fed(eorEmployeeDataDto);
 				}else {
-					throw new Exception(e.getMessage());
+					eorEmpMappingDto.setExceptionMessage(e.getMessage());
+					return eorEmpMappingDto;
 				}
 			}			
 			
@@ -1330,14 +1334,16 @@ public class FmsController extends ErrorHandlingController {
 		 		 
 		 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
 		 if(eorEmployeeDataDtos.isEmpty()) {
-			 throw new Exception("EOR Employee with the combination eorId and eorEmployeeId doesn't exist");
+			 eorEmpMappingDto.setExceptionMessage("EOR Employee with the combination eorId and eorEmployeeId doesn't exist");
+			 return eorEmpMappingDto;
 		 }
 		 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
 		 BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
 		 
 		 eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, eorId, employeeTypeId);
 		 if(eorEmpMappingDto !=null && CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeMasterId())==0  ) {
-			 throw new Exception(ApplicationConstants.EOR_MASTERID_NOTMATCHING);			
+			 eorEmpMappingDto.setExceptionMessage(ApplicationConstants.EOR_MASTERID_NOTMATCHING);
+			 return eorEmpMappingDto;		
 		 }
 		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
 		// Get the date today using Calendar object.
@@ -1349,7 +1355,8 @@ public class FmsController extends ErrorHandlingController {
 			try {
 				if(i9FormData!=null) {
 		 			if(eorEmployeeData.getEmployeeStatus().equalsIgnoreCase("A") && i9FormData.getEmployeeStatus().equalsIgnoreCase("D")) {
-		 				 throw new Exception("Employee with 'Active' status cannot be updated with 'Draft'");
+		 				eorEmpMappingDto.setExceptionMessage("Employee with 'Active' status cannot be updated with 'Draft'");
+						return eorEmpMappingDto; 
 		 			 }
 					eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);				  
 					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
@@ -1362,7 +1369,7 @@ public class FmsController extends ErrorHandlingController {
 					noteDto.setDeleted(0);
 					saveOrUpdateNote(noteDto);
 				}				
-			}catch(Exception e) {
+			}catch(Exception e) {				
 				String noteMsg = "";
 				if(e.getMessage().contains("Symmetry")) {
 					noteMsg = e.getMessage();
@@ -1387,9 +1394,6 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeService.insertMailingAddress(eorEmployeeDataDto);					
 					}				
 				}
-				if(e.getMessage().contains("Employee with 'Active' status cannot be updated with 'Draft'")) {
-					throw new Exception(e.getMessage());
-				}
 				if(e.getMessage().contains("I9-A")) {
 					noteDto.setParentTable("EOREM");
 					noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
@@ -1398,7 +1402,8 @@ public class FmsController extends ErrorHandlingController {
 					noteDto.setUpdateUser(user);
 					noteDto.setDeleted(0);
 					saveOrUpdateNote(noteDto);
-					throw new Exception(e.getMessage());
+					eorEmpMappingDto.setExceptionMessage(e.getMessage());
+					return eorEmpMappingDto;
 				}
 				noteDto.setParentTable("EOREM");
 				noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
@@ -1447,7 +1452,8 @@ public class FmsController extends ErrorHandlingController {
 					}				
 				}
 				if(e.getMessage().contains("SSN")) {
-					throw new Exception(e.getMessage());
+					eorEmpMappingDto.setExceptionMessage(e.getMessage());
+					return eorEmpMappingDto;
 				}else if(e.getMessage().contains("W4-A")) {
 					noteDto.setParentTable("EOREM");
 					noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
@@ -1456,7 +1462,8 @@ public class FmsController extends ErrorHandlingController {
 					noteDto.setUpdateUser(user);
 					noteDto.setDeleted(0);
 					saveOrUpdateNote(noteDto);
-					throw new Exception(e.getMessage());
+					eorEmpMappingDto.setExceptionMessage(e.getMessage());
+					return eorEmpMappingDto;
 				}
 				noteDto.setParentTable("EOREM");
 				noteDto.setParentKey(eorEmpMappingDto.getEorEmployeeId().longValue());
@@ -1699,8 +1706,10 @@ public class FmsController extends ErrorHandlingController {
 				}
 				
 			}else if(!eorEmployeeDataDtos.isEmpty()) {
-				String citizenStatus = validateCitizenStatus(eorEmployeeDataDto);
-				eorEmployeeDataDto.setCitizenStatus(citizenStatus);
+				if(!eorEmployeeDataDto.getCitizenStatus().isEmpty()) {
+					String citizenStatus = validateCitizenStatus(eorEmployeeDataDto);
+					eorEmployeeDataDto.setCitizenStatus(citizenStatus);
+				}
 				if(i9FormData != null) {
 					errMsg = eorEmployeeService.i9EmployeeValidation(eorEmployeeDataDto);
 				}
