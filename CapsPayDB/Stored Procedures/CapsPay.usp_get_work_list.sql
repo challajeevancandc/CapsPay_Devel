@@ -207,20 +207,20 @@ AS
 	   AND NOT EXISTS (SELECT 1 FROM batchstatus WHERE value='SubmittedETC')  AND pb.Batch_Status='Submitted') 
 	  	 OR (EXISTS (SELECT 1 FROM batchstatus WHERE value='Submitted')  
 	   AND  EXISTS (SELECT 1 FROM batchstatus WHERE value='SubmittedETC')  AND pb.Batch_Status='Submitted') 
-                      OR (CASE WHEN @P_Batch_Status NOT LIKE '%Submitted%'  
-       THEN (CASE WHEN ig.Is_Finalized IS NULL THEN  
+                      OR  
+       (CASE WHEN ig.Is_Finalized IS NULL THEN  
                                  pb.Batch_Status  
                             WHEN ig.Is_Finalized = 0 THEN  
                                 'Pre-Invoiced'  
-       WHEN ig.Is_Sent_To_Accounting=1 THEN  
-         'Sent to GL'  
+                            WHEN ig.Is_Sent_To_Accounting=1 THEN  
+                                'Sent to GL'  
                             WHEN ig.Is_Check_Numbers_Assigned = 1 THEN  
                                 'Invoiced-cp'  
                             WHEN ig.Is_Finalized = 1 THEN  
                                 'Invoiced'  
                             ELSE ig.Status  
                             END)  
-       ELSE '' END) IN (SELECT * FROM batchStatus))),  
+    IN (SELECT value FROM batchStatus WHERE value NOT IN ('SubmittedETC','Submitted')))),  
             worklisttimecards
         AS (SELECT wls.*,
                    ISNULL(tc.Num_cards, 0) AS numberOfTimecards,
