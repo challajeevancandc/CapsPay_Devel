@@ -162,9 +162,9 @@ SELECT          emp_m.ssn AS Ssn,
                               Cl.am_customer_num,      
                               Tcg.g_pension_hours,
 							  Tcg.pension_Amount,      
-                              IIF((Ig.Is_Checks_Printed =1      
+                            IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
                                     OR Tcha.is_negative_adjustment = 1)      
-                                  AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,      
+                                  AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,     
                               IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
                               Tcd.timecard_day_id,    
@@ -242,10 +242,10 @@ SELECT          emp_m.ssn AS Ssn,
                                               OR ISNULL(Tcg.work_end_date, tcd.g_date) <= @P_Work_End_Date)))      
                               AND (@P_Payment_Status = 1      
                                     OR (@P_Payment_Status = 3      
-                                        AND (ig.Is_Checks_Printed = 0     
+                                        AND (Ps.check_number IS NULL  AND ig.Is_Checks_Printed = 0     
                                               OR Ig.is_sent_to_accounting = 0))      
                                     OR (@P_Payment_Status = 2      
-                                        AND ((Ig.Is_Checks_Printed = 1     
+                                        AND ((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed = 1     
                                                OR Tcha.is_negative_adjustment = 1)      
                                              AND Ig.is_sent_to_accounting = 1)))      
               UNION ALL      
@@ -277,7 +277,7 @@ SELECT          emp_m.ssn AS Ssn,
                               Cl.am_customer_num,      
                               Tcg.g_pension_hours, 
 							  Tcg.pension_Amount,     
-                              IIF((ig.Is_Checks_Printed = 1      
+                              IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
                                     OR Tcha.is_negative_adjustment = 1)      
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,      
                               IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
@@ -353,13 +353,13 @@ SELECT          emp_m.ssn AS Ssn,
                                         AND (@P_Work_End_Date IS NULL      
                                               OR Tcg.work_end_date <= @P_Work_End_Date)))      
                               AND (@P_Payment_Status = 1      
-                                    OR (@P_Payment_Status = 3      
-                                        AND (ig.Is_Checks_Printed = 0     
+                                     OR (@P_Payment_Status = 3      
+                                        AND (Ps.check_number IS NULL  AND ig.Is_Checks_Printed = 0     
                                               OR Ig.is_sent_to_accounting = 0))      
                                     OR (@P_Payment_Status = 2      
-                                         AND ((Ig.Is_Checks_Printed = 1      
+                                        AND ((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed = 1     
                                                OR Tcha.is_negative_adjustment = 1)      
-                                             AND Ig.is_sent_to_accounting = 1)))      
+                                             AND Ig.is_sent_to_accounting = 1)))       
               UNION ALL      
               --Expenses      
               SELECT          emp_m.ssn AS Ssn,      
@@ -389,8 +389,8 @@ SELECT          emp_m.ssn AS Ssn,
                               Cl.am_customer_num,      
                               0 AS G_pension_hours,
  							  0 AS pension_Amount,      
-                                  IIF((ig.Is_Checks_Printed = 1      
-                                    OR Tcha.is_negative_adjustment = 1 )      
+                                IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
+                                    OR Tcha.is_negative_adjustment = 1)      
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,      
                               IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
@@ -467,13 +467,13 @@ SELECT          emp_m.ssn AS Ssn,
                                     OR (@P_Work_Start_Date IS NULL      
                                          OR Tce.expense_date BETWEEN @P_Work_Start_Date AND @P_Work_End_Date))      
                               AND (@P_Payment_Status = 1      
-                                    OR (@P_Payment_Status = 3      
-                                        AND (ig.Is_Checks_Printed = 0     
+                                     OR (@P_Payment_Status = 3      
+                                        AND (Ps.check_number IS NULL  AND ig.Is_Checks_Printed = 0     
                                               OR Ig.is_sent_to_accounting = 0))      
                                     OR (@P_Payment_Status = 2      
-                                        AND ((Ig.Is_Checks_Printed = 1      
+                                        AND ((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed = 1     
                                                OR Tcha.is_negative_adjustment = 1)      
-                                             AND Ig.is_sent_to_accounting = 1)))      
+                                             AND Ig.is_sent_to_accounting = 1)))       
               UNION ALL      
               --Other Pay      
               SELECT          emp_m.ssn AS Ssn,      
@@ -503,7 +503,7 @@ SELECT          emp_m.ssn AS Ssn,
                               Cl.am_customer_num,      
                               0 AS G_pension_hours,
                               0 AS pension_Amount,      
-                              IIF((ig.Is_Checks_Printed = 1      
+                             IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
                                     OR Tcha.is_negative_adjustment = 1)      
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,      
                               IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
@@ -583,12 +583,12 @@ SELECT          emp_m.ssn AS Ssn,
                                          OR Tco.other_pay_date BETWEEN @P_Work_Start_Date AND @P_Work_End_Date))      
                               AND (@P_Payment_Status = 1      
                                     OR (@P_Payment_Status = 3      
-                                        AND (ig.Is_Checks_Printed = 0       
+                                        AND (Ps.check_number IS NULL  AND ig.Is_Checks_Printed = 0     
                                               OR Ig.is_sent_to_accounting = 0))      
                                     OR (@P_Payment_Status = 2      
-                                        AND ((Ig.Is_Checks_Printed = 1     
+                                        AND ((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed = 1     
                                                OR Tcha.is_negative_adjustment = 1)      
-                                    AND Ig.is_sent_to_accounting = 1)))
+                                             AND Ig.is_sent_to_accounting = 1))) 
 
 
       INSERT INTO #tmp_pre_result      
