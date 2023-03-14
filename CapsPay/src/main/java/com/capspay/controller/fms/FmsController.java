@@ -1779,7 +1779,7 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setIsCompletedI9Received(0);
 						eorEmployeeDataDto.setMessage(errMsg);
 					}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
-						throw new Exception(errMsg + batchId + " | I9-A");
+						throw new Exception(errMsg + " | " + batchId + " | I9-A");
 					}
 				}
 				if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
@@ -1904,7 +1904,7 @@ public class FmsController extends ErrorHandlingController {
 							eorEmployeeDataDto.setIsCompletedI9Received(0);
 							eorEmployeeDataDto.setMessage(errMsg);
 						}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
-							throw new Exception(errMsg + batchId + " | W4-A");
+							throw new Exception(errMsg + " | " + batchId + " | W4-A");
 						}				
 					}
 			   }
