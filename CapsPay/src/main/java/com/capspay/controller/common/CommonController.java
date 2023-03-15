@@ -41,6 +41,7 @@ import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
+import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSMeta;
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
@@ -183,89 +184,69 @@ public class CommonController extends ErrorHandlingController {
 		this.commonService = commonService;
 	}
 
-	 @RequestMapping(value = "/commonController/readFilesFromLocal", method = RequestMethod.GET,headers = "Accept=application/json")
+	 @RequestMapping(value = "/commonController/uploadOriginalChecksToFMS", method = RequestMethod.GET,headers = "Accept=application/json")
 		public @ResponseBody
-		byte[] getFileFromLocal() {
-		 
-		// List<Integer> invoices = invoiceDaoImpl.getInvoiceGroupList();
-			
+		void uploadOriginalChecksToFMS() {
+		 try {
+		 	List<OriginalCheckFMSDto> invoiceDetails = commonService.getInvoiceGroupList();
+			for(OriginalCheckFMSDto invcDtls :invoiceDetails) {
 		 	String orgnlPrntChkPath= environment.getProperty("FILESERVER_OCHK_OUTPATH");
 			File dir=new File(orgnlPrntChkPath);
+			String fileName=invcDtls.getInvoiceGroupId()+"_Checks";
 			
-			//File[] files=uploadPrintedChecksToFMS.getPrintedChecks(f, "1032257_Checks");
 			File[] matchingFiles = dir.listFiles(new FilenameFilter() {
 			    public boolean accept(File dir, String name) {
-			        return name.startsWith("1032257_Checks") && name.endsWith("pdf");
+			        return name.startsWith(fileName) && name.endsWith("pdf");
 			    }
 			});
 			
-			byte[] bts=null;
-			try {
-				bts = FileUtils.readFileToByteArray(matchingFiles[0]);
-			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-			AuthResponse ar=null;
-			try {
-				ar=fmsAuthentication();
-			} catch	 (Exception e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
+			AuthResponse ar=fmsAuthentication();
+			
 			String token=ar.getAccessToken();
 
 			FileDataVO fileDataVO = new FileDataVO();
 			MetadataResponseVO getTenantMetadata=null;
-			try {
 				getTenantMetadata=getTenantMetadata(token,environment.getProperty("TEMPLATE_ID"));
-				String metadataStr = this.prepareMetadata(getTenantMetadata, new HashMap<String, Object>());
+			Map<String,Object> md=new HashMap<String, Object>();
+				md=prepareMetaDataForOriginalCheckUpload(invcDtls);
+				String metadataStr = this.prepareMetadata(getTenantMetadata, md);
 				fileDataVO.setMetadata(metadataStr);
-			} catch (Exception e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
+			
 			FMSUploadUtilVO fMSUploadUtilVO;
 			ResponseVO responseVO = null;
-		//	MultipartFile multipartFile = new CommonsMultipartFile((FileItem) matchingFiles[0]);
-			//MultipartFile result = 
 			fileDataVO.setTemplateId(environment.getProperty("TEMPLATE_ID"));
-			//fileDataVO.setFile(multipartFile);
-			fileDataVO.setFileName("1032257_Checks");
-			fileDataVO.setInvoiceGroupId(1032257L);
+			fileDataVO.setFileName(fileName);
+			fileDataVO.setInvoiceGroupId(invcDtls.getInvoiceGroupId());
 			fileDataVO.setDestinationSourceId(0);
 			fileDataVO.setDefaultOrganizationId(environment.getProperty("ORGANIZATION_ID"));
-			//fileDataVO.setProjectId(job.getProjectId());
-			//fileDataVO.setClientId(job.getClientId());
-			//fileDataVO.setCheckNumber(job.getFirstCheckNumber()+"");
+			fileDataVO.setProjectId(Integer.valueOf(invcDtls.getProjectId()+""));
+			fileDataVO.setClientId(Integer.valueOf(invcDtls.getClientId()+""));
+			fileDataVO.setProjectName(invcDtls.getProjectName());
 			fileDataVO.setToken(token);
-			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO =null;
-			try {
-				getPreSignedURLResponseVO =this.uploadStep1API(token, "ocheckUpload");
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
+			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.uploadStep1API(token, "ocheckUpload");
+			
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
-
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, matchingFiles[0], fileDataVO);
-			try {
+				if(status) {
 				fMSUploadUtilVO= this.saveFileDetailsToFMS(fileDataVO);
 				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 					logger.info("Successfully file details updated to FMS - "+fileDataVO.getInvoiceGroupId());
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 					String refId = String.valueOf(responseVO.getResult());
-					String versionId = String.valueOf(responseVO.getResult());
+					commonService.updateFileReference(invcDtls.getInvoiceGroupId(), refId);
 					logger.debug("File Ref Id: " + refId);
-					String refID= fileDataVO.isStudioPlusUserRequest() ? refId+"#"+versionId : refId;
+					logger.debug(invcDtls.getInvoiceGroupId()+" check uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
+					
+					}
 				}
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-			
-			return bts;
+				}
+		 }catch(Exception e) {
+			 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				//throw e; 
+		 }
 			
 		}
 
@@ -456,5 +437,20 @@ public class CommonController extends ErrorHandlingController {
 			fMSUploadUtilVO.setURL(uriBuilder.build());
 			return fMSUploadUtilVO;
 		}
+	public Map<String, Object> prepareMetaDataForOriginalCheckUpload(OriginalCheckFMSDto originalCheckFMSDto) {
+		
+		Map<String,Object> map=new HashMap<String, Object>();
+		map.put("22", originalCheckFMSDto.getEorId());
+		map.put("39", originalCheckFMSDto.getPayDate());
+		map.put("3", originalCheckFMSDto.getClientId());
+		map.put("8", originalCheckFMSDto.getProjectId());
+		map.put("", originalCheckFMSDto.getClientName());
+		map.put("", originalCheckFMSDto.getInvoiceGroupId());
+		map.put("", originalCheckFMSDto.getCustomerNum());
+		
+		
+		return map;
+		
+	}
 		
 }

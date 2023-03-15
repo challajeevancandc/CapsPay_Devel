@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.StateDto;
+import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
 
@@ -24,4 +25,7 @@ public interface CommonDao {
 	public void saveScheduleJobLog(String param, String jobType, String message);
 	
 	List<Country> getCountryListByName (String country);
+
+	List<OriginalCheckFMSDto> getInvoiceGroupList();
+	public void updateFileReference(Long invoiceGrpId, String referenceId);
 }

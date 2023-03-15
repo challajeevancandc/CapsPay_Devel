@@ -2,7 +2,9 @@ package com.capspay.dao.common.impl;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -18,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.StateDto;
+import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.model.common.ScheduleJobLog;
@@ -143,4 +146,16 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		 countryList = sessionTemplate.selectList("eorEmployeeSqlMap.getCountryListByName", country);
 		 return countryList;
 	}	
+	
+	@Override
+	public List<OriginalCheckFMSDto> getInvoiceGroupList(){
+	return sessionTemplate.selectList("invoiceSqlMap.getInvoiceListOfHRO");
+}
+	
+	public void updateFileReference(Long invoiceGrpId,String referenceId) {
+		Map<String,Object> params=new HashMap<String,Object>();
+		params.put("invoiceGrpId", invoiceGrpId);
+		params.put("referenceId", referenceId);
+		sessionTemplate.update("invoiceSqlMap.updateFileReference",params);
+	}
 }
