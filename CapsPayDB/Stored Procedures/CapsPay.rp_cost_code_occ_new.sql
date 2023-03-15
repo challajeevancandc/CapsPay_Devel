@@ -3160,14 +3160,14 @@ FROM #tworking w
       WHERE  hol.holiday_accrued_amount != 0
 	  
 	 	  DROP TABLE IF EXISTS #projectcount
-	  	SELECT  #tworking.invoice_number,COUNT(DISTINCT batch.Project_Id) AS projectcount--,#tworking.aggregateby--,#tworking.idinvoice,#tworking.*
+	  	SELECT  #tworking.aggregateby,COUNT(DISTINCT batch.Project_Id) AS projectcount--,#tworking.aggregateby--,#tworking.idinvoice,#tworking.*
      INTO #projectcount
 	 FROM       #tworking #tworking
       INNER JOIN Capspay.Pa_Batch batch ON #tworking.idbatch = batch.batch_id
                                            AND batch.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-	  WHERE @Show_Proj_Name=0
-	  GROUP BY #tworking.invoice_number
+	  --WHERE @Show_Proj_Name=0
+	  GROUP BY #tworking.aggregateby
 	
 
 	  DROP TABLE IF EXISTS #projnames_distinct
@@ -3186,7 +3186,7 @@ FROM #tworking w
 			   p.Proj_Name
 		INTO #projnames_distinct
 		FROM #tworking i
-		   JOIN #projectcount proj ON proj.invoice_number = i.invoice_number
+		   JOIN #projectcount proj ON proj.aggregateby = i.aggregateby
 		    JOIN CapsPay.Pr_Invoice inv
 				ON i.idinvoice = inv.Invoice_Id
 	  JOIN CapsPay.Pa_Batch b
@@ -3222,7 +3222,7 @@ SET
             ON proj.aggregate_by_value = wt.aggregateby
                AND  proj.idclient      = wt.idclient
 			   --AND invoice_number=invoice_number
-         JOIN #projectcount projc ON projc.invoice_number = wt.invoice_number
+         JOIN #projectcount projc ON projc.aggregateby = wt.aggregateby
 
       IF @V_Report_Id = 1
         BEGIN
