@@ -495,5 +495,27 @@
 		WHERE
         	ing.Is_Deleted = 0 AND ing.Invoice_Group_Id = #{invoiceGroupId} ; 
 	
-	</update>	
+	</update>
+	<select id="getInvoiceListOfHRO" resultType="com.capspay.dto.eor.OriginalCheckFMSDto">
+	SELECT     ig.Invoice_Group_Id AS invoiceGroupId,              
+               ig.eor_id AS eorId,
+               ig.pay_date AS payDate,
+               ig.client_id AS clientId,
+               ig.project_id AS projectId,
+               proj.Proj_Name AS projName,
+			   cl.Client_Name AS clientName,
+			   cl.Am_Customer_Num AS customerNum
+    FROM CapsPay.Pr_Invoice_Group ig
+    JOIN CapsPay.Cl_Project proj ON proj.Project_Id = ig.Project_Id AND proj.Is_Deleted=0
+    JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id AND cl.Is_Deleted=0
+    WHERE ig.Printed_Checks_File_Reference_Id IS NULL  
+		    AND ig.Is_Sent_To_Accounting=1 
+		    AND ig.is_deleted = 0
+			AND ig.Hold_Release_On>=DATEADD(DAY,-1,GETDATE()) ORDER BY paydate DESC
+	</select>	
+	<update id="updateFileReference" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		set Printed_Checks_File_Reference_id=#{referenceId}
+		WHERE Invoice_Group_Id = #{invoiceGrpId} ; 	
+	</update>
 </mapper>

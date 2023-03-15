@@ -2,7 +2,9 @@ package com.capspay.dao.common.impl;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -19,8 +21,7 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.StateDto;
 
-import com.capspay.model.common.APILog;
-
+import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.model.common.ScheduleJobLog;
@@ -145,26 +146,18 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		List<Country> countryList = new ArrayList<Country>();			
 		 countryList = sessionTemplate.selectList("eorEmployeeSqlMap.getCountryListByName", country);
 		 return countryList;
-	}
+
+	}	
 	
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
-	public void saveAPILog(String methodName,String step, String msg, String createdBy) {
-		try {
-			APILog apiLog = new APILog();
-			apiLog.setMethodName(methodName);
-			apiLog.setStep(step);
-			apiLog.setMsg(msg);
-			apiLog.setCreatedBy(createdBy);
-			apiLog.setCreatedOn(new Date());
-			entityManager.persist(apiLog);
-			entityManager.clear();
-		} catch (Exception e) {
-			// TODO: handle exception
-			throw e;
-		}
-		
+	public List<OriginalCheckFMSDto> getInvoiceGroupList(){
+	return sessionTemplate.selectList("invoiceSqlMap.getInvoiceListOfHRO");
+}
+	
+	public void updateFileReference(Long invoiceGrpId,String referenceId) {
+		Map<String,Object> params=new HashMap<String,Object>();
+		params.put("invoiceGrpId", invoiceGrpId);
+		params.put("referenceId", referenceId);
+		sessionTemplate.update("invoiceSqlMap.updateFileReference",params);
 	}
-	
-	
 }
