@@ -162,12 +162,12 @@ SELECT          emp_m.ssn AS Ssn,
                               Cl.am_customer_num,      
                               Tcg.g_pension_hours,
 							  Tcg.pension_Amount,      
-                            IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
-                                    OR Tcha.is_negative_adjustment = 1)      
-                                  AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,     
-                              IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
-                              IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
-                              Tcd.timecard_day_id,    
+							IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
+							        OR Tcha.is_negative_adjustment = 1)      
+							      AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,     
+							  IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
+							  IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
+							  Tcd.timecard_day_id,    
 								Pb.Batch_Type AS batchType    
 			  INTO #tmp_pre_result_data
               FROM            #temp_tch temptch      
@@ -279,7 +279,7 @@ SELECT          emp_m.ssn AS Ssn,
 							  Tcg.pension_Amount,     
                               IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
                                     OR Tcha.is_negative_adjustment = 1)      
-                                  AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,      
+                                  AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,      
                               IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
                               NULL AS timecard_day_id ,    
@@ -391,7 +391,7 @@ SELECT          emp_m.ssn AS Ssn,
  							  0 AS pension_Amount,      
                                 IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
                                     OR Tcha.is_negative_adjustment = 1)      
-                                  AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,      
+                                  AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,      
                               IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
                               Tce.timecard_expense_id ,    
@@ -505,7 +505,7 @@ SELECT          emp_m.ssn AS Ssn,
                               0 AS pension_Amount,      
                              IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
                                     OR Tcha.is_negative_adjustment = 1)      
-                                  AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,      
+                                  AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,      
                               IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
           IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
                               Tco.timecard_other_pay_id  ,    
@@ -620,7 +620,7 @@ SELECT          emp_m.ssn AS Ssn,
              --SUM(IIF(batchtype !='PensionOnly',0, g_pension_hours)) AS pensionHours,
              SUM(g_pension_hours) AS pensionHours,
 			 SUM(pension_Amount) AS pensionAmount,	     
-             SUM(IIF(payment_status = 'Paid'      
+             SUM(IIF(payment_status = 'PAID'      
                      AND @P_Payment_Status IN (1, 2), g_gross, 0)) AS paidAmount,      
              payment_status AS paymentStatus,      
              ischecknumbersassigned AS IsCheckNumbersAssigned,      
