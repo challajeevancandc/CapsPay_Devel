@@ -51,7 +51,6 @@ import com.capspay.quartz.schedule.vo.Metadata;
 import com.capspay.quartz.schedule.vo.MetadataResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.common.CommonService;
-import com.capspay.upload.fms.FMSAPIRequestUtil;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
@@ -82,10 +81,7 @@ public class CommonController extends ErrorHandlingController {
 	 */
 	@Autowired
 	Environment environment;
-	
-	@Autowired
-	FMSAPIRequestUtil fmsapiRequestUtil;
-	
+		
 	@RequestMapping(value = "/commonController/getCountryList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<CountryDto> getCountryList(String filterParam) {
@@ -245,9 +241,8 @@ public class CommonController extends ErrorHandlingController {
 			fileDataVO.setToken(token);
 			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO =null;
 			try {
-				getPreSignedURLResponseVO =this.uploadStep1API(token, false);
+				getPreSignedURLResponseVO =this.uploadStep1API(token, "ocheckUpload");
 			} catch (Exception e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
@@ -256,19 +251,17 @@ public class CommonController extends ErrorHandlingController {
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, matchingFiles[0], fileDataVO);
 			try {
-				fMSUploadUtilVO = fmsapiRequestUtil.prepareCheckUploadRequest(matchingFiles[0], fileDataVO);
+				fMSUploadUtilVO= this.saveFileDetailsToFMS(fileDataVO);
 				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
-					//LOGGER.info("Successfully file uploaded to FMS - "+fileDataVO.getInvoiceGroupId());
+					logger.info("Successfully file details updated to FMS - "+fileDataVO.getInvoiceGroupId());
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 					String refId = String.valueOf(responseVO.getResult());
-					//TODO need to edit for version id
 					String versionId = String.valueOf(responseVO.getResult());
 					logger.debug("File Ref Id: " + refId);
 					String refID= fileDataVO.isStudioPlusUserRequest() ? refId+"#"+versionId : refId;
 				}
 			} catch (Exception e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
 			
@@ -292,12 +285,12 @@ public class CommonController extends ErrorHandlingController {
 				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 				authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
 			} catch (Exception e) {
-				System.err.println("Error occurred in API : " + e.getMessage());
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;
 			}
 			return authResponse;
 		}
-		public  MetadataResponseVO getTenantMetadata(String token, String templateId) throws Exception {
+	public  MetadataResponseVO getTenantMetadata(String token, String templateId) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();
 			MetadataResponseVO responseVO = null;
 			try {
@@ -311,26 +304,26 @@ public class CommonController extends ErrorHandlingController {
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
 				} catch (Exception e) {
-				System.err.println("Error occurred in API : " + e.getMessage());
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;
 			}
 			return responseVO;
 		}
 
-		public  GeneratePreSignedURLResponseVO uploadStep1API(String token, Boolean isInvoice) throws Exception {
+	public  GeneratePreSignedURLResponseVO uploadStep1API(String token, String templateName) throws Exception {
 		String appName=CommonUtil.appName();
 		appName="capspay-Local";
 		//appName=appName.equals(" ") ? "capspay-dev" : appName;
 		ResponseVO responseVO = null;
 		GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO = null;
 		String url="";
-		if(isInvoice!=null && isInvoice) {
+		if("invoiceUpload".equalsIgnoreCase(templateName)) {
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_INVOICE+"?sourceAppName="+appName;
-		}else {
+		}
+		else if("ocheckUpload".equalsIgnoreCase(templateName)){
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_CHECK+"?sourceAppName="+appName;
 		}
 		try {
-			//headers.put("Abp.TenantId", environment.getProperty("TENANT_ID") );
 			headers.put("Authorization", "Bearer " + token);
 			headers.put("Accept", "application/json");
 			HttpResponse httpResponse = HttpClientUtil.getAPI(url, headers);
@@ -345,13 +338,13 @@ public class CommonController extends ErrorHandlingController {
 			generatePreSignedURLResponseVO.setHeaders(headersFromFms);
 			
 		} catch (Exception e) {
-			logger.info("Error occurred in API : " + e.getMessage());
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return generatePreSignedURLResponseVO;
 	}
 		Map<String, String> headers = new HashMap<String,String>();
-		public Map<String, String> getFMSHeaders(Header[] allHeaders) {
+	public Map<String, String> getFMSHeaders(Header[] allHeaders) {
 			Map<String, String> headers = new HashMap<String, String>();
 			for(Header header : allHeaders) {
 				if(header.getName().contains("x-amz-server-side-encryption")) {
@@ -364,7 +357,7 @@ public class CommonController extends ErrorHandlingController {
 			return headers;
 		}
 
-		public boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO) {
+	public boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO) {
 			try {
 				if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
 					URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
@@ -386,14 +379,12 @@ public class CommonController extends ErrorHandlingController {
 				} 
 
 			} catch (Exception e) {
-				// The call was transmitted successfully, but Amazon S3 couldn't process 
-				// it, so it returned an error response.
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				return false;
 			} 
 			return false;
 		}
-		public HttpPut prepareHeaders(Map<String, String> headers, HttpPut putreq) {
+	public HttpPut prepareHeaders(Map<String, String> headers, HttpPut putreq) {
 			for(Map.Entry<String, String> entry : headers.entrySet()) {
 				putreq.addHeader(new BasicHeader(entry.getKey(),
 						entry.getValue())); 
@@ -401,15 +392,15 @@ public class CommonController extends ErrorHandlingController {
 			return putreq;
 		}
 
-		public String getFileContentType(File file ) {
+	public String getFileContentType(File file ) {
 		    String fileType = "Undetermined";
 		    try
 		    {
 		        fileType = Files.probeContentType(file.toPath());
 		    }
-		    catch (IOException ioException)
+		    catch (IOException e)
 		    {
-		    	ioException.printStackTrace();
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		    }
 		    if(fileType == null) {
 		    	fileType = "text/plain";
@@ -417,7 +408,7 @@ public class CommonController extends ErrorHandlingController {
 		    return fileType;
 		}
 
-		public String prepareMetadata(MetadataResponseVO metadataResponseVO, Map<String, Object> map) {
+	public String prepareMetadata(MetadataResponseVO metadataResponseVO, Map<String, Object> map) {
 			String result = null;
 			try {
 				List<FMSMeta> FMSMetaList = new ArrayList<>(); 
@@ -440,38 +431,30 @@ public class CommonController extends ErrorHandlingController {
 				FmsMetaVo.setMetadata(FMSMetaList);
 				ObjectMapper mapper = new ObjectMapper();
 				result = mapper.writeValueAsString(FmsMetaVo);
-				//LOGGER.debug(result);
+				
 			} catch (JsonProcessingException e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 			return result;
 		}
-		public  FMSUploadUtilVO prepareCheckUploadRequest(File file, FileDataVO fileDataVO) throws URISyntaxException {
+	public  FMSUploadUtilVO saveFileDetailsToFMS(FileDataVO fileDataVO) throws URISyntaxException {
 			Map<String, String> headers = new HashMap<String,String>();
 			ContentType contentType = ContentType.create("application/pdf");
-
-		/*	MultipartEntityBuilder builder = MultipartEntityBuilder.create();
-			builder.setCharset(Consts.UTF_8);
-			builder.addBinaryBody("file", file, contentType, file.getName());
-			HttpEntity multipart = builder.build();		
-		*/
 			URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_CHECK_URL);
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getDefaultOrganizationId())
 			.setParameter("fileState",environment.getProperty("FILE_STATE") )
 			.addParameter("templateId", fileDataVO.getTemplateId())
 			.addParameter("filekey", fileDataVO.getFileRefId())
-			//.addParameter("fileMetadata", fileDataVO.getMetadata())
+			.addParameter("fileMetadata", fileDataVO.getMetadata())
 			.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));
 			headers.put("Authorization", "Bearer " + fileDataVO.getToken());
 			headers.put("metadefender", "bypass");
 			
 			FMSUploadUtilVO fMSUploadUtilVO = new FMSUploadUtilVO();
-			//fMSUploadUtilVO.setBody(multipart);
 			fMSUploadUtilVO.setHeaders(headers);
 			fMSUploadUtilVO.setURL(uriBuilder.build());
 			return fMSUploadUtilVO;
 		}
 		
-
 }
