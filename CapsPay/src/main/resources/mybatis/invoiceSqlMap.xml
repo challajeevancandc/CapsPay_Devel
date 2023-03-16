@@ -397,7 +397,7 @@
 		SELECT 
 			    status AS status
 		FROM    CapsPay.pr_invoice_group WITH (NOLOCK)
-		WHERE   invoice_group_id in (ISNULL(${invoiceGroupIds},''))
+		WHERE   invoice_group_id in (${invoiceGroupIds})
 		        AND is_deleted = 0;		        
 	</select>
 	<select id="checkInvoiceGroupPreGtnErrorMessage" resultType ="java.lang.String" parameterType = "java.util.Map">
@@ -496,21 +496,21 @@
 	
 	</update>
 	<select id="getInvoiceListOfHRO" resultType="com.capspay.dto.eor.OriginalCheckFMSDto">
-	SELECT     ig.Invoice_Group_Id AS invoiceGroupId,              
-               ig.eor_id AS eorId,
-               ig.pay_date AS payDate,
-               ig.client_id AS clientId,
-               ig.project_id AS projectId,
-               proj.Proj_Name AS projName,
+	SELECTÂ Â Â  Â ig.Invoice_Group_Id AS invoiceGroupId,Â Â Â Â Â Â Â Â Â Â Â Â Â Â 
+Â Â Â Â Â Â Â Â Â Â Â Â Â Â  ig.eor_id AS eorId,
+Â Â Â Â Â Â Â Â Â Â Â Â Â Â  ig.pay_date AS payDate,
+Â Â Â Â Â Â Â Â Â Â Â Â Â Â  ig.client_id AS clientId,
+Â Â Â Â Â Â Â Â Â Â Â Â Â Â  ig.project_id AS projectId,
+Â Â Â Â Â Â Â Â Â Â Â Â Â Â  proj.Proj_Name AS projName,
 			   cl.Client_Name AS clientName,
 			   cl.Am_Customer_Num AS customerNum
-    FROM CapsPay.Pr_Invoice_Group ig
-    JOIN CapsPay.Cl_Project proj ON proj.Project_Id = ig.Project_Id AND proj.Is_Deleted=0
-    JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id AND cl.Is_Deleted=0
-    WHERE ig.Printed_Checks_File_Reference_Id IS NULL  
-		    AND ig.Is_Sent_To_Accounting=1 
-		    AND ig.is_deleted = 0
-			AND ig.Hold_Release_On>=DATEADD(DAY,-1,GETDATE()) ORDER BY paydate DESC
+Â Â Â  FROMÂ CapsPay.Pr_Invoice_Group ig
+Â Â Â  JOIN CapsPay.Cl_Project proj ON proj.Project_Id = ig.Project_Id AND proj.Is_Deleted=0
+Â Â Â  JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id AND cl.Is_Deleted=0
+Â Â Â  WHEREÂ ig.Printed_Checks_File_Reference_Id IS NULLÂ Â 
+		Â Â Â  AND ig.Is_Sent_To_Accounting=1Â 
+		Â Â Â  AND ig.is_deleted = 0
+			AND ig.Hold_Release_On>=DATEADD(DAY,-1,GETDATE()) ORDERÂ BY paydate DESC
 	</select>	
 	<update id="updateFileReference" parameterType="java.util.Map">
 		UPDATE CapsPay.Pr_Invoice_Group
