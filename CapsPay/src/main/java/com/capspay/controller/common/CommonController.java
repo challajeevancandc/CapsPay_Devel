@@ -188,7 +188,7 @@ public class CommonController extends ErrorHandlingController {
 		 try {
 		 	List<OriginalCheckFMSDto> invoiceDetails = commonService.getInvoiceGroupList();
 			for(OriginalCheckFMSDto invcDtls :invoiceDetails) {
-		 	String orgnlPrntChkPath= environment.getProperty("FILESERVER_OCHK_OUTPATH");
+		 	String orgnlPrntChkPath= environment.getProperty("FILESERVER_PRNTDCHK_OUTPATH");
 			File dir=new File(orgnlPrntChkPath);
 			String fileName=invcDtls.getInvoiceGroupId()+"_Checks";
 			
@@ -235,9 +235,10 @@ public class CommonController extends ErrorHandlingController {
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 					String refId = String.valueOf(responseVO.getResult());
 					commonService.updateFileReference(invcDtls.getInvoiceGroupId(), refId);
-					logger.debug("File Ref Id: " + refId);
-					logger.debug(invcDtls.getInvoiceGroupId()+" check uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
-					
+					logger.info(invcDtls.getInvoiceGroupId()+" check uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
+					if(matchingFiles[0].delete()) {
+						logger.info(fileName+" file has been deleted successfully");
+					}
 					}
 				}
 				}
