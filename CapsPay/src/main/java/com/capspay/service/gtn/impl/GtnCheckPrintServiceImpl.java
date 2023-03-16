@@ -682,7 +682,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		//String outputFilename = "." + UUID.randomUUID().toString(); // inv grp id
 		String outputFilename = invoiceGrpId+"_Checks"; // inv grp id
 		String fileServerTmpPath = environment.getProperty("FILESERVER_TMPPATH");
-		String orgnlPrntChkPath= environment.getProperty("FILESERVER_OCHK_OUTPATH");
+		String orgnlPrntChkPath= environment.getProperty("FILESERVER_PRNTDCHK_OUTPATH");
 		fileServerTmpPath = fileServerTmpPath != null && !fileServerTmpPath.isEmpty() ? fileServerTmpPath : "/var/tmp/";
 		File outputFile = new File(fileServerOutPath, outputFilename + ".pdf");
 		logger.info(outputFile.getName());
