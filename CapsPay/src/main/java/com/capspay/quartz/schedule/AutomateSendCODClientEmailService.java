@@ -62,8 +62,8 @@ public class AutomateSendCODClientEmailService {
 					commonDao.saveScheduleJobLog(EMPTY_STRING, "COD_Cl_Email", "Total "+CodClientEmailDetails.size()+" list of detail found");
 					for(CodClientEmailDto details : CodClientEmailDetails){
 						String invoiceGroupId = String.valueOf(details.getinvoiceGroupId());
-						if((details.getFrFirstFollowedUpOn() == null && details.getFrFollowedUpCount() == null 
-								&& details.getAchDebitedHours() >= details.getFrFirstFollowUpHours())){
+						if((EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(details.getFrFirstFollowedUpOn())) && CommonUtil.nullCheck(details.getFrFollowedUpCount()) == 0
+								&& details.getAchDebitedHours() >= CommonUtil.nullCheck(details.getFrFirstFollowUpHours()))){
 							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", "Ready to send First FR Email.");
 							emailStatus = sendMail(details);
 							if(emailStatus.contains("Break")){
@@ -73,8 +73,8 @@ public class AutomateSendCODClientEmailService {
 								invoiceDao.updateFrFirstFollowUp(details.getinvoiceGroupId());
 							}
 							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email",emailStatus.substring(0, emailStatus.length()>100?99:emailStatus.length()));
-						}else if(details.getFrFirstFollowedUpOn() != null && details.getFrFollowedUpCount() >= 1
-								&& details.getFrFirstFollowedUpOnHours() >= details.getFrFollowUpHours()) {
+						}else if((CommonUtil.nullCheck(details.getFrFirstFollowedUpOn())  != null && CommonUtil.nullCheck(details.getFrFollowedUpCount()) >= 1
+								&& details.getFrFirstFollowedUpOnHours() >= CommonUtil.nullCheck(details.getFrFirstFollowUpHours()))){
 							int sentEmailCount = details.getFrFollowedUpCount() - 1;
 							commonDao.saveScheduleJobLog(invoiceGroupId, "COD_Cl_Email", "Ready to send FR Email for count time " + sentEmailCount );
 							emailStatus = sendMail(details);
