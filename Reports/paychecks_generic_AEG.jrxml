@@ -5,15 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
-<<<<<<< HEAD
-<<<<<<< HEAD
 	<property name="ireport.y" value="0"/>
-=======
-	<property name="ireport.y" value="216"/>
->>>>>>> ea18b8c6b5 (#15719 Altered original report and Deleted newly created report)
-=======
-	<property name="ireport.y" value="120"/>
->>>>>>> e1622423b8 (#15719-Replaced Worksite with Worksite Employer and Staffing Employer in reports)
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1273,21 +1265,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{check_amount_words}]]></textFieldExpression>
 			</textField>
-<<<<<<< HEAD
-=======
-			<image>
-				<reportElement uuid="37eb6be5-88e9-427b-b49e-5335adcc69b3" x="373" y="143" width="168" height="29">
-					<printWhenExpression><![CDATA[($F{payment_type}).equals("C")
- && $F{void_status}.equals(0)
- && $F{check_page}.equals(1)
-&&( $F{void_watermark_text}== null ||
-!$F{void_watermark_text}.startsWith("Void"))
-&& $P{pPrintCheck}.equals(true)
-&& ($F{check_amount}.compareTo(BigDecimal.ZERO) != 0)]]></printWhenExpression>
-				</reportElement>
-				<imageExpression><![CDATA["caps_check_signature.gif"]]></imageExpression>
-			</image>
->>>>>>> ea18b8c6b5 (#15719 Altered original report and Deleted newly created report)
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="d13b3eed-1f05-4e94-8ed9-2edba9a5ede1" mode="Transparent" x="146" y="104" width="422" height="82" forecolor="#000000"/>
 				<textElement textAlignment="Right" verticalAlignment="Bottom" markup="none">
