@@ -115,7 +115,7 @@ AS
                     SELECT
                         'KITN'                     AS expenseCode,
                         'KIT RENTAL - NON-TAXABLE' AS expenseDescription,
-                        'KIT'                      AS expenseCategory
+                        'KITN'                      AS expenseCategory
                     UNION ALL
                     SELECT
                         'LOD'                 AS expenseCode,
@@ -371,6 +371,45 @@ AS
                             #expenseList                  expl
                                 ON expdef.Expense_Code          = expl.expenseCategory
                                    AND  expl.expenseCategory    = 'KIT'
+                    WHERE
+                            expdef.Is_Active   = 1
+                            AND tch.Is_Deleted = 0
+                            AND tch.Batch_Id   = @P_Batch_Id;
+
+           DROP TABLE IF EXISTS #kitN;
+        CREATE TABLE #kitN
+            (
+                timecardHeaderId  BIGINT,
+                acct              VARCHAR(20),
+                payRate           DECIMAL(18, 4),
+                timecardExpenseId BIGINT
+            );
+
+        INSERT INTO #kitN
+            (
+                timecardHeaderId,
+                acct,
+                payRate,
+                timecardExpenseId
+            )
+                    SELECT
+                            E.Timecard_Header_Id           AS timecardHeaderId,
+                            ISNULL(E.Tk1_Val, '')          AS acctKitRental,
+                            ISNULL(E.Expense_Amount, 0.00) AS payRateKitRental,
+                            E.Timecard_Expense_Id          AS timecardExpenseKitRentalId
+                    FROM
+                            CapsPay.Tc_Timecard_Header    tch
+                        JOIN
+                            CapsPay.tc_expense            E
+                                ON E.Timecard_Header_Id         = tch.Timecard_Header_Id
+                                   AND  E.Is_Deleted            = 0
+                        JOIN
+                            CapsPay.As_Expense_Definition expdef
+                                ON expdef.Expense_Definition_Id = E.Expense_Definition_Id
+                        JOIN
+                      #expenseList                  expl
+                                ON expdef.Expense_Code          = expl.expenseCategory
+                                   AND  expl.expenseCategory    = 'KITN'
                     WHERE
                             expdef.Is_Active   = 1
                             AND tch.Is_Deleted = 0
@@ -1200,6 +1239,36 @@ AS
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
                                                   ) AS PayRateKitRental,
+												  ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                            pdn.timecardExpenseId
+                                                    FROM
+                                                            #kitN pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ), 0
+                                                  ) AS TimecardExpenseKitRentalId_N,
+                                            ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                            pdn.acct
+                                                    FROM
+                                                            #kitN pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ), ''
+                                                  ) AS AcctKitRental_N,
+                                            ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                            pdn.payRate
+                                                    FROM
+                                                            #kitN pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ), 0.00
+                                                  ) AS PayRateKitRental_N,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1

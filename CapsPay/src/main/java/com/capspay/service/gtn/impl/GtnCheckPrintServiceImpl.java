@@ -65,8 +65,6 @@ import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.util.JRLoader;
 
-
-
 @Service(value = "gtnCheckPrintService")
 @PropertySource("file:///var/capspay/login.properties")
 @Transactional
@@ -93,6 +91,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	
 	@Autowired
 	EmailService emailService;
+	
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, timeout = 1200)
@@ -409,7 +408,6 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				//fileServerOutPath = "/var/tmp/";
 				fileServerOutPath = "/var/chk/";
 			}
-			
 			logger.debug("fileServerOutPath  " + fileServerOutPath);
 			try {
 				if (job.getIsAutoMode().equalsIgnoreCase("Y") || (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch()) && !"NULLPRINTER".equalsIgnoreCase(job.getPrinter().getPrinterName().toString()))) {
@@ -427,9 +425,11 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						checkPrintParams.put("pReportId","5");
 					}
 					
+					checkPrintParams.put("isReprint", job.getIsReprintChecks()+"");
 					File reportFile = buildJasperCheckPdf(report, checkPrintParams, fileServerReportPath, fileServerOutPath, job.getInvoiceGroupId()+"");
 					logger.debug("after buildJasperCheckPdf" + job.getInvoiceGroupId());
 					if(reportFile.exists()) {
+						
 						gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkFileCreated", invGrpDetails);
 					}else {
 						logger.error("Check File not created"+"-"+job.getInvoiceGroupId());
@@ -682,6 +682,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		//String outputFilename = "." + UUID.randomUUID().toString(); // inv grp id
 		String outputFilename = invoiceGrpId+"_Checks"; // inv grp id
 		String fileServerTmpPath = environment.getProperty("FILESERVER_TMPPATH");
+		String orgnlPrntChkPath= environment.getProperty("FILESERVER_PRNTDCHK_OUTPATH");
 		fileServerTmpPath = fileServerTmpPath != null && !fileServerTmpPath.isEmpty() ? fileServerTmpPath : "/var/tmp/";
 		File outputFile = new File(fileServerOutPath, outputFilename + ".pdf");
 		logger.info(outputFile.getName());
@@ -694,7 +695,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			String message = "Report " + reportName + " cannot be found on the server. " + "Please be sure it has been compiled and placed on the server.";
 			throw new FileNotFoundException(message);
 		}
-
+		Integer isReprint=Integer.valueOf(checkPrintParams.get("isReprint"));
+		checkPrintParams.remove("isReprint");
 		Connection connection = null;
 		InputStream fileInputStream = null;
 		File fillFile = null;
@@ -734,6 +736,10 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			// ****Do the PDF
 			logger.info("Export to pdf start"+"-"+invoiceGrpId);
 			JasperExportManager.exportReportToPdfFile(fillFile.getAbsolutePath(), outputFile.getAbsolutePath());
+			if(isReprint!=1) {
+				File OrginalPrntChk=new File(orgnlPrntChkPath,outputFilename + ".pdf");
+				JasperExportManager.exportReportToPdfFile(fillFile.getAbsolutePath(), OrginalPrntChk.getAbsolutePath());
+			}
 			logger.info(outputFile.getName()+" created on path "+outputFile.getAbsolutePath());
 			
 			
@@ -741,12 +747,13 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			String fileServerMountPath = environment.getProperty("MOUNT_PATH");
 			File outputMountFile = new File(fileServerMountPath, outputFilename + ".pdf");
 			
-			//Insert PDF To Mount Path
+			//Insert PDF To ochk Path
+			
 			File fillFileMountPath = new File(fileServerTmpPath, outputFilename + ".jprint");
 			JasperFillManager.fillReportToFile(sourceFile.getAbsolutePath(), fillFileMountPath.getAbsolutePath(), fillParameters, connection);
 			JasperExportManager.exportReportToPdfFile(fillFileMountPath.getAbsolutePath(), outputMountFile.getAbsolutePath());
-			/*  ******************************************************************************************************************* */
-			
+						/*  ******************************************************************************************************************* */
+						
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		} finally {
@@ -869,5 +876,6 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	public Boolean isBankMappingValid(Long invoiceGroupId) {
 		return checkPrintDao.isBankMappingValid(invoiceGroupId)==0 ? true:false;
 	}
+	
 	
 }

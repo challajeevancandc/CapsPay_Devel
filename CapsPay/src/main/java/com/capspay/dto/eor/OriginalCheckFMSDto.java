@@ -1,0 +1,70 @@
+package com.capspay.dto.eor;
+
+public class OriginalCheckFMSDto {
+	private Long invoiceGroupId;
+	private Integer eorId;
+	private String payDate;
+	private Long clientId;
+	private Long projectId;
+	private Integer updatedBy;
+	private String clientName;
+	private String customerNum;
+	private String projectName;
+	
+	
+	public Long getInvoiceGroupId() {
+		return invoiceGroupId;
+	}
+	public void setInvoiceGroupId(Long invoiceGroupId) {
+		this.invoiceGroupId = invoiceGroupId;
+	}
+	public Integer getEorId() {
+		return eorId;
+	}
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
+	}
+	public String getPayDate() {
+		return payDate;
+	}
+	public void setPayDate(String payDate) {
+		this.payDate = payDate;
+	}
+	public Long getClientId() {
+		return clientId;
+	}
+	public void setClientId(Long clientId) {
+		this.clientId = clientId;
+	}
+	public Long getProjectId() {
+		return projectId;
+	}
+	public void setProjectId(Long projectId) {
+		this.projectId = projectId;
+	}
+	public Integer getUpdatedBy() {
+		return updatedBy;
+	}
+	public void setUpdatedBy(Integer updatedBy) {
+		this.updatedBy = updatedBy;
+	}
+	public String getClientName() {
+		return clientName;
+	}
+	public void setClientName(String clientName) {
+		this.clientName = clientName;
+	}
+	public String getCustomerNum() {
+		return customerNum;
+	}
+	public void setCustomerNum(String customerNum) {
+		this.customerNum = customerNum;
+	}
+	public String getProjectName() {
+		return projectName;
+	}
+	public void setProjectName(String projectName) {
+		this.projectName = projectName;
+	}
+
+}
