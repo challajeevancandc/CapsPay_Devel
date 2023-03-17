@@ -63,9 +63,9 @@ END
 
 IF NOT EXISTS (SELECT 1 FROM CapsPay.Pr_Tax_Type WHERE Tax_Type IN ('39-000-1079598-CITY-000'))
 BEGIN
-DECLARE @max_symmetry_id INT=(SELECT MAX(symmetry_id)
+DECLARE @max_symmetry_id_1 INT=(SELECT MAX(symmetry_id)
 FROM CapsPay.Pr_Tax_Type)
-DECLARE @max_Sort_Order INT=(SELECT MAX(Sort_Order)
+DECLARE @max_Sort_Order_1 INT=(SELECT MAX(Sort_Order)
         FROM   CapsPay.Pr_Tax_Type)
 INSERT INTO CapsPay.Pr_Tax_Type 
 (Tax_Type,
@@ -96,7 +96,7 @@ Updated_On,
 Updated_By)
 VALUES ('39-000-1079598-CITY-000', -- Tax_Type - varchar(50)
 'The Village of Indian Hill City Tax', -- Description - varchar(255)
-@max_symmetry_id+1, -- Symmetry_Id - bigint
+@max_symmetry_id_1+1, -- Symmetry_Id - bigint
 NULL, -- Overhead_Type - varchar(10)
 NULL, -- Overhead_Type_Cc - varchar(10)
 NULL, -- Overhead_Type_Uf - varchar(10)
@@ -109,7 +109,7 @@ NULL, -- Overhead_Type_Uf - varchar(10)
 0, -- Is_Rate_Available - bit
 0, -- Is_Exclude_Billing - bit
 0, -- Is_Exclude_Eor - bit
-@max_Sort_Order+1, -- Sort_Order - smallint
+@max_Sort_Order_1+1, -- Sort_Order - smallint
 '4270-00-00', -- Rev_Gl_Acct - varchar(30)
 '5710-00-00', -- Exp_Gl_Acct - varchar(30)
 '2490-PA-00', -- Lia_Gl_Acct - varchar(30)
