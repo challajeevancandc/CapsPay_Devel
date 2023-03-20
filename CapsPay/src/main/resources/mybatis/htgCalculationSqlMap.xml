@@ -942,8 +942,10 @@
 			ISNULL(rvd.is_interval3, 0) AS isInterval3,
 			rvd.Interval1 AS interval1,
 			rvd.Interval2 AS interval2,
-			rvd.Interval3 AS interval3
-			
+			rvd.Interval3 AS interval3,
+			ISNULL(rvd.RestPeriod1, 0) AS restPeriod1,
+			ISNULL(rvd.RestPeriod2, 0) AS restPeriod2,
+			ISNULL(rvd.RestPeriod3, 0) AS restPeriod3
 			
 		FROM       Capspay.Hg_Rest_Violation_Rule_assignment rva WITH (NOLOCK) 
 		INNER JOIN Capspay.Hg_Rest_violation_Rule rv WITH (NOLOCK) ON rv.hg_rest_violation_rule_id = rva.hg_rest_violation_rule_id

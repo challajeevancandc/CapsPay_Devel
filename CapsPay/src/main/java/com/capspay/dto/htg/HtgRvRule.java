@@ -88,6 +88,9 @@ public class HtgRvRule implements Serializable {
 	private Integer interval1;
 	private Integer interval2;
 	private Integer interval3;
+	private BigDecimal restPeriod1;
+	private BigDecimal restPeriod2;
+	private BigDecimal restPeriod3;
 	
 	public Integer getRvRuleId() {
 		return rvRuleId;
@@ -383,4 +386,23 @@ public class HtgRvRule implements Serializable {
 	public void setInterval3(Integer interval3) {
 		this.interval3 = interval3;
 	}
+	public BigDecimal getRestPeriod1() {
+		return restPeriod1;
+	}
+	public void setRestPeriod1(BigDecimal restPeriod1) {
+		this.restPeriod1 = restPeriod1;
+	}
+	public BigDecimal getRestPeriod2() {
+		return restPeriod2;
+	}
+	public void setRestPeriod2(BigDecimal restPeriod2) {
+		this.restPeriod2 = restPeriod2;
+	}
+	public BigDecimal getRestPeriod3() {
+		return restPeriod3;
+	}
+	public void setRestPeriod3(BigDecimal restPeriod3) {
+		this.restPeriod3 = restPeriod3;
+	}
+	
 }

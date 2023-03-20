@@ -609,5 +609,33 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			me.lookupReference('interval3').disable();
 			me.lookupReference('interval3').setValue(0);
 		}
+	},
+	
+	
+	
+	onPenaltyDurSelect : function(){
+		var me = this;
+		if(me.lookupReference('cmbRule1DurationDaily').getValue()!=null
+			&& me.lookupReference('cmbRule1DurationDaily').getValue().startsWith('REST')){
+			me.lookupReference('restPeriod1').enable();
+		}else{
+			me.lookupReference('restPeriod1').disable();
+			me.lookupReference('restPeriod1').setValue(0);
+		}
+		if(me.lookupReference('cmbRule2DurationDaily').getValue()!=null
+			&& me.lookupReference('cmbRule2DurationDaily').getValue().startsWith('REST')){
+			me.lookupReference('restPeriod2').enable();
+		}else{
+			me.lookupReference('restPeriod2').disable();
+			me.lookupReference('restPeriod2').setValue(0);
+		}
+		if(me.lookupReference('cmbRule3DurationDaily').getValue()!=null
+			&& me.lookupReference('cmbRule3DurationDaily').getValue().startsWith('REST')){
+			me.lookupReference('restPeriod3').enable();
+		}else{
+			me.lookupReference('restPeriod3').disable();
+			me.lookupReference('restPeriod3').setValue(0);
+		}
 	}
+	
 });
