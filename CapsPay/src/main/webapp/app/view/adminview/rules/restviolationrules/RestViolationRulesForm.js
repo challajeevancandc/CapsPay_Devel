@@ -391,7 +391,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						name : 'band3Daily'
 					}]
 				}, {
-					columnWidth : .30,
+					columnWidth : .25,
 					xtype : 'container',
 					margin : '0 0 0 10',
 					layout : {
@@ -415,7 +415,10 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 							minWidth : 600
 						},
 						reference : 'cmbRule1DurationDaily',
-						name : 'rule1DurationDaily'
+						name : 'rule1DurationDaily',
+						listeners : {
+								change : 'onPenaltyDurSelect'
+								}
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
@@ -429,7 +432,10 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 							minWidth : 600
 						},
 						reference : 'cmbRule2DurationDaily',
-						name : 'rule2DurationDaily'
+						name : 'rule2DurationDaily',
+						listeners : {
+								change : 'onPenaltyDurSelect'
+								}
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
@@ -443,10 +449,13 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 							minWidth : 600
 						},
 						reference : 'cmbRule3DurationDaily',
-						name : 'rule3DurationDaily'
+						name : 'rule3DurationDaily',
+						listeners : {
+								change : 'onPenaltyDurSelect'
+								}
 					}]
 				}, {
-					columnWidth : .20,
+					columnWidth : .18,
 					xtype : 'container',
 					margin : '0 0 0 10',
 					layout : {
@@ -507,9 +516,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 							minWidth : 550
 						},
 						reference : 'cmbRule3PaymentDaily',
-						listeners : {
-							change : 'onPenalityPaymentSelect3'
-						},
 						name : 'rule3PaymentDaily'
 					}]
 				},
@@ -555,9 +561,9 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 					}]
 				},
 				 {
-					columnWidth : .12,
+					columnWidth : .11,
 					xtype : 'container',
-					margin : '0 0 0 10',
+					margin : '0 0 0 5',
 					layout : {
 						type : 'vbox',
 						align : 'stretch'
@@ -653,6 +659,65 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 							reference : 'interval3'
 						}]
 					}]
+				},
+				{
+					columnWidth : .08,
+					xtype : 'container',
+					margin : '0 0 5 0',
+					layout : {
+						type : 'vbox',
+						align : 'stretch'
+					},
+					items : [{
+						xtype : 'displayfield',
+						submitValue : false,
+						fieldLabel : 'Rest Period'
+					}, 
+					{xtype : 'fieldcontainer',
+						layout : 'hbox',
+						items : [{
+							xtype : 'customnumberfield',
+							//margin : '0 0 20 0',
+							width : '70%',
+							hideTrigger : true,
+							maxLength : 7,
+							//maxValue : 9999.99,
+							minValue : 0,
+							disabled : true,
+							name : 'restPeriod1',
+							reference : 'restPeriod1'
+					}]
+					}, {
+						xtype : 'fieldcontainer',
+						layout : 'hbox',
+						items : [{
+							xtype : 'customnumberfield',
+							//margin : '0 0 20 0',
+							width : '70%',
+							hideTrigger : true,
+							maxLength : 7,
+							//maxValue : 9999.99,
+							minValue : 0,
+							disabled : true,
+							name : 'restPeriod2',
+							reference : 'restPeriod2'
+						}]
+					}, {
+						xtype : 'fieldcontainer',
+						layout : 'hbox',
+						items : [{
+							xtype : 'customnumberfield',
+							//margin : '0 0 20 0',
+							width : '70%',
+							hideTrigger : true,
+							maxLength : 7,
+							//maxValue : 9999.99,
+							minValue : 0,
+							disabled : true,
+							name : 'restPeriod3',
+							reference : 'restPeriod3'
+						}]
+					}]	
 				}]
 			}, {
 				xtype : 'fieldcontainer',
@@ -721,7 +786,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						reference : 'txtWeeklyDay1StartTime',
 						name : 'weeklyDay1StartTime'
 					}]
-				}, {
+				},  {
 					columnWidth : .30,
 					xtype : 'container',
 					margin : '0 0 0 10',

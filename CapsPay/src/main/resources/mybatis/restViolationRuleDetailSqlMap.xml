@@ -57,7 +57,10 @@
  				Is_Interval3  AS isInterval3, 
  				Interval1 AS interval1,
  				Interval2 AS interval2,
- 				Interval3 AS interval3
+ 				Interval3 AS interval3,
+ 				restPeriod1 AS restPeriod1,
+ 				restPeriod2 AS restPeriod2,
+ 				restPeriod3 AS restPeriod3
 		FROM    capspay.hg_rest_violation_rule_detail t1
 		WHERE   t1.Hg_Rest_Violation_Rule_Id = #{restViolationRuleId}
 		        AND t1.is_deleted = 0
