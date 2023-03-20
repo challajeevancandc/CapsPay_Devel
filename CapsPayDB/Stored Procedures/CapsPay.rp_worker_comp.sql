@@ -159,6 +159,8 @@ BEGIN
     DROP TABLE IF EXISTS #tmp_client_prod_job_num_id;
     DROP TABLE IF EXISTS #tmp_work_states;
     DROP TABLE IF EXISTS #tmpbilling;
+    DROP TABLE IF EXISTS #Distinctbatch;
+
 
     CREATE TABLE #tmpkeys
     (
@@ -900,6 +902,13 @@ BEGIN
       FROM   #tmpgross
       GROUP  BY idInvoice
 
+	  	 SELECT DISTINCT
+       result.aggregatedBy,
+       result.job_num,
+       result.idbatch
+		INTO #Distinctbatch
+	FROM #tmptimecardheader result;
+
 	   INSERT INTO #projectbatch
 	   (
 	       aggregatedBy,
@@ -911,7 +920,7 @@ BEGIN
  STRING_AGG(result.job_num,',') AS projectnum,
  STRING_AGG(result.idbatch,',') AS idbatch
 
-	FROM #tmptimecardheader result
+	FROM #Distinctbatch result
 
 	GROUP BY result.aggregatedBy )
 	
@@ -1053,6 +1062,21 @@ SELECT result.cli_Corp_Name,result.cli_Corp_Code,
            wc_Rate,
            wcstate 
 		   ORDER BY details.wcstate,result.employeename
-		   
-END
+	
+	DROP TABLE IF EXISTS #projectbatch;
+    DROP TABLE IF EXISTS #tmpkeys;
+    DROP TABLE IF EXISTS #fragg;
+    DROP TABLE IF EXISTS #tmpinvoice;
+    DROP TABLE IF EXISTS #tmpgross;
+    DROP TABLE IF EXISTS #tmpbatchfees;
+    DROP TABLE IF EXISTS #tmpkeysbatch;
+    DROP TABLE IF EXISTS #tmptcdef;
+    DROP TABLE IF EXISTS #tresult;
+    DROP TABLE IF EXISTS #tmp_client_id;
+    DROP TABLE IF EXISTS #tmp_project_id;
+    DROP TABLE IF EXISTS #tmp_client_prod_job_num_id;
+    DROP TABLE IF EXISTS #tmp_work_states;
+    DROP TABLE IF EXISTS #tmpbilling;
+    DROP TABLE IF EXISTS #Distinctbatch;	   
+END;
 GO
