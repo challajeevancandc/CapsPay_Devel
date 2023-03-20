@@ -149,6 +149,15 @@ Ext.define('CapsPay.model.rules.RestViolationRuleDetail', {
 	},{
 		name : 'interval3',
 		type : 'int'
+	},{
+		name : 'restPeriod1',
+		type : 'float'
+	},{
+		name : 'restPeriod2',
+		type : 'float'
+	},{
+		name : 'restPeriod3',
+		type : 'float'
 	}
 
 	]

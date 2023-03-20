@@ -51,7 +51,10 @@ CREATE TABLE [CapsPay].[Hg_Rest_Violation_Rule_Detail]
 [Is_Interval3] [BIT] NOT NULL DEFAULT ((0)),
 [Interval1] [INT] NULL,
 [Interval2] [INT] NULL,
-[Interval3] [INT] NULL
+[Interval3] [INT] NULL,
+[RestPeriod1] [DECIMAL](9, 2) NULL,
+[RestPeriod2] [DECIMAL](9, 2) NULL,
+[RestPeriod3] [DECIMAL](9, 2) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Rest_Violation_Rule_Detail] ADD CONSTRAINT [PK_Hg_Rest_Violation_Rule_Detail] PRIMARY KEY CLUSTERED  ([Hg_Rest_Violation_Rule_Detail_Id]) ON [PRIMARY]
