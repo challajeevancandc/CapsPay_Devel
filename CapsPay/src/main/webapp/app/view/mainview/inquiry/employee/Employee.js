@@ -232,13 +232,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					name : 'paymentStatus',
 					inputValue : 'Both',
 					reference : 'bothPaymentRadioBtn',
-					checked : true
+					
 				}, {
 					boxLabel : 'Paid',
 					name : 'paymentStatus',
 					margin : '0 0 0 10',
 					reference : 'paidPaymentRadioBtn',
-					inputValue : 'Paid'
+					inputValue : 'Paid',
+					checked : true
 				}, {
 					boxLabel : 'Unpaid',
 					name : 'paymentStatus',
