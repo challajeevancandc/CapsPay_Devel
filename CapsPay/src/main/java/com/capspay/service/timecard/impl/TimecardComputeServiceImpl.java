@@ -3191,8 +3191,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					} else {
 						invadedGross = invadedGross.setScale(2, RoundingMode.HALF_UP);
 					}
-					commonDao.saveAPILog(methodName, "Rest Violations", "invadedGross  = " + invadedGross + "additionalGross = " + additionalGross, tcd.getUpdatedBy() + "");
+				}else {
+					invadedGross=tcd.getRvCalculatedGross();
+					invadedHours=tcd.getRvCalculatedHours();
 				}
+				commonDao.saveAPILog(methodName, "Rest Violations", "invadedGross  = " + invadedGross + "additionalGross = " + additionalGross, tcd.getUpdatedBy() + "");
 			} else {
 				// REST - Penalty calculated on time until a rest period is received
 				// REST DIFF - Penalty calculated on time until a rest period is
@@ -3279,7 +3282,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								break;
 							}
 							if (!((StringUtils.isBlank(nextDay.getWorkStatus()) || nextDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK) || nextDay.getWorkStatus().contentEquals(TC_STATUS_HOA))
-									&& nextDay.getTimeOut().compareTo(BigDecimal.ZERO) != 0) && restPeriod.compareTo(BigDecimal.ZERO) == 0) {
+									&& nextDay.getTimeOut().compareTo(BigDecimal.ZERO) != 0) || restPeriod.compareTo(BigDecimal.ZERO)==0) {
 								// If next day is not actual day.
 								break;
 							}
@@ -4046,6 +4049,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}
 					break;
 			}
+		}else {
+			restPeriod=BigDecimal.ZERO;
 		}
 
 		return restPeriod;
