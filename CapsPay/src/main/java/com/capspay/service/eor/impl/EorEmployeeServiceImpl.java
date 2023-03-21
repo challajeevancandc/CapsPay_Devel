@@ -1542,8 +1542,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			if(eorEmployeeDataDto.getProjectId() !=null && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) == 0) {
 				Integer eorId = this.eorEmployeeDao.getEorId(eorEmployeeDataDto.getProjectId());
+				if(CommonUtil.nullCheck(eorId)==0) {
+					throw new Exception(ApplicationConstants.EorId_NULL_BY_ProjectId+" "+eorEmployeeDataDto.getProjectId());
+				}
 				eorEmployeeDataDto.setEorId(eorId);
-			}			
+			}	
+			if(CommonUtil.nullCheck(eorEmployeeDataDto.getProjectId())==0 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) == 0) {
+				throw new Exception(ApplicationConstants.EorId_validation);
+			}
 			if (StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
 				throw new Exception("SSN cannot be empty");
 			}
@@ -1558,6 +1564,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			if (eorEmployeeDataDto.getAlternateEmployeeID() == null) {
 				eorEmployeeDataDto.setAlternateEmployeeID("");
+			}
+			if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))) {
+				throw new Exception(ApplicationConstants.EmptySource);
+			}
+			else {
+				eorEmployeeData.setSource(eorEmployeeDataDto.getSource());
 			}
 			int ssnExists = 0;
 //			Boolean alternateIDExists = null;
@@ -1658,7 +1670,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeData);
 				eorEmployeeData.setEorEmployeeId(null);
 				eorEmployeeData.setUpdateCount(0);
-				eorEmployeeData.setSource("MyCnC");
+				//eorEmployeeData.setSource("MyCnC");
 				eorEmployeeData.setUpdateDatetime(new Date());
 				eorEmployeeData.setCreateDatetime(new Date());
 				eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
@@ -1681,7 +1693,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				else {
 					eorEmployeeData.setEorEmployeeId(null);
 					eorEmployeeData.setUpdateCount(0);
-					eorEmployeeData.setSource("MyCnC");
+					//eorEmployeeData.setSource("MyCnC");
 					eorEmployeeData.setUpdateDatetime(new Date());
 					eorEmployeeData.setCreateDatetime(new Date());
 				}

@@ -172,5 +172,7 @@ public class ApplicationConstants {
 	public static final String Valid_Name_Pattern="[^a-zA-Z0-9'_,.\\-\\s]";
 	public static final String Filename_Empty = "Filename can not be empty or null";
 	public static final String Validated_Filename_Empty = "Filename must contains Aphabates or Numbers ";
+	public static final String EorId_validation = "Please provide either eorId or projectId";
+	public static final String EorId_NULL_BY_ProjectId = "eorId is not found by projectId";
 	
 }
