@@ -182,6 +182,7 @@
 		       INNER JOIN CapsPay.Rp_Report rpt WITH (NOLOCK) ON rpt.Report_Id = rpd.Report_Id
 		                                           AND rpt.Is_Deleted = 0
 		WHERE  rpt.Is_Check = 1
+		ORDER BY 1 OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
 		OPTION (RECOMPILE)
     </select>
     
