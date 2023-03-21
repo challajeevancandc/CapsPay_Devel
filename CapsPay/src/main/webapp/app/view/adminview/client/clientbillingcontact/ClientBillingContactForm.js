@@ -206,12 +206,13 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			uncheckedValue : 0
 		},
 		items : [{
-		    xtype : 'displayfield',
-			fieldLabel : 'Employer',
-			maxWidth : 100,
-			width : '50%',
-			name : 'isEmployer',
-			reference : 'isEmployer'
+		   xtype : 'customtextfield',
+		fieldLabel : 'Employer',
+		maxWidth : 400,
+		name : 'worksiteEmployer',
+		reference : 'txtWorksiteEmployer',
+		maxLength : 150,
+		labelWidth : 121
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Worksite',
