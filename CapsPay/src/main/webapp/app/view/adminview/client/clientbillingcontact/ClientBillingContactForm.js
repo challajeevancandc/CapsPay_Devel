@@ -211,7 +211,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 		maxWidth : 400,
 		name : 'worksiteEmployer',
 		reference : 'txtWorksiteEmployer',
-		maxLength : 150,
+		maxLength : 100,
 		labelWidth : 121
 		}, {
 			xtype : 'checkbox',
