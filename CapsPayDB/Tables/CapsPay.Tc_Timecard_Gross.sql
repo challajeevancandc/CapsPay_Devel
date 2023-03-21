@@ -92,6 +92,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Gross]
 [G_Pension_Gross] [decimal] (9, 2) NULL,
 [G_Pension_Units] [decimal] (9, 2) NULL,
 [Is_Cfwt_Exempt] [bit] NULL CONSTRAINT [DF__tc_timecard_gross_Is_Cfwt_Exempt] DEFAULT NULL,
+[Created_On] DATETIME NOT NULL CONSTRAINT [DF_Tc_Timecard_Gross_Created_On] DEFAULT GETDATE()
  CONSTRAINT [PK_Tc_Timecard_Gross] PRIMARY KEY NONCLUSTERED 
 ([Timecard_Gross_Id] ASC,[Updated_On] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [Partition_By_Year_PS]([Updated_On])
