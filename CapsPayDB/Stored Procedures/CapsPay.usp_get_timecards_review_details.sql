@@ -187,6 +187,7 @@ AS
                 timecardHeaderId  BIGINT,
                 acct              VARCHAR(20),
                 payRate           DECIMAL(18, 4),
+				perdiemNonTaxExpenseDt DATE NULL ,
                 timecardExpenseId BIGINT
             );
 
@@ -195,12 +196,14 @@ AS
                 timecardHeaderId,
                 acct,
                 payRate,
+				perdiemNonTaxExpenseDt,
                 timecardExpenseId
             )
                     SELECT
                             E.Timecard_Header_Id           AS timecardHeaderId,
                             ISNULL(E.Tk1_Val, '')          AS acctPerdiemNonTax,
                             ISNULL(E.Expense_Amount, 0.00) AS payRatePerdiemNonTax,
+							e.Expense_Date                 AS perdiemNonTaxExpenseDt,
                             E.Timecard_Expense_Id          AS timecardExpensePerNonTaxId
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
@@ -226,6 +229,7 @@ AS
                 timecardHeaderId  BIGINT,
                 acct              VARCHAR(20),
                 payRate           DECIMAL(18, 4),
+				perdiemTaxExpenseDt DATE ,
                 timecardExpenseId BIGINT
             );
 
@@ -234,12 +238,14 @@ AS
                 timecardHeaderId,
                 acct,
                 payRate,
+				perdiemTaxExpenseDt,
                 timecardExpenseId
             )
                     SELECT
                             E.Timecard_Header_Id           AS timecardHeaderId,
                             ISNULL(E.Tk1_Val, '')          AS acctPerdiemTax,
                             ISNULL(E.Expense_Amount, 0.00) AS payRatePerdiemTax,
+							e.Expense_Date                 AS perdiemTaxExpenseDt,
                             E.Timecard_Expense_Id          AS timecardExpensePerTaxId
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
@@ -265,6 +271,7 @@ AS
                 timecardHeaderId  BIGINT,
                 acct              VARCHAR(20),
                 payRate           DECIMAL(18, 4),
+				mileageNonTaxExpenseDt DATE,
                 timecardExpenseId BIGINT
             );
 
@@ -273,12 +280,14 @@ AS
                 timecardHeaderId,
                 acct,
                 payRate,
+				mileageNonTaxExpenseDt,
                 timecardExpenseId
             )
                     SELECT
                             E.Timecard_Header_Id           AS timecardHeaderId,
                             ISNULL(E.Tk1_Val, '')          AS acctMileageNonTax,
                             ISNULL(E.Expense_Amount, 0.00) AS payRateMileageNonTax,
+							E.Expense_Date                 AS mileageNonTaxExpenseDt,
                             E.Timecard_Expense_Id          AS timecardExpenseMileageNonTaxId
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
@@ -304,6 +313,7 @@ AS
                 timecardHeaderId  BIGINT,
                 acct              VARCHAR(20),
                 payRate           DECIMAL(18, 4),
+				mileageTaxExpenseDt DATE,
                 timecardExpenseId BIGINT
             );
 
@@ -312,12 +322,14 @@ AS
                 timecardHeaderId,
                 acct,
                 payRate,
+				mileageTaxExpenseDt,
                 timecardExpenseId
             )
                     SELECT
                             E.Timecard_Header_Id           AS timecardHeaderId,
                             ISNULL(E.Tk1_Val, '')          AS acctMileageTax,
                             ISNULL(E.Expense_Amount, 0.00) AS payRateMileageTax,
+							E.Expense_Date                 AS mileageTaxExpenseDt,
                             E.Timecard_Expense_Id          AS timecardExpenseMileageTaxId
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
@@ -342,6 +354,7 @@ AS
                 timecardHeaderId  BIGINT,
                 acct              VARCHAR(20),
                 payRate           DECIMAL(18, 4),
+				acctKitRentalExpenseDt DATE,
                 timecardExpenseId BIGINT
             );
 
@@ -350,12 +363,14 @@ AS
                 timecardHeaderId,
                 acct,
                 payRate,
+				acctKitRentalExpenseDt,
                 timecardExpenseId
             )
                     SELECT
                             E.Timecard_Header_Id           AS timecardHeaderId,
                             ISNULL(E.Tk1_Val, '')          AS acctKitRental,
                             ISNULL(E.Expense_Amount, 0.00) AS payRateKitRental,
+							E.Expense_Date                 AS acctKitRentalExpenseDt,
                             E.Timecard_Expense_Id          AS timecardExpenseKitRentalId
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
@@ -375,26 +390,29 @@ AS
                             AND tch.Is_Deleted = 0
                             AND tch.Batch_Id   = @P_Batch_Id;
 
-           DROP TABLE IF EXISTS #kitN;
-        CREATE TABLE #kitN
+           DROP TABLE IF EXISTS #kitNT;
+        CREATE TABLE #kitNT
             (
                 timecardHeaderId  BIGINT,
                 acct              VARCHAR(20),
                 payRate           DECIMAL(18, 4),
+				acctKitRentalNonTaxExpenseDt DATE,
                 timecardExpenseId BIGINT
             );
 
-        INSERT INTO #kitN
+        INSERT INTO #kitNT
             (
                 timecardHeaderId,
                 acct,
                 payRate,
+				acctKitRentalNonTaxExpenseDt,
                 timecardExpenseId
             )
                     SELECT
                             E.Timecard_Header_Id           AS timecardHeaderId,
                             ISNULL(E.Tk1_Val, '')          AS acctKitRental,
                             ISNULL(E.Expense_Amount, 0.00) AS payRateKitRental,
+							E.Expense_Date                 AS acctKitRentalNonTaxExpenseDt,
                             E.Timecard_Expense_Id          AS timecardExpenseKitRentalId
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
@@ -420,6 +438,7 @@ AS
                 timecardHeaderId  BIGINT,
                 acct              VARCHAR(20),
                 payRate           DECIMAL(18, 4),
+				hazardExpenseDt DATE,
                 timecardExpenseId BIGINT
             );
         INSERT INTO #haz
@@ -427,12 +446,14 @@ AS
                 timecardHeaderId,
                 acct,
                 payRate,
+				hazardExpenseDt,
                 timecardExpenseId
             )
                     SELECT
                             E.Timecard_Header_Id           AS timecardHeaderId,
                             ISNULL(E.Tk1_Val, '')          AS acctHazard,
                             ISNULL(E.Expense_Amount, 0.00) AS payRateHazard,
+							e.Expense_Date                 AS hazardExpenseDt,
                             E.Timecard_Expense_Id          AS timecardExpenseHazardId
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
@@ -458,6 +479,7 @@ AS
                 timecardHeaderId  BIGINT,
                 acct              VARCHAR(20),
                 payRate           DECIMAL(18, 4),
+				carAllowanceExpenseDt DATE,
                 timecardExpenseId BIGINT
             );
 
@@ -466,12 +488,14 @@ AS
                 timecardHeaderId,
                 acct,
                 payRate,
+				carAllowanceExpenseDt,
                 timecardExpenseId
             )
                     SELECT
                             E.Timecard_Header_Id           AS timecardHeaderId,
                             ISNULL(E.Tk1_Val, '')          AS acctCarAllowance,
                             ISNULL(E.Expense_Amount, 0.00) AS payRateCarAllowance,
+							E.Expense_Date                 AS carAllowanceExpenseDt,
                             E.Timecard_Expense_Id          AS timecardExpenseCarAllowanceId
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
@@ -497,6 +521,7 @@ AS
                 timecardHeaderId  BIGINT,
                 acct              VARCHAR(20),
                 payRate           DECIMAL(18, 4),
+				multiCamExpenseDt DATE,
                 timecardExpenseId BIGINT
             );
 
@@ -505,12 +530,14 @@ AS
                 timecardHeaderId,
                 acct,
                 payRate,
+				multiCamExpenseDt,
                 timecardExpenseId
             )
                     SELECT
                             E.Timecard_Header_Id           AS timecardHeaderId,
                             ISNULL(E.Tk1_Val, '')          AS acctMultiCam,
                             ISNULL(E.Expense_Amount, 0.00) AS payRateMultiCam,
+							E.Expense_Date                 AS multiCamExpenseDt,
                             E.Timecard_Expense_Id          AS timecardExpenseMultiCamId
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
@@ -536,6 +563,7 @@ AS
                 timecardHeaderId  BIGINT,
                 acct              VARCHAR(20),
                 payRate           DECIMAL(18, 4),
+				perdiemAdvExpenseDt DATE NULL,
                 timecardExpenseId BIGINT
             );
 
@@ -544,12 +572,14 @@ AS
                 timecardHeaderId,
                 acct,
                 payRate,
+				perdiemAdvExpenseDt,
                 timecardExpenseId
             )
                     SELECT
                             E.Timecard_Header_Id           AS timecardHeaderId,
                             ISNULL(E.Tk1_Val, '')          AS acctPerdiemAdv,
                             ISNULL(E.Expense_Amount, 0.00) AS payRatePerdiemAdv,
+							E.Expense_Date                 AS perdiemAdvExpenseDt,
                             E.Timecard_Expense_Id          AS timecardExpensePerdiemAdvId
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
@@ -575,6 +605,7 @@ AS
                 timecardHeaderId  BIGINT,
                 acct              VARCHAR(20),
                 payRate           DECIMAL(18, 4),
+				mileageAdvExpenseDt DATE,
                 timecardExpenseId BIGINT
             );
 
@@ -583,12 +614,14 @@ AS
                 timecardHeaderId,
                 acct,
                 payRate,
+				mileageAdvExpenseDt,
                 timecardExpenseId
             )
                     SELECT
                             E.Timecard_Header_Id           AS timecardHeaderId,
                             ISNULL(E.Tk1_Val, '')          AS acctMileageAdv,
                             ISNULL(E.Expense_Amount, 0.00) AS payRateMileageAdv,
+							E.Expense_Date                 AS mileageAdvExpenseDt,
                             E.Timecard_Expense_Id          AS timecardExpenseMileageAdvId
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
@@ -614,6 +647,7 @@ AS
                 timecardHeaderId  BIGINT,
                 acct              VARCHAR(20),
                 payRate           DECIMAL(18, 4),
+				mealAllowanceExpenseDt DATE,
                 timecardExpenseId BIGINT
             );
 
@@ -622,12 +656,14 @@ AS
                 timecardHeaderId,
                 acct,
                 payRate,
+				mealAllowanceExpenseDt,
                 timecardExpenseId
             )
                     SELECT
                             E.Timecard_Header_Id           AS timecardHeaderId,
                             ISNULL(E.Tk1_Val, '')          AS acctMealAllowance,
                             ISNULL(E.Expense_Amount, 0.00) AS payRateMealAllowance,
+							E.Expense_Date                 AS mealAllowanceExpenseDt,
                             E.Timecard_Expense_Id          AS timecardExpenseMealAllowanceId
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
@@ -653,6 +689,7 @@ AS
                 timecardHeaderId  BIGINT,
                 acct              VARCHAR(20),
                 payRate           DECIMAL(18, 4),
+				salAdvExpenseDt  DATE,
                 timecardExpenseId BIGINT
             );
 
@@ -661,12 +698,14 @@ AS
                 timecardHeaderId,
                 acct,
                 payRate,
+				salAdvExpenseDt,
                 timecardExpenseId
             )
                     SELECT
                             E.Timecard_Header_Id           AS timecardHeaderId,
                             ISNULL(E.Tk1_Val, '')          AS acctSalAdv,
                             ISNULL(E.Expense_Amount, 0.00) AS payRateSalAdv,
+							E.Expense_Date                 AS salAdvExpenseDt,
                             E.Timecard_Expense_Id          AS timecardExpenseSalAdvId
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
@@ -692,6 +731,7 @@ AS
                 timecardHeaderId  BIGINT,
                 acct              VARCHAR(20),
                 payRate           DECIMAL(18, 4),
+				lodgingNonTaxExpenseDt DATE,
                 timecardExpenseId BIGINT
             );
 
@@ -700,12 +740,14 @@ AS
                 timecardHeaderId,
                 acct,
                 payRate,
+				lodgingNonTaxExpenseDt,
                 timecardExpenseId
             )
                     SELECT
                             E.Timecard_Header_Id           AS timecardHeaderId,
                             ISNULL(E.Tk1_Val, '')          AS acctLodgingNonTax,
                             ISNULL(E.Expense_Amount, 0.00) AS payRateLodgingNonTax,
+							E.Expense_Date                 AS lodgingNonTaxExpenseDt,
                             E.Timecard_Expense_Id          AS timecardExpenseLodNonTaxId
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
@@ -731,6 +773,7 @@ AS
                 timecardHeaderId  BIGINT,
                 acct              VARCHAR(20),
                 payRate           DECIMAL(18, 4),
+				lodgingTaxExpenseDt DATE,
                 timecardExpenseId BIGINT
             );
 
@@ -739,12 +782,14 @@ AS
                 timecardHeaderId,
                 acct,
                 payRate,
+				lodgingTaxExpenseDt,
                 timecardExpenseId
             )
                     SELECT
                             E.Timecard_Header_Id           AS timecardHeaderId,
                             ISNULL(E.Tk1_Val, '')          AS acctLodgingTax,
                             ISNULL(E.Expense_Amount, 0.00) AS payRateLodgingTax,
+							E.Expense_Date                 AS lodgingTaxExpenseDt,
                             E.Timecard_Expense_Id          AS timecardExpenseLodTaxId
                     FROM
                             CapsPay.Tc_Timecard_Header    tch
@@ -1118,6 +1163,16 @@ AS
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
                                                   ) AS payRatePerdiemNonTax,
+												     ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                           CAST( pdn.perdiemNonTaxExpenseDt AS VARCHAR(50))
+                                                    FROM
+                                                            #pdn pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ),'' 
+                                                  ) AS perdiemNonTaxExpenseDt,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1127,7 +1182,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0
-                                                  ) AS TimecardExpensePerTaxId,
+                                                  ) AS timecardExpensePerTaxId,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1137,7 +1192,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), ''
-                                                  ) AS AcctPerdiemTax,
+                                                  ) AS acctPerdiemTax,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1147,7 +1202,17 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
-                                                  ) AS PayRatePerdiemTax,
+                                                  ) AS payRatePerdiemTax,
+												  												     ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                           CAST( pdn.perdiemTaxExpenseDt AS VARCHAR(50))
+                                                    FROM
+                                                            #pd pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ),'' 
+                                                  ) AS perdiemTaxExpenseDt,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1157,7 +1222,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0
-                                                  ) AS TimecardExpenseMileageNonTaxId,
+                                                  ) AS timecardExpenseMileageNonTaxId,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1167,7 +1232,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), ''
-                                                  ) AS AcctMileageNonTax,
+                                                  ) AS acctMileageNonTax,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1177,7 +1242,17 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
-                                                  ) AS PayRateMileageNonTax,
+                                                  ) AS payRateMileageNonTax,
+												  												     ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                           CAST( pdn.mileageNonTaxExpenseDt AS VARCHAR(50))
+                                                    FROM
+                                                            #miln pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ),'' 
+                                                  ) AS mileageNonTaxExpenseDt,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1187,7 +1262,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0
-                                                  ) AS TimecardExpenseMileageTaxId,
+                                                  ) AS timecardExpenseMileageTaxId,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1197,7 +1272,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), ''
-                                                  ) AS AcctMileageTax,
+                                                  ) AS acctMileageTax,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1207,7 +1282,17 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
-                                                  ) AS PayRateMileageTax,
+                                                  ) AS payRateMileageTax,
+												  			  												     ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                           CAST( pdn.mileageTaxExpenseDt AS VARCHAR(50))
+                                                    FROM
+                                                            #mil pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ),'' 
+                                                  ) AS mileageTaxExpenseDt,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1217,7 +1302,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0
-                                                  ) AS TimecardExpenseKitRentalId,
+                                                  ) AS timecardExpenseKitRentalId,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1227,7 +1312,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), ''
-                                                  ) AS AcctKitRental,
+                                                  ) AS acctKitRental,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1237,37 +1322,56 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
-                                                  ) AS PayRateKitRental,
+                                                  ) AS payRateKitRental,
+												  		  			  												     ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                           CAST( pdn.acctKitRentalExpenseDt AS VARCHAR(50))
+                                                    FROM
+                                                            #kit pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ),'' 
+                                                  ) AS acctKitRentalExpenseDt,
 												  ISNULL(
                                                 (
                                                     SELECT  TOP 1
                                                             pdn.timecardExpenseId
                                                     FROM
-                                                            #kitN pdn
+                                                            #kitNT pdn
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0
-                                                  ) AS TimecardExpenseKitRentalId_N,
+                                                  ) AS timecardExpenseKitRentalNonTaxId,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
                                                             pdn.acct
                                                     FROM
-                                                            #kitN pdn
+                                                            #kitNT pdn
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), ''
-                                                  ) AS AcctKitRental_N,
+                                                  ) AS acctKitRentalNonTax,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
                                                             pdn.payRate
-                                                    FROM
-                                                            #kitN pdn
+                                                    FROM #kitNT pdn 
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
-                                                  ) AS PayRateKitRental_N,
+                                                  ) AS payRateKitRentalNonTax,
+												  	  		  			  												     ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                           CAST( pdn.acctKitRentalNonTaxExpenseDt AS VARCHAR(50))
+                                                    FROM
+                                                            #kitNT pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ),'' 
+                                                  ) AS acctKitRentalNonTaxExpenseDt,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1277,7 +1381,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0
-                                                  ) AS TimecardExpenseHazardId,
+                                                  ) AS timecardExpenseHazardId,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1287,7 +1391,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), ''
-                                                  ) AS AcctHazard,
+                                                  ) AS acctHazard,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1297,7 +1401,17 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
-                                                  ) AS PayRateHazard,
+                                                  ) AS payRateHazard,
+												  	  	  		  			  												     ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                           CAST( pdn.hazardExpenseDt AS VARCHAR(50))
+                                                    FROM
+                                                            #haz pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ),'' 
+                                                  ) AS hazardExpenseDt,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1307,7 +1421,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0
-                                                  ) AS TimecardExpenseCarAllowanceId,
+                                                  ) AS timecardExpenseCarAllowanceId,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1317,7 +1431,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), ''
-                                                  ) AS AcctCarAllowance,
+                                                  ) AS acctCarAllowance,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1327,7 +1441,17 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
-                                                  ) AS PayRateCarAllowance,
+                                                  ) AS payRateCarAllowance,
+												  		  	  	  		  			  												     ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                           CAST( pdn.carAllowanceExpenseDt AS VARCHAR(50))
+                                                    FROM
+                                                            #car pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ),'' 
+                                                  ) AS carAllowanceExpenseDt,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1337,7 +1461,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0
-                                                  ) AS TimecardExpenseMultiCamId,
+                                                  ) AS timecardExpenseMultiCamId,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1347,7 +1471,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), ''
-                                                  ) AS AcctMultiCam,
+                                                  ) AS acctMultiCam,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1357,7 +1481,17 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
-                                                  ) AS PayRateMultiCam,
+                                                  ) AS payRateMultiCam,
+												  	  		  	  	  		  			  												     ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                           CAST( pdn.carAllowanceExpenseDt AS VARCHAR(50))
+                                                    FROM
+                                                            #car pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ),'' 
+                                                  ) AS carAllowanceExpenseDt,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1367,7 +1501,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0
-                                                  ) AS TimecardExpensePerdiemAdvId,
+                                                  ) AS timecardExpensePerdiemAdvId,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1377,7 +1511,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), ''
-                                                  ) AS AcctPerdiemAdv,
+                                                  ) AS acctPerdiemAdv,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1387,7 +1521,17 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
-                                                  ) AS PayRatePerdiemAdv,
+                                                  ) AS payRatePerdiemAdv,
+												  	  			  												     ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                           CAST( pdn.perdiemAdvExpenseDt AS VARCHAR(50))
+                                                    FROM
+                                                            #perdiemadv pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ),'' 
+                                                  ) AS perdiemAdvExpenseDt,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1397,7 +1541,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0
-                                                  ) AS TimecardExpenseMileageAdvId,
+                                                  ) AS timecardExpenseMileageAdvId,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1407,7 +1551,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), ''
-                                                  ) AS AcctMileageAdv,
+                                                  ) AS acctMileageAdv,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1417,7 +1561,17 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
-                                                  ) AS PayRateMileageAdv,
+                                                  ) AS payRateMileageAdv,
+												  			  												     ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                           CAST( pdn.mileageAdvExpenseDt AS VARCHAR(50))
+                                                    FROM
+                                                            #mileageadv pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ),'' 
+                                                  ) AS mileageAdvExpenseDt,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1427,7 +1581,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0
-                                                  ) AS TimecardExpenseMealAllowanceId,
+                                                  ) AS timecardExpenseMealAllowanceId,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1437,7 +1591,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), ''
-                                                  ) AS AcctMealAllowance,
+                                                  ) AS acctMealAllowance,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1447,7 +1601,17 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
-                                                  ) AS PayRateMealAllowance,
+                                                  ) AS payRateMealAllowance,
+												  	  												     ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                           CAST( pdn.mealAllowanceExpenseDt AS VARCHAR(50))
+                                                    FROM
+                                                            #meal pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ),'' 
+                                                  ) AS mealAllowanceExpenseDt,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1457,7 +1621,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0
-                                                  ) AS TimecardExpenseSalAdvId,
+                                                  ) AS timecardExpenseSalAdvId,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1467,7 +1631,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), ''
-                                                  ) AS AcctSalAdv,
+                                                  ) AS acctSalAdv,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1477,7 +1641,17 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
-                                                  ) AS PayRateSalAdv,
+                                                  ) AS payRateSalAdv,
+												    	  												     ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                           CAST( pdn.salAdvExpenseDt AS VARCHAR(50))
+                                                    FROM
+                                                            #saladv pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ),'' 
+                                                  ) AS salAdvExpenseDt,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1487,7 +1661,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0
-                                                  ) AS TimecardExpenseLodNonTaxId,
+                                                  ) AS timecardExpenseLodNonTaxId,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1497,7 +1671,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), ''
-                                                  ) AS AcctLodgingNonTax,
+                                                  ) AS acctLodgingNonTax,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1507,7 +1681,17 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
-                                                  ) AS PayRateLodgingNonTax,
+                                                  ) AS payRateLodgingNonTax,
+												  			    	  												     ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                           CAST( pdn.lodgingNonTaxExpenseDt AS VARCHAR(50))
+                                                    FROM
+                                                            #lod pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ),'' 
+                                                  ) AS lodgingNonTaxExpenseDt,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1517,7 +1701,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0
-                                                  ) AS TimecardExpenseLodTaxId,
+                                                  ) AS timecardExpenseLodTaxId,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1527,7 +1711,7 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), ''
-                                                  ) AS AcctLodgingTax,
+                                                  ) AS acctLodgingTax,
                                             ISNULL(
                                                 (
                                                     SELECT  TOP 1
@@ -1537,10 +1721,21 @@ AS
                                                     WHERE
                                                             pdn.timecardHeaderId = it.timecardHeaderId
                                                 ), 0.00
-                                                  ) AS PayRateLodgingTax,
-                                            0       AS TimecardExpenseOtherId,
-                                            ''      AS AcctOther,
-                                            0.00    AS PayRateOther,
+                                                  ) AS payRateLodgingTax,
+                                            0       AS timecardExpenseOtherId,
+														  			    	  												     ISNULL(
+                                                (
+                                                    SELECT  TOP 1
+                                                           CAST( pdn.lodgingTaxExpenseDt AS VARCHAR(50))
+                                                    FROM
+                                                            #lodt pdn
+                                                    WHERE
+                                                            pdn.timecardHeaderId = it.timecardHeaderId
+                                                ),'' 
+                                                  ) AS lodgingTaxExpenseDt,
+                                            ''      AS acctOther,
+                                            0.00    AS payRateOther,
+										 	'' AS otherExpenseDt ,
                                             (
                                                 SELECT  DISTINCT
                                                         itch.cvdYear                       AS year,
