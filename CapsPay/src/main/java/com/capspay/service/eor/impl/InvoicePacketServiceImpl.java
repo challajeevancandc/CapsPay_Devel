@@ -232,6 +232,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				 }
 				
 				fileDetailsVo.setIsInvoiceReport(true);
+				if(fileDetailsVo.getCostCodeAuditFileName()!=null) {
+					fileDetailsVo.setCostCodeUpload(true);
+				}			
+				
 				fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
 				if(responseMap == null) {
 					responseMap = new HashMap<String, FMSDataVO>();
@@ -280,7 +284,13 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		for (ReportGroupAutomationDetailDto report : automationDetail) {
 			if (StringUtils.isNotBlank(report.getDiskFormat())  && (isSentToAccounting != null && isSentToAccounting == 1)) {
 				ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(report.getDiskFormat());
-				fileName = invoiceNumber + "." + clientDiskReport.getReportFormats().toLowerCase();
+		        
+				if(report.getDiskFormat().contains("TELEMAX")) {
+					String invoiceNum = Long.toString(invoiceNumber);
+					fileName = "A"+invoiceNum.substring(invoiceNum.length()-6)+ "." + clientDiskReport.getReportFormats().toLowerCase();
+				}else {
+					fileName = invoiceNumber + "." + clientDiskReport.getReportFormats().toLowerCase();
+				}
 				break;
 			}
 		}
