@@ -16,12 +16,13 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_export_mediaweb] (
 														)
 AS
 BEGIN
+
+
   /*
-  EXEC [CapsPay].[rp_cost_code_export_mediaweb] 1001063464, 1001063464, 'MED', 707, 1
-  EXEC [CapsPay].[rp_cost_code_export_mediaweb] 1001017459, 1001017459, 'MED', 707, 1  -- job
-  EXEC [CapsPay].[rp_cost_code_export_mediaweb] 1001068306, 1001068306, 'MED', 707, 1  -- overhead
-  EXEC [CapsPay].[rp_cost_code_export_mediaweb] 1001070529, 1001070529, 'MED', 707, 1  -- staff
-  EXEC [CapsPay].[rp_cost_code_export_mediaweb] 1001015289, 1001015289, 'TXT', 707, 1
+  
+  EXEC [CapsPay].[rp_cost_code_export_mediaweb] 1001166344, 1001166344, 'TXT', 707, 1
+  EXEC [CapsPay].[rp_cost_code_export_mediaweb] 1001165382, 1001165382, 'TXT', 707, 1
+  EXEC [CapsPay].[rp_cost_code_export_mediaweb] 1001168191, 1001168191, 'TXT', 707, 1
 
   */
       SET Nocount ON;
@@ -138,7 +139,11 @@ BEGIN
 		   external_client_id        VARCHAR(40),
 		   job_number                VARCHAR(20),
 		   corp_code                 VARCHAR(8),
-		   product_line_description  VARCHAR(40)
+		   product_line_description  VARCHAR(40),
+		   account_key  VARCHAR(20),
+		   episode_key  VARCHAR(20),
+		   location_key  VARCHAR(20),
+		   set_key  VARCHAR(20)
         )
 
       CREATE TABLE #texport
@@ -1004,7 +1009,7 @@ where LEN(ISNULL(w.job_number, ''))=0
       UPDATE #tresult
       SET    deduction_aggregate = CASE
                                      WHEN fringe_code = 'DEDUCTION' THEN
-                                       formatted_social_security
+                                       masked_social_security
                                      ELSE
                                        '999-99-9999'
                                    END,
@@ -1032,6 +1037,7 @@ where LEN(ISNULL(w.job_number, ''))=0
              tk8_val,
              tk9_val,
              tk10_val,
+			 tk1_val_fringe,
              social_security,
              formatted_social_security,
              masked_social_security,
@@ -1088,6 +1094,7 @@ where LEN(ISNULL(w.job_number, ''))=0
         tk8_val,
         tk9_val,
         tk10_val,
+		tk1_val_fringe,
         social_security,
         formatted_social_security,
         masked_social_security,
@@ -1189,9 +1196,19 @@ where LEN(ISNULL(w.job_number, ''))=0
              (record_order,
               data_record)
       SELECT 2 AS record_order,
-			CONCAT('00', -- location
+			CONCAT(
+			LEFT(
+				CONCAT(
+				RTRIM(ISNULL(tResult.tk3_val, '')), '00')
+				, 2), -- location
 			RIGHT(CONCAT('000000', REPLACE(tResult.job_number, '-', '')), 6), -- production/episode number
-			RIGHT(CONCAT('00000',  LTRIM(RTRIM(ISNULL(tResult.tk1_val, '')))), 5),
+			RIGHT(CONCAT('00000',  LTRIM(RTRIM(
+				ISNULL(
+					CASE 
+						WHEN tREsult.record_type = 'EARNINGS' THEN tResult.tk1_val 
+						WHEN LEN(ISNULL(tResult.tk1_val_fringe, '')) = 0 THEN tResult.tk1_val ELSE tResult.tk1_val_fringe END
+					, ''))))
+				, 5),
 			'   ', -- set number
 			CASE WHEN record_type = 'EARNINGS' THEN
 				SUBSTRING(CONCAT(ISNULL(tResult.employee_name, ''), SPACE(35)), 1, 31)
@@ -1211,7 +1228,7 @@ where LEN(ISNULL(w.job_number, ''))=0
 				WHEN LEFT(ISNULL(tResult.product_line_description, ''), 3) = 'RES' THEN 'R' 
 				ELSE ' ' 
 			END, -- C=COMMERCIAL, R = RESIDUAL, BLANK
-			SUBSTRING(CONCAT(ISNULL(tResult.social_security, ''), SPACE(10)), 1, 9),
+			SUBSTRING(CONCAT(ISNULL(REPLACE(tResult.masked_social_security,'-', ''), ''), SPACE(10)), 1, 9),
 			ISNULL(SUBSTRING(CONCAT(FORMAT(tResult.check_week_ending_date, 'MMddyy'), SPACE(6)), 1, 6), SPACE(6)),
 			REPLACE(FORMAT(ISNULL(tResult.total_hours, 0), '0#######.#0;-0######.#0'), '.', ''), -- total hours
 			REPLACE(FORMAT(ISNULL(tResult.overtime_hours, 0), '0#######.#0;-0######.#0'), '.', ''), -- OT hours
@@ -1243,17 +1260,11 @@ where LEN(ISNULL(w.job_number, ''))=0
 	  WHERE isnull(tresult.transaction_amount, 0) != 0
       ORDER  BY
         tResult.invoice_number,
+		tResult.masked_social_security,
         tResult.social_security,
         tResult.original_work_date,
-        tResult.tk1_val
-
-/*
-      INSERT #texport
-             (record_order,
-              data_record)
-      SELECT 3 AS record_order, ''
-*/
-
+        tResult.tk1_val,
+		tResult.tk3_val
 
       SELECT data_record
       FROM   #texport
