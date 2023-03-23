@@ -42,6 +42,7 @@ import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.service.reports.impl.SubmitReportServiceImpl;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.utils.ApplicationConstants;
@@ -117,23 +118,29 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		List<UploadReportDto> reportsToUpload = uploadReportDao.getUploadReportList().stream().filter(e -> e.getIsUploadToFMS() == 1)
 									.collect(Collectors.toList());
 		String fileName = "";
+		String costCodeFileName = "";
 		String errorMsg = "";
 		try {
 			for (UploadReportDto reports : reportsToUpload) {
 				FileDataVO fileDetailsVo = new FileDataVO();
 				if (reports.getReportName().equalsIgnoreCase("Invoice Packet")) {
-					fileName = preInvoiceAuditDto.getInvoiceRpName();
-				} else if (reports.getReportName().contains("Batch Entry Audit")) {
-					fileName = preInvoiceAuditDto.getBatchEntryRpName();
-				} else if (reports.getReportName().contains("Client Batch Entry Audit")) {
-					fileName = preInvoiceAuditDto.getClientBatchEntryRpName();
-				} else if (reports.getReportName().contains("Cost Code Export")) {
-					fileName = this.getReportName(reports.getReportName(), preInvoiceAuditDto);
-					fileDetailsVo.setCostCodeAuditFileName(fileName);
+					fileDetailsVo.setFileName(preInvoiceAuditDto.getInvoiceRpName());
+				}
+				if (reports.getReportName().contains("Batch Entry Audit")) {
+					fileDetailsVo.setBatchEntryAuditFileName(preInvoiceAuditDto.getBatchEntryRpName());
+				}
+				if (reports.getReportName().contains("Client Batch Entry Audit")) {
+					fileDetailsVo.setClientBatchEntryAuditFileName(preInvoiceAuditDto.getClientBatchEntryRpName());
+				}
+				if (reports.getReportName().contains("Cost Code Export")) {
+					costCodeFileName = this.getReportName(reports.getReportName(), preInvoiceAuditDto);
+					fileDetailsVo.setCostCodeAuditFileName(costCodeFileName);
 					fileDetailsVo.setCostCodeUpload(true);
 					String costCodeExportPath = eorDao.getExportDirectoryForEor(preInvoiceAuditDto.getEorId());
 					fileDetailsVo.setCostCodeExportPath(costCodeExportPath);
-				} else {
+				}
+				if(!reports.getReportName().equalsIgnoreCase("Invoice Packet") && !reports.getReportName().contains("Batch Entry Audit")
+						&& !reports.getReportName().contains("Client Batch Entry Audit") && !reports.getReportName().contains("Cost Code Export")){
 					fileName = this.getReportName(reports.getReportName(), preInvoiceAuditDto);
 				}
 				preInvoiceAuditDto.setRpName(fileName);
@@ -380,6 +387,9 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 	private void generateReportFromSubmitReport(PreInvoiceAuditDto preInvoiceAuditDto, UploadReportDto uploadReportDto)
 			throws Exception {
 		Map<String, String> parameterMap = this.prepareRequest(preInvoiceAuditDto, uploadReportDto);
+		
+		parameterMap.put("outputFileName", preInvoiceAuditDto.getRpName());
+				
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),preInvoiceAuditDto.getRpName() + ".pdf");
 		if (!resultFile.exists()) {
 			submitReportService.buildReport(parameterMap);

@@ -57,6 +57,7 @@ import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.ibatis.mapping.ParameterMap;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -606,8 +607,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		String fileName = report.getFileName(); // file system name xxxx.yyy
 		String reportName = report.getReportName().replaceAll("[^\\d|^\\w]", "_");
-
 		String uniqueFilename = ReportUtil.getUniqueFilename(reportName);
+	
+		if(parameters.containsKey("outputFileName")){
+			uniqueFilename= parameters.get("outputFileName");			
+		}
 		if(isScheduleFMS) {
 			uniqueFilename = report.getResultFileName().replaceAll("[^\\d|^\\w]", "_");
 		}
