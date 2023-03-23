@@ -402,7 +402,7 @@ public class UploadAPIService {
 			}else {
 				// Uploading Cost Code Audit file
 				try {
-					fileDataVO.setCostCodeMetadata(meta);
+					fileDataVO.setMetadata(meta);
 					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Started");
 					costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);
 					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Completed");
@@ -612,6 +612,11 @@ public class UploadAPIService {
 	
 	public  String uploadCostCodeAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
 		LOGGER.debug("Inside uploadCostCodeAuditFile method "+fileDataVO.getFileRefId());
+		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
+		
+		
+		commonDao.saveScheduleJobLog(paramId, jobType, "CC Filename:"+fileDataVO.getCostCodeAuditFileName());
 		try {
 			if(fileDataVO.getCostCodeAuditFileName() != null) {
 
@@ -621,6 +626,8 @@ public class UploadAPIService {
 				fileDataVO.setFileName(fileDataVO.getCostCodeAuditFileName());
 				fileDataVO.setCostCodeUpload(true);
 				LOGGER.info("Uploading cost code file - "+fileDataVO.getInvoiceGroupId());
+				commonDao.saveScheduleJobLog(paramId, jobType, "CCFilename:"+fileDataVO.getFileName());
+				commonDao.saveScheduleJobLog(paramId, jobType, "CCFilepath:"+fileDataVO.getCostCodeExportPath().substring(0,fileDataVO.getCostCodeExportPath().length()>99?99:fileDataVO.getCostCodeExportPath().length()));
 				String fileRefId = uploadFileToS3Service.upload(token, fileDataVO, map);
 				LOGGER.info("Cost code file uploaded - "+fileDataVO.getInvoiceGroupId());
 				fileDataVO.setCostCodeUpload(false);
