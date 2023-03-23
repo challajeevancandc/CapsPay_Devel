@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="TJ_COSTCD_MS" pageWidth="950" pageHeight="595" orientation="Landscape" columnWidth="910" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="54b46017-c765-4af4-be6a-eb110fa73fc7">
 	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="292"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Office Code]]></parameterDescription>
@@ -156,7 +156,7 @@
 		<variableExpression><![CDATA[$F{Vac_Hol_Pay}]]></variableExpression>
 	</variable>
 	<variable name="variable5" class="java.lang.String"/>
-	<group name="Total">
+	<group name="Total" keepTogether="true">
 		<groupExpression><![CDATA[$F{cost_code}]]></groupExpression>
 		<groupHeader>
 			<band height="30">
@@ -799,7 +799,7 @@
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{MiscTotal}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{fringetotal}]]></textFieldExpression>
 			</textField>
 			<textField pattern="$ #,##0.00">
 				<reportElement uuid="17245f02-2c2b-4254-a85a-b5b978fb71cd" x="229" y="62" width="65" height="15"/>
@@ -813,7 +813,7 @@
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{fringetotal}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{MiscTotal}]]></textFieldExpression>
 			</textField>
 			<textField pattern="$ #,##0.00">
 				<reportElement uuid="c4a794cc-3ec4-4285-a927-b0b4c580696a" x="584" y="62" width="70" height="15"/>
