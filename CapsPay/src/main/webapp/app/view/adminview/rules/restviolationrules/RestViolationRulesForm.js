@@ -455,7 +455,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 								}
 					}]
 				}, {
-					columnWidth : .18,
+					columnWidth : .17,
 					xtype : 'container',
 					margin : '0 0 0 10',
 					layout : {
@@ -561,7 +561,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 					}]
 				},
 				 {
-					columnWidth : .11,
+					columnWidth : .12,
 					xtype : 'container',
 					margin : '0 0 0 5',
 					layout : {
@@ -663,7 +663,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 				{
 					columnWidth : .08,
 					xtype : 'container',
-					margin : '0 0 5 0',
+					margin : '0 0 0 5',
 					layout : {
 						type : 'vbox',
 						align : 'stretch'
