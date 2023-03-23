@@ -239,4 +239,6 @@ public interface EorEmployeeDao {
 	String getCitizenStatusByMasterId(Integer eorEmployeeMasterId);
 	
 	String getIsoByCountry(String country);
+	
+	EorEmployeeDataDto getW4InfoDataDetails(Integer eorEmployeeId);
 }

@@ -2304,6 +2304,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						text : 'Help',
 						reference : 'venueHelpButton',
 						handler : 'onHelpBtnClick'
+					},{
+						xtype : 'button',
+						text : 'W4Info',
+						reference : 'w4InfoButton',
+						handler : 'onW4InfoBtnClick'
 					}]
 				}, {
 					// Notes

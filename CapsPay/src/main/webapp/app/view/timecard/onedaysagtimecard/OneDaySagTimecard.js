@@ -861,6 +861,13 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						margin : '0 0 0 5',
 						reference : 'overrideButton',
 						handler : 'onOverrideBtnClick'
+					}, {
+						xtype : 'button',
+						text : 'W4Info',
+						margin : '0 0 0 5',
+						hidden : false,
+						reference : 'w4InfoButton',
+						handler : 'onW4InfoBtnClick'
 					}]
 				}, {
 					xtype : 'fieldcontainer',
