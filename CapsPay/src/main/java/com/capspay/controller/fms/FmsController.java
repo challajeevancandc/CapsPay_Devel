@@ -377,11 +377,13 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeDataDto.setDeleted(0);
 				eorEmployeeDataDto.setPayFrequency("W");
 				eorEmployeeDataDto.setCitizenStatus("C");
-				if(eorEmployeeDataDto.getIsLOIReceivedDate() != null) {
+				if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getIsLOIReceivedDate()))) {
 					Calendar cal = Calendar.getInstance();
 					cal.setTime(DateUtil.parseDate(eorEmployeeDataDto.getIsLOIReceivedDate()));
 					cal.add(Calendar.YEAR, 1);
+					if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getIsLOIExpiryDate()))) {
 					eorEmployeeDataDto.setIsLOIExpiryDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
+					}
 				}
 				LocalDateTime ldt = LocalDateTime.now();
 				if(StringUtils.isBlank(eorEmployeeDataDto.getEorHireDate())) {
