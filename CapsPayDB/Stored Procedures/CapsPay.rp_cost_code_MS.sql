@@ -912,7 +912,8 @@ BEGIN
         LEFT JOIN CapsPay.Su_Tracking_Key_Set tks  
             ON #tmpcrkeys.tracking_key_set_id = tks.Tracking_Key_Set_Id  
     WHERE pt.Description NOT LIKE '%VACATION%'  
-          AND pt.Description NOT LIKE '%HOLIDAY%'  
+          AND pt.Description NOT LIKE '%HOLIDAY%' 
+		  AND  tcg.Is_Taxable=1
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              CASE  
@@ -1115,6 +1116,8 @@ BEGIN
         LEFT JOIN CapsPay.Su_Tracking_Key_Set tks  
             ON #tmpcrkeys.tracking_key_set_id = tks.Tracking_Key_Set_Id  
     WHERE ISNULL(tcb.Line_Type, '') != 'W'  
+		  --AND tcg.Is_Misc=0 AND tcg.Is_Taxable=0
+
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              COALESCE(  
@@ -1745,7 +1748,7 @@ BEGIN
             ON proj.Client_Id = client_fee.Client_Id  
                AND tcb.Fee_Type_Id = client_fee.Fee_Type_Id  
                AND client_fee.Is_Deleted = 0  
-    WHERE #tmpcrkeys.pay_sheet_id = -1  
+    WHERE #tmpcrkeys.pay_sheet_id = 0  
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              #tmpcrkeys.occ_description,  
@@ -1888,10 +1891,10 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
              END AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
-           null AS tx_description,  
+           NULL AS tx_description,  
            0 AS tx_units,  
-           null AS tx_rate,  
-           null AS tx_rate_type,  
+           NULL AS tx_rate,  
+           NULL AS tx_rate_type,  
            NULL AS tx_scale,  
            SUM(ISNULL(tcb.Amount, 0)+ISNULL(tcExpense.Expense_Amount,0) + ISNULL(other.Other_Pay_Total_Gross,0)) AS misc_pay,  
            'd' AS tx_sort  
@@ -1901,7 +1904,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
                AND pb.Is_Deleted = 0  
         INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
 		AND tch.Is_Deleted=0
-        INNER JOIN CapsPay.Tc_Timecard_Billing_Deduction tcb  
+        LEFT JOIN CapsPay.Tc_Timecard_Billing_Deduction tcb  
             ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id  
                AND tcb.Is_Deleted = 0  
     LEFT JOIN Capspay.Pr_Deduction_Type dedType ON tcb.deduction_type_id = dedType.deduction_type_id
@@ -1913,7 +1916,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
 	LEFT   JOIN CapsPay.Tc_Other_Pay other ON tch.timecard_header_id = other.timecard_header_id
                                                AND other.is_deleted = 0
   LEFT     JOIN Capspay.As_Other_Pay_Definition other_pay ON other.other_pay_definition_id = other_pay.other_pay_definition_id
-    WHERE #tmpcrkeys.pay_sheet_id = -1  
+    WHERE #tmpcrkeys.pay_sheet_id NOT IN (-1,0)
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              #tmpcrkeys.occ_description,  
@@ -2465,10 +2468,12 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
         LEFT JOIN #tmpcc cc  
             ON #tmpcrkeys.client_id = cc.client_id  
                AND #tmpcrtx.tx_cost_code = cc.cost_code  
-    ORDER BY category_code,  
-             cost_code,  
+    ORDER BY   
+             -- 
              #tmpcrtx.invoice_id,  
-             #tmpcrtx.pay_sheet_id--,  
+             #tmpcrtx.pay_sheet_id,
+			 category_code--,
+			-- cost_code,
              --#tmpcrtx.tx_type,  
              --cost_code_occupation,  
              --#tmpcrtx.tx_work_state,  
@@ -2479,7 +2484,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
              --#tmpcrtx.tx_description,  
              --#tmpcrtx.tx_units;  
 
- 
+ DESC
     SET IDENTITY_INSERT #tmpcragg2 ON;  
   
     INSERT #tmpcragg2  
@@ -3020,50 +3025,28 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
 	SELECT * FROM #generic_dates_stuff_22)
 	SELECT * INTO #generic_dates_stuff	 FROM cte		
 
+	  DROP TABLE IF EXISTS #generic_dates_stuff2
+
 	SELECT DISTINCT
              t2.pay_sheet_id,
              DENSE_RANK()
                OVER(
                  ORDER BY dy, dm) AS rk,
              dy,
-             CONCAT(' ', dm, '/', STUFF((SELECT CONCAT(', ', dt)
+             CONCAT(' ', STUFF((SELECT CONCAT(', ', dm,'/',dt)
                                          FROM   #generic_dates_stuff AS t1
                                          WHERE  t1.pay_sheet_id = t2.pay_sheet_id
                                                 AND t1.dm = t2.dm
                                                 AND t1.dy = t2.dy
                                          GROUP  BY
-                                          dt
+                                          dm,dt
                                          ORDER  BY
-                                          CONVERT(INT, dt)
-                                         FOR XML PATH('')), 1, 1, '')) AS returnval
-      INTO   #generic_dates_stuff2
+                                          CONVERT(INT, dm)
+                                         FOR XML PATH('')), 1, 1, '') ) AS work_days
+      INTO   #tmp_WorkDays
       FROM   #generic_dates_stuff AS t2
 
-      SELECT DISTINCT
-             pay_sheet_id,
-             DENSE_RANK()
-               OVER(
-                 ORDER BY dy) AS rk,
-             CONCAT(STUFF((SELECT CONCAT(',', t1.returnval)
-                           FROM   #generic_dates_stuff2 t1
-                           WHERE  t1.pay_sheet_id = t2.pay_sheet_id
-                                  AND t1.dy = t2.dy
-                           ORDER  BY
-                            rk
-                           FOR XML PATH('')), 1, 1, ''), '/', dy) AS returnval
-      INTO   #generic_dates_stuff3
-      FROM   #generic_dates_stuff2 t2
-
-      SELECT DISTINCT
-             t2.pay_sheet_id,
-             STUFF((SELECT CONCAT(',', t1.returnval)
-                    FROM   #generic_dates_stuff3 t1
-                    WHERE  t1.pay_sheet_id = t2.pay_sheet_id
-                    ORDER  BY
-                     rk
-                    FOR XML PATH('')), 1, 1, '') AS work_days
-      INTO   #tmp_WorkDays
-      FROM   #generic_dates_stuff3 t2
+      
 
 
     SELECT DISTINCT  
@@ -3224,7 +3207,10 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            #tmpcrregister.phone,  
            #tmpcrregister.fax,  
            #tmpcrregister.email,  
-           CONCAT('ACCOUNT', ' ', cost_code, ' ', IIF(tx_occupation IS NOT NULL, '(',''),IIF(REPLACE(tx_occupation,'(',' -') LIKE '% -%' OR tx_occupation LIKE '%- %', SUBSTRING( tx_occupation,0,CHARINDEX('-', REPLACE(tx_occupation,'(','-'))), tx_occupation),IIF(tx_occupation IS NOT NULL, ')','')) AS costcodegroup,  
+           CONCAT('ACCOUNT', ' ', cost_code, ' ', IIF(tx_occupation IS NOT NULL AND cost_code IS NOT NULL  AND ISNULL(tx_occupation,'')!='', '(',''),
+		   IIF(REPLACE(tx_occupation,'(',' - ') LIKE '% -%' OR tx_occupation LIKE '%- %', 
+		   SUBSTRING( tx_occupation,0,CHARINDEX(' - ', REPLACE(tx_occupation,'(','-'))), tx_occupation),
+		   IIF(tx_occupation IS NOT NULL AND cost_code IS NOT NULL  AND ISNULL(tx_occupation,'')!='', ')','')) AS costcodegroup,  
            REPLACE(#tmpcragg.category_desc, '&amp;', '&') AS category_desc,  
            #tmpcragg.cost_code,  
            REPLACE(#tmpcragg.cost_code_desc, '&amp;', '&') AS cost_code_desc,  
@@ -3296,40 +3282,44 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
         LEFT JOIN CapsPay.Su_Lookup lu  
             ON lu.Lookup_Name = 'RATE_TYPE'  
                AND lu.Value = #tmpcragg.tx_rate_type  
+			    
     ORDER BY REPLACE(#tmpcrregister.Client_Name, '&amp;', '&'),  
              REPLACE(#tmpcrregister.Proj_Name, '&amp;', '&'),  
              #tmpcrregister.invoice_num,  
+			 idPay_sheet,
              #tmpcragg.category_code,  
-             CASE  
-                 WHEN #tmpcragg.cost_code = '' THEN  
-                     'z'  
-                 ELSE  
-                     'a'  
-             END,  
-             #tmpcragg.cost_code,  
-             CASE  
-                 WHEN #tmpcragg.pay_sheet_id = 0 THEN  
-                     'z'  
-                 ELSE  
-                     'a'  
-             END,  
-             CASE  
-                 WHEN ISNULL(CONVERT(VARCHAR, #tmpcrregister.payee), '') = '' THEN  
-                     'z'  
-                 ELSE  
-                     #tmpcrregister.payee  
-             END,  
-             #tmpcrregister.SSN,  
-             #tmpcrregister.pay_sheet_id,  
-             #tmpcragg.tx_type,  
-             #tmpcragg.rownum,  
-             #tmpcragg.tx_sort,  
-             #tmpcragg.tx_description,
-			 tx_amount,
-			 fringe_pay,
-			 vac_pay,
-			 misc_pay
-
+			 rownum
+			 DESC
+    --         CASE  
+    --             WHEN #tmpcragg.cost_code = '' THEN  
+    --                 'z'  
+    --             ELSE  
+    --                 'a'  
+    --         END,  
+    --         #tmpcragg.cost_code,  
+    --         CASE  
+    --             WHEN #tmpcragg.pay_sheet_id = 0 THEN  
+    --                 'z'  
+    --             ELSE  
+    --                 'a'  
+    --         END,  
+    --         CASE  
+    --             WHEN ISNULL(CONVERT(VARCHAR, #tmpcrregister.payee), '') = '' THEN  
+    --                 'z'  
+    --             ELSE  
+    --                 #tmpcrregister.payee  
+    --         END,  
+    --         #tmpcrregister.SSN,  
+    --         #tmpcrregister.pay_sheet_id,  
+    --         #tmpcragg.tx_type,  
+    --         #tmpcragg.rownum,  
+    --         #tmpcragg.tx_sort,  
+    --         #tmpcragg.tx_description,
+			 --tx_amount,
+			 --fringe_pay,
+			 --vac_pay,
+			 --misc_pay
+			-- desc
 			 ;  
   
     IF OBJECT_ID('tempdb..#tmpCRKeys') IS NOT NULL  
