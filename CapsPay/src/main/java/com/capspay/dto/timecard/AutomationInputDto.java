@@ -449,6 +449,26 @@ public class AutomationInputDto {
 		private BigDecimal payRateOther;
 		private BigDecimal timecardExpenseOtherId;
 		private CovidStipendDto covidStipend;
+		private String acctKitRentalNonTax;
+		private BigDecimal payRateKitRentalNonTax;
+		private BigDecimal timecardExpenseKitRentalNonTaxId;
+		private String acctKitRentalNonTaxExpenseDt;
+		private String acctKitRentalExpenseDt;
+		private String perdiemNonTaxExpenseDt;
+		private String perdiemTaxExpenseDt;
+		private String mileageNonTaxExpenseDt;
+		private String mileageTaxExpenseDt;
+		private String hazardExpenseDt;
+		private String carAllowanceExpenseDt;
+		private String multiCamExpenseDt;
+		private String perdiemAdvExpenseDt;
+		private String mileageAdvExpenseDt;
+		private String mealAllowanceExpenseDt;
+		private String salAdvExpenseDt;
+		private String lodgingNonTaxExpenseDt;
+		private String lodgingTaxExpenseDt;
+		private String otherExpenseDt;
+		
 		
 		public ReimbursementDto() {}
 
@@ -768,7 +788,159 @@ public class AutomationInputDto {
 		}
 		public void setCovidStipend(CovidStipendDto covidStipend) {
 			this.covidStipend = covidStipend;
-		}	
+		}
+
+		public String getPerdiemNonTaxExpenseDt() {
+			return perdiemNonTaxExpenseDt;
+		}
+
+		public void setPerdiemNonTaxExpenseDt(String perdiemNonTaxExpenseDt) {
+			this.perdiemNonTaxExpenseDt = perdiemNonTaxExpenseDt;
+		}
+
+		public String getPerdiemTaxExpenseDt() {
+			return perdiemTaxExpenseDt;
+		}
+
+		public void setPerdiemTaxExpenseDt(String perdiemTaxExpenseDt) {
+			this.perdiemTaxExpenseDt = perdiemTaxExpenseDt;
+		}
+
+		public String getMileageNonTaxExpenseDt() {
+			return mileageNonTaxExpenseDt;
+		}
+
+		public void setMileageNonTaxExpenseDt(String mileageNonTaxExpenseDt) {
+			this.mileageNonTaxExpenseDt = mileageNonTaxExpenseDt;
+		}
+
+		public String getMileageTaxExpenseDt() {
+			return mileageTaxExpenseDt;
+		}
+
+		public void setMileageTaxExpenseDt(String mileageTaxExpenseDt) {
+			this.mileageTaxExpenseDt = mileageTaxExpenseDt;
+		}
+
+		public String getHazardExpenseDt() {
+			return hazardExpenseDt;
+		}
+
+		public void setHazardExpenseDt(String hazardExpenseDt) {
+			this.hazardExpenseDt = hazardExpenseDt;
+		}
+
+		public String getCarAllowanceExpenseDt() {
+			return carAllowanceExpenseDt;
+		}
+
+		public void setCarAllowanceExpenseDt(String carAllowanceExpenseDt) {
+			this.carAllowanceExpenseDt = carAllowanceExpenseDt;
+		}
+
+		public String getMultiCamExpenseDt() {
+			return multiCamExpenseDt;
+		}
+
+		public void setMultiCamExpenseDt(String multiCamExpenseDt) {
+			this.multiCamExpenseDt = multiCamExpenseDt;
+		}
+
+		public String getPerdiemAdvExpenseDt() {
+			return perdiemAdvExpenseDt;
+		}
+
+		public void setPerdiemAdvExpenseDt(String perdiemAdvExpenseDt) {
+			this.perdiemAdvExpenseDt = perdiemAdvExpenseDt;
+		}
+
+		public String getMileageAdvExpenseDt() {
+			return mileageAdvExpenseDt;
+		}
+
+		public void setMileageAdvExpenseDt(String mileageAdvExpenseDt) {
+			this.mileageAdvExpenseDt = mileageAdvExpenseDt;
+		}
+
+		public String getMealAllowanceExpenseDt() {
+			return mealAllowanceExpenseDt;
+		}
+
+		public void setMealAllowanceExpenseDt(String mealAllowanceExpenseDt) {
+			this.mealAllowanceExpenseDt = mealAllowanceExpenseDt;
+		}
+
+		public String getSalAdvExpenseDt() {
+			return salAdvExpenseDt;
+		}
+
+		public void setSalAdvExpenseDt(String salAdvExpenseDt) {
+			this.salAdvExpenseDt = salAdvExpenseDt;
+		}
+
+		public String getLodgingNonTaxExpenseDt() {
+			return lodgingNonTaxExpenseDt;
+		}
+
+		public void setLodgingNonTaxExpenseDt(String lodgingNonTaxExpenseDt) {
+			this.lodgingNonTaxExpenseDt = lodgingNonTaxExpenseDt;
+		}
+
+		public String getLodgingTaxExpenseDt() {
+			return lodgingTaxExpenseDt;
+		}
+
+		public void setLodgingTaxExpenseDt(String lodgingTaxExpenseDt) {
+			this.lodgingTaxExpenseDt = lodgingTaxExpenseDt;
+		}
+
+		public String getOtherExpenseDt() {
+			return otherExpenseDt;
+		}
+
+		public void setOtherExpenseDt(String otherExpenseDt) {
+			this.otherExpenseDt = otherExpenseDt;
+		}
+
+		public String getAcctKitRentalNonTax() {
+			return acctKitRentalNonTax;
+		}
+
+		public void setAcctKitRentalNonTax(String acctKitRentalNonTax) {
+			this.acctKitRentalNonTax = acctKitRentalNonTax;
+		}
+
+		public BigDecimal getPayRateKitRentalNonTax() {
+			return payRateKitRentalNonTax;
+		}
+
+		public void setPayRateKitRentalNonTax(BigDecimal payRateKitRentalNonTax) {
+			this.payRateKitRentalNonTax = payRateKitRentalNonTax;
+		}
+
+		public BigDecimal getTimecardExpenseKitRentalNonTaxId() {
+			return timecardExpenseKitRentalNonTaxId;
+		}
+
+		public void setTimecardExpenseKitRentalNonTaxId(BigDecimal timecardExpenseKitRentalNonTaxId) {
+			this.timecardExpenseKitRentalNonTaxId = timecardExpenseKitRentalNonTaxId;
+		}
+
+		public String getAcctKitRentalNonTaxExpenseDt() {
+			return acctKitRentalNonTaxExpenseDt;
+		}
+
+		public void setAcctKitRentalNonTaxExpenseDt(String acctKitRentalNonTaxExpenseDt) {
+			this.acctKitRentalNonTaxExpenseDt = acctKitRentalNonTaxExpenseDt;
+		}
+
+		public String getAcctKitRentalExpenseDt() {
+			return acctKitRentalExpenseDt;
+		}
+
+		public void setAcctKitRentalExpenseDt(String acctKitRentalExpenseDt) {
+			this.acctKitRentalExpenseDt = acctKitRentalExpenseDt;
+		}
 	}
 	
 	
