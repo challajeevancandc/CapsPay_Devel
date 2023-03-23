@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.CnCAddressDto;
@@ -57,6 +58,9 @@ public class EorEmployeeController extends ErrorHandlingController {
 
     @Autowired
     private EorEmployeeService eorEmployeeService;
+    
+    @Autowired
+	EorEmployeeDao eorEmployeeDao;
 
     @RequestMapping(value = "/eorEmployeeController/getEorEmpolyeeSearchList", method = RequestMethod.GET,headers = "Accept=application/json")
     @ResponseBody
@@ -615,5 +619,17 @@ public class EorEmployeeController extends ErrorHandlingController {
 			throw e;
 		}
 		return eorEmployeeCustomerNum;
+	}
+    
+    @RequestMapping(value = "/eorEmployeeController/getW4InfoDataDetails", method = RequestMethod.GET,headers = "Accept=application/json")
+    @ResponseBody
+	public EorEmployeeDataDto getW4InfoDataDetails(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeDataDetails");
+		try {
+			EorEmployeeDataDto w4InfoDataDto = eorEmployeeDao.getW4InfoDataDetails(eorEmployeeId);
+			return w4InfoDataDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 }

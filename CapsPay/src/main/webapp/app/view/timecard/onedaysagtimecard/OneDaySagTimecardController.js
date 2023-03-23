@@ -1385,6 +1385,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			return parseFloat(value);
 		}
 
+	},
+	
+	onW4InfoBtnClick :function(btn) {
+		var me = this;
+		var eorEmployeeId = me.sagTimecardData.eorEmployeeId;
+		var currentEmployee = me.sagTimecardData.lastName + ', ' + me.sagTimecardData.firstName;
+		var w4InfoWindow = Ext.create('CapsPay.view.timecard.w4info.W4Info');
+		if (me.sagTimecardData != null && eorEmployeeId != null) {
+			var timecardW4InfoController = w4InfoWindow.getController();
+			timecardW4InfoController.eorEmployeeId = eorEmployeeId;
+			timecardW4InfoController.currentEmployee = currentEmployee;
+			timecardW4InfoController.getW4InfoDetails(eorEmployeeId, currentEmployee);
+		}
 	}
 
 });

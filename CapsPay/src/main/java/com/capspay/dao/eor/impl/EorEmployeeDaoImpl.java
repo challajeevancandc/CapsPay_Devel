@@ -939,4 +939,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		String iso = sessionTemplate.selectOne("eorEmployeeSqlMap.getIsoByCountry", country);
 		return iso;
 	}
+	
+	@Override
+    public EorEmployeeDataDto getW4InfoDataDetails(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getW4InfoDataDetails");
+		EorEmployeeDataDto w4InfoDataDto = new EorEmployeeDataDto();
+		w4InfoDataDto = sessionTemplate.selectOne("eorEmployeeSqlMap.getW4InfoDataDetails", eorEmployeeId);
+		return w4InfoDataDto;
+    }
 }
