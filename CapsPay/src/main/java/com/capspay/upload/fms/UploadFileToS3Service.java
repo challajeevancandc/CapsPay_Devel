@@ -195,15 +195,12 @@ public class UploadFileToS3Service {
 		}
 		//Step 2 : Upload file into S3
 		if(fileDataVO.getFileName() != null) {
-			commonDao.saveScheduleJobLog(paramId, jobType, "check filename:"+fileDataVO.getFileName());
-			if(fileDataVO.isCostCodeUpload()) {				
+			if(fileDataVO.isCostCodeUpload()) {
 				file = new File(fileDataVO.getCostCodeExportPath()+"CLIENTDISK", fileDataVO.getFileName());
-				commonDao.saveScheduleJobLog(paramId, jobType, "file uploaded through fsx"+fileDataVO.getCostCodeExportPath().substring(0,fileDataVO.getCostCodeExportPath().length()>99?99:fileDataVO.getCostCodeExportPath().length()));
 			} else {
 				file = new File(environment.getProperty("MOUNT_PATH")+"/AdhocChecks/", fileDataVO.getFileName() + ".pdf");
 				if(!file.exists()) {
 				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
-				commonDao.saveScheduleJobLog(paramId, jobType, "file uploaded through outpath"+fileDataVO.getCostCodeExportPath().substring(0,fileDataVO.getCostCodeExportPath().length()>99?99:fileDataVO.getCostCodeExportPath().length()));
 			}
 			//Uploading file to S3 bucket
 			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket");
