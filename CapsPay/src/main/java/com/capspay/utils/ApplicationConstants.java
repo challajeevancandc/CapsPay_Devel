@@ -174,5 +174,7 @@ public class ApplicationConstants {
 	public static final String Validated_Filename_Empty = "Filename must contains Aphabates or Numbers ";
 	public static final String EorId_validation = "Please provide either eorId or projectId";
 	public static final String EorId_NULL_BY_ProjectId = "eorId is not found by projectId";
+	public static final String LOI_Recieved_NULL = "Please provide isLOIReceivedDate when isLOIReceived checked";
+	
 	
 }
