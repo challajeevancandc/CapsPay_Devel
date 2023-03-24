@@ -127,10 +127,15 @@ public class ReviewFilesUploadService {
 				}catch (final Exception e) {
 					logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "
 							+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-					
-					batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(), FileStatusEnum.Errored.getStatus(),
-							batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), updateUser);
-					timecardDao.reOpenCancelledBatch(batchFileUploadDto.getBatchId(), updateUser);
+					long batchId=batchFileUploadDto.getBatchId();
+					batchLst=uploadBatchLst.stream().filter(p -> batchId==p.getBatchId()).collect(Collectors.toList());
+					logger.info(batchId+" - "+batchLst.size()+" size");
+					for(BatchFileUploadDto uploadDto : batchLst) {
+						batchDao.saveFileReviewLog(uploadDto.getFileInputId(),
+								FileStatusEnum.Errored.getStatus(), uploadDto.getBatchId(),
+								FileStatusEnum.Batch.getStatus(), updateUser);
+					}
+					//timecardDao.reOpenCancelledBatch(batchFileUploadDto.getBatchId(), updateUser);
 					batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.getStatus(),
 							updateUser);
 					
