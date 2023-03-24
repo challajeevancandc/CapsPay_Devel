@@ -1,32 +1,31 @@
 package com.capspay.controller.common;
 
 import java.io.File;
-import java.nio.file.Files;
 import java.io.FilenameFilter;
 import java.io.IOException;
+import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URL;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.io.FileUtils;
-import com.amazonaws.services.s3.Headers;
-import java.net.URI;
-import java.net.URL;
-import org.apache.http.client.utils.URIBuilder;
-import org.apache.http.entity.ContentType;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPut;
+import org.apache.http.client.utils.URIBuilder;
+import org.apache.http.entity.ContentType;
 import org.apache.http.entity.FileEntity;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.message.BasicHeader;
-
+import org.json.simple.parser.JSONParser;
+import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +35,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.amazonaws.services.s3.Headers;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
@@ -189,24 +189,26 @@ public class CommonController extends ErrorHandlingController {
 		void uploadOriginalChecksToFMS() {
 		 try {
 		 	List<OriginalCheckFMSDto> invoiceDetails = commonService.getInvoiceGroupList();
+		 	logger.info("invoice list size "+invoiceDetails.size());
 			for(OriginalCheckFMSDto invcDtls :invoiceDetails) {
 		 	String orgnlPrntChkPath= environment.getProperty("FILESERVER_PRNTDCHK_OUTPATH");
 			File dir=new File(orgnlPrntChkPath);
-			String fileName=invcDtls.getInvoiceGroupId()+"_Checks";
+			String fileName = invcDtls.getInvoiceGroupId()+"_Checks";
 			
 			File[] matchingFiles = dir.listFiles(new FilenameFilter() {
 			    public boolean accept(File dir, String name) {
 			        return name.startsWith(fileName) && name.endsWith("pdf");
 			    }
 			});
-			
+			File checkFile=matchingFiles[0];
+			if(checkFile.exists()) {
 			AuthResponse ar=fmsAuthentication();
 			
 			String token=ar.getAccessToken();
 
 			FileDataVO fileDataVO = new FileDataVO();
 			MetadataResponseVO getTenantMetadata=null;
-				getTenantMetadata=getTenantMetadata(token,environment.getProperty("TEMPLATE_ID"));
+				getTenantMetadata=getTenantMetadata(token,environment.getProperty("PCHK_TEMPLATE_ID"));
 			Map<String,Object> md=new HashMap<String, Object>();
 				md=prepareMetaDataForOriginalCheckUpload(invcDtls);
 				String metadataStr = this.prepareMetadata(getTenantMetadata, md);
@@ -214,21 +216,21 @@ public class CommonController extends ErrorHandlingController {
 			
 			FMSUploadUtilVO fMSUploadUtilVO;
 			ResponseVO responseVO = null;
-			fileDataVO.setTemplateId(environment.getProperty("TEMPLATE_ID"));
+			fileDataVO.setTemplateId(environment.getProperty("PCHK_TEMPLATE_ID"));
 			fileDataVO.setFileName(fileName);
 			fileDataVO.setInvoiceGroupId(invcDtls.getInvoiceGroupId());
 			fileDataVO.setDestinationSourceId(0);
-			fileDataVO.setDefaultOrganizationId(environment.getProperty("ORGANIZATION_ID"));
+			fileDataVO.setDefaultOrganizationId(environment.getProperty("PCHK_ORGANIZATION_ID"));
 			fileDataVO.setProjectId(Integer.valueOf(invcDtls.getProjectId()+""));
 			fileDataVO.setClientId(Integer.valueOf(invcDtls.getClientId()+""));
 			fileDataVO.setProjectName(invcDtls.getProjectName());
 			fileDataVO.setToken(token);
-			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.uploadStep1API(token, "ocheckUpload");
+			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.uploadStep1API(token, "printedCheckUpload");
 			
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, matchingFiles[0], fileDataVO);
+			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, checkFile, fileDataVO);
 				if(status) {
 				fMSUploadUtilVO= this.saveFileDetailsToFMS(fileDataVO);
 				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
@@ -238,12 +240,15 @@ public class CommonController extends ErrorHandlingController {
 					String refId = String.valueOf(responseVO.getResult());
 					commonService.updateFileReference(invcDtls.getInvoiceGroupId(), refId);
 					logger.info(invcDtls.getInvoiceGroupId()+" check uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
-					if(matchingFiles[0].delete()) {
+					if(checkFile.delete()) {
 						logger.info(fileName+" file has been deleted successfully");
 					}
 					}
 				}
+				}else {
+					logger.info("file "+checkFile+" not found ");
 				}
+			}
 		 }catch(Exception e) {
 			 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				//throw e; 
@@ -302,7 +307,7 @@ public class CommonController extends ErrorHandlingController {
 		if("invoiceUpload".equalsIgnoreCase(templateName)) {
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_INVOICE+"?sourceAppName="+appName;
 		}
-		else if("ocheckUpload".equalsIgnoreCase(templateName)){
+		else if("printedCheckUpload".equalsIgnoreCase(templateName)){
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_CHECK+"?sourceAppName="+appName;
 		}
 		try {
@@ -438,18 +443,38 @@ public class CommonController extends ErrorHandlingController {
 			fMSUploadUtilVO.setURL(uriBuilder.build());
 			return fMSUploadUtilVO;
 		}
-	public Map<String, Object> prepareMetaDataForOriginalCheckUpload(OriginalCheckFMSDto originalCheckFMSDto) {
+	public Map<String, Object> prepareMetaDataForOriginalCheckUpload(OriginalCheckFMSDto originalCheckFMSDto) throws ParseException {
 		
 		Map<String,Object> map=new HashMap<String, Object>();
-		map.put("22", originalCheckFMSDto.getEorId());
-		map.put("39", originalCheckFMSDto.getPayDate());
-		map.put("3", originalCheckFMSDto.getClientId());
-		map.put("8", originalCheckFMSDto.getProjectId());
-		map.put("", originalCheckFMSDto.getClientName());
-		map.put("", originalCheckFMSDto.getInvoiceGroupId());
-		map.put("", originalCheckFMSDto.getCustomerNum());
-		
-		
+		JSONParser parser = new JSONParser();
+		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("PCHK_META_DATA"));
+		for (int i = 0; i < json.size(); i++) {
+			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
+			if(obj.get("InvoiceGroupId") != null) {
+				map.put(obj.get("InvoiceGroupId").toString(), originalCheckFMSDto.getInvoiceGroupId());
+			}
+			if(obj.get("EORId") !=null) {
+				map.put(obj.get("EORId").toString(),originalCheckFMSDto.getEorId());
+			}
+			if(obj.get("PayDate")!=null) {
+				map.put(obj.get("PayDate").toString(),originalCheckFMSDto.getPayDate());
+			}
+			if(obj.get("ClientId")!=null) {
+				map.put(obj.get("ClientId").toString(),originalCheckFMSDto.getClientId());
+			}
+			if(obj.get("ProjectId")!=null) {
+				map.put(obj.get("ProjectId").toString(),originalCheckFMSDto.getProjectId());
+			}
+			if(obj.get("ProjectName")!=null) {
+				map.put(obj.get("ProjectName").toString(),originalCheckFMSDto.getProjectName());
+			}
+			if(obj.get("ClientName")!=null) {
+				map.put(obj.get("ClientName").toString(),originalCheckFMSDto.getClientName());
+			}
+			if(obj.get("CustomerNumber")!=null) {
+				map.put(obj.get("CustomerNumber").toString(),originalCheckFMSDto.getCustomerNum());
+			}
+		}
 		return map;
 		
 	}
