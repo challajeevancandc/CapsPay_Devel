@@ -6282,6 +6282,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				labelWidth : 160,
 				labelSeparator : '',
 				width : 260,
+				maxLength: 10,
+                enforceMaxLength : true,
 				margin : '5 0 0 0',
 				format : Helper.getDefaultDateFormat(),
 				reference : 'stateExemptExpiry',
