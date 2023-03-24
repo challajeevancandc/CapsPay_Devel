@@ -137,7 +137,7 @@ public class ReviewFilesUploadService {
 								FileStatusEnum.Errored.getStatus(), uploadDto.getBatchId(),
 								FileStatusEnum.Batch.getStatus(), updateUser);
 					}
-					timecardDao.reOpenCancelledBatch(batchFileUploadDto.getBatchId(), updateUser);
+					//timecardDao.reOpenCancelledBatch(batchFileUploadDto.getBatchId(), updateUser);
 					batchDao.updateBatchStatus(batchFileUploadDto.getBatchId(), BatchStatus.ErrorING.getStatus(),
 							updateUser);
 					
