@@ -197,13 +197,13 @@ public class UploadFileToS3Service {
 		}
 		//Step 2 : Upload file into S3
 		if(fileDataVO.getFileName() != null) {
-			if(fileDataVO.isCostCodeUpload()) {
+			if(fileDataVO.isCostCodeUpload() && fileDataVO.getFileName().equalsIgnoreCase(fileDataVO.getCostCodeAuditFileName())) {
 				file = new File(fileDataVO.getCostCodeExportPath()+"CLIENTDISK", fileDataVO.getFileName());
 			} else {
 				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
 			}
 			//Uploading file to S3 bucket
-			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket");
+			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket"+fileDataVO.getFileName().substring(0,fileDataVO.getFileName().length()>99?99:fileDataVO.getFileName().length()));
 			//LOGGER.info("Uploading file to S3 bucket - "+fileDataVO.getInvoiceGroupId());
 			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, file, fileDataVO);
 			
