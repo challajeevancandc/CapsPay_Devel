@@ -13,6 +13,7 @@ AS
       SELECT *
       INTO   #tmp_details
       FROM   (SELECT          Tcd.timecard_header_id,
+							  tcd.Timecard_Day_Id,
                               Tcd.g_grid_index,
                               Tcd.g_date,
                               Tcd.pay_rate AS Pay_rate,
@@ -128,6 +129,7 @@ AS
                                     OR (isnull(Tcg.pay_type_code, '') NOT LIKE 'FR-%'))
               UNION ALL
               SELECT          O.timecard_header_id,
+			  o.Timecard_Day_Id,
                               COALESCE(Tcd.g_grid_index, 99) AS G_grid_index,
                               COALESCE(Tcd.g_date, other_pay_date) AS G_date,
                               O.other_pay_rate AS Pay_rate,
@@ -223,15 +225,16 @@ AS
               WHERE           Tch.timecard_header_id = @P_Timecard_Header_Id
                               AND O.is_deleted = 0) AS A;
 
-      WITH Alternative_day_flag(g_date, iscolor)
-           AS (SELECT g_date,
+      WITH Alternative_day_flag(g_date,Timecard_Day_Id, iscolor)
+           AS (SELECT g_date,A.Timecard_Day_Id,
                       A.rownum%2 AS Iscolor
                FROM   (SELECT g_date,
                               row_number()
                                 OVER(
-                                  ORDER BY g_date) AS Rownum
+                                  ORDER BY g_date) AS Rownum,
+								  Timecard_Day_Id
                        FROM   (SELECT DISTINCT
-                                      g_date
+                                      g_date,Timecard_Day_Id
                                FROM   Capspay.Tc_Timecard_Day
                                WHERE  timecard_header_id = @P_Timecard_Header_Id
                                       AND is_deleted = 0) AS A) AS A)
@@ -246,7 +249,9 @@ AS
              workState,
              jobTitle,
              sortOrder,
-             isColor
+             isColor,
+			 Result.timecardHeaderId,
+			 Result.timecardDayId
       FROM   (SELECT     concat(format(Pay.g_date, 'MM/dd'), ' - (', Pay.g_work_day_num, ')') AS Date,
                          SUM(mp1_units) AS Mp1_units,
                          SUM(mp2_units) AS Mp2_units,
@@ -263,13 +268,14 @@ AS
                          Pay.g_grid_index,
                          Pay.g_date,
                          Pay.g_mult,
-                         Pay.aicp_code
-              FROM       Capspay.Tc_Timecard_Header tch
-              INNER JOIN #tmp_details pay ON Tch.timecard_header_id = Pay.timecard_header_id
+                         Pay.aicp_code,
+						 pay.Timecard_Header_Id AS timecardHeaderId,
+						 pay.Timecard_Day_Id AS timecardDayId
+              FROM       #tmp_details pay
               LEFT JOIN  Capspay.Su_Location loc ON Pay.location_id = Loc.location_id
               INNER JOIN Alternative_day_flag AS Alternative_day_flag ON Alternative_Day_Flag.g_date = Pay.g_date
-              WHERE      Tch.timecard_header_id = @P_Timecard_Header_Id
-                         AND Tch.is_deleted = 0
+			  AND Alternative_day_flag.Timecard_Day_Id=pay.Timecard_Day_Id
+              WHERE      pay.timecard_header_id = @P_Timecard_Header_Id
               GROUP      BY
                concat(format(Pay.g_date, 'MM/dd'), ' - (', Pay.g_work_day_num, ')'),
                Pay.g_mult,
@@ -283,7 +289,9 @@ AS
                Pay.g_grid_index,
                Pay.g_date,
                Pay.g_mult,
-               Pay.aicp_code
+               Pay.aicp_code,
+			   pay.Timecard_Header_Id,
+			   pay.Timecard_Day_Id
               HAVING
                SUM(Pay.g_gross) != 0) AS Result
       WHERE  Result.gross > 0
