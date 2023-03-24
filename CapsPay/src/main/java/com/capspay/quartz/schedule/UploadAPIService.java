@@ -405,9 +405,15 @@ public class UploadAPIService {
 				// Uploading Cost Code Audit file
 				try {
 					fileDataVO.setMetadata(meta);
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Invoice Packet File To S3 Service Started");
+					fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Invoice Packet File To S3 Service Completed");
 					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Started");
-					costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);
+					costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);					
 					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Completed");
+					commonDao.saveScheduleJobLog(paramId, jobType, "Batch Entry Audit File to S3 Started");
+					this.uploadBatchEntryAuditFile(token, fileDataVO, map);
+					commonDao.saveScheduleJobLog(paramId, jobType, "Batch ENtry Audit File to S3 Completed");
 				}catch (Exception e) {
 					LOGGER.error("Error occurred while uploading Cost Code report");
 				}
