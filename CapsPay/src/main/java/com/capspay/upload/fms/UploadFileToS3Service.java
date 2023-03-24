@@ -203,7 +203,7 @@ public class UploadFileToS3Service {
 				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
 			}
 			//Uploading file to S3 bucket
-			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket"+fileDataVO.getFileName().substring(0,fileDataVO.getFileName().length()>99?99:fileDataVO.getFileName().length()));
+			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket");
 			//LOGGER.info("Uploading file to S3 bucket - "+fileDataVO.getInvoiceGroupId());
 			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, file, fileDataVO);
 			
