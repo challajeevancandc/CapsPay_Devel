@@ -24,6 +24,7 @@ import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.model.common.ScheduleJobLog;
+import com.capspay.model.common.UploadReportsFileReference;
 
 @Repository
 @SuppressWarnings("unchecked")
@@ -157,5 +158,22 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		params.put("invoiceGrpId", invoiceGrpId);
 		params.put("referenceId", referenceId);
 		sessionTemplate.update("invoiceSqlMap.updateFileReference",params);
+	}
+	
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Override
+	public void uploadReportFileReference (Long invoiceGrpId,String referenceId,Integer reportId, String reportFileName,Integer userId) {
+		UploadReportsFileReference upload = new UploadReportsFileReference();
+		upload.setInvoiceGroupId(invoiceGrpId);
+		upload.setFileReferenceId(referenceId);
+		upload.setReportFileName(reportFileName);
+		upload.setReportId(reportId);
+		upload.setDeleted(0);
+		upload.setCreatedBy(userId);
+		upload.setCreatedOn(new Date());
+		upload=entityManager.merge(upload);
+		
+		
+		
 	}
 }

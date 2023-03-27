@@ -28,4 +28,6 @@ public interface CommonDao {
 
 	List<OriginalCheckFMSDto> getInvoiceGroupList();
 	public void updateFileReference(Long invoiceGrpId, String referenceId);
+	
+	public void uploadReportFileReference (Long invoiceGrpId,String referenceId,Integer reportId, String reportFileName,Integer userId);
 }

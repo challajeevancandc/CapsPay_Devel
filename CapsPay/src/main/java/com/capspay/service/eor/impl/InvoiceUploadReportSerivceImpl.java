@@ -33,6 +33,7 @@ import com.capspay.dao.reports.UploadReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.reports.UploadReportDto;
+import com.capspay.model.common.UploadReportsFileReference;
 import com.capspay.quartz.schedule.CreateOrgService;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
@@ -40,6 +41,7 @@ import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
+import com.capspay.quartz.schedule.vo.UploadReportsFileRefDto;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.reports.impl.SubmitReportServiceImpl;
@@ -128,13 +130,16 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				}
 				if (reports.getReportName().contains("Batch Entry Audit")) {
 					fileDetailsVo.setBatchEntryAuditFileName(preInvoiceAuditDto.getBatchEntryRpName());
+					fileDetailsVo.setFileName(preInvoiceAuditDto.getBatchEntryRpName());
 				}
 				if (reports.getReportName().contains("Client Batch Entry Audit")) {
 					fileDetailsVo.setClientBatchEntryAuditFileName(preInvoiceAuditDto.getClientBatchEntryRpName());
+					fileDetailsVo.setFileName(preInvoiceAuditDto.getClientBatchEntryRpName());
 				}
 				if (reports.getReportName().contains("Cost Code Export")) {
 					costCodeFileName = this.getReportName(reports.getReportName(), preInvoiceAuditDto);
 					fileDetailsVo.setCostCodeAuditFileName(costCodeFileName);
+					fileDetailsVo.setFileName(costCodeFileName);
 					fileDetailsVo.setCostCodeUpload(true);
 					String costCodeExportPath = eorDao.getExportDirectoryForEor(preInvoiceAuditDto.getEorId());
 					fileDetailsVo.setCostCodeExportPath(costCodeExportPath);
@@ -243,6 +248,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 					// Start file Upload to FMS
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId() + "", "invp","Upload File Started");
 					responseMap = uploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(),responseMap, authResponse);
+					commonDao.uploadReportFileReference(fileDetailsVo.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reports.getReportId(),fileName,Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim()));
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId() + "", "invp","Upload File Completed");
 					try {
 						String status = environment.getProperty("PROD_JOB_SERVER");
@@ -274,7 +280,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		String fileName = "";
 		String fileExt = preInvoiceAuditDto.getCostCodeRpFormat();
 		if (!reportName.contains("Cost Code Export")) {
-			fileName = reportName + preInvoiceAuditDto.getInvoiceGroupId();
+			fileName = reportName + "_"+preInvoiceAuditDto.getInvoiceGroupId();
 		} else {
 			fileName = reportName + preInvoiceAuditDto.getInvoiceGroupId() + STR_PERIOD + (fileExt != null ? fileExt : "txt");
 		}

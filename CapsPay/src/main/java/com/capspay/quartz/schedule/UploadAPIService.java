@@ -127,14 +127,24 @@ public class UploadAPIService {
 		// Check this upload is from invoice/check  process
 		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Upload InvoicePacket Started");
-			this.uploadInvoicePacket(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+			String fileRefId = this.uploadInvoicePacket(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+			fmsDataVo = new FMSDataVO();
+			fmsDataVo.setFileRefId(fileRefId);
+			responseMap.put("FileRefId", fmsDataVo);
 			commonDao.saveScheduleJobLog(paramId, jobType, "Upload InvoicePacket Completed");
 		} else {
 			if(fileDetails.getIsOverride() != null && fileDetails.getIsOverride() == true) {
-				this.replaceFileInFMS(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+				String fileRefId = this.replaceFileInFMS(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+				fmsDataVo = new FMSDataVO();
+				fmsDataVo.setFileRefId(fileRefId);
+				responseMap.put("FileRefId", fmsDataVo);
+				
 			} else {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Started");
-				this.upload(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+				String fileRefId = this.upload(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+				fmsDataVo = new FMSDataVO();
+				fmsDataVo.setFileRefId(fileRefId);
+				responseMap.put("FileRefId", fmsDataVo);
 				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Completed");
 			}
 		}
