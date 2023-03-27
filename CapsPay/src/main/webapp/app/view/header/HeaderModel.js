@@ -86,6 +86,9 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 			}, {
 				name : 'batchDescription',
 				type : 'string'
+			},{
+				name : 'isEnabledForAutomation',
+				type : 'int'
 			}],
 			autoLoad : false,
 			proxy : {
