@@ -232,10 +232,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "BEA Generated");
 				 }
 				
-				fileDetailsVo.setIsInvoiceReport(true);
-				if(fileDetailsVo.getCostCodeAuditFileName()!=null) {
-					fileDetailsVo.setCostCodeUpload(true);
-				}			
+				fileDetailsVo.setIsInvoiceReport(true);			
 				
 				fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
 				if(responseMap == null) {
