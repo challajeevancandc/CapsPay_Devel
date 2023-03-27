@@ -198,7 +198,9 @@ public class CommonController extends ErrorHandlingController {
 			        return name.startsWith(fileName) && name.endsWith("pdf");
 			    }
 			});
-			File checkFile=matchingFiles[0];
+			File checkFile=null;
+			if(matchingFiles.length>0) {
+			checkFile=matchingFiles[0];
 			if(checkFile.exists()) {
 			AuthResponse ar=fmsAuthentication();
 			
@@ -246,6 +248,10 @@ public class CommonController extends ErrorHandlingController {
 				}else {
 					logger.info("file "+checkFile+" not found ");
 				}
+			}
+			else {
+				logger.info("File either already uploaded or not found");
+			}
 			}
 		 }catch(Exception e) {
 			 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

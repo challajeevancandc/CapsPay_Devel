@@ -112,7 +112,16 @@
         </property>
         <property name="durability" value="true" />
     </bean>
- 
+ <bean name="printedChecksUploadService"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
+        <property name="jobClass" value="com.capspay.quartz.schedule.SchedulePrintedChecksUploadService" />
+        <property name="jobDataMap">
+            <map>
+                <entry key="commonController" value-ref="commonController" />
+            </map>
+        </property>
+        <property name="durability" value="true" />
+    </bean>
+    
      <!-- Run the job every day 10AM -->
     <bean id="cronTrigger10AM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="ddJobDetails" />
@@ -195,10 +204,15 @@
         <property name="jobDetail" ref="ReviewFilesUploadJobDetails" />
         <property name="cronExpression" value="0 0/5 * 1/1 * ? *" />
     </bean>
-    
     <!-- Run the job every 1 hour -->
      <bean id="cronTriggerAutoSendCODClientEmail"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="AutoSendEmailToCODClient" />
+        <property name="cronExpression" value="0 0 0/1 1/1 * ? *"  /> 
+    </bean>
+    
+    <!-- Run the job every 1hr -->
+     <bean id="cronTriggerPrintedChecksJobDetails"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="printedChecksUploadService" />
         <property name="cronExpression" value="0 0 0/1 1/1 * ? *"  /> 
     </bean>
     
@@ -215,7 +229,11 @@
                  <ref bean="AutoTimeCardCreationJobDetails"/>
                  <ref bean="AutoSendInvoicePacketEmail"/>
                  <ref bean="ReviewFilesUploadJobDetails"/>
-                 <ref bean="AutoSendEmailToCODClient"/>
+
+                 <ref bean="AutoSendEmailToCODClient"/> 
+                 <ref bean="invoiceUploadReportsJobDetails" />
+                 <ref bean="printedChecksUploadService"/>
+                 
             </list>
         </property>
  
@@ -234,7 +252,10 @@
                 <ref bean="cronTriggerAutoTcCreation" />
                 <ref bean="cronTriggerAutoSendInvoiceEmail"/>
 				<ref bean="cronTriggerReviewFilesUpload"/>
-				<ref bean="cronTriggerAutoSendCODClientEmail"/>
+
+				<ref bean="cronTriggerAutoSendCODClientEmail"/> 
+				<ref bean="cronTriggerInvoiceUploadReports" />
+				<ref bean="cronTriggerPrintedChecksJobDetails"/>
             </list>
         </property>
         <property name="quartzProperties">
