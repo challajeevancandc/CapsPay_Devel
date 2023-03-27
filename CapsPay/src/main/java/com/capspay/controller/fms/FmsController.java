@@ -520,6 +520,10 @@ public class FmsController extends ErrorHandlingController {
 						if(eorEmployeeDataDto.getIsLOIReceived()==1 && ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getIsLOIReceivedDate()))) {
 							throw new Exception(ApplicationConstants.LOI_Recieved_NULL);
 						}
+						else if(CommonUtil.nullCheck(eorEmployeeDataDto.getIsLOIReceived())==0) {
+							eorEmployeeDataDto.setIsLOIReceivedDate(null);
+							eorEmployeeDataDto.setIsLOIExpiryDate(null);
+							}
 						
 						verifyAndUpdateCorpStateDetails(eorEmployeeDataDto);	
 						if(existingInactiveeorEmployeeId != null) {
