@@ -195,7 +195,7 @@ public class UploadFileToS3Service {
 		}
 		//Step 2 : Upload file into S3
 		if(fileDataVO.getFileName() != null) {
-			if(fileDataVO.isCostCodeUpload() && fileDataVO.getFileName().equalsIgnoreCase(fileDataVO.getCostCodeAuditFileName())) {
+			if(fileDataVO.isCostCodeUpload()) {
 				file = new File(fileDataVO.getCostCodeExportPath()+"CLIENTDISK", fileDataVO.getFileName());
 			} else {
 				file = new File(environment.getProperty("MOUNT_PATH")+"/AdhocChecks/", fileDataVO.getFileName() + ".pdf");
