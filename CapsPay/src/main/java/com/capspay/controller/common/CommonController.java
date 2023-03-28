@@ -222,7 +222,7 @@ public class CommonController extends ErrorHandlingController {
 			fileDataVO.setFileName(fileName);
 			fileDataVO.setInvoiceGroupId(invcDtls.getInvoiceGroupId());
 			fileDataVO.setDestinationSourceId(0);
-			fileDataVO.setDefaultOrganizationId(environment.getProperty("PCHK_ORGANIZATION_ID"));
+			fileDataVO.setDefaultOrganizationId(invcDtls.getProjecOrgId());
 			fileDataVO.setProjectId(Integer.valueOf(invcDtls.getProjectId()+""));
 			fileDataVO.setClientId(Integer.valueOf(invcDtls.getClientId()+""));
 			fileDataVO.setProjectName(invcDtls.getProjectName());
