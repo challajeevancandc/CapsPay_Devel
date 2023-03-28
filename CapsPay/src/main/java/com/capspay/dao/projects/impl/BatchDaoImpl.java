@@ -228,6 +228,7 @@ public class BatchDaoImpl implements BatchDao {
 	@Override
 	public void updateBatchArrivalDate(Long batchId, String arrivalDate, String arrivalTime) {
 		logger.info("BatchDaoImpl -> updateBatchArrivalDate");
+		logger.info("BatchDaoImpl -> updateBatchArrivalDate: ArrivalDate: "+arrivalDate+" Arrival Time: "+arrivalTime+" And BatchID: "+batchId);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("arrivalDate", arrivalDate);
