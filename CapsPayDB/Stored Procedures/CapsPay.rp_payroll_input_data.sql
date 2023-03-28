@@ -10,16 +10,20 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 	AS
 	BEGIN
 
+
 		SET NOCOUNT ON;
 		SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 		BEGIN TRY
 
 			DECLARE @json VARCHAR(MAX) =
 					(
-						SELECT inp.Payroll_Input FROM CapsPay.Pa_Batch pa WITH (NOLOCK)
-					JOIN CapsPay.Payroll_Input inp WITH (NOLOCK)
-						ON inp.Payroll_Input_Id = pa.Payroll_Input_Id
-					WHERE pa.Batch_Id= @Batch_Id AND pa.Is_Deleted=0 AND inp.Payroll_Input_Id IS NOT NULL 
+					SELECT inp.Payroll_Input
+					FROM CapsPay.Pa_Batch pa WITH (NOLOCK)
+					    JOIN CapsPay.Payroll_Input inp WITH (NOLOCK)
+					        ON inp.Payroll_Input_Id = pa.Payroll_Input_Id
+					WHERE pa.Batch_Id = @Batch_Id
+					      AND pa.Is_Deleted = 0
+					      AND inp.Payroll_Input_Id IS NOT NULL
 
 					);
 
@@ -46,7 +50,6 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 				OPENJSON(@json, '$.PackageHeader')
 				WITH
 				(
-					PackageTrackingId VARCHAR(200) '$.PackageTrackingId',
 					Project VARCHAR(200) '$.Project'
 				);
 
@@ -55,6 +58,7 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 			CREATE TABLE #payroll_table
 			(
 				id INT IDENTITY(1, 1),
+				weekEndingDate DATE,
 				startOfWeek DATE,
 				ssn VARCHAR(20),
 				batchId BIGINT,
@@ -63,10 +67,10 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 				unionId VARCHAR(30),
 				occupationCode VARCHAR(250),
 				negotiationRate DECIMAL(32, 6),
-				rateUnit VARCHAR(1),
+				Frequency VARCHAR(5),
 				guaranteeHours DECIMAL(18, 6),
 				guaranteeDays INT,
-				gridDate DATE,
+				timecardDetailsEarnedDate VARCHAR(50),
 				timeIn DECIMAL(4, 2) NULL,
 				timeOut DECIMAL(4, 2) NULL,
 				AICPCode VARCHAR(20),
@@ -79,6 +83,15 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 				tcDocumentPageNumbers VARCHAR(20),
 				jobTitle VARCHAR(500) NULL,
 				employeeName VARCHAR(500) NULL,
+				Dayrate DECIMAL(32, 6),
+				taxId VARCHAR(50) ,
+				loanOutCorporation VARCHAR(200)
+			);
+
+				DROP TABLE IF EXISTS #Expenses;
+
+			CREATE TABLE #Expenses
+			(
 				AcctBoxRentalAICP VARCHAR(20) NULL,
 				PayRateBoxRental DECIMAL(32, 6),
 				AcctPerdiemNonTaxAICP VARCHAR(20) NULL,
@@ -110,14 +123,12 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 				AcctLodgingTaxAICP VARCHAR(20) NULL,
 				PayRateLodgingTax DECIMAL(32, 6),
 				AcctOtherAICP VARCHAR(20) NULL,
-				PayRateOther DECIMAL(32, 6),
-				Dayrate DECIMAL(32, 6),
-				taxId VARCHAR(50) ,
-				loanOutCorporation VARCHAR(200),
-				isMaskSSN BIT NOT NULL DEFAULT((0)),
-			);
+				PayRateOther DECIMAL(32, 6)
+				);
+
 			INSERT INTO  #payroll_table
-			(
+			( 
+				weekEndingDate,
 				startOfWeek,
 				ssn,
 				batchId,
@@ -126,10 +137,10 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 				unionId,
 				occupationCode,
 				negotiationRate,
-				rateUnit,
+				Frequency,
 				guaranteeHours,
 				guaranteeDays,
-				gridDate,
+				timecardDetailsEarnedDate,
 				timeIn,
 				timeOut,
 				AICPCode,
@@ -141,86 +152,25 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 				zipCode,
 				tcDocumentPageNumbers,
 				employeeName,
-				AcctBoxRentalAICP,
-				PayRateBoxRental,
-				AcctPerdiemNonTaxAICP,
-				PayRatePerdiemNonTax,
-				AcctPerdiemTaxAICP,
-				PayRatePerdiemTax,
-				AcctMileageNonTaxAICP,
-				PayRateMileageNonTax,
-				AcctMileageTaxAICP,
-				PayRateMileageTax,
-				AcctKitRentalAICP,
-				PayRateKitRental,
-				AcctHazardAICP,
-				PayRateHazard,
-				AcctCarAllowanceAICP,
-				PayRateCarAllowance,
-				AcctMultiCamAICP,
-				PayRateMultiCam,
-				AcctPerdiemAdvAICP,
-				PayRatePerdiemAdv,
-				AcctMileageAdvAICP,
-				PayRateMileageAdv,
-				AcctMealAllowanceAICP,
-				PayRateMealAllowance,
-				AcctSalAdvAICP,
-				PayRateSalAdv,
-				AcctLodgingNonTaxAICP,
-				PayRateLodgingNonTax,
-				AcctLodgingTaxAICP,
-				PayRateLodgingTax,
-				AcctOtherAICP,
-				PayRateOther,
 				Dayrate,
 				taxId,
-				loanOutCorporation,
-				isMaskSSN
+				loanOutCorporation
 			)
 			SELECT DISTINCT
-			
+				  
+				  weekEndingDate,
 				   IIF(TRY_CONVERT(DATE, weekEndingDate) IS NOT NULL, DATEADD(DAY, -6, weekEndingDate), NULL) AS startOfWeek,
-				   REPLACE(REPLACE(ssn, '-', ''), ' ', '') AS ssn,
-				
+				   ssn ,
 				   @Batch_Id AS batchId,
 				   @clientId AS clientId,
 				   @projectId AS projectId,
-				  
-				   unionId AS unionId,
+				   unionId ,
 				   occCode AS occupationCode,
-				 
 				   dmRate AS negotiationRate,
-				   IIF(dmFrequency IN ( 'HR', 'H' ),
-					   'H',
-					   IIF(dmFrequency IN ( 'DAY', 'D' ),
-						   'D',
-						   IIF(dmFrequency IN ( 'WEEK', 'W' ),
-							   'W',
-							   IIF(dmFrequency = 'BW',
-								   'BW',
-								   IIF(dmFrequency = 'SM',
-									   'SM',
-									   IIF(dmFrequency = 'M',
-										   'M',
-										   IIF(dmFrequency = 'Q',
-											'Q',
-											IIF(dmFrequency = 'SA', 'SA', IIF(dmFrequency = 'A', 'A', NULL))))))))) AS rateUnit,
+				   dmFrequency AS Frequency,
 				   dmGuaranteedHours AS guaranteeHours,
 				   dmGuaranteedDays AS guaranteeDays,
-				 
-				   IIF(
-					   TRY_CONVERT(DATE, REPLACE(
-													REPLACE(
-															   REPLACE(REPLACE(timecardDetailsEarnedDate, ' ', ''), '-O', '-'),
-															   '-U',
-															   '-'
-														   ),
-													'M20',
-													''
-												)) IS NOT NULL,
-					   REPLACE(REPLACE(REPLACE(REPLACE(timecardDetailsEarnedDate, ' ', ''), '-O', '-'), '-U', '-'), 'M20', ''),
-					   NULL) AS gridDate,
+				   timecardDetailsEarnedDate ,
 				   timecardDetailsCallTime AS timeIn,
 				   timecardDetailsWrapTime AS [timeOut],
 				   timecardDetailsAccountCode AS AICPCode,
@@ -232,46 +182,10 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 				   timecardDetailsLocation AS zipCode,
 				   tcDocumentPageNumbers,
 				   employeeName,
-				   AcctBoxRentalAICP,
-				   PayRateBoxRental,
-				   AcctPerdiemNonTaxAICP,
-				   PayRatePerdiemNonTax,
-				   AcctPerdiemTaxAICP,
-				   PayRatePerdiemTax,
-				   AcctMileageNonTaxAICP,
-				   PayRateMileageNonTax,
-				   AcctMileageTaxAICP,
-				   PayRateMileageTax,
-				   AcctKitRentalAICP,
-				   PayRateKitRental,
-				   AcctHazardAICP,
-				   PayRateHazard,
-				   AcctCarAllowanceAICP,
-				   PayRateCarAllowance,
-				   AcctMultiCamAICP,
-				   PayRateMultiCam,
-				   AcctPerdiemAdvAICP,
-				   PayRatePerdiemAdv,
-				   AcctMileageAdvAICP,
-				   PayRateMileageAdv,
-				   AcctMealAllowanceAICP,
-				   PayRateMealAllowance,
-				   AcctSalAdvAICP,
-				   PayRateSalAdv,
-				   AcctLodgingNonTaxAICP,
-				   PayRateLodgingNonTax,
-				   AcctLodgingTaxAICP,
-				   PayRateLodgingTax,
-				   AcctOtherAICP,
-				   PayRateOther,
 				   timecardDetailsRate AS Dayrate,
 				   taxId,
-				   loanOutCorporation,
-				   CASE WHEN 			   
-				   TRY_PARSE(LEFT(ssn,3) AS int) IS NULL THEN
-                   1 ELSE
-                   0 END  AS isMaskSSN
-				   --0 AS isfirstlastname
+				   loanOutCorporation
+				  
 			FROM
 				OPENJSON(@json, '$.Timecards')
 				WITH
@@ -291,8 +205,7 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 					dealmemo NVARCHAR(MAX) '$.DealMemo' AS JSON,
 					comment VARCHAR(1000) '$.Comment',
 					expectedTotal DECIMAL(32, 6) '$.ExpectedTotal',
-					timecardDetails NVARCHAR(MAX) '$.TimecardDetails' AS JSON,
-					expenses NVARCHAR(MAX) '$.Reimbursement' AS JSON
+					timecardDetails NVARCHAR(MAX) '$.TimecardDetails' AS JSON
 				)
 				CROSS APPLY
 				OPENJSON(employee)
@@ -356,6 +269,83 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 					dayOccCode VARCHAR(500),
 					dayJobTitle VARCHAR(1000)
 				)
+			
+			INSERT INTO  #expenses				
+				(
+				AcctBoxRentalAICP,
+				PayRateBoxRental,
+				AcctPerdiemNonTaxAICP,
+				PayRatePerdiemNonTax,
+				AcctPerdiemTaxAICP,
+				PayRatePerdiemTax,
+				AcctMileageNonTaxAICP,
+				PayRateMileageNonTax,
+				AcctMileageTaxAICP,
+				PayRateMileageTax,
+				AcctKitRentalAICP,
+				PayRateKitRental,
+				AcctHazardAICP,
+				PayRateHazard,
+				AcctCarAllowanceAICP,
+				PayRateCarAllowance,
+				AcctMultiCamAICP,
+				PayRateMultiCam,
+				AcctPerdiemAdvAICP,
+				PayRatePerdiemAdv,
+				AcctMileageAdvAICP,
+				PayRateMileageAdv,
+				AcctMealAllowanceAICP,
+				PayRateMealAllowance,
+				AcctSalAdvAICP,
+				PayRateSalAdv,
+				AcctLodgingNonTaxAICP,
+				PayRateLodgingNonTax,
+				AcctLodgingTaxAICP,
+				PayRateLodgingTax,
+				AcctOtherAICP,
+				PayRateOther
+				)
+				SELECT DISTINCT
+
+				   AcctBoxRentalAICP,
+				   PayRateBoxRental,
+				   AcctPerdiemNonTaxAICP,
+				   PayRatePerdiemNonTax,
+				   AcctPerdiemTaxAICP,
+				   PayRatePerdiemTax,
+				   AcctMileageNonTaxAICP,
+				   PayRateMileageNonTax,
+				   AcctMileageTaxAICP,
+				   PayRateMileageTax,
+				   AcctKitRentalAICP,
+				   PayRateKitRental,
+				   AcctHazardAICP,
+				   PayRateHazard,
+				   AcctCarAllowanceAICP,
+				   PayRateCarAllowance,
+				   AcctMultiCamAICP,
+				   PayRateMultiCam,
+				   AcctPerdiemAdvAICP,
+				   PayRatePerdiemAdv,
+				   AcctMileageAdvAICP,
+				   PayRateMileageAdv,
+				   AcctMealAllowanceAICP,
+				   PayRateMealAllowance,
+				   AcctSalAdvAICP,
+				   PayRateSalAdv,
+				   AcctLodgingNonTaxAICP,
+				   PayRateLodgingNonTax,
+				   AcctLodgingTaxAICP,
+				   PayRateLodgingTax,
+				   AcctOtherAICP,
+				   PayRateOther
+			
+			FROM
+				OPENJSON(@json, '$.Timecards')
+				WITH
+				(
+					expenses NVARCHAR(MAX) '$.Reimbursement' AS JSON
+				)
 				CROSS APPLY
 				OPENJSON(expenses)
 				WITH
@@ -393,10 +383,12 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 					AcctOtherAICP VARCHAR(20) '$.AcctOther',
 					PayRateOther DECIMAL(32, 6) '$.PayRateOther'
 				)
-			ORDER BY startOfWeek;
 			
 			SELECT *
 			FROM #payroll_table
+
+			SELECT *
+			FROM #Expenses
 
 		END TRY
 		BEGIN CATCH
