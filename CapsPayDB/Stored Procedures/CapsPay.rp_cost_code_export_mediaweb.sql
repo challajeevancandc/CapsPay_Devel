@@ -143,7 +143,12 @@ BEGIN
 		   account_key  VARCHAR(20),
 		   episode_key  VARCHAR(20),
 		   location_key  VARCHAR(20),
-		   set_key  VARCHAR(20)
+		   set_key  VARCHAR(20),
+		   insurance  VARCHAR(20),
+		   free_field_1_key  VARCHAR(20),
+		   free_field_2_key  VARCHAR(20),
+		   free_field_3_key  VARCHAR(20),
+		   free_field_4_key  VARCHAR(20)
         )
 
       CREATE TABLE #texport
@@ -1222,7 +1227,11 @@ where LEN(ISNULL(w.job_number, ''))=0
 			-- SUBSTRING(ISNULL(tresult.invoice_number, SPACE(10)), 4, 10),
 			SPACE(7), -- invoice number
 			'00000', -- vendor number 
-			SPACE(4), -- show number
+			-- SPACE(4), -- show number
+			LEFT(
+				CONCAT(
+				RTRIM(ISNULL(tResult.tk4_val, '')), '    ')
+				, 4), -- show number
 			SUBSTRING(CONCAT(ISNULL(tresult.work_state, SPACE(4)), SPACE(4)), 1,2), -- state abbreviation
 			CASE WHEN LEFT(ISNULL(tResult.product_line_description, ''), 4) = 'COMM' THEN 'C' 
 				WHEN LEFT(ISNULL(tResult.product_line_description, ''), 3) = 'RES' THEN 'R' 
