@@ -10,7 +10,7 @@ public class OriginalCheckFMSDto {
 	private String clientName;
 	private String customerNum;
 	private String projectName;
-	
+	private String projecOrgId;	
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -65,6 +65,12 @@ public class OriginalCheckFMSDto {
 	}
 	public void setProjectName(String projectName) {
 		this.projectName = projectName;
+	}
+	public String getProjecOrgId() {
+		return projecOrgId;
+	}
+	public void setProjecOrgId(String projecOrgId) {
+		this.projecOrgId = projecOrgId;
 	}
 
 }
