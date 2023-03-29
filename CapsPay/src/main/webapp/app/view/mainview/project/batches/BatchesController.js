@@ -1211,7 +1211,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		//	arrivalTime = trailingZero.concat(arrivalTime);
 		//}
 		/*#14519 - Add Additional Batch Arrival Date & Time Validations - Ticket Changes*/
-		if (arrivalTime != undefined) {
+		if (arrivalTime != undefined && arrivalTime != null && arrivalTime != '') {
 		var arrivalTimeHH = arrivalTime.split(":").shift();
         var arrivalTimeMM = arrivalTime.split(":").pop();
         if(arrivalTimeHH.length == 1){
