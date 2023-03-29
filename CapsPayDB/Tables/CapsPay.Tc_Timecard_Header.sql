@@ -71,7 +71,8 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Header]
 [Tc_Automation_Tracking_Id] Varchar(100) NULL,
 [Tc_Doc_Page_Num] Varchar(20) NULL,
 [Is_Rework_Required] TINYINT NOT NULL CONSTRAINT [DF_Tc_Timecard_Header_Is_Rework_Required] DEFAULT ((0)),
-[Total_Weekly_Mps] INT NULL
+[Total_Weekly_Mps] INT NULL,
+[Rounded_Gross] DECIMAL(2,2) NOT NULL CONSTRAINT [DF_Tc_Timecard_Header_Rounded_Gross] DEFAULT ((0.00))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header] ADD CONSTRAINT [PK_Tc_Timecard_Header] PRIMARY KEY CLUSTERED  ([Timecard_Header_Id]) ON [PRIMARY]
