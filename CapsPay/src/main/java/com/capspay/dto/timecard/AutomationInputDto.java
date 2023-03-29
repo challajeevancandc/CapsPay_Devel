@@ -49,6 +49,8 @@ public class AutomationInputDto {
 		private VacationDetailsDto vacationDetails;
 		private WorkZoneDto workZone;
 		
+		private TimecardGrossDetails timecardGrossDetails;
+		
 		public CapspayTimecardHeader() {}
 
 
@@ -251,6 +253,17 @@ public class AutomationInputDto {
 		public void setContractType(String contractType) {
 			this.contractType = contractType;
 		}
+
+
+		public TimecardGrossDetails getTimecardGrossDetails() {
+			return timecardGrossDetails;
+		}
+
+
+		public void setTimecardGrossDetails(TimecardGrossDetails timecardGrossDetails) {
+			this.timecardGrossDetails = timecardGrossDetails;
+		}
+		
 	}
 	
 	
@@ -1444,6 +1457,125 @@ public class AutomationInputDto {
 		public void setTotal(BigDecimal total) {
 			this.total = total;
 		}    
+	}
+	
+	private static class TimecardGrossDetails {
+		private Long timecardDayId;
+		private List<GrossDetails> grossDetails;
+		
+		public TimecardGrossDetails() {}
+
+		public Long getTimecardDayId() {
+			return timecardDayId;
+		}
+
+		public void setTimecardDayId(Long timecardDayId) {
+			this.timecardDayId = timecardDayId;
+		}
+
+		public List<GrossDetails> getGrossDetails() {
+			return grossDetails;
+		}
+
+		public void setGrossDetails(List<GrossDetails> grossDetails) {
+			this.grossDetails = grossDetails;
+		}
+	}
+	
+	private static class GrossDetails {
+		private String date;
+		private BigDecimal hoursWorked;
+		private BigDecimal multiplier;
+		private BigDecimal hourlyPayRate;
+		private String payTypeCode;
+		private String costCode;
+		private BigDecimal gross;
+		private String workState;
+		private String jobTitle;
+		private String sortOrder;
+		
+		public GrossDetails() {}
+
+		public String getDate() {
+			return date;
+		}
+
+		public void setDate(String date) {
+			this.date = date;
+		}
+
+		public BigDecimal getHoursWorked() {
+			return hoursWorked;
+		}
+
+		public void setHoursWorked(BigDecimal hoursWorked) {
+			this.hoursWorked = hoursWorked;
+		}
+
+		public BigDecimal getMultiplier() {
+			return multiplier;
+		}
+
+		public void setMultiplier(BigDecimal multiplier) {
+			this.multiplier = multiplier;
+		}
+
+		public BigDecimal getHourlyPayRate() {
+			return hourlyPayRate;
+		}
+
+		public void setHourlyPayRate(BigDecimal hourlyPayRate) {
+			this.hourlyPayRate = hourlyPayRate;
+		}
+
+		public String getPayTypeCode() {
+			return payTypeCode;
+		}
+
+		public void setPayTypeCode(String payTypeCode) {
+			this.payTypeCode = payTypeCode;
+		}
+
+		public String getCostCode() {
+			return costCode;
+		}
+
+		public void setCostCode(String costCode) {
+			this.costCode = costCode;
+		}
+
+		public BigDecimal getGross() {
+			return gross;
+		}
+
+		public void setGross(BigDecimal gross) {
+			this.gross = gross;
+		}
+
+		public String getWorkState() {
+			return workState;
+		}
+
+		public void setWorkState(String workState) {
+			this.workState = workState;
+		}
+
+		public String getJobTitle() {
+			return jobTitle;
+		}
+
+		public void setJobTitle(String jobTitle) {
+			this.jobTitle = jobTitle;
+		}
+
+		public String getSortOrder() {
+			return sortOrder;
+		}
+
+		public void setSortOrder(String sortOrder) {
+			this.sortOrder = sortOrder;
+		}
+		
 	}
 	
 	
