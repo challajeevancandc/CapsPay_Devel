@@ -2611,10 +2611,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var batchStatus = timecardDetail.batchStatus;
 					var projectDetails = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data;
 					var isWhiteListedForVerification = projectDetails.isWhiteListedForVerification;
-					var isClientEnabledForAutomation = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('isEnabledForAutomation');
-					var isEnabledForAutomation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().data.isEnabledForAutomation;
+					var isEnabledForAutomation = record[0].isEnabledForAutomation;
 					var uploadBtn = me.lookupReference('uploadTimecardBtn');
-					if(!Helper.isClientUser() && payrollSource != 10 && batchStatus == "Submitted" && (isClientEnabledForAutomation == 1 || isEnabledForAutomation == 1) && isWhiteListedForVerification == 1){
+					if(!Helper.isClientUser() && payrollSource != 10 && batchStatus == "Submitted" && isEnabledForAutomation == 1 && isWhiteListedForVerification == 1){
 						uploadBtn.show();
 					}else{
 						uploadBtn.hide();
