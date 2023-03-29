@@ -91,9 +91,9 @@
     
     <update id="updateBatchArrivalDate" parameterType="java.util.Map">
  		UPDATE pb
- 		<![CDATA[
+            <![CDATA[
              SET    pb.arrival_date_time = CONVERT(DATE,IIF(SUBSTRING(#{arrivalTime},1,CHARINDEX(':',#{arrivalTime},1)-1)<3,DATEADD(DAY,-1,#{arrivalDate}),#{arrivalDate})),
-                    pb.Arrival_Time = CONCAT(FORMAT(IIF(FORMAT(CONVERT(INT,SUBSTRING(#{arrivalTime},1,CHARINDEX(':',#{arrivalTime},1)-1)),'00')<3,24-(3-CONVERT(INT,SUBSTRING(#{arrivalTime},1,CHARINDEX(':',#{arrivalTime},1)-1))),SUBSTRING(#{arrivalTime},1,CHARINDEX(':',#{arrivalTime},1)-1)-3),'00'),':',FORMAT(CONVERT(INT,SUBSTRING(#{arrivalTime},CHARINDEX(':',#{arrivalTime},1)+1,2)),'00'))
+                    pb.Arrival_Time = iif(CONCAT(FORMAT(IIF(FORMAT(CONVERT(INT,SUBSTRING(#{arrivalTime},1,CHARINDEX(':',#{arrivalTime},1)-1)),'00')<3,24-(3-CONVERT(INT,SUBSTRING(#{arrivalTime},1,CHARINDEX(':',#{arrivalTime},1)-1))),SUBSTRING(#{arrivalTime},1,CHARINDEX(':',#{arrivalTime},1)-1)-3),'00'),':',FORMAT(CONVERT(INT,SUBSTRING(#{arrivalTime},CHARINDEX(':',#{arrivalTime},1)+1,2)),'00'))=':',null,CONCAT(FORMAT(IIF(FORMAT(CONVERT(INT,SUBSTRING(#{arrivalTime},1,CHARINDEX(':',#{arrivalTime},1)-1)),'00')<3,24-(3-CONVERT(INT,SUBSTRING(#{arrivalTime},1,CHARINDEX(':',#{arrivalTime},1)-1))),SUBSTRING(#{arrivalTime},1,CHARINDEX(':',#{arrivalTime},1)-1)-3),'00'),':',FORMAT(CONVERT(INT,SUBSTRING(#{arrivalTime},CHARINDEX(':',#{arrivalTime},1)+1,2)),'00')))
              FROM   CapsPay.Pa_Batch pb
                     LEFT OUTER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = pb.office_id
            ]]>
