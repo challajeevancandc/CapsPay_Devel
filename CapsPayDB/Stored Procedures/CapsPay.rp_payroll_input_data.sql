@@ -9,6 +9,8 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 	)
 	AS
 	BEGIN
+	  
+	
 
 
 		SET NOCOUNT ON;
@@ -59,7 +61,6 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 			(
 				id INT IDENTITY(1, 1),
 				weekEndingDate DATE,
-				startOfWeek DATE,
 				ssn VARCHAR(20),
 				batchId BIGINT,
 				clientId INT,
@@ -67,10 +68,10 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 				unionId VARCHAR(30),
 				occupationCode VARCHAR(250),
 				negotiationRate DECIMAL(32, 6),
-				Frequency VARCHAR(5),
+				rateUnit VARCHAR(5),
 				guaranteeHours DECIMAL(18, 6),
 				guaranteeDays INT,
-				timecardDetailsEarnedDate VARCHAR(50),
+				gridDate VARCHAR(50),
 				timeIn DECIMAL(4, 2) NULL,
 				timeOut DECIMAL(4, 2) NULL,
 				AICPCode VARCHAR(20),
@@ -129,7 +130,6 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 			INSERT INTO  #payroll_table
 			( 
 				weekEndingDate,
-				startOfWeek,
 				ssn,
 				batchId,
 				clientId,
@@ -137,10 +137,10 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 				unionId,
 				occupationCode,
 				negotiationRate,
-				Frequency,
+				rateUnit,
 				guaranteeHours,
 				guaranteeDays,
-				timecardDetailsEarnedDate,
+				gridDate,
 				timeIn,
 				timeOut,
 				AICPCode,
@@ -159,7 +159,6 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 			SELECT DISTINCT
 				  
 				  weekEndingDate,
-				   IIF(TRY_CONVERT(DATE, weekEndingDate) IS NOT NULL, DATEADD(DAY, -6, weekEndingDate), NULL) AS startOfWeek,
 				   ssn ,
 				   @Batch_Id AS batchId,
 				   @clientId AS clientId,
@@ -167,10 +166,10 @@ CREATE PROCEDURE CapsPay.rp_payroll_input_data
 				   unionId ,
 				   occCode AS occupationCode,
 				   dmRate AS negotiationRate,
-				   dmFrequency AS Frequency,
+				   dmFrequency AS rateUnit,
 				   dmGuaranteedHours AS guaranteeHours,
 				   dmGuaranteedDays AS guaranteeDays,
-				   timecardDetailsEarnedDate ,
+				   timecardDetailsEarnedDate AS gridDate ,
 				   timecardDetailsCallTime AS timeIn,
 				   timecardDetailsWrapTime AS [timeOut],
 				   timecardDetailsAccountCode AS AICPCode,
