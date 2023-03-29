@@ -23,6 +23,7 @@ public class BatchHeaderComboDto implements Serializable {
 	private Integer enableTCReviewLog;
 	private Integer enableUploadButton;
 	private String arrivalDate;
+	private Integer isEnabledForAutomation;
 
 	public Long getBatchId() {
 		return batchId;
@@ -158,5 +159,14 @@ public class BatchHeaderComboDto implements Serializable {
 
 	public void setArrivalDate(String arrivalDate) {
 		this.arrivalDate = arrivalDate;
+	}
+
+	public Integer getIsEnabledForAutomation() {
+		return isEnabledForAutomation;
+	}
+
+	public void setIsEnabledForAutomation(Integer isEnabledForAutomation) {
+		this.isEnabledForAutomation = isEnabledForAutomation;
 	}	
+	
 }
