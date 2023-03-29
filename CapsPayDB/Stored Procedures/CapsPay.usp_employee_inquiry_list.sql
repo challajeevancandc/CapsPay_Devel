@@ -41,6 +41,17 @@ AS
         DROP TABLE #tmp_pre_result;  
 
 	  DROP TABLE IF EXISTS #tmp_pre_result_data
+       
+	   DROP TABLE IF EXISTS #tmp_Batch_Type;
+
+            CREATE TABLE #tmp_Batch_Type
+        (
+           Batch_Type NVARCHAR(20)
+                             );
+
+      SET @Sql = N'INSERT INTO #tmp_Batch_Type Select ''' + REPLACE(@P_Batch_type, ',', ''' UNION ALL Select ''')+'''';
+	  PRINT @Sql;
+      EXEC sp_executesql @Sql;
 	  
       DROP TABLE IF EXISTS #tmp_proj_emp
       SELECT     proj_emp.project_employee_id,      
@@ -112,7 +123,8 @@ AS
            vouchernumber          VARCHAR(15),      
            jobnumber              VARCHAR(100),      
            customernumber         VARCHAR(100),      
-           pensionhours           DECIMAL(20, 6),     
+           pensionhours           DECIMAL(20, 6),
+		   pensionAmount           DECIMAL(20, 6),      
            paidamount             DECIMAL(20, 6),      
            paymentstatus          VARCHAR(100),      
            ischecknumbersassigned BIT,      
@@ -145,13 +157,15 @@ SELECT          emp_m.ssn AS Ssn,
                               Tch.voucher_number,      
                               Job_num.prod_job_num AS Job_number,      
                               Cl.am_customer_num,      
-                              Tcg.g_pension_hours,     
+                              Tcg.g_pension_hours,
+							  Tcg.pension_Amount,      
 							IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
 							        OR Tcha.is_negative_adjustment = 1)      
 							      AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,     
-							  IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,      
+							  IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
 							  IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
-							  Tcd.timecard_day_id
+							  Tcd.timecard_day_id,    
+								Pb.Batch_Type AS batchType    
 			  INTO #tmp_pre_result_data
               FROM            #temp_tch temptch      
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = temptch.timecard_header_id      
@@ -223,7 +237,7 @@ SELECT          emp_m.ssn AS Ssn,
                                               OR ISNULL(Tcg.work_end_date, tcd.g_date) <= @P_Work_End_Date)))      
                               AND (@P_Payment_Status = 1      
                                     OR (@P_Payment_Status = 3      
-                                        AND (Ps.check_number IS NULL AND ig.Is_Checks_Printed = 0     
+                                        AND (Ps.check_number IS NULL  AND ig.Is_Checks_Printed = 0     
                                               OR Ig.is_sent_to_accounting = 0))      
                                     OR (@P_Payment_Status = 2      
                                         AND ((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed = 1     
@@ -256,11 +270,12 @@ SELECT          emp_m.ssn AS Ssn,
                               Tch.voucher_number,      
                               Job_num.prod_job_num AS Job_number,      
                               Cl.am_customer_num,      
-                              Tcg.g_pension_hours,
-							  IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
+                              Tcg.g_pension_hours, 
+							  Tcg.pension_Amount,     
+                              IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
                                     OR Tcha.is_negative_adjustment = 1)      
                                   AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,      
-                              IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,      
+                              IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
                               NULL AS timecard_day_id		  
               FROM            #temp_tch temptch      
@@ -330,7 +345,7 @@ SELECT          emp_m.ssn AS Ssn,
                                               OR Tcg.work_end_date <= @P_Work_End_Date)))      
                               AND (@P_Payment_Status = 1      
                                      OR (@P_Payment_Status = 3      
-                                        AND (Ps.check_number IS NULL AND ig.Is_Checks_Printed = 0     
+                                        AND (Ps.check_number IS NULL  AND ig.Is_Checks_Printed = 0     
                                               OR Ig.is_sent_to_accounting = 0))      
                                     OR (@P_Payment_Status = 2      
                                         AND ((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed = 1     
@@ -364,10 +379,11 @@ SELECT          emp_m.ssn AS Ssn,
                               Job_num.prod_job_num AS Job_number,      
                               Cl.am_customer_num,      
                               0 AS G_pension_hours,
+ 							  0 AS pension_Amount,      
                                 IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
                                     OR Tcha.is_negative_adjustment = 1)      
                                   AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,      
-                              IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,      
+                              IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
                               Tce.timecard_expense_id
               FROM            #temp_tch temptch      
@@ -441,7 +457,7 @@ SELECT          emp_m.ssn AS Ssn,
                                          OR Tce.expense_date BETWEEN @P_Work_Start_Date AND @P_Work_End_Date))      
                               AND (@P_Payment_Status = 1      
                                      OR (@P_Payment_Status = 3      
-                                        AND (Ps.check_number IS NULL AND ig.Is_Checks_Printed = 0     
+                                        AND (Ps.check_number IS NULL  AND ig.Is_Checks_Printed = 0     
                                               OR Ig.is_sent_to_accounting = 0))      
                                     OR (@P_Payment_Status = 2      
                                         AND ((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed = 1     
@@ -474,11 +490,12 @@ SELECT          emp_m.ssn AS Ssn,
                               Tch.voucher_number,      
                               Job_num.prod_job_num AS Job_number,      
                               Cl.am_customer_num,      
-                              0 AS G_pension_hours,     
+                              0 AS G_pension_hours,
+                              0 AS pension_Amount,      
                              IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
                                     OR Tcha.is_negative_adjustment = 1)      
                                   AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,      
-                              IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,      
+                              IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
           IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
                               Tco.timecard_other_pay_id    
               FROM            #temp_tch temptch      
@@ -586,7 +603,9 @@ SELECT          emp_m.ssn AS Ssn,
              voucher_number AS voucherNumber,      
              job_number AS jobNumber,      
              am_customer_num AS customerNumber,      
-             SUM(g_pension_hours) AS pensionHours,     
+             --SUM(IIF(batchtype !='PensionOnly',0, g_pension_hours)) AS pensionHours,
+             SUM(g_pension_hours) AS pensionHours,
+			 SUM(pension_Amount) AS pensionAmount,	     
              SUM(IIF(payment_status = 'PAID'      
                      AND @P_Payment_Status IN (1, 2), g_gross, 0)) AS paidAmount,      
              payment_status AS paymentStatus,      
@@ -667,12 +686,14 @@ SELECT          emp_m.ssn AS Ssn,
              '' AS Voucher_number,      
              '' AS Job_number,      
              '' AS Am_customer_num,      
-             SUM(pensionhours) AS G_pension_hours,     
+             SUM(pensionhours) AS G_pension_hours,
+             SUM(pensionAmount) AS pension_Amount,      
              SUM(paidamount) AS paidAmount,      
              '' AS Payment_status,      
              0 AS IsCheckNumbersAssigned,      
              0 AS IsAdjustment,      
-             '' AS Consolidated_by,
+             '' AS Consolidated_by,    
+    '' AS batchType  ,  
              COUNT(*) AS offsetRecordsCount,      
              '02-Totals' AS Detail_type  
       FROM   #tmp_pre_result      
@@ -680,7 +701,7 @@ SELECT          emp_m.ssn AS Ssn,
       SELECT *      
       FROM   #tmp_result      
       ORDER  BY      
-        id     
+        id      
       
       IF OBJECT_ID('tempdb..#tmp_result') IS NOT NULL      
         DROP TABLE #tmp_result;      
