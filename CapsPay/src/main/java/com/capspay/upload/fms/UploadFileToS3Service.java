@@ -198,7 +198,10 @@ public class UploadFileToS3Service {
 			if(fileDataVO.isCostCodeUpload()) {
 				file = new File(fileDataVO.getCostCodeExportPath()+"CLIENTDISK", fileDataVO.getFileName());
 			} else {
+				file = new File(environment.getProperty("MOUNT_PATH")+"/AdhocChecks/", fileDataVO.getFileName() + ".pdf");
+				if(!file.exists()) {
 				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+				}
 			}
 			//Uploading file to S3 bucket
 			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket");

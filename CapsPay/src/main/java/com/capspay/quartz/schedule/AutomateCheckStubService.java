@@ -105,6 +105,9 @@ public class AutomateCheckStubService {
 								}
 								iterationCount++;
 							}
+							File AdhocCheckFile = new File(environment.getProperty("MOUNT_PATH")+"/AdhocChecks/",
+									checkstubFmsDto.getCheckNumber() + ".pdf");
+							if(!AdhocCheckFile.exists()) {
 							Map reportMap = this.checkStubReport(1, "SCHEDULE_USER", checkstubFmsDto);
 							if (reportMap.containsKey("ERROR")) {
 								throw new Exception(reportMap.get("ERROR").toString());
@@ -112,12 +115,14 @@ public class AutomateCheckStubService {
 							if (reportMap.isEmpty()) {
 								continue;
 							}
+
 							File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 									checkstubFmsDto.getCheckNumber() + ".pdf");
 							File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"),
 									checkstubFmsDto.getCheckNumber() + ".jprint");
 							JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(),
 									resultFile.getAbsolutePath());
+							}
 							FileDataVO fileDetailsVo = new FileDataVO();
 							fileDetailsVo.setFileName(checkstubFmsDto.getCheckNumber().toString());
 							fileDetailsVo.setProjectOrganizationId(
@@ -143,11 +148,19 @@ public class AutomateCheckStubService {
 							responseMap = uploadAPIService.uploadCall(fileDetailsVo, map, responseMap, authResponse);
 							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Completed, Interval "+interval+"Iteration :"+iterationCount);
 							
-							if (resultFile.exists()) {
-								resultFile.delete();
-							}
-							if (jprintFile.exists()) {
-								jprintFile.delete();
+							if(!AdhocCheckFile.exists()) {
+							File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
+									checkstubFmsDto.getCheckNumber() + ".pdf");
+								if (resultFile.exists()) {
+									resultFile.delete();
+								}
+							File jprintFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
+									checkstubFmsDto.getCheckNumber() + ".jprint");
+								if (jprintFile .exists()) {
+									jprintFile.delete();
+								}
+							}else {
+								AdhocCheckFile.delete();
 							}
 						} catch (Exception e) {
 							logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

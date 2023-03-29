@@ -313,7 +313,10 @@ public class UploadAPIService {
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 		//for (FileDataVO fileDataVO : fileDetails) {
 		File file =  null;
-		file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+		file = new File(environment.getProperty("MOUNT_PATH")+"/AdhocChecks/", fileDataVO.getFileName() + ".pdf");
+		if(!file.exists()) {
+			file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+		}
 		HttpResponse httpResponse = null;
 		Map<String, String> headers = new HashMap<String,String>();
 		LOGGER.info(file.getName());
