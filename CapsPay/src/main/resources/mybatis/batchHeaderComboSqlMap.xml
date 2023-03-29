@@ -21,8 +21,7 @@
     		   t1.Is_Ignore_Premium_Ot AS isIgnorePremiumOT,
     		   t1.updated_by as updateUser,
     		   t1.location_id AS locationId,
-    		   t1.project_location_id AS projectLocationId,
-    		   ISNULL(cl.Is_Enabled_For_Automation,0) as isEnabledForAutomation
+    		   t1.project_location_id AS projectLocationId
       	FROM   capspay.pa_batch t1 WITH (NOLOCK) 
       	INNER JOIN capspay.cl_project pr  WITH (NOLOCK) ON t1.project_id = pr.project_id
       	INNER JOIN capspay.cl_client cl WITH (NOLOCK)  ON pr.client_id = cl.client_id
@@ -164,7 +163,8 @@
                          t1.Arrival_Date_Time AS arrivalDate,
                          ISNULL(isTimecardReview,0) AS isTimecardReview,
                          ISNULL(enableTCReviewLog,0) AS enableTCReviewLog,
-                         ISNULL(upl.enableUploadButton,0) AS enableUploadButton
+                         ISNULL(upl.enableUploadButton,0) AS enableUploadButton,
+                         ISNULL(cl.Is_Enabled_For_Automation,0) as isEnabledForAutomation
               FROM   capspay.pa_batch t1 WITH (NOLOCK)
                INNER JOIN capspay.cl_project pr  WITH (NOLOCK) ON t1.project_id = pr.project_id
               INNER JOIN capspay.cl_client cl WITH (NOLOCK)  ON pr.client_id = cl.client_id
