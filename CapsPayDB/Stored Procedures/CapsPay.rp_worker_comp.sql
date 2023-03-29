@@ -1,4 +1,4 @@
-SET QUOTED_IDENTIFIER ON
+ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 
@@ -25,6 +25,7 @@ CREATE PROCEDURE [CapsPay].[rp_worker_comp]
     @P_Eor BIGINT,
     @P_User_Id BIGINT
 AS
+    
     
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -191,7 +192,7 @@ BEGIN
     );
 
 	CREATE TABLE #projectbatch
-	( aggregatedBy VARCHAR(100),
+	( invoicegroupId BIGINT,
 	  projectnum NVARCHAR(max),
 	  idbatch NVARCHAR(max),
 	  );
@@ -479,15 +480,8 @@ BEGIN
 		 CASE WHEN proj.Proj_Name=''
 		  THEN ''
 		  ELSE
-		  proj.Proj_Name END  AS  job_num,
-		  CASE WHEN @P_Aggregate_By='Invoice'
-		  THEN inv.Invoice_Num
-		  WHEN @P_Aggregate_By='CPJN'
-		  THEN tcHed.Client_Prod_Job_Num_Id
-		  WHEN @P_Aggregate_By='Project'
-		  THEN batch.Project_Id
-		  WHEN @P_Aggregate_By='Employee'
-		  THEN sheet.Ssn ELSE '' END AS aggregatedBy 
+		  proj.Proj_Name END  AS  job_num
+		  
     INTO #tmptimecardheader
     FROM CapsPay.Pr_Invoice_Group inv_grp
         INNER JOIN CapsPay.Pr_Invoice inv
@@ -903,26 +897,27 @@ BEGIN
       GROUP  BY idInvoice
 
 	  	 SELECT DISTINCT
-       result.aggregatedBy,
+		 invoicegroupId,
        result.job_num,
        result.idbatch
 		INTO #Distinctbatch
 	FROM #tmptimecardheader result;
 
+
 	   INSERT INTO #projectbatch
-	   (
-	       aggregatedBy,
-	       projectnum,
+	   (  
+           invoicegroupId,
+       projectnum,
 	       idbatch
 	   )
 	
-	( SELECT  result.aggregatedBy,
+	( SELECT  result.invoicegroupId,
  STRING_AGG(result.job_num,',') AS projectnum,
  STRING_AGG(result.idbatch,',') AS idbatch
 
 	FROM #Distinctbatch result
 
-	GROUP BY result.aggregatedBy )
+	GROUP BY result.invoicegroupId)
 	
 	SELECT tch.idtimecard_header, tch.cli_Corp_Name,tch.cli_Corp_Code,
            tch.cli_Addr_Line_1,
@@ -960,7 +955,7 @@ BEGIN
 		JOIN #tmpinvoice inv 
 			ON inv.idInvoice = gross.idInvoice
 			LEFT JOIN #projectbatch projectbatch
-			ON projectbatch.aggregatedBy = tch.aggregatedBy
+			ON projectbatch.invoicegroupId = tch.invoicegroupId
 
 	
 			 
@@ -992,7 +987,6 @@ BEGIN
 			 gross.Work_State
     ORDER BY gross.Work_State;
 	
-	--SELECT * FROM #tresult
 
 SELECT result.cli_Corp_Name,result.cli_Corp_Code,
            UPPER(result.cli_Addr_Line_1) AS cli_Addr_Line_1,
