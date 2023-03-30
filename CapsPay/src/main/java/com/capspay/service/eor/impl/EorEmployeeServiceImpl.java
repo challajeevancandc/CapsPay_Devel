@@ -2754,7 +2754,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public String i9EmployeeValidation(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> employeeValidationCheck");
 		String errorMsg = "";
-		 
+		Boolean dobCheck = eorEmployeeDataDto.getEorEmployeeId() == null ? true : eorEmployeeDataDto.getSource().equals("IPCP") ? false  : true;
 		if(StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
 			errorMsg+= "'SSN' is a required field";		
 		}else {
@@ -2903,7 +2903,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			 Date nextYear = cal.getTime();
 			 String strDate = sdf.format(nextYear);
 			 eorEmployeeDataDto.setBirthDate(strDate);
-		}else {
+		}else if(dobCheck) {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 			Date dob =sdf.parse(eorEmployeeDataDto.getBirthDate()); 
 			String dOfBirth=sdf.format(dob);			
