@@ -220,6 +220,17 @@
 		     
      </update>
      
+     <update id="submitInternalBatch" parameterType = "java.util.Map">
+
+		UPDATE  CapsPay.pa_batch
+		SET     batch_status = 'Submitted',
+		        is_rxd_from_client = 1,
+		        updated_on = GETDATE(),
+		        updated_by = #{updateUser}		        
+		WHERE   batch_id = #{batchId}; 
+		     
+     </update>
+     
      <update id="completeBatch" parameterType = "java.util.Map">
 
 		UPDATE  CapsPay.pa_batch
