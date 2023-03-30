@@ -3,6 +3,9 @@
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
+	<subDataset name="New Dataset 1" uuid="ae95b828-4652-49ff-8bb4-f6348be7d191">
+		<group name="group1"/>
+	</subDataset>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Office Code]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -140,22 +143,31 @@
 		<variableExpression><![CDATA[$F{pay}]]></variableExpression>
 		<initialValueExpression><![CDATA[$F{pay}]]></initialValueExpression>
 	</variable>
-	<variable name="Total hours_1" class="java.math.BigDecimal" resetType="Group" resetGroup="Total" calculation="Sum">
+	<variable name="Total hours_1" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{Hours}]]></variableExpression>
 	</variable>
 	<variable name="paytotal" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{pay}]]></variableExpression>
 	</variable>
-	<variable name="MiscTotal" class="java.math.BigDecimal" calculation="Sum">
+	<variable name="MiscTotal" class="java.math.BigDecimal" resetType="Group" resetGroup="Total" calculation="Sum">
 		<variableExpression><![CDATA[$F{Misc_Pay}]]></variableExpression>
 	</variable>
-	<variable name="fringetotal" class="java.math.BigDecimal" calculation="Sum">
+	<variable name="fringetotal" class="java.math.BigDecimal" resetType="Group" resetGroup="Total" calculation="Sum">
 		<variableExpression><![CDATA[$F{Fringe_Pay}]]></variableExpression>
 	</variable>
-	<variable name="VacTotal" class="java.math.BigDecimal" calculation="Sum">
+	<variable name="VacTotal" class="java.math.BigDecimal" resetType="Group" resetGroup="Total" calculation="Sum">
 		<variableExpression><![CDATA[$F{Vac_Hol_Pay}]]></variableExpression>
 	</variable>
 	<variable name="variable5" class="java.lang.String"/>
+	<variable name="Fringe Pay" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{Fringe_Pay}]]></variableExpression>
+	</variable>
+	<variable name="Misc_Pay" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{Misc_Pay}]]></variableExpression>
+	</variable>
+	<variable name="Vac_Hol_Pay" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{Vac_Hol_Pay}]]></variableExpression>
+	</variable>
 	<group name="Total" keepTogether="true">
 		<groupExpression><![CDATA[$F{cost_code}]]></groupExpression>
 		<groupHeader>
@@ -735,7 +747,7 @@
 				</textElement>
 				<text><![CDATA[Dates Worked:]]></text>
 			</staticText>
-			<textField isStretchWithOverflow="true">
+			<textField>
 				<reportElement uuid="acd22cec-b132-49b6-a7d7-86e784b78525" isPrintRepeatedValues="false" x="62" y="27" width="113" height="10"/>
 				<textElement textAlignment="Left">
 					<font fontName="Arial" size="8" isBold="false"/>
@@ -799,7 +811,7 @@
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{fringetotal}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{Fringe Pay}]]></textFieldExpression>
 			</textField>
 			<textField pattern="$ #,##0.00">
 				<reportElement uuid="17245f02-2c2b-4254-a85a-b5b978fb71cd" x="229" y="62" width="65" height="15"/>
@@ -813,14 +825,14 @@
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{MiscTotal}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{Misc_Pay}]]></textFieldExpression>
 			</textField>
 			<textField pattern="$ #,##0.00">
 				<reportElement uuid="c4a794cc-3ec4-4285-a927-b0b4c580696a" x="584" y="62" width="70" height="15"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{VacTotal}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{Vac_Hol_Pay}]]></textFieldExpression>
 			</textField>
 			<textField pattern="$ #,##0.00">
 				<reportElement uuid="02fbc181-eab4-4b2b-8f9c-268f646c47fd" x="814" y="62" width="69" height="15"/>
@@ -846,7 +858,7 @@
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{Total hours}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{Total hours_1}]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="c9a7d2db-de0d-4272-8c8a-829b1fe41dda" x="709" y="48" width="70" height="14"/>
