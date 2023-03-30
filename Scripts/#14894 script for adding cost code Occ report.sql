@@ -35,7 +35,7 @@ VALUES (@Report_Code,    -- Report_Code - varchar(50)
 	    NULL,    -- Child_Report_Code - varchar(50)
 	    0, -- Is_Exportpdf - bit
 	    0, -- Is_Check - bit
-	    0, -- Is_Run_By_Invoice - bit
+	    1, -- Is_Run_By_Invoice - bit
 	    0, -- Is_Run_By_Cpjn - bit
 	    0, -- Is_Generic_Disk_Export - bit
 	    0, -- Is_Deleted - bit
@@ -46,10 +46,12 @@ VALUES (@Report_Code,    -- Report_Code - varchar(50)
 	    'cost_code_occ_new.jasper',    -- File_Name - varchar(100)
 	    0, -- Output_File_Name_Style - smallint
 	    0, -- Is_Database_Connection - bit
-	    'PDF,CSV',    -- Report_Formats - varchar(45)
+	    'PDF,XLS,CSV',    -- Report_Formats - varchar(45)
 	     NULL
 		 ) -- Sproc - varchar(45)
 
+
+		 DECLARE @P_Report_id INT =(SELECT Report_Id FROM CapsPay.Rp_Report WHERE Report_Name=@Report_Name AND Is_Deleted=0)
 	
 	INSERT INTO CapsPay.Rp_Report_Param
         ( Report_Id ,
@@ -66,7 +68,7 @@ VALUES (@Report_Code,    -- Report_Code - varchar(50)
           Updated_On ,
           Updated_By
         )
-SELECT  (SELECT Report_Id FROM CapsPay.Rp_Report WHERE Report_Name=@Report_Name) ,
+SELECT   @P_Report_id,
           Param_Id ,
           Display_Order ,
           Param_Code ,
