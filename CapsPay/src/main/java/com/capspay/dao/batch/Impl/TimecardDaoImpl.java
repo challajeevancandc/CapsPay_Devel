@@ -168,6 +168,15 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
+	public Integer submitInternalBatch(Long batchId, Integer updateUser) {
+		logger.info("TimecardDaoImpl -> submitInternalBatch");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		return sessionTemplate.update("timecardSqlMap.submitInternalBatch", params);
+	}
+	
+	@Override
 	public Integer completeBatch(Long batchId, Integer updateUser) {
 		logger.info("TimecardDaoImpl -> completeBatch");
 		Map<String, Object> params = new HashMap<String, Object>();
