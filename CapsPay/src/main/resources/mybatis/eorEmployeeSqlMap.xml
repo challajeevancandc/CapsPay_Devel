@@ -1310,6 +1310,9 @@
 				Deductions AS currentW4FederalDeductions,
 				Num_Allowances AS w4FederalNumAllowances,
 				CASE
+				WHEN Filing_Status=1 THEN 'Single'
+				WHEN Filing_Status=2 THEN 'Married'
+				WHEN Filing_Status=3 THEN 'Married Use Single Rate'
 				WHEN Filing_Status=4 THEN 'Non-resident Alien'
 				WHEN Filing_Status=5 THEN 'Single or Married filing separately'
 				WHEN Filing_Status=6 THEN 'Married filing jointly'
