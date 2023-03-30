@@ -1668,11 +1668,6 @@ public class FmsController extends ErrorHandlingController {
 		 if(i9FormData != null ) {
 		 	eorEmployeeDataDto.setIsFMSRequest(1);
 		 	if(eorEmployeeDataDtos.isEmpty()) {
-		 		eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? "" : i9FormData.getBirthDate());
-		 	}else {
-		 		eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? eorEmployeeDataDto.getBirthDate() : i9FormData.getBirthDate());
-		 	}
-		 	if(eorEmployeeDataDtos.isEmpty()) {
 		 		eorEmployeeDataDto.setEmail(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmail())) ? "" : i9FormData.getEmail());
 		 	}else {
 		 		eorEmployeeDataDto.setEmail(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmail())) ? eorEmployeeDataDto.getEmail() : i9FormData.getEmail());
@@ -1688,9 +1683,6 @@ public class FmsController extends ErrorHandlingController {
 			eorEmployeeDataDto.setEmployeeTypeId(i9FormData.getEmployeeTypeId());
 			eorEmployeeDataDto.setEorHireDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEorHireDate())) ? effectiveDate : i9FormData.getEorHireDate());
 			eorEmployeeDataDto.setEorId(i9FormData.getEorId());
-			eorEmployeeDataDto.setFirstName(emptyString.equals(CommonUtil.nullCheck(i9FormData.getFirstName())) ? "" : i9FormData.getFirstName().toUpperCase());
-			eorEmployeeDataDto.setMiddleInitial(emptyString.equals(CommonUtil.nullCheck(i9FormData.getMiddleInitial())) ? "" : i9FormData.getMiddleInitial().toUpperCase());
-			eorEmployeeDataDto.setLastName(emptyString.equals(CommonUtil.nullCheck(i9FormData.getLastName())) ? "" : i9FormData.getLastName().toUpperCase());
 			eorEmployeeDataDto.setGender(emptyString.equals(CommonUtil.nullCheck(i9FormData.getGender())) ? "N" : i9FormData.getGender());
 			eorEmployeeDataDto.setIsCompletedI9Received(CommonUtil.nullCheck(i9FormData.getIsCompletedI9Received())==0 ? 0 : i9FormData.getIsCompletedI9Received());
 			eorEmployeeDataDto.setNraExpiryDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getNraExpiryDate())) ? "" : i9FormData.getNraExpiryDate());
@@ -1719,6 +1711,10 @@ public class FmsController extends ErrorHandlingController {
 			
 			//default fed w4 setup
 			if(eorEmployeeDataDtos.isEmpty()) {
+				eorEmployeeDataDto.setFirstName(emptyString.equals(CommonUtil.nullCheck(i9FormData.getFirstName())) ? "" : i9FormData.getFirstName().toUpperCase());
+				eorEmployeeDataDto.setMiddleInitial(emptyString.equals(CommonUtil.nullCheck(i9FormData.getMiddleInitial())) ? "" : i9FormData.getMiddleInitial().toUpperCase());
+				eorEmployeeDataDto.setLastName(emptyString.equals(CommonUtil.nullCheck(i9FormData.getLastName())) ? "" : i9FormData.getLastName().toUpperCase());
+				eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? "" : i9FormData.getBirthDate());
 				eorEmployeeDataDto.setCurrentW4FederalFilingStatus("5");
 				eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(BigDecimal.ZERO);
 				eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(0);
@@ -1779,6 +1775,12 @@ public class FmsController extends ErrorHandlingController {
 				}
 				
 			}else if(!eorEmployeeDataDtos.isEmpty()) {
+				if(!eorEmployeeDataDto.getSource().equals("IPCP")) {
+					eorEmployeeDataDto.setFirstName(emptyString.equals(CommonUtil.nullCheck(i9FormData.getFirstName())) ? "" : i9FormData.getFirstName().toUpperCase());
+					eorEmployeeDataDto.setMiddleInitial(emptyString.equals(CommonUtil.nullCheck(i9FormData.getMiddleInitial())) ? "" : i9FormData.getMiddleInitial().toUpperCase());
+					eorEmployeeDataDto.setLastName(emptyString.equals(CommonUtil.nullCheck(i9FormData.getLastName())) ? "" : i9FormData.getLastName().toUpperCase());
+					eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? eorEmployeeDataDto.getBirthDate() : i9FormData.getBirthDate());
+				}
 				if(!eorEmployeeDataDto.getCitizenStatus().isEmpty()) {
 					String citizenStatus = validateCitizenStatus(eorEmployeeDataDto);
 					eorEmployeeDataDto.setCitizenStatus(citizenStatus);
