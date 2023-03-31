@@ -40,6 +40,7 @@ public class W4FormDto implements Serializable {
 	private String state;
 	private String country;
 	private String zip;
+	private Integer isRework = 0;
 	
 	
 	public Integer getEorId() {
@@ -216,5 +217,10 @@ public class W4FormDto implements Serializable {
 	public void setZip(String zip) {
 		this.zip = zip;
 	}
-	
+	public Integer getIsRework() {
+		return isRework;
+	}
+	public void setIsRework(Integer isRework) {
+		this.isRework = isRework;
+	}
 }
