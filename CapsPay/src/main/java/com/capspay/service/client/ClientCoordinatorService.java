@@ -26,4 +26,6 @@ public interface ClientCoordinatorService {
 	void sendEmailToCoordinators(StudioPlusClientCoordinatorDto coordinator, String clientName);
 	
 	public UserDto getUserDetailsById(Integer userId) throws Exception;
+
+	public void sendErrorEmail(String sub, String message);
 }

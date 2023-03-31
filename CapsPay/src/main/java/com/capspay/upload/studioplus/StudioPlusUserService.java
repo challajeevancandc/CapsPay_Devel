@@ -10,8 +10,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
+import com.capspay.dao.client.ProjectDao;
+import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
+import com.capspay.dto.security.UserDto;
 import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.service.client.ProjectService;
+import com.capspay.service.security.UserService;
 import com.capspay.upload.studioplus.vo.AddMemberToOrgResponse;
 import com.capspay.upload.studioplus.vo.Input;
 import com.capspay.upload.studioplus.vo.RemoveMemberToOrgResponse;
@@ -31,6 +36,12 @@ public class StudioPlusUserService {
 
 	@Autowired
 	StudioPlusAuthenticateService studioPlusAuthenticateService;
+	
+	@Autowired
+	UserService userService;
+	
+	@Autowired
+	ProjectDao projectDao;
 
 
 	public AddMemberToOrgResponse addUserToOrgProcess(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator) {
@@ -64,7 +75,36 @@ public class StudioPlusUserService {
 		return null;
 	}
 
+	public AddMemberToOrgResponse addProjectCoordinatorToOrgProcess(FileDataVO fileDataVO, ProjectDto projectDto) {
+		try {
+			String token = null;
+			if(fileDataVO != null) {
+				token = fileDataVO.getStudioPlusToken();
+			}
+			//Call authentication API
+			if(token == null) {
+				token   = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+				fileDataVO.setStudioPlusToken(token);
+			}
+			AddMemberToOrgResponse addMemberToOrgResponse = null;
+				//Prepare add user request
+				Request addUserRequest = this.prepareAddExtProjectUserRequest(fileDataVO, projectDto);
+				String varString = CommonUtil.convertObjectToStr(addUserRequest);
+				//Call create organization API
+				HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_ADD_MEMBER_TO_ORG_SCHEMA"), 
+						varString, token, environment.getProperty("STUDIO_PLUS_URL"));
 
+				if(entity != null) {
+					ObjectMapper objectMapper = CommonUtil.mapper;
+					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+					addMemberToOrgResponse   = objectMapper.readValue(entity.getContent(), AddMemberToOrgResponse.class);
+				}
+			return addMemberToOrgResponse;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}
+		return null;
+	}
 
 	public RemoveMemberToOrgResponse removeUserToOrgProcess(FileDataVO fileDataVO,StudioPlusClientCoordinatorDto coordinator) {
 		try {
@@ -98,6 +138,39 @@ public class StudioPlusUserService {
 		}
 		return null;
 	}
+	
+	public RemoveMemberToOrgResponse removeProjectCoordinatorToOrgProcess(FileDataVO fileDataVO,ProjectDto projectDto) {
+		try {
+			String token = null;
+			if(fileDataVO != null) {
+				token = fileDataVO.getToken();
+			}
+			//Call authentication API
+			if(token == null) {
+				token   = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+				fileDataVO.setStudioPlusToken(token);
+			}
+			RemoveMemberToOrgResponse removeMemberToOrgResponse = null;
+			//Prepare remove user request
+			Request removeUserRequest = this.prepareRemoveExtProjectUserRequest(fileDataVO,projectDto);
+
+			String varString = CommonUtil.convertObjectToStr(removeUserRequest);
+			logger.info("RemoveProjectCoordinatorRequest:"+varString);
+			//Call remove user API
+			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_REMOVE_MEMBER_TO_ORG_SCHEMA"), 
+					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
+			if(entity != null) {
+				ObjectMapper objectMapper = CommonUtil.mapper;
+				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+				removeMemberToOrgResponse   = objectMapper.readValue(entity.getContent(), RemoveMemberToOrgResponse.class);
+			}
+			return removeMemberToOrgResponse;
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}
+		return null;
+	}
 
 
 	private Request prepareAddUserRequest(FileDataVO  fileDataVO, StudioPlusClientCoordinatorDto clientCoordinatorDto) {
@@ -114,6 +187,22 @@ public class StudioPlusUserService {
 		request.setInput(input);
 		return request;
 	}
+	
+	private Request prepareAddExtProjectUserRequest(FileDataVO  fileDataVO, ProjectDto projectDto) {
+		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
+		StringBuilder str  = new StringBuilder(clientId).append(STUDIO_PLUS_CLIENT_PREFIX_RAW);
+		Request request  = new Request();
+		Input input = new Input();
+		UserDto user = projectDao.getActiveUserByProjectId(projectDto.getProjectId());
+		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
+		input.setProjectMlId(str.append(fileDataVO.getClientId()).append(STUDIO_PLUS_CLIENT_PREFIX_RAW).append(fileDataVO.getProjectId()).toString());
+		input.setPermissionPreset(environment.getProperty("STUDIO_PLUS_USER_PERMISSION"));
+		input.setFirstName(user.getFirstName());
+		input.setLastName(user.getLastName());
+		input.setEmail(user.getEmail());
+		request.setInput(input);
+		return request;
+	}
 
 	private Request prepareRemoveUserRequest(FileDataVO  fileDataVO, StudioPlusClientCoordinatorDto clientCoordinatorDto) {
 		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
@@ -123,6 +212,19 @@ public class StudioPlusUserService {
 		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
 		input.setProjectMlId(str.append(fileDataVO.getClientId()).append(STUDIO_PLUS_CLIENT_PREFIX_RAW).append(fileDataVO.getProjectId()).toString());
 		input.setEmail(clientCoordinatorDto.getEmail());
+		request.setInput(input);
+		return request;
+	}
+	
+	private Request prepareRemoveExtProjectUserRequest(FileDataVO  fileDataVO, ProjectDto projectDto) {
+		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
+		StringBuilder str  = new StringBuilder(clientId).append(STUDIO_PLUS_CLIENT_PREFIX_RAW);
+		Request request  = new Request();
+		Input input = new Input();
+		UserDto user = projectDao.getInActiveUserByProjectId(projectDto.getProjectId());
+		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
+		input.setProjectMlId(str.append(fileDataVO.getClientId()).append(STUDIO_PLUS_CLIENT_PREFIX_RAW).append(fileDataVO.getProjectId()).toString());
+		input.setEmail(user.getEmail());
 		request.setInput(input);
 		return request;
 	}

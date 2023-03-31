@@ -6,7 +6,9 @@ import com.capspay.dto.client.IpcpProjectDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.security.UserDto;
 import com.capspay.model.client.Project;
+import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 
 public interface ProjectDao {
@@ -64,4 +66,16 @@ public interface ProjectDao {
 	void saveIpcpOnboardingDetails(IpcpProjectDto projectDto);
 	
 	public Integer getIsOnboardedToStudioPlusByClientId(Integer clientId);
+
+	void insertStudioPlusProjectCoordinatorPermision(FileDataVO fileDataVO, ProjectDto projectDto, Integer updateUser,
+			Integer permisionValue) throws Exception;
+
+	UserDto getActiveUserByProjectId(Integer projectId);
+	
+	UserDto getInActiveUserByProjectId(Integer projectId);
+
+	void updateStudioPlusProjectCoordinatorPermision(FileDataVO fileDataVO, ProjectDto projectDto, Integer updateUser,
+			Integer permisionValue) throws Exception;
+
+	void setStatusForExistingProjectCoordinator(Integer securityUserId);
 }

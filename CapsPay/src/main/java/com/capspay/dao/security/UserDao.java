@@ -53,4 +53,7 @@ public interface UserDao {
 
 	void deleteSysUserCryptoDetils(Integer userId);
 
+	void deleteProjectCoordinator(Integer projectId,Integer securityUserId);
+
+
 }
