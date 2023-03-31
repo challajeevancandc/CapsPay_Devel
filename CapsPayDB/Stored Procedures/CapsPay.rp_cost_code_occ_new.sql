@@ -2254,7 +2254,7 @@ INSERT INTO #stt_fringes
                                                    AND Cl_Client_Prod_Job_Num.is_deleted = 0
       LEFT JOIN  Capspay.Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
                                                 AND Su_Tracking_Key_Set.is_deleted = 0
-      LEFT JOIN  Capspay.Ax_Union_Local ON Ax_Union_Local.union_local_id = Tc_Timecard_Header.union_local_id
+      LEFT JOIN  Capspay.Ax_Union_Local ON Ax_Union_Local.union_local_id = b.idunionlocal
                                            AND Ax_Union_Local.is_deleted = 0
       LEFT JOIN  Capspay.Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = #tworkingearningsclone.idscheduleoccupation
                                                    AND Hg_Schedule_Occupation.is_deleted = 0
@@ -2668,9 +2668,9 @@ INSERT INTO #stt_fringes
                                                   AND Cl_Client_Prod_Job_Num.is_deleted = 0
       LEFT JOIN Capspay.Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
                                                AND Su_Tracking_Key_Set.is_deleted = 0
-      LEFT JOIN Capspay.Ax_Union_Local ON Ax_Union_Local.union_local_id = Tc_Timecard_Header.union_local_id
+      LEFT JOIN Capspay.Ax_Union_Local ON Ax_Union_Local.union_local_id = f.idunionlocal
                                           AND Ax_Union_Local.is_deleted = 0
-      LEFT JOIN Capspay.Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = #tworkingearningsclone.idscheduleoccupation
+      LEFT JOIN Capspay.Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = f.idscheduleoccupation
                                                   AND Hg_Schedule_Occupation.is_deleted = 0
       WHERE     f.fringe_line_pay_to_employee = 0
                 AND (@V_Work_State_From IS NULL
