@@ -39,6 +39,7 @@ public class W9FormDto implements Serializable{
 	private String state;
 	private String country;
 	private String zip;
+	private Integer isRework = 0;
 	
 	private EorEmployeeCorporationDto eorEmployeeCorporationDto;
 	
@@ -228,4 +229,11 @@ public class W9FormDto implements Serializable{
 	public void setEorEmployeeCorporationDto(EorEmployeeCorporationDto eorEmployeeCorporationDto) {
 		this.eorEmployeeCorporationDto = eorEmployeeCorporationDto;
 	}
+	public Integer getIsRework() {
+		return isRework;
+	}
+	public void setIsRework(Integer isRework) {
+		this.isRework = isRework;
+	}
+	
 }
