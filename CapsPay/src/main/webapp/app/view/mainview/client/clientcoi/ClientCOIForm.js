@@ -36,7 +36,6 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIForm',{
 			maxWidth : 420,
 			width : '100%',
 			maxLength : 300,
-			allowBlank : false,
 			reference : 'txtPolicyHolderBroker',
 			name : 'policyHolderBroker'
 		}, {
