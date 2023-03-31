@@ -22,7 +22,10 @@ import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.StateDto;
 
 import com.capspay.dto.eor.OriginalCheckFMSDto;
+
 import com.capspay.model.common.APILog;
+import com.capspay.dto.eor.UploadBatchFMSDto;
+
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.model.common.ScheduleJobLog;
@@ -180,5 +183,12 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		}
 		
 	}
-	
+	public UploadBatchFMSDto getBatchFileMetaData(Long batch) {
+		Map<String,Object> map = new HashMap<String, Object>();
+		map.put("batch", batch);
+		UploadBatchFMSDto uploadBatchFSDto=	sessionTemplate.selectOne("invoiceSqlMap.uploadBatchFileReference",map);
+		return uploadBatchFSDto;
+		
+	}
+
 }

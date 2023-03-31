@@ -50,6 +50,7 @@ import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
+import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
@@ -262,7 +263,7 @@ public class CommonController extends ErrorHandlingController {
 		}
 
 		 else if("payRollBackUPUpload".equalsIgnoreCase(templateName)){
-				url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_PRINTED_CHECKS+"?sourceAppName="+appName;
+				url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_CHECK+"?sourceAppName="+appName;
 		}
 		try {
 			headers.put("Authorization", "Bearer " + token);
@@ -727,5 +728,38 @@ public class CommonController extends ErrorHandlingController {
 		return getOrganizationsVOs;
 	}
 	
+public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMSDto uploadBatchFMSDto) throws ParseException {
+		
+		Map<String,Object> map=new HashMap<String, Object>();
+		JSONParser parser = new JSONParser();
+		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("PRBKP_META_DATA"));
+		for (int i = 0; i < json.size(); i++) {
+			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
+			if(obj.get("Batch") != null) {
+				map.put(obj.get("Batch").toString(), uploadBatchFMSDto.getBatch());
+			}
+			if(obj.get("ProjectNumber") != null) {
+				map.put(obj.get("ProjectNumber").toString(), uploadBatchFMSDto.getProjectNum());
+			}
+			if(obj.get("ProjectName") != null) {
+				map.put(obj.get("ProjectName").toString(), uploadBatchFMSDto.getProjectName());
+			}
+			if(obj.get("CustomerNumber") != null) {
+				map.put(obj.get("CustomerNumber").toString(), uploadBatchFMSDto.getCustomerNum());
+			}
+			if(obj.get("ClientName") != null) {
+				map.put(obj.get("ClientName").toString(), uploadBatchFMSDto.getClientName());
+			}
+			if(obj.get("ProjectId") != null) {
+				map.put(obj.get("ProjectId").toString(), uploadBatchFMSDto.getProjectId());
+			}
+			if(obj.get("ClientId") != null) {
+				map.put(obj.get("ClientId").toString(), uploadBatchFMSDto.getClientId());
+			}
+		
+		}
+		return map;
+		
+	}
 
 }

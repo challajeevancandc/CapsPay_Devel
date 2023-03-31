@@ -1,13 +1,17 @@
 package com.capspay.controller.projects;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.lang.RandomStringUtils;
+import org.apache.http.HttpResponse;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,17 +26,29 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.controller.common.CommonController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
+import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
+import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.quartz.schedule.vo.GeneratePreSignedURLResponseVO;
+import com.capspay.quartz.schedule.vo.MetadataResponseVO;
+import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.capspay.service.common.CommonService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.FileStatusEnum;
+import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.ReviewFileUploadUtilEnum;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @RestController
 public class BatchController extends ErrorHandlingController {
@@ -50,6 +66,14 @@ public class BatchController extends ErrorHandlingController {
 	
 	@Autowired
 	AutomationTimecardService automationTimecardService;
+	
+	@Autowired
+	CommonController commoncontroller;
+	
+	@Autowired
+	CommonService commonService;
+	
+	
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -209,24 +233,55 @@ public class BatchController extends ErrorHandlingController {
 		JSONObject jsonVo = new JSONObject();
 		String fileName=file.getOriginalFilename();
 		String newFileName = null;
-		String rndchars = RandomStringUtils.randomAlphanumeric(8);
-		if(fileName.indexOf(".")>0){
-			newFileName = fileName.substring(0, fileName.lastIndexOf("."));
-			newFileName+="_"+batchId+"_"+rndchars;
-		}	
+		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH") +file.getOriginalFilename());
+		resultFile.createNewFile();
+		FileOutputStream fos = new FileOutputStream(resultFile);
+		fos.write(file.getBytes());
+		fos.close();
 		try {	
-			timecardDao.uploadReviewTimecardFile(newFileName ,batchId ,createdBy
+			timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
 					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
 					, FileStatusEnum.FileUploadInitiated.getStatus());	
-			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),newFileName + fileName.substring(fileName.lastIndexOf("."),fileName.length()));
-			resultFile.createNewFile();
-			FileOutputStream fos = new FileOutputStream(resultFile);
-			fos.write(file.getBytes());
-			fos.close();
+			UploadBatchFMSDto uploadBatchFMSDto= commonService.getBatchFileMetaData(batchId);
+			AuthResponse ar= commoncontroller.fmsAuthentication();
+			String token=ar.getAccessToken();
+			FileDataVO fileDataVO = new FileDataVO();
+			MetadataResponseVO getTenantMetadata=null;
+				getTenantMetadata=commoncontroller.getTenantMetadata(token,environment.getProperty("PRBKP_TEMPLATE_ID"));
+			Map<String,Object> md=new HashMap<String, Object>();
+				md=commoncontroller.prepareMetaDataForuploadBatchFileToFMS(uploadBatchFMSDto);
+				String metadataStr = this.commoncontroller.prepareMetadata(getTenantMetadata, md);
+				fileDataVO.setMetadata(metadataStr);
+				
+			FMSUploadUtilVO fMSUploadUtilVO;
+			ResponseVO responseVO = null;
+			fileDataVO.setTemplateId(environment.getProperty("PRBKP_TEMPLATE_ID"));
+			fileDataVO.setFileName(fileName);
+			fileDataVO.setBatchId(uploadBatchFMSDto.getBatch());
+			fileDataVO.setDestinationSourceId(0);
+			fileDataVO.setDefaultOrganizationId(uploadBatchFMSDto.getProjectOrgId()+"");
+			fileDataVO.setProjectId(Integer.valueOf(uploadBatchFMSDto.getProjectId()+""));
+			fileDataVO.setClientId(Integer.valueOf(uploadBatchFMSDto.getClientId()+""));
+			fileDataVO.setProjectName(uploadBatchFMSDto.getProjectName());
+			fileDataVO.setToken(token);
+			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, "payRollBackUPUpload");
+			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
+			ObjectMapper objectMapper = new ObjectMapper(); 
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			boolean status = this.commoncontroller.uploadFileToS3(getPreSignedURLResponseVO, resultFile, fileDataVO);
+				if(status) {
+				fMSUploadUtilVO= this.commoncontroller.saveFileDetailsToFMS(fileDataVO);
+				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
+				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
+					logger.info("Successfully file details updated to FMS - "+fileDataVO.getBatchId());
+					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
+					String refId = String.valueOf(responseVO.getResult());
+					logger.info(uploadBatchFMSDto.getBatch()+" payrollBackUp uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
 			automationTimecardService.updatedReviewLogByFileName(newFileName, FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
 			jsonVo.put("status", "Success" );
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
-			
+				}
+			}
 		} catch (Exception e) {
 			jsonVo.put("status", "Error");
 			jsonVo.put("msg", e.getMessage());
