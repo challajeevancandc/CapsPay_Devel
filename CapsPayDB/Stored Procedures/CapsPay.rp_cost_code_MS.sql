@@ -752,41 +752,41 @@ BEGIN
                      0  
              END;  
   
-    --  create dummy pay_sheet (id = -1)row for each invoice (used for batch fees)  
-    INSERT #tmpcrkeys  
-    SELECT eor_id,  
-           client_id,  
-           cost_group_id,  
-           invoice_id,  
-           -1 AS pay_sheet_id,  
-           '' AS occ_description,  
-           '' AS work_state,  
-           '' AS union_name,  
-           MAX(tracking_key_set_id),  
-           MAX(is_feature)  
-    FROM #tmpcrkeys  
-    GROUP BY eor_id,  
-             client_id,  
-             cost_group_id,  
-             invoice_id;  
+    ----  create dummy pay_sheet (id = -1)row for each invoice (used for batch fees)  
+    --INSERT #tmpcrkeys  
+    --SELECT eor_id,  
+    --       client_id,  
+    --       cost_group_id,  
+    --       invoice_id,  
+    --       -1 AS pay_sheet_id,  
+    --       '' AS occ_description,  
+    --       '' AS work_state,  
+    --       '' AS union_name,  
+    --       MAX(tracking_key_set_id),  
+    --       MAX(is_feature)  
+    --FROM #tmpcrkeys  
+    --GROUP BY eor_id,  
+    --         client_id,  
+    --         cost_group_id,  
+    --         invoice_id;  
   
-    --  create dummy pay_sheet (id = 0)row for each invoice (used for aggregates)  
-    INSERT #tmpcrkeys  
-    SELECT eor_id,  
-           client_id,  
-           cost_group_id,  
-           invoice_id,  
-           0 AS pay_sheet_id,  
-           '' AS occ_description,  
-           '' AS work_state,  
-           '' AS union_name,  
-           MAX(tracking_key_set_id),  
-           MAX(is_feature)  
-    FROM #tmpcrkeys  
-    GROUP BY eor_id,  
-             client_id,  
-             cost_group_id,  
-             invoice_id;  
+    ----  create dummy pay_sheet (id = 0)row for each invoice (used for aggregates)  
+    --INSERT #tmpcrkeys  
+    --SELECT eor_id,  
+    --       client_id,  
+    --       cost_group_id,  
+    --       invoice_id,  
+    --       0 AS pay_sheet_id,  
+    --       '' AS occ_description,  
+    --       '' AS work_state,  
+    --       '' AS union_name,  
+    --       MAX(tracking_key_set_id),  
+    --       MAX(is_feature)  
+    --FROM #tmpcrkeys  
+    --GROUP BY eor_id,  
+    --         client_id,  
+    --         cost_group_id,  
+    --         invoice_id;  
   
     INSERT INTO @V_Timecard_Header_Id  
     SELECT DISTINCT  
@@ -3208,7 +3208,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            #tmpcrregister.fax,  
            #tmpcrregister.email,  
            CONCAT('ACCOUNT', ' ', cost_code, ' ', IIF(tx_occupation IS NOT NULL AND cost_code IS NOT NULL  AND ISNULL(tx_occupation,'')!='', '(',''),
-		   IIF(REPLACE(tx_occupation,'(',' - ') LIKE '% -%' OR tx_occupation LIKE '%- %', 
+		   IIF(REPLACE(tx_occupation,'(',' -') LIKE '% -%' OR tx_occupation LIKE '%- %', 
 		   SUBSTRING( tx_occupation,0,CHARINDEX(' - ', REPLACE(tx_occupation,'(','-'))), tx_occupation),
 		   IIF(tx_occupation IS NOT NULL AND cost_code IS NOT NULL  AND ISNULL(tx_occupation,'')!='', ')','')) AS costcodegroup,  
            REPLACE(#tmpcragg.category_desc, '&amp;', '&') AS category_desc,  
