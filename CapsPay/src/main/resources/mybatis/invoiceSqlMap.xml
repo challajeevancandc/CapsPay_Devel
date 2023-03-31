@@ -505,4 +505,16 @@
 		set Printed_Checks_File_Reference_id=#{referenceId}
 		WHERE Invoice_Group_Id = #{invoiceGrpId} ; 	
 	</update>
+	<select id="uploadBatchFileReference" parameterType="java.util.Map" resultType="com.capspay.dto.eor.UploadBatchFMSDto">
+	SELECT pb.Batch_Id as batch,
+	proj.Project_Org_Id as projectOrgId,
+	proj.Proj_Name as projectName,
+	proj.job_number as projectNum,
+	cl.Client_Name as clientName,
+	cl.Client_Id as clientId,
+	pb.Project_Id as projectId,
+	cl.Am_Customer_Num as customerNum
+	  	FROM CapsPay.Pa_Batch pb JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted = 0 JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted = 0
+			WHERE pb.Batch_Id= #{batch}
+	</select>
 </mapper>

@@ -7,6 +7,7 @@ import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
+import com.capspay.dto.eor.UploadBatchFMSDto;
 
 public interface CommonService {
 
@@ -19,4 +20,6 @@ public interface CommonService {
 	List<EmployeeTypeComboDto> getEmployeeTypeComboList() throws Exception;
 	public List<OriginalCheckFMSDto> getInvoiceGroupList();
 	public void updateFileReference(Long invoiceGrpId,String referenceId);
+	
+	public UploadBatchFMSDto getBatchFileMetaData(Long batch);
 }

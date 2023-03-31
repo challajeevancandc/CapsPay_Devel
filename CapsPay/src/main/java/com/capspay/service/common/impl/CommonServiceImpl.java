@@ -15,6 +15,7 @@ import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
+import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.service.common.CommonService;
@@ -92,6 +93,11 @@ public class CommonServiceImpl implements CommonService {
 				}
 	public void updateFileReference(Long invoiceGrpId,String referenceId) {
 		commonDao.updateFileReference(invoiceGrpId,referenceId);
+	}
+	
+	public UploadBatchFMSDto getBatchFileMetaData(Long batch) {
+		UploadBatchFMSDto uploadBatchFMSDto =commonDao.getBatchFileMetaData(batch);
+		return uploadBatchFMSDto;
 	}
 
 }
