@@ -1366,7 +1366,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 					<printWhenExpression><![CDATA[($F{payment_type}).equals("C")
  && $F{void_status}.equals(0)
 &&( $F{void_watermark_text}== null ||
-!$F{void_watermark_text}.startsWith("Void"))
+!$F{void_watermark_text}.toLowerCase().startsWith("void"))
 && $P{pPrintCheck}.equals(true)
 && ($F{check_amount}.compareTo(BigDecimal.ZERO) != 0)]]></printWhenExpression>
 				</reportElement>
