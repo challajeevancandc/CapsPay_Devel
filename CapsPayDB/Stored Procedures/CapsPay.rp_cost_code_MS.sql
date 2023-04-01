@@ -1,4 +1,4 @@
-CREATE PROC CapsPay.rp_cost_code_MS       (  @P_Office_Id        INT,    
+CREATE PROCEDURE CapsPay.rp_cost_code_MS       (  @P_Office_Id        INT,    
                                            @P_Client_Id        VARCHAR(MAX),    
                                            @P_Project_Id       VARCHAR(MAX),    
                                            @P_Invoice_Group_Id_From INT,    
@@ -126,6 +126,13 @@ BEGIN
   
     IF OBJECT_ID('tempdb..#tmp_office_id') IS NOT NULL  
         DROP TABLE #tmp_office_id;  
+
+
+		DROP TABLE IF EXISTS #generic_dates_stuff_11
+		DROP TABLE IF EXISTS #tmp_pay_sheet_emp_work_dates
+		DROP TABLE IF EXISTS #generic_dates_stuff_22
+		DROP TABLE IF EXISTS #generic_dates_stuff
+		DROP TABLE IF EXISTS #tmp_WorkDays
   
     CREATE TABLE #tmpcrkeys  
     (  
@@ -3282,8 +3289,15 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
         LEFT JOIN CapsPay.Su_Lookup lu  
             ON lu.Lookup_Name = 'RATE_TYPE'  
                AND lu.Value = #tmpcragg.tx_rate_type  
-			    
-    ORDER BY REPLACE(#tmpcrregister.Client_Name, '&amp;', '&'),  
+			    WHERE (ISNULL(#tmpcragg.tx_units,0)!=0
+				OR ISNULL( CASE  
+				               WHEN #tmpcragg.tx_rate = 0 THEN  
+				                   NULL  
+				               ELSE  
+				                   #tmpcragg.tx_rate  
+				           END,0)!=0 OR isnull(#tmpcragg.tx_amount,0)!=0 OR ISNULL(fringe_pay,0)!=0
+				OR ISNULL(vac_pay,0)!=0 OR ISNULL(misc_pay,0)!=0)
+    ORDER BY REPLACE(#tmpcrregister.Client_Name, '&amp;', '&'),
              REPLACE(#tmpcrregister.Proj_Name, '&amp;', '&'),  
              #tmpcrregister.invoice_num,  
 			 idPay_sheet,
