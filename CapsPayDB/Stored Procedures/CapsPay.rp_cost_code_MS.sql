@@ -1903,7 +1903,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            NULL AS tx_rate,  
            NULL AS tx_rate_type,  
            NULL AS tx_scale,  
-           SUM(ISNULL(tcb.Amount, 0)+ISNULL(tcExpense.Expense_Amount,0) + ISNULL(other.Other_Pay_Total_Gross,0)) AS misc_pay,  
+           SUM(ISNULL(tcb.Amount, 0)) AS misc_pay,  
            'd' AS tx_sort  
     FROM #tmpcrkeys  
         INNER JOIN CapsPay.Pa_Batch pb  
@@ -1916,14 +1916,6 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
                AND tcb.Is_Deleted = 0  
     LEFT JOIN Capspay.Pr_Deduction_Type dedType ON tcb.deduction_type_id = dedType.deduction_type_id
                                                       AND dedType.is_deleted = 0
-      LEFT      JOIN CapsPay.Tc_Expense tcExpense ON tch.timecard_header_id = tcExpense.timecard_header_id
-                                                 AND tcExpense.is_deleted = 0
-    LEFT   JOIN Capspay.As_Expense_Definition expense ON tcExpense.expense_definition_id = expense.expense_definition_id
-	          AND expense.Is_Deleted=0
-	LEFT   JOIN CapsPay.Tc_Other_Pay other ON tch.timecard_header_id = other.timecard_header_id
-                                               AND other.is_deleted = 0
-  LEFT     JOIN Capspay.As_Other_Pay_Definition other_pay ON other.other_pay_definition_id = other_pay.other_pay_definition_id
-    WHERE #tmpcrkeys.pay_sheet_id NOT IN (-1,0)
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              #tmpcrkeys.occ_description,  
@@ -1984,7 +1976,476 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
     ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              tx_cost_code,  
-             tx_description;  
+             tx_description;
+			   INSERT #tmpcrtx  
+    (  
+        invoice_id,  
+        pay_sheet_id,  
+        tx_type,  
+        tx_occupation,  
+        tx_work_state,  
+        tx_union_name,  
+        tx_cost_code,  
+        tx_work_start,  
+        tx_work_end,  
+        tx_description,  
+        tx_units,  
+        tx_rate,  
+        tx_rate_type,  
+        tx_scale,  
+        misc_pay,  
+        tx_sort  
+    )  
+    SELECT #tmpcrkeys.invoice_id,  
+           #tmpcrkeys.pay_sheet_id,  
+           'b' AS tx_type,  
+           #tmpcrkeys.occ_description AS tx_occupation,  
+           #tmpcrkeys.work_state AS tx_state,  
+           #tmpcrkeys.union_name AS tx_union_name,  
+           CASE  
+               WHEN tcb.Tk1_Val = '' THEN  
+                   '000'  
+               ELSE  
+                   tcb.Tk1_Val  
+           END + CASE  
+                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
+                         ' | ' + tcb.Tk2_Val  
+                     ELSE  
+                         ''  
+                 END + CASE  
+                           WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
+                               ' | ' + tcb.Tk3_Val  
+                           ELSE  
+                               ''  
+                       END + CASE  
+                                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
+                                     ' | ' + tcb.Tk4_Val  
+                                 ELSE  
+                                     ''  
+                             END + CASE  
+                                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
+                                           ' | ' + tcb.Tk5_Val  
+                                       ELSE  
+                                           ''  
+                                   END + CASE  
+                                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
+                                                 ' | ' + tcb.Tk6_Val  
+                                             ELSE  
+                                                 ''  
+                                         END + CASE  
+                                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
+                                                       ' | ' + tcb.Tk7_Val  
+                                                   ELSE  
+                                                       ''  
+                                               END + CASE  
+                                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
+                                                             ' | ' + tcb.Tk8_Val  
+                                                         ELSE  
+                                                             ''  
+      END + CASE  
+                                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
+                                                                   ' | ' + tcb.Tk9_Val  
+                                                               ELSE  
+                                                                   ''  
+                                                           END  
+           + CASE  
+                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
+                     ' | ' + tcb.Tk10_Val  
+                 ELSE  
+                     ''  
+             END AS tx_cost_code,  
+           NULL AS tx_work_start,  
+           NULL AS tx_work_end,  
+           NULL AS tx_description,  
+           SUM(tcb.G_Hours) AS tx_units,  
+           NULL AS tx_rate,  
+           NULL AS tx_rate_type,  
+           NULL AS tx_scale,  
+           SUM(ISNULL(tcb.G_Gross, 0)) AS misc_pay,  
+           'd' AS tx_sort  
+    FROM #tmpcrkeys  
+         INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
+		AND tch.Is_Deleted=0
+        INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcb  
+            ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id  
+               AND tcb.Is_Deleted = 0  
+                 INNER JOIN Capspay.Pr_Pay_Type payType ON tcb.pay_type_id = payType.pay_type_id
+      WHERE (payType.Is_Misc=1 OR payType.Is_Taxable=0)
+    GROUP BY #tmpcrkeys.invoice_id,  
+             #tmpcrkeys.pay_sheet_id,  
+             #tmpcrkeys.occ_description,  
+             CASE  
+                 WHEN tcb.Tk1_Val = '' THEN  
+                     '000'  
+                 ELSE  
+                     tcb.Tk1_Val  
+             END + CASE  
+                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
+                           ' | ' + tcb.Tk2_Val  
+                       ELSE  
+                           ''  
+                   END + CASE  
+                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
+                                 ' | ' + tcb.Tk3_Val  
+                             ELSE  
+                                 ''  
+                         END + CASE  
+                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
+                                       ' | ' + tcb.Tk4_Val  
+                                   ELSE  
+                                       ''  
+                               END + CASE  
+                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
+                                             ' | ' + tcb.Tk5_Val  
+                                         ELSE  
+                                             ''  
+                                     END + CASE  
+                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
+                                                   ' | ' + tcb.Tk6_Val  
+                                               ELSE  
+                                                   ''  
+                                           END + CASE  
+                                                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
+                                                         ' | ' + tcb.Tk7_Val  
+                                                     ELSE  
+                                                         ''  
+                                                 END + CASE  
+WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
+                                                               ' | ' + tcb.Tk8_Val  
+                                                           ELSE  
+                                                               ''  
+                                                       END  
+             + CASE  
+                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
+                       ' | ' + tcb.Tk9_Val  
+                   ELSE  
+                       ''  
+               END + CASE  
+                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
+                             ' | ' + tcb.Tk10_Val  
+                         ELSE  
+                             ''  
+                     END,  
+             #tmpcrkeys.work_state,  
+             #tmpcrkeys.union_name
+    ORDER BY #tmpcrkeys.invoice_id,  
+             #tmpcrkeys.pay_sheet_id,  
+             tx_cost_code,  
+             tx_description;
+
+
+			   INSERT #tmpcrtx  
+    (  
+        invoice_id,  
+        pay_sheet_id,  
+        tx_type,  
+        tx_occupation,  
+        tx_work_state,  
+        tx_union_name,  
+        tx_cost_code,  
+        tx_work_start,  
+        tx_work_end,  
+        tx_description,  
+        tx_units,  
+        tx_rate,  
+        tx_rate_type,  
+        tx_scale,  
+        misc_pay,  
+        tx_sort  
+    )  
+    SELECT #tmpcrkeys.invoice_id,  
+           #tmpcrkeys.pay_sheet_id,  
+           'b' AS tx_type,  
+           #tmpcrkeys.occ_description AS tx_occupation,  
+           #tmpcrkeys.work_state AS tx_state,  
+           #tmpcrkeys.union_name AS tx_union_name,  
+           CASE  
+               WHEN tcb.Tk1_Val = '' THEN  
+                   '000'  
+               ELSE  
+                   tcb.Tk1_Val  
+           END + CASE  
+                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
+                         ' | ' + tcb.Tk2_Val  
+                     ELSE  
+                         ''  
+                 END + CASE  
+                           WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
+                               ' | ' + tcb.Tk3_Val  
+                           ELSE  
+                               ''  
+                       END + CASE  
+                                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
+                                     ' | ' + tcb.Tk4_Val  
+                                 ELSE  
+                                     ''  
+                             END + CASE  
+                                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
+                                           ' | ' + tcb.Tk5_Val  
+                                       ELSE  
+                                           ''  
+                                   END + CASE  
+                                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
+                                                 ' | ' + tcb.Tk6_Val  
+                                             ELSE  
+                                                 ''  
+                                         END + CASE  
+                                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
+                                                       ' | ' + tcb.Tk7_Val  
+                                                   ELSE  
+                                                       ''  
+                                               END + CASE  
+                                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
+                                                             ' | ' + tcb.Tk8_Val  
+                                                         ELSE  
+                                                             ''  
+      END + CASE  
+                                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
+                                                                   ' | ' + tcb.Tk9_Val  
+                                                               ELSE  
+                                                                   ''  
+                                                           END  
+           + CASE  
+                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
+                     ' | ' + tcb.Tk10_Val  
+                 ELSE  
+                     ''  
+             END AS tx_cost_code,  
+           NULL AS tx_work_start,  
+           NULL AS tx_work_end,  
+           NULL AS tx_description,  
+           SUM(tcb.Expense_Quantity) AS tx_units,  
+           NULL AS tx_rate,  
+           NULL AS tx_rate_type,  
+           NULL AS tx_scale,  
+           SUM(ISNULL(tcb.Expense_Amount, 0)) AS misc_pay,  
+           'd' AS tx_sort  
+    FROM #tmpcrkeys  
+         INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
+		AND tch.Is_Deleted=0
+        INNER JOIN CapsPay.vw_Tc_Expense tcb  
+            ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id  
+               AND tcb.Is_Deleted = 0  
+                 INNER JOIN Capspay.Pr_Pay_Type payType ON tcb.pay_type_id = payType.pay_type_id
+      WHERE (payType.Is_Misc=1 OR payType.Is_Taxable=0)
+    GROUP BY #tmpcrkeys.invoice_id,  
+             #tmpcrkeys.pay_sheet_id,  
+             #tmpcrkeys.occ_description,  
+             CASE  
+                 WHEN tcb.Tk1_Val = '' THEN  
+                     '000'  
+                 ELSE  
+                     tcb.Tk1_Val  
+             END + CASE  
+                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
+                           ' | ' + tcb.Tk2_Val  
+                       ELSE  
+                           ''  
+                   END + CASE  
+                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
+                                 ' | ' + tcb.Tk3_Val  
+                             ELSE  
+                                 ''  
+                         END + CASE  
+                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
+                                       ' | ' + tcb.Tk4_Val  
+                                   ELSE  
+                                       ''  
+                               END + CASE  
+                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
+                                             ' | ' + tcb.Tk5_Val  
+                                         ELSE  
+                                             ''  
+                                     END + CASE  
+                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
+                                                   ' | ' + tcb.Tk6_Val  
+                                               ELSE  
+                                                   ''  
+                                           END + CASE  
+                                                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
+                                                         ' | ' + tcb.Tk7_Val  
+                                                     ELSE  
+                                                         ''  
+                                                 END + CASE  
+WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
+                                                               ' | ' + tcb.Tk8_Val  
+                                                           ELSE  
+                                                               ''  
+                                                       END  
+             + CASE  
+                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
+                       ' | ' + tcb.Tk9_Val  
+                   ELSE  
+                       ''  
+               END + CASE  
+                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
+                             ' | ' + tcb.Tk10_Val  
+                         ELSE  
+                             ''  
+                     END,  
+             #tmpcrkeys.work_state,  
+             #tmpcrkeys.union_name
+    ORDER BY #tmpcrkeys.invoice_id,  
+             #tmpcrkeys.pay_sheet_id,  
+             tx_cost_code,  
+             tx_description;
+
+			   INSERT #tmpcrtx  
+    (  
+        invoice_id,  
+        pay_sheet_id,  
+        tx_type,  
+        tx_occupation,  
+        tx_work_state,  
+        tx_union_name,  
+        tx_cost_code,  
+        tx_work_start,  
+        tx_work_end,  
+        tx_description,  
+        tx_units,  
+        tx_rate,  
+        tx_rate_type,  
+        tx_scale,  
+        misc_pay,  
+        tx_sort  
+    )  
+    SELECT #tmpcrkeys.invoice_id,  
+           #tmpcrkeys.pay_sheet_id,  
+           'b' AS tx_type,  
+           #tmpcrkeys.occ_description AS tx_occupation,  
+           #tmpcrkeys.work_state AS tx_state,  
+           #tmpcrkeys.union_name AS tx_union_name,  
+           CASE  
+               WHEN tcb.Tk1_Val = '' THEN  
+                   '000'  
+               ELSE  
+                   tcb.Tk1_Val  
+           END + CASE  
+                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
+                         ' | ' + tcb.Tk2_Val  
+                     ELSE  
+                         ''  
+                 END + CASE  
+                           WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
+                               ' | ' + tcb.Tk3_Val  
+                           ELSE  
+                               ''  
+                       END + CASE  
+                                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
+                                     ' | ' + tcb.Tk4_Val  
+                                 ELSE  
+                                     ''  
+                             END + CASE  
+                                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
+                                           ' | ' + tcb.Tk5_Val  
+                                       ELSE  
+                                           ''  
+                                   END + CASE  
+                                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
+                                                 ' | ' + tcb.Tk6_Val  
+                                             ELSE  
+                                                 ''  
+                                         END + CASE  
+                                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
+                                                       ' | ' + tcb.Tk7_Val  
+                                                   ELSE  
+                                                       ''  
+                                               END + CASE  
+                                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
+                                                             ' | ' + tcb.Tk8_Val  
+                                                         ELSE  
+                                                             ''  
+      END + CASE  
+                                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
+                                                                   ' | ' + tcb.Tk9_Val  
+                                                               ELSE  
+                                                                   ''  
+                                                           END  
+           + CASE  
+                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
+                     ' | ' + tcb.Tk10_Val  
+                 ELSE  
+                     ''  
+             END AS tx_cost_code,  
+           NULL AS tx_work_start,  
+           NULL AS tx_work_end,  
+           NULL AS tx_description,  
+           SUM(tcb.Other_Pay_Quantity) AS tx_units,  
+           NULL AS tx_rate,  
+           NULL AS tx_rate_type,  
+           NULL AS tx_scale,  
+           SUM(ISNULL(tcb.Other_Pay_Total_Gross, 0)) AS misc_pay,  
+           'd' AS tx_sort  
+    FROM #tmpcrkeys  
+         INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
+		AND tch.Is_Deleted=0
+        INNER JOIN CapsPay.vw_Tc_Other_Pay tcb  
+            ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id  
+               AND tcb.Is_Deleted = 0  
+                 INNER JOIN Capspay.Pr_Pay_Type payType ON tcb.pay_type_id = payType.pay_type_id
+      WHERE (payType.Is_Misc=1 OR payType.Is_Taxable=0)
+    GROUP BY #tmpcrkeys.invoice_id,  
+             #tmpcrkeys.pay_sheet_id,  
+             #tmpcrkeys.occ_description,  
+             CASE  
+                 WHEN tcb.Tk1_Val = '' THEN  
+                     '000'  
+                 ELSE  
+                     tcb.Tk1_Val  
+             END + CASE  
+                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
+                           ' | ' + tcb.Tk2_Val  
+                       ELSE  
+                           ''  
+                   END + CASE  
+                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
+                                 ' | ' + tcb.Tk3_Val  
+                             ELSE  
+                                 ''  
+                         END + CASE  
+                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
+                                       ' | ' + tcb.Tk4_Val  
+                                   ELSE  
+                                       ''  
+                               END + CASE  
+                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
+                                             ' | ' + tcb.Tk5_Val  
+                                         ELSE  
+                                             ''  
+                                     END + CASE  
+                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
+                                                   ' | ' + tcb.Tk6_Val  
+                                               ELSE  
+                                                   ''  
+                                           END + CASE  
+                                                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
+                                                         ' | ' + tcb.Tk7_Val  
+                                                     ELSE  
+                                                         ''  
+                                                 END + CASE  
+WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
+                                                               ' | ' + tcb.Tk8_Val  
+                                                           ELSE  
+                                                               ''  
+                                                       END  
+             + CASE  
+                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
+                       ' | ' + tcb.Tk9_Val  
+                   ELSE  
+                       ''  
+               END + CASE  
+                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
+                             ' | ' + tcb.Tk10_Val  
+                         ELSE  
+                             ''  
+                     END,  
+             #tmpcrkeys.work_state,  
+             #tmpcrkeys.union_name
+    ORDER BY #tmpcrkeys.invoice_id,  
+             #tmpcrkeys.pay_sheet_id,  
+             tx_cost_code,  
+             tx_description;
+
 ------------------------------------------------------------------------------------------------------------------------------
 
     INSERT #tmpcrtx  
@@ -2251,7 +2712,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
            NULL AS tx_description,  
-           NULL AS tx_units,  
+           SUM(tx_units) AS tx_units,  
            NULL AS tx_rate,  
            NULL AS tx_rate_type,  
            NULL AS tx_scale,  
@@ -3216,7 +3677,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            #tmpcrregister.email,  
            CONCAT('ACCOUNT', ' ', cost_code, ' ', IIF(tx_occupation IS NOT NULL AND cost_code IS NOT NULL  AND ISNULL(tx_occupation,'')!='', '(',''),
 		   IIF(REPLACE(tx_occupation,'(',' -') LIKE '% -%' OR tx_occupation LIKE '%- %', 
-		   SUBSTRING( tx_occupation,0,CHARINDEX(' - ', REPLACE(tx_occupation,'(','-'))), tx_occupation),
+		   SUBSTRING( tx_occupation,0,CHARINDEX(' -', REPLACE(tx_occupation,'(','-'))), tx_occupation),
 		   IIF(tx_occupation IS NOT NULL AND cost_code IS NOT NULL  AND ISNULL(tx_occupation,'')!='', ')','')) AS costcodegroup,  
            REPLACE(#tmpcragg.category_desc, '&amp;', '&') AS category_desc,  
            #tmpcragg.cost_code,  
@@ -3260,7 +3721,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
                    lu.Description  
            END AS tx_rate_type,  
            #tmpcragg.tx_scale,  
-           isnull(#tmpcragg.tx_amount,0) AS pay,  
+           ISNULL(#tmpcragg.tx_amount,0) AS pay,  
            #tmpcragg.rownum,  
            #tmpcragg.totalrownum,  
            #tmpcrregister.invoice_num AS aggregate_by,  

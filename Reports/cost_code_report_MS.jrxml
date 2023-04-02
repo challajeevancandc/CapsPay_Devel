@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="TJ_COSTCD_MS" pageWidth="950" pageHeight="595" orientation="Landscape" columnWidth="910" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="54b46017-c765-4af4-be6a-eb110fa73fc7">
 	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="349"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<subDataset name="New Dataset 1" uuid="ae95b828-4652-49ff-8bb4-f6348be7d191">
 		<group name="group1"/>
@@ -135,11 +135,11 @@
 	<field name="InvoiceDate" class="java.lang.String"/>
 	<field name="cost_code" class="java.lang.String"/>
 	<field name="work_days" class="java.lang.String"/>
-	<variable name="Total hours" class="java.math.BigDecimal" resetType="Column" calculation="Sum">
+	<variable name="Total hours" class="java.math.BigDecimal" resetType="Group" resetGroup="Total" calculation="Sum">
 		<variableExpression><![CDATA[$F{Hours}]]></variableExpression>
 		<initialValueExpression><![CDATA[0]]></initialValueExpression>
 	</variable>
-	<variable name="Total Pay" class="java.math.BigDecimal" calculation="Sum">
+	<variable name="Total Pay" class="java.math.BigDecimal" resetType="Group" resetGroup="Total" calculation="Sum">
 		<variableExpression><![CDATA[$F{pay}]]></variableExpression>
 		<initialValueExpression><![CDATA[0]]></initialValueExpression>
 	</variable>
@@ -147,7 +147,7 @@
 		<variableExpression><![CDATA[$F{Hours}]]></variableExpression>
 	</variable>
 	<variable name="paytotal" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{pay}]]></variableExpression>
+		<variableExpression><![CDATA[$F{pay}.add($F{Fringe_Pay}.add($F{Misc_Pay}.add($F{Vac_Hol_Pay})))]]></variableExpression>
 	</variable>
 	<variable name="MiscTotal" class="java.math.BigDecimal" resetType="Group" resetGroup="Total" calculation="Sum">
 		<variableExpression><![CDATA[$F{Misc_Pay}]]></variableExpression>
@@ -158,7 +158,10 @@
 	<variable name="VacTotal" class="java.math.BigDecimal" resetType="Group" resetGroup="Total" calculation="Sum">
 		<variableExpression><![CDATA[$F{Vac_Hol_Pay}]]></variableExpression>
 	</variable>
-	<variable name="variable5" class="java.lang.String"/>
+	<variable name="reportpaytotal" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{pay}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
 	<variable name="Fringe Pay" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{Fringe_Pay}]]></variableExpression>
 	</variable>
@@ -171,7 +174,7 @@
 	<variable name="RowTotalPay" class="java.math.BigDecimal" resetType="None">
 		<variableExpression><![CDATA[$F{Misc_Pay}.add($F{Fringe_Pay}.add($F{Vac_Hol_Pay}.add($F{pay})))]]></variableExpression>
 	</variable>
-	<variable name="PageTotalPay" class="java.math.BigDecimal" resetType="Page" calculation="Sum">
+	<variable name="PageTotalPay" class="java.math.BigDecimal" resetType="Group" resetGroup="Total" calculation="Sum">
 		<variableExpression><![CDATA[$V{RowTotalPay}]]></variableExpression>
 		<initialValueExpression><![CDATA[0]]></initialValueExpression>
 	</variable>
@@ -823,7 +826,7 @@
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{Total Pay}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{reportpaytotal}]]></textFieldExpression>
 			</textField>
 			<textField pattern="$ #,##0.00">
 				<reportElement uuid="39bbcb34-3017-48f4-9f80-2ca0e0c0e7dc" x="459" y="62" width="70" height="15"/>
