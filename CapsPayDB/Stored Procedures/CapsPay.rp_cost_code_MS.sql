@@ -35,9 +35,7 @@ BEGIN
     DECLARE @V_Eor_Name VARCHAR(8000);  
     DECLARE @V_Logo_Path VARCHAR(8000);  
     DECLARE @Sql NVARCHAR(MAX);  
-    DECLARE @V_Timecard_Header_Id AS CapsPay.utp_tbl_id;  
-    DECLARE @V_Gross_Lines AS CapsPay.Utp_Tbl_Gross_Lines;  
-  
+
     IF ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = '57' -- running from report design, not Application  
     BEGIN  
         DECLARE @P_Invoice_Id_From INT;  
@@ -758,54 +756,7 @@ BEGIN
                  ELSE  
                      0  
              END;  
-  
-    ----  create dummy pay_sheet (id = -1)row for each invoice (used for batch fees)  
-    --INSERT #tmpcrkeys  
-    --SELECT eor_id,  
-    --       client_id,  
-    --       cost_group_id,  
-    --       invoice_id,  
-    --       -1 AS pay_sheet_id,  
-    --       '' AS occ_description,  
-    --       '' AS work_state,  
-    --       '' AS union_name,  
-    --       MAX(tracking_key_set_id),  
-    --       MAX(is_feature)  
-    --FROM #tmpcrkeys  
-    --GROUP BY eor_id,  
-    --         client_id,  
-    --         cost_group_id,  
-    --         invoice_id;  
-  
-    ----  create dummy pay_sheet (id = 0)row for each invoice (used for aggregates)  
-    --INSERT #tmpcrkeys  
-    --SELECT eor_id,  
-    --       client_id,  
-    --       cost_group_id,  
-    --       invoice_id,  
-    --       0 AS pay_sheet_id,  
-    --       '' AS occ_description,  
-    --       '' AS work_state,  
-    --       '' AS union_name,  
-    --       MAX(tracking_key_set_id),  
-    --       MAX(is_feature)  
-    --FROM #tmpcrkeys  
-    --GROUP BY eor_id,  
-    --         client_id,  
-    --         cost_group_id,  
-    --         invoice_id;  
-  
-    INSERT INTO @V_Timecard_Header_Id  
-    SELECT DISTINCT  
-           tch.Timecard_Header_Id  
-    FROM CapsPay.Tc_Timecard_Header tch  
-        INNER JOIN #tmpcrkeys  
-            ON #tmpcrkeys.pay_sheet_id = tch.Pay_Sheet_Id  
-    WHERE tch.Is_Deleted = 0;  
-  
-    INSERT INTO @V_Gross_Lines  
-    EXEC CapsPay.[rp_gross_lines] @V_Timecard_Header_Id;  
-  
+    
     --  Transactions  
     --  Gross Pay  
     INSERT #tmpcrtx  
@@ -830,7 +781,7 @@ BEGIN
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
            'a' AS tx_type,  
-           COALESCE(sched_occ.Description, tcg.Occ_Desc, '') AS tx_occupation,  
+           ISNULL(sched_occ.Description,  '') AS tx_occupation,  
            loc.Loc_State AS tx_state,  
            un.Description AS tx_union_name,  
            CASE  
@@ -888,12 +839,13 @@ BEGIN
            MIN(tcg.Work_Start_Date) AS tx_work_start,  
            MAX(tcg.Work_End_Date) AS tx_work_end,  
            pt.Description AS tx_description,  
-           SUM(tcg.Pay_Units) AS tx_units,  
-           tcg.Calc_Rate AS tx_rate,  
+           SUM(tcg.G_Hours) AS tx_units,  
+           tcg.G_Calc_Pay_Rate AS tx_rate,  
            NULL AS tx_rate_type,  
-           (CONVERT(DECIMAL, tcg.Multiplier) / 100) AS tx_scale,  
-           SUM(tcg.Pay_Amount) AS tx_amount,  
-           MAX(pt.Sort_Order) AS tx_sort  
+           (CONVERT(DECIMAL, tcg.G_Mult) / 100) AS tx_scale,  
+           SUM(tcg.G_Gross) AS tx_amount,  
+           MAX(pt.Sort_Order) AS tx_sort 
+		   
     FROM  
     (  
         SELECT DISTINCT  
@@ -902,25 +854,26 @@ BEGIN
                invoice_id  
         FROM #tmpcrkeys  
     ) AS #tmpcrkeys  
-        INNER JOIN @V_Gross_Lines tcg  
-            ON #tmpcrkeys.pay_sheet_id = tcg.Pay_Sheet_Id  
-        INNER JOIN CapsPay.Pr_Pay_Type pt  
+        INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
+		AND tch.Is_Deleted=0
+		JOIN CapsPay.vw_Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id=tch.Timecard_Header_Id
+		AND tcg.Is_Deleted=0
+       INNER JOIN CapsPay.Pr_Pay_Type pt  
             ON tcg.Pay_Type_Id = pt.Pay_Type_Id  
-        LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ  
+        INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ  
             ON tcg.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id  
-        LEFT JOIN CapsPay.Hg_Schedule sched  
+        INNER JOIN CapsPay.Hg_Schedule sched  
             ON sched_occ.Schedule_Id = sched.Schedule_Id  
-        LEFT JOIN CapsPay.Hg_Union_Contract un_cont  
+        INNER JOIN CapsPay.Hg_Union_Contract un_cont  
             ON sched.Union_Contract_Id = un_cont.Union_Contract_Id  
-        LEFT JOIN CapsPay.Ax_Union_Local un  
+        INNER JOIN CapsPay.Ax_Union_Local un  
             ON un_cont.Union_Local_Id = un.Union_Local_Id  
-        LEFT JOIN CapsPay.Su_Location loc  
+        INNER JOIN CapsPay.Su_Location loc  
             ON tcg.Location_Id = loc.Location_Id  
-        LEFT JOIN CapsPay.Su_Tracking_Key_Set tks  
-            ON #tmpcrkeys.tracking_key_set_id = tks.Tracking_Key_Set_Id  
     WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%' 
-		  AND  tcg.Is_Taxable=1
+		  --AND NOT (pt.Is_Misc=0 OR pt.Is_Taxable=0)
+         AND  tcg.Is_Taxable=1
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              CASE  
@@ -975,18 +928,376 @@ BEGIN
                          ELSE  
                              ''  
                      END,  
-             COALESCE(sched_occ.Description, tcg.Occ_Desc, ''),  
+             ISNULL(sched_occ.Description, ''),  
              loc.Loc_State,  
              un.Description,  
              pt.Description,  
-             tcg.Calc_Rate,  
-             (CONVERT(DECIMAL, tcg.Multiplier) / 100)  
+             tcg.G_Calc_Pay_Rate,  
+             (CONVERT(DECIMAL, tcg.G_Mult) / 100)  
+    ORDER BY #tmpcrkeys.invoice_id,  
+             #tmpcrkeys.pay_sheet_id,  
+             tx_cost_code,  
+             tx_sort,  
+             tx_description;  
+
+			  INSERT #tmpcrtx  
+    (  
+        invoice_id,  
+        pay_sheet_id,  
+        tx_type,  
+        tx_occupation,  
+        tx_work_state,  
+        tx_union_name,  
+        tx_cost_code,  
+        tx_work_start,  
+        tx_work_end,  
+        tx_description,  
+        tx_units,  
+        tx_rate,  
+        tx_rate_type,  
+        tx_scale,  
+        tx_amount,  
+        tx_sort  
+    )  
+    SELECT #tmpcrkeys.invoice_id,  
+           #tmpcrkeys.pay_sheet_id,  
+           'a' AS tx_type,  
+           ISNULL(sched_occ.Description, '') AS tx_occupation,  
+           loc.Loc_State AS tx_state,  
+           un.Description AS tx_union_name,  
+           CASE  
+               WHEN tcg.Tk1_Val = '' THEN  
+                   '000'  
+               ELSE  
+                   tcg.Tk1_Val  
+           END + CASE  
+             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk2_Val), '') > '' THEN  
+                         ' | ' + tcg.Tk2_Val  
+                     ELSE  
+                         ''  
+                 END + CASE  
+                           WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk3_Val), '') > '' THEN  
+                               ' | ' + tcg.Tk3_Val  
+                           ELSE  
+                               ''  
+                       END + CASE  
+                                 WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk4_Val), '') > '' THEN  
+                                     ' | ' + tcg.Tk4_Val  
+                                 ELSE  
+                                     ''  
+                             END + CASE  
+                                       WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk5_Val), '') > '' THEN  
+                                           ' | ' + tcg.Tk5_Val  
+                                       ELSE  
+                                           ''  
+                                   END + CASE  
+                                             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk6_Val), '') > '' THEN  
+                                                 ' | ' + tcg.Tk6_Val  
+                                             ELSE  
+                                                 ''  
+                                         END + CASE  
+                                                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk7_Val), '') > '' THEN  
+                                                       ' | ' + tcg.Tk7_Val  
+                                                   ELSE  
+                                                       ''  
+                                               END + CASE  
+                                                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk8_Val), '') > '' THEN  
+                                                             ' | ' + tcg.Tk8_Val  
+                                                         ELSE  
+                                                             ''  
+                                                     END + CASE  
+                                                               WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk9_Val), '') > '' THEN  
+                                                                   ' | ' + tcg.Tk9_Val  
+                                                               ELSE  
+                                                                   ''  
+                                                           END  
+           + CASE  
+                 WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk10_Val), '') > '' THEN  
+                     ' | ' + tcg.Tk10_Val  
+                 ELSE  
+                     ''  
+             END AS tx_cost_code,  
+           MIN(tcg.Expense_Date) AS tx_work_start,  
+           MAX(tcg.Expense_Date) AS tx_work_end,  
+           pt.Description AS tx_description,  
+           SUM(tcg.Expense_Quantity) AS tx_units,  
+           tcg.Expense_Rate AS tx_rate,  
+           NULL AS tx_rate_type,  
+           1 AS tx_scale,  
+           SUM(tcg.Expense_Amount) AS tx_amount,  
+           MAX(pt.Sort_Order) AS tx_sort  
+    FROM  
+    (  
+        SELECT DISTINCT  
+               pay_sheet_id,  
+               tracking_key_set_id,  
+               invoice_id  
+        FROM #tmpcrkeys  
+    ) AS #tmpcrkeys  
+	     INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
+		 AND tch.Is_Deleted=0
+        INNER JOIN CapsPay.vw_Tc_Expense tcg  
+          ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+		  AND tcg.Is_Deleted=0
+        INNER JOIN CapsPay.Pr_Pay_Type pt  
+            ON tcg.Pay_Type_Id = pt.Pay_Type_Id  
+        INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ  
+            ON tcg.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id  
+        INNER JOIN CapsPay.Hg_Schedule sched  
+            ON sched_occ.Schedule_Id = sched.Schedule_Id  
+        INNER JOIN CapsPay.Hg_Union_Contract un_cont  
+            ON sched.Union_Contract_Id = un_cont.Union_Contract_Id  
+        INNER JOIN CapsPay.Ax_Union_Local un  
+            ON un_cont.Union_Local_Id = un.Union_Local_Id  
+        INNER JOIN CapsPay.Su_Location loc  
+            ON tcg.Location_Id = loc.Location_Id  
+       WHERE pt.Description NOT LIKE '%VACATION%'  
+          AND pt.Description NOT LIKE '%HOLIDAY%' 
+         AND  tcg.Is_Taxable=1
+    GROUP BY #tmpcrkeys.invoice_id,  
+             #tmpcrkeys.pay_sheet_id,  
+             CASE  
+                 WHEN tcg.Tk1_Val = '' THEN  
+                     '000'  
+                 ELSE  
+                     tcg.Tk1_Val  
+             END + CASE  
+                       WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk2_Val), '') > '' THEN  
+                           ' | ' + tcg.Tk2_Val  
+                       ELSE  
+                           ''  
+                   END + CASE  
+                             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk3_Val), '') > '' THEN  
+                                 ' | ' + tcg.Tk3_Val  
+                             ELSE  
+                                 ''  
+                         END + CASE  
+                                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk4_Val), '') > '' THEN  
+                                       ' | ' + tcg.Tk4_Val  
+                                   ELSE  
+                                       ''  
+                               END + CASE  
+                                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk5_Val), '') > '' THEN  
+                                             ' | ' + tcg.Tk5_Val  
+                                         ELSE  
+                                             ''  
+                                     END + CASE  
+                                               WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk6_Val), '') > '' THEN  
+                                                   ' | ' + tcg.Tk6_Val  
+                                               ELSE  
+                                                   ''  
+                                           END + CASE  
+                                                     WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk7_Val), '') > '' THEN  
+                                                         ' | ' + tcg.Tk7_Val  
+                                                     ELSE  
+                                                         ''  
+                                                 END + CASE  
+                                                           WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk8_Val), '') > '' THEN  
+                                                               ' | ' + tcg.Tk8_Val  
+                                                           ELSE  
+                                                               ''  
+                                                       END  
+             + CASE  
+                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk9_Val), '') > '' THEN  
+                       ' | ' + tcg.Tk9_Val  
+                   ELSE  
+                       ''  
+               END + CASE  
+                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk10_Val), '') > '' THEN  
+                             ' | ' + tcg.Tk10_Val  
+                         ELSE  
+                             ''  
+                     END,  
+             ISNULL(sched_occ.Description,  ''),  
+             loc.Loc_State,  
+             un.Description,  
+             pt.Description,  
+             tcg.Expense_Rate
     ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              tx_cost_code,  
              tx_sort,  
              tx_description;  
   
+    INSERT #tmpcrtx  
+    (  
+        invoice_id,  
+        pay_sheet_id,  
+        tx_type,  
+        tx_occupation,  
+        tx_work_state,  
+        tx_union_name,  
+        tx_cost_code,  
+        tx_work_start,  
+        tx_work_end,  
+        tx_description,  
+        tx_units,  
+        tx_rate,  
+        tx_rate_type,  
+        tx_scale,  
+        tx_amount,  
+        tx_sort  
+    )  
+    SELECT #tmpcrkeys.invoice_id,  
+           #tmpcrkeys.pay_sheet_id,  
+           'a' AS tx_type,  
+           ISNULL(sched_occ.Description, '') AS tx_occupation,  
+           loc.Loc_State AS tx_state,  
+           un.Description AS tx_union_name,  
+           CASE  
+               WHEN tcg.Tk1_Val = '' THEN  
+                   '000'  
+               ELSE  
+                   tcg.Tk1_Val  
+           END + CASE  
+             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk2_Val), '') > '' THEN  
+                         ' | ' + tcg.Tk2_Val  
+                     ELSE  
+                         ''  
+                 END + CASE  
+                           WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk3_Val), '') > '' THEN  
+                               ' | ' + tcg.Tk3_Val  
+                           ELSE  
+                               ''  
+                       END + CASE  
+                                 WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk4_Val), '') > '' THEN  
+                                     ' | ' + tcg.Tk4_Val  
+                                 ELSE  
+                                     ''  
+                             END + CASE  
+                                       WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk5_Val), '') > '' THEN  
+                                           ' | ' + tcg.Tk5_Val  
+                                       ELSE  
+                                           ''  
+                                   END + CASE  
+                                             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk6_Val), '') > '' THEN  
+                                                 ' | ' + tcg.Tk6_Val  
+                                             ELSE  
+                                                 ''  
+                                         END + CASE  
+                                                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk7_Val), '') > '' THEN  
+                                                       ' | ' + tcg.Tk7_Val  
+                                                   ELSE  
+                                                       ''  
+                                               END + CASE  
+                                                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk8_Val), '') > '' THEN  
+                                                             ' | ' + tcg.Tk8_Val  
+                                                         ELSE  
+                                                             ''  
+                                                     END + CASE  
+                                                               WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk9_Val), '') > '' THEN  
+                                                                   ' | ' + tcg.Tk9_Val  
+                                                               ELSE  
+                                                                   ''  
+                                                           END  
+           + CASE  
+                 WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk10_Val), '') > '' THEN  
+                     ' | ' + tcg.Tk10_Val  
+                 ELSE  
+                     ''  
+             END AS tx_cost_code,  
+           MIN(tcg.Other_Pay_Date) AS tx_work_start,  
+           MAX(tcg.Other_Pay_Date) AS tx_work_end,  
+           pt.Description AS tx_description,  
+           SUM(tcg.Other_Pay_Quantity) AS tx_units,  
+           tcg.Other_Pay_Rate AS tx_rate,  
+           NULL AS tx_rate_type,  
+           1 AS tx_scale,  
+           SUM(tcg.Other_Pay_Total_Gross) AS tx_amount,  
+           MAX(pt.Sort_Order) AS tx_sort  
+    FROM  
+    (  
+        SELECT DISTINCT  
+               pay_sheet_id,  
+               tracking_key_set_id,  
+               invoice_id  
+        FROM #tmpcrkeys  
+    ) AS #tmpcrkeys  
+	    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
+		AND tch.Is_Deleted=0
+   		INNER JOIN CapsPay.vw_Tc_Other_Pay tcg  
+        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+		AND tcg.Is_Deleted=0
+        INNER JOIN CapsPay.Pr_Pay_Type pt  
+            ON tcg.Pay_Type_Id = pt.Pay_Type_Id  
+        INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ  
+            ON tcg.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id  
+        INNER JOIN CapsPay.Hg_Schedule sched  
+            ON sched_occ.Schedule_Id = sched.Schedule_Id  
+        INNER JOIN CapsPay.Hg_Union_Contract un_cont  
+            ON sched.Union_Contract_Id = un_cont.Union_Contract_Id  
+        INNER JOIN CapsPay.Ax_Union_Local un  
+            ON un_cont.Union_Local_Id = un.Union_Local_Id  
+        INNER JOIN CapsPay.Su_Location loc  
+            ON tch.Location_Id = loc.Location_Id  
+    WHERE pt.Description NOT LIKE '%VACATION%'  
+          AND pt.Description NOT LIKE '%HOLIDAY%' 
+         AND  tcg.Is_Taxable=1
+    GROUP BY #tmpcrkeys.invoice_id,  
+             #tmpcrkeys.pay_sheet_id,  
+             CASE  
+                 WHEN tcg.Tk1_Val = '' THEN  
+                     '000'  
+                 ELSE  
+                     tcg.Tk1_Val  
+             END + CASE  
+                       WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk2_Val), '') > '' THEN  
+                           ' | ' + tcg.Tk2_Val  
+                       ELSE  
+                           ''  
+                   END + CASE  
+                             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk3_Val), '') > '' THEN  
+                                 ' | ' + tcg.Tk3_Val  
+                             ELSE  
+                                 ''  
+                         END + CASE  
+                                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk4_Val), '') > '' THEN  
+                                       ' | ' + tcg.Tk4_Val  
+                                   ELSE  
+                                       ''  
+                               END + CASE  
+                                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk5_Val), '') > '' THEN  
+                                             ' | ' + tcg.Tk5_Val  
+                                         ELSE  
+                                             ''  
+                                     END + CASE  
+                                               WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk6_Val), '') > '' THEN  
+                                                   ' | ' + tcg.Tk6_Val  
+                                               ELSE  
+                                                   ''  
+                                           END + CASE  
+                                                     WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk7_Val), '') > '' THEN  
+                                                         ' | ' + tcg.Tk7_Val  
+                                                     ELSE  
+                                                         ''  
+                                                 END + CASE  
+                                                           WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk8_Val), '') > '' THEN  
+                                                               ' | ' + tcg.Tk8_Val  
+                                                           ELSE  
+                                                               ''  
+                                                       END  
+             + CASE  
+                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk9_Val), '') > '' THEN  
+                       ' | ' + tcg.Tk9_Val  
+                   ELSE  
+                       ''  
+               END + CASE  
+                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk10_Val), '') > '' THEN  
+                             ' | ' + tcg.Tk10_Val  
+                         ELSE  
+                             ''  
+                     END,  
+             ISNULL(sched_occ.Description, ''),  
+             loc.Loc_State,  
+             un.Description,  
+             pt.Description,  
+             tcg.Other_Pay_Rate 
+             
+    ORDER BY #tmpcrkeys.invoice_id,  
+             #tmpcrkeys.pay_sheet_id,  
+             tx_cost_code,  
+             tx_sort,  
+             tx_description; 
     --  Fringes (Billing, excl WC)  
     INSERT #tmpcrtx  
     (  
@@ -1078,7 +1389,7 @@ BEGIN
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
            tcb.Description AS tx_description,  
-           SUM(ISNULL(tcb.Amount_Billed_On, 0)) AS tx_units,  
+           0 AS tx_units,  
            COALESCE(   CASE  
                            WHEN client_fee.Rate != 0 THEN  
                                client_fee.Rate  
@@ -1120,8 +1431,6 @@ BEGIN
         LEFT JOIN CapsPay.Ax_Union_Local un  
             ON un_cont.Union_Local_Id = un.Union_Local_Id  
                AND ISNULL(un.Description, '') = ISNULL(#tmpcrkeys.union_name, '')  
-        LEFT JOIN CapsPay.Su_Tracking_Key_Set tks  
-            ON #tmpcrkeys.tracking_key_set_id = tks.Tracking_Key_Set_Id  
     WHERE ISNULL(tcb.Line_Type, '') != 'W'  
 		  --AND tcg.Is_Misc=0 AND tcg.Is_Taxable=0
 
@@ -1211,7 +1520,7 @@ BEGIN
              tx_cost_code,  
              MAX(tcb.Line_Type) DESC,  
              tx_description;  
-  
+ 
     --  Fringes (WC)  
     --  effective dated WC rates  
     SELECT #tmpcrkeys.invoice_id,  
@@ -1334,7 +1643,7 @@ BEGIN
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
            tcb.Description AS tx_description,  
-           SUM(ISNULL(tcb.Amount_Billed_On, 0)) AS tx_units,  
+           0 AS tx_units,  
            wcState.Rate AS tx_rate,  
            MAX(tcb.Calc_By) AS tx_rate_type,  
            NULL AS tx_scale,  
@@ -1376,8 +1685,6 @@ BEGIN
         LEFT JOIN CapsPay.Ax_Union_Local un  
             ON un_cont.Union_Local_Id = un.Union_Local_Id  
                AND ISNULL(un.Description, '') = ISNULL(#tmpcrkeys.union_name, '')  
-        LEFT JOIN CapsPay.Su_Tracking_Key_Set tks  
-            ON #tmpcrkeys.tracking_key_set_id = tks.Tracking_Key_Set_Id  
     WHERE tcb.Line_Type = 'W'  
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
@@ -1540,7 +1847,7 @@ BEGIN
                        ISNULL(CONVERT(VARCHAR, frType.Fringe_Sub_Type), ''),  
                        ISNULL(CONVERT(VARCHAR, ' - ' + frType.Description), '')  
                    ) AS tx_description,  
-           SUM(ISNULL(tcb.Fringe_Quantity, 0)) AS tx_units,  
+           0 AS tx_units,  
            CASE  
                WHEN MAX(tcb.Calc_By) = '%' THEN  
            (MAX(tcb.Fringe_Rate) * 100)  
@@ -1573,8 +1880,6 @@ BEGIN
         LEFT JOIN CapsPay.Ax_Union_Local un  
             ON un_cont.Union_Local_Id = un.Union_Local_Id  
                AND ISNULL(un.Description, '') = ISNULL(#tmpcrkeys.union_name, '')  
-        LEFT JOIN CapsPay.Su_Tracking_Key_Set tks  
-            ON #tmpcrkeys.tracking_key_set_id = tks.Tracking_Key_Set_Id  
     WHERE frType.Is_Holiday = 0  
           AND frType.Is_Vacation = 0  
     GROUP BY #tmpcrkeys.invoice_id,  
@@ -1755,8 +2060,7 @@ BEGIN
             ON proj.Client_Id = client_fee.Client_Id  
                AND tcb.Fee_Type_Id = client_fee.Fee_Type_Id  
                AND client_fee.Is_Deleted = 0  
-    WHERE #tmpcrkeys.pay_sheet_id = 0  
-    GROUP BY #tmpcrkeys.invoice_id,  
+        GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              #tmpcrkeys.occ_description,  
              CASE  
@@ -1911,10 +2215,10 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
                AND pb.Is_Deleted = 0  
         INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
 		AND tch.Is_Deleted=0
-        LEFT JOIN CapsPay.Tc_Timecard_Billing_Deduction tcb  
+        INNER JOIN CapsPay.Tc_Timecard_Billing_Deduction tcb  
             ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id  
                AND tcb.Is_Deleted = 0  
-    LEFT JOIN Capspay.Pr_Deduction_Type dedType ON tcb.deduction_type_id = dedType.deduction_type_id
+        INNER JOIN Capspay.Pr_Deduction_Type dedType ON tcb.deduction_type_id = dedType.deduction_type_id
                                                       AND dedType.is_deleted = 0
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
@@ -2064,12 +2368,12 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            SUM(ISNULL(tcb.G_Gross, 0)) AS misc_pay,  
            'd' AS tx_sort  
     FROM #tmpcrkeys  
-         INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
+        INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
 		AND tch.Is_Deleted=0
         INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcb  
             ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id  
                AND tcb.Is_Deleted = 0  
-                 INNER JOIN Capspay.Pr_Pay_Type payType ON tcb.pay_type_id = payType.pay_type_id
+        INNER JOIN Capspay.Pr_Pay_Type payType ON tcb.pay_type_id = payType.pay_type_id
       WHERE (payType.Is_Misc=1 OR payType.Is_Taxable=0)
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
@@ -2226,7 +2530,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
         INNER JOIN CapsPay.vw_Tc_Expense tcb  
             ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id  
                AND tcb.Is_Deleted = 0  
-                 INNER JOIN Capspay.Pr_Pay_Type payType ON tcb.pay_type_id = payType.pay_type_id
+        INNER JOIN Capspay.Pr_Pay_Type payType ON tcb.pay_type_id = payType.pay_type_id
       WHERE (payType.Is_Misc=1 OR payType.Is_Taxable=0)
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
@@ -2370,7 +2674,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
            NULL AS tx_description,  
-           SUM(tcb.Other_Pay_Quantity) AS tx_units,  
+           0 AS tx_units,  
            NULL AS tx_rate,  
            NULL AS tx_rate_type,  
            NULL AS tx_scale,  
@@ -2382,7 +2686,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
         INNER JOIN CapsPay.vw_Tc_Other_Pay tcb  
             ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id  
                AND tcb.Is_Deleted = 0  
-                 INNER JOIN Capspay.Pr_Pay_Type payType ON tcb.pay_type_id = payType.pay_type_id
+        INNER JOIN Capspay.Pr_Pay_Type payType ON tcb.pay_type_id = payType.pay_type_id
       WHERE (payType.Is_Misc=1 OR payType.Is_Taxable=0)
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
@@ -2470,7 +2774,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
            'b' AS tx_type,  
-           COALESCE(sched_occ.Description, tcg.Occ_Desc, '') AS tx_occupation,  
+           ISNULL(sched_occ.Description, '') AS tx_occupation,  
            loc.Loc_State AS tx_state,  
            un.Description AS tx_union_name,  
            CASE  
@@ -2528,11 +2832,11 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
            NULL AS tx_description,  
-           NULL AS tx_units,  
+           SUM(tcg.G_Hours) AS tx_units,  
            NULL AS tx_rate,  
            NULL AS tx_rate_type,  
            NULL AS tx_scale,  
-           SUM(tcg.Calc_Rate) AS vac_pay,  
+           SUM(tcg.G_Hours) AS vac_pay,  
            NULL AS tx_sort  
     FROM  
     (  
@@ -2542,29 +2846,29 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
                invoice_id  
         FROM #tmpcrkeys  
     ) AS #tmpcrkeys  
-        INNER JOIN @V_Gross_Lines tcg  
-            ON #tmpcrkeys.pay_sheet_id = tcg.Pay_Sheet_Id  
+        INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
+		AND tch.Is_Deleted=0
+		JOIN CapsPay.vw_Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id=tch.Timecard_Header_Id
+		AND tcg.Is_Deleted=0
         INNER JOIN CapsPay.Pr_Pay_Type pt  
             ON tcg.Pay_Type_Id = pt.Pay_Type_Id  
-        LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ  
+        INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ  
             ON tcg.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id  
-        LEFT JOIN CapsPay.Hg_Schedule sched  
+        INNER JOIN CapsPay.Hg_Schedule sched  
             ON sched_occ.Schedule_Id = sched.Schedule_Id  
-        LEFT JOIN CapsPay.Hg_Union_Contract un_cont  
+        INNER JOIN CapsPay.Hg_Union_Contract un_cont  
             ON sched.Union_Contract_Id = un_cont.Union_Contract_Id  
-        LEFT JOIN CapsPay.Ax_Union_Local un  
+        INNER JOIN CapsPay.Ax_Union_Local un  
             ON un_cont.Union_Local_Id = un.Union_Local_Id  
-        LEFT JOIN CapsPay.Su_Location loc  
+        INNER JOIN CapsPay.Su_Location loc  
             ON tcg.Location_Id = loc.Location_Id  
-        LEFT JOIN CapsPay.Su_Tracking_Key_Set tks  
-            ON #tmpcrkeys.tracking_key_set_id = tks.Tracking_Key_Set_Id  
     WHERE (  
               pt.Description LIKE '%VACATION%'  
               OR pt.Description LIKE '%HOLIDAY%'  
           )  
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
-             COALESCE(sched_occ.Description, tcg.Occ_Desc, ''),  
+             ISNULL(sched_occ.Description, ''),  
              CASE  
                  WHEN tcg.Tk1_Val = '' THEN  
                      '000'  
