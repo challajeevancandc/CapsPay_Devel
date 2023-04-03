@@ -647,9 +647,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			BeanUtils.copyProperties(reportAudit, auditRow);
 			reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
-			auditRow.setReportAuditId(reportAudit.getReportAuditId());
+			logger.info("Report Audit Mergerd Sucessfully");
+			try {
+				auditRow.setReportAuditId(reportAudit.getReportAuditId());
+			}catch(Exception e) {
+				logger.info("Report Audit Id setting failed");
+			}
+			
 		}
-		logger.debug("report get audit id"+auditRow.getReportAuditId());
+		logger.info("report get audit id"+auditRow.getReportAuditId());
 		// Update params with the newly created id
 		parameters.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
 
@@ -663,7 +669,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			results.put("ERROR", message);
 			return results;
 		}
-		logger.debug("get report id by file name");
+		logger.info("get report id by file name");
 
 		Connection connection = null;
 		InputStream inputStream = null;
@@ -678,7 +684,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			reportEvents.add(parametersFillEvent);
 			JRParameter[] inputParameters = jasperReport.getParameters();
 			Map<String, Object> filledParametersMap = new HashMap<String, Object>();
-			logger.debug("Jasper report: '" + reportName + "'");
+			logger.info("Jasper report: '" + reportName + "'");
 			
 			String paramValue1 = null;
 			String paramName1 = null;
@@ -704,12 +710,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				if (parameterValue == null) {
 					// fillParams.put(param.getName(),null);
-					logger.debug("null, -- " + parameter.getName());
+					logger.info("null, -- " + parameter.getName());
 					continue;
 				} else if (parameter.getValueClass().equals(String.class)) {
 					
 					filledParametersMap.put(parameter.getName(), parameterValue);
-					logger.debug(parameterValue + ", -- " + parameter.getName());
+					logger.info(parameterValue + ", -- " + parameter.getName());
 				} else { 
 					if (parameter.getValueClass().toString().contains("java.util.Date") && parameter.getValueClass().toString().length() < 23) {
 						parameterValue = parameterValue + " 00:00:00.000";
