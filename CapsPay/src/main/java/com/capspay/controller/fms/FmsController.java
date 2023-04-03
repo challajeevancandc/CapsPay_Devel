@@ -1649,6 +1649,7 @@ public class FmsController extends ErrorHandlingController {
 		 W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
 		 PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
 		 String capspayTrackingId = trackingDetailsData == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getCapspayTrackingId() == null ? ApplicationConstants.EMPTY_STRING  : trackingDetailsData.getCapspayTrackingId();
+		 NoteDto noteDto = new NoteDto();
 		 Long batchId = null;
 		 if(!capspayTrackingId.equals(ApplicationConstants.EMPTY_STRING)) {
 			  batchId = Long.parseLong(capspayTrackingId); 
@@ -1658,7 +1659,7 @@ public class FmsController extends ErrorHandlingController {
 			// Get the date today using Calendar object.
 		 Date today = Calendar.getInstance().getTime();
 		 String effectiveDate = df.format(today);
-		 String errMsg = ApplicationConstants.EMPTY_STRING, emptyString = ApplicationConstants.EMPTY_STRING;
+		 String errMsg = ApplicationConstants.EMPTY_STRING, emptyString = ApplicationConstants.EMPTY_STRING, errorMessage = ApplicationConstants.EMPTY_STRING;
 		 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(i9FormData.getEorId(), i9FormData.getEorEmployeeId());
 		 if(!eorEmployeeDataDtos.isEmpty()) {
 			 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
@@ -1780,6 +1781,28 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setMiddleInitial(emptyString.equals(CommonUtil.nullCheck(i9FormData.getMiddleInitial())) ? "" : i9FormData.getMiddleInitial().toUpperCase());
 					eorEmployeeDataDto.setLastName(emptyString.equals(CommonUtil.nullCheck(i9FormData.getLastName())) ? "" : i9FormData.getLastName().toUpperCase());
 					eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? eorEmployeeDataDto.getBirthDate() : i9FormData.getBirthDate());
+				}else if(eorEmployeeDataDto.getSource().equals("IPCP")) {
+					if(!eorEmployeeDataDto.getFirstName().equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getFirstName().trim()))) {
+						errorMessage+= "'First Name' field is not matching";
+					}
+					if(!eorEmployeeDataDto.getMiddleInitial().equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getMiddleInitial().trim()))) {
+						errorMessage += errorMessage.length()>0 ? " | 'Middle Initial' field is not matching'" : "'Middle Initial' field is not matching" ;
+					}
+					if(!eorEmployeeDataDto.getLastName().equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getLastName().trim()))) {
+						errorMessage += errorMessage.length()>0 ? " | 'Last Name' field is not matching" : "'Last Name' field is not matching" ;
+					}
+					if(!eorEmployeeDataDto.getBirthDate().equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
+						errorMessage += errorMessage.length()>0 ? " | 'Birth Date' field is not matching" : "'Birth Date' field is not matching" ;
+					}
+					if(!errorMessage.isEmpty()) {
+						noteDto.setParentTable("EOREM");
+						noteDto.setParentKey(eorEmployeeDataDto.getEorEmployeeId().longValue());
+						noteDto.setNote(errorMessage);
+						noteDto.setUpdateDatetime(effectiveDate);
+						noteDto.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+						noteDto.setDeleted(0);
+						saveOrUpdateNote(noteDto);
+					}
 				}
 				if(!eorEmployeeDataDto.getCitizenStatus().isEmpty()) {
 					String citizenStatus = validateCitizenStatus(eorEmployeeDataDto);
