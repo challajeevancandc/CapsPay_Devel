@@ -1,5 +1,5 @@
- SET QUOTED_IDENTIFIER ON
-SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_worker_comp]
@@ -192,7 +192,7 @@ BEGIN
     );
 
 	CREATE TABLE #projectbatch
-	( invoicegroupId BIGINT,
+	( aggregatedBy VARCHAR(100),
 	  projectnum NVARCHAR(max),
 	  idbatch NVARCHAR(max),
 	  );
@@ -480,8 +480,17 @@ BEGIN
 		 CASE WHEN proj.Proj_Name=''
 		  THEN ''
 		  ELSE
-		  proj.Proj_Name END  AS  job_num
-		  
+		  proj.Proj_Name END  AS  job_num,
+		  CASE WHEN @P_Aggregate_By='Invoice'
+		  THEN inv.Invoice_Num
+		  WHEN @P_Aggregate_By='CPJN'
+		  THEN  ISNULL(tcHed.Client_Prod_Job_Num_Id,inv.Invoice_Num)
+		  --THEN tcHed.Client_Prod_Job_Num_Id
+
+		  WHEN @P_Aggregate_By='Project'
+		  THEN batch.Project_Id
+		  WHEN @P_Aggregate_By='Employee'
+		  THEN sheet.Ssn ELSE ' ' END AS aggregatedBy 
     INTO #tmptimecardheader
     FROM CapsPay.Pr_Invoice_Group inv_grp
         INNER JOIN CapsPay.Pr_Invoice inv
@@ -897,29 +906,28 @@ BEGIN
       GROUP  BY idInvoice
 
 	  	 SELECT DISTINCT
-		 invoicegroupId,
+       result.aggregatedBy,
        result.job_num,
        result.idbatch
 		INTO #Distinctbatch
-	FROM #tmptimecardheader result;
+	FROM #tmptimecardheader result WITH (NOLOCK);
 
 
 	   INSERT INTO #projectbatch
-	   (  
-           invoicegroupId,
-       projectnum,
+	   (
+	       aggregatedBy,
+	       projectnum,
 	       idbatch
 	   )
 	
-	( SELECT  result.invoicegroupId,
+	( SELECT  result.aggregatedBy,
  STRING_AGG(result.job_num,',') AS projectnum,
  STRING_AGG(result.idbatch,',') AS idbatch
-
-	FROM #Distinctbatch result
-
-	GROUP BY result.invoicegroupId)
+	FROM #Distinctbatch result WITH (NOLOCK)
+	GROUP BY result.aggregatedBy )
 	
-	SELECT tch.idtimecard_header, tch.cli_Corp_Name,tch.cli_Corp_Code,
+
+	SELECT tch.aggregatedBy,tch.idtimecard_header, tch.cli_Corp_Name,tch.cli_Corp_Code,
            tch.cli_Addr_Line_1,
            tch.cli_Addr_Line_2,
            tch.cli_City,
@@ -955,11 +963,11 @@ BEGIN
 		JOIN #tmpinvoice inv 
 			ON inv.idInvoice = gross.idInvoice
 			LEFT JOIN #projectbatch projectbatch
-			ON projectbatch.invoicegroupId = tch.invoicegroupId
+			ON projectbatch.aggregatedBy = tch.aggregatedBy
 
 	
 			 
-    GROUP BY tch.cli_Corp_Name,tch.cli_Corp_Code,tch.idtimecard_header,
+    GROUP BY tch.aggregatedBy,tch.cli_Corp_Name,tch.cli_Corp_Code,tch.idtimecard_header,
              tch.cli_Addr_Line_1,
              tch.cli_Addr_Line_2,
              tch.cli_City,
@@ -986,9 +994,8 @@ BEGIN
              tch.SSN,
 			 gross.Work_State
     ORDER BY gross.Work_State;
-	
 
-SELECT result.cli_Corp_Name,result.cli_Corp_Code,
+SELECT result.aggregatedBy,result.cli_Corp_Name,result.cli_Corp_Code,
            UPPER(result.cli_Addr_Line_1) AS cli_Addr_Line_1,
            UPPER(result.cli_Addr_Line_2) AS cli_Addr_Line_2,
            UPPER(result.cli_City) AS cli_City,
@@ -1027,7 +1034,7 @@ SELECT result.cli_Corp_Name,result.cli_Corp_Code,
 				AND details.wcstate=result.Work_State
 				
 			
-	GROUP BY result.cli_Corp_Name,result.cli_Corp_Code,
+	GROUP BY result.aggregatedBy,result.cli_Corp_Name,result.cli_Corp_Code,
            result.cli_Addr_Line_1,
            result.cli_Addr_Line_2,
            result.cli_City,
@@ -1055,7 +1062,7 @@ SELECT result.cli_Corp_Name,result.cli_Corp_Code,
            details.Category,
            wc_Rate,
            wcstate 
-		   ORDER BY details.wcstate,result.employeename
+		   ORDER BY result.aggregatedBy,details.wcstate,result.employeename
 	
 	DROP TABLE IF EXISTS #projectbatch;
     DROP TABLE IF EXISTS #tmpkeys;

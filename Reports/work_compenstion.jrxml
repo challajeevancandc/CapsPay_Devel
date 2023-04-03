@@ -70,7 +70,7 @@
 		<parameterDescription><![CDATA[State]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pAggregateBy" class="java.lang.String" isForPrompting="false">
+	<parameter name="pAggregateBy" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="peor" class="java.lang.Long">
@@ -139,6 +139,7 @@ $P{pUserId}]]>
 	<field name="Wc_Rate" class="java.math.BigDecimal"/>
 	<field name="Category" class="java.lang.String"/>
 	<field name="wcceiling" class="java.lang.String"/>
+	<field name="aggregatedBy" class="java.lang.String"/>
 	<variable name="G_Gross_1" class="java.math.BigDecimal" resetType="Group" resetGroup="State" calculation="Sum">
 		<variableExpression><![CDATA[$F{G_Gross}]]></variableExpression>
 	</variable>
@@ -174,7 +175,7 @@ $P{pUserId}]]>
 		<initialValueExpression><![CDATA[Integer.valueOf(0)]]></initialValueExpression>
 	</variable>
 	<group name="invoicedetails">
-		<groupExpression><![CDATA[$F{Clientname}]]></groupExpression>
+		<groupExpression><![CDATA[$F{Clientname}+$F{aggregatedBy}]]></groupExpression>
 		<groupHeader>
 			<band/>
 		</groupHeader>
