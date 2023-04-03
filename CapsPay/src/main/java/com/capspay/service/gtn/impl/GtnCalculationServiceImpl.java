@@ -1144,7 +1144,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		SubmitReportAudit reportAudit = new SubmitReportAudit();
 		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 		BeanUtils.copyProperties(reportAudit, auditRowDto);
-		
+		try {
 		if (reportAudit.getInvoiceGroupId() == null || reportAudit.getInvoiceGroupId() == 0) {
 			reportAudit.setInvoiceGroupId(null);
 		}
@@ -1169,8 +1169,14 @@ import com.symmetry.ste.FederalFilingStatus;
 		if (reportAudit.getReportGroupId() == null || reportAudit.getReportGroupId() == 0) {
 			reportAudit.setReportGroupId(null);
 		}
+		logger.info("report is going to save submit ");
 		reportAudit = gtnCalculationDao.saveSubmitReportAuditRow(reportAudit);
 		auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
+		logger.info("report is going to set the value ");
+		}
+		catch (Exception e) {
+			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}
 		return auditRowDto;
 	}
 	
