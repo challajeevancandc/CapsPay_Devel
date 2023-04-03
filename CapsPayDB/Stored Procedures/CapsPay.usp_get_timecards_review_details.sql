@@ -2,13 +2,27 @@ SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_get_timecards_review_details
-@P_Batch_Id BIGINT,  
-@P_Timecard_Header_Id BIGINT,  
-@P_Is_Client_User BIGINT =NULL  
+CREATE PROCEDURE CapsPay.usp_get_timecards_review_details 
+@P_Batch_Id BIGINT
   
 AS  
     BEGIN  
+	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+	SET NOCOUNT ON;
+
+	DECLARE @number_of_tc INT=(SELECT COUNT(*) FROM CapsPay.Tc_Timecard_Header WHERE Batch_Id=@P_Batch_Id
+	AND Is_Deleted=0);
+	DECLARE @j INT=1;
+	DECLARE @timecard_header_id BIGINT;
+
+	CREATE TABLE #timecardHeaderIds
+	(id INT IDENTITY(1,1),
+	 timecard_header_id BIGINT);
+
+	 INSERT INTO #timecardHeaderIds(timecard_header_id)
+	 SELECT Timecard_Header_Id
+	 FROM CapsPay.Tc_Timecard_Header
+	 WHERE Is_Deleted=0 AND Batch_Id=@P_Batch_Id
   
  DROP TABLE IF EXISTS #timecardGrossDetails  
  CREATE TABLE #timecardGrossDetails  
@@ -26,8 +40,15 @@ AS
         isColor BIT,  
         timecardHeaderId BIGINT,  
         timecardDayId BIGINT  
-    );  
-  
+    ); 
+	
+	WHILE(@j<=@number_of_tc)
+	BEGIN
+
+	SELECT @timecard_header_id=timecard_header_id
+	FROM #timecardHeaderIds
+	WHERE id=@j;
+
     INSERT INTO #timecardGrossDetails
     (
         date,
@@ -45,8 +66,9 @@ AS
         timecardDayId
     )
 
-    EXEC [CapsPay].[usp_get_timecard_details_list] @P_Timecard_Header_Id,  
-                                                   @P_Is_Client_User;  
+    EXEC [CapsPay].[usp_get_timecard_details_list] @timecard_header_id,0;  
+	SET @j=@j+1;
+	END
   
         DECLARE @Project_Id INT =  
                     (  
