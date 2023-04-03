@@ -179,7 +179,7 @@
 		<initialValueExpression><![CDATA[0]]></initialValueExpression>
 	</variable>
 	<group name="Total" keepTogether="true">
-		<groupExpression><![CDATA[$F{cost_code}]]></groupExpression>
+		<groupExpression><![CDATA[$F{costcodegroup}]]></groupExpression>
 		<groupHeader>
 			<band height="30">
 				<staticText>
