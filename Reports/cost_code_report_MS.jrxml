@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="TJ_COSTCD_MS" pageWidth="950" pageHeight="595" orientation="Landscape" columnWidth="910" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="54b46017-c765-4af4-be6a-eb110fa73fc7">
 	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="45"/>
 	<property name="ireport.y" value="0"/>
 	<subDataset name="New Dataset 1" uuid="ae95b828-4652-49ff-8bb4-f6348be7d191">
 		<group name="group1"/>
@@ -137,11 +137,11 @@
 	<field name="work_days" class="java.lang.String"/>
 	<variable name="Total hours" class="java.math.BigDecimal" resetType="Group" resetGroup="Total" calculation="Sum">
 		<variableExpression><![CDATA[$F{Hours}]]></variableExpression>
-		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+		<initialValueExpression><![CDATA[BigDecimal.ZERO]]></initialValueExpression>
 	</variable>
 	<variable name="Total Pay" class="java.math.BigDecimal" resetType="Group" resetGroup="Total" calculation="Sum">
 		<variableExpression><![CDATA[$F{pay}]]></variableExpression>
-		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+		<initialValueExpression><![CDATA[BigDecimal.ZERO]]></initialValueExpression>
 	</variable>
 	<variable name="Total hours_1" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{Hours}]]></variableExpression>
@@ -160,7 +160,7 @@
 	</variable>
 	<variable name="reportpaytotal" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{pay}]]></variableExpression>
-		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+		<initialValueExpression><![CDATA[BigDecimal.ZERO]]></initialValueExpression>
 	</variable>
 	<variable name="Fringe Pay" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{Fringe_Pay}]]></variableExpression>
@@ -176,57 +176,27 @@
 	</variable>
 	<variable name="PageTotalPay" class="java.math.BigDecimal" resetType="Group" resetGroup="Total" calculation="Sum">
 		<variableExpression><![CDATA[$V{RowTotalPay}]]></variableExpression>
-		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+		<initialValueExpression><![CDATA[BigDecimal.ZERO]]></initialValueExpression>
 	</variable>
 	<group name="Total" keepTogether="true">
 		<groupExpression><![CDATA[$F{costcodegroup}]]></groupExpression>
 		<groupHeader>
-			<band height="30">
-				<staticText>
-					<reportElement uuid="4a7384f2-6d4a-4039-8eda-e5af5439f8fd" isPrintRepeatedValues="false" x="0" y="0" width="33" height="14" isPrintInFirstWholeBand="true"/>
-					<textElement textAlignment="Left" verticalAlignment="Bottom">
-						<font fontName="Arial" size="8" isBold="true"/>
-						<paragraph leftIndent="2"/>
-					</textElement>
-					<text><![CDATA[Batch : ]]></text>
-				</staticText>
-				<textField isBlankWhenNull="true">
-					<reportElement uuid="ccb07ed9-963b-4e62-8761-c7c4c7917040" isPrintRepeatedValues="false" x="33" y="0" width="104" height="14"/>
-					<textElement textAlignment="Left" verticalAlignment="Bottom">
-						<font fontName="Arial" size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{batchId}]]></textFieldExpression>
-				</textField>
-				<staticText>
-					<reportElement uuid="f679e094-d7ed-4f13-85a4-5168ba0ccc28" isPrintRepeatedValues="false" x="299" y="1" width="40" height="14" isPrintInFirstWholeBand="true"/>
-					<textElement textAlignment="Right" verticalAlignment="Bottom">
-						<font fontName="Arial" size="8" isBold="true"/>
-						<paragraph leftIndent="2"/>
-					</textElement>
-					<text><![CDATA[Invoice #: ]]></text>
-				</staticText>
-				<textField isBlankWhenNull="true">
-					<reportElement uuid="574de6d8-8748-4ccc-a43f-f2cc02797b35" isPrintRepeatedValues="false" x="345" y="1" width="91" height="14"/>
-					<textElement textAlignment="Left" verticalAlignment="Bottom">
-						<font fontName="Arial" size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{invoicenum}]]></textFieldExpression>
-				</textField>
+			<band height="15">
 				<textField>
-					<reportElement uuid="7e262e26-b2a9-440e-9ce9-8bf5fea73339" mode="Opaque" x="0" y="15" width="884" height="15" backcolor="#CCCCCC"/>
+					<reportElement uuid="7e262e26-b2a9-440e-9ce9-8bf5fea73339" mode="Opaque" x="0" y="0" width="884" height="15" backcolor="#CCCCCC"/>
 					<textElement verticalAlignment="Top">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{costcodegroup}]]></textFieldExpression>
 				</textField>
 				<line>
-					<reportElement uuid="11351856-7062-496b-9f62-bfe6db1df9da" x="0" y="14" width="884" height="1"/>
+					<reportElement uuid="11351856-7062-496b-9f62-bfe6db1df9da" x="0" y="0" width="884" height="1"/>
 					<graphicElement>
 						<pen lineWidth="0.5"/>
 					</graphicElement>
 				</line>
 				<line>
-					<reportElement uuid="2d089aa6-721c-4a27-9a74-627eb25ad5a5" x="0" y="29" width="884" height="1"/>
+					<reportElement uuid="2d089aa6-721c-4a27-9a74-627eb25ad5a5" x="0" y="14" width="884" height="1"/>
 					<graphicElement>
 						<pen lineWidth="0.5"/>
 					</graphicElement>
@@ -316,7 +286,7 @@
 		<band splitType="Stretch"/>
 	</pageHeader>
 	<columnHeader>
-		<band height="150" splitType="Prevent">
+		<band height="165" splitType="Prevent">
 			<printWhenExpression><![CDATA[$V{PAGE_NUMBER}==1]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="54155f57-26fa-49ee-b551-d8592c8f8c6b" isPrintRepeatedValues="false" x="597" y="10" width="220" height="36" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true"/>
@@ -484,6 +454,36 @@
 					<paragraph leftIndent="2"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{InvoiceDate}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="4a7384f2-6d4a-4039-8eda-e5af5439f8fd" isPrintRepeatedValues="false" x="0" y="150" width="33" height="14" isPrintInFirstWholeBand="true"/>
+				<textElement textAlignment="Left" verticalAlignment="Bottom">
+					<font fontName="Arial" size="8" isBold="true"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<text><![CDATA[Batch : ]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="ccb07ed9-963b-4e62-8761-c7c4c7917040" isPrintRepeatedValues="false" x="33" y="150" width="104" height="14"/>
+				<textElement textAlignment="Left" verticalAlignment="Bottom">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{batchId}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="f679e094-d7ed-4f13-85a4-5168ba0ccc28" isPrintRepeatedValues="false" x="299" y="150" width="40" height="14" isPrintInFirstWholeBand="true"/>
+				<textElement textAlignment="Right" verticalAlignment="Bottom">
+					<font fontName="Arial" size="8" isBold="true"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<text><![CDATA[Invoice #: ]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="574de6d8-8748-4ccc-a43f-f2cc02797b35" isPrintRepeatedValues="false" x="345" y="150" width="91" height="14"/>
+				<textElement textAlignment="Left" verticalAlignment="Bottom">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{invoicenum}]]></textFieldExpression>
 			</textField>
 		</band>
 	</columnHeader>

@@ -1,4 +1,8 @@
-CREATE PROCEDURE CapsPay.rp_cost_code_MS       (  @P_Office_Id        INT,    
+SET QUOTED_IDENTIFIER ON 
+GO
+SET ANSI_NULLS ON 
+GO
+CREATE PROCEDURE CapsPay.rp_cost_code_MS (  @P_Office_Id        INT,    
                                            @P_Client_Id        VARCHAR(MAX),    
                                            @P_Project_Id       VARCHAR(MAX),    
                                            @P_Invoice_Group_Id_From INT,    
@@ -1054,7 +1058,8 @@ BEGIN
        WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%' 
          AND  tcg.Is_Taxable=1
-    GROUP BY #tmpcrkeys.invoice_id,  
+		 AND NOT (tcg.Is_Misc=1 OR tcg.Is_Expense=0)
+		    GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              CASE  
                  WHEN tcg.Tk1_Val = '' THEN  
@@ -1233,6 +1238,8 @@ BEGIN
     WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%' 
          AND  tcg.Is_Taxable=1
+		  AND NOT (tcg.is_misc = 1
+                       OR tcg.is_taxable = 0)
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              CASE  
@@ -4011,21 +4018,21 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            #tmpcragg.tx_work_end, 
 		   #tmpcrregister.pay_date AS pay_date,
            ISNULL(#tmpcragg.tx_description,'') AS Description,  
-           ISNULL(#tmpcragg.tx_units,0) AS Hours,  
-          ISNULL( CASE  
+            CONVERT(DECIMAL(18,2),ISNULL(#tmpcragg.tx_units,0)) AS Hours,  
+            CONVERT(DECIMAL(20,6),ISNULL( CASE  
                WHEN #tmpcragg.tx_rate = 0 THEN  
                    NULL  
                ELSE  
                    #tmpcragg.tx_rate  
-           END,0) AS rate,  
-           CASE  
+           END,0)) AS rate,  
+          CONVERT(DECIMAL(20,6),  CASE  
                WHEN #tmpcragg.tx_rate = 0 THEN  
                    NULL  
                ELSE  
                    lu.Description  
-           END AS tx_rate_type,  
+           END )AS tx_rate_type,  
            #tmpcragg.tx_scale,  
-           ISNULL(#tmpcragg.tx_amount,0) AS pay,  
+           CONVERT(DECIMAL(20,2),ISNULL(#tmpcragg.tx_amount,0)) AS pay,  
            #tmpcragg.rownum,  
            #tmpcragg.totalrownum,  
            #tmpcrregister.invoice_num AS aggregate_by,  
@@ -4033,9 +4040,9 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
 		   '' AS crop_name,
            @V_Logo_Path AS logo_path,  
            @V_User_Name AS UserName,  
-           ISNULL(fringe_pay,0)AS fringe_pay,  
-           ISNULL(vac_pay,0) AS Vac_Hol_Pay,  
-           ISNULL(misc_pay,0) AS misc_pay,  
+           CONVERT(DECIMAL(20,2),ISNULL(fringe_pay,0)) AS fringe_pay,  
+           CONVERT(DECIMAL(18,2),ISNULL(vac_pay,0)) AS Vac_Hol_Pay,  
+           CONVERT(DECIMAL(20,2),ISNULL(misc_pay,0)) AS misc_pay,  
            cl_Addr_Line_1,  
            cl_Addr_Line_2,  
            cl_State,  
