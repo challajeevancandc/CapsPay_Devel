@@ -242,7 +242,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				handler : 'onRevertToCrewBtnClick'
 			}, {
 				xtype : 'button',
-				text : 'W4Info',
+				text : 'ViewW4Info',
 				hidden : false,
 				reference : 'w4InfoButton',
 				handler : 'onW4InfoBtnClick'

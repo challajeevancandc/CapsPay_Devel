@@ -1303,24 +1303,52 @@
     </select>	
     
     <select id="getW4InfoDataDetails" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeDataDto" >
-    	SELECT  				
-				Additional_Wh AS currentW4FederalExtraWithholding,
-				Dependent_Amounts AS currentW4FederalDependentAmounts,
-				Other_Income AS currentW4FederalOtherIncome,
-				Deductions AS currentW4FederalDeductions,
-				Num_Allowances AS w4FederalNumAllowances,
-				CASE
-				WHEN Filing_Status=1 THEN 'Single'
-				WHEN Filing_Status=2 THEN 'Married'
-				WHEN Filing_Status=3 THEN 'Married Use Single Rate'
-				WHEN Filing_Status=4 THEN 'Non-resident Alien'
-				WHEN Filing_Status=5 THEN 'Single or Married filing separately'
-				WHEN Filing_Status=6 THEN 'Married filing jointly'
-				WHEN Filing_Status=7 THEN 'Head of Household'
-				END AS currentW4FederalFilingStatus
-		FROM CapsPay.Eo_Eor_Employee_W4_Fed 
-		WHERE Eor_Employee_Id = #{eorEmployeeId} 
-		AND Is_Latest = 1 
-		AND Is_Deleted = 0
+    	SELECT 
+    	Additional_Wh AS currentW4FederalExtraWithholding, 
+    	Dependent_Amounts AS currentW4FederalDependentAmounts, 
+    	Other_Income AS currentW4FederalOtherIncome, 
+    	Deductions AS currentW4FederalDeductions, 
+    	Num_Allowances AS w4FederalNumAllowances, 
+    	Is_Current_W4_Federal AS isCurrentW4Federal, 
+    	CASE 
+    	WHEN Filing_Status=1 THEN 'Single' 
+    	WHEN Filing_Status=2 THEN 'Married' 
+    	WHEN Filing_Status=3 THEN 'Married Use Single Rate' 
+    	WHEN Filing_Status=4 THEN 'Non-resident Alien' 
+    	WHEN Filing_Status=5 THEN 'Single or Married filing separately' 
+    	WHEN Filing_Status=6 THEN 'Married filing jointly' 
+    	WHEN Filing_Status=7 THEN 'Head of Household' 
+    	END AS currentW4FederalFilingStatus 
+    	FROM 
+    	CapsPay.Eo_Eor_Employee_W4_Fed WHERE Eor_Employee_Id = #{eorEmployeeId} 
+    	AND Is_Latest = 1 
+    	AND Is_Deleted = 0 
+    	AND Is_Current_W4_Federal=1 
+    	UNION ALL 
+    	SELECT 
+    	Additional_Wh AS currentW4FederalExtraWithholding, 
+    	Dependent_Amounts AS currentW4FederalDependentAmounts, 
+    	Other_Income AS currentW4FederalOtherIncome, 
+    	Deductions AS currentW4FederalDeductions, 
+    	Num_Allowances AS w4FederalNumAllowances, 
+    	Is_Current_W4_Federal AS isCurrentW4Federal, 
+    	CASE 
+    	WHEN Filing_Status=1 THEN 'Single' 
+    	WHEN Filing_Status=2 THEN 'Married' 
+    	WHEN Filing_Status=3 THEN 'Married Use Single Rate' 
+    	WHEN Filing_Status=4 THEN 'Non-resident Alien' 
+    	WHEN Filing_Status=5 THEN 'Single or Married filing separately' 
+    	WHEN Filing_Status=6 THEN 'Married filing jointly' 
+    	WHEN Filing_Status=7 THEN 'Head of Household' 
+    	END AS currentW4FederalFilingStatus 
+    	FROM 
+    	CapsPay.Eo_Eor_Employee_W4_Fed WHERE Eor_Employee_Id = #{eorEmployeeId} 
+    	AND Is_Latest = 1 
+    	AND Is_Deleted = 0 
+    	AND Is_Current_W4_Federal=0 
+    	AND NOT EXISTS(SELECT 1 FROM CapsPay.Eo_Eor_Employee_W4_Fed WHERE Eor_Employee_Id = #{eorEmployeeId} 
+    	AND Is_Latest = 1 
+    	AND Is_Deleted = 0 
+    	AND Is_Current_W4_Federal=1)	
     </select>	    
 </mapper>

@@ -180,6 +180,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private int isFMSRequest = 0;
 	private Integer isRetainMasterData;
 	private String addressMessage = ApplicationConstants.EMPTY_STRING;
+	private Integer isCurrentW4Federal;
 	
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
@@ -1408,5 +1409,12 @@ public class EorEmployeeDataDto implements Serializable {
 	public void setAddressMessage(String addressMessage) {
 		this.addressMessage = addressMessage;
 	}
-	
+
+	public Integer getIsCurrentW4Federal() {
+		return isCurrentW4Federal;
+	}
+
+	public void setIsCurrentW4Federal(Integer isCurrentW4Federal) {
+		this.isCurrentW4Federal = isCurrentW4Federal;
+	}
 }
