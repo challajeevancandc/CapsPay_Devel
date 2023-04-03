@@ -32,15 +32,13 @@ Ext.define('CapsPay.view.timecard.w4info.W4InfoController', {
 					var w4InfoRecord = Ext.create('CapsPay.model.timecard.W4Info', w4InfoDetailsData);
 					w4InfoDetails.loadRecord(w4InfoRecord);	
 					me.lookupReference('nameItem').setValue(currentEmployee);	
-					if(w4InfoDetailsData.w4FederalNumAllowances == 0){
+					if(w4InfoDetailsData.isCurrentW4Federal == 0){
+						//me.lookupReference('numAllowances').setValue(w4InfoDetailsData.w4FederalNumAllowances);
+						me.lookupReference('additionalWh').setValue(w4InfoDetailsData.currentW4FederalExtraWithholding);
+						me.lookupReference('extraWh').setValue(0);
+					}else if(w4InfoDetailsData.isCurrentW4Federal == 1){
 						me.lookupReference('additionalWh').setValue(0);
 						me.lookupReference('extraWh').setValue(w4InfoDetailsData.currentW4FederalExtraWithholding);
-					}else{
-						me.lookupReference('additionalWh').setValue(w4InfoDetailsData.currentW4FederalExtraWithholding);
-						me.lookupReference('dependentAmt').setValue(null);
-						me.lookupReference('otherIncome').setValue(null);
-						me.lookupReference('deductions').setValue(null);
-						me.lookupReference('extraWh').setValue(null);
 					}			
 				}
 		 });
