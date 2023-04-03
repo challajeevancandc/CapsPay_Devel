@@ -150,10 +150,10 @@
 		}		
 	</style>
 	<c:choose>
-		<c:when test="${serverEnvironment eq 'PROD' || serverEnvironment eq 'STAGE'}">
+		<c:when test="${serverEnvironment eq 'PROD' || serverEnvironment eq 'STAGE' || serverEnvironment eq 'UAT' || serverEnvironment eq 'W2'}">
 			<link rel="stylesheet" type="text/css" href="build/production/CapsPay/classic/resources/CapsPay-all.css?buildNumber=<%= buildNumber %>">	
 		</c:when>
-		<c:when test="${serverEnvironment eq 'TEST' || serverEnvironment eq 'DEV' || serverEnvironment eq 'UAT'}">
+		<c:when test="${serverEnvironment eq 'TEST' || serverEnvironment eq 'DEV'}">
 			<link rel="stylesheet" type="text/css" href="build/testing/CapsPay/classic/resources/CapsPay-all.css?buildNumber=<%= buildNumber %>">	
 		</c:when>
 	</c:choose>
