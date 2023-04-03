@@ -651,6 +651,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
 			auditRow.setReportAuditId(reportAudit.getReportAuditId());
 		}
+		logger.debug("report get audit id"+auditRow.getReportAuditId());
 		// Update params with the newly created id
 		parameters.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
 
@@ -664,6 +665,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			results.put("ERROR", message);
 			return results;
 		}
+		logger.debug("get report id by file name");
 
 		Connection connection = null;
 		InputStream inputStream = null;
