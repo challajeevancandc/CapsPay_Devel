@@ -40,7 +40,8 @@ public class W4FormDto implements Serializable {
 	private String state;
 	private String country;
 	private String zip;
-	private Integer needsReview = 0;
+	private Integer isReviewRequired = 0;
+	private Integer isSkipped = 0;
 	
 	
 	public Integer getEorId() {
@@ -217,10 +218,16 @@ public class W4FormDto implements Serializable {
 	public void setZip(String zip) {
 		this.zip = zip;
 	}
-	public Integer getNeedsReview() {
-		return needsReview;
+	public Integer getIsReviewRequired() {
+		return isReviewRequired;
 	}
-	public void setNeedsReview(Integer needsReview) {
-		this.needsReview = needsReview;
+	public void setIsReviewRequired(Integer isReviewRequired) {
+		this.isReviewRequired = isReviewRequired;
+	}
+	public Integer getIsSkipped() {
+		return isSkipped;
+	}
+	public void setIsSkipped(Integer isSkipped) {
+		this.isSkipped = isSkipped;
 	}
 }

@@ -39,7 +39,8 @@ public class W9FormDto implements Serializable{
 	private String state;
 	private String country;
 	private String zip;
-	private Integer needsReview = 0;
+	private Integer isReviewRequired = 0;
+	private Integer isSkipped = 0;	
 	
 	private EorEmployeeCorporationDto eorEmployeeCorporationDto;
 	
@@ -229,10 +230,16 @@ public class W9FormDto implements Serializable{
 	public void setEorEmployeeCorporationDto(EorEmployeeCorporationDto eorEmployeeCorporationDto) {
 		this.eorEmployeeCorporationDto = eorEmployeeCorporationDto;
 	}
-	public Integer getNeedsReview() {
-		return needsReview;
+	public Integer getIsReviewRequired() {
+		return isReviewRequired;
 	}
-	public void setNeedsReview(Integer needsReview) {
-		this.needsReview = needsReview;
+	public void setIsReviewRequired(Integer isReviewRequired) {
+		this.isReviewRequired = isReviewRequired;
+	}
+	public Integer getIsSkipped() {
+		return isSkipped;
+	}
+	public void setIsSkipped(Integer isSkipped) {
+		this.isSkipped = isSkipped;
 	}
 }
