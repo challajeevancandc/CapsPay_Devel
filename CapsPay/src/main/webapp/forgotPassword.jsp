@@ -237,7 +237,7 @@
        	var serverEnv = "${serverEnvironment}";
     </script>
 	<c:choose>
-		<c:when test="${serverEnvironment eq 'PROD' || serverEnvironment eq 'STAGE'}">
+		<c:when test="${serverEnvironment eq 'PROD' || serverEnvironment eq 'STAGE' || serverEnvironment eq 'UAT' || serverEnvironment eq 'W2'}">
 			<script type="text/javascript" src="ext/build/ext-all.js?buildNumber=<%= buildNumber %>"></script>
 			<script type="text/javascript" src= "build/production/CapsPay/classic/app.js?buildNumber=<%= buildNumber %>"></script>
 			
@@ -247,7 +247,7 @@
 			<script type="text/javascript" src= "build/production/CapsPay/lib/js-xls/dist/xls.min.js?buildNumber=<%= buildNumber %>"></script>
 			<script type="text/javascript" src= "build/production/CapsPay/lib/js-xlsx/dist/xlsx.full.min.js?buildNumber=<%= buildNumber %>"></script>
 		</c:when>
-		<c:when test="${serverEnvironment eq 'TEST' || serverEnvironment eq 'DEV' || serverEnvironment eq 'UAT'}">
+		<c:when test="${serverEnvironment eq 'TEST' || serverEnvironment eq 'DEV'}">
 			<script type="text/javascript" src="ext/build/ext-all-debug.js?buildNumber=<%= buildNumber %>"></script>
 			<script type="text/javascript" src= "build/testing/CapsPay/classic/app.js?buildNumber=<%= buildNumber %>"></script>
 			
