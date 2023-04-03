@@ -39,7 +39,7 @@ public class I9FormDto implements Serializable {
 	private String state;
 	private String country;
 	private String zip;
-	private Integer isRework = 0;
+	private Integer needsReview = 0;
 	
 	
 	public Integer getEorEmployeeId() {
@@ -222,11 +222,10 @@ public class I9FormDto implements Serializable {
 	public void setZip(String zip) {
 		this.zip = zip;
 	}
-	public Integer getIsRework() {
-		return isRework;
+	public Integer getNeedsReview() {
+		return needsReview;
 	}
-	public void setIsRework(Integer isRework) {
-		this.isRework = isRework;
-	}
-	
+	public void setNeedsReview(Integer needsReview) {
+		this.needsReview = needsReview;
+	}	
 }
