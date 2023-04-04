@@ -15,6 +15,7 @@ AS
 	DECLARE @j INT=1;
 	DECLARE @timecard_header_id BIGINT;
 
+ 	DROP TABLE IF EXISTS #timecardHeaderIds;
 	CREATE TABLE #timecardHeaderIds
 	(id INT IDENTITY(1,1),
 	 timecard_header_id BIGINT);
@@ -28,15 +29,15 @@ AS
  CREATE TABLE #timecardGrossDetails  
     (  
         date VARCHAR(20),  
-        hours VARCHAR(280),  
-        multiplier VARCHAR(280),  
-        hourlyPayRate VARCHAR(280),  
-        payTypeCode VARCHAR(280),  
-        costCode VARCHAR(280),  
-        gross VARCHAR(280),  
+        hours VARCHAR(100),  
+        multiplier VARCHAR(100),  
+        hourlyPayRate DECIMAL(10,2),  
+        payTypeCode VARCHAR(100),  
+        costCode VARCHAR(100),  
+        gross DECIMAL(10,2),  
         workState VARCHAR(20),  
-        jobTitle VARCHAR(280),  
-        sortOrder VARCHAR(20),  
+        jobTitle VARCHAR(100),  
+        sortOrder INT,  
         isColor BIT,  
         timecardHeaderId BIGINT,  
         timecardDayId BIGINT  
@@ -1092,7 +1093,7 @@ AS
 SELECT DISTINCT
        t.timecardHeaderId AS timecardHeaderId,
        t.timecardDayId AS timecardDayId,
-       t.date AS date,
+       SUBSTRING(t.date, 1, 5) AS date,
        t.hours AS hoursWorked,
        t.multiplier AS multiplier,
        t.hourlyPayRate AS hourlyPayRate,
@@ -1104,15 +1105,7 @@ SELECT DISTINCT
        t.sortOrder AS sortOrder
 INTO #timecardgross
 FROM #timecardGrossDetails t
-    --JOIN CapsPay.Tc_Timecard_Header tch
-    --    ON t.timecardHeaderId = tch.Timecard_Header_Id
-    --       AND tch.Is_Deleted = 0
-    --JOIN CapsPay.Tc_Timecard_Day tcd
-    --    ON t.timecardHeaderId = tcd.Timecard_Header_Id
-    --       AND tcd.Is_Deleted = 0
-		   --SELECT * FROM #timecardgross
-
-
+   
         DROP TABLE IF EXISTS #daySubSection;  
         SELECT  DISTINCT  
                 timecardDayId,  
