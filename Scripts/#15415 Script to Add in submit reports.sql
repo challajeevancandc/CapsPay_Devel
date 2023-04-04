@@ -54,7 +54,7 @@ BEGIN
         'cost_code_report_MS.jasper',         -- File_Name - varchar(100)
         DEFAULT,      -- Output_File_Name_Style - smallint
         DEFAULT,      -- Is_Database_Connection - bit
-        'PDF,CSV',         -- Report_Formats - varchar(45)
+        'PDF,XLS,CSV',         -- Report_Formats - varchar(45)
         NULL          -- Sproc - varchar(45)
         );
     -----------------------------------------------------------------------------------------
