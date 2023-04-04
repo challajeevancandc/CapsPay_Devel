@@ -278,8 +278,6 @@ AS
                           IIF(COALESCE(tch_loc.loc_name, '') = 'HOME STATE', 1, 0) AS isHomeState,
 						  ISNULL(pb.Payroll_Soruce_Id,0) as payrollSourceId,
 						  0 AS isPEDraft,
-						  0 AS isCEDraft
-
 						  0 AS isCEDraft, 
 					   COALESCE(ag.Agent_Name,empag.Agent_Name,'') AS agentName,
 					 IIF(ag.Agent_Id IS NOT NULL, CONCAT(
@@ -684,8 +682,6 @@ SELECT          DISTINCT
                           IIF(COALESCE(tch_loc.loc_name, '') = 'HOME STATE', 1, 0) AS isHomeState,
 						  ISNULL(pb.Payroll_Soruce_Id,0) as payrollSourceId,
 						 ISNULL(proj_emp.Is_Draft,0) AS isPEDraft,
-
-						  ISNULL(cl_emp.Is_Draft,0) AS isCEDraft
 						  ISNULL(cl_emp.Is_Draft,0) AS isCEDraft,
 						   COALESCE(ag.Agent_Name,empag.Agent_Name,'') AS agentName,
 					 IIF(ag.Agent_Id IS NOT NULL, CONCAT(
