@@ -210,7 +210,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
-		}
+		 }
 	} 
 
 	@Override
@@ -388,6 +388,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) == 0 || CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()) < 1) {
 						eorEmployeeDataDto.setNewEorEmployee(true);
 						eorEmployeeData.setCreateDatetime(new Date());
+						
 					}
 					eorEmployeeMaster.setUpdateDatetime(new Date());
 					eorEmployeeMaster.setUpdateCount(eorEmployeeDataDto.getUpdateCount() + 1);
