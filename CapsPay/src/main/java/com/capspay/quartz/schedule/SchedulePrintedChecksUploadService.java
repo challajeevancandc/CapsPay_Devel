@@ -8,15 +8,17 @@ import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
 
 public class SchedulePrintedChecksUploadService extends QuartzJobBean  {
-	 private CommonController commonController; 
+	 private AutomateUploadPrintedCheckService automateUploadPrintedCheckService; 
      
 	    @Override
 	    protected void executeInternal(JobExecutionContext arg0)
 	            throws JobExecutionException {
-	    	commonController.uploadOriginalChecksToFMS();
+	    	
+	    	automateUploadPrintedCheckService.uploadOriginalChecksToFMS();
+			
 	    }
 
-		public void setCommonController(CommonController commonController) {
-			this.commonController = commonController;
+		public void setAutomateUploadPrintedCheckService(AutomateUploadPrintedCheckService automateUploadPrintedCheckService) {
+			this.automateUploadPrintedCheckService = automateUploadPrintedCheckService;
 		}
 }

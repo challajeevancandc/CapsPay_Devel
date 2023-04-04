@@ -1,0 +1,136 @@
+package com.capspay.quartz.schedule;
+
+import java.io.File;
+import java.io.FilenameFilter;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.apache.http.HttpResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import com.capspay.controller.common.CommonController;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.eor.OriginalCheckFMSDto;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
+import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.quartz.schedule.vo.GeneratePreSignedURLResponseVO;
+import com.capspay.quartz.schedule.vo.MetadataResponseVO;
+import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.capspay.service.common.CommonService;
+import com.capspay.utils.HttpClientUtil;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Component;
+@Component("automateUploadPrintedCheckService")
+public class AutomateUploadPrintedCheckService {
+
+	private static final Logger logger = LoggerFactory.getLogger(AutomateUploadPrintedCheckService.class);
+	@Autowired
+	CommonService commonService;
+	
+	@Autowired
+	CommonController commonController;
+
+	@Autowired
+	CommonDao commonDao;
+	
+	@Autowired
+	Environment environment;
+	
+	public void uploadOriginalChecksToFMS() {
+		
+		logger.info("AutomatePrintedCheckService -> uploadPrintedChecks");
+		 try {
+		 	List<OriginalCheckFMSDto> invoiceDetails = commonService.getInvoiceGroupList();
+		 	logger.info("invoice list size "+invoiceDetails.size());
+			for(OriginalCheckFMSDto invcDtls :invoiceDetails) {
+				commonDao.saveScheduleJobLog("", "PCHK", "Job triggered for - "+invcDtls.getInvoiceGroupId());			 	
+		 	String orgnlPrntChkPath= environment.getProperty("FILESERVER_PRNTDCHK_OUTPATH");
+			File dir=new File(orgnlPrntChkPath);
+			String fileName = invcDtls.getInvoiceGroupId()+"_Checks";
+			
+			File[] matchingFiles = dir.listFiles(new FilenameFilter() {
+			    public boolean accept(File dir, String name) {
+			        return name.startsWith(fileName) && name.endsWith("pdf");
+			    }
+			});
+			File checkFile=null;
+			if(matchingFiles.length>0) {
+			checkFile=matchingFiles[0];
+			if(checkFile.exists()) {
+			AuthResponse ar=commonController.fmsAuthentication();
+			
+			String token=ar.getAccessToken();
+
+			FileDataVO fileDataVO = new FileDataVO();
+			MetadataResponseVO getTenantMetadata=null;
+				getTenantMetadata=commonController.getTenantMetadata(token,environment.getProperty("PCHK_TEMPLATE_ID"));
+			Map<String,Object> md=new HashMap<String, Object>();
+				md=commonController.prepareMetaDataForOriginalCheckUpload(invcDtls);
+				String metadataStr = commonController.prepareMetadata(getTenantMetadata, md);
+				fileDataVO.setMetadata(metadataStr);
+			
+			FMSUploadUtilVO fMSUploadUtilVO;
+			ResponseVO responseVO = null;
+			fileDataVO.setTemplateId(environment.getProperty("PCHK_TEMPLATE_ID"));
+			fileDataVO.setFileName(fileName);
+			fileDataVO.setInvoiceGroupId(invcDtls.getInvoiceGroupId());
+			fileDataVO.setDestinationSourceId(0);
+			fileDataVO.setDefaultOrganizationId(invcDtls.getProjecOrgId());
+			fileDataVO.setProjectId(Integer.valueOf(invcDtls.getProjectId()+""));
+			fileDataVO.setClientId(Integer.valueOf(invcDtls.getClientId()+""));
+			fileDataVO.setProjectName(invcDtls.getProjectName());
+			fileDataVO.setToken(token);
+			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = commonController.uploadStep1API(token, "printedCheckUpload");
+			
+			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
+			ObjectMapper objectMapper = new ObjectMapper(); 
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			boolean status = commonController.uploadFileToS3(getPreSignedURLResponseVO, checkFile, fileDataVO);
+			if(!status) {
+			commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"error in uploading "+invcDtls.getInvoiceGroupId()+" file to S3");
+			}
+			else if(status) {
+				commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"file uploaded to S3 successfully ");
+				fMSUploadUtilVO= commonController.saveFileDetailsToFMS(fileDataVO);
+				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
+				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
+					commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+fileDataVO.getInvoiceGroupId()+"-Successfully file details updated to FMS - ");
+					logger.info("Successfully file details updated to FMS - "+fileDataVO.getInvoiceGroupId());
+					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
+					String refId = String.valueOf(responseVO.getResult());
+					commonService.updateFileReference(invcDtls.getInvoiceGroupId(), refId);
+					commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"file "+invcDtls.getInvoiceGroupId()+" check uploaded to S3 and details updated to FMS successfully");
+					logger.info(invcDtls.getInvoiceGroupId()+" check uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
+					if(checkFile.delete()) {
+
+					 	commonDao.saveScheduleJobLog("", "PCHK", invcDtls.getInvoiceGroupId()+" file has been deleted successfully-");
+						logger.info(fileName+" file has been deleted successfully");
+					}
+					}
+				}
+				}else {
+					commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"file "+checkFile+" not found ");
+					logger.info("file "+checkFile+" not found ");
+				}
+			}
+			else {
+			 	commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"File either already uploaded or not found");
+				logger.info("File either already uploaded or not found");
+			}
+			}
+		 }catch(Exception e) {
+			 commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"error in executing the job and Exception message :"+e.getMessage());
+			 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				//throw e; 
+		 }
+			
+		
+	}
+
+}
