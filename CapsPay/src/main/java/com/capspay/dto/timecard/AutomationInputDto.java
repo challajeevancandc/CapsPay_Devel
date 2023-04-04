@@ -48,8 +48,7 @@ public class AutomationInputDto {
 		private ReimbursementDto reimbursement;
 		private VacationDetailsDto vacationDetails;
 		private WorkZoneDto workZone;
-		
-		private TimecardGrossDetails timecardGrossDetails;
+		private List<TimecardGrossDetails> grossDetails;
 		
 		public CapspayTimecardHeader() {}
 
@@ -255,14 +254,15 @@ public class AutomationInputDto {
 		}
 
 
-		public TimecardGrossDetails getTimecardGrossDetails() {
-			return timecardGrossDetails;
+		public List<TimecardGrossDetails> getGrossDetails() {
+			return grossDetails;
 		}
 
 
-		public void setTimecardGrossDetails(TimecardGrossDetails timecardGrossDetails) {
-			this.timecardGrossDetails = timecardGrossDetails;
+		public void setGrossDetails(List<TimecardGrossDetails> grossDetails) {
+			this.grossDetails = grossDetails;
 		}
+		
 		
 	}
 	
@@ -1461,7 +1461,16 @@ public class AutomationInputDto {
 	
 	private static class TimecardGrossDetails {
 		private Long timecardDayId;
-		private List<GrossDetails> grossDetails;
+		private String date;
+		private String hoursWorked;
+		private String multiplier;
+		private BigDecimal hourlyPayRate;
+		private String payTypeCode;
+		private String costCode;
+		private BigDecimal gross;
+		private String workState;
+		private String jobTitle;
+		private Integer sortOrder;	
 		
 		public TimecardGrossDetails() {}
 
@@ -1473,29 +1482,6 @@ public class AutomationInputDto {
 			this.timecardDayId = timecardDayId;
 		}
 
-		public List<GrossDetails> getGrossDetails() {
-			return grossDetails;
-		}
-
-		public void setGrossDetails(List<GrossDetails> grossDetails) {
-			this.grossDetails = grossDetails;
-		}
-	}
-	
-	private static class GrossDetails {
-		private String date;
-		private BigDecimal hoursWorked;
-		private BigDecimal multiplier;
-		private BigDecimal hourlyPayRate;
-		private String payTypeCode;
-		private String costCode;
-		private BigDecimal gross;
-		private String workState;
-		private String jobTitle;
-		private String sortOrder;
-		
-		public GrossDetails() {}
-
 		public String getDate() {
 			return date;
 		}
@@ -1504,19 +1490,19 @@ public class AutomationInputDto {
 			this.date = date;
 		}
 
-		public BigDecimal getHoursWorked() {
+		public String getHoursWorked() {
 			return hoursWorked;
 		}
 
-		public void setHoursWorked(BigDecimal hoursWorked) {
+		public void setHoursWorked(String hoursWorked) {
 			this.hoursWorked = hoursWorked;
 		}
 
-		public BigDecimal getMultiplier() {
+		public String getMultiplier() {
 			return multiplier;
 		}
 
-		public void setMultiplier(BigDecimal multiplier) {
+		public void setMultiplier(String multiplier) {
 			this.multiplier = multiplier;
 		}
 
@@ -1568,14 +1554,14 @@ public class AutomationInputDto {
 			this.jobTitle = jobTitle;
 		}
 
-		public String getSortOrder() {
+		public Integer getSortOrder() {
 			return sortOrder;
 		}
 
-		public void setSortOrder(String sortOrder) {
+		public void setSortOrder(Integer sortOrder) {
 			this.sortOrder = sortOrder;
 		}
-		
+
 	}
 	
 	
