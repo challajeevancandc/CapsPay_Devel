@@ -1328,7 +1328,7 @@ BEGIN
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
            'b' AS tx_type,  
-           COALESCE(sched_occ.Description, #tmpcrkeys.occ_description, '') AS tx_occupation,  
+           NULL AS tx_occupation,  
            COALESCE(   CASE  
                            WHEN tcb.Work_State = '' THEN  
                                NULL  
@@ -1395,7 +1395,7 @@ BEGIN
                    ) AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
-           tcb.Description AS tx_description,  
+           NULL AS tx_description,  
            0 AS tx_units,  
            COALESCE(   CASE  
                            WHEN client_fee.Rate != 0 THEN  
@@ -1498,7 +1498,6 @@ BEGIN
                                                      ''  
                                              END  
                      ),  
-             COALESCE(sched_occ.Description, #tmpcrkeys.occ_description, ''),  
              COALESCE(   CASE  
                              WHEN tcb.Work_State = '' THEN  
                                  NULL  
@@ -1525,8 +1524,7 @@ BEGIN
     ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              tx_cost_code,  
-             MAX(tcb.Line_Type) DESC,  
-             tx_description;  
+             MAX(tcb.Line_Type) DESC;
  
     --  Fringes (WC)  
     --  effective dated WC rates  
@@ -1582,7 +1580,7 @@ BEGIN
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
            'b' AS tx_type,  
-           COALESCE(sched_occ.Description, #tmpcrkeys.occ_description, '') AS tx_occupation,  
+           NULL AS tx_occupation,  
            COALESCE(   CASE  
                            WHEN tcb.Work_State = '' THEN  
                                NULL  
@@ -1649,7 +1647,7 @@ BEGIN
                    ) AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
-           tcb.Description AS tx_description,  
+           NULL AS tx_description,  
            0 AS tx_units,  
            wcState.Rate AS tx_rate,  
            MAX(tcb.Calc_By) AS tx_rate_type,  
@@ -1750,7 +1748,6 @@ BEGIN
                                                      ''  
                                              END  
                      ),  
-             COALESCE(sched_occ.Description, #tmpcrkeys.occ_description, ''),  
              COALESCE(   CASE  
                              WHEN tcb.Work_State = '' THEN  
                                  NULL  
@@ -1759,8 +1756,7 @@ BEGIN
                          END,  
                          #tmpcrkeys.work_state  
                      ),  
-             COALESCE(un.Description, #tmpcrkeys.union_name),  
-             tcb.Description,  
+             COALESCE(un.Description, #tmpcrkeys.union_name), 
              wcState.Rate  
     ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
@@ -1787,10 +1783,10 @@ BEGIN
         tx_amount,  
         tx_sort  
     )  
-    SELECT #tmpcrkeys.invoice_id,  
+     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
            'b' AS tx_type,  
-           COALESCE(sched_occ.Description, #tmpcrkeys.occ_description, '') AS tx_occupation,  
+           NULL AS tx_occupation,  
            #tmpcrkeys.work_state AS tx_state,  
            COALESCE(un.Description, #tmpcrkeys.union_name) AS tx_union_name,  
            COALESCE(  
@@ -1850,10 +1846,7 @@ BEGIN
                    ) AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
-           COALESCE(  
-                       ISNULL(CONVERT(VARCHAR, frType.Fringe_Sub_Type), ''),  
-                       ISNULL(CONVERT(VARCHAR, ' - ' + frType.Description), '')  
-                   ) AS tx_description,  
+         NULL AS tx_description,  
            0 AS tx_units,  
            CASE  
                WHEN MAX(tcb.Calc_By) = '%' THEN  
@@ -1891,7 +1884,6 @@ BEGIN
           AND frType.Is_Vacation = 0  
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
-             COALESCE(sched_occ.Description, #tmpcrkeys.occ_description, ''),  
              COALESCE(  
                          tcb.Tk1_Val_Fringe,  
                          CASE  
@@ -1949,10 +1941,7 @@ BEGIN
                      ),  
              #tmpcrkeys.work_state,  
              COALESCE(un.Description, #tmpcrkeys.union_name),  
-             COALESCE(  
-                         ISNULL(CONVERT(VARCHAR, frType.Fringe_Sub_Type), ''),  
-                         ISNULL(CONVERT(VARCHAR, ' - ' + frType.Description), '')  
-                     ),  
+  
              CASE  
                  WHEN tcb.Calc_By = '%' THEN  
              (tcb.Fringe_Rate * 100)  
@@ -1987,7 +1976,7 @@ BEGIN
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
            'b' AS tx_type,  
-           #tmpcrkeys.occ_description AS tx_occupation,  
+           NULL AS tx_occupation,  
            #tmpcrkeys.work_state AS tx_state,  
            #tmpcrkeys.union_name AS tx_union_name,  
            CASE  
@@ -2044,7 +2033,7 @@ BEGIN
              END AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
-           COALESCE(tcb.Description, ISNULL(CONVERT(VARCHAR, feeType.Description), '')) AS tx_description,  
+           NULL AS tx_description,  
            0 AS tx_units,  
            COALESCE(client_fee.Rate, feeType.Rate) AS tx_rate,  
            COALESCE(MAX(feeType.Rate_Type), MAX(tcb.Calc_By)) AS tx_rate_type,  
@@ -2069,7 +2058,6 @@ BEGIN
                AND client_fee.Is_Deleted = 0  
         GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
-             #tmpcrkeys.occ_description,  
              CASE  
                  WHEN tcb.Tk1_Val = '' THEN  
                      '000'  
@@ -2124,7 +2112,6 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
                      END,  
              #tmpcrkeys.work_state,  
              #tmpcrkeys.union_name,  
-             COALESCE(tcb.Description, ISNULL(CONVERT(VARCHAR, feeType.Description), '')),  
              COALESCE(client_fee.Rate, feeType.Rate)  
     ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
@@ -2367,7 +2354,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
              END AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
-           NULL AS tx_description,  
+           payType.Description AS tx_description,  
            SUM(tcb.G_Hours) AS tx_units,  
            NULL AS tx_rate,  
            NULL AS tx_rate_type,  
@@ -2438,7 +2425,8 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
                              ''  
                      END,  
              #tmpcrkeys.work_state,  
-             #tmpcrkeys.union_name
+             #tmpcrkeys.union_name,
+			 payType.Description
     ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              tx_cost_code,  
@@ -2524,7 +2512,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
              END AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
-           NULL AS tx_description,  
+           payType.Description AS tx_description,  
            SUM(tcb.Expense_Quantity) AS tx_units,  
            NULL AS tx_rate,  
            NULL AS tx_rate_type,  
@@ -2595,7 +2583,8 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
                              ''  
                      END,  
              #tmpcrkeys.work_state,  
-             #tmpcrkeys.union_name
+             #tmpcrkeys.union_name,
+			 payType.Description
     ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              tx_cost_code,  
@@ -3022,7 +3011,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            tx_cost_code AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
-           NULL AS tx_description,  
+           tx_description AS tx_description,  
            SUM(tx_units) AS tx_units,  
            NULL AS tx_rate,  
            NULL AS tx_rate_type,  
@@ -3039,7 +3028,8 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
     GROUP BY invoice_id,  
              pay_sheet_id,  
              tx_occupation,  
-             tx_cost_code;  
+             tx_cost_code,
+			 tx_description;  
   
   
     --SELECT invoice_id,pay_sheet_id,tx_occupation,tx_cost_code,SUM(tx_amount)AS fringe_pay,SUM(vac_pay) AS vac_pay  
@@ -3943,7 +3933,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
                      IIF(ISNULL(clb.Contact_Last_Name, '') != '', CONCAT(', ', ISNULL(clb.Contact_First_Name, '')), '')
                  ) AS ATTN,
 				            CONCAT(tinv.inv_min_work_date,' - ',tinv.inv_max_work_date)AS payenddate,
-							wd.work_days AS work_days
+							   wd.work_days AS work_days
     INTO #tmpcrregister  
     FROM  
     (SELECT DISTINCT invoice_id, pay_sheet_id FROM #tmpcrkeys) AS #tmpcrkeys  
@@ -4052,7 +4042,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
 			NULL AS invoice,
 			NULL AS Timecard_Header_Id,
 			payenddate AS payenddate,
-			work_days
+			IIF(#tmpcragg.tx_work_start IS NOT NULL AND tx_work_state IS NOT NULL ,work_days,'') AS work_days
     --INTO #pre_result  
     FROM #tmpcragg  
         INNER JOIN #tmpcrregister  
@@ -4074,38 +4064,33 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
              #tmpcrregister.invoice_num,  
 			 idPay_sheet,
              #tmpcragg.category_code,  
-			 rownum
-			 DESC
-    --         CASE  
-    --             WHEN #tmpcragg.cost_code = '' THEN  
-    --                 'z'  
-    --             ELSE  
-    --                 'a'  
-    --         END,  
-    --         #tmpcragg.cost_code,  
-    --         CASE  
-    --             WHEN #tmpcragg.pay_sheet_id = 0 THEN  
-    --                 'z'  
-    --             ELSE  
-    --                 'a'  
-    --         END,  
-    --         CASE  
-    --             WHEN ISNULL(CONVERT(VARCHAR, #tmpcrregister.payee), '') = '' THEN  
-    --                 'z'  
-    --             ELSE  
-    --                 #tmpcrregister.payee  
-    --         END,  
-    --         #tmpcrregister.SSN,  
-    --         #tmpcrregister.pay_sheet_id,  
-    --         #tmpcragg.tx_type,  
-    --         #tmpcragg.rownum,  
-    --         #tmpcragg.tx_sort,  
-    --         #tmpcragg.tx_description,
-			 --tx_amount,
-			 --fringe_pay,
-			 --vac_pay,
-			 --misc_pay
-			-- desc
+			 rownum,
+			 
+             CASE  
+                 WHEN #tmpcragg.cost_code = '' THEN  
+                     'z'  
+                 ELSE  
+                     'a'  
+             END,  
+             #tmpcragg.cost_code,  
+             CASE  
+                 WHEN #tmpcragg.pay_sheet_id = 0 THEN  
+                     'z'  
+                 ELSE  
+                     'a'  
+             END,  
+             CASE  
+                 WHEN ISNULL(CONVERT(VARCHAR, #tmpcrregister.payee), '') = '' THEN  
+                     'z'  
+                 ELSE  
+                     #tmpcrregister.payee  
+             END,  
+             #tmpcrregister.SSN,  
+             --#tmpcrregister.pay_sheet_id,  
+             #tmpcragg.tx_type,  
+             --#tmpcragg.rownum,  
+             #tmpcragg.tx_sort,  
+             #tmpcragg.tx_description
 			 ;  
   
     IF OBJECT_ID('tempdb..#tmpCRKeys') IS NOT NULL  
