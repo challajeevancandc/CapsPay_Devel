@@ -39,6 +39,9 @@ public class FileReviewLog implements Serializable{
 	
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name= "Exception_Message")
+	private String exceptionMessage;
 
 	
 	
@@ -97,5 +100,15 @@ public class FileReviewLog implements Serializable{
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
+
+	public String getExceptionMessage() {
+		return exceptionMessage;
+	}
+
+	public void setExceptionMessage(String exceptionMessage) {
+		this.exceptionMessage = exceptionMessage;
+	}
+
+
 
 }

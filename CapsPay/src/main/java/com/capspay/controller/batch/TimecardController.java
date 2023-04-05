@@ -589,17 +589,23 @@ public class TimecardController extends ErrorHandlingController {
 
 		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
 		try {
-			firstName = escapeHtml(firstName);
-			lastName = escapeHtml(lastName);
-			sscn = escapeHtml(sscn);
-			firstName = unescapeHtml(firstName);
-			lastName = unescapeHtml(lastName);
-			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId);
-		} catch (final Exception e) {
-			e.printStackTrace();
-			logger.error(e.getLocalizedMessage());
-			throw e;
-		}
+
+			timecardService.uploadReviewTimecardFile(newFileName,batchId, createdBy,ApplicationConstants.EMPTY_STRING);			
+			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
+			resultFile.createNewFile();
+			FileOutputStream fos = new FileOutputStream(resultFile);
+			fos.write(file.getBytes());
+			fos.close();
+			automationTimecardService.updatedReviewLogByFileName(newFileName, FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
+			jsonVo.put("status", "Success" );
+			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
+			
+		} catch (Exception e) {
+			jsonVo.put("status", "Error");
+			jsonVo.put("msg", e.getMessage());
+			throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
+	  }
+		return jsonVo;
 	}
 	
 	@RequestMapping(value = "/timecardController/getWarningListForBatch", method = RequestMethod.GET,headers = "Accept=application/json")
