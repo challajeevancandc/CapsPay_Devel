@@ -23,10 +23,42 @@ BEGIN
                           AND inp.Payroll_Input_Id IS NOT NULL
                 );
 
+        DECLARE @projectId INT;
+        DECLARE @clientId INT;
+
+
+        SELECT @clientId
+            = (SUBSTRING(
+                            SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)),
+                            1,
+                            CHARINDEX('|', SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)), 1) - 1
+                        )
+              ),
+               @projectId
+                   = (SUBSTRING(
+                                   SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)),
+                                   CHARINDEX('|', SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)), 1)
+                                   + 1,
+                                   LEN(Project)
+                               )
+                     )
+        FROM
+            OPENJSON(@json, '$.PackageHeader')
+            WITH
+            (
+                Project VARCHAR(200) '$.Project'
+            );
+
         DROP TABLE IF EXISTS #Expenses;
 
         CREATE TABLE #Expenses
         (
+            ssn VARCHAR(20),
+            employeeName VARCHAR(500) NULL,
+            batchId BIGINT,
+            clientId INT,
+            projectId INT,
+            timecardTrackingId VARCHAR(300) NOT NULL,
             AcctBoxRentalAICP VARCHAR(20) NULL,
             PayRateBoxRental DECIMAL(32, 6),
             AcctPerdiemNonTaxAICP VARCHAR(20) NULL,
@@ -63,6 +95,12 @@ BEGIN
 
         INSERT INTO #Expenses
         (
+            ssn,
+            employeeName,
+            batchId,
+            clientId,
+            projectId,
+            timecardTrackingId,
             AcctBoxRentalAICP,
             PayRateBoxRental,
             AcctPerdiemNonTaxAICP,
@@ -97,6 +135,12 @@ BEGIN
             PayRateOther
         )
         SELECT DISTINCT
+               ssn,
+               employeeName,
+               @Batch_Id AS batchId,
+               @clientId AS clientId,
+               @projectId AS projectId,
+               timecardTrackingId,
                AcctBoxRentalAICP,
                PayRateBoxRental,
                AcctPerdiemNonTaxAICP,
@@ -133,7 +177,16 @@ BEGIN
             OPENJSON(@json, '$.Timecards')
             WITH
             (
+                timecardTrackingId VARCHAR(100) '$.TimecardTrackingId',
+                employee NVARCHAR(MAX) '$.Employee' AS JSON,
                 expenses NVARCHAR(MAX) '$.Reimbursement' AS JSON
+            )
+            CROSS APPLY
+            OPENJSON(employee)
+            WITH
+            (
+                ssn VARCHAR(20) '$.Code',
+                employeeName VARCHAR(200) '$.Name'
             )
             CROSS APPLY
             OPENJSON(expenses)
@@ -173,39 +226,50 @@ BEGIN
                 PayRateOther DECIMAL(32, 6) '$.PayRateOther'
             );
 
-        SELECT AcctBoxRentalAICP,
-               PayRateBoxRental,
-               AcctPerdiemNonTaxAICP,
-               PayRatePerdiemNonTax,
-               AcctPerdiemTaxAICP,
-               PayRatePerdiemTax,
-               AcctMileageNonTaxAICP,
-               PayRateMileageNonTax,
-               AcctMileageTaxAICP,
-               PayRateMileageTax,
-               AcctKitRentalAICP,
-               PayRateKitRental,
-               AcctHazardAICP,
-               PayRateHazard,
-               AcctCarAllowanceAICP,
-               PayRateCarAllowance,
-               AcctMultiCamAICP,
-               PayRateMultiCam,
-               AcctPerdiemAdvAICP,
-               PayRatePerdiemAdv,
-               AcctMileageAdvAICP,
-               PayRateMileageAdv,
-               AcctMealAllowanceAICP,
-               PayRateMealAllowance,
-               AcctSalAdvAICP,
-               PayRateSalAdv,
-               AcctLodgingNonTaxAICP,
-               PayRateLodgingNonTax,
-               AcctLodgingTaxAICP,
-               PayRateLodgingTax,
-               AcctOtherAICP,
-               PayRateOther
-        FROM #Expenses WITH (NOLOCK);
+        SELECT tch.Timecard_Header_Id,
+               ex.ssn,
+               ex.employeeName,
+               ex.batchId,
+               ex.clientId,
+               ex.projectId,
+               ex.AcctBoxRentalAICP,
+               ex.PayRateBoxRental,
+               ex.AcctPerdiemNonTaxAICP,
+               ex.PayRatePerdiemNonTax,
+               ex.AcctPerdiemTaxAICP,
+               ex.PayRatePerdiemTax,
+               ex.AcctMileageNonTaxAICP,
+               ex.PayRateMileageNonTax,
+               ex.AcctMileageTaxAICP,
+               ex.PayRateMileageTax,
+               ex.AcctKitRentalAICP,
+               ex.PayRateKitRental,
+               ex.AcctHazardAICP,
+               ex.PayRateHazard,
+               ex.AcctCarAllowanceAICP,
+               ex.PayRateCarAllowance,
+               ex.AcctMultiCamAICP,
+               ex.PayRateMultiCam,
+               ex.AcctPerdiemAdvAICP,
+               ex.PayRatePerdiemAdv,
+               ex.AcctMileageAdvAICP,
+               ex.PayRateMileageAdv,
+               ex.AcctMealAllowanceAICP,
+               ex.PayRateMealAllowance,
+               ex.AcctSalAdvAICP,
+               ex.PayRateSalAdv,
+               ex.AcctLodgingNonTaxAICP,
+               ex.PayRateLodgingNonTax,
+               ex.AcctLodgingTaxAICP,
+               ex.PayRateLodgingTax,
+               ex.AcctOtherAICP,
+               ex.PayRateOther
+        FROM #Expenses ex WITH (NOLOCK)
+            INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+                ON ex.timecardTrackingId = tch.Tc_Automation_Tracking_Id
+                   AND tch.Is_Deleted = 0
+        ORDER BY tch.Timecard_Header_Id;
+
 
     END TRY
     BEGIN CATCH
