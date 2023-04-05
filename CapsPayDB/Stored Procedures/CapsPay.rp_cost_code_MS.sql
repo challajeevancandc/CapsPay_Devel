@@ -788,58 +788,57 @@ BEGIN
            ISNULL(sched_occ.Description,  '') AS tx_occupation,  
            loc.Loc_State AS tx_state,  
            un.Description AS tx_union_name,  
-           CASE  
-               WHEN tcg.Tk1_Val = '' THEN  
-                   '000'  
-               ELSE  
-                   tcg.Tk1_Val  
-           END + CASE  
-             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk2_Val), '') > '' THEN  
-                         ' | ' + tcg.Tk2_Val  
-                     ELSE  
-                         ''  
-                 END + CASE  
-                           WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk3_Val), '') > '' THEN  
-                               ' | ' + tcg.Tk3_Val  
-                           ELSE  
-                               ''  
-                       END + CASE  
-                                 WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk4_Val), '') > '' THEN  
-                                     ' | ' + tcg.Tk4_Val  
-                                 ELSE  
-                                     ''  
-                             END + CASE  
-                                       WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk5_Val), '') > '' THEN  
-                                           ' | ' + tcg.Tk5_Val  
-                                       ELSE  
-                                           ''  
-                                   END + CASE  
-                                             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk6_Val), '') > '' THEN  
-                                                 ' | ' + tcg.Tk6_Val  
-                                             ELSE  
-                                                 ''  
-                                         END + CASE  
-                                                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk7_Val), '') > '' THEN  
-                                                       ' | ' + tcg.Tk7_Val  
-                                                   ELSE  
-                                                       ''  
-                                               END + CASE  
-                                                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk8_Val), '') > '' THEN  
-                                                             ' | ' + tcg.Tk8_Val  
-                                                         ELSE  
-                                                             ''  
-                                                     END + CASE  
-                                                               WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk9_Val), '') > '' THEN  
-                                                                   ' | ' + tcg.Tk9_Val  
-                                                               ELSE  
-                                                                   ''  
-                                                           END  
-           + CASE  
-                 WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk10_Val), '') > '' THEN  
-                     ' | ' + tcg.Tk10_Val  
-                 ELSE  
-                     ''  
-             END AS tx_cost_code,  
+           concat((CASE
+                          WHEN isnull(tcg.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcg.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcg.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcg.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcg.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcg.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcg.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcg.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcg.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcg.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcg.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcg.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcg.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcg.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcg.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcg.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcg.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcg.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcg.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcg.tk10_val)
+                                                                                       END)) AS tx_cost_code,  
            MIN(tcg.Work_Start_Date) AS tx_work_start,  
            MAX(tcg.Work_End_Date) AS tx_work_end,  
            pt.Description AS tx_description,  
@@ -850,6 +849,8 @@ BEGIN
            SUM(tcg.G_Gross) AS tx_amount,  
            MAX(pt.Sort_Order) AS tx_sort 
 		   
+
+		  
     FROM  
     (  
         SELECT DISTINCT  
@@ -880,58 +881,57 @@ BEGIN
          AND  tcg.Is_Taxable=1
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
-             CASE  
-                 WHEN tcg.Tk1_Val = '' THEN  
-                     '000'  
-                 ELSE  
-                     tcg.Tk1_Val  
-             END + CASE  
-                       WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk2_Val), '') > '' THEN  
-                           ' | ' + tcg.Tk2_Val  
-                       ELSE  
-                           ''  
-                   END + CASE  
-                             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk3_Val), '') > '' THEN  
-                                 ' | ' + tcg.Tk3_Val  
-                             ELSE  
-                                 ''  
-                         END + CASE  
-                                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk4_Val), '') > '' THEN  
-                                       ' | ' + tcg.Tk4_Val  
-                                   ELSE  
-                                       ''  
-                               END + CASE  
-                                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk5_Val), '') > '' THEN  
-                                             ' | ' + tcg.Tk5_Val  
-                                         ELSE  
-                                             ''  
-                                     END + CASE  
-                                               WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk6_Val), '') > '' THEN  
-                                                   ' | ' + tcg.Tk6_Val  
-                                               ELSE  
-                                                   ''  
-                                           END + CASE  
-                                                     WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk7_Val), '') > '' THEN  
-                                                         ' | ' + tcg.Tk7_Val  
-                                                     ELSE  
-                                                         ''  
-                                                 END + CASE  
-                                                           WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk8_Val), '') > '' THEN  
-                                                               ' | ' + tcg.Tk8_Val  
-                                                           ELSE  
-                                                               ''  
-                                                       END  
-             + CASE  
-                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk9_Val), '') > '' THEN  
-                       ' | ' + tcg.Tk9_Val  
-                   ELSE  
-                       ''  
-               END + CASE  
-                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk10_Val), '') > '' THEN  
-                             ' | ' + tcg.Tk10_Val  
-                         ELSE  
-                             ''  
-                     END,  
+             concat((CASE
+                          WHEN isnull(tcg.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcg.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcg.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcg.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcg.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcg.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcg.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcg.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcg.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcg.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcg.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcg.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcg.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcg.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcg.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcg.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcg.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcg.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcg.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcg.tk10_val)
+                                                                                       END)),  
              ISNULL(sched_occ.Description, ''),  
              loc.Loc_State,  
              un.Description,  
@@ -943,6 +943,8 @@ BEGIN
              tx_cost_code,  
              tx_sort,  
              tx_description;  
+
+
 
 			  INSERT #tmpcrtx  
     (  
@@ -969,58 +971,57 @@ BEGIN
            ISNULL(sched_occ.Description, '') AS tx_occupation,  
            loc.Loc_State AS tx_state,  
            un.Description AS tx_union_name,  
-           CASE  
-               WHEN tcg.Tk1_Val = '' THEN  
-                   '000'  
-               ELSE  
-                   tcg.Tk1_Val  
-           END + CASE  
-             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk2_Val), '') > '' THEN  
-                         ' | ' + tcg.Tk2_Val  
-                     ELSE  
-                         ''  
-                 END + CASE  
-                           WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk3_Val), '') > '' THEN  
-                               ' | ' + tcg.Tk3_Val  
-                           ELSE  
-                               ''  
-                       END + CASE  
-                                 WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk4_Val), '') > '' THEN  
-                                     ' | ' + tcg.Tk4_Val  
-                                 ELSE  
-                                     ''  
-                             END + CASE  
-                                       WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk5_Val), '') > '' THEN  
-                                           ' | ' + tcg.Tk5_Val  
-                                       ELSE  
-                                           ''  
-                                   END + CASE  
-                                             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk6_Val), '') > '' THEN  
-                                                 ' | ' + tcg.Tk6_Val  
-                                             ELSE  
-                                                 ''  
-                                         END + CASE  
-                                                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk7_Val), '') > '' THEN  
-                                                       ' | ' + tcg.Tk7_Val  
-                                                   ELSE  
-                                                       ''  
-                                               END + CASE  
-                                                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk8_Val), '') > '' THEN  
-                                                             ' | ' + tcg.Tk8_Val  
-                                                         ELSE  
-                                                             ''  
-                                                     END + CASE  
-                                                               WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk9_Val), '') > '' THEN  
-                                                                   ' | ' + tcg.Tk9_Val  
-                                                               ELSE  
-                                                                   ''  
-                                                           END  
-           + CASE  
-                 WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk10_Val), '') > '' THEN  
-                     ' | ' + tcg.Tk10_Val  
-                 ELSE  
-                     ''  
-             END AS tx_cost_code,  
+           concat((CASE
+                          WHEN isnull(tcg.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcg.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcg.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcg.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcg.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcg.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcg.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcg.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcg.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcg.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcg.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcg.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcg.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcg.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcg.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcg.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcg.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcg.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcg.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcg.tk10_val)
+                                                                                       END)) AS tx_cost_code,  
            MIN(tcg.Expense_Date) AS tx_work_start,  
            MAX(tcg.Expense_Date) AS tx_work_end,  
            pt.Description AS tx_description,  
@@ -1061,58 +1062,57 @@ BEGIN
 		 AND NOT (tcg.Is_Misc=1 OR tcg.Is_Expense=0)
 		    GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
-             CASE  
-                 WHEN tcg.Tk1_Val = '' THEN  
-                     '000'  
-                 ELSE  
-                     tcg.Tk1_Val  
-             END + CASE  
-                       WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk2_Val), '') > '' THEN  
-                           ' | ' + tcg.Tk2_Val  
-                       ELSE  
-                           ''  
-                   END + CASE  
-                             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk3_Val), '') > '' THEN  
-                                 ' | ' + tcg.Tk3_Val  
-                             ELSE  
-                                 ''  
-                         END + CASE  
-                                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk4_Val), '') > '' THEN  
-                                       ' | ' + tcg.Tk4_Val  
-                                   ELSE  
-                                       ''  
-                               END + CASE  
-                                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk5_Val), '') > '' THEN  
-                                             ' | ' + tcg.Tk5_Val  
-                                         ELSE  
-                                             ''  
-                                     END + CASE  
-                                               WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk6_Val), '') > '' THEN  
-                                                   ' | ' + tcg.Tk6_Val  
-                                               ELSE  
-                                                   ''  
-                                           END + CASE  
-                                                     WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk7_Val), '') > '' THEN  
-                                                         ' | ' + tcg.Tk7_Val  
-                                                     ELSE  
-                                                         ''  
-                                                 END + CASE  
-                                                           WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk8_Val), '') > '' THEN  
-                                                               ' | ' + tcg.Tk8_Val  
-                                                           ELSE  
-                                                               ''  
-                                                       END  
-             + CASE  
-                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk9_Val), '') > '' THEN  
-                       ' | ' + tcg.Tk9_Val  
-                   ELSE  
-                       ''  
-               END + CASE  
-                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk10_Val), '') > '' THEN  
-                             ' | ' + tcg.Tk10_Val  
-                         ELSE  
-                             ''  
-                     END,  
+            concat((CASE
+                          WHEN isnull(tcg.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcg.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcg.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcg.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcg.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcg.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcg.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcg.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcg.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcg.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcg.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcg.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcg.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcg.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcg.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcg.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcg.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcg.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcg.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcg.tk10_val)
+                                                                                       END)),  
              ISNULL(sched_occ.Description,  ''),  
              loc.Loc_State,  
              un.Description,  
@@ -1149,58 +1149,57 @@ BEGIN
            ISNULL(sched_occ.Description, '') AS tx_occupation,  
            loc.Loc_State AS tx_state,  
            un.Description AS tx_union_name,  
-           CASE  
-               WHEN tcg.Tk1_Val = '' THEN  
-                   '000'  
-               ELSE  
-                   tcg.Tk1_Val  
-           END + CASE  
-             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk2_Val), '') > '' THEN  
-                         ' | ' + tcg.Tk2_Val  
-                     ELSE  
-                         ''  
-                 END + CASE  
-                           WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk3_Val), '') > '' THEN  
-                               ' | ' + tcg.Tk3_Val  
-                           ELSE  
-                               ''  
-                       END + CASE  
-                                 WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk4_Val), '') > '' THEN  
-                                     ' | ' + tcg.Tk4_Val  
-                                 ELSE  
-                                     ''  
-                             END + CASE  
-                                       WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk5_Val), '') > '' THEN  
-                                           ' | ' + tcg.Tk5_Val  
-                                       ELSE  
-                                           ''  
-                                   END + CASE  
-                                             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk6_Val), '') > '' THEN  
-                                                 ' | ' + tcg.Tk6_Val  
-                                             ELSE  
-                                                 ''  
-                                         END + CASE  
-                                                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk7_Val), '') > '' THEN  
-                                                       ' | ' + tcg.Tk7_Val  
-                                                   ELSE  
-                                                       ''  
-                                               END + CASE  
-                                                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk8_Val), '') > '' THEN  
-                                                             ' | ' + tcg.Tk8_Val  
-                                                         ELSE  
-                                                             ''  
-                                                     END + CASE  
-                                                               WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk9_Val), '') > '' THEN  
-                                                                   ' | ' + tcg.Tk9_Val  
-                                                               ELSE  
-                                                                   ''  
-                                                           END  
-           + CASE  
-                 WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk10_Val), '') > '' THEN  
-                     ' | ' + tcg.Tk10_Val  
-                 ELSE  
-                     ''  
-             END AS tx_cost_code,  
+          concat((CASE
+                          WHEN isnull(tcg.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcg.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcg.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcg.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcg.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcg.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcg.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcg.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcg.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcg.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcg.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcg.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcg.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcg.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcg.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcg.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcg.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcg.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcg.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcg.tk10_val)
+                                                                                       END)) AS tx_cost_code,  
            MIN(tcg.Other_Pay_Date) AS tx_work_start,  
            MAX(tcg.Other_Pay_Date) AS tx_work_end,  
            pt.Description AS tx_description,  
@@ -1242,58 +1241,57 @@ BEGIN
                        OR tcg.is_taxable = 0)
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
-             CASE  
-                 WHEN tcg.Tk1_Val = '' THEN  
-                     '000'  
-                 ELSE  
-                     tcg.Tk1_Val  
-             END + CASE  
-                       WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk2_Val), '') > '' THEN  
-                           ' | ' + tcg.Tk2_Val  
-                       ELSE  
-                           ''  
-                   END + CASE  
-                             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk3_Val), '') > '' THEN  
-                                 ' | ' + tcg.Tk3_Val  
-                             ELSE  
-                                 ''  
-                         END + CASE  
-                                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk4_Val), '') > '' THEN  
-                                       ' | ' + tcg.Tk4_Val  
-                                   ELSE  
-                                       ''  
-                               END + CASE  
-                                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk5_Val), '') > '' THEN  
-                                             ' | ' + tcg.Tk5_Val  
-                                         ELSE  
-                                             ''  
-                                     END + CASE  
-                                               WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk6_Val), '') > '' THEN  
-                                                   ' | ' + tcg.Tk6_Val  
-                                               ELSE  
-                                                   ''  
-                                           END + CASE  
-                                                     WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk7_Val), '') > '' THEN  
-                                                         ' | ' + tcg.Tk7_Val  
-                                                     ELSE  
-                                                         ''  
-                                                 END + CASE  
-                                                           WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk8_Val), '') > '' THEN  
-                                                               ' | ' + tcg.Tk8_Val  
-                                                           ELSE  
-                                                               ''  
-                                                       END  
-             + CASE  
-                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk9_Val), '') > '' THEN  
-                       ' | ' + tcg.Tk9_Val  
-                   ELSE  
-                       ''  
-               END + CASE  
-                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk10_Val), '') > '' THEN  
-                             ' | ' + tcg.Tk10_Val  
-                         ELSE  
-                             ''  
-                     END,  
+            concat((CASE
+                          WHEN isnull(tcg.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcg.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcg.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcg.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcg.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcg.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcg.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcg.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcg.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcg.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcg.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcg.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcg.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcg.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcg.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcg.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcg.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcg.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcg.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcg.tk10_val)
+                                                                                       END)),  
              ISNULL(sched_occ.Description, ''),  
              loc.Loc_State,  
              un.Description,  
@@ -1340,58 +1338,57 @@ BEGIN
            COALESCE(un.Description, #tmpcrkeys.union_name) AS tx_union_name,  
            COALESCE(  
                        tcb.Tk1_Val_Fringe,  
-                       CASE  
-                           WHEN tcb.Tk1_Val = '' THEN  
-                               '000'  
-                           ELSE  
-                               tcb.Tk1_Val  
-                       END + CASE  
-                                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                                     ' | ' + tcb.Tk2_Val  
-                                 ELSE  
-                                     ''  
-                             END + CASE  
-                                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                                           ' | ' + tcb.Tk3_Val  
-                                       ELSE  
-                                           ''  
-                                   END + CASE  
-                                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                                                 ' | ' + tcb.Tk4_Val  
-                                             ELSE  
-                                                 ''  
-                                         END + CASE  
-                                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                                       ' | ' + tcb.Tk5_Val  
-                                                   ELSE  
-                                                       ''  
-                                               END + CASE  
-                                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                             ' | ' + tcb.Tk6_Val  
-                                                         ELSE  
-                                                             ''  
-                                                     END + CASE  
-                                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                                                   ' | ' + tcb.Tk7_Val  
-                                                               ELSE  
-                                                                   ''  
-                                                           END  
-                       + CASE  
-                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                 ' | ' + tcb.Tk8_Val  
-                             ELSE  
-                                 ''  
-                         END + CASE  
-                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                                       ' | ' + tcb.Tk9_Val  
-                                   ELSE  
-                                       ''  
-                               END + CASE  
-                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                                             ' | ' + tcb.Tk10_Val  
-                                         ELSE  
-                                             ''  
-                                     END  
+                      concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END))
                    ) AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
@@ -1445,58 +1442,57 @@ BEGIN
              #tmpcrkeys.pay_sheet_id,  
              COALESCE(  
                          tcb.Tk1_Val_Fringe,  
-                         CASE  
-                             WHEN tcb.Tk1_Val = '' THEN  
-                                 '000'  
-                             ELSE  
-                                 tcb.Tk1_Val  
-                         END + CASE  
-                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                                       ' | ' + tcb.Tk2_Val  
-                                   ELSE  
-                                       ''  
-                               END + CASE  
-                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                                             ' | ' + tcb.Tk3_Val  
-                                         ELSE  
-                                             ''  
-                                     END + CASE  
-                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                                                   ' | ' + tcb.Tk4_Val  
-                                               ELSE  
-                                                   ''  
-                                           END + CASE  
-                                                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                                         ' | ' + tcb.Tk5_Val  
-                                                     ELSE  
-                                                         ''  
-                                                 END + CASE  
-                                                           WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                               ' | ' + tcb.Tk6_Val  
-                                                           ELSE  
-                                                               ''  
-                                                       END  
-                         + CASE  
-                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                   ' | ' + tcb.Tk7_Val  
-                               ELSE  
-                                   ''  
-                           END + CASE  
-                                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                         ' | ' + tcb.Tk8_Val  
-                                     ELSE  
-                                         ''  
-                                 END + CASE  
-                                           WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                                               ' | ' + tcb.Tk9_Val  
-                                           ELSE  
-                                               ''  
-                                       END + CASE  
-                                                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                                                     ' | ' + tcb.Tk10_Val  
-                                                 ELSE  
-                                                     ''  
-                                             END  
+                        concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END))
                      ),  
              COALESCE(   CASE  
                              WHEN tcb.Work_State = '' THEN  
@@ -1592,58 +1588,57 @@ BEGIN
            COALESCE(un.Description, #tmpcrkeys.union_name) AS tx_union_name,  
            COALESCE(  
                        tcb.Tk1_Val_Fringe,  
-                       CASE  
-                           WHEN tcb.Tk1_Val = '' THEN  
-                               '000'  
-                           ELSE  
-                               tcb.Tk1_Val  
-                       END + CASE  
-                                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                                     ' | ' + tcb.Tk2_Val  
-                                 ELSE  
-                                     ''  
-                             END + CASE  
-                                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                                           ' | ' + tcb.Tk3_Val  
-                                       ELSE  
-                                           ''  
-                                   END + CASE  
-                                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                                                 ' | ' + tcb.Tk4_Val  
-                                             ELSE  
-                                                 ''  
-                                         END + CASE  
-                                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                                       ' | ' + tcb.Tk5_Val  
-                                                   ELSE  
-                                                       ''  
-                                               END + CASE  
-                                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                             ' | ' + tcb.Tk6_Val  
-                                                         ELSE  
-                                                             ''  
-                                                     END + CASE  
-                                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                                                   ' | ' + tcb.Tk7_Val  
-                                                               ELSE  
-                                                                   ''  
-                                                           END  
-                       + CASE  
-                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                 ' | ' + tcb.Tk8_Val  
-                             ELSE  
-                                 ''  
-                         END + CASE  
-                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                                       ' | ' + tcb.Tk9_Val  
-                                   ELSE  
-                                       ''  
-                               END + CASE  
-             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                                             ' | ' + tcb.Tk10_Val  
-                                         ELSE  
-                                             ''  
-                                     END  
+                       concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END))
                    ) AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
@@ -1695,58 +1690,57 @@ BEGIN
              #tmpcrkeys.pay_sheet_id,  
              COALESCE(  
                          tcb.Tk1_Val_Fringe,  
-                         CASE  
-                             WHEN tcb.Tk1_Val = '' THEN  
-                                 '000'  
-                             ELSE  
-                                 tcb.Tk1_Val  
-                         END + CASE  
-                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                                       ' | ' + tcb.Tk2_Val  
-                                   ELSE  
-                                       ''  
-                               END + CASE  
-                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                                             ' | ' + tcb.Tk3_Val  
-                                         ELSE  
-                                             ''  
-                                     END + CASE  
-                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                      ' | ' + tcb.Tk4_Val  
-                                               ELSE  
-                                                   ''  
-                                           END + CASE  
-                                                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                                         ' | ' + tcb.Tk5_Val  
-                                                     ELSE  
-                                                         ''  
-                                                 END + CASE  
-                                                           WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                               ' | ' + tcb.Tk6_Val  
-                                                           ELSE  
-                                                               ''  
-                                                       END  
-                         + CASE  
-                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                   ' | ' + tcb.Tk7_Val  
-                               ELSE  
-                                   ''  
-                           END + CASE  
-                                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                         ' | ' + tcb.Tk8_Val  
-                                     ELSE  
-                                         ''  
-                                 END + CASE  
-                                           WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                                               ' | ' + tcb.Tk9_Val  
-                                           ELSE  
-                                               ''  
-                                       END + CASE  
-                                                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                                                     ' | ' + tcb.Tk10_Val  
-                                                 ELSE  
-                                                     ''  
-                                             END  
+                        concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END)) 
                      ),  
              COALESCE(   CASE  
                              WHEN tcb.Work_State = '' THEN  
@@ -1791,58 +1785,57 @@ BEGIN
            COALESCE(un.Description, #tmpcrkeys.union_name) AS tx_union_name,  
            COALESCE(  
                        tcb.Tk1_Val_Fringe,  
-                       CASE  
-                           WHEN tcb.Tk1_Val = '' THEN  
-                               '000'  
-                           ELSE  
-                               tcb.Tk1_Val  
-                       END + CASE  
-                                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                                     ' | ' + tcb.Tk2_Val  
-                                 ELSE  
-                                     ''  
-                             END + CASE  
-                                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                                           ' | ' + tcb.Tk3_Val  
-                                       ELSE  
-                                           ''  
-                                   END + CASE  
-                                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                                                 ' | ' + tcb.Tk4_Val  
-                                             ELSE  
-                                                 ''  
-                                         END + CASE  
-                                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                                       ' | ' + tcb.Tk5_Val  
-                                                   ELSE  
-                                                       ''  
-                                               END + CASE  
-                                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                             ' | ' + tcb.Tk6_Val  
-                                                         ELSE  
-                                                             ''  
-                                                     END + CASE  
-                                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                                                   ' | ' + tcb.Tk7_Val  
-                                                               ELSE  
-                                                                   ''  
-                                                           END  
-                       + CASE  
-                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                 ' | ' + tcb.Tk8_Val  
-                             ELSE  
-                                 ''  
-                         END + CASE  
-                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                                       ' | ' + tcb.Tk9_Val  
-                                   ELSE  
-                                       ''  
-                               END + CASE  
-                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                                             ' | ' + tcb.Tk10_Val  
-                                         ELSE  
-                                             ''  
-                                     END  
+                      concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END))
                    ) AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
@@ -1886,58 +1879,57 @@ BEGIN
              #tmpcrkeys.pay_sheet_id,  
              COALESCE(  
                          tcb.Tk1_Val_Fringe,  
-                         CASE  
-                             WHEN tcb.Tk1_Val = '' THEN  
-                                 '000'  
-                             ELSE  
-                                 tcb.Tk1_Val  
-                         END + CASE  
-                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                                       ' | ' + tcb.Tk2_Val  
-                                   ELSE  
-                                       ''  
-                               END + CASE  
-                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                                             ' | ' + tcb.Tk3_Val  
-                                         ELSE  
-                                             ''  
-                                     END + CASE  
-                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                                                   ' | ' + tcb.Tk4_Val  
-                                               ELSE  
-                                                   ''  
-                                           END + CASE  
-                                                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                                         ' | ' + tcb.Tk5_Val  
-                                                     ELSE  
-                                                         ''  
-                                                 END + CASE  
-                                                           WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                               ' | ' + tcb.Tk6_Val  
-                                                           ELSE  
-                                                               ''  
-                                                       END  
-                         + CASE  
-                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                   ' | ' + tcb.Tk7_Val  
-                               ELSE  
-                                   ''  
-                           END + CASE  
-                                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                         ' | ' + tcb.Tk8_Val  
-                                     ELSE  
-                                         ''  
-                                 END + CASE  
-                                           WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                                               ' | ' + tcb.Tk9_Val  
-                                           ELSE  
-                                              ''  
-                                       END + CASE  
-                                                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                                                     ' | ' + tcb.Tk10_Val  
-                                                 ELSE  
-                                                     ''  
-                                             END  
+                         concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END))
                      ),  
              #tmpcrkeys.work_state,  
              COALESCE(un.Description, #tmpcrkeys.union_name),  
@@ -1979,58 +1971,57 @@ BEGIN
            NULL AS tx_occupation,  
            #tmpcrkeys.work_state AS tx_state,  
            #tmpcrkeys.union_name AS tx_union_name,  
-           CASE  
-               WHEN tcb.Tk1_Val = '' THEN  
-                   '000'  
-               ELSE  
-                   tcb.Tk1_Val  
-           END + CASE  
-                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                         ' | ' + tcb.Tk2_Val  
-                     ELSE  
-                         ''  
-                 END + CASE  
-                           WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                               ' | ' + tcb.Tk3_Val  
-                           ELSE  
-                               ''  
-                       END + CASE  
-                                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                                     ' | ' + tcb.Tk4_Val  
-                                 ELSE  
-                                     ''  
-                             END + CASE  
-                                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                           ' | ' + tcb.Tk5_Val  
-                                       ELSE  
-                                           ''  
-                                   END + CASE  
-                                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                 ' | ' + tcb.Tk6_Val  
-                                             ELSE  
-                                                 ''  
-                                         END + CASE  
-                                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                                       ' | ' + tcb.Tk7_Val  
-                                                   ELSE  
-                                                       ''  
-                                               END + CASE  
-                                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                                             ' | ' + tcb.Tk8_Val  
-                                                         ELSE  
-                                                             ''  
-      END + CASE  
-                                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                                                                   ' | ' + tcb.Tk9_Val  
-                                                               ELSE  
-                                                                   ''  
-                                                           END  
-           + CASE  
-                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                     ' | ' + tcb.Tk10_Val  
-                 ELSE  
-                     ''  
-             END AS tx_cost_code,  
+          concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END)) AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
            NULL AS tx_description,  
@@ -2058,58 +2049,57 @@ BEGIN
                AND client_fee.Is_Deleted = 0  
         GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
-             CASE  
-                 WHEN tcb.Tk1_Val = '' THEN  
-                     '000'  
-                 ELSE  
-                     tcb.Tk1_Val  
-             END + CASE  
-                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                           ' | ' + tcb.Tk2_Val  
-                       ELSE  
-                           ''  
-                   END + CASE  
-                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                                 ' | ' + tcb.Tk3_Val  
-                             ELSE  
-                                 ''  
-                         END + CASE  
-                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                                       ' | ' + tcb.Tk4_Val  
-                                   ELSE  
-                                       ''  
-                               END + CASE  
-                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                             ' | ' + tcb.Tk5_Val  
-                                         ELSE  
-                                             ''  
-                                     END + CASE  
-                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                   ' | ' + tcb.Tk6_Val  
-                                               ELSE  
-                                                   ''  
-                                           END + CASE  
-                                                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                                         ' | ' + tcb.Tk7_Val  
-                                                     ELSE  
-                                                         ''  
-                                                 END + CASE  
-WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                                               ' | ' + tcb.Tk8_Val  
-                                                           ELSE  
-                                                               ''  
-                                                       END  
-             + CASE  
-                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                       ' | ' + tcb.Tk9_Val  
-                   ELSE  
-                       ''  
-               END + CASE  
-                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                             ' | ' + tcb.Tk10_Val  
-                         ELSE  
-                             ''  
-                     END,  
+            concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END)),  
              #tmpcrkeys.work_state,  
              #tmpcrkeys.union_name,  
              COALESCE(client_fee.Rate, feeType.Rate)  
@@ -2142,58 +2132,57 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            #tmpcrkeys.occ_description AS tx_occupation,  
            #tmpcrkeys.work_state AS tx_state,  
            #tmpcrkeys.union_name AS tx_union_name,  
-           CASE  
-               WHEN tcb.Tk1_Val = '' THEN  
-                   '000'  
-               ELSE  
-                   tcb.Tk1_Val  
-           END + CASE  
-                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                         ' | ' + tcb.Tk2_Val  
-                     ELSE  
-                         ''  
-                 END + CASE  
-                           WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                               ' | ' + tcb.Tk3_Val  
-                           ELSE  
-                               ''  
-                       END + CASE  
-                                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                                     ' | ' + tcb.Tk4_Val  
-                                 ELSE  
-                                     ''  
-                             END + CASE  
-                                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                           ' | ' + tcb.Tk5_Val  
-                                       ELSE  
-                                           ''  
-                                   END + CASE  
-                                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                 ' | ' + tcb.Tk6_Val  
-                                             ELSE  
-                                                 ''  
-                                         END + CASE  
-                                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                                       ' | ' + tcb.Tk7_Val  
-                                                   ELSE  
-                                                       ''  
-                                               END + CASE  
-                                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                                             ' | ' + tcb.Tk8_Val  
-                                                         ELSE  
-                                                             ''  
-      END + CASE  
-                                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                                                                   ' | ' + tcb.Tk9_Val  
-                                                               ELSE  
-                                                                   ''  
-                                                           END  
-           + CASE  
-                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                     ' | ' + tcb.Tk10_Val  
-                 ELSE  
-                     ''  
-             END AS tx_cost_code,  
+concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END)) AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
            NULL AS tx_description,  
@@ -2217,58 +2206,57 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              #tmpcrkeys.occ_description,  
-             CASE  
-                 WHEN tcb.Tk1_Val = '' THEN  
-                     '000'  
-                 ELSE  
-                     tcb.Tk1_Val  
-             END + CASE  
-                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                           ' | ' + tcb.Tk2_Val  
-                       ELSE  
-                           ''  
-                   END + CASE  
-                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                                 ' | ' + tcb.Tk3_Val  
-                             ELSE  
-                                 ''  
-                         END + CASE  
-                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                                       ' | ' + tcb.Tk4_Val  
-                                   ELSE  
-                                       ''  
-                               END + CASE  
-                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                             ' | ' + tcb.Tk5_Val  
-                                         ELSE  
-                                             ''  
-                                     END + CASE  
-                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                   ' | ' + tcb.Tk6_Val  
-                                               ELSE  
-                                                   ''  
-                                           END + CASE  
-                                                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                                         ' | ' + tcb.Tk7_Val  
-                                                     ELSE  
-                                                         ''  
-                                                 END + CASE  
-WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                                               ' | ' + tcb.Tk8_Val  
-                                                           ELSE  
-                                                               ''  
-                                                       END  
-             + CASE  
-                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                       ' | ' + tcb.Tk9_Val  
-                   ELSE  
-                       ''  
-               END + CASE  
-                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                             ' | ' + tcb.Tk10_Val  
-                         ELSE  
-                             ''  
-                     END,  
+            concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END)),  
              #tmpcrkeys.work_state,  
              #tmpcrkeys.union_name
     ORDER BY #tmpcrkeys.invoice_id,  
@@ -2300,58 +2288,57 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            #tmpcrkeys.occ_description AS tx_occupation,  
            #tmpcrkeys.work_state AS tx_state,  
            #tmpcrkeys.union_name AS tx_union_name,  
-           CASE  
-               WHEN tcb.Tk1_Val = '' THEN  
-                   '000'  
-               ELSE  
-                   tcb.Tk1_Val  
-           END + CASE  
-                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                         ' | ' + tcb.Tk2_Val  
-                     ELSE  
-                         ''  
-                 END + CASE  
-                           WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                               ' | ' + tcb.Tk3_Val  
-                           ELSE  
-                               ''  
-                       END + CASE  
-                                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                                     ' | ' + tcb.Tk4_Val  
-                                 ELSE  
-                                     ''  
-                             END + CASE  
-                                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                           ' | ' + tcb.Tk5_Val  
-                                       ELSE  
-                                           ''  
-                                   END + CASE  
-                                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                 ' | ' + tcb.Tk6_Val  
-                                             ELSE  
-                                                 ''  
-                                         END + CASE  
-                                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                                       ' | ' + tcb.Tk7_Val  
-                                                   ELSE  
-                                                       ''  
-                                               END + CASE  
-                                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                                             ' | ' + tcb.Tk8_Val  
-                                                         ELSE  
-                                                             ''  
-      END + CASE  
-                                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                                                                   ' | ' + tcb.Tk9_Val  
-                                                               ELSE  
-                                                                   ''  
-                                                           END  
-           + CASE  
-                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                     ' | ' + tcb.Tk10_Val  
-                 ELSE  
-                     ''  
-             END AS tx_cost_code,  
+     concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END)) AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
            payType.Description AS tx_description,  
@@ -2372,58 +2359,57 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              #tmpcrkeys.occ_description,  
-             CASE  
-                 WHEN tcb.Tk1_Val = '' THEN  
-                     '000'  
-                 ELSE  
-                     tcb.Tk1_Val  
-             END + CASE  
-                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                           ' | ' + tcb.Tk2_Val  
-                       ELSE  
-                           ''  
-                   END + CASE  
-                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                                 ' | ' + tcb.Tk3_Val  
-                             ELSE  
-                                 ''  
-                         END + CASE  
-                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                                       ' | ' + tcb.Tk4_Val  
-                                   ELSE  
-                                       ''  
-                               END + CASE  
-                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                             ' | ' + tcb.Tk5_Val  
-                                         ELSE  
-                                             ''  
-                                     END + CASE  
-                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                   ' | ' + tcb.Tk6_Val  
-                                               ELSE  
-                                                   ''  
-                                           END + CASE  
-                                                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                                         ' | ' + tcb.Tk7_Val  
-                                                     ELSE  
-                                                         ''  
-                                                 END + CASE  
-WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                                               ' | ' + tcb.Tk8_Val  
-                                                           ELSE  
-                                                               ''  
-                                                       END  
-             + CASE  
-                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                       ' | ' + tcb.Tk9_Val  
-                   ELSE  
-                       ''  
-               END + CASE  
-                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                             ' | ' + tcb.Tk10_Val  
-                         ELSE  
-                             ''  
-                     END,  
+             concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END)),  
              #tmpcrkeys.work_state,  
              #tmpcrkeys.union_name,
 			 payType.Description
@@ -2458,58 +2444,57 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            #tmpcrkeys.occ_description AS tx_occupation,  
            #tmpcrkeys.work_state AS tx_state,  
            #tmpcrkeys.union_name AS tx_union_name,  
-           CASE  
-               WHEN tcb.Tk1_Val = '' THEN  
-                   '000'  
-               ELSE  
-                   tcb.Tk1_Val  
-           END + CASE  
-                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                         ' | ' + tcb.Tk2_Val  
-                     ELSE  
-                         ''  
-                 END + CASE  
-                           WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                               ' | ' + tcb.Tk3_Val  
-                           ELSE  
-                               ''  
-                       END + CASE  
-                                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                                     ' | ' + tcb.Tk4_Val  
-                                 ELSE  
-                                     ''  
-                             END + CASE  
-                                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                           ' | ' + tcb.Tk5_Val  
-                                       ELSE  
-                                           ''  
-                                   END + CASE  
-                                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                 ' | ' + tcb.Tk6_Val  
-                                             ELSE  
-                                                 ''  
-                                         END + CASE  
-                                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                                       ' | ' + tcb.Tk7_Val  
-                                                   ELSE  
-                                                       ''  
-                                               END + CASE  
-                                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                                             ' | ' + tcb.Tk8_Val  
-                                                         ELSE  
-                                                             ''  
-      END + CASE  
-                                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                                                                   ' | ' + tcb.Tk9_Val  
-                                                               ELSE  
-                                                                   ''  
-                                                           END  
-           + CASE  
-                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                     ' | ' + tcb.Tk10_Val  
-                 ELSE  
-                     ''  
-             END AS tx_cost_code,  
+     concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END)) AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
            payType.Description AS tx_description,  
@@ -2530,58 +2515,57 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              #tmpcrkeys.occ_description,  
-             CASE  
-                 WHEN tcb.Tk1_Val = '' THEN  
-                     '000'  
-                 ELSE  
-                     tcb.Tk1_Val  
-             END + CASE  
-                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                           ' | ' + tcb.Tk2_Val  
-                       ELSE  
-                           ''  
-                   END + CASE  
-                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                                 ' | ' + tcb.Tk3_Val  
-                             ELSE  
-                                 ''  
-                         END + CASE  
-                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                                       ' | ' + tcb.Tk4_Val  
-                                   ELSE  
-                                       ''  
-                               END + CASE  
-                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                             ' | ' + tcb.Tk5_Val  
-                                         ELSE  
-                                             ''  
-                                     END + CASE  
-                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                   ' | ' + tcb.Tk6_Val  
-                                               ELSE  
-                                                   ''  
-                                           END + CASE  
-                                                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                                         ' | ' + tcb.Tk7_Val  
-                                                     ELSE  
-                                                         ''  
-                                                 END + CASE  
-WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                                               ' | ' + tcb.Tk8_Val  
-                                                           ELSE  
-                                                               ''  
-                                                       END  
-             + CASE  
-                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                       ' | ' + tcb.Tk9_Val  
-                   ELSE  
-                       ''  
-               END + CASE  
-                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                             ' | ' + tcb.Tk10_Val  
-                         ELSE  
-                             ''  
-                     END,  
+             concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END)),  
              #tmpcrkeys.work_state,  
              #tmpcrkeys.union_name,
 			 payType.Description
@@ -2615,58 +2599,57 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            #tmpcrkeys.occ_description AS tx_occupation,  
            #tmpcrkeys.work_state AS tx_state,  
            #tmpcrkeys.union_name AS tx_union_name,  
-           CASE  
-               WHEN tcb.Tk1_Val = '' THEN  
-                   '000'  
-               ELSE  
-                   tcb.Tk1_Val  
-           END + CASE  
-                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                         ' | ' + tcb.Tk2_Val  
-                     ELSE  
-                         ''  
-                 END + CASE  
-                           WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                               ' | ' + tcb.Tk3_Val  
-                           ELSE  
-                               ''  
-                       END + CASE  
-                                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                                     ' | ' + tcb.Tk4_Val  
-                                 ELSE  
-                                     ''  
-                             END + CASE  
-                                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                           ' | ' + tcb.Tk5_Val  
-                                       ELSE  
-                                           ''  
-                                   END + CASE  
-                                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                 ' | ' + tcb.Tk6_Val  
-                                             ELSE  
-                                                 ''  
-                                         END + CASE  
-                                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                                       ' | ' + tcb.Tk7_Val  
-                                                   ELSE  
-                                                       ''  
-                                               END + CASE  
-                                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                                             ' | ' + tcb.Tk8_Val  
-                                                         ELSE  
-                                                             ''  
-      END + CASE  
-                                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                                                                   ' | ' + tcb.Tk9_Val  
-                                                               ELSE  
-                                                                   ''  
-                                                           END  
-           + CASE  
-                 WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                     ' | ' + tcb.Tk10_Val  
-                 ELSE  
-                     ''  
-             END AS tx_cost_code,  
+        concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END)) AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
            NULL AS tx_description,  
@@ -2687,58 +2670,57 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              #tmpcrkeys.occ_description,  
-             CASE  
-                 WHEN tcb.Tk1_Val = '' THEN  
-                     '000'  
-                 ELSE  
-                     tcb.Tk1_Val  
-             END + CASE  
-                       WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk2_Val), '') > '' THEN  
-                           ' | ' + tcb.Tk2_Val  
-                       ELSE  
-                           ''  
-                   END + CASE  
-                             WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk3_Val), '') > '' THEN  
-                                 ' | ' + tcb.Tk3_Val  
-                             ELSE  
-                                 ''  
-                         END + CASE  
-                                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk4_Val), '') > '' THEN  
-                                       ' | ' + tcb.Tk4_Val  
-                                   ELSE  
-                                       ''  
-                               END + CASE  
-                                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk5_Val), '') > '' THEN  
-                                             ' | ' + tcb.Tk5_Val  
-                                         ELSE  
-                                             ''  
-                                     END + CASE  
-                                               WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk6_Val), '') > '' THEN  
-                                                   ' | ' + tcb.Tk6_Val  
-                                               ELSE  
-                                                   ''  
-                                           END + CASE  
-                                                     WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk7_Val), '') > '' THEN  
-                                                         ' | ' + tcb.Tk7_Val  
-                                                     ELSE  
-                                                         ''  
-                                                 END + CASE  
-WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN  
-                                                               ' | ' + tcb.Tk8_Val  
-                                                           ELSE  
-                                                               ''  
-                                                       END  
-             + CASE  
-                   WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk9_Val), '') > '' THEN  
-                       ' | ' + tcb.Tk9_Val  
-                   ELSE  
-                       ''  
-               END + CASE  
-                         WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk10_Val), '') > '' THEN  
-                             ' | ' + tcb.Tk10_Val  
-                         ELSE  
-                             ''  
-                     END,  
+            concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END)),  
              #tmpcrkeys.work_state,  
              #tmpcrkeys.union_name
     ORDER BY #tmpcrkeys.invoice_id,  
@@ -2773,58 +2755,57 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            ISNULL(sched_occ.Description, '') AS tx_occupation,  
            loc.Loc_State AS tx_state,  
            un.Description AS tx_union_name,  
-           CASE  
-               WHEN tcg.Tk1_Val = '' THEN  
-                   '000'  
-               ELSE  
-                   tcg.Tk1_Val  
-           END + CASE  
-                     WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk2_Val), '') > '' THEN  
-                         ' | ' + tcg.Tk2_Val  
-                     ELSE  
-                         ''  
-                 END + CASE  
-                           WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk3_Val), '') > '' THEN  
-                               ' | ' + tcg.Tk3_Val  
-                           ELSE  
-                               ''  
-                       END + CASE  
-                                 WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk4_Val), '') > '' THEN  
-                                     ' | ' + tcg.Tk4_Val  
-                                 ELSE  
-                                     ''  
-                             END + CASE  
-                                       WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk5_Val), '') > '' THEN  
-                                           ' | ' + tcg.Tk5_Val  
-                                       ELSE  
-                                           ''  
-                                   END + CASE  
-                                             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk6_Val), '') > '' THEN  
-                                                 ' | ' + tcg.Tk6_Val  
-                                             ELSE  
-                                                 ''  
-                                         END + CASE  
-                                                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk7_Val), '') > '' THEN  
-                                                       ' | ' + tcg.Tk7_Val  
-                                                   ELSE  
-                                                       ''  
-                                               END + CASE  
-                                                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk8_Val), '') > '' THEN  
-                                                             ' | ' + tcg.Tk8_Val  
-                                                         ELSE  
-                                                             ''  
-                          END + CASE  
-                                                               WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk9_Val), '') > '' THEN  
-                                                                   ' | ' + tcg.Tk9_Val  
-                                                               ELSE  
-                                                                   ''  
-                                                           END  
-           + CASE  
-                 WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk10_Val), '') > '' THEN  
-                     ' | ' + tcg.Tk10_Val  
-                 ELSE  
-                     ''  
-             END AS tx_cost_code,  
+           concat((CASE
+                          WHEN isnull(tcg.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcg.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcg.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcg.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcg.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcg.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcg.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcg.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcg.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcg.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcg.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcg.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcg.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcg.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcg.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcg.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcg.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcg.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcg.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcg.tk10_val)
+                                                                                       END)) AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
            NULL AS tx_description,  
@@ -2832,7 +2813,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            NULL AS tx_rate,  
            NULL AS tx_rate_type,  
            NULL AS tx_scale,  
-           SUM(tcg.G_Hours) AS vac_pay,  
+           SUM(tcg.G_Gross) AS vac_pay,  
            NULL AS tx_sort  
     FROM  
     (  
@@ -2865,58 +2846,57 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              ISNULL(sched_occ.Description, ''),  
-             CASE  
-                 WHEN tcg.Tk1_Val = '' THEN  
-                     '000'  
-                 ELSE  
-                     tcg.Tk1_Val  
-             END + CASE  
-                       WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk2_Val), '') > '' THEN  
-                           ' | ' + tcg.Tk2_Val  
-                       ELSE  
-                           ''  
-                   END + CASE  
-                             WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk3_Val), '') > '' THEN  
-                                 ' | ' + tcg.Tk3_Val  
-                             ELSE  
-                                 ''  
-                         END + CASE  
-                                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk4_Val), '') > '' THEN  
-                                       ' | ' + tcg.Tk4_Val  
-                                   ELSE  
-                                       ''  
-                               END + CASE  
-                                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk5_Val), '') > '' THEN  
-                                             ' | ' + tcg.Tk5_Val  
-                                         ELSE  
-                                             ''  
-                                     END + CASE  
-                                               WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk6_Val), '') > '' THEN  
-                                                   ' | ' + tcg.Tk6_Val  
-                                               ELSE  
-                                                   ''  
-                                           END + CASE  
-                                                     WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk7_Val), '') > '' THEN  
-                                ' | ' + tcg.Tk7_Val  
-                                                     ELSE  
-                                                         ''  
-                                                 END + CASE  
-                                                           WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk8_Val), '') > '' THEN  
-                                                               ' | ' + tcg.Tk8_Val  
-                                                           ELSE  
-                                                               ''  
-                                                       END  
-             + CASE  
-                   WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk9_Val), '') > '' THEN  
-                       ' | ' + tcg.Tk9_Val  
-                   ELSE  
-                       ''  
-               END + CASE  
-                         WHEN ISNULL(CONVERT(VARCHAR, tcg.Tk10_Val), '') > '' THEN  
-                             ' | ' + tcg.Tk10_Val  
-                         ELSE  
-                             ''  
-                     END,  
+            concat((CASE
+                          WHEN isnull(tcg.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcg.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcg.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcg.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcg.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcg.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcg.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcg.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcg.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcg.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcg.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcg.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcg.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcg.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcg.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcg.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcg.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcg.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcg.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcg.tk10_val)
+                                                                                       END)),  
              loc.Loc_State,  
              un.Description  
     ORDER BY #tmpcrkeys.invoice_id,  
@@ -3204,7 +3184,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
            #tmpcrkeys.invoice_id,  
            ISNULL(CONVERT(VARCHAR, category_code), '') AS category_code,  
            ISNULL(CONVERT(VARCHAR, category_desc), '') AS category_desc,  
-           ISNULL(CONVERT(VARCHAR, cost_code), '') AS cost_code,  
+           ISNULL(CONVERT(VARCHAR, #tmpcrtx.tx_cost_code), '') AS cost_code,  
            ISNULL(CONVERT(VARCHAR, cost_code_desc), '') AS cost_code_desc,  
            #tmpcrtx.pay_sheet_id,  
            #tmpcrtx.tx_type,  
@@ -3933,7 +3913,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
                      IIF(ISNULL(clb.Contact_Last_Name, '') != '', CONCAT(', ', ISNULL(clb.Contact_First_Name, '')), '')
                  ) AS ATTN,
 				            CONCAT(tinv.inv_min_work_date,' - ',tinv.inv_max_work_date)AS payenddate,
-							   wd.work_days AS work_days
+							   IIF(wd.work_days IS NOT NULL, CONCAT('Dates Worked:', wd.work_days),'')  AS work_days
     INTO #tmpcrregister  
     FROM  
     (SELECT DISTINCT invoice_id, pay_sheet_id FROM #tmpcrkeys) AS #tmpcrkeys  
@@ -3965,6 +3945,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
           JOIN #tmp_WorkDays wd ON wd.pay_sheet_id = #tmpcrkeys.pay_sheet_id
 			   ;  
     --  final RS  
+	
     DROP TABLE IF EXISTS #pre_result;  
     SELECT REPLACE(#tmpcrregister.Process_Center_Name, '&amp;', '&') AS Process_Center_Name,  
            #tmpcrregister.Addr_Line_1 ,  
@@ -4073,6 +4054,7 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
                      'a'  
              END,  
              #tmpcragg.cost_code,  
+			 #tmpcragg.tx_description,
              CASE  
                  WHEN #tmpcragg.pay_sheet_id = 0 THEN  
                      'z'  
@@ -4089,10 +4071,9 @@ WHEN ISNULL(CONVERT(VARCHAR, tcb.Tk8_Val), '') > '' THEN
              --#tmpcrregister.pay_sheet_id,  
              #tmpcragg.tx_type,  
              --#tmpcragg.rownum,  
-             #tmpcragg.tx_sort,  
-             #tmpcragg.tx_description
+             #tmpcragg.tx_sort 
+             
 			 ;  
-  
     IF OBJECT_ID('tempdb..#tmpCRKeys') IS NOT NULL  
         DROP TABLE #tmpcrkeys;  
   
