@@ -202,6 +202,13 @@ permissions:
     mode: 766
     type:
       - file
+  - object: /opt/docs/tmp/prntdchk
+    pattern: "*.*"
+    owner: tomcat
+    group: deploy
+    mode: 766
+    type:
+      - file    
 hooks:
   ApplicationStop:
     - location: /stop_service.sh
