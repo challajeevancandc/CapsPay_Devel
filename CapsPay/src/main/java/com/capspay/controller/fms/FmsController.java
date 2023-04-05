@@ -1603,10 +1603,6 @@ public class FmsController extends ErrorHandlingController {
 		 PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
 		 String capspayTrackingId = trackingDetailsData == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getCapspayTrackingId() == null ? ApplicationConstants.EMPTY_STRING  : trackingDetailsData.getCapspayTrackingId();
 		 NoteDto noteDto = new NoteDto();
-		 Long batchId = null;
-		 if(!capspayTrackingId.equals(ApplicationConstants.EMPTY_STRING)) {
-			  batchId = Long.parseLong(capspayTrackingId); 
-		 }
 		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();	 
 		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
 			// Get the date today using Calendar object.
@@ -1736,16 +1732,16 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? eorEmployeeDataDto.getBirthDate() : i9FormData.getBirthDate());
 				}else if(eorEmployeeDataDto.getSource().equals("IPCP")) {
 					if(!eorEmployeeDataDto.getFirstName().equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getFirstName().trim()))) {
-						errorMessage+= "'First Name' field is not matching";
+						errorMessage+= "From I9 in Batch " + capspayTrackingId + " | 'First Name' field is not matching";
 					}
 					if(!eorEmployeeDataDto.getMiddleInitial().equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getMiddleInitial().trim()))) {
-						errorMessage += errorMessage.length()>0 ? " | 'Middle Initial' field is not matching'" : "'Middle Initial' field is not matching" ;
+						errorMessage += errorMessage.length()>0 ? " | 'Middle Initial' field is not matching'" : "From I9 in Batch " + capspayTrackingId + " | 'Middle Initial' field is not matching" ;
 					}
 					if(!eorEmployeeDataDto.getLastName().equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getLastName().trim()))) {
-						errorMessage += errorMessage.length()>0 ? " | 'Last Name' field is not matching" : "'Last Name' field is not matching" ;
+						errorMessage += errorMessage.length()>0 ? " | 'Last Name' field is not matching" : "From I9 in Batch " + capspayTrackingId + " | 'Last Name' field is not matching" ;
 					}
 					if(!eorEmployeeDataDto.getBirthDate().equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
-						errorMessage += errorMessage.length()>0 ? " | 'Birth Date' field is not matching" : "'Birth Date' field is not matching" ;
+						errorMessage += errorMessage.length()>0 ? " | 'Birth Date' field is not matching" : "From I9 in Batch " + capspayTrackingId + " | 'Birth Date' field is not matching" ;
 					}
 					if(!errorMessage.isEmpty()) {
 						noteDto.setParentTable("EOREM");
@@ -1769,7 +1765,7 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setIsCompletedI9Received(0);
 						eorEmployeeDataDto.setMessage(errMsg);
 					}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
-						throw new Exception(errMsg + " | " + batchId + " | I9-A");
+						throw new Exception(errMsg + " | " + capspayTrackingId + " | I9-A");
 					}
 				}
 				if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
@@ -1790,10 +1786,6 @@ public class FmsController extends ErrorHandlingController {
 		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
 		 PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
 		 String capspayTrackingId = trackingDetailsData == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getCapspayTrackingId() == null ? ApplicationConstants.EMPTY_STRING  : trackingDetailsData.getCapspayTrackingId();
-		 Long batchId = null;
-		 if(!capspayTrackingId.equals(ApplicationConstants.EMPTY_STRING)) {
-			  batchId = Long.parseLong(capspayTrackingId); 
-		 }
 		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
 			// Get the date today using Calendar object.
 		 Date today = Calendar.getInstance().getTime();
@@ -1902,7 +1894,7 @@ public class FmsController extends ErrorHandlingController {
 							eorEmployeeDataDto.setIsCompletedI9Received(0);
 							eorEmployeeDataDto.setMessage(errMsg);
 						}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
-							throw new Exception(errMsg + " | " + batchId + " | W4-A");
+							throw new Exception(errMsg + " | " + capspayTrackingId + " | W4-A");
 						}				
 					}
 			   }
