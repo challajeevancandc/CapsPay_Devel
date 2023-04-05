@@ -96,11 +96,11 @@ public class AutomateUploadPrintedCheckService {
 			commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"error in uploading "+invcDtls.getInvoiceGroupId()+" file to S3");
 			}
 			else if(status) {
-				commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"file uploaded to S3 successfully ");
+				commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"file "+invcDtls.getInvoiceGroupId() +" uploaded to S3 successfully ");
 				fMSUploadUtilVO= commonController.saveFileDetailsToFMS(fileDataVO);
 				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
-					commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+fileDataVO.getInvoiceGroupId()+"-Successfully file details updated to FMS - ");
+					commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+fileDataVO.getInvoiceGroupId()+"-Successfully file details updated to FMS");
 					logger.info("Successfully file details updated to FMS - "+fileDataVO.getInvoiceGroupId());
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 					String refId = String.valueOf(responseVO.getResult());
@@ -115,12 +115,12 @@ public class AutomateUploadPrintedCheckService {
 					}
 				}
 				}else {
-					commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"file "+checkFile+" not found ");
+					commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"file "+invcDtls.getInvoiceGroupId()+" not found ");
 					logger.info("file "+checkFile+" not found ");
 				}
 			}
 			else {
-			 	commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"File either already uploaded or not found");
+			 	commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"File "+invcDtls.getInvoiceGroupId()+" either already uploaded or not found");
 				logger.info("File either already uploaded or not found");
 			}
 			}
