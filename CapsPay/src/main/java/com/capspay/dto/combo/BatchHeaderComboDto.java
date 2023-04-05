@@ -24,6 +24,7 @@ public class BatchHeaderComboDto implements Serializable {
 	private Integer enableUploadButton;
 	private String arrivalDate;
 	private Integer isEnabledForAutomation;
+	private Integer isOnboardedToStudioPlus;
 
 	public Long getBatchId() {
 		return batchId;
@@ -167,6 +168,14 @@ public class BatchHeaderComboDto implements Serializable {
 
 	public void setIsEnabledForAutomation(Integer isEnabledForAutomation) {
 		this.isEnabledForAutomation = isEnabledForAutomation;
+	}
+
+	public Integer getIsOnboardedToStudioPlus() {
+		return isOnboardedToStudioPlus;
+	}
+
+	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
+		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
 	}	
 	
 }
