@@ -4449,8 +4449,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				var deletedDD = me.deletedDirectDepositRecords[i].getData();
 				deletedDD.updateDatetime = null;
 				deletedDD.createDatetime = null;
-				deletedDD.userId=Helper.getLoginData().userId;
-				deletedDD.updateUser=Helper.getLoginUserId();
+				directDeposit.updateUser = Helper.getLoginUserId();
+				directDeposit.userId = Helper.getLoginData().userId;
 				eorEmployeeDirectDepositDto.push(deletedDD);
 				
 			}
@@ -4462,8 +4462,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			directDeposit.updateDatetime = null;
 			directDeposit.createDatetime = null;
 			directDeposit.isPaperlessCheckStub = isPaperlessCheckstub;
-			directDeposit.set('updateUser', Helper.getLoginUserId());
-			directDeposit.set('userId', Helper.getLoginData().userId);
+			directDeposit.updateUser = Helper.getLoginUserId();
+			directDeposit.userId = Helper.getLoginData().userId;
 			eorEmployeeDirectDepositDto.push(directDeposit);
 		}
 		if (eorEmployeeDirectDepositDto.length == 0) {
@@ -4538,8 +4538,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var recordIndex = directDepositStore.findExact('id', directDepositSelectedRecord.get('id'));
 			if (directDepositSelectedRecord.get('eorEmployeePaymentId') > 0) {
 				directDepositSelectedRecord.set('deleted', 1);
-				directDepositSelectedRecord.updateUser = Helper.getLoginUserId();
-				directDepositSelectedRecord.userId = Helper.getLoginData().userId;
 				directDepositSelectedRecord.set('isDirectDeposit', me.lookupReference('isDirectDepositCb').getValue());
 				delete directDepositSelectedRecord.data.id;
 				me.deletedDirectDepositRecords.push(directDepositSelectedRecord);

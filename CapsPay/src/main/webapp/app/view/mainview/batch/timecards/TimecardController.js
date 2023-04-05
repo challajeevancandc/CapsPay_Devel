@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	authSplitScreenPct : 0,
 	authSplitScreenUnits : 0,
 	isEnabledForAutomation :0,
-	isOnboardedToStudioPlus :0,
+	isClientOnboardedToStudioPlus :0,
 	isTimecardReview : 0,
 
 	// Function open respective timecard based upon timecard type on double click
@@ -89,7 +89,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var record = Helper.getCurrentBatchDetailByBatchId(batchId);
 		if (record) {
 			// setting current client data
-			me.isOnboardedToStudioPlus = record[0].isOnboardedToStudioPlus;
+			me.isClientOnboardedToStudioPlus = record[0].isClientOnboardedToStudioPlus;
 			me.isTimecardReview = record[0].isTimecardReview;
 			me.isEnabledForAutomation = record[0].isEnabledForAutomation;
 			var tcReviewBtn = me.lookupReference('onTCReviewLogBtn');
@@ -4037,7 +4037,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 	
 	onUploadSelectTcrBtnClick: function(){
 		var me = this;
-		if(me.isOnboardedToStudioPlus == 1){
+		if(me.isClientOnboardedToStudioPlus == 1){
 			if (me.checkBatchSelectedOrNot()) {
 			var paramsObject = {
 				reportName : "caps_tc_batch",
@@ -4099,7 +4099,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 	},
 	onUploadNotesReportBtnClick: function(){
 		var me = this;
-		if(me.isOnboardedToStudioPlus == 1){
+		if(me.isClientOnboardedToStudioPlus == 1){
 			if(me.checkBatchSelectedOrNot()){
 				var paramsObjects = {
 					clientName : Ext.ComponentQuery.query('#headerClientComboItemId')[0].getRawValue().split('-')[0].trim(),
