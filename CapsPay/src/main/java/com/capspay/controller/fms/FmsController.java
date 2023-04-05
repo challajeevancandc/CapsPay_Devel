@@ -1812,7 +1812,7 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setIsCompletedI9Received(0);
 						eorEmployeeDataDto.setMessage(errMsg);
 					}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
-						throw new Exception(errMsg + " | " + capspayTrackingId + " | I9-A");
+						throw new Exception("Validation Failed : "+ errMsg + " | " + capspayTrackingId + " | I9-A");
 					}
 				}
 				if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
@@ -1941,7 +1941,7 @@ public class FmsController extends ErrorHandlingController {
 							eorEmployeeDataDto.setIsCompletedI9Received(0);
 							eorEmployeeDataDto.setMessage(errMsg);
 						}else if(eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
-							throw new Exception(errMsg + " | " + capspayTrackingId + " | W4-A");
+							throw new Exception("Validation Failed : "+ errMsg + " | " + capspayTrackingId + " | W4-A");
 						}				
 					}
 			   }
