@@ -1,3 +1,4 @@
+
 version: 0.0
 os: linux
 files:
@@ -202,6 +203,13 @@ permissions:
     mode: 766
     type:
       - file
+  - object: /opt/docs/tmp/prntdchk
+    pattern: "*.*"
+    owner: tomcat
+    group: deploy
+    mode: 766
+    type:
+      - file    
 hooks:
   ApplicationStop:
     - location: /stop_service.sh
@@ -224,3 +232,4 @@ hooks:
     - location: /validate_service.sh
       timeout: 300
       runas: root
+
