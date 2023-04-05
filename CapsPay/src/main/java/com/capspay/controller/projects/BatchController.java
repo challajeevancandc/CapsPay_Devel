@@ -239,20 +239,23 @@ public class BatchController extends ErrorHandlingController {
 		fos.write(file.getBytes());
 		fos.close();
 		try {	
+			logger.info("Entering into the uploadReviewTimecardFile " + fileName);
 			timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
 					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
 					, FileStatusEnum.FileUploadInitiated.getStatus());	
 			UploadBatchFMSDto uploadBatchFMSDto= commonService.getBatchFileMetaData(batchId);
+			logger.info("creating meta data for the fms getBatchFileMetaData " + batchId);
 			AuthResponse ar= commoncontroller.fmsAuthentication();
 			String token=ar.getAccessToken();
 			FileDataVO fileDataVO = new FileDataVO();
 			MetadataResponseVO getTenantMetadata=null;
 				getTenantMetadata=commoncontroller.getTenantMetadata(token,environment.getProperty("PRBKP_TEMPLATE_ID"));
+				logger.info("creating meta data for the fms getTenantMetadata " + batchId);
 			Map<String,Object> md=new HashMap<String, Object>();
 				md=commoncontroller.prepareMetaDataForuploadBatchFileToFMS(uploadBatchFMSDto);
 				String metadataStr = this.commoncontroller.prepareMetadata(getTenantMetadata, md);
 				fileDataVO.setMetadata(metadataStr);
-				
+				logger.info("prepared meta data for the fms prepareMetadata " + md);
 			FMSUploadUtilVO fMSUploadUtilVO;
 			ResponseVO responseVO = null;
 			fileDataVO.setTemplateId(environment.getProperty("PRBKP_TEMPLATE_ID"));
@@ -266,11 +269,15 @@ public class BatchController extends ErrorHandlingController {
 			fileDataVO.setToken(token);
 			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, "payRollBackUPUpload");
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
+			logger.info("generated file ref-id " + getPreSignedURLResponseVO.getFileKey());
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			logger.info("uploading file to s3 " + resultFile);
 			boolean status = this.commoncontroller.uploadFileToS3(getPreSignedURLResponseVO, resultFile, fileDataVO);
+			logger.info("upload file to s3 status" + status);
 				if(status) {
 				fMSUploadUtilVO= this.commoncontroller.saveFileDetailsToFMS(fileDataVO);
+				logger.info("saving files to fms " + fileDataVO);
 				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 					logger.info("Successfully file details updated to FMS - "+fileDataVO.getBatchId());
