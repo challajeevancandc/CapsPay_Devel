@@ -151,7 +151,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		}
 						
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-		Ext.Msg.alert('Info', 'File upload to FMS initiated and scheduled to upload in sometime');
+		Ext.Msg.alert('Info', 'File upload to FMS initiated');
 		tbUploadToFMSBtn.disable();
 	    for(var i=0; i<fileList.length; i++){
 			var xhr = new XMLHttpRequest();

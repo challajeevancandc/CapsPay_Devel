@@ -44,6 +44,7 @@ import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.common.CommonService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.ReviewFileUploadUtilEnum;
@@ -242,7 +243,7 @@ public class BatchController extends ErrorHandlingController {
 			logger.info("Entering into the uploadReviewTimecardFile " + fileName);
 			timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
 					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
-					, FileStatusEnum.FileUploadInitiated.getStatus());	
+					, FileStatusEnum.FileUploadInitiated.getStatus(),ApplicationConstants.EMPTY_STRING);	
 			UploadBatchFMSDto uploadBatchFMSDto= commonService.getBatchFileMetaData(batchId);
 			logger.info("creating meta data for the fms getBatchFileMetaData " + batchId);
 			AuthResponse ar= commoncontroller.fmsAuthentication();
@@ -292,6 +293,9 @@ public class BatchController extends ErrorHandlingController {
 		} catch (Exception e) {
 			jsonVo.put("status", "Error");
 			jsonVo.put("msg", e.getMessage());
+			timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
+					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
+					, FileStatusEnum.FileUploadInitiated.getStatus(),e.getMessage());	
 			throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
 	  }
 		return jsonVo;

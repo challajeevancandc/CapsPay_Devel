@@ -94,7 +94,7 @@ public interface TimecardDao {
 	
 	public List<AutomationInput> getUnprocessedPayrollIds();
 	
-	public Object uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy, String fileType, String sourceType, String processType) throws Exception;
+	public Object uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy, String fileType, String sourceType, String processType ,String exceptionMessage) throws Exception;
 	
 	public Integer reOpenCancelledBatch(Long batchId, Integer updateUser);
 	
