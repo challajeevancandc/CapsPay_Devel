@@ -24,7 +24,7 @@ CREATE PROCEDURE [CapsPay].[usp_employee_inquiry_list] (
                                                         @P_Payment_Status  TINYINT,--1 both, 2 paid, 3 unpaid      
                                                         @P_Order_By        VARCHAR(100),      
                                                         @P_Pageoffset      SMALLINT ,      
-                                                        @P_Pagelimit       SMALLINT )      
+                                                        @P_Pagelimit       SMALLINT)      
 AS      
     SET NOCOUNT ON;      
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;      
@@ -41,17 +41,6 @@ AS
         DROP TABLE #tmp_pre_result;  
 
 	  DROP TABLE IF EXISTS #tmp_pre_result_data
-       
-	   DROP TABLE IF EXISTS #tmp_Batch_Type;
-
-            CREATE TABLE #tmp_Batch_Type
-        (
-           Batch_Type NVARCHAR(20)
-                             );
-
-      SET @Sql = N'INSERT INTO #tmp_Batch_Type Select ''' + REPLACE(@P_Batch_type, ',', ''' UNION ALL Select ''')+'''';
-	  PRINT @Sql;
-      EXEC sp_executesql @Sql;
 	  
       DROP TABLE IF EXISTS #tmp_proj_emp
       SELECT     proj_emp.project_employee_id,      
@@ -288,7 +277,7 @@ SELECT          emp_m.ssn AS Ssn,
                                                                       AND emp_m.is_deleted = 0      
                                                                       AND Tcg.is_deleted = 0      
               INNER JOIN      Capspay.Pa_Batch Pb ON Pb.batch_id = Tch.batch_id      
-                                                     AND Pb.is_deleted = 0
+                                                     AND Pb.is_deleted = 0      
               INNER JOIN      Capspay.Cl_Project Proj ON Proj.project_id = Pb.project_id      
                                                          AND Proj.is_deleted = 0      
               INNER JOIN      Capspay.Cl_Client Cl ON Cl.client_id = Proj.client_id      
@@ -390,8 +379,8 @@ SELECT          emp_m.ssn AS Ssn,
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = temptch.timecard_header_id      
                                                                 AND tch.is_deleted = 0      
               INNER JOIN      Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id      
-                                                     AND Pb.is_deleted = 0
-              INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id      
+                                                     AND Pb.is_deleted = 0      
+			INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id      
                                                         AND Tce.is_deleted = 0      
                                                         AND tch.timecard_type_id != 5      
               INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = temptch.eor_employee_id      
