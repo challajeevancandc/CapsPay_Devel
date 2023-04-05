@@ -747,16 +747,8 @@
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</line>
-			<staticText>
-				<reportElement uuid="788ddf27-2589-4a45-b264-d5f3522223d1" mode="Transparent" x="3" y="27" width="59" height="10" printWhenGroupChanges="Total"/>
-				<textElement verticalAlignment="Top">
-					<font fontName="Arial" size="8" isBold="false" isItalic="false"/>
-					<paragraph leftIndent="4"/>
-				</textElement>
-				<text><![CDATA[Dates Worked:]]></text>
-			</staticText>
 			<textField>
-				<reportElement uuid="acd22cec-b132-49b6-a7d7-86e784b78525" x="62" y="27" width="113" height="10"/>
+				<reportElement uuid="acd22cec-b132-49b6-a7d7-86e784b78525" x="0" y="27" width="174" height="10"/>
 				<textElement textAlignment="Left">
 					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
