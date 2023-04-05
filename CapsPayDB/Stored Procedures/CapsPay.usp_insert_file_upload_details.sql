@@ -8,7 +8,8 @@ CREATE PROCEDURE CapsPay.usp_insert_file_upload_details
 @P_File_Type VARCHAR(50),
 @P_Created_By INT,
 @P_Source_Type VARCHAR(5),
-@P_Process_Type VARCHAR(50)
+@P_Process_Type VARCHAR(50),
+@P_Exception_Message VARCHAR(Max)
 
 AS
 BEGIN
@@ -55,7 +56,8 @@ INSERT INTO CapsPay.File_Review_Log
     File_Input_Id,
     Process_Type,
     Process_Start_Time,
-    Updated_By
+    Updated_By,
+	Exception_Message
 )
 VALUES
 (   @P_Batch_Id,      -- Source_Id - bigint
@@ -63,7 +65,8 @@ VALUES
     @identity,         -- File_Input_Id - bigint
     @P_Process_Type,      -- Process_Type - varchar(50)
     GETDATE(), -- Process_Start_Time - datetime
-    @P_Created_By       -- Updated_By - int
+    @P_Created_By,       -- Updated_By - int
+	@P_Exception_Message
     )
 COMMIT TRAN filereviewlog
 END TRY
