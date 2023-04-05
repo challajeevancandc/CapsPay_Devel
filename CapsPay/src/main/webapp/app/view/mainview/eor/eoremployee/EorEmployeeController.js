@@ -4399,6 +4399,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				deletedDD.updateUser = Helper.getLoginUserId();
 				deletedDD.userId = Helper.getLoginData().userId;
 				eorEmployeeDirectDepositDto.push(deletedDD);
+				
 			}
 		}
 		
