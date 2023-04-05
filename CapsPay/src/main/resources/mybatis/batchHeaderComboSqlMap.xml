@@ -164,7 +164,8 @@
                          ISNULL(isTimecardReview,0) AS isTimecardReview,
                          ISNULL(enableTCReviewLog,0) AS enableTCReviewLog,
                          ISNULL(upl.enableUploadButton,0) AS enableUploadButton,
-                         ISNULL(cl.Is_Enabled_For_Automation,0) as isEnabledForAutomation
+                         ISNULL(cl.Is_Enabled_For_Automation,0) as isEnabledForAutomation,
+                         ISNULL(cl.Is_Studio_Plus_Folder_Created,0) as isOnboardedToStudioPlus
               FROM   capspay.pa_batch t1 WITH (NOLOCK)
                INNER JOIN capspay.cl_project pr  WITH (NOLOCK) ON t1.project_id = pr.project_id
               INNER JOIN capspay.cl_client cl WITH (NOLOCK)  ON pr.client_id = cl.client_id

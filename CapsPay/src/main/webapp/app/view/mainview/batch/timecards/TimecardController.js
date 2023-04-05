@@ -18,6 +18,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	triggerStatus : false,
 	authSplitScreenPct : 0,
 	authSplitScreenUnits : 0,
+	isEnabledForAutomation :0,
+	isOnboardedToStudioPlus :0,
+	isTimecardReview : 0,
 
 	// Function open respective timecard based upon timecard type on double click
 	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
@@ -86,6 +89,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var record = Helper.getCurrentBatchDetailByBatchId(batchId);
 		if (record) {
 			// setting current client data
+			me.isOnboardedToStudioPlus = record[0].isOnboardedToStudioPlus;
+			me.isTimecardReview = record[0].isTimecardReview;
+			me.isEnabledForAutomation = record[0].isEnabledForAutomation;
 			var tcReviewBtn = me.lookupReference('onTCReviewLogBtn');
 			var uploadBtn = me.lookupReference('uploadTimecardBtn');
 			if(!Helper.isClientUser() && record[0].enableTCReviewLog == 1){
@@ -1047,10 +1053,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var me = this;
 		if (me.checkBatchSelectedOrNot()) {
 			if (me.checkStatusToApprove()) {
-				var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-				var record = Helper.getCurrentBatchDetailByBatchId(batchId);
 				var timecardGrid = me.lookupReference('timecardGrid').store.data.items;
-				if(record[0].batchStatus == 'Completed-ING'){
+				if(Helper.getCurrentBatchData().batchStatus == 'Completed-ING'){
 					for(var i=0; i<timecardGrid.length; i++){
 						if(timecardGrid[i].data.isErrored == 1){
 							Helper.showMessage('Error', 'There are timecards with discrepancies, please compute and try again.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
@@ -1058,7 +1062,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						}
 					}
 				}
-				if(record[0].batchStatus == 'Submitted' && record[0].isTimecardReview == 1){
+				if(Helper.getCurrentBatchData().batchStatus == 'Submitted' && me.isTimecardReview == 1){
 				   Ext.Msg.show({
 						title : 'Warning',
 						msg : 'This batch is under verification, Re-opening the batch will cancel the on-going verification process. Are you sure want to continue?,',
@@ -2601,8 +2605,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('btnAutomation').hide();
 						me.lookupReference('btnPayrollBatch').hide();
 					}
-					var record = Helper.getCurrentBatchDetailByBatchId(timecardDetail.batchId);
-					if(record[0].isTimecardReview == 1){
+					if(me.isTimecardReview == 1){
 						me.lookupReference('btnTcReviewBatch').show();
 					}else{
 						me.lookupReference('btnTcReviewBatch').hide();
@@ -2610,9 +2613,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var batchStatus = timecardDetail.batchStatus;
 					var projectDetails = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].valueCollection.items[0].data;
 					var isWhiteListedForVerification = projectDetails.isWhiteListedForVerification;
-					var isEnabledForAutomation = record[0].isEnabledForAutomation;
 					var uploadBtn = me.lookupReference('uploadTimecardBtn');
-					if(!Helper.isClientUser() && payrollSource != 10 && batchStatus == "Submitted" && isEnabledForAutomation == 1 && isWhiteListedForVerification == 1){
+					if(!Helper.isClientUser() && payrollSource != 10 && batchStatus == "Submitted" && me.isEnabledForAutomation == 1 && isWhiteListedForVerification == 1){
 						uploadBtn.show();
 					}else{
 						uploadBtn.hide();
@@ -4028,9 +4030,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 	
 	onUploadSelectTcrBtnClick: function(){
 		var me = this;
-		var clientDetails = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord();
-		var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
-		if(isClientOnboardedToStudioPlus == 1){
+		if(me.isOnboardedToStudioPlus == 1){
 			if (me.checkBatchSelectedOrNot()) {
 			var paramsObject = {
 				reportName : "caps_tc_batch",
@@ -4093,9 +4093,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 	
 	onUploadNotesReportBtnClick: function(){
 		var me = this;
-		var clientDetails = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord();
-		var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
-		if(isClientOnboardedToStudioPlus == 1){
+		if(me.isOnboardedToStudioPlus == 1){
 			if(me.checkBatchSelectedOrNot()){
 				var paramsObjects = {
 					clientName : Ext.ComponentQuery.query('#headerClientComboItemId')[0].getRawValue().split('-')[0].trim(),
