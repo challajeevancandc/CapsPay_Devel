@@ -226,8 +226,7 @@ public class CommonController extends ErrorHandlingController {
 
 	public  GeneratePreSignedURLResponseVO uploadStep1API(String token, String templateName) throws Exception {
 		String appName=CommonUtil.appName();
-		appName="capspay-Local";
-		//appName=appName.equals(" ") ? "capspay-dev" : appName;
+		appName=appName.equals(" ") ? "capspay-dev" : appName;
 		ResponseVO responseVO = null;
 		GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO = null;
 		String url="";
