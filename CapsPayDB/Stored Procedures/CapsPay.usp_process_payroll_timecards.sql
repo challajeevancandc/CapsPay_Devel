@@ -1,9 +1,4 @@
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-
-CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
+	CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 	(
 		@P_Payroll_Input_Id BIGINT,
 		@P_Batch_Id BIGINT,
@@ -326,8 +321,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 				taxId VARCHAR(50) ,
 				loanOutCorporation VARCHAR(200),
 				isMaskSSN BIT NOT NULL DEFAULT((0)),
-				isfirstlastname BIT NOT NULL DEFAULT((0)),
-				isStandardTime BIT NOT NULL DEFAULT ((0))
+				isfirstlastname BIT NOT NULL DEFAULT((0))
 			);
 
 			INSERT INTO #timecard_details
@@ -503,8 +497,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 				taxId,
 				loanOutCorporation,
 				isMaskSSN,
-				isfirstlastname,
-				isStandardTime
+				isfirstlastname
 			)
 			SELECT DISTINCT
 				   3 AS timecardTypeId,
@@ -709,8 +702,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 				   TRY_PARSE(LEFT(ssn,3) AS int) IS NULL THEN
                    1 ELSE
                    0 END  AS isMaskSSN,
-				   0 AS isfirstlastname,
-				   timecardDetailsstandardTime
+				   0 AS isfirstlastname
 			FROM
 				OPENJSON(@json, '$.Timecards')
 				WITH
@@ -786,9 +778,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 					timecardDetailsLocation VARCHAR(50) '$.Location',
 					timecardDetailsSet VARCHAR(50) '$.Set',
 					timecardDetailsWorkState VARCHAR(10) '$.WorkState',
-					timecardDetailsWorkCity VARCHAR(100) '$.WorkCity',
-					timecardDetailsstandardTime INT '$.standardTime'
-
+					timecardDetailsWorkCity VARCHAR(100) '$.WorkCity'
 				)
 				CROSS APPLY
 				OPENJSON(timecardDetailsOccupation)
@@ -900,15 +890,11 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			WHERE tc.isMaskSSN=1
 			AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name,cl_emp.Last_Name),',',''),' ',''),'''','')
 			
-			-------MILITARY TIME LOGIC START---------
+
 			UPDATE tc
 			SET tc.mTimeIn = CONVERT(INT, tc.timeIn) + (CONVERT(DECIMAL(4, 2), tc.timeIn - CONVERT(INT, tc.timeIn)) / 0.6)
 			FROM #timecard_details tc
-			WHERE tc.timeIn IS NOT NULL
-			AND NOT EXISTS(SELECT 1 
-			FROM #timecard_details itc
-			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
+			WHERE tc.timeIn IS NOT NULL;
 
 			UPDATE tc
 			SET tc.mNDBTimeOut = IIF(tc.NDBTimeOut < tc.timeIn, 24, 0)
@@ -916,11 +902,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 									+ (CONVERT(DECIMAL(4, 2), tc.NDBTimeOut - CONVERT(INT, tc.NDBTimeOut)) / 0.6)
 								   )
 			FROM #timecard_details tc
-			WHERE tc.NDBTimeOut IS NOT NULL
-			AND NOT EXISTS(SELECT 1 
-			FROM #timecard_details itc
-			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
+			WHERE tc.NDBTimeOut IS NOT NULL;
 
 			UPDATE tc
 			SET tc.mNDBTimeIn = IIF((tc.NDBTimeIn < COALESCE(tc.NDBTimeOut, tc.timeIn) OR tc.NDBTimeIn < tc.timeIn), 24, 0)
@@ -928,11 +910,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 								   + (CONVERT(DECIMAL(4, 2), tc.NDBTimeIn - CONVERT(INT, tc.NDBTimeIn)) / 0.6)
 								  )
 			FROM #timecard_details tc
-			WHERE tc.NDBTimeIn IS NOT NULL
-			AND NOT EXISTS(SELECT 1 
-			FROM #timecard_details itc
-			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
+			WHERE tc.NDBTimeIn IS NOT NULL;
 
 			UPDATE tc
 			SET tc.mMeal1TimeOut = IIF(
@@ -947,11 +925,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 									  + (CONVERT(DECIMAL(4, 2), tc.meal1TimeOut - CONVERT(INT, tc.meal1TimeOut)) / 0.6)
 									 )
 			FROM #timecard_details tc
-			WHERE meal1TimeOut IS NOT NULL
-			AND NOT EXISTS(SELECT 1 
-			FROM #timecard_details itc
-			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
+			WHERE meal1TimeOut IS NOT NULL;
 
 			UPDATE tc
 			SET tc.mMeal1TimeIn = IIF(
@@ -967,11 +941,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 									 + (CONVERT(DECIMAL(4, 2), tc.meal1TimeIn - CONVERT(INT, tc.meal1TimeIn)) / 0.6)
 									)
 			FROM #timecard_details tc
-			WHERE tc.meal1TimeIn IS NOT NULL
-			AND NOT EXISTS(SELECT 1 
-			FROM #timecard_details itc
-			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
+			WHERE tc.meal1TimeIn IS NOT NULL;
 
 			UPDATE tc
 			SET tc.mMeal2TimeOut = IIF(
@@ -994,11 +964,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 									  + (CONVERT(DECIMAL(4, 2), tc.meal2TimeOut - CONVERT(INT, tc.meal2TimeOut)) / 0.6)
 									 )
 			FROM #timecard_details tc
-			WHERE tc.meal2TimeOut IS NOT NULL
-			AND NOT EXISTS(SELECT 1 
-			FROM #timecard_details itc
-			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
+			WHERE tc.meal2TimeOut IS NOT NULL;
 
 			UPDATE tc
 			SET tc.mMeal2TimeIn = IIF(
@@ -1023,11 +989,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 									 + (CONVERT(DECIMAL(4, 2), tc.meal2TimeIn - CONVERT(INT, tc.meal2TimeIn)) / 0.6)
 									)
 			FROM #timecard_details tc
-			WHERE tc.meal2TimeIn IS NOT NULL
-			AND NOT EXISTS(SELECT 1 
-			FROM #timecard_details itc
-			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
+			WHERE tc.meal2TimeIn IS NOT NULL;
 
 			UPDATE tc
 			SET tc.mTimeOut = IIF(
@@ -1054,12 +1016,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 								 + (CONVERT(DECIMAL(4, 2), tc.timeOut - CONVERT(INT, tc.timeOut)) / 0.6)
 								)
 			FROM #timecard_details tc
-			WHERE tc.timeOut IS NOT NULL
-			AND NOT EXISTS(SELECT 1 
-			FROM #timecard_details itc
-			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
-			-------MILITARY TIME LOGIC END---------
+			WHERE tc.timeOut IS NOT NULL;
 
 			DROP TABLE IF EXISTS #startOfWeeks;
 
@@ -3824,5 +3781,3 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			THROW;
 		END CATCH;
 	END;
-GO
->>>>>>> 2ecbd11cb5... #16029 - #added new column to update miltitary time logic
