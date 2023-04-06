@@ -1,9 +1,14 @@
 package com.capspay.utils;
 
+import static com.capspay.utils.ApplicationConstants.Empty_Name;
+import static com.capspay.utils.ApplicationConstants.Valid_Name_Pattern;
+
 import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
@@ -224,6 +229,18 @@ public class CommonUtil {
 			;
 		
 		return filterParams;
+	}
+	
+	public static Boolean isValidName(String filename, String prefix) throws Exception {
+		Boolean result;
+		if(filename != null && !filename.trim().equals("")){
+	        Pattern pattern = Pattern.compile(Valid_Name_Pattern);
+	        Matcher matcher = pattern.matcher(filename);
+	        result = matcher.find() ? false : true;
+		}else {
+			throw new Exception(prefix + Empty_Name);
+		}	
+        return result;
 	}
 
 	
