@@ -1013,6 +1013,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var isClientEnabledForAutomation = clientDetails.get('isEnabledForAutomation');
 		if(isClientOnboardedToStudioPlus == 1 || isClientEnabledForAutomation == 1){
 			me.lookupReference('isOnboardedToStudioPlus').setValue(1);
+			if(isClientEnabledForAutomation == 1){
+				me.lookupReference('isOnboardedToIPCP').setValue(1);
+				me.lookupReference('isAssessmentType').setValue(1);
+			}
 		}
 		/*var projectCategoryId= clientDetails.get('projectCategoryId');
 		me.lookupReference('projectCategoryCmb').setValue(projectCategoryId);*/
