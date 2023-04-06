@@ -146,8 +146,7 @@ BEGIN
         occ_description VARCHAR(100),  
         work_state VARCHAR(50),  
         union_name VARCHAR(100),  
-        tracking_key_set_id BIGINT,  
-        is_feature SMALLINT  
+        tracking_key_set_id BIGINT
     );  
   
     CREATE TABLE #tmpcrtx  
@@ -207,9 +206,9 @@ BEGIN
         table_id BIGINT IDENTITY,  
         client_id BIGINT,  
         invoice_id BIGINT,  
-        category_code VARCHAR(50),  
+        category_code VARCHAR(500),  
         category_desc VARCHAR(100),  
-        cost_code VARCHAR(50),  
+        cost_code VARCHAR(500),  
         cost_code_desc VARCHAR(250),  
         pay_sheet_id BIGINT,  
         tx_type VARCHAR(20),  
@@ -241,7 +240,7 @@ BEGIN
       invoice_id BIGINT,  
         category_code VARCHAR(50),  
         category_desc VARCHAR(100),  
-        cost_code VARCHAR(50),  
+        cost_code VARCHAR(500),  
         cost_code_desc VARCHAR(250),  
         pay_sheet_id BIGINT,  
         tx_type VARCHAR(20),  
@@ -273,7 +272,7 @@ BEGIN
         invoice_id BIGINT,  
         category_code VARCHAR(50),  
         category_desc VARCHAR(100),  
-        cost_code VARCHAR(50),  
+        cost_code VARCHAR(500),  
         cost_code_desc VARCHAR(250),  
         pay_sheet_id BIGINT,  
         tx_type VARCHAR(20),  
@@ -305,7 +304,7 @@ BEGIN
         invoice_id BIGINT,  
         category_code VARCHAR(50),  
         category_desc VARCHAR(100),  
-        cost_code VARCHAR(50),  
+        cost_code VARCHAR(500),  
         cost_code_desc VARCHAR(250),  
         pay_sheet_id BIGINT,  
         tx_type VARCHAR(20),  
@@ -337,7 +336,7 @@ BEGIN
         invoice_id BIGINT,  
         category_code VARCHAR(50),  
         category_desc VARCHAR(100),  
-        cost_code VARCHAR(50),  
+        cost_code VARCHAR(500),  
         cost_code_desc VARCHAR(250),  
         pay_sheet_id BIGINT,  
         tx_type VARCHAR(20),  
@@ -392,13 +391,7 @@ BEGIN
            MAX(sched_occ.Description) AS occ_description,  
            MAX(tcg.Work_State) AS work_state,  
            MAX(un.Description) AS union_name,  
-           COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id) AS tracking_key_set_id,  
-           CASE  
-               WHEN cl_type.Client_Type = 'FEATURE' THEN  
-                   1  
-               ELSE  
-                   0  
-           END AS is_feature  
+           COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id) AS tracking_key_set_id
     FROM CapsPay.Pr_Invoice_Group ig  
         INNER JOIN CapsPay.Pr_Invoice inv  
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id  
@@ -426,11 +419,8 @@ BEGIN
         INNER JOIN CapsPay.Ax_Union_Local un  
             ON un.Union_Local_Id = ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id)  
                AND un.Is_Deleted = 0  
-        LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ  
+        INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ  
             ON sched_occ.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id  
-        LEFT JOIN CapsPay.Cl_Client_Type cl_type  
-            ON cl_type.Client_Type_Id = cl.Client_Type_Id  
-               AND cl_type.Is_Deleted = 0  
     WHERE ig.Eor_Id = @P_Eor_Id  
           AND  
           (  
@@ -501,265 +491,7 @@ BEGIN
              COALESCE(proj.Cost_Group_Id, cl.Cost_Group_Id),  
              pb.Invoice_Id,  
              ps.Pay_Sheet_Id,  
-             COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id),  
-             CASE  
-                 WHEN cl_type.Client_Type = 'FEATURE' THEN  
-                     1  
-                 ELSE  
-                     0  
-             END  
-    UNION  
-    SELECT DISTINCT  
-           ig.Eor_Id AS eor_id,  
-           cl.Client_Id AS client_id,  
-           COALESCE(proj.Cost_Group_Id, cl.Cost_Group_Id) AS cost_group_id,  
-           pb.Invoice_Id AS invoice_id,  
-           ps.Pay_Sheet_Id,  
-           MAX(sched_occ.Description) AS occ_description,  
-           MAX(tcg.Work_State) AS work_state,  
-           MAX(un.Description) AS union_name,  
-           COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id) AS tracking_key_set_id,  
-           CASE  
-               WHEN cl_type.Client_Type = 'FEATURE' THEN  
-                   1  
-               ELSE  
-                   0  
-           END AS is_feature  
-    FROM CapsPay.Pr_Invoice_Group ig  
-        INNER JOIN CapsPay.Pr_Invoice inv  
-            ON ig.Invoice_Group_Id = inv.Invoice_Group_Id  
-               AND inv.Is_Deleted = 0  
-        INNER JOIN CapsPay.Pa_Batch pb  
-            ON inv.Invoice_Id = pb.Invoice_Id  
-               AND pb.Is_Deleted = 0  
-        INNER JOIN CapsPay.Ps_Pay_Sheet ps  
-            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id  
-               AND ps.Is_Deleted = 0  
-        INNER JOIN CapsPay.Tc_Timecard_Header tch  
-            ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id  
-               AND tch.Is_Deleted = 0  
-        INNER JOIN CapsPay.Cl_Project proj  
-            ON pb.Project_Id = proj.Project_Id  
-        INNER JOIN CapsPay.Cl_Client cl  
-            ON proj.Client_Id = cl.Client_Id  
-        INNER JOIN CapsPay.Ax_Office office  
-            ON pb.Office_Id = office.Office_Id  
-        INNER JOIN CapsPay.Eo_Eor_Employee eor_emp  
-            ON ps.Eor_Employee_Id = eor_emp.Eor_Employee_Id  
-        INNER JOIN CapsPay.Tc_Expense tcg  
-            ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id  
-               AND tcg.Is_Deleted = 0  
-        INNER JOIN CapsPay.Ax_Union_Local un  
-            ON un.Union_Local_Id = tch.Union_Local_Id  
-               AND un.Is_Deleted = 0  
-        LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ  
-            ON sched_occ.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id  
-        LEFT JOIN CapsPay.Cl_Client_Type cl_type  
-            ON cl_type.Client_Type_Id = cl.Client_Type_Id  
-               AND cl_type.Is_Deleted = 0  
-    WHERE ig.Eor_Id = @P_Eor_Id  
-          AND  
-          (  
-              @P_Invoice_Group_Id_From IS NULL  
-              OR  
-              (  
-                  ig.Invoice_Group_Id >= @P_Invoice_Group_Id_From  
-                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_Id_To  
-              )  
-          )  
-          AND  
-          (  
-              @P_Invoice_Id_From IS NULL  
-              OR  
-              (  
-                  inv.Invoice_Num >= @P_Invoice_Id_From  
-                  AND inv.Invoice_Num <= @P_Invoice_Id_To  
-              )  
-          )  
-          AND  
-          (  
-              @P_Batch_Id_From IS NULL  
-              OR  
-              (  
-                  pb.Batch_Id >= @P_Batch_Id_From  
-                  AND pb.Batch_Id <= @P_Batch_Id_To  
-              )  
-          )  
-          AND  
-          (  
-              @P_Client_Id IS NULL  
-              OR (cl.Client_Id IN  
-                  (  
-                      SELECT client_id FROM #tmp_client_id  
-                  )  
-                 )  
-          )  
-          AND  
-          (  
-              @P_Project_Id IS NULL  
-              OR (proj.Project_Id IN  
-                  (  
-                      SELECT project_id FROM #tmp_project_id  
-                  )  
-                 )  
-          )  
-          AND  
-          (  
-              @P_Invoice_Date_From IS NULL  
-              OR  
-              (  
-                  ig.Pay_Date >= @P_Invoice_Date_From  
-                  AND ig.Pay_Date <= @P_Invoice_Date_To  
-              )  
-          )  
-          AND  
-          (  
-              (  
-                  @P_Invoice_Group_Id_From IS NOT NULL  
-                  OR @P_Invoice_Id_From IS NOT NULL  
-                  OR @P_Batch_Id_From IS NOT NULL  
-              )  
-              OR ig.Is_Finalized = 1  
-          )  
-          AND ig.Is_Deleted = 0  
-    GROUP BY ig.Eor_Id,  
-             cl.Client_Id,  
-             COALESCE(proj.Cost_Group_Id, cl.Cost_Group_Id),  
-             pb.Invoice_Id,  
-             ps.Pay_Sheet_Id,  
-             COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id),  
-             CASE  
-                 WHEN cl_type.Client_Type = 'FEATURE' THEN  
-                     1  
-                 ELSE  
-                     0  
-             END  
-    UNION  
-    SELECT DISTINCT  
-           ig.Eor_Id AS eor_id,  
-           cl.Client_Id AS client_id,  
-           COALESCE(proj.Cost_Group_Id, cl.Cost_Group_Id) AS cost_group_id,  
-           pb.Invoice_Id AS invoice_id,  
-           ps.Pay_Sheet_Id,  
-           MAX(sched_occ.Description) AS occ_description,  
-           MAX(tcg.Work_State) AS work_state,  
-           MAX(un.Description) AS union_name,  
-           COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id) AS tracking_key_set_id,  
-           CASE  
-               WHEN cl_type.Client_Type = 'FEATURE' THEN  
-                   1  
-               ELSE  
-                   0  
-           END AS is_feature  
-    FROM CapsPay.Pr_Invoice_Group ig  
-        INNER JOIN CapsPay.Pr_Invoice inv  
-            ON ig.Invoice_Group_Id = inv.Invoice_Group_Id  
-               AND inv.Is_Deleted = 0  
-        INNER JOIN CapsPay.Pa_Batch pb  
-            ON inv.Invoice_Id = pb.Invoice_Id  
-               AND pb.Is_Deleted = 0  
-        INNER JOIN CapsPay.Ps_Pay_Sheet ps  
-            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id  
-               AND ps.Is_Deleted = 0  
-        INNER JOIN CapsPay.Tc_Timecard_Header tch  
-            ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id  
-               AND tch.Is_Deleted = 0  
-        INNER JOIN CapsPay.Cl_Project proj  
-            ON pb.Project_Id = proj.Project_Id  
-        INNER JOIN CapsPay.Cl_Client cl  
-            ON proj.Client_Id = cl.Client_Id  
-        INNER JOIN CapsPay.Ax_Office office  
-            ON pb.Office_Id = office.Office_Id  
-        INNER JOIN CapsPay.Eo_Eor_Employee eor_emp  
-            ON ps.Eor_Employee_Id = eor_emp.Eor_Employee_Id  
-        INNER JOIN CapsPay.Tc_Other_Pay tcg  
-            ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id  
-               AND tcg.Is_Deleted = 0  
-        INNER JOIN CapsPay.Ax_Union_Local un  
-            ON un.Union_Local_Id = tch.Union_Local_Id  
-               AND un.Is_Deleted = 0  
-        LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ  
-            ON sched_occ.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id  
-        LEFT JOIN CapsPay.Cl_Client_Type cl_type  
-            ON cl_type.Client_Type_Id = cl.Client_Type_Id  
-               AND cl_type.Is_Deleted = 0  
-    WHERE ig.Eor_Id = @P_Eor_Id  
-          AND  
-          (  
-              @P_Invoice_Group_Id_From IS NULL  
-              OR  
-              (  
-                  ig.Invoice_Group_Id >= @P_Invoice_Group_Id_From  
-                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_Id_To  
-              )  
-          )  
-          AND  
-          (  
-              @P_Invoice_Id_From IS NULL  
-              OR  
-              (  
-                  inv.Invoice_Num >= @P_Invoice_Id_From  
-  AND inv.Invoice_Num <= @P_Invoice_Id_To  
-              )  
-          )  
-          AND  
-          (  
-              @P_Batch_Id_From IS NULL  
-              OR  
-              (  
-                  pb.Batch_Id >= @P_Batch_Id_From  
-                  AND pb.Batch_Id <= @P_Batch_Id_To  
-              )  
-          )  
-          AND  
-          (  
-              @P_Client_Id IS NULL  
-              OR (cl.Client_Id IN  
-                  (  
-                      SELECT client_id FROM #tmp_client_id  
-                  )  
-                 )  
-          )  
-          AND  
-          (  
-              @P_Project_Id IS NULL  
-              OR (proj.Project_Id IN  
-                  (  
-                      SELECT project_id FROM #tmp_project_id  
-                  )  
-                 )  
-          )  
-          AND  
-          (  
-              @P_Invoice_Date_From IS NULL  
-              OR  
-              (  
-                  ig.Pay_Date >= @P_Invoice_Date_From  
-                  AND ig.Pay_Date <= @P_Invoice_Date_To  
-              )  
-          )  
-          AND  
-          (  
-              (  
-                  @P_Invoice_Group_Id_From IS NOT NULL  
-                  OR @P_Invoice_Id_From IS NOT NULL  
-                  OR @P_Batch_Id_From IS NOT NULL  
-              )  
-              OR ig.Is_Finalized = 1  
-          )  
-          AND ig.Is_Deleted = 0  
-    GROUP BY ig.Eor_Id,  
-             cl.Client_Id,  
-             COALESCE(proj.Cost_Group_Id, cl.Cost_Group_Id),  
-             pb.Invoice_Id,  
-             ps.Pay_Sheet_Id,  
-             COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id),  
-             CASE  
-                 WHEN cl_type.Client_Type = 'FEATURE' THEN  
-                     1  
-                 ELSE  
-                     0  
-             END;  
+             COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id)
     
     --  Transactions  
     --  Gross Pay  
@@ -877,8 +609,7 @@ BEGIN
             ON tcg.Location_Id = loc.Location_Id  
     WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%' 
-		  --AND NOT (pt.Is_Misc=0 OR pt.Is_Taxable=0)
-         AND  tcg.Is_Taxable=1
+		  AND NOT (pt.Is_Misc=1 OR pt.Is_Taxable=0)
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              concat((CASE
@@ -1058,8 +789,7 @@ BEGIN
             ON tcg.Location_Id = loc.Location_Id  
        WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%' 
-         AND  tcg.Is_Taxable=1
-		 AND NOT (tcg.Is_Misc=1 OR tcg.Is_Expense=0)
+         AND NOT (pt.Is_Misc=1 OR pt.Is_Taxable=0)
 		    GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
             concat((CASE
@@ -1237,8 +967,7 @@ BEGIN
     WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%' 
          AND  tcg.Is_Taxable=1
-		  AND NOT (tcg.is_misc = 1
-                       OR tcg.is_taxable = 0)
+		 AND NOT (pt.Is_Misc=1 OR pt.Is_Taxable=0)
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
             concat((CASE
@@ -1436,7 +1165,7 @@ BEGIN
             ON un_cont.Union_Local_Id = un.Union_Local_Id  
                AND ISNULL(un.Description, '') = ISNULL(#tmpcrkeys.union_name, '')  
     WHERE ISNULL(tcb.Line_Type, '') != 'W'  
-		  --AND tcg.Is_Misc=0 AND tcg.Is_Taxable=0
+		  
 
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
@@ -1873,6 +1602,7 @@ BEGIN
         LEFT JOIN CapsPay.Ax_Union_Local un  
             ON un_cont.Union_Local_Id = un.Union_Local_Id  
                AND ISNULL(un.Description, '') = ISNULL(#tmpcrkeys.union_name, '')  
+         
     WHERE frType.Is_Holiday = 0  
           AND frType.Is_Vacation = 0  
     GROUP BY #tmpcrkeys.invoice_id,  
@@ -2263,7 +1993,8 @@ concat((CASE
              #tmpcrkeys.pay_sheet_id,  
              tx_cost_code,  
              tx_description;
-			   INSERT #tmpcrtx  
+			   
+	INSERT #tmpcrtx  
     (  
         invoice_id,  
         pay_sheet_id,  
@@ -2341,7 +2072,7 @@ concat((CASE
                                                                                        END)) AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
-           payType.Description AS tx_description,  
+           pt.Description AS tx_description,  
            SUM(tcb.G_Hours) AS tx_units,  
            NULL AS tx_rate,  
            NULL AS tx_rate_type,  
@@ -2354,8 +2085,10 @@ concat((CASE
         INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcb  
             ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id  
                AND tcb.Is_Deleted = 0  
-        INNER JOIN Capspay.Pr_Pay_Type payType ON tcb.pay_type_id = payType.pay_type_id
-      WHERE (payType.Is_Misc=1 OR payType.Is_Taxable=0)
+        INNER JOIN Capspay.Pr_Pay_Type pt ON tcb.pay_type_id = pt.pay_type_id
+      WHERE pt.Description NOT LIKE '%VACATION%'  
+          AND pt.Description NOT LIKE '%HOLIDAY%'
+		  AND (pt.Is_Misc=1 OR pt.Is_Taxable=0)
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              #tmpcrkeys.occ_description,  
@@ -2412,14 +2145,14 @@ concat((CASE
                                                                                        END)),  
              #tmpcrkeys.work_state,  
              #tmpcrkeys.union_name,
-			 payType.Description
+			 pt.Description
     ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              tx_cost_code,  
              tx_description;
 
 
-			   INSERT #tmpcrtx  
+	INSERT #tmpcrtx  
     (  
         invoice_id,  
         pay_sheet_id,  
@@ -2497,7 +2230,7 @@ concat((CASE
                                                                                        END)) AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
-           payType.Description AS tx_description,  
+           pt.Description AS tx_description,  
            SUM(tcb.Expense_Quantity) AS tx_units,  
            NULL AS tx_rate,  
            NULL AS tx_rate_type,  
@@ -2510,8 +2243,11 @@ concat((CASE
         INNER JOIN CapsPay.vw_Tc_Expense tcb  
             ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id  
                AND tcb.Is_Deleted = 0  
-        INNER JOIN Capspay.Pr_Pay_Type payType ON tcb.pay_type_id = payType.pay_type_id
-      WHERE (payType.Is_Misc=1 OR payType.Is_Taxable=0)
+        INNER JOIN Capspay.Pr_Pay_Type pt ON tcb.pay_type_id = pt.pay_type_id
+      WHERE pt.Description NOT LIKE '%VACATION%'  
+          AND pt.Description NOT LIKE '%HOLIDAY%'
+		  AND (pt.Is_Misc=1 OR pt.Is_Taxable=0)
+
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              #tmpcrkeys.occ_description,  
@@ -2568,13 +2304,13 @@ concat((CASE
                                                                                        END)),  
              #tmpcrkeys.work_state,  
              #tmpcrkeys.union_name,
-			 payType.Description
+			 pt.Description
     ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              tx_cost_code,  
              tx_description;
 
-			   INSERT #tmpcrtx  
+	INSERT #tmpcrtx  
     (  
         invoice_id,  
         pay_sheet_id,  
@@ -2665,8 +2401,11 @@ concat((CASE
         INNER JOIN CapsPay.vw_Tc_Other_Pay tcb  
             ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id  
                AND tcb.Is_Deleted = 0  
-        INNER JOIN Capspay.Pr_Pay_Type payType ON tcb.pay_type_id = payType.pay_type_id
-      WHERE (payType.Is_Misc=1 OR payType.Is_Taxable=0)
+        INNER JOIN Capspay.Pr_Pay_Type pt ON tcb.pay_type_id = pt.pay_type_id
+      WHERE pt.Description NOT LIKE '%VACATION%'  
+          AND pt.Description NOT LIKE '%HOLIDAY%'
+		  AND (pt.Is_Misc=1 OR pt.Is_Taxable=0)
+
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              #tmpcrkeys.occ_description,  
@@ -3009,15 +2748,7 @@ concat((CASE
              pay_sheet_id,  
              tx_occupation,  
              tx_cost_code,
-			 tx_description;  
-  
-  
-    --SELECT invoice_id,pay_sheet_id,tx_occupation,tx_cost_code,SUM(tx_amount)AS fringe_pay,SUM(vac_pay) AS vac_pay  
-    --INTO  #tmpcrtx1  
-    --FROM #tmpcrtx  
-    --WHERE tx_work_start IS NULL AND tx_work_end IS NULL  
-    --GROUP BY invoice_id,pay_sheet_id,tx_occupation,tx_cost_code  
-  
+			 tx_description; 
   
   
     --  create aggregate table and   
@@ -3079,7 +2810,6 @@ concat((CASE
                  ELSE  
                      ''  
              END AS cost_code,  
-           --            cc.tk1_val AS cost_code,  
            MAX(cgd.Description) AS cost_code_occupation  
     INTO #tmpcc  
     FROM #tmpcrkeys cl  
@@ -3181,11 +2911,11 @@ concat((CASE
         vac_pay  
     )  
     SELECT #tmpcrkeys.client_id,  
-           #tmpcrkeys.invoice_id,  
-           ISNULL(CONVERT(VARCHAR, category_code), '') AS category_code,  
-           ISNULL(CONVERT(VARCHAR, category_desc), '') AS category_desc,  
-           ISNULL(CONVERT(VARCHAR, #tmpcrtx.tx_cost_code), '') AS cost_code,  
-           ISNULL(CONVERT(VARCHAR, cost_code_desc), '') AS cost_code_desc,  
+           #tmpcrkeys.invoice_id,
+		   NULL   AS category_code,  
+           NULL AS category_desc,  
+           ISNULL(CONVERT(VARCHAR(500), #tmpcrtx.tx_cost_code), '') AS cost_code,  
+           NULL AS cost_code_desc,
            #tmpcrtx.pay_sheet_id,  
            #tmpcrtx.tx_type,  
            #tmpcrtx.tx_occupation AS tx_occupation,  
@@ -3214,24 +2944,11 @@ concat((CASE
         ) AS #tmpcrkeys  
             ON #tmpcrtx.invoice_id = #tmpcrkeys.invoice_id  
                AND #tmpcrtx.pay_sheet_id = #tmpcrkeys.pay_sheet_id  
-        LEFT JOIN #tmpcc cc  
-            ON #tmpcrkeys.client_id = cc.client_id  
-               AND #tmpcrtx.tx_cost_code = cc.cost_code  
     ORDER BY   
              -- 
              #tmpcrtx.invoice_id,  
              #tmpcrtx.pay_sheet_id,
-			 category_code--,
-			-- cost_code,
-             --#tmpcrtx.tx_type,  
-             --cost_code_occupation,  
-             --#tmpcrtx.tx_work_state,  
-             --#tmpcrtx.tx_union_name,  
-             --#tmpcrtx.tx_work_start,  
-             --#tmpcrtx.tx_work_end,  
-             --#tmpcrtx.tx_sort,  
-             --#tmpcrtx.tx_description,  
-             --#tmpcrtx.tx_units;  
+			 category_code
 
  DESC
     SET IDENTITY_INSERT #tmpcragg2 ON;  
