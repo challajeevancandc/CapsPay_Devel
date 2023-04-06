@@ -255,6 +255,7 @@ public class BatchController extends ErrorHandlingController {
 			Map<String,Object> md=new HashMap<String, Object>();
 				md=commoncontroller.prepareMetaDataForuploadBatchFileToFMS(uploadBatchFMSDto);
 				String metadataStr = this.commoncontroller.prepareMetadata(getTenantMetadata, md);
+				logger.info("Done meta data preparation getTenantMetadata " + fileName);
 				fileDataVO.setMetadata(metadataStr);
 				logger.info("prepared meta data for the fms prepareMetadata " + md);
 			FMSUploadUtilVO fMSUploadUtilVO;
@@ -291,6 +292,7 @@ public class BatchController extends ErrorHandlingController {
 				}
 			}
 		} catch (Exception e) {
+			e.printStackTrace();
 			jsonVo.put("status", "Error");
 			jsonVo.put("msg", e.getMessage());
 			timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy

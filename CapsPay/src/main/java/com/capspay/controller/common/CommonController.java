@@ -251,7 +251,7 @@ public class CommonController extends ErrorHandlingController {
 
 	public  GeneratePreSignedURLResponseVO uploadStep1API(String token, String templateName,String jobType,String params) throws Exception {
 		String appName=CommonUtil.appName();
-		appName=appName.equals(" ") ? "capspay-dev" : appName;
+		appName=appName.equals(" ") ? "capspay-local" : appName;
 		ResponseVO responseVO = null;
 		GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO = null;
 		String url="";
@@ -735,28 +735,36 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("PRBKP_META_DATA"));
 		for (int i = 0; i < json.size(); i++) {
 			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
+			logger.info("started preparing meta data ");
 			if(obj.get("Batch") != null) {
 				map.put(obj.get("Batch").toString(), uploadBatchFMSDto.getBatch());
+				logger.info("started preparing meta data for batchId"+uploadBatchFMSDto.getBatch());
 			}
 			if(obj.get("ProjectNumber") != null) {
 				map.put(obj.get("ProjectNumber").toString(), uploadBatchFMSDto.getProjectNum());
+				logger.info("started preparing meta data for ProjectNumber"+uploadBatchFMSDto.getProjectNum());
 			}
 			if(obj.get("ProjectName") != null) {
 				map.put(obj.get("ProjectName").toString(), uploadBatchFMSDto.getProjectName());
+				logger.info("started preparing meta data for ProjectName"+uploadBatchFMSDto.getProjectName());
 			}
 			if(obj.get("CustomerNumber") != null) {
 				map.put(obj.get("CustomerNumber").toString(), uploadBatchFMSDto.getCustomerNum());
+				logger.info("started preparing meta data for CustomerNumber"+uploadBatchFMSDto.getCustomerNum());
 			}
 			if(obj.get("ClientName") != null) {
 				map.put(obj.get("ClientName").toString(), uploadBatchFMSDto.getClientName());
+				logger.info("started preparing meta data for ClientName"+uploadBatchFMSDto.getClientName());
 			}
 			if(obj.get("ProjectId") != null) {
 				map.put(obj.get("ProjectId").toString(), uploadBatchFMSDto.getProjectId());
+				logger.info("started preparing meta data for projectId"+uploadBatchFMSDto.getProjectId());
 			}
 			if(obj.get("ClientId") != null) {
 				map.put(obj.get("ClientId").toString(), uploadBatchFMSDto.getClientId());
+				logger.info("started preparing meta data for ClientId"+uploadBatchFMSDto.getClientId());
 			}
-		
+			
 		}
 		return map;
 		
