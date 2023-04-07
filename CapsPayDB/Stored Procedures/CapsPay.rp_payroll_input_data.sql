@@ -254,6 +254,9 @@ BEGIN
             INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
                 ON ptd.timecardTrackingId = tch.Tc_Automation_Tracking_Id
                    AND tch.Is_Deleted = 0
+            INNER JOIN CapsPay.Pa_Batch pb WITH (NOLOCK)
+                ON pb.Batch_Id = tch.Batch_Id
+                   AND pb.Is_Deleted = 0
         ORDER BY tch.Timecard_Header_Id,
                  ptd.gridDate;
 
