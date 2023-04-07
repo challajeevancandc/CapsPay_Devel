@@ -3,10 +3,10 @@
 	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pBatch_Id" class="java.lang.String"/>
+	<parameter name="p_Batch" class="java.lang.String"/>
 	<queryString>
 		<![CDATA[EXEC  CapsPay.rp_payroll_input_data_expenses
-$P{pBatch_Id}]]>
+$P{p_Batch}]]>
 	</queryString>
 	<field name="Timecard_Header_Id" class="java.lang.Long"/>
 	<field name="ssn" class="java.lang.String"/>

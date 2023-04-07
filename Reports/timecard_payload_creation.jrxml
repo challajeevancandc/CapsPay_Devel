@@ -26,12 +26,12 @@
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA["C:\\My Project\\QA\\CAPSPay\\Reports\\"]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_Id" class="java.lang.String">
+	<parameter name="p_Batch" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
 		<![CDATA[EXEC  CapsPay.rp_payroll_input_data
-$P{pBatch_Id}]]>
+$P{p_Batch}]]>
 	</queryString>
 	<field name="Timecard_Header_Id" class="java.lang.Long"/>
 	<field name="weekEndingDate" class="java.lang.String"/>
@@ -405,8 +405,8 @@ $P{pBatch_Id}]]>
 		<band height="22">
 			<subreport>
 				<reportElement uuid="31cb96dd-b3e9-4457-b7a5-604cc94220a4" x="-20" y="0" width="2356" height="22"/>
-				<subreportParameter name="pBatch_Id">
-					<subreportParameterExpression><![CDATA[$P{pBatch_Id}]]></subreportParameterExpression>
+				<subreportParameter name="p_Batch">
+					<subreportParameterExpression><![CDATA[$P{p_Batch}]]></subreportParameterExpression>
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Payroll_input_expenses_report.jasper"]]></subreportExpression>
