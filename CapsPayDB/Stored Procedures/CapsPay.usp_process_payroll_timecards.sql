@@ -326,7 +326,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 				loanOutCorporation VARCHAR(200),
 				isMaskSSN BIT NOT NULL DEFAULT((0)),
 				isfirstlastname BIT NOT NULL DEFAULT((0)),
-				isStandardTime BIT NOT NULL DEFAULT ((0))
+				isMilitaryTime INT NOT NULL DEFAULT ((0))
 			);
 
 			INSERT INTO #timecard_details
@@ -503,7 +503,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 				loanOutCorporation,
 				isMaskSSN,
 				isfirstlastname,
-				isStandardTime
+				isMilitaryTime
 			)
 			SELECT DISTINCT
 				   3 AS timecardTypeId,
@@ -709,7 +709,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
                    1 ELSE
                    0 END  AS isMaskSSN,
 				   0 AS isfirstlastname,
-				   timecardDetailsstandardTime
+				   IIF(ISNULL(timecardDetailsstandardTime,0)=1,0,1)
 			FROM
 				OPENJSON(@json, '$.Timecards')
 				WITH
@@ -907,7 +907,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			AND NOT EXISTS(SELECT 1 
 			FROM #timecard_details itc
 			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
+			AND itc.isMilitaryTime=1)
 
 			UPDATE tc
 			SET tc.mNDBTimeOut = IIF(tc.NDBTimeOut < tc.timeIn, 24, 0)
@@ -919,7 +919,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			AND NOT EXISTS(SELECT 1 
 			FROM #timecard_details itc
 			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
+			AND itc.isMilitaryTime=1)
 
 			UPDATE tc
 			SET tc.mNDBTimeIn = IIF((tc.NDBTimeIn < COALESCE(tc.NDBTimeOut, tc.timeIn) OR tc.NDBTimeIn < tc.timeIn), 24, 0)
@@ -931,7 +931,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			AND NOT EXISTS(SELECT 1 
 			FROM #timecard_details itc
 			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
+			AND itc.isMilitaryTime=1)
 
 			UPDATE tc
 			SET tc.mMeal1TimeOut = IIF(
@@ -950,7 +950,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			AND NOT EXISTS(SELECT 1 
 			FROM #timecard_details itc
 			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
+			AND itc.isMilitaryTime=1)
 
 			UPDATE tc
 			SET tc.mMeal1TimeIn = IIF(
@@ -970,7 +970,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			AND NOT EXISTS(SELECT 1 
 			FROM #timecard_details itc
 			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
+			AND itc.isMilitaryTime=1)
 
 			UPDATE tc
 			SET tc.mMeal2TimeOut = IIF(
@@ -997,7 +997,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			AND NOT EXISTS(SELECT 1 
 			FROM #timecard_details itc
 			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
+			AND itc.isMilitaryTime=1)
 
 			UPDATE tc
 			SET tc.mMeal2TimeIn = IIF(
@@ -1026,7 +1026,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			AND NOT EXISTS(SELECT 1 
 			FROM #timecard_details itc
 			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
+			AND itc.isMilitaryTime=1)
 
 			UPDATE tc
 			SET tc.mTimeOut = IIF(
@@ -1057,7 +1057,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			AND NOT EXISTS(SELECT 1 
 			FROM #timecard_details itc
 			WHERE tc.timecardTrackingId= itc.timecardTrackingId
-			AND itc.isStandardTime=1)
+			AND itc.isMilitaryTime=1)
 			-------MILITARY TIME LOGIC END---------
 
 			DROP TABLE IF EXISTS #startOfWeeks;
