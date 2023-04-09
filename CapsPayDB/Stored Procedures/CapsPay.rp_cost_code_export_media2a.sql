@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_media2a] 
@@ -15,23 +15,6 @@ AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-	  /*
-
-			DECLARE @RC int
-			DECLARE @P_Invoice_Number_From bigint=1001064460
-			DECLARE @P_Invoice_Number_To bigint=1001064460
-			DECLARE @P_Rpt_Format varchar(50)='TXT'
-			DECLARE @P_User_Id int=707
-			DECLARE @P_Eor_Id tinyint=1
-
-			EXECUTE @RC = [CapsPay].[rp_cost_code_export_media2a] 
-			   @P_Invoice_Number_From
-			  ,@P_Invoice_Number_To
-			  ,@P_Rpt_Format
-			  ,@P_User_Id
-			  ,@P_Eor_Id
-
-	  */
 
       DECLARE @Field_Delimiter VARCHAR(2)
       DECLARE @Username VARCHAR(100)
@@ -1096,10 +1079,9 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
 								   END
  + @Field_Delimiter +
              CapsPay.rpad(isnull(CONVERT(VARCHAR, #tresult.cattype), ''), 10, ' ') +
-             @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, #tresult.tk1_val_fringe), ''), 6, ' ') + 
-			 @Field_Delimiter + CapsPay.rpad(LEFT(isnull(#tresult.formatted_social_security, ''), 11), 11, ' ') +
+             @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, #tresult.tk1_val_fringe), ''), 6, ' ') + @Field_Delimiter + CapsPay.rpad(LEFT(isnull(#tresult.deduction_aggregate, ''), 11), 11, ' ') +
              @Field_Delimiter
-             + CapsPay.rpad(LEFT(CONCAT(isnull(#tresult.employee_name, ''), ' (FRG)'), 25), 25, ' ') + @Field_Delimiter + CapsPay.rpad('0', 6, ' ') + @Field_Delimiter + CapsPay.rpad('0', 6, ' ') + @Field_Delimiter +
+             + CapsPay.rpad(LEFT(isnull(#tresult.deduction_aggregate_name, ''), 25), 25, ' ') + @Field_Delimiter + CapsPay.rpad('0', 6, ' ') + @Field_Delimiter + CapsPay.rpad('0', 6, ' ') + @Field_Delimiter +
              CapsPay.rpad('0', 9, ' ') + @Field_Delimiter + CapsPay.rpad('0', 9, ' ') + @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, SUM(isnull(#tresult.transaction_amount, 0))), ''), 9, ' ') +
              @Field_Delimiter +
              '0000000000' + @Field_Delimiter + (CASE
@@ -1113,8 +1095,6 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
       GROUP  BY
         #tresult.invoice_number,
         #tresult.pono,
-		#tresult.formatted_social_security,
-		#tresult.employee_name,
 		#tresult.tk2_val,
         #tresult.cattype,
         #tresult.tk1_val_fringe,
@@ -1129,7 +1109,6 @@ INCLUDE ([recid],[idinvoice_group],idpay_card_gross_related)
         #tresult.cattype,
         MAX(#tresult.tk1_val),
         #tresult.tk1_val_fringe,
-		#tresult.formatted_social_security,
         MAX(#tresult.work_date);
 
       SELECT data_record
