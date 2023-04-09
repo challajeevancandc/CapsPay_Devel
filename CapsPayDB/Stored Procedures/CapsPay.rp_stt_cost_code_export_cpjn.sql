@@ -1,9 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-
-GO
-
 SET ANSI_NULLS ON
-
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_stt_cost_code_export_cpjn] 
@@ -2877,14 +2874,14 @@ AS
       UPDATE #tworking
       SET    work_date = tcg.work_start_date
       FROM   #tworking
-             JOIN CapsPay.tc_timecard_gross tcg ON #tworking.idpay_card_gross_related = tcg.timecard_gross_id
+             JOIN CapsPay.Tc_Timecard_Gross tcg ON #tworking.idpay_card_gross_related = tcg.timecard_gross_id
                                                    AND #tworking.work_date IS NULL
                                                    AND #tworking.idpay_card_gross_related IS NOT NULL
 
       UPDATE #tworking
       SET    original_work_date = tcg.work_start_date
       FROM   #tworking
-             JOIN CapsPay.tc_timecard_gross tcg ON #tworking.idpay_card_gross_related = tcg.timecard_gross_id
+             JOIN CapsPay.Tc_Timecard_Gross tcg ON #tworking.idpay_card_gross_related = tcg.timecard_gross_id
                                                    AND #tworking.original_work_date IS NULL
                                                    AND #tworking.idpay_card_gross_related IS NOT NULL
 
@@ -2894,4 +2891,4 @@ AS
              AND work_date IS NOT NULL
   END
 
-GO 
+GO
