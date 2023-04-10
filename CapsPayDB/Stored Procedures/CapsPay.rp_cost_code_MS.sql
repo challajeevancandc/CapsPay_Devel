@@ -146,7 +146,8 @@ BEGIN
         occ_description VARCHAR(100),  
         work_state VARCHAR(50),  
         union_name VARCHAR(100),  
-        tracking_key_set_id BIGINT
+        tracking_key_set_id BIGINT,
+		aggregate_by VARCHAR(100)
     );  
   
     CREATE TABLE #tmpcrtx  
@@ -378,20 +379,32 @@ BEGIN
     SET @Sql = N'INSERT INTO #tmp_project_id Select ' + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ');  
   
     EXEC sp_executesql @Sql;  
+  DROP TABLE IF EXISTS #tmp_Work_State
+   CREATE TABLE #tmp_Work_State 
+    (  
+        Work_state VARCHAR(50)  
+    );  
   
+    SET @Sql = N'INSERT INTO ##tmp_Work_State Select ' + REPLACE(@P_Work_State_From, ',', ' UNION ALL Select ');  
+  
+    EXEC sp_executesql @Sql;  
     --  -----------------------------------  
     --  Grab the keys  
     --  -----------------------------------  
     INSERT #tmpcrkeys  
-    SELECT ig.Eor_Id AS eor_id,  
-           cl.Client_Id AS client_id,  
-           COALESCE(proj.Cost_Group_Id, cl.Cost_Group_Id) AS cost_group_id,  
+    SELECT  MAX(ig.Eor_Id) AS eor_id,  
+           MAX(cl.Client_Id) AS client_id,  
+           MAX(COALESCE(proj.Cost_Group_Id, cl.Cost_Group_Id)) AS cost_group_id,  
            pb.Invoice_Id AS invoice_id,  
-           ps.Pay_Sheet_Id,  
+          ps.Pay_Sheet_Id,  
            MAX(sched_occ.Description) AS occ_description,  
            MAX(tcg.Work_State) AS work_state,  
            MAX(un.Description) AS union_name,  
-           COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id) AS tracking_key_set_id
+           MAX(COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id)) AS tracking_key_set_id,
+		   CASE WHEN @P_Aggregate_By='Invoice' THEN ig.Invoice_Group_Id
+		   WHEN @P_Aggregate_By='Job' THEN proj.Job_Number
+		   WHEN @P_Aggregate_By='Employee' THEN ps.Eor_Employee_Id
+		   ELSE '' END AS aggregate_by
     FROM CapsPay.Pr_Invoice_Group ig  
         INNER JOIN CapsPay.Pr_Invoice inv  
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id  
@@ -484,14 +497,19 @@ BEGIN
                   OR @P_Batch_Id_From IS NOT NULL  
               )  
               OR ig.Is_Finalized = 1  
-          )  
+          )
+		  AND (@P_Work_State_From IS NULL 
+		  OR (tcg.Work_State IN (
+		  SELECT Work_state FROM #tmp_Work_State)))
           AND ig.Is_Deleted = 0  
-    GROUP BY ig.Eor_Id,  
-             cl.Client_Id,  
-             COALESCE(proj.Cost_Group_Id, cl.Cost_Group_Id),  
+    GROUP BY  
+            
              pb.Invoice_Id,  
              ps.Pay_Sheet_Id,  
-             COALESCE(proj.Tracking_Key_Set_Id, cl.Tracking_Key_Set_Id)
+            CASE WHEN @P_Aggregate_By='Invoice' THEN ig.Invoice_Group_Id
+		   WHEN @P_Aggregate_By='Job' THEN proj.Job_Number
+		   WHEN @P_Aggregate_By='Employee' THEN ps.Eor_Employee_Id
+		   ELSE '' END
     
     --  Transactions  
     --  Gross Pay  
@@ -571,8 +589,8 @@ BEGIN
                                                                                          ELSE
                                                                                            concat('~', tcg.tk10_val)
                                                                                        END)) AS tx_cost_code,  
-           MIN(tcg.Work_Start_Date) AS tx_work_start,  
-           MAX(tcg.Work_End_Date) AS tx_work_end,  
+           (tcg.Work_Start_Date) AS tx_work_start,  
+           (tcg.Work_End_Date) AS tx_work_end,  
            pt.Description AS tx_description,  
            SUM(tcg.G_Hours) AS tx_units,  
            tcg.G_Calc_Pay_Rate AS tx_rate,  
@@ -587,7 +605,6 @@ BEGIN
     (  
         SELECT DISTINCT  
                pay_sheet_id,  
-               tracking_key_set_id,  
                invoice_id  
         FROM #tmpcrkeys  
     ) AS #tmpcrkeys  
@@ -663,7 +680,9 @@ BEGIN
                                                                                          ELSE
                                                                                            concat('~', tcg.tk10_val)
                                                                                        END)),  
-             ISNULL(sched_occ.Description, ''),  
+             ISNULL(sched_occ.Description, ''),
+			     tcg.Work_Start_Date ,  
+                 tcg.Work_End_Date ,  
              loc.Loc_State,  
              un.Description,  
              pt.Description,  
@@ -674,8 +693,6 @@ BEGIN
              tx_cost_code,  
              tx_sort,  
              tx_description;  
-
-
 
 			  INSERT #tmpcrtx  
     (  
@@ -753,8 +770,8 @@ BEGIN
                                                                                          ELSE
                                                                                            concat('~', tcg.tk10_val)
                                                                                        END)) AS tx_cost_code,  
-           MIN(tcg.Expense_Date) AS tx_work_start,  
-           MAX(tcg.Expense_Date) AS tx_work_end,  
+           (tcg.Expense_Date) AS tx_work_start,  
+           (tcg.Expense_Date) AS tx_work_end,  
            pt.Description AS tx_description,  
            SUM(tcg.Expense_Quantity) AS tx_units,  
            tcg.Expense_Rate AS tx_rate,  
@@ -766,8 +783,7 @@ BEGIN
     (  
         SELECT DISTINCT  
                pay_sheet_id,  
-               tracking_key_set_id,  
-               invoice_id  
+                invoice_id  
         FROM #tmpcrkeys  
     ) AS #tmpcrkeys  
 	     INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
@@ -843,8 +859,9 @@ BEGIN
                                                                                          ELSE
                                                                                            concat('~', tcg.tk10_val)
                                                                                        END)),  
-             ISNULL(sched_occ.Description,  ''),  
-             loc.Loc_State,  
+             ISNULL(sched_occ.Description,  ''), 
+			  tcg.Expense_Date ,  
+			  loc.Loc_State,  
              un.Description,  
              pt.Description,  
              tcg.Expense_Rate
@@ -930,8 +947,8 @@ BEGIN
                                                                                          ELSE
                                                                                            concat('~', tcg.tk10_val)
                                                                                        END)) AS tx_cost_code,  
-           MIN(tcg.Other_Pay_Date) AS tx_work_start,  
-           MAX(tcg.Other_Pay_Date) AS tx_work_end,  
+           (tcg.Other_Pay_Date) AS tx_work_start,  
+           (tcg.Other_Pay_Date) AS tx_work_end,  
            pt.Description AS tx_description,  
            SUM(tcg.Other_Pay_Quantity) AS tx_units,  
            tcg.Other_Pay_Rate AS tx_rate,  
@@ -943,7 +960,6 @@ BEGIN
     (  
         SELECT DISTINCT  
                pay_sheet_id,  
-               tracking_key_set_id,  
                invoice_id  
         FROM #tmpcrkeys  
     ) AS #tmpcrkeys  
@@ -1022,6 +1038,7 @@ BEGIN
                                                                                            concat('~', tcg.tk10_val)
                                                                                        END)),  
              ISNULL(sched_occ.Description, ''),  
+			  tcg.Other_Pay_Date ,   
              loc.Loc_State,  
              un.Description,  
              pt.Description,  
@@ -1031,7 +1048,10 @@ BEGIN
              #tmpcrkeys.pay_sheet_id,  
              tx_cost_code,  
              tx_sort,  
-             tx_description; 
+             tx_description;
+			 
+			 
+
     --  Fringes (Billing, excl WC)  
     INSERT #tmpcrtx  
     (  
@@ -1378,7 +1398,8 @@ BEGIN
            NULL AS tx_scale,  
            SUM(tcb.Amount) AS tx_amount,  
            'b' AS tx_sort  
-    FROM #tmpcrkeys  
+     FROM  
+    #tmpcrkeys   
         INNER JOIN CapsPay.Cl_Client cl  
             ON #tmpcrkeys.client_id = cl.Client_Id  
                AND cl.Is_Deleted = 0  
@@ -1580,7 +1601,8 @@ BEGIN
            NULL AS tx_scale,  
            SUM(ISNULL(tcb.Fringe_Amount, 0)) AS tx_amount,  
            'c' AS tx_sort  
-    FROM #tmpcrkeys  
+    FROM  
+    #tmpcrkeys    
         INNER JOIN CapsPay.Tc_Timecard_Header tch  
             ON #tmpcrkeys.pay_sheet_id = tch.Pay_Sheet_Id  
                AND tch.Is_Deleted = 0  
@@ -1859,7 +1881,7 @@ BEGIN
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
            'b' AS tx_type,  
-           #tmpcrkeys.occ_description AS tx_occupation,  
+           MAX(occ_description) AS tx_occupation,  
            #tmpcrkeys.work_state AS tx_state,  
            #tmpcrkeys.union_name AS tx_union_name,  
 concat((CASE
@@ -1922,20 +1944,17 @@ concat((CASE
            NULL AS tx_scale,  
            SUM(ISNULL(tcb.Amount, 0)) AS misc_pay,  
            'd' AS tx_sort  
-    FROM #tmpcrkeys  
-        INNER JOIN CapsPay.Pa_Batch pb  
-            ON #tmpcrkeys.invoice_id = pb.Invoice_Id  
-               AND pb.Is_Deleted = 0  
-        INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
+  FROM #tmpcrkeys  
+          INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.Pay_Sheet_Id
 		AND tch.Is_Deleted=0
         INNER JOIN CapsPay.Tc_Timecard_Billing_Deduction tcb  
             ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id  
                AND tcb.Is_Deleted = 0  
         INNER JOIN Capspay.Pr_Deduction_Type dedType ON tcb.deduction_type_id = dedType.deduction_type_id
                                                       AND dedType.is_deleted = 0
+        
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
-             #tmpcrkeys.occ_description,  
             concat((CASE
                           WHEN isnull(tcb.tk1_val, '') = '' THEN
                             ''
@@ -2016,7 +2035,7 @@ concat((CASE
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
            'b' AS tx_type,  
-           #tmpcrkeys.occ_description AS tx_occupation,  
+           MAX(#tmpcrkeys.occ_description) AS tx_occupation,  
            #tmpcrkeys.work_state AS tx_state,  
            #tmpcrkeys.union_name AS tx_union_name,  
      concat((CASE
@@ -2091,7 +2110,6 @@ concat((CASE
 		  AND (pt.Is_Misc=1 OR pt.Is_Taxable=0)
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
-             #tmpcrkeys.occ_description,  
              concat((CASE
                           WHEN isnull(tcb.tk1_val, '') = '' THEN
                             ''
@@ -2557,8 +2575,7 @@ concat((CASE
     FROM  
     (  
         SELECT DISTINCT  
-               pay_sheet_id,  
-               tracking_key_set_id,  
+               pay_sheet_id,   
                invoice_id  
         FROM #tmpcrkeys  
     ) AS #tmpcrkeys  
@@ -2675,28 +2692,36 @@ concat((CASE
            tx_work_state,  
            tx_union_name,  
            tx_cost_code,  
-           tx_work_start,  
-           tx_work_end,  
+           MIN(tx_work_start) AS tx_work_start,  
+           MAX(tx_work_end) AS tx_work_end,  
            tx_description,  
-           tx_units,  
-           tx_rate,  
-           tx_rate_type,  
-           tx_scale,  
-           tx_amount,  
-           tx_sort,  
-           rownum,  
-           misc_pay,  
-           fringe_pay,  
-           vac_pay  
+           SUM(tx_units) AS tx_units,  
+           SUM(tx_rate) AS tx_rate ,  
+           NULL  AS tx_rate_type,  
+           sum(tx_scale) AS tx_scale,  
+           sum(tx_amount) AS tx_amount,  
+           NULL AS tx_sort,  
+           sum(rownum) AS rownum,  
+           sum(misc_pay) AS misc_pay,  
+           sum(fringe_pay) AS fringe_pay,  
+           sum(vac_pay) AS vac_pay
      FROM #tmpcrtx  #tmpcrkeys
     WHERE #tmpcrkeys.tx_work_start IS NOT NULL  
           AND #tmpcrkeys.tx_work_end IS NOT NULL
+		  GROUP BY
+		  invoice_id,  
+           pay_sheet_id,  
+           tx_type,  
+           tx_occupation,  
+           tx_work_state,  
+           tx_union_name,  
+           tx_cost_code,  
+		   tx_description
 		  ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              tx_cost_code,  
              tx_sort,  
              tx_description;  
-  
   
     INSERT INTO #tmpcrtx1  
     (  
@@ -2910,7 +2935,7 @@ concat((CASE
         fringe_pay,  
         vac_pay  
     )  
-    SELECT #tmpcrkeys.client_id,  
+    SELECT NULL AS client_id,  
            #tmpcrkeys.invoice_id,
 		   NULL   AS category_code,  
            NULL AS category_desc,  
@@ -2938,8 +2963,7 @@ concat((CASE
         (  
             SELECT DISTINCT  
                    invoice_id,  
-                   pay_sheet_id,  
-                   client_id  
+                   pay_sheet_id
             FROM #tmpcrkeys  
         ) AS #tmpcrkeys  
             ON #tmpcrtx.invoice_id = #tmpcrkeys.invoice_id  
@@ -2952,7 +2976,7 @@ concat((CASE
 
  DESC
     SET IDENTITY_INSERT #tmpcragg2 ON;  
-  
+
     INSERT #tmpcragg2  
     (  
         table_id,  
@@ -3404,23 +3428,22 @@ concat((CASE
         );  
   
     --  Client/Project/Employee data  
-    PRINT 'C';  
-  
+ 
   DROP TABLE IF EXISTS #tmpinvoice
   SELECT invoice_id,
              FORMAT(MIN(tx_work_start),'MM/dd/yyyy') AS inv_min_work_date,
              FORMAT(MAX(tx_work_end),'MM/dd/yyyy') AS inv_max_work_date
       INTO   #tmpinvoice
-      FROM   #tmpcragg
+      FROM   #tmpcrtx
       GROUP  BY invoice_id
 
 	    DROP TABLE IF EXISTS #tmp_gross_lines
   SELECT pay_sheet_id,
-             MIN(tx_work_start) AS Work_Start_Date,
-             MAX(tx_work_end) AS work_end_date
+             (tx_work_start) AS Work_Start_Date,
+             (tx_work_end) AS work_end_date
       INTO   #tmp_gross_lines
-      FROM   #tmpcragg
-      GROUP  BY pay_sheet_id
+      FROM   #tmpcrtx
+      --GROUP  BY pay_sheet_id
 	  
 	 SELECT  DISTINCT Pay_Sheet_Id,Work_Start_Date,DAY(Work_Start_Date) AS dt,
 				MONTH(Work_Start_Date) AS dm, YEAR(Work_Start_Date) AS dy
@@ -3499,10 +3522,32 @@ concat((CASE
       FROM   #generic_dates_stuff AS t2
 	  GROUP BY t2.pay_sheet_id
 
-      
+	  DROP TABLE IF EXISTS #maxbillingcontact
+		  SELECT aggregate_by,MAX(clb.Client_Billing_Contact_Id) AS Client_Billing_Contact_Id
+		  INTO #maxbillingcontact
+	  	  FROM #tmpcrkeys  
+	INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id AND ps.Is_Deleted=0
+	INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
+        INNER JOIN CapsPay.Pr_Invoice inv  
+            ON #tmpcrkeys.invoice_id = inv.Invoice_Id  
+			AND inv.Invoice_Group_Id=ig.Invoice_Group_Id
+               AND inv.Is_Deleted = 0   
+        INNER JOIN CapsPay.Pa_Batch pb  
+            ON inv.Invoice_Id = pb.Invoice_Id  
+               AND pb.Is_Deleted = 0  
+        INNER JOIN CapsPay.Cl_Project proj  
+            ON pb.Project_Id = proj.Project_Id  
+        INNER JOIN CapsPay.Cl_Client cl  
+            ON proj.Client_Id = cl.Client_Id  
+        INNER JOIN CapsPay.Cl_Client_Billing_Contact clb  
+            ON clb.Client_Id = cl.Client_Id  
+               AND clb.Is_Deleted = 0  
+               AND clb.Addr_Type = 'P'
+			   GROUP BY aggregate_by
 
+	  DROP TABLE IF EXISTS #tmpcrregisterdetails
 
-    SELECT DISTINCT  
+      SELECT DISTINCT  #tmpcrkeys.aggregate_by,
            office.Process_Center_Name AS Process_Center_Name,  
            ISNULL(office.Addr_Line_1, '') AS Addr_Line_1,  
            ISNULL(office.Addr_Line_2, '') AS Addr_Line_2,  
@@ -3517,12 +3562,97 @@ concat((CASE
            #tmpcrkeys.pay_sheet_id,  
            cl.Am_Customer_Num AS am_customer_num,  
            cl.Client_Id AS client_id,  
+           cl.Client_Name AS Client_Name,  
+           proj.Contract_Type_Id AS client_type,  
+           proj.Proj_Name AS Proj_Name, 
+		   proj.Contract_Type_Id,
+           proj.Job_Number AS job_number,  
+           inv.Invoice_Num AS invoice_num,  
+           pb.Batch_Id,  
+           NULL AS project_employee_id,  
+           NULL AS eor_employee_id,  
+           NULL  AS SSN,  
+           NULL  AS payee          
+		INTO #tmpcrregisterdetails
+	  FROM #tmpcrkeys  
+	INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id AND ps.Is_Deleted=0
+	INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
+        INNER JOIN CapsPay.Pr_Invoice inv  
+            ON #tmpcrkeys.invoice_id = inv.Invoice_Id  
+			AND inv.Invoice_Group_Id=ig.Invoice_Group_Id
+               AND inv.Is_Deleted = 0   
+        INNER JOIN CapsPay.Pa_Batch pb  
+            ON inv.Invoice_Id = pb.Invoice_Id  
+               AND pb.Is_Deleted = 0  
+        INNER JOIN CapsPay.Cl_Project proj  
+            ON pb.Project_Id = proj.Project_Id  
+        INNER JOIN CapsPay.Cl_Client cl  
+            ON proj.Client_Id = cl.Client_Id  
+        INNER JOIN CapsPay.Ax_Office office  
+            ON COALESCE(ig.Invoice_Office_Id, pb.Invoice_Office_Id) = office.Office_Id  
+        LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loan_out  
+            ON ps.Eor_Loan_Out_Corp_Id = loan_out.Eor_Loan_Out_Corp_Id  
+        LEFT JOIN #maxbillingcontact mbc ON mbc.aggregate_by = #tmpcrkeys.aggregate_by
+		LEFT JOIN CapsPay.Cl_Client_Billing_Contact clb  
+            ON clb.Client_Billing_Contact_Id = mbc.Client_Billing_Contact_Id
+               AND clb.Is_Deleted = 0  
+               AND clb.Addr_Type = 'P'
+
+			   DROP TABLE IF EXISTS #tmpcrregister_stuff
+    SELECT DISTINCT  
+	       #tmpcrkeys.aggregate_by,
+           #tmpcrkeys.Process_Center_Name,  
+           #tmpcrkeys.Addr_Line_1,  
+           #tmpcrkeys.Addr_Line_2,  
+           #tmpcrkeys.Addr_City,  
+           #tmpcrkeys.Addr_State,  
+           #tmpcrkeys.Addr_Zip,  
+           #tmpcrkeys.Addr_Country,  
+           #tmpcrkeys.phone,  
+           #tmpcrkeys.fax,  
+           '' AS email,  
+           #tmpcrkeys.invoice_id,  
+           #tmpcrkeys.pay_sheet_id,  
+           REPLACE((STUFF(  
+                    (  
+                        SELECT DISTINCT  
+                               CONCAT(',', cli1.am_customer_num)  
+                        FROM #tmpcrregisterdetails cli1  
+                        WHERE #tmpcrkeys.aggregate_by = cli1.aggregate_by  
+                        ORDER BY CONCAT(',', cli1.am_customer_num)  
+                        FOR XML PATH('')  
+                    ),  
+                    1,  
+                    1,  
+                    ''  
+                         )  
+                   ),  
+                   '&amp;',  
+                   '&'  
+                  ) AS am_customer_num,  
+            REPLACE((STUFF(  
+                    (  
+                        SELECT DISTINCT  
+                               CONCAT(',', cli1.client_id)  
+                        FROM #tmpcrregisterdetails cli1  
+                        WHERE #tmpcrkeys.aggregate_by = cli1.aggregate_by  
+                        ORDER BY CONCAT(',', cli1.client_id)  
+                        FOR XML PATH('')  
+                    ),  
+                    1,  
+                    1,  
+                    ''  
+                         )  
+                   ),  
+                   '&amp;',  
+                   '&'  
+                  ) AS client_id,  
            REPLACE((STUFF(  
                     (  
                         SELECT DISTINCT  
                                CONCAT(',', cli1.Client_Name)  
-                        FROM CapsPay.Cl_Client cli1  
-                        WHERE proj.Client_Id = cli1.Client_Id  
+                        FROM #tmpcrregisterdetails cli1  
+                        WHERE #tmpcrkeys.aggregate_by = cli1.aggregate_by  
                         ORDER BY CONCAT(',', cli1.Client_Name)  
                         FOR XML PATH('')  
                     ),  
@@ -3538,12 +3668,12 @@ concat((CASE
            (  
                SELECT DISTINCT  
                       CONCAT(',', cont_type.Contract_Type)  
-               FROM CapsPay.Cl_Project proj3  
+               FROM #tmpcrregisterdetails proj3  
                    INNER JOIN CapsPay.Hg_Contract_Type cont_type  
                        ON cont_type.Contract_Type_Id = proj3.Contract_Type_Id  
                           AND cont_type.Is_Deleted = 0  
-               WHERE pb.Project_Id = proj3.Project_Id  
-                     AND proj3.Is_Deleted = 0  
+               WHERE #tmpcrkeys.aggregate_by = proj3.aggregate_by  
+     
                ORDER BY CONCAT(',', cont_type.Contract_Type)  
                FOR XML PATH('')  
            ),  
@@ -3555,9 +3685,9 @@ concat((CASE
            (  
                SELECT DISTINCT  
                       CONCAT(',', proj4.Proj_Name)  
-               FROM CapsPay.Cl_Project proj4  
-               WHERE pb.Project_Id = proj4.Project_Id  
-                     AND proj4.Is_Deleted = 0  
+               FROM #tmpcrregisterdetails proj4  
+               WHERE #tmpcrkeys.aggregate_by = proj4.aggregate_by  
+   
                ORDER BY CONCAT(',', proj4.Proj_Name)  
                FOR XML PATH('')  
            ),  
@@ -3569,9 +3699,9 @@ concat((CASE
            (  
                SELECT DISTINCT  
                       CONCAT(',', proj2.Job_Number)  
-               FROM CapsPay.Cl_Project proj2  
-               WHERE pb.Project_Id = proj2.Project_Id  
-                     AND proj2.Is_Deleted = 0  
+               FROM #tmpcrregisterdetails proj2  
+               WHERE #tmpcrkeys.aggregate_by = proj2.aggregate_by  
+
                ORDER BY CONCAT(',', proj2.Job_Number)  
                FOR XML PATH('')  
            ),  
@@ -3579,14 +3709,14 @@ concat((CASE
            1,  
            ''  
                 ) AS job_number,  
-           inv.Invoice_Num AS invoice_num,  
+           #tmpcrkeys.Invoice_Num AS invoice_num,  
            STUFF(  
            (  
                SELECT DISTINCT  
                       CONCAT(',', batch1.Batch_Id)  
-               FROM CapsPay.Pa_Batch batch1  
-               WHERE inv.Invoice_Id = batch1.Invoice_Id  
-                     AND batch1.Is_Deleted = 0  
+               FROM #tmpcrregisterdetails batch1  
+               WHERE #tmpcrkeys.aggregate_by = batch1.aggregate_by  
+
                ORDER BY CONCAT(',', batch1.Batch_Id)  
                FOR XML PATH('')  
            ),  
@@ -3594,9 +3724,58 @@ concat((CASE
            1,  
            ''  
                 ) AS batches,  
-           ps.Project_Employee_Id AS project_employee_id,  
+           null AS project_employee_id/*,  
+           #tmpcrkeys.Eor_Employee_Id AS eor_employee_id,  
+              CASE  
+               WHEN LEN(ISNULL(ps.Ssn, '')) > 8 THEN  
+                   STUFF((STUFF(ps.Ssn, 4, 0, '-')), 7, 0, '-')  
+               ELSE  
+                   ps.Ssn  
+           END AS SSN,  
+           (ISNULL(ps.Last_Name + ', ', '')) + ISNULL(ps.First_Name, '') + (ISNULL(' ' + ps.Middle_Initial, '')) AS payee,  
+           #tmpcrkeys.corp_name,  
+           #tmpcrkeys.fed_id,  
+           #tmpcrkeys.invoice_group_id,  
+           #tmpcrkeys.pay_date,  
+           #tmpcrkeys.cl_Addr_Line_1,  
+           #tmpcrkeys.cl_Addr_Line_2,  
+           #tmpcrkeys.cl_State,  
+           #tmpcrkeys.cl_zip ,
+		   #tmpcrkeys.cl_city,
+		   #tmpcrkeys.ATTN,
+				            CONCAT(tinv.inv_min_work_date,' - ',tinv.inv_max_work_date)AS payenddate,
+							   IIF(wd.work_days IS NOT NULL, CONCAT('Dates Worked:', wd.work_days),'')  AS work_days*/
+    INTO #tmpcrregister_stuff  
+    FROM  
+    #tmpcrregisterdetails #tmpcrkeys
+
+
+  
+	
+	SELECT DISTINCT  #tmpcrkeys.aggregate_by,
+           #tmpcrkeys.Process_Center_Name,  
+           #tmpcrkeys.Addr_Line_1,  
+           #tmpcrkeys.Addr_Line_2,  
+           #tmpcrkeys.Addr_City,  
+           #tmpcrkeys.Addr_State,  
+           #tmpcrkeys.Addr_Zip,  
+           #tmpcrkeys.Addr_Country,  
+           #tmpcrkeys.phone,  
+           #tmpcrkeys.fax,  
+           '' AS email,  
+           #tmpcrkeys.invoice_id,  
+           #tmpcrkeys.pay_sheet_id,  
+           #tmpcrkeys.am_customer_num,  
+           #tmpcrkeys.client_id,  
+           #tmpcrkeys.Client_Name,  
+           #tmpcrkeys.client_type,  
+           #tmpcrkeys.Proj_Name,  
+           #tmpcrkeys.job_number,  
+           #tmpcrkeys.Invoice_Num AS invoice_num,  
+          #tmpcrkeys.batches,  
+           null AS project_employee_id,  
            ps.Eor_Employee_Id AS eor_employee_id,  
-           CASE  
+              CASE  
                WHEN LEN(ISNULL(ps.Ssn, '')) > 8 THEN  
                    STUFF((STUFF(ps.Ssn, 4, 0, '-')), 7, 0, '-')  
                ELSE  
@@ -3605,7 +3784,7 @@ concat((CASE
            (ISNULL(ps.Last_Name + ', ', '')) + ISNULL(ps.First_Name, '') + (ISNULL(' ' + ps.Middle_Initial, '')) AS payee,  
            loan_out.Corp_Name AS corp_name,  
            loan_out.Fed_Id AS fed_id,  
-           ig.Invoice_Group_Id AS invoice_group_id,  
+           inv.Invoice_Group_Id AS invoice_group_id,  
            ps.Pay_Date AS pay_date,  
            clb.Addr_Line_1 AS cl_Addr_Line_1,  
            clb.Addr_Line_2 AS cl_Addr_Line_2,  
@@ -3617,16 +3796,17 @@ concat((CASE
                      IIF(ISNULL(clb.Contact_Last_Name, '') != '', CONCAT(', ', ISNULL(clb.Contact_First_Name, '')), '')
                  ) AS ATTN,
 				            CONCAT(tinv.inv_min_work_date,' - ',tinv.inv_max_work_date)AS payenddate,
-							   IIF(wd.work_days IS NOT NULL, CONCAT('Dates Worked:', wd.work_days),'')  AS work_days
+							   IIF(wd.work_days IS NOT NULL, CONCAT('Dates Worked: ', wd.work_days,' ',' '),'')  AS work_days
+
     INTO #tmpcrregister  
     FROM  
-    (SELECT DISTINCT invoice_id, pay_sheet_id FROM #tmpcrkeys) AS #tmpcrkeys  
+    #tmpcrregister_stuff #tmpcrkeys
+		INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id AND ps.Is_Deleted=0
+	INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
         INNER JOIN CapsPay.Pr_Invoice inv  
             ON #tmpcrkeys.invoice_id = inv.Invoice_Id  
-               AND inv.Is_Deleted = 0  
-        INNER JOIN CapsPay.Pr_Invoice_Group ig  
-            ON inv.Invoice_Group_Id = ig.Invoice_Group_Id  
-               AND ig.Is_Deleted = 0  
+			AND inv.Invoice_Group_Id=ig.Invoice_Group_Id
+               AND inv.Is_Deleted = 0   
         INNER JOIN CapsPay.Pa_Batch pb  
             ON inv.Invoice_Id = pb.Invoice_Id  
                AND pb.Is_Deleted = 0  
@@ -3636,18 +3816,20 @@ concat((CASE
             ON proj.Client_Id = cl.Client_Id  
         INNER JOIN CapsPay.Ax_Office office  
             ON COALESCE(ig.Invoice_Office_Id, pb.Invoice_Office_Id) = office.Office_Id  
-        LEFT JOIN CapsPay.Ps_Pay_Sheet ps  
-            ON #tmpcrkeys.pay_sheet_id = ps.Pay_Sheet_Id  
-               AND ps.Is_Deleted = 0  
         LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loan_out  
             ON ps.Eor_Loan_Out_Corp_Id = loan_out.Eor_Loan_Out_Corp_Id  
-        LEFT JOIN CapsPay.Cl_Client_Billing_Contact clb  
-            ON clb.Client_Id = cl.Client_Id  
+        LEFT JOIN #maxbillingcontact mbc ON mbc.aggregate_by = #tmpcrkeys.aggregate_by
+		LEFT JOIN CapsPay.Cl_Client_Billing_Contact clb  
+            ON clb.Client_Billing_Contact_Id = mbc.Client_Billing_Contact_Id
                AND clb.Is_Deleted = 0  
                AND clb.Addr_Type = 'P'
-			   JOIN #tmpinvoice tinv ON tinv.invoice_id = #tmpcrkeys.invoice_id
-          JOIN #tmp_WorkDays wd ON wd.pay_sheet_id = #tmpcrkeys.pay_sheet_id
-			   ;  
+    JOIN #tmpinvoice tinv ON tinv.invoice_id = #tmpcrkeys.invoice_id
+    JOIN #tmp_WorkDays wd ON wd.pay_sheet_id = #tmpcrkeys.pay_sheet_id
+	
+	
+	
+	
+	;  
     --  final RS  
 	
     DROP TABLE IF EXISTS #pre_result;  
@@ -3728,7 +3910,9 @@ concat((CASE
 			NULL AS Timecard_Header_Id,
 			payenddate AS payenddate,
 			IIF(#tmpcragg.tx_work_start IS NOT NULL AND tx_work_state IS NOT NULL ,work_days,'') AS work_days
-    --INTO #pre_result  
+    --INTO #pre_result
+	
+	
     FROM #tmpcragg  
         INNER JOIN #tmpcrregister  
             ON #tmpcrregister.invoice_id = #tmpcragg.invoice_id  
