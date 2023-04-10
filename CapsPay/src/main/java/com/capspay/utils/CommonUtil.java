@@ -1,7 +1,7 @@
 package com.capspay.utils;
 
 import static com.capspay.utils.ApplicationConstants.Empty_Name;
-import static com.capspay.utils.ApplicationConstants.Valid_Name_Pattern;
+import static com.capspay.utils.ApplicationConstants.Project_Name_Pattern;
 
 import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
@@ -234,7 +234,7 @@ public class CommonUtil {
 	public static Boolean isValidName(String filename, String prefix) throws Exception {
 		Boolean result;
 		if(filename != null && !filename.trim().equals("")){
-	        Pattern pattern = Pattern.compile(Valid_Name_Pattern);
+	        Pattern pattern = Pattern.compile(Project_Name_Pattern);
 	        Matcher matcher = pattern.matcher(filename);
 	        result = matcher.find() ? false : true;
 		}else {
