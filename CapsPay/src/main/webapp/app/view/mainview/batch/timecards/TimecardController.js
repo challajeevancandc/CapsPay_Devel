@@ -4083,9 +4083,9 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 						Ext.Msg.alert('Error', response.responseText);
 					}
 				}			
-			 });	
-		   }
-	     }else if(isClientOnboardedToStudioPlus == 0){
+			});	
+			}
+		}else if(me.isClientOnboardedToStudioPlus == 0){
 			Ext.Msg.alert('Info', 'Client not onboarded on Studio Plus. Reports upload did not initiate');
 			return;
 		}
@@ -4146,7 +4146,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 				}			
 			});
 			}
-		}else if(isClientOnboardedToStudioPlus == 0){
+		}else if(me.isClientOnboardedToStudioPlus == 0){
 			Ext.Msg.alert('Info', 'Client not onboarded on Studio Plus. Reports upload did not initiate');
 			return;
 		}	
