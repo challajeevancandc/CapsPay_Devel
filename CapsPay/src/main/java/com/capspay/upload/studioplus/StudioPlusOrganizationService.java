@@ -300,7 +300,7 @@ public class StudioPlusOrganizationService {
 		fileDetailsVo.setClientOrganizationId(projectInfoVO.getClientOrgId());
 		fileDetailsVo.setStudioPlusRequest(true);
 		fileDetailsVo.setStudioPlusUserRequest(true);
-		fileDetailsVo.setFileExtn(StringUtils.isEmpty(fileUploadDto.getFileExtension()) ? null : fileUploadDto.getFileExtension());
+		fileDetailsVo.setFileExtn(StringUtils.isEmpty(fileUploadDto.getFileExtension()) ? ".pdf" : fileUploadDto.getFileExtension());
 		
 		try {
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
@@ -330,8 +330,8 @@ public class StudioPlusOrganizationService {
 				fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); 
 				fileName=fileUploadDto.getFileName();
 				
-				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName+fileUploadDto.getFileExtension());
-				logger.error(resultFile.getAbsolutePath()+"|"+resultFile.getPath());
+				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName+fileDetailsVo.getFileExtn());
+				logger.info(resultFile.getAbsolutePath()+" || "+resultFile.getPath());
 				System.out.println(resultFile.getAbsolutePath()+"|"+resultFile.getPath());
 				if (resultFile.exists()) {
 					fileDetailsVo = prepareUploadMetaData(fileDetailsVo, fileUploadDto);
@@ -340,7 +340,7 @@ public class StudioPlusOrganizationService {
 					logger.info("file uoload status - "+response.getStatus());
 					
 				}else {
-					errorMsg=fileUploadDto.getSource()+" - "+fileUploadDto.getSourceId()+"| File : "+fileName+".pdf, "+"Not avialable on location.";
+					errorMsg=fileUploadDto.getSource()+" - "+fileUploadDto.getSourceId()+"| File : "+fileName+fileDetailsVo.getFileExtn()+", Not avialable at location.";
 					throw new Exception(errorMsg);
 				}	
 			}else {
