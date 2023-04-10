@@ -392,7 +392,7 @@ BEGIN
     --  Grab the keys  
     --  -----------------------------------  
     INSERT #tmpcrkeys  
-    SELECT  MAX(ig.Eor_Id) AS eor_id,  
+    SELECT  ig.Eor_Id AS eor_id,  
            MAX(cl.Client_Id) AS client_id,  
            MAX(COALESCE(proj.Cost_Group_Id, cl.Cost_Group_Id)) AS cost_group_id,  
            pb.Invoice_Id AS invoice_id,  
@@ -502,7 +502,7 @@ BEGIN
 		  OR (tcg.Work_State IN (
 		  SELECT Work_state FROM #tmp_Work_State)))
           AND ig.Is_Deleted = 0  
-    GROUP BY  
+    GROUP BY   ig.eor_id,
             
              pb.Invoice_Id,  
              ps.Pay_Sheet_Id,  
@@ -2696,12 +2696,12 @@ concat((CASE
            MAX(tx_work_end) AS tx_work_end,  
            tx_description,  
            SUM(tx_units) AS tx_units,  
-           SUM(tx_rate) AS tx_rate ,  
+           tx_rate AS tx_rate ,  
            NULL  AS tx_rate_type,  
-           sum(tx_scale) AS tx_scale,  
+           tx_scale AS tx_scale,  
            sum(tx_amount) AS tx_amount,  
            NULL AS tx_sort,  
-           sum(rownum) AS rownum,  
+           rownum AS rownum,  
            sum(misc_pay) AS misc_pay,  
            sum(fringe_pay) AS fringe_pay,  
            sum(vac_pay) AS vac_pay
@@ -2716,7 +2716,10 @@ concat((CASE
            tx_work_state,  
            tx_union_name,  
            tx_cost_code,  
-		   tx_description
+		   tx_description,
+tx_rate,
+tx_scale,
+rownum
 		  ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              tx_cost_code,  
@@ -3724,27 +3727,7 @@ concat((CASE
            1,  
            ''  
                 ) AS batches,  
-           null AS project_employee_id/*,  
-           #tmpcrkeys.Eor_Employee_Id AS eor_employee_id,  
-              CASE  
-               WHEN LEN(ISNULL(ps.Ssn, '')) > 8 THEN  
-                   STUFF((STUFF(ps.Ssn, 4, 0, '-')), 7, 0, '-')  
-               ELSE  
-                   ps.Ssn  
-           END AS SSN,  
-           (ISNULL(ps.Last_Name + ', ', '')) + ISNULL(ps.First_Name, '') + (ISNULL(' ' + ps.Middle_Initial, '')) AS payee,  
-           #tmpcrkeys.corp_name,  
-           #tmpcrkeys.fed_id,  
-           #tmpcrkeys.invoice_group_id,  
-           #tmpcrkeys.pay_date,  
-           #tmpcrkeys.cl_Addr_Line_1,  
-           #tmpcrkeys.cl_Addr_Line_2,  
-           #tmpcrkeys.cl_State,  
-           #tmpcrkeys.cl_zip ,
-		   #tmpcrkeys.cl_city,
-		   #tmpcrkeys.ATTN,
-				            CONCAT(tinv.inv_min_work_date,' - ',tinv.inv_max_work_date)AS payenddate,
-							   IIF(wd.work_days IS NOT NULL, CONCAT('Dates Worked:', wd.work_days),'')  AS work_days*/
+           null AS project_employee_id
     INTO #tmpcrregister_stuff  
     FROM  
     #tmpcrregisterdetails #tmpcrkeys
