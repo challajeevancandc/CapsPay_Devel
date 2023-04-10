@@ -1113,6 +1113,8 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 				if (jprintFile.exists() && jprintFile.canRead() && jprintFile.length() != 0) {
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName+".pdf");
 					JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
+					logger.error(resultFile.getAbsolutePath());
+					System.out.println(resultFile.getAbsolutePath());
 				} else {
 					// Jprint file not found
 					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
