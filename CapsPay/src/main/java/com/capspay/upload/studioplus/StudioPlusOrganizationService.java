@@ -331,7 +331,8 @@ public class StudioPlusOrganizationService {
 				fileName=fileUploadDto.getFileName();
 				
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName+fileUploadDto.getFileExtension());
-				logger.debug(resultFile.getAbsolutePath()+"|"+resultFile.getPath());
+				logger.error(resultFile.getAbsolutePath()+"|"+resultFile.getPath());
+				System.out.println(resultFile.getAbsolutePath()+"|"+resultFile.getPath());
 				if (resultFile.exists()) {
 					fileDetailsVo = prepareUploadMetaData(fileDetailsVo, fileUploadDto);
 					FileUploadFinishResponseDto response = this.uploadFileToStudioPlus(fileDetailsVo);
