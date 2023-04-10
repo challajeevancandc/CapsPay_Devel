@@ -417,7 +417,7 @@
 				<text><![CDATA[:]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="ebeb5f55-3763-4690-9d0f-8064af4864c3" isPrintRepeatedValues="false" x="705" y="87" width="116" height="10" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="ebeb5f55-3763-4690-9d0f-8064af4864c3" isPrintRepeatedValues="false" x="705" y="87" width="178" height="10" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
 					<paragraph leftIndent="2"/>
@@ -425,15 +425,15 @@
 				<textFieldExpression><![CDATA[$F{invoicenum}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="2a95f5bc-fbd7-4993-8b77-0ed7a72bea86" isPrintRepeatedValues="false" x="705" y="122" width="116" height="10" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="2a95f5bc-fbd7-4993-8b77-0ed7a72bea86" isPrintRepeatedValues="false" x="705" y="122" width="178" height="10" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8"/>
 					<paragraph leftIndent="2"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{payenddate}]]></textFieldExpression>
 			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="bf55ed7d-3982-4d4e-908b-c6d8c8800c4e" isPrintRepeatedValues="false" x="705" y="107" width="116" height="16" isRemoveLineWhenBlank="true"/>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="bf55ed7d-3982-4d4e-908b-c6d8c8800c4e" isPrintRepeatedValues="false" x="705" y="107" width="178" height="16" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Arial" size="8" isBold="false"/>
 					<paragraph leftIndent="2"/>
@@ -448,7 +448,7 @@
 				<text><![CDATA[Invoice Date     ]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="0e7eae3e-582e-488e-af5d-45fefd97c0c3" isPrintRepeatedValues="false" x="705" y="97" width="116" height="10" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="0e7eae3e-582e-488e-af5d-45fefd97c0c3" isPrintRepeatedValues="false" x="705" y="97" width="178" height="10" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8"/>
 					<paragraph leftIndent="2"/>
@@ -748,10 +748,9 @@
 				</graphicElement>
 			</line>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="acd22cec-b132-49b6-a7d7-86e784b78525" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="4" y="27" width="170" height="10"/>
-				<textElement textAlignment="Left" rotation="None">
+				<reportElement uuid="921afc8d-9bf7-44ab-84d7-6ef209ef48a0" stretchType="RelativeToBandHeight" x="4" y="27" width="170" height="15" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="false"/>
-					<paragraph lineSpacing="Proportional"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{work_days}]]></textFieldExpression>
 			</textField>
