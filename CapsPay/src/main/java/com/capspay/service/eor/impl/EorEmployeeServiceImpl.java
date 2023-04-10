@@ -2900,10 +2900,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpZip())) {
 			errorMsg += errorMsg.length()>0 ? " | 'Zip' is a required field" : "'Zip' is a required field" ;		//2  
-		}else if((eorEmployeeDataDto.getpZip().length() < 5 || (eorEmployeeDataDto.getpZip().contains("-") ? !Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip().split("-")[0]) :
-						!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getpZip())))){
-				errorMsg += errorMsg.length()>0 ? " | Zip code should be at least of 5 digits" : "Zip code should be at least of 5 digits";
-			}
+		}else if(eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US")&&(eorEmployeeDataDto.getpZip().length() < 5 || (eorEmployeeDataDto.getpZip().contains("-") ? !Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip().split("-")[0]) : !Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getpZip())))){
+			errorMsg += errorMsg.length()>0 ? " | Zip code should be at least of 5 digits" : "Zip code should be at least of 5 digits";
+		}
 		if(!StringUtils.isBlank(eorEmployeeDataDto.getpCountry()) 
 				&& (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") || eorEmployeeDataDto.getpCountry().equalsIgnoreCase("USA"))
 				&& (eorEmployeeDataDto.getpZip().contains("-") ? !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getpZip()) :
