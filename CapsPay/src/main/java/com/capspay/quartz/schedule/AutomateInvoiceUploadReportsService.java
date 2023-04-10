@@ -97,13 +97,13 @@ public class AutomateInvoiceUploadReportsService {
 			if (isCheckIntervalEnabled == 0) {
 				return null;
 			}
-			commonDao.saveScheduleJobLog("", "invp", "Job is enabled for - "+interval);
+			commonDao.saveScheduleJobLog("", "UploadRpt", "Job is enabled for - "+interval);
 			//this token is generated once per invocation. valid for 24 hrs.
 			AuthResponse authResponse = authenticate();
-			commonDao.saveScheduleJobLog("", "invp", "Token initially generated for interval - "+interval);
+			commonDao.saveScheduleJobLog("", "UploadRpt", "Token initially generated for interval - "+interval);
 			//logger.info("Token initially generated for interval - "+interval+" - "+new Timestamp(System.currentTimeMillis()));
 			if(authResponse == null || authResponse.getAccessToken() == null) {
-				commonDao.saveScheduleJobLog("", "invp", "Token is null - "+interval);
+				commonDao.saveScheduleJobLog("", "UploadRpt", "Token is null - "+interval);
 				throw new AuthenticationException();
 			}
 			Map<String, FMSDataVO> map = new HashMap<String, FMSDataVO>();
@@ -117,9 +117,9 @@ public class AutomateInvoiceUploadReportsService {
 							continue;
 						} else {
 							duplicateInvoices.add(preInvoiceAuditDto.getInvoiceGroupId().intValue());
-							commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "INVP Started, Interval "+interval+"Iteration :"+iterationCount);
+							commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "UploadRpt", "Upload Report Started, Interval "+interval+"Iteration :"+iterationCount);
 							map = invoiceUploadReportService.processInvoicePacket(preInvoiceAuditDto, authResponse, map);
-							commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "INVP Completed, Interval "+interval+"Iteration :"+iterationCount);
+							commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "UploadRpt", "Upload Report Completed, Interval "+interval+"Iteration :"+iterationCount);
 						}
 						iterationCount++;
 					}

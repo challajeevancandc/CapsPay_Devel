@@ -93,7 +93,7 @@ public class UploadAPIService {
 			Map<String, FMSDataVO> responseMap, AuthResponse authResponse)throws Exception {
 		MetadataResponseVO metadataResponseVO = null;
 		String paramId = fileDetails.getCheckNumber()== null ? fileDetails.getInvoiceGroupId().toString() : fileDetails.getCheckNumber();
-		String jobType = fileDetails.getCheckNumber()== null ? "invp" : "chkStub";
+		String jobType = fileDetails.getCheckNumber()== null ? "UploadRpt" : "chkStub";
 		FMSDataVO fmsDataVo = null;
 		if(!responseMap.containsKey("FMS-DATA")) {
 			ResponseVO responseVO = checkTenantExist();
@@ -131,7 +131,7 @@ public class UploadAPIService {
 			fmsDataVo = new FMSDataVO();
 			fmsDataVo.setFileRefId(fileRefId);
 			responseMap.put("FileRefId", fmsDataVo);
-			commonDao.saveScheduleJobLog(paramId, jobType, "Upload InvoicePacket Completed");
+			commonDao.saveScheduleJobLog(paramId, jobType, "Upload Report Completed");
 		} else {
 			if(fileDetails.getIsOverride() != null && fileDetails.getIsOverride() == true) {
 				String fileRefId = this.replaceFileInFMS(fmsDataVo.getToken(), fileDetails, metadataStr, map);
@@ -295,7 +295,7 @@ public class UploadAPIService {
 		LOGGER.debug("Inside uplod method ");
 		if(fileDataVO.getFileName() != null) {
 			String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
-			String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
+			String jobType = fileDataVO.getCheckNumber()== null ? "UploadRpt" : "chkStub";
 			String orgId = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"" : environment.getProperty("ORGANIZATION_ID");
 			fileDataVO.setDefaultOrganizationId(orgId);
 			fileDataVO.setTemplateId(environment.getProperty("TEMPLATE_ID"));
@@ -398,14 +398,17 @@ public class UploadAPIService {
 		if(fileDataVO.getFileName() != null) {
 			// Uploading Invoice packet file
 			String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
-			String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
+			String jobType = fileDataVO.getCheckNumber()== null ? "UploadRpt" : "chkStub";
 			fileDataVO.setTemplateId(environment.getProperty("INVOICE_TEMPLATE_ID"));
 			String invOrgID = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"":environment.getProperty("INVOICE_ORGANIZATION_ID");
 			fileDataVO.setDefaultOrganizationId(invOrgID);
 			fileDataVO.setMetadata(meta);
-			commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3 Service Started");
-			String fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
-			commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3 Service Completed");
+			String fileRefId = null;
+			if(!fileDataVO.isCostCodeUpload()) {
+				commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3 Service Started");
+				fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
+				commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3 Service Completed");
+			}
 			// Uploading Cost Code Audit file
 			String costCodeAuditFileId = null;
 			try {
@@ -620,7 +623,7 @@ public class UploadAPIService {
 	public  String uploadCostCodeAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
 		LOGGER.debug("Inside uploadCostCodeAuditFile method "+fileDataVO.getFileRefId());
 		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
-		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
+		String jobType = fileDataVO.getCheckNumber()== null ? "UploadRpt" : "chkStub";
 		
 		
 		commonDao.saveScheduleJobLog(paramId, jobType, "CC Filename:"+fileDataVO.getCostCodeAuditFileName());

@@ -240,7 +240,7 @@
                 <ref bean="ddJobDetails" />
                  <ref bean="positivePayJobDetails" />
                  <ref bean="checkStubJobDetails" />
-                 <ref bean="invoicePacketJobDetails" />
+                 <!-- <ref bean="invoicePacketJobDetails" /> -->
                  <ref bean="fundsReceiveJobDetails" />
                  <ref bean="AutoChecksPrintJobDetails"/>  
                  <ref bean="AutoTimeCardCreationJobDetails"/>
@@ -262,7 +262,7 @@
                 <ref bean="cronTrigger8PM" />
                 <ref bean="cronTriggerHourly"/>
                 <ref bean="cronTriggerEvery4hours" />
-                <ref bean="cronTriggerInvoiceUpload" />
+              <!--   <ref bean="cronTriggerInvoiceUpload" /> -->
                 <ref bean="cronTriggerFundsReceived" /> 
                 <ref bean="cronTriggerAutoChecksPrint" />
                 <ref bean="cronTriggerAutoTcCreation" />

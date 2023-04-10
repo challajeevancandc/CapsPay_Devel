@@ -26,7 +26,7 @@ CREATE PROCEDURE [CapsPay].[usp_invoice_list] (@P_Eor_Id           TINYINT,
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-	
+
 
     BEGIN
       /*Usage: Invoicing Screen in the Main App*/
@@ -507,6 +507,8 @@ AS
 					 inv.Invoice_Num AS invoiceNumber,
 					 ig.Eor_Id AS eorId,
 					 ig.Invoice_Rpt_Name as invoiceRptName,
+					 ig.Batch_Entry_Rpt_Name as BatchEntryRpName,
+					 ig.Cl_Batch_Entry_Rpt_Name as ClientBatchEntryRpName,
 					 case when ig.Approval_Status=1
 						Then 'Client Approved'
 						when ig.Approval_Status=2

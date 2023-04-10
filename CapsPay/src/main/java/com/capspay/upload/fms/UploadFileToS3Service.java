@@ -1,5 +1,7 @@
 package com.capspay.upload.fms;
 
+import static com.capspay.utils.ApplicationConstants.STR_PERIOD;
+
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
@@ -113,7 +115,7 @@ public class UploadFileToS3Service {
 	
 	private boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO) {
 		try {
-			if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
+				if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
 				URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
 				// Create the connection and use it to upload the new object using the pre-signed URL.
 				HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
@@ -184,8 +186,8 @@ public class UploadFileToS3Service {
 		File file =  null;
 		FMSUploadUtilVO fMSUploadUtilVO;
 		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
-		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
-		
+		String jobType = fileDataVO.getCheckNumber()== null ? "UploadRpt" : "chkStub";
+		String fileExt = fileDataVO.getFileExtn();
 		//Step 1 : Getting PreSigned URL from FMS 
 		//LOGGER.info("generating presigned URL - "+fileDataVO.getInvoiceGroupId());
 		commonDao.saveScheduleJobLog(paramId, jobType, "Generating Presigned URL");
@@ -200,7 +202,8 @@ public class UploadFileToS3Service {
 			if(fileDataVO.isCostCodeUpload()) {
 				file = new File(fileDataVO.getCostCodeExportPath()+"CLIENTDISK", fileDataVO.getFileName());
 			} else {
-				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+				fileExt = fileExt == null ? "pdf" : fileExt;
+				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + STR_PERIOD + fileExt);
 			}
 			//Uploading file to S3 bucket
 			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket");

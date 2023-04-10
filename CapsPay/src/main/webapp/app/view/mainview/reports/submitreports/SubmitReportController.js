@@ -1828,6 +1828,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					Ext.Msg.alert('Error','Work State is a required field');
 					return;
 			}
+			if(reportName == 'Batch Cover Sheet' && currentForm.p_Batch == null){
+				Ext.Msg.alert('Error','Batch Id  is a required field');
+					return;
+			}
 			if(reportName != 'Sick Time Accrual Group' && reportName != 'Production Tax Credit - STATE'){
 				me.toastAndInfo();
 				me.sendAjaxRequest('submitReportController/submitReport', params);

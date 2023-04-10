@@ -383,4 +383,11 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		map.put("checkNumber", checkNumber);		
 		return sessionTemplate.selectOne("eorSqlMap.fetchFileRefByOnlyCheck", map);
 	}
+
+	@Override
+	public List<Map<String, String>> getBatchesForBatchCoverSheet(Long invoiceGroupId) {
+		logger.info("SubmitReportDaoImpl -> getBatchesForBatchCoverSheet ");
+		return sessionTemplate.selectList("reportSqlMap.getBatchesForBatchCoverSheet", invoiceGroupId);
+	}
+
 }

@@ -118,6 +118,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String clientCoordinatorName;
 	private String batchListType;
 	private String rpName;
+	private Long reportId;
 	
 	public String getBatchListType() {
 		return batchListType;
@@ -884,6 +885,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setRpName(String rpName) {
 		this.rpName = rpName;
+	}
+
+	public Long getReportId() {
+		return reportId;
+	}
+
+	public void setReportId(Long reportId) {
+		this.reportId = reportId;
 	}
 
 }
