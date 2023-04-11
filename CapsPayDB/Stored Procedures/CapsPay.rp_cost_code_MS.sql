@@ -385,7 +385,7 @@ BEGIN
         Work_state VARCHAR(50)  
     );  
   
-    SET @Sql = N'INSERT INTO ##tmp_Work_State Select ' + REPLACE(@P_Work_State_From, ',', ' UNION ALL Select ');  
+    SET @Sql = N'INSERT INTO #tmp_Work_State Select ' + REPLACE(CONCAT('''',@P_Work_State_From,''''), ',', ' UNION ALL Select ');  
   
     EXEC sp_executesql @Sql;  
     --  -----------------------------------  
@@ -488,6 +488,15 @@ BEGIN
                   ig.Pay_Date >= @P_Invoice_Date_From  
                   AND ig.Pay_Date <= @P_Invoice_Date_To  
               )  
+          ) 
+		  AND  
+          (  
+              @P_Work_Date_From IS NULL  
+              OR  
+              (  
+                  ig.Pay_Date >= @P_Work_Date_From  
+                  AND ig.Pay_Date <= @P_Work_Date_To  
+              )  
           )  
           AND  
           (  
@@ -501,7 +510,7 @@ BEGIN
 		  AND (@P_Work_State_From IS NULL 
 		  OR (tcg.Work_State IN (
 		  SELECT Work_state FROM #tmp_Work_State)))
-          AND ig.Is_Deleted = 0  
+		          AND ig.Is_Deleted = 0  
     GROUP BY   ig.eor_id,
             
              pb.Invoice_Id,  
@@ -2661,7 +2670,161 @@ concat((CASE
              tx_sort,  
              tx_description;  
   
-  
+  INSERT #tmpcrtx  
+    (  
+        invoice_id,  
+        pay_sheet_id,  
+        tx_type,  
+        tx_occupation,  
+        tx_work_state,  
+        tx_union_name,  
+        tx_cost_code,  
+        tx_work_start,  
+        tx_work_end,  
+        tx_description,  
+        tx_units,  
+        tx_rate,  
+        tx_rate_type,  
+        tx_scale,  
+        vac_pay,  
+        tx_sort  
+    )  
+    SELECT #tmpcrkeys.invoice_id,  
+           #tmpcrkeys.pay_sheet_id,  
+           'b' AS tx_type,  
+           #tmpcrkeys.occ_description AS tx_occupation,  
+           #tmpcrkeys.work_state AS tx_state,  
+           #tmpcrkeys.union_name AS tx_union_name,  
+     CONCAT((CASE
+                          WHEN ISNULL(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN ISNULL(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   CONCAT('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN ISNULL((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          CONCAT('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN ISNULL(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 CONCAT('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN ISNULL(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        CONCAT('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN ISNULL(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               CONCAT('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN ISNULL(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      CONCAT('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN ISNULL(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             CONCAT('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN ISNULL(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    CONCAT('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN ISNULL(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           CONCAT('~', tcb.tk10_val)
+                                                                                       END)) AS tx_cost_code,  
+           NULL AS tx_work_start,  
+           NULL AS tx_work_end,  
+           pt.Description AS tx_description,  
+           SUM(tcb.Expense_Quantity) AS tx_units,  
+           NULL AS tx_rate,  
+           NULL AS tx_rate_type,  
+           NULL AS tx_scale,  
+           SUM(ISNULL(tcb.Expense_Amount, 0)) AS vac_pay ,  
+           'd' AS tx_sort  
+    FROM #tmpcrkeys  
+         INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
+		AND tch.Is_Deleted=0
+        INNER JOIN CapsPay.vw_Tc_Expense tcb  
+            ON tch.Timecard_Header_Id = tcb.Timecard_Header_Id  
+               AND tcb.Is_Deleted = 0  
+        INNER JOIN Capspay.Pr_Pay_Type pt ON tcb.pay_type_id = pt.pay_type_id
+      WHERE (pt.Description  LIKE '%VACATION%'  
+          OR pt.Description  LIKE '%HOLIDAY%')
+    GROUP BY #tmpcrkeys.invoice_id,  
+             #tmpcrkeys.pay_sheet_id,  
+             #tmpcrkeys.occ_description,  
+             concat((CASE
+                          WHEN isnull(tcb.tk1_val, '') = '' THEN
+                            ''
+                          ELSE
+                            tcb.tk1_val
+                        END), (CASE
+                                 WHEN isnull(tcb.tk2_val, '') = '' THEN
+                                   ''
+                                 ELSE
+                                   concat('~', tcb.tk2_val)
+                               END), (CASE
+                                        WHEN isnull((tcb.tk3_val), '') = '' THEN
+                                          ''
+                                        ELSE
+                                          concat('~', tcb.tk3_val)
+                                      END), (CASE
+                                               WHEN isnull(tcb.tk4_val, '') = '' THEN
+                                                 ''
+                                               ELSE
+                                                 concat('~', tcb.tk4_val)
+                                             END), (CASE
+                                                      WHEN isnull(tcb.tk5_val, '') = '' THEN
+                                                        ''
+                                                      ELSE
+                                                        concat('~', tcb.tk5_val)
+                                                    END), (CASE
+                                                             WHEN isnull(tcb.tk6_val, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat('~', tcb.tk6_val)
+                                                           END), (CASE
+                                                                    WHEN isnull(tcb.tk7_val, '') = '' THEN
+                                                                      ''
+                                                                    ELSE
+                                                                      concat('~', tcb.tk7_val)
+                                                                  END), (CASE
+                                                                           WHEN isnull(tcb.tk8_val, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat('~', tcb.tk8_val)
+                                                                         END), (CASE
+                                                                                  WHEN isnull(tcb.tk9_val, '') = '' THEN
+                                                                                    ''
+                                                                                  ELSE
+                                                                                    concat('~', tcb.tk9_val)
+                                                                                END), (CASE
+                                                                                         WHEN isnull(tcb.tk10_val, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat('~', tcb.tk10_val)
+                                                                                       END)),  
+             #tmpcrkeys.work_state,  
+             #tmpcrkeys.union_name,
+			 pt.Description
+    ORDER BY #tmpcrkeys.invoice_id,  
+             #tmpcrkeys.pay_sheet_id,  
+             tx_cost_code,  
+             tx_description;
     INSERT INTO #tmpcrtx1  
     (  
         invoice_id,  

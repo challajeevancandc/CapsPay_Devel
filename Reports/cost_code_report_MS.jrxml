@@ -46,7 +46,7 @@
 		<parameterDescription><![CDATA[Batch Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pWorkState" class="java.lang.String" isForPrompting="false">
+	<parameter name="pWorkState_From" class="java.lang.String">
 		<parameterDescription><![CDATA[Work State]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -96,7 +96,7 @@
 	</parameter>
 	<parameter name="pIsGtnProcess" class="java.lang.Boolean" isForPrompting="false"/>
 	<queryString>
-		<![CDATA[EXEC CapsPay.rp_cost_code_MS $P{pOffice}, $P{pClient_from},  $P{pProject_from},  $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pInvoice_from}, $P{pInvoice_to}, $P{pCPJob_from}, $P{pBatch_from}, $P{pBatch_to}, $P{pWorkState}, $P{pResState}, $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pWorkDate_from}, $P{pWorkDate_to}, $P{pAggregateBy}, $P{pPrintParams}, $P{peor}, $P{pUserId}, 0,$P{pIsGtnProcess}]]>
+		<![CDATA[EXEC CapsPay.rp_cost_code_MS $P{pOffice}, $P{pClient_from},  $P{pProject_from},  $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pInvoice_from}, $P{pInvoice_to}, $P{pCPJob_from}, $P{pBatch_from}, $P{pBatch_to}, $P{pWorkState_From}, $P{pResState}, $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pWorkDate_from}, $P{pWorkDate_to}, $P{pAggregateBy}, $P{pPrintParams}, $P{peor}, $P{pUserId}, 0,$P{pIsGtnProcess}]]>
 	</queryString>
 	<field name="Payee" class="java.lang.String"/>
 	<field name="ssn" class="java.lang.String"/>
@@ -410,7 +410,7 @@
 				<text><![CDATA[:]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="c219d8b9-7f1b-4962-b610-84c75193419d" isPrintRepeatedValues="false" x="703" y="122" width="3" height="10" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" printWhenGroupChanges="Total"/>
+				<reportElement uuid="c219d8b9-7f1b-4962-b610-84c75193419d" isPrintRepeatedValues="false" x="702" y="122" width="3" height="10" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" printWhenGroupChanges="Total"/>
 				<textElement textAlignment="Left" verticalAlignment="Top">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
