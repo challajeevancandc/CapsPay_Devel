@@ -510,11 +510,12 @@ public class FmsController extends ErrorHandlingController {
 					//save corp employee
 					if(eorEmployeeDataDto.getIsW9VerificationSuccess() == 1) {
 						SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-						if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck( eorEmployeeDataDto.getLastW9VerifiedDate()))){
-							eorEmployeeDataDto.setLastW9VerifiedDate(null);
-						}	
-						else if(CommonUtil.nullCheck(eorEmployeeDataDto.getIsW9Received())==1 && ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck( eorEmployeeDataDto.getLastW9VerifiedDate())) ) {
+							
+						if(CommonUtil.nullCheck(eorEmployeeDataDto.getIsW9Received())==1 && ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck( eorEmployeeDataDto.getLastW9VerifiedDate())) ) {
 							eorEmployeeDataDto.setLastW9VerifiedDate(format.format(new Date()));
+						}
+						else if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck( eorEmployeeDataDto.getLastW9VerifiedDate()))){
+							eorEmployeeDataDto.setLastW9VerifiedDate(null);
 						}
 						//eorEmployeeDataDto.setIsW9Received(1);
 						if(eorEmployeeDataDto.getIsLOIReceived() == null) {
