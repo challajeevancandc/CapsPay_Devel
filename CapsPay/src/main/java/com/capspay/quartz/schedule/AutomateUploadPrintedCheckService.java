@@ -145,7 +145,7 @@ public class AutomateUploadPrintedCheckService {
 			}
 			 			}
 			 			 }catch(Exception e) {
-			 commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"error in executing the job and Exception message :"+e.getMessage());
+			 commonDao.saveScheduleJobLog("", "PCHK", "Exception occured-"+e.getMessage());
 			 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				//throw e; 
 		 }
