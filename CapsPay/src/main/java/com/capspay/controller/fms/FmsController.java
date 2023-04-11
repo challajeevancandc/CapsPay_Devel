@@ -1601,10 +1601,7 @@ public class FmsController extends ErrorHandlingController {
 	 }
 	 
 	 public EorEmployeeDataDto validateCitizenStatus(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
-		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
-			// Get the date today using Calendar object.
-		 Date today = Calendar.getInstance().getTime();
-		 String effectiveDate = df.format(today);
+		 logger.info("fmsController -> validateCitizenStatus");
 		 String citizenStatus = eorEmployeeDao.getCitizenStatusByMasterId(eorEmployeeDataDto.getEorEmployeeMasterId());
 		 if(citizenStatus == null) return eorEmployeeDataDto;
 		 if(citizenStatus.equalsIgnoreCase("C")) {
@@ -1625,7 +1622,6 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeDataDto.setEmployeeStatus("D");
 				eorEmployeeDataDto.setEmployeeType("NRAW");
 				eorEmployeeDataDto.setEmployeeTypeId(3);
-				eorEmployeeDataDto.setNraExpiryDate(effectiveDate);
 				return eorEmployeeDataDto;
 			 }
 			 return eorEmployeeDataDto;
