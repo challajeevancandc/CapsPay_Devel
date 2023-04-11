@@ -3683,7 +3683,7 @@ rownum
 	  DROP TABLE IF EXISTS #generic_dates_stuff2
 	        	SELECT DISTINCT
                   t2.pay_sheet_id,
-            STRING_AGG(CONCAT(t2.dm,'/',t2.dt),',')  AS work_days
+            STRING_AGG(CONCAT(t2.dm,'/',t2.dt),', ')  AS work_days
       INTO   #tmp_WorkDays
       FROM   #generic_dates_stuff AS t2
 	  GROUP BY t2.pay_sheet_id
