@@ -501,7 +501,7 @@
 	</select>	
 	<update id="updateFileReference" parameterType="java.util.Map">
 		UPDATE CapsPay.Pr_Invoice_Group
-		set Printed_Checks_File_Reference_id=#{referenceId}
+		set Printed_Checks_File_Reference_id=#{referenceId},Printed_Checks_FMS_Uploaded_On = GETDATE()
 		WHERE Invoice_Group_Id = #{invoiceGrpId} ; 	
 	</update>
 </mapper>
