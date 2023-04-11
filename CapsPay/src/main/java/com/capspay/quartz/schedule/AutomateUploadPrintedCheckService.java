@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.capspay.controller.common.CommonController;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
@@ -26,6 +27,10 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import com.capspay.model.system.ScheduleErrorLog;
 @Component("automateUploadPrintedCheckService")
 public class AutomateUploadPrintedCheckService {
 
@@ -42,14 +47,28 @@ public class AutomateUploadPrintedCheckService {
 	@Autowired
 	Environment environment;
 	
+	@Autowired
+	
+	EorDao eorDao;
 	public void uploadOriginalChecksToFMS() {
 		
 		logger.info("AutomatePrintedCheckService -> uploadPrintedChecks");
 		 try {
+			 int isCheckIntervalEnabled = 0;
+			 String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
+			 String scheduleJob = ScheduleErrorLog.FMS_PRINTED_CHECKS_UPLOAD;
+
+			 isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
+			 				if (isCheckIntervalEnabled == 0) {
+			 					commonDao.saveScheduleJobLog("", "PCHK", "Job not triggered for the interval- "+interval);	
+			 					logger.debug("Upload Printed Checks FMS Job Schedule is not enabled for the Interval : " + interval);
+			 				}
+			 			if(isCheckIntervalEnabled == 1){
+			 				commonDao.saveScheduleJobLog("", "PCHK", "Job triggered for the interval- "+interval);
 		 	List<OriginalCheckFMSDto> invoiceDetails = commonService.getInvoiceGroupList();
 		 	logger.info("invoice list size "+invoiceDetails.size());
 			for(OriginalCheckFMSDto invcDtls :invoiceDetails) {
-				commonDao.saveScheduleJobLog("", "PCHK", "Job triggered for - "+invcDtls.getInvoiceGroupId());			 	
+				commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job triggered for - "+invcDtls.getInvoiceGroupId());			 	
 		 	String orgnlPrntChkPath= environment.getProperty("FILESERVER_PRNTDCHK_OUTPATH");
 			File dir=new File(orgnlPrntChkPath);
 			String fileName = invcDtls.getInvoiceGroupId()+"_Checks";
@@ -93,38 +112,39 @@ public class AutomateUploadPrintedCheckService {
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			boolean status = commonController.uploadFileToS3(getPreSignedURLResponseVO, checkFile, fileDataVO);
 			if(!status) {
-			commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"error in uploading "+invcDtls.getInvoiceGroupId()+" file to S3");
+			commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"error in uploading "+invcDtls.getInvoiceGroupId()+" file to S3");
 			}
 			else if(status) {
-				commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"file "+invcDtls.getInvoiceGroupId() +" uploaded to S3 successfully ");
+				commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"file "+invcDtls.getInvoiceGroupId() +" uploaded to S3 successfully ");
 				fMSUploadUtilVO= commonController.saveFileDetailsToFMS(fileDataVO);
 				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
-					commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+fileDataVO.getInvoiceGroupId()+"-Successfully file details updated to FMS");
+					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+fileDataVO.getInvoiceGroupId()+"-Successfully file details updated to FMS");
 					logger.info("Successfully file details updated to FMS - "+fileDataVO.getInvoiceGroupId());
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 					String refId = String.valueOf(responseVO.getResult());
 					commonService.updateFileReference(invcDtls.getInvoiceGroupId(), refId);
-					commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"file "+invcDtls.getInvoiceGroupId()+" check uploaded to S3 and details updated to FMS successfully");
+					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"file "+invcDtls.getInvoiceGroupId()+" check uploaded to S3 and details updated to FMS successfully");
 					logger.info(invcDtls.getInvoiceGroupId()+" check uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
 					if(checkFile.delete()) {
 
-					 	commonDao.saveScheduleJobLog("", "PCHK", invcDtls.getInvoiceGroupId()+" file has been deleted successfully-");
+					 	commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", invcDtls.getInvoiceGroupId()+" file has been deleted successfully-");
 						logger.info(fileName+" file has been deleted successfully");
 					}
 					}
 				}
 				}else {
-					commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"file "+invcDtls.getInvoiceGroupId()+" not found ");
+					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"file "+invcDtls.getInvoiceGroupId()+" not found ");
 					logger.info("file "+checkFile+" not found ");
 				}
 			}
 			else {
-			 	commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"File "+invcDtls.getInvoiceGroupId()+" either already uploaded or not found");
+			 	commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"File "+invcDtls.getInvoiceGroupId()+" either already uploaded or not found");
 				logger.info("File either already uploaded or not found");
 			}
 			}
-		 }catch(Exception e) {
+			 			}
+			 			 }catch(Exception e) {
 			 commonDao.saveScheduleJobLog("", "PCHK", "Job running - "+"error in executing the job and Exception message :"+e.getMessage());
 			 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				//throw e; 
