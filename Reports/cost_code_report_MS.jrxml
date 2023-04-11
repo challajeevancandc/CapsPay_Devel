@@ -46,7 +46,7 @@
 		<parameterDescription><![CDATA[Batch Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pWorkState_From" class="java.lang.String">
+	<parameter name="pWorkState_from" class="java.lang.String">
 		<parameterDescription><![CDATA[Work State]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -96,7 +96,7 @@
 	</parameter>
 	<parameter name="pIsGtnProcess" class="java.lang.Boolean" isForPrompting="false"/>
 	<queryString>
-		<![CDATA[EXEC CapsPay.rp_cost_code_MS $P{pOffice}, $P{pClient_from},  $P{pProject_from},  $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pInvoice_from}, $P{pInvoice_to}, $P{pCPJob_from}, $P{pBatch_from}, $P{pBatch_to}, $P{pWorkState_From}, $P{pResState}, $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pWorkDate_from}, $P{pWorkDate_to}, $P{pAggregateBy}, $P{pPrintParams}, $P{peor}, $P{pUserId}, 0,$P{pIsGtnProcess}]]>
+		<![CDATA[EXEC CapsPay.rp_cost_code_MS $P{pOffice}, $P{pClient_from},  $P{pProject_from},  $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pInvoice_from}, $P{pInvoice_to}, $P{pCPJob_from}, $P{pBatch_from}, $P{pBatch_to}, $P{pWorkState_from}, $P{pResState}, $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pWorkDate_from}, $P{pWorkDate_to}, $P{pAggregateBy}, $P{pPrintParams}, $P{peor}, $P{pUserId}, 0,$P{pIsGtnProcess}]]>
 	</queryString>
 	<field name="Payee" class="java.lang.String"/>
 	<field name="ssn" class="java.lang.String"/>
