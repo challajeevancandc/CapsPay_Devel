@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.rp_payroll_input_data
+CREATE PROCEDURE CapsPay.rp_payroll_input_data 
 (@Batch_Id BIGINT)
 AS
 BEGIN
@@ -106,6 +106,7 @@ BEGIN
             timecardTrackingId,
             zipCode,
             tcDocumentPageNumbers,
+			jobTitle,
             employeeName,
             Dayrate,
             taxId,
@@ -134,6 +135,7 @@ BEGIN
                timecardTrackingId,
                timecardDetailsLocation AS zipCode,
                tcDocumentPageNumbers,
+			   jobTitle,
                employeeName,
                timecardDetailsRate AS Dayrate,
                taxId,
