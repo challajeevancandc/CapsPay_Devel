@@ -2,9 +2,9 @@ SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_get_timecards_review_details 
+CREATE PROCEDURE CapsPay.usp_get_timecards_review_details
 @P_Batch_Id BIGINT
-  
+
 AS  
     BEGIN  
 	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -947,7 +947,8 @@ AS
                 0.00                                            AS dealMemoGuaranteeGross,  
                 tch.Rate_Units                                  AS dealMemoFrequency,  
                 ''                                              AS comment,  
-                tch.Estimated_Gross                             AS expectedTotal,  
+                tch.Estimated_Gross                             AS expectedTotal,
+                tch.Total_Gross									AS actualTotal,  
                 tchtk.Tk1_Val                                   AS account,  
                 0.00                                            AS fringeAccount,  
                 ''                                              AS location,  
@@ -1196,7 +1197,8 @@ FROM #timecardGrossDetails t
                                     FOR JSON AUTO, WITHOUT_ARRAY_WRAPPER  
                                 )                                                                       AS dealMemo,  
                                 JSON_QUERY('[' + CONCAT('"', capspayTimecardHeader.comment, '"') + ']') AS comment,  
-                                capspayTimecardHeader.expectedTotal,  
+                                capspayTimecardHeader.expectedTotal,
+                                capspayTimecardHeader.actualTotal,  
                                 capspayTimecardHeader.account,  
                                 capspayTimecardHeader.fringeAccount,  
                                 capspayTimecardHeader.location,  
