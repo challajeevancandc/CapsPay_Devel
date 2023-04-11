@@ -33,6 +33,7 @@ public class AutomationInputDto {
 		private String schedule;
 		private BigDecimal payRate;
 		private BigDecimal expectedTotal;
+		private BigDecimal actualTotoal;
 		private String account;
 		private String fringeAccount;
 		private String location;
@@ -261,6 +262,16 @@ public class AutomationInputDto {
 
 		public void setGrossDetails(List<TimecardGrossDetails> grossDetails) {
 			this.grossDetails = grossDetails;
+		}
+
+
+		public BigDecimal getActualTotoal() {
+			return actualTotoal;
+		}
+
+
+		public void setActualTotoal(BigDecimal actualTotoal) {
+			this.actualTotoal = actualTotoal;
 		}
 		
 		
