@@ -1731,13 +1731,13 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setLastName(emptyString.equals(CommonUtil.nullCheck(i9FormData.getLastName())) ? "" : i9FormData.getLastName().toUpperCase());
 					eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? eorEmployeeDataDto.getBirthDate() : i9FormData.getBirthDate());
 				}else if(eorEmployeeDataDto.getSource().equals("IPCP")) {
-					if(!CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getFirstName().trim()))) {
+					if(!CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getFirstName()))) {
 						errorMessage+= "From I9 in Batch " + capspayTrackingId + " | 'First Name' field is not matching";
 					}
-					if(!CommonUtil.nullCheck(eorEmployeeDataDto.getMiddleInitial()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getMiddleInitial().trim()))) {
+					if(!CommonUtil.nullCheck(eorEmployeeDataDto.getMiddleInitial()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getMiddleInitial()))) {
 						errorMessage += errorMessage.length()>0 ? " | 'Middle Initial' field is not matching'" : "From I9 in Batch " + capspayTrackingId + " | 'Middle Initial' field is not matching" ;
 					}
-					if(!CommonUtil.nullCheck(eorEmployeeDataDto.getLastName()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getLastName().trim()))) {
+					if(!CommonUtil.nullCheck(eorEmployeeDataDto.getLastName()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getLastName()))) {
 						errorMessage += errorMessage.length()>0 ? " | 'Last Name' field is not matching" : "From I9 in Batch " + capspayTrackingId + " | 'Last Name' field is not matching" ;
 					}
 					if(!eorEmployeeDataDto.getBirthDate().equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {

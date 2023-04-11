@@ -2783,6 +2783,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			errorMsg += errorMsg.length()>0 ? " | 'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
 		}
 		
+		if(CommonUtil.nullCheck(eorEmployeeDataDto.getMiddleInitial()).length()>2){
+			errorMsg += errorMsg.length()>0 ? " | 'Middle Initial' shouldn't exceed two characters" : "'Middle Initial' shouldn't exceed two characters" ;
+			eorEmployeeDataDto.setMiddleInitial(eorEmployeeDataDto.getMiddleInitial().substring(0, 2));
+		}else if(!Pattern.matches("^[-_a-zA-Z.\\-\']+(\\s+[-_a-zA-Z.\\-\']+)*$", CommonUtil.nullCheck(eorEmployeeDataDto.getMiddleInitial()))) {
+			errorMsg += errorMsg.length()>0 ? " | 'Middle Initial' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'Middle Initial' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
+		}			
+		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getGender())) {
 			errorMsg += errorMsg.length()>0 ? " | 'Gender' is a required field" : "'Gender' is a required field" ;
 		}else if (!Pattern.matches("[M|F|N]", eorEmployeeDataDto.getGender().trim())) {
