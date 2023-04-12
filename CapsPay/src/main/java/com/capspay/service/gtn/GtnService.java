@@ -130,4 +130,6 @@ public interface GtnService {
 			Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
 
 	PreInvoiceAuditDto getInvoiceGroupDetails(Long invoiceGroupId);
+	
+	Integer updateInvoiceTotalByInvoiceGroup(Long invoiceGroupId, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
 }

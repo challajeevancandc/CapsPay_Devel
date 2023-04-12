@@ -366,4 +366,15 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		Integer isFinalized = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getInvoiceGroupFinalizeStatus", invoiceGroupId);
 		return isFinalized;
 	}
+
+	@Override
+	public Integer updateInvoiceTotalByInvoiceGroup(Long invoiceGroupId) throws Exception {
+		logger.info("PreInvoiceAuditDaoImpl -> updateInvoiceTotalByInvoiceGroup "+invoiceGroupId);
+		try {
+			sessionTemplate.update("preInvoiceAuditSqlMap.updateInvoiceTotalByInvoiceGroupId", invoiceGroupId);
+			return 1;
+		}catch(Exception e){
+			throw new Exception("error occurred in PreInvoiceAuditDaoImpl"+e.getMessage());
+		}
+	}
 }

@@ -1089,4 +1089,16 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		saveInvoiceLog(invoiceGroupId, updateUser, "calculatedEorNonSymmetryTaxes", invGrpDetails);
 		return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, 0);
 	}
+
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW) 
+	public Integer updateInvoiceTotalByInvoiceGroup(Long invoiceGroupId, Integer updateUser,PreInvoiceAuditDto invGrpDetails) throws Exception {
+		try {
+			this.saveInvoiceLog(invoiceGroupId, updateUser, "Start Updating Invoice Total", invGrpDetails);
+			int res = preInvoiceAuditDao.updateInvoiceTotalByInvoiceGroup(invoiceGroupId);
+			return res;
+		}catch(Exception e) {
+			throw new Exception("Error occured while updating Invoice total in GTN service" + e.getClass()+e.getMessage());
+		}
+	}
 }

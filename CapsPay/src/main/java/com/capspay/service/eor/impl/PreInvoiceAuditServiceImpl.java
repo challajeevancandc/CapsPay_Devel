@@ -899,6 +899,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			postGtnDto.setProcedureReturnCode(0);
 			postGtnDto.setErrorMessage(EMPTY_STRING);
 			postGtnDto.setIsCheckPrinting(0);
+            Integer returnValue = 0;
+			returnValue = gtnService.updateInvoiceTotalByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
+			if(returnValue == 1) {
+				saveInvoiceMessage(invoiceGroupId, updateUser, "Updated InvoiceTotal", "Invoice Total Calculation");
+			}else {
+				throw new Exception("Error occurred while updating Invoice Total in preinvoice");	
+			}
 			postGtnDto = gtnService.runPostGtnByInvoiceGroupId(postGtnDto, invGrpDetails);
 			
 			if (postGtnDto.getProcedureReturnCode() < 0 ) {
