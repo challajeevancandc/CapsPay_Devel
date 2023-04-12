@@ -243,5 +243,52 @@
 		AND ISNULL(fi.Is_Reviewed, 0)=0 AND ISNULL(fi.Is_Deleted, 0)=0
 	</select>
 	
+
+	<select id="getBatchTypeByBatchId" parameterType="java.lang.Long" resultType="java.lang.String">
+		SELECT pb.Batch_Type
+		FROM CapsPay.pa_batch pb
+		WHERE pb.Batch_Id=#{batchId}
+    </select>
+    
+    <select id="getBatchTypeByInvoiceGroupId" parameterType="java.lang.Long" resultType="java.lang.String">
+		SELECT distinct pb.Batch_Type
+		FROM CapsPay.pa_batch pb
+		JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
+		AND inv.Is_Deleted=0
+		JOIN CapsPay.Pr_Invoice_Group ing ON ing.Invoice_Group_Id = inv.Invoice_Group_Id
+		AND ing.Is_Deleted=0
+		WHERE inv.Invoice_Group_Id= #{invoiceGroupId}
+    </select>
+    
+    <select id="getFileFormatTypeList"  parameterType="java.lang.String" resultType="java.lang.String">
+		SELECT App_Format AS fileFormatType
+		FROM CapsPay.File_Formats WITH (NOLOCK)
+		WHERE Category= #{category}
+    </select>
+    
+    <update id="updateFileRefIdByFileInputId" parameterType="java.util.Map">
+		UPDATE finp SET finp.File_Reference_Id= #{fileRefId},
+		finp.Updated_On=GETDATE(),
+		finp.Updated_By= 45476
+		FROM CapsPay.File_Input finp
+		WHERE File_Input_Id=#{fileInputId}
+	</update>
+    
+
+	<update id="updatingIsReviewedAndIsProcessedFlags" parameterType="java.lang.Long">
+		UPDATE finp SET finp.Is_Reviewed=1,finp.Is_File_Upload_In_Progress=0 
+		FROM CapsPay.File_Input finp 
+		WHERE finp.Is_Reviewed=0 AND finp.Is_Deleted=0 
+		AND finp.Batch_Id=#{batchId}
+	
+		UPDATE finp SET finp.Is_Processed=1 
+		FROM CapsPay.Payroll_Input finp 
+		JOIN CapsPay.Pa_Batch pb ON pb.Payroll_Input_Id = finp.Payroll_Input_Id AND pb.Is_Deleted=0 
+		WHERE finp.Is_Processed=0 
+		AND finp.Is_Deleted=0 
+		AND finp.Is_Errored=0 
+		AND pb.Batch_Id=#{batchId}
+	</update>
+
 </mapper>
 

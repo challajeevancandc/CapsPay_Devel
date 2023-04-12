@@ -71,4 +71,11 @@ public interface BatchDao {
 	
 	void updatedReviewLogByFileName(String fineName, String status, Long batchId, Integer updatedBy);
 
+
+	String getBatchTypeByBatchId(Long batchId) throws Exception;
+	
+	String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
+	
+	public void updateFileRefIdByFileInputId(Integer fileInputId,String fileRefId);
+
 }

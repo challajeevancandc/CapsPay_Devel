@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
+import com.capspay.dto.common.FileFormatTypeDto;
 import com.capspay.dto.common.StateDto;
 
 import com.capspay.dto.eor.OriginalCheckFMSDto;
@@ -190,5 +191,13 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		return uploadBatchFSDto;
 		
 	}
-
+	@Override
+	public List<String> getFileFormatTypeList(String category) {
+		logger.info("CommonDaoImpl -> getFileFormatTypeList");
+		List<String> fileTypeComboList = new ArrayList<String>();
+		fileTypeComboList = sessionTemplate.selectList("batchSqlMap.getFileFormatTypeList",category);
+		return fileTypeComboList;
+	}
+	
+	
 }

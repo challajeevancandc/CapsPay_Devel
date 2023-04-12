@@ -13,6 +13,7 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
+import com.capspay.dto.common.FileFormatTypeDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
@@ -98,6 +99,17 @@ public class CommonServiceImpl implements CommonService {
 	public UploadBatchFMSDto getBatchFileMetaData(Long batch) {
 		UploadBatchFMSDto uploadBatchFMSDto =commonDao.getBatchFileMetaData(batch);
 		return uploadBatchFMSDto;
+	}
+	@Override
+	public List<String> getFileFormatTypeList(String category) throws Exception {
+		logger.info("CommonServiceImpl -> getFileFormatTypeList");
+		try {
+			List<String> fileTypeComboList = commonDao.getFileFormatTypeList(category);
+			return fileTypeComboList;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
 	}
 
 }

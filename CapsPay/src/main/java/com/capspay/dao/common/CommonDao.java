@@ -3,6 +3,7 @@ package com.capspay.dao.common;
 import java.util.List;
 
 import com.capspay.dto.combo.EmployeeTypeComboDto;
+import com.capspay.dto.common.FileFormatTypeDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
@@ -34,4 +35,6 @@ public interface CommonDao {
 	public void uploadReportFileReference (Long invoiceGrpId,String referenceId,Integer reportId, String reportFileName,Integer userId);
 	
 	public UploadBatchFMSDto getBatchFileMetaData(Long batch);
+
+	List<String> getFileFormatTypeList(String category);
 }
