@@ -1111,6 +1111,7 @@ public class AutomationInputDto {
 		private String ndb;
 		private GrossByPayTypeDto grossByPayType;
 		private SummerizedTotalDto summerizedTotal;
+		private Integer standardTime;
 		
 		public TimecardDetailsDto() {}
 
@@ -1288,6 +1289,14 @@ public class AutomationInputDto {
 
 		public void setGrossByPayType(GrossByPayTypeDto grossByPayType) {
 			this.grossByPayType = grossByPayType;
+		}
+
+		public Integer getStandardTime() {
+			return standardTime;
+		}
+
+		public void setStandardTime(Integer standardTime) {
+			this.standardTime = standardTime;
 		}
 
 		public SummerizedTotalDto getSummerizedTotal() {
