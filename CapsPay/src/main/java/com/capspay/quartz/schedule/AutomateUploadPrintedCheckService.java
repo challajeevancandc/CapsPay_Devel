@@ -70,14 +70,15 @@ public class AutomateUploadPrintedCheckService {
 			for(OriginalCheckFMSDto invcDtls :invoiceDetails) {
 				commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job triggered for - "+invcDtls.getInvoiceGroupId());			 	
 		 	String orgnlPrntChkPath= environment.getProperty("FILESERVER_PRNTDCHK_OUTPATH");
-			File dir=new File(orgnlPrntChkPath);
+		 	File dir=new File(orgnlPrntChkPath);
 			String fileName = invcDtls.getInvoiceGroupId()+"_Checks";
-			
+			commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "dir&file"+invcDtls.getInvoiceGroupId()+" : "+fileName+""+dir);
 			File[] matchingFiles = dir.listFiles(new FilenameFilter() {
-			    public boolean accept(File dir, String name) {
-			        return name.startsWith(fileName) && name.endsWith("pdf");
+			    public boolean accept(File dir, String fileName) {
+			        return fileName.startsWith(fileName) && fileName.endsWith("pdf");
 			    }
 			});
+			commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "matchingFiles - "+invcDtls.getInvoiceGroupId()+" : "+matchingFiles.length);
 			File checkFile=null;
 			if(matchingFiles.length>0) {
 			checkFile=matchingFiles[0];
