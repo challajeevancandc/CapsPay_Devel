@@ -1071,6 +1071,39 @@ getInvoiceStatus : function(invoiceGroupId) {
 		return isFinalized;
 	},
 	
+	getFileFormatsByCategory : function(category){
+		var res;
+		var paramsObject = {
+				category : category
+		};
+		Ext.Ajax.request({
+			url: 'commonController/getFileFormatTypeList',
+			timeout : 6000000, // 120 seconds
+			method : 'GET',
+			async : false,
+			params : paramsObject,
+			success : function(response) {
+				try {
+					res = Ext.util.JSON.decode(response.responseText);
+					return res;
+				} catch(ex) {
+					console.log("Errro in helper : " + ex.Message);
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				/*if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}*/
+			}
+		});
+		return res;
+	},
+	
 	openURLInNewWindow : function(serviceUrl) {
 		var me = this;
 		window.open(serviceUrl);

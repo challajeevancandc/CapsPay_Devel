@@ -118,22 +118,38 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 	
 	onFileChanges : function(filefield, file, value, e) {
 		var me = this, filesObj = [];
+		var extension , fileFormats;
 		var files = filefield.fileInputEl.dom.files;
 		var newValue = file.replace(/^c:\\fakepath\\/i, '');
 		filefield.setRawValue(newValue);
         if (files) {
-			if(files.length >= 101){
-				Helper.showMessage('Warning', 'Please select only 100 files', null, Ext.MessageBox.WARNING);
+			if(files.length >= 11){
+				Helper.showMessage('Warning', 'Please select only 10 files', null, Ext.MessageBox.WARNING);
 				filefield.setRawValue("");
 				return;
 			}
+			fileFormats = Helper.getFileFormatsByCategory('Batch');
             for (var i = 0; i < files.length; i++){
-				if(files[i].type == "application/pdf" || files[i].type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-				|| files[i].type == "application/vnd.ms-excel" || files[i].type == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" || files[i].type == "text/plain" ){
-					filesObj.push({fileName : files[i].name, file: files[i]});
-				}				
-			} 
-        }
+				var matchFound = false;				 
+				extension =files[i].type;
+				if(extension == ""){
+					extension = files[i].name.substr(files[i].name.length-3,3);
+				}
+				for(var j=0;j<fileFormats.length;j++){
+					if(extension == fileFormats[j]){
+						matchFound = true;
+						break;
+					}			
+				}
+				if(matchFound){
+						filesObj.push({fileName : files[i].name, file: files[i]});
+				}else{
+					Helper.showMessage('Error', 'File Format "'+ extension+'" Not Allowed, Please Retry With The Relevant File Formats', null, Ext.MessageBox.ERROR);
+					return;
+			}				
+		} 
+	}
+        
         var importGrid = me.lookupReference('uploadSearchGrid');
 		var impStore = importGrid.getStore();
 		impStore.files=files;
@@ -170,7 +186,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
                         var response = Ext.decode(xhr.responseText);
                         if (response && response.status == "Success") {
 	                     	if(me.tbUploadToFMSBtn)me.tbUploadToFMSBtn.disable();
-							//Ext.Msg.alert('Info', response.msg);
+							Ext.Msg.alert('Info', response.msg);
                         }
                         else if (response && response.status == "Error") {
 							Ext.MessageBox.hide();

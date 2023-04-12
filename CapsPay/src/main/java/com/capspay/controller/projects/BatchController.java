@@ -231,10 +231,9 @@ public class BatchController extends ErrorHandlingController {
 	@RequestMapping(value = "/batchController/uploadBatchFileToFMS", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody 
 	public JSONObject uploadBatchFileToFMS(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
-		logger.info("batchController -> uploadBatchFileToFMS" + batchId);
+		
 		JSONObject jsonVo = new JSONObject();
 		String fileName=file.getOriginalFilename();
-		String newFileName = null;
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH") +file.getOriginalFilename());
 		resultFile.createNewFile();
 		FileOutputStream fos = new FileOutputStream(resultFile);
@@ -265,6 +264,7 @@ public class BatchController extends ErrorHandlingController {
 			fileDataVO.setClientId(Integer.valueOf(uploadBatchFMSDto.getClientId()+""));
 			fileDataVO.setProjectName(uploadBatchFMSDto.getProjectName());
 			fileDataVO.setToken(token);
+			batchService.updateFileRefIdByFileInputId(Integer.valueOf(fileInputId),fileDataVO.getFileRefId()+"");
 			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, "payRollBackUPUpload");
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			ObjectMapper objectMapper = new ObjectMapper(); 
@@ -272,10 +272,14 @@ public class BatchController extends ErrorHandlingController {
 			boolean status = this.commoncontroller.uploadFileToS3(getPreSignedURLResponseVO, resultFile, fileDataVO);
 				if(status) {
 				fMSUploadUtilVO= this.commoncontroller.saveFileDetailsToFMS(fileDataVO);
-				logger.info("saving files to fms " + fileDataVO);
+				timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
+						, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
+						, FileStatusEnum.Started.getStatus(),ApplicationConstants.EMPTY_STRING);
 				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
-					logger.info("Successfully file details updated to FMS - "+fileDataVO.getBatchId());
+				timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
+							, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
+							, FileStatusEnum.Completed.getStatus(),ApplicationConstants.EMPTY_STRING);
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 					String refId = String.valueOf(responseVO.getResult());
 					batchService.updateFileRefIdByFileInputId(Integer.valueOf(fileInputId),fileDataVO.getFileRefId()+"");
@@ -284,13 +288,14 @@ public class BatchController extends ErrorHandlingController {
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
 				}
 			}
+			resultFile.delete();
 		} catch (Exception e) {
-			e.printStackTrace();
 			jsonVo.put("status", "Error");
 			jsonVo.put("msg", e.getMessage());
 			timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
 					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
-					, FileStatusEnum.FileUploadInitiated.getStatus(),e.getMessage());	
+					, FileStatusEnum.FileUploadInitiated.getStatus(),e.getMessage());
+			resultFile.delete();
 			throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
 	  }
 		return jsonVo;
