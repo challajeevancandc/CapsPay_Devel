@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-ALTER PROCEDURE CapsPay.get_originalcheck_details
+CREATE PROCEDURE CapsPay.get_originalcheck_details
 AS
 BEGIN
     SET NOCOUNT ON;
