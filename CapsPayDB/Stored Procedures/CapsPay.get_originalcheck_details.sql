@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.get_originalcheck_details
+ALTER PROCEDURE CapsPay.get_originalcheck_details
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -17,7 +17,8 @@ BEGIN
            ig.Project_Id AS projectId,
            proj.Proj_Name AS projName,
            cl.Client_Name AS clientName,
-           cl.Am_Customer_Num AS customerNum
+           cl.Am_Customer_Num AS customerNum,
+		   proj.Project_Org_Id as projectOrgId
     FROM CapsPay.Pr_Invoice_Group ig
         JOIN CapsPay.Cl_Project proj
             ON proj.Project_Id = ig.Project_Id
