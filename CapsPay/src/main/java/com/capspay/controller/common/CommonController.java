@@ -40,6 +40,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
+import com.capspay.dto.common.FileFormatTypeDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
@@ -443,5 +444,28 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		return map;
 		
 	}
+
+	@RequestMapping(value = "/commonController/getFileFormatTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<String> getFileFormatTypeList(String category) throws Exception {
+		logger.info("CommonController -> getFileFormatTypeList");
+		
+		category = escapeHtml(category);
+		category = unescapeHtml(category);
+		
+		List<String> fileTypeComboList = new ArrayList<String>();
+		try {
+			fileTypeComboList = this.commonService.getFileFormatTypeList(category);
+			return fileTypeComboList;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+
+
+
+		
+	
 
 }

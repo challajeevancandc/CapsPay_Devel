@@ -28,6 +28,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.common.CommonController;
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
@@ -240,7 +241,7 @@ public class BatchController extends ErrorHandlingController {
 		fos.write(file.getBytes());
 		fos.close();
 		try {	
-			timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
+		Integer fileInputId=	timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
 					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
 					, FileStatusEnum.FileUploadInitiated.getStatus(),ApplicationConstants.EMPTY_STRING);	
 			UploadBatchFMSDto uploadBatchFMSDto= commonService.getBatchFileMetaData(batchId);
@@ -277,8 +278,8 @@ public class BatchController extends ErrorHandlingController {
 					logger.info("Successfully file details updated to FMS - "+fileDataVO.getBatchId());
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 					String refId = String.valueOf(responseVO.getResult());
+					batchService.updateFileRefIdByFileInputId(Integer.valueOf(fileInputId),fileDataVO.getFileRefId()+"");
 					logger.info(uploadBatchFMSDto.getBatch()+" payrollBackUp uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
-			automationTimecardService.updatedReviewLogByFileName(newFileName, FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
 			jsonVo.put("status", "Success" );
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
 				}

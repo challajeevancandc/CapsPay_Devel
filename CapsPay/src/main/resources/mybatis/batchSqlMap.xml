@@ -254,6 +254,22 @@
 		AND ing.Is_Deleted=0
 		WHERE inv.Invoice_Group_Id= #{invoiceGroupId}
     </select>
+    
+    <select id="getFileFormatTypeList"  parameterType="java.lang.String" resultType="java.lang.String">
+		SELECT App_Format AS fileFormatType
+		FROM CapsPay.File_Formats WITH (NOLOCK)
+		WHERE Category= #{category}
+    </select>
+    
+    <update id="updateFileRefIdByFileInputId" parameterType="java.util.Map">
+		UPDATE finp SET finp.File_Reference_Id= #{fileRefId},
+		finp.Updated_On=GETDATE(),
+		finp.Updated_By= 45476
+		FROM CapsPay.File_Input finp
+		WHERE File_Input_Id=#{fileInputId}
+	</update>
+    
+    
 	
 </mapper>
 
