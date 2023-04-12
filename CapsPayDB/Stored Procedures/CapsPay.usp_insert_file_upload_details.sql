@@ -9,14 +9,16 @@ CREATE PROCEDURE CapsPay.usp_insert_file_upload_details
 @P_Created_By INT,
 @P_Source_Type VARCHAR(5),
 @P_Process_Type VARCHAR(50),
-@P_Exception_Message VARCHAR(Max)
-
+@P_Exception_Message VARCHAR(MAX)
 AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 BEGIN TRY
+DECLARE @fileInputId TABLE (fileInputId int);
+DECLARE @filipId INT;
+
 BEGIN TRAN fileinput
 INSERT INTO CapsPay.File_Input
 (
@@ -30,7 +32,7 @@ INSERT INTO CapsPay.File_Input
     Updated_On,
     Updated_By,
 	Is_Deleted
-)
+) OUTPUT Inserted.File_Input_Id AS fileInputId INTO @fileInputId
 VALUES
 (   @P_Batch_Id,    -- Batch_Id - bigint
     @P_File_Name,    -- Upload_File_Name - varchar(300)
@@ -45,8 +47,9 @@ VALUES
     )
 
 COMMIT TRAN fileinput
-DECLARE @identity BIGINT
-SET @identity =  IDENT_CURRENT('capspay.file_input')
+
+SELECT @filipId=fileInputId
+FROM @fileInputId
 
 BEGIN TRAN filereviewlog
 INSERT INTO CapsPay.File_Review_Log
@@ -62,17 +65,20 @@ INSERT INTO CapsPay.File_Review_Log
 VALUES
 (   @P_Batch_Id,      -- Source_Id - bigint
     @P_Source_Type,      -- Source_Type - varchar(5)
-    @identity,         -- File_Input_Id - bigint
+    @filipId,         -- File_Input_Id - bigint
     @P_Process_Type,      -- Process_Type - varchar(50)
     GETDATE(), -- Process_Start_Time - datetime
     @P_Created_By,       -- Updated_By - int
 	@P_Exception_Message
     )
 COMMIT TRAN filereviewlog
+
+SELECT * FROM @fileInputId;
 END TRY
 BEGIN CATCH
 ROLLBACK TRAN fileinput;
 ROLLBACK TRAN filereviewlog;
+SELECT 0 AS fileInputId;
 			THROW;
 		END CATCH;
 END;
