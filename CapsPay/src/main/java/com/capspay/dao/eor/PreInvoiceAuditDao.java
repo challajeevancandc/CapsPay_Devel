@@ -70,4 +70,6 @@ public interface PreInvoiceAuditDao {
 	Integer getInvoiceGroupFinalizeStatus(String invoiceGroupId);
 
 	Integer getBankIdForOfficeLoc(Integer officeId, Integer eorId, Long invoiceGroupId);
+	
+	Integer updateInvoiceTotalByInvoiceGroup(Long invoiceGroupId) throws Exception;
 }

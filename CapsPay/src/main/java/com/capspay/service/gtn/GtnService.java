@@ -126,4 +126,6 @@ public interface GtnService {
 	void taxReliefInsert(Long invoiceGroupId, Integer updateUser) throws Exception;
 
 	PreInvoiceAuditDto getInvoiceGroupDetails(Long invoiceGroupId);
+	
+	Integer updateInvoiceTotalByInvoiceGroup(Long invoiceGroupId, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
 }

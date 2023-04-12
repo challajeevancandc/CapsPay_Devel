@@ -231,4 +231,9 @@
 			SELECT ig.is_finalized
 			FROM Capspay.Pr_Invoice_Group AS ig WITH (NOLOCK) WHERE ig.invoice_group_id = #{invoiceGroupId}
 	</select>
+	
+	<update id="updateInvoiceTotalByInvoiceGroupId" parameterType="java.lang.Long">
+		EXEC CapsPay.usp_update_invoice_total #{invoiceGroupId}
+	</update>
+
 </mapper>
