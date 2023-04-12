@@ -16,19 +16,19 @@
 	<parameter name="pUserId" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoiceGroup_from" class="java.lang.String">
 		<parameterDescription><![CDATA[Invoice Group]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoiceGroup_to" class="java.lang.String">
 		<parameterDescription><![CDATA[Invoice Group]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_from" class="java.lang.String">
+	<parameter name="pBatch_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Batch Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_to" class="java.lang.String">
+	<parameter name="pBatch_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Batch Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -1022,7 +1022,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{earnings_total_amount}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="7d4b1108-c899-4250-b9ef-8367b3410e3c" x="0" y="11" width="378" height="11"/>
+				<reportElement uuid="7d4b1108-c899-4250-b9ef-8367b3410e3c" x="0" y="11" width="397" height="11"/>
 				<textElement verticalAlignment="Bottom" markup="html">
 					<font size="7" isBold="true"/>
 				</textElement>
@@ -1054,7 +1054,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA["Controlling Employer :"]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="f0b8aaa5-f78a-40b7-95d0-a988ef16da9a" positionType="FixRelativeToBottom" x="78" y="0" width="300" height="11">
+				<reportElement uuid="f0b8aaa5-f78a-40b7-95d0-a988ef16da9a" positionType="FixRelativeToBottom" x="78" y="0" width="319" height="11">
 					<printWhenExpression><![CDATA[($F{controlling_employer_address} != null && !$F{controlling_employer_address}.equals(""))]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Top" markup="none">

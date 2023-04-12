@@ -1019,7 +1019,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{earnings_total_amount}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="2e11c430-0bcc-4657-b965-98e1bae2b373" x="0" y="11" width="378" height="11"/>
+				<reportElement uuid="2e11c430-0bcc-4657-b965-98e1bae2b373" x="0" y="11" width="395" height="11"/>
 				<textElement verticalAlignment="Bottom" markup="none">
 					<font size="7" isBold="true"/>
 				</textElement>
@@ -1078,7 +1078,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA["Controlling Employer :"]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="9244f5ca-d8c1-4409-bcaa-47d611dadcb8" x="78" y="0" width="300" height="11">
+				<reportElement uuid="9244f5ca-d8c1-4409-bcaa-47d611dadcb8" x="78" y="0" width="317" height="11">
 					<printWhenExpression><![CDATA[($F{controlling_employer_address} != null && !$F{controlling_employer_address}.equals(""))]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Top" markup="none">
