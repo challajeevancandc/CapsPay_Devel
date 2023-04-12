@@ -116,16 +116,15 @@ public class AutomateUploadPrintedCheckService {
 			commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"error in uploading "+invcDtls.getInvoiceGroupId()+" file to S3");
 			}
 			else if(status) {
-				commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"file "+invcDtls.getInvoiceGroupId() +" uploaded to S3 successfully ");
+				commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"file "+invcDtls.getInvoiceGroupId() +" uploaded to S3 ");
 				fMSUploadUtilVO= commonController.saveFileDetailsToFMS(fileDataVO);
 				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
-					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+fileDataVO.getInvoiceGroupId()+"-Successfully file details updated to FMS");
+					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+fileDataVO.getInvoiceGroupId()+"file updated to FMS");
 					logger.info("Successfully file details updated to FMS - "+fileDataVO.getInvoiceGroupId());
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 					String refId = String.valueOf(responseVO.getResult());
 					commonService.updateFileReference(invcDtls.getInvoiceGroupId(), refId);
-					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"file "+invcDtls.getInvoiceGroupId()+" check uploaded to S3 and details updated to FMS successfully");
 					logger.info(invcDtls.getInvoiceGroupId()+" check uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
 					if(checkFile.delete()) {
 
@@ -133,6 +132,9 @@ public class AutomateUploadPrintedCheckService {
 						logger.info(fileName+" file has been deleted successfully");
 					}
 					}
+				else {
+					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+fileDataVO.getInvoiceGroupId()+"file upload to FMS failed & status:"+status);
+				}
 				}
 				}else {
 					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"file "+invcDtls.getInvoiceGroupId()+" not found ");
