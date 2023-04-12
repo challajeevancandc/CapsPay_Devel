@@ -67,5 +67,5 @@ public interface SubmitReportDao {
 
 	Map<String, String> fetchFileReferenceIdByCheckNum(String checkNumber);
 	
-	List<Map<String, String>> getBatchesForBatchCoverSheet(Long invoiceGroupId);
+	List<Map<String, String>> getBatchesForBatchCoverSheetByInvoiceGroupId(Long invoiceGroupId);
 }

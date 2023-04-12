@@ -25,10 +25,8 @@ import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorDao;
-import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
-import com.capspay.dao.reports.ReportGroupDetailDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dao.reports.UploadReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
@@ -36,7 +34,6 @@ import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.UploadReportDto;
-import com.capspay.model.common.UploadReportsFileReference;
 import com.capspay.quartz.schedule.CreateOrgService;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
@@ -44,10 +41,8 @@ import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
-import com.capspay.quartz.schedule.vo.UploadReportsFileRefDto;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
-import com.capspay.service.reports.impl.SubmitReportServiceImpl;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.utils.ApplicationConstants;
@@ -75,16 +70,10 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 	SubmitReportService submitReportService;
 
 	@Autowired
-	CreateOrgService createOrgService;
-
-	@Autowired
 	CreateOrgServiceV2 createOrgServiceV2;
 
 	@Autowired
 	ClientDao clientDao;
-
-	@Autowired
-	PreInvoiceAuditDao preInvoiceAuditDao;
 
 	@Autowired
 	SubmitReportDao submitReportDao;
@@ -94,15 +83,6 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 
 	@Autowired
 	ProjectDao projectDao;
-
-	@Autowired
-	GtnCalculationDao gtnCalculationDao;
-
-	@Autowired
-	ReportGroupDetailDao reportGroupDetailDao;
-
-	@Autowired
-	InvoiceDao invoiceDao;
 
 	@Autowired
 	EorDao eorDao;
@@ -136,9 +116,8 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				if (reports.getReportName().equalsIgnoreCase("Invoice Packet")) {
 					fileDetailsVo.setFileName(preInvoiceAuditDto.getInvoiceRptName());
 					preInvoiceAuditDto.setRpName(fileDetailsVo.getFileName());
-					
 				}
-				if (reports.getReportName().contains("Batch Entry Audit")) {
+				if (reports.getReportName().equalsIgnoreCase("Batch Entry Audit")) {
 					fileDetailsVo.setBatchEntryAuditFileName(preInvoiceAuditDto.getBatchEntryRpName());
 					fileDetailsVo.setFileName(preInvoiceAuditDto.getBatchEntryRpName());
 					preInvoiceAuditDto.setRpName(fileDetailsVo.getFileName());
@@ -148,7 +127,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 					fileDetailsVo.setFileName(preInvoiceAuditDto.getClientBatchEntryRpName());
 					preInvoiceAuditDto.setRpName(fileDetailsVo.getFileName());
 				}
-				if(!reports.getReportName().equalsIgnoreCase("Invoice Packet") && !reports.getReportName().contains("Batch Entry Audit")
+				if(!reports.getReportName().equalsIgnoreCase("Invoice Packet") && !reports.getReportName().equalsIgnoreCase("Batch Entry Audit")
 						&& !reports.getReportName().contains("Client Batch Entry Audit") && !reports.getReportName().contains("Cost Code Export")
 						&& !reports.getReportName().contains("Batch Cover Sheet")){
 					fileName = this.getReportName(reports.getReportName(), preInvoiceAuditDto);
@@ -159,15 +138,22 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				if(!reports.getReportName().contains("Batch Cover Sheet")) {
 					responseMap = this.uploadToFMS(preInvoiceAuditDto, authResponse, responseMap, fileDetailsVo, reports);
 				}else {
+					Integer CommonClientId= preInvoiceAuditDto.getProjectId();
 					Integer CommonProjectId= preInvoiceAuditDto.getProjectId();
+					
 					List<Map<String, String>> batchDetails = null;
-					batchDetails = submitReportDao.getBatchesForBatchCoverSheet(preInvoiceAuditDto.getInvoiceGroupId());
-					//batchIds = submitReportDao.getBatchesForBatchCoverSheet(preInvoiceAuditDto.getInvoiceGroupId());
+					
+					batchDetails = submitReportDao.getBatchesForBatchCoverSheetByInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
+					
 					for(Map<String, String> batchDetail : batchDetails) {
+						String clientId = String.valueOf(batchDetail.get("clientId"));
 						String projectId = String.valueOf(batchDetail.get("projectId"));
 						String batchId = String.valueOf(batchDetail.get("batchId"));
+						
 						preInvoiceAuditDto.setBatchId(Long.parseLong(batchId));
+						
 						fileName = this.getReportName(reports.getReportName(), preInvoiceAuditDto);
+						
 						Map<String, String> parameters = new LinkedHashMap<String, String>();
 						parameters.put("Batch_Id", batchId);
 						parameters.put("reportId", reports.getReportId().toString());
@@ -178,18 +164,22 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 						parameters.put("userViewable", "1");
 						parameters.put("reportName", fileName);
 						parameters.put("outputFileName", fileName);
+						
 						submitReportService.buildReport(parameters);
+						
 						preInvoiceAuditDto.setRpName(fileName);
 						fileDetailsVo.setFileName(fileName);
 						fileDetailsVo.setFileExtn("xls");
+						preInvoiceAuditDto.setProjectId(Integer.parseInt(clientId));
 						preInvoiceAuditDto.setProjectId(Integer.parseInt(projectId));
+						
 						this.deleteJprint(preInvoiceAuditDto.getRpName());
+						
 						responseMap = this.uploadToFMS(preInvoiceAuditDto, authResponse, responseMap, fileDetailsVo,  reports);
 					}
-				preInvoiceAuditDto.setProjectId(CommonProjectId);
+					preInvoiceAuditDto.setClientId(CommonClientId);
+					preInvoiceAuditDto.setProjectId(CommonProjectId);
 				}
-				
-				 
 			}		
 		
 		return responseMap;
@@ -212,7 +202,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		fileDetailsVo.setCostCodeAuditFileName(null);
 		preInvoiceAuditDto.setCostCodeRpName(costCodeFileName);
 	}
-	private String getCostCodeExportReportName(List<ReportGroupAutomationDetailDto> automationDetail, long invoiceNumber, Integer isSentToAccounting ) {
+	private String getCostCodeExportReportName(List<ReportGroupAutomationDetailDto> automationDetail, long invoiceNumber, Integer isSentToAccounting ){
 		logger.info("InvoicePacketServiceImpl -> getCostCodeExportReportName Started");
 		String fileName = null;
 		for (ReportGroupAutomationDetailDto report : automationDetail) {

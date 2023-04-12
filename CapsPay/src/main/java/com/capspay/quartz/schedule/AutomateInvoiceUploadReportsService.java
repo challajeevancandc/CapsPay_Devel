@@ -4,7 +4,6 @@
 package com.capspay.quartz.schedule;
 
 import java.io.File;
-import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -14,16 +13,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
-import org.apache.http.entity.StringEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
+import com.capspay.controller.common.CommonController;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
@@ -31,21 +28,12 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
-import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.eor.InvoiceUploadReportService;
-import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.reports.SubmitReportService;
-import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
-import com.capspay.utils.HttpClientUtil;
-import com.capspay.utils.URLConstants;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.jcraft.jsch.ChannelSftp;
-import com.jcraft.jsch.Session;
 
 /**
- * @author vyella
+ * @author Khusab
  *
  */
 @Component("automateInvoiceUploadReportsService")
@@ -63,9 +51,6 @@ public class AutomateInvoiceUploadReportsService {
 	EmailService emailService;
 	
 	@Autowired
-	InvoicePacketService invoicePacketService;
-	
-	@Autowired
 	EorDao eorDao;
 	
 	@Autowired
@@ -77,7 +62,9 @@ public class AutomateInvoiceUploadReportsService {
 	@Autowired
 	InvoiceUploadReportService invoiceUploadReportService;
 	
-
+	@Autowired
+	CommonController commonController;
+	
 	public String processInvoiceReporstsAutomation() {
 		logger.info("Entry into processInvoiceReporstsAutomation , Process Started At : " + new Date().toString());
 
@@ -99,7 +86,7 @@ public class AutomateInvoiceUploadReportsService {
 			}
 			commonDao.saveScheduleJobLog("", "UploadRpt", "Job is enabled for - "+interval);
 			//this token is generated once per invocation. valid for 24 hrs.
-			AuthResponse authResponse = authenticate();
+			AuthResponse authResponse = commonController.fmsAuthentication();
 			commonDao.saveScheduleJobLog("", "UploadRpt", "Token initially generated for interval - "+interval);
 			//logger.info("Token initially generated for interval - "+interval+" - "+new Timestamp(System.currentTimeMillis()));
 			if(authResponse == null || authResponse.getAccessToken() == null) {
@@ -195,33 +182,6 @@ public class AutomateInvoiceUploadReportsService {
 	    } else {
 	    	logger.debug("Number of files to delete: 0");
 	    }
-	}
-
-	/**
-	 * 
-	 * @return
-	 * @throws Exception
-	 */
-	private  AuthResponse authenticate() throws Exception {
-		Map<String, String> headers = new HashMap<String,String>();
-		ResponseVO responseVO = null;
-		AuthResponse authResponse = null;
-		try {
-			StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
-			input.setContentType("application/json");
-			headers.put("Content-Type", "application/json");
-			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
-			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
-			HttpEntity responseEntity  = httpResponse.getEntity();
-			ObjectMapper objectMapper = new ObjectMapper(); 
-			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
-		} catch (Exception e) {
-			System.err.println("Error occurred in API : " + e.getMessage());
-			throw e;
-		}
-		return authResponse;
 	}
 
 }

@@ -422,20 +422,24 @@ public class UploadAPIService {
 
 			// Uploading Batch entry audit file
 			 String batchEntryAuditFileId = null; 
-			 try {
-			 fileDataVO.setBatchEntryAuditMetadata(meta);
-			 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Started");
-			 batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, map);
-			 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Completed");
-			 }catch (Exception e){
-				 LOGGER.error("Error occurred while uploading Batch entry audit report");
-			 }			
+				/*
+				 * try { fileDataVO.setBatchEntryAuditMetadata(meta);
+				 * commonDao.saveScheduleJobLog(paramId, jobType,
+				 * "Upload Batch Entry Audit File Started"); batchEntryAuditFileId =
+				 * this.uploadBatchEntryAuditFile(token, fileDataVO, map);
+				 * commonDao.saveScheduleJobLog(paramId, jobType,
+				 * "Upload Batch Entry Audit File Completed"); }catch (Exception e){
+				 * LOGGER.error("Error occurred while uploading Batch entry audit report"); }
+				 */		
 			 
 			if(fileRefId != null) {
 				// Call save file reference id in invoiceGroup table table
 				invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), fileRefId, batchEntryAuditFileId, costCodeAuditFileId);
 				commonDao.saveScheduleJobLog(paramId, jobType, "File Ref Id");
 				return fileRefId;
+			}else {
+				commonDao.saveScheduleJobLog(paramId, jobType, "File Ref Id");
+				return costCodeAuditFileId;
 			}
 		} else {
 			if(fileDataVO.getFileRefId() != null) 

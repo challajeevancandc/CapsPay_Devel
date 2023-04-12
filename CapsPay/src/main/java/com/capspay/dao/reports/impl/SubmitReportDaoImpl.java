@@ -385,9 +385,9 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
-	public List<Map<String, String>> getBatchesForBatchCoverSheet(Long invoiceGroupId) {
+	public List<Map<String, String>> getBatchesForBatchCoverSheetByInvoiceGroupId(Long invoiceGroupId) {
 		logger.info("SubmitReportDaoImpl -> getBatchesForBatchCoverSheet ");
-		return sessionTemplate.selectList("reportSqlMap.getBatchesForBatchCoverSheet", invoiceGroupId);
+		return sessionTemplate.selectList("reportSqlMap.getBatchesForBatchCoverSheetByInvoiceGroupId", invoiceGroupId);
 	}
 
 }
