@@ -85,16 +85,16 @@ public class AutomateUploadPrintedCheckService {
 			if(matchingFiles.length>0) {
 			checkFile=matchingFiles[0];
 			if(checkFile.exists()) {
-			AuthResponse ar=commonController.fmsAuthentication(params);
+			AuthResponse ar=commonController.fmsAuthentication("PCHK",params);
 			
 			String token=ar.getAccessToken();
 
 			FileDataVO fileDataVO = new FileDataVO();
 			MetadataResponseVO getTenantMetadata=null;
-				getTenantMetadata=commonController.getTenantMetadata(token,environment.getProperty("PCHK_TEMPLATE_ID"),params);
+				getTenantMetadata=commonController.getTenantMetadata(token,environment.getProperty("PCHK_TEMPLATE_ID"),"PCHK",params);
 			Map<String,Object> md=new HashMap<String, Object>();
-				md=commonController.prepareMetaDataForOriginalCheckUpload(invcDtls,params);
-				String metadataStr = commonController.prepareMetadata(getTenantMetadata, md,params);
+				md=commonController.prepareMetaDataForOriginalCheckUpload(invcDtls,"PCHK",params);
+				String metadataStr = commonController.prepareMetadata(getTenantMetadata, md,"PCHK",params);
 				fileDataVO.setMetadata(metadataStr);
 			
 			FMSUploadUtilVO fMSUploadUtilVO;
@@ -108,18 +108,18 @@ public class AutomateUploadPrintedCheckService {
 			fileDataVO.setClientId(Integer.valueOf(invcDtls.getClientId()+""));
 			fileDataVO.setProjectName(invcDtls.getProjectName());
 			fileDataVO.setToken(token);
-			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = commonController.uploadStep1API(token, "printedCheckUpload",params);
+			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = commonController.uploadStep1API(token, "printedCheckUpload","PCHK",params);
 			
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			boolean status = commonController.uploadFileToS3(getPreSignedURLResponseVO, checkFile, fileDataVO,params);
+			boolean status = commonController.uploadFileToS3(getPreSignedURLResponseVO, checkFile, fileDataVO,"PCHK",params);
 			if(!status) {
 			commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"error in uploading "+invcDtls.getInvoiceGroupId()+" file to S3");
 			}
 			else if(status) {
 				commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"file "+invcDtls.getInvoiceGroupId() +" uploaded to S3 ");
-				fMSUploadUtilVO= commonController.saveFileDetailsToFMS(fileDataVO,params);
+				fMSUploadUtilVO= commonController.saveFileDetailsToFMS(fileDataVO,"PCHK",params);
 				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+fileDataVO.getInvoiceGroupId()+"file updated to FMS");

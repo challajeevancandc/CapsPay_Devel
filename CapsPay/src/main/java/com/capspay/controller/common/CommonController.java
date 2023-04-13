@@ -191,7 +191,7 @@ public class CommonController extends ErrorHandlingController {
 	}
 
 
-	 public  AuthResponse fmsAuthentication(String params) throws Exception {
+	 public  AuthResponse fmsAuthentication(String jobType,String params) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();
 			ResponseVO responseVO = null;
 			AuthResponse authResponse = null;
@@ -207,12 +207,12 @@ public class CommonController extends ErrorHandlingController {
 				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 				authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
 			} catch (Exception e) {
-				commonDao.saveScheduleJobLog("", params, "Error in FMS Authentication  :"+e.getMessage());
+				commonDao.saveScheduleJobLog(params, jobType, "Error in FMS Authentication  :"+e.getMessage());
 				throw e;
 			}
 			return authResponse;
 		}
-	public  MetadataResponseVO getTenantMetadata(String token, String templateId,String params) throws Exception {
+	public  MetadataResponseVO getTenantMetadata(String token, String templateId,String jobType,String params) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();
 			MetadataResponseVO responseVO = null;
 			try {
@@ -226,13 +226,13 @@ public class CommonController extends ErrorHandlingController {
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
 				} catch (Exception e) {
-					commonDao.saveScheduleJobLog("", params, "Error in generating presignedURL  :"+e.getMessage());
+					commonDao.saveScheduleJobLog(params,jobType, "Error in generating presignedURL  :"+e.getMessage());
 				throw e;
 			}
 			return responseVO;
 		}
 
-	public  GeneratePreSignedURLResponseVO uploadStep1API(String token, String templateName,String params) throws Exception {
+	public  GeneratePreSignedURLResponseVO uploadStep1API(String token, String templateName,String jobType,String params) throws Exception {
 		String appName=CommonUtil.appName();
 		appName=appName.equals(" ") ? "capspay-local" : appName;
 		ResponseVO responseVO = null;
@@ -258,17 +258,17 @@ public class CommonController extends ErrorHandlingController {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			logger.debug(objectMapper.writeValueAsString(responseVO));
 			generatePreSignedURLResponseVO = objectMapper.convertValue(responseVO.getResult(), GeneratePreSignedURLResponseVO.class);
-			Map<String, String> headersFromFms = this.getFMSHeaders(httpResponse.getAllHeaders(),params);
+			Map<String, String> headersFromFms = this.getFMSHeaders(httpResponse.getAllHeaders(),jobType,params);
 			generatePreSignedURLResponseVO.setHeaders(headersFromFms);
 			
 		} catch (Exception e) {
-			commonDao.saveScheduleJobLog("",params, "Error in generating presignedURL  :"+e.getMessage());
+			commonDao.saveScheduleJobLog(params,jobType, "Error in generating presignedURL  :"+e.getMessage());
 			throw e;
 		}
 		return generatePreSignedURLResponseVO;
 	}
 		Map<String, String> headers = new HashMap<String,String>();
-	public Map<String, String> getFMSHeaders(Header[] allHeaders,String params) {
+	public Map<String, String> getFMSHeaders(Header[] allHeaders,String jobType,String params) {
 			Map<String, String> headers = new HashMap<String, String>();
 			try {
 			for(Header header : allHeaders) {
@@ -281,20 +281,20 @@ public class CommonController extends ErrorHandlingController {
 			}
 			return headers;
 			}catch(Exception e) {
-				commonDao.saveScheduleJobLog("", params, "Error in getting Headers :"+e.getMessage());
+				commonDao.saveScheduleJobLog(params,jobType, "Error in getting Headers :"+e.getMessage());
 			}
 			return headers;
 		}
 
-	public boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO,String params) {
+	public boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO,String jobType,String params) {
 			try {
 				if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
 					URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
 					// Create the connection and use it to upload the new object using the pre-signed URL.
 					HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
-					putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq);
+					putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq,jobType,params);
 					putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
-								this.getFileContentType(file,params)));				
+								this.getFileContentType(file,jobType,params)));				
 					putreq.setEntity(new FileEntity(file));
 					CloseableHttpClient httpclient = HttpClients.createDefault();
 					CloseableHttpResponse response = httpclient.execute(putreq);
@@ -308,12 +308,12 @@ public class CommonController extends ErrorHandlingController {
 				} 
 
 			} catch (Exception e) {
-				commonDao.saveScheduleJobLog("", params, "Error in upload File to S3 :"+e.getMessage());
+				commonDao.saveScheduleJobLog(params,jobType, "Error in upload File to S3 :"+e.getMessage());
 				return false;
 			} 
 			return false;
 		}
-	public HttpPut prepareHeaders(Map<String, String> headers, HttpPut putreq) {
+	public HttpPut prepareHeaders(Map<String, String> headers, HttpPut putreq,String jobType,String params) {
 		try {
 			for(Map.Entry<String, String> entry : headers.entrySet()) {
 				putreq.addHeader(new BasicHeader(entry.getKey(),
@@ -321,12 +321,12 @@ public class CommonController extends ErrorHandlingController {
 			}
 			return putreq;
 		}catch(Exception e) {
-			commonDao.saveScheduleJobLog("", "prepareHeaders", "Error in preparing Headers :"+e.getMessage());
+			commonDao.saveScheduleJobLog(params,jobType, "Error in preparing Headers :"+e.getMessage());
 		}
 		return putreq;
 		}
 
-	public String getFileContentType(File file,String params ) {
+	public String getFileContentType(File file,String jobType,String params ) {
 		    String fileType = "Undetermined";
 		    try
 		    {
@@ -334,7 +334,7 @@ public class CommonController extends ErrorHandlingController {
 		    }
 		    catch (IOException e)
 		    {
-		    	commonDao.saveScheduleJobLog("", params, "Error in preparing File Content :"+e.getMessage());
+		    	commonDao.saveScheduleJobLog(params,jobType, "Error in preparing File Content :"+e.getMessage());
 		    }
 		    if(fileType == null) {
 		    	fileType = "text/plain";
@@ -342,7 +342,7 @@ public class CommonController extends ErrorHandlingController {
 		    return fileType;
 		}
 
-	public String prepareMetadata(MetadataResponseVO metadataResponseVO, Map<String, Object> map,String params) {
+	public String prepareMetadata(MetadataResponseVO metadataResponseVO, Map<String, Object> map,String jobType,String params) {
 			String result = null;
 			try {
 				List<FMSMeta> FMSMetaList = new ArrayList<>(); 
@@ -367,11 +367,11 @@ public class CommonController extends ErrorHandlingController {
 				result = mapper.writeValueAsString(FmsMetaVo);
 				
 			} catch (JsonProcessingException e) {
-				commonDao.saveScheduleJobLog("", params, "Error in preparing Metadata :"+e.getMessage());
+				commonDao.saveScheduleJobLog(params,jobType, "Error in preparing Metadata :"+e.getMessage());
 			}
 			return result;
 		}
-	public  FMSUploadUtilVO saveFileDetailsToFMS(FileDataVO fileDataVO,String params){
+	public  FMSUploadUtilVO saveFileDetailsToFMS(FileDataVO fileDataVO,String jobType,String params){
 			Map<String, String> headers = new HashMap<String,String>();
 			FMSUploadUtilVO fMSUploadUtilVO = new FMSUploadUtilVO();
 			ContentType contentType = ContentType.create("application/pdf");
@@ -392,12 +392,12 @@ public class CommonController extends ErrorHandlingController {
 			fMSUploadUtilVO.setURL(uriBuilder.build());
 			return fMSUploadUtilVO;
 			}catch(Exception e){
-				commonDao.saveScheduleJobLog("", params, "Error in preparing upload to FMS URL :"+e.getMessage());
+				commonDao.saveScheduleJobLog( params,jobType, "Error in preparing upload to FMS URL :"+e.getMessage());
 				
 			}
 			return fMSUploadUtilVO;
 		}
-	public Map<String, Object> prepareMetaDataForOriginalCheckUpload(OriginalCheckFMSDto originalCheckFMSDto,String params) throws ParseException {
+	public Map<String, Object> prepareMetaDataForOriginalCheckUpload(OriginalCheckFMSDto originalCheckFMSDto,String jobType,String params) throws ParseException {
 		
 		Map<String,Object> map=new HashMap<String, Object>();
 		JSONParser parser = new JSONParser();
@@ -431,7 +431,7 @@ public class CommonController extends ErrorHandlingController {
 			}
 		}
 		}catch(Exception e) {
-			commonDao.saveScheduleJobLog("", params, "Error in preparing MetaData from properties");
+			commonDao.saveScheduleJobLog(params,jobType, "Error in preparing MetaData from properties");
 		}
 		return map;
 		
