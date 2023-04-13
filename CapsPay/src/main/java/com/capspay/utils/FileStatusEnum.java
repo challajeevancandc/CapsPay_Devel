@@ -12,7 +12,10 @@ public enum FileStatusEnum {
 	Completed("Finished Processing"),
 	Errored("Errored"),
 	Cancelled("Cancelled"),
-	ApproveC("ApproveC");
+	ApproveC("ApproveC"),
+	Completed_Auth("Auth"),
+	Prepared_METADATA("MetaData"),
+	File_uploaded_To_FMS("File upload to FMS");
 	
 	private String status;
 	

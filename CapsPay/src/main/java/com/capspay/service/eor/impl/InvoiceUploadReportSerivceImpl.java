@@ -1,8 +1,5 @@
 package com.capspay.service.eor.impl;
 
-import com.capspay.service.eor.InvoiceUploadReportService;
-import static com.capspay.utils.ApplicationConstants.STR_PERIOD;
-
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -21,12 +18,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
+import com.capspay.service.eor.InvoiceUploadReportService;
+import com.capspay.dao.reports.ReportGroupDetailDao;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorDao;
-import com.capspay.dao.eor.PreInvoiceAuditDao;
-import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dao.reports.UploadReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
@@ -34,7 +31,6 @@ import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.UploadReportDto;
-import com.capspay.quartz.schedule.CreateOrgService;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.AuthResponse;
@@ -52,7 +48,7 @@ import net.sf.jasperreports.engine.JasperExportManager;
 
 /**
  * 
- * @author Khusab, This service is used to process invoice packet & other data to FMS
+ * @author Khusab, This service is used to process invoice packet & other Reports to FMS
  *
  */
 
@@ -95,31 +91,26 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 
 	@Autowired
 	UploadReportDao uploadReportDao;
-
+	
+	@Autowired
+	ReportGroupDetailDao reportGroupDetailDao;
+	String jobType = "UploadRpt";
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse,
 			Map<String, FMSDataVO> responseMap) throws Exception {
-		logger.info("InvoicePacketServiceImpl -> processInvoicePacket Started");
-		logger.info("Process invoice packet start - :" + preInvoiceAuditDto.getInvoiceGroupId());
 		this.uploadCostCodeReport(preInvoiceAuditDto,authResponse,responseMap);
+		this.uploadBatchEntryAudit(preInvoiceAuditDto, authResponse, responseMap);
 		List<UploadReportDto> reportsToUpload = uploadReportDao.getUploadReportList().stream().filter(e -> e.getIsUploadToFMS() == 1)
 									.collect(Collectors.toList());
+		commonDao.saveScheduleJobLog("", jobType, reportsToUpload.size()+"Reports to upload");
 		String fileName = "";
-	
+		String paramId = preInvoiceAuditDto.getInvoiceGroupId().toString();
 			for (UploadReportDto reports : reportsToUpload) {
-				
+				commonDao.saveScheduleJobLog(paramId, jobType, "Started Uploading "+reports.getReportName());
 				FileDataVO fileDetailsVo = new FileDataVO();
 				
-				if(reports.getReportName().contains("Cost Code")) {
-					continue;
-				}
 				if (reports.getReportName().equalsIgnoreCase("Invoice Packet")) {
 					fileDetailsVo.setFileName(preInvoiceAuditDto.getInvoiceRptName());
-					preInvoiceAuditDto.setRpName(fileDetailsVo.getFileName());
-				}
-				if (reports.getReportName().equalsIgnoreCase("Batch Entry Audit")) {
-					fileDetailsVo.setBatchEntryAuditFileName(preInvoiceAuditDto.getBatchEntryRpName());
-					fileDetailsVo.setFileName(preInvoiceAuditDto.getBatchEntryRpName());
 					preInvoiceAuditDto.setRpName(fileDetailsVo.getFileName());
 				}
 				if (reports.getReportName().contains("Client Batch Entry Audit")) {
@@ -127,8 +118,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 					fileDetailsVo.setFileName(preInvoiceAuditDto.getClientBatchEntryRpName());
 					preInvoiceAuditDto.setRpName(fileDetailsVo.getFileName());
 				}
-				if(!reports.getReportName().equalsIgnoreCase("Invoice Packet") && !reports.getReportName().equalsIgnoreCase("Batch Entry Audit")
-						&& !reports.getReportName().contains("Client Batch Entry Audit") && !reports.getReportName().contains("Cost Code Export")
+				if(!reports.getReportName().equalsIgnoreCase("Invoice Packet") && !reports.getReportName().contains("Client Batch Entry Audit") 
 						&& !reports.getReportName().contains("Batch Cover Sheet")){
 					fileName = this.getReportName(reports.getReportName(), preInvoiceAuditDto);
 					preInvoiceAuditDto.setRpName(fileName);
@@ -150,6 +140,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 						String projectId = String.valueOf(batchDetail.get("projectId"));
 						String batchId = String.valueOf(batchDetail.get("batchId"));
 						
+						commonDao.saveScheduleJobLog(paramId, jobType,reports.getReportName()+" for batch "+batchId+ "Started");
 						preInvoiceAuditDto.setBatchId(Long.parseLong(batchId));
 						
 						fileName = this.getReportName(reports.getReportName(), preInvoiceAuditDto);
@@ -176,23 +167,25 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 						this.deleteJprint(preInvoiceAuditDto.getRpName());
 						
 						responseMap = this.uploadToFMS(preInvoiceAuditDto, authResponse, responseMap, fileDetailsVo,  reports);
+						commonDao.saveScheduleJobLog(paramId, jobType,reports.getReportName()+" for batch "+batchId+ "Finished");
 					}
 					preInvoiceAuditDto.setClientId(CommonClientId);
 					preInvoiceAuditDto.setProjectId(CommonProjectId);
 				}
+				commonDao.saveScheduleJobLog(paramId, jobType, "Finished Uploading "+reports.getReportName());
 			}		
 		
 		return responseMap;
 	}
 	private void uploadCostCodeReport(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse,	Map<String, FMSDataVO> responseMap){
-		logger.info("InvoicePacketServiceImpl -> uploadCostCodeReport Started");
+		
+		commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", jobType, "Started Uploading Cost Code Export");
 		FileDataVO fileDetailsVo = new FileDataVO();
 		List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId());
 		String costCodeFileName = this.getCostCodeExportReportName(automationDetail, preInvoiceAuditDto.getInvoiceNumber(), preInvoiceAuditDto.getIsSentToAccounting());
 		fileDetailsVo.setCostCodeAuditFileName(costCodeFileName);
 		fileDetailsVo.setFileName(costCodeFileName);
-		
-		
+				
 		String costCodeExportPath = eorDao.getExportDirectoryForEor(preInvoiceAuditDto.getEorId());
 		fileDetailsVo.setCostCodeExportPath(costCodeExportPath);
 		preInvoiceAuditDto.setCostCodeRpName(costCodeFileName);
@@ -200,7 +193,23 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		fileDetailsVo.setCostCodeUpload(true);
 		this.uploadToFMS(preInvoiceAuditDto, authResponse, responseMap, fileDetailsVo, null);
 		fileDetailsVo.setCostCodeAuditFileName(null);
-		preInvoiceAuditDto.setCostCodeRpName(costCodeFileName);
+		preInvoiceAuditDto.setCostCodeRpName(null);
+		commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", jobType, "Finished Uploading Cost Code Export");
+	}
+	
+	private void uploadBatchEntryAudit(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse, Map<String, FMSDataVO> responseMap) {
+		commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", jobType, "Started Uploading Batch Entry Audit");
+		Integer reportID = reportGroupDetailDao.getReportIdByName("Batch Entry Audit");
+		UploadReportDto uploadReportDto = new UploadReportDto();
+		uploadReportDto.setReportName(preInvoiceAuditDto.getBatchEntryRpName());
+		uploadReportDto.setReportId(reportID);
+		
+		FileDataVO fileDetailsVo = new FileDataVO();
+		fileDetailsVo.setFileName(preInvoiceAuditDto.getBatchEntryRpName());
+		
+		preInvoiceAuditDto.setRpName(preInvoiceAuditDto.getBatchEntryRpName());
+		this.uploadToFMS(preInvoiceAuditDto, authResponse, responseMap, fileDetailsVo, uploadReportDto);
+		commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", jobType, "Finished Uploading Batch Entry Audit");
 	}
 	private String getCostCodeExportReportName(List<ReportGroupAutomationDetailDto> automationDetail, long invoiceNumber, Integer isSentToAccounting ){
 		logger.info("InvoicePacketServiceImpl -> getCostCodeExportReportName Started");
@@ -221,9 +230,10 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		return fileName;
 	}
 	private Map<String, FMSDataVO> uploadToFMS(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse, Map<String, FMSDataVO> responseMap, FileDataVO fileDetailsVo,UploadReportDto reports) {
-		logger.info("InvoicePacketServiceImpl -> uploadToFMS Started");
 		String errorMsg ="";
+		String paramId = preInvoiceAuditDto.getInvoiceGroupId().toString();
 		try {
+			commonDao.saveScheduleJobLog(paramId, jobType,"Property setup for "+reports.getReportName());
 			Integer reportId = reports != null? reports.getReportId() : (int)(long) preInvoiceAuditDto.getReportId();
 			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
 
@@ -242,24 +252,17 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 			String FmsUrl = environment.getProperty("FMS_BASE_URL");
 			String userName = environment.getProperty("FMS_USER_NAME");
 			String pasword = environment.getProperty("FMS_USER_PWD");
-
-			commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId() + "", "UploadRpt","Common property setup");
 			
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 				if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "UploadRpt", "Studio+ Org Started");	 
+					commonDao.saveScheduleJobLog(paramId, jobType, "Studio+ Org Started");	 
 					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "UploadRpt", "Studio+ Org Completed");
+					commonDao.saveScheduleJobLog(paramId, jobType, "Studio+ Org Completed");
 					if(createOrgResponse.getErrors() == null) {
 						projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
 						fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 					}else {
-						commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "UploadRpt", "Org Response Errored");
-						errorMsg = errorMsg+"Error contacting Studio+";
-						logger.error(errorMsg);
-						for(int i=0;i<createOrgResponse.getErrors().length;i++) {
-							logger.error(createOrgResponse.getErrors()[i].getMessage());
-						}
+						commonDao.saveScheduleJobLog(paramId, jobType, "Org Response Errored");
 						throw new Exception(errorMsg);
 					}
 				}else {
@@ -273,16 +276,16 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 			if (StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName)&& StringUtils.isNotEmpty(pasword)) {
 				// Create Org structure on FMS
 				if (fileDetailsVo.getProjectOrganizationId() == null) {
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId() + "", "UploadRpt","FMS Org Started");
+					commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Started");
 					fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo, authResponse);
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId() + "", "UploadRpt","FMS Org Completed");
+					commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Completed");
 				}
 				if (projectInfoVO.getClientOrgId() != null) {
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId() + "", "UploadRpt","Update Client Org in FMS");
+					commonDao.saveScheduleJobLog(paramId, jobType,"Update Client Org in FMS");
 					createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(),fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
 				}
 				if (projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId() + "", "UploadRpt","Update Project Org in FMS");
+					commonDao.saveScheduleJobLog(paramId, jobType,"Update Project Org in FMS");
 					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(),fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
 				}
 
@@ -291,19 +294,19 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				// If report not found in directory generating again
 				if (!resultFile.exists() && !fileName.contains("Batch_Cover_Sheet") && reports != null) {
 					if (reports.getReportName().equalsIgnoreCase("Invoice Packet")) {
-						commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId() + "", "UploadRpt","File not exist");
+						commonDao.saveScheduleJobLog(paramId, jobType,"Invoice Packet File not exist");
 						PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
 						submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
 						submitReportService.generateReports(preAuditDtoForReports, true);
-						commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId() + "", "UploadRpt","Upload Report generated");
+						commonDao.saveScheduleJobLog(paramId, jobType,"Invoice Packet File generated");
 					} else {
-						commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId() + "", "UploadRpt","File not exist");
+						commonDao.saveScheduleJobLog(paramId, jobType,"Report not exist");
 						this.generateReportFromSubmitReport(preInvoiceAuditDto, reports);
-						commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId() + "", "UploadRpt","Upload Report generated");
+						commonDao.saveScheduleJobLog(paramId, jobType,"Report generated");
 					}
 
 				} else {
-					logger.debug("File exist in remote server - " + fileName);
+					commonDao.saveScheduleJobLog(paramId, jobType,"File exist in remote server");
 				}
 
 				fileDetailsVo.setIsInvoiceReport(true);
@@ -313,16 +316,16 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				}
 				// Token timeout last for 24 hrs, hence generating single token per scheduled call
 				if (authResponse == null || authResponse.getAccessToken() == null) {
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId() + "", "Upload Report", "No Token");
+					commonDao.saveScheduleJobLog(paramId, jobType, "No Token");
 					authResponse = uploadAPIService.authenticate();
 				}
 
 				logger.info("upload file start - " + preInvoiceAuditDto.getInvoiceGroupId());
 				// Start file Upload to FMS
-				commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId() + "", "UploadRpt","Upload File Started");
+				commonDao.saveScheduleJobLog(paramId, jobType,"Upload File Started");
 				responseMap = uploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(),responseMap, authResponse);
 				commonDao.uploadReportFileReference(fileDetailsVo.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportId,fileName,Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim()));
-				commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId() + "", "UploadRpt","Upload File Completed");
+				commonDao.saveScheduleJobLog(paramId, jobType,"Upload File Completed");
 				try {
 					String status = environment.getProperty("PROD_JOB_SERVER");
 					logger.debug("Status " + status);
@@ -351,10 +354,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 	private String getReportName(String reportName, PreInvoiceAuditDto preInvoiceAuditDto) {
 		logger.info("InvoicePacketServiceImpl -> getReportName Started");
 		String fileName = "";
-		String fileExt = preInvoiceAuditDto.getCostCodeRpFormat();
-		if (reportName.contains("Cost Code Export")) {
-			fileName = reportName + preInvoiceAuditDto.getInvoiceGroupId() + STR_PERIOD + (fileExt != null ? fileExt : "txt");
-		} else if(reportName.contains("Batch Cover Sheet")) {
+		if(reportName.contains("Batch Cover Sheet")) {
 			fileName = reportName + "_"+preInvoiceAuditDto.getBatchId()+"_"+preInvoiceAuditDto.getInvoiceGroupId();
 		}else {
 			fileName = reportName + "_"+preInvoiceAuditDto.getInvoiceGroupId();
@@ -469,7 +469,6 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 
 	private void generateReportFromSubmitReport(PreInvoiceAuditDto preInvoiceAuditDto, UploadReportDto uploadReportDto)
 			throws Exception {
-		logger.info("InvoicePacketServiceImpl -> generateReportFromSubmitReport Started");
 		Map<String, String> parameterMap = this.prepareRequest(preInvoiceAuditDto, uploadReportDto);
 		
 		parameterMap.put("outputFileName", preInvoiceAuditDto.getRpName());

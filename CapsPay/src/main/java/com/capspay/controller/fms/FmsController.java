@@ -1698,7 +1698,6 @@ public class FmsController extends ErrorHandlingController {
 			eorEmployeeDataDto.setNraExpiryDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getNraExpiryDate())) ? "" : i9FormData.getNraExpiryDate());
 			eorEmployeeDataDto.setpEffectiveDate(effectiveDate);
 			eorEmployeeDataDto.setPhone2(i9FormData.getPhone2());
-			eorEmployeeDataDto.setPayFrequency(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPayFrequency())) ? eorEmployeeDataDto.getPayFrequency() : i9FormData.getPayFrequency());
 			
 			if(!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getAddressLine1())) || 
 					!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getCity())) || 
@@ -1725,6 +1724,7 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeDataDto.setMiddleInitial(emptyString.equals(CommonUtil.nullCheck(i9FormData.getMiddleInitial())) ? "" : i9FormData.getMiddleInitial().toUpperCase());
 				eorEmployeeDataDto.setLastName(emptyString.equals(CommonUtil.nullCheck(i9FormData.getLastName())) ? "" : i9FormData.getLastName().toUpperCase());
 				eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? "" : i9FormData.getBirthDate());
+				eorEmployeeDataDto.setPayFrequency(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPayFrequency())) ? "W" : i9FormData.getPayFrequency());
 				eorEmployeeDataDto.setCurrentW4FederalFilingStatus("5");
 				eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(BigDecimal.ZERO);
 				eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(0);
@@ -1785,6 +1785,7 @@ public class FmsController extends ErrorHandlingController {
 				}
 				
 			}else if(!eorEmployeeDataDtos.isEmpty()) {
+				eorEmployeeDataDto.setPayFrequency(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPayFrequency())) ? eorEmployeeDataDto.getPayFrequency() : i9FormData.getPayFrequency());
 				if(!eorEmployeeDataDto.getSource().equals("IPCP")) {
 					eorEmployeeDataDto.setFirstName(emptyString.equals(CommonUtil.nullCheck(i9FormData.getFirstName())) ? "" : i9FormData.getFirstName().toUpperCase());
 					eorEmployeeDataDto.setMiddleInitial(emptyString.equals(CommonUtil.nullCheck(i9FormData.getMiddleInitial())) ? "" : i9FormData.getMiddleInitial().toUpperCase());

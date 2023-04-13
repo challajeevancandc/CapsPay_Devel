@@ -275,7 +275,7 @@ AS
            check_page                    SMALLINT,  
            split_payments_flag           SMALLINT,  
            direct_deposit_memo_amount    DECIMAL(18, 2),  
-           direct_deposit_split          VARCHAR(225),  
+           direct_deposit_split          VARCHAR(500),  
            note_vacation_paid            VARCHAR(10) DEFAULT 'None',  
            note_holiday_paid             VARCHAR(10) DEFAULT 'None',  
            micr_line                     VARCHAR(255),  
