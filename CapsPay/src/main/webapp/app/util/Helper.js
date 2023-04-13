@@ -935,7 +935,7 @@ checkTimeBefore5pm : function(dt) {
      }
         return false;
 	},	
-getInvoiceStatus : function(invoiceGroupId) {
+/*getInvoiceStatus : function(invoiceGroupId) {
 		var status = '';
 		var paramsObject = {
 				invoiceGroupId : invoiceGroupId
@@ -967,7 +967,8 @@ getInvoiceStatus : function(invoiceGroupId) {
 			}
 		});
 		return status;
-	},
+	},*/	
+	
 	getInvoicesStatus : function(invoiceGroupIds) {
 		var status = {};
 		var paramsObject = {
