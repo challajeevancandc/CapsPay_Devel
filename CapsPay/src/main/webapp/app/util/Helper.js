@@ -1095,9 +1095,9 @@ getInvoiceStatus : function(invoiceGroupId) {
 				}
 			},
 			failure : function(response) {
-				/*if (response.responseText) {
+				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
-				}*/
+				}
 			}
 		});
 		return res;

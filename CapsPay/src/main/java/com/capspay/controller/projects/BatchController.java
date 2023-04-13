@@ -270,11 +270,11 @@ public class BatchController extends ErrorHandlingController {
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			boolean status = this.commoncontroller.uploadFileToS3(getPreSignedURLResponseVO, resultFile, fileDataVO);
+			timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
+					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
+					, FileStatusEnum.Started.getStatus(),ApplicationConstants.EMPTY_STRING);
 				if(status) {
 				fMSUploadUtilVO= this.commoncontroller.saveFileDetailsToFMS(fileDataVO);
-				timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
-						, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
-						, FileStatusEnum.Started.getStatus(),ApplicationConstants.EMPTY_STRING);
 				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 				timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
