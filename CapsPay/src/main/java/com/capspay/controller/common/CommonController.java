@@ -436,7 +436,7 @@ public class CommonController extends ErrorHandlingController {
 		return map;
 		
 	}
-public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMSDto uploadBatchFMSDto,String params) throws ParseException {
+public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMSDto uploadBatchFMSDto,String jobType,String params) throws ParseException {
 		
 		Map<String,Object> map=new HashMap<String, Object>();
 		JSONParser parser = new JSONParser();
@@ -469,7 +469,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		}
 		return map;
 		}catch(Exception e) {
-			commonDao.saveScheduleJobLog("", params, "Error in preparing MetaData from properties");
+			commonDao.saveScheduleJobLog(params,jobType, "Error in preparing MetaData from properties");
 		}
 		return map;
 	}
