@@ -22,6 +22,7 @@ import com.capspay.quartz.schedule.vo.GeneratePreSignedURLResponseVO;
 import com.capspay.quartz.schedule.vo.MetadataResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.common.CommonService;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -59,11 +60,11 @@ public class AutomateUploadPrintedCheckService {
 			 String scheduleJob = ScheduleErrorLog.FMS_PRINTED_CHECKS_UPLOAD;
 
 			 isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
-			 				if (isCheckIntervalEnabled == 0) {
+			 				if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 0) {
 			 					commonDao.saveScheduleJobLog("", "PCHK", "Job not triggered for the interval- "+interval);	
 			 					logger.debug("Upload Printed Checks FMS Job Schedule is not enabled for the Interval : " + interval);
 			 				}
-			 			if(isCheckIntervalEnabled == 1){
+			 			if(CommonUtil.nullCheck(isCheckIntervalEnabled) == 1){
 			 				commonDao.saveScheduleJobLog("", "PCHK", "Job triggered for the interval- "+interval);
 		 	List<OriginalCheckFMSDto> invoiceDetails = commonService.getInvoiceGroupList();
 		 	logger.info("invoice list size "+invoiceDetails.size());
@@ -133,7 +134,7 @@ public class AutomateUploadPrintedCheckService {
 					}
 					}
 				else {
-					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+fileDataVO.getInvoiceGroupId()+"file upload to FMS failed & status:"+status);
+					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+fileDataVO.getInvoiceGroupId()+"file upload to FMS failed & status: "+httpResponse.getStatusLine().getStatusCode());
 				}
 				}
 				}else {

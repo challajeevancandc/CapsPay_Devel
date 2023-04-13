@@ -152,7 +152,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	
 	@Override
 	public List<OriginalCheckFMSDto> getInvoiceGroupList(){
-	return sessionTemplate.selectList("invoiceSqlMap.getInvoiceListOfHRO");
+	return sessionTemplate.selectList("invoiceSqlMap.getInvoiceListOfHOR");
 }
 	
 	public void updateFileReference(Long invoiceGrpId,String referenceId) {
