@@ -37,6 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.amazonaws.services.s3.Headers;
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
@@ -82,6 +83,9 @@ public class CommonController extends ErrorHandlingController {
 	 */
 	@Autowired
 	Environment environment;
+	
+	@Autowired
+	CommonDao commonDao;
 		
 	@RequestMapping(value = "/commonController/getCountryList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -183,7 +187,7 @@ public class CommonController extends ErrorHandlingController {
 	}
 
 
-	 public  AuthResponse fmsAuthentication() throws Exception {
+	 public  AuthResponse fmsAuthentication(String params) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();
 			ResponseVO responseVO = null;
 			AuthResponse authResponse = null;
@@ -199,12 +203,12 @@ public class CommonController extends ErrorHandlingController {
 				responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 				authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
 			} catch (Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				commonDao.saveScheduleJobLog("", params, "Error in FMS Authentication  :"+e.getMessage());
 				throw e;
 			}
 			return authResponse;
 		}
-	public  MetadataResponseVO getTenantMetadata(String token, String templateId) throws Exception {
+	public  MetadataResponseVO getTenantMetadata(String token, String templateId,String params) throws Exception {
 			Map<String, String> headers = new HashMap<String,String>();
 			MetadataResponseVO responseVO = null;
 			try {
@@ -218,13 +222,13 @@ public class CommonController extends ErrorHandlingController {
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
 				} catch (Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+					commonDao.saveScheduleJobLog("", params, "Error in generating presignedURL  :"+e.getMessage());
 				throw e;
 			}
 			return responseVO;
 		}
 
-	public  GeneratePreSignedURLResponseVO uploadStep1API(String token, String templateName) throws Exception {
+	public  GeneratePreSignedURLResponseVO uploadStep1API(String token, String templateName,String params) throws Exception {
 		String appName=CommonUtil.appName();
 		appName=appName.equals(" ") ? "capspay-dev" : appName;
 		ResponseVO responseVO = null;
@@ -247,18 +251,19 @@ public class CommonController extends ErrorHandlingController {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			logger.debug(objectMapper.writeValueAsString(responseVO));
 			generatePreSignedURLResponseVO = objectMapper.convertValue(responseVO.getResult(), GeneratePreSignedURLResponseVO.class);
-			Map<String, String> headersFromFms = this.getFMSHeaders(httpResponse.getAllHeaders());
+			Map<String, String> headersFromFms = this.getFMSHeaders(httpResponse.getAllHeaders(),params);
 			generatePreSignedURLResponseVO.setHeaders(headersFromFms);
 			
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveScheduleJobLog("",params, "Error in generating presignedURL  :"+e.getMessage());
 			throw e;
 		}
 		return generatePreSignedURLResponseVO;
 	}
 		Map<String, String> headers = new HashMap<String,String>();
-	public Map<String, String> getFMSHeaders(Header[] allHeaders) {
+	public Map<String, String> getFMSHeaders(Header[] allHeaders,String params) {
 			Map<String, String> headers = new HashMap<String, String>();
+			try {
 			for(Header header : allHeaders) {
 				if(header.getName().contains("x-amz-server-side-encryption")) {
 					headers.put(header.getName(), header.getValue());
@@ -268,9 +273,13 @@ public class CommonController extends ErrorHandlingController {
 				}
 			}
 			return headers;
+			}catch(Exception e) {
+				commonDao.saveScheduleJobLog("", params, "Error in getting Headers :"+e.getMessage());
+			}
+			return headers;
 		}
 
-	public boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO) {
+	public boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO,String params) {
 			try {
 				if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
 					URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
@@ -278,7 +287,7 @@ public class CommonController extends ErrorHandlingController {
 					HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
 					putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq);
 					putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
-								this.getFileContentType(file)));				
+								this.getFileContentType(file,params)));				
 					putreq.setEntity(new FileEntity(file));
 					CloseableHttpClient httpclient = HttpClients.createDefault();
 					CloseableHttpResponse response = httpclient.execute(putreq);
@@ -292,20 +301,25 @@ public class CommonController extends ErrorHandlingController {
 				} 
 
 			} catch (Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				commonDao.saveScheduleJobLog("", params, "Error in upload File to S3 :"+e.getMessage());
 				return false;
 			} 
 			return false;
 		}
 	public HttpPut prepareHeaders(Map<String, String> headers, HttpPut putreq) {
+		try {
 			for(Map.Entry<String, String> entry : headers.entrySet()) {
 				putreq.addHeader(new BasicHeader(entry.getKey(),
 						entry.getValue())); 
 			}
 			return putreq;
+		}catch(Exception e) {
+			commonDao.saveScheduleJobLog("", "prepareHeaders", "Error in preparing Headers :"+e.getMessage());
+		}
+		return putreq;
 		}
 
-	public String getFileContentType(File file ) {
+	public String getFileContentType(File file,String params ) {
 		    String fileType = "Undetermined";
 		    try
 		    {
@@ -313,7 +327,7 @@ public class CommonController extends ErrorHandlingController {
 		    }
 		    catch (IOException e)
 		    {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		    	commonDao.saveScheduleJobLog("", params, "Error in preparing File Content :"+e.getMessage());
 		    }
 		    if(fileType == null) {
 		    	fileType = "text/plain";
@@ -321,7 +335,7 @@ public class CommonController extends ErrorHandlingController {
 		    return fileType;
 		}
 
-	public String prepareMetadata(MetadataResponseVO metadataResponseVO, Map<String, Object> map) {
+	public String prepareMetadata(MetadataResponseVO metadataResponseVO, Map<String, Object> map,String params) {
 			String result = null;
 			try {
 				List<FMSMeta> FMSMetaList = new ArrayList<>(); 
@@ -346,13 +360,15 @@ public class CommonController extends ErrorHandlingController {
 				result = mapper.writeValueAsString(FmsMetaVo);
 				
 			} catch (JsonProcessingException e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				commonDao.saveScheduleJobLog("", params, "Error in preparing Metadata :"+e.getMessage());
 			}
 			return result;
 		}
-	public  FMSUploadUtilVO saveFileDetailsToFMS(FileDataVO fileDataVO) throws URISyntaxException {
+	public  FMSUploadUtilVO saveFileDetailsToFMS(FileDataVO fileDataVO,String params){
 			Map<String, String> headers = new HashMap<String,String>();
+			FMSUploadUtilVO fMSUploadUtilVO = new FMSUploadUtilVO();
 			ContentType contentType = ContentType.create("application/pdf");
+			try {
 			URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_CHECK_URL);
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getDefaultOrganizationId())
@@ -364,15 +380,21 @@ public class CommonController extends ErrorHandlingController {
 			headers.put("Authorization", "Bearer " + fileDataVO.getToken());
 			headers.put("metadefender", "bypass");
 			
-			FMSUploadUtilVO fMSUploadUtilVO = new FMSUploadUtilVO();
+
 			fMSUploadUtilVO.setHeaders(headers);
 			fMSUploadUtilVO.setURL(uriBuilder.build());
 			return fMSUploadUtilVO;
+			}catch(Exception e){
+				commonDao.saveScheduleJobLog("", params, "Error in preparing upload to FMS URL :"+e.getMessage());
+				
+			}
+			return fMSUploadUtilVO;
 		}
-	public Map<String, Object> prepareMetaDataForOriginalCheckUpload(OriginalCheckFMSDto originalCheckFMSDto) throws ParseException {
+	public Map<String, Object> prepareMetaDataForOriginalCheckUpload(OriginalCheckFMSDto originalCheckFMSDto,String params) throws ParseException {
 		
 		Map<String,Object> map=new HashMap<String, Object>();
 		JSONParser parser = new JSONParser();
+		try {
 		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("PCHK_META_DATA"));
 		for (int i = 0; i < json.size(); i++) {
 			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
@@ -401,8 +423,22 @@ public class CommonController extends ErrorHandlingController {
 				map.put(obj.get("CustomerNumber").toString(),originalCheckFMSDto.getCustomerNum());
 			}
 		}
+		}catch(Exception e) {
+			commonDao.saveScheduleJobLog("", params, "Error in preparing MetaData from properties");
+		}
 		return map;
 		
 	}
-		
+	
+		List<String> fileTypeComboList = new ArrayList<String>();
+		try {
+			fileTypeComboList = this.commonService.getFileFormatTypeList(category);
+			return fileTypeComboList;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+
+
 }
