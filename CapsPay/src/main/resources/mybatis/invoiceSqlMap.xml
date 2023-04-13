@@ -495,8 +495,8 @@
         	ing.Is_Deleted = 0 AND ing.Invoice_Group_Id = #{invoiceGroupId} ; 
 	
 	</update>
-	<select id="getInvoiceListOfHRO" resultType="com.capspay.dto.eor.OriginalCheckFMSDto">		
-	EXEC CapsPay.get_originalcheck_details;
+	<select id="getInvoiceListOfHOR" resultType="com.capspay.dto.eor.OriginalCheckFMSDto">		
+	EXEC CapsPay.usp_get_original_check_job_list;
 	</select>	
 	<update id="updateFileReference" parameterType="java.util.Map">
 		UPDATE CapsPay.Pr_Invoice_Group
