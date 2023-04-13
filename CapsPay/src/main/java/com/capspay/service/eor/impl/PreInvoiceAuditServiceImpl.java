@@ -874,22 +874,20 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			postGtnDto.setProcedureReturnCode(0);
 			postGtnDto.setErrorMessage(EMPTY_STRING);
 			postGtnDto.setIsCheckPrinting(0);
-            Integer returnValue = 0;
-			returnValue = gtnService.updateInvoiceTotalByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
-			if(returnValue == 1) {
-				saveInvoiceMessage(invoiceGroupId, updateUser, "Updated InvoiceTotal", "Invoice Total Calculation");
-			}else {
-				throw new Exception("Error occurred while updating Invoice Total in preinvoice");	
-			}
+           
 			postGtnDto = gtnService.runPostGtnByInvoiceGroupId(postGtnDto, invGrpDetails);
-			
+			 Integer returnValue = 0;
+				returnValue = gtnService.updateInvoiceTotalByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
+				if(returnValue == 1) {
+					saveInvoiceMessage(invoiceGroupId, updateUser, "Updated InvoiceTotal", "Invoice Total Calculation");
+				}else {
+					postGtnDto.setErrorMessage("Error while updating invoice total");
+					throw new Exception(postGtnDto.getErrorMessage());	
+				}
 			if (postGtnDto.getProcedureReturnCode() < 0 ) {
 				throw new Exception("POST GTN Error: " + postGtnDto.getErrorMessage());
 			}
-			
-			logger.info("-------------------------------------------------------");
-			logger.info("Completed GTN process for invoice group " + invoiceGroupId);
-			logger.info("-------------------------------------------------------");
+			saveInvoiceMessage(invoiceGroupId, updateUser, "GTN Process Status", "Completed GTN process for invoice group");			
 			
 			return PROCESSED;
 		} catch (Exception e) {
