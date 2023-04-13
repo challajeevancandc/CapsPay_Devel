@@ -126,12 +126,10 @@ public class UploadAPIService {
 
 		// Check this upload is from invoice/check  process
 		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
-			commonDao.saveScheduleJobLog(paramId, jobType, "Upload InvoicePacket Started");
 			String fileRefId = this.uploadInvoicePacket(fmsDataVo.getToken(), fileDetails, metadataStr, map);
 			fmsDataVo = new FMSDataVO();
 			fmsDataVo.setFileRefId(fileRefId);
 			responseMap.put("FileRefId", fmsDataVo);
-			commonDao.saveScheduleJobLog(paramId, jobType, "Upload Report Completed");
 		} else {
 			if(fileDetails.getIsOverride() != null && fileDetails.getIsOverride() == true) {
 				String fileRefId = this.replaceFileInFMS(fmsDataVo.getToken(), fileDetails, metadataStr, map);
@@ -394,7 +392,6 @@ public class UploadAPIService {
 	 * @throws Exception
 	 */
 	public  String uploadInvoicePacket(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws Exception {
-		LOGGER.debug("Inside uplod Invoice packet - "+fileDataVO.getInvoiceGroupId());
 		if(fileDataVO.getFileName() != null) {
 			// Uploading Invoice packet file
 			String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
@@ -404,41 +401,41 @@ public class UploadAPIService {
 			fileDataVO.setDefaultOrganizationId(invOrgID);
 			fileDataVO.setMetadata(meta);
 			String fileRefId = null;
-			if(!fileDataVO.isCostCodeUpload()) {
-				commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3 Service Started");
-				fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
-				commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3 Service Completed");
-			}
-			// Uploading Cost Code Audit file
 			String costCodeAuditFileId = null;
-			try {
-				fileDataVO.setCostCodeMetadata(meta);
-				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Started");
-				costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);
-				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Completed");
-			}catch (Exception e) {
-				LOGGER.error("Error occurred while uploading Cost Code report");
+			if(!fileDataVO.isCostCodeUpload()) {
+				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Report To S3 Service Started");
+				fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
+				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Report To S3 Service Completed");
+			}else {
+				// Uploading Cost Code Audit file
+				try {
+					fileDataVO.setCostCodeMetadata(meta);
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Started");
+					costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Completed");
+				}catch (Exception e) {
+					LOGGER.error("Error occurred while uploading Cost Code report");
+				}
 			}
-
 			// Uploading Batch entry audit file
-			 String batchEntryAuditFileId = null; 
-				/*
-				 * try { fileDataVO.setBatchEntryAuditMetadata(meta);
+			 
+			/*   String batchEntryAuditFileId = null; 
+				* try { fileDataVO.setBatchEntryAuditMetadata(meta);
 				 * commonDao.saveScheduleJobLog(paramId, jobType,
 				 * "Upload Batch Entry Audit File Started"); batchEntryAuditFileId =
 				 * this.uploadBatchEntryAuditFile(token, fileDataVO, map);
 				 * commonDao.saveScheduleJobLog(paramId, jobType,
 				 * "Upload Batch Entry Audit File Completed"); }catch (Exception e){
 				 * LOGGER.error("Error occurred while uploading Batch entry audit report"); }
-				 */		
+			*/		
 			 
 			if(fileRefId != null) {
 				// Call save file reference id in invoiceGroup table table
-				invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), fileRefId, batchEntryAuditFileId, costCodeAuditFileId);
-				commonDao.saveScheduleJobLog(paramId, jobType, "File Ref Id");
+				//invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), fileRefId, batchEntryAuditFileId, costCodeAuditFileId);
+				commonDao.saveScheduleJobLog(paramId, jobType, "fileRefId-"+fileRefId);
 				return fileRefId;
 			}else {
-				commonDao.saveScheduleJobLog(paramId, jobType, "File Ref Id");
+				commonDao.saveScheduleJobLog(paramId, jobType, "fileRefId-"+costCodeAuditFileId);
 				return costCodeAuditFileId;
 			}
 		} else {
@@ -625,12 +622,8 @@ public class UploadAPIService {
 	}
 	
 	public  String uploadCostCodeAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
-		LOGGER.debug("Inside uploadCostCodeAuditFile method "+fileDataVO.getFileRefId());
-		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
-		String jobType = fileDataVO.getCheckNumber()== null ? "UploadRpt" : "chkStub";
-		
-		
-		commonDao.saveScheduleJobLog(paramId, jobType, "CC Filename:"+fileDataVO.getCostCodeAuditFileName());
+		String paramId = fileDataVO.getInvoiceGroupId().toString();
+		String jobType = "UploadRpt";
 		try {
 			if(fileDataVO.getCostCodeAuditFileName() != null) {
 
@@ -649,6 +642,8 @@ public class UploadAPIService {
 					return fileRefId;
 				}
 
+			}else {
+				commonDao.saveScheduleJobLog(paramId, jobType, "Cost Code Export Report not avaliabe in server");
 			}
 		} catch (Exception e) {
 			LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

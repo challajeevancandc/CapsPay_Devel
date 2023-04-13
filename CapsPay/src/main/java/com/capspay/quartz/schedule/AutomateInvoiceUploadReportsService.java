@@ -66,8 +66,6 @@ public class AutomateInvoiceUploadReportsService {
 	CommonController commonController;
 	
 	public String processInvoiceReporstsAutomation() {
-		logger.info("Entry into processInvoiceReporstsAutomation , Process Started At : " + new Date().toString());
-
 		StringBuilder errorMessagesList = new StringBuilder();
 		try {
 			int isCheckIntervalEnabled = 0;
@@ -76,6 +74,7 @@ public class AutomateInvoiceUploadReportsService {
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			String scheduleStatus = environment.getProperty("INVOICE_SCHEDULE_JOB");
 			int iterationCount =1;
+			String jobType = "UploadRpt";
 			if (scheduleStatus != null && scheduleStatus.equals("true")) {
 				
 			isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
@@ -84,13 +83,13 @@ public class AutomateInvoiceUploadReportsService {
 			if (isCheckIntervalEnabled == 0) {
 				return null;
 			}
-			commonDao.saveScheduleJobLog("", "UploadRpt", "Job is enabled for - "+interval);
+			commonDao.saveScheduleJobLog("", jobType, "Job is enabled for - "+interval);
 			//this token is generated once per invocation. valid for 24 hrs.
 			AuthResponse authResponse = commonController.fmsAuthentication();
-			commonDao.saveScheduleJobLog("", "UploadRpt", "Token initially generated for interval - "+interval);
+			commonDao.saveScheduleJobLog("", jobType, "Token initially generated for interval - "+interval);
 			//logger.info("Token initially generated for interval - "+interval+" - "+new Timestamp(System.currentTimeMillis()));
 			if(authResponse == null || authResponse.getAccessToken() == null) {
-				commonDao.saveScheduleJobLog("", "UploadRpt", "Token is null - "+interval);
+				commonDao.saveScheduleJobLog("", jobType, "Token is null - "+interval);
 				throw new AuthenticationException();
 			}
 			Map<String, FMSDataVO> map = new HashMap<String, FMSDataVO>();
@@ -104,9 +103,9 @@ public class AutomateInvoiceUploadReportsService {
 							continue;
 						} else {
 							duplicateInvoices.add(preInvoiceAuditDto.getInvoiceGroupId().intValue());
-							commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "UploadRpt", "Upload Report Started, Interval "+interval+"Iteration :"+iterationCount);
+							commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", jobType, "Upload Report Started, Interval "+interval+"Iteration :"+iterationCount);
 							map = invoiceUploadReportService.processInvoicePacket(preInvoiceAuditDto, authResponse, map);
-							commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "UploadRpt", "Upload Report Completed, Interval "+interval+"Iteration :"+iterationCount);
+							commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", jobType, "Upload Report Completed, Interval "+interval+"Iteration :"+iterationCount);
 						}
 						iterationCount++;
 					}
@@ -125,14 +124,11 @@ public class AutomateInvoiceUploadReportsService {
 					}
 				}
 			}
-			
-			logger.debug("FMS Invoice Schedule Ended  at "+new Date()+" interval: "+interval);
 			if (errorMessagesList.length() > 0) {
 				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 				environmentName = resource.getString("serverEnvironment");
 				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 				Date date = new Date();
-				logger.debug("environmentName : " + environmentName);
 				String subject = "Errored: Upload Invoice to FMS - " + environmentName + " "
 						+ format.format(date);
 				emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null,
@@ -159,7 +155,6 @@ public class AutomateInvoiceUploadReportsService {
 			if (!"PROD".equals(serverEnvironment)) {
 				environmentName = serverEnvironment;
 			}
-			logger.debug("environmentName : " + environmentName);
 			String subject = "Errored: Upload Invoice to FMS - " + environmentName + "" + format.format(date);
 			emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null, subject,
 					"Schedule job failed due to Error : " + e.getLocalizedMessage());
