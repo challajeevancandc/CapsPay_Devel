@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.get_originalcheck_details
+CREATE PROCEDURE CapsPay.usp_get_original_check_job_list
 AS
 BEGIN
     SET NOCOUNT ON;
