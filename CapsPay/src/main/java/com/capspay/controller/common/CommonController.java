@@ -436,11 +436,12 @@ public class CommonController extends ErrorHandlingController {
 		return map;
 		
 	}
-public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMSDto uploadBatchFMSDto) throws ParseException {
+public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMSDto uploadBatchFMSDto,String params) throws ParseException {
 		
 		Map<String,Object> map=new HashMap<String, Object>();
 		JSONParser parser = new JSONParser();
 		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("PRBKP_META_DATA"));
+		try {
 		for (int i = 0; i < json.size(); i++) {
 			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
 			logger.info("started preparing meta data ");
@@ -467,7 +468,10 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			}
 		}
 		return map;
-		
+		}catch(Exception e) {
+			commonDao.saveScheduleJobLog("", params, "Error in preparing MetaData from properties");
+		}
+		return map;
 	}
 
 	@RequestMapping(value = "/commonController/getFileFormatTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
