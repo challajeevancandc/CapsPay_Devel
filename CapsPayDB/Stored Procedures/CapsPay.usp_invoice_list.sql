@@ -137,7 +137,11 @@ AS
 		  JOIN CapsPay.Cl_Project proj ON proj.Project_Id = Ig.Project_Id AND proj.Is_Deleted=0
 		WHERE  Ig.Is_sent_to_accounting = IIF((@P_Show_Active IS NOT NULL AND @P_Show_Active=0),1,0) AND Ig.Is_deleted = 0 AND Ig.is_ready_to_push_fms=1  AND ISNULL(ig.status,'')!='Running' AND ISNULL(ig.status,'')!='ERRORED'
 		   ORDER BY ISNULL(Ig.Sent_To_GL, Ig.Hold_Release_On) DESC OFFSET @P_Pageoffset ROWS FETCH NEXT @P_Pagelimit ROWS ONLY
-		  END;
+
+		   UPDATE ing SET ing.Is_Ready_To_Push_Fms=0
+		   FROM CapsPay.Pr_Invoice_Group ing JOIN #tmp_ig_list_all tmp ON tmp.Invoice_group_id = ing.Invoice_Group_Id
+					AND ing.Is_Deleted=0
+            END;
 		END;
 	ELSE
 		BEGIN
@@ -561,6 +565,7 @@ AS
 		  WHERE Ig.Is_deleted = 0 
             ORDER BY FORMAT(Ig.Pay_date, 'yyyy-MM-dd') DESC,
                     Batchlist DESC;
+
 
           --Drop Temp tables
             IF OBJECT_ID('tempdb..#tmp_Ig_List') IS NOT NULL
