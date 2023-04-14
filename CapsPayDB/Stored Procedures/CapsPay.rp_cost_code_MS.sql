@@ -7,8 +7,8 @@ CREATE PROCEDURE CapsPay.rp_cost_code_MS (  @P_Office_Id        INT,
                                            @P_Project_Id       VARCHAR(MAX),    
                                            @P_Invoice_Group_Id_From INT,    
                                            @P_Invoice_Group_Id_To   INT,    
-                                           @P_Invoice_Number_From   BIGINT,    
-                                           @P_Invoice_Number_To     BIGINT,    
+                                           @P_Invoice_From   BIGINT,    
+                                           @P_Invoice_To     BIGINT,    
                                            @P_Client_Prod_Job_Num_Id VARCHAR(MAX),    
                                            @P_Batch_Id_From         INT,    
                                            @P_Batch_Id_To           INT,    
@@ -446,11 +446,11 @@ BEGIN
           )  
           AND  
           (  
-              @P_Invoice_Id_From IS NULL  
+              @P_Invoice_From IS NULL  
               OR  
               (  
-                  inv.Invoice_Num >= @P_Invoice_Id_From  
-                  AND inv.Invoice_Num <= @P_Invoice_Id_To  
+                  inv.Invoice_Num >= @P_Invoice_From  
+                  AND inv.Invoice_Num <= @P_Invoice_To  
               )  
           )  
           AND  
@@ -502,7 +502,7 @@ BEGIN
           (  
               (  
                   @P_Invoice_Group_Id_From IS NOT NULL  
-                  OR @P_Invoice_Id_From IS NOT NULL  
+                  OR @P_Invoice_From IS NOT NULL  
                   OR @P_Batch_Id_From IS NOT NULL  
               )  
               OR ig.Is_Finalized = 1  
@@ -4078,16 +4078,18 @@ rownum
              REPLACE(#tmpcrregister.Proj_Name, '&amp;', '&'),  
     --         #tmpcrregister.invoice_num,  
 			 --idPay_sheet,
-             #tmpcragg.category_code,  
-			 rownum,
+			 costcodegroup,
+             #tmpcragg.category_code--,
+			 --,  
+			 --rownum,
 			 
-             CASE  
-                 WHEN #tmpcragg.cost_code = '' THEN  
-                     'z'  
-                 ELSE  
-                     'a'  
-             END,  
-             #tmpcragg.cost_code
+    --         CASE  
+    --             WHEN #tmpcragg.cost_code = '' THEN  
+    --                 'z'  
+    --             ELSE  
+    --                 'a'  
+    --         END,  
+    --         #tmpcragg.cost_code
 			 --,  
 			 --#tmpcragg.tx_description
              --CASE  
