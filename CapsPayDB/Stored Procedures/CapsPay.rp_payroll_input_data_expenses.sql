@@ -90,7 +90,9 @@ BEGIN
             AcctLodgingTaxAICP VARCHAR(20) NULL,
             PayRateLodgingTax DECIMAL(32, 6),
             AcctOtherAICP VARCHAR(20) NULL,
-            PayRateOther DECIMAL(32, 6)
+            PayRateOther DECIMAL(32, 6),
+            projectName VARCHAR(100),
+            clientName VARCHAR(100)
         );
 
         INSERT INTO #Expenses
@@ -132,7 +134,9 @@ BEGIN
             AcctLodgingTaxAICP,
             PayRateLodgingTax,
             AcctOtherAICP,
-            PayRateOther
+            PayRateOther,
+            projectName,
+            clientName
         )
         SELECT DISTINCT
                ssn,
@@ -172,14 +176,18 @@ BEGIN
                AcctLodgingTaxAICP,
                PayRateLodgingTax,
                AcctOtherAICP,
-               PayRateOther
+               PayRateOther,
+               Project AS projectName,
+               ProductionCompany AS clientName
         FROM
             OPENJSON(@json, '$.Timecards')
             WITH
             (
                 timecardTrackingId VARCHAR(100) '$.TimecardTrackingId',
                 employee NVARCHAR(MAX) '$.Employee' AS JSON,
-                expenses NVARCHAR(MAX) '$.Reimbursement' AS JSON
+                expenses NVARCHAR(MAX) '$.Reimbursement' AS JSON,
+                Project VARCHAR(100) '$.Project',
+                ProductionCompany VARCHAR(100) '$.ProductionCompany'
             )
             CROSS APPLY
             OPENJSON(employee)
@@ -226,7 +234,9 @@ BEGIN
                 PayRateOther DECIMAL(32, 6) '$.PayRateOther'
             );
 
-        SELECT tch.Timecard_Header_Id,
+        SELECT ex.projectName,
+               ex.clientName,
+               tch.Timecard_Header_Id,
                ex.ssn,
                ex.employeeName,
                ex.batchId,
