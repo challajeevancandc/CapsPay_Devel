@@ -11,7 +11,8 @@
 				ur.Is_Upload_To_FMS AS isUploadToFMS,
 				ISNULL(ur.Updated_By,ur.Created_By)AS userId,
 				ISNULL(ur.Updated_On,ur.Created_On) AS updateDatetime,
-				ur.Created_By AS createdBy
+				ur.Created_By AS createdBy,
+				IIF(rr.Report_Name LIKE '%Invoice Packet%',9999, ROW_NUMBER() OVER(ORDER BY rr.Report_Name)) AS uploadOrder
 		FROM CapsPay.Upload_Reports ur
 		JOIN CapsPay.Rp_report rr ON rr.Report_id = ur.Report_Id AND
 		rr.Is_Deleted=0 

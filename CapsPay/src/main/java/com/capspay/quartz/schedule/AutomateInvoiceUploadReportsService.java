@@ -83,6 +83,9 @@ public class AutomateInvoiceUploadReportsService {
 			if (isCheckIntervalEnabled == 0) {
 				return null;
 			}
+			//Dao call to re-initiate interrupted invoice.
+			invoiceDao.updateFmsFlagForInterruptedInvoice();
+			commonDao.saveScheduleJobLog("", jobType, "updating FMS flag for Intrupted invoice"+interval);
 			commonDao.saveScheduleJobLog("", jobType, "Job is enabled for - "+interval);
 			//this token is generated once per invocation. valid for 24 hrs.
 			AuthResponse authResponse = commonController.fmsAuthentication();

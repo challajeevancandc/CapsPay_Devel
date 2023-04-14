@@ -106,4 +106,6 @@ public interface InvoiceDao {
 	void updateFrFirstFollowUp(Long invoiceGroupId);
 	
 	void updateFrFollowUp(Long invoiceGroupId);
+	
+	void updateFmsFlagForInterruptedInvoice();
 }
