@@ -3,6 +3,7 @@ package com.capspay.service.eor.impl;
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,6 +32,7 @@ import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.UploadReportDto;
+import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.AuthResponse;
@@ -191,7 +193,9 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		preInvoiceAuditDto.setCostCodeRpName(costCodeFileName);
 		preInvoiceAuditDto.setReportId(automationDetail.get(0).getReportId());
 		fileDetailsVo.setCostCodeUpload(true);
+		
 		this.uploadToFMS(preInvoiceAuditDto, authResponse, responseMap, fileDetailsVo, null);
+		
 		fileDetailsVo.setCostCodeAuditFileName(null);
 		preInvoiceAuditDto.setCostCodeRpName(null);
 		commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", jobType, "Finished Uploading Cost Code Export");
@@ -233,7 +237,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		String errorMsg ="";
 		String paramId = preInvoiceAuditDto.getInvoiceGroupId().toString();
 		try {
-			commonDao.saveScheduleJobLog(paramId, jobType,"Property setup for "+reports.getReportName());
+			commonDao.saveScheduleJobLog(paramId, jobType,"Property setup for "+reports == null ? "Cost Code Export" : reports.getReportName());
 			Integer reportId = reports != null? reports.getReportId() : (int)(long) preInvoiceAuditDto.getReportId();
 			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
 
@@ -344,9 +348,12 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 			}
 
 		} catch (Exception e) {
-			errorMsg = errorMsg + " | " + "Error while Processing " + preInvoiceAuditDto.getInvoiceGroupId()+ " Invoice group id";
-			logger.error("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
-			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			if (e.getMessage() != null && !e.getMessage().isEmpty()) {
+				ScheduleErrorLog autoChecksPrintErrorLog = new ScheduleErrorLog();
+				autoChecksPrintErrorLog.setKeyValue(preInvoiceAuditDto.getInvoiceGroupId().toString());
+				autoChecksPrintErrorLog.setErrorMessage(e.getMessage());
+				submitReportService.saveErrorLogData(autoChecksPrintErrorLog, ScheduleErrorLog.INVOICE_REPORTS_CATEGORY_TYPE);
+			}
 		}
 		return responseMap;
 	}
