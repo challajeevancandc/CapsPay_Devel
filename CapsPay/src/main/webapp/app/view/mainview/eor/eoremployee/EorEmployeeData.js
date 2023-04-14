@@ -624,6 +624,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						fieldLabel : 'Check Memo',
 						margin : '5 0 0 0',
 						width : 295,
+						maxLength : 150,
 						name : 'checkMemo',
 						tabIndex : 8
 					}, {
