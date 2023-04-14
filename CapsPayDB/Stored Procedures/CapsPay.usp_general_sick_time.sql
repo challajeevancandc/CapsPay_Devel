@@ -1,4 +1,6 @@
-SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE CapsPay.usp_general_sick_time
@@ -110,7 +112,7 @@ BEGIN
         JOIN CapsPay.Cl_Client cl
             ON cl.Client_Id = proj.Client_Id
                AND cl.Is_Deleted = 0
-        JOIN CapsPay.Tc_Timecard_Gross tcg
+        JOIN CapsPay.vw_tc_timecard_gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
         LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
@@ -159,7 +161,7 @@ BEGIN
         JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Batch_Id = pb.Batch_Id
                AND tch.Is_Deleted = 0
-        JOIN CapsPay.Tc_Timecard_Gross tcg
+        JOIN CapsPay.tc_timecard_gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
         JOIN CapsPay.Ps_Pay_Sheet ps

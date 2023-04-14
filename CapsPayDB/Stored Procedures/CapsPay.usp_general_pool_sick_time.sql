@@ -1,5 +1,8 @@
-SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON
 GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE CapsPay.usp_general_pool_sick_time
 (
     @P_Start_Date DATE,
@@ -107,7 +110,7 @@ BEGIN
         JOIN CapsPay.Cl_Client cl
             ON cl.Client_Id = proj.Client_Id
                AND cl.Is_Deleted = 0
-        JOIN CapsPay.Tc_Timecard_Gross tcg
+        JOIN CapsPay.vw_tc_timecard_gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
         LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
@@ -134,7 +137,7 @@ BEGIN
         WHERE std.Client_Sick_Time_Pool_Id = cl.Client_Sick_Time_Pool_Id
               AND std.Eor_Employee_Id = ps.Eor_Employee_Id
               AND std.Timecard_Gross_Id = tcg.Timecard_Gross_Id
-			  AND std.Is_Deleted=0
+			  AND STD.Is_Deleted=0
     );
 
     DROP TABLE IF EXISTS #Dayworkstart;
@@ -155,7 +158,7 @@ BEGIN
         JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Batch_Id = pb.Batch_Id
                AND tch.Is_Deleted = 0
-        JOIN CapsPay.Tc_Timecard_Gross tcg
+        JOIN CapsPay.tc_timecard_gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
         JOIN CapsPay.Ps_Pay_Sheet ps
@@ -854,7 +857,7 @@ BEGIN
             ON cesr.Record_type = 'Pool_Employee'
                AND cesr.Pool_Employee_Sick_Time_Accrual_Id = sh.Pool_Employee_Sick_Time_Accrual_Id
     WHERE COALESCE(csr.Effective_Date, sr.Effective_Date) <= sh.Day_work_start
-	AND sp.is_deleted=0;
+	AND SP.is_deleted=0;
 
     INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_Data
     (
