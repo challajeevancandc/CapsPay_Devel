@@ -172,7 +172,8 @@
 		<variableExpression><![CDATA[$F{Vac_Hol_Pay}]]></variableExpression>
 	</variable>
 	<variable name="RowTotalPay" class="java.math.BigDecimal" resetType="None">
-		<variableExpression><![CDATA[$F{Misc_Pay}.add($F{Fringe_Pay}.add($F{Vac_Hol_Pay}.add($F{pay})))]]></variableExpression>
+		<variableExpression><![CDATA[($F{Misc_Pay}.add($F{Fringe_Pay}.add($F{Vac_Hol_Pay}.add($F{pay}))))]]></variableExpression>
+		<initialValueExpression><![CDATA[($F{Misc_Pay}.add($F{Fringe_Pay}.add($F{Vac_Hol_Pay}.add($F{pay}))))]]></initialValueExpression>
 	</variable>
 	<variable name="PageTotalPay" class="java.math.BigDecimal" resetType="Group" resetGroup="Total" calculation="Sum">
 		<variableExpression><![CDATA[$V{RowTotalPay}]]></variableExpression>
@@ -598,7 +599,7 @@
 			</textField>
 			<textField pattern="$ #,##0.00">
 				<reportElement uuid="27f107df-b564-4edc-be24-183ea05207b9" x="814" y="17" width="69" height="10">
-					<printWhenExpression><![CDATA[$V{Total Pay}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$V{RowTotalPay}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
