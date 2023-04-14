@@ -371,6 +371,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			hidden : false,
 			dataIndex : 'numberOfTimecards'
 		}, {
+			text : 'Pre-InvoiceTotal',
+			width : 80,
+			hidden : false,
+			dataIndex : 'invoiceTotal',
+			renderer : Ext.util.Format.numberRenderer('0.00')
+		},{
 			text : 'Notes',
 			width : 60,
 			hidden : (Helper.isClientUser() ? true : false),
