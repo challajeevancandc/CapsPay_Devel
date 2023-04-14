@@ -2,8 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-
-CREATE PROCEDURE CapsPay.rp_payroll_input_data 
+CREATE PROCEDURE CapsPay.rp_payroll_input_data
 (@Batch_Id BIGINT)
 AS
 BEGIN
@@ -64,7 +63,7 @@ BEGIN
             rateUnit VARCHAR(5),
             guaranteeHours DECIMAL(18, 6),
             guaranteeDays INT,
-            gridDate VARCHAR(50),
+            earnedDate VARCHAR(50),
             timeIn DECIMAL(4, 2) NULL,
             timeOut DECIMAL(4, 2) NULL,
             AICPCode VARCHAR(20),
@@ -79,7 +78,9 @@ BEGIN
             employeeName VARCHAR(500) NULL,
             Dayrate DECIMAL(32, 6),
             taxId VARCHAR(50),
-            loanOutCorporation VARCHAR(200)
+            loanOutCorporation VARCHAR(200),
+            projectName VARCHAR(100),
+            clientName VARCHAR(100)
         );
 
         INSERT INTO #payroll_timecardDetail
@@ -95,7 +96,7 @@ BEGIN
             rateUnit,
             guaranteeHours,
             guaranteeDays,
-            gridDate,
+            earnedDate,
             timeIn,
             timeOut,
             AICPCode,
@@ -106,11 +107,13 @@ BEGIN
             timecardTrackingId,
             zipCode,
             tcDocumentPageNumbers,
-			jobTitle,
+            jobTitle,
             employeeName,
             Dayrate,
             taxId,
-            loanOutCorporation
+            loanOutCorporation,
+            projectName,
+            clientName
         )
         SELECT DISTINCT
                weekEndingDate,
@@ -124,7 +127,7 @@ BEGIN
                dmFrequency AS rateUnit,
                dmGuaranteedHours AS guaranteeHours,
                dmGuaranteedDays AS guaranteeDays,
-               timecardDetailsEarnedDate AS gridDate,
+               timecardDetailsEarnedDate AS earnedDate,
                timecardDetailsCallTime AS timeIn,
                timecardDetailsWrapTime AS [timeOut],
                timecardDetailsAccountCode AS AICPCode,
@@ -135,11 +138,13 @@ BEGIN
                timecardTrackingId,
                timecardDetailsLocation AS zipCode,
                tcDocumentPageNumbers,
-			   jobTitle,
+               jobtitle,
                employeeName,
                timecardDetailsRate AS Dayrate,
                taxId,
-               loanOutCorporation
+               loanOutCorporation,
+               Project AS projectName,
+               ProductionCompany AS clientName
         FROM
             OPENJSON(@json, '$.Timecards')
             WITH
@@ -159,7 +164,9 @@ BEGIN
                 dealmemo NVARCHAR(MAX) '$.DealMemo' AS JSON,
                 comment VARCHAR(1000) '$.Comment',
                 expectedTotal DECIMAL(32, 6) '$.ExpectedTotal',
-                timecardDetails NVARCHAR(MAX) '$.TimecardDetails' AS JSON
+                timecardDetails NVARCHAR(MAX) '$.TimecardDetails' AS JSON,
+                Project VARCHAR(100) '$.Project',
+                ProductionCompany VARCHAR(100) '$.ProductionCompany'
             )
             CROSS APPLY
             OPENJSON(employee)
@@ -224,34 +231,36 @@ BEGIN
                 dayJobTitle VARCHAR(1000)
             );
 
-        SELECT tch.Timecard_Header_Id,
-               ptd.weekEndingDate,
+        SELECT ptd.projectName,
+               ptd.clientName,
+               tch.Timecard_Header_Id,
                ptd.ssn,
+               ptd.employeeName,
                ptd.batchId,
                ptd.clientId,
                ptd.projectId,
+               ptd.zipCode,
                ptd.unionId,
                ptd.occupationCode,
+               ptd.jobTitle,
                ptd.negotiationRate,
                ptd.rateUnit,
                ptd.guaranteeHours,
                ptd.guaranteeDays,
-               ptd.gridDate,
-               ptd.timeIn,
-               ptd.timeOut,
+               ptd.weekEndingDate,
+               ptd.earnedDate,
                ptd.AICPCode,
+               ptd.timeIn,
                ptd.meal1TimeOut,
                ptd.meal1TimeIn,
                ptd.meal2TimeOut,
                ptd.meal2TimeIn,
-               ptd.timecardTrackingId,
-               ptd.zipCode,
-               ptd.tcDocumentPageNumbers,
-               ptd.jobTitle,
-               ptd.employeeName,
+               ptd.timeOut,
                ptd.Dayrate,
+               ptd.tcDocumentPageNumbers,
                ptd.taxId,
-               ptd.loanOutCorporation
+               ptd.loanOutCorporation,
+               ptd.timecardTrackingId
         FROM #payroll_timecardDetail ptd WITH (NOLOCK)
             INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
                 ON ptd.timecardTrackingId = tch.Tc_Automation_Tracking_Id
@@ -260,7 +269,7 @@ BEGIN
                 ON pb.Batch_Id = tch.Batch_Id
                    AND pb.Is_Deleted = 0
         ORDER BY tch.Timecard_Header_Id,
-                 ptd.gridDate;
+                 ptd.earnedDate;
 
 
 
