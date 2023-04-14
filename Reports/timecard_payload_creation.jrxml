@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="timecard_payload_creation" pageWidth="2600" pageHeight="842" columnWidth="2560" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="039453f9-9478-4280-9b48-75b1ef661b1a">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="timecard_payload_creation" pageWidth="2850" pageHeight="842" columnWidth="2810" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="039453f9-9478-4280-9b48-75b1ef661b1a">
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
@@ -33,49 +33,65 @@
 		<![CDATA[EXEC  CapsPay.rp_payroll_input_data
 $P{p_Batch}]]>
 	</queryString>
+	<field name="projectName" class="java.lang.String"/>
+	<field name="clientName" class="java.lang.String"/>
 	<field name="Timecard_Header_Id" class="java.lang.Long"/>
-	<field name="weekEndingDate" class="java.lang.String"/>
 	<field name="ssn" class="java.lang.String"/>
+	<field name="employeeName" class="java.lang.String"/>
 	<field name="batchId" class="java.lang.Long"/>
 	<field name="clientId" class="java.lang.Integer"/>
 	<field name="projectId" class="java.lang.Integer"/>
+	<field name="zipCode" class="java.lang.String"/>
 	<field name="unionId" class="java.lang.String"/>
 	<field name="occupationCode" class="java.lang.String"/>
+	<field name="jobTitle" class="java.lang.String"/>
 	<field name="negotiationRate" class="java.math.BigDecimal"/>
 	<field name="rateUnit" class="java.lang.String"/>
 	<field name="guaranteeHours" class="java.math.BigDecimal"/>
 	<field name="guaranteeDays" class="java.lang.Integer"/>
-	<field name="gridDate" class="java.lang.String"/>
-	<field name="timeIn" class="java.math.BigDecimal"/>
-	<field name="timeOut" class="java.math.BigDecimal"/>
+	<field name="weekEndingDate" class="java.lang.String"/>
+	<field name="earnedDate" class="java.lang.String"/>
 	<field name="AICPCode" class="java.lang.String"/>
+	<field name="timeIn" class="java.math.BigDecimal"/>
 	<field name="meal1TimeOut" class="java.math.BigDecimal"/>
 	<field name="meal1TimeIn" class="java.math.BigDecimal"/>
 	<field name="meal2TimeOut" class="java.math.BigDecimal"/>
 	<field name="meal2TimeIn" class="java.math.BigDecimal"/>
-	<field name="timecardTrackingId" class="java.lang.String"/>
-	<field name="zipCode" class="java.lang.String"/>
-	<field name="tcDocumentPageNumbers" class="java.lang.String"/>
-	<field name="jobTitle" class="java.lang.String"/>
-	<field name="employeeName" class="java.lang.String"/>
+	<field name="timeOut" class="java.math.BigDecimal"/>
 	<field name="Dayrate" class="java.math.BigDecimal"/>
+	<field name="tcDocumentPageNumbers" class="java.lang.String"/>
 	<field name="taxId" class="java.lang.String"/>
 	<field name="loanOutCorporation" class="java.lang.String"/>
+	<field name="timecardTrackingId" class="java.lang.String"/>
 	<title>
 		<band height="44">
 			<staticText>
-				<reportElement uuid="443ce732-682a-45d7-afb6-4af5df22e728" x="422" y="2" width="504" height="20"/>
+				<reportElement uuid="443ce732-682a-45d7-afb6-4af5df22e728" x="422" y="22" width="504" height="20"/>
 				<textElement textAlignment="Center">
 					<font size="15" isBold="true"/>
 				</textElement>
 				<text><![CDATA[PAYROLL TIMECARD DETAILS DATA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b3c1b947-03ab-4f75-bea7-95298130ec41" x="71" y="2" width="855" height="20" forecolor="#3333FF"/>
+				<textElement>
+					<font isBold="false"/>
+				</textElement>
+				<text><![CDATA[Blue colored field names are not from the IPCP Payload, those are Reference fields]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="8aa8eda1-b022-4569-9979-91788697977b" x="1" y="2" width="70" height="20"/>
+				<textElement textAlignment="Right">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[*NOTE:]]></text>
 			</staticText>
 		</band>
 	</title>
 	<pageHeader>
 		<band height="50">
 			<staticText>
-				<reportElement uuid="84548d75-f7c3-4ca6-9dca-2c4533724ec4" x="330" y="18" width="180" height="20"/>
+				<reportElement uuid="84548d75-f7c3-4ca6-9dca-2c4533724ec4" x="291" y="18" width="236" height="20"/>
 				<textElement/>
 				<text><![CDATA[]]></text>
 			</staticText>
@@ -84,339 +100,363 @@ $P{p_Batch}]]>
 	<columnHeader>
 		<band height="22">
 			<staticText>
-				<reportElement uuid="edca4c11-1752-4840-ad47-6bb84ab6dd6f" x="1" y="2" width="109" height="20"/>
+				<reportElement uuid="edca4c11-1752-4840-ad47-6bb84ab6dd6f" x="751" y="2" width="109" height="20" forecolor="#3333FF"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Timecard Header Id]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="14eef199-a4a4-404b-9610-3c534b039fe9" x="110" y="2" width="100" height="20"/>
+				<reportElement uuid="14eef199-a4a4-404b-9610-3c534b039fe9" x="527" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[SSN]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="6c7d0593-c090-496f-9414-01bc49146fa6" x="210" y="2" width="124" height="20"/>
+				<reportElement uuid="6c7d0593-c090-496f-9414-01bc49146fa6" x="627" y="2" width="124" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Employee Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="2b3e338f-2333-47e8-ad08-09d5df8158ad" x="1263" y="2" width="104" height="20"/>
+				<reportElement uuid="2b3e338f-2333-47e8-ad08-09d5df8158ad" x="1561" y="2" width="104" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Week Ending Date]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="c959f30c-6406-41c7-bc1a-9258c3ffbc0d" x="334" y="2" width="88" height="20"/>
+				<reportElement uuid="c959f30c-6406-41c7-bc1a-9258c3ffbc0d" x="439" y="2" width="88" height="20" forecolor="#3333FF"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Batch Id]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="a722fc6d-1336-4e99-83f6-54dfcfd71eef" x="422" y="2" width="70" height="20"/>
+				<reportElement uuid="a722fc6d-1336-4e99-83f6-54dfcfd71eef" x="1" y="2" width="70" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Client Id]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="66e427c4-99e7-472c-95ab-07cfa69911f3" x="492" y="2" width="70" height="20"/>
+				<reportElement uuid="66e427c4-99e7-472c-95ab-07cfa69911f3" x="221" y="2" width="70" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Project Id]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="d5e618a4-5eba-4160-8efb-ebf9eddf4c13" x="622" y="2" width="50" height="20"/>
+				<reportElement uuid="d5e618a4-5eba-4160-8efb-ebf9eddf4c13" x="920" y="2" width="50" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Union Id]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="96855c8d-9c29-407c-9731-fe98948d19d4" x="672" y="2" width="110" height="20"/>
+				<reportElement uuid="96855c8d-9c29-407c-9731-fe98948d19d4" x="970" y="2" width="110" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Occupation Code]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="2b6603ec-9094-48b7-91ac-fe967a66662d" x="893" y="2" width="100" height="20"/>
+				<reportElement uuid="2b6603ec-9094-48b7-91ac-fe967a66662d" x="1191" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Negotiation Rate]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="886fd627-9b4d-4d9f-8246-d50c9f43562c" x="993" y="2" width="70" height="20"/>
+				<reportElement uuid="886fd627-9b4d-4d9f-8246-d50c9f43562c" x="1291" y="2" width="70" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Rate Unit]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="3729ec9e-096b-4bc8-a916-6bf93d0921a4" x="1063" y="2" width="100" height="20"/>
+				<reportElement uuid="3729ec9e-096b-4bc8-a916-6bf93d0921a4" x="1361" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Guarantee Hours]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="3dbd1975-5a27-404c-b4df-6bcf4b9ba179" x="1163" y="2" width="100" height="20"/>
+				<reportElement uuid="3dbd1975-5a27-404c-b4df-6bcf4b9ba179" x="1461" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Guarantee Days]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="5f731bb6-3b81-407c-bb47-1f60b6e187b7" x="1367" y="2" width="86" height="20"/>
-				<textElement>
-					<font isBold="true"/>
-				</textElement>
-				<text><![CDATA[Grid Date]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="71e39b40-57b4-438c-9e64-ca8a519d847e" x="1523" y="2" width="70" height="20"/>
+				<reportElement uuid="71e39b40-57b4-438c-9e64-ca8a519d847e" x="1821" y="2" width="70" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Time In]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="7743016f-47b7-4f06-8b6d-9d87ef13afb4" x="1993" y="2" width="70" height="20"/>
+				<reportElement uuid="7743016f-47b7-4f06-8b6d-9d87ef13afb4" x="2291" y="2" width="70" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Time Out]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="3dd20db3-cee6-4f5b-96aa-1256a67a7bbe" x="1453" y="2" width="70" height="20"/>
+				<reportElement uuid="3dd20db3-cee6-4f5b-96aa-1256a67a7bbe" x="1751" y="2" width="70" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[AICPCode]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="99eec29d-9842-4458-9bdf-e00ee0bef511" x="1593" y="2" width="100" height="20"/>
+				<reportElement uuid="99eec29d-9842-4458-9bdf-e00ee0bef511" x="1891" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Meal1 TimeOut]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="4c9974e0-3747-422e-a8cd-404d607f8933" x="1693" y="2" width="100" height="20"/>
+				<reportElement uuid="4c9974e0-3747-422e-a8cd-404d607f8933" x="1991" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Meal1 TimeIn]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="4f9c699a-34b8-4dd1-aeb7-6d43fc49a3c8" x="1793" y="2" width="100" height="20"/>
+				<reportElement uuid="4f9c699a-34b8-4dd1-aeb7-6d43fc49a3c8" x="2091" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Meal2 TimeOut]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="266ed172-9761-4392-86ae-aa6a12461729" x="562" y="2" width="60" height="20"/>
+				<reportElement uuid="266ed172-9761-4392-86ae-aa6a12461729" x="860" y="2" width="60" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Zip Code]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="b773b167-4f2f-4feb-8620-de2a45604468" x="2133" y="2" width="140" height="20"/>
+				<reportElement uuid="b773b167-4f2f-4feb-8620-de2a45604468" x="2431" y="2" width="140" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Document PageNumbers]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="c2d228f2-017c-4d31-b679-a82088a0dc7a" x="782" y="2" width="111" height="20"/>
+				<reportElement uuid="c2d228f2-017c-4d31-b679-a82088a0dc7a" x="1080" y="2" width="111" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Job Title]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="3bd02364-86c5-4c65-8b32-d7e7b457ff56" x="2063" y="2" width="70" height="20"/>
+				<reportElement uuid="3bd02364-86c5-4c65-8b32-d7e7b457ff56" x="2361" y="2" width="70" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Day Rate]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="78d7f082-556a-4f01-a374-019d62122685" x="2273" y="2" width="70" height="20"/>
+				<reportElement uuid="78d7f082-556a-4f01-a374-019d62122685" x="2571" y="2" width="70" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Tax Id]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="62803a1b-e575-43ce-ad10-d81d7b4109e3" x="2343" y="2" width="140" height="20"/>
+				<reportElement uuid="62803a1b-e575-43ce-ad10-d81d7b4109e3" x="2641" y="2" width="140" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[LoanOut Corporation]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="dba21f0c-1d9e-424c-9745-3007ceade0de" x="1893" y="2" width="100" height="20"/>
+				<reportElement uuid="dba21f0c-1d9e-424c-9745-3007ceade0de" x="2191" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Meal2TimeIn]]></text>
 			</staticText>
+			<staticText>
+				<reportElement uuid="f58e6511-5bc1-4eec-a423-04b09d5151ca" x="71" y="2" width="150" height="20"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Client Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="dc019d61-7b8e-4038-8198-fa6f74e71bc4" x="291" y="2" width="148" height="20"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Project Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="37b9122e-4061-40fc-be8b-f340da4e40c1" x="1665" y="2" width="86" height="20"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Earned Date]]></text>
+			</staticText>
 		</band>
 	</columnHeader>
 	<detail>
-		<band height="26">
+		<band height="22">
 			<textField>
-				<reportElement uuid="14989f38-8dac-4450-8642-10b325685983" x="1" y="2" width="109" height="20"/>
+				<reportElement uuid="14989f38-8dac-4450-8642-10b325685983" x="751" y="2" width="109" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{Timecard_Header_Id}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="a8363737-e0cb-4cda-94d7-2051d0556b39" x="110" y="2" width="100" height="20"/>
+				<reportElement uuid="a8363737-e0cb-4cda-94d7-2051d0556b39" x="527" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="cd3e4825-d158-49cd-b4b8-f0c237296063" x="210" y="2" width="124" height="20"/>
+				<reportElement uuid="cd3e4825-d158-49cd-b4b8-f0c237296063" x="627" y="2" width="124" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{employeeName}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="3c1ebfab-c0bb-4265-a2a5-2c19ed03e490" x="1263" y="2" width="104" height="20"/>
+				<reportElement uuid="3c1ebfab-c0bb-4265-a2a5-2c19ed03e490" x="1561" y="2" width="104" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{weekEndingDate}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="65bd7bc2-4a0a-41e6-839a-00a436adf931" x="334" y="2" width="88" height="20"/>
+				<reportElement uuid="65bd7bc2-4a0a-41e6-839a-00a436adf931" x="439" y="2" width="88" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{batchId}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="7ab94284-81e6-444d-af46-e5b255b22661" x="422" y="2" width="70" height="20"/>
+				<reportElement uuid="7ab94284-81e6-444d-af46-e5b255b22661" x="1" y="2" width="70" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{clientId}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="a99cb4d3-e266-4c35-96bc-47acfefd78e2" x="492" y="2" width="70" height="20"/>
+				<reportElement uuid="a99cb4d3-e266-4c35-96bc-47acfefd78e2" x="221" y="2" width="70" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{projectId}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="854f300e-1fdf-482d-a1fb-a1de8f7f64d9" x="622" y="2" width="50" height="20"/>
+				<reportElement uuid="854f300e-1fdf-482d-a1fb-a1de8f7f64d9" x="920" y="2" width="50" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{unionId}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="8d2bd9dd-7379-441e-a41d-ec605cbb0424" x="672" y="2" width="110" height="20"/>
+				<reportElement uuid="8d2bd9dd-7379-441e-a41d-ec605cbb0424" x="970" y="2" width="110" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{occupationCode}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="455c0ccd-2d25-4657-adb7-b29d1adc8cc9" x="893" y="2" width="100" height="20"/>
+				<reportElement uuid="455c0ccd-2d25-4657-adb7-b29d1adc8cc9" x="1191" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{negotiationRate}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="e4a5ad91-815c-45bb-871f-629d3f961042" x="993" y="2" width="70" height="20"/>
+				<reportElement uuid="e4a5ad91-815c-45bb-871f-629d3f961042" x="1291" y="2" width="70" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{rateUnit}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="555fb343-7db6-4c87-944c-b5401618b371" x="1063" y="2" width="100" height="20"/>
+				<reportElement uuid="555fb343-7db6-4c87-944c-b5401618b371" x="1361" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{guaranteeHours}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="336ab547-c951-4a63-8d94-d415b3d71f94" x="1163" y="2" width="100" height="20"/>
+				<reportElement uuid="336ab547-c951-4a63-8d94-d415b3d71f94" x="1461" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{guaranteeDays}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="40d5ae21-bfe7-42cf-9b4f-126a000e3c53" x="1367" y="2" width="86" height="20"/>
-				<textElement/>
-				<textFieldExpression><![CDATA[$F{gridDate}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement uuid="8d1c1c23-eb58-4af4-ba0f-39477cb48306" x="1523" y="2" width="70" height="20"/>
+				<reportElement uuid="8d1c1c23-eb58-4af4-ba0f-39477cb48306" x="1821" y="2" width="70" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{timeIn}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="f75977ce-5ae4-49fa-91e4-f106d5103379" x="1993" y="2" width="70" height="20"/>
+				<reportElement uuid="f75977ce-5ae4-49fa-91e4-f106d5103379" x="2291" y="2" width="70" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{timeOut}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="86fc5d11-c818-43b4-9168-d2f742a0b852" x="1453" y="2" width="70" height="20"/>
+				<reportElement uuid="86fc5d11-c818-43b4-9168-d2f742a0b852" x="1751" y="2" width="70" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{AICPCode}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="0df373a3-8fce-49c4-b805-2025ba024b58" x="1593" y="2" width="100" height="20"/>
+				<reportElement uuid="0df373a3-8fce-49c4-b805-2025ba024b58" x="1891" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{meal1TimeOut}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="913ed108-e185-48b8-a64a-8d8334a882db" x="1693" y="2" width="100" height="20"/>
+				<reportElement uuid="913ed108-e185-48b8-a64a-8d8334a882db" x="1991" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{meal1TimeIn}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="f4a221d1-7576-49e8-89dc-1f074e19085f" x="1793" y="2" width="100" height="20"/>
+				<reportElement uuid="f4a221d1-7576-49e8-89dc-1f074e19085f" x="2091" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{meal2TimeOut}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="0999c14a-9450-490e-9be6-38616702b427" x="562" y="2" width="60" height="20"/>
+				<reportElement uuid="0999c14a-9450-490e-9be6-38616702b427" x="860" y="2" width="60" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{zipCode}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="6ffed853-e6e9-417d-91af-b2a0fa116c06" x="2133" y="2" width="140" height="20"/>
+				<reportElement uuid="6ffed853-e6e9-417d-91af-b2a0fa116c06" x="2431" y="2" width="140" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{tcDocumentPageNumbers}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="5e513bc6-4b0c-4a18-8279-f3d50f8c2969" x="782" y="2" width="111" height="20"/>
+				<reportElement uuid="5e513bc6-4b0c-4a18-8279-f3d50f8c2969" x="1080" y="2" width="111" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{jobTitle}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="298c6df9-7237-423e-af15-c8fa2bb433a0" x="2063" y="2" width="70" height="20"/>
+				<reportElement uuid="298c6df9-7237-423e-af15-c8fa2bb433a0" x="2361" y="2" width="70" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{Dayrate}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="9297bee9-81bf-4c1c-a3b4-c9d9b27793c2" x="2273" y="2" width="70" height="20"/>
+				<reportElement uuid="9297bee9-81bf-4c1c-a3b4-c9d9b27793c2" x="2571" y="2" width="70" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{taxId}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="693b809c-1ea3-41b9-afd8-b52a7f61b15d" x="2343" y="2" width="140" height="20"/>
+				<reportElement uuid="693b809c-1ea3-41b9-afd8-b52a7f61b15d" x="2641" y="2" width="140" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{loanOutCorporation}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="ba931c13-776e-40b7-b3b3-edeeb52636b9" x="1893" y="2" width="100" height="20"/>
+				<reportElement uuid="ba931c13-776e-40b7-b3b3-edeeb52636b9" x="2191" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{meal2TimeIn}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="56efcb4e-8b6d-4d04-8b30-944a2468c42d" x="71" y="2" width="150" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{clientName}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="da8747b9-1e65-4b38-9174-72b55a56626b" x="291" y="2" width="148" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{projectName}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="203549a7-2996-4225-961f-188b5fd5fe3f" x="1665" y="2" width="86" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{earnedDate}]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
 	<summary>
 		<band height="22">
 			<subreport>
-				<reportElement uuid="31cb96dd-b3e9-4457-b7a5-604cc94220a4" x="-20" y="0" width="2506" height="22"/>
+				<reportElement uuid="31cb96dd-b3e9-4457-b7a5-604cc94220a4" x="-20" y="0" width="2801" height="22"/>
 				<subreportParameter name="p_Batch">
 					<subreportParameterExpression><![CDATA[$P{p_Batch}]]></subreportParameterExpression>
 				</subreportParameter>
