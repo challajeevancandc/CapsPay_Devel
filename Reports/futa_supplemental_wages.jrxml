@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="futa_supplemental_wages" pageWidth="612" pageHeight="792" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="futa_supplemental_wages" pageWidth="612" pageHeight="792" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="887dc6e8-40dd-4ea0-84af-b54f212bfde4">
 	<property name="ireport.zoom" value="3.1384283767210035"/>
-	<property name="ireport.x" value="86"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pEor" class="java.lang.String" isForPrompting="false">
+	<parameter name="pCorp" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pCountry" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pClient_from" class="java.lang.String" isForPrompting="false">
@@ -22,93 +25,133 @@
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pSSN_to" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pCheckDate_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pCheckDate_to" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pQuarter" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pYear" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pWork_state" class="java.lang.String" isForPrompting="false">
+	<parameter name="pRadioButton2" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pRes_state" class="java.lang.String" isForPrompting="false">
+	<parameter name="pEmployeeTypeRB" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pAggregateBy" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pShowAdjustment" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pRadioButton" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pPrintParams" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[1]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pEor" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pUserId" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[707]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[CALL rp_futa_sup_data(
-	$P{pEor},
+		<![CDATA[EXECUTE CapsPay.rp_futa_supplemental_wage
+    $P{pCorp},
+    $P{pCountry},
 	$P{pClient_from},
 	$P{pClient_to},
 	$P{pProject_from},
 	$P{pProject_to},
 	$P{pSSN_from},
 	$P{pSSN_to},
-	$P{pWork_state},
-	$P{pRes_state}
-);]]>
+	$P{pCheckDate_from},
+	$P{pCheckDate_to},
+    $P{pQuarter},
+    $P{pYear},
+    $P{pRadioButton2},
+	$P{pEmployeeTypeRB},
+	$P{pAggregateBy},
+    $P{pShowAdjustment},
+    $P{pRadioButton},
+    $P{pPrintParams},
+    $P{pEor},
+    $P{pUserId};]]>
 	</queryString>
-	<field name="mastertax_eor" class="java.lang.String"/>
+	<field name="corp_code" class="java.lang.String"/>
 	<field name="client_name" class="java.lang.String"/>
 	<field name="ssn" class="java.lang.String"/>
 	<field name="last_name" class="java.lang.String"/>
 	<field name="first_name" class="java.lang.String"/>
 	<field name="state" class="java.lang.String"/>
-	<field name="futa_supp_taxable_wages" class="java.math.BigDecimal"/>
-	<field name="futa_supp_calculated_on" class="java.math.BigDecimal"/>
-	<field name="futa_supp_tax" class="java.math.BigDecimal"/>
+	<field name="gross_wages" class="java.math.BigDecimal"/>
+	<field name="subject_wages" class="java.math.BigDecimal"/>
+	<field name="tax" class="java.math.BigDecimal"/>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
 	<columnHeader>
 		<band height="25" splitType="Stretch">
 			<staticText>
-				<reportElement x="0" y="0" width="44" height="24"/>
+				<reportElement uuid="bf3cf5c0-70b6-43bf-9d4f-bc19eaea92d9" x="0" y="0" width="44" height="24"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Mastertax EOR]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="44" y="0" width="122" height="24"/>
+				<reportElement uuid="516fbed1-b7ba-4bf9-9924-c70556f8b733" x="44" y="0" width="122" height="24"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Client Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="166" y="0" width="44" height="24"/>
+				<reportElement uuid="75bba93c-5aac-4498-8c70-679943926077" x="166" y="0" width="44" height="24"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
 				<text><![CDATA[SSN]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="210" y="0" width="85" height="24"/>
+				<reportElement uuid="9c1ee819-1475-4987-a5c7-35e0bee68e31" x="210" y="0" width="85" height="24"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Last Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="295" y="0" width="84" height="24"/>
+				<reportElement uuid="2cadf48e-1a0a-4445-8a5e-6d99c72f62df" x="295" y="0" width="84" height="24"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
 				<text><![CDATA[First Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="379" y="0" width="22" height="24"/>
+				<reportElement uuid="9cdbbf2d-dbd3-4fbb-9cf3-2d87391f1384" x="379" y="0" width="22" height="24"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
 				<text><![CDATA[State]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="401" y="0" width="67" height="24"/>
+				<reportElement uuid="a2ea791a-c6c1-4feb-a6b3-7c50d1abf80f" x="401" y="0" width="67" height="24"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
 				<text><![CDATA[FUTA Supp Taxable Wages]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="468" y="0" width="62" height="24"/>
+				<reportElement uuid="09d30ac8-c928-40a2-aab4-49a4bc3f267c" x="468" y="0" width="62" height="24"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
@@ -116,7 +159,7 @@
 ]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="530" y="0" width="42" height="24"/>
+				<reportElement uuid="31e97bef-c240-40f3-ad01-1d58ad53ced6" x="530" y="0" width="42" height="24"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
@@ -128,67 +171,67 @@
 	<detail>
 		<band height="11" splitType="Stretch">
 			<textField>
-				<reportElement x="0" y="0" width="44" height="10"/>
+				<reportElement uuid="dbc7654d-71c4-468b-9536-8776eb393b75" x="0" y="0" width="44" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{mastertax_eor}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{corp_code}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="44" y="0" width="122" height="10"/>
+				<reportElement uuid="ec13cf1c-cf5c-4f38-a3e4-7748167f6f0a" x="44" y="0" width="122" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{client_name}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="166" y="0" width="44" height="10"/>
+				<reportElement uuid="a9f8660e-4d3d-4728-a97a-0cffe7235dbd" x="166" y="0" width="44" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="210" y="0" width="85" height="10"/>
+				<reportElement uuid="61b4d57d-5fb7-472c-822b-aa3b0d6a22f2" x="210" y="0" width="85" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{last_name}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="295" y="0" width="84" height="10"/>
+				<reportElement uuid="0b115cfc-ae12-4196-a356-de7cad98cf64" x="295" y="0" width="84" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{first_name}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="379" y="0" width="22" height="10"/>
+				<reportElement uuid="293f0331-bba3-4c64-a17f-c0d8dd15cc25" x="379" y="0" width="22" height="10"/>
 				<textElement textAlignment="Center">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{state}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00">
-				<reportElement x="401" y="0" width="67" height="10"/>
+				<reportElement uuid="3dfc8389-3a50-43e9-96c6-18400f6201e4" x="401" y="0" width="67" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{futa_supp_taxable_wages}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{subject_wages}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00">
-				<reportElement x="468" y="0" width="62" height="10"/>
+				<reportElement uuid="74ddfbe2-465c-498f-8e18-c56023144933" x="468" y="0" width="62" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{futa_supp_calculated_on}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{gross_wages}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00">
-				<reportElement x="530" y="0" width="42" height="10"/>
+				<reportElement uuid="08d7dfc4-5f5d-45a0-9881-009fdacbe339" x="530" y="0" width="42" height="10"/>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{futa_supp_tax}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{tax}]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
