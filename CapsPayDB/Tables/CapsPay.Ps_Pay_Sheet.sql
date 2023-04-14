@@ -44,7 +44,8 @@ CREATE TABLE [CapsPay].[Ps_Pay_Sheet]
 [ECAD] [DATE] NULL,
 [File_Reference_Id] VARCHAR(200) CONSTRAINT [DF_Ps_Pay_Sheet_File_Reference_Id] DEFAULT NULL,
 [Fms_File_Uploaded_On] [datetime] NULL ,
-[Is_Override] [bit] NULL CONSTRAINT [DF_Ps_Pay_Sheet_Is_Override] DEFAULT ((0))
+[Is_Override] [bit] NULL CONSTRAINT [DF_Ps_Pay_Sheet_Is_Override] DEFAULT ((0)),
+[FMS_Upload_Initiated_On]  [datetime] NULL 
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Ps_Pay_Sheet] ADD CONSTRAINT [PK_Ps_Pay_Sheet] PRIMARY KEY CLUSTERED  ([Pay_Sheet_Id]) ON [PRIMARY]
