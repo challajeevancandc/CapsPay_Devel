@@ -2101,7 +2101,7 @@ concat((CASE
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
            pt.Description AS tx_description,  
-           SUM(tcb.G_Hours) AS tx_units,  
+           0 AS tx_units,  
            NULL AS tx_rate,  
            NULL AS tx_rate_type,  
            NULL AS tx_scale,  
@@ -2258,7 +2258,7 @@ concat((CASE
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
            pt.Description AS tx_description,  
-           SUM(tcb.Expense_Quantity) AS tx_units,  
+           0 AS tx_units,  
            NULL AS tx_rate,  
            NULL AS tx_rate_type,  
            NULL AS tx_scale,  
@@ -4076,8 +4076,8 @@ rownum
 				OR ISNULL(vac_pay,0)!=0 OR ISNULL(misc_pay,0)!=0)
     ORDER BY REPLACE(#tmpcrregister.Client_Name, '&amp;', '&'),
              REPLACE(#tmpcrregister.Proj_Name, '&amp;', '&'),  
-             #tmpcrregister.invoice_num,  
-			 idPay_sheet,
+    --         #tmpcrregister.invoice_num,  
+			 --idPay_sheet,
              #tmpcragg.category_code,  
 			 rownum,
 			 
@@ -4087,25 +4087,26 @@ rownum
                  ELSE  
                      'a'  
              END,  
-             #tmpcragg.cost_code,  
-			 #tmpcragg.tx_description,
-             CASE  
-                 WHEN #tmpcragg.pay_sheet_id = 0 THEN  
-                     'z'  
-                 ELSE  
-                     'a'  
-             END,  
-             CASE  
-                 WHEN ISNULL(CONVERT(VARCHAR, #tmpcrregister.payee), '') = '' THEN  
-                     'z'  
-                 ELSE  
-                     #tmpcrregister.payee  
-             END,  
-             #tmpcrregister.SSN,  
+             #tmpcragg.cost_code
+			 --,  
+			 --#tmpcragg.tx_description
+             --CASE  
+             --    WHEN #tmpcragg.pay_sheet_id = 0 THEN  
+             --        'z'  
+             --    ELSE  
+             --        'a'  
+             --END,  
+             --CASE  
+             --    WHEN ISNULL(CONVERT(VARCHAR, #tmpcrregister.payee), '') = '' THEN  
+             --        'z'  
+             --    ELSE  
+             --        #tmpcrregister.payee  
+             --END,  
+             --#tmpcrregister.SSN,  
              --#tmpcrregister.pay_sheet_id,  
-             #tmpcragg.tx_type,  
+             --#tmpcragg.tx_type,  
              --#tmpcragg.rownum,  
-             #tmpcragg.tx_sort 
+             --#tmpcragg.tx_sort 
              
 			 ;  
     IF OBJECT_ID('tempdb..#tmpCRKeys') IS NOT NULL  
