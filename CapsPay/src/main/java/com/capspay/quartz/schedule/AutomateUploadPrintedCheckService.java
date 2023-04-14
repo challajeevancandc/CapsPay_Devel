@@ -59,6 +59,7 @@ public class AutomateUploadPrintedCheckService {
 			 String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			 String scheduleJob = ScheduleErrorLog.FMS_PRINTED_CHECKS_UPLOAD;
 
+				AuthResponse ar=commonController.fmsAuthentication("PCHK","");
 			 isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
 			 				if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 0) {
 			 					commonDao.saveScheduleJobLog("", "PCHK", "Job not triggered for the interval- "+interval);	
@@ -85,7 +86,6 @@ public class AutomateUploadPrintedCheckService {
 			if(matchingFiles.length>0) {
 			checkFile=matchingFiles[0];
 			if(checkFile.exists()) {
-			AuthResponse ar=commonController.fmsAuthentication("PCHK",params);
 			
 			String token=ar.getAccessToken();
 
