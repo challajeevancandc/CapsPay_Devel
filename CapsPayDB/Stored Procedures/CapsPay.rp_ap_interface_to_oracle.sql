@@ -54,10 +54,10 @@ DECLARE @P_Client_Name_From varchar(100)
 DECLARE @P_Client_Name_To varchar(100)
 DECLARE @P_Proj_Name_From varchar(100)
 DECLARE @P_Proj_Name_To varchar(100)
-DECLARE @P_Invoice_Group_Id_From int
-DECLARE @P_Invoice_Group_Id_To int
-DECLARE @P_Invoice_Number_From bigint=1001128928
-DECLARE @P_Invoice_Number_To bigint=1001128928
+DECLARE @P_Invoice_Group_Id_From int=934372
+DECLARE @P_Invoice_Group_Id_To int=934372
+DECLARE @P_Invoice_Number_From bigint
+DECLARE @P_Invoice_Number_To bigint
 DECLARE @P_Batch_Id_From int
 DECLARE @P_Batch_Id_To int
 DECLARE @P_Invoice_Date_From date
@@ -755,6 +755,11 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
       WHERE  #rp_Invoice.type = 'GARN';
 
   /* end garnishments */
+
+
+
+
+
       /* begin taxes */
       SELECT *
       INTO   #tmp_detail_tax
@@ -864,6 +869,179 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
       HAVING
         SUM(#tmp_Detail_Tax.amount) != 0;
 
+  /* begin canadian taxes */
+					  SELECT DISTINCT
+                             ig.eor_id,
+                             ig.invoice_group_id,
+                             inv.invoice_num,
+							 ps.pay_date,
+                             ps.pay_sheet_id,
+							 tch.Timecard_Header_Id,
+                             ps.eor_employee_id,
+                             ps.check_number,
+                             d.timecard_deduction_id,
+                             -1 AS ps_deduction_id,
+                             d.[eor_employee_deduction_id],
+                             d.amount AS amount,
+                             dt.deduction_type AS deduction_type,
+                             dt.short_description AS deduction_type_short_description,
+                             dt.description AS deduction_type_description,
+                             dt.gl_acct,
+                             dt.gl_acct_debit as exp_gl_acct,
+                             dt.gl_acct_credit as lia_gl_acct,
+							 dt.deduction_type as mastertax_code,
+                             ISNULL(ul.union_id, SPACE(20)) AS union_id,
+                             ISNULL(ul.description, SPACE(255)) AS union_description,
+                             SPACE(128) AS Contract_Name,
+                             d.union_contract_deduction_id,
+                             d.eor_employee_garnishment_id,
+                             d.eor_employee_minor_trust_fund_id,
+							 dt.Is_Agent_Fee,
+							 eed.Pr_Vendor_Id,
+							 dt.deduction_type AS [state],
+							 CASE WHEN ISNULL(Is_Agent_Fee, 0) = 1 THEN ps.Payee ELSE null END AS employee_name,
+							 'EE' AS vendor_no2,
+								CASE 
+								WHEN dt.deduction_type = 'CANADA' THEN '80-000-0000-FIT-000'
+								WHEN dt.deduction_type = 'CAN-AB' THEN '81-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-BC' THEN '82-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-MB' THEN '83-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-NB' THEN '84-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-NL' THEN '85-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-NS' THEN '87-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-NT' THEN '86-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-NU' THEN '88-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-ON' THEN '89-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-PE' THEN '90-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-QC' THEN '91-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-SK' THEN '92-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-YT' THEN '93-000-0000-PIT-000'
+								ELSE NULL
+								END AS vendor_name2,
+							 'TAX' as [type],
+								CASE 
+								WHEN dt.deduction_type = 'CANADA' THEN '80-000-0000-FIT-000'
+								WHEN dt.deduction_type = 'CAN-AB' THEN '81-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-BC' THEN '82-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-MB' THEN '83-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-NB' THEN '84-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-NL' THEN '85-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-NS' THEN '87-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-NT' THEN '86-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-NU' THEN '88-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-ON' THEN '89-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-PE' THEN '90-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-QC' THEN '91-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-SK' THEN '92-000-0000-PIT-000'
+								WHEN dt.deduction_type = 'CAN-YT' THEN '93-000-0000-PIT-000'
+								ELSE NULL
+								END AS tax_type,
+							 CASE WHEN dt.Description like '%canada%' THEN 'GL' ELSE 'GL' END as item_type,
+							 dt.deduction_type as pay_code,
+							 CASE WHEN (dt.Description like '%canada%' OR dt.Deduction_Type LIKE '%CAN-%') THEN 'TAX' ELSE 'TAX' END AS Pay_Code_Type
+					  INTO #tmp_canadian_tax
+                      FROM   #tmpkeys k (Nolock)
+                      JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
+                                                                     AND ig.is_deleted = 0
+                      JOIN   Capspay.Pr_Invoice inv (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
+                                                                AND ig.is_deleted = 0
+                                                                AND inv.is_deleted = 0
+                      JOIN   Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                             AND ba.is_deleted = 0
+                      JOIN   Capspay.Tc_Timecard_Header tch (Nolock) ON tch.batch_id = ba.batch_id
+                                                                        AND tch.is_deleted = 0
+					  JOIN [Capspay].[ax_union_local] ul on tch.union_local_id = ul.union_local_id
+						and ul.is_deleted = 0
+                      JOIN   Capspay.Ps_Pay_Sheet ps (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                                 AND ps.is_deleted = 0
+                      JOIN   Capspay.Tc_Timecard_Deduction d (Nolock) ON tch.timecard_header_id = d.timecard_header_id
+                                                                         AND d.is_deleted = 0
+                                                                         AND d.is_not_taken = 0
+                                                                         AND d.amount != 0
+                      JOIN   Capspay.Pr_Deduction_Type dt (Nolock) ON d.deduction_type_id = dt.deduction_type_id
+                                                                      AND dt.is_deleted = 0
+                                                                      AND dt.is_send_to_ap = 1
+																	  AND (
+																		(dt.deduction_type = 'CANADA' OR dt.deduction_type LIKE 'CAN-%' OR dt.Description like '%CANADA%')
+																		AND dt.description like '%TAX%'
+																	  )
+                      LEFT JOIN   [CapsPay].[Eo_Eor_Employee_Deduction] eed ON eed.[eor_employee_deduction_id] = d.[eor_employee_deduction_id]
+                                                                          AND eed.is_deleted = 0
+
+  /* end canadian taxes */
+
+
+
+      INSERT INTO #rp_invoice
+                  (eor_id,
+                   ar_date,
+                   invoice_group,
+                   invoice_group_id,
+                   invoice_num,
+                   pay_sheet_id,
+                   eor_employee_id,
+                   check_number,
+                   timecard_header_id,
+                   ps_eor_tax_id,
+                   amount,
+                   type,
+                   vendor_name,
+                   additional_info,
+                   state,
+                   lia_gl_acct,
+                   exp_gl_acct,
+				   vendor_no2,
+				   vendor_name2,
+				   item_type,
+				   Pay_Code,
+				   Pay_Code_Type)
+      SELECT eor_id,
+             MIN(pay_date),
+             invoice_group_id,
+             invoice_group_id,
+             invoice_num,
+             MIN(pay_sheet_id),
+             MIN(eor_employee_id),
+             MIN(check_number),
+             MIN(timecard_header_id),
+             MIN(Timecard_Deduction_Id),
+             (SUM(amount)),
+             'TAX',
+             LEFT(isnull(deduction_type_description, SPACE(50)), 50),
+             LEFT(isnull(mastertax_code, SPACE(45)), 45),
+             state,
+             isnull(lia_gl_acct, SPACE(20)),
+             isnull(exp_gl_acct, SPACE(20)),
+			 vendor_no2,
+			 vendor_name2,
+			 item_type,
+			 pay_code,
+			 Pay_Code_Type
+      FROM   #tmp_canadian_tax tax (Nolock)
+      GROUP  BY
+        tax.eor_id,
+        tax.invoice_group_id,
+        tax.invoice_num,
+        tax.deduction_type_description,
+        tax.mastertax_code,
+        tax.state,
+        tax.lia_gl_acct,
+        tax.exp_gl_acct,
+		tax.vendor_no2,
+		tax.vendor_name2,
+		tax.item_type,
+		tax.pay_code,
+		tax.Pay_Code_Type
+      HAVING
+        SUM(tax.amount) != 0;
+
+
+
+
+
+
+
+
       UPDATE #rp_invoice
       SET    #rp_invoice.accountmate_db = eor.accountmate_db,
              #rp_invoice.cc_prodco = cli.cc_prodco,
@@ -903,7 +1081,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
       WHERE  #rp_Invoice.type = 'TAX';
 
   /* end taxes */
-      /* begin deductions */
+      /* begin deductions, except for canadian taxes */
       SELECT *
       INTO   #tmp_detail_ded
       FROM   (SELECT DISTINCT
@@ -956,6 +1134,10 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
                       JOIN   Capspay.Pr_Deduction_Type dt (Nolock) ON d.deduction_type_id = dt.deduction_type_id
                                                                       AND dt.is_deleted = 0
                                                                       AND dt.is_send_to_ap = 1
+																	  AND not (
+																		(dt.deduction_type = 'CANADA' OR dt.deduction_type LIKE 'CAN-%' OR dt.Description like '%CANADA%')
+																		AND dt.description like '%TAX%'
+																	  )
                       JOIN   [CapsPay].[Eo_Eor_Employee_Deduction] eed ON eed.[eor_employee_deduction_id] = d.[eor_employee_deduction_id]
                                                                           AND eed.is_deleted = 0
 					  JOIN [Capspay].[ax_union_local] ul on tch.union_local_id = ul.union_local_id
@@ -1011,6 +1193,10 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
                       JOIN   Capspay.Pr_Deduction_Type dt (Nolock) ON d.deduction_type_id = dt.deduction_type_id
                                                                       AND dt.is_deleted = 0
                                                                       AND dt.is_send_to_ap = 1
+																	  AND not (
+																		(dt.deduction_type = 'CANADA' OR dt.deduction_type LIKE 'CAN-%' OR dt.Description like '%CANADA%')
+																		AND dt.description like '%TAX%'
+																	  )
                       LEFT JOIN   [CapsPay].[Eo_Eor_Employee_Deduction] eed ON eed.[eor_employee_deduction_id] = d.[eor_employee_deduction_id]
                                                                           AND eed.is_deleted = 0
 					) detail
@@ -1167,6 +1353,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
       WHERE  #rp_Invoice.type IN ('DED', 'AGENT');
 
   /* end deductions */
+
       /* begin pensions */
       SELECT *
       INTO   #tmp_detail_fringes
@@ -1679,6 +1866,9 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
 
       IF OBJECT_ID('tempdb..#tmp_detail_ded') IS NOT NULL
         DROP TABLE #tmp_detail_ded
+
+      IF OBJECT_ID('tempdb..#tmp_canadian_taxes') IS NOT NULL
+        DROP TABLE #tmp_canadian_taxes
 
       IF OBJECT_ID('tempdb..#tmp_detail_tax') IS NOT NULL
         DROP TABLE #tmp_detail_tax
