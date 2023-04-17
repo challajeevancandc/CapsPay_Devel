@@ -30,7 +30,8 @@ CREATE TABLE [CapsPay].[Hg_Union_Contract_Deduction]
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Hg_Union_Contract_Deduction_Is_Deleted] DEFAULT ((0)),
 [Update_Count] [int] NULL CONSTRAINT [DF_Hg_Union_Contract_Deduction_Update_Count] DEFAULT ((0)),
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Is_Calc_On_Presumed_Sal] [bit] NULL CONSTRAINT [DF_Hg_Union_Contract_Deduction_Is_Calc_On_Presumed_Sal] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Union_Contract_Deduction] ADD CONSTRAINT [PK_Hg_Union_Contract_Deduction] PRIMARY KEY CLUSTERED  ([Union_Contract_Deduction_Id]) ON [PRIMARY]
