@@ -130,7 +130,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				if(!reports.getReportName().contains("Batch Cover Sheet")) {
 					responseMap = this.uploadToFMS(preInvoiceAuditDto, authResponse, responseMap, fileDetailsVo, reports);
 				}else {
-					Integer CommonClientId= preInvoiceAuditDto.getProjectId();
+					Integer CommonClientId= preInvoiceAuditDto.getClientId();
 					Integer CommonProjectId= preInvoiceAuditDto.getProjectId();
 					
 					List<Map<String, String>> batchDetails = null;
@@ -237,7 +237,8 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		String errorMsg ="";
 		String paramId = preInvoiceAuditDto.getInvoiceGroupId().toString();
 		try {
-			commonDao.saveScheduleJobLog(paramId, jobType,"Property setup for "+reports == null ? "Cost Code Export" : reports.getReportName());
+			String msgPostfix = reports == null ? "Cost Code Export" : reports.getReportName();
+			commonDao.saveScheduleJobLog(paramId, jobType,"Property setup for "+msgPostfix);
 			Integer reportId = reports != null? reports.getReportId() : (int)(long) preInvoiceAuditDto.getReportId();
 			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
 
@@ -266,7 +267,8 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 						projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
 						fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 					}else {
-						commonDao.saveScheduleJobLog(paramId, jobType, "Org Response Errored");
+						String errMsg = createOrgResponse.getErrors().toString();
+						commonDao.saveScheduleJobLog(paramId, jobType,errMsg );
 						throw new Exception(errorMsg);
 					}
 				}else {
