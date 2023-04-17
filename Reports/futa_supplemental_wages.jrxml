@@ -65,27 +65,27 @@
 		<defaultValueExpression><![CDATA[707]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[EXECUTE CapsPay.rp_futa_supplemental_wage
-    $P{pCorp},
-    $P{pCountry},
-	$P{pClient_from},
-	$P{pClient_to},
-	$P{pProject_from},
-	$P{pProject_to},
-	$P{pSSN_from},
-	$P{pSSN_to},
-	$P{pCheckDate_from},
-	$P{pCheckDate_to},
-    $P{pQuarter},
-    $P{pYear},
-    $P{pRadioButton2},
-	$P{pEmployeeTypeRB},
-	$P{pAggregateBy},
-    $P{pShowAdjustment},
-    $P{pRadioButton},
-    $P{pPrintParams},
-    $P{pEor},
-    $P{pUserId};]]>
+		<![CDATA[exec capspay.rp_futa_supplemental_wage
+$P{pCorp},
+$P{pCountry},
+$P{pClient_from},
+$P{pClient_to},
+$P{pProject_from},
+$P{pProject_to},
+$P{pSSN_from},
+$P{pSSN_to},
+$P{pCheckDate_from},
+$P{pCheckDate_to},
+$P{pQuarter},
+$P{pYear},
+$P{pRadioButton2},
+$P{pEmployeeTypeRB},
+$P{pAggregateBy},
+$P{pShowAdjustment},
+$P{pRadioButton},
+$P{pPrintParams},
+$P{pEor},
+$P{pUserId}]]>
 	</queryString>
 	<field name="corp_code" class="java.lang.String"/>
 	<field name="client_name" class="java.lang.String"/>
