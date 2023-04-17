@@ -18,7 +18,7 @@ BEGIN
            proj.Proj_Name AS projName,
            cl.Client_Name AS clientName,
            cl.Am_Customer_Num AS customerNum,
-		   proj.Project_Org_Id as projectOrgId
+		   proj.Project_Org_Id as projecOrgId
     FROM CapsPay.Pr_Invoice_Group ig
         JOIN CapsPay.Cl_Project proj
             ON proj.Project_Id = ig.Project_Id
