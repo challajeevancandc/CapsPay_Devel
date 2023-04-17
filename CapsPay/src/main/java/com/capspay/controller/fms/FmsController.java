@@ -1645,7 +1645,7 @@ public class FmsController extends ErrorHandlingController {
 		 }else if(citizenStatus.equalsIgnoreCase("N")) {
 			 if(eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("A")) {
 				eorEmployeeDataDto.setEmployeeStatus("D");
-				eorEmployeeDataDto.setEmployeeType("NRAW");
+				eorEmployeeDataDto.setEmployeeType("NRAWV");
 				eorEmployeeDataDto.setEmployeeTypeId(3);
 				return eorEmployeeDataDto;
 			 }
