@@ -73,22 +73,13 @@ public class AutomateUploadPrintedCheckService {
 				String params=invcDtls.getInvoiceGroupId()+"";
 				commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job triggered for - "+invcDtls.getInvoiceGroupId());			 	
 		 	String orgnlPrntChkPath= environment.getProperty("FILESERVER_PRNTDCHK_OUTPATH");
-		 	File dir=new File(orgnlPrntChkPath);
-			String fileName = invcDtls.getInvoiceGroupId()+"_Checks";
-			commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "dir&file"+invcDtls.getInvoiceGroupId()+" : "+fileName+""+dir);
-			File[] matchingFiles = dir.listFiles(new FilenameFilter() {
-			    public boolean accept(File dir, String fileName) {
-			        return fileName.startsWith(fileName) && fileName.endsWith("pdf");
-			    }
-			});
-			commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "matchingFiles - "+invcDtls.getInvoiceGroupId()+" : "+matchingFiles.length);
-			File checkFile=null;
-			if(matchingFiles.length>0) {
-			checkFile=matchingFiles[0];
-			if(checkFile.exists()) {
+		 	String fileName = invcDtls.getInvoiceGroupId()+"_Checks.pdf";
+		 	File checkFile = new File(orgnlPrntChkPath, fileName);
 			
+			commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "File - "+checkFile.getAbsolutePath()+" exists? : "+checkFile.exists());
+			
+			if(checkFile.exists()) {
 			String token=ar.getAccessToken();
-
 			FileDataVO fileDataVO = new FileDataVO();
 			MetadataResponseVO getTenantMetadata=null;
 				getTenantMetadata=commonController.getTenantMetadata(token,environment.getProperty("PCHK_TEMPLATE_ID"),"PCHK",params);
@@ -138,10 +129,7 @@ public class AutomateUploadPrintedCheckService {
 					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+fileDataVO.getInvoiceGroupId()+"file upload to FMS failed & status: "+httpResponse.getStatusLine().getStatusCode());
 				}
 				}
-				}else {
-					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"file "+invcDtls.getInvoiceGroupId()+" not found ");
-					logger.info("file "+checkFile+" not found ");
-				}
+				
 			}
 			else {
 			 	commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"File "+invcDtls.getInvoiceGroupId()+" either already uploaded or not found");
