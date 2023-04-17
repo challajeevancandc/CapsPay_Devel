@@ -1491,8 +1491,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.hourcardHeaderDetail.set('updateUser', Helper.getLoginUserId());
 		me.hourcardHeaderDetail.set('totalGross', me.lookupReference('totalGrossAmount').getValue());
 		me.hourcardHeaderDetail.set('eorEmployeeId', me.lookupReference('eorEmployeeIdField').getValue());
-		me.hourcardHeaderDetail.set('payFrequency', me.lookupReference('payFrequency').getValue() );
-		
+		me.hourcardHeaderDetail.set('payFrequency', me.lookupReference('payFrequency').getValue());
+		me.hourcardHeaderDetail.set('roundedGross', me.lookupReference('grossRoundValue').getValue());
 		var hourcardGrossList = [];
 		var count = me.modifiedRecords.length;
 		var isHomeState = 0;
@@ -2329,6 +2329,24 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				timecardGrossId = hourcardHeader.hourTimecardGrossList[0].timecardGrossId;
 			}
 		}
+		if(Permission.getIsMasterAdmin()){
+			me.lookupReference('grossAddButton').show();
+			me.lookupReference('grossSubButton').show();
+			me.lookupReference('grossRoundValue').show();
+			me.lookupReference('grossRoundValue').setValue(hourcardHeader.roundedGross != 0 ? hourcardHeader.roundedGross : '0.00');
+			if(hourcardHeader.timecardHeaderId !=null){
+				me.lookupReference('grossAddButton').enable();
+				me.lookupReference('grossSubButton').enable();
+				if(hourcardHeader.roundedGross == 0.25){
+					me.lookupReference('grossAddButton').disable();
+				}else if(hourcardHeader.roundedGross == -0.25){
+					me.lookupReference('grossSubButton').disable();
+				}
+			}else{
+				me.lookupReference('grossAddButton').disable();
+				me.lookupReference('grossSubButton').disable();
+			}
+		}		
 		me.enableDisableButtons(timecardGrossId);
 		me.lookupReference('updateButton').disable();
 		me.lookupReference('deleteButton').disable();
@@ -2922,5 +2940,27 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			timecardW4InfoController.currentEmployee = currentEmployee;
 			timecardW4InfoController.getW4InfoDetails(eorEmployeeId, currentEmployee);
 		}
+	},
+	
+	onHourAddClicked : function(btn){
+		var me = this;
+		var grossRoundValue=parseFloat(me.lookupReference('grossRoundValue').getValue());
+		if(grossRoundValue < 0.25){
+			var countValue =(grossRoundValue + 0.01).toFixed(2);
+			me.lookupReference('grossRoundValue').setValue(countValue);
+			me.lookupReference('grossSubButton').enable();
+			if(countValue == 0.25)me.lookupReference('grossAddButton').disable();
+		}		
+	},
+	
+	onHourSubtractClicked : function(btn){
+		var me = this;
+		var grossRoundValue=parseFloat(me.lookupReference('grossRoundValue').getValue());
+		if(grossRoundValue > -0.25){
+			var countValue =(grossRoundValue - 0.01).toFixed(2);
+			me.lookupReference('grossRoundValue').setValue(countValue);
+			me.lookupReference('grossAddButton').enable();
+			if(countValue == -0.25)me.lookupReference('grossSubButton').disable();
+		}	
 	}
 });

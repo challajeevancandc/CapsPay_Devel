@@ -2361,16 +2361,65 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						decimalPrecision : 2,
 						maxValue : 999999999,
 						reference : 'estimatedGrossField'
-					}, {
-						xtype : 'customnumberfield',
+					},
+					
+					{
+						xtype : 'fieldcontainer',
+						layout :{
+							type: 'hbox',
+					        pack: 'start',
+					        align: 'stretch'
+						}, 
+						items : [{
+							xtype : 'customnumberfield',
 						fieldLabel : 'Employee Gross',
 						labelClsExtra : 'timecardCls',
 						width : 100,
 						labelAlign : 'top',
 						decimalPrecision : 2,
+						hideTrigger : false,
 						readOnly : true,
 						maxValue : 999999999,
 						reference : 'employeeGrossField'
+						}, {
+							xtype: 'segmentedbutton',
+				            vertical: true,
+				            allowToggle: false,
+				            cls: 'segmentedBtnCls',				            
+				            items: [{
+				                iconCls: 'addsmall segbtn',
+				                handler: 'onAddClicked',
+				                reference : 'addButton',
+				                hidden : true,
+				                height:'16px',
+				                style:{
+									borderColor:'#f2f2f2',
+									backgroundColor:'#f2f2f2',
+									padding:'0px'					
+								}         
+				            },{
+				                iconCls: 'subsmall example',
+				                handler: 'onSubtractClicked',
+				                reference : 'subButton',
+				                hidden : true,
+				                height:'16px',
+				                 style:{
+									borderColor:'#f2f2f2',
+									backgroundColor:'#f2f2f2',
+									padding:'0px'					
+								}
+				            }]
+				          }]
+					},{
+						xtype: 'displayfield',
+						fieldLabel: '',
+						decimalPrecision: 2,
+						hidden : true,
+						forcePrecision : true,
+						cls : 'displayvalueCls',
+						value : 0.0,
+						reference: 'grossRoundValue',
+						name:'roundedGross'
 					}]
 				}, {
 					// Notes

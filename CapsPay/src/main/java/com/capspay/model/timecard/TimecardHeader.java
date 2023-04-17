@@ -213,6 +213,9 @@ public class TimecardHeader implements Serializable {
     
     @Column(name = "Total_Weekly_Mps")
     private Integer totalWeeklyMps;
+    
+    @Column(name = "Rounded_Gross")
+    private BigDecimal roundedGross;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -732,6 +735,14 @@ public class TimecardHeader implements Serializable {
 
 	public void setTotalWeeklyMps(Integer totalWeeklyMps) {
 		this.totalWeeklyMps = totalWeeklyMps;
+	}
+
+	public BigDecimal getRoundedGross() {
+		return roundedGross;
+	}
+
+	public void setRoundedGross(BigDecimal roundedGross) {
+		this.roundedGross = roundedGross;
 	}
 	
 }

@@ -1189,6 +1189,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 
 			}, '->', {
 				xtype : 'button',
+                iconCls: 'hourAddsmall',
+                hidden : true,
+                handler: 'onHourAddClicked',
+                reference : 'grossAddButton'          
+            }, {
+				xtype: 'displayfield',
+				fieldLabel: '',
+				labelWidth:10,
+				decimalPrecision: 2,
+				hidden : true,
+				forcePrecision : true,
+				value : 0.0,
+				reference: 'grossRoundValue',
+				name:'roundedGross'
+			}, {
+				xtype : 'button',
+                iconCls: 'hourSubsmall',
+                hidden : true,
+                handler: 'onHourSubtractClicked',
+                reference : 'grossSubButton'
+            }, {
+				xtype : 'button',
 				text : 'Totals',
 				handler : 'onTotalsBtnClick'
 			}, {

@@ -207,14 +207,15 @@ Ext.define('CapsPay.model.timecard.CrewTimecard', {
 		type : 'float'
 	}, {
 		name : 'prodFeeUnits',
-		type : 'string'
-			
+		type : 'string'			
 	}, {
 		name : 'isHomeState',
 		type : 'int'
 	}, {
 		name : 'isHomeStateExpense',
 		type : 'int'
+	}, {
+		name : 'roundedGross',
+		type : 'float'
 	}]
-
 });

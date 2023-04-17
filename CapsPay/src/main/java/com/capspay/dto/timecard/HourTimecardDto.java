@@ -166,7 +166,7 @@ public class HourTimecardDto implements Serializable {
 	private Integer homeStateProjectLocationId;
 	private String homeStateWorkLocation;
 	private String locationCode;
-	
+	private BigDecimal roundedGross = BigDecimal.ZERO;
 
 	// list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
@@ -1260,5 +1260,11 @@ public class HourTimecardDto implements Serializable {
 		this.agentAddress = agentAddress;
 	}
 
+	public BigDecimal getRoundedGross() {
+		return roundedGross;
+	}
 
+	public void setRoundedGross(BigDecimal roundedGross) {
+		this.roundedGross = roundedGross;
+	}
 }

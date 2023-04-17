@@ -172,7 +172,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				oneDaySagHeaderDto.firstName = me.lookupReference('firstNameField').getValue();
 				oneDaySagHeaderDto.projectName = me.lookupReference('projectNameField').getValue();
 				oneDaySagHeaderDto.basicWageRate = me.lookupReference('basicWageRateField').getValue();
-
+				oneDaySagHeaderDto.roundedGross = me.lookupReference('grossRoundValue').getValue();
 				// Client info
 				oneDaySagHeaderDto.clientId = Helper.getClientId();
 				oneDaySagHeaderDto.clientType = Helper.getClientType();
@@ -534,6 +534,24 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			me.lookupReference('oneDaySagVoucherForm').loadRecord(oneDaySagRecord);
 		}
 		// load detail
+		if(Permission.getIsMasterAdmin()){
+			me.lookupReference('grossAddButton').show();
+			me.lookupReference('grossSubButton').show();
+			me.lookupReference('grossRoundValue').show();
+			me.lookupReference('grossRoundValue').setValue(oneDaySagRecord.data.roundedGross != 0 ? oneDaySagRecord.data.roundedGross : '0.00');
+			if(oneDaySagRecord.data.timecardHeaderId != 0){
+				me.lookupReference('grossAddButton').enable();
+				me.lookupReference('grossSubButton').enable();
+				if(oneDaySagRecord.data.roundedGross == 0.25){
+					me.lookupReference('grossAddButton').disable();
+				}else if(oneDaySagRecord.data.roundedGross == -0.25){
+					me.lookupReference('grossSubButton').disable();
+				}
+			}else{
+				me.lookupReference('grossAddButton').disable();
+				me.lookupReference('grossSubButton').disable();
+			}
+		}		
 		me.lookupReference('workLocationField').setValue(Ext.util.Format.ellipsis(oneDaySagRecord.get('workLocation'), 30));
 		var unionLocalStore = me.getStore('unionLocalComboList');
 		var unionLocalRecord = unionLocalStore.findRecord('unionId', oneDaySagRecord.get('unionId'));
@@ -1398,6 +1416,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			timecardW4InfoController.currentEmployee = currentEmployee;
 			timecardW4InfoController.getW4InfoDetails(eorEmployeeId, currentEmployee);
 		}
+	},
+	
+	onAddClicked : function(btn){
+		var me = this;
+		var grossRoundValue=parseFloat(me.lookupReference('grossRoundValue').getValue());
+		if(grossRoundValue < 0.25){
+			var countValue =(grossRoundValue + 0.01).toFixed(2);
+			me.lookupReference('grossRoundValue').setValue(countValue);
+			me.lookupReference('grossSubButton').enable();
+			if(countValue == 0.25)me.lookupReference('grossAddButton').disable();
+		}		
+	},
+	
+	onSubClicked : function(btn){
+		var me = this;
+		var grossRoundValue=parseFloat(me.lookupReference('grossRoundValue').getValue());
+		if(grossRoundValue > -0.25){
+			var countValue =(grossRoundValue - 0.01).toFixed(2);
+			me.lookupReference('grossRoundValue').setValue(countValue);
+			me.lookupReference('grossAddButton').enable();
+			if(countValue == -0.25)me.lookupReference('grossSubButton').disable();
+		}	
 	}
 
 });
