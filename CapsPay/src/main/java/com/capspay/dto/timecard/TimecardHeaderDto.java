@@ -101,6 +101,7 @@ public class TimecardHeaderDto implements Serializable {
 	private Integer isPensionAdjustment;
 	private String agentName;
 	private String agentAddress;
+	private BigDecimal roundedGross = BigDecimal.ZERO;
 	
 
 	public Long getTimecardHeaderId() {
@@ -798,6 +799,14 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setAgentAddress(String agentAddress) {
 		this.agentAddress = agentAddress;
+	}
+
+	public BigDecimal getRoundedGross() {
+		return roundedGross;
+	}
+
+	public void setRoundedGross(BigDecimal roundedGross) {
+		this.roundedGross = roundedGross;
 	}
 
 }

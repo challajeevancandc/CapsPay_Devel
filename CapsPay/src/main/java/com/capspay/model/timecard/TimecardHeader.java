@@ -211,6 +211,12 @@ public class TimecardHeader implements Serializable {
     @Column(name = "Is_Auto")
     private Integer isAuto = 0;
 
+    @Column(name = "Total_Weekly_Mps")
+    private Integer totalWeeklyMps;
+    
+    @Column(name = "Rounded_Gross")
+    private BigDecimal roundedGross;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -722,5 +728,22 @@ public class TimecardHeader implements Serializable {
 	public void setIsAuto(Integer isAuto) {
 		this.isAuto = isAuto;
 	}
+
+	public Integer getTotalWeeklyMps() {
+		return totalWeeklyMps;
+	}
+
+	public void setTotalWeeklyMps(Integer totalWeeklyMps) {
+		this.totalWeeklyMps = totalWeeklyMps;
+	}
+
+	public BigDecimal getRoundedGross() {
+		return roundedGross;
+	}
+
+	public void setRoundedGross(BigDecimal roundedGross) {
+		this.roundedGross = roundedGross;
+	}
+	
 
 }

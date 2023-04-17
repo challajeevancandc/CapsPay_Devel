@@ -731,33 +731,79 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						reference : 'txtEstimatedGross',
 						name : 'estimatedGross'
 					}]
-				},
-
-				{
-					xtype : 'grid',
-					reference : 'totalsGrid',
-					scrollable : true,
-					margin : '10 0 10 0',
-					style : 'border : 1px solid #d0d0d0',
-					height : 200,
-					width : 800,
-					columns : [{
-						text : 'Pay Details',
-						flex : 1,
-						dataIndex : 'keyField'
-					/* dataIndex : 'payDetails' */
+				},{
+					xtype : 'fieldcontainer',
+					layout : 'hbox',
+					items:[{
+						xtype : 'grid',
+						reference : 'totalsGrid',
+						scrollable : true,
+						margin : '10 0 10 0',
+						style : 'border : 1px solid #d0d0d0',
+						height : 200,
+						width : 800,
+						columns : [{
+							text : 'Pay Details',
+							flex : 1,
+							dataIndex : 'keyField'
+						/* dataIndex : 'payDetails' */
+						}, {
+							text : 'Amount',
+							dataIndex : 'valueField'
+						/* dataIndex : 'amount' */
+						}, {
+							text : 'Account',
+							dataIndex : 'account'
+						}],
+						store : {
+							fields : ['keyField', 'valueField', 'account'],
+							data : []
+						}
 					}, {
-						text : 'Amount',
-						dataIndex : 'valueField'
-					/* dataIndex : 'amount' */
-					}, {
-						text : 'Account',
-						dataIndex : 'account'
-					}],
-					store : {
-						fields : ['keyField', 'valueField', 'account'],
-						data : []
-					}
+						xtype: 'container',
+						layout: 'column',
+						cls:'btnContainer',
+						/*style:{
+							top:'88px !important'
+						},*/
+						items: [{
+							xtype: 'container',
+							layout: 'vbox',
+							items: [{
+								xtype : 'button',
+				                iconCls: 'oneDAddsmall',
+				                hidden : true,
+				                handler: 'onAddClicked',
+				                reference : 'grossAddButton',
+				                style:{
+									borderColor:'#FCFCFB',
+									backgroundColor:'#FCFCFB',
+									padding:'0px'					
+								}
+							}, {
+								xtype: 'displayfield',
+								fieldLabel: '',
+								decimalPrecision: 2,
+								hidden : true,
+								forcePrecision : true,
+								value : 0.0,
+								reference: 'grossRoundValue',
+								name:'roundedGross'
+							},{
+								xtype : 'button',
+				                iconCls: 'oneDSubsmall',
+				                hidden : true,
+				                handler: 'onSubClicked',
+				                reference : 'grossSubButton',
+				                style:{
+									borderColor:'#FCFCFB',
+									backgroundColor:'#FCFCFB',
+									padding:'0px',
+									marginTop: '-10px'				
+								}
+							}]
+						}]
+					}]
 				}, {
 					xtype : 'fieldcontainer',
 					items : [{

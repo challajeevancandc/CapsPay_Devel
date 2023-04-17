@@ -2990,6 +2990,25 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			
 			estimatedGrossField.setValue(estimatedGross != null ? estimatedGross : '0.00');
 			employeeGrossField.setValue(totalEmployeeGross != null ? totalEmployeeGross : '0.00');
+			
+			if(Permission.getIsMasterAdmin()){
+				me.lookupReference('addButton').show();
+				me.lookupReference('subButton').show();
+				me.lookupReference('grossRoundValue').show();
+				me.lookupReference('grossRoundValue').setValue(timecardHeaderRecord.data.roundedGross!= 0 ? timecardHeaderRecord.data.roundedGross : '0.00');
+				if(timecardHeaderRecord.data.timecardHeaderId !=null){
+					me.lookupReference('addButton').enable();
+					me.lookupReference('subButton').enable();
+					if(timecardHeaderRecord.data.roundedGross == 0.25){
+						me.lookupReference('addButton').disable();
+					}else if(timecardHeaderRecord.data.roundedGross == -0.25){
+						me.lookupReference('subButton').disable();
+					}
+				}else{
+					me.lookupReference('addButton').disable();
+					me.lookupReference('subButton').disable();
+				}
+			}			
 			if (employeeGrossField.getValue() < 0 || timecardHeaderRecord.get('isPensionAdjustment') == 1) {
 				me.isNegativeTimeCard = true;
 				me.lookupReference('computeAndSaveButton').disable();
@@ -5142,6 +5161,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					return;
 				}				
 			}
+			crewTimecardData.roundedGross = me.lookupReference('grossRoundValue').getValue();
 			crewTimecardData.textId = me.lookupReference('textIdReference').getValue();
 			if (Helper.isInternalUser()) {
 				crewTimecardData.isDeductionCalculated = 1;
@@ -7660,5 +7680,27 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}]
 		});
 		win.show();
+	},
+	
+	onAddClicked : function(btn){
+		var me = this;
+		var grossRoundValue=parseFloat(me.lookupReference('grossRoundValue').getValue());
+		if(grossRoundValue < 0.25){
+			var countValue =(grossRoundValue + 0.01).toFixed(2);
+			me.lookupReference('grossRoundValue').setValue(countValue);
+			me.lookupReference('subButton').enable();
+			if(countValue == 0.25)me.lookupReference('addButton').disable();
+		}		
+	},
+	
+	onSubtractClicked : function(btn){
+		var me = this;
+		var grossRoundValue=parseFloat(me.lookupReference('grossRoundValue').getValue());
+		if(grossRoundValue > -0.25){
+			var countValue =(grossRoundValue - 0.01).toFixed(2);
+			me.lookupReference('grossRoundValue').setValue(countValue);
+			me.lookupReference('addButton').enable();
+			if(countValue == -0.25)me.lookupReference('subButton').disable();
+		}
 	}
 });	

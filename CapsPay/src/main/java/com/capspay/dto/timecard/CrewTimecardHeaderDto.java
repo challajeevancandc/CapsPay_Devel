@@ -486,6 +486,10 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private String agentAddress;
 	
 
+	private Integer totalWeeklyMps=0;
+	
+	private BigDecimal roundedGross = BigDecimal.ZERO;
+
 	public int getIsMinWageError() {
 		return isMinWageError;
 	}
@@ -2334,5 +2338,21 @@ public class CrewTimecardHeaderDto implements Serializable {
 	public void setAgentAddress(String agentAddress) {
 		this.agentAddress = agentAddress;
 	}
-	
+
+	public Integer getTotalWeeklyMps() {
+		return totalWeeklyMps;
+	}
+
+	public void setTotalWeeklyMps(Integer totalWeeklyMps) {
+		this.totalWeeklyMps = totalWeeklyMps;
+	}
+
+	public BigDecimal getRoundedGross() {
+		return roundedGross;
+	}
+
+	public void setRoundedGross(BigDecimal roundedGross) {
+		this.roundedGross = roundedGross;
+	}
+
 }
