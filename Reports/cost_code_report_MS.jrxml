@@ -589,7 +589,7 @@
 			</textField>
 			<textField pattern="">
 				<reportElement uuid="0e349d26-0511-4f73-ad07-c9c5a4d8b221" x="744" y="17" width="70" height="10">
-					<printWhenExpression><![CDATA[$V{Total hours}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$F{Hours}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
