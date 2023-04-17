@@ -314,6 +314,16 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 					margin : '15 0 0 0',
 					name : 'frFollowUpHours',
 					reference : 'frFollowUpHours'
+					
+				},{
+					xtype : 'textarea',
+					fieldLabel: 'Client Services Notes',
+					width : 350,
+					maxLength : 1500,
+					height:160,
+					margin : '20 0 0 0',
+					vtype : 'alphaNemericWithSpecialChar', 
+					name : 'clientServicesNotes'
 				}]
 			}]
 		}, {

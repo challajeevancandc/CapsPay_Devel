@@ -137,6 +137,9 @@ public class ClientProtocols implements Serializable {
 	
 	@Column(name= "FR_Follow_Up_Hours")
 	private String frFollowUpHours;
+	
+	@Column(name= "Client_Services_Notes")
+	private String clientServicesNotes;
 
 	public Integer getClientProtocolId() {
 		return clientProtocolId;
@@ -456,6 +459,14 @@ public class ClientProtocols implements Serializable {
 
 	public void setFrFollowUpHours(String frFollowUpHours) {
 		this.frFollowUpHours = frFollowUpHours;
+	}
+
+	public String getClientServicesNotes() {
+		return clientServicesNotes;
+	}
+
+	public void setClientServicesNotes(String clientServicesNotes) {
+		this.clientServicesNotes = clientServicesNotes;
 	}
 
 }
