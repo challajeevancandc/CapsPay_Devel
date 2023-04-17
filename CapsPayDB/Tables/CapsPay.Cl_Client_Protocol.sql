@@ -41,7 +41,8 @@ CREATE TABLE [CapsPay].[Cl_Client_Protocol]
 [FR_First_Follow_Up_Hours] [SMALLINT] NOT NULL CONSTRAINT [Cl_Client_Protocol_FR_First_Follow_Up_Hours] DEFAULT ((72)),
 [FR_Follow_Up_Hours] [SMALLINT] NOT NULL CONSTRAINT [Cl_Client_Protocol_FR_Follow_Up_Hours] DEFAULT ((48)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Client_Services_Notes] [VARCHAR](1000) NULL
  CONSTRAINT [PK_Cl_Client_Protocol] PRIMARY KEY CLUSTERED 
 (
 	[Client_Protocol_Id] ASC
