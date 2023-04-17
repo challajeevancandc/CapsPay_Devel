@@ -52,7 +52,8 @@ public class ClientProtocolsDto implements Serializable {
 	private String notesProcessing;
 	private String frFirstFollowUpHours;
 	private String frFollowUpHours;
-
+	private String clientServicesNotes;
+	
 	public Integer getClientProtocolId() {
 		return clientProtocolId;
 	}
@@ -379,6 +380,14 @@ public class ClientProtocolsDto implements Serializable {
 
 	public void setFrFollowUpHours(String frFollowUpHours) {
 		this.frFollowUpHours = frFollowUpHours;
+	}
+
+	public String getClientServicesNotes() {
+		return clientServicesNotes;
+	}
+
+	public void setClientServicesNotes(String clientServicesNotes) {
+		this.clientServicesNotes = clientServicesNotes;
 	}
 	
 	
