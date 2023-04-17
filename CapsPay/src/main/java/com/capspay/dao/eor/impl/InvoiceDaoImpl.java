@@ -545,6 +545,6 @@ public class InvoiceDaoImpl implements InvoiceDao {
 
 	@Override
 	public void updateFmsFlagForInterruptedInvoice() {
-		sessionTemplate.update("invoiceSqlMap.updateFmsFlagForIntruptedInvoice");
+		sessionTemplate.update("invoiceSqlMap.updateFmsFlagForInterruptedInvoice");
 	}	
 }
