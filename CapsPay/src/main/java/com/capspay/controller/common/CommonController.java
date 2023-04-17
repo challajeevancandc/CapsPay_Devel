@@ -240,6 +240,10 @@ public class CommonController extends ErrorHandlingController {
 		else if("printedCheckUpload".equalsIgnoreCase(templateName)){
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_CHECK+"?sourceAppName="+appName;
 		}
+
+		 else if("payRollBackUPUpload".equalsIgnoreCase(templateName)){
+				url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_PRINTED_CHECKS+"?sourceAppName="+appName;
+		}
 		try {
 			headers.put("Authorization", "Bearer " + token);
 			headers.put("Accept", "application/json");
@@ -368,8 +372,15 @@ public class CommonController extends ErrorHandlingController {
 			Map<String, String> headers = new HashMap<String,String>();
 			FMSUploadUtilVO fMSUploadUtilVO = new FMSUploadUtilVO();
 			ContentType contentType = ContentType.create("application/pdf");
+			URIBuilder uriBuilder=null;
 			try {
-			URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_CHECK_URL);
+				if("PCHK".equalsIgnoreCase(jobType))
+				{
+					uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_PRINTED_CHECKS_URL);
+				}
+				else {
+					uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_CHECK_URL);
+				}
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getDefaultOrganizationId())
 			.setParameter("fileState",environment.getProperty("FILE_STATE") )
