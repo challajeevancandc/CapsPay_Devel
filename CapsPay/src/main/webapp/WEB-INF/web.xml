@@ -82,4 +82,5 @@
             <secure>true</secure>
         </cookie-config>
 	</session-config>
+	<absolute-ordering/>
 </web-app>
