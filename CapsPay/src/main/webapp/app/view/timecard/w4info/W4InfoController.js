@@ -33,16 +33,18 @@ Ext.define('CapsPay.view.timecard.w4info.W4InfoController', {
 					w4InfoDetails.loadRecord(w4InfoRecord);	
 					me.lookupReference('nameItem').setValue(currentEmployee);	
 					if(w4InfoDetailsData.isCurrentW4Federal == 0){
-						//me.lookupReference('numAllowances').setValue(w4InfoDetailsData.w4FederalNumAllowances);
 						me.lookupReference('additionalWh').setValue(w4InfoDetailsData.currentW4FederalExtraWithholding);
-						me.lookupReference('extraWh').setValue(0);
+						me.lookupReference('extraWh').setValue(null);
+						me.lookupReference('dependentAmt').setValue(null);
+						me.lookupReference('otherIncome').setValue(null);
+						me.lookupReference('deductions').setValue(null);
 					}else if(w4InfoDetailsData.isCurrentW4Federal == 1){
-						me.lookupReference('additionalWh').setValue(0);
+						me.lookupReference('numAllowances').setValue(null);
+						me.lookupReference('additionalWh').setValue(null);
 						me.lookupReference('extraWh').setValue(w4InfoDetailsData.currentW4FederalExtraWithholding);
 					}			
 				}
 		 });
-		}			
-		
+		}		
 	}
 });
