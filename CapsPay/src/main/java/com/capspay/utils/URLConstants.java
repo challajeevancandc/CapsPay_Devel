@@ -50,4 +50,8 @@ public interface URLConstants {
 	String UPLOAD_PRINTED_CHECKS_URL ="/api/services/app/FileAppServices/UploadSimpleFileForCapsPayPintedChecks";
 	String GET_PRE_SIGNED_URL_FOR_PRINTED_CHECKS = "/api/services/app/FileAppServices/GetPresignedURLForCapsPayPintedChecks";
 	
+	String UPLOAD_PAYROLLBACKUP_FILES_URL ="/api/services/app/FileAppServices/UploadSimpleFileForCapsPayrollBackup";
+	
+	String GET_PRE_SIGNED_URL_FOR_PAYROLLBACKUP = "/api/services/app/FileAppServices/GetPresignedUrlForCapsPayrollBackup";
+	
 }
