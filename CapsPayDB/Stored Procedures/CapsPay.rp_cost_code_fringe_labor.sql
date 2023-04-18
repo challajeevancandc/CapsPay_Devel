@@ -239,7 +239,7 @@ AS
            ccustprdno            VARCHAR(20),
            cprddesc              VARCHAR(40),
            ccostdesc             VARCHAR(250),
-           cempyco               VARCHAR(40),
+           cempyco               VARCHAR(100),
            cfedid                VARCHAR(11),
            logo_path             VARCHAR(200),
            eor_name              VARCHAR(45),
