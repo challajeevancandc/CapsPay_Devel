@@ -13,7 +13,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 			'CapsPay.view.timecard.crewtimecard.CrewTimecardModel',
 			'CapsPay.view.common.CustomGrid',
 			'CapsPay.view.common.ComboGrid',
-			'Ext.PagingToolbar', 'Ext.grid.plugin.CellEditing' ],
+			'Ext.PagingToolbar', 'Ext.grid.plugin.CellEditing',
+			'Ext.button.Segmented'],
 	controller : 'crewtimecard-viewctrl',
 	viewModel : {
 		type : 'crewtimecard-viewmodel'
