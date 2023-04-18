@@ -319,7 +319,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 					xtype : 'textarea',
 					fieldLabel: 'Client Services Notes',
 					width : 350,
-					maxLength : 1500,
+					maxLength : 1000,
 					height:160,
 					margin : '20 0 0 0',
 					vtype : 'alphaNemericWithSpecialChar', 
