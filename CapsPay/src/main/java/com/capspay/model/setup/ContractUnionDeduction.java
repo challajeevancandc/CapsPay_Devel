@@ -39,6 +39,9 @@ public class ContractUnionDeduction implements Serializable {
 
 	@Column(name = "Is_Exclude_Hol")
 	private Integer isExcludeHolidayPay;
+	
+	@Column(name = "Is_Calc_On_Presumed_Sal")
+	private Integer isCalcOnPresumedSalary;
 
 	@Column(name = "Calc_By")
 	private String calculateBy;
@@ -173,7 +176,14 @@ public class ContractUnionDeduction implements Serializable {
 	public void setIsExcludeHolidayPay(Integer isExcludeHolidayPay) {
 		this.isExcludeHolidayPay = isExcludeHolidayPay;
 	}
+    
+	public Integer getIsCalcOnPresumedSalary() {
+		return isCalcOnPresumedSalary;
+	}
 
+	public void setIsCalcOnPresumedSalary(Integer isCalcOnPresumedSalary) {
+		this.isCalcOnPresumedSalary = isCalcOnPresumedSalary;
+	}
 	public String getCalculateBy() {
 		return calculateBy;
 	}

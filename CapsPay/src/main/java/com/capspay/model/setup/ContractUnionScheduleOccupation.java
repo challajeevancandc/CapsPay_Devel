@@ -74,6 +74,12 @@ public class ContractUnionScheduleOccupation implements Serializable {
 	@Column(name = "is_NYMTF")
 	private Integer isNyMtf;
 	
+	@Column(name = "Is_Presumed_Salary")
+	private Integer isPresumedSalary; 
+	
+	@Column(name ="Presumed_Salary")
+	private BigDecimal presumedSalary;
+
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 	
@@ -234,7 +240,23 @@ public class ContractUnionScheduleOccupation implements Serializable {
 	public void setIsNyMtf(Integer isNyMtf) {
 		this.isNyMtf = isNyMtf;
 	}
+	
+	public Integer getIsPresumedSalary() {
+		return isPresumedSalary;
+	}
 
+	public void setIsPresumedSalary(Integer isPresumedSalary) {
+		this.isPresumedSalary = isPresumedSalary;
+	}
+    
+	public BigDecimal getPresumedSalary() {
+		return presumedSalary;
+	}
+
+	public void setPresumedSalary(BigDecimal presumedSalary) {
+		this.presumedSalary = presumedSalary;
+	}
+	
 	public Integer getUpdateUser() {
 		return updateUser;
 	}
