@@ -47,8 +47,7 @@ public interface URLConstants {
 	String CANCELLATION_CALL_FOR_IPCP="/api/services/app/IncomingFileDetails/ReOpenBatchInCapsPay";
 	
 	String EMPLOYEE_CHECK_IMG_INFO = "/api/services/app/EmployeeAppServices/GetEmployeeCheckImageInfo";
-	String UPLOAD_PRINTED_CHECKS_URL = "/api/services/app/FileAppServices/GetPresignedURLForCapsPayPintedChecks";
-	String GET_PRE_SIGNED_URL_FOR_PRINTED_CHECKS = "/api/services/app/FileAppServices/UploadSimpleFileForCapsPayPintedChecks";
-	
+	String UPLOAD_PRINTED_CHECKS_URL ="/api/services/app/FileAppServices/UploadSimpleFileForCapsPayPintedChecks";
+	String GET_PRE_SIGNED_URL_FOR_PRINTED_CHECKS = "/api/services/app/FileAppServices/GetPresignedURLForCapsPayPintedChecks";
 	
 }
