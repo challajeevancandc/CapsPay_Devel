@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="TJ_COSTCD_MS" pageWidth="950" pageHeight="595" orientation="Landscape" columnWidth="910" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="54b46017-c765-4af4-be6a-eb110fa73fc7">
 	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="261"/>
 	<property name="ireport.y" value="0"/>
 	<subDataset name="New Dataset 1" uuid="ae95b828-4652-49ff-8bb4-f6348be7d191">
 		<group name="group1"/>
@@ -780,14 +780,14 @@
 				<text><![CDATA[Pay]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="9e505dea-90ea-4021-a46f-01bd9b74037c" x="459" y="48" width="70" height="14"/>
+				<reportElement uuid="9e505dea-90ea-4021-a46f-01bd9b74037c" x="349" y="48" width="70" height="14"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Misc Pay]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="19c9ff5e-fe31-4033-bec1-38ea7e7889b0" x="349" y="48" width="70" height="14"/>
+				<reportElement uuid="19c9ff5e-fe31-4033-bec1-38ea7e7889b0" x="459" y="48" width="70" height="14"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
@@ -808,7 +808,7 @@
 				<text><![CDATA[ Total Pay]]></text>
 			</staticText>
 			<textField pattern="$ #,##0.00">
-				<reportElement uuid="cab91440-457a-4978-8554-a74195621134" x="349" y="62" width="70" height="15"/>
+				<reportElement uuid="cab91440-457a-4978-8554-a74195621134" x="459" y="62" width="70" height="15"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
 				</textElement>
@@ -822,7 +822,7 @@
 				<textFieldExpression><![CDATA[$V{reportpaytotal}]]></textFieldExpression>
 			</textField>
 			<textField pattern="$ #,##0.00">
-				<reportElement uuid="39bbcb34-3017-48f4-9f80-2ca0e0c0e7dc" x="459" y="62" width="70" height="15"/>
+				<reportElement uuid="39bbcb34-3017-48f4-9f80-2ca0e0c0e7dc" x="349" y="62" width="70" height="15"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
 				</textElement>
@@ -883,21 +883,21 @@
 			</staticText>
 			<textField pattern="$ #,##0.00">
 				<reportElement uuid="9904f52e-d554-4b25-ac67-26b32a41f75e" x="604" y="1" width="70" height="10">
-					<printWhenExpression><![CDATA[$V{fringetotal}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$V{Fringe Pay}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{fringetotal}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{Fringe Pay}]]></textFieldExpression>
 			</textField>
 			<textField pattern="$ #,##0.00">
 				<reportElement uuid="7ba3d8c7-d9d8-4157-84af-356fe7254e8c" x="814" y="1" width="69" height="10">
-					<printWhenExpression><![CDATA[$V{PageTotalPay}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$V{paytotal}.compareTo(BigDecimal.ZERO) != 0]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{PageTotalPay}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{paytotal}]]></textFieldExpression>
 			</textField>
 			<line>
 				<reportElement uuid="e3713a54-567d-430e-b99b-94c19d514038" isPrintRepeatedValues="false" x="74" y="62" width="1" height="15" printWhenGroupChanges="Total"/>
