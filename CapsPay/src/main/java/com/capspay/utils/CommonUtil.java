@@ -193,12 +193,12 @@ public class CommonUtil {
 	{
 		return value = value == null ? 0 : value;
 	
+	}	
+	public static BigDecimal nullCheck(BigDecimal value) { 
+		String bigDecimal=value+""; 
+		return value = bigDecimal == null ? BigDecimal.ZERO.setScale(2) :"0".equals(bigDecimal) ? BigDecimal.ZERO.setScale(2): value; 
 	}
-	public static BigDecimal nullCheck(BigDecimal value) 
-	{
-		return value = value == null ? BigDecimal.ZERO : value;
 	
-	}
 	public static StringBuilder getFilterParams(String filterParam) {
 		StringBuilder filterParams = new StringBuilder();
 		if (filterParam != null && !filterParam.isEmpty()) {
