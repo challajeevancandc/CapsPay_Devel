@@ -15,6 +15,7 @@ public class ContractUnionDeductionDto implements Serializable {
 	private Integer isReducePensionableWages;
 	private Integer isExcludeVacationPay;
 	private Integer isExcludeHolidayPay;
+	private Integer isCalcOnPresumedSalary;
 	private String calculateBy;
 	private String calculateOn;
 	private BigDecimal calculateRate;
@@ -106,6 +107,14 @@ public class ContractUnionDeductionDto implements Serializable {
 
 	public void setIsExcludeHolidayPay(Integer isExcludeHolidayPay) {
 		this.isExcludeHolidayPay = isExcludeHolidayPay;
+	}
+	
+	public Integer getIsCalcOnPresumedSalary() {
+		return isCalcOnPresumedSalary;
+	}
+
+	public void setIsCalcOnPresumedSalary(Integer isCalcOnPresumedSalary) {
+		this.isCalcOnPresumedSalary = isCalcOnPresumedSalary;
 	}
 
 	public String getCalculateBy() {

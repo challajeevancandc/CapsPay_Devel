@@ -193,6 +193,15 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			me.lookupReference('calcProdFeeField').disable();
 		}
 	},
+	
+	onIsPresumedSalaryChange : function(field, newValue, oldValue) {
+		var me = this;
+		if (field.getValue()) {
+			me.lookupReference('presumedSalary').enable();
+		} else {
+			me.lookupReference('presumedSalary').disable();
+		}
+	},
 
 	loadContractUnionScheduleOccupationList : function() {
 		var me = this;

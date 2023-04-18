@@ -34,6 +34,9 @@ Ext.define('CapsPay.model.setup.ContractUnionDeduction', {
 	}, {
 		name : 'isExcludeHolidayPay',
 		type : 'int'
+	},{
+		name : 'isCalcOnPresumedSalary',
+		type : 'int'
 	}, {
 		name : 'calculateBy',
 		type : 'string'

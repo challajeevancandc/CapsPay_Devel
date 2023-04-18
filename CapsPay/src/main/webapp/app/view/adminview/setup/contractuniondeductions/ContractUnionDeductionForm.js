@@ -353,6 +353,12 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 				uncheckedValue : 0,
 				fieldLabel : 'Exclude Hol Pay',
 				name : 'isExcludeHolidayPay'
+			}, {
+				xtype : 'checkbox',
+				inputValue : 1,
+				uncheckedValue : 0,
+				fieldLabel : 'Calc on Presumed Salary',
+				name : 'isCalcOnPresumedSalary'
 			}]
 		}]
 	}, {
