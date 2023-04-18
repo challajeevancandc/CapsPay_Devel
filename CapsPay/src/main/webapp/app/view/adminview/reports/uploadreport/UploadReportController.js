@@ -34,9 +34,9 @@ Ext.define('CapsPay.view.adminview.reports.uploadreport.UploadReportController',
 			if (formFieldValues.uploadReportsId != null && formFieldValues.uploadReportsId != '') {
 				//formFieldValues.createdOn = gridValue.items[0].data.createdOn;
 				formFieldValues.createdBy = gridValue.items[0].data.createdBy; 
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true,true);
 			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false,true);
 			}
 		}
 	},

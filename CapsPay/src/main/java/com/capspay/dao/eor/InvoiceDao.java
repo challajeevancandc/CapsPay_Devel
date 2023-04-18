@@ -48,7 +48,7 @@ public interface InvoiceDao {
 	
 	public Integer checkInvoiceGroupLocked(String checkInvoiceGrpLocked);
 
-	Integer updateInvoiceGroupForFMS(Long invoiceGroup, String fileReferenceId, String batchEntryAuditFileId, String costCodeAuditFileId);
+	Integer updateInvoiceGroupForFMS(Long invoiceGroup, String fileReferenceId);
 
 	public String getFileRefIdByInvoiceGroupID(Integer invoiceGroupId);
 

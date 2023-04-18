@@ -25,6 +25,7 @@ import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorDao;
+import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dao.reports.UploadReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
@@ -96,6 +97,10 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 	
 	@Autowired
 	ReportGroupDetailDao reportGroupDetailDao;
+	
+	@Autowired
+	InvoiceDao invoiceDao;
+	
 	String jobType = "UploadRpt";
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse,
@@ -237,8 +242,8 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		String errorMsg ="";
 		String paramId = preInvoiceAuditDto.getInvoiceGroupId().toString();
 		try {
-			String msgPostfix = reports == null ? "Cost Code Export" : reports.getReportName();
-			commonDao.saveScheduleJobLog(paramId, jobType,"Property setup for "+msgPostfix);
+			String reportName = reports == null ? "Cost Code Export" : reports.getReportName();
+			commonDao.saveScheduleJobLog(paramId, jobType,"Property setup for "+reportName);
 			Integer reportId = reports != null? reports.getReportId() : (int)(long) preInvoiceAuditDto.getReportId();
 			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
 
@@ -330,6 +335,10 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				// Start file Upload to FMS
 				commonDao.saveScheduleJobLog(paramId, jobType,"Upload File Started");
 				responseMap = uploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(),responseMap, authResponse);
+				
+				if(reportName.equalsIgnoreCase("Invoice Packet")) {
+					invoiceDao.updateInvoiceGroupForFMS(preInvoiceAuditDto.getInvoiceGroupId(), responseMap.get("FileRefId").getFileRefId());
+				}
 				commonDao.uploadReportFileReference(fileDetailsVo.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportId,fileName,Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim()));
 				commonDao.saveScheduleJobLog(paramId, jobType,"Upload File Completed");
 				try {
