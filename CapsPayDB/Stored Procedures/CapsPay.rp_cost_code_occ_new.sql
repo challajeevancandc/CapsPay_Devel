@@ -2106,7 +2106,7 @@ INSERT INTO #stt_fringes
                  --	b.occ_description AS occupation,
                  Hg_Schedule_Occupation.schedule_occupation_id,
                  --	hg_schedule_occupation.description AS occupation,
-				 Hg_Schedule_Occupation.Description AS occupation,
+				 COALESCE(Hg_Schedule_Occupation.Description,b.occ_description) AS occupation,
                  --	b.union_description AS union_name,
                  Ax_Union_Local.union_local_id,
                  --	ax_union_local.description AS union_name,
