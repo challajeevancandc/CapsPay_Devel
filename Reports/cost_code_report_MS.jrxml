@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="TJ_COSTCD_MS" pageWidth="950" pageHeight="595" orientation="Landscape" columnWidth="910" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="54b46017-c765-4af4-be6a-eb110fa73fc7">
 	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="261"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<subDataset name="New Dataset 1" uuid="ae95b828-4652-49ff-8bb4-f6348be7d191">
 		<group name="group1"/>
@@ -520,7 +520,7 @@
 				<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="ee06aef3-a4f2-4245-981d-af3abb81d013" x="229" y="17" width="110" height="10"/>
+				<reportElement uuid="ee06aef3-a4f2-4245-981d-af3abb81d013" x="229" y="17" width="110" height="25" isPrintWhenDetailOverflows="true"/>
 				<textElement textAlignment="Left">
 					<font fontName="Arial" size="8"/>
 					<paragraph leftIndent="4"/>
