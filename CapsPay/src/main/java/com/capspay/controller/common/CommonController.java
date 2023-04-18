@@ -245,7 +245,7 @@ public class CommonController extends ErrorHandlingController {
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_CHECK+"?sourceAppName="+appName;
 		}
 		 else if("payRollBackUPUpload".equalsIgnoreCase(templateName)){
-				url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_PRINTED_CHECKS+"?sourceAppName="+appName;
+				url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_PAYROLLBACKUP+"?sourceAppName="+appName;
 		}
 		try {
 			headers.put("Authorization", "Bearer " + token);
@@ -377,7 +377,10 @@ public class CommonController extends ErrorHandlingController {
 			ContentType contentType = ContentType.create("application/pdf");
 			URIBuilder uriBuilder=null;
 			try {
-				if("PCHK".equalsIgnoreCase(jobType))
+				if("PRBKP".equalsIgnoreCase(jobType)){
+				uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_PAYROLLBACKUP_FILES_URL);
+				}
+			else if("PCHK".equalsIgnoreCase(jobType))
 				{
 					uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_PRINTED_CHECKS_URL);
 				}
