@@ -565,6 +565,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if(eorEmployeeId == ""){
 			me.lookupReference('addEorEmployeeDataNote').disable();
 			me.lookupReference('clearEorEmployeeDataNote').disable();
+			me.lookupReference('deleteEorEmployeeDataNote').disable();
 		}
 	},
 
@@ -1145,17 +1146,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						isDirectDepositCb.setValue(eorEmployeeDataRecord.get('isDirectDeposit'));
 					}
 					if(eorEmployeeDataRecord.data.eorEmployeeId > 0){
-                        if(Permission.isUserAuthorized('EorEmployee_RO', null)){
-                            me.lookupReference('addEorEmployeeDataNote').disable();
-                            me.lookupReference('clearEorEmployeeDataNote').disable();
-                        }
-                        if(((Permission.isUserAuthorized('EorEmployee_RO', null) && !Permission.isUserAuthorized('EorEmployeeNotePrivs_RW', null)))){
-                            if((!Permission.isUserAuthorized('EorEmployee', null))){
-                                me.lookupReference('addEorEmployeeDataNote').enable();
-                                me.lookupReference('clearEorEmployeeDataNote').enable();
-                            }
-                        }
-
+                        if(Permission.isUserAuthorized('EorEmployeeNotePrivs_RW', null)){
+                            me.lookupReference('addEorEmployeeDataNote').enable();
+                            me.lookupReference('clearEorEmployeeDataNote').enable();
+                        } 
+						if(Permission.isUserAuthorized('EorEmployee', null)){
+							me.lookupReference('addEorEmployeeDataNote').enable();
+                            me.lookupReference('clearEorEmployeeDataNote').enable();
+						}
                     }
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
