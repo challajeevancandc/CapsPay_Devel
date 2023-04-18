@@ -236,9 +236,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				xtype : 'customnumberfield',				
 				padding : '-30 0 0 175',				
 				decimalPrecision : 2,
-				disabled : true,
-				minValue : 0,
-				maxLength : 9,	
+				disabled : true,							
+				maxLength : 9,				
 				name : 'presumedSalary',						
 				reference : 'presumedSalary',
 				maxWidth : 75
