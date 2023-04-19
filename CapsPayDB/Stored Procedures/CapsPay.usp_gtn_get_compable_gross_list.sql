@@ -83,7 +83,7 @@ AS
                  tch.eor_employee_id,
                  cl.eor_id,
                  0 AS IsCalculated,
-                 0 AS SickTimeHours,
+                 0 AS exemptHours,
                  pt.is_sicktime_accrual
       INTO       #tmp
       FROM       CapsPay.Pa_Batch pb
@@ -105,9 +105,7 @@ AS
       INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
       LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
-      WHERE      (pt.is_sicktime_accrual = 1
-                   OR pt.pay_type IN ('SICK', '91', '432', '328', '004','680','681','682','675'))
-                 AND isnull(tcha.is_negative_adjustment, 0) = 0
+      WHERE     isnull(tcha.is_negative_adjustment, 0) = 0
                  AND pb.is_deleted = 0
                 AND inv.Invoice_Group_Id=@V_Invoice_Group_Id 
       SELECT eor_employee_id,
@@ -123,13 +121,13 @@ AS
         SUM(g_hours) > 1;
 
       UPDATE #tmp
-      SET    sick_time_hours = g_hours,
+      SET    exemptHours = g_hours,
              iscalculated = 1
       WHERE  isexempt = 0
              AND eor_id != 3;
 
       UPDATE #tmp
-      SET    sick_time_hours = g_hours,
+      SET    exemptHours = g_hours,
              iscalculated = 1
       FROM   #tmp
              JOIN #tmp_emp_greater_1_pay ON #tmp_Emp_Greater_1_Pay.eor_employee_id = #tmp.eor_employee_id
@@ -139,7 +137,7 @@ AS
              AND iscalculated = 0;
 
       UPDATE #tmp
-      SET    sick_time_hours = g_hours * 8 * iif(work_start_date != work_end_date, DATEDIFF(DAY, work_start_date, work_end_date)
+      SET    exemptHours = g_hours * 8 * iif(work_start_date != work_end_date, DATEDIFF(DAY, work_start_date, work_end_date)
                                                                                    + 1, 1),
              iscalculated = 1
       FROM   #tmp
@@ -426,8 +424,8 @@ AS
 
 
 			      UPDATE tcg
-      SET    tcg.pay_units = #tmp.sick_time_hours,
-	         tcg.actual_work_hours= #tmp.sick_time_hours
+      SET    tcg.pay_units = #tmp.exemptHours,
+	         tcg.actual_work_hours= #tmp.exemptHours
       FROM   #tmp_gross_lines tcg
              JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
       WHERE  tcg.work_state IN ('WA','OR')
