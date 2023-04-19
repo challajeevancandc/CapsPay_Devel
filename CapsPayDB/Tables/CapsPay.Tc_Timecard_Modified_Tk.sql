@@ -1,10 +1,10 @@
 CREATE TABLE [CapsPay].[Tc_Timecard_Modified_Tk]
 (
-    [Timecard_Modified_Tk_Id] [BIGINT] IDENTITY(1, 1) NOT FOR REPLICATION NOT NULL,
+    [Timecard_Modified_Tk_Id] [INT] IDENTITY(1, 1) NOT FOR REPLICATION NOT NULL,
     [Current_Tk_Json] [VARCHAR](MAX) NULL,
     [Previous_Tk_Json] [VARCHAR](MAX) NULL,
     [Created_By] [INT] NULL,
-    [Created_On] [DATETIME] NULL
+    [Created_On] [DATETIME] NOT NULL CONSTRAINT [DF_Tc_Timecard_Modified_Tk_Created_On] DEFAULT ((GETDATE()))
 ) ON [PRIMARY];
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Modified_Tk]
