@@ -4,8 +4,11 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Modified_Tk]
     [Timecard_Header_Id]  [BIGINT] NULL,
     [Current_Tk_Json] [VARCHAR](MAX) NULL,
     [Previous_Tk_Json] [VARCHAR](MAX) NULL,
+    [Is_Deleted] [BIT] NOT NULL CONSTRAINT [DF_Tc_Timecard_Modified_Tk_Is_Deleted] DEFAULT ((0)),
     [Created_By] [INT] NULL,
-    [Created_On] [DATETIME] NOT NULL CONSTRAINT [DF_Tc_Timecard_Modified_Tk_Created_On] DEFAULT ((GETDATE()))
+    [Created_On] [DATETIME] NOT NULL CONSTRAINT [DF_Tc_Timecard_Modified_Tk_Created_On] DEFAULT ((GETDATE())),
+    [Updated_By] [INT] NULL,
+    [Updated_On] [DATETIME] NOT NULL CONSTRAINT [DF_Tc_Timecard_Modified_Tk_Updated_On] DEFAULT ((GETDATE()))
 ) ON [PRIMARY];
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Modified_Tk]
