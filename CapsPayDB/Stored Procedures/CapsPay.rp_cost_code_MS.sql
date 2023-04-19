@@ -172,7 +172,8 @@ BEGIN
         rownum BIGINT NULL,  
         misc_pay DECIMAL(20, 2),  
         fringe_pay DECIMAL(20, 2),  
-        vac_pay DECIMAL(20, 2),  
+        vac_pay DECIMAL(20, 2),
+		Sortorder VARCHAR(20),
         PRIMARY KEY (table_id)  
     );  
   
@@ -199,7 +200,8 @@ BEGIN
         rownum BIGINT NULL,  
         misc_pay DECIMAL(20, 2),  
         fringe_pay DECIMAL(20, 2),  
-        vac_pay DECIMAL(20, 2),  
+        vac_pay DECIMAL(20, 2),
+		Sortorder VARCHAR(20),
         PRIMARY KEY (table_id)  
     );  
     CREATE TABLE #tmpcragg  
@@ -230,7 +232,8 @@ BEGIN
         misc_pay DECIMAL(20, 2),  
         fringe_pay DECIMAL(20, 2),  
         vac_pay DECIMAL(20, 2),  
-        totalrownum BIGINT NULL,  
+        totalrownum BIGINT NULL,
+		Sortorder VARCHAR(20),
         PRIMARY KEY (table_id)  
     );  
   
@@ -262,8 +265,9 @@ BEGIN
         misc_pay DECIMAL(20, 2),  
         fringe_pay DECIMAL(20, 2),  
         vac_pay DECIMAL(20, 2),  
-        totalrownum BIGINT NULL,  
-        PRIMARY KEY (table_id)  
+        totalrownum BIGINT NULL,
+		Sortorder VARCHAR(20),
+		PRIMARY KEY (table_id)  
     );  
   
     CREATE TABLE #tmpcragg3  
@@ -294,7 +298,8 @@ BEGIN
         fringe_pay DECIMAL(20, 2),  
         vac_pay DECIMAL(20, 2),  
         rownum BIGINT NULL,  
-        totalrownum BIGINT NULL,  
+        totalrownum BIGINT NULL,
+		Sortorder VARCHAR(20),
         PRIMARY KEY (table_id)  
     );  
   
@@ -327,6 +332,7 @@ BEGIN
         fringe_pay DECIMAL(20, 2),  
         vac_pay DECIMAL(20, 2),  
         totalrownum BIGINT NULL,  
+		Sortorder VARCHAR(20),
         PRIMARY KEY (table_id)  
     );  
   
@@ -359,6 +365,7 @@ BEGIN
         fringe_pay DECIMAL(20, 2),  
         vac_pay DECIMAL(20, 2),  
         totalrownum BIGINT NULL,  
+		Sortorder VARCHAR(20),
         PRIMARY KEY (table_id)  
     );  
   
@@ -539,7 +546,8 @@ BEGIN
         tx_rate_type,  
         tx_scale,  
         tx_amount,  
-        tx_sort  
+        tx_sort,
+		Sortorder
     )  
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
@@ -606,7 +614,8 @@ BEGIN
            NULL AS tx_rate_type,  
            (CONVERT(DECIMAL, tcg.G_Mult) / 100) AS tx_scale,  
            SUM(tcg.G_Gross) AS tx_amount,  
-           MAX(pt.Sort_Order) AS tx_sort 
+           MAX(pt.Sort_Order) AS tx_sort,
+		   tcg.Pay_Type AS Sortorder
 		   
 
 		  
@@ -696,12 +705,15 @@ BEGIN
              un.Description,  
              pt.Description,  
              tcg.G_Calc_Pay_Rate,  
-             (CONVERT(DECIMAL, tcg.G_Mult) / 100)  
+             (CONVERT(DECIMAL, tcg.G_Mult) / 100),
+			 tcg.Pay_Type
     ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              tx_cost_code,  
-             tx_sort,  
-             tx_description;  
+             tx_sort,
+			 tcg.Pay_Type,
+             tx_description
+			 ;  
 
 			  INSERT #tmpcrtx  
     (  
@@ -720,7 +732,9 @@ BEGIN
         tx_rate_type,  
         tx_scale,  
         tx_amount,  
-        tx_sort  
+        tx_sort,
+		sortorder
+		
     )  
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
@@ -787,7 +801,9 @@ BEGIN
            NULL AS tx_rate_type,  
            1 AS tx_scale,  
            SUM(tcg.Expense_Amount) AS tx_amount,  
-           MAX(pt.Sort_Order) AS tx_sort  
+           MAX(pt.Sort_Order) AS tx_sort,
+		   NULL AS sortorder
+		   
     FROM  
     (  
         SELECT DISTINCT  
@@ -897,7 +913,9 @@ BEGIN
         tx_rate_type,  
         tx_scale,  
         tx_amount,  
-        tx_sort  
+        tx_sort,
+		sortorder
+		
     )  
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
@@ -964,7 +982,9 @@ BEGIN
            NULL AS tx_rate_type,  
            1 AS tx_scale,  
            SUM(tcg.Other_Pay_Total_Gross) AS tx_amount,  
-           MAX(pt.Sort_Order) AS tx_sort  
+           MAX(pt.Sort_Order) AS tx_sort,
+		   NULL AS sortorder
+		   
     FROM  
     (  
         SELECT DISTINCT  
@@ -1079,7 +1099,9 @@ BEGIN
         tx_rate_type,  
         tx_scale,  
         tx_amount,  
-        tx_sort  
+        tx_sort,
+		sortorder
+		
     )  
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
@@ -1168,7 +1190,8 @@ BEGIN
            COALESCE(MAX(feeType.Rate_Type), MAX(tcb.Calc_By), '') AS tx_rate_type,  
            NULL AS tx_scale,  
            SUM(tcb.Amount) AS tx_amount,  
-           'a' AS tx_sort  
+           'a' AS tx_sort,
+		   NULL AS sortorder		   
     FROM #tmpcrkeys  
         INNER JOIN CapsPay.Tc_Timecard_Header tch  
             ON #tmpcrkeys.pay_sheet_id = tch.Pay_Sheet_Id  
@@ -1329,7 +1352,9 @@ BEGIN
         tx_rate_type,  
         tx_scale,  
         tx_amount,  
-        tx_sort  
+        tx_sort,
+		sortorder
+		
     )  
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
@@ -1406,7 +1431,8 @@ BEGIN
            MAX(tcb.Calc_By) AS tx_rate_type,  
            NULL AS tx_scale,  
            SUM(tcb.Amount) AS tx_amount,  
-           'b' AS tx_sort  
+           'b' AS tx_sort,
+		   NULL AS sortorder		   
      FROM  
     #tmpcrkeys   
         INNER JOIN CapsPay.Cl_Client cl  
@@ -1534,7 +1560,9 @@ BEGIN
         tx_rate_type,  
         tx_scale,  
         tx_amount,  
-        tx_sort  
+        tx_sort,
+		sortorder
+		
     )  
      SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
@@ -1609,7 +1637,8 @@ BEGIN
            MAX(tcb.Calc_By) AS tx_rate_type,  
            NULL AS tx_scale,  
            SUM(ISNULL(tcb.Fringe_Amount, 0)) AS tx_amount,  
-           'c' AS tx_sort  
+           'c' AS tx_sort,
+		   NULL AS sortorder		   
     FROM  
     #tmpcrkeys    
         INNER JOIN CapsPay.Tc_Timecard_Header tch  
@@ -1724,7 +1753,8 @@ BEGIN
         tx_rate_type,  
         tx_scale,  
         tx_amount,  
-        tx_sort  
+        tx_sort,
+		sortorder		
     )  
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
@@ -1791,7 +1821,8 @@ BEGIN
            COALESCE(MAX(feeType.Rate_Type), MAX(tcb.Calc_By)) AS tx_rate_type,  
            NULL AS tx_scale,  
            SUM(ISNULL(tcb.Amount, 0)) AS tx_amount,  
-           'd' AS tx_sort  
+           'd' AS tx_sort,
+		   NULL AS sortorder		   
     FROM #tmpcrkeys  
         INNER JOIN CapsPay.Pa_Batch pb  
             ON #tmpcrkeys.invoice_id = pb.Invoice_Id  
@@ -1885,7 +1916,9 @@ BEGIN
         tx_rate_type,  
         tx_scale,  
         misc_pay,  
-        tx_sort  
+        tx_sort,
+		sortorder
+		
     )  
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
@@ -1952,7 +1985,8 @@ concat((CASE
            NULL AS tx_rate_type,  
            NULL AS tx_scale,  
            SUM(ISNULL(tcb.Amount, 0)) AS misc_pay,  
-           'd' AS tx_sort  
+           'd' AS tx_sort,
+		   NULL AS sortorder		   
   FROM #tmpcrkeys  
           INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.Pay_Sheet_Id
 		AND tch.Is_Deleted=0
@@ -2039,7 +2073,8 @@ concat((CASE
         tx_rate_type,  
         tx_scale,  
         misc_pay,  
-        tx_sort  
+        tx_sort,
+		sortorder		
     )  
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
@@ -2106,7 +2141,8 @@ concat((CASE
            NULL AS tx_rate_type,  
            NULL AS tx_scale,  
            SUM(ISNULL(tcb.G_Gross, 0)) AS misc_pay,  
-           'd' AS tx_sort  
+           'd' AS tx_sort,
+		   NULL AS sortorder		   
     FROM #tmpcrkeys  
         INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
 		AND tch.Is_Deleted=0
@@ -2196,7 +2232,8 @@ concat((CASE
         tx_rate_type,  
         tx_scale,  
         misc_pay,  
-        tx_sort  
+        tx_sort,
+		sortorder		
     )  
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
@@ -2263,7 +2300,8 @@ concat((CASE
            NULL AS tx_rate_type,  
            NULL AS tx_scale,  
            SUM(ISNULL(tcb.Expense_Amount, 0)) AS misc_pay,  
-           'd' AS tx_sort  
+           'd' AS tx_sort,
+		   NULL AS sortorder		   
     FROM #tmpcrkeys  
          INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
 		AND tch.Is_Deleted=0
@@ -2354,7 +2392,9 @@ concat((CASE
         tx_rate_type,  
         tx_scale,  
         misc_pay,  
-        tx_sort  
+        tx_sort,
+		sortorder
+		
     )  
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
@@ -2421,7 +2461,8 @@ concat((CASE
            NULL AS tx_rate_type,  
            NULL AS tx_scale,  
            SUM(ISNULL(tcb.Other_Pay_Total_Gross, 0)) AS misc_pay,  
-           'd' AS tx_sort  
+           'd' AS tx_sort,
+		   NULL AS sortorder		   
     FROM #tmpcrkeys  
          INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
 		AND tch.Is_Deleted=0
@@ -2513,7 +2554,8 @@ concat((CASE
         tx_rate_type,  
         tx_scale,  
         vac_pay,  
-        tx_sort  
+        tx_sort,
+		sortorder		
     )  
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
@@ -2580,7 +2622,8 @@ concat((CASE
            NULL AS tx_rate_type,  
            NULL AS tx_scale,  
            SUM(tcg.G_Gross) AS vac_pay,  
-           NULL AS tx_sort  
+           NULL AS tx_sort,
+		   NULL AS sortorder		   
     FROM  
     (  
         SELECT DISTINCT  
@@ -2687,7 +2730,9 @@ concat((CASE
         tx_rate_type,  
         tx_scale,  
         vac_pay,  
-        tx_sort  
+        tx_sort,
+		sortorder
+		
     )  
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
@@ -2754,7 +2799,8 @@ concat((CASE
            NULL AS tx_rate_type,  
            NULL AS tx_scale,  
            SUM(ISNULL(tcb.Expense_Amount, 0)) AS vac_pay ,  
-           'd' AS tx_sort  
+           'd' AS tx_sort,
+		   NULL AS sortorder		   
     FROM #tmpcrkeys  
          INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
 		AND tch.Is_Deleted=0
@@ -2846,7 +2892,9 @@ concat((CASE
         rownum,  
         misc_pay,  
         fringe_pay,  
-        vac_pay  
+        vac_pay,
+		sortorder
+		
     )  
     SELECT invoice_id,  
            pay_sheet_id,  
@@ -2867,7 +2915,8 @@ concat((CASE
            rownum AS rownum,  
            sum(misc_pay) AS misc_pay,  
            sum(fringe_pay) AS fringe_pay,  
-           sum(vac_pay) AS vac_pay
+           sum(vac_pay) AS vac_pay,
+		   sortorder
      FROM #tmpcrtx  #tmpcrkeys
     WHERE #tmpcrkeys.tx_work_start IS NOT NULL  
           AND #tmpcrkeys.tx_work_end IS NOT NULL
@@ -2878,15 +2927,17 @@ concat((CASE
            tx_occupation,  
            tx_work_state,  
            tx_union_name,  
-           tx_cost_code,  
+           tx_cost_code,
+		   sortorder,
 		   tx_description,
-tx_rate,
-tx_scale,
-rownum
+           tx_rate,
+           tx_scale,
+           rownum
 		  ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              tx_cost_code,  
-             tx_sort,  
+             tx_sort,
+			 sortorder,
              tx_description;  
   
     INSERT INTO #tmpcrtx1  
@@ -2910,7 +2961,8 @@ rownum
         rownum,  
         misc_pay,  
         fringe_pay,  
-        vac_pay  
+        vac_pay,
+		sortorder
     )  
     SELECT invoice_id,  
            pay_sheet_id,  
@@ -2931,7 +2983,8 @@ rownum
            NULL AS rownum,  
            SUM(misc_pay) AS misc_pay,  
            SUM(tx_amount) AS fringe_pay,  
-           SUM(vac_pay) AS vac_pay  
+           SUM(vac_pay) AS vac_pay,
+		   sortorder
     FROM #tmpcrtx  
     WHERE tx_work_start IS NULL  
           AND tx_work_end IS NULL  
@@ -2939,6 +2992,7 @@ rownum
              pay_sheet_id,  
              tx_occupation,  
              tx_cost_code,
+			 sortorder,
 			 tx_description; 
   
   
@@ -3099,7 +3153,8 @@ rownum
         tx_sort,  
         misc_pay,  
         fringe_pay,  
-        vac_pay  
+        vac_pay,
+		sortorder
     )  
     SELECT NULL AS client_id,  
            #tmpcrkeys.invoice_id,
@@ -3123,7 +3178,8 @@ rownum
            #tmpcrtx.tx_sort,  
            #tmpcrtx.misc_pay,  
            #tmpcrtx.fringe_pay,  
-           #tmpcrtx.vac_pay  
+           #tmpcrtx.vac_pay,
+		   sortorder
     FROM #tmpcrtx1 #tmpcrtx  
         INNER JOIN  
         (  
@@ -3138,9 +3194,10 @@ rownum
              -- 
              #tmpcrtx.invoice_id,  
              #tmpcrtx.pay_sheet_id,
-			 category_code
+			 category_code,
+			 sortorder
 
- DESC
+ 
     SET IDENTITY_INSERT #tmpcragg2 ON;  
 
     INSERT #tmpcragg2  
@@ -3171,7 +3228,8 @@ rownum
         misc_pay,  
         fringe_pay,  
         vac_pay,  
-        totalrownum  
+        totalrownum,
+		sortorder
     )  
     SELECT table_id,  
            client_id,  
@@ -3199,7 +3257,8 @@ rownum
            misc_pay,  
            fringe_pay,  
            vac_pay,  
-           totalrownum  
+           totalrownum,
+		   sortorder
     FROM #tmpcragg;  
   
     SET IDENTITY_INSERT #tmpcragg2 OFF;  
@@ -3233,7 +3292,8 @@ rownum
         misc_pay,  
         fringe_pay,  
         vac_pay,  
-        totalrownum  
+        totalrownum,
+		sortorder
     )  
     SELECT table_id,  
            client_id,  
@@ -3261,7 +3321,8 @@ rownum
            misc_pay,  
            fringe_pay,  
            vac_pay,  
-           totalrownum  
+           totalrownum,
+		   sortorder
     FROM #tmpcragg;  
   
     SET IDENTITY_INSERT #tmpcragg3 OFF;  
@@ -3288,7 +3349,8 @@ rownum
         tx_rate,  
         tx_rate_type,  
         tx_scale,  
-        tx_amount  
+        tx_amount,
+		sortorder
     )  
     SELECT client_id,  
            #tmpcragg2.invoice_id,  
@@ -3317,7 +3379,8 @@ rownum
            tx_rate,  
            MAX(tx_rate_type),  
            tx_scale,  
-           SUM(tx_amount) AS tx_amount  
+           SUM(tx_amount) AS tx_amount,
+		   sortorder
     FROM #tmpcragg2  
         INNER JOIN  
         (  
@@ -3354,7 +3417,8 @@ rownum
              tx_sort,  
              tx_description,  
              tx_rate,  
-             tx_scale;  
+             tx_scale,
+			 sortorder;  
   
     --category_desc,cost_code_desc,tx_rate_type  
     --  category aggregate  
@@ -3378,7 +3442,8 @@ rownum
         tx_rate,  
         tx_rate_type,  
         tx_scale,  
-        tx_amount  
+        tx_amount,
+		sortorder
     )  
     SELECT client_id,  
            #tmpcragg2.invoice_id,  
@@ -3407,7 +3472,8 @@ rownum
            tx_rate,  
            tx_rate_type,  
            tx_scale,  
-           SUM(tx_amount) AS tx_amount  
+           SUM(tx_amount) AS tx_amount,
+		   sortorder
     FROM #tmpcragg2  
         INNER JOIN  
         (  
@@ -3442,7 +3508,8 @@ rownum
              tx_description,  
              tx_rate,  
              tx_rate_type,  
-             tx_scale;  
+             tx_scale,
+			 sortorder;  
   
     --  
     --  work-around for issue with referencing temp table more than once in same query: clone the table  
@@ -3475,7 +3542,8 @@ rownum
         tx_amount,  
         tx_sort,  
         rownum,  
-        totalrownum  
+        totalrownum,
+		sortorder
     )  
     SELECT table_id,  
            client_id,  
@@ -3500,7 +3568,8 @@ rownum
            tx_amount,  
            tx_sort,  
            rownum,  
-           totalrownum  
+           totalrownum,
+		   sortorder
     FROM #tmpcragg;  
   
     SET IDENTITY_INSERT #tmpcragg4 OFF;  
@@ -3550,7 +3619,8 @@ rownum
         tx_amount,  
         tx_sort,  
         rownum,  
-        totalrownum  
+        totalrownum,
+		sortorder
     )  
     SELECT table_id,  
            client_id,  
@@ -3575,7 +3645,8 @@ rownum
            tx_amount,  
            tx_sort,  
            rownum,  
-           totalrownum  
+           totalrownum,
+		   sortorder
     FROM #tmpcragg;  
   
     SET IDENTITY_INSERT #tmpcragg5 OFF;  
@@ -4055,7 +4126,9 @@ rownum
 			NULL AS invoice,
 			NULL AS Timecard_Header_Id,
 			payenddate AS payenddate,
-			IIF(#tmpcragg.tx_work_start IS NOT NULL AND tx_work_state IS NOT NULL ,work_days,'') AS work_days
+			IIF(#tmpcragg.tx_work_start IS NOT NULL AND tx_work_state IS NOT NULL ,work_days,'') AS work_days,
+			 #tmpcragg.sortorder
+
     --INTO #pre_result
 	
 	
@@ -4079,7 +4152,8 @@ rownum
     --         #tmpcrregister.invoice_num,  
 			 --idPay_sheet,
 			 costcodegroup,
-             #tmpcragg.category_code--,
+             #tmpcragg.category_code,
+			 #tmpcragg.sortorder,
 			 --,  
 			 --rownum,
 			 
@@ -4091,7 +4165,7 @@ rownum
     --         END,  
     --         #tmpcragg.cost_code
 			 --,  
-			 --#tmpcragg.tx_description
+			 #tmpcragg.tx_description
              --CASE  
              --    WHEN #tmpcragg.pay_sheet_id = 0 THEN  
              --        'z'  
@@ -4108,8 +4182,7 @@ rownum
              --#tmpcrregister.pay_sheet_id,  
              --#tmpcragg.tx_type,  
              --#tmpcragg.rownum,  
-             --#tmpcragg.tx_sort 
-             
+             --#tmpcragg.tx_sort        
 			 ;  
     IF OBJECT_ID('tempdb..#tmpCRKeys') IS NOT NULL  
         DROP TABLE #tmpcrkeys;  
