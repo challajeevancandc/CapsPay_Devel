@@ -227,8 +227,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		formFieldValues.contractUnionScheduleId = me.lookupReference('contractUnionScheduleCombo').getValue();
 		// Mixin - function to save the form
 		if (me.currentForm.isValid() && me.isValidContent()) {			
-		    if(formFieldValues.presumedSalary !=null && formFieldValues.presumedSalary < 1){
-				Helper.showMessage('Error', "Presumed Salary should be greater than 0", null, Ext.MessageBox.ERROR);	
+		    if(formFieldValues.presumedSalary !=null && formFieldValues.presumedSalary == 0.00){
+				Helper.showMessage('Error', "Presumed Salary should be greater than 0.00", null, Ext.MessageBox.ERROR);	
 				return false;			
 		    }
 			if (formFieldValues.contractUnionId != null && formFieldValues.contractUnionId != '') { // update the record
