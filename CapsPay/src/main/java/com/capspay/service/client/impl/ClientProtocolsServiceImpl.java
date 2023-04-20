@@ -68,4 +68,15 @@ public class ClientProtocolsServiceImpl extends ConcurrencyControllServiceUtilit
 	public void setClientProtocolsDao(ClientProtcolsDao clientProtocolsDao) {
 		this.clientProtocolsDao = clientProtocolsDao;
 	}
+	
+	@Override
+	public Integer getExistingClientProtocol(Integer clientId) throws Exception {
+		logger.info("Entry into getExistingClientProtocol method clientId : " + clientId);
+		try {
+			return clientProtocolsDao.getExistingClientProtocol(clientId);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
 }
