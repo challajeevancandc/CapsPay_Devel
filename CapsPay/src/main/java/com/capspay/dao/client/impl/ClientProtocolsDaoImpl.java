@@ -53,5 +53,11 @@ public class ClientProtocolsDaoImpl implements ClientProtcolsDao {
 		clientProtocols = entityManager.merge(clientProtocols);
 		return clientProtocols;
 	}
+	
+	@Override
+	public Integer getExistingClientProtocol(Integer clientId) {
+		logger.debug("Entry into  getExistingClientProtocol");		 
+	    return  sessionTemplate.selectOne("clientProtocolsSqlMap.getExistingClientProtocol", clientId);
+	}
 
 }

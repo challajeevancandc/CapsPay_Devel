@@ -11,4 +11,6 @@ public interface ClientProtcolsDao {
 	public List<ClientProtocolsDto> getClientProtocolsList(Long clientId);
 	
 	public ClientProtocols saveClientProtocols(ClientProtocols clientProtocols);
+
+	public Integer getExistingClientProtocol(Integer clientId);
 }

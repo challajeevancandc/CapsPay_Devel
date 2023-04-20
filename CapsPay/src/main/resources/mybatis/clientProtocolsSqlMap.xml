@@ -49,6 +49,11 @@
 		        INNER JOIN capspay.sys_security_user sys ON sys.security_user_id = cr.updated_by
 		                                                    AND sys.is_deleted = 0
 		WHERE   cr.is_deleted = 0
-		        AND cr.client_id = #{clientId};
+		        AND cr.client_id = #{clientId}
+		Order by clientProtocolId desc offset 0 rows FETCH NEXT 1 ROW ONLY;
+    </select>
+    <select id="getExistingClientProtocol" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+    SELECT MAX(cp.Client_Protocol_Id) AS Client_Protocol_Id FROM CapsPay.Cl_Client_Protocol cp
+     WHERE cp.Is_Deleted=0 AND cp.Client_Id=#{clientId} GROUP BY cp.Client_Id
     </select>
 </mapper>

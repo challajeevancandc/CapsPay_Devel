@@ -46,6 +46,10 @@ public class ClientProtocolsController extends ErrorHandlingController {
 		if(clientProtocolsDto.getClientId() == null ) {
 			throw new Exception("Client Id can not be null");
 		}
+		Integer clientProtocolId = clientProtocolsService.getExistingClientProtocol(clientProtocolsDto.getClientId());
+		if(clientProtocolId != null) {
+			clientProtocolsDto.setClientProtocolId(clientProtocolId);
+		}		
 		return clientProtocolsService.saveOrUpdateClientProtocols(clientProtocolsDto);
 	}	
 
