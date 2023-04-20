@@ -68,7 +68,7 @@ INSERT INTO #ClientProject (ClientId, ProjectId, Proj_Name, Job_Number)
     Client_Id,
     Project_Id,
     Proj_Name,
-	Job_Number
+	ISNULL(Job_Number,Am_Job_Num)
   FROM Capspay.Cl_Project
   WHERE Client_Id = @clien_id
 
@@ -202,7 +202,7 @@ FROM #working wrk
 SELECT 
   em.FirstName,
   em.LastName,
-  em.SSN,
+  'XXX-XX-' + Right(em.SSN,4) as SSN,
   PayHoursCA = SUM(wrk.G_Hours_CA),
   PayHours_Others = SUM(wrk.G_Hours_Others)
 FROM #working wrk
@@ -252,7 +252,7 @@ INNER JOIN #ProjectUnion pu
 ORDER BY cp.Job_Number
 
 SELECT 
-  em.SSN,
+  'XXX-XX-' + Right(em.SSN,4) as SSN,
   em.FirstName,
   em.LastName,
   NonUnion_Amount = sum(wrk.G_Gross_NonUnion),
