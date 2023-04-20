@@ -1,5 +1,5 @@
 
-CREATE PROC Capspay.rp_401k_deductions_exceed_annual_limit
+CREATE PROC Capspay.rp_exception_rpt_401k_deductions_exceed_annual_limit
 AS
 /*
 rp_401k_deductions_exceed_annual_limit.sql
