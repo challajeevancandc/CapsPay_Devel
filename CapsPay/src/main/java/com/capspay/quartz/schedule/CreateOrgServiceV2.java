@@ -131,7 +131,7 @@ public class CreateOrgServiceV2 {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		ResponseVO responseVO = null;
-		
+		try {
 		if(displayName != null && displayName.contains("\"")){
 			displayName = displayName.replaceAll("\"", " ");
 		}
@@ -154,21 +154,26 @@ public class CreateOrgServiceV2 {
 		HttpEntity responseEntity  = httpResponse.getEntity();
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-		
+		commonDao.saveScheduleJobLog("", "invp", "createOrganization Status from FMS & Status code :"+httpResponse.getStatusLine().getStatusCode());
 		if(httpResponse.getStatusLine().getStatusCode() == 200) {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			CreateOrgResponse createOrgResponse = objectMapper.convertValue(responseVO.getResult(), CreateOrgResponse.class);
+			commonDao.saveScheduleJobLog("", "invp", "OrgId created Successfully by FMS :"+createOrgResponse.getId());
 			return createOrgResponse.getId();
 		} else {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			commonDao.saveScheduleJobLog("", "invp", "error in OrgId creation  by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode() );
 			LOGGER.error(responseVO.getError().getMessage());
 			if(responseVO != null && responseVO.getError() != null && responseVO.getError().getMessage() != null 
 					&& responseVO.getError().getMessage().contains(ApplicationConstants.FMS_DUPLICATE_OR_ERROR)) {
-				
+				commonDao.saveScheduleJobLog("", "invp", "Updating Missing orgid on CapsPay  by FMS :"+responseVO.getError().getMessage());
 				//Updating Missing orgid on CapsPay
 				return this.updateMissingOrganizationdebugInCapsPay(externalId, isClient, token, displayName); // -1 implementation ?
 			}
 			
+		}
+		}catch(Exception e) {
+			commonDao.saveScheduleJobLog("", "invp", "Exception in createOrg call to FMS"+e.getMessage());
 		}
 		return null;
 	}
