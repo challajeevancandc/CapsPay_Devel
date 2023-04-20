@@ -325,12 +325,16 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 	public UserDto getActiveUserByProjectId(Integer projectId) {
 		UserDto user = sessionTemplate.selectOne("projectSqlMap.getCapsPayActiveUserId", projectId);
-		user.setIsActive(1);
+		if(user != null) {
+		    user.setIsActive(1);
+		}
 		return user;
 	}
 	public UserDto getInActiveUserByProjectId(Integer projectId) {
 		UserDto user = sessionTemplate.selectOne("projectSqlMap.getCapsPayInActiveUserId", projectId);
-		user.setIsActive(0);
+		if(user != null) {
+			user.setIsActive(0);
+		}		
 		return user;
 	}
 	public void updateCoordinatorsOnProject(Integer clientId, int status) {
