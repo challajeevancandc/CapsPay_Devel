@@ -1669,7 +1669,13 @@ public class FmsController extends ErrorHandlingController {
 			eorEmployeeDataDto.setSsn(i9FormData.getSsn());
 			eorEmployeeDataDto.setUpdateUser(i9FormData.getUpdateUser());			
 			eorEmployeeDataDto.setDeleted(0);
-			
+			//Checking Country, if Country length is greater than 2
+			if(CommonUtil.nullCheck(i9FormData.getCountry()).length()>2){
+				String iso = eorEmployeeDao.getIsoByCountry(i9FormData.getCountry());
+				if(iso != null) {
+					i9FormData.setCountry(iso);
+				}			
+			}
 			//default fed w4 setup
 			if(eorEmployeeDataDtos.isEmpty()) {
 				eorEmployeeDataDto.setFirstName(emptyString.equals(CommonUtil.nullCheck(i9FormData.getFirstName())) ? "" : i9FormData.getFirstName().toUpperCase());
@@ -1790,9 +1796,14 @@ public class FmsController extends ErrorHandlingController {
 				   && CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine2()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getAddressLine2()))
 				   && CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getCity()))
 				   && CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getState()))
-				   && CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getCountry()))
-				   && CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getZip()))){
-					eorEmployeeDataDto.setPermanentAddressIsLatest(0);
+				   && CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getCountry()))){
+					if(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
+						if((CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).substring(0, 5)).equals(CommonUtil.nullCheck(i9FormData.getZip()))) {
+							eorEmployeeDataDto.setPermanentAddressIsLatest(0);
+						}
+					}else if(CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getZip()))){
+						eorEmployeeDataDto.setPermanentAddressIsLatest(0);
+					}
 				}else {
 					eorEmployeeDataDto.setpAddressLine1(emptyString.equals(CommonUtil.nullCheck(i9FormData.getAddressLine1())) ? "" : i9FormData.getAddressLine1());
 					eorEmployeeDataDto.setpAddressLine2(emptyString.equals(CommonUtil.nullCheck(i9FormData.getAddressLine2())) ? "" : i9FormData.getAddressLine2());
