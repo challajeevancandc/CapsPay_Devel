@@ -323,7 +323,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			results.put("reportSubmitType", parameters.get("reportSubmitType"));
 			return results;
 		}
-
+		if(parameters.get("p_Batch")!=null) {
+			parameters.put("Batch_Id",parameters.get("p_Batch"));
+		}
 		// EorExport directory -
 		String exportDirectory = parameters.get("eorExportDir");
 		if (exportDirectory == null || exportDirectory.isEmpty()) {
