@@ -1,4 +1,4 @@
-CREATE PROC Capspay.rp_alaska_state_unemployment_insurance
+CREATE PROC Capspay.rp_exception_rpt_alaska_state_unemployment_insurance
 AS
 
 /*
