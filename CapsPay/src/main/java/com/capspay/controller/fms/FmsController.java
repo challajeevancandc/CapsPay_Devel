@@ -1510,7 +1510,9 @@ public class FmsController extends ErrorHandlingController {
 			eorEmpMappingDto.setExceptionMessage(eorEmployeeDataDto.getMessage());
 			return eorEmpMappingDto;								
 	 	 }else {
-			throw new Exception("Employee Doesn't Exist");
+	 		EorEmployeeMappingDataDto eorEmpMappingDataDto = new EorEmployeeMappingDataDto();
+	 		eorEmpMappingDataDto.setExceptionMessage("Employee Doesn't Exist");
+			return eorEmpMappingDataDto;
 	 	 }						
 	 }
 	 
