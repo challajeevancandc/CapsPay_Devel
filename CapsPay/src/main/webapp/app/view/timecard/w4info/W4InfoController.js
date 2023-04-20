@@ -19,6 +19,7 @@ Ext.define('CapsPay.view.timecard.w4info.W4InfoController', {
 	getW4InfoDetails : function(eorEmployeeId, currentEmployee) {
 		var me = this;
 		var w4InfoDetails = me.lookupReference('w4InfoForm');
+		me.lookupReference('nameItem').setValue(currentEmployee);
 		if(eorEmployeeId != null){
 			var extraParams = {
 			'eorEmployeeId' : eorEmployeeId
@@ -31,7 +32,6 @@ Ext.define('CapsPay.view.timecard.w4info.W4InfoController', {
 					//w4InfoWindow.down('#w4InfoItemId').loadRecord(w4Record);					
 					var w4InfoRecord = Ext.create('CapsPay.model.timecard.W4Info', w4InfoDetailsData);
 					w4InfoDetails.loadRecord(w4InfoRecord);	
-					me.lookupReference('nameItem').setValue(currentEmployee);	
 					if(w4InfoDetailsData.isCurrentW4Federal == 0){
 						me.lookupReference('additionalWh').setValue(w4InfoDetailsData.currentW4FederalExtraWithholding);
 						me.lookupReference('extraWh').setValue(null);
