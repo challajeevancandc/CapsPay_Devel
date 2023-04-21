@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.upload.studioplus.vo.StudioPlusAuthenticationResponseVO;
 import com.capspay.utils.Base64Util;
 import com.capspay.utils.HttpClientUtil;
@@ -37,6 +38,9 @@ public class StudioPlusAuthenticateService {
 
 	@Autowired
 	Environment environment;
+	
+	@Autowired
+	CommonDao commonDao;
 
 	/**
 	 *
@@ -44,8 +48,10 @@ public class StudioPlusAuthenticateService {
 	 * @throws Exception
 	 */
 	public String authenticate(String clientId, String secret) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		final Map<String, String> headers = new HashMap<String, String>();
 		try {
+			commonDao.saveAPILog(methodName, "Studio", "New Token Creation", null);
 			final CredentialsProvider provider = new BasicCredentialsProvider();
 			final UsernamePasswordCredentials credentials = new UsernamePasswordCredentials(clientId, secret);
 			provider.setCredentials(AuthScope.ANY, credentials);

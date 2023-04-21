@@ -36,4 +36,6 @@ public interface CommonDao {
 	public UploadBatchFMSDto getBatchFileMetaData(Long batch);
 
 	List<String> getFileFormatTypeList(String category);
+
+	void saveAPILog(String methodName, String step, String msg, String createdBy);
 }

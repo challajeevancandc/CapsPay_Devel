@@ -23,6 +23,7 @@ import com.capspay.dto.common.FileFormatTypeDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
+import com.capspay.model.common.APILog;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.model.common.ScheduleJobLog;
@@ -191,6 +192,25 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		List<String> fileTypeComboList = new ArrayList<String>();
 		fileTypeComboList = sessionTemplate.selectList("batchSqlMap.getFileFormatTypeList",category);
 		return fileTypeComboList;
+	}
+	
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Override
+	public void saveAPILog(String methodName,String step, String msg, String createdBy) {
+		try {
+			APILog apiLog = new APILog();
+			apiLog.setMethodName(methodName);
+			apiLog.setStep(step);
+			apiLog.setMsg(msg);
+			apiLog.setCreatedBy(createdBy);
+			apiLog.setCreatedOn(new Date());
+			entityManager.persist(apiLog);
+			entityManager.clear();
+		} catch (Exception e) {
+			// TODO: handle exception
+			throw e;
+		}
+		
 	}
 	
 	
