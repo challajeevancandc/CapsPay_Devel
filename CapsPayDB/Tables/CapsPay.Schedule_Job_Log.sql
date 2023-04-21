@@ -7,6 +7,6 @@ CREATE TABLE [CapsPay].[Schedule_Job_Log]
 [Creation_Time] [datetime] NOT NULL DEFAULT GETDATE() 
 )
 GO
-ALTER TABLE [CapsPay].[Schedule_Job_Log] ADD CONSTRAINT [PK_Schedule_Job_Log_Schedule_Job_Log_Id] PRIMARY KEY CLUSTERED ([Schedule_Job_Log_Id]) WITH (FILLFACTOR=90) ON [PRIMARY]
+ALTER TABLE [CapsPay].[Schedule_Job_Log] ADD CONSTRAINT [PK_Schedule_Job_Log] PRIMARY KEY CLUSTERED ([Schedule_Job_Log_Id]) WITH (FILLFACTOR=90) ON [PRIMARY]
 GO
 
