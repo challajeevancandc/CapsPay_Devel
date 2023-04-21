@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.upload.studioplus.vo.AddMemberToOrgResponse;
@@ -31,38 +33,49 @@ public class StudioPlusUserService {
 
 	@Autowired
 	StudioPlusAuthenticateService studioPlusAuthenticateService;
-
+	
+	@Autowired
+	CommonDao commonDao;
 
 	public AddMemberToOrgResponse addUserToOrgProcess(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator) {
 		try {
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 			String token = null;
 			if(fileDataVO != null) {
 				token = fileDataVO.getStudioPlusToken();
 			}
 			//Call authentication API
 			if(token == null) {
+				commonDao.saveAPILog(methodName, "Studio", "Token is null calling Auth to get token",null);
 				token   = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+				commonDao.saveAPILog(methodName, "Studio", "Token "+token ,null);
 				fileDataVO.setStudioPlusToken(token);
 			}
 			AddMemberToOrgResponse addMemberToOrgResponse = null;
 				//Prepare add user request
 				Request addUserRequest = this.prepareAddUserRequest(fileDataVO,coordinator);
 				String varString = CommonUtil.convertObjectToStr(addUserRequest);
+				commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+varString ,null);
 				//Call create organization API
 				HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_ADD_MEMBER_TO_ORG_SCHEMA"), 
 						varString, token, environment.getProperty("STUDIO_PLUS_URL"));
-
+				
 				if(entity != null) {
+					commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+entity.toString() ,null);
 					ObjectMapper objectMapper = CommonUtil.mapper;
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 					addMemberToOrgResponse   = objectMapper.readValue(entity.getContent(), AddMemberToOrgResponse.class);
+				}else {
+					commonDao.saveAPILog(methodName, "Studio", "Response from Post Api null" ,null);
 				}
+				
 			return addMemberToOrgResponse;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		return null;
 	}
+
 
 
 
@@ -81,6 +94,7 @@ public class StudioPlusUserService {
 				//Prepare remove user request
 				Request removeUserRequest = this.prepareRemoveUserRequest(fileDataVO,coordinator);
 
+
 				String varString = CommonUtil.convertObjectToStr(removeUserRequest);
 				logger.info("RemoveUserRequest:"+varString);
 				//Call remove user API
@@ -91,6 +105,16 @@ public class StudioPlusUserService {
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 					removeMemberToOrgResponse   = objectMapper.readValue(entity.getContent(), RemoveMemberToOrgResponse.class);
 				}
+			String varString = CommonUtil.convertObjectToStr(removeUserRequest);
+			logger.info("RemoveUserRequest:"+varString);
+			//Call remove user API
+			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_REMOVE_MEMBER_TO_ORG_SCHEMA"), 
+					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
+			if(entity != null) {
+				ObjectMapper objectMapper = CommonUtil.mapper;
+				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+				removeMemberToOrgResponse   = objectMapper.readValue(entity.getContent(), RemoveMemberToOrgResponse.class);
+			}
 			return removeMemberToOrgResponse;
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
@@ -98,8 +122,6 @@ public class StudioPlusUserService {
 		}
 		return null;
 	}
-
-
 	private Request prepareAddUserRequest(FileDataVO  fileDataVO, StudioPlusClientCoordinatorDto clientCoordinatorDto) {
 		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
 		StringBuilder str  = new StringBuilder(clientId).append(STUDIO_PLUS_CLIENT_PREFIX_RAW);

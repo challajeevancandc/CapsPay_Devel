@@ -24,4 +24,7 @@ public interface CommonDao {
 	public void saveScheduleJobLog(String param, String jobType, String message);
 	
 	List<Country> getCountryListByName (String country);
+
+	void saveAPILog(String methodName, String step, String msg, String createdBy);
+
 }

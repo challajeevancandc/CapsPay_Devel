@@ -20,12 +20,14 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 import com.capspay.quartz.schedule.vo.StudioPlusFileUploadDto;
 import com.capspay.service.client.ClientService;
+import com.capspay.service.common.CommonService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.FileUploadFinishInput;
 import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
@@ -59,34 +61,49 @@ public class StudioPlusOrganizationService {
 	
 	@Autowired
 	ClientService clientService;
-
+	
+	
+	@Autowired
+	CommonDao commonDao;
 
 	public CreateOrgResponse createOrgProcess(FileDataVO fileDataVO) throws Exception {
 		try {
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 			//Call authentication API
 			String token   = fileDataVO.getStudioPlusToken();
 			
 			if(fileDataVO.getStudioPlusToken() == null) { //login.properties
+
 				logger.info("New token created");
+
+				commonDao.saveAPILog(methodName, "Studio", "New Token Creation",null);
+
 				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
 				fileDataVO.setStudioPlusToken(token);
 			}
 
 			//Prepare add user request
+			commonDao.saveAPILog(methodName, "Studio", "Org Creation Request Started", null);
 			Request addUserRequest = this.prepareCreateOrgRequest(fileDataVO);
+			commonDao.saveAPILog(methodName, "Studio", "Org Creation Request Completed", null);
 			String varString = CommonUtil.convertObjectToStr(addUserRequest);
+			commonDao.saveAPILog(methodName, "Studio", "Request Params "+varString, null);
 		
 			//Call create organization API
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_CREATE_ORG_SCHEMA"), 
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
 
 			if(entity != null) {
+				commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+entity.toString() ,null);
 				ObjectMapper objectMapper = CommonUtil.mapper;
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				CreateOrgResponse createOrgResponse   = objectMapper.readValue(entity.getContent(), CreateOrgResponse.class);
 				////System.out.println(response);
 				return createOrgResponse;
+			}else {
+				commonDao.saveAPILog(methodName, "Studio", "Response from Post Api null" ,null);
 			}
+			
 		} catch (Exception e) {
 			throw new Exception(e.getMessage());
 		}

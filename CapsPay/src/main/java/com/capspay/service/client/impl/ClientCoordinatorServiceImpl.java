@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
@@ -63,6 +64,10 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	
 	@Autowired
 	ProjectDao projectDao;
+	
+	
+	@Autowired
+	CommonDao commonDao;
 		
 
 	@Override
@@ -163,13 +168,14 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	@Override
 	public ClientCoordinatorDto saveOrUpdaeStudioPlusCoordinators(Integer clientId, String clientName, Integer updateUser, ClientCoordinatorDto clientCoordinatorDto, StudioPlusClientCoordinatorDto currentCoordinator) throws Exception {
 		Integer isClientOnboardedToStudioPlus = 0;
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Studio", "ClientCoordinator onBoarding Process Starts", updateUser.toString());
 		isClientOnboardedToStudioPlus = this.checkIsClientOnboardedToStudioPlus(clientId);
 		try {
 			if(isClientOnboardedToStudioPlus != null && isClientOnboardedToStudioPlus.intValue() == 1) {
 				FileDataVO fileDataVO = new FileDataVO();
 				fileDataVO.setClientId(clientId);
 				List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getStudioPlusUserPermisionList(clientId);
-				
 				if(currentCoordinator != null) {
 					List<Integer> currentCoordinators = clientCoordinatorDao.getStudioPlusCoordinatorsList(clientId);
 					if(!currentCoordinators.contains(currentCoordinator.getUserId()) ||
@@ -187,8 +193,10 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 				}
 				List<StudioPlusClientCoordinatorDto> addcoordinatorList = coordinatorList.stream().filter(e -> e.getIsAdd()==1)
 																				.collect(Collectors.toList());
+				commonDao.saveAPILog(methodName, "Studio", "ClientCoordinator to be added"+addcoordinatorList.toString(), updateUser.toString());
 				List<StudioPlusClientCoordinatorDto> removecoordinatorList = coordinatorList.stream().filter(e -> e.getIsRemove()==1)
 																				.collect(Collectors.toList());
+				commonDao.saveAPILog(methodName, "Studio", "ClientCoordinator to be removed"+removecoordinatorList.toString(), updateUser.toString());
 				AddMemberToOrgResponse addMemberToOrgResponse =  null;
 				RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
 				StringBuilder message = new StringBuilder();
@@ -196,7 +204,9 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 				String projectIds = "";
 				
 				for(StudioPlusClientCoordinatorDto coordinator : addcoordinatorList) {
+					commonDao.saveAPILog(methodName, "Studio", "Adding "+coordinator.getEmail(), updateUser.toString());
 					List<ProjectDto> projectList = clientService.getOnboardedToStudioPlusProjectsRemaningForClient(clientId, coordinator.getUserId());
+					commonDao.saveAPILog(methodName, "Studio", "Projects to be added to "+coordinator.getEmail()+projectList.toString(), updateUser.toString());
 					for(ProjectDto project : projectList) {
 						counter+=1;
 						fileDataVO.setProjectId(project.getProjectId());
@@ -206,7 +216,9 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 							fileDataVO.setStudioPlusToken(null);
 						}
 						try {
+							commonDao.saveAPILog(methodName, "Studio", "Adding User to Org Starts", updateUser.toString());
 							addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
+							commonDao.saveAPILog(methodName, "Studio", "Adding User to Org Complets", updateUser.toString());
 							if(addMemberToOrgResponse == null || addMemberToOrgResponse.getErrors() != null){
 								message.setLength(0);
 								message.append(addMemberToOrgResponse == null ? "Error contacting Studio+. 400 Error."
@@ -215,8 +227,10 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 									message.append("-  "+addMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
 									logger.info(addMemberToOrgResponse.getErrors()[i].getMessage());
 								}
+								commonDao.saveAPILog(methodName, "Studio", "Not Added to "+project.getProjectName(), updateUser.toString());
 								continue;
 							}else {
+								commonDao.saveAPILog(methodName, "Studio", "Added to "+project.getProjectName(), updateUser.toString());
 								clientService.insertStudioPlusUserPermision(fileDataVO,coordinator,updateUser,StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 								projectIds = projectIds+project.getProjectId()+",";
 							}
@@ -238,7 +252,9 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 				counter=0;
 				projectIds = "";
 				for(StudioPlusClientCoordinatorDto coordinator : removecoordinatorList) {
+					commonDao.saveAPILog(methodName, "Studio", "Removing "+coordinator.getEmail(), updateUser.toString());
 					List<ProjectDto> projectList = clientService.getOnboardedToStudioPlusProjectsForClient(clientId);
+					commonDao.saveAPILog(methodName, "Studio", "Projects to be removed from "+coordinator.getEmail()+projectList.toString(), updateUser.toString());
 					for(ProjectDto project : projectList) {
 						counter+=1;
 						fileDataVO.setProjectId(project.getProjectId());
@@ -257,8 +273,10 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 									message.append("-  "+removeMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
 									logger.info(removeMemberToOrgResponse.getErrors()[i].getMessage());
 								}
+								commonDao.saveAPILog(methodName, "Studio", " Not Removed from "+project.getProjectName(), updateUser.toString());
 								continue;
 							}else {
+								commonDao.saveAPILog(methodName, "Studio", "Removed from "+project.getProjectName(), updateUser.toString());
 								clientService.updateStudioPlusUserPermision(fileDataVO,coordinator,updateUser,StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 								projectIds = projectIds+project.getProjectId()+",";
 							}
