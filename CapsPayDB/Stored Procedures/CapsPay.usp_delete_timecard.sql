@@ -61,6 +61,14 @@ AS
           FROM   Capspay.Tc_Timecard_Header tch
                  JOIN #v_tch_id_list tchid ON tch.timecard_header_id = tchid.timecard_header_id
                                               AND tch.is_deleted = 0
+		
+		  UPDATE tch
+          SET    is_deleted = 1,
+                 updated_by = @P_User_Id,
+                 updated_on = GETDATE()
+          FROM   Capspay.Tc_Timecard_Modified_Tk tch
+                 JOIN #v_tch_id_list tchid ON tch.timecard_header_id = tchid.timecard_header_id
+                                              AND tch.is_deleted = 0
 
           UPDATE tcg
           SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
