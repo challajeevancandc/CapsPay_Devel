@@ -4611,10 +4611,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		     Helper.showMessage('Payment Alert', "Please select Self for Account Owner, Agent is not allowed.", null, Ext.MessageBox.INFO);
 		     return false;
 		}
-		if(accountOwner.accountOwner == 'A' && me.lookupReference('cbPayToAgent').value == 1 && splitBy.splitBy == 'P' && me.lookupReference('percentAmount').getValue() < 100 ){
-		     Helper.showMessage('Payment Alert', "Percentange Amount for Agent must be 100", null, Ext.MessageBox.INFO);
-		     return false;
-		}
 		return true;
 	},
 	
