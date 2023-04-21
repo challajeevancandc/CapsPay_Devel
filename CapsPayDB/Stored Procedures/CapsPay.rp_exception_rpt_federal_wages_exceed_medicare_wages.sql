@@ -1,6 +1,3 @@
-USE [Caps_Pay_Payroll_Dev_Redesign]
-GO
-
 /****** Object:  StoredProcedure [CapsPay].[rp_federal_wages_exceed_medicare_wages]    Script Date: 3/29/2023 11:40:54 AM ******/
 SET ANSI_NULLS ON
 GO
@@ -13,7 +10,7 @@ GO
 			rp_federal_wages_exceed_medicare_wages.sql
 			Federal Wages Exceed Medicare Wages
 		*/
-		CREATE PROCEDURE [CapsPay].[rp_federal_wages_exceed_medicare_wages]
+		CREATE PROCEDURE CapsPay.rp_exception_rpt_federal_wages_exceed_medicare_wages
 		AS
 		BEGIN
         SET NOCOUNT ON;
