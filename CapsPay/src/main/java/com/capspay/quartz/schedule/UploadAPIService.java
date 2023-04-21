@@ -681,7 +681,10 @@ public class UploadAPIService {
 		Map<String, String> headers = new HashMap<String,String>();
 		LOGGER.debug(file.getName());
 		ContentType contentType = ContentType.create("application/pdf");
-
+		if("".equals(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()+""))) {
+			commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", "UploadRpt", ApplicationConstants.ProjectORGID_Null);
+			return false;
+		}
 		MultipartEntityBuilder builder = MultipartEntityBuilder.create();
 		builder.setCharset(Consts.UTF_8);
 		builder.addBinaryBody("file", file, contentType, file.getName());
