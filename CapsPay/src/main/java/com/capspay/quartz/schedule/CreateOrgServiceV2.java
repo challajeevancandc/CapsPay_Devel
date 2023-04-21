@@ -172,7 +172,7 @@ public class CreateOrgServiceV2 {
 			
 		}
 		}catch(Exception e) {
-			commonDao.saveScheduleJobLog("", "invp", "Exception in createOrg call to FMS"+e.getMessage());
+			commonDao.saveScheduleJobLog("", "invp", "Exception in createOrg call to FMS"+e.getStackTrace());
 		}
 		return null;
 	}

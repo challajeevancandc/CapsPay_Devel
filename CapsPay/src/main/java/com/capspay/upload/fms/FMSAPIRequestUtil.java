@@ -15,8 +15,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.URLConstants;
 
@@ -26,7 +28,8 @@ public class FMSAPIRequestUtil {
 	@Autowired
 	Environment environment;
 
-
+	@Autowired
+	CommonDao commonDao;
 
 	/**
 	 * Thie method is used to prepare checkstub file upload process
@@ -68,13 +71,18 @@ public class FMSAPIRequestUtil {
 		ContentType contentType = ContentType.create("application/pdf");
 		fileDataVO.setFileName(file.getName());
 		
+		if("".equals(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()))) {
+			commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", "UploadRpt", ApplicationConstants.ProjectORGID_Null);
+			return fMSUploadUtilVO;
+		}
+		
 		//MultipartEntityBuilder builder = MultipartEntityBuilder.create();
 		//builder.setCharset(Consts.UTF_8);
 		//builder.addBinaryBody("file", file, contentType, file.getName());
 		//HttpEntity multipart = builder.build();
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_INVOICE_URL);
 		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
-			.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null ? String.valueOf(fileDataVO.getProjectOrganizationId()) : environment.getProperty("INVOICE_ORGANIZATION_ID"))
+			.setParameter("organizationId", fileDataVO.getProjectOrganizationId()+"")
 			.setParameter("fileState",environment.getProperty("FILE_STATE") )
 			.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
 			.addParameter("fileMetadata", fileDataVO.getMetadata())

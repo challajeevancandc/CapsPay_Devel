@@ -45,6 +45,7 @@ import com.capspay.quartz.schedule.vo.Metadata;
 import com.capspay.quartz.schedule.vo.MetadataResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.upload.fms.UploadFileToS3Service;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
@@ -284,8 +285,13 @@ public class UploadAPIService {
 		LOGGER.info("Inside uplod method ");
 		if(fileDataVO.getFileName() != null) {
 			String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
-			String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
-			String orgId = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"" : environment.getProperty("ORGANIZATION_ID");
+
+			String jobType = fileDataVO.getCheckNumber()== null ? "UploadRpt" : "chkStub";
+			String orgId = fileDataVO.getProjectOrganizationId()+"";
+			if("".equals(CommonUtil.nullCheck(orgId))) {
+				commonDao.saveScheduleJobLog(paramId, jobType, ApplicationConstants.ProjectORGID_Null);
+				return null;
+			}
 			fileDataVO.setDefaultOrganizationId(orgId);
 			fileDataVO.setTemplateId(environment.getProperty("TEMPLATE_ID"));
 			fileDataVO.setMetadata(meta);
@@ -386,13 +392,17 @@ public class UploadAPIService {
 	 * @throws Exception
 	 */
 	public  String uploadInvoicePacket(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws Exception {
-		LOGGER.debug("Inside uplod Invoice packet - "+fileDataVO.getInvoiceGroupId());
-		if(fileDataVO.getFileName() != null) {
+
+			if(fileDataVO.getFileName() != null) {
 			// Uploading Invoice packet file
 			String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
 			String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 			fileDataVO.setTemplateId(environment.getProperty("INVOICE_TEMPLATE_ID"));
-			String invOrgID = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"":environment.getProperty("INVOICE_ORGANIZATION_ID");
+			String invOrgID = fileDataVO.getProjectOrganizationId()+"";
+			if("".equals(CommonUtil.nullCheck(invOrgID))) {
+				commonDao.saveScheduleJobLog(paramId, jobType, ApplicationConstants.ProjectORGID_Null);
+				return null;
+			}
 			fileDataVO.setDefaultOrganizationId(invOrgID);
 			fileDataVO.setMetadata(meta);
 			commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3 Service Started");
@@ -497,7 +507,11 @@ public class UploadAPIService {
 		try {
 			if(fileDataVO.getBatchEntryAuditFileName() != null) {
 				fileDataVO.setTemplateId(environment.getProperty("BATCH_ENTRY_TEMPLATE_ID"));
-				String invOrgID = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"":environment.getProperty("INVOICE_ORGANIZATION_ID");
+				String invOrgID = fileDataVO.getProjectOrganizationId() +"";
+				if("".equals(CommonUtil.nullCheck(invOrgID))) {
+					commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", "UploadRpt", ApplicationConstants.ProjectORGID_Null);
+					return null;
+				}
 				fileDataVO.setDefaultOrganizationId(invOrgID);
 				fileDataVO.setFileName(fileDataVO.getBatchEntryAuditFileName());
 				LOGGER.info("Uploading BatchEntry Audit file - "+fileDataVO.getInvoiceGroupId());
@@ -620,7 +634,11 @@ public class UploadAPIService {
 			if(fileDataVO.getCostCodeAuditFileName() != null) {
 
 				fileDataVO.setTemplateId(environment.getProperty("INVOICE_TEMPLATE_ID"));
-				String invOrgID = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"":environment.getProperty("INVOICE_ORGANIZATION_ID");
+				String invOrgID = fileDataVO.getProjectOrganizationId()+"";
+				if("".equals(CommonUtil.nullCheck(invOrgID))) {
+					commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", "UploadRpt", ApplicationConstants.ProjectORGID_Null);
+					return null;
+				}
 				fileDataVO.setDefaultOrganizationId(invOrgID);
 				fileDataVO.setFileName(fileDataVO.getCostCodeAuditFileName());
 				fileDataVO.setCostCodeUpload(true);
@@ -661,11 +679,12 @@ public class UploadAPIService {
 		HttpEntity multipart = builder.build();
 		System.out.println("meta : " +  meta);
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.REPLACE_FILE_URL);
-		
-		uriBuilder.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null?String.valueOf(fileDataVO.getProjectOrganizationId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
+		String invOrgID = fileDataVO.getProjectOrganizationId()+"";
+		uriBuilder.setParameter("organizationId",invOrgID )
 		.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
 		.addParameter("fileKey", fileDataVO.getFileRefId());
 		headers.put("Authorization", "Bearer " + token);
+		
 		httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
 
 		LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
