@@ -4570,7 +4570,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var bankRouteDD = me.lookupReference('bankRouteDD');
 		var strBankRoute = bankRouteDD.getValue();
 		var splitBy = me.lookupReference('splitBy').getValue();
-		var accountOwner = me.lookupReference('accountOwner').getValue();
 		
 		if (splitBy.splitBy == undefined) {
 			Helper.showMessage('Payment Alert', "Please select any one of the Split By Amount", null, Ext.MessageBox.INFO);
@@ -4603,10 +4602,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				return false;
 			}
 		}*/
-		if(accountOwner.accountOwner == 'S' && me.lookupReference('cbPayToAgent').value == 1 &&  me.lookupReference('isDirectDepositCb').value == 1){
-		     Helper.showMessage('Payment Alert', "Please select Agent For Account Owner.", null, Ext.MessageBox.INFO);
-		     return false;
-		}
 		return true;
 	},
 	
