@@ -280,7 +280,7 @@
 	<group name="Employee name">
 		<groupExpression><![CDATA[$F{Payee}]]></groupExpression>
 		<groupHeader>
-			<band height="35">
+			<band height="38">
 				<staticText>
 					<reportElement uuid="7f71e0d3-fe0a-4d6a-9db5-c8494f548c07" isPrintRepeatedValues="false" mode="Opaque" x="229" y="0" width="110" height="14" printWhenGroupChanges="Total" backcolor="#FFFFFF"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
@@ -345,7 +345,7 @@
 					<text><![CDATA[ Total Pay]]></text>
 				</staticText>
 				<line>
-					<reportElement uuid="2cc8e5c7-9a65-4055-b0c8-46fe19522f5a" isPrintRepeatedValues="false" x="2" y="14" width="883" height="1" printWhenGroupChanges="Total"/>
+					<reportElement uuid="2cc8e5c7-9a65-4055-b0c8-46fe19522f5a" isPrintRepeatedValues="false" x="0" y="14" width="883" height="1" printWhenGroupChanges="Total"/>
 					<graphicElement>
 						<pen lineWidth="0.5"/>
 					</graphicElement>
@@ -431,7 +431,7 @@
 					<text><![CDATA[SSN]]></text>
 				</staticText>
 				<textField>
-					<reportElement uuid="6900aa66-348e-402f-bd0a-d5859e2974ab" stretchType="RelativeToBandHeight" x="0" y="14" width="174" height="10" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+					<reportElement uuid="6900aa66-348e-402f-bd0a-d5859e2974ab" stretchType="RelativeToBandHeight" x="0" y="17" width="174" height="10" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
 					<textElement textAlignment="Left">
 						<font fontName="Arial" size="8"/>
 						<paragraph leftIndent="4"/>
@@ -439,14 +439,14 @@
 					<textFieldExpression><![CDATA[$F{Payee}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement uuid="7fdb5852-cfda-4c93-abd2-49ad0e4f18fd" x="174" y="14" width="55" height="10"/>
+					<reportElement uuid="7fdb5852-cfda-4c93-abd2-49ad0e4f18fd" x="174" y="17" width="55" height="10"/>
 					<textElement textAlignment="Center">
 						<font fontName="Arial" size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
 				</textField>
 				<textField isStretchWithOverflow="true">
-					<reportElement uuid="9ae9a551-0e28-4c15-a3a6-7fbdf3eea2bd" stretchType="RelativeToBandHeight" x="4" y="24" width="225" height="10" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+					<reportElement uuid="9ae9a551-0e28-4c15-a3a6-7fbdf3eea2bd" stretchType="RelativeToBandHeight" x="4" y="27" width="170" height="10" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="false"/>
 					</textElement>
