@@ -4607,10 +4607,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		     Helper.showMessage('Payment Alert', "Please select Agent for Account Owner, Self is not allowed.", null, Ext.MessageBox.INFO);
 		     return false;
 		}
-		if(accountOwner.accountOwner == 'A' && me.lookupReference('cbPayToAgent').value == 0 ){
-		     Helper.showMessage('Payment Alert', "Please select Self for Account Owner, Agent is not allowed.", null, Ext.MessageBox.INFO);
-		     return false;
-		}
 		return true;
 	},
 	
