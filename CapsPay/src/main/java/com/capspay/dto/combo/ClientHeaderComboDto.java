@@ -76,7 +76,6 @@ public class ClientHeaderComboDto implements Serializable {
 	private Integer clientOrgId;
 	private Integer parentClientOrgId;
 	private Integer isOnboardedToStudioPlus;
-	private Integer isEnabledForAutomation;
 	private Integer projectCategoryId;
 	private Integer isEnabledForAutomation;
 	
@@ -631,15 +630,6 @@ public class ClientHeaderComboDto implements Serializable {
 	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
 		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
 	}
-
-	public Integer getIsEnabledForAutomation() {
-		return isEnabledForAutomation;
-	}
-
-	public void setIsEnabledForAutomation(Integer isEnabledForAutomation) {
-		this.isEnabledForAutomation = isEnabledForAutomation;
-	}
-
 	public Integer getProjectCategoryId() {
 		return projectCategoryId;
 	}
