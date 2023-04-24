@@ -3055,7 +3055,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				flaggedCheckBox.setValue(false);
 				flaggedCheckBox.setDisabled(true);
 			}
-
+			if(!Helper.isClientUser()){
+				me.lookupReference('w4InfoButton').show();
+			}
 			Ext.MessageBox.hide();
 		} catch (e) {
 			//me.retainColumns = false;
