@@ -15,52 +15,13 @@ AS
 
   BEGIN
       /*
-
-	  SELECT eor.corp_code, cli.client_id, cli.am_customer_num, ig.invoice_group_id, ig.pay_date, inv.invoice_num, ba.batch_id
-	  from capspay.pr_invoice_group ig (nolock)
-	  join capspay.pr_invoice inv (nolock)
-	  on ig.invoice_group_id = inv.invoice_group_id
-	  and inv.is_deleted = 0
-	  and ig.is_deleted = 0
-	  join capspay.pa_batch ba (nolock)
-	  on inv.invoice_id = ba.invoice_id
-	  and ba.is_deleted = 0
-	  join capspay.cl_project proj (nolock)
-	  on ba.project_id = proj.project_id
-	  join 	  capspay.cl_client cli (nolock)
-	  on proj.client_id = cli.client_id 
-	  and cli.client_name like '%SANCTUARY CONTENT%'
-	  join capspay.aa_eor eor (nolock)
-	  on cli.eor_id = eor.eor_id
-	  order by ig.pay_date
-	  
-      
           EXEC [CapsPay].[rp_cost_code_export_quickbooks7masked]
             @P_Invoice_Number_From = '1001172720',
             @P_Invoice_Number_To = '1001172720',
             @P_Rpt_Format = 'TXT',
             @P_User_Id = 707,
             @P_Eor_Id = 1
-
-          EXEC [CapsPay].[rp_cost_code_export_quickbooks7masked]
-            @P_Invoice_Number_From = '1000573276',
-            @P_Invoice_Number_To = '1000573276',
-            @P_Rpt_Format = 'CSV',
-            @P_User_Id = 707,
-            @P_Eor_Id = 1
-      
-      
-      EXEC [CapsPay].[rp_cost_code_export_quickbooks7masked] @P_Invoice_Number_From = '1000480862',
-      		@P_Invoice_Number_To = '1000480862',
-      		@P_Rpt_Format = 'TXT',
-      		@P_User_Id = 707,
-      		@P_Eor_Id = 1;
-      
-      EXEC  [CapsPay].[rp_cost_code_export_quickbooks7masked] @P_Invoice_Number_From = '1000572428',
-      		@P_Invoice_Number_To = '1000572428',
-      		@P_Rpt_Format = 'TXT',
-      		@P_User_Id = 707,
-      		@P_Eor_Id = 1;
+     
       */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
@@ -396,7 +357,6 @@ AS
         employee_zip,
 	    batch_id
 
-      --select * from #tResult where tk1_val_fringe=841
       -- If there are no earnings records, then it is a batch fee only billing and we must create a "dummy employee" earnings record using fringe record info
       --
       SET @Swgv_Earnings_Record_Count = CAST((SELECT COUNT(*)
@@ -474,10 +434,6 @@ AS
         invoice_number,
 		batch_id
 
-      -- SELECT * INTO ##tResult  FROM #tResult
-      --select * from 
-      -- select record_type,idpay_card_gross_related,transaction_amount from #tWorking where tk1_val_fringe=841 AND transaction_amount='-15.20' order by idpay_card_gross_related desc
-      --select * from #tResultFringes where tk1_val_fringe=841 order by transaction_amount desc
       INSERT #texport
              (record_order,
               data_record,
@@ -490,7 +446,6 @@ AS
              @Swgv_Field_Delimiter, 
              [CapsPay].rpad(isnull(CONVERT(VARCHAR, 'B'), ''), 10, ' '), 
              @Swgv_Field_Delimiter, 
-             -- + [CapsPay].rpad('', 3, ' ')
 			 [CapsPay].rpad(isnull(CONVERT(VARCHAR, 'C'), ''), 10, ' '), 
              @Swgv_Field_Delimiter, 
              [CapsPay].rpad('D', 3, ' '), 
