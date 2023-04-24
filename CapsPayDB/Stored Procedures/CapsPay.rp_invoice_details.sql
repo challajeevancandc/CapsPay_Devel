@@ -34,7 +34,7 @@ AS
            union_id           VARCHAR(20),
            union_name         VARCHAR(50),
            contract_type      VARCHAR(50),
-           contract_name      VARCHAR(60),
+           contract_name      VARCHAR(128),
            sort_order         BIGINT,
            pen_gross          DECIMAL(18, 2),
            billed_on          DECIMAL(18, 2),
