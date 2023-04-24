@@ -4570,7 +4570,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var bankRouteDD = me.lookupReference('bankRouteDD');
 		var strBankRoute = bankRouteDD.getValue();
 		var splitBy = me.lookupReference('splitBy').getValue();
-		var accountOwner = me.lookupReference('accountOwner').getValue();
 		
 		if (splitBy.splitBy == undefined) {
 			Helper.showMessage('Payment Alert', "Please select any one of the Split By Amount", null, Ext.MessageBox.INFO);
@@ -4603,18 +4602,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				return false;
 			}
 		}*/
-		if(accountOwner.accountOwner == 'S' && me.lookupReference('cbPayToAgent').value == 1 ){
-		     Helper.showMessage('Payment Alert', "Please select Agent for Account Owner, Self is not allowed.", null, Ext.MessageBox.INFO);
-		     return false;
-		}
-		if(accountOwner.accountOwner == 'A' && me.lookupReference('cbPayToAgent').value == 0 ){
-		     Helper.showMessage('Payment Alert', "Please select Self for Account Owner, Agent is not allowed.", null, Ext.MessageBox.INFO);
-		     return false;
-		}
-		if(accountOwner.accountOwner == 'A' && me.lookupReference('cbPayToAgent').value == 1 && splitBy.splitBy == 'P' && me.lookupReference('percentAmount').getValue() < 100 ){
-		     Helper.showMessage('Payment Alert', "Percentange Amount for Agent must be 100", null, Ext.MessageBox.INFO);
-		     return false;
-		}
 		return true;
 	},
 	

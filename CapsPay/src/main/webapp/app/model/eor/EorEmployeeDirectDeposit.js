@@ -76,8 +76,5 @@ Ext.define('CapsPay.model.eor.EorEmployeeDirectDeposit', {
 	}, {
 		name : 'isDirectDeposit',
 		type : 'int'
-	},{
-		name : 'accountOwner',
-		type : 'string'
 	}]
 });

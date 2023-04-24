@@ -2346,7 +2346,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				me.lookupReference('grossAddButton').disable();
 				me.lookupReference('grossSubButton').disable();
 			}
-		}		
+		}	
+		if(!Helper.isClientUser()){
+			me.lookupReference('w4InfoButton').show();
+		}	
 		me.enableDisableButtons(timecardGrossId);
 		me.lookupReference('updateButton').disable();
 		me.lookupReference('deleteButton').disable();

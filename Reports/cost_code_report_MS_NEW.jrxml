@@ -278,7 +278,7 @@
 		</groupFooter>
 	</group>
 	<group name="Employee name">
-		<groupExpression><![CDATA[$F{Payee}]]></groupExpression>
+		<groupExpression><![CDATA[$F{Payee}+$F{ssn}+$F{work_days}]]></groupExpression>
 		<groupHeader>
 			<band height="38">
 				<staticText>

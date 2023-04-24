@@ -521,6 +521,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		if (Helper.getCurrentClientData().isForceNoFringeCalc == 1) {
 			me.lookupReference('fringesButton').disable();
 		}
+		if(!Helper.isClientUser()){
+			me.lookupReference('w4InfoButton').show();
+		}
 		// setting timecard type
 		me.timecardType = sagTimecardData.timecardType;
 		me.prevTimecardType = sagTimecardData.prevTimecardType;
