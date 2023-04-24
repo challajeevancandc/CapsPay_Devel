@@ -372,4 +372,9 @@ public class ProjectDaoImpl implements ProjectDao {
 		logger.info("projectDaoImpl -> setStatusForExistingProjectCoordinator");
 		sessionTemplate.update("projectSqlMap.setStatusForExistingProjectCoordinator", securityUserId);
 	}
+	
+	@Override
+	public Integer getisClientUserId(Integer UpdatedUser) {
+		return  sessionTemplate.selectOne("projectSqlMap.getisClientUserId", UpdatedUser);
+	}
 }

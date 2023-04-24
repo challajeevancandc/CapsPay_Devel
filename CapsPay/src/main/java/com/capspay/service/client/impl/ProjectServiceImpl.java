@@ -65,6 +65,8 @@ import com.capspay.utils.JsonUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.capspay.dto.combo.BatchHeaderComboDto;
+import com.capspay.dto.combo.LocationComboDto;
 
 @Service(value = "projectService")
 @Transactional
@@ -981,6 +983,89 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			
 	    	}
 	    }
-	
+	@Override
+	 public String projectServiceValidations(ProjectDto projectDto) throws Exception {
+		logger.info("ProjectServiceImpl -> projectServiceValidations");
+		
+		String message = ApplicationConstants.EMPTY_STRING;
+		if(CommonUtil.nullCheck(projectDto.getLocationId1())>0 && (CommonUtil.nullCheck(projectDto.getLocationName1()).equalsIgnoreCase("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName1()).equalsIgnoreCase("Louisiana"))) {
+			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
+		}
+		if(CommonUtil.nullCheck(projectDto.getLocationId2())>0 && (CommonUtil.nullCheck(projectDto.getLocationName2()).equals("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName2()).equals("Louisiana"))) {
+			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
+		}
+		if(CommonUtil.nullCheck(projectDto.getLocationId3())>0 && (CommonUtil.nullCheck(projectDto.getLocationName3()).equals("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName3()).equals("Louisiana"))) {
+			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
+		}
+		if(CommonUtil.nullCheck(projectDto.getLocationId4())>0 && (CommonUtil.nullCheck(projectDto.getLocationName4()).equals("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName4()).equals("Louisiana"))) {
+			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
+		}
+		if(CommonUtil.nullCheck(projectDto.getLocationId1())<1) {
+			message += message.length()>0 ? " | 'You must select at least one Project Location before saving" : "'You must select at least one Project Location before saving" ;
+		}
+		if((CommonUtil.nullCheck(projectDto.getLocationId1())==0)&&((CommonUtil.nullCheck(projectDto.getLocationId2())>0)||(CommonUtil.nullCheck(projectDto.getLocationId3())>0)||(CommonUtil.nullCheck(projectDto.getLocationId4())>0))){
+			message += message.length()>0 ? " | 'You must enter Project Locations without any gaps" : "'You must enter Project Locations without any gaps" ;
+		}
+		if((projectDto.getLocationId1()>0)&&((CommonUtil.nullCheck(projectDto.getLocationId2())==CommonUtil.nullCheck(projectDto.getLocationId1()))&&(projectDto.getLocationZip2()==projectDto.getLocationZip1())||(projectDto.getLocationId3()==projectDto.getLocationId1())&&(projectDto.getLocationZip3()== projectDto.getLocationZip1()))){
+			message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
+		}
+		if((CommonUtil.nullCheck(projectDto.getLocationId2())==0)&&((CommonUtil.nullCheck(projectDto.getLocationId3())>0)||(CommonUtil.nullCheck(projectDto.getLocationId4())>0))){
+			message += message.length()>0 ? " | 'You must enter Project Locations without any gaps" : "'You must enter Project Locations without any gaps" ;
+		}
+		if((projectDto.getLocationId2()>0)&&((projectDto.getLocationId3()==projectDto.getLocationId2())&&(projectDto.getLocationZip3()==projectDto.getLocationZip2())||(projectDto.getLocationId4()==projectDto.getLocationId2())&&(projectDto.getLocationZip4()== projectDto.getLocationZip2()))){
+			message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
+		}
+		if((projectDto.getLocationId3()==0)&&(projectDto.getLocationId3()>0)){
+			message += message.length()>0 ? " | 'You must enter Project Locations without any gaps" : "'You must enter Project Locations without any gaps" ;
+		}
+		if((projectDto.getLocationId3()>0)&&((projectDto.getLocationId4()==projectDto.getLocationId3())&&(projectDto.getLocationZip4()==projectDto.getLocationZip3()))){
+			message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
+		}
+		if((CommonUtil.nullCheck(projectDto.getLocationId1())>0)&&(CommonUtil.nullCheck(projectDto.getLocationZip1()).isEmpty())){
+			message += message.length()>0 ? " | 'You must enter a zip code for each Project Location" : "'You must enter a zip code for each Project Location" ;
+		}
+		if((CommonUtil.nullCheck(projectDto.getLocationId2())>0)&&(CommonUtil.nullCheck(projectDto.getLocationZip2()).isEmpty())){
+			message += message.length()>0 ? " | 'You must enter a zip code for each Project Location" : "'You must enter a zip code for each Project Location" ;
+		}
+		if((CommonUtil.nullCheck(projectDto.getLocationId3())>0)&&(CommonUtil.nullCheck(projectDto.getLocationZip3()).isEmpty())){
+			message += message.length()>0 ? " | 'You must enter a zip code for each Project Location" : "'You must enter a zip code for each Project Location" ;
+		}
+		if((CommonUtil.nullCheck(projectDto.getLocationId4())>0)&&(CommonUtil.nullCheck(projectDto.getLocationZip4()).isEmpty())){
+			message += message.length()>0 ? " | 'You must enter a zip code for each Project Location" : "'You must enter a zip code for each Project Location" ;
+		}
+		
+		Integer isClientUser =  projectDao.getisClientUserId(projectDto.getUpdateUser());
+		
+		if(CommonUtil.nullCheck(isClientUser) == 0 &&(projectDto.getContactEmail().length()<1)) {
+			message += message.length()>0 ? " | 'You must enter an email address for the project user" : "'You must enter an email address for the project user" ;
+		}
+		if(CommonUtil.nullCheck(projectDto.getTrackingKeySetId())<1) {
+			if(CommonUtil.nullCheck(isClientUser) == 0) {
+				message += message.length()>0 ? " | 'A Tracking Key set has not been defined for this client, so you cannot create a project. Please contact CAPS support" : "'A Tracking Key set has not been defined for this client, so you cannot create a project. Please contact CAPS support" ;
+			}else {
+				message += message.length()>0 ? " | 'You must select a Tracking Key set before saving" : "'You must select a Tracking Key set before saving" ;
+			}
+		}
+		if(CommonUtil.nullCheck(projectDto.getReportGroupId())<1) {
+			if(CommonUtil.nullCheck(isClientUser) == 0) {
+			message += message.length()>0 ? " | 'A Report Group has not been defined for this client, so you cannot create a project. Please contact CAPS support" : "'A Report Group has not been defined for this client, so you cannot create a project. Please contact CAPS support" ;
+			
+		}else {
+			message += message.length()>0 ? " | 'You must select a Report Group" : "'You must select a Report Group" ;
+			}			
+		}
+		if(!(CommonUtil.nullCheck(isClientUser) == 0)) {
+			message += message.length()>0 ? " | 'You must select a Department" : "'You must select a Department" ;
+		}
+		if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1) {
+			if(CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP())==0 ||(CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP())!=0 )){
+				message += message.length()>0 ? " | 'Please select both Onboard To IPCP & Assessment Type" : "'Please select both Onboard To IPCP & Assessment Type" ;
+			}
+		}
+		
+		return message;
+	}
+
+
 
 }

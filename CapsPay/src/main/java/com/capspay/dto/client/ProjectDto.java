@@ -157,6 +157,10 @@ public class ProjectDto implements Serializable {
 	private Integer isOnboardedToStudioPlus;
 	private Integer isWhiteListedInIPCP;
 	private Integer ipcpAssessmentType;
+	private String locationName1;
+	private String locationName2;
+	private String locationName3;
+	private String locationName4;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -1244,6 +1248,38 @@ public class ProjectDto implements Serializable {
 
 	public void setIpcpAssessmentType(Integer ipcpAssessmentType) {
 		this.ipcpAssessmentType = ipcpAssessmentType;
+	}
+
+	public String getLocationName1() {
+		return locationName1;
+	}
+
+	public void setLocationName1(String locationName1) {
+		this.locationName1 = locationName1;
+	}
+
+	public String getLocationName2() {
+		return locationName2;
+	}
+
+	public void setLocationName2(String locationName2) {
+		this.locationName2 = locationName2;
+	}
+
+	public String getLocationName3() {
+		return locationName3;
+	}
+
+	public void setLocationName3(String locationName3) {
+		this.locationName3 = locationName3;
+	}
+
+	public String getLocationName4() {
+		return locationName4;
+	}
+
+	public void setLocationName4(String locationName4) {
+		this.locationName4 = locationName4;
 	}
 	
 }

@@ -78,4 +78,6 @@ public interface ProjectDao {
 			Integer permisionValue) throws Exception;
 
 	void setStatusForExistingProjectCoordinator(Integer securityUserId);
+	
+	Integer getisClientUserId(Integer UpdatedUser);
 }

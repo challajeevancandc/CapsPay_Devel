@@ -217,24 +217,36 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			formFieldValues.locationState1 = cmbLocationId1.getSelectedRecord().get('state');
 			formFieldValues.locationGeocode1 = cmbLocationId1.getSelectedRecord().get('geocode');
 			formFieldValues.locationCountry1 = cmbLocationId1.getSelectedRecord().get('country');
+			formFieldValues.locationName1 = cmbLocationId1.getSelectedRecord().get('locationName');
+			formFieldValues.locationId1 =cmbLocationId1.getSelectedRecord().get('locationId');
+			
 		}
 		// Project Location 2 record
 		if (cmbLocationId2.getSelectedRecord()) {
 			formFieldValues.locationState2 = cmbLocationId2.getSelectedRecord().get('state');
 			formFieldValues.locationGeocode2 = cmbLocationId2.getSelectedRecord().get('geocode');
 			formFieldValues.locationCountry2 = cmbLocationId2.getSelectedRecord().get('country');
+			formFieldValues.locationName2 = cmbLocationId2.getSelectedRecord().get('locationName');
+			formFieldValues.locationId2 =cmbLocationId2.getSelectedRecord().get('locationId');
+			
 		}
 		// Project Location 3 record
 		if (cmbLocationId3.getSelectedRecord()) {
 			formFieldValues.locationState3 = cmbLocationId3.getSelectedRecord().get('state');
 			formFieldValues.locationGeocode3 = cmbLocationId3.getSelectedRecord().get('geocode');
 			formFieldValues.locationCountry3 = cmbLocationId3.getSelectedRecord().get('country');
+			formFieldValues.locationName3 = cmbLocationId3.getSelectedRecord().get('locationName');
+			formFieldValues.locationId3 =cmbLocationId3.getSelectedRecord().get('locationId');
+			
 		}
 		// Project Location 4 record
 		if (cmbLocationId4.getSelectedRecord()) {
 			formFieldValues.locationState4 = cmbLocationId4.getSelectedRecord().get('state');
 			formFieldValues.locationGeocode4 = cmbLocationId4.getSelectedRecord().get('geocode');
 			formFieldValues.locationCountry4 = cmbLocationId4.getSelectedRecord().get('country');
+			formFieldValues.locationName4 = cmbLocationId4.getSelectedRecord().get('locationName');
+			formFieldValues.locationId4 =cmbLocationId4.getSelectedRecord().get('locationId');
+			
 		}
 		formFieldValues = me.checkChangeProjectLocation(formFieldValues);
 		

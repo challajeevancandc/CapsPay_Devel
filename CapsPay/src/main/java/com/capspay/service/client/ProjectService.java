@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
@@ -33,5 +34,6 @@ public interface ProjectService {
 	void removeProjectCoordinator(ProjectDto projectDto, FileDataVO fileDataVO) throws Exception;
 
 	void addProjectCoordinator(ProjectDto projectDto, FileDataVO fileDataVO) throws Exception;
-
+	
+	public String projectServiceValidations(ProjectDto projectDto) throws Exception;
 }

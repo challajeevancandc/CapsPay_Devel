@@ -1088,6 +1088,10 @@ public class FmsController extends ErrorHandlingController {
 			logger.info("fmsController -> saveOrUpdateProject");
 			try {
 				projectDto = encodeClass(ProjectDto.class, projectDto);
+				String validationMessage = projectService.projectServiceValidations(projectDto);
+				 if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) {
+					 throw new Exception(validationMessage);
+				 }
 				if(projectDto.getIsLatestContractType()== 1 && !projectDto.getIsAdmin()) {
 					Integer isSentToGL = projectService.isSentToGLProject(projectDto.getProjectId(),projectDto.getPrevContractTypeId());
 					if(isSentToGL != null && isSentToGL == 1) {

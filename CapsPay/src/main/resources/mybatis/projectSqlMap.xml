@@ -222,6 +222,8 @@
 	<update id="setStatusForExistingProjectCoordinator" parameterType="java.lang.Integer" >
 		UPDATE CapsPay.Sys_Security_User SET Is_Active=0 WHERE Security_User_Id=#{securityUserId}
 	</update>	
-	
+	<select id="getisClientUserId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM capsPay.sys_security_user WHERE Security_User_Id =#{updateUser}
+	</select>
 </mapper>
 
