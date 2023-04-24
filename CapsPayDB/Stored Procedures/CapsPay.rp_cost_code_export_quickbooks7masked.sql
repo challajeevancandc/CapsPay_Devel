@@ -484,6 +484,59 @@ AS
               social_security,
               employee_name,
               overhead_type_description)
+      SELECT 0 AS record_order,
+             CONCAT(
+			 [CapsPay].rpad(isnull(CONVERT(VARCHAR, 'A'), ''), 16, ' '), 
+             @Swgv_Field_Delimiter, 
+             [CapsPay].rpad(isnull(CONVERT(VARCHAR, 'B'), ''), 10, ' '), 
+             @Swgv_Field_Delimiter, 
+             -- + [CapsPay].rpad('', 3, ' ')
+			 [CapsPay].rpad(isnull(CONVERT(VARCHAR, 'C'), ''), 10, ' '), 
+             @Swgv_Field_Delimiter, 
+             [CapsPay].rpad('D', 3, ' '), 
+             @Swgv_Field_Delimiter, 
+             [CapsPay].rpad('E', 3, ' '), 
+             @Swgv_Field_Delimiter, 
+             [CapsPay].rpad('F', 2, ' '), 
+             @Swgv_Field_Delimiter, 
+             [CapsPay].rpad('G', 1, ' '), 
+             @Swgv_Field_Delimiter, 
+             [CapsPay].rpad(isnull(('H'), ''), 45, ' '), 
+             @Swgv_Field_Delimiter,
+			 [CapsPay].rpad(isnull(('I'), ''), 8, ' '),
+			 @Swgv_Field_Delimiter , 
+			 [CapsPay].rpad(isnull(('J'), ''), 11, ' '),
+			 @Swgv_Field_Delimiter, 
+			 [CapsPay].rpad(isnull(('K'), ''), 15, ' '), 
+			 @Swgv_Field_Delimiter, 
+			 [CapsPay].rpad(isnull(LTRIM(RTRIM('L')), ''), 10, ' '),
+			 @Swgv_Field_Delimiter, 
+			 [CapsPay].rpad(isnull(LTRIM(RTRIM('M')), ''), 10, ' '),
+			 @Swgv_Field_Delimiter,
+			 [CapsPay].rpad(isnull(('N'), ''), 30, ' '), 
+			 @Swgv_Field_Delimiter, 
+			 [CapsPay].rpad(isnull((UPPER('O')), ''), 25, ' ') ,
+			 @Swgv_Field_Delimiter,
+			 [CapsPay].rpad(isnull(('P'), ''), 25, ' '),  
+			 @Swgv_Field_Delimiter,
+			 [CapsPay].rpad(isnull(('Q'), ''), 20, ' '),
+			 @Swgv_Field_Delimiter,
+             [CapsPay].rpad(isnull(('R'), ''), 2, ' '),
+			 @Swgv_Field_Delimiter,
+			 [CapsPay].rpad(isnull(('S'), ''), 5, ' ')
+			 )
+			 ,
+             '000-00-0000',
+             'AAAAAAAAA, AAAAAAAAA',
+             [CapsPay].rpad(isnull((UPPER(' ')), ''), 30, ' ') AS overhead_type_description
+
+
+      INSERT #texport
+             (record_order,
+              data_record,
+              social_security,
+              employee_name,
+              overhead_type_description)
       SELECT 1 AS record_order,
              [CapsPay].rpad(isnull(CONVERT(VARCHAR, tk1_val), ''), 16, ' ')
              + @Swgv_Field_Delimiter
