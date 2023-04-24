@@ -374,7 +374,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 	
 	@Override
-	public Integer getisClientUserId(Integer UpdatedUser) {
+	public Integer getIsClientUserId(Integer UpdatedUser) {
 		return  sessionTemplate.selectOne("projectSqlMap.getisClientUserId", UpdatedUser);
 	}
 }

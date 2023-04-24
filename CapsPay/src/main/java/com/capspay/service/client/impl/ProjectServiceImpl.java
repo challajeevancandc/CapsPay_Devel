@@ -1034,7 +1034,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			message += message.length()>0 ? " | 'You must enter a zip code for each Project Location" : "'You must enter a zip code for each Project Location" ;
 		}
 		
-		Integer isClientUser =  projectDao.getisClientUserId(projectDto.getUpdateUser());
+		Integer isClientUser =  projectDao.getIsClientUserId(projectDto.getUpdateUser());
 		
 		if(CommonUtil.nullCheck(isClientUser) == 0 &&(projectDto.getContactEmail().length()<1)) {
 			message += message.length()>0 ? " | 'You must enter an email address for the project user" : "'You must enter an email address for the project user" ;

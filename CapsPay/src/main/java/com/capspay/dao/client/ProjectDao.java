@@ -79,5 +79,5 @@ public interface ProjectDao {
 
 	void setStatusForExistingProjectCoordinator(Integer securityUserId);
 	
-	Integer getisClientUserId(Integer UpdatedUser);
+	Integer getIsClientUserId(Integer UpdatedUser);
 }
