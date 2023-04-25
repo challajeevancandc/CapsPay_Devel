@@ -1,4 +1,4 @@
-CREATE PROC Capspay.rp_ssn_less_than_nine_digits
+CREATE PROC Capspay.rp_exception_rpt_ssn_less_than_nine_digits
 AS 
 		/*
 		rp_ssn_less_than_nine_digits.sql
