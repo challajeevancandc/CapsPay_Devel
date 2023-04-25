@@ -1,4 +1,4 @@
-CREATE PROC Capspay.rp_sui_taxes_exceed_tax_limit 
+CREATE PROC Capspay.rp_exception_rpt_sui_taxes_exceed_tax_limit 
 AS
 
 		/*
