@@ -1,5 +1,5 @@
 
-CREATE PROC Capspay.rp_employees_with_negative_wages
+CREATE PROC Capspay.rp_exception_rpt_employees_with_negative_wages
 AS
 
 		/*
