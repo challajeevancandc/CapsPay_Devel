@@ -1,5 +1,5 @@
 
-CREATE PROC capspay.rp_ss_fica_taxes_exceed_tax_limit
+CREATE PROC capspay.rp_exception_rpt_ss_fica_taxes_exceed_tax_limit
 AS
 		/*
 		rp_ss_fica_taxes_exceed_tax_limit.sql
