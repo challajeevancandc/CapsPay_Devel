@@ -3,6 +3,8 @@ package com.capspay.upload.studioplus;
 
 import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX_RAW;
 
+import java.util.Map;
+
 import org.apache.http.HttpEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,12 +21,15 @@ import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.security.UserService;
 import com.capspay.upload.studioplus.vo.AddMemberToOrgResponse;
+import com.capspay.upload.studioplus.vo.Error;
 import com.capspay.upload.studioplus.vo.Input;
 import com.capspay.upload.studioplus.vo.RemoveMemberToOrgResponse;
 import com.capspay.upload.studioplus.vo.Request;
 import com.capspay.utils.CommonUtil;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
 
 
 @Service
@@ -51,6 +56,7 @@ public class StudioPlusUserService {
 		try {
 			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 			String token = null;
+			Gson gSon = new Gson();
 			if(fileDataVO != null) {
 				token = fileDataVO.getStudioPlusToken();
 			}
@@ -71,10 +77,13 @@ public class StudioPlusUserService {
 						varString, token, environment.getProperty("STUDIO_PLUS_URL"));
 				
 				if(entity != null) {
-					commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+entity.toString() ,null);
 					ObjectMapper objectMapper = CommonUtil.mapper;
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 					addMemberToOrgResponse   = objectMapper.readValue(entity.getContent(), AddMemberToOrgResponse.class);
+					if(addMemberToOrgResponse.getErrors()!= null) {
+						String	errMsg = gSon.toJson(addMemberToOrgResponse.getErrors());
+						commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+errMsg ,null);
+					}
 				}else {
 					commonDao.saveAPILog(methodName, "Studio", "Response from Post Api null" ,null);
 				}
@@ -87,7 +96,11 @@ public class StudioPlusUserService {
 	}
 
 	public AddMemberToOrgResponse addProjectCoordinatorToOrgProcess(FileDataVO fileDataVO, ProjectDto projectDto) { try {
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		
+			Gson gSon = new Gson();
 			String token = null;
+			Error error =null;
 			if(fileDataVO != null) {
 				token = fileDataVO.getStudioPlusToken();
 			}
@@ -100,6 +113,7 @@ public class StudioPlusUserService {
 				//Prepare add user request
 				Request addUserRequest = this.prepareAddExtProjectUserRequest(fileDataVO, projectDto);
 				String varString = CommonUtil.convertObjectToStr(addUserRequest);
+				commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+varString ,null);
 				//Call create organization API
 				HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_ADD_MEMBER_TO_ORG_SCHEMA"), 
 						varString, token, environment.getProperty("STUDIO_PLUS_URL"));
@@ -108,6 +122,10 @@ public class StudioPlusUserService {
 					ObjectMapper objectMapper = CommonUtil.mapper;
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 					addMemberToOrgResponse   = objectMapper.readValue(entity.getContent(), AddMemberToOrgResponse.class);
+					if(addMemberToOrgResponse.getErrors()!= null) {
+						String	errMsg = gSon.toJson(addMemberToOrgResponse.getErrors());
+						commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+errMsg ,null);
+					}
 				}
 			return addMemberToOrgResponse;
 		} catch (Exception e) {
@@ -118,13 +136,17 @@ public class StudioPlusUserService {
 
 	public RemoveMemberToOrgResponse removeUserToOrgProcess(FileDataVO fileDataVO,StudioPlusClientCoordinatorDto coordinator) {
 		try {
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			Gson gSon = new Gson();
 			String token = null;
 			if(fileDataVO != null) {
 				token = fileDataVO.getToken();
 			}
 			//Call authentication API
 			if(token == null) {
+				commonDao.saveAPILog(methodName, "Studio", "Token is null calling Auth to get token",null);
 				token   = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+				commonDao.saveAPILog(methodName, "Studio", "Token "+token ,null);
 				fileDataVO.setStudioPlusToken(token);
 			}
 			RemoveMemberToOrgResponse removeMemberToOrgResponse = null;
@@ -132,6 +154,7 @@ public class StudioPlusUserService {
 			Request removeUserRequest = this.prepareRemoveUserRequest(fileDataVO,coordinator);
 
 			String varString = CommonUtil.convertObjectToStr(removeUserRequest);
+			commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+varString ,null);
 			logger.info("RemoveUserRequest:"+varString);
 			//Call remove user API
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_REMOVE_MEMBER_TO_ORG_SCHEMA"), 
@@ -140,6 +163,10 @@ public class StudioPlusUserService {
 				ObjectMapper objectMapper = CommonUtil.mapper;
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				removeMemberToOrgResponse   = objectMapper.readValue(entity.getContent(), RemoveMemberToOrgResponse.class);
+				if(removeMemberToOrgResponse.getErrors()!= null) {
+					String	errMsg = gSon.toJson(removeMemberToOrgResponse.getErrors());
+					commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+errMsg ,null);
+				}
 			}
 			return removeMemberToOrgResponse;
 		} catch (Exception e) {
@@ -152,6 +179,7 @@ public class StudioPlusUserService {
 	public RemoveMemberToOrgResponse removeProjectCoordinatorToOrgProcess(FileDataVO fileDataVO,ProjectDto projectDto) {
 		try {
 			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			Gson gSon = new Gson();
 			String token = null;
 			if(fileDataVO != null) {
 				token = fileDataVO.getToken();
@@ -174,10 +202,13 @@ public class StudioPlusUserService {
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_REMOVE_MEMBER_TO_ORG_SCHEMA"), 
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
 			if(entity != null) {
-				commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+entity.toString() ,null);
 				ObjectMapper objectMapper = CommonUtil.mapper;
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				removeMemberToOrgResponse   = objectMapper.readValue(entity.getContent(), RemoveMemberToOrgResponse.class);
+				if(removeMemberToOrgResponse.getErrors()!= null) {
+					String	errMsg = gSon.toJson(removeMemberToOrgResponse.getErrors());
+					commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+errMsg ,null);
+				}
 			}else {
 				commonDao.saveAPILog(methodName, "Studio", "Response from Post Api null" ,null);
 			}

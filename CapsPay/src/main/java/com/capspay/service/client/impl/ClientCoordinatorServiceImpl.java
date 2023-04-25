@@ -193,10 +193,10 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 				}
 				List<StudioPlusClientCoordinatorDto> addcoordinatorList = coordinatorList.stream().filter(e -> e.getIsAdd()==1)
 																				.collect(Collectors.toList());
-				commonDao.saveAPILog(methodName, "Studio", "ClientCoordinator to be added"+addcoordinatorList.toString(), updateUser.toString());
+				commonDao.saveAPILog(methodName, "Studio", addcoordinatorList.size()+" ClientCoordinator to be added", updateUser.toString());
 				List<StudioPlusClientCoordinatorDto> removecoordinatorList = coordinatorList.stream().filter(e -> e.getIsRemove()==1)
 																				.collect(Collectors.toList());
-				commonDao.saveAPILog(methodName, "Studio", "ClientCoordinator to be removed"+removecoordinatorList.toString(), updateUser.toString());
+				commonDao.saveAPILog(methodName, "Studio", addcoordinatorList.size()+"ClientCoordinator to be removed", updateUser.toString());
 				AddMemberToOrgResponse addMemberToOrgResponse =  null;
 				RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
 				StringBuilder message = new StringBuilder();
@@ -204,9 +204,8 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 				String projectIds = "";
 				
 				for(StudioPlusClientCoordinatorDto coordinator : addcoordinatorList) {
-					commonDao.saveAPILog(methodName, "Studio", "Adding "+coordinator.getEmail(), updateUser.toString());
 					List<ProjectDto> projectList = clientService.getOnboardedToStudioPlusProjectsRemaningForClient(clientId, coordinator.getUserId());
-					commonDao.saveAPILog(methodName, "Studio", "Projects to be added to "+coordinator.getEmail()+projectList.toString(), updateUser.toString());
+					commonDao.saveAPILog(methodName, "Studio",projectList.size()+ " Projects to be added to "+coordinator.getEmail(), updateUser.toString());
 					for(ProjectDto project : projectList) {
 						counter+=1;
 						fileDataVO.setProjectId(project.getProjectId());
@@ -227,10 +226,10 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 									message.append("-  "+addMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
 									logger.info(addMemberToOrgResponse.getErrors()[i].getMessage());
 								}
-								commonDao.saveAPILog(methodName, "Studio", "Not Added to "+project.getProjectName(), updateUser.toString());
+								commonDao.saveAPILog(methodName, "Studio", "Coordinator Not Added to "+project.getProjectName(), updateUser.toString());
 								continue;
 							}else {
-								commonDao.saveAPILog(methodName, "Studio", "Added to "+project.getProjectName(), updateUser.toString());
+								commonDao.saveAPILog(methodName, "Studio", "Coordinator Added to "+project.getProjectName(), updateUser.toString());
 								clientService.insertStudioPlusUserPermision(fileDataVO,coordinator,updateUser,StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 								projectIds = projectIds+project.getProjectId()+",";
 							}
@@ -252,9 +251,8 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 				counter=0;
 				projectIds = "";
 				for(StudioPlusClientCoordinatorDto coordinator : removecoordinatorList) {
-					commonDao.saveAPILog(methodName, "Studio", "Removing "+coordinator.getEmail(), updateUser.toString());
 					List<ProjectDto> projectList = clientService.getOnboardedToStudioPlusProjectsForClient(clientId);
-					commonDao.saveAPILog(methodName, "Studio", "Projects to be removed from "+coordinator.getEmail()+projectList.toString(), updateUser.toString());
+					commonDao.saveAPILog(methodName, "Studio",projectList.size()+ " Projects to be removed for "+coordinator.getEmail(), updateUser.toString());
 					for(ProjectDto project : projectList) {
 						counter+=1;
 						fileDataVO.setProjectId(project.getProjectId());
@@ -273,10 +271,10 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 									message.append("-  "+removeMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
 									logger.info(removeMemberToOrgResponse.getErrors()[i].getMessage());
 								}
-								commonDao.saveAPILog(methodName, "Studio", " Not Removed from "+project.getProjectName(), updateUser.toString());
+								commonDao.saveAPILog(methodName, "Studio", "Coordinator Not Removed from "+project.getProjectName(), updateUser.toString());
 								continue;
 							}else {
-								commonDao.saveAPILog(methodName, "Studio", "Removed from "+project.getProjectName(), updateUser.toString());
+								commonDao.saveAPILog(methodName, "Studio", "Coordinator Removed from "+project.getProjectName(), updateUser.toString());
 								clientService.updateStudioPlusUserPermision(fileDataVO,coordinator,updateUser,StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 								projectIds = projectIds+project.getProjectId()+",";
 							}
