@@ -1,4 +1,4 @@
-CREATE PROC Capspay.rp_state_with_holding_with_no_wages
+CREATE PROC Capspay.rp_exception_rpt_state_with_holding_with_no_wages
 AS		
 		/*
 			rp_state_with_holding_with_no_wages.sql
