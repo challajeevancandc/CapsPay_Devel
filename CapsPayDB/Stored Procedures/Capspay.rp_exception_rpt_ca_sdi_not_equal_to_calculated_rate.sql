@@ -1,5 +1,5 @@
 
-CREATE PROC Capspay.rp_ca_sdi_not_equal_to_calculated_rate
+CREATE PROC Capspay.rp_exception_rpt_ca_sdi_not_equal_to_calculated_rate
 AS
 	/*
 	rp_ca_sdi_not_equal_to_calculated_rate.sql
