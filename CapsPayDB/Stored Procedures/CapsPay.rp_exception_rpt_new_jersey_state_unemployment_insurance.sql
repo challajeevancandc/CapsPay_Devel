@@ -1,4 +1,4 @@
-CREATE PROC CapsPay.rp_new_jersey_state_unemployment_insurance
+CREATE PROC CapsPay.rp_exception_rpt_new_jersey_state_unemployment_insurance
 AS
 		/*
 			rp_new_jersey_state_unemployment_insurance.sql
