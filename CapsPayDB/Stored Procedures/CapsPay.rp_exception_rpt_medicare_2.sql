@@ -1,4 +1,4 @@
-CREATE PROC CapsPay.rp_medicare_2
+CREATE PROC CapsPay.rp_exception_rpt_medicare_2
 AS
 
 		/*
