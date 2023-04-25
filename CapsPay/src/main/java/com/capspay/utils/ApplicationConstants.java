@@ -173,11 +173,7 @@ public class ApplicationConstants {
 	public static final String EorId_validation = "Please provide either eorId or projectId";
 	public static final String EorId_NULL_BY_ProjectId = "eorId is not found by projectId";
 	public static final String LOI_Recieved_NULL = "Please provide isLOIReceivedDate when isLOIReceived checked";
-	public static final String Invalid_Project_Name = "Project Name should only contain Aphabates and Numbers along with few special characters like ( _ - ', . )";
-	public static final String Empty_Name= " Name can not be empty or null";
-
-	public static final String Project_Name_Pattern="[^a-zA-Z0-9_\\-\\s]";
 	public static final String ProjectORGID_Null="Unbale to find Project Organization Id";
 
-	
+
 }
