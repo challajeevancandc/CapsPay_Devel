@@ -1,4 +1,4 @@
-CREATE PROC CapsPay.rp_puertorico_state_disability_insurance
+CREATE PROC CapsPay.rp_exception_rpt_puertorico_state_disability_insurance
 AS
 
 		/*
