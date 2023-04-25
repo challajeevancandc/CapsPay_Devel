@@ -1,7 +1,6 @@
 package com.capspay.service.client.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.Invalid_Project_Name;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -276,13 +275,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			if (projectDto.getAmJobNumber() == null) {
 				projectDto.setAmJobNumber(0);
-			}
-			
-			//Check for valid Project Name
-			if(projectDto.getDeleted() != 1 ) {
-				if(CommonUtil.isValidName(projectDto.getProjectName(),"Project").equals(false)){
-					throw new Exception(Invalid_Project_Name);
-				}
 			}
 
 			// Save/Update
