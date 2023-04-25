@@ -1,4 +1,4 @@
-CREATE PROC CapsPay.rp_ss_fica_wages_exceed_wage_base
+CREATE PROC CapsPay.rp_exception_rpt_ss_fica_wages_exceed_wage_base
 AS
 /*
 rp_ss_fica_wages_exceed_wage_base.sql
