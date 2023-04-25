@@ -29,6 +29,7 @@ import com.capspay.quartz.schedule.vo.StudioPlusFileUploadDto;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.common.CommonService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
+import com.capspay.upload.studioplus.vo.Error;
 import com.capspay.upload.studioplus.vo.FileUploadFinishInput;
 import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
 import com.capspay.upload.studioplus.vo.FileUploadInput;
@@ -41,6 +42,7 @@ import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.UploadTypeEnum;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
 
 @Service("StudioPlusOrganizationService")
 public class StudioPlusOrganizationService {
@@ -69,6 +71,7 @@ public class StudioPlusOrganizationService {
 	public CreateOrgResponse createOrgProcess(FileDataVO fileDataVO) throws Exception {
 		try {
 			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			Gson gSon = new Gson();
 			//Call authentication API
 			String token   = fileDataVO.getStudioPlusToken();
 			
@@ -79,6 +82,7 @@ public class StudioPlusOrganizationService {
 				commonDao.saveAPILog(methodName, "Studio", "New Token Creation",null);
 
 				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+				commonDao.saveAPILog(methodName, "Studio", "Token "+token ,null);
 				fileDataVO.setStudioPlusToken(token);
 			}
 
@@ -94,11 +98,16 @@ public class StudioPlusOrganizationService {
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
 
 			if(entity != null) {
-				commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+entity.toString() ,null);
 				ObjectMapper objectMapper = CommonUtil.mapper;
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				CreateOrgResponse createOrgResponse   = objectMapper.readValue(entity.getContent(), CreateOrgResponse.class);
 				////System.out.println(response);
+				String	errMsg = gSon.toJson(createOrgResponse.getErrors());
+				if(createOrgResponse.getErrors()!= null) {
+						commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+errMsg ,null);
+				}
+				//System.out.println(response);
+
 				return createOrgResponse;
 			}else {
 				commonDao.saveAPILog(methodName, "Studio", "Response from Post Api null" ,null);
@@ -143,6 +152,9 @@ public class StudioPlusOrganizationService {
 	
 	public FileUploadFinishResponseDto uploadFileToStudioPlus(FileDataVO fileDataVO) throws Exception {
 		
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		Gson gSon = new Gson();
+		
 		String token   = fileDataVO.getStudioPlusToken();
 		FileUploadReadyDto fileUploadResponse = null;
 		FileUploadFinishResponseDto fileUploadFinishResponse = null;
@@ -152,7 +164,9 @@ public class StudioPlusOrganizationService {
 		try {
 			
 			if(fileDataVO.getStudioPlusToken() == null) {
+				commonDao.saveAPILog(methodName, "Studio", "Token is null calling Auth to get token",null);
 				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+				commonDao.saveAPILog(methodName, "Studio", "Token "+token ,null);
 				fileDataVO.setStudioPlusToken(token);
 			}
 
@@ -161,6 +175,7 @@ public class StudioPlusOrganizationService {
 			String varString = CommonUtil.convertObjectToStr(addUserRequest);
 			varString = "{\"input\":"+varString+"}";
 			logger.info("file upload start -> "+varString);
+			commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+varString ,null);
 			//Call file Upload API
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START"), 
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
@@ -173,6 +188,7 @@ public class StudioPlusOrganizationService {
 				if(entityContent.contains("errors")) {
 					entityContent = entityContent.split("\"message\":")[1];
 					entityContent = entityContent.replaceAll("}", "").replaceAll("]", "");
+					commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+entityContent ,null);
 					throw new Exception(entityContent);
 				}else {
 					//entityContent=entityContent.split("},")[0];
@@ -183,8 +199,11 @@ public class StudioPlusOrganizationService {
 						fileUploadResponse = objectMapper.readValue(jobj.getString("API_initFileUploadCaps"), FileUploadReadyDto.class);
 						fileUploadFinishResponse = uploadFileToPresignedUrl(fileUploadResponse.getUploadUrl(), 
 														fileUploadResponse.getFileKey(), fileDataVO);
+						commonDao.saveAPILog(methodName, "Studio", "Upload Url "+fileUploadResponse.getUploadUrl()  ,null);
+						commonDao.saveAPILog(methodName, "Studio", "File Key "+fileUploadResponse.getFileKey()  ,null);
 						fileUploadFinishResponse.setFileReferenceId(fileUploadResponse.getFileKey());
 					}else {
+						commonDao.saveAPILog(methodName, "Studio", "Empty msg received from studio+ call " ,null);
 						throw new Exception("Empty msg received from studio+ call");
 					}
 					
@@ -218,6 +237,7 @@ public class StudioPlusOrganizationService {
 	
 	public FileUploadFinishResponseDto uploadFileToPresignedUrl(String uploadUrl, String fileKey, FileDataVO fileDataVO) throws Exception {
 		logger.info("upload File to presignedUrl");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		FileUploadFinishResponseDto fileUploadFinishResponse = null;
 		String token   = fileDataVO.getStudioPlusToken();
 		String entityContent = "";
@@ -226,6 +246,7 @@ public class StudioPlusOrganizationService {
 		try {
 			//Prepare file upload request
 			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName()+extn);
+			commonDao.saveAPILog(methodName, "Studio", "File to upload "+(fileDataVO.getFileName()+extn) ,null);
 			//System.out.println(file.getName()+" | "+file.getName()+".pdf");
 			HttpEntity entity = GraphQLUtil.callPutAPI(uploadUrl, file, fileDataVO.getFileName()+extn);
 
