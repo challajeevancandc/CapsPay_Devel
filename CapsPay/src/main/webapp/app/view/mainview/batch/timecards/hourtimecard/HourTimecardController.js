@@ -2859,7 +2859,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				penUnits.setValue('0');
 				penUnits.disable();
 			}
-		},
+		}
+	},
 
 	onW4InfoBtnClick :function(btn) {
 		var me = this;
