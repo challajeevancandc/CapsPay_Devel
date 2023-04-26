@@ -944,7 +944,11 @@
 			rvd.Interval3 AS interval3,
 			ISNULL(rvd.RestPeriod1, 0) AS restPeriod1,
 			ISNULL(rvd.RestPeriod2, 0) AS restPeriod2,
-			ISNULL(rvd.RestPeriod3, 0) AS restPeriod3
+			ISNULL(rvd.RestPeriod3, 0) AS restPeriod3,
+			COALESCE(rvd.Weekly_5Day1_Penalty_Duration, 'None') AS weekly5Day1PenaltyDur,
+			COALESCE(rvd.Weekly_5Day2_Penalty_Duration, 'None') AS weekly5Day2PenaltyDur,
+			COALESCE(rvd.Weekly_6Day_Penalty_Duration, 'None') AS weekly6DayPenaltyDur,
+			COALESCE(rvd.Weekly_7Day_Penalty_Duration, 'None') AS weekly7DayPenaltyDur
 			
 		FROM       Capspay.Hg_Rest_Violation_Rule_assignment rva WITH (NOLOCK) 
 		INNER JOIN Capspay.Hg_Rest_violation_Rule rv WITH (NOLOCK) ON rv.hg_rest_violation_rule_id = rva.hg_rest_violation_rule_id

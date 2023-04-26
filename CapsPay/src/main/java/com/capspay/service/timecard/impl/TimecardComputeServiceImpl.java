@@ -9,7 +9,6 @@ import static com.capspay.utils.HtgConstants.CLIENT_TYPE_COMMERCIAL;
 import static com.capspay.utils.HtgConstants.CLIENT_TYPE_FEATURE;
 import static com.capspay.utils.HtgConstants.HOURS_24;
 import static com.capspay.utils.HtgConstants.HOURS_40;
-import static com.capspay.utils.HtgConstants.HOURS_12;
 import static com.capspay.utils.HtgConstants.MINUTES_IN_HOUR;
 import static com.capspay.utils.HtgConstants.NUMBER_100;
 import static com.capspay.utils.HtgConstants.NUMBER_2;
@@ -55,6 +54,8 @@ import java.util.Map;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -63,7 +64,6 @@ import com.capspay.dao.setup.ContractDao;
 import com.capspay.dao.system.PayTypeMappingDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.common.MessageDto;
-import com.capspay.dto.eor.FundsReceiveDto;
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgMinCallDto;
@@ -91,9 +91,6 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.HtgConstants;
 import com.capspay.utils.HtgServiceHelper;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 @Transactional(readOnly = true)
 @Service
 public class TimecardComputeServiceImpl implements TimecardComputeService {
@@ -2855,7 +2852,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			return;
 		}
 		
-		//BigDecimal invadedHours = BigDecimal.ZERO;
+		BigDecimal invadedHours = BigDecimal.ZERO;
 		if(!isWeeklyBandApplied) {
 			if(rvRule.getIsMultiBand()==1) {
 				
@@ -2887,7 +2884,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				return;
 			}
 			
-			
+			invadedHours = rvRule.getDailyBand1().subtract(restTime);	
 		}
 		
 		// calculate RV
@@ -2896,14 +2893,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		 * "REST DIFF".equalsIgnoreCase(ruleDurationDaily))) {
 		 * tcd.setRvCalculatedGross(invadedGross); }
 		 */
-		BigDecimal invadedHours = rvRule.getDailyBand1().subtract(restTime);
+		
+		
 		BigDecimal weeklyDuration = BigDecimal.ZERO;
 		if(isWeeklyBandApplied && weeklyBandDetails != null) {
-			ruleDurationDaily = weeklyBandDetails.get("DURATION");
+			ruleDurationDaily = weeklyBandDetails.get("PENALTY_DUR");
 			rulePaymentDaily = weeklyBandDetails.get("PAYMENT");
 			flat=weeklyBandDetails.get("FLAT");
-			weeklyBandLegth = new BigDecimal(weeklyBandDetails.get("LENGTH"));
-			weeklyDuration = new BigDecimal(ruleDurationDaily);
+			weeklyBandLegth = new BigDecimal(weeklyBandDetails.get("REST"));
+			weeklyDuration = new BigDecimal(weeklyBandDetails.get("DURATION"));
 			invadedHours = weeklyDuration.subtract(restTime);
 			if (rvRule.getIsAllowOverrides() == 1) {
 				tcd.setRvHoursOverride(weeklyDuration);
@@ -2936,408 +2934,412 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		getRvBandDetails(tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, flat, prevDayMultiplier, prevDayRate, i);
 		crewTimeCardHtgDetails.setWeeklyBandApplied(isWeeklyBandApplied);
 		
-		// Apply Penalty duration
-		if(!isWeeklyBandApplied) {
-			int bandNum=Integer.parseInt(band.substring(9));
-			/*
-			if (ruleDurationDaily.equalsIgnoreCase("INVADED") || ruleDurationDaily.equalsIgnoreCase("INVADED R") 
-					|| ruleDurationDaily.equalsIgnoreCase("INVADEDD R") || ruleDurationDaily.equalsIgnoreCase("INVADEDDIF")) {
-				restPeriod=checkRestBand(bandNum, rvRule, restTime);
-			}
-			*/
 
-			if (ruleDurationDaily.equalsIgnoreCase("INVADED") || ruleDurationDaily.equalsIgnoreCase("INVADED R") 
-					|| ruleDurationDaily.equalsIgnoreCase("INVADEDD R") || ruleDurationDaily.equalsIgnoreCase("INVADEDDIF")) {
-				// INVADED - Penalty calculated on Invaded time
-				// INVADED R - Penalty calculated on Invaded time rounded to full
-				// hour
-				// INVADEDDIF - Penalty calculated on Invaded time minus any paid
-				// gross
-				// INVADEDD R - Penalty calculated on Invaded time rounded to full
-				// hour minus any paid gross
+		int bandNum=isWeeklyBandApplied ? 0 : Integer.parseInt(band.substring(9));
+		
+		if (ruleDurationDaily.equalsIgnoreCase("INVADED") || ruleDurationDaily.equalsIgnoreCase("INVADED R") 
+				|| ruleDurationDaily.equalsIgnoreCase("INVADEDD R") || ruleDurationDaily.equalsIgnoreCase("INVADEDDIF")) {
+			// INVADED - Penalty calculated on Invaded time
+			// INVADED R - Penalty calculated on Invaded time rounded to full
+			// hour
+			// INVADEDDIF - Penalty calculated on Invaded time minus any paid
+			// gross
+			// INVADEDD R - Penalty calculated on Invaded time rounded to full
+			// hour minus any paid gross
 
-				if(tcd.getRvCalculatedGross().compareTo(BigDecimal.ZERO)==0) {
-					if (ruleDurationDaily.equalsIgnoreCase("INVADED R") || ruleDurationDaily.equalsIgnoreCase("INVADEDD R")) {
-						invadedHours = invadedHours.setScale(0, RoundingMode.UP);
+			if(tcd.getRvCalculatedGross().compareTo(BigDecimal.ZERO)==0) {
+				if (ruleDurationDaily.equalsIgnoreCase("INVADED R") || ruleDurationDaily.equalsIgnoreCase("INVADEDD R")) {
+					invadedHours = invadedHours.setScale(0, RoundingMode.UP);
+				}
+
+				// Calculate Additional Gross using Grid
+				if (additionalMultiplier.compareTo(new BigDecimal("-1")) == 0) {
+					BigDecimal tempHours = invadedHours;
+					BigDecimal tempGross = BigDecimal.ZERO;
+
+					// Look-up Multiplier for Day
+					List<OtRuleMultiplierDetailDto> otRuleMultiplierList = otRule.getOtRuleMultiplierDetailList();
+
+					if (otRuleMultiplierList != null && !otRuleMultiplierList.isEmpty()) {
+						int j = 0;
+						OtRuleMultiplierDetailDto otRuleMultiplier = otRuleMultiplierList.get(j);
+
+						while (tempHours.compareTo(BigDecimal.ZERO) > 0) {
+							BigDecimal tempMult = otRuleMultiplier.getRuleMultiplier();
+
+							if (rvRule.getRvMultipleCap().compareTo(BigDecimal.ZERO) > 0 && tempMult.compareTo(rvRule.getRvMultipleCap()) > 0) {
+								// Cap Multiplier
+								tempMult = rvRule.getRvMultipleCap();
+								tch.getMessageList().add(new MessageDto(0, "Rest Violation occurred, but penalty multiplier capped on" + tcd.getGridDate()));
+							}
+
+							if (otRuleMultiplier.getRuleHours().compareTo(tempHours) >= 0) {
+								tempGross = tempHours.multiply(tcd.getHourlyPayRate().multiply(tempMult).divide(NUMBER_100, 6, RoundingMode.HALF_UP));
+								additionalGross = additionalGross.add(tempGross);
+								break;
+							} else {
+								tempGross = otRuleMultiplier.getRuleHours().multiply(tcd.getHourlyPayRate().multiply(tempMult).divide(NUMBER_100, 6, RoundingMode.HALF_UP));
+								additionalGross = additionalGross.add(tempGross);
+								tempHours = tempHours.subtract(otRuleMultiplier.getRuleHours());
+
+								otRuleMultiplier = otRuleMultiplierList.get(++j);
+							}
+						}
 					}
 
-					// Calculate Additional Gross using Grid
-					if (additionalMultiplier.compareTo(new BigDecimal("-1")) == 0) {
-						BigDecimal tempHours = invadedHours;
-						BigDecimal tempGross = BigDecimal.ZERO;
+				} else {
+					// Use first rate of current day and rule's additional
+					// multiplier
 
-						// Look-up Multiplier for Day
-						List<OtRuleMultiplierDetailDto> otRuleMultiplierList = otRule.getOtRuleMultiplierDetailList();
+					if (additionalMultiplier.compareTo(BigDecimal.ZERO) > 0) {
+						additionalGross = invadedHours.multiply(tcd.getTimecardGrossList().get(0).getCalcPayRate()).multiply(additionalMultiplier);
+					} else {
+						additionalGross = BigDecimal.ZERO;
+					}
+				}
 
-						if (otRuleMultiplierList != null && !otRuleMultiplierList.isEmpty()) {
-							int j = 0;
-							OtRuleMultiplierDetailDto otRuleMultiplier = otRuleMultiplierList.get(j);
+				if (increment.compareTo(BigDecimal.ONE) != 0 || rvRule.getIsMultiBand() == 1) {
+					// Loop through in increments to calculate RV gross
+					if(isWeeklyBandApplied && additionalGross.compareTo(BigDecimal.ZERO)==0) {
+						invadedGross = calcRvGrossForWeekly(invadedHours, tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, weeklyBandDetails,
+								ruleDurationDaily, rulePaymentDaily, flat, invadedHours, weeklyDuration, prevDayMultiplier, prevDayRate, i);
+					}else {
+						invadedGross = calcRvGross(tch, crewTimeCardHtgDetails, tcd, otRule, rvRule, prevDayMultiplier, prevDayRate, i, invadedHours);
+					}
+					
+				} else {
+					// Use actual invaded time
+					if (rulePaymentDaily.length() >= 3 && rulePaymentDaily.substring(0, 3).equalsIgnoreCase("DAY")) {
+						invadedGross = rate;
+					} else {
+						invadedGross = invadedHours.multiply(rate);
+						}
 
-							while (tempHours.compareTo(BigDecimal.ZERO) > 0) {
-								BigDecimal tempMult = otRuleMultiplier.getRuleMultiplier();
+					invadedGross = invadedGross.multiply(multiplier);
 
-								if (rvRule.getRvMultipleCap().compareTo(BigDecimal.ZERO) > 0 && tempMult.compareTo(rvRule.getRvMultipleCap()) > 0) {
-									// Cap Multiplier
-									tempMult = rvRule.getRvMultipleCap();
-									tch.getMessageList().add(new MessageDto(0, "Rest Violation occurred, but penalty multiplier capped on" + tcd.getGridDate()));
-								}
+					if (rulePaymentDaily.startsWith("PREV+")) {
+						invadedGross = invadedGross.add(additionalGross);
+					}
+				}
 
-								if (otRuleMultiplier.getRuleHours().compareTo(tempHours) >= 0) {
-									tempGross = tempHours.multiply(tcd.getHourlyPayRate().multiply(tempMult).divide(NUMBER_100, 6, RoundingMode.HALF_UP));
-									additionalGross = additionalGross.add(tempGross);
+				if (ruleDurationDaily.equalsIgnoreCase("INVADEDDIF")) {
+					// Only difference
+					BigDecimal hourCount = BigDecimal.ZERO;
+					BigDecimal grossDiff = BigDecimal.ZERO;
+					BigDecimal multCap = BigDecimal.ZERO;
+					BigDecimal temp = BigDecimal.ZERO;
+
+					List<TimecardGrossDto> timecardGrossList = tcd.getTimecardGrossList();
+
+					if (timecardGrossList != null && !timecardGrossList.isEmpty()) {
+						for (TimecardGrossDto timecardGrossDto : timecardGrossList) {
+							if (timecardGrossDto.getPayTypeCode().equalsIgnoreCase(PAY_TYPE_REG_CODE) || timecardGrossDto.getPayTypeCode().equalsIgnoreCase(PAY_TYPE_OREG_CODE)) {
+								if (hourCount.add(timecardGrossDto.getHours()).compareTo(invadedHours) >= 0) {
+									temp = invadedHours.subtract(hourCount);
+
+									if (rvRule.getRvMultipleCap().compareTo(BigDecimal.ZERO) > 0 
+											&& timecardGrossDto.getMultiplier().compareTo(rvRule.getRvMultipleCap()) >= 0) {
+										multCap = rvRule.getRvMultipleCap();
+									} else {
+										multCap = timecardGrossDto.getMultiplier();
+									}
+
+									temp = temp.multiply(multCap);
+									temp = temp.multiply(timecardGrossDto.getCalcPayRate());
+									temp = temp.divide(NUMBER_100).setScale(4, RoundingMode.HALF_UP);
+									grossDiff = grossDiff.add(temp);
 									break;
 								} else {
-									tempGross = otRuleMultiplier.getRuleHours().multiply(tcd.getHourlyPayRate().multiply(tempMult).divide(NUMBER_100, 6, RoundingMode.HALF_UP));
-									additionalGross = additionalGross.add(tempGross);
-									tempHours = tempHours.subtract(otRuleMultiplier.getRuleHours());
-
-									otRuleMultiplier = otRuleMultiplierList.get(++j);
+									grossDiff = grossDiff.add(timecardGrossDto.getHours());
+									hourCount = hourCount.add(timecardGrossDto.getHours());
 								}
 							}
 						}
-
-					} else {
-						// Use first rate of current day and rule's additional
-						// multiplier
-
-						if (additionalMultiplier.compareTo(BigDecimal.ZERO) > 0) {
-							additionalGross = invadedHours.multiply(tcd.getTimecardGrossList().get(0).getCalcPayRate()).multiply(additionalMultiplier);
-						} else {
-							additionalGross = BigDecimal.ZERO;
-						}
 					}
 
-					if (increment.compareTo(BigDecimal.ONE) != 0 || rvRule.getIsMultiBand() == 1) {
-						// Loop through in increments to calculate RV gross
-						invadedGross = calcRvGross(tch, crewTimeCardHtgDetails, tcd, otRule, rvRule, prevDayMultiplier, prevDayRate, i, invadedHours);
-					} else {
-						// Use actual invaded time
-						if (rulePaymentDaily.length() >= 3 && rulePaymentDaily.substring(0, 3).equalsIgnoreCase("DAY")) {
-							invadedGross = rate;
-						} else {
-							invadedGross = invadedHours.multiply(rate);
-						}
+					invadedGross = invadedGross.subtract(grossDiff);
+					invadedGross = invadedGross.setScale(2, RoundingMode.HALF_UP);
 
-						invadedGross = invadedGross.multiply(multiplier);
-
-						if (rulePaymentDaily.startsWith("PREV+")) {
-							invadedGross = invadedGross.add(additionalGross);
-						}
+					if (invadedGross.compareTo(BigDecimal.ZERO) < 0) {
+						invadedGross = BigDecimal.ZERO;
 					}
 
-					if (ruleDurationDaily.equalsIgnoreCase("INVADEDDIF")) {
-						// Only difference
-						BigDecimal hourCount = BigDecimal.ZERO;
-						BigDecimal grossDiff = BigDecimal.ZERO;
-						BigDecimal multCap = BigDecimal.ZERO;
-						BigDecimal temp = BigDecimal.ZERO;
-
-						List<TimecardGrossDto> timecardGrossList = tcd.getTimecardGrossList();
-
-						if (timecardGrossList != null && !timecardGrossList.isEmpty()) {
-							for (TimecardGrossDto timecardGrossDto : timecardGrossList) {
-								if (timecardGrossDto.getPayTypeCode().equalsIgnoreCase(PAY_TYPE_REG_CODE) || timecardGrossDto.getPayTypeCode().equalsIgnoreCase(PAY_TYPE_OREG_CODE)) {
-									if (hourCount.add(timecardGrossDto.getHours()).compareTo(invadedHours) >= 0) {
-										temp = invadedHours.subtract(hourCount);
-
-										if (rvRule.getRvMultipleCap().compareTo(BigDecimal.ZERO) > 0 
-												&& timecardGrossDto.getMultiplier().compareTo(rvRule.getRvMultipleCap()) >= 0) {
-											multCap = rvRule.getRvMultipleCap();
-										} else {
-											multCap = timecardGrossDto.getMultiplier();
-										}
-
-										temp = temp.multiply(multCap);
-										temp = temp.multiply(timecardGrossDto.getCalcPayRate());
-										temp = temp.divide(NUMBER_100).setScale(4, RoundingMode.HALF_UP);
-										grossDiff = grossDiff.add(temp);
-										break;
-									} else {
-										grossDiff = grossDiff.add(timecardGrossDto.getHours());
-										hourCount = hourCount.add(timecardGrossDto.getHours());
-									}
-								}
-							}
-						}
-
-						invadedGross = invadedGross.subtract(grossDiff);
-						invadedGross = invadedGross.setScale(2, RoundingMode.HALF_UP);
-
-						if (invadedGross.compareTo(BigDecimal.ZERO) < 0) {
-							invadedGross = BigDecimal.ZERO;
-						}
-
-					} else {
-						invadedGross = invadedGross.setScale(2, RoundingMode.HALF_UP);
-					}
-				}else {
-					invadedGross=tcd.getRvCalculatedGross();
-					invadedHours=tcd.getRvCalculatedHours();
-				}
-			} else {
-				// REST - Penalty calculated on time until a rest period is received
-				// REST DIFF - Penalty calculated on time until a rest period is
-				// received minus any paid gross
-				
-				//checkRestBand(bandNum, rvRule, restTime);
-
-				if (!ruleDurationDaily.equalsIgnoreCase("REST") && !ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
-					tch.getMessageList().add(new MessageDto(1, "Invalid Rest Violation Rule, contact System Support - No RV Penalty applied on " + tcd.getGridDate()));
-					return;
-				}
-				if (rvRule.getInterval() > 0 || rvRule.getIsMultiBand() == 1) {
-					// Interval specified, calculate based on increments
-					if(rvRule.getIsInterval3()==1 && rvRule.getInterval3()>0 && band.contentEquals("dailyBand3")) {
-						increment = new BigDecimal(rvRule.getInterval3()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
-						
-					}else if (rvRule.getIsInterval2()==1 && rvRule.getInterval2()>0 && band.contentEquals("dailyBand2")) {
-						increment = new BigDecimal(rvRule.getInterval2()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
-						
-					}else if (rvRule.getIsInterval1()==1 && rvRule.getInterval1()>0 && band.contentEquals("dailyBand1")) {
-						increment = new BigDecimal(rvRule.getInterval1()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
-						
-					}else if (rvRule.getInterval() > 0) {
-						increment = new BigDecimal(rvRule.getInterval()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
-						
-					}else {
-						increment = BigDecimal.ONE;
-					}
-
-					if (rvRule.getIsCalcOnElapsed() == 0) {
-						// Actual Hours, but not including any Deficit time added to
-						// reach guarantee
-						invadedHours = tcd.getActaulHours().subtract(tcd.getDeficitHours());
-					} else {
-						// Used in DGA contracts
-						invadedHours = tcd.getElapsedHours();
-					}
-
-					int incrs = 1;
-
-					invadedGross = calcRvGross(tch, crewTimeCardHtgDetails, tcd, otRule, rvRule, prevDayMultiplier, prevDayRate, incrs, invadedHours);
-
-					if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
-						// Only difference
-						invadedGross = invadedGross.subtract(tcd.getNpAmount().subtract(tcd.getMpAmount()).subtract(tcd.getLongDayAmount()));
-
-						if (invadedGross.compareTo(BigDecimal.ZERO) < 0) {
-							invadedGross = BigDecimal.ZERO;
-						}
-					}
-
-					// Loop through following days until a qualifying "break" in
-					// work is found
-					for (int j = i + 1; j < 7; j++) {
-						CrewTimecardDayDto nextDay = tch.getTimecardDayList().get(j);
-						if(nextDay.getRvCalculatedGross().compareTo(BigDecimal.ZERO)==0) {
-							BigDecimal nextRestTime = BigDecimal.ZERO;
-							BigDecimal nextInTime = nextDay.getTimeIn();
-							BigDecimal restPeriod=BigDecimal.ZERO;
-							if(nextInTime.compareTo(BigDecimal.ZERO)==0)
-								break;
-							nextRestTime = HOURS_24.subtract(tch.getTimecardDayList().get(j-1).getTimeOut());
-							
-							if ((rvRule.getIsPortalToPortal() == 1 || rvRule.getIsIncludeTravelAm() == 1)) {
-								if (nextDay.getTravelToLeave().compareTo(BigDecimal.ZERO) > 0) {
-									nextInTime = nextDay.getTravelToLeave();
-								} else if (nextDay.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0) {
-									nextInTime = tch.getTimecardDayList().get(j-1).getSagMakeUpWardToIn();
-								}
-							}
-							if (rvRule.getPmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
-								nextRestTime = nextRestTime.add(rvRule.getPmAdjustmentHours());
-							}
-							if (rvRule.getAmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
-								nextInTime = nextInTime.subtract(rvRule.getAmAdjustmentHours());
-							}
-							nextRestTime = nextRestTime.add(nextInTime);
-							restPeriod = checkRestBand(bandNum, rvRule, nextRestTime);
-							
-							//Rest defined is attained
-							if(restPeriod.compareTo(BigDecimal.ZERO)>0 && nextRestTime.compareTo(restPeriod)>=0) {
-								break;
-							}
-							
-							if (!((StringUtils.isBlank(nextDay.getWorkStatus()) || nextDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK) || nextDay.getWorkStatus().contentEquals(TC_STATUS_HOA)) 
-									&& nextDay.getTimeOut().compareTo(BigDecimal.ZERO) != 0) && restPeriod.compareTo(BigDecimal.ZERO)==0) {
-								// If next day is not actual day.
-								break;
-							}
-
-							BigDecimal temp = tch.getTimecardDayList().get(j - 1).getTimeOut().add(rvOverrideBand1);
-							temp = temp.subtract(HtgConstants.HOURS_24);
-
-							if (temp.compareTo(nextDay.getTimeIn()) <= 0) {
-								// OK Break Found
-								break;
-							}
-							
-							if (rvRule.getIsCalcOnElapsed() == 0) {
-								// Actual Hours, but not including any Deficit time added to
-								// reach guarantee
-								invadedHours = nextDay.getActaulHours().subtract(nextDay.getDeficitHours());
-							} else {
-								// Used in DGA contracts
-								invadedHours = nextDay.getElapsedHours();
-							}
-
-							invadedGross = BigDecimal.ZERO;
-							invadedGross = calcRvGross(tch, crewTimeCardHtgDetails, nextDay, otRule, rvRule, prevDayMultiplier, prevDayRate, j, invadedHours);
-							
-							if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
-								// Only difference
-								temp = nextDay.getTotalGross().subtract(nextDay.getNpAmount());
-								temp = temp.subtract(nextDay.getMpAmount());
-								temp = temp.subtract(nextDay.getLongDayAmount());
-								
-								invadedGross = invadedGross.subtract(temp);
-							}
-							
-							if (invadedGross.compareTo(BigDecimal.ZERO) > 0) {
-								nextDay.setForceAlreadyProcessed(1);
-
-								invadedHours = invadedHours.setScale(4, RoundingMode.HALF_UP);
-								invadedGross = invadedGross.setScale(2, RoundingMode.HALF_UP);
-								
-								nextDay.setRvCalculatedGross(invadedGross);
-								nextDay.setRvCalculatedHours(invadedHours);
-								tch.getTimecardDayList().get(j).setRvCalculatedGross(nextDay.getRvCalculatedGross());
-								tch.getTimecardDayList().get(j).setRvCalculatedHours(nextDay.getRvCalculatedHours());
-							}
-						}
-					}
 				} else {
-					// No Interval specified, calculate based on complete days
-					invadedHours = tcd.getActaulHours();
-					
-					BigDecimal gaurHours = tch.getGuaranteeHours();
-					
-					if (tcd.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
-						gaurHours = tcd.getGuaranteeHours(); 
-					}
-					
-					// If guar hours are more than worked hours
-					if (gaurHours.compareTo(BigDecimal.ZERO) > 0 && gaurHours.compareTo(invadedHours) > 0) {
-						invadedHours = gaurHours;
-					}
+					invadedGross = invadedGross.setScale(2, RoundingMode.HALF_UP);
+				}
+			}else {
+				invadedGross=tcd.getRvCalculatedGross();
+				invadedHours=tcd.getRvCalculatedHours();
+			}
+		} else {
+			// REST - Penalty calculated on time until a rest period is received
+			// REST DIFF - Penalty calculated on time until a rest period is
+			// received minus any paid gross
+			
+			//checkRestBand(bandNum, rvRule, restTime);
 
-					if(tcd.getRvCalculatedGross().compareTo(BigDecimal.ZERO)==0) {
-						invadedGross = invadedHours.multiply(rate);
+			if (!ruleDurationDaily.equalsIgnoreCase("REST") && !ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
+				tch.getMessageList().add(new MessageDto(1, "Invalid Rest Violation Rule, contact System Support - No RV Penalty applied on " + tcd.getGridDate()));
+				return;
+			}
+			if (rvRule.getInterval() > 0 || rvRule.getIsMultiBand() == 1) {
+				// Interval specified, calculate based on increments
+				if(rvRule.getIsInterval3()==1 && rvRule.getInterval3()>0 && band.contentEquals("dailyBand3")) {
+					increment = new BigDecimal(rvRule.getInterval3()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
+					
+				}else if (rvRule.getIsInterval2()==1 && rvRule.getInterval2()>0 && band.contentEquals("dailyBand2")) {
+					increment = new BigDecimal(rvRule.getInterval2()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
+					
+				}else if (rvRule.getIsInterval1()==1 && rvRule.getInterval1()>0 && band.contentEquals("dailyBand1")) {
+					increment = new BigDecimal(rvRule.getInterval1()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
+					
+				}else if (rvRule.getInterval() > 0) {
+					increment = new BigDecimal(rvRule.getInterval()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
+					
+				}else {
+					increment = BigDecimal.ONE;
+				}
 
-						if (additionalMultiplier.compareTo(BigDecimal.ZERO) <= 0) {
-							invadedGross = invadedGross.multiply(multiplier).setScale(2, RoundingMode.HALF_UP);
+				if (rvRule.getIsCalcOnElapsed() == 0) {
+					// Actual Hours, but not including any Deficit time added to
+					// reach guarantee
+					invadedHours = tcd.getActaulHours().subtract(tcd.getDeficitHours());
+				} else {
+					// Used in DGA contracts
+					invadedHours = tcd.getElapsedHours();
+				}
+
+				int incrs = 1;
+				
+				if(isWeeklyBandApplied) {
+					invadedGross = calcRvGrossForWeekly(invadedHours, tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, weeklyBandDetails,
+							ruleDurationDaily, rulePaymentDaily, flat, invadedHours, weeklyDuration, prevDayMultiplier, prevDayRate, i);
+				}else {
+					invadedGross = calcRvGross(tch, crewTimeCardHtgDetails, tcd, otRule, rvRule, prevDayMultiplier, prevDayRate, i, invadedHours);
+				}
+				
+				if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
+					// Only difference
+					invadedGross = invadedGross.subtract(tcd.getNpAmount().subtract(tcd.getMpAmount()).subtract(tcd.getLongDayAmount()));
+
+					if (invadedGross.compareTo(BigDecimal.ZERO) < 0) {
+						invadedGross = BigDecimal.ZERO;
+					}
+				}
+
+				// Loop through following days until a qualifying "break" in
+				// work is found
+				for (int j = i + 1; j < 7; j++) {
+					CrewTimecardDayDto nextDay = tch.getTimecardDayList().get(j);
+					if(nextDay.getRvCalculatedGross().compareTo(BigDecimal.ZERO)==0) {
+						BigDecimal nextRestTime = BigDecimal.ZERO;
+						BigDecimal nextInTime = nextDay.getTimeIn();
+						BigDecimal restPeriod=BigDecimal.ZERO;
+						if(nextInTime.compareTo(BigDecimal.ZERO)==0)
+							break;
+						nextRestTime = HOURS_24.subtract(tch.getTimecardDayList().get(j-1).getTimeOut());
+						
+						if ((rvRule.getIsPortalToPortal() == 1 || rvRule.getIsIncludeTravelAm() == 1)) {
+							if (nextDay.getTravelToLeave().compareTo(BigDecimal.ZERO) > 0) {
+								nextInTime = nextDay.getTravelToLeave();
+							} else if (nextDay.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0) {
+								nextInTime = tch.getTimecardDayList().get(j-1).getSagMakeUpWardToIn();
+							}
+						}
+						if (rvRule.getPmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
+							nextRestTime = nextRestTime.add(rvRule.getPmAdjustmentHours());
+						}
+						if (rvRule.getAmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
+							nextInTime = nextInTime.subtract(rvRule.getAmAdjustmentHours());
+						}
+						nextRestTime = nextRestTime.add(nextInTime);
+						restPeriod = checkRestBand(bandNum, rvRule, nextRestTime);
+						
+						//Rest defined is attained
+						if(restPeriod.compareTo(BigDecimal.ZERO)>0 && nextRestTime.compareTo(restPeriod)>=0) {
+							break;
+						}
+						
+						if (!((StringUtils.isBlank(nextDay.getWorkStatus()) || nextDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK) || nextDay.getWorkStatus().contentEquals(TC_STATUS_HOA)) 
+								&& nextDay.getTimeOut().compareTo(BigDecimal.ZERO) != 0) && restPeriod.compareTo(BigDecimal.ZERO)==0) {
+							// If next day is not actual day.
+							break;
+						}
+
+						BigDecimal temp = tch.getTimecardDayList().get(j - 1).getTimeOut().add(rvOverrideBand1);
+						temp = temp.subtract(HtgConstants.HOURS_24);
+
+						if (temp.compareTo(nextDay.getTimeIn()) <= 0) {
+							// OK Break Found
+							break;
+						}
+						
+						if (rvRule.getIsCalcOnElapsed() == 0) {
+							// Actual Hours, but not including any Deficit time added to
+							// reach guarantee
+							invadedHours = nextDay.getActaulHours().subtract(nextDay.getDeficitHours());
 						} else {
-							multiplier = multiplier.add(additionalMultiplier);
-							invadedGross = invadedGross.multiply(multiplier).setScale(2, RoundingMode.HALF_UP);
+							// Used in DGA contracts
+							invadedHours = nextDay.getElapsedHours();
+						}
+
+						invadedGross = BigDecimal.ZERO;
+						if(isWeeklyBandApplied) {
+							invadedGross = calcRvGrossForWeekly(invadedHours, tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, weeklyBandDetails,
+									ruleDurationDaily, rulePaymentDaily, flat, invadedHours, weeklyDuration, prevDayMultiplier, prevDayRate, i);
+						}else {
+							invadedGross = calcRvGross(tch, crewTimeCardHtgDetails, tcd, otRule, rvRule, prevDayMultiplier, prevDayRate, i, invadedHours);
 						}
 						
 						if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
 							// Only difference
-							BigDecimal temp = tcd.getTotalGross().subtract(tcd.getMpAmount());
-							temp  = temp.subtract(tcd.getNpAmount());
-							temp  = temp.subtract(tcd.getLongDayAmount());
+							temp = nextDay.getTotalGross().subtract(nextDay.getNpAmount());
+							temp = temp.subtract(nextDay.getMpAmount());
+							temp = temp.subtract(nextDay.getLongDayAmount());
+							
 							invadedGross = invadedGross.subtract(temp);
-
-							if (invadedGross.compareTo(BigDecimal.ZERO) < 0) {
-								invadedGross = BigDecimal.ZERO;
-							}
 						}
-					}else {
-						invadedGross=tcd.getRvCalculatedGross();
-					}
-					
+						
+						if (invadedGross.compareTo(BigDecimal.ZERO) > 0) {
+							nextDay.setForceAlreadyProcessed(1);
 
-					// Loop through following days until a qualifying "break" in
-					// work is found
-					for (int j = i + 1; j < 7; j++) {
-						CrewTimecardDayDto nextDay = tch.getTimecardDayList().get(j);
-						if(nextDay.getRvCalculatedGross().compareTo(BigDecimal.ZERO)==0) {
-							BigDecimal nextRestTime = BigDecimal.ZERO;
-							BigDecimal nextInTime = nextDay.getTimeIn();
-							BigDecimal restPeriod=BigDecimal.ZERO;
-							if(nextInTime.compareTo(BigDecimal.ZERO)==0)
-								break;
-							nextRestTime = HOURS_24.subtract(tch.getTimecardDayList().get(j-1).getTimeOut());
+							invadedHours = invadedHours.setScale(4, RoundingMode.HALF_UP);
+							invadedGross = invadedGross.setScale(2, RoundingMode.HALF_UP);
 							
-							if ((rvRule.getIsPortalToPortal() == 1 || rvRule.getIsIncludeTravelAm() == 1)) {
-								if (nextDay.getTravelToLeave().compareTo(BigDecimal.ZERO) > 0) {
-									nextInTime = nextDay.getTravelToLeave();
-								} else if (nextDay.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0) {
-									nextInTime = tch.getTimecardDayList().get(j-1).getSagMakeUpWardToIn();
-								}
-							}
-							if (rvRule.getPmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
-								nextRestTime = nextRestTime.add(rvRule.getPmAdjustmentHours());
-							}
-							if (rvRule.getAmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
-								nextInTime = nextInTime.subtract(rvRule.getAmAdjustmentHours());
-							}
-							nextRestTime = nextRestTime.add(nextInTime);
-							restPeriod = checkRestBand(bandNum, rvRule, nextRestTime);
-							
-							if (!((StringUtils.isBlank(nextDay.getWorkStatus()) || nextDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK) || nextDay.getWorkStatus().contentEquals(TC_STATUS_HOA)) 
-									&& nextDay.getTimeOut().compareTo(BigDecimal.ZERO) != 0) || restPeriod.compareTo(BigDecimal.ZERO)==0) {
-								// If next day is not actual day.
-								break;
-							}
-
-							BigDecimal temp = tch.getTimecardDayList().get(j - 1).getTimeOut().add(rvOverrideBand1);
-							temp = temp.subtract(HtgConstants.HOURS_24);
-
-							if (temp.compareTo(nextDay.getTimeIn()) <= 0) {
-								// OK Break Found
-								break;
-							}
-
-							BigDecimal invadedHours2 = nextDay.getActaulHours();
-							BigDecimal nextDayGuarHours = nextDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 ? nextDay.getGuaranteeHours() : tch.getGuaranteeHours();
-							
-							if (invadedHours2.compareTo(nextDayGuarHours) < 0) {
-								invadedHours2 = nextDayGuarHours;
-							}
-							
-							BigDecimal invadedGross2 = invadedHours2;
-
-							invadedGross2 = invadedGross2.multiply(rate);
-							invadedGross2 = invadedGross2.multiply(multiplier).setScale(2, RoundingMode.HALF_UP);
-
-							if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
-								// Only difference
-								temp = nextDay.getTotalGross().subtract(nextDay.getNpAmount());
-								temp = temp.subtract(nextDay.getMpAmount());
-								temp = temp.subtract(nextDay.getLongDayAmount());
-								
-								invadedGross2 = invadedGross2.subtract(temp);
-							}
-
-							if (invadedGross2.compareTo(BigDecimal.ZERO) > 0) {
-								nextDay.setForceAlreadyProcessed(1);
-
-								invadedHours2 = invadedHours2.setScale(4, RoundingMode.HALF_UP);
-								nextDay.setRvCalculatedHours(invadedHours2);
-								
-								nextDay.setRvHours(invadedHours2);
-
-								invadedGross2 = invadedGross2.setScale(2, RoundingMode.HALF_UP);
-
-								if (rvRule.getRvTotalCap().compareTo(BigDecimal.ZERO) == 0 || rvRule.getRvTotalCap().compareTo(invadedGross2) >= 0) {
-									nextDay.setRvCalculatedGross(invadedGross2);
-								} else {
-									nextDay.setRvCalculatedGross(rvRule.getRvTotalCap());
-								}
-							}
+							nextDay.setRvCalculatedGross(invadedGross);
+							nextDay.setRvCalculatedHours(invadedHours);
 							tch.getTimecardDayList().get(j).setRvCalculatedGross(nextDay.getRvCalculatedGross());
 							tch.getTimecardDayList().get(j).setRvCalculatedHours(nextDay.getRvCalculatedHours());
 						}
 					}
 				}
+			} else {
+				// No Interval specified, calculate based on complete days
+				invadedHours = tcd.getActaulHours();
+				
+				BigDecimal gaurHours = tch.getGuaranteeHours();
+				
+				if (tcd.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
+					gaurHours = tcd.getGuaranteeHours(); 
+				}
+				
+				// If guar hours are more than worked hours
+				if (gaurHours.compareTo(BigDecimal.ZERO) > 0 && gaurHours.compareTo(invadedHours) > 0) {
+					invadedHours = gaurHours;
+				}
+
+				if(tcd.getRvCalculatedGross().compareTo(BigDecimal.ZERO)==0) {
+					invadedGross = invadedHours.multiply(rate);
+
+					if (additionalMultiplier.compareTo(BigDecimal.ZERO) <= 0) {
+						invadedGross = invadedGross.multiply(multiplier).setScale(2, RoundingMode.HALF_UP);
+					} else {
+						multiplier = multiplier.add(additionalMultiplier);
+						invadedGross = invadedGross.multiply(multiplier).setScale(2, RoundingMode.HALF_UP);
+					}
+					
+					if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
+						// Only difference
+						BigDecimal temp = tcd.getTotalGross().subtract(tcd.getMpAmount());
+						temp  = temp.subtract(tcd.getNpAmount());
+						temp  = temp.subtract(tcd.getLongDayAmount());
+						invadedGross = invadedGross.subtract(temp);
+
+						if (invadedGross.compareTo(BigDecimal.ZERO) < 0) {
+							invadedGross = BigDecimal.ZERO;
+						}
+					}
+				}else {
+					invadedGross=tcd.getRvCalculatedGross();
+				}
+				
+
+				// Loop through following days until a qualifying "break" in
+				// work is found
+				for (int j = i + 1; j < 7; j++) {
+					CrewTimecardDayDto nextDay = tch.getTimecardDayList().get(j);
+					if(nextDay.getRvCalculatedGross().compareTo(BigDecimal.ZERO)==0) {
+						BigDecimal nextRestTime = BigDecimal.ZERO;
+						BigDecimal nextInTime = nextDay.getTimeIn();
+						BigDecimal restPeriod=BigDecimal.ZERO;
+						if(nextInTime.compareTo(BigDecimal.ZERO)==0)
+							break;
+						nextRestTime = HOURS_24.subtract(tch.getTimecardDayList().get(j-1).getTimeOut());
+						
+						if ((rvRule.getIsPortalToPortal() == 1 || rvRule.getIsIncludeTravelAm() == 1)) {
+							if (nextDay.getTravelToLeave().compareTo(BigDecimal.ZERO) > 0) {
+								nextInTime = nextDay.getTravelToLeave();
+							} else if (nextDay.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0) {
+								nextInTime = tch.getTimecardDayList().get(j-1).getSagMakeUpWardToIn();
+							}
+						}
+						if (rvRule.getPmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
+							nextRestTime = nextRestTime.add(rvRule.getPmAdjustmentHours());
+						}
+						if (rvRule.getAmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
+							nextInTime = nextInTime.subtract(rvRule.getAmAdjustmentHours());
+						}
+						nextRestTime = nextRestTime.add(nextInTime);
+						restPeriod = checkRestBand(bandNum, rvRule, nextRestTime);
+						
+						if (!((StringUtils.isBlank(nextDay.getWorkStatus()) || nextDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK) || nextDay.getWorkStatus().contentEquals(TC_STATUS_HOA)) 
+								&& nextDay.getTimeOut().compareTo(BigDecimal.ZERO) != 0) || restPeriod.compareTo(BigDecimal.ZERO)==0) {
+							// If next day is not actual day.
+							break;
+						}
+
+						BigDecimal temp = tch.getTimecardDayList().get(j - 1).getTimeOut().add(rvOverrideBand1);
+						temp = temp.subtract(HtgConstants.HOURS_24);
+
+						if (temp.compareTo(nextDay.getTimeIn()) <= 0) {
+							// OK Break Found
+							break;
+						}
+
+						BigDecimal invadedHours2 = nextDay.getActaulHours();
+						BigDecimal nextDayGuarHours = nextDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 ? nextDay.getGuaranteeHours() : tch.getGuaranteeHours();
+						
+						if (invadedHours2.compareTo(nextDayGuarHours) < 0) {
+							invadedHours2 = nextDayGuarHours;
+						}
+						
+						BigDecimal invadedGross2 = invadedHours2;
+
+						invadedGross2 = invadedGross2.multiply(rate);
+						invadedGross2 = invadedGross2.multiply(multiplier).setScale(2, RoundingMode.HALF_UP);
+
+						if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
+							// Only difference
+							temp = nextDay.getTotalGross().subtract(nextDay.getNpAmount());
+							temp = temp.subtract(nextDay.getMpAmount());
+							temp = temp.subtract(nextDay.getLongDayAmount());
+							
+							invadedGross2 = invadedGross2.subtract(temp);
+						}
+
+						if (invadedGross2.compareTo(BigDecimal.ZERO) > 0) {
+							nextDay.setForceAlreadyProcessed(1);
+
+							invadedHours2 = invadedHours2.setScale(4, RoundingMode.HALF_UP);
+							nextDay.setRvCalculatedHours(invadedHours2);
+							
+							nextDay.setRvHours(invadedHours2);
+
+							invadedGross2 = invadedGross2.setScale(2, RoundingMode.HALF_UP);
+
+							if (rvRule.getRvTotalCap().compareTo(BigDecimal.ZERO) == 0 || rvRule.getRvTotalCap().compareTo(invadedGross2) >= 0) {
+								nextDay.setRvCalculatedGross(invadedGross2);
+							} else {
+								nextDay.setRvCalculatedGross(rvRule.getRvTotalCap());
+							}
+						}
+						tch.getTimecardDayList().get(j).setRvCalculatedGross(nextDay.getRvCalculatedGross());
+						tch.getTimecardDayList().get(j).setRvCalculatedHours(nextDay.getRvCalculatedHours());
+					}
+				}
 			}
-		} else {
-			crewTimeCardHtgDetails.setWorkedHours(tcd.getTimeOut().subtract(tcd.getTimeIn()));
-			invadedGross = this.calcRvGrossForWeekly(crewTimeCardHtgDetails,ruleDurationDaily, rulePaymentDaily, flat, weeklyBandLegth, weeklyDuration);
 		}
 		
-
 		if (invadedGross.compareTo(BigDecimal.ZERO) > 0) {
 			if(("REST".equalsIgnoreCase(ruleDurationDaily) || "REST DIFF".equalsIgnoreCase(ruleDurationDaily))
 					&& tcd.getRvCalculatedGross().compareTo(BigDecimal.ZERO)>0) {
@@ -3423,28 +3425,130 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		return restPeriod;
 	}
 
-	private BigDecimal calcRvGrossForWeekly(CrewTimeCardHtgDetails crewTimeCardHtgDetails, String ruleDurationDaily2,
-			String rulePaymentDaily2, String flat2, BigDecimal weeklyBandLegth2, BigDecimal weeklyDuration) {
+	private BigDecimal calcRvGrossForWeekly(BigDecimal invadedHours,CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd,  HtgRvRule rvRule, HtgOtRule otRule, 
+			Map<String, String> weeklyBandDetails, String ruleDurationDaily2, String rulePaymentDaily2, String flat2, BigDecimal weeklyBandLegth2, BigDecimal weeklyDuration, 
+			BigDecimal previousDayMultiplier, BigDecimal previousDayRate, int i) {
+		BigDecimal tempHours = invadedHours;
 		BigDecimal invadedGross = BigDecimal.ZERO;
 		//Checking length of the weekly band is more then ZERO
-		weeklyDuration = crewTimeCardHtgDetails.getWorkedHours();
+		weeklyDuration = htgDetails.getWorkedHours();
 		
-		//getRvBandDetails(tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, flat, prevDayMultiplier, prevDayRate, i);
 		
+		if (tempHours.compareTo(BigDecimal.ZERO) > 0) {
+			
+			while (tempHours.compareTo(BigDecimal.ZERO) > 0) {
+				getRvBandDetails(tch, htgDetails, tcd, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, flat, previousDayMultiplier, previousDayRate, i);
+				
+				tempHours = tempHours.subtract(increment);
+				BigDecimal temp = increment.multiply(rate);
+
+				if (additionalMultiplier.compareTo(BigDecimal.ZERO) > 0) {
+					temp = temp.multiply((multiplier.add(additionalMultiplier)));
+				} else {
+					temp = temp.multiply(multiplier);
+				}
+
+				invadedGross = invadedGross.add(temp);
+
+				if (rulePaymentDaily.startsWith("PREV+")) {
+					additionalGross = additionalGross.multiply(increment);
+					invadedGross = invadedGross.add(additionalGross);
+				}
+			}
+		}
+	
 		if(weeklyBandLegth.compareTo(BigDecimal.ZERO) > 0) {
 			
 			if(weeklyDuration.compareTo(weeklyBandLegth) > 0) {
 				invadedGross = weeklyBandLegth.multiply( multiplier).multiply(rate);
 				weeklyDuration = weeklyBandLegth;
 			} else {
-				invadedGross = crewTimeCardHtgDetails.getWorkedHours().multiply( multiplier).multiply(rate);
+				invadedGross = htgDetails.getWorkedHours().multiply( multiplier).multiply(rate);
 			}
 			
 		} else {
-			invadedGross = crewTimeCardHtgDetails.getWorkedHours().multiply(multiplier).multiply(rate);
+			invadedGross = htgDetails.getWorkedHours().multiply(multiplier).multiply(rate);
 		}
-		crewTimeCardHtgDetails.setWeeklyDuration(weeklyDuration);
+		htgDetails.setWeeklyDuration(weeklyDuration);
 		return invadedGross;
+		/*********************************************
+		
+		
+		BigDecimal runningTotal = BigDecimal.ZERO;
+		BigDecimal bandHours = BigDecimal.ZERO;
+		BigDecimal invadedGross = BigDecimal.ZERO;
+
+		if (rvRule.getDailyBand1().compareTo(BigDecimal.ZERO) != 0
+				&& rvRule.getDailyBand2().compareTo(new BigDecimal("99.00")) != 0
+				&& rvRule.getDailyBand2().compareTo(rvRule.getDailyBand1()) < 0 && rvRule.getIsMultiBand() == 1) {
+			bandHours = rvRule.getDailyBand1().subtract(rvRule.getDailyBand2());
+			System.out.println(increment); ;//= new BigDecimal(rvRule.getInterval2()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
+		}
+
+		if (tempHours.compareTo(BigDecimal.ZERO) > 0) {
+			// Loop through invaded time in penalty increments, i.e. 30 minutes
+
+			while (tempHours.compareTo(BigDecimal.ZERO) > 0) {
+				if (rvRule.getIsMultiBand() == 1 && bandHours.compareTo(BigDecimal.ZERO) > 0) {
+					runningTotal = runningTotal.add(increment);
+
+					if (runningTotal.compareTo(bandHours) > 0) {
+						if (rvRule.getDailyBand3().compareTo(BigDecimal.ZERO) != 0 
+								&& rvRule.getDailyBand3().compareTo(NUMBER_99) != 0 
+								&& rvRule.getDailyBand3().compareTo(rvRule.getDailyBand1()) < 0 
+								&& rvRule.getDailyBand1().subtract(rvRule.getDailyBand3()).compareTo(bandHours) > 0) {
+							bandHours = rvRule.getDailyBand1().subtract(rvRule.getDailyBand3());
+
+							if (rvRule.getDailyBand2().compareTo(BigDecimal.ZERO) != 0 && rvRule.getDailyBand2().compareTo(NUMBER_99) != 0) {
+								rulePaymentDaily = rvRule.getPaymentDaily2();
+								ruleDurationDaily = rvRule.getDurationDaily2();
+							} else {
+								rulePaymentDaily = rvRule.getPaymentDaily1();
+								ruleDurationDaily = rvRule.getDurationDaily1();
+							}
+						} else {
+							bandHours = NUMBER_999;
+
+							if (rvRule.getDailyBand3().compareTo(BigDecimal.ZERO) != 0 && rvRule.getDailyBand3().compareTo(NUMBER_99) != 0) {
+								rulePaymentDaily = rvRule.getPaymentDaily3();
+								ruleDurationDaily = rvRule.getDurationDaily3();
+							} else if (rvRule.getDailyBand2().compareTo(BigDecimal.ZERO) != 0 && rvRule.getDailyBand2().compareTo(NUMBER_99) != 0) {
+								rulePaymentDaily = rvRule.getPaymentDaily2();
+								ruleDurationDaily = rvRule.getDurationDaily2();
+							} else {
+								rulePaymentDaily = rvRule.getPaymentDaily1();
+								ruleDurationDaily = rvRule.getDurationDaily1();
+							}
+						}
+
+						// reset multiplier/rate when band change
+						getRvBandDetails(tch, htgDetails, tcd, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, flat, previousDayMultiplier, previousDayRate, i);
+					}
+				}
+
+				tempHours = tempHours.subtract(increment);
+				BigDecimal temp = increment.multiply(rate);
+
+				if (additionalMultiplier.compareTo(BigDecimal.ZERO) > 0) {
+					temp = temp.multiply((multiplier.add(additionalMultiplier)));
+				} else {
+					temp = temp.multiply(multiplier);
+				}
+
+				invadedGross = invadedGross.add(temp);
+
+				if (rulePaymentDaily.startsWith("PREV+")) {
+					additionalGross = additionalGross.multiply(increment);
+					invadedGross = invadedGross.add(additionalGross);
+				}
+			}
+		}
+
+		return invadedGross.setScale(2, RoundingMode.HALF_UP);
+		
+		********************************************/
+		
+		
 	}
 
 	private Map<String, String> getWeeklyBandDetails(HtgRvRule rvRule, CrewTimeCardHtgDetails crewTimeCardHtgDetails,
@@ -3469,23 +3573,27 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		if(consecutiveDay == 7 && weekly7Duration.compareTo(restTime) > 0) {
 			detailsMap.put("DURATION", String.valueOf(rvRule.getWeekly7DayBandDuration()));
+			detailsMap.put("PENALTY_DUR", rvRule.getWeekly7DayPenaltyDur());
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly7DayBandPayment()));
-			detailsMap.put("LENGTH", String.valueOf(rvRule.getWeekly7DayBandLength()));
+			detailsMap.put("REST", String.valueOf(rvRule.getWeekly7DayBandLength()));
 			detailsMap.put("FLAT", "weeklyflat4");
 		} else if(consecutiveDay == 6 && weekly6Duration.compareTo(restTime) > 0) {
 			detailsMap.put("DURATION", String.valueOf(rvRule.getWeekly6DayBandDuration()));
+			detailsMap.put("PENALTY_DUR", rvRule.getWeekly6DayPenaltyDur());
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly6DayBandPayment()));
-			detailsMap.put("LENGTH", String.valueOf(rvRule.getWeekly6DayBandLength()));
+			detailsMap.put("REST", String.valueOf(rvRule.getWeekly6DayBandLength()));
 			detailsMap.put("FLAT", "weeklyflat3");
 		} else if(consecutiveDay == 5 && weekly5Duration2.compareTo(restTime) > 0) {
 			detailsMap.put("DURATION", String.valueOf(rvRule.getWeekly5DayBand2Duration()));
+			detailsMap.put("PENALTY_DUR", rvRule.getWeekly5Day2PenaltyDur());
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly5DayBand2Payment()));
-			detailsMap.put("LENGTH", String.valueOf(rvRule.getWeekly5DayBand2Length()));
+			detailsMap.put("REST", String.valueOf(rvRule.getWeekly5DayBand2Length()));
 			detailsMap.put("FLAT", "weeklyflat2");
 		} else if(consecutiveDay == 5 && weekly5Duration1.compareTo(restTime) > 0){
 			detailsMap.put("DURATION", String.valueOf(rvRule.getWeekly5DayBand1Duration()));
+			detailsMap.put("PENALTY_DUR", rvRule.getWeekly5Day1PenaltyDur());
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly5DayBand1Payment()));
-			detailsMap.put("LENGTH", String.valueOf(rvRule.getWeekly5DayBand1Length()));
+			detailsMap.put("REST", String.valueOf(rvRule.getWeekly5DayBand1Length()));
 			detailsMap.put("FLAT", "weeklyflat1");
 		}
 		return detailsMap;

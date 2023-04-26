@@ -786,8 +786,89 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						reference : 'txtWeeklyDay1StartTime',
 						name : 'weeklyDay1StartTime'
 					}]
-				},  {
-					columnWidth : .30,
+				}, {
+					columnWidth : .25,
+					xtype : 'container',
+					margin : '0 0 0 10',
+					layout : {
+						type : 'vbox',
+						align : 'stretch'
+					},
+					items : [{
+						xtype : 'displayfield',
+						submitValue : false,
+						fieldLabel : 'Penalty Dur'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						valueField : 'duration',
+						displayField : 'durationDesc',
+						queryMode : 'local',
+						store : {
+							type : 'restViolationPenaltyDuration'
+						},
+						listConfig : {
+							minWidth : 600
+						},
+						reference : 'cmbWeekly5Day1PenaltyDur',
+						name : 'weekly5Day1PenaltyDur',
+						listeners : {
+								change : 'onPenaltyDurSelect'
+								}
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						valueField : 'duration',
+						displayField : 'durationDesc',
+						queryMode : 'local',
+						store : {
+							type : 'restViolationPenaltyDuration'
+						},
+						listConfig : {
+							minWidth : 600
+						},
+						reference : 'cmbWeekly5Day2PenaltyDur',
+						name : 'weekly5Day2PenaltyDur',
+						listeners : {
+								change : 'onPenaltyDurSelect'
+								}
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						valueField : 'duration',
+						displayField : 'durationDesc',
+						queryMode : 'local',
+						store : {
+							type : 'restViolationPenaltyDuration'
+						},
+						listConfig : {
+							minWidth : 600
+						},
+						reference : 'cmbWeekly6DayPenaltyDur',
+						name : 'weekly6DayPenaltyDur',
+						listeners : {
+								change : 'onPenaltyDurSelect'
+								}
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						valueField : 'duration',
+						displayField : 'durationDesc',
+						queryMode : 'local',
+						store : {
+							type : 'restViolationPenaltyDuration'
+						},
+						listConfig : {
+							minWidth : 600
+						},
+						reference : 'cmbWeekly7DayPenaltyDur',
+						name : 'weekly7DayPenaltyDur',
+						listeners : {
+								change : 'onPenaltyDurSelect'
+								}
+					}]
+				}, {
+					columnWidth : .17,
 					xtype : 'container',
 					margin : '0 0 0 10',
 					layout : {
@@ -878,7 +959,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 					items : [{
 						xtype : 'displayfield',
 						submitValue : false,
-						fieldLabel : 'Length'
+						fieldLabel : 'Rest Period'
 					}, {
 						xtype : 'customnumberfield',
 						hideTrigger : true,
@@ -886,8 +967,8 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						maxLength : 5,
 						maxValue : 99,
 						minValue : 0,
-						reference : 'txtWeekly5DayWeekendLengthBand1',
-						name : 'weekly5DayWeekendLengthBand1'
+						reference : 'txtWeekly5Day1RestPeriod',
+						name : 'weekly5Day1RestPeriod'
 					}, {
 						xtype : 'customnumberfield',
 						hideTrigger : true,
@@ -895,8 +976,8 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						maxLength : 5,
 						maxValue : 99,
 						minValue : 0,
-						reference : 'txtWeekly5DayWeekendLengthBand2',
-						name : 'weekly5DayWeekendLenthBand2'
+						reference : 'txtWeekly5Day2RestPeriod',
+						name : 'weekly5Day2RestPeriod'
 					}, {
 						xtype : 'customnumberfield',
 						hideTrigger : true,
@@ -904,8 +985,8 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						maxLength : 5,
 						maxValue : 99,
 						minValue : 0,
-						reference : 'txtWeekly6DayWeekendLength',
-						name : 'weekly6DayWeekendLength'
+						reference : 'txtWeekly6DayRestPeriod',
+						name : 'weekly6DayRestPeriod'
 					}, {
 						xtype : 'customnumberfield',
 						hideTrigger : true,
@@ -913,11 +994,11 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						maxLength : 5,
 						maxValue : 99,
 						minValue : 0,
-						reference : 'txtWeekly7DayWeekendLength',
-						name : 'weekly7DayWeekendLength'
+						reference : 'txtWeekly7DayRestPeriod',
+						name : 'weekly7DayRestPeriod'
 					}]
 				},{
-					columnWidth : .20,
+					columnWidth : .10,
 					xtype : 'container',
 					layout : {
 						type : 'vbox',

@@ -28,14 +28,14 @@
 		        t1.weekly_5day_duration_band2 AS weekly5DayDurationBand2 ,
 		        t1.weekly_5day_payment_band1 AS weekly5DayPaymentBand1 ,
 		        t1.weekly_5day_payment_band2 AS weekly5DayPaymentBand2 ,
-		        t1.weekly_5day_weekend_len_band1 AS weekly5DayWeekendLengthBand1 ,
-		        t1.weekly_5day_weekend_len_band2 AS weekly5DayWeekendLenthBand2 ,
+		        t1.weekly_5day_weekend_len_band1 AS weekly5Day1RestPeriod ,
+		        t1.weekly_5day_weekend_len_band2 AS weekly5Day2RestPeriod ,
 		        t1.weekly_6day_duration AS weekly6DayDuration ,
 		        t1.weekly_6day_payment AS weekly6DayPayment ,
-		        t1.weekly_6day_weekend_len AS weekly6dayWeekendLength ,
+		        t1.weekly_6day_weekend_len AS weekly6DayRestPeriod ,
 		        t1.weekly_7day_duration AS weekly7DayDuration ,
 		        t1.weekly_7day_payment AS weekly7DayPayment ,
-		        t1.weekly_7day_weekend_len AS weekly7DayWeekendLength ,
+		        t1.weekly_7day_weekend_len AS weekly7DayRestPeriod ,
 		        t1.weekly_day1_start_time AS weeklyDay1StartTime ,
 		        t1.hg_rest_violation_rule_id AS restViolationRuleId ,
 		        t1.is_incl_travel_am AS includeTravelAm ,
@@ -60,7 +60,11 @@
  				Interval3 AS interval3,
  				restPeriod1 AS restPeriod1,
  				restPeriod2 AS restPeriod2,
- 				restPeriod3 AS restPeriod3
+ 				restPeriod3 AS restPeriod3,
+ 				Weekly_5Day1_Penalty_Duration AS weekly5Day1PenaltyDur ,
+ 				Weekly_5Day2_Penalty_Duration AS weekly5Day2PenaltyDur ,
+ 				Weekly_6Day_Penalty_Duration AS weekly6DayPenaltyDur ,
+ 				Weekly_7Day_Penalty_Duration AS weekly7DayPenaltyDur
 		FROM    capspay.hg_rest_violation_rule_detail t1
 		WHERE   t1.Hg_Rest_Violation_Rule_Id = #{restViolationRuleId}
 		        AND t1.is_deleted = 0

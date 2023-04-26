@@ -61,22 +61,29 @@ public class HtgRvRule implements Serializable {
 	
 	private BigDecimal flat3;
 	
-	
+
+	private String weekly5Day1PenaltyDur;
 	private String weekly5DayBand1Duration;
 	private String weekly5DayBand1Payment;
 	private BigDecimal weekly5DayBand1Length;
 	private BigDecimal weeklyflat1;
 
+
+	private String weekly5Day2PenaltyDur;
 	private String weekly5DayBand2Duration;
 	private String weekly5DayBand2Payment;
 	private BigDecimal weekly5DayBand2Length;
 	private BigDecimal weeklyflat2;
 	
+
+	private String weekly6DayPenaltyDur;
 	private String weekly6DayBandDuration;
 	private String weekly6DayBandPayment;
 	private BigDecimal weekly6DayBandLength;
 	private BigDecimal weeklyflat3;
 	
+
+	private String weekly7DayPenaltyDur;
 	private String weekly7DayBandDuration;
 	private String weekly7DayBandPayment;
 	private BigDecimal weekly7DayBandLength;
@@ -91,6 +98,7 @@ public class HtgRvRule implements Serializable {
 	private BigDecimal restPeriod1;
 	private BigDecimal restPeriod2;
 	private BigDecimal restPeriod3;
+	
 	
 	public Integer getRvRuleId() {
 		return rvRuleId;
@@ -403,6 +411,30 @@ public class HtgRvRule implements Serializable {
 	}
 	public void setRestPeriod3(BigDecimal restPeriod3) {
 		this.restPeriod3 = restPeriod3;
+	}
+	public String getWeekly5Day1PenaltyDur() {
+		return weekly5Day1PenaltyDur;
+	}
+	public void setWeekly5Day1PenaltyDur(String weekly5Day1PenaltyDur) {
+		this.weekly5Day1PenaltyDur = weekly5Day1PenaltyDur;
+	}
+	public String getWeekly5Day2PenaltyDur() {
+		return weekly5Day2PenaltyDur;
+	}
+	public void setWeekly5Day2PenaltyDur(String weekly5Day2PenaltyDur) {
+		this.weekly5Day2PenaltyDur = weekly5Day2PenaltyDur;
+	}
+	public String getWeekly6DayPenaltyDur() {
+		return weekly6DayPenaltyDur;
+	}
+	public void setWeekly6DayPenaltyDur(String weekly6DayPenaltyDur) {
+		this.weekly6DayPenaltyDur = weekly6DayPenaltyDur;
+	}
+	public String getWeekly7DayPenaltyDur() {
+		return weekly7DayPenaltyDur;
+	}
+	public void setWeekly7DayPenaltyDur(String weekly7DayPenaltyDur) {
+		this.weekly7DayPenaltyDur = weekly7DayPenaltyDur;
 	}
 	
 }

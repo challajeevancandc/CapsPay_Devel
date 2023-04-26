@@ -401,11 +401,11 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		var cmbWeekly5DayPaymentBand2 = me.lookupReference('cmbWeekly5DayPaymentBand2');
 		var cmbWeekly6DayPayment = me.lookupReference('cmbWeekly6DayPayment');
 		var cmbWeekly7DayPayment = me.lookupReference('cmbWeekly7DayPayment');
-		//length
-		var txtWeekly5DayWeekendLengthBand1 = me.lookupReference('txtWeekly5DayWeekendLengthBand1').getValue();
-		var txtWeekly5DayWeekendLengthBand2 = me.lookupReference('txtWeekly5DayWeekendLengthBand2').getValue();
-		var txtWeekly6DayWeekendLength = me.lookupReference('txtWeekly6DayWeekendLength').getValue();
-		var txtWeekly7DayWeekendLength = me.lookupReference('txtWeekly7DayWeekendLength').getValue();
+		//Length/Rest period
+		var txtWeekly5DayWeekendLengthBand1 = me.lookupReference('txtWeekly5Day1RestPeriod').getValue();
+		var txtWeekly5DayWeekendLengthBand2 = me.lookupReference('txtWeekly5Day2RestPeriod').getValue();
+		var txtWeekly6DayWeekendLength = me.lookupReference('txtWeekly6DayRestPeriod').getValue();
+		var txtWeekly7DayWeekendLength = me.lookupReference('txtWeekly7DayRestPeriod').getValue();
 		//daily band
 		var dailyBand1 = me.lookupReference('dailyBand1').getValue();
 		var dailyBand2 = me.lookupReference('dailyBand2').getValue();

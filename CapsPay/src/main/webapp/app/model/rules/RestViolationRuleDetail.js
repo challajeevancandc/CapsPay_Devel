@@ -58,7 +58,7 @@ Ext.define('CapsPay.model.rules.RestViolationRuleDetail', {
 		name : 'weekly5DayDurationBand1',
 		type : 'string'
 	}, {
-		name : 'weekly5DayWeekendLengthBand1',
+		name : 'weekly5Day1RestPeriod',
 		type : 'float'
 	}, {
 		name : 'weekly5DayPaymentBand2',
@@ -67,7 +67,7 @@ Ext.define('CapsPay.model.rules.RestViolationRuleDetail', {
 		name : 'weekly5DayDurationBand2',
 		type : 'string'
 	}, {
-		name : 'weekly5DayWeekendLenthBand2',
+		name : 'weekly5Day2RestPeriod',
 		type : 'float'
 	}, {
 		name : 'weekly6DayPayment',
@@ -76,7 +76,7 @@ Ext.define('CapsPay.model.rules.RestViolationRuleDetail', {
 		name : 'weekly6DayDuration',
 		type : 'string'
 	}, {
-		name : 'weekly6DayWeekendLength',
+		name : 'weekly6DayRestPeriod',
 		type : 'float'
 	}, {
 		name : 'weekly7DayPayment',
@@ -85,7 +85,7 @@ Ext.define('CapsPay.model.rules.RestViolationRuleDetail', {
 		name : 'weekly7DayDuration',
 		type : 'string'
 	}, {
-		name : 'weekly7DayWeekendLength',
+		name : 'weekly7DayRestPeriod',
 		type : 'float'
 	}, {
 		name : 'rvTotalCap',
@@ -158,6 +158,18 @@ Ext.define('CapsPay.model.rules.RestViolationRuleDetail', {
 	},{
 		name : 'restPeriod3',
 		type : 'float'
+	}, {
+		name : 'weekly5Day1PenaltyDur',
+		type : 'string'
+	}, {
+		name : 'weekly5Day2PenaltyDur',
+		type : 'string'
+	}, {
+		name : 'weekly6DayPenaltyDur',
+		type : 'string'
+	}, {
+		name : 'weekly7DayPenaltyDur',
+		type : 'string'
 	}
 
 	]

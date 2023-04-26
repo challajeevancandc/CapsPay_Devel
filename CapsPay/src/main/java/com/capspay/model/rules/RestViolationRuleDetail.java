@@ -64,7 +64,7 @@ public class RestViolationRuleDetail implements Serializable {
 	private String weekly5DayDurationBand1;
 
 	@Column(name = "Weekly_5Day_Weekend_Len_Band1")
-	private BigDecimal weekly5DayWeekendLengthBand1;
+	private BigDecimal weekly5Day1RestPeriod;
 
 	@Column(name = "Weekly_5Day_Payment_Band2")
 	private String weekly5DayPaymentBand2;
@@ -73,7 +73,7 @@ public class RestViolationRuleDetail implements Serializable {
 	private String weekly5DayDurationBand2;
 
 	@Column(name = "Weekly_5Day_Weekend_Len_Band2")
-	private BigDecimal weekly5DayWeekendLenthBand2;
+	private BigDecimal weekly5Day2RestPeriod;
 
 	@Column(name = "Weekly_6Day_Payment")
 	private String weekly6DayPayment;
@@ -82,7 +82,7 @@ public class RestViolationRuleDetail implements Serializable {
 	private String weekly6DayDuration;
 
 	@Column(name = "Weekly_6Day_Weekend_Len")
-	private BigDecimal weekly6DayWeekendLength;
+	private BigDecimal weekly6DayRestPeriod;
 
 	@Column(name = "Weekly_7Day_Payment")
 	private String weekly7DayPayment;
@@ -91,7 +91,7 @@ public class RestViolationRuleDetail implements Serializable {
 	private String weekly7DayDuration;
 
 	@Column(name = "Weekly_7Day_Weekend_Len")
-	private BigDecimal weekly7DayWeekendLength;
+	private BigDecimal weekly7DayRestPeriod;
 
 	@Column(name = "Rv_Total_Cap")
 	private BigDecimal rvTotalCap;
@@ -182,6 +182,18 @@ public class RestViolationRuleDetail implements Serializable {
 	
 	@Column(name = "restPeriod3")
 	private BigDecimal restPeriod3;
+	
+	@Column(name = "Weekly_5Day1_Penalty_Duration")
+	private String weekly5Day1PenaltyDur;
+	
+	@Column(name = "Weekly_5Day2_Penalty_Duration")
+	private String weekly5Day2PenaltyDur;
+
+	@Column(name = "Weekly_6Day_Penalty_Duration")
+	private String weekly6DayPenaltyDur;
+	
+	@Column(name = "Weekly_7Day_Penalty_Duration")
+	private String weekly7DayPenaltyDur;
 	
 
 	public Integer getRestViolationRuleDetailId() {
@@ -304,15 +316,6 @@ public class RestViolationRuleDetail implements Serializable {
 		this.weekly5DayDurationBand1 = weekly5DayDurationBand1;
 	}
 
-	public BigDecimal getWeekly5DayWeekendLengthBand1() {
-		return weekly5DayWeekendLengthBand1;
-	}
-
-	public void setWeekly5DayWeekendLengthBand1(
-			BigDecimal weekly5DayWeekendLengthBand1) {
-		this.weekly5DayWeekendLengthBand1 = weekly5DayWeekendLengthBand1;
-	}
-
 	public String getWeekly5DayPaymentBand2() {
 		return weekly5DayPaymentBand2;
 	}
@@ -327,15 +330,6 @@ public class RestViolationRuleDetail implements Serializable {
 
 	public void setWeekly5DayDurationBand2(String weekly5DayDurationBand2) {
 		this.weekly5DayDurationBand2 = weekly5DayDurationBand2;
-	}
-
-	public BigDecimal getWeekly5DayWeekendLenthBand2() {
-		return weekly5DayWeekendLenthBand2;
-	}
-
-	public void setWeekly5DayWeekendLenthBand2(
-			BigDecimal weekly5DayWeekendLenthBand2) {
-		this.weekly5DayWeekendLenthBand2 = weekly5DayWeekendLenthBand2;
 	}
 
 	public String getWeekly6DayPayment() {
@@ -368,14 +362,6 @@ public class RestViolationRuleDetail implements Serializable {
 
 	public void setWeekly7DayDuration(String weekly7DayDuration) {
 		this.weekly7DayDuration = weekly7DayDuration;
-	}
-
-	public BigDecimal getWeekly7DayWeekendLength() {
-		return weekly7DayWeekendLength;
-	}
-
-	public void setWeekly7DayWeekendLength(BigDecimal weekly7DayWeekendLength) {
-		this.weekly7DayWeekendLength = weekly7DayWeekendLength;
 	}
 
 	public BigDecimal getRvTotalCap() {
@@ -480,14 +466,6 @@ public class RestViolationRuleDetail implements Serializable {
 
 	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
-	}
-
-	public BigDecimal getWeekly6DayWeekendLength() {
-		return weekly6DayWeekendLength;
-	}
-
-	public void setWeekly6DayWeekendLength(BigDecimal weekly6DayWeekendLength) {
-		this.weekly6DayWeekendLength = weekly6DayWeekendLength;
 	}
 
 	public Integer getCalcOnElapsed() {
@@ -625,7 +603,70 @@ public class RestViolationRuleDetail implements Serializable {
 	public void setRestPeriod3(BigDecimal restPeriod3) {
 		this.restPeriod3 = restPeriod3;
 	}
-	
+
+	public BigDecimal getWeekly5Day1RestPeriod() {
+		return weekly5Day1RestPeriod;
+	}
+
+	public void setWeekly5Day1RestPeriod(BigDecimal weekly5Day1RestPeriod) {
+		this.weekly5Day1RestPeriod = weekly5Day1RestPeriod;
+	}
+
+	public BigDecimal getWeekly5Day2RestPeriod() {
+		return weekly5Day2RestPeriod;
+	}
+
+	public void setWeekly5Day2RestPeriod(BigDecimal weekly5Day2RestPeriod) {
+		this.weekly5Day2RestPeriod = weekly5Day2RestPeriod;
+	}
+
+	public BigDecimal getWeekly6DayRestPeriod() {
+		return weekly6DayRestPeriod;
+	}
+
+	public void setWeekly6DayRestPeriod(BigDecimal weekly6DayRestPeriod) {
+		this.weekly6DayRestPeriod = weekly6DayRestPeriod;
+	}
+
+	public BigDecimal getWeekly7DayRestPeriod() {
+		return weekly7DayRestPeriod;
+	}
+
+	public void setWeekly7DayRestPeriod(BigDecimal weekly7DayRestPeriod) {
+		this.weekly7DayRestPeriod = weekly7DayRestPeriod;
+	}
+
+	public String getWeekly5Day1PenaltyDur() {
+		return weekly5Day1PenaltyDur;
+	}
+
+	public void setWeekly5Day1PenaltyDur(String weekly5Day1PenaltyDur) {
+		this.weekly5Day1PenaltyDur = weekly5Day1PenaltyDur;
+	}
+
+	public String getWeekly5Day2PenaltyDur() {
+		return weekly5Day2PenaltyDur;
+	}
+
+	public void setWeekly5Day2PenaltyDur(String weekly5Day2PenaltyDur) {
+		this.weekly5Day2PenaltyDur = weekly5Day2PenaltyDur;
+	}
+
+	public String getWeekly6DayPenaltyDur() {
+		return weekly6DayPenaltyDur;
+	}
+
+	public void setWeekly6DayPenaltyDur(String weekly6DayPenaltyDur) {
+		this.weekly6DayPenaltyDur = weekly6DayPenaltyDur;
+	}
+
+	public String getWeekly7DayPenaltyDur() {
+		return weekly7DayPenaltyDur;
+	}
+
+	public void setWeekly7DayPenaltyDur(String weekly7DayPenaltyDur) {
+		this.weekly7DayPenaltyDur = weekly7DayPenaltyDur;
+	}
 	
 
 }
