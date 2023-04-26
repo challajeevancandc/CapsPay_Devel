@@ -9,7 +9,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Modified_Tk]
     [Created_On] [DATETIME] NOT NULL CONSTRAINT [DF_Tc_Timecard_Modified_Tk_Created_On] DEFAULT ((GETDATE())),
     [Updated_By] [INT] NULL,
     [Updated_On] [DATETIME] NOT NULL CONSTRAINT [DF_Tc_Timecard_Modified_Tk_Updated_On] DEFAULT ((GETDATE())),
-    [Change_Type] [VARCHAR(10)] NOT NULL CONSTRAINT [DF_Tc_Timecard_Modified_Tk_Change_Type] DEFAULT (('Timecard'))
+    [Change_Type] [VARCHAR] (10) NOT NULL CONSTRAINT [DF_Tc_Timecard_Modified_Tk_Change_Type] DEFAULT (('Timecard'))
 
 ) ON [PRIMARY];
 GO
