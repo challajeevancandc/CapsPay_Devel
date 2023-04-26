@@ -2984,7 +2984,7 @@ concat((CASE
            SUM(misc_pay) AS misc_pay,  
            SUM(tx_amount) AS fringe_pay,  
            SUM(vac_pay) AS vac_pay,
-		   sortorder
+		   Sortorder
     FROM #tmpcrtx  
     WHERE tx_work_start IS NULL  
           AND tx_work_end IS NULL  
@@ -2995,6 +2995,23 @@ concat((CASE
 			 sortorder,
 			 tx_description; 
   
+		DROP TABLE IF EXISTS #maxsortorder;
+		SELECT invoice_id,
+			   pay_sheet_id,
+			   MAX(Sortorder) + 1 AS maxSortOrder
+		INTO #maxsortorder
+		FROM #tmpcrtx
+		GROUP BY invoice_id,
+				 pay_sheet_id;
+
+		UPDATE #tmpcrtx1
+		SET Sortorder = maxSortOrder
+		FROM #tmpcrtx1 #tmpcrtx1
+			JOIN #maxsortorder ms
+				ON ms.invoice_id = #tmpcrtx1.invoice_id
+				   AND ms.pay_sheet_id = #tmpcrtx1.pay_sheet_id
+		WHERE #tmpcrtx1.tx_work_state IS NULL
+			  AND #tmpcrtx1.tx_work_end IS NULL;
   
     --  create aggregate table and   
     --  roll-ups for Cost Code and Category   
@@ -4145,7 +4162,7 @@ concat((CASE
 				                   NULL  
 				               ELSE  
 				                   #tmpcragg.tx_rate  
-				           END,0)!=0 OR isnull(#tmpcragg.tx_amount,0)!=0 OR ISNULL(fringe_pay,0)!=0
+				           END,0)!=0 OR ISNULL(#tmpcragg.tx_amount,0)!=0 OR ISNULL(fringe_pay,0)!=0
 				OR ISNULL(vac_pay,0)!=0 OR ISNULL(misc_pay,0)!=0)
     ORDER BY REPLACE(#tmpcrregister.Client_Name, '&amp;', '&'),
              REPLACE(#tmpcrregister.Proj_Name, '&amp;', '&'),  
