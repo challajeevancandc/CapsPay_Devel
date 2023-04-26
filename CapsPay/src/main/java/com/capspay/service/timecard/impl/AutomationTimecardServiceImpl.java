@@ -470,7 +470,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 							batchDao.updateFileRefId(fileName, response.getFileReferenceId(), batchFileUploadDto.getBatchId());
 						}
 					}else {
-						errorMsg=batchFileUploadDto.getBatchId()+"| File : "+fileName+".pdf, "+"Not avialable on location.";
+						errorMsg=batchFileUploadDto.getBatchId()+"| File : "+fileName+".pdf, "+"Not available on location.";
 						throw new Exception(errorMsg);
 					}		
 				}else {
@@ -695,15 +695,14 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		try {
 			if(retryCount>0) {
 				response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
-				/*
-				 * if(4-retryCount<3) { throw new Exception("retry send bach to IPCP -"+
-				 * (4-retryCount)); }
-				 */
+		
 			}
 		}catch (Exception e) {
+			int cnt=retryCount==3 ? 1:(retryCount==2 ? 2 : 3);
 			int fileInputId=payrollInputDao.getReviewLogIdForFile(batchFileUploadDto.getBatchId(), fileDetailsVo.getFileName());
-			batchDao.saveFileReviewLog(fileInputId, "Retrying call to upload file to Studio+, for attempt - "+retryCount
-					, batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), batchFileUploadDto.getUpdateUser());	
+			batchDao.saveFileReviewLog(fileInputId, "Retrying call to upload file to Studio+, for attempt - "+cnt
+					, batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), batchFileUploadDto.getUpdateUser());
+			payrollInputDao.updateStatusForFile(fileInputId, batchFileUploadDto.getUpdateUser());
 			retryCount-=1;
 			Thread.sleep(10000);
 			if(retryCount==0) {
