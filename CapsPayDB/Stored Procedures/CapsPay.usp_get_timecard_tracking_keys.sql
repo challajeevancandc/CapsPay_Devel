@@ -3,8 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_get_timecard_tracking_keys 
-(@P_Timecard_Header_Id BIGINT)
+CREATE PROCEDURE CapsPay.usp_get_timecard_tracking_keys
+(
+    @P_Timecard_Header_Id BIGINT,
+    @P_Change_Type VARCHAR(10)
+)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -59,6 +62,7 @@ BEGIN
                AND tch_tk.Is_Deleted = 0
     WHERE tch.Is_Deleted = 0
           AND tch.Timecard_Header_Id = @P_Timecard_Header_Id
+          AND @P_Change_Type = 'Timecard'
     UNION ALL
     SELECT tch_tk.Timecard_Header_Id,
            tch_tk.Tk1_Val,
@@ -78,6 +82,7 @@ BEGIN
                AND tch_tk.Is_Deleted = 0
     WHERE tch.Is_Deleted = 0
           AND tch.Timecard_Header_Id = @P_Timecard_Header_Id
+          AND @P_Change_Type = 'Timecard'
     UNION ALL
     SELECT tch_tk.Timecard_Header_Id,
            tch_tk.Tk1_Val,
@@ -96,7 +101,9 @@ BEGIN
             ON tch_tk.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tch_tk.Is_Deleted = 0
     WHERE tch.Is_Deleted = 0
-          AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
+          AND tch.Timecard_Header_Id = @P_Timecard_Header_Id
+          AND @P_Change_Type = 'Expense';
+
 
     SELECT timecardHeaderId,
            tk1Value,
