@@ -125,5 +125,14 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 		params.put("fileName", fileName);
 		return sessionTemplate.selectOne("batchSqlMap.getReviewLogIdForFile", params);
 	}
+	
+	@Override
+	public Integer updateStatusForFile(Integer fileInputId, Integer updateUser) {
+		logger.debug("PayrollInputDaoImpl -> updateStatusForFile" + fileInputId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("fileInputId", fileInputId);
+		params.put("updateUser", updateUser);
+		return sessionTemplate.update("batchSqlMap.updateStatusForFile", params);
+	}
 
 }

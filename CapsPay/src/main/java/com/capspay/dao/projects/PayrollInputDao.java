@@ -22,5 +22,7 @@ public interface PayrollInputDao {
 	void updateIsEmptyInput(Long batchId, String fileRefId, Integer isEmpty);
 	
 	Integer getReviewLogIdForFile(Long batchId, String fileName);
+	
+	Integer updateStatusForFile(Integer fileInputId, Integer updateUser);
 }
 

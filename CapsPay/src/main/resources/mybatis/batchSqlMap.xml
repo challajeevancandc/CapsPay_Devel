@@ -269,7 +269,11 @@
 		WHERE File_Input_Id=#{fileInputId}
 	</update>
     
-    
+    <update id="updateStatusForFile" parameterType="java.util.Map">
+		UPDATE finp SET finp.Is_Deleted=1, finp.Updated_On=GETDATE(), finp.Updated_By= #{updateUser}
+		FROM CapsPay.File_Input finp
+		WHERE File_Input_Id=#{fileInputId}
+	</update>
 	
 </mapper>
 
