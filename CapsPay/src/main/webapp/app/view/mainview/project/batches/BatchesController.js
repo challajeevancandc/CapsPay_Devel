@@ -956,7 +956,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('BatchTypeCmb').enable();
 				me.lookupReference('payrollSourceCmb').enable();
 			}
-			if (selectedRecord.get('batchStatus') == 'Completed' || selectedRecord.get('batchStatus') == 'Submitted' || selectedRecord.get('batchStatus') == 'InReview') {
+			if (selectedRecord.get('batchStatus') == 'Completed' || 
+				selectedRecord.get('batchStatus') == 'Submitted' || 
+				selectedRecord.get('batchStatus') == 'InReview' || 
+				selectedRecord.get('batchStatus') == 'Submitted-ING' || 
+				selectedRecord.get('batchStatus') == 'In Progress-ING' ||
+				selectedRecord.get('batchStatus') == 'Error-ING' || 
+				selectedRecord.get('batchStatus') == 'Completed-ING' ) {
 				me.lookupReference('payrollSourceCmb').enable();
 			}
 			
