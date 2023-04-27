@@ -576,4 +576,13 @@ public class TimecardDaoImpl implements TimecardDao {
 		logger.info("TimecardDaoImpl -> getTcReviewBatchFileReferenceId");
 		return sessionTemplate.selectList("timecardSqlMap.getTcReviewBatchFileReferenceId", batchId);
 	}
+
+	public void updatingIsCalcError(String ssn, Long batchId, Integer updateUser) {
+		logger.info("TimecardDaoImpl -> updatingIsCalcError");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("ssn", ssn);
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.selectOne("timecardSqlMap.updatingIsCalcError", params);
+	}
 }

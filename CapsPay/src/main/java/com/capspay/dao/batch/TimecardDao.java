@@ -103,4 +103,6 @@ public interface TimecardDao {
 	public List<TimeCardMessageDto> getWarningListForBatch(Long batchId);
 
 	Integer submitInternalBatch(Long batchId, Integer updateUser);
+	
+	void updatingIsCalcError(String ssn, Long batchId, Integer updateUser);
 }
