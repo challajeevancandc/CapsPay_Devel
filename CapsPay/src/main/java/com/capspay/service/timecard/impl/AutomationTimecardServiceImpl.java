@@ -481,6 +481,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}catch (Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				errorMsg = errorMsg.isEmpty() ? "Error Processing file upload for batch id " + batchFileUploadDto.getBatchId() +"\n" : errorMsg;
+				errorMsg = errorMsg+"\n"+"Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage();
 			}
 		}
 				
@@ -698,14 +699,14 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		
 			}
 		}catch (Exception e) {
-			int cnt=retryCount==3 ? 1:(retryCount==2 ? 2 : 3);
+			int cnt = (retryCount==3 ? 1 :(retryCount==2 ? 2 : 3));
 			int fileInputId=payrollInputDao.getReviewLogIdForFile(batchFileUploadDto.getBatchId(), fileDetailsVo.getFileName());
 			batchDao.saveFileReviewLog(fileInputId, "Retrying call to upload file to Studio+, for attempt - "+cnt
 					, batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), batchFileUploadDto.getUpdateUser());
-			payrollInputDao.updateStatusForFile(fileInputId, batchFileUploadDto.getUpdateUser());
 			retryCount-=1;
 			Thread.sleep(10000);
 			if(retryCount==0) {
+				payrollInputDao.updateStatusForFile(fileInputId, batchFileUploadDto.getUpdateUser());
 				logger.info("Exception thrown after all the retries");
 				throw e;
 			}
