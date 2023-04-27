@@ -389,8 +389,8 @@ END;
 IF (@P_Report_Id = 7)
 BEGIN
     DECLARE @biweek_start_date2_Thurs_Wed DATE = '2022-12-22';
-    DECLARE @start_date2_Sat_Fri DATE = @biweek_start_date2_Thurs_Wed;
-    DECLARE @end_date2_Sat_Fri DATE = DATEADD(DAY, 13, @biweek_start_date2_Thurs_Wed);
+    DECLARE @start_date2_Thurs_Wed DATE = @biweek_start_date2_Thurs_Wed;
+    DECLARE @end_date2_Thurs_Wed DATE = DATEADD(DAY, 13, @biweek_start_date2_Thurs_Wed);
 
     DROP TABLE IF EXISTS #biweekly_dates2_Thurs_Wed;
 
