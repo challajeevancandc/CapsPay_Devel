@@ -425,6 +425,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						checkPrintParams.put("pReportId","5");
 					}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Sat-Fri)")) {
 						checkPrintParams.put("pReportId","6");
+					}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Thurs-Wed)")) {
+						checkPrintParams.put("pReportId","7");
 					}
 					
 					checkPrintParams.put("isReprint", job.getIsReprintChecks()+"");
