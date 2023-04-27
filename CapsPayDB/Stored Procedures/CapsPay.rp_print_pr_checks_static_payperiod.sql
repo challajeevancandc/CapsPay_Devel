@@ -432,6 +432,52 @@ BEGIN
     WHERE (wp.pay_period_end
     BETWEEN bi_weekly_start_date AND bi_weekly_end_date);
 END;
+IF (@P_Report_Id = 8)
+BEGIN
+    DECLARE @biweek_start_date2_Mon_Sun	 DATE = '12/19/2022';
+    DECLARE @start_date2_Mon_Sun DATE = @biweek_start_date2_Mon_Sun;
+    DECLARE @end_date2_Mon_Sun DATE = DATEADD(DAY, 13, @biweek_start_date2_Mon_Sun);
+
+    DROP TABLE IF EXISTS #biweekly_dates2_Mon_Sun;
+
+    CREATE TABLE #biweekly_dates2_Mon_Sun
+    (
+        id INT IDENTITY(1, 1) PRIMARY KEY,
+        bi_weekly_start_date DATE,
+        bi_weekly_end_date DATE
+    );
+    WHILE (YEAR(@end_date2) <= 2025)
+    BEGIN
+        INSERT INTO #biweekly_dates2_Mon_Sun
+        (
+            bi_weekly_start_date,
+            bi_weekly_end_date
+        )
+        VALUES
+        (   @start_date2_Mon_Sun, -- bi_weekly_start_date - date
+            @end_date2_Mon_Sun    -- bi_weekly_end_date - date
+            );
+
+        SET @start_date2_Mon_Sun = DATEADD(DAY, 14, @start_date2_Mon_Sun);
+        SET @end_date2_Mon_Sun = DATEADD(DAY, 14, @end_date2_Mon_Sun);
+	
+    END;
+ UPDATE WP SET 
+  pay_period_start= CASE WHEN wp.pay_period_start BETWEEN wd.bi_weekly_start_date AND wd.bi_weekly_end_date then WD.bi_weekly_start_date ELSE wp.pay_period_start END
+   FROM #biweekly_dates2_Mon_Sun WD
+        JOIN #tworking_pp WP
+            ON 1 = 1
+    WHERE (wp.pay_period_start
+    BETWEEN bi_weekly_start_date AND bi_weekly_end_date);
+
+ UPDATE WP SET 
+  pay_period_end = CASE WHEN wp.pay_period_end BETWEEN wd.bi_weekly_start_date AND wd.bi_weekly_end_date then WD.bi_weekly_end_date ELSE wp.pay_period_end END
+   FROM #biweekly_dates2_Mon_Sun WD
+        JOIN #tworking_pp WP
+            ON 1 = 1
+    WHERE (wp.pay_period_end
+    BETWEEN bi_weekly_start_date AND bi_weekly_end_date);
+END;
 SELECT *
 FROM #tworking_pp
 ORDER BY id;
