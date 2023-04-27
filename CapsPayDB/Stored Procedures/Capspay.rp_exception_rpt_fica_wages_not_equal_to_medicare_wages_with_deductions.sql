@@ -1,5 +1,5 @@
 
-CREATE PROC capspay.rp_fica_wages_not_equal_to_medicare_wages_with_deductions
+CREATE PROC capspay.rp_exception_rpt_fica_wages_not_equal_to_medicare_wages_with_deductions
 
 AS
 

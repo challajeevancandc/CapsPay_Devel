@@ -1,4 +1,4 @@
-CREATE PROC CapsPay.rp_medicare_taxes_not_equal_to_medicare_wages
+CREATE PROC CapsPay.rp_exception_rpt_medicare_taxes_not_equal_to_medicare_wages
 AS
 		/*
 		rp_medicare_taxes_not_equal_to_medicare_wages.sql

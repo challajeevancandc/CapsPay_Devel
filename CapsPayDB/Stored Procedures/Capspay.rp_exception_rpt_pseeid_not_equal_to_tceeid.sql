@@ -1,4 +1,4 @@
-CREATE PROC Capspay.rp_pseeid_not_equal_to_tceeid
+CREATE PROC Capspay.rp_exception_rpt_pseeid_not_equal_to_tceeid
 AS
 		/*
 		rp_pseeid_not_equal_to_tceeid.sql

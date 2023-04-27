@@ -1,4 +1,4 @@
-CREATE PROC capspay.rp_new_jersey_work_force_development
+CREATE PROC capspay.rp_exception_rpt_new_jersey_work_force_development
 AS
 
 /*

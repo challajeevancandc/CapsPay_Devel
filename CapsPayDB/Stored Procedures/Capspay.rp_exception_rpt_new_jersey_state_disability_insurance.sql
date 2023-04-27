@@ -1,4 +1,4 @@
-CREATE PROC Capspay.rp_new_jersey_state_disability_insurance
+CREATE PROC Capspay.rp_exception_rpt_new_jersey_state_disability_insurance
 AS
 		/*
 		rp_new_jersey_state_disability_insurance.sql

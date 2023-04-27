@@ -1,4 +1,4 @@
-CREATE PROC CapsPay.rp_new_jersey_paid_family_leave
+CREATE PROC CapsPay.rp_exception_rpt_new_jersey_paid_family_leave
 AS
 		/*
 		rp_new_jersey_paid_family_leave.sql

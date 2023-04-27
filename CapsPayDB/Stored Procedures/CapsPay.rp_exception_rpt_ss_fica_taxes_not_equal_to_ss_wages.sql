@@ -1,4 +1,4 @@
-CREATE PROC CapsPay.rp_ss_fica_taxes_not_equal_to_ss_wages
+CREATE PROC CapsPay.rp_exception_rpt_ss_fica_taxes_not_equal_to_ss_wages
 AS 
 		/*
 		rp_ss_fica_taxes_not_equal_to_ss_wages.sql

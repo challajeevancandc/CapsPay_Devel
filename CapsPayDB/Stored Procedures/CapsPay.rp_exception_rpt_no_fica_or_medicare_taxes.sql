@@ -1,4 +1,4 @@
-CREATE PROC CapsPay.rp_no_fica_or_medicare_taxes
+CREATE PROC CapsPay.rp_exception_rpt_no_fica_or_medicare_taxes
 AS
 
 		/*

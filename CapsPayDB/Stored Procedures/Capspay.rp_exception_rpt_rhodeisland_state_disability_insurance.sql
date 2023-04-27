@@ -1,4 +1,4 @@
-CREATE PROC Capspay.rp_rhodeisland_state_disability_insurance
+CREATE PROC Capspay.rp_exception_rpt_rhodeisland_state_disability_insurance
 AS
 		/*
 

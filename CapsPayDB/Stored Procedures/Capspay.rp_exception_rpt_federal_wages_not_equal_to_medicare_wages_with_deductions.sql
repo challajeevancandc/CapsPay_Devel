@@ -1,5 +1,5 @@
 
-CREATE PROC capspay.rp_federal_wages_not_equal_to_medicare_wages_with_deductions
+CREATE PROC capspay.rp_exception_rpt_federal_wages_not_equal_to_medicare_wages_with_deductions
 		/*
 		rp_federal_wages_not_equal_to_medicare_wages_with_deductions.sql
 		Federal Wages Not Equal To Medicare Wages with Deductions

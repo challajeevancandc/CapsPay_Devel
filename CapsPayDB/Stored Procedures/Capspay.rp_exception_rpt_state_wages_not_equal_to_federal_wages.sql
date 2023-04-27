@@ -1,5 +1,5 @@
 
-CREATE PROC Capspay.rp_state_wages_not_equal_to_federal_wages
+CREATE PROC Capspay.rp_exception_rpt_state_wages_not_equal_to_federal_wages
 AS
 		/*
 		rp_state_wages_not_equal_to_federal_wages.sql

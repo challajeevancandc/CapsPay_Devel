@@ -1,4 +1,4 @@
-CREATE PROC CapsPay.rp_puerto_rico_residents
+CREATE PROC CapsPay.rp_exception_rpt_puerto_rico_residents
 AS
 
 		/*
