@@ -80,7 +80,9 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetController'
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.updateUser = Helper.getLoginUserId();
 		delete formFieldValues.batchSearchField;
-		me.saveFormDetails(me.currentForm, formFieldValues);
+		if (me.currentForm.isValid()) {
+			me.saveFormDetails(me.currentForm, formFieldValues);
+		} 		
 	},
 	
 	saveFormDetails : function(currentForm, formValues){
