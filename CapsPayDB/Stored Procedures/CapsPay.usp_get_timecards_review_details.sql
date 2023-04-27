@@ -1538,6 +1538,15 @@ FROM #timecardGrossDetails t
                                                             pdn.timecardHeaderId = it.timecardHeaderId  
                                                 ),''   
                                                   ) AS carAllowanceExpenseDt,  
+												   ISNULL(
+                              (
+                                  SELECT TOP 1
+                                         CAST(pdn.multiCamExpenseDt AS VARCHAR(50))
+                                  FROM #mc pdn
+                                  WHERE pdn.timecardHeaderId = it.timecardHeaderId
+                              ),
+                              ''
+                                    ) AS multiCamExpenseDt,
                                             ISNULL(  
                                                 (  
                                                     SELECT  TOP 1  
