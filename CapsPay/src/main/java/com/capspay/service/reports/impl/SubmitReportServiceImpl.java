@@ -634,6 +634,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			parameters.put("pReportId","4");
 		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2")) {
 			parameters.put("pReportId","5");
+		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Sat-Fri)")) {
+			parameters.put("pReportId","6");
 		}
 
 		// Default fileExt is PDF
@@ -2166,6 +2168,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											parameters.put("pReportId","4");
 										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2")) {
 											parameters.put("pReportId","5");
+										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Sat-Fri)")) {
+											parameters.put("pReportId","6");
 										}
 										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
@@ -2519,6 +2523,8 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 											parameters.put("pReportId","4");
 										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2")) {
 											parameters.put("pReportId","5");
+										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Sat-Fri)")) {
+											parameters.put("pReportId","6");
 										}
 										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
