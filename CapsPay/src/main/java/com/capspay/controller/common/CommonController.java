@@ -441,6 +441,14 @@ public class CommonController extends ErrorHandlingController {
 		
 	}
 	
+	@RequestMapping(value = "/commonController/getFileFormatTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<String> getFileFormatTypeList(String category) throws Exception {
+		logger.info("CommonController -> getFileFormatTypeList");
+		
+		category = escapeHtml(category);
+		category = unescapeHtml(category);
+		
 		List<String> fileTypeComboList = new ArrayList<String>();
 		try {
 			fileTypeComboList = this.commonService.getFileFormatTypeList(category);
