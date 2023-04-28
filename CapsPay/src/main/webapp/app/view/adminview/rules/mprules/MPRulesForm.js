@@ -652,6 +652,10 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 					xtype : 'hiddenfield',
 					name : 'mpRuleMealId'
 				}, {
+					xtype : 'hiddenfield',
+					name : 'isWeeklyMeal',
+					value : '0'
+				}, {
 					columnWidth : .05,
 					xtype : 'customnumberfield',
 					minValue : 0,
@@ -851,6 +855,10 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 				}, {
 					xtype : 'hiddenfield',
 					name : 'mpRuleMealId'
+				}, {
+					xtype : 'hiddenfield',
+					name : 'isWeeklyMeal',
+					value : '0'
 				}, {
 					columnWidth : .05,
 					xtype : 'customnumberfield',
@@ -1052,6 +1060,10 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 					xtype : 'hiddenfield',
 					name : 'mpRuleMealId'
 				}, {
+					xtype : 'hiddenfield',
+					name : 'isWeeklyMeal',
+					value : '0'
+				}, {
 					columnWidth : .05,
 					xtype : 'customnumberfield',
 					minValue : 0,
@@ -1220,7 +1232,714 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 					value : 0
 				}]
 			}]
+		},
+		
+		//Weekly Meal
+		{
+			xtype : 'fieldcontainer',
+			border : false,
+			layout : {
+				type : 'vbox',
+				align : 'stretch'
+			},
+			items : [{
+				xtype : 'form',
+				border : false,
+				reference : 'mpRuleMealForm',
+				defaults : {
+					padding : '5 0 0 0',
+					labelSeparator : ''
+				},
+				layout : {
+					type : 'column',
+					pack : 'start'
+				},
+				items : [{
+					xtype : 'displayfield',
+					fieldLabel : 'Meal',
+					labelStyle : 'visibility:hidden',
+					labelWidth : 40
+				},{
+					columnWidth : .05,
+					xtype : 'label',
+					html : 'Elapsed Min<br>(Hours)'
+				}, {
+					columnWidth : .05,
+					xtype : 'label',
+					html : 'Elapsed Max<br>(Hours)'
+				}, {
+					columnWidth : .05,
+					xtype : 'label',
+					html : 'Elapsed Min MPs'
+				}, {
+					columnWidth : .05,
+					xtype : 'label',
+					html : 'Elapsed Max MPs'
+				}, {
+					columnWidth : .05,
+					xtype : 'label',
+					html : '<br><br>Intervals'
+				}, {
+					columnWidth : .07,
+					xtype : 'label',
+					padding : '5 0 0 15',
+					html : '<br><br>Interval 1'
+				}, {
+					columnWidth : .05,
+					xtype : 'label',
+					margin : '0 0 0 4px',
+					html : '<br><br>Flat'
+				}, {
+					columnWidth : .02,
+					xtype : 'label',
+					html : '<br><br>Hr',
+					margin : '0 0 0 3px'
+				}, {
+					columnWidth : .07,
+					xtype : 'label',
+					padding : '5 0 0 15',
+					html : '<br><br>Interval 2'
+				}, {
+					columnWidth : .05,
+					xtype : 'label',
+					margin : '0 0 0 4px',
+					html : '<br><br>Flat'
+				}, {
+					columnWidth : .02,
+					xtype : 'label',
+					margin : '0 0 0 3px',
+					html : '<br><br>Hr'
+				}, {
+					columnWidth : .07,
+					xtype : 'label',
+					padding : '5 0 0 15',
+					html : '<br><br>Interval 3'
+				}, {
+					columnWidth : .05,
+					xtype : 'label',
+					margin : '0 0 0 4px',
+					html : '<br><br>Flat'
+				}, {
+					columnWidth : .02,
+					xtype : 'label',
+					margin : '0 0 0 3px',
+					html : '<br><br>Hr'
+				}, {
+					columnWidth : .07,
+					xtype : 'label',
+					padding : '5 0 0 15',
+					html : '<br><br>Interval 4'
+				}, {
+					columnWidth : .05,
+					xtype : 'label',
+					margin : '0 0 0 4px',
+					html : '<br><br>Flat'
+				}, {
+					columnWidth : .02,
+					xtype : 'label',
+					margin : '0 0 0 3px',
+					html : '<br><br>Hr'
+				}, {
+					columnWidth : .10,
+					xtype : 'label',
+					padding : '5 0 0 15',
+					html : '<br>Interval X<br>Max'
+				}]
+			},
+			/* end of fifth Row */
+
+			/* six Row */
+
+			{
+				xtype : 'form',
+				border : false,
+				reference : 'weeklyMeal1Form',
+				defaults : {
+					padding : '5 0 0 0',
+					labelSeparator : ''
+				},
+				layout : {
+					type : 'column',
+					pack : 'start'
+				},
+				items : [{
+					xtype : 'displayfield',
+					fieldLabel : 'Weekly Meal 1',
+					labelWidth : 40,
+					layout: {
+						pack: 'center'
+					}
+        			
+				}, {
+					xtype : 'hiddenfield',
+					name : 'mealNumber',
+					value : '1'
+				}, {
+					xtype : 'hiddenfield',
+					name : 'mpRuleDetailId'
+				}, {
+					xtype : 'hiddenfield',
+					name : 'mpRuleMealId'
+				}, {
+					xtype : 'hiddenfield',
+					name : 'isWeeklyMeal',
+					value : '1'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					decimalPrecision : 4,
+					maxValue : 999,
+					maxLength : 8,
+					name : 'mealElapsedMinimum',
+					value : '0.00'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					decimalPrecision : 4,
+					maxValue : 999,
+					maxLength : 8,
+					name : 'mealElapsedMaximum',
+					value : '0.00'
+				},{
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					decimalPrecision : 4,
+					maxValue : 999,
+					maxLength : 8,
+					name : 'elapsedMinMPs',
+					referene : 'elapsedMinMPs',
+					value : '0.00'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					decimalPrecision : 4,
+					maxValue : 999,
+					maxLength : 8,
+					name : 'elapsedMaxMPs',
+					value : '0.00'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					hideTrigger : true,
+					decimalPrecision : 0,
+					maxLength : 2,
+					minValue : 0,
+					name : 'mealIntervals',
+					reference : 'nfMeal1IntervalsWeekly',
+					allowDecimals : false,
+					value : '0'
+				}, {
+					columnWidth : .07,
+					xtype : 'combo',
+					selectOnFocus : true,
+					valueField : 'code',
+					displayField : 'value',
+					queryMode : 'local',
+					store : {
+						type : 'mpRuleInterval'
+					},
+					padding : '5 0 0 15',
+					name : 'mealInterval1Code'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					maxValue : 9999999,
+					name : 'mealInterval1Amount',
+					maxLength : 9
+				}, {
+					columnWidth : .02,
+					margin : '0 0 0 3px',
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					name : 'mealInterval1PayHour'
+				}, {
+					columnWidth : .07,
+					xtype : 'combo',
+					selectOnFocus : true,
+					valueField : 'code',
+					displayField : 'value',
+					queryMode : 'local',
+					store : {
+						type : 'mpRuleInterval'
+					},
+					padding : '5 0 0 15',
+					name : 'mealInterval2Code'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					maxValue : 9999999,
+					name : 'mealInterval2Amount',
+					maxLength : 9
+				}, {
+					columnWidth : .02,
+					margin : '0 0 0 3px',
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					name : 'mealInterval2PayHour'
+				}, {
+					columnWidth : .07,
+					xtype : 'combo',
+					selectOnFocus : true,
+					valueField : 'code',
+					displayField : 'value',
+					queryMode : 'local',
+					store : {
+						type : 'mpRuleInterval'
+					},
+					padding : '5 0 0 15',
+					name : 'mealInterval3Code'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					maxValue : 9999999,
+					name : 'mealInterval3Amount',
+					maxLength : 9
+				}, {
+					columnWidth : .02,
+					margin : '0 0 0 3px',
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					name : 'mealInterval3PayHour'
+				}, {
+					columnWidth : .07,
+					xtype : 'combo',
+					selectOnFocus : true,
+					valueField : 'code',
+					displayField : 'value',
+					queryMode : 'local',
+					store : {
+						type : 'mpRuleInterval'
+					},
+					padding : '5 0 0 15',
+					name : 'mealInterval4Code'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					maxValue : 9999999,
+					name : 'mealInterval4Amount',
+					maxLength : 9
+				}, {
+					columnWidth : .02,
+					margin : '0 0 0 3px',
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					name : 'mealInterval4PayHour'
+				}, {
+					columnWidth : .07,
+					xtype : 'customnumberfield',
+					maxLength : 3,
+					decimalPrecision : 0,
+					name : 'mealIntervalXMaximum',
+					hideTrigger : true,
+					padding : '5 0 0 15',
+					minValue : 0,
+					value : 0
+				}]
+			},
+			/* end of six Row */
+
+			/* seven row */
+			{
+				xtype : 'form',
+				border : false,
+				reference : 'weeklyMeal2Form',
+				defaults : {
+					padding : '5 0 0 0',
+					labelSeparator : ''
+				},
+				layout : {
+					type : 'column',
+					pack : 'start'
+				},
+				items : [{
+					xtype : 'displayfield',
+					fieldLabel : 'Weekly Meal 2',
+					labelWidth : 40
+				}, {
+					xtype : 'hiddenfield',
+					name : 'mealNumber',
+					value : '2'
+				}, {
+					xtype : 'hiddenfield',
+					name : 'mpRuleDetailId'
+				}, {
+					xtype : 'hiddenfield',
+					name : 'mpRuleMealId'
+				}, {
+					xtype : 'hiddenfield',
+					name : 'isWeeklyMeal',
+					value : '1'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					decimalPrecision : 4,
+					maxValue : 999,
+					maxLength : 8,
+					name : 'mealElapsedMinimum',
+					value : '0.00'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					decimalPrecision : 4,
+					maxValue : 999,
+					maxLength : 8,
+					name : 'mealElapsedMaximum',
+					value : '0.00'
+				},{
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					decimalPrecision : 4,
+					maxValue : 999,
+					maxLength : 8,
+					name : 'elapsedMinMPs',
+					value : '0.00'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					decimalPrecision : 4,
+					maxValue : 999,
+					maxLength : 8,
+					name : 'elapsedMaxMPs',
+					value : '0.00'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					decimalPrecision : 0,
+					hideTrigger : true,
+					maxLength : 2,
+					minValue : 0,
+					name : 'mealIntervals',
+					allowDecimals : false,
+					value : '0'
+				}, {
+					columnWidth : .07,
+					xtype : 'combo',
+					selectOnFocus : true,
+					valueField : 'code',
+					displayField : 'value',
+					queryMode : 'local',
+					store : {
+						type : 'mpRuleInterval'
+					},
+					padding : '5 0 0 15',
+					name : 'mealInterval1Code'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					maxValue : 9999999,
+					name : 'mealInterval1Amount',
+					maxLength : 9
+				}, {
+					columnWidth : .02,
+					margin : '0 0 0 3px',
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					name : 'mealInterval1PayHour'
+				}, {
+					columnWidth : .07,
+					xtype : 'combo',
+					selectOnFocus : true,
+					valueField : 'code',
+					displayField : 'value',
+					queryMode : 'local',
+					store : {
+						type : 'mpRuleInterval'
+					},
+					padding : '5 0 0 15',
+					name : 'mealInterval2Code'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					maxValue : 9999999,
+					name : 'mealInterval2Amount',
+					maxLength : 9
+				}, {
+					columnWidth : .02,
+					margin : '0 0 0 3px',
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					name : 'mealInterval2PayHour'
+				}, {
+					columnWidth : .07,
+					xtype : 'combo',
+					selectOnFocus : true,
+					valueField : 'code',
+					displayField : 'value',
+					queryMode : 'local',
+					store : {
+						type : 'mpRuleInterval'
+					},
+					padding : '5 0 0 15',
+					name : 'mealInterval3Code'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					maxValue : 9999999,
+					name : 'mealInterval3Amount',
+					maxLength : 9
+				}, {
+					columnWidth : .02,
+					margin : '0 0 0 3px',
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					name : 'mealInterval3PayHour'
+				}, {
+					columnWidth : .07,
+					xtype : 'combo',
+					selectOnFocus : true,
+					valueField : 'code',
+					displayField : 'value',
+					queryMode : 'local',
+					store : {
+						type : 'mpRuleInterval'
+					},
+					padding : '5 0 0 15',
+					name : 'mealInterval4Code'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					maxValue : 9999999,
+					name : 'mealInterval4Amount',
+					maxLength : 9
+				}, {
+					columnWidth : .02,
+					margin : '0 0 0 3px',
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					name : 'mealInterval4PayHour'
+				}, {
+					columnWidth : .07,
+					xtype : 'customnumberfield',
+					maxLength : 3,
+					decimalPrecision : 0,
+					name : 'mealIntervalXMaximum',
+					hideTrigger : true,
+					padding : '5 0 0 15',
+					minValue : 0,
+					value : 0
+				}]
+			},
+
+			/* end of seven row */
+
+			/* eight row */
+			{
+				xtype : 'form',
+				border : false,
+				reference : 'weeklyMeal3Form',
+				defaults : {
+					padding : '5 0 0 0',
+					labelSeparator : ''
+				},
+				layout : {
+					type : 'column',
+					pack : 'start'
+				},
+				items : [{
+					xtype : 'displayfield',
+					fieldLabel : 'Weekly Meal 3',
+					labelWidth : 40
+				}, {
+					xtype : 'hiddenfield',
+					name : 'mealNumber',
+					value : '3'
+				}, {
+					xtype : 'hiddenfield',
+					name : 'mpRuleDetailId'
+				}, {
+					xtype : 'hiddenfield',
+					name : 'mpRuleMealId'
+				}, {
+					xtype : 'hiddenfield',
+					name : 'isWeeklyMeal',
+					value : '1'
+				},{
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					decimalPrecision : 4,
+					maxValue : 999,
+					maxLength : 8,
+					name : 'mealElapsedMinimum',
+					value : '0.00'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					decimalPrecision : 4,
+					maxValue : 999,
+					maxLength : 8,
+					name : 'mealElapsedMaximum',
+					value : '0.00'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					decimalPrecision : 4,
+					maxValue : 999,
+					maxLength : 8,
+					name : 'elapsedMinMPs',
+					value : '0.00'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					decimalPrecision : 4,
+					maxValue : 999,
+					maxLength : 8,
+					name : 'elapsedMaxMPs',
+					value : '0.00'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					hideTrigger : true,
+					maxLength : 2,
+					minValue : 0,
+					name : 'mealIntervals',
+					decimalPrecision : 0,
+					value : '0'
+				}, {
+					columnWidth : .07,
+					xtype : 'combo',
+					valueField : 'code',
+					displayField : 'value',
+					queryMode : 'local',
+					selectOnFocus : true,
+					store : {
+						type : 'mpRuleInterval'
+					},
+					padding : '5 0 0 15',
+					name : 'mealInterval1Code'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					maxValue : 9999999,
+					name : 'mealInterval1Amount',
+					maxLength : 9
+				}, {
+					columnWidth : .02,
+					margin : '0 0 0 3px',
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					name : 'mealInterval1PayHour'
+				}, {
+					columnWidth : .07,
+					xtype : 'combo',
+					valueField : 'code',
+					displayField : 'value',
+					queryMode : 'local',
+					selectOnFocus : true,
+					store : {
+						type : 'mpRuleInterval'
+					},
+					padding : '5 0 0 15',
+					name : 'mealInterval2Code'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					maxValue : 9999999,
+					name : 'mealInterval2Amount',
+					maxLength : 9
+				}, {
+					columnWidth : .02,
+					margin : '0 0 0 3px',
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					name : 'mealInterval2PayHour'
+				}, {
+					columnWidth : .07,
+					xtype : 'combo',
+					valueField : 'code',
+					displayField : 'value',
+					queryMode : 'local',
+					selectOnFocus : true,
+					store : {
+						type : 'mpRuleInterval'
+					},
+					padding : '5 0 0 15',
+					name : 'mealInterval3Code'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					maxValue : 9999999,
+					name : 'mealInterval3Amount',
+					maxLength : 9
+				}, {
+					columnWidth : .02,
+					margin : '0 0 0 3px',
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					name : 'mealInterval3PayHour'
+				}, {
+					columnWidth : .07,
+					xtype : 'combo',
+					valueField : 'code',
+					displayField : 'value',
+					queryMode : 'local',
+					selectOnFocus : true,
+					store : {
+						type : 'mpRuleInterval'
+					},
+					padding : '5 0 0 15',
+					name : 'mealInterval4Code'
+				}, {
+					columnWidth : .05,
+					xtype : 'customnumberfield',
+					minValue : 0,
+					maxValue : 9999999,
+					name : 'mealInterval4Amount',
+					maxLength : 9
+				}, {
+					columnWidth : .02,
+					margin : '0 0 0 3px',
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					name : 'mealInterval4PayHour'
+				}, {
+					columnWidth : .07,
+					xtype : 'customnumberfield',
+					maxLength : 3,
+					name : 'mealIntervalXMaximum',
+					decimalPrecision : 0,
+					hideTrigger : true,
+					padding : '5 0 0 15',
+					minValue : 0,
+					value : 0
+				}]
+			}]
 		}]
+		
 	},
 	/* end of eight row */
 	{
