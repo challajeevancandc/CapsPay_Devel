@@ -1187,7 +1187,7 @@ public class FmsController extends ErrorHandlingController {
 				}
 			return  eorEmployeeDataDtos;
 		}
-	 
+	 		 
 	@RequestMapping(value = "/fmsController/createEmployeeDataByForm", method = RequestMethod.POST, headers = "Accept=application/json")
 	 public @ResponseBody
 	 EorEmployeeMappingDataDto createEmployeeDataByForm(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
@@ -2117,4 +2117,30 @@ public class FmsController extends ErrorHandlingController {
 			}
 			return countryList;
 		} 
+
+	 /* #16325 - POST API to get EOR details by params */
+	 @RequestMapping(value = "/fmsController/getSearchEmployeeDetailsByParams", method = RequestMethod.POST, headers = "Accept=application/json" )
+	 public @ResponseBody
+		 List<EorEmployeeDataDto> getSearchEmployeeDetailsByParams(@RequestParam Integer eorId,  @RequestParam String ssn, @RequestParam Integer employeeTypeId) throws Exception {
+			logger.info("FMS Controller -> getSearchEmployeeDetailsByParams");
+			ssn=ssn.trim();
+			ssn = escapeHtml(ssn);
+			ssn = unescapeHtml(ssn);
+			int eorEmployeeId=0;
+			List<EorEmployeeDataDto> eorEmployeeDataDtos =null;
+			EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();		
+			if(ssn != null && !ssn.isEmpty()) {
+				eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn,eorId,employeeTypeId);
+				if(eorEmpMappingDto != null ){
+					eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
+					eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
+				}else {
+					throw new Exception(ApplicationConstants.Invalid_SSN);
+				}
+			}else {
+					throw new Exception(ApplicationConstants.Empty_SSN);
+				}
+			return  eorEmployeeDataDtos;
+		}
+
 } 
