@@ -28,9 +28,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	isExternalUser : 0,
 	checkAllowPartial : 0,
 	isForeignTitle : null,
-	isForeignLocation : null,
-	
+	isForeignLocation : null,	
 	retainColumns: false,
+	retainTimesForNextTimecard : 0,
+	inputNextTimecard : 0,
 
 	onCrewTimeCardRender : function(field) {
 		var me = this;
@@ -1806,8 +1807,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('employeeTypeField').setValue(selectedRecord.get('employeeType'));
 				me.lookupReference('addressField').setValue(selectedRecord.get('fullAddress'));
 				me.lookupReference('corporationNameField').setValue(selectedRecord.get('corporationName'));
-				
-				if(me.crewTimecardData == null){
+				if(me.crewTimecardData == null || me.retainTimesForNextTimecard == 1 || me.inputNextTimecard == 1){
+					me.retainTimesForNextTimecard = 0;
+					me.inputNextTimecard = 0;
 					Helper.showProgressWin('Loading...', 'Please wait...');					
 					var extraParams = {
 					'eorId' : eorId.getValue(),
@@ -6269,6 +6271,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('jobTitleCombo').getStore().removeAll();
 		}
 		me.timecardHeaderId = null;
+		me.inputNextTimecard = 1;
 		me.showEmployeeSearchWindow();
 		me.requestType = "NewTimesNewEmployee";
 
@@ -6326,6 +6329,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	onRetainTimesForNextTimecardBtnClick : function(btn) {
 		var me = this;
 		me.timecardHeaderId = null;
+		me.retainTimesForNextTimecard = 1;
 		me.lookupReference('textIdReference').setValue(null);
 		// Clearing out these fields, as it was retained for the new employee.
 		var lastNameTextField = me.lookupReference('lastNameTextField');
