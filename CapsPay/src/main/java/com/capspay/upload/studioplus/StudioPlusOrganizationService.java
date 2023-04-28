@@ -69,16 +69,16 @@ public class StudioPlusOrganizationService {
 	CommonDao commonDao;
 
 	public CreateOrgResponse createOrgProcess(FileDataVO fileDataVO) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
-			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 			Gson gSon = new Gson();
 			//Call authentication API
 			String token   = fileDataVO.getStudioPlusToken();
 			
 			if(fileDataVO.getStudioPlusToken() == null) { //login.properties
-				commonDao.saveAPILog(methodName, "Studio", "New Token Creation",null);
+				commonDao.saveAPILog(methodName, "Studio", "Token is null calling Auth to get token",null);
 				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
-				commonDao.saveAPILog(methodName, "Studio", "Token "+token ,null);
+				commonDao.saveAPILog(methodName, "Studio", "Token Generated" ,null);
 				fileDataVO.setStudioPlusToken(token);
 			}
 
@@ -108,6 +108,7 @@ public class StudioPlusOrganizationService {
 			}
 			
 		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "Studio", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
 			throw new Exception(e.getMessage());
 		}
 		return null;
@@ -160,7 +161,7 @@ public class StudioPlusOrganizationService {
 			if(fileDataVO.getStudioPlusToken() == null) {
 				commonDao.saveAPILog(methodName, "Studio", "Token is null calling Auth to get token",null);
 				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
-				commonDao.saveAPILog(methodName, "Studio", "Token "+token ,null);
+				commonDao.saveAPILog(methodName, "Studio", "Token Generated" ,null);
 				fileDataVO.setStudioPlusToken(token);
 			}
 
@@ -203,7 +204,7 @@ public class StudioPlusOrganizationService {
 				}
 			}
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Studio", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
 			throw new Exception(e.getMessage());
 		}
 		return fileUploadFinishResponse;
@@ -256,7 +257,7 @@ public class StudioPlusOrganizationService {
 				throw new Exception("Unable to Put file on Presigned URL Location.");
 			}
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Studio", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
 			throw new Exception(e.getMessage());
 		}
 		return fileUploadFinishResponse;
@@ -264,6 +265,7 @@ public class StudioPlusOrganizationService {
 	}
 	
 	public FileUploadFinishResponseDto fileUploadFinish(String fileKey, FileDataVO fileDataVO) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String token   = fileDataVO.getStudioPlusToken();
 		FileUploadFinishResponseDto fileUploadFinishResponse = null;
 		FileUploadFinishInput input = new FileUploadFinishInput();
@@ -273,14 +275,16 @@ public class StudioPlusOrganizationService {
 		try {
 			
 			if(fileDataVO.getStudioPlusToken() == null) {
+				commonDao.saveAPILog(methodName, "Studio", "Token is null calling Auth to get token",null);
 				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+				commonDao.saveAPILog(methodName, "Studio", "Token Generated",null);
 				fileDataVO.setStudioPlusToken(token);
 			}
 			
 			input.setFileKey(fileKey);
 			varString = CommonUtil.convertObjectToStr(input);
 			varString = "{\"input\":"+varString+"}";
-			logger.debug("Finish Upload - "+varString);
+			commonDao.saveAPILog(methodName, "Studio", "Request Params "+varString, null);
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_FINISH"), varString, 
 					token, environment.getProperty("STUDIO_PLUS_URL"));
 			
@@ -293,6 +297,7 @@ public class StudioPlusOrganizationService {
 					logger.error("Error upload file");
 					entityContent = entityContent.split("\"message\":")[1];
 					entityContent = entityContent.replaceAll("}", "").replaceAll("]", "");
+					commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+entityContent ,null);
 					throw new Exception(entityContent);
 				}else {
 					//entityContent=entityContent.split("},")[0];
@@ -308,7 +313,7 @@ public class StudioPlusOrganizationService {
 			}	
 		
 		}catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Studio", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
 			throw new Exception(e.getMessage());
 		}
 		
