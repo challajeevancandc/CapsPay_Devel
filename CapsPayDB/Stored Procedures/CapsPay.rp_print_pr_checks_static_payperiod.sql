@@ -353,7 +353,7 @@ BEGIN
         bi_weekly_start_date DATE,
         bi_weekly_end_date DATE
     );
-    WHILE (YEAR(@end_date2) <= 2025)
+    WHILE (YEAR(@end_date2_Sat_Fri) <= 2025)
     BEGIN
         INSERT INTO #biweekly_dates2_Sat_Fri
         (
