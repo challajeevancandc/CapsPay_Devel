@@ -25,6 +25,7 @@ BEGIN
               AND fi.File_Reference_Id IS NULL
               AND ISNULL(fi.Is_Reviewed, 0) = 0
               AND ISNULL(cl.Is_Enabled_For_Automation, 0) = 1
+			  AND ISNULL(pr.Is_Studio_Plus_Folder_Created, 0) = 1
               AND ISNULL(fi.Is_File_Upload_In_Progress, 0) = 0
         ORDER BY 1 DESC OFFSET 0 ROWS FETCH NEXT 20 ROW ONLY;
 
@@ -55,6 +56,7 @@ BEGIN
               AND fi.File_Reference_Id IS NULL
               AND ISNULL(fi.Is_Reviewed, 0) = 0
               AND ISNULL(cl.Is_Enabled_For_Automation, 0) = 1
+			  AND ISNULL(pr.Is_Studio_Plus_Folder_Created, 0) = 1
               AND ISNULL(fi.Is_File_Upload_In_Progress, 0) = 0;
 
 
