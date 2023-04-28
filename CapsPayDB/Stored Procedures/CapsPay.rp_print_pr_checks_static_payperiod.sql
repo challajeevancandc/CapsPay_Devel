@@ -26,11 +26,15 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id      
 											                     @P_Report_Id             INT
 
 /*
-@P_Report_Id             INT = 1 Payroll Check Generic - Static Pay Period
-@P_Report_Id             INT = 2 Payroll Check Generic -Semi-monthly
-@P_Report_Id             INT = 3 Payroll Check Generic - Biweekly
-@P_Report_Id             INT = 4 Payroll Check Generic - Weekly (Mon-Sun)
-@P_Report_Id             INT = 6 Payroll Check Generic - Biweekly (Sat-Fri)
+@P_Report_Id = 1 Payroll Check Generic - Static Pay Period
+@P_Report_Id = 2 Payroll Check Generic -Semi-monthly
+@P_Report_Id = 3 Payroll Check Generic - Biweekly (Sun-sat)
+@P_Report_Id = 4 Payroll Check Generic - Weekly (Mon-Sun)
+@P_Report_Id = 5 Payroll Check Generic - Biweekly (Sun-sat)
+@P_Report_Id = 6 Payroll Check Generic - Biweekly (Sat-Fri)
+@P_Report_Id = 7 Payroll Check Generic - Biweekly (Thu-wed)
+@P_Report_Id = 8 Payroll Check Generic - Biweekly (Mon-Sun)
+@P_Report_Id = 9 Payroll Check Generic - weekly (Thu-wed)
 
 */
  AS
@@ -202,12 +206,15 @@ EXECUTE CapsPay.rp_print_pr_checks
 	@P_Is_GTN; -- bit;
 
 
+--@P_Report_Id = 1 Payroll Check Generic - Static Pay Period
 IF (@P_Report_Id = 1)
 BEGIN
     UPDATE #tworking_pp
     SET pay_period_start = DATEADD(DAY, (-1 * DATEPART(WEEKDAY, pay_period_start)) + 1, pay_period_start),
         pay_period_end = DATEADD(DAY, 7 - DATEPART(WEEKDAY, pay_period_end), pay_period_end);
 END;
+
+--@P_Report_Id = 2 Payroll Check Generic -Semi-monthly
 IF (@P_Report_Id = 2)
 BEGIN
 UPDATE #tworking_pp
@@ -225,6 +232,8 @@ SET pay_period_start = CASE
                      END;
 
 END;
+
+--@P_Report_Id = 3 Payroll Check Generic - Biweekly (Sun-sat)
 IF (@P_Report_Id = 3)
 BEGIN
     DECLARE @biweek_start_date DATE = '12/26/2021';
@@ -271,6 +280,8 @@ BEGIN
     WHERE (wp.pay_period_end
     BETWEEN bi_weekly_start_date AND bi_weekly_end_date);
 END;
+
+--@P_Report_Id = 4 Payroll Check Generic - Weekly (Mon-Sun)
 IF (@P_Report_Id = 4)
 BEGIN
     UPDATE #tworking_pp
@@ -292,6 +303,7 @@ BEGIN
                                 );
 END;
 
+--@P_Report_Id = 5 Payroll Check Generic - Biweekly (Sun-sat)
 IF (@P_Report_Id = 5)
 BEGIN
     DECLARE @biweek_start_date2 DATE = '01/01/2023';
@@ -339,6 +351,7 @@ BEGIN
     BETWEEN bi_weekly_start_date AND bi_weekly_end_date);
 END;
 
+--@P_Report_Id = 6 Payroll Check Generic - Biweekly (Sat-Fri)
 IF (@P_Report_Id = 6)
 BEGIN
     DECLARE @biweek_start_date2_Sat_Fri DATE = '12/31/2022';
@@ -386,6 +399,7 @@ BEGIN
     BETWEEN bi_weekly_start_date AND bi_weekly_end_date);
 END;
 
+--@P_Report_Id = 7 Payroll Check Generic - Biweekly (Thu-wed)
 IF (@P_Report_Id = 7)
 BEGIN
     DECLARE @biweek_start_date2_Thurs_Wed DATE = '2022-12-22';
@@ -432,6 +446,8 @@ BEGIN
     WHERE (wp.pay_period_end
     BETWEEN bi_weekly_start_date AND bi_weekly_end_date);
 END;
+
+--@P_Report_Id = 8 Payroll Check Generic - Biweekly (Mon-Sun)
 IF (@P_Report_Id = 8)
 BEGIN
     DECLARE @biweek_start_date2_Mon_Sun	 DATE = '12/19/2022';
@@ -478,10 +494,66 @@ BEGIN
     WHERE (wp.pay_period_end
     BETWEEN bi_weekly_start_date AND bi_weekly_end_date);
 END;
+
+--@P_Report_Id = 9 Payroll Check Generic - weekly (Thu-wed)
+IF (@P_Report_Id = 9)
+BEGIN
+    DECLARE @week_start_date_Thurs_Wed DATE = '2022-12-22';
+    DECLARE @start_date_Thurs_Wed DATE = @week_start_date_Thurs_Wed;
+    DECLARE @end_date_Thurs_Wed DATE = DATEADD(DAY, 6, @week_start_date_Thurs_Wed);
+
+    DROP TABLE IF EXISTS #weekly_dates2_Thurs_Wed;
+
+    CREATE TABLE #weekly_dates2_Thurs_Wed
+    (
+        id INT IDENTITY(1, 1) PRIMARY KEY,
+        weekly_start_date DATE,
+        weekly_end_date DATE
+    );
+    WHILE (YEAR(@end_date_Thurs_Wed) <= 2025)
+    BEGIN
+        INSERT INTO #weekly_dates2_Thurs_Wed
+        (
+            weekly_start_date,
+            weekly_end_date
+        )
+        VALUES
+        (   @start_date_Thurs_Wed, -- weekly_start_date - date
+            @end_date_Thurs_Wed    -- weekly_end_date - date
+            );
+
+        SET @start_date_Thurs_Wed = DATEADD(DAY, 7, @start_date_Thurs_Wed);
+        SET @end_date_Thurs_Wed = DATEADD(DAY, 7, @end_date_Thurs_Wed);
+	
+    END;
+	 UPDATE WP SET 
+  pay_period_start= CASE WHEN wp.pay_period_start BETWEEN wd.weekly_start_date AND wd.weekly_end_date then WD.weekly_start_date ELSE wp.pay_period_start END
+   FROM #weekly_dates2_Thurs_Wed WD
+        JOIN #tworking_pp WP
+            ON 1 = 1
+    WHERE (wp.pay_period_start
+    BETWEEN weekly_start_date AND weekly_end_date);
+
+ UPDATE WP SET 
+  pay_period_end = CASE WHEN wp.pay_period_end BETWEEN wd.weekly_start_date AND wd.weekly_end_date then WD.weekly_end_date ELSE wp.pay_period_end END
+   FROM #weekly_dates2_Thurs_Wed WD
+        JOIN #tworking_pp WP
+            ON 1 = 1
+    WHERE (wp.pay_period_end
+    BETWEEN weekly_start_date AND weekly_end_date);
+END;
+
+
 SELECT *
 FROM #tworking_pp
 ORDER BY id;
 
 IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
 DROP TABLE #tworking_pp;
+DROP TABLE IF EXISTS #biweekly_dates;
+DROP TABLE IF EXISTS #biweekly_dates2;
+DROP TABLE IF EXISTS #biweekly_dates2_Sat_Fri;
+DROP TABLE IF EXISTS #biweekly_dates2_Thurs_Wed;
+DROP TABLE IF EXISTS #biweekly_dates2_Mon_Sun;
+DROP TABLE IF EXISTS #weekly_dates2_Thurs_Wed;
 END;
