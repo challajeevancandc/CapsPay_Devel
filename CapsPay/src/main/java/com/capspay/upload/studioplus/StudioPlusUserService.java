@@ -43,8 +43,9 @@ public class StudioPlusUserService {
 	CommonDao commonDao;
 
 	public AddMemberToOrgResponse addUserToOrgProcess(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
-			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			
 			String token = null;
 			Gson gSon = new Gson();
 			if(fileDataVO != null) {
@@ -54,7 +55,7 @@ public class StudioPlusUserService {
 			if(token == null) {
 				commonDao.saveAPILog(methodName, "Studio", "Token is null calling Auth to get token",null);
 				token   = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
-				commonDao.saveAPILog(methodName, "Studio", "Token "+token ,null);
+				commonDao.saveAPILog(methodName, "Studio", "Token Generated" ,null);
 				fileDataVO.setStudioPlusToken(token);
 			}
 			AddMemberToOrgResponse addMemberToOrgResponse = null;
@@ -80,15 +81,14 @@ public class StudioPlusUserService {
 				
 			return addMemberToOrgResponse;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Studio", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
 		}
 		return null;
 	}
 
-
 	public RemoveMemberToOrgResponse removeUserToOrgProcess(FileDataVO fileDataVO,StudioPlusClientCoordinatorDto coordinator) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
-			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 			Gson gSon = new Gson();
 			String token = null;
 			if(fileDataVO != null) {
@@ -98,7 +98,7 @@ public class StudioPlusUserService {
 			if(token == null) {
 				commonDao.saveAPILog(methodName, "Studio", "Token is null calling Auth to get token",null);
 				token   = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
-				commonDao.saveAPILog(methodName, "Studio", "Token "+token ,null);
+				commonDao.saveAPILog(methodName, "Studio", "Token Generated" ,null);
 				fileDataVO.setStudioPlusToken(token);
 			}
 			RemoveMemberToOrgResponse removeMemberToOrgResponse = null;
@@ -123,7 +123,7 @@ public class StudioPlusUserService {
 			return removeMemberToOrgResponse;
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Studio", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
 		}
 		return null;
 	}
