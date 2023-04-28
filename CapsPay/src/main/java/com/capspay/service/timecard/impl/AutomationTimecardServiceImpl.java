@@ -665,7 +665,8 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}
 			
 		}catch (ConnectionFailureException e) {
-			updatedReviewLogForBatchFiles(batchId, "Retrying call to upload file to IPCP, for attempt - "+retryCount, updateUser);
+			int cnt = (retryCount==3 ? 1 :(retryCount==2 ? 2 : 3));
+			updatedReviewLogForBatchFiles(batchId, "Retrying call to upload file to IPCP, for attempt - "+cnt, updateUser);
 			retryCount-=1;
 			Thread.sleep(10000);
 			logger.info("After sleep - "+System.currentTimeMillis()/1000);
