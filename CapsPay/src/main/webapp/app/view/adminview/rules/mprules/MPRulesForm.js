@@ -1266,7 +1266,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 				}, {
 					columnWidth : .05,
 					xtype : 'label',
-					html : 'Elapsed Min<br>(Hours)'
+					html : 'Elapsed Max<br>(Hours)'
 				}, {
 					columnWidth : .05,
 					xtype : 'label',
