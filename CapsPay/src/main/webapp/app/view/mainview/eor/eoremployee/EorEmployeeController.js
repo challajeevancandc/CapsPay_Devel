@@ -532,8 +532,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('directDepositTab').tab.hide();
 		}
 		var addEorEmployeeDirectDeposit = me.lookupReference('addEorEmployeeDirectDeposit');
-		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null) && addEorEmployeeDirectDeposit) {
-			addEorEmployeeDirectDeposit.disable();
+		if (Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null) && addEorEmployeeDirectDeposit) {
+	        if(!Permission.isUserAuthorized('EorEmployeeDirectDeposit', null)){
+				addEorEmployeeDirectDeposit.disable();
+			}			
 			me.lookupReference('deleteEorEmployeeDirectDeposit').disable();
 			me.lookupReference('addEorEmployeeDirectDepositNote').disable();
 			me.lookupReference('deleteEorEmployeeDirectDepositNote').disable();
@@ -4344,7 +4346,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					Ext.MessageBox.hide();
 					if (!Ext.isEmpty(result)) {
 						Helper.showMessage('Payment Alert', result, null, Ext.MessageBox.INFO);
-						if (Permission.getIsMasterAdmin()) {
+						if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('EorEmployeeDirectDeposit', null)) {
 							me.addOrUpdateRecordToDDStore(formFieldValues);
 						} else {
 							return false;
