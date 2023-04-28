@@ -164,9 +164,9 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		if(fileList.length == 0){
 			Helper.showMessage('Warning', 'Please select files before upload', null, Ext.MessageBox.WARNING);
 			return;
-		}
-						
-		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		}	
+		var batchId = Ext.ComponentQuery.query('project-batches')[0].getController().currentGrid.ownerGrid.ownerGrid.items.items[0].selection.data.batchId;
+		
 		Ext.Msg.alert('Info', 'File upload to FMS initiated');
 		tbUploadToFMSBtn.disable();
 	    for(var i=0; i<fileList.length; i++){

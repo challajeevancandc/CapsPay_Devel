@@ -3,7 +3,7 @@ package com.capspay.dto.eor;
 public class UploadBatchFMSDto {
 	
 	private Integer batch;
-	private Long projectNum;
+	private String projectNum;
 	private String projectName;
 	private String customerNum;
 	private String clientName;
@@ -14,10 +14,10 @@ public class UploadBatchFMSDto {
 
 	
 	
-	public Long getProjectNum() {
+	public String getProjectNum() {
 		return projectNum;
 	}
-	public void setProjectNum(Long projectNum) {
+	public void setProjectNum(String projectNum) {
 		this.projectNum = projectNum;
 	}
 	public String getProjectName() {
