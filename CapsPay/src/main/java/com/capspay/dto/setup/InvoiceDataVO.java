@@ -3,6 +3,8 @@
  */
 package com.capspay.dto.setup;
 
+import java.math.BigDecimal;
+
 /**
  * @author vyella
  *
@@ -30,7 +32,9 @@ public class InvoiceDataVO {
 	private String clientBatchEntryRptName;
 	
 	private String clientCoordinatorName;
-
+	
+	private BigDecimal invoiceTotal;
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -117,6 +121,14 @@ public class InvoiceDataVO {
 
 	public void setClientCoordinatorName(String clientCoordinatorName) {
 		this.clientCoordinatorName = clientCoordinatorName;
+	}
+
+	public BigDecimal getInvoiceTotal() {
+		return invoiceTotal;
+	}
+
+	public void setInvoiceTotal(BigDecimal invoiceTotal) {
+		this.invoiceTotal = invoiceTotal;
 	}
 	
 }
