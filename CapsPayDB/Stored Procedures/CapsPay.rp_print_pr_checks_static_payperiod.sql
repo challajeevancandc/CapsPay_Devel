@@ -35,6 +35,8 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id      
 @P_Report_Id = 7 Payroll Check Generic - Biweekly (Thu-wed)
 @P_Report_Id = 8 Payroll Check Generic - Biweekly (Mon-Sun)
 @P_Report_Id = 9 Payroll Check Generic - weekly (Thu-wed)
+@P_Report_Id = 10 Payroll Check Generic - Biweekly (Mon-Sun-12/26/2022)
+
 
 */
  AS
@@ -543,6 +545,54 @@ BEGIN
     BETWEEN weekly_start_date AND weekly_end_date);
 END;
 
+--@P_Report_Id = 10 Payroll Check Generic - Biweekly (Mon-Sun-12/26/2022)
+IF (@P_Report_Id = 10)
+BEGIN
+	DECLARE @biweek_start_date_Mon_Sun	 DATE = '12/26/2022';
+    DECLARE @start_date_Mon_Sun DATE = @biweek_start_date_Mon_Sun;
+    DECLARE @end_date_Mon_Sun DATE = DATEADD(DAY, 13, @biweek_start_date_Mon_Sun);
+
+    DROP TABLE IF EXISTS #biweekly_date_Mon_Sun;
+
+    CREATE TABLE #biweekly_date_Mon_Sun
+    (
+        id INT IDENTITY(1, 1) PRIMARY KEY,
+        bi_weekly_start_date DATE,
+        bi_weekly_end_date DATE
+    );
+    WHILE (YEAR(@end_date_Mon_Sun) <= 2025)
+    BEGIN
+        INSERT INTO #biweekly_date_Mon_Sun
+        (
+            bi_weekly_start_date,
+            bi_weekly_end_date
+        )
+        VALUES
+        (   @start_date_Mon_Sun, -- bi_weekly_start_date - date
+            @end_date_Mon_Sun    -- bi_weekly_end_date - date
+            );
+
+        SET @start_date_Mon_Sun = DATEADD(DAY, 14, @start_date_Mon_Sun);
+        SET @end_date_Mon_Sun = DATEADD(DAY, 14, @end_date_Mon_Sun);
+	
+    END;
+	 UPDATE WP SET 
+  pay_period_start= CASE WHEN wp.pay_period_start BETWEEN wd.bi_weekly_start_date AND wd.bi_weekly_end_date then WD.bi_weekly_start_date ELSE wp.pay_period_start END
+   FROM #biweekly_date_Mon_Sun WD
+        JOIN #tworking_pp WP
+            ON 1 = 1
+    WHERE (wp.pay_period_start
+    BETWEEN bi_weekly_start_date AND bi_weekly_end_date);
+
+ UPDATE WP SET 
+  pay_period_end = CASE WHEN wp.pay_period_end BETWEEN wd.bi_weekly_start_date AND wd.bi_weekly_end_date then WD.bi_weekly_end_date ELSE wp.pay_period_end END
+   FROM #biweekly_date_Mon_Sun WD
+        JOIN #tworking_pp WP
+            ON 1 = 1
+    WHERE (wp.pay_period_end
+    BETWEEN bi_weekly_start_date AND bi_weekly_end_date);
+END;
+	
 
 SELECT *
 FROM #tworking_pp
@@ -556,4 +606,5 @@ DROP TABLE IF EXISTS #biweekly_dates2_Sat_Fri;
 DROP TABLE IF EXISTS #biweekly_dates2_Thurs_Wed;
 DROP TABLE IF EXISTS #biweekly_dates2_Mon_Sun;
 DROP TABLE IF EXISTS #weekly_dates2_Thurs_Wed;
+DROP TABLE IF EXISTS #biweekly_date_Mon_Sun;
 END;
