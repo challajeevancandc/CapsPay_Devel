@@ -96,9 +96,9 @@ public class StudioPlusUserService {
 		return null;
 	}
 
-	public AddMemberToOrgResponse addProjectCoordinatorToOrgProcess(FileDataVO fileDataVO, ProjectDto projectDto) { try {
-			String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		
+	public AddMemberToOrgResponse addProjectCoordinatorToOrgProcess(FileDataVO fileDataVO, ProjectDto projectDto) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
 			Gson gSon = new Gson();
 			String token = null;
 			Error error =null;
@@ -180,8 +180,8 @@ public class StudioPlusUserService {
 	}
 	
 	public RemoveMemberToOrgResponse removeProjectCoordinatorToOrgProcess(FileDataVO fileDataVO,ProjectDto projectDto) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
-			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 			Gson gSon = new Gson();
 			String token = null;
 			if(fileDataVO != null) {
