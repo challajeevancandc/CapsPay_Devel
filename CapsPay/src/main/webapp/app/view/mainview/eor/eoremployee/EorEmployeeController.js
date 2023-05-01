@@ -528,9 +528,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		var addEorEmployeeDirectDeposit = me.lookupReference('addEorEmployeeDirectDeposit');
 		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null) && addEorEmployeeDirectDeposit) {
-	        if(!Permission.isUserAuthorized('EorEmployeeDirectDeposit', null)){
-				addEorEmployeeDirectDeposit.disable();
-			}			
+			addEorEmployeeDirectDeposit.disable();
 			me.lookupReference('deleteEorEmployeeDirectDeposit').disable();
 			me.lookupReference('addEorEmployeeDirectDepositNote').disable();
 			me.lookupReference('deleteEorEmployeeDirectDepositNote').disable();
