@@ -1941,64 +1941,78 @@ public class HtgServiceImpl implements HtgService
 					calcMealPenalties(tch, mpRule, otRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(),isSecondHalfMP);
 				}
 			} 
-		} else if (totalMeals > 0
-				&& tcd.getIsWaiveMp2() == 0
-				&& hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0
-				&& mealDetail.getElapsedMaxHours().compareTo(BigDecimal.ZERO) > 0) {
+		} else if (totalMeals > 0) {
+			mealDetailIndex = mpRule.getIsMeal2SameAsMeal1()==1 ? 0 : 1;
+			mealDetail = mpRule.getMealDetailList().get(mealDetailIndex);
 			
-			temp = BigDecimal.ZERO;
-			if (tcd.getIsWalkingMeal2() == 0 && (tcd.getIsApplyWrapPeriod() == 1 || TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType())) && mpRule.getWrapGracePeriod() > 0) {
-				temp = new BigDecimal(mpRule.getWrapGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
-				temp = temp.add(mealDetail.getElapsedMaxHours());
-			} else {
-				temp = temp.add(mealDetail.getElapsedMaxHours());
-			}
-			
-			if (temp.compareTo(BigDecimal.ZERO) == 0) {
-				temp = mealDetail.getElapsedMaxHours();
-			}
-			
-			
-			// Check for walking meal 			
-			if (crewTimeCardHtgDetails.getIsAllowWalkingMeal() == 1) {
-				if (hoursSincePriorMeal.compareTo(temp) > 0 && mpRule.getLastMealWalkingAllowed() == 1 
-						&& ((totalMeals == 1 && tcd.getIsWalkingMeal1() == 1) 
-								|| (totalMeals >= 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
-								|| (totalMeals >= 1 && tcd.getIsWalkingMeal2() == 1))) { 
-					if (mpRule.getLastMealWalkingGracePeriod().compareTo(BigDecimal.ZERO) > 0 
-							&& hoursSincePriorMeal.subtract(temp).compareTo(
-									mpRule.getLastMealWalkingGracePeriod().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
-						// Walking Meal in effect, meals must be paid
-						tch.getMessageList().add(new MessageDto(0, "Walking Meal in effect on " + tcd.getGridDate()));
-						hoursSincePriorMeal = BigDecimal.ZERO;
-					} else if (mpRule.getLastMealWalkingGracePeriod().compareTo(BigDecimal.ZERO) > 0) {
-						tch.getMessageList().add(new MessageDto(0, "Walking Meal " + totalMeals + " is ignored - outside of Walking grace period on " + tcd.getGridDate()));
+			if(tcd.getIsWaiveMp2() == 0
+			   && hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0
+			   && mealDetail.getElapsedMaxHours().compareTo(BigDecimal.ZERO) > 0) {
+				
+				temp = BigDecimal.ZERO;
+				if (tcd.getIsWalkingMeal2() == 0 && (tcd.getIsApplyWrapPeriod() == 1 || TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType())) && mpRule.getWrapGracePeriod() > 0) {
+					temp = new BigDecimal(mpRule.getWrapGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
+					temp = temp.add(mealDetail.getElapsedMaxHours());
+				} else {
+					temp = temp.add(mealDetail.getElapsedMaxHours());
+				}
+				
+				if (temp.compareTo(BigDecimal.ZERO) == 0) {
+					temp = mealDetail.getElapsedMaxHours();
+				}
+				
+				
+				// Check for walking meal 			
+				if (crewTimeCardHtgDetails.getIsAllowWalkingMeal() == 1) {
+					if (hoursSincePriorMeal.compareTo(temp) > 0 && mpRule.getLastMealWalkingAllowed() == 1 
+							&& ((totalMeals == 1 && tcd.getIsWalkingMeal1() == 1) 
+									|| (totalMeals >= 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
+									|| (totalMeals >= 1 && tcd.getIsWalkingMeal2() == 1))) { 
+						if (mpRule.getLastMealWalkingGracePeriod().compareTo(BigDecimal.ZERO) > 0 
+								&& hoursSincePriorMeal.subtract(temp).compareTo(
+										mpRule.getLastMealWalkingGracePeriod().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
+							// Walking Meal in effect, meals must be paid
+							tch.getMessageList().add(new MessageDto(0, "Walking Meal in effect on " + tcd.getGridDate()));
+							hoursSincePriorMeal = BigDecimal.ZERO;
+						} else if (mpRule.getLastMealWalkingGracePeriod().compareTo(BigDecimal.ZERO) > 0) {
+							tch.getMessageList().add(new MessageDto(0, "Walking Meal " + totalMeals + " is ignored - outside of Walking grace period on " + tcd.getGridDate()));
+						}
 					}
 				}
-			}
-			
-			if (hoursSincePriorMeal.compareTo(temp) <= 0) {
-				// TODO : Check for supress mp logic
-				if (tcd.getIsApplyWrapPeriod() == 1) {
-					// TODO - Warning message -  Meal Penalties waived as within Wrap Period on #12554
-					tch.setIsSucces(1);
-					tch.getMessageList().add(new MessageDto(0, "Meal "+ totalMeals +" - Meal Penalties waived as within Wrap Period on " + sdfShort.format(gDate)));
+				
+				if (hoursSincePriorMeal.compareTo(temp) <= 0) {
+					// TODO : Check for supress mp logic
+					if (tcd.getIsApplyWrapPeriod() == 1) {
+						// TODO - Warning message -  Meal Penalties waived as within Wrap Period on #12554
+						tch.setIsSucces(1);
+						tch.getMessageList().add(new MessageDto(0, "Meal "+ totalMeals +" - Meal Penalties waived as within Wrap Period on " + sdfShort.format(gDate)));
+					}
+					return;
 				}
-				return;
+				
+				// Check for French hours
+				
+				// TODO: Add French hour logic
+				
+				// TODO: Add walking meal functionality;
+				
+				if (mpRule.getIsMeal2SameAsMeal1() != 1) {
+					mealDetailIndex = 1;
+				}
+				
+				//totalWeeklyMPs = tcd.getMeal1Units()+tcd.getMeal2Units();
+				occuredMealPenalities = totalWeeklyMPs;
+				mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(), isSecondHalfMP);
+				totalWeeklyMPs = tch.getTotalWeeklyMPs();
+				/*if(mealDetailIndex==0){
+					totalWeeklyMPs =+ tcd.getMeal1Units()-occuredMealPenalities;
+				}else {
+					totalWeeklyMPs =+ tcd.getMeal2Units()-occuredMealPenalities;
+				}*/
 			}
-			
-			// Check for French hours
-			
-			// TODO: Add French hour logic
-			
-			// TODO: Add walking meal functionality;
-			
-			if (mpRule.getIsMeal2SameAsMeal1() != 1) {
-				mealDetailIndex = 1;
-			}
-			
-			calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(), isSecondHalfMP);
 		}
+			
+		crewTimeCardHtgDetails.setTotalWeeklyMPs(tch.getTotalWeeklyMPs());
 	}
 	
 	// Calculates Meal penalties based on rule setup 
