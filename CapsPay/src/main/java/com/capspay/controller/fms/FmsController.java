@@ -54,6 +54,7 @@ import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.I9FormDto;
 import com.capspay.dto.eor.PackageTrackingDetailsDto;
 import com.capspay.dto.eor.PaperlessW2Dto;
+import com.capspay.dto.eor.SearchEmployeeDetailsDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.timecard.AutomationInput;
@@ -2118,22 +2119,24 @@ public class FmsController extends ErrorHandlingController {
 			return countryList;
 		} 
 
-	 /* #16325 - POST API to get EOR details by params */
+	 /* #16325 - POST API to get EOR details by params
+	  * #16341 - accept JSON request
+	 */
 	 @RequestMapping(value = "/fmsController/getSearchEmployeeDetailsByParams", method = RequestMethod.POST, headers = "Accept=application/json" )
 	 public @ResponseBody
-		 List<EorEmployeeDataDto> getSearchEmployeeDetailsByParams(@RequestParam Integer eorId,  @RequestParam String ssn, @RequestParam Integer employeeTypeId) throws Exception {
+		 List<EorEmployeeDataDto> getSearchEmployeeDetailsByParams(@RequestBody SearchEmployeeDetailsDto searchEmployeeDetailsDto) throws Exception {
 			logger.info("FMS Controller -> getSearchEmployeeDetailsByParams");
-			ssn=ssn.trim();
+			String ssn=searchEmployeeDetailsDto.getSsn().trim();
 			ssn = escapeHtml(ssn);
 			ssn = unescapeHtml(ssn);
 			int eorEmployeeId=0;
 			List<EorEmployeeDataDto> eorEmployeeDataDtos =null;
 			EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();		
 			if(ssn != null && !ssn.isEmpty()) {
-				eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn,eorId,employeeTypeId);
+				eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn,searchEmployeeDetailsDto.getEorId(),searchEmployeeDetailsDto.getEmployeeTypeId());
 				if(eorEmpMappingDto != null ){
 					eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
-					eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
+					eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(searchEmployeeDetailsDto.getEorId(), eorEmployeeId);
 				}else {
 					throw new Exception(ApplicationConstants.Invalid_SSN);
 				}
