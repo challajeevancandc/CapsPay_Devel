@@ -243,7 +243,6 @@
 		AND ISNULL(fi.Is_Reviewed, 0)=0 AND ISNULL(fi.Is_Deleted, 0)=0
 	</select>
 	
-
 	<select id="getBatchTypeByBatchId" parameterType="java.lang.Long" resultType="java.lang.String">
 		SELECT pb.Batch_Type
 		FROM CapsPay.pa_batch pb

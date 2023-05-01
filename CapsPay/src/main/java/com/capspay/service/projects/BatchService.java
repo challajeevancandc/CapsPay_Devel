@@ -38,4 +38,6 @@ public interface BatchService {
 	void saveFileReviewLog(Integer fileInputId, String processType, Long sourceId, String source, Integer updateUser);
 
 	public void updateFileRefIdByFileInputId(Integer fileInputId, String fileRefId);
+	void updatingIsReviewedAndIsProcessedFlags(Long batchId);
+
 }

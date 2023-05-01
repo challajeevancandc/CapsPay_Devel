@@ -71,12 +71,12 @@ public interface BatchDao {
 	
 	void updatedReviewLogByFileName(String fineName, String status, Long batchId, Integer updatedBy);
 
-
 	String getBatchTypeByBatchId(Long batchId) throws Exception;
 	
 	String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 	
 	public void updateFileRefIdByFileInputId(Integer fileInputId,String fileRefId);
+
 
 	Integer getBatchUpdateCount(Long batchId);
 
@@ -85,5 +85,7 @@ public interface BatchDao {
 	List<Integer> getFileInputIds(Long batchId);
 	
 	List<Integer> getStudioFileInputIds(Long batchId);
+	
+	void updatingIsReviewedAndIsProcessedFlags(Long batchId);
 
 }
