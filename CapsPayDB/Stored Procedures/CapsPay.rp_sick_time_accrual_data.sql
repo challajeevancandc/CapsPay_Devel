@@ -73,7 +73,7 @@ AS
         FROM CapsPay.Sick_Time_Accrual_Rule sr
         WHERE sr.Rule_Name IN ( 'CA WEST HOLLYWOOD COMPENSATED SICK', 'CA WEST HOLLYWOOD COMPENSATED PTO',
                                 'CA WEST HOLLYWOOD UNCOMPENSATED LEAVE','CA SB 114 VARIABLE','CA SB 114',
-								'SF PUBLIC HEALTH EMERGENCY LEAVE'
+								'SF PUBLIC HEALTH EMERGENCY LEAVE','GENERAL SICK TIME'
                               )
               AND sr.Is_Deleted = 0
               AND sr.Is_Active = 1;

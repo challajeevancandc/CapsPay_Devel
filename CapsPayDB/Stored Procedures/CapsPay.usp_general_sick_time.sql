@@ -519,8 +519,8 @@ BEGIN
     FROM #Sick_Time_Data std LEFT JOIN CapsPay.Sick_Time_Data st ON st.Client_Id = std.Client_Id
 		AND st.Eor_Employee_Id=std.Eor_Employee_Id
 		 AND st.Is_Expired = 0 AND st.Is_Deleted = 0
-    WHERE std.Is_Negative_Adjustment = 0
-          AND std.Is_Expired = 0
+    WHERE st.Is_Negative_Adjustment = 0
+          AND st.Is_Expired = 0
           AND std.Is_Deleted = 0
 		        GROUP BY std.Client_Id,
                  std.Eor_Employee_Id,
@@ -588,7 +588,7 @@ BEGIN
         SELECT DISTINCT
                std.Client_Id,
                std.Eor_Employee_Id,
-               SUM(st.Total_Worked_Hours) AS Total_Worked_Hours,
+               SUM(isnull(st.Sick_Time_Hours,0)) AS Total_Worked_Hours,
                std.Rule_Id,
                std.Client_Sick_Time_Rule_Id,
                std.Client_Employee_Sick_Time_Accrual_Id
@@ -615,11 +615,12 @@ BEGIN
     SELECT DISTINCT
            std.Client_Id,
            std.Eor_Employee_Id,
-           SUM(IIF(YEAR(std.Work_Start_Date) >= YEAR(GETDATE()), std.Total_Worked_Hours, 0)) AS Total_Worked_Hours,
-           SUM(std.Sick_Taken_Hours) AS Sick_Taken_Hours,
+           SUM(IIF(YEAR(std.Work_Start_Date) >= YEAR(GETDATE()), std.Sick_Time_Hours, 0)) AS Total_Worked_Hours,
+           SUM(IIF(YEAR(std.Work_Start_Date) >= YEAR(GETDATE()), std.Sick_Taken_Hours, 0)) AS Sick_Taken_Hours,
+           SUM(IIF(YEAR(std.Work_Start_Date) < YEAR(GETDATE()), std.Sick_Taken_Hours, 0)) AS previous_Sick_Taken_Hours,
            MAX(std.Work_End_Date) AS lastworkdate,
            MAX(std.Pay_Date) AS lastpaydate,
-           SUM(IIF(YEAR(std.Work_Start_Date) < YEAR(GETDATE()), std.Total_Worked_Hours, 0)) AS previous_year_Worked_Hours,
+           SUM(IIF(YEAR(std.Work_Start_Date) < YEAR(GETDATE()), std.Sick_Time_Hours, 0)) AS previous_year_Worked_Hours,
            MIN(std.Work_Start_Date) AS Day_work_start,
            std.Rule_Id,
            std.Client_Sick_Time_Rule_Id,
