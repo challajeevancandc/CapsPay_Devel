@@ -1,8 +1,9 @@
 SET QUOTED_IDENTIFIER ON;
+GO
 SET ANSI_NULLS ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_get_timecards_review_details
+CREATE PROCEDURE CapsPay.usp_get_timecards_review_details 
 @P_Batch_Id BIGINT
 
 AS  
@@ -920,44 +921,44 @@ AS
   
         DROP TABLE IF EXISTS #capspayTimecardHeader;  
         SELECT  
-                tch.Timecard_Header_Id                          AS timecardHeaderId,  
-                ''                                              AS tcDocumentPageNumbers,  
-                cl.Client_Id                                    AS payrollCompany,  
-                ISNULL(empm.SSN, clemp.Ssn)                     AS empCode,  
-                CONCAT(clemp.Last_Name, ', ', clemp.First_Name) AS empName,  
-                ISNULL(loc.Fed_Id, '')                          AS empTaxId,  
-                ISNULL(loc.Corp_Name, '')                       AS empLoanOut,  
-                ISNULL(empm.Gender, '')                         AS empGender,  
-                COALESCE(clemp.Email, empm.Email, '')           AS empEmail,  
-                tch.Start_Of_Week                               AS weekStartDate,  
-                DATEADD(DAY, 6, tch.Start_Of_Week)              AS weekEndingDate,  
-                cl.Client_Name                                  AS productionCompany,  
-                proj.Proj_Name                                  AS project,  
-                unloc.Union_Id                                  AS "union",  
-                schedocc.Occ_Code                               AS schedOccCode,  
-                schedocc.Description                            AS schedOccDescription,  
-                sched.Schedule_Code                             AS schedule,  
-                tch.Pay_Rate                                    AS payRate,  
-                contType.Contract_Type                          AS contractType,  
-                cont.Contract_Name                              AS contCode,  
-                cont.Description                                AS contName,  
-                occ.Pay_Rate                                    AS dealMemoRate,  
-                occ.Guarantee_Hours                             AS dealMemoGuaranteeHours,  
-                occ.Guarantee_Days                              AS dealMemoGuaranteeDays,  
-                0.00                                            AS dealMemoGuaranteeGross,  
-                tch.Rate_Units                                  AS dealMemoFrequency,  
-                ''                                              AS comment,  
-                tch.Estimated_Gross                             AS expectedTotal,
-                tch.Total_Gross									AS actualTotal,  
-                tchtk.Tk1_Val                                   AS account,  
-                0.00                                            AS fringeAccount,  
-                ''                                              AS location,  
-                ''                                              AS onProd,  
-                ''                                              AS offProd,  
-                ''                                              AS workZoneStudio,  
-                ''                                              AS workZoneDriveTo,  
-                ''                                              AS workZoneBusTo,  
-                ''                                              AS workZoneDistant  
+                tch.Timecard_Header_Id											AS timecardHeaderId,  
+                ''																AS tcDocumentPageNumbers,  
+                cl.Client_Id													AS payrollCompany,  
+                ISNULL(empm.SSN, clemp.Ssn)										AS empCode,  
+                REPLACE(CONCAT(clemp.Last_Name, ', ', clemp.First_Name),'"','')	AS empName,  
+                REPLACE(ISNULL(loc.Fed_Id, ''),'"','')							AS empTaxId,  
+                REPLACE(ISNULL(loc.Corp_Name, ''),'"','')						AS empLoanOut,  
+                ISNULL(empm.Gender, '')											AS empGender,  
+                REPLACE(COALESCE(clemp.Email, empm.Email, ''),'"','')			AS empEmail,  
+                tch.Start_Of_Week												AS weekStartDate,  
+                DATEADD(DAY, 6, tch.Start_Of_Week)								AS weekEndingDate,  
+                REPLACE(cl.Client_Name,'"','')									AS productionCompany,  
+                REPLACE(proj.Proj_Name,'"','')									AS project,  
+                unloc.Union_Id													AS "union",  
+                REPLACE(schedocc.Occ_Code,'"','')								AS schedOccCode,  
+                REPLACE(schedocc.Description,'"','')							AS schedOccDescription,  
+                REPLACE(sched.Schedule_Code,'"','')								AS schedule,  
+                tch.Pay_Rate													AS payRate,  
+                REPLACE(contType.Contract_Type,'"','')							AS contractType,  
+                REPLACE(cont.Contract_Name,'"','')								AS contCode,  
+                REPLACE(cont.Description,'"','')								AS contName,  
+                occ.Pay_Rate													AS dealMemoRate,  
+                occ.Guarantee_Hours												AS dealMemoGuaranteeHours,  
+                occ.Guarantee_Days												AS dealMemoGuaranteeDays,  
+                0.00															AS dealMemoGuaranteeGross,  
+                tch.Rate_Units													AS dealMemoFrequency,  
+                ''																AS comment,  
+                tch.Estimated_Gross												AS expectedTotal,
+                tch.Total_Gross													AS actualTotal,  
+                tchtk.Tk1_Val													AS account,  
+                0.00															AS fringeAccount,  
+                ''																AS location,  
+                ''																AS onProd,  
+                ''																AS offProd,  
+                ''																AS workZoneStudio,  
+                ''																AS workZoneDriveTo,  
+                ''																AS workZoneBusTo,  
+                ''																AS workZoneDistant   
         INTO  
                 #capspayTimecardHeader  
         FROM  
@@ -1854,6 +1855,7 @@ FROM #timecardGrossDetails t
                                      (  
           SELECT DISTINCT  
           tcd.timecardDayId,  
+
           tcd.date     AS date,  
           tcd.hoursWorked    AS hoursWorked,  
           tcd.multiplier    AS multiplier,  
