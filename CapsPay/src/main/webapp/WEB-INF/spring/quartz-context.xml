@@ -231,7 +231,6 @@
                  <ref bean="ReviewFilesUploadJobDetails"/>
 
                  <ref bean="AutoSendEmailToCODClient"/> 
-                 <ref bean="invoiceUploadReportsJobDetails" />
                  <ref bean="printedChecksUploadService"/>
                  
             </list>
@@ -252,7 +251,6 @@
                 <ref bean="cronTriggerAutoTcCreation" />
                 <ref bean="cronTriggerAutoSendInvoiceEmail"/>
 				<ref bean="cronTriggerReviewFilesUpload"/>
-
 				<ref bean="cronTriggerAutoSendCODClientEmail"/> 
 				<ref bean="cronTriggerInvoiceUploadReports" />
 				<ref bean="cronTriggerPrintedChecksJobDetails"/>
