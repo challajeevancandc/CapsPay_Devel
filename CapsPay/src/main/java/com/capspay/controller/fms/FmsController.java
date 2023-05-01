@@ -1028,16 +1028,14 @@ public class FmsController extends ErrorHandlingController {
 
 
 	 @RequestMapping(value="/fmsController/updateBatchStatus",method = RequestMethod.POST, headers = "Accept=application/json")
-				 public @ResponseBody
-				 String updateBatchStatus(@RequestBody UpdateBatchDto updateBatchDto ) throws Exception
+		public @ResponseBody String updateBatchStatus(@RequestBody UpdateBatchDto updateBatchDto ) throws Exception
 		 {			
-		 		logger.info("fmsController->updateBatchStatus" + updateBatchDto.getBatchId());
-					
-		 			 Long batchId=updateBatchDto.getBatchId();
-					 String batchStatus=updateBatchDto.getBatchStatus();
-					 String userId=updateBatchDto.getUserId();
-					 String rtnStatus=ApplicationConstants.EMPTY_STRING;
-					 
+	 		logger.info("fmsController->updateBatchStatus" + updateBatchDto.getBatchId());
+				
+ 			 Long batchId=updateBatchDto.getBatchId();
+			 String batchStatus=updateBatchDto.getBatchStatus();
+			 String userId=updateBatchDto.getUserId();
+			 String rtnStatus=ApplicationConstants.EMPTY_STRING;					 
 			 
 			 if(batchId !=null && (batchStatus !=null && !batchStatus.isEmpty())  && (userId !=null && !userId.isEmpty())) 
 			 {	
@@ -1045,7 +1043,7 @@ public class FmsController extends ErrorHandlingController {
 				 BatchStatus[] ingStatus=BatchStatus.values();
 				 for(BatchStatus ibs:ingStatus)
 				 {
-					 if( ibs.getStatus().equalsIgnoreCase(batchStatus)) isExisting=true;	 
+					if( ibs.getStatus().equalsIgnoreCase(batchStatus)) isExisting=true;	 
 					 
 				 }
 				 Integer batchCount=timecardService.validateBatch(batchId);
@@ -1061,8 +1059,11 @@ public class FmsController extends ErrorHandlingController {
 					 try 
 					 {
 						timecardService.updateBatchStatus(batchId,Integer.valueOf(userId), batchStatus);
-						automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.In_Progress.getStatus()
-								, Integer.parseInt(userId.trim()));
+						String status = batchStatus.equalsIgnoreCase(FileStatusEnum.CompletedING.getStatus()) ? FileStatusEnum.CompletedING.getStatus() : FileStatusEnum.In_Progress.getStatus();  								
+						automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.parseInt(userId.trim()));
+						if(status.equalsIgnoreCase(FileStatusEnum.CompletedING.getStatus())) {
+							batchService.updatingIsReviewedAndIsProcessedFlags(batchId);
+						}
 						
 					 }
 					 catch(Exception e) 
@@ -1070,16 +1071,16 @@ public class FmsController extends ErrorHandlingController {
 						 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 							throw e;
 					 }
-					 			rtnStatus = ApplicationConstants.BatchING_Success_Status;
-			}
+					 rtnStatus = ApplicationConstants.BatchING_Success_Status;
+				 }
 				 else 
-								 return ApplicationConstants.BatchING_Status_Error;
+					return ApplicationConstants.BatchING_Status_Error;
 					
-			 }
+			 	}
 			 	else 
-				   				return ApplicationConstants.BatchING_Params_NULL;
+				   	return ApplicationConstants.BatchING_Params_NULL;
 			 
-			 					return rtnStatus;
+			 		return rtnStatus;
 		 }
 	 
 

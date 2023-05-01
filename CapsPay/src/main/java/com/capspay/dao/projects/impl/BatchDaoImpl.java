@@ -392,4 +392,10 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("fileRefId", fileRefId);
 		sessionTemplate.update("batchSqlMap.updateFileRefIdByFileInputId", params);	
 	}
+	
+	@Override
+	public void updatingIsReviewedAndIsProcessedFlags(Long batchId) {
+		logger.info("BatchDaoImpl -> updatingIsReviewedAndIsProcessedFlags");
+		sessionTemplate.update("batchSqlMap.updatingIsReviewedAndIsProcessedFlags", batchId);
+	}
 }

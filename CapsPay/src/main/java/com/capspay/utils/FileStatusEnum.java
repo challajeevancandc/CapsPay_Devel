@@ -7,6 +7,7 @@ public enum FileStatusEnum {
 	UploadedToCapspay("Uploaded To Capspay"),
 	UploadedToStudioPlus("Uploaded To StudioPlus"),
 	In_Progress("In Progress"),
+	CompletedING("Completed-ING"),
 	Submitted_to_IPCP("Submitted to IPCP"),
 	Received_from_IPCP("Received from IPCP"),
 	Completed("Finished Processing"),

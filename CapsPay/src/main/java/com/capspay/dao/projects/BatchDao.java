@@ -76,5 +76,7 @@ public interface BatchDao {
 	String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 	
 	public void updateFileRefIdByFileInputId(Integer fileInputId,String fileRefId);
+	
+	void updatingIsReviewedAndIsProcessedFlags(Long batchId);
 
 }
