@@ -310,6 +310,73 @@ public class CommonController extends ErrorHandlingController {
 			} 
 			return false;
 		}
+
+	public boolean uploadByteFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO,String jobType,String params) {
+		try {
+			 FileInputStream fl = new FileInputStream(file);
+			    byte[] arr = new byte[(int)file.length()];
+		        fl.read(arr);
+		        fl.close();
+		        ByteArrayEntity entity = new ByteArrayEntity(arr);
+		        
+			if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
+				URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
+				// Create the connection and use it to upload the new object using the pre-signed URL.
+				HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
+				putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq,jobType,params);
+				putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
+							"application/octet-stream"));		
+				entity.setContentType("application/octet-stream");
+				putreq.setEntity(entity);
+				CloseableHttpClient httpclient = HttpClients.createDefault();
+				CloseableHttpResponse response = httpclient.execute(putreq);
+				
+				int status  = response.getStatusLine().getStatusCode();
+				if(status == 200 ) {
+					return true;
+				} else {
+					return false;
+				}
+			} 
+
+		} catch (Exception e) {
+			commonDao.saveScheduleJobLog(params,jobType, "Error in upload File to S3 :"+e.getMessage());
+			return false;
+		} 
+		return false;
+	}
+	public boolean uploadMultiPartByteFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, MultipartFile file, FileDataVO fileDataVO,String jobType,String params) {
+		try {
+						byte [] byteArr=file.getBytes();
+						//InputStream inputStream = new ByteArrayInputStream(byteArr);
+						ByteArrayEntity entity = new ByteArrayEntity(byteArr);
+						if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
+						URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
+						HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
+						putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq,jobType,params);
+						putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
+								"application/octet-stream"));
+						entity.setContentType("application/octet-stream");
+						putreq.setEntity(entity);
+						CloseableHttpClient httpclient = HttpClients.createDefault();
+						CloseableHttpResponse response = httpclient.execute(putreq);
+
+						int status = response.getStatusLine().getStatusCode();
+						if(status == 200 ) {
+							return true;
+						}else {
+							return false;
+						}
+						}
+		}catch (Exception e) {
+		 commonDao.saveScheduleJobLog(params,jobType, "Error in upload File to S3 :"+e.getMessage());
+		 return false;
+			}
+		return false;
+	}
+
+	
+
 	public HttpPut prepareHeaders(Map<String, String> headers, HttpPut putreq,String jobType,String params) {
 		try {
 			for(Map.Entry<String, String> entry : headers.entrySet()) {

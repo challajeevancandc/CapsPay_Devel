@@ -69,6 +69,7 @@ public class AutomateUploadPrintedCheckService {
 			 				commonDao.saveScheduleJobLog("", "PCHK", "Job triggered for the interval- "+interval);
 		 	List<OriginalCheckFMSDto> invoiceDetails = commonService.getInvoiceGroupList();
 		 	logger.info("invoice list size "+invoiceDetails.size());
+		 	
 			for(OriginalCheckFMSDto invcDtls :invoiceDetails) {
 				String params=invcDtls.getInvoiceGroupId()+"";
 				commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job triggered for - "+invcDtls.getInvoiceGroupId());			 	
@@ -104,7 +105,7 @@ public class AutomateUploadPrintedCheckService {
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			boolean status = commonController.uploadFileToS3(getPreSignedURLResponseVO, checkFile, fileDataVO,"PCHK",params);
+			boolean status = commonController.uploadByteFileToS3(getPreSignedURLResponseVO, checkFile, fileDataVO,"PCHK",params);
 			if(!status) {
 			commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"error in uploading "+invcDtls.getInvoiceGroupId()+" file to S3");
 			}
