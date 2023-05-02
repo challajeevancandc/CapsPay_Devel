@@ -55,4 +55,6 @@ public interface CrewTimecardDao {
 
 	void updatePayrollInputErrored(Long payrollInputId, Integer status);
 	
+	void updateEmployeeGrossWithRoundingValue(Long timecardHeaderId);
+	
 }
