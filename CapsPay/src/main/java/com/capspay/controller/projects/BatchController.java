@@ -28,6 +28,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.common.CommonController;
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
@@ -75,6 +76,8 @@ public class BatchController extends ErrorHandlingController {
 	@Autowired
 	CommonService commonService;
 	
+	@Autowired
+	CommonDao commonDao;
 	
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
@@ -231,6 +234,8 @@ public class BatchController extends ErrorHandlingController {
 	@RequestMapping(value = "/batchController/uploadBatchFileToFMS", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody 
 	public JSONObject uploadBatchFileToFMS(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "payRollBackUPUpload", "upload Batch File To FMS",null);
 		JSONObject jsonVo = new JSONObject();
 		String fileName=file.getOriginalFilename();
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH") +file.getOriginalFilename());
@@ -246,9 +251,7 @@ public class BatchController extends ErrorHandlingController {
 					, FileStatusEnum.FileUploadInitiated.getStatus(),ApplicationConstants.EMPTY_STRING);	
 			UploadBatchFMSDto uploadBatchFMSDto= commonService.getBatchFileMetaData(batchId);
 			AuthResponse ar= commoncontroller.fmsAuthentication(jobType,params);
-			timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
-					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
-					, FileStatusEnum.Completed_Auth.getStatus(),ApplicationConstants.EMPTY_STRING);
+			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Completed_Auth.getStatus(), batchId, createdBy);
 			String token=ar.getAccessToken();
 			FileDataVO fileDataVO = new FileDataVO();
 			MetadataResponseVO getTenantMetadata=null;
@@ -257,9 +260,7 @@ public class BatchController extends ErrorHandlingController {
 				md=commoncontroller.prepareMetaDataForuploadBatchFileToFMS(uploadBatchFMSDto,jobType,params);
 				String metadataStr = this.commoncontroller.prepareMetadata(getTenantMetadata, md,jobType,params);
 				fileDataVO.setMetadata(metadataStr);
-				timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
-						, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
-						, FileStatusEnum.Prepared_METADATA.getStatus(),ApplicationConstants.EMPTY_STRING);
+			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Prepared_METADATA.getStatus(), batchId, createdBy);
 			FMSUploadUtilVO fMSUploadUtilVO;
 			ResponseVO responseVO = null;
 			fileDataVO.setTemplateId(environment.getProperty("PRBKP_TEMPLATE_ID"));
@@ -277,22 +278,17 @@ public class BatchController extends ErrorHandlingController {
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			boolean status = this.commoncontroller.uploadFileToS3(getPreSignedURLResponseVO, resultFile, fileDataVO,jobType,params);
 				if(status) {
-					timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
-							, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
-							, FileStatusEnum.Started.getStatus(),ApplicationConstants.EMPTY_STRING);
+				automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Started.getStatus(), batchId, createdBy);
 				fMSUploadUtilVO= this.commoncontroller.saveFileDetailsToFMS(fileDataVO,jobType,params);
 				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
-				timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
-							, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
-							, FileStatusEnum.Completed.getStatus(),ApplicationConstants.EMPTY_STRING);
+				automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Completed.getStatus(), batchId, createdBy);
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 					String refId = String.valueOf(responseVO.getResult());
+					automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.File_uploaded_To_FMS.getStatus(), batchId, createdBy);
 					batchService.updateFileRefIdByFileInputId(Integer.valueOf(fileInputId),refId);
-					timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
-							, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
-							, FileStatusEnum.File_uploaded_To_FMS.getStatus(),ApplicationConstants.EMPTY_STRING);
-					logger.info(uploadBatchFMSDto.getBatch()+" payrollBackUp uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
+					//logger.info(uploadBatchFMSDto.getBatch()+" payrollBackUp uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
+					commonDao.saveAPILog(methodName, "File upload to FMS", "payrollBackUp uploaded to S3 and details updated to FMS successfully with the reference Id: "+ refId ,null);
 			jsonVo.put("status", "Success" );
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
 				}
