@@ -1,8 +1,11 @@
 package com.capspay.controller.common;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FilenameFilter;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -11,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.apache.http.entity.ByteArrayEntity;
 
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
@@ -34,6 +38,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.amazonaws.services.s3.Headers;
 import com.capspay.controller.ErrorHandlingController;
@@ -313,6 +318,38 @@ public class CommonController extends ErrorHandlingController {
 			} 
 			return false;
 		}
+	public boolean uploadMultiPartByteFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, MultipartFile file, FileDataVO fileDataVO,String jobType,String params) {
+		try {
+						byte [] byteArr=file.getBytes();
+						//InputStream inputStream = new ByteArrayInputStream(byteArr);
+						ByteArrayEntity entity = new ByteArrayEntity(byteArr);
+						if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
+						URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
+						HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
+						putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq,jobType,params);
+						putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
+								"application/octet-stream"));
+						entity.setContentType("application/octet-stream");
+						putreq.setEntity(entity);
+						CloseableHttpClient httpclient = HttpClients.createDefault();
+						CloseableHttpResponse response = httpclient.execute(putreq);
+
+						int status = response.getStatusLine().getStatusCode();
+						if(status == 200 ) {
+							return true;
+						}else {
+							return false;
+						}
+						}
+		}catch (Exception e) {
+		 commonDao.saveScheduleJobLog(params,jobType, "Error in upload File to S3 :"+e.getMessage());
+		 return false;
+			}
+		return false;
+	}
+
+	
+
 	public HttpPut prepareHeaders(Map<String, String> headers, HttpPut putreq,String jobType,String params) {
 		try {
 			for(Map.Entry<String, String> entry : headers.entrySet()) {
