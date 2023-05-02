@@ -238,11 +238,12 @@ public class BatchController extends ErrorHandlingController {
 		commonDao.saveAPILog(methodName, "payRollBackUPUpload", "upload Batch File To FMS",null);
 		JSONObject jsonVo = new JSONObject();
 		String fileName=file.getOriginalFilename();
-		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH") +file.getOriginalFilename());
-		resultFile.createNewFile();
-		FileOutputStream fos = new FileOutputStream(resultFile);
-		fos.write(file.getBytes());
-		fos.close();
+		/*
+		 * File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH")
+		 * +file.getOriginalFilename()); resultFile.createNewFile(); FileOutputStream
+		 * fos = new FileOutputStream(resultFile); fos.write(file.getBytes());
+		 * fos.close();
+		 */
 		try {	
 			String params=batchId+"";
 			String jobType="PRBKP";
@@ -276,7 +277,7 @@ public class BatchController extends ErrorHandlingController {
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			boolean status = this.commoncontroller.uploadFileToS3(getPreSignedURLResponseVO, resultFile, fileDataVO,jobType,params);
+			boolean status = this.commoncontroller.uploadMultiPartByteFileToS3(getPreSignedURLResponseVO, file, fileDataVO,jobType,params);
 				if(status) {
 				automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Started.getStatus(), batchId, createdBy);
 				fMSUploadUtilVO= this.commoncontroller.saveFileDetailsToFMS(fileDataVO,jobType,params);
@@ -293,17 +294,18 @@ public class BatchController extends ErrorHandlingController {
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
 				}
 			}
-			resultFile.delete();
+			//file.delete();
 		} catch (Exception e) {
 			jsonVo.put("status", "Error");
 			jsonVo.put("msg", e.getMessage());
 			timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
 					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
 					, FileStatusEnum.FileUploadInitiated.getStatus(),e.getMessage());
-			resultFile.delete();
+			//file.delete();
 			throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
 	  }
 		return jsonVo;
 	}	
 	
+
 }
