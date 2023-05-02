@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.timecard.HourTimecardDto;
@@ -63,6 +64,9 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	HtgService htgService;
+	
+	@Autowired
+	private CrewTimecardDao crewTimecardDao;
 
 	@RequestMapping(value = "/oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -99,6 +103,10 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 			oneDaySagHeaderDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
 			
 			if (oneDaySagHeaderDto != null) {
+				// Updating Employee Gross Value Rounding Gross
+				if(oneDaySagHeaderDto.getTimecardHeaderId() != null) {
+					crewTimecardDao.updateEmployeeGrossWithRoundingValue(oneDaySagHeaderDto.getTimecardHeaderId());
+				}
 				timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
 				// update sick time hours for previous tc, if 1 pay unit on same date
 				/*timecardIoService.updateSickTimeHours(oneDaySagHeaderDto.getTimecardHeaderId());*/

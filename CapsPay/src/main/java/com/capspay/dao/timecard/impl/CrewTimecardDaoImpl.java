@@ -207,6 +207,10 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
+	}	
+	
+	public void updateEmployeeGrossWithRoundingValue(Long timecardHeaderId) {
+		logger.info("TimecardDaoImpl -> updateEmployeeGrossWithRoundingValue");
+		sessionTemplate.update("crewTimecardSqlMap.updateEmployeeGrossWithRoundingValue", timecardHeaderId);
 	}
-
 }

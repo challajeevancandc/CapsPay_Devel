@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
@@ -49,6 +50,9 @@ public class HourTimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	private TimecardService timecardService;
+	
+	@Autowired
+	private CrewTimecardDao crewTimecardDao;
 	
 	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderDetail", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -152,6 +156,10 @@ public class HourTimecardController extends ErrorHandlingController {
 						timecardIoService.insertTimecardMessage(hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),hourTimecardDto.getTimecardHeaderId(),hourTimecardDto.getUpdateUser());
 						hourTimecardDto.setMessage("(W)Employee was paid under home plan contract before for this union, please verify the contract");
 					}
+				}
+				//Updating the Employee Gross value with Rounded Gross
+				if(hourTimecardDto.getTimecardHeaderId() != null) {
+					crewTimecardDao.updateEmployeeGrossWithRoundingValue(hourTimecardDto.getTimecardHeaderId());
 				}
 				 //calculateEmployeeFringes = true;
 				 Boolean calculateEmployeeFringes = hourTimecardDto.getIsEnableFringes() == 1 ? false : true;

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.projects.BatchDefaultDto;
@@ -60,6 +61,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	
 	@Autowired
 	HtgService htgService;
+	
+	@Autowired
+	private CrewTimecardDao crewTimecardDao;
 	
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -117,7 +121,10 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				}
 			}
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
-			
+			// Updating Employee Gross Value Rounding Gross
+			if(crewTimecardHeaderDto.getTimecardHeaderId() != null) {
+			   crewTimecardDao.updateEmployeeGrossWithRoundingValue(crewTimecardHeaderDto.getTimecardHeaderId());
+			}
 			Integer result = -1;
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
