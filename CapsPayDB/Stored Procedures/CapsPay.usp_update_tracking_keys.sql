@@ -3,33 +3,52 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-
-CREATE PROCEDURE CapsPay.usp_update_tracking_keys
+ALTER PROCEDURE CapsPay.usp_update_tracking_keys
 (@P_Timecard_Header_Id BIGINT)
 AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-    DECLARE @current_tk_json VARCHAR(MAX) =
+    DECLARE @timecard_current_tk_json VARCHAR(MAX) =
             (
                 SELECT Current_Tk_Json
-                FROM CapsPay.Tc_Timecard_Modified_Tk
+                FROM CapsPay.Tc_Timecard_Modified_Tk WITH (NOLOCK)
                 WHERE Timecard_Header_Id = @P_Timecard_Header_Id
+                      AND Change_Type = 'Timecard'
                       AND Is_Deleted = 0
             );
 
-    DECLARE @userId VARCHAR(MAX) =
+    DECLARE @expense_current_tk_json VARCHAR(MAX) =
+            (
+                SELECT Current_Tk_Json
+                FROM CapsPay.Tc_Timecard_Modified_Tk WITH (NOLOCK)
+                WHERE Timecard_Header_Id = @P_Timecard_Header_Id
+                      AND Change_Type = 'Expense'
+                      AND Is_Deleted = 0
+            );
+
+    DECLARE @userId INT =
             (
                 SELECT Created_By
-                FROM CapsPay.Tc_Timecard_Modified_Tk
+                FROM CapsPay.Tc_Timecard_Modified_Tk WITH (NOLOCK)
                 WHERE Timecard_Header_Id = @P_Timecard_Header_Id
+                      AND Change_Type = 'Timecard'
+                      AND Is_Deleted = 0
+            );
+
+    DECLARE @expenseuserId INT =
+            (
+                SELECT Created_By
+                FROM CapsPay.Tc_Timecard_Modified_Tk WITH (NOLOCK)
+                WHERE Timecard_Header_Id = @P_Timecard_Header_Id
+                      AND Change_Type = 'Expense'
                       AND Is_Deleted = 0
             );
 
 
-    DROP TABLE IF EXISTS #tracking_keys;
-    CREATE TABLE #tracking_keys
+    DROP TABLE IF EXISTS #timecard_header_tracking_keys;
+    CREATE TABLE #timecard_header_tracking_keys
     (
         Timecard_Header_Id BIGINT,
         tch_tk1_Value VARCHAR(20),
@@ -42,6 +61,12 @@ BEGIN
         tch_tk8_Value VARCHAR(20),
         tch_tk9_Value VARCHAR(20),
         tch_tk10_Value VARCHAR(20),
+        Created_by INT
+    );
+
+    DROP TABLE IF EXISTS #timecard_day_tracking_keys;
+    CREATE TABLE #timecard_day_tracking_keys
+    (
         Timecard_Day_Id BIGINT,
         tcd_tk1_Value VARCHAR(20),
         tcd_tk2_Value VARCHAR(20),
@@ -53,6 +78,11 @@ BEGIN
         tcd_tk8_Value VARCHAR(20),
         tcd_tk9_Value VARCHAR(20),
         tcd_tk10_Value VARCHAR(20),
+        Created_by INT
+    );
+    DROP TABLE IF EXISTS #timecard_expense_tracking_keys;
+    CREATE TABLE #timecard_expense_tracking_keys
+    (
         Timecard_Expense_Id BIGINT,
         tce_tk1_Value VARCHAR(20),
         tce_tk2_Value VARCHAR(20),
@@ -67,7 +97,7 @@ BEGIN
         Created_by INT
     );
 
-    INSERT INTO #tracking_keys
+    INSERT INTO #timecard_header_tracking_keys
     (
         Timecard_Header_Id,
         tch_tk1_Value,
@@ -80,28 +110,6 @@ BEGIN
         tch_tk8_Value,
         tch_tk9_Value,
         tch_tk10_Value,
-        Timecard_Day_Id,
-        tcd_tk1_Value,
-        tcd_tk2_Value,
-        tcd_tk3_Value,
-        tcd_tk4_Value,
-        tcd_tk5_Value,
-        tcd_tk6_Value,
-        tcd_tk7_Value,
-        tcd_tk8_Value,
-        tcd_tk9_Value,
-        tcd_tk10_Value,
-        Timecard_Expense_Id,
-        tce_tk1_Value,
-        tce_tk2_Value,
-        tce_tk3_Value,
-        tce_tk4_Value,
-        tce_tk5_Value,
-        tce_tk6_Value,
-        tce_tk7_Value,
-        tce_tk8_Value,
-        tce_tk9_Value,
-        tce_tk10_Value,
         Created_by
     )
     SELECT DISTINCT
@@ -116,6 +124,39 @@ BEGIN
            tch_tk8_Value,
            tch_tk9_Value,
            tch_tk10_Value,
+           @userId
+    FROM
+        OPENJSON(@timecard_current_tk_json)
+        WITH
+        (
+            Timecard_Header_Id VARCHAR(200) '$.timecardHeaderId',
+            tch_tk1_Value VARCHAR(20) '$.tk1Value',
+            tch_tk2_Value VARCHAR(20) '$.tk2Value',
+            tch_tk3_Value VARCHAR(20) '$.tk3Value',
+            tch_tk4_Value VARCHAR(20) '$.tk4Value',
+            tch_tk5_Value VARCHAR(20) '$.tk5Value',
+            tch_tk6_Value VARCHAR(20) '$.tk6Value',
+            tch_tk7_Value VARCHAR(20) '$.tk7Value,',
+            tch_tk8_Value VARCHAR(20) '$.tk8Value',
+            tch_tk9_Value VARCHAR(20) '$.tk9Value',
+            tch_tk10_Value VARCHAR(20) '$.tk10Value'
+        );
+    INSERT INTO #timecard_day_tracking_keys
+    (
+        Timecard_Day_Id,
+        tcd_tk1_Value,
+        tcd_tk2_Value,
+        tcd_tk3_Value,
+        tcd_tk4_Value,
+        tcd_tk5_Value,
+        tcd_tk6_Value,
+        tcd_tk7_Value,
+        tcd_tk8_Value,
+        tcd_tk9_Value,
+        tcd_tk10_Value,
+        Created_by
+    )
+    SELECT DISTINCT
            Timecard_Day_Id,
            tcd_tk1_Value,
            tcd_tk2_Value,
@@ -127,6 +168,46 @@ BEGIN
            tcd_tk8_Value,
            tcd_tk9_Value,
            tcd_tk10_Value,
+           @userId
+    FROM
+        OPENJSON(@timecard_current_tk_json)
+        WITH
+        (
+            timecardDayTrackingKeysList NVARCHAR(MAX) '$.timecardDayTrackingKeysList' AS JSON
+        )
+        CROSS APPLY
+        OPENJSON(timecardDayTrackingKeysList)
+        WITH
+        (
+            Timecard_Day_Id BIGINT '$.timecardDayId',
+            tcd_tk1_Value BIGINT '$.tk1Value',
+            tcd_tk2_Value BIGINT '$.tk2Value',
+            tcd_tk3_Value BIGINT '$.tk3Value',
+            tcd_tk4_Value BIGINT '$.tk4Value',
+            tcd_tk5_Value BIGINT '$.tk5Value',
+            tcd_tk6_Value BIGINT '$.tk6Value',
+            tcd_tk7_Value BIGINT '$.tk7Value',
+            tcd_tk8_Value BIGINT '$.tk8Value',
+            tcd_tk9_Value BIGINT '$.tk9Value',
+            tcd_tk10_Value BIGINT '$.tk10Value'
+        );
+
+    INSERT INTO #timecard_expense_tracking_keys
+    (
+        Timecard_Expense_Id,
+        tce_tk1_Value,
+        tce_tk2_Value,
+        tce_tk3_Value,
+        tce_tk4_Value,
+        tce_tk5_Value,
+        tce_tk6_Value,
+        tce_tk7_Value,
+        tce_tk8_Value,
+        tce_tk9_Value,
+        tce_tk10_Value,
+        Created_by
+    )
+    SELECT DISTINCT
            Timecard_Expense_Id,
            tce_tk1_Value,
            tce_tk2_Value,
@@ -138,62 +219,42 @@ BEGIN
            tce_tk8_Value,
            tce_tk9_Value,
            tce_tk10_Value,
-           @userId
+           @expenseuserId
     FROM
-        OPENJSON(@current_tk_json)
+        OPENJSON(@expense_current_tk_json)
         WITH
         (
-            timecardHeaderId BIGINT '$.timecardHeaderId',
-            timecardDayTrackingKeysList NVARCHAR(MAX) '$.timecardDayTrackingKeysList' AS JSON,
-            timecardExpenseTrackingKeysList NVARCHAR(MAX) '$.timecardExpenseTrackingKeysList' AS JSON,
-            tch_tk1_Value VARCHAR(20) '$.tk1Value',
-            tch_tk2_Value VARCHAR(20) '$.tk2Value',
-            tch_tk3_Value VARCHAR(20) '$.tk3Value',
-            tch_tk4_Value VARCHAR(20) '$.tk4Value',
-            tch_tk5_Value VARCHAR(20) '$.tk5Value',
-            tch_tk6_Value VARCHAR(20) '$.tk6Value',
-            tch_tk7_Value VARCHAR(20) '$.tk7Value,',
-            tch_tk8_Value VARCHAR(20) '$.tk8Value',
-            tch_tk9_Value VARCHAR(20) '$.tk9Value',
-            tch_tk10_Value VARCHAR(20) '$.tk10Value'
-        )
-        CROSS APPLY
-        OPENJSON(timecardDayTrackingKeysList)
-        WITH
-        (
-            timecardDayId BIGINT '$.timecardDayId',
-            tcd_tk1_Value VARCHAR(20) '$.tk1Value',
-            tcd_tk2_Value VARCHAR(20) '$.tk2Value',
-            tcd_tk3_Value VARCHAR(20) '$.tk3Value',
-            tcd_tk4_Value VARCHAR(20) '$.tk4Value',
-            tcd_tk5_Value VARCHAR(20) '$.tk5Value',
-            tcd_tk6_Value VARCHAR(20) '$.tk6Value',
-            tcd_tk7_Value VARCHAR(20) '$.tk7Value',
-            tcd_tk8_Value VARCHAR(20) '$.tk8Value',
-            tcd_tk9_Value VARCHAR(20) '$.tk9Value',
-            tcd_tk10_Value VARCHAR(20) '$.tk10Value'
+            timecardExpenseTrackingKeysList NVARCHAR(MAX) '$.timecardExpenseTrackingKeysList' AS JSON
         )
         CROSS APPLY
         OPENJSON(timecardExpenseTrackingKeysList)
         WITH
         (
+            Timecard_Header_Id VARCHAR(200) '$.timecardHeaderId',
             Timecard_Expense_Id BIGINT '$.timecardExpenseId',
-            tce_tk1_Value VARCHAR(20) '$.tk1Value',
-            tce_tk2_Value VARCHAR(20) '$.tk2Value',
-            tce_tk3_Value VARCHAR(20) '$.tk3Value',
-            tce_tk4_Value VARCHAR(20) '$.tk4Value',
-            tce_tk5_Value VARCHAR(20) '$.tk5Value',
-            tce_tk6_Value VARCHAR(20) '$.tk6Value',
-            tce_tk7_Value VARCHAR(20) '$.tk7Value',
-            tce_tk8_Value VARCHAR(20) '$.tk8Value',
-            tce_tk9_Value VARCHAR(20) '$.tk9Value',
-            tce_tk10_Value VARCHAR(20) '$.tk10Value'
+            tce_tk1_Value BIGINT '$.tk1Value',
+            tce_tk2_Value BIGINT '$.tk2Value',
+            tce_tk3_Value BIGINT '$.tk3Value',
+            tce_tk4_Value BIGINT '$.tk4Value',
+            tce_tk5_Value BIGINT '$.tk5Value',
+            tce_tk6_Value BIGINT '$.tk6Value',
+            tce_tk7_Value BIGINT '$.tk7Value',
+            tce_tk8_Value BIGINT '$.tk8Value',
+            tce_tk9_Value BIGINT '$.tk9Value',
+            tce_tk10_Value BIGINT '$.tk10Value'
         );
 
-    --Updating Header Table
+    SELECT *
+    FROM #timecard_header_tracking_keys;
+    SELECT *
+    FROM #timecard_day_tracking_keys;
+    SELECT *
+    FROM #timecard_expense_tracking_keys;
+
+    --Updating Header Table  
 
     MERGE CapsPay.Tc_Timecard_Header_Tk AS tchtk
-    USING #tracking_keys AS tk
+    USING #timecard_header_tracking_keys AS tk
     ON tk.Timecard_Header_Id = tchtk.Timecard_Header_Id
     WHEN MATCHED THEN
         UPDATE SET tchtk.tk1_Value = tk.tch_tk1_Value,
@@ -231,7 +292,7 @@ BEGIN
          tk.Created_by, GETDATE());
 
 
-    --Updating Day Table
+    --Updating Day Table  
 
     UPDATE tcd
     SET tcd.tk1_Value = tk.tcd_tk1_Value,
@@ -247,12 +308,11 @@ BEGIN
         tcd.Updated_By = tk.Created_by,
         tcd.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Day tcd
-        INNER JOIN #tracking_keys tk
-            ON tk.Timecard_Header_Id = tcd.Timecard_Header_Id
-               AND tk.Timecard_Day_Id = tcd.Timecard_Day_Id
+        INNER JOIN #timecard_day_tracking_keys tk
+            ON tk.Timecard_Day_Id = tcd.Timecard_Day_Id
                AND tcd.Is_Deleted = 0;
 
-    --Updating Expense Table
+    --Updating Expense Table  
 
     UPDATE tce
     SET tce.tk1_Value = tk.tce_tk1_Value,
@@ -268,11 +328,11 @@ BEGIN
         tce.Updated_By = tk.Created_by,
         tce.Updated_On = GETDATE()
     FROM CapsPay.Tc_Expense tce
-        INNER JOIN #tracking_keys tk
-            ON tk.Timecard_Header_Id = tce.Timecard_Header_Id
+        INNER JOIN #timecard_expense_tracking_keys tk
+            ON tk.Timecard_Expense_Id = tce.Timecard_Expense_Id
                AND tce.Is_Deleted = 0;
 
-    --Updating Gross Table
+    --Updating Gross Table  
 
     UPDATE tcg
     SET tcg.tk1_Value = tk.tch_tk1_Value,
@@ -288,12 +348,13 @@ BEGIN
         tcg.Updated_By = tk.Created_by,
         tcg.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Gross tcg
-        INNER JOIN #tracking_keys tk
-            ON tcg.Timecard_Header_Id = tk.Timecard_Header_Id
-               AND tk.Timecard_Day_Id = tcg.Timecard_Day_Id
+        INNER JOIN #timecard_header_tracking_keys tk
+            ON tk.Timecard_Header_Id = tcg.Timecard_Header_Id
+               AND tcg.Is_Deleted = 0
+        INNER JOIN #timecard_day_tracking_keys tdtk
+            ON tdtk.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcg.Is_Deleted = 0;
 
 
 END;
-
 
