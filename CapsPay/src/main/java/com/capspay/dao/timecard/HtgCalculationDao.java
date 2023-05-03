@@ -100,4 +100,6 @@ public interface HtgCalculationDao {
 	String checkExpenseDefinitionActiveorNot(Integer expenseDefinitionId);
 	
 	Integer getWeeklyMpsforTC(Long timecardHeaderId, Integer projectEmpId);
+	
+	Integer getConsecutiveDaysCount(Long timecardHeaderId, Integer projectEmpId, Integer limit);
 }

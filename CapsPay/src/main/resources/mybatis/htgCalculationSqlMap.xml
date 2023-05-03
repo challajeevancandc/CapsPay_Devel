@@ -1460,6 +1460,9 @@
     	EXEC CapsPay.usp_get_weekly_mps_for_TC #{timecardHeaderId}, #{projectEmpId} 
     </select>
     
+    <select id="getConsecutiveDaysCount" parameterType="java.util.Map" resultType="java.lang.Integer">
+    	EXEC [CapsPay].[usp_get_prev_week_consecutive_days] #{timecardHeaderId}, #{projectEmpId}, #{limit} 
+    </select>
 	<!-- <select id="getScaleRateDetails" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto">
 	
 	   EXECUTE CapsPay.usp_htg_get_union_id_list #{contractId}, #{unionLocalId}, #{contractUnionScheduleOccupationId}, #{contractTypeId}, #{effectiveDate};

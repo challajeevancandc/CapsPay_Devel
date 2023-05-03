@@ -267,4 +267,13 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		params.put("timecardHeaderId", timecardHeaderId);
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getWeeklyMpsforTC", params);
 	}
+	
+	
+	public Integer getConsecutiveDaysCount(Long timecardHeaderId, Integer projectEmpId, Integer limit) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectEmpId", projectEmpId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("limit", limit);
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getConsecutiveDaysCount", params);
+	}
 }

@@ -48,8 +48,10 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
@@ -84,6 +86,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.OverlapingDaysDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.utils.ApplicationConstants;
@@ -2841,7 +2844,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 		if(currentDayDto.getGridDate() != null && tcd.getGridConsecutiveDay() == 1) {
 			if(previousConsecutiveDay == 5 || previousConsecutiveDay == 6 || previousConsecutiveDay == 7) {
-				weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, previousConsecutiveDay, restTime);
+				weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, previousConsecutiveDay, restTime, tch, tcd);
 			}
 			if(weeklyBandDetails != null && !weeklyBandDetails.isEmpty()) {
 				isWeeklyBandApplied = true;
@@ -3552,7 +3555,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	}
 
 	private Map<String, String> getWeeklyBandDetails(HtgRvRule rvRule, CrewTimeCardHtgDetails crewTimeCardHtgDetails,
-			int consecutiveDay, BigDecimal restTime) {
+			int consecutiveDay, BigDecimal restTime, CrewTimecardHeaderDto tch, CrewTimecardDayDto tcd) {
 		Map<String, String> detailsMap = new HashMap<String, String>();
 		BigDecimal weekly7Duration = BigDecimal.ZERO;
 		BigDecimal weekly6Duration = BigDecimal.ZERO;
@@ -3570,26 +3573,46 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		if(rvRule.getWeekly5DayBand1Duration() != null && !rvRule.getWeekly5DayBand1Duration().isEmpty()) {
 			weekly5Duration1 =   new BigDecimal(rvRule.getWeekly5DayBand1Duration());
 		}
+		int consecDaycnt=htgCalculationDao.getConsecutiveDaysCount(tch.getTimecardHeaderId(), tch.getProjectEmployeeId(), consecutiveDay-1);
+		SimpleDateFormat sdf = new SimpleDateFormat(DATE_FORMAT);
+		Date currentDate;
+		try {
+			currentDate = sdf.parse(tcd.getGridDate());
+			for(CrewTimecardDayDto day : tch.getTimecardDayList()) {
+				if(sdf.parse(day.getGridDate()).compareTo(currentDate) < 0) {
+					if(day.getGridDayNumber()!=0) {
+						consecDaycnt=consecDaycnt+day.getGridDayNumber();
+					}else {
+						break;
+					}
+					
+				}
+			}
+		} catch (ParseException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		}
 		
-		if(consecutiveDay == 7 && weekly7Duration.compareTo(restTime) > 0) {
+		
+		if(consecutiveDay == 7 && weekly7Duration.compareTo(restTime) > 0 && consecDaycnt==28) {
 			detailsMap.put("DURATION", String.valueOf(rvRule.getWeekly7DayBandDuration()));
 			detailsMap.put("PENALTY_DUR", rvRule.getWeekly7DayPenaltyDur());
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly7DayBandPayment()));
 			detailsMap.put("REST", String.valueOf(rvRule.getWeekly7DayBandLength()));
 			detailsMap.put("FLAT", "weeklyflat4");
-		} else if(consecutiveDay == 6 && weekly6Duration.compareTo(restTime) > 0) {
+		} else if(consecutiveDay == 6 && weekly6Duration.compareTo(restTime) > 0 && consecDaycnt==21) {
 			detailsMap.put("DURATION", String.valueOf(rvRule.getWeekly6DayBandDuration()));
 			detailsMap.put("PENALTY_DUR", rvRule.getWeekly6DayPenaltyDur());
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly6DayBandPayment()));
 			detailsMap.put("REST", String.valueOf(rvRule.getWeekly6DayBandLength()));
 			detailsMap.put("FLAT", "weeklyflat3");
-		} else if(consecutiveDay == 5 && weekly5Duration2.compareTo(restTime) > 0) {
+		} else if(consecutiveDay == 5 && weekly5Duration2.compareTo(restTime) > 0 && consecDaycnt==15) {
 			detailsMap.put("DURATION", String.valueOf(rvRule.getWeekly5DayBand2Duration()));
 			detailsMap.put("PENALTY_DUR", rvRule.getWeekly5Day2PenaltyDur());
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly5DayBand2Payment()));
 			detailsMap.put("REST", String.valueOf(rvRule.getWeekly5DayBand2Length()));
 			detailsMap.put("FLAT", "weeklyflat2");
-		} else if(consecutiveDay == 5 && weekly5Duration1.compareTo(restTime) > 0){
+		} else if(consecutiveDay == 5 && weekly5Duration1.compareTo(restTime) > 0 && consecDaycnt==15){
 			detailsMap.put("DURATION", String.valueOf(rvRule.getWeekly5DayBand1Duration()));
 			detailsMap.put("PENALTY_DUR", rvRule.getWeekly5Day1PenaltyDur());
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly5DayBand1Payment()));
