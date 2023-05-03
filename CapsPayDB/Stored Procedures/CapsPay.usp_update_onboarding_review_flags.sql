@@ -11,8 +11,8 @@ CREATE PROCEDURE CapsPay.usp_update_onboarding_review_flags
 )
 AS
 BEGIN
-	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-	SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+    SET NOCOUNT ON;
     UPDATE tch
     SET tch.Is_Calc_Error = 1
     FROM CapsPay.Tc_Timecard_Header tch
@@ -27,26 +27,26 @@ BEGIN
           AND tch.Batch_Id = @P_Batch_Id;
 
 
-
-    INSERT INTO CapsPay.Su_Text
+    INSERT INTO CapsPay.Tc_Timecard_Msgs
     (
-        Parent_Table,
-        Parent_Key,
-        Updated_On,
-        Comment,
-        Is_Show_On_Invoice,
+        Batch_Id,
+        Timecard_Header_Id,
+        SSN,
+        Created_On,
+        Process_Type,
+        Severity,
+        Compute_Msg,
         Is_Deleted,
-        Update_Count,
         Updated_By
     )
-    SELECT DISTINCT
-           'TCH' AS Parent_Table,
-           tch.Timecard_Header_Id AS Parent_Key,
-           GETDATE() AS Updated_On,
-           'Timecard Review Notes: Onboarding employee has skipped/review required.' AS Comment,
-           0 AS Is_Show_On_Invoice,
+    SELECT @P_Batch_Id,
+           tch.Timecard_Header_Id AS Timecard_Header_Id,
+           @P_SSN AS ssn,
+           GETDATE() AS Created_On,
+           'TCH' AS Process_Type,
+           'W',
+           'Timecard Review Notes: Onboarding employee has skipped/review required.' AS Compute_Msg,
            0 AS Is_Deleted,
-           0 AS Update_Count,
            @P_User_Id Updated_By
     FROM CapsPay.Tc_Timecard_Header tch
         JOIN CapsPay.Em_Project_Employee projemp
@@ -58,7 +58,5 @@ BEGIN
     WHERE clemp.Ssn = @P_SSN
           AND tch.Is_Deleted = 0
           AND tch.Batch_Id = @P_Batch_Id;
-
-
 
 END;
