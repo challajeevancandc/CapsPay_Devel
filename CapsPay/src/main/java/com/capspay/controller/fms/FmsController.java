@@ -1059,9 +1059,9 @@ public class FmsController extends ErrorHandlingController {
 					 try 
 					 {
 						timecardService.updateBatchStatus(batchId,Integer.valueOf(userId), batchStatus);
-						String status = batchStatus.equalsIgnoreCase(FileStatusEnum.CompletedING.getStatus()) ? FileStatusEnum.CompletedING.getStatus() : FileStatusEnum.In_Progress.getStatus();  								
+						String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();  								
 						automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.parseInt(userId.trim()));
-						if(status.equalsIgnoreCase(FileStatusEnum.CompletedING.getStatus())) {
+						if(status.equalsIgnoreCase(FileStatusEnum.Completed.getStatus())) {
 							batchService.updatingIsReviewedAndIsProcessedFlags(batchId);
 						}
 						
