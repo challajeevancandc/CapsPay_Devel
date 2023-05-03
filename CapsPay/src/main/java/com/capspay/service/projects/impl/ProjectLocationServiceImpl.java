@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.ProjectLocationComboDto;
@@ -40,6 +41,9 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	EmailService emailService;
+	
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser, boolean isCopyLocations, Integer updateUser) throws Exception {
@@ -310,6 +314,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	@Override
 	public List<LocationComboDto> getClientWorkLocationList(Integer clientId, Integer isExternalUser) throws Exception {
 		logger.info("ProjectLocationServiceImpl -> getClientWorkLocationList");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			if (isExternalUser == null || isExternalUser == 0) {
 				isExternalUser = 0;
@@ -317,7 +322,8 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			List<LocationComboDto> locationComboDto = projectLocationDao.getClientWorkLocationList(clientId, isExternalUser);
 			return locationComboDto;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "ProjectLocations", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

@@ -38,6 +38,7 @@ import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
+import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.EmployeeFormDataDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
@@ -69,6 +70,7 @@ import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.projects.BatchService;
+import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.timecard.AutomationTimecardService;
@@ -136,6 +138,11 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	SymmetryAddressVerificationService addressVerificationService;
+	
+	@Autowired
+	ProjectLocationService projectLocationService;
+	
+	String capsPayOneStep = "CapsPayOne";
 		
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -2146,5 +2153,22 @@ public class FmsController extends ErrorHandlingController {
 				}
 			return  eorEmployeeDataDtos;
 		}
+	 
+	 @RequestMapping(value = "/fmsController/getProjectWorkLocationList", method = RequestMethod.GET,headers = "Accept=application/json")
+		public @ResponseBody
+			List<LocationComboDto> getProjectWorkLocationList(Integer clientId, Integer isExternalUser) throws Exception {
+				//logger.info("fmsController -> getProjectWorkLocationList");
+		   	String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			commonDao.saveAPILog(methodName, "CapsPayOne", "Get Project Location List",null);
+		   try {
+				List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
+				isExternalUser = CommonUtil.nullCheck(isExternalUser)==0 ? 0 : 1;
+				locationComboDtoList = this.projectLocationService.getClientWorkLocationList(clientId, isExternalUser);
+				return locationComboDtoList;
+		   }catch(Exception e) {
+			   commonDao.saveAPILog(methodName, "CapsPayOne", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			   throw e;
+		   }
+		 }
 
 } 
