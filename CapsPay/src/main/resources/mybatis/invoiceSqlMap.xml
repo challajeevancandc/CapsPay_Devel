@@ -311,7 +311,7 @@
                      AND usr.Office_Id=ig.Office_Id
                      GROUP BY ig.invoiceGroupId)
                      SELECT ig.invoiceGroupId,ig.status,ig.ddEffectiveDate,ig.processState,ig.bankNo,ig.fromCheckNum,ig.toCheckNum,ig.invoiceRptName,
-                      ig.batchEntryRptName,ig.clientBatchEntryRptName,ISNULL(clientCoordinatorName,'') AS clientCoordinatorName,isnull(ig.invoiceTotal,'') as invoiceTotal
+                      ig.batchEntryRptName,ig.clientBatchEntryRptName,ISNULL(clientCoordinatorName,'') AS clientCoordinatorName,IIF(Status='Running',0,ISNULL(invoiceTotal,0)) as invoiceTotal
                FROM invoicegroupdetails ig
                      JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.invoiceGroupId AND inv.Is_Deleted=0
                      JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
