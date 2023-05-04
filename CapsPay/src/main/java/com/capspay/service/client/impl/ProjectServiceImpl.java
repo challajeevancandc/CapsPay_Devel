@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.client.IpcpProjectDto;
 import com.capspay.dto.client.IpcpResponseDto;
 import com.capspay.dto.client.ProjectDto;
@@ -102,6 +103,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Autowired
 	TimecardService timecardService;
+	
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, Integer isClientUser, String projectName) throws Exception {
@@ -977,8 +981,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	    }
 	@Override
 	 public String projectServiceValidations(ProjectDto projectDto) throws Exception {
-		logger.info("ProjectServiceImpl -> projectServiceValidations");
-		
+		//logger.info("ProjectServiceImpl -> projectServiceValidations");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "CapsPayOne", "Project Validations ", null);
+		try {
 		String message = ApplicationConstants.EMPTY_STRING;
 		if(CommonUtil.nullCheck(projectDto.getLocationId1())>0 && (CommonUtil.nullCheck(projectDto.getLocationName1()).equalsIgnoreCase("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName1()).equalsIgnoreCase("Louisiana"))) {
 			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
@@ -1046,17 +1052,23 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			message += message.length()>0 ? " | 'You must select a Report Group" : "'You must select a Report Group" ;
 			}			
 		}
-		if(!(CommonUtil.nullCheck(isClientUser) == 0)) {
+			if(CommonUtil.nullCheck(projectDto.getDepartmentId())<1) {
+				if((CommonUtil.nullCheck(isClientUser) == 0)) {
 			message += message.length()>0 ? " | 'You must select a Department" : "'You must select a Department" ;
+			}
 		}
 		if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1) {
 			if(CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP())==0 ||(CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP())!=0 )){
 				message += message.length()>0 ? " | 'Please select both Onboard To IPCP & Assessment Type" : "'Please select both Onboard To IPCP & Assessment Type" ;
 			}
 		}
-		
 		return message;
+	}catch(Exception e) {
+		 commonDao.saveAPILog(methodName, "CapsPayOne", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+		 throw e;
 	}
+		
+}
 
 
 

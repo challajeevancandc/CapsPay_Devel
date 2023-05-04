@@ -63,12 +63,12 @@ public class AutomateUploadPrintedCheckService {
 			 isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
 			 				if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 0) {
 			 					commonDao.saveScheduleJobLog("", "PCHK", "Job not triggered for the interval- "+interval);	
-			 					logger.debug("Upload Printed Checks FMS Job Schedule is not enabled for the Interval : " + interval);
+			 					//logger.debug("Upload Printed Checks FMS Job Schedule is not enabled for the Interval : " + interval);
 			 				}
 			 			if(CommonUtil.nullCheck(isCheckIntervalEnabled) == 1){
 			 				commonDao.saveScheduleJobLog("", "PCHK", "Job triggered for the interval- "+interval);
 		 	List<OriginalCheckFMSDto> invoiceDetails = commonService.getInvoiceGroupList();
-		 	logger.info("invoice list size "+invoiceDetails.size());
+		 	//logger.info("invoice list size "+invoiceDetails.size());
 		 	
 			for(OriginalCheckFMSDto invcDtls :invoiceDetails) {
 				String params=invcDtls.getInvoiceGroupId()+"";
@@ -115,15 +115,15 @@ public class AutomateUploadPrintedCheckService {
 				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+fileDataVO.getInvoiceGroupId()+"file updated to FMS");
-					logger.info("Successfully file details updated to FMS - "+fileDataVO.getInvoiceGroupId());
+				//	logger.info("Successfully file details updated to FMS - "+fileDataVO.getInvoiceGroupId());
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 					String refId = String.valueOf(responseVO.getResult());
 					commonService.updateFileReference(invcDtls.getInvoiceGroupId(), refId);
-					logger.info(invcDtls.getInvoiceGroupId()+" check uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
+				//	logger.info(invcDtls.getInvoiceGroupId()+" check uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
 					if(checkFile.delete()) {
 
 					 	commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", invcDtls.getInvoiceGroupId()+" file has been deleted successfully-");
-						logger.info(fileName+" file has been deleted successfully");
+					//	logger.info(fileName+" file has been deleted successfully");
 					}
 					}
 				else {
@@ -134,13 +134,13 @@ public class AutomateUploadPrintedCheckService {
 			}
 			else {
 			 	commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId()+"", "PCHK", "Job running - "+"File "+invcDtls.getInvoiceGroupId()+" either already uploaded or not found");
-				logger.info("File either already uploaded or not found");
+				//logger.info("File either already uploaded or not found");
 			}
 			}
 			 			}
 			 			 }catch(Exception e) {
 			 commonDao.saveScheduleJobLog("", "PCHK", "Exception occured-"+e.getMessage());
-			 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			// logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				//throw e; 
 		 }
 			
