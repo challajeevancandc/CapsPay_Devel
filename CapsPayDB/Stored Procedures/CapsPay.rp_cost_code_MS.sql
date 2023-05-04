@@ -644,7 +644,7 @@ BEGIN
             ON tcg.Location_Id = loc.Location_Id  
     WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%' 
-		  AND NOT (pt.Is_Expense=1 OR pt.Is_Taxable=0)
+		  AND NOT pt.Is_Expense=1 
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              concat((CASE
@@ -830,7 +830,7 @@ BEGIN
             ON tcg.Location_Id = loc.Location_Id  
        WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%' 
-         AND NOT (pt.Is_Expense=1 OR pt.Is_Taxable=0)
+         AND NOT pt.Is_Expense=1 
 		    GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
             concat((CASE
@@ -1011,7 +1011,7 @@ BEGIN
     WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%' 
          AND  tcg.Is_Taxable=1
-		 AND NOT (pt.Is_Expense=1 OR pt.Is_Taxable=0)
+		 AND NOT pt.Is_Expense=1 
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
             concat((CASE
@@ -2151,7 +2151,7 @@ concat((CASE
         INNER JOIN Capspay.Pr_Pay_Type pt ON tcb.pay_type_id = pt.pay_type_id
       WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%'
-		  AND (pt.Is_Expense=1 OR pt.Is_Taxable=0)
+		  AND pt.Is_Expense=1 
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              concat((CASE
@@ -2310,7 +2310,7 @@ concat((CASE
         INNER JOIN Capspay.Pr_Pay_Type pt ON tcb.pay_type_id = pt.pay_type_id
       WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%'
-		  AND (pt.Is_Expense=1 OR pt.Is_Taxable=0)
+		  AND pt.Is_Expense=1 
 
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
@@ -2471,7 +2471,7 @@ concat((CASE
         INNER JOIN Capspay.Pr_Pay_Type pt ON tcb.pay_type_id = pt.pay_type_id
       WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%'
-		  AND (pt.Is_Expense=1 OR pt.Is_Taxable=0)
+		  AND pt.Is_Expense=1 
 
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
