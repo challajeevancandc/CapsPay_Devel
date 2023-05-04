@@ -64,6 +64,7 @@ import net.sf.jasperreports.engine.JasperExportManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.util.JRLoader;
+import com.capspay.dao.common.CommonDao;
 
 @Service(value = "gtnCheckPrintService")
 @PropertySource("file:///var/capspay/login.properties")
@@ -91,7 +92,9 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	
 	@Autowired
 	EmailService emailService;
-	
+		
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, timeout = 1200)
@@ -746,9 +749,11 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			// ****Do the PDF
 			logger.info("Export to pdf start"+"-"+invoiceGrpId);
 			JasperExportManager.exportReportToPdfFile(fillFile.getAbsolutePath(), outputFile.getAbsolutePath());
+			commonDao.saveAPILog(methodName,"invoiceGrpId : "+invoiceGrpId+" , isReprint : "+isReprint, "check whether it is an original check",null);
 			if(isReprint!=1) {
 				File OrginalPrntChk=new File(orgnlPrntChkPath,outputFilename + ".pdf");
 				JasperExportManager.exportReportToPdfFile(fillFile.getAbsolutePath(), OrginalPrntChk.getAbsolutePath());
+				commonDao.saveAPILog(methodName,"invoiceGrpId : "+invoiceGrpId+" , file exist ? : "+OrginalPrntChk.exists(), "check whether file placed under "+OrginalPrntChk.getPath(),null);
 			}
 			logger.info(outputFile.getName()+" created on path "+outputFile.getAbsolutePath());
 			
