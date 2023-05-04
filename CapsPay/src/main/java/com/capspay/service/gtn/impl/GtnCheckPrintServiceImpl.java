@@ -394,6 +394,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	// print report 
 	private void printCheckReport(PrintJobDto job, Map<String, String> checkPrintParams, BankCheckNumberDto checkNumberDto) throws Exception {
 		logger.info("printCheckReport - Started"+"-"+job.getInvoiceGroupId());
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		boolean isErrored = true;
 		PreInvoiceAuditDto invGrpDetails = gtnService.getInvoiceGroupDetails(job.getInvoiceGroupId());
 		
@@ -411,7 +412,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				//fileServerOutPath = "/var/tmp/";
 				fileServerOutPath = "/var/chk/";
 			}
-try {
+			try {
 				if (job.getIsAutoMode().equalsIgnoreCase("Y") || (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch()) && !"NULLPRINTER".equalsIgnoreCase(job.getPrinter().getPrinterName().toString()))) {
 	//				logger.info("build check report started");
 					checkPrintParams.put("pPrintCheck", "true");
@@ -691,6 +692,7 @@ try {
 	}
 	private File buildJasperCheckPdf(ReportGroupAutomationDetailDto report, Map<String, String> checkPrintParams, String fileServerReportPath, String fileServerOutPath, String invoiceGrpId) throws FileNotFoundException {
 		logger.info("buildJasperCheckPDF - Started"+"-"+invoiceGrpId);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		//String outputFilename = "." + UUID.randomUUID().toString(); // inv grp id
 		String outputFilename = invoiceGrpId+"_Checks"; // inv grp id
 		String fileServerTmpPath = environment.getProperty("FILESERVER_TMPPATH");
