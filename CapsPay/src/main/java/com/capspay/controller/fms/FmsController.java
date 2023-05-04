@@ -1565,10 +1565,24 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeService.insertW4Fed(eorEmployeeDataDto);
 				}
 			}		
-			if(i9FormData.getIsReviewRequired() != 0 || i9FormData.getIsSkipped()!=0 || w4FormData.getIsReviewRequired() != 0 || w4FormData.getIsSkipped() != 0) {
-				if(!ApplicationConstants.EMPTY_STRING.equals(capspayTrackingId)) {
-					Long batchId=Long.parseLong(capspayTrackingId+"");
-					timecardDao.updatingIsCalcError(eorEmployeeDataDto.getSsn(), batchId, user);
+			Integer errCount = 0;
+			if(i9FormData != null) {
+				if(i9FormData.getIsReviewRequired() != 0 || i9FormData.getIsSkipped()!=0) {
+					if(!ApplicationConstants.EMPTY_STRING.equals(capspayTrackingId)) {
+						Long batchId=Long.parseLong(capspayTrackingId+"");
+						timecardDao.updatingIsCalcError(eorEmployeeDataDto.getSsn(), batchId, user);
+						errCount++;
+					}
+				}
+			}
+			if(w4FormData != null) {
+				if(w4FormData.getIsReviewRequired() != 0 || w4FormData.getIsSkipped() != 0) {
+					if(errCount<1) {
+						if(!ApplicationConstants.EMPTY_STRING.equals(capspayTrackingId)) {
+							Long batchId=Long.parseLong(capspayTrackingId+"");
+							timecardDao.updatingIsCalcError(eorEmployeeDataDto.getSsn(), batchId, user);
+						}
+					}
 				}
 			}
 			eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEmployeeTypeId());
