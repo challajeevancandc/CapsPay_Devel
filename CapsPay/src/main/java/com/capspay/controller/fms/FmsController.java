@@ -1094,15 +1094,17 @@ public class FmsController extends ErrorHandlingController {
 	 @RequestMapping(value = "/fmsController/saveOrUpdateProject", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody
 		ProjectDto saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
-			logger.info("fmsController -> saveOrUpdateProject");
+			//logger.info("fmsController -> saveOrUpdateProject");
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			commonDao.saveAPILog(methodName, "CapsPayOne", "Project Save or Update", null);
 			try {
 				projectDto = encodeClass(ProjectDto.class, projectDto);
-				/*
-				 * String validationMessage =
-				 * projectService.projectServiceValidations(projectDto);
-				 * if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { throw new
-				 * Exception(validationMessage); }
-				 */
+				
+				  String validationMessage = projectService.projectServiceValidations(projectDto);
+				  if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) {
+					  throw new Exception(validationMessage); 
+				  }
+				 
 				if(projectDto.getIsLatestContractType()== 1 && !projectDto.getIsAdmin()) {
 					Integer isSentToGL = projectService.isSentToGLProject(projectDto.getProjectId(),projectDto.getPrevContractTypeId());
 					if(isSentToGL != null && isSentToGL == 1) {
@@ -1121,9 +1123,9 @@ public class FmsController extends ErrorHandlingController {
 					return projectDto;
 				}
 				projectDto = projectService.saveOrUpdateProject(projectDto);
-				
 				return projectDto;
 			} catch (Exception e) {
+				 commonDao.saveAPILog(methodName, "CapsPayOne", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 				throw e;
 			}
 		}
