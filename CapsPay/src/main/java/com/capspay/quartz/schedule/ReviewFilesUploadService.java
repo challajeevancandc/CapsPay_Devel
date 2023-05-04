@@ -150,6 +150,9 @@ public class ReviewFilesUploadService {
 					if(batchMap.get(batchId)==1) {
 						obj = payrollInputDao.getJsonforBatchTimecarsds(batchId);
 						// objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+						 if(obj.contains("[{}]") && obj.indexOf("[{}]")==21) {
+							 obj=obj.replace("[{}]", "[]");
+						 }
 						jsonObj = objectMapper.readValue(obj, AutomationPayrollInputDto.class);
 
 						logger.info(batchId+" - Json created & Submitting it to Ipcp");
