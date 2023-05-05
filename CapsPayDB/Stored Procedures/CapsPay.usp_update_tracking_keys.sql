@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-ALTER PROCEDURE CapsPay.usp_update_tracking_keys
+CREATE PROCEDURE CapsPay.usp_update_tracking_keys
 (@P_Timecard_Header_Id BIGINT)
 AS
 BEGIN
