@@ -58,6 +58,7 @@ import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
+import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.model.common.Country;
@@ -2186,5 +2187,17 @@ public class FmsController extends ErrorHandlingController {
 			   throw e;
 		   }
 		 }
+	 
+	 @RequestMapping(value = "/fmsController/saveOrUpdateProjectUser", method = RequestMethod.POST, headers = "Accept=application/json" )
+	 public @ResponseBody
+	 List<Map<String,String>> saveOrUpdateProjectCoordinator(@RequestBody List<SecurityUserDto> projectUser) throws Exception {
+		 
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		 List<Map<String,String>> responseListVo = new ArrayList<Map<String, String>>();
+		 commonDao.saveAPILog(methodName, capsPayOneStep, "Project Coordinator Creation Starts", null);
+		 responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
+		 commonDao.saveAPILog(methodName, capsPayOneStep, "Project Coordinator Creation Completed", null);
+		return  responseListVo;
+	}
 
 } 

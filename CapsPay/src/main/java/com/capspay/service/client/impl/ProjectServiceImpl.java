@@ -1070,6 +1070,72 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		
 }
 
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public List<Map<String,String>> saveOrUpdateProjectUser(List<SecurityUserDto> projectCoordinatorList) throws Exception {
+		List<Map<String,String>> responseListVo = new ArrayList<Map<String, String>>();	
+		
+			for(SecurityUserDto projectUser : projectCoordinatorList) {
+				try {
+					Map<String,String> responseVo = new HashMap<String, String>();
+					SecurityUserDto securityUserDto = new SecurityUserDto();
+					String prefix = projectDao.getUserIdPrefix(projectUser.getClientId());
+						
+					prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
+					prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);
+					prefix = prefix.replace("-", ApplicationConstants.EMPTY_STRING);
+					prefix = prefix.replace("/", ApplicationConstants.EMPTY_STRING);
+					prefix = prefix.replace("\\", ApplicationConstants.EMPTY_STRING);
+					if (prefix.length() > 8) {
+						prefix = prefix.substring(0, 8);
+					}
+					prefix = prefix + ApplicationConstants.STR_PERIOD;
+					securityUserDto.setSecurityUserId(projectUser.getSecurityUserId());
+					securityUserDto.setUserId(prefix + projectUser.getProjectId());
+					securityUserDto.setLastName(projectUser.getLastName());
+					securityUserDto.setFirstName(projectUser.getFirstName());
+					securityUserDto.setEmail(projectUser.getEmail());
+					securityUserDto.setOfficeId(1);
+					securityUserDto.setClientId(projectUser.getClientId());
+					securityUserDto.setProjectId(projectUser.getProjectId());
+					securityUserDto.setIsActive(1);
+					securityUserDto.setPwrdHash(ApplicationConstants.EMPTY_STRING);
+					securityUserDto.setIsClientCoordinator(0);
+					securityUserDto.setIsSupervisorFlag(0);
+					securityUserDto.setSupervisorUserKey(0);
+					securityUserDto.setIsEnforcePasswordExpire(0);
+					securityUserDto.setUpdateCount(0);
+					securityUserDto.setDeleted(0);
+					securityUserDto.setUpdateUser(projectUser.getUpdateUser());
+					securityUserDto.setIsExternalUser(1);
+					List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
+					UserRolesMappingDto userRoles = new UserRolesMappingDto();
+					userRoles.setSecurityRoleId(7);
+					userRoles.setUpdateCount(0);
+					userRoles.setUpdateUser(projectUser.getUpdateUser());
+					userRolesMappingList.add(userRoles);
 
+					securityUserDto.setUserRolesMappingDtoList(userRolesMappingList);
+						
+					securityUserDto = userService.saveOrUpdateUserRoles(securityUserDto);
+				
+				
+					responseVo.put("User" ,securityUserDto.getFirstName());
+					responseVo.put("SecurityUserId" ,securityUserDto.getSecurityUserId().toString());
+					responseVo.put("IsSuccess", "Success");
+					responseVo.put("Message", "User added Successfully");
+				
+				
+					responseListVo.add(responseVo);
+				}catch(Exception e) {
+					Map<String,String> responseVo = new HashMap<String, String>();
+					responseVo.put("User" ,projectUser.getFirstName());
+					responseVo.put("IsSuccess", "Filed");
+					responseVo.put("Message", "User failed to add");
+					responseListVo.add(responseVo);	
+				}
+			}
+		return responseListVo;
+	}
 
 }
