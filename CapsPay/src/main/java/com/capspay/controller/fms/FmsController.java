@@ -85,6 +85,8 @@ import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
+import com.businessobjects.report.web.json.JSONObject;
+import com.capspay.dto.projects.ProjectLocationDto;
 
 
 @RestController
@@ -2199,5 +2201,38 @@ public class FmsController extends ErrorHandlingController {
 		 commonDao.saveAPILog(methodName, capsPayOneStep, "Project Coordinator Creation Completed", null);
 		return  responseListVo;
 	}
-
+	 @RequestMapping(value = "/fmsController/saveOrUpdateProjectLocation", method = RequestMethod.POST, headers = "Accept=application/json")
+     public @ResponseBody
+     JSONObject saveOrUpdateProjectLocation(@RequestBody List<ProjectLocationDto> projectLocationDtoList) throws Exception {
+         logger.info("fmsController -> saveOrUpdateProjectLocation");
+         JSONObject jsonVo = new JSONObject();
+         String methodName = new Throwable().getStackTrace()[0].getMethodName();
+         commonDao.saveAPILog(methodName,"CapsPayOne", "fmsController -> saveOrUpdateProjectLocation" ,null);                
+         if(projectLocationDtoList != null && projectLocationDtoList.size()>0) {
+             for (ProjectLocationDto projLocationDto : projectLocationDtoList) {
+                 try {
+                     projLocationDto = encodeClass(ProjectLocationDto.class, projLocationDto);
+                     projLocationDto = this.projectLocationService.saveOrUpdateProjectLocation(projLocationDto);
+                     if(!ApplicationConstants.EMPTY_STRING.equals(projLocationDto.getMessage())) {
+                         jsonVo.put("IsSuccess", "0" );
+                         jsonVo.put("Message", "Not able to save for Project Location" + projLocationDto.getLocationName()+"" +projLocationDto.getMessage() +"");
+                         commonDao.saveAPILog(methodName,"CapsPayOne", "Unable to save project location",null);
+                         return jsonVo;
+                     }
+                 } catch (Exception e) {
+                     // TODO: handle exception
+                     jsonVo.put("IsSuccess", "0" );
+                     jsonVo.put("Message", "Not able to save for Project Location");
+                     commonDao.saveAPILog(methodName,"CapsPayOne", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
+                     return jsonVo;
+                 }                        
+             }
+             jsonVo.put("IsSuccess", "1" );
+             jsonVo.put("Message", "Project Location has been saved successfully");
+         }else {
+             jsonVo.put("IsSuccess", "0" );
+             jsonVo.put("Message", "Found Empty Request");
+         }                        
+         return jsonVo;
+     }
 } 
