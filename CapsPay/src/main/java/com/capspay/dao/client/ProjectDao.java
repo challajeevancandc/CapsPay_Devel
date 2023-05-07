@@ -80,4 +80,7 @@ public interface ProjectDao {
 	void setStatusForExistingProjectCoordinator(Integer securityUserId);
 	
 	Integer getIsClientUserId(Integer UpdatedUser);
+
+	String getUserIdPrefix(Integer clientId);
+
 }
