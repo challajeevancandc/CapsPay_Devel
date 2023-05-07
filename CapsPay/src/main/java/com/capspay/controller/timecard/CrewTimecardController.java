@@ -166,6 +166,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
 					hourTimecardDto.setCalcError(crewTimecardHeaderDto.getIsCalcError());
 					hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
+					hourTimecardDto.setContractUnionScheduleOccupationId(crewTimecardHeaderDto.getContractUnionScheduleOccupationId());
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 				}
 			}

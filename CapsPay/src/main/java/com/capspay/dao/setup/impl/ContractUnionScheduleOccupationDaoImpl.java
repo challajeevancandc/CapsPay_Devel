@@ -112,5 +112,13 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+	
+	@Override
+	public ContractUnionScheduleOccupationDto checkScheduleOccupationPresumedSalary(Integer contractUnionScheduleOccupationId) {
+		logger.info("ContractUnionScheduleOccupationDaoImpl -> getContractUnionScheduleOccupationList");
+		ContractUnionScheduleOccupationDto contractUnionScheduleOccupation = new ContractUnionScheduleOccupationDto();		
+		contractUnionScheduleOccupation = sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.checkScheduleOccupationPresumedSalary", contractUnionScheduleOccupationId);
+		return contractUnionScheduleOccupation;
+	}
 
 }
