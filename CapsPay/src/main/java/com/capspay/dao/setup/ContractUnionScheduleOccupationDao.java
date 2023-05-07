@@ -24,4 +24,6 @@ public interface ContractUnionScheduleOccupationDao {
 	List<TimecardOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules);
 
 	void deleteContractUnionScheduleOccupation(List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDto);
+
+	ContractUnionScheduleOccupationDto checkScheduleOccupationPresumedSalary(Integer contractUnionScheduleOccupationId);
 }
