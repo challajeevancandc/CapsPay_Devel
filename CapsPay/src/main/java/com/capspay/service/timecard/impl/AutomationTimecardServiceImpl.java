@@ -642,6 +642,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				
 				if(auth == null || auth.getAccessToken() == null) {
 					auth = timecardService.authenticate();
+					auth.setAccessToken("1234");
 				}
 				CloseableHttpClient client = HttpClients.createDefault();
 				HttpPost httpPost = new HttpPost(url);
