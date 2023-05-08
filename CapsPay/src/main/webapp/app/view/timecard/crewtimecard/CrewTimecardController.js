@@ -7825,14 +7825,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var obj = Ext.decode(response.responseText);
 						if(obj.msg!=null){
 							Ext.Msg.alert(obj.status, obj.msg);
-							if(obj.status=='Success'){
-								function hide_message() {
-						    		Ext.defer(function() {
-						        		Ext.MessageBox.hide();
-						    		}, 10000);
-							}
-							hide_message();
-							}
 					   }
 					} catch (ex) {
 						// Hide the progress bar upon success of operation
