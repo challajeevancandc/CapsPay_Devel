@@ -731,7 +731,7 @@ BEGIN
         tx_rate,  
         tx_rate_type,  
         tx_scale,  
-        misc_pay,  
+        tx_amount,  
         tx_sort,
 		sortorder
 		
@@ -793,14 +793,14 @@ BEGIN
                                                                                          ELSE
                                                                                            concat('~', tcg.tk10_val)
                                                                                        END)) AS tx_cost_code,  
-           NULL AS tx_work_start,  
-           NULL AS tx_work_end,  
+           tcg.Expense_Date AS tx_work_start,  
+           tcg.Expense_Date AS tx_work_end,  
          pt.Description  AS tx_description,  
            NULL AS tx_units,  
            tcg.Expense_Rate AS tx_rate,  
            NULL AS tx_rate_type,  
            1 AS tx_scale,  
-           SUM(tcg.Expense_Amount) AS misc_pay,  
+           SUM(tcg.Expense_Amount) AS tx_amount,  
            MAX(pt.Sort_Order) AS tx_sort,
 		   NULL AS sortorder
 		   
@@ -888,6 +888,7 @@ BEGIN
 			
 			  loc.Loc_State, 
 			  pt.Description,
+			  tcg.Expense_Date,
               tcg.Expense_Rate
     ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
@@ -4169,8 +4170,9 @@ concat((CASE
 			 --idPay_sheet,
 			 costcodegroup,
              #tmpcragg.category_code,
+			  eor_employee_id,
 			 #tmpcragg.sortorder,
-			 	 eor_employee_id,
+			 	
 					--rownum,
 			 
     --         CASE  
