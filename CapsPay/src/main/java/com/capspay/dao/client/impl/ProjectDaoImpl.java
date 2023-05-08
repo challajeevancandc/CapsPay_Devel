@@ -382,4 +382,10 @@ public class ProjectDaoImpl implements ProjectDao {
 	public String getUserIdPrefix(Integer clientId) {
 		return  sessionTemplate.selectOne("projectSqlMap.getUserIdPrefix", clientId);
 	}
+	
+	@Override
+	public ProjectDto getDefaultvalues(Integer clientId) {
+		ProjectDto result = sessionTemplate.selectOne("projectSqlMap.getDefaultvalues", clientId);
+		return  result;
+	}
 }

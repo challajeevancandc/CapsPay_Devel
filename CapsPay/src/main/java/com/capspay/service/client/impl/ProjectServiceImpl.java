@@ -1122,7 +1122,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				
 					responseVo.put("User" ,securityUserDto.getFirstName());
 					responseVo.put("SecurityUserId" ,securityUserDto.getSecurityUserId().toString());
-					responseVo.put("IsSuccess", "Success");
+					responseVo.put("IsSuccess", "1");
 					responseVo.put("Message", "User added Successfully");
 				
 				
@@ -1130,7 +1130,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}catch(Exception e) {
 					Map<String,String> responseVo = new HashMap<String, String>();
 					responseVo.put("User" ,projectUser.getFirstName());
-					responseVo.put("IsSuccess", "Filed");
+					responseVo.put("IsSuccess", "0");
 					responseVo.put("Message", "User failed to add");
 					responseListVo.add(responseVo);	
 				}

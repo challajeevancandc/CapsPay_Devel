@@ -231,5 +231,24 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 		FROM capspay.cl_client
 		where Client_Id = #{clientId}
 	</select>
+	
+	<select id="getDefaultvalues" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ProjectDto">
+		SELECT	top 1	
+		Contract_Type_Id AS contractTypeId,
+			Department_Id AS departmentId,
+			Disk_Format_Id AS diskFormatId,
+			Is_Allow_Walking_Meals AS Is_Allow_Walking_Meals,
+			Is_No_Billing_Cutoffs AS isNoBillingCutOffs,
+			Is_Sick_Time_Accrual AS isSickTimeAccrual,
+			Project_Category_Id AS projectCategoryId,
+			Report_Group_Id AS reportGroupId,
+			Start_Of_Producers_Week AS startOfProducersWeek,
+			Tracking_Key_Set_Id AS trackingKeySetId,
+			Garnishment_Work_Week AS garnishmentWorkWeek,
+			Is_Studio_Plus_Folder_Created AS isOnboardedToStudioPlus
+		FROM capspay.cl_Project
+		where Client_Id = #{clientId}
+		order by Project_Id desc
+	</select>
 </mapper>
 

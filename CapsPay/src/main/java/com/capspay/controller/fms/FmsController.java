@@ -29,8 +29,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.amazonaws.services.cloudwatchevidently.model.Project;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
@@ -144,6 +146,9 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	ProjectLocationService projectLocationService;
+	
+	@Autowired
+	ProjectDao projectDao;
 	
 	String capsPayOneStep = "CapsPayOne";
 		
@@ -1096,24 +1101,31 @@ public class FmsController extends ErrorHandlingController {
 
 	 @RequestMapping(value = "/fmsController/saveOrUpdateProject", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody
-		ProjectDto saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
+		List<Map<String,String>> saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
 			//logger.info("fmsController -> saveOrUpdateProject");
+		 	List<SecurityUserDto> projectUser = projectDto.getProjectCoordinatorList();
+		 	List<Map<String,String>> responseListVo = new ArrayList<Map<String, String>>();
 			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 			commonDao.saveAPILog(methodName, "CapsPayOne", "Project Save or Update", null);
 			try {
 				projectDto = encodeClass(ProjectDto.class, projectDto);
 				
-				  String validationMessage = projectService.projectServiceValidations(projectDto);
-				  if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) {
-					  throw new Exception(validationMessage); 
-				  }
-				 
+				/*
+				 * String validationMessage =
+				 * projectService.projectServiceValidations(projectDto);
+				 * if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { throw new
+				 * Exception(validationMessage); }
+				 */
 				if(projectDto.getIsLatestContractType()== 1 && !projectDto.getIsAdmin()) {
 					Integer isSentToGL = projectService.isSentToGLProject(projectDto.getProjectId(),projectDto.getPrevContractTypeId());
 					if(isSentToGL != null && isSentToGL == 1) {
 						projectDto.setMessage("Cannot change project type and save Project - Batches are processed and sent to GL");
 						projectDto.setUpdateCount(-1);
-						return projectDto;
+						Map<String,String> responseVo = new HashMap<String, String>();
+						responseVo.put("IsSuccess", "0");
+						responseVo.put("Message", "Cannot change project type and save Project - Batches are processed and sent to GL");
+						responseListVo.add(responseVo);
+						return responseListVo;
 					}
 				}
 				Integer isNewProject = 0;
@@ -1123,10 +1135,44 @@ public class FmsController extends ErrorHandlingController {
 				Integer isClientActive = batchService.getClientActiveStatus(projectDto.getProjectId(),projectDto.getClientId());
 				if(isClientActive == null || isClientActive == 0) {
 					projectDto.setMessage("Client is Inactive.");
-					return projectDto;
+					Map<String,String> responseVo = new HashMap<String, String>();
+					responseVo.put("IsSuccess", "0");
+					responseVo.put("Message", "Client is Inactive.");
+					responseListVo.add(responseVo);
+					return responseListVo;
+				}
+				projectDto = this.setDefaultValues(projectDto);
+				
+				projectDto.setIsExternalUser(1);
+				
+				if(projectUser != null) {
+					projectDto.setContactEmail(projectUser.get(0).getEmail());
+					projectDto.setContactName(projectUser.get(0).getFirstName()+" "+projectUser.get(0).getLastName());
+					projectUser.remove(0);
+					projectDto.setProjectCoordinatorList(projectUser);
 				}
 				projectDto = projectService.saveOrUpdateProject(projectDto);
-				return projectDto;
+
+				if(projectUser != null) {
+					for(SecurityUserDto user : projectUser) {
+						user.setProjectId(projectDto.getProjectId());
+						user.setClientId(projectDto.getClientId());
+					}
+					responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
+					String coordinatorSucess = responseListVo.get(0).get("IsSuccess");
+					if(coordinatorSucess.equals("0")) {
+						throw new Exception(responseListVo.get(0).get("User") + "failed to add");
+					}
+				}
+
+				if(projectDto.getDeleted() != 1) {
+					projectDto = projectService.onboardProjectToStudioPlus(projectDto, isNewProject);
+				}
+				Map<String,String> responseVo = new HashMap<String, String>();
+				responseVo.put("IsSuccess", "1");
+				responseVo.put("Message", "Project Created Successfully.");
+				responseListVo.add(responseVo);
+				return responseListVo;
 			} catch (Exception e) {
 				 commonDao.saveAPILog(methodName, "CapsPayOne", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 				throw e;
@@ -2218,14 +2264,14 @@ public class FmsController extends ErrorHandlingController {
                          jsonVo.put("Message", "Not able to save for Project Location" + projLocationDto.getLocationName()+"" +projLocationDto.getMessage() +"");
                          commonDao.saveAPILog(methodName,"CapsPayOne", "Unable to save project location",null);
                          return jsonVo;
-                     }
+	 }
                  } catch (Exception e) {
                      // TODO: handle exception
                      jsonVo.put("IsSuccess", "0" );
                      jsonVo.put("Message", "Not able to save for Project Location");
                      commonDao.saveAPILog(methodName,"CapsPayOne", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
                      return jsonVo;
-                 }                        
+} 
              }
              jsonVo.put("IsSuccess", "1" );
              jsonVo.put("Message", "Project Location has been saved successfully");
@@ -2235,4 +2281,27 @@ public class FmsController extends ErrorHandlingController {
          }                        
          return jsonVo;
      }
+
+	 private ProjectDto setDefaultValues(ProjectDto projectDto) {
+		 ProjectDto defaultValues = new ProjectDto();
+		 
+		 defaultValues = projectDao.getDefaultvalues(projectDto.getClientId());
+		 
+		 projectDto.setContractTypeId(defaultValues.getContractTypeId());
+		 projectDto.setDepartmentId(defaultValues.getDepartmentId());
+		 projectDto.setDiskFormatId(defaultValues.getDiskFormatId());
+		 projectDto.setIsActive(1);
+		 projectDto.setIsAllowWalkingMeals(defaultValues.getIsAllowWalkingMeals());
+		 projectDto.setIsNoBillingCutOffs(defaultValues.getIsNoBillingCutOffs());
+		 projectDto.setIsSickTimeAccrual(defaultValues.getIsSickTimeAccrual());
+		 projectDto.setProjectCategoryId(defaultValues.getProjectCategoryId());
+		 projectDto.setReportGroupId(defaultValues.getReportGroupId());
+		 projectDto.setStartOfProducersWeek(defaultValues.getStartOfProducersWeek());
+		 projectDto.setTrackingKeySetId(defaultValues.getTrackingKeySetId());
+		 projectDto.setGarnishmentWorkWeek(defaultValues.getGarnishmentWorkWeek());
+		 projectDto.setIsExcludeFromWCompValidation(0);
+		 projectDto.setIsAllowSpecialCharacterTKValues(0);
+		 
+		 return projectDto;
+	 }
 } 

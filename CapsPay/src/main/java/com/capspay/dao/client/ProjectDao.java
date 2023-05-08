@@ -82,5 +82,7 @@ public interface ProjectDao {
 	Integer getIsClientUserId(Integer UpdatedUser);
 
 	String getUserIdPrefix(Integer clientId);
+	
+	ProjectDto getDefaultvalues(Integer clientId);
 
 }
