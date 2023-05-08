@@ -401,7 +401,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto = null;
 		contractUnionDeductionList = contractUnionDeductionService.getContractUnionDeductionList(deductionDto.getContractUnionId());
 		contractUnionScheduleOccupationDto = contractUnionScheduleOccupationService.checkScheduleOccupationPresumedSalary(deductionDto.getContractUnionScheduleOccupationId());
-		if(deductionDto.getPayType().equalsIgnoreCase("10") && deductionDto.getIsFringeable() == 1 && !deductionDto.getDeductionTypes().equalsIgnoreCase("1-TIME") && contractUnionDeductionList!=null && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary() == 1 && contractUnionScheduleOccupationDto!=null && contractUnionScheduleOccupationDto.getIsPresumedSalary() == 1 && contractUnionScheduleOccupationDto.getPresumedSalary()!=null) {
+		if(deductionDto.getPayType()!=null && deductionDto.getPayType().equalsIgnoreCase("10") && deductionDto.getIsFringeable()!=null && deductionDto.getIsFringeable() == 1 && deductionDto.getDeductionTypes()!=null && !deductionDto.getDeductionTypes().equalsIgnoreCase("1-TIME") && contractUnionDeductionList!=null && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary() == 1 && contractUnionScheduleOccupationDto!=null && contractUnionScheduleOccupationDto.getIsPresumedSalary() == 1 && contractUnionScheduleOccupationDto.getPresumedSalary()!=null) {
 				deductionDto.setAmountCalculatedOn(contractUnionScheduleOccupationDto.getPresumedSalary());				
 	    }else {
 		if (deductionDto.getCalcOn().equalsIgnoreCase("F") || deductionDto.getCalcOn().equalsIgnoreCase("G")) {		   
