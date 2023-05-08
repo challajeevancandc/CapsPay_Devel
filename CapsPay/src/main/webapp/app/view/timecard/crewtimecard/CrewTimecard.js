@@ -2322,6 +2322,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						hidden: true,
 						reference : 'w4InfoButton',
 						handler : 'onW4InfoBtnClick'
+					}, {
+						xtype : 'button',
+						text : 'Save CC',
+						reference : 'saveCCButton',
+						handler : 'onSaveCCClick',
+						scope: 'controller'
 					}]
 				}, {
 					// Notes

@@ -18,4 +18,6 @@ public interface ExpenseService {
 	public BigDecimal getTotalGross(Long timecardHeaderId) throws Exception;
 
 	String checkExpenseDefinitionInUse(Integer expenseDefinitionId);
+
+	public String saveModifiedTkValues(String params);
 }

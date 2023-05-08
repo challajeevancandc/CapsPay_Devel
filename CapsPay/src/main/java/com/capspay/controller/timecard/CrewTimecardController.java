@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +29,7 @@ import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.RecalcFringeDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.CrewTimecardService;
@@ -324,5 +326,26 @@ public class CrewTimecardController extends ErrorHandlingController  {
 
 	public void setCrewTimecardService(CrewTimecardService crewTimecardService) {
 		this.crewTimecardService = crewTimecardService;
+	}
+	
+	@RequestMapping(value = "/crewTimecardController/saveModifiedTkValues", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	JSONObject saveModifiedTkValues(@RequestBody String params) throws Exception {
+		logger.info("CrewTimecardController -> saveModifiedTkValues");
+		JSONObject jsonVo = new JSONObject();
+		String result = "";
+		try {
+			result = crewTimecardService.saveModifiedTkValues(params);
+			if(result.equalsIgnoreCase("Success")) {
+				jsonVo.put("status", "Success" );
+				jsonVo.put("msg", "Cost Codes tracking keys updated Successfully");
+			}
+			
+		}catch (Exception e) {
+			jsonVo.put("status", "Fail" );
+			jsonVo.put("msg", "Failed to update Cost codes tracking keys");
+		}
+		
+		return jsonVo;
 	}
 }

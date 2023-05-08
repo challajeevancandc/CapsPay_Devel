@@ -4,6 +4,8 @@ import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.web.bind.annotation.RequestBody;
+
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.TimecardCreationDto;
 import com.capspay.dto.projects.BatchDefaultDto;
@@ -12,7 +14,9 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
+import com.capspay.dto.timecard.TimecardHeaderTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 
 public interface CrewTimecardService {
 
@@ -49,6 +53,8 @@ public interface CrewTimecardService {
 	public void unDeleteTimecards(Integer updateUser, String timecardHeaderId, String hourTimecardHeaderId) throws Exception;
 	
 	void automateSaveOrUpdateTimecard(Long pyrollInputId, Long batchId, Integer userId) throws Exception;
+
+	String saveModifiedTkValues(String timecardTrackingKeys);
 
 	String sendCOIErrorEmail(Integer clientId, Long batchId,String amCustomerNumber);
 

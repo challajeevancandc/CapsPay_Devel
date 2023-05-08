@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	isExternalUser : 0,
 	checkAllowPartial : 0,
 	isForeignTitle : null,
-	isForeignLocation : null,	
+	isForeignLocation : null,
 	retainColumns: false,
 	retainTimesForNextTimecard : 0,
 	inputNextTimecard : 0,
@@ -276,7 +276,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (crewTimecardGrid != null) {
 			crewTimecardGrid.getView().setHeight(180);
 			crewTimecardGrid.getView().refresh();
-		}
+		}	
 	},
 
 	initViewModel : function(viewModel) {
@@ -2269,6 +2269,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			computeAndSaveButton.disable();
 			overrideButton.disable();
 			recalculateFringeButton.disable();
+		}
+		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
+				if(!me.lookupReference('computeAndSaveButton').disabled){
+					me.lookupReference('saveCCButton').disable();
+				}else{
+					me.lookupReference('saveCCButton').enable();
+				}
+			}else{
+				me.lookupReference('saveCCButton').hide();
 		}
 	},
 	
@@ -5823,6 +5832,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				expenseViewController.lookupReference('deleteButton').disable();
 				expenseViewController.lookupReference('saveButton').disable();
 			}
+			if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
+				if(!expenseViewController.lookupReference('saveButton').disabled){
+					expenseViewController.lookupReference('saveCCButton').disable();
+				}else{
+					expenseViewController.lookupReference('saveCCButton').enable();
+				}
+			}else{
+				expenseViewController.lookupReference('saveCCButton').hide();
+			}
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
@@ -6402,9 +6420,22 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	// timecard day grid code
 	beforeTimecardDayEdit : function(editor, context, eOpts) {
 		var me = this;
+		var field = context.field;
 		if (!me.isEditable) {
 			// dont allow user to edit if batch is not open state
-			return false;
+			if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null)){
+				if((field =="tk1Value" || field =="tk2Value" || field =="tk3Value" || field =="tk4Value" || field =="tk5Value" 
+					|| field =="tk6Value" || field =="tk7Value" || field =="tk8Value" || field =="tk9Value" || field =="tk10Value") 
+						&& Helper.isInternalUser){
+					return true;
+				}else{
+					return false;
+				}
+			}else{
+				return false;
+			}
+			
+			
 		}
 		/*
 		 * else { if (Helper.getClientType() == "COMMERCIAL" && me.crewTimecardData != null && me.crewTimecardData.isUnlockCommOccPayRates == 0) { var dataIndex = context.column.dataIndex; if (dataIndex == 'payRate' || dataIndex == 'scaleOTRate' || dataIndex == 'guaranteeHours') {
@@ -7718,5 +7749,98 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('addButton').enable();
 			if(countValue == -0.25)me.lookupReference('subButton').disable();
 		}
+	}
+
+	onSaveCCClick : function(btn){
+		var me = this;
+		var timecardHeaderDetail = me.lookupReference('timecardHeaderPanel');
+		var crewTimecardData = timecardHeaderDetail.getValues();
+		if(!me.validateFields()){
+			if (me.errorList != null && me.errorList.length > 0) {
+					me.showErrors(me.errorList);
+					return;
+				}
+		}
+		var paramsObject = {
+			timecardHeaderId : crewTimecardData.timecardHeaderId,
+			
+			tk1Value : crewTimecardData.tk1Value != "" ? me.lookupReference('tk1Name'): null,
+			tk2Value : crewTimecardData.tk1Value != "" ? me.lookupReference('tk1Name'): null,
+    		tk3Value : crewTimecardData.tk3Value != "" ? me.lookupReference('tk3Name'): null,
+    		tk4Value : crewTimecardData.tk4Value != "" ? me.lookupReference('tk4Name'): null,
+    		tk5Value : crewTimecardData.tk5Value != "" ? me.lookupReference('tk5Name'): null,
+    		tk6Value : crewTimecardData.tk6Value != "" ? me.lookupReference('tk6Name'): null,
+    		tk7Value : crewTimecardData.tk7Value != "" ? me.lookupReference('tk7Name'): null,
+    		tk8Value : crewTimecardData.tk8Value != "" ? me.lookupReference('tk8Name'): null,
+    		tk9Value : crewTimecardData.tk9Value != "" ? me.lookupReference('tk9Name'): null,
+    		tk10Value : crewTimecardData.tk10Value != "" ? me.lookupReference('tk10Name'): null,
+    		
+    		timecardDayTrackingKeysList : me.getModifiedTimecardDayTrackingKeysList(),
+    		
+    		userId : Helper.getLoginUserId()
+		};
+		
+		Ext.Ajax.request({
+				url : "crewTimecardController/saveModifiedTkValues",
+				timeout : 360000,
+				method : 'POST',
+				jsonData : paramsObject,
+				success : function(response) {
+					try {
+						var obj = Ext.decode(response.responseText);
+						if(obj.msg!=null){
+							Ext.Msg.alert(obj.status, obj.msg);
+							if(obj.status=='Success'){
+								function hide_message() {
+						    		Ext.defer(function() {
+						        		Ext.MessageBox.hide();
+						    		}, 10000);
+							}
+							hide_message();
+							}
+					   }
+					} catch (ex) {
+						// Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						}
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					}
+				}			
+			});		
+	},
+	
+	getModifiedTimecardDayTrackingKeysList : function(){
+		var me = this;
+		var timecardDayList = [];
+		var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
+		for (var i = 0; i < timecardDayGridStore.getCount(); i++ ) {
+			var timecardDay = timecardDayGridStore.getAt(i).getData();
+			
+			
+			var details = {
+				timecardDayId : (timecardDay.timecardDayId != "" ? timecardDay.timecardDayId : null),
+			
+				tk1Value : (timecardDay.tk1Value != "" ? timecardDay.tk1Value : null),
+				tk2Value : (timecardDay.tk2Value != "" ? timecardDay.tk2Value : null),
+				tk3Value : (timecardDay.tk3Value != "" ? timecardDay.tk3Value : null),
+				tk4Value : (timecardDay.tk4Value != "" ? timecardDay.tk4Value : null),
+				tk5Value : (timecardDay.tk5Value != "" ? timecardDay.tk5Value : null),
+				tk6Value : (timecardDay.tk6Value != "" ? timecardDay.tk6Value : null),
+				tk7Value : (timecardDay.tk7Value != "" ? timecardDay.tk7Value : null),
+				tk8Value : (timecardDay.tk8Value != "" ? timecardDay.tk8Value : null),
+				tk9Value : (timecardDay.tk9Value != "" ? timecardDay.tk9Value : null),
+				tk10Value : (timecardDay.tk10Value != "" ? timecardDay.tk10Value : null)
+				
+			};
+						
+			timecardDayList.push(details);
+		}
+		return timecardDayList;
 	}
 });	

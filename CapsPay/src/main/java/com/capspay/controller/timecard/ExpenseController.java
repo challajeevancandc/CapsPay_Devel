@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.timecard.ExpenseDto;
+import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.service.timecard.ExpenseService;
 
 @RestController
@@ -83,6 +85,26 @@ public class ExpenseController extends ErrorHandlingController  {
 	
 	public void setExpenseService(ExpenseService expenseService) {
 		this.expenseService = expenseService;
+	}
+	@RequestMapping(value = "/expenseController/saveModifiedTkValues", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	JSONObject saveModifiedTkValues(@RequestBody String params) throws Exception {
+		logger.info("ExpenseController -> saveModifiedTkValues");
+		JSONObject jsonVo = new JSONObject();
+		String result = "";
+		try {
+			result = expenseService.saveModifiedTkValues(params);
+			if(result.equalsIgnoreCase("Success")) {
+				jsonVo.put("status", "Success" );
+				jsonVo.put("msg", "Cost Codes tracking keys updated Successfully");
+			}
+			
+		}catch (Exception e) {
+			jsonVo.put("status", "Fail" );
+			jsonVo.put("msg", "Failed to update Cost codes tracking keys");
+		}
+		
+		return jsonVo;
 	}
 }
 

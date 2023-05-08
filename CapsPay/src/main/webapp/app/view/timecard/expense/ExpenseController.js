@@ -749,5 +749,81 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				oneDaySagTimecardViewController.loadSagOrExtraExistingTimecard(oneDaySagTimecardViewController.timecardHeaderId, oneDaySagTimecardViewController.timecardType, "Refresh");
 			}							
 		}
+	},
+	onSaveCCClick : function(btn){
+		var me = this;
+		
+		me.currentForm = me.lookupReference('timecardExpenseForm');
+		me.currentGrid = me.lookupReference('timecardExpenseGrid');
+		var formFieldValues = me.currentForm.getValues();
+		var trackingKeyData = Helper.getCurrentTrackingKeyData();
+		if (trackingKeyData.tk1Allow == 1) {
+			formFieldValues.tk1Allow = 1;
+		} else {
+			formFieldValues.tk1Allow = 0;
+		}
+		
+		var regExp1 = null;
+		if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0 && Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == 0) {
+			regExp1 = /^[a-zA-Z0-9]*$/;
+		} else {
+			regExp1 = /^[a-zA-Z0-9.-]*$/;
+		}
+		
+		if (me.isValidContent()) {
+			formFieldValues = Helper.prefixTrackingKeySet(formFieldValues);
+			if (Helper.getClientType() == 'COMMERCIAL' && me.isOneDaySag != 1) {
+				if (!regExp1.test(formFieldValues.tk1Value)) {
+					isValid = false;
+					Helper.showMessage('Error', "Please Enter Valid #AICP Number" , null, Ext.MessageBox.ERROR);
+					return;
+				}
+			}
+		}
+		
+		var paramsObject = {
+			timecardHeaderId : me.timecardHeaderId,
+			timecardExpenseId : (formFieldValues.timecardExpenseId != "" ? formFieldValues.timecardExpenseId : null),
+			
+			tk1Value : formFieldValues.tk1Value != "" ? formFieldValues.tk1Value : null,
+			tk2Value : formFieldValues.tk2Value != "" ? formFieldValues.tk2Value : null,
+    		tk3Value : formFieldValues.tk3Value != "" ? formFieldValues.tk3Value : null,
+    		tk4Value : formFieldValues.tk4Value != "" ? formFieldValues.tk4Value : null,
+    		tk5Value : formFieldValues.tk5Value != "" ? formFieldValues.tk5Value : null,
+    		tk6Value : formFieldValues.tk6Value != "" ? formFieldValues.tk6Value : null,
+    		tk7Value : formFieldValues.tk7Value != "" ? formFieldValues.tk7Value : null,
+    		tk8Value : formFieldValues.tk8Value != "" ? formFieldValues.tk8Value : null,
+    		tk9Value : formFieldValues.tk9Value != "" ? formFieldValues.tk9Value : null,
+    		tk10Value : formFieldValues.tk10Value != "" ? formFieldValues.tk10Value : null,
+    		
+    		userId : Helper.getLoginUserId()
+    		
+		};
+		
+		Ext.Ajax.request({
+				url : "expenseController/saveModifiedTkValues",
+				timeout : 360000,
+				method : 'POST',
+				jsonData : paramsObject,
+				success : function(response) {
+					try {
+						var obj = Ext.decode(response.responseText);
+						if(obj.msg!=null){
+							Ext.Msg.alert(obj.status, obj.msg);
+					   }
+					} catch (ex) {
+						// Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						}
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					}
+				}			
+			});		
 	} 
 });
