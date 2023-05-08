@@ -25,8 +25,11 @@ import com.capspay.dto.timecard.AutomationProjectEmployeeDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
+import com.capspay.dto.timecard.TimecardDayTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
+import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 
 @Repository
 public class CrewTimecardDaoImpl implements CrewTimecardDao {
@@ -229,10 +232,64 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
-	}	
-	
+	}
+
 	public void updateEmployeeGrossWithRoundingValue(Long timecardHeaderId) {
 		logger.info("TimecardDaoImpl -> updateEmployeeGrossWithRoundingValue");
 		sessionTemplate.update("crewTimecardSqlMap.updateEmployeeGrossWithRoundingValue", timecardHeaderId);
+	}
+
+	@Override
+	public List<TimecardTrackingKeysDto> getTimecardTrackingKeys(Long timecardHeaderId, String changeType) {
+		logger.info("TimecardDaoImpl -> getTimecardTrackingKeys");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("changeType",changeType);
+		return sessionTemplate.selectList("crewTimecardSqlMap.getTimecardTrackingKeys", params); 
+	}
+	
+	@Override
+	public List<TimecardTrackingKeysDto> getTimecardModifiedTkId(Long timecardHeaderId, String changeType) {
+		logger.info("TimecardDaoImpl -> getTimecardTrackingKeys");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("changeType",changeType);
+		return sessionTemplate.selectList("crewTimecardSqlMap.getTimecardModifiedTkId", params); 
+	}
+	
+	@Override
+	public Integer insertTimecardModifiedTk(Long timecardHeaderId, String currentTkJson, String previousTkJson, Integer createdBy, String changeType) {
+		logger.info("TimecardDaoImpl -> getTimecardTrackingKeys");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("currentTkJson",currentTkJson);
+		params.put("previousTkJson", previousTkJson);
+		params.put("createdBy",createdBy);
+		params.put("changeType",changeType);
+		
+		return sessionTemplate.insert("crewTimecardSqlMap.insertTimecardModifiedTk", params); 
+	}
+	
+	@Override
+	public Integer updateTimecardModifiedTk(Long timecardHeaderId, String currentTkJson, String previousTkJson, Integer updatedBy, String changeType) {
+		logger.info("TimecardDaoImpl -> getTimecardTrackingKeys");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("currentTkJson",currentTkJson);
+		params.put("previousTkJson", previousTkJson);
+		params.put("updatedBy",updatedBy);
+		params.put("changeType",changeType);
+		
+		return sessionTemplate.update("crewTimecardSqlMap.updateTimecardModifiedTk", params); 
+	}
+	
+	@Override
+	public Integer updateTrackingKeys(Long timecardHeaderId) {
+		
+		return sessionTemplate.update("crewTimecardSqlMap.updateTrackingKeys", timecardHeaderId); 
+		
+		
 	}
 }

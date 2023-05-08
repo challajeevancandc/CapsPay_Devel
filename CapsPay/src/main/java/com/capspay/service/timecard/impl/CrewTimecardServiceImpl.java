@@ -22,6 +22,8 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import javax.annotation.Nullable;
+
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.beanutils.ConvertUtils;
@@ -57,8 +59,12 @@ import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.OverlapingDaysDto;
+import com.capspay.dto.timecard.TimecardDayTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
+import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
+import com.capspay.dto.timecard.TimecardHeaderTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.common.Note;
 import com.capspay.model.setup.Contract;
 import com.capspay.model.timecard.TimecardDay;
@@ -74,6 +80,10 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
+import com.capspay.utils.ResponseData;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
 
 @Service(value = "crewTimecardService")
 @Transactional
@@ -2526,8 +2536,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		msg.append("\n\nThanks\nCapsPay Team");
 		emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
 	}
-	
-	
+
 	public void setCrewTimecardDao(CrewTimecardDao crewTimecardDao) {
 		this.crewTimecardDao = crewTimecardDao;
 	}
@@ -2538,6 +2547,38 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	public void setTimecardMessageDao(TimecardMessageDao timecardMessageDao) {
 		this.timecardMessageDao = timecardMessageDao;
+	}
+
+	@Override
+	public String saveModifiedTkValues(String timecardTK) {
+		logger.info("CrewTimecardService -> saveModifiedTkValues");
+		String currentTkJson = timecardTK;
+		Gson gson = new Gson();
+		String previousTkJson = null;
+		Integer fieldChanged  = null;
+		try {
+			TimecardTrackingKeysDto timecardTrackingKeys = gson.fromJson(timecardTK , TimecardTrackingKeysDto.class);
+	
+			List<TimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(), "Timecard");
+			if(trackingKeys != null) {
+				previousTkJson = gson.toJson(trackingKeys);
+			}
+
+			if(crewTimecardDao.getTimecardModifiedTkId(timecardTrackingKeys.getTimecardHeaderId(),"Timecard") != null){
+				fieldChanged = crewTimecardDao.updateTimecardModifiedTk(timecardTrackingKeys.getTimecardHeaderId(), currentTkJson, previousTkJson, timecardTrackingKeys.getUserId(), "Timecard");
+			} else {
+				fieldChanged = crewTimecardDao.insertTimecardModifiedTk(timecardTrackingKeys.getTimecardHeaderId(), currentTkJson, previousTkJson, timecardTrackingKeys.getUserId(), "Timecard");
+			}
+			if(fieldChanged == 1) {
+				crewTimecardDao.updateTrackingKeys(timecardTrackingKeys.getTimecardHeaderId());
+			}
+			
+			return "Success";
+		}catch(Exception e) {
+			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			return "Fail";
+		}
+		
 	}
 
 }

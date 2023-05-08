@@ -215,6 +215,11 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 			xtype : 'button',
 			text : 'Close',
 			handler : 'onCloseBtnClick'
+		},{
+			xtype : 'button',
+			text : 'Save CC',
+			reference : 'saveCCButton',
+			handler : 'onSaveCCClick'
 		}],
 		items : [{
 			xtype : 'panel',

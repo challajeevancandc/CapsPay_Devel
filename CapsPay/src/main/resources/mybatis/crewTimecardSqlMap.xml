@@ -407,8 +407,8 @@
     
     <update id="updatePayrollInputErrored" parameterType = "java.util.Map">     
 	    UPDATE CapsPay.Payroll_Input SET Is_Errored=#{status}, Is_Processed=#{status}  WHERE Payroll_Input_Id= #{payrollInputId}	     
-    </update>      
-    
+    </update> 
+     
     <select id="getPayrollInput" parameterType="java.lang.Long" resultType="java.lang.String">
 		 SELECT Payroll_Input FROM CapsPay.Payroll_Input WITH (NOLOCK) 
 			WHERE Payroll_Input=#{payrollInputId}
@@ -425,5 +425,61 @@
 		UPDATE tcg SET tcg.G_Gross=ISNULL(tcg.G_Gross,0.00)+ISNULL(mg.Rounded_Gross,0.00)
 		FROM CapsPay.Tc_Timecard_Gross tcg
 		JOIN maxGrossId mg ON mg.maxGrossId=tcg.Timecard_Gross_Id	     
-    </update> 
+    </update>
+
+	<select id="getTimecardTrackingKeys" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardTrackingKeysDto">
+		EXEC CapsPay.usp_get_timecard_tracking_keys #{timecardHeaderId}, #{changeType} ;
+	</select> 
+
+    <select id="getTimecardModifiedTkId" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT Timecard_Modified_Tk_Id 
+		FROM CapsPay.Tc_Timecard_Modified_Tk 
+		WHERE Timecard_Header_Id = #{timecardHeaderId} 
+		AND Change_Type = #{changeType} 
+		AND Is_Deleted=0
+	</select>
+	 <insert id="insertTimecardModifiedTk" parameterType="java.util.Map">
+		INSERT INTO Timecard_Modified_Tk_Id 
+		     (
+		     	Timecard_Header_Id,
+			 	Current_Tk_Json,
+             	Previous_Tk_Json,
+             	Is_Deleted,
+             	Created_By,
+             	Created_On,
+             	Updated_By,
+             	Updated_On,
+             	Change_Type
+             )
+       values 
+       		(
+       			#{timecardHeaderId},
+        		#{currentTkJson},
+        		#{previousTkJson},
+        		DEFAULT,
+        		#{createdBy},
+        		DEFAULT,
+        		Null,
+        		DEFAULT,
+        		#{changeType}
+        	);
+    </insert>
+    
+    <update id="updateTimecardModifiedTk" parameterType = "java.util.Map"> 
+	        UPDATE CapsPay.Tc_Timecard_Modified_Tk 
+	        SET 
+	        	Current_Tk_Json= #{currentTkJson}, 
+	        	Previous_Tk_Json = #{previousTkJson}, 
+	        	Updated_By = #{createdBy}, 
+	        	Updated_On = GETDATE() 
+	        WHERE 
+	        	Timecard_Header_Id= #{timecardHeaderId} 
+	        AND Change_Type=#{changeType} 
+	        AND Is_Deleted=0
+    </update>
+    
+     <update id="updateTrackingKeys" parameterType = "java.lang.Long">     
+	        EXEC CapsPay.usp_update_tracking_keys #{timecardHeaderId}
+    </update>
+
 </mapper>
