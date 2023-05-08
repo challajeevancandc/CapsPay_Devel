@@ -18,6 +18,7 @@ public class UploadReportDto {
 	private Integer updateUser;
 	private String userId;
 	private Integer updateCount=0;
+	private String fileFormat;
 
 	public Integer getUploadReportsId() {
 		return uploadReportsId;
@@ -114,5 +115,13 @@ public class UploadReportDto {
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
-	
+
+	public String getFileFormat() {
+		return fileFormat;
+	}
+
+	public void setFileFormat(String fileFormat) {
+		this.fileFormat = fileFormat;
+	}
+
 }

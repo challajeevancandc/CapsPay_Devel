@@ -131,7 +131,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 					preInvoiceAuditDto.setRpName(fileName);
 					fileDetailsVo.setFileName(fileName);
 				}
-				
+				fileDetailsVo.setFileExtn(reports.getFileFormat().toLowerCase());
 				if(!reports.getReportName().contains("Batch Cover Sheet")) {
 					responseMap = this.uploadToFMS(preInvoiceAuditDto, authResponse, responseMap, fileDetailsVo, reports);
 				}else {
@@ -167,7 +167,6 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 						
 						preInvoiceAuditDto.setRpName(fileName);
 						fileDetailsVo.setFileName(fileName);
-						fileDetailsVo.setFileExtn("xls");
 						preInvoiceAuditDto.setProjectId(Integer.parseInt(clientId));
 						preInvoiceAuditDto.setProjectId(Integer.parseInt(projectId));
 						
@@ -512,7 +511,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		parameterMap.put("pAggregateBy", "Timecard");
 		parameterMap.put("pRadioButton", "Contract Type");
 		parameterMap.put("pPrintParams", "false");
-		parameterMap.put("pRptFmt", "PDF");
+		parameterMap.put("pRptFmt", uploadReportDto.getFileFormat());
 		parameterMap.put("reportId", String.valueOf(reportID));
 		parameterMap.put("isCrystal", "0");
 		parameterMap.put("pdfOnly", "0");

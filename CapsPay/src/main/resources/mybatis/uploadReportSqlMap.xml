@@ -12,11 +12,12 @@
 				ISNULL(ur.Updated_By,ur.Created_By)AS userId,
 				ISNULL(ur.Updated_On,ur.Created_On) AS updateDatetime,
 				ur.Created_By AS createdBy,
-				IIF(rr.Report_Name LIKE '%Invoice Packet%',9999, ROW_NUMBER() OVER(ORDER BY rr.Report_Name)) AS uploadOrder
+				IIF(rr.Report_Name LIKE '%Invoice Packet%',9999, ROW_NUMBER() OVER(ORDER BY rr.Report_Name)) AS uploadOrder,
+				IIF(CHARINDEX(',',rr.Report_Formats,1)>0,SUBSTRING(rr.Report_Formats,1,CHARINDEX(',',rr.Report_Formats,1)-1),rr.Report_Formats) AS fileFormat
 		FROM CapsPay.Upload_Reports ur
 		JOIN CapsPay.Rp_report rr ON rr.Report_id = ur.Report_Id AND
 		rr.Is_Deleted=0 
-		WHERE ur.Is_Deleted=0
+		WHERE ur.Is_Deleted=0 order by uploadOrder
 	</select>
 
 </mapper>
