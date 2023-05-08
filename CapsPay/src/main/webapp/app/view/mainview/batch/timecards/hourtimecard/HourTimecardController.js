@@ -2304,7 +2304,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if(!Helper.isClientUser()){
 			me.lookupReference('w4InfoButton').show();
 		}
-		if(Permission.getIsMasterAdmin()){
+		if(!Helper.isClientUser()){
 			me.lookupReference('grossAddButton').show();
 			me.lookupReference('grossSubButton').show();
 			me.lookupReference('grossRoundValue').show();

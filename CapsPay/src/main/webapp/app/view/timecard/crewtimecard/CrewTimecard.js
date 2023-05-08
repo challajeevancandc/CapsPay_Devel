@@ -2370,7 +2370,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 				                style:{
 									borderColor:'#f2f2f2',
 									backgroundColor:'#f2f2f2',
-									padding:'0px'					
+									padding:'0px',
+									backgroundImage: 'none !important',
+   									boxShadow: 'none !important'					
 								}         
 				            },{
 				                iconCls: 'subsmall example',
