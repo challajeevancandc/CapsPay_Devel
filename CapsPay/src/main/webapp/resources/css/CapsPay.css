@@ -184,7 +184,9 @@ label.info-icon {
   	margin-top:2px;
 }
 .segmentedBtnCls{
-	top: 12px !important;
+	top: 10px !important;
+    margin: 0px !important;
+    height: 0px !important;
 }
 .subsmall{
 	background-image: url('../../resources/images/elbow-minus-nl.gif') !important;

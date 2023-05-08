@@ -3028,7 +3028,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			estimatedGrossField.setValue(estimatedGross != null ? estimatedGross : '0.00');
 			employeeGrossField.setValue(totalEmployeeGross != null ? totalEmployeeGross : '0.00');
 			
-			if(Permission.getIsMasterAdmin()){
+			if(!Helper.isClientUser()){
 				me.lookupReference('addButton').show();
 				me.lookupReference('subButton').show();
 				me.lookupReference('grossRoundValue').show();

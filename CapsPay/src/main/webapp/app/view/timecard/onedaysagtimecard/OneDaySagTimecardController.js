@@ -537,7 +537,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			me.lookupReference('oneDaySagVoucherForm').loadRecord(oneDaySagRecord);
 		}
 		// load detail
-		if(Permission.getIsMasterAdmin()){
+		if(!Helper.isClientUser()){
 			me.lookupReference('grossAddButton').show();
 			me.lookupReference('grossSubButton').show();
 			me.lookupReference('grossRoundValue').show();
