@@ -496,6 +496,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			return false;
 		}
 		
+		/*
 		if ((parseFloat(txtWeekly5DayDurationBand2) > 0) && (parseFloat(txtWeeklyDay1StartTime) == 0)) {
 			Helper.showMessage('Error','If Weekly 5-Day Band 2 Period Hours are entered then Weekly Day 1 Start Time must also be completed',null,Ext.MessageBox.ERROR);
 			return false;
@@ -505,6 +506,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			Helper.showMessage('Error','If Weekly Day 1 Start Time is entered then Weekly 5-Day Band 2 fields must also be completed',null,Ext.MessageBox.ERROR);
 			return false;
 		}
+		*/
 		
 		if(me.lookupReference('isInterval1').getValue()==1 && me.lookupReference('interval1').getValue()==0){
 			Helper.showMessage('Error','Interval of Daily Band 1 is required',null,Ext.MessageBox.ERROR);

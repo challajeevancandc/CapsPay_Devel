@@ -3004,7 +3004,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				if (increment.compareTo(BigDecimal.ONE) != 0 || rvRule.getIsMultiBand() == 1) {
 					// Loop through in increments to calculate RV gross
 					if(isWeeklyBandApplied && additionalGross.compareTo(BigDecimal.ZERO)==0) {
-						invadedGross = calcRvGrossForWeekly(invadedHours, tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, weeklyBandDetails,
+						invadedGross = calcRvGrossWeekly(invadedHours, tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, weeklyBandDetails,
 								ruleDurationDaily, rulePaymentDaily, flat, invadedHours, weeklyDuration, prevDayMultiplier, prevDayRate, i);
 					}else {
 						invadedGross = calcRvGross(tch, crewTimeCardHtgDetails, tcd, otRule, rvRule, prevDayMultiplier, prevDayRate, i, invadedHours);
@@ -3115,7 +3115,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				int incrs = 1;
 				
 				if(isWeeklyBandApplied) {
-					invadedGross = calcRvGrossForWeekly(invadedHours, tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, weeklyBandDetails,
+					invadedGross = calcRvGrossWeekly(invadedHours, tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, weeklyBandDetails,
 							ruleDurationDaily, rulePaymentDaily, flat, invadedHours, weeklyDuration, prevDayMultiplier, prevDayRate, i);
 				}else {
 					invadedGross = calcRvGross(tch, crewTimeCardHtgDetails, tcd, otRule, rvRule, prevDayMultiplier, prevDayRate, i, invadedHours);
@@ -3188,7 +3188,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 						invadedGross = BigDecimal.ZERO;
 						if(isWeeklyBandApplied) {
-							invadedGross = calcRvGrossForWeekly(invadedHours, tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, weeklyBandDetails,
+							invadedGross = calcRvGrossWeekly(invadedHours, tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, weeklyBandDetails,
 									ruleDurationDaily, rulePaymentDaily, flat, invadedHours, weeklyDuration, prevDayMultiplier, prevDayRate, i);
 						}else {
 							invadedGross = calcRvGross(tch, crewTimeCardHtgDetails, tcd, otRule, rvRule, prevDayMultiplier, prevDayRate, i, invadedHours);
@@ -3428,23 +3428,21 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		return restPeriod;
 	}
 
-	private BigDecimal calcRvGrossForWeekly(BigDecimal invadedHours,CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd,  HtgRvRule rvRule, HtgOtRule otRule, 
-			Map<String, String> weeklyBandDetails, String ruleDurationDaily2, String rulePaymentDaily2, String flat2, BigDecimal weeklyBandLegth2, BigDecimal weeklyDuration, 
-			BigDecimal previousDayMultiplier, BigDecimal previousDayRate, int i) {
+	private BigDecimal calcRvGrossWeekly(BigDecimal invadedHours,CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd,  HtgRvRule rvRule, HtgOtRule otRule, 
+				Map<String, String> weeklyBandDetails, String ruleDurationDaily2, String rulePaymentDaily2, String flat2, BigDecimal weeklyBandLegth2, BigDecimal weeklyDuration, 
+				BigDecimal previousDayMultiplier, BigDecimal previousDayRate, int i) {
+		
 		BigDecimal tempHours = invadedHours;
 		BigDecimal invadedGross = BigDecimal.ZERO;
-		//Checking length of the weekly band is more then ZERO
 		weeklyDuration = htgDetails.getWorkedHours();
-		
 		
 		if (tempHours.compareTo(BigDecimal.ZERO) > 0) {
 			
 			while (tempHours.compareTo(BigDecimal.ZERO) > 0) {
-				getRvBandDetails(tch, htgDetails, tcd, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, flat, previousDayMultiplier, previousDayRate, i);
-				
+				//getRvBandDetails(tch, htgDetails, tcd, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, flat, previousDayMultiplier, previousDayRate, i);
 				tempHours = tempHours.subtract(increment);
 				BigDecimal temp = increment.multiply(rate);
-
+				
 				if (additionalMultiplier.compareTo(BigDecimal.ZERO) > 0) {
 					temp = temp.multiply((multiplier.add(additionalMultiplier)));
 				} else {
@@ -3457,9 +3455,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					additionalGross = additionalGross.multiply(increment);
 					invadedGross = invadedGross.add(additionalGross);
 				}
+				
 			}
 		}
 	
+		return invadedGross.setScale(2, RoundingMode.HALF_UP);
+		/*********************************************
+		
+		
 		if(weeklyBandLegth.compareTo(BigDecimal.ZERO) > 0) {
 			
 			if(weeklyDuration.compareTo(weeklyBandLegth) > 0) {
@@ -3473,10 +3476,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			invadedGross = htgDetails.getWorkedHours().multiply(multiplier).multiply(rate);
 		}
 		htgDetails.setWeeklyDuration(weeklyDuration);
-		return invadedGross;
-		/*********************************************
-		
-		
+		----------------------
 		BigDecimal runningTotal = BigDecimal.ZERO;
 		BigDecimal bandHours = BigDecimal.ZERO;
 		BigDecimal invadedGross = BigDecimal.ZERO;
@@ -3529,27 +3529,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}
 				}
 
-				tempHours = tempHours.subtract(increment);
-				BigDecimal temp = increment.multiply(rate);
-
-				if (additionalMultiplier.compareTo(BigDecimal.ZERO) > 0) {
-					temp = temp.multiply((multiplier.add(additionalMultiplier)));
-				} else {
-					temp = temp.multiply(multiplier);
-				}
-
-				invadedGross = invadedGross.add(temp);
-
-				if (rulePaymentDaily.startsWith("PREV+")) {
-					additionalGross = additionalGross.multiply(increment);
-					invadedGross = invadedGross.add(additionalGross);
-				}
-			}
+				
 		}
-
-		return invadedGross.setScale(2, RoundingMode.HALF_UP);
 		
-		********************************************/
+		//********************************************/
 		
 		
 	}
