@@ -251,8 +251,7 @@
                 <ref bean="cronTriggerAutoTcCreation" />
                 <ref bean="cronTriggerAutoSendInvoiceEmail"/>
 				<ref bean="cronTriggerReviewFilesUpload"/>
-				<ref bean="cronTriggerAutoSendCODClientEmail"/> 
-				<ref bean="cronTriggerInvoiceUploadReports" />
+				<ref bean="cronTriggerAutoSendCODClientEmail"/>
 				<ref bean="cronTriggerPrintedChecksJobDetails"/>
             </list>
         </property>
