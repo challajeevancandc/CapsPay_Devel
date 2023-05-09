@@ -62,7 +62,7 @@ public interface CrewTimecardDao {
 
 	List<TimecardTrackingKeysDto> getTimecardTrackingKeys (Long timecardHeaderId, String changeType);
 
-	List<TimecardTrackingKeysDto> getTimecardModifiedTkId(Long timecardHeaderId, String changeType);
+	Integer getTimecardModifiedTkId(Long timecardHeaderId, String changeType);
 
 	Integer insertTimecardModifiedTk(Long timecardHeaderId, String currentTkJson,
 			String previousTkJson, Integer createdBy, String changeType);
