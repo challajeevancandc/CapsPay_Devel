@@ -17,6 +17,7 @@ import java.util.ResourceBundle;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang.StringUtils;
+import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -87,7 +88,6 @@ import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
-import com.businessobjects.report.web.json.JSONObject;
 import com.capspay.dto.projects.ProjectLocationDto;
 
 
@@ -2309,7 +2309,7 @@ public class FmsController extends ErrorHandlingController {
          JSONObject jsonVo = new JSONObject();
          String methodName = new Throwable().getStackTrace()[0].getMethodName();
          commonDao.saveAPILog(methodName,"CapsPayOne", "fmsController -> saveOrUpdateProjectLocation" ,null);                
-         if(projectLocationDtoList != null && projectLocationDtoList.size()>0) {
+         if(projectLocationDtoList != null && projectLocationDtoList.size()>0 && projectLocationDtoList.size()<5) {
              for (ProjectLocationDto projLocationDto : projectLocationDtoList) {
                  try {
                      projLocationDto = encodeClass(ProjectLocationDto.class, projLocationDto);
@@ -2332,7 +2332,7 @@ public class FmsController extends ErrorHandlingController {
              jsonVo.put("Message", "Project Location has been saved successfully");
          }else {
              jsonVo.put("IsSuccess", "0" );
-             jsonVo.put("Message", "Found Empty Request");
+             jsonVo.put("Message", "More than 4 locations are not allowed");
          }                        
          return jsonVo;
      }
