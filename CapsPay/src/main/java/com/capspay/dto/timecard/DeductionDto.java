@@ -115,9 +115,6 @@ public class DeductionDto implements Serializable {
 	private String deductionTypes;
 	private String effectiveDate;
 	private int isLastCanadaDeduction;
-	private Integer contractUnionScheduleOccupationId;
-	private String payType;
-	private Integer isFringeable;
 	List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList;
 	
 	public TreeMap<String, DeductionDto> preTaxDeductions;
@@ -977,7 +974,7 @@ public class DeductionDto implements Serializable {
 
 	public void setIsFringeable(Integer isFringeable) {
 		this.isFringeable = isFringeable;
->>>>>>> 8a25743df2... #16223 - DGA Presumed Salary Deduction Calculation
+
 	}
 	
 }
