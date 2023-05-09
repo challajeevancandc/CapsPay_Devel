@@ -2296,9 +2296,15 @@ public class FmsController extends ErrorHandlingController {
 		 
 		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		 List<Map<String,String>> responseListVo = new ArrayList<Map<String, String>>();
-		 commonDao.saveAPILog(methodName, capsPayOneStep, "Project Coordinator Creation Starts", null);
-		 responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
-		 commonDao.saveAPILog(methodName, capsPayOneStep, "Project Coordinator Creation Completed", null);
+		 if(projectUser != null && projectUser.size()>0) {
+			 if(projectUser.size()>2) {
+				throw new Exception("More than 2 Project Users are not allowed");
+			 }
+			 commonDao.saveAPILog(methodName, capsPayOneStep, "Project Coordinator Creation Starts", null);
+			 responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
+			 commonDao.saveAPILog(methodName, capsPayOneStep, "Project Coordinator Creation Completed", null);
+		 }
+				
 		return  responseListVo;
 	}
 	 
