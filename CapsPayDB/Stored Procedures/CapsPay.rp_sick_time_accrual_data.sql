@@ -64,9 +64,6 @@ AS
 
         EXEC sp_executesql @Sql;
 
-        IF OBJECT_ID('tempdb..#tmp_employee_sick_time_data') IS NOT NULL
-            DROP TABLE #tmp_employee_sick_time_data;
-
         DROP TABLE IF EXISTS #tmp_Hollywood_sick_accrual_rule;
         SELECT sr.Rule_Id
         INTO #tmp_Hollywood_sick_accrual_rule
@@ -98,15 +95,15 @@ AS
 	
         INSERT  INTO #tmp_employee_sick_time_data
                 SELECT  s_data.Client_Id ,
-                        CONVERT(INT, NULL) AS client_sick_time_pool_id ,
+                        CONVERT(INT, NULL) AS client_sick_time_pool_id , 
                         s_data.Eor_Employee_Id ,
                         s_data.Work_State ,
                         s_data.City ,
                         SUM(s_data.Total_Worked_Hours) AS total_worked_hours ,
                         SUM(s_data.Num_Worked_Days) AS total_worked_days ,
-                        SUM(s_data.Total_Sick_Time_Availble) AS total_sick_time_availble ,
+                        ISNULL(SUM(s_data.Total_Sick_Time_Availble),0) AS total_sick_time_availble ,
                         SUM(s_data.Total_Sick_Time_Taken) total_sick_time_taken ,
-                        SUM(s_data.prev_year_sick_time_available) AS prev_year_sick_time_available ,
+                        ISNULL(SUM(s_data.prev_year_sick_time_available),0) AS prev_year_sick_time_available ,
                         s_data.Is_Eligible ,
                         s_data.rule_id ,
                         s_data.Last_Worked_Date ,
@@ -152,9 +149,9 @@ AS
                         s_data.City ,
                         SUM(s_data.Total_Worked_Hours) AS total_worked_hours ,
                         SUM(s_data.Num_Worked_Days) AS total_worked_days ,
-                        SUM(s_data.Total_Sick_Time_Availble) AS total_sick_time_availble ,
+                        ISNULL(SUM(s_data.Total_Sick_Time_Availble),0) AS total_sick_time_availble ,
                         SUM(s_data.Total_Sick_Time_Taken) total_sick_time_taken ,
-                        SUM(s_data.prev_year_sick_time_available) AS prev_year_sick_time_available ,
+                        ISNULL(SUM(s_data.prev_year_sick_time_available),0) AS prev_year_sick_time_available ,
                         s_data.Is_Eligible ,
                         s_data.rule_id ,
                         s_data.Last_Worked_Date ,
@@ -190,10 +187,6 @@ AS
                         s_data.Last_Run_Date ,
                         s_data.rule_id ,
                         s_data.Last_Worked_Date;
-
-
-        IF OBJECT_ID('tempdb..#tmp_bal_cap') IS NOT NULL
-            DROP TABLE #tmp_bal_cap;
 			
         CREATE TABLE #tmp_bal_cap
             (
@@ -379,4 +372,7 @@ AS
 
         IF OBJECT_ID('tempdb..#tmp_client_sick_time_pool_id') IS NOT NULL
             DROP TABLE #tmp_client_sick_time_pool_id;
+
+        DROP TABLE IF EXISTS #tmp_Hollywood_sick_accrual_rule;
+
     END; 
