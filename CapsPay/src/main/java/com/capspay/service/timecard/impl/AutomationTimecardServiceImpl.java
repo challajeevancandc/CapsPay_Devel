@@ -642,8 +642,8 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				
 				if(auth == null || auth.getAccessToken() == null) {
 					auth = timecardService.authenticate();
-					auth.setAccessToken("1234");
 				}
+				auth.setAccessToken("1234rf");
 				CloseableHttpClient client = HttpClients.createDefault();
 				HttpPost httpPost = new HttpPost(url);
 				//headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
