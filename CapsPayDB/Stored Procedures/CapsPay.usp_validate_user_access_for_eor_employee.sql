@@ -11,8 +11,28 @@ AS
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         DECLARE
             @Eor_Employee_Id INT,
-            @Is_Valid        BIT         = 1;
-					
+            @Is_Valid        BIT         = 1,
+            @json_user       VARCHAR(MAX);
+        SET @json_user = @P_Eor_Employee_Data;
+        DROP TABLE IF EXISTS #user;
+        CREATE TABLE #user
+            (
+                updateUser INT
+            );
+        INSERT INTO #user
+            (
+                updateUser
+            )
+                    SELECT
+                        updateUser
+                    FROM
+                        OPENJSON(@json_user)
+                            WITH
+                                (
+                                    updateUser INT '$.updateUser'
+                                );
+
+								
         DROP TABLE IF EXISTS #userrolsecurables;
         SELECT  DISTINCT
                 sec.Security_Securable_Id,
@@ -552,7 +572,7 @@ AS
                     @Is_Valid AS vaild;
                 RETURN;
             END;
-
         SELECT
             @Is_Valid AS isvalid;
     END;
+
