@@ -1079,8 +1079,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				try {
 					Map<String,String> responseVo = new HashMap<String, String>();
 					SecurityUserDto securityUserDto = new SecurityUserDto();
-					String prefix = projectDao.getUserIdPrefix(projectUser.getClientId());
-						
+					Map<String,String> result = projectDao.getUserIdPrefix(projectUser.getProjectId());
+					String prefix = result.get("userIdPrefix");
+					if(projectUser.getClientId() == null) {
+						projectUser.setClientId(Integer.parseInt(String.valueOf(result.get("clientId"))));
+					}
 					prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
 					prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);
 					prefix = prefix.replace("-", ApplicationConstants.EMPTY_STRING);

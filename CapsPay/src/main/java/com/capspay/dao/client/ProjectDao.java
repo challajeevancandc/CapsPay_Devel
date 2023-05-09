@@ -1,6 +1,7 @@
 package com.capspay.dao.client;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.client.IpcpProjectDto;
 import com.capspay.dto.client.ProjectDto;
@@ -81,7 +82,7 @@ public interface ProjectDao {
 	
 	Integer getIsClientUserId(Integer UpdatedUser);
 
-	String getUserIdPrefix(Integer clientId);
+	Map<String, String> getUserIdPrefix(Integer clientId);
 	
 	ProjectDto getDefaultvalues(Integer clientId);
 

@@ -226,10 +226,10 @@
 select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM capsPay.sys_security_user WHERE Security_User_Id =#{updateUser}
 	</select>
 	
-	<select id="getUserIdPrefix" parameterType="java.lang.Integer" resultType="java.lang.String">
-		SELECT user_id_prefix
-		FROM capspay.cl_client
-		where Client_Id = #{clientId}
+	<select id="getUserIdPrefix" parameterType="java.lang.Integer" resultType="java.util.Map">
+		Select cl.Client_Id AS clientId,cl.User_Id_Prefix AS userIdPrefix
+		from CapsPay.Cl_Project proj join CapsPay.Cl_Client cl on proj.Client_Id = cl.Client_Id and cl.Is_Deleted=0
+		where proj.Is_Deleted=0 and proj.Project_Id=#{projectId}
 	</select>
 	
 	<select id="getDefaultvalues" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ProjectDto">

@@ -379,7 +379,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 
 	@Override
-	public String getUserIdPrefix(Integer clientId) {
+	public Map<String,String> getUserIdPrefix(Integer clientId) {
 		return  sessionTemplate.selectOne("projectSqlMap.getUserIdPrefix", clientId);
 	}
 	
