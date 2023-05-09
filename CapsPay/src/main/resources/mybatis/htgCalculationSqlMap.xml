@@ -1461,7 +1461,7 @@
     </select>
     
     <select id="getConsecutiveDaysCount" parameterType="java.util.Map" resultType="java.lang.Integer">
-    	EXEC [CapsPay].[usp_get_prev_week_consecutive_days] #{timecardHeaderId}, #{projectEmpId}, #{limit} 
+    	EXEC [CapsPay].[usp_get_prev_week_consecutive_days_count] #{timecardHeaderId}, #{projectEmpId}, #{limit} 
     </select>
 	<!-- <select id="getScaleRateDetails" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto">
 	
