@@ -1104,6 +1104,7 @@ public class FmsController extends ErrorHandlingController {
 		List<Map<String,String>> saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
 			//logger.info("fmsController -> saveOrUpdateProject");
 		 	List<SecurityUserDto> projectUser = projectDto.getProjectCoordinatorList();
+		 	List<ProjectLocationDto> projectLocationList = projectDto.getProjectLocationList();
 		 	List<Map<String,String>> responseListVo = new ArrayList<Map<String, String>>();
 			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 			commonDao.saveAPILog(methodName, "CapsPayOne", "Project Save or Update", null);
@@ -1144,16 +1145,69 @@ public class FmsController extends ErrorHandlingController {
 				projectDto = this.setDefaultValues(projectDto);
 				
 				projectDto.setIsExternalUser(1);
-				
-				if(projectUser != null) {
+				if(projectLocationList != null && projectLocationList.size()<5) {
+					if(projectLocationList != null && projectLocationList.size()> 0) {
+						projectDto.setLocationState1(projectLocationList.get(0).getState());
+						projectDto.setLocationCountry1(projectLocationList.get(0).getCountry());
+						projectDto.setLocationZip1(projectLocationList.get(0).getZip());
+						projectDto.setLocationGeocode1(projectLocationList.get(0).getGeocode());
+						projectDto.setLocationId1(projectLocationList.get(0).getLocationId());
+						projectDto.setProjectLocationId1(projectLocationList.get(0).getProjectLocationId());
+						projectDto.setIsLatestProjectLocation1(1);
+						projectDto.setProjectLocationUpdateCount1(0);
+						projectLocationList.remove(0);
+						projectDto.setProjectLocationList(projectLocationList);
+					}
+					if(projectLocationList != null && projectLocationList.size()> 0) {
+						projectDto.setLocationState2(projectLocationList.get(0).getState());
+						projectDto.setLocationCountry2(projectLocationList.get(0).getCountry());
+						projectDto.setLocationZip2(projectLocationList.get(0).getZip());
+						projectDto.setLocationGeocode2(projectLocationList.get(0).getGeocode());
+						projectDto.setLocationId2(projectLocationList.get(0).getLocationId());
+						projectDto.setProjectLocationId2(projectLocationList.get(0).getProjectLocationId());
+						projectDto.setIsLatestProjectLocation2(1);
+						projectDto.setProjectLocationUpdateCount2(0);
+						projectLocationList.remove(0);
+						projectDto.setProjectLocationList(projectLocationList);
+					}
+					if(projectLocationList != null && projectLocationList.size()> 0) {
+						projectDto.setLocationState3(projectLocationList.get(0).getState());
+						projectDto.setLocationCountry3(projectLocationList.get(0).getCountry());
+						projectDto.setLocationZip3(projectLocationList.get(0).getZip());
+						projectDto.setLocationGeocode3(projectLocationList.get(0).getGeocode());
+						projectDto.setLocationId3(projectLocationList.get(0).getLocationId());
+						projectDto.setProjectLocationId3(projectLocationList.get(0).getProjectLocationId());
+						projectDto.setIsLatestProjectLocation3(1);
+						projectDto.setProjectLocationUpdateCount3(0);
+						projectLocationList.remove(0);
+						projectDto.setProjectLocationList(projectLocationList);
+					}
+					if(projectLocationList != null && projectLocationList.size()> 0) {
+						projectDto.setLocationState4(projectLocationList.get(0).getState());
+						projectDto.setLocationCountry4(projectLocationList.get(0).getCountry());
+						projectDto.setLocationZip4(projectLocationList.get(0).getZip());
+						projectDto.setLocationGeocode4(projectLocationList.get(0).getGeocode());
+						projectDto.setLocationId4(projectLocationList.get(0).getLocationId());
+						projectDto.setProjectLocationId4(projectLocationList.get(0).getProjectLocationId());
+						projectDto.setIsLatestProjectLocation4(1);
+						projectDto.setProjectLocationUpdateCount4(0);
+						projectLocationList.remove(0);
+						projectDto.setProjectLocationList(projectLocationList);
+					}
+				}else {
+					throw new Exception("More than 4 locations are not allowed");
+				}
+				if(projectUser != null && projectUser.size()>0) {
+					if(projectUser.size()>2) {
+						throw new Exception("More than 2 Project Users are not allowed");
+					}
 					projectDto.setContactEmail(projectUser.get(0).getEmail());
 					projectDto.setContactName(projectUser.get(0).getFirstName()+" "+projectUser.get(0).getLastName());
 					projectUser.remove(0);
 					projectDto.setProjectCoordinatorList(projectUser);
 				}
 				projectDto = projectService.saveOrUpdateProject(projectDto);
-
-				if(projectUser != null) {
+				if(projectUser != null && projectUser.size()>0) {
 					for(SecurityUserDto user : projectUser) {
 						user.setProjectId(projectDto.getProjectId());
 						user.setClientId(projectDto.getClientId());
@@ -2247,6 +2301,7 @@ public class FmsController extends ErrorHandlingController {
 		 commonDao.saveAPILog(methodName, capsPayOneStep, "Project Coordinator Creation Completed", null);
 		return  responseListVo;
 	}
+	 
 	 @RequestMapping(value = "/fmsController/saveOrUpdateProjectLocation", method = RequestMethod.POST, headers = "Accept=application/json")
      public @ResponseBody
      JSONObject saveOrUpdateProjectLocation(@RequestBody List<ProjectLocationDto> projectLocationDtoList) throws Exception {
