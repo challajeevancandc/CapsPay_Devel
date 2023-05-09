@@ -158,21 +158,10 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 							default:
 								deductionDto.setDeductionType(null);
 							}
-														
-							deductionDto.setDeductionDate(hourTimecardDto.getDueDate());
-							deductionDto.setContractUnionScheduleOccupationId(hourTimecardDto.getContractUnionScheduleOccupationId());
-							List<HourTimecardGrossDto> timecardGrossList = null;
-							timecardGrossList = hourTimecardDto.getHourTimecardGrossList();
+							deductionDto.setAmountCalculatedOn(hourTimecardDto.getTotalGross());							
+							deductionDto.setDeductionDate(hourTimecardDto.getDueDate());														
+							calculateDeductions(deductionDto, hourTimecardDto);			
 							
-							//get timecardheaderDto
-							if(timecardGrossList!=null) {
-								for(HourTimecardGrossDto hourTimecardGrossDto : timecardGrossList) {
-									deductionDto.setPayType(hourTimecardGrossDto.getPayType());
-									deductionDto.setIsFringeable(hourTimecardGrossDto.getIsFringeable());
-								}
-							}
-														
-							calculateDeductions(deductionDto);							
 							if (deductionDto.getCalculatedDeduction().compareTo(BigDecimal.ZERO) > 0 && htgDeductionDto.getIsActive() == 1) {
 								
 								// Current Period Limit
@@ -381,7 +370,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		
 	}
 
-	private void calculateDeductions(DeductionDto deductionDto) throws Exception {
+	private void calculateDeductions(DeductionDto deductionDto, HourTimecardDto hourTimecardDto) throws Exception {
 		logger.info("HtgDeductionServiceImpl -> calculateDeductions");
 		
 		if (deductionDto.getIsActive() != 1) {
@@ -399,10 +388,18 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		
 		List<ContractUnionDeductionDto> contractUnionDeductionList = null;
 		ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto = null;
-		contractUnionDeductionList = contractUnionDeductionService.getContractUnionDeductionList(deductionDto.getContractUnionId());
-		contractUnionScheduleOccupationDto = contractUnionScheduleOccupationService.checkScheduleOccupationPresumedSalary(deductionDto.getContractUnionScheduleOccupationId());
-		if(deductionDto.getPayType()!=null && deductionDto.getPayType().equalsIgnoreCase("10") && deductionDto.getIsFringeable()!=null && deductionDto.getIsFringeable() == 1 && deductionDto.getDeductionTypes()!=null && !deductionDto.getDeductionTypes().equalsIgnoreCase("1-TIME") && contractUnionDeductionList!=null && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary() == 1 && contractUnionScheduleOccupationDto!=null && contractUnionScheduleOccupationDto.getIsPresumedSalary() == 1 && contractUnionScheduleOccupationDto.getPresumedSalary()!=null) {
-				deductionDto.setAmountCalculatedOn(contractUnionScheduleOccupationDto.getPresumedSalary());				
+		contractUnionDeductionList = contractUnionDeductionService.getContractUnionDeductionList(hourTimecardDto.getContractUnionId());
+		contractUnionScheduleOccupationDto = contractUnionScheduleOccupationService.checkScheduleOccupationPresumedSalary(hourTimecardDto.getContractUnionScheduleOccupationId());
+		List<HourTimecardGrossDto> timecardGrossList = null;
+		timecardGrossList = hourTimecardDto.getHourTimecardGrossList();
+		BigDecimal amntCalculated=new BigDecimal(0.00);
+		if(timecardGrossList!=null && deductionDto.getDeductionTypes()!=null && deductionDto.getDeductionTypes().equalsIgnoreCase("UNION") && contractUnionDeductionList!=null && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary() == 1 && contractUnionScheduleOccupationDto!=null && contractUnionScheduleOccupationDto.getIsPresumedSalary() == 1 && contractUnionScheduleOccupationDto.getPresumedSalary()!=null) {
+			for(HourTimecardGrossDto hourTimecardGross : timecardGrossList) {
+				if(hourTimecardGross.getIsFringeable()!=null && hourTimecardGross.getIsFringeable() == 1) {
+					amntCalculated=amntCalculated.add(contractUnionScheduleOccupationDto.getPresumedSalary());
+				}
+				deductionDto.setAmountCalculatedOn(amntCalculated);				
+			}							
 	    }else {
 		if (deductionDto.getCalcOn().equalsIgnoreCase("F") || deductionDto.getCalcOn().equalsIgnoreCase("G")) {		   
 			deductionDto.setAmountCalculatedOn(deductionDto.getPeriodGross());

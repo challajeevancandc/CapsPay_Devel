@@ -114,9 +114,6 @@ public class DeductionDto implements Serializable {
 	private String deductionTypes;
 	private String effectiveDate;
 	private int isLastCanadaDeduction;
-	private Integer contractUnionScheduleOccupationId;
-	private String payType;
-	private Integer isFringeable;
 	List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList;
 	
 	public TreeMap<String, DeductionDto> preTaxDeductions;
@@ -945,30 +942,6 @@ public class DeductionDto implements Serializable {
 
 	public void setIsLastCanadaDeduction(int isLastCanadaDeduction) {
 		this.isLastCanadaDeduction = isLastCanadaDeduction;
-	}
-
-	public Integer getContractUnionScheduleOccupationId() {
-		return contractUnionScheduleOccupationId;
-	}
-
-	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
-		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
-	}
-
-	public String getPayType() {
-		return payType;
-	}
-
-	public void setPayType(String payType) {
-		this.payType = payType;
-	}
-
-	public Integer getIsFringeable() {
-		return isFringeable;
-	}
-
-	public void setIsFringeable(Integer isFringeable) {
-		this.isFringeable = isFringeable;
 	}
 	
 }
