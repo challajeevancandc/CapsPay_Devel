@@ -12,3 +12,4 @@ set -e
 [ -d /opt/docs/SymmetryAddressLogs ] || mkdir /opt/docs/SymmetryAddressLogs
 [ -d /opt/docs/SymmetryLogs ] || mkdir /opt/docs/SymmetryLogs
 [ -d /opt/docs/tmp/chk ] || mkdir /opt/docs/tmp/chk
+[ -d /opt/docs/tmp/prntdchk ] || mkdir /opt/docs/tmp/prntdchk
