@@ -39,7 +39,7 @@ BEGIN
               AND pb.Project_Id = @Project_Id
               AND th.Timecard_Header_Id != @Timecard_Header_Id
               AND tcd.G_Work_Day_Num
-              BETWEEN 1 AND @count + 1)
+              BETWEEN 1 AND @count)
     SELECT SUM(ISNULL(pw.day_num, 0)) AS res
     FROM prev_week pw
     WHERE ISNULL(pw.prevDay_num, 0) < ISNULL(pw.day_num, 0);
