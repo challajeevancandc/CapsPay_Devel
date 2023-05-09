@@ -235,12 +235,12 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 	
 	@Override
-	public List<TimecardTrackingKeysDto> getTimecardModifiedTkId(Long timecardHeaderId, String changeType) {
+	public Integer getTimecardModifiedTkId(Long timecardHeaderId, String changeType) {
 		logger.info("TimecardDaoImpl -> getTimecardTrackingKeys");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("changeType",changeType);
-		return sessionTemplate.selectList("crewTimecardSqlMap.getTimecardModifiedTkId", params); 
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getTimecardModifiedTkId", params); 
 	}
 	
 	@Override

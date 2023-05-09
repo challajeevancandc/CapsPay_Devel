@@ -510,7 +510,7 @@
 		AND Is_Deleted=0
 	</select>
 	 <insert id="insertTimecardModifiedTk" parameterType="java.util.Map">
-		INSERT INTO Timecard_Modified_Tk_Id 
+		INSERT INTO CapsPay.Tc_Timecard_Modified_Tk
 		     (
 		     	Timecard_Header_Id,
 			 	Current_Tk_Json,
@@ -537,7 +537,7 @@
     </insert>
     
     <update id="updateTimecardModifiedTk" parameterType = "java.util.Map"> 
-	        UPDATE CapsPay.Tc_Timecard_Modified_Tk 
+	        UPDATE CapsPay.Tc_Timecard_Modified_Tk
 	        SET 
 	        	Current_Tk_Json= #{currentTkJson}, 
 	        	Previous_Tk_Json = #{previousTkJson}, 
