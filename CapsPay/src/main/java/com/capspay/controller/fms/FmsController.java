@@ -2339,9 +2339,11 @@ public class FmsController extends ErrorHandlingController {
 
 	 private ProjectDto setDefaultValues(ProjectDto projectDto) {
 		 ProjectDto defaultValues = new ProjectDto();
-		 
+		 Map<String,String> result= projectDao.getUserIdPrefix(projectDto.getProjectId());
+		 String prefix = result.get("userIdPrefix");
 		 defaultValues = projectDao.getDefaultvalues(projectDto.getClientId());
 		 
+		 projectDto.setUserIdPrefix(prefix);
 		 projectDto.setContractTypeId(defaultValues.getContractTypeId());
 		 projectDto.setDepartmentId(defaultValues.getDepartmentId());
 		 projectDto.setDiskFormatId(defaultValues.getDiskFormatId());
@@ -2356,6 +2358,7 @@ public class FmsController extends ErrorHandlingController {
 		 projectDto.setGarnishmentWorkWeek(defaultValues.getGarnishmentWorkWeek());
 		 projectDto.setIsExcludeFromWCompValidation(0);
 		 projectDto.setIsAllowSpecialCharacterTKValues(0);
+		 projectDto.setIsOnboardedToStudioPlus(0);
 		 
 		 return projectDto;
 	 }
