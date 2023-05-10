@@ -154,7 +154,7 @@ import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
 import net.sf.jasperreports.export.SimpleWriterExporterOutput;
 import net.sf.jasperreports.export.SimpleXlsReportConfiguration;
 import net.sf.jasperreports.export.WriterExporterOutput;
-
+import com.capspay.dao.common.CommonDao;
 
 @Service(value = "submitReportService")
 @PropertySource("file:///var/capspay/login.properties")
@@ -196,7 +196,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Autowired
 	ScheduleErrorLogDao scheduleErrorLogDao;
 	
-
+	@Autowired
+	CommonDao commonDao;
+	
 	private static Pattern trailingSpaces = Pattern.compile("\\s+,");
 	private  static String crystalSchema;
 	@Override
@@ -2689,19 +2691,27 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 	private String buildJasperPDF(ReportGroupAutomationDetailDto report, Map<String, String> parameters, String cpjNum, boolean isAutomated, boolean isConsolidatedAndAdjustmentInvoice) throws Exception {
 		String fileName = report.getFileName(); // file system name xxxx.yyy
 		String uniqFilename = null;
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String fileNameFrmMethod="";
+		commonDao.saveAPILog(methodName,"invoiceGrpId : "+parameters.get("idInvoiceGroup")+" , fileName : "+fileName, " fileName generated from report ",null);
 		if(fileName != null && fileName.toLowerCase().contains("batch") && !isConsolidatedAndAdjustmentInvoice) {
 			uniqFilename = getGroupFilenameForBatchEntry(fileName, parameters.get("idInvoiceGroup"), cpjNum);
+			fileNameFrmMethod=" getGroupFilenameForBatchEntry";
 			if(uniqFilename.length() > 200) {
 				uniqFilename = getGroupFilename(fileName, parameters.get("idInvoiceGroup"), cpjNum);
+				fileNameFrmMethod+=" & getGroupFilename";
 			}
 		} else {
 			uniqFilename = getGroupFilename(fileName, parameters.get("idInvoiceGroup"), cpjNum);
+			fileNameFrmMethod+=" getGroupFilename";
 		}
+		commonDao.saveAPILog(methodName,"invoiceGrpId : "+parameters.get("idInvoiceGroup")+" , uniqFilename : "+uniqFilename, " uniqFilename generated from "+fileNameFrmMethod,null);
 		
 		parameters.put("uniqFilename", uniqFilename);
 		String reportName = report.getReportName(); // name of the report
 													// "Invoice / Tax Wage Statement"
-
+		commonDao.saveAPILog(methodName,"invoiceGrpId : "+parameters.get("idInvoiceGroup")+" , reportName : "+reportName, " reportName generated from getReportName()",null);
+		
 		Deque<ReportEvent> jasperEvents = new ArrayDeque<ReportEvent>();
 		ReportEvent buildStart = new ReportEvent("'" + reportName + "' Build Start");
 		jasperEvents.add(buildStart);
@@ -2726,6 +2736,8 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		parameters.put("reportAuditId", auditRowDto.getReportAuditId() + EMPTY_STRING);
 
 		File sourceFile = new File(environment.getProperty("FILESERVER_RPTPATH"), fileName);
+		commonDao.saveAPILog(methodName,"invoiceGrpId : "+parameters.get("idInvoiceGroup")+" , file with fileName "+fileName +" in RPT path exists ? : "+sourceFile.exists(), " ",null);
+		
 		if (!sourceFile.exists()) {
 			String msg = "Report " + reportName + " cannot be found on the server. " + "Please be sure it has been compiled and placed on the server.";
 			throw new FileNotFoundException(msg);
@@ -2820,11 +2832,15 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			jasperEvents.add(startPdf);
 			String inputFilename = auditRowDto.getFileName() + ".jprint";
 			File pdfFile = new File(environment.getProperty("FILESERVER_OUTPATH"), auditRowDto.getFileName() + ".pdf");
+			commonDao.saveAPILog(methodName,"invoiceGrpId : "+parameters.get("idInvoiceGroup")+" , pdfFile with fileName "+auditRowDto.getFileName() +" in OUTPATH exists ? : "+pdfFile.exists(), " ",null);
+			
 			File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), inputFilename);
 			JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), pdfFile.getAbsolutePath());
 			startPdf.setEndTime();
-			File fileCheck = new File(environment.getProperty("FILESERVER_TMPPATH"), pdfFile.getName());			
-			logger.info(" does "+pdfFile.getName()+" exist ? : "+fileCheck.exists());
+			File fileCheck = new File(environment.getProperty("FILESERVER_TMPPATH"), pdfFile.getName());		
+			commonDao.saveAPILog(methodName,"invoiceGrpId : "+parameters.get("idInvoiceGroup")+" , fileCheck with pdfFile.getName() "+pdfFile.getName() +" in TMPPATH exists ? : "+fileCheck.exists(), " ",null);
+			
+			//logger.info(" does "+pdfFile.getName()+" exist ? : "+fileCheck.exists());
 			if(fileCheck.exists()) {
 				logger.info(pdfFile.getName()+" file exists and size of the file is "+FileUtils.sizeOf(fileCheck)+" bytes");
 			}
