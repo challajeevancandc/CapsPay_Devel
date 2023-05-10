@@ -374,7 +374,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			width : '50%',
 			maxWidth : 470,
 			maxLength : 90,
-			vtype : 'email',
+			vtype : 'multipleMails',
 			reference : 'txtContactEmail',
 			name : 'contactEmail'
 		}, {

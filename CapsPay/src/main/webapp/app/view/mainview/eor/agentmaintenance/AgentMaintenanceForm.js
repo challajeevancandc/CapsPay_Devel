@@ -146,7 +146,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 		fieldLabel : 'Email',
 		maxLength : 90,
 		maxWidth : 500,
-		vtype : 'email',
+		vtype : 'multipleMails',
 		name : 'email'
 	}, {
 

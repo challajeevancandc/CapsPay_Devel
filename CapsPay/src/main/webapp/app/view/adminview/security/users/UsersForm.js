@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 		allowBlank : false,
 		maxWidth : 390,
 		maxLength : 100,
-		vtype : 'email',
+		vtype : 'multipleMails',
 		name : 'email',
 		fieldStyle : 'text-transform: lowercase'
 	}, {
