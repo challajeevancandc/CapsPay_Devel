@@ -30,7 +30,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.amazonaws.services.cloudwatchevidently.model.Project;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ProjectDao;
@@ -41,6 +40,8 @@ import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
+import com.capspay.dto.combo.ClientHeaderComboDto;
+import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.EmployeeFormDataDto;
@@ -61,6 +62,7 @@ import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
+import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.PayrollInputDto;
@@ -75,6 +77,7 @@ import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
+import com.capspay.service.setup.ContractService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.timecard.AutomationTimecardService;
@@ -88,7 +91,6 @@ import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
-import com.capspay.dto.projects.ProjectLocationDto;
 
 
 @RestController
@@ -149,6 +151,9 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	ProjectDao projectDao;
+	
+	@Autowired
+	ContractService contractService;
 	
 	String capsPayOneStep = "CapsPayOne";
 		
@@ -1206,7 +1211,9 @@ public class FmsController extends ErrorHandlingController {
 					projectUser.remove(0);
 					projectDto.setProjectCoordinatorList(projectUser);
 				}
+
 				projectDto = projectService.saveOrUpdateProject(projectDto);
+				
 				if(projectUser != null && projectUser.size()>0) {
 					for(SecurityUserDto user : projectUser) {
 						user.setProjectId(projectDto.getProjectId());
@@ -1224,6 +1231,7 @@ public class FmsController extends ErrorHandlingController {
 				}
 				Map<String,String> responseVo = new HashMap<String, String>();
 				responseVo.put("IsSuccess", "1");
+				responseVo.put("ProjectId", String.valueOf(projectDto.getProjectId()));
 				responseVo.put("Message", "Project Created Successfully.");
 				responseListVo.add(responseVo);
 				return responseListVo;
@@ -2343,29 +2351,77 @@ public class FmsController extends ErrorHandlingController {
          return jsonVo;
      }
 
-	 private ProjectDto setDefaultValues(ProjectDto projectDto) {
-		 ProjectDto defaultValues = new ProjectDto();
-		 Map<String,String> result= projectDao.getUserIdPrefix(projectDto.getProjectId());
-		 String prefix = result.get("userIdPrefix");
-		 defaultValues = projectDao.getDefaultvalues(projectDto.getClientId());
+	 private ProjectDto setDefaultValues(ProjectDto projectDto) throws Exception {
+		 logger.info("fmsController -> setDefaultValues");
+		 try {
+			 ClientHeaderComboDto defaultValues = new ClientHeaderComboDto();
+			 Boolean isCommercialsClient;
+			 List<ClientHeaderComboDto> clientDetails = clientService.getCurrentClientDetailByClientId(projectDto.getClientId(),projectDto.getUpdateUser());
+			 defaultValues = clientDetails.get(0);
+			 Integer secId = 368;
+			 isCommercialsClient = defaultValues.getClientTypeId() == 1 ? true : false;
+			 if(!isCommercialsClient) {
+				 projectDto.setIsWaiveMP(defaultValues.getWaiveMp());
+			 }else {
+				 projectDto.setIsAllowWalkingMeals(1);
+				 projectDto.setIsWaiveMP(0);
+			 }
+			 projectDto.setClientName(defaultValues.getClientName());
+			 projectDto.setUserIdPrefix(defaultValues.getUserIdPrefix());
+			 projectDto.setTrackingKeySetId(defaultValues.getTrackingKeySetId());
+			 projectDto.setProjectSpecialRuleId(defaultValues.getProjectSpecialRuleId());
+			 projectDto.setDepartmentId(defaultValues.getDepartmentId());
+			 projectDto.setIsSickTimeAccrual(defaultValues.getIsSickTimeAccrual());
+			 projectDto.setProjectCategoryId(defaultValues.getProjectCategoryId());
+			 projectDto.setIsNoBillingCutOffs(defaultValues.getIsNoBillingCutoffs());
+			 projectDto.setReportGroupId(defaultValues.getReportGroupId());
+			 projectDto.setDiskFormatId(defaultValues.getDiskFormatId());
+			 projectDto.setIsIgnorePremiumOT(defaultValues.getIgnorePremiumOt());
+			 projectDto.setIsUseCostCodeMapping(defaultValues.getUseCostcodeMapping());
+			 projectDto.setStartOfProducersWeek(defaultValues.getStartOfProducersWeek());
+			 if(projectDto.getGarnishmentWorkWeek() == null) {
+				 projectDto.setGarnishmentWorkWeek(0);
+			 }
+			 if(projectDto.getIsExcludeFromWCompValidation() == null) {
+				 projectDto.setIsExcludeFromWCompValidation(0);
+			 }
+			 if(projectDto.getIsAllowSpecialCharacterTKValues() == null) {
+				 projectDto.setIsAllowSpecialCharacterTKValues(0);
+			 }
+			 if(defaultValues.getIsOnboardedToStudioPlus() == 1 || defaultValues.getIsEnabledForAutomation() == 1) {
+				 projectDto.setIsOnboardedToStudioPlus(1);
+			 }else {
+				 projectDto.setIsOnboardedToStudioPlus(0); 
+			 }
+			 
+			 if(projectDto.getIsWaiveMP() == 1) {
+				 projectDto.setIsOptionToWaiveMP(1);
+			 }
+			 if(projectDao.getAllowDuplicateJobPermission(projectDto.getUpdateUser(), secId) == 1) {
+				 projectDto.setDuplicateJobNumber(true);
+			 }else {
+				 projectDto.setDuplicateJobNumber(false);
+			 }
+		 }catch(Exception e) {
+			 throw e;
+		 }
 		 
-		 projectDto.setUserIdPrefix(prefix);
-		 projectDto.setContractTypeId(defaultValues.getContractTypeId());
-		 projectDto.setDepartmentId(defaultValues.getDepartmentId());
-		 projectDto.setDiskFormatId(defaultValues.getDiskFormatId());
-		 projectDto.setIsActive(1);
-		 projectDto.setIsAllowWalkingMeals(defaultValues.getIsAllowWalkingMeals());
-		 projectDto.setIsNoBillingCutOffs(defaultValues.getIsNoBillingCutOffs());
-		 projectDto.setIsSickTimeAccrual(defaultValues.getIsSickTimeAccrual());
-		 projectDto.setProjectCategoryId(defaultValues.getProjectCategoryId());
-		 projectDto.setReportGroupId(defaultValues.getReportGroupId());
-		 projectDto.setStartOfProducersWeek(defaultValues.getStartOfProducersWeek());
-		 projectDto.setTrackingKeySetId(defaultValues.getTrackingKeySetId());
-		 projectDto.setGarnishmentWorkWeek(defaultValues.getGarnishmentWorkWeek());
-		 projectDto.setIsExcludeFromWCompValidation(0);
-		 projectDto.setIsAllowSpecialCharacterTKValues(0);
-		 projectDto.setIsOnboardedToStudioPlus(0);
-		 
+
 		 return projectDto;
 	 }
+	 
+	 @RequestMapping(value = "/fmsController/getContractTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
+		public @ResponseBody
+		 List<ContractTypeComboDto>  getContractTypeList(Integer clientId) throws Exception {
+		 List<ContractTypeComboDto> getContractTypeComboList = null;
+			try {
+				getContractTypeComboList = this.contractService.getContractTypeComboList(clientId, null);
+			} catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				throw e;
+			}
+			return getContractTypeComboList;
+		}
+	 
+	 
 } 

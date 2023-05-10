@@ -83,7 +83,7 @@ public interface ProjectDao {
 	Integer getIsClientUserId(Integer UpdatedUser);
 
 	Map<String, String> getUserIdPrefix(Integer clientId);
-	
-	ProjectDto getDefaultvalues(Integer clientId);
+
+	Integer getAllowDuplicateJobPermission(Integer updateUser, Integer secId);
 
 }

@@ -384,8 +384,11 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 	
 	@Override
-	public ProjectDto getDefaultvalues(Integer clientId) {
-		ProjectDto result = sessionTemplate.selectOne("projectSqlMap.getDefaultvalues", clientId);
+	public Integer getAllowDuplicateJobPermission (Integer updateUser, Integer secId) {
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("updateUser", updateUser);
+		param.put("secId", secId);
+		Integer result = sessionTemplate.selectOne("projectSqlMap.getAllowDuplicateJobPermission", param);
 		return  result;
 	}
 }

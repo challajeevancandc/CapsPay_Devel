@@ -232,23 +232,34 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 		where proj.Is_Deleted=0 and proj.Project_Id=#{projectId}
 	</select>
 	
-	<select id="getDefaultvalues" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ProjectDto">
-		SELECT	top 1	
-		Contract_Type_Id AS contractTypeId,
-			Department_Id AS departmentId,
-			Disk_Format_Id AS diskFormatId,
-			Is_Allow_Walking_Meals AS Is_Allow_Walking_Meals,
-			Is_No_Billing_Cutoffs AS isNoBillingCutOffs,
-			Is_Sick_Time_Accrual AS isSickTimeAccrual,
-			Project_Category_Id AS projectCategoryId,
-			Report_Group_Id AS reportGroupId,
-			Start_Of_Producers_Week AS startOfProducersWeek,
-			Tracking_Key_Set_Id AS trackingKeySetId,
-			Garnishment_Work_Week AS garnishmentWorkWeek,
-			Is_Studio_Plus_Folder_Created AS isOnboardedToStudioPlus
-		FROM capspay.cl_Project
-		where Client_Id = #{clientId}
-		order by Project_Id desc
+	<select id="getAllowDuplicateJobPermission" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT 1 AS allowDuplicateJobPermission 
+		WHERE EXISTS( 
+			SELECT 1 
+			FROM CapsPay.Sys_Security_User usr 
+			JOIN CapsPay.Sys_Security_User_Role usrrol ON usrrol.Security_User_Id = usr.Security_User_Id AND usrrol.Is_Deleted=0 
+			JOIN CapsPay.Sys_Security_Role_Securable rols ON rols.Security_Role_Id = usrrol.Security_Role_Id AND rols.Is_Deleted=0 
+			JOIN CapsPay.Sys_Security_Securable sec ON sec.Security_Securable_Id = rols.Security_Securable_Id AND sec.Is_Deleted=0 
+			WHERE rols.Security_Securable_Id=#{secId} AND usr.Is_Deleted=0 AND usr.Security_User_Id=#{updateUser}) 
+			OR EXISTS( 
+				SELECT 1 
+				FROM CapsPay.Sys_Security_User usr 
+				JOIN CapsPay.Sys_Security_User_Role usrrol ON usrrol.Security_User_Id = usr.Security_User_Id AND usrrol.Is_Deleted=0 
+				WHERE usrrol.Security_Role_Id=1 AND usr.Is_Deleted=0 AND usr.Security_User_Id=#{updateUser}) 
+				UNION ALL 
+				SELECT 0 AS allowDuplicateJobPermission 
+				WHERE NOT EXISTS( 
+					SELECT 1 
+					FROM CapsPay.Sys_Security_User usr 
+					JOIN CapsPay.Sys_Security_User_Role usrrol ON usrrol.Security_User_Id = usr.Security_User_Id AND usrrol.Is_Deleted=0 
+					JOIN CapsPay.Sys_Security_Role_Securable rols ON rols.Security_Role_Id = usrrol.Security_Role_Id AND rols.Is_Deleted=0 
+					JOIN CapsPay.Sys_Security_Securable sec ON sec.Security_Securable_Id = rols.Security_Securable_Id AND sec.Is_Deleted=0 
+					WHERE rols.Security_Securable_Id=#{secId} AND usr.Is_Deleted=0 AND usr.Security_User_Id=#{updateUser}) 
+					AND NOT EXISTS( 
+						SELECT 1 
+						FROM CapsPay.Sys_Security_User usr 
+						JOIN CapsPay.Sys_Security_User_Role usrrol ON usrrol.Security_User_Id = usr.Security_User_Id AND usrrol.Is_Deleted=0 
+						WHERE usrrol.Security_Role_Id=1 AND usr.Is_Deleted=0 AND usr.Security_User_Id=#{updateUser})
 	</select>
 </mapper>
 
