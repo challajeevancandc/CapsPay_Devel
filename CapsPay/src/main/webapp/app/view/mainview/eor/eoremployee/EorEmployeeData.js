@@ -193,7 +193,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						xtype : 'textfield',
 						fieldLabel : 'Email',
 						width : 275,
-						vtype : 'email',
+						vtype : 'multipleMails',
 						name : 'email',
 						tabIndex : 6
 					}, {
