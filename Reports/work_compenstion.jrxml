@@ -565,7 +565,7 @@ $P{pUserId}]]>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true" isItalic="false"/>
 				</textElement>
-				<text><![CDATA[Pay End Date   ]]></text>
+				<text><![CDATA[Work Dates]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="24f01f0b-508f-4bcc-9caf-2ddd41557617" x="348" y="112" width="61" height="13"/>
