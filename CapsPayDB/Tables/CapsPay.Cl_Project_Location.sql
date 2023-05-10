@@ -15,11 +15,22 @@ CREATE TABLE [CapsPay].[Cl_Project_Location]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+CONSTRAINT [PK_Cl_Project_Location] PRIMARY KEY CLUSTERED
+(
+	[Project_Location_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Project_Location] )
+)
 GO
-ALTER TABLE [CapsPay].[Cl_Project_Location] ADD CONSTRAINT [PK_Cl_Project_Location] PRIMARY KEY CLUSTERED  ([Project_Location_Id]) ON [PRIMARY]
-GO
+
 CREATE NONCLUSTERED INDEX [IX_Cl_Project_Location_Is_Deleted] ON [CapsPay].[Cl_Project_Location] ([Is_Deleted]) INCLUDE ([Geocode], [Location_Id], [Project_Id], [Project_Location_Id], [State], [Update_Count], [Zip]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Project_Location_Location_Id_Is_Deleted] ON [CapsPay].[Cl_Project_Location] ([Location_Id], [Is_Deleted]) ON [PRIMARY]
