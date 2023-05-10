@@ -95,6 +95,9 @@ public class FmsController extends ErrorHandlingController {
 	AutomationTimecardService automationTimecardService;
 	
 	@Autowired
+	private BatchService batchService;
+	
+	@Autowired
 	UploadAPIService uploadAPIService;
 	
 	@Autowired
