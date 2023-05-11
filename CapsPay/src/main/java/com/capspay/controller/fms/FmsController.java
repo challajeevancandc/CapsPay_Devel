@@ -1107,15 +1107,34 @@ public class FmsController extends ErrorHandlingController {
 	 @RequestMapping(value = "/fmsController/saveOrUpdateProject", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody
 		List<Map<String,String>> saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
-			//logger.info("fmsController -> saveOrUpdateProject");
+		 	//logger.info("fmsController -> saveOrUpdateProject");
+		 	String methodName = new Throwable().getStackTrace()[0].getMethodName(), contactName =  "", contactEmail = "", source = "CapsPayOne";
+		 	
 		 	List<SecurityUserDto> projectUser = projectDto.getProjectCoordinatorList();
+		 	
 		 	List<ProjectLocationDto> projectLocationList = projectDto.getProjectLocationList();
+		 	
 		 	List<Map<String,String>> responseListVo = new ArrayList<Map<String, String>>();
-			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			
 			commonDao.saveAPILog(methodName, "CapsPayOne", "Project Save or Update", null);
 			try {
 				projectDto = encodeClass(ProjectDto.class, projectDto);
 				
+				PayrollInput payrollInput = new PayrollInput();
+
+				Gson gson = new Gson();
+
+				String projectPayload = gson.toJson(projectDto);		 
+				payrollInput.setPayrollInput(projectPayload);								
+				payrollInput.setPackageTrackingId(null);
+				payrollInput.setChildPackageTrackingId(null);
+				payrollInput.setPayrollInputSource(source);
+				payrollInput.setPayrollInputType("Create_Project");
+				payrollInput.setIsErrored(0);
+				payrollInput.setIsProcessed(0);
+				
+				
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
 				/*
 				 * String validationMessage =
 				 * projectService.projectServiceValidations(projectDto);
@@ -1213,11 +1232,11 @@ public class FmsController extends ErrorHandlingController {
 				}
 
 				projectDto = projectService.saveOrUpdateProject(projectDto);
-				
 				if(projectUser != null && projectUser.size()>0) {
 					for(SecurityUserDto user : projectUser) {
 						user.setProjectId(projectDto.getProjectId());
 						user.setClientId(projectDto.getClientId());
+						user.setUpdateUser(projectDto.getUpdateUser());
 					}
 					responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
 					String coordinatorSucess = responseListVo.get(0).get("IsSuccess");
@@ -2212,7 +2231,21 @@ public class FmsController extends ErrorHandlingController {
 						 String strDate = sdf.format(nextYearDate);
 						 eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(strDate);
 					}
-					//New W4 Employee Validation
+					if(!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) || 
+							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) || 
+							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState())) ||
+							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) || 
+							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip()))) {
+						eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+						eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+						eorEmployeeDataDto.setMailingAddressType("M");
+						eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+						eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+						eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+						eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+						eorEmployeeDataDto.setMailingIsMailingActive(1);
+						eorEmployeeDataDto.setMailingAddressIsLatest(1);
+					}
 					if(w4FormData != null) {
 						errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
 					}
@@ -2288,8 +2321,24 @@ public class FmsController extends ErrorHandlingController {
 	 public @ResponseBody
 	 List<Map<String,String>> saveOrUpdateProjectCoordinator(@RequestBody List<SecurityUserDto> projectUser) throws Exception {
 		 
-		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName(), source="CapsPayOne";
 		 List<Map<String,String>> responseListVo = new ArrayList<Map<String, String>>();
+			PayrollInput payrollInput = new PayrollInput();
+
+			Gson gson = new Gson();
+
+			String projectUserPayload = gson.toJson(projectUser);		 
+			payrollInput.setPayrollInput(projectUserPayload);								
+			payrollInput.setPackageTrackingId(null);
+			payrollInput.setChildPackageTrackingId(null);
+			payrollInput.setPayrollInputSource(source);
+			payrollInput.setPayrollInputType("ProjectUser");
+			payrollInput.setIsErrored(0);
+			payrollInput.setIsProcessed(0);
+			
+			
+			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUser.get(0).getUpdateUser());
+			
 		 if(projectUser != null && projectUser.size()>0) {
 			 if(projectUser.size()>2) {
 				throw new Exception("More than 2 Project Users are not allowed");
@@ -2297,6 +2346,8 @@ public class FmsController extends ErrorHandlingController {
 			 commonDao.saveAPILog(methodName, capsPayOneStep, "Project Coordinator Creation Starts", null);
 			 responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
 			 commonDao.saveAPILog(methodName, capsPayOneStep, "Project Coordinator Creation Completed", null);
+		 }else {
+			 throw new Exception("Reveived Empty Request");
 		 }
 				
 		return  responseListVo;
@@ -2307,8 +2358,26 @@ public class FmsController extends ErrorHandlingController {
      JSONObject saveOrUpdateProjectLocation(@RequestBody List<ProjectLocationDto> projectLocationDtoList) throws Exception {
          logger.info("fmsController -> saveOrUpdateProjectLocation");
          JSONObject jsonVo = new JSONObject();
-         String methodName = new Throwable().getStackTrace()[0].getMethodName();
-         commonDao.saveAPILog(methodName,"CapsPayOne", "fmsController -> saveOrUpdateProjectLocation" ,null);                
+         String methodName = new Throwable().getStackTrace()[0].getMethodName(), source="CapsPayOne";
+         
+         commonDao.saveAPILog(methodName,"CapsPayOne", "fmsController -> saveOrUpdateProjectLocation" ,null); 
+         
+ 		 PayrollInput payrollInput = new PayrollInput();
+
+ 		 Gson gson = new Gson();
+
+ 		 String projectLocationPayload = gson.toJson(projectLocationDtoList);		 
+ 		 payrollInput.setPayrollInput(projectLocationPayload);								
+ 		 payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING);
+ 		 payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING);
+ 		 payrollInput.setPayrollInputSource(source);
+ 		 payrollInput.setPayrollInputType("ProjectLocation");
+ 		 payrollInput.setIsErrored(0);
+ 		 payrollInput.setIsProcessed(0);
+ 		
+ 		
+ 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.get(0).getUpdateUser());
+         
          if(projectLocationDtoList != null && projectLocationDtoList.size()>0 && projectLocationDtoList.size()<5) {
              for (ProjectLocationDto projLocationDto : projectLocationDtoList) {
                  try {
