@@ -23,33 +23,33 @@ GROUP BY stdata.Client_Id,
 UPDATE sp
 SET sp.Total_Worked_Hours = ISNULL(sph.Total_Worked_Hours, 0),
     sp.Total_Sick_Time_Availble = ISNULL(sph.Total_Sick_Time_Availble, 0),
-	sp.Total_Sick_Time_Taken=ISNULL(sph.Total_Sick_Time_Taken,0),
-	sp.Last_Worked_Date=ISNULL(sph.Last_Worked_Date,''),
-	sp.Last_Paid_Date=ISNULL(sph.Last_Paid_Date,''),
-	sp.Rehire_Date=sph.Rehire_Date,
-	sp.Last_Run_Date=ISNULL(sph.Last_Run_Date,''),
-	sp.Num_Worked_Days=ISNULL(sph.Num_Worked_Days,0),
-	sp.Is_Eligible=ISNULL(sph.Is_Eligible,0),
-	sp.prev_year_sick_time_available=ISNULL(sph.prev_year_sick_time_available,0),
-	sp.partial_hours=ISNULL(sph.partial_hours,0),
-	sp.processed_week_number=ISNULL(sp.processed_week_number,0),
-	sp.All_Years_Worked_Hours=ISNULL(sph.All_Years_Worked_Hours,0),
-	sp.First_Worked_Date=ISNULL(sph.First_Worked_Date,''),
-	sp.Am_Customer_Num=sph.Am_Customer_Num,
-	sp.Is_Covid_Sick_Time=ISNULL(sph.Is_Covid_Sick_Time,0),
-	sp.Pay_Type_Id=sph.Pay_Type_Id,
-	sp.Employee_Work_Type=sph.Employee_Work_Type,
-	sp.Verbiage=sph.Verbiage,
-	sp.City=sph.City,
-	sp.Work_State=sph.Work_State
+    sp.Total_Sick_Time_Taken = ISNULL(sph.Total_Sick_Time_Taken, 0),
+    sp.Last_Worked_Date = sph.Last_Worked_Date,
+    sp.Last_Paid_Date = sph.Last_Paid_Date,
+    sp.Rehire_Date = sph.Rehire_Date,
+    sp.Last_Run_Date = sph.Last_Run_Date,
+    sp.Num_Worked_Days = ISNULL(sph.Num_Worked_Days, 0),
+    sp.Is_Eligible = ISNULL(sph.Is_Eligible, 0),
+    sp.prev_year_sick_time_available = ISNULL(sph.prev_year_sick_time_available, 0),
+    sp.partial_hours = ISNULL(sph.partial_hours, 0),
+    sp.processed_week_number = ISNULL(sph.processed_week_number, 0),
+    sp.All_Years_Worked_Hours = ISNULL(sph.All_Years_Worked_Hours, 0),
+    sp.First_Worked_Date = sph.First_Worked_Date,
+    sp.Am_Customer_Num = sph.Am_Customer_Num,
+    sp.Is_Covid_Sick_Time = ISNULL(sph.Is_Covid_Sick_Time, 0),
+    sp.Pay_Type_Id = sph.Pay_Type_Id,
+    sp.Employee_Work_Type = sph.Employee_Work_Type,
+    sp.Verbiage = sph.Verbiage,
+    sp.City = sph.City,
+    sp.Work_State = sph.Work_State
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
     LEFT JOIN #previous_data p
         ON p.Eor_Employee_Id = sp.Eor_Employee_Id
            AND p.Client_Id = sp.Client_Id
            AND p.rule_id = sp.rule_id
     LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_History_Data sph
-        ON p.Processeed_History_Id = sph.Processeed_History_Id;
-
+        ON p.Processeed_History_Id = sph.Processeed_History_Id
+WHERE sp.Total_Sick_Time_Availble IS NULL;
 
 UPDATE tch
 SET tch.Is_Sick_Time_Processed = 0
