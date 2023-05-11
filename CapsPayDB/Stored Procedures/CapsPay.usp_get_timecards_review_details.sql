@@ -38,7 +38,7 @@ AS
         gross DECIMAL(10,2),  
         workState VARCHAR(20),  
         jobTitle VARCHAR(100),  
-        sortOrder VARCHAR(20),  
+        sortOrder INT,  
         isColor BIT,  
         timecardHeaderId BIGINT,  
         timecardDayId BIGINT  
