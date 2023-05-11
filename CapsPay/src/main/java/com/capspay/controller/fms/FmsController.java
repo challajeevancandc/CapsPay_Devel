@@ -2466,9 +2466,9 @@ public class FmsController extends ErrorHandlingController {
 		 return projectDto;
 	 }
 	 
-	 @RequestMapping(value = "/fmsController/getContractTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
+	 @RequestMapping(value = "/fmsController/getContractTypeList", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
-		 List<ContractTypeComboDto>  getContractTypeList(Integer clientId) throws Exception {
+		 List<ContractTypeComboDto>  getContractTypeList(@RequestParam Integer clientId) throws Exception {
 		 List<ContractTypeComboDto> getContractTypeComboList = null;
 			try {
 				getContractTypeComboList = this.contractService.getContractTypeComboList(clientId, null);
