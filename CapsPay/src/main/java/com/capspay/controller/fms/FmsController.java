@@ -2388,20 +2388,21 @@ public class FmsController extends ErrorHandlingController {
                          jsonVo.put("Message", "Not able to save for Project Location" + projLocationDto.getLocationName()+"" +projLocationDto.getMessage() +"");
                          commonDao.saveAPILog(methodName,"CapsPayOne", "Unable to save project location",null);
                          return jsonVo;
-	 }
+                     }
                  } catch (Exception e) {
                      // TODO: handle exception
                      jsonVo.put("IsSuccess", "0" );
                      jsonVo.put("Message", "Not able to save for Project Location");
                      commonDao.saveAPILog(methodName,"CapsPayOne", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
                      return jsonVo;
-} 
+                 } 
              }
              jsonVo.put("IsSuccess", "1" );
              jsonVo.put("Message", "Project Location has been saved successfully");
          }else {
+        	 String errMsg = projectLocationDtoList == null ? "Received Empty Payload" : projectLocationDtoList.size()==0 ? "Received Empty Payload" : "More than 4 locations are not allowed";
              jsonVo.put("IsSuccess", "0" );
-             jsonVo.put("Message", "More than 4 locations are not allowed");
+             jsonVo.put("Message", errMsg);
          }                        
          return jsonVo;
      }
