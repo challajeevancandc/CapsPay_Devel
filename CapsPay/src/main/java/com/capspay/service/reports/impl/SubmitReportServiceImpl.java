@@ -2839,18 +2839,12 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			jasperEvents.add(startPdf);
 			String inputFilename = auditRowDto.getFileName() + ".jprint";
 			File pdfFile = new File(environment.getProperty("FILESERVER_OUTPATH"), auditRowDto.getFileName() + ".pdf");
-			commonDao.saveAPILog(methodName,"invoiceGrpId : "+report.getReportName()+"_"+parameters.get("idInvoiceGroup")+" , pdfFile with fileName "+auditRowDto.getFileName() +" in OUTPATH exists ? : "+pdfFile.exists(), " ",null);
-			
 			File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), inputFilename);
 			JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), pdfFile.getAbsolutePath());
 			startPdf.setEndTime();
-			File fileCheck = new File(environment.getProperty("FILESERVER_TMPPATH"), pdfFile.getName());		
-			commonDao.saveAPILog(methodName,"invoiceGrpId : "+report.getReportName()+"_"+parameters.get("idInvoiceGroup")+" , fileCheck with pdfFile.getName() "+pdfFile.getName() +" in TMPPATH exists ? : "+fileCheck.exists(), " ",null);
-			
-			//logger.info(" does "+pdfFile.getName()+" exist ? : "+fileCheck.exists());
-			if(fileCheck.exists()) {
-				logger.info(pdfFile.getName()+" file exists and size of the file is "+FileUtils.sizeOf(fileCheck)+" bytes");
-			}
+			if(pdfFile.exists()) {
+				commonDao.saveAPILog(methodName,"invoiceGrpId : "+report.getReportName()+"_"+parameters.get("idInvoiceGroup")+" , pdfFile with fileName "+auditRowDto.getFileName() +" in OUTPATH exists ? : "+pdfFile.exists(), " ",null);
+				}
 			// Delete the intermediate .jprint
 			FileUtils.deleteQuietly(jprintFile);
 			gtnCalculationService.removeAuditRowById(deleteParams);
