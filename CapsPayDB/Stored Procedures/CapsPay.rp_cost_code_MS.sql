@@ -2079,7 +2079,7 @@ concat((CASE
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
            'b' AS tx_type,  
-           MAX(#tmpcrkeys.occ_description) AS tx_occupation,  
+           NULL AS tx_occupation,  
            #tmpcrkeys.work_state AS tx_state,  
            #tmpcrkeys.union_name AS tx_union_name,  
      concat((CASE
@@ -2997,19 +2997,19 @@ concat((CASE
   
 		DROP TABLE IF EXISTS #maxsortorder;
 		SELECT invoice_id,
-			   pay_sheet_id,
+			   --pay_sheet_id,
 			   MAX(Sortorder) + 1 AS maxSortOrder
 		INTO #maxsortorder
 		FROM #tmpcrtx
-		GROUP BY invoice_id,
-				 pay_sheet_id;
+		GROUP BY invoice_id--,
+				 --pay_sheet_id;
 
 		UPDATE #tmpcrtx1
 		SET Sortorder = maxSortOrder
 		FROM #tmpcrtx1 #tmpcrtx1
 			JOIN #maxsortorder ms
 				ON ms.invoice_id = #tmpcrtx1.invoice_id
-				   AND ms.pay_sheet_id = #tmpcrtx1.pay_sheet_id
+				   --AND ms.pay_sheet_id = #tmpcrtx1.pay_sheet_id
 		WHERE #tmpcrtx1.tx_work_state IS NULL
 			  AND #tmpcrtx1.tx_work_end IS NULL;
   
@@ -4171,6 +4171,7 @@ concat((CASE
 			 costcodegroup,
              #tmpcragg.category_code,
 			  eor_employee_id,
+		      work_days,
 			 #tmpcragg.sortorder,
 			 	
 					--rownum,
