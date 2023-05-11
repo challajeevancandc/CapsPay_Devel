@@ -2105,7 +2105,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									} catch (Exception e) {
 										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										logger.info(e.getLocalizedMessage());
-										invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), ""+invoiceGroupReport.getReportName(), "Reports generation failed in "+new Throwable().getStackTrace()[0].getMethodName());
+										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),invoiceGroupReport.getReportName()+"_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
 										continue;
 									}
 									
@@ -2130,7 +2130,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								} catch (Exception e) {
 									logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 									logger.info(e.getLocalizedMessage());
-									invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), ""+batchEntryAuditReport.getReportName(), "Reports generation failed"+new Throwable().getStackTrace()[0].getMethodName());
+									commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),batchEntryAuditReport.getReportName()+"_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
 									continue;
 								}
 							}
@@ -2154,7 +2154,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											} catch (Exception e) {
 												logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 												logger.info(e.getLocalizedMessage());
-												invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), ""+invoiceGroupReport.getReportName(), "Reports generation failed"+new Throwable().getStackTrace()[0].getMethodName());
+												commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),invoiceGroupReport.getReportName()+"_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
 												continue;
 											}
 											reportOrder++;
@@ -2197,7 +2197,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									} catch (Exception e) {
 										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										logger.info(e.getLocalizedMessage());
-										invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), ""+invoiceGroupReport.getReportName(), "Reports generation failed"+new Throwable().getStackTrace()[0].getMethodName());
+										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),invoiceGroupReport.getReportName()+"_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
 										continue;
 									}
 									reportOrder++;
@@ -2264,6 +2264,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 							submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
 							invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), "SUBMIT-REPORTS", "Reports generation failed, Please rerun invoice group.");
+							commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"SUBMIT_REPORTS_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
 							logger.error(ioe.toString(), ioe);
 							return preInvoiceAudit;
 						} catch (DocumentException e) {
@@ -2493,7 +2494,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 									} catch (Exception e) {
 										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										logger.info(e.getLocalizedMessage());
-										invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), ""+invoiceGroupReport.getReportName(), "Reports generation failed"+new Throwable().getStackTrace()[0].getMethodName());
+										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),invoiceGroupReport.getReportName()+"_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
 										continue;
 									}
 									
@@ -2520,7 +2521,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 											} catch (Exception e) {
 												logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 												logger.info(e.getLocalizedMessage());
-												invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), ""+invoiceGroupReport.getReportName(), "Reports generation failed"+new Throwable().getStackTrace()[0].getMethodName());
+												commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),invoiceGroupReport.getReportName()+"_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
 												continue;
 											}
 											reportOrder++;
@@ -2563,7 +2564,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 									} catch (Exception e) {
 										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										logger.info(e.getLocalizedMessage());
-										invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), ""+invoiceGroupReport.getReportName(), "Reports generation failed"+new Throwable().getStackTrace()[0].getMethodName());
+										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),invoiceGroupReport.getReportName()+"_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
 										continue;
 									}
 									reportOrder++;
