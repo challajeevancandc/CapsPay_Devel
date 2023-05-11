@@ -2076,11 +2076,11 @@ public class FmsController extends ErrorHandlingController {
 								!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) ||
 								!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip()))) {
 						 if(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
-							   if(!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(w4FormData.getAddressLine1().trim()) && 
-										  CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(w4FormData.getCity().trim()) &&
-										  CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).equalsIgnoreCase(w4FormData.getState().trim()) &&
-										  CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(w4FormData.getCountry().trim()) &&
-										  CommonUtil.nullCheck(eorEmployeeDataDto.getpZip().substring(0,5)).equalsIgnoreCase(w4FormData.getZip()))) {
+							   if(!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) && 
+										  CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) &&
+										  CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState())) &&
+										  CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) &&
+										  CommonUtil.nullCheck(eorEmployeeDataDto.getpZip().substring(0,5)).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip())))) {
 								    eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
 									eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
 									eorEmployeeDataDto.setMailingAddressType("M");
@@ -2092,10 +2092,10 @@ public class FmsController extends ErrorHandlingController {
 									eorEmployeeDataDto.setMailingAddressIsLatest(1);
 							   }
 						  }else if(!CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
-							  if(!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(w4FormData.getAddressLine1().trim()) && 
-									  CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(w4FormData.getCity().trim()) &&
-									  CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(w4FormData.getCountry().trim()) &&
-									  CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(w4FormData.getZip()))) {
+							  if(!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) && 
+									  CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) &&
+									  CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) &&
+									  CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip())))) {
 									eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
 									eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
 									eorEmployeeDataDto.setMailingAddressType("M");
@@ -2212,21 +2212,7 @@ public class FmsController extends ErrorHandlingController {
 						 String strDate = sdf.format(nextYearDate);
 						 eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(strDate);
 					}
-					if(!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) || 
-							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) || 
-							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState())) ||
-							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) || 
-							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip()))) {
-						eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
-						eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
-						eorEmployeeDataDto.setMailingAddressType("M");
-						eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
-						eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
-						eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
-						eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-						eorEmployeeDataDto.setMailingIsMailingActive(1);
-						eorEmployeeDataDto.setMailingAddressIsLatest(1);
-					}
+					//New W4 Employee Validation
 					if(w4FormData != null) {
 						errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
 					}
