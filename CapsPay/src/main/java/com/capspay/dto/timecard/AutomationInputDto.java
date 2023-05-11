@@ -1489,7 +1489,7 @@ public class AutomationInputDto {
 		private BigDecimal gross;
 		private String workState;
 		private String jobTitle;
-		private Integer sortOrder;	
+		private String sortOrder;	
 		
 		public TimecardGrossDetails() {}
 
@@ -1573,11 +1573,11 @@ public class AutomationInputDto {
 			this.jobTitle = jobTitle;
 		}
 
-		public Integer getSortOrder() {
+		public String getSortOrder() {
 			return sortOrder;
 		}
 
-		public void setSortOrder(Integer sortOrder) {
+		public void setSortOrder(String sortOrder) {
 			this.sortOrder = sortOrder;
 		}
 
