@@ -137,16 +137,12 @@ public class AutomateInvoiceUploadReportsService {
 				emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null,
 						subject, "Schedule job failed due to Error : " + errorMessagesList.toString());
 			}
-			try {
-				String status = environment.getProperty("PROD_JOB_SERVER");
-				logger.debug("Status " + status);
-				if(status != null && status.equals("Y")) {
-					logger.debug("before deleting all files");
-					this.purgeDirectoryFiles();
-				}
-			} catch (Exception e) {
-				logger.error("Error while delete files");
-			}
+			/*
+			 * try { String status = environment.getProperty("PROD_JOB_SERVER");
+			 * logger.debug("Status " + status); if(status != null && status.equals("Y")) {
+			 * logger.debug("before deleting all files"); this.purgeDirectoryFiles(); } }
+			 * catch (Exception e) { logger.error("Error while delete files"); }
+			 */
 
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
