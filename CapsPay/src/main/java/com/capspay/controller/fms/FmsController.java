@@ -1336,7 +1336,7 @@ public class FmsController extends ErrorHandlingController {
 	 public @ResponseBody
 	 EorEmployeeMappingDataDto createEmployeeDataByForm(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
 		 logger.info("fmsController -> createEmployeeDataByForm");
-		 
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
 		 W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
 		 W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
@@ -1344,7 +1344,7 @@ public class FmsController extends ErrorHandlingController {
 		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
 		 EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
 		 PayrollInput payrollInput = new PayrollInput();
-		 String source = "", ssnCheck = "", employeeType = "", exceptionMessage = "";
+		 String source = "", ssnCheck = "", employeeType = "", exceptionMessage = "", firstName = "", lastName = "";
 		 Integer user = 0, eorId = 0, employeeTypeId = 0;
 		 if(i9FormData != null || w4FormData!=null) {
 			 source= i9FormData != null ? i9FormData.getSource() : w4FormData.getSource();
@@ -1352,6 +1352,8 @@ public class FmsController extends ErrorHandlingController {
 			 employeeType = i9FormData != null ? i9FormData.getEmployeeType() : w4FormData.getEmployeeType();
 			 eorId = i9FormData != null ? i9FormData.getEorId() : w4FormData.getEorId();
 			 user = i9FormData != null ? i9FormData.getUpdateUser() : w4FormData.getUpdateUser();
+			 firstName = i9FormData != null ? i9FormData.getFirstName().toUpperCase() : w4FormData.getFirstName().toUpperCase();
+			 lastName = i9FormData != null ? i9FormData.getLastName().toUpperCase() : w4FormData.getLastName().toUpperCase();
 			 employeeTypeId = i9FormData != null ? i9FormData.getEmployeeTypeId() : w4FormData.getEmployeeTypeId();
 			 if(i9FormData != null) {
 				 exceptionMessage = ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getExceptionMessage())) ? "" : i9FormData.getExceptionMessage(); 
@@ -1429,6 +1431,7 @@ public class FmsController extends ErrorHandlingController {
 						emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
 					}
 					eorEmpMappingDto.setExceptionMessage(errMsg);
+					commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,source);
 					return eorEmpMappingDto;
 				}
 				String subject = "CAPSPay Employee Onboarding Through Ingestion " +environmentName;		        
@@ -1439,6 +1442,7 @@ public class FmsController extends ErrorHandlingController {
 				msg.append("\nThanks\nCapsPay Team");
 				emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
 				eorEmpMappingDto.setExceptionMessage(errMsg);
+				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,source);
 				return eorEmpMappingDto;
 		 }
 		 if(StringUtils.isBlank(employeeType)) {
@@ -1451,6 +1455,7 @@ public class FmsController extends ErrorHandlingController {
 		 }
 		 if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
 			 eorEmpMappingDto.setExceptionMessage(errMsg);
+			 commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,source);
 			 return eorEmpMappingDto;
 		 }
 		 Integer ssnCount=0;
@@ -1460,6 +1465,7 @@ public class FmsController extends ErrorHandlingController {
 		 eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssnCheck, eorId, employeeTypeId);
 		if(CommonUtil.nullCheck(ssnCount) == 1 && eorEmpMappingDto !=null) {
 			eorEmpMappingDto.setExceptionMessage("Employee Already Exists");
+			commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Employee Already Exists "+firstName+lastName,source);
 			return eorEmpMappingDto;
 		}else {
 			try {
@@ -1516,7 +1522,7 @@ public class FmsController extends ErrorHandlingController {
 	 EorEmployeeMappingDataDto updateEmployeeDataByForm(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
 		 logger.info("fmsController -> updateEmployeeDataByForm");
 		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
-		 
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
 	 	 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
 	 	 W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
 	 	 W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
@@ -1562,6 +1568,7 @@ public class FmsController extends ErrorHandlingController {
 		 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
 		 if(eorEmployeeDataDtos.isEmpty()) {
 			 eorEmpMappingDto.setExceptionMessage("EOR Employee with the combination eorId and eorEmployeeId doesn't exist");
+			 commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE", "EOR Employee with the combination eorId and eorEmployeeId doesn't exist "+eorEmployeeId,source);
 			 return eorEmpMappingDto;
 		 }
 		 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
@@ -1570,6 +1577,7 @@ public class FmsController extends ErrorHandlingController {
 		 eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, eorId, employeeTypeId);
 		 if(eorEmpMappingDto !=null && CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeMasterId())==0  ) {
 			 eorEmpMappingDto.setExceptionMessage(ApplicationConstants.EOR_MASTERID_NOTMATCHING);
+			 commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE", ApplicationConstants.EOR_MASTERID_NOTMATCHING+eorEmployeeId,source);
 			 return eorEmpMappingDto;		
 		 }
 		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
@@ -1581,15 +1589,26 @@ public class FmsController extends ErrorHandlingController {
 	 		 // when I9 is not null	 		
 			try {
 				if(i9FormData!=null) {
-		 			if(eorEmployeeData.getEmployeeStatus().equalsIgnoreCase("A") && i9FormData.getEmployeeStatus().equalsIgnoreCase("D")) {
+					if(i9FormData.getEmployeeStatus() == null) {
+						eorEmpMappingDto.setExceptionMessage("'employeeStatus' is a required field");
+		 				commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9", "'employeeStatus' is a required field"+eorEmployeeId,source);
+		 				return eorEmpMappingDto;
+					}
+					else if(eorEmployeeData.getEmployeeStatus().equalsIgnoreCase("A") && i9FormData.getEmployeeStatus().equalsIgnoreCase("D")) {
 		 				eorEmpMappingDto.setExceptionMessage("Employee with 'Active' status cannot be updated with 'Draft'");
-						return eorEmpMappingDto; 
+		 				commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9", "Employee with 'Active' status cannot be updated with 'Draft'"+eorEmployeeId,source);
+		 				return eorEmpMappingDto; 
 		 			 }
 					eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);				  
 					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 				}				
 			}catch(Exception e) {				
 				String noteMsg = "";
+				if(e.getMessage() == null || e.getMessage().isEmpty()) {
+					eorEmpMappingDto.setExceptionMessage(e.getMessage());
+					commonDao.saveAPILog(methodName,"UPDATE_EMPLOYEE_I9", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
+					return eorEmpMappingDto;
+				}
 				if(e.getMessage().contains("Symmetry")) {
 					noteMsg = e.getMessage();
 				}
@@ -1647,6 +1666,11 @@ public class FmsController extends ErrorHandlingController {
 				}
 			}catch(Exception e) {
 				String noteMsg = "";
+				if(e.getMessage() == null || e.getMessage().isEmpty()) {
+					eorEmpMappingDto.setExceptionMessage(e.getMessage());
+					commonDao.saveAPILog(methodName,"UPDATE_EMPLOYEE_W4", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
+					return eorEmpMappingDto;
+				}
 				if(e.getMessage().contains("Symmetry")) {
 					noteMsg = e.getMessage();
 				}
@@ -2042,7 +2066,7 @@ public class FmsController extends ErrorHandlingController {
 	 
 	 public EorEmployeeDataDto w4EmployeeDataMapping(EmployeeFormDataDto employeeFormDataDto) throws Exception {
 		 logger.info("fmsController -> w4EmployeeDataMapping");
-		 
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
 		 W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
 		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
@@ -2068,10 +2092,12 @@ public class FmsController extends ErrorHandlingController {
 				}
 		 }
 		 if(!emptyString.equals(errMsg.trim())) {
+			 commonDao.saveAPILog(methodName, "W4_Employee", errMsg+w4FormData.getEorEmployeeId(),w4FormData.getSource());
 			 throw new Exception(errMsg);
 		 }
 		 if(i9FormData != null && w4FormData != null) {
 			 if(!CommonUtil.nullCheck(i9FormData.getSsn()).equals(CommonUtil.nullCheck(w4FormData.getSsn()))) {
+				 commonDao.saveAPILog(methodName, "W4_Employee", "I9 & W4 SSN Not Matched: "+i9FormData.getEorEmployeeId(),i9FormData.getSource());
 				 throw new Exception("I9 & W4 SSN Not Matched");
 			 }			 
 		 }
@@ -2186,6 +2212,7 @@ public class FmsController extends ErrorHandlingController {
 		 } catch (Exception e) {
 				// TODO: handle exception
 			 if(e.getMessage().contains("SSN")) {
+				 commonDao.saveAPILog(methodName, "Create_W4_Employee",e.getMessage() +w4FormData.getFirstName() +w4FormData.getLastName(),w4FormData.getSource());
 				 if(w4FormData.getEmployeeTypeId().equals(3)) {
 					 eorEmployeeDataDto.setCurrentW4FederalFilingStatus("4");
 				 }
@@ -2258,6 +2285,7 @@ public class FmsController extends ErrorHandlingController {
 					}
 				}
 			 }else if(e.getMessage().contains("W4-A")) {
+				 commonDao.saveAPILog(methodName, "Update_W4_Employee",e.getMessage() +w4FormData.getEorEmployeeId(),w4FormData.getSource());
 				 throw new Exception(e.getMessage());
 			 }			 
 		 }		 
