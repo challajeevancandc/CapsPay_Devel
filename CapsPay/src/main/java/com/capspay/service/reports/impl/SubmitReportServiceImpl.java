@@ -2105,10 +2105,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									} catch (Exception e) {
 										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										logger.info(e.getLocalizedMessage());
-										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),invoiceGroupReport.getReportName()+"_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
+										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed",null);
 										continue;
 									}
-									
+							
 									reportOrder++;
 
 								}
@@ -2130,7 +2130,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								} catch (Exception e) {
 									logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 									logger.info(e.getLocalizedMessage());
-									commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),batchEntryAuditReport.getReportName()+"_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
+									commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"BatchEntryAuditReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed",null);
 									continue;
 								}
 							}
@@ -2154,7 +2154,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											} catch (Exception e) {
 												logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 												logger.info(e.getLocalizedMessage());
-												commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),invoiceGroupReport.getReportName()+"_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
+												commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed",null);
 												continue;
 											}
 											reportOrder++;
@@ -2197,7 +2197,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									} catch (Exception e) {
 										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										logger.info(e.getLocalizedMessage());
-										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),invoiceGroupReport.getReportName()+"_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
+										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed",null);
 										continue;
 									}
 									reportOrder++;
@@ -2264,7 +2264,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 							submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
 							invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), "SUBMIT-REPORTS", "Reports generation failed, Please rerun invoice group.");
-							commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"SUBMIT_REPORTS_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
+							commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"SUBMIT-REPORT",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed",null);
 							logger.error(ioe.toString(), ioe);
 							return preInvoiceAudit;
 						} catch (DocumentException e) {
@@ -2494,7 +2494,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 									} catch (Exception e) {
 										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										logger.info(e.getLocalizedMessage());
-										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),invoiceGroupReport.getReportName()+"_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
+										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed",null);
 										continue;
 									}
 									
@@ -2521,7 +2521,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 											} catch (Exception e) {
 												logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 												logger.info(e.getLocalizedMessage());
-												commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),invoiceGroupReport.getReportName()+"_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
+												commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed",null);
 												continue;
 											}
 											reportOrder++;
@@ -2564,7 +2564,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 									} catch (Exception e) {
 										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										logger.info(e.getLocalizedMessage());
-										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),invoiceGroupReport.getReportName()+"_"+preInvoiceAudit.getInvoiceGroupId(),"Reports generation failed",null);
+										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed",null);
 										continue;
 									}
 									reportOrder++;
@@ -2617,6 +2617,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 							collatedPDF.close();
 						} catch (IOException ioe) {
 							preInvoiceAudit.setErrorMessage(ioe.getLocalizedMessage());
+							commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"PreInvoiceAudit-REPORT",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed ",null);
 							logger.error(ioe.toString(), ioe);
 							return preInvoiceAudit;
 						} catch (DocumentException e) {
@@ -2700,25 +2701,25 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		String fileName = report.getFileName(); // file system name xxxx.yyy
 		String uniqFilename = null;
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		String fileNameFrmMethod="";
-		commonDao.saveAPILog(methodName,"invoiceGrpId : "+report.getReportName()+"_"+parameters.get("idInvoiceGroup")+" , fileName : "+fileName, " fileName generated from report ",null);
+		//String fileNameFrmMethod="";
+		//commonDao.saveAPILog(methodName,"invoiceGrpId : "+report.getReportName()+"_"+parameters.get("idInvoiceGroup")+" , fileName : "+fileName, " fileName generated from report ",userId);
 		if(fileName != null && fileName.toLowerCase().contains("batch") && !isConsolidatedAndAdjustmentInvoice) {
 			uniqFilename = getGroupFilenameForBatchEntry(fileName, parameters.get("idInvoiceGroup"), cpjNum);
-			fileNameFrmMethod=" getGroupFilenameForBatchEntry";
+			//fileNameFrmMethod=" getGroupFilenameForBatchEntry";
 			if(uniqFilename.length() > 200) {
 				uniqFilename = getGroupFilename(fileName, parameters.get("idInvoiceGroup"), cpjNum);
-				fileNameFrmMethod+=" & getGroupFilename";
+				//fileNameFrmMethod+=" & getGroupFilename";
 			}
 		} else {
 			uniqFilename = getGroupFilename(fileName, parameters.get("idInvoiceGroup"), cpjNum);
-			fileNameFrmMethod+=" getGroupFilename";
+			//fileNameFrmMethod+=" getGroupFilename";
 		}
-		commonDao.saveAPILog(methodName,"invoiceGrpId : "+report.getReportName()+"_"+parameters.get("idInvoiceGroup")+" , uniqFilename : "+uniqFilename, " uniqFilename generated from "+fileNameFrmMethod,null);
+		//commonDao.saveAPILog(methodName,"invoiceGrpId : "+report.getReportName()+"_"+parameters.get("idInvoiceGroup")+" , uniqFilename : "+uniqFilename, " uniqFilename generated from "+fileNameFrmMethod,null);
 		
 		parameters.put("uniqFilename", uniqFilename);
 		String reportName = report.getReportName(); // name of the report
 													// "Invoice / Tax Wage Statement"
-		commonDao.saveAPILog(methodName,"invoiceGrpId : "+parameters.get("idInvoiceGroup")+" , reportName : "+reportName, " reportName generated from getReportName()",null);
+		//commonDao.saveAPILog(methodName,"invoiceGrpId : "+parameters.get("idInvoiceGroup")+" , reportName : "+reportName, " reportName generated from getReportName()",null);
 		
 		Deque<ReportEvent> jasperEvents = new ArrayDeque<ReportEvent>();
 		ReportEvent buildStart = new ReportEvent("'" + reportName + "' Build Start");
@@ -2744,7 +2745,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		parameters.put("reportAuditId", auditRowDto.getReportAuditId() + EMPTY_STRING);
 
 		File sourceFile = new File(environment.getProperty("FILESERVER_RPTPATH"), fileName);
-		commonDao.saveAPILog(methodName,"invoiceGrpId : "+report.getReportName()+"_"+parameters.get("idInvoiceGroup")+" , file with fileName "+fileName +" in RPT path exists ? : "+sourceFile.exists(), " ",null);
+		//commonDao.saveAPILog(methodName,"invoiceGrpId : "+report.getReportName()+"_"+parameters.get("idInvoiceGroup")+" , file with fileName "+fileName +" in RPT path exists ? : "+sourceFile.exists(), " ",null);
 		
 		if (!sourceFile.exists()) {
 			String msg = "Report " + reportName + " cannot be found on the server. " + "Please be sure it has been compiled and placed on the server.";
@@ -2844,7 +2845,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), pdfFile.getAbsolutePath());
 			startPdf.setEndTime();
 			if(pdfFile.exists()) {
-				commonDao.saveAPILog(methodName,"invoiceGrpId : "+report.getReportName()+"_"+parameters.get("idInvoiceGroup")+" , pdfFile with fileName "+auditRowDto.getFileName() +" in OUTPATH exists ? : "+pdfFile.exists(), " ",null);
+				commonDao.saveAPILog(methodName,"BuildJasperPDF","invoiceGrpId : "+parameters.get("idInvoiceGroup")+" , ReportName :"+report.getReportName()+" , pdfFile with fileName "+auditRowDto.getFileName() +" in OUTPATH exists ? : "+pdfFile.exists(),null);
 				}
 			// Delete the intermediate .jprint
 			FileUtils.deleteQuietly(jprintFile);

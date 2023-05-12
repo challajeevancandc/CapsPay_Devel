@@ -149,13 +149,6 @@ public class AutomateInvoicePacketsService {
 						subject, "Schedule job failed due to Error : " + errorMessagesList.toString());
 			}
 
-			/*
-			 * try { String status = environment.getProperty("PROD_JOB_SERVER");
-			 * logger.info("Status " + status); if(status != null && status.equals("Y")) {
-			 * logger.info("before deleting all files"); this.purgeDirectoryFiles(); } }
-			 * catch (Exception e) { logger.error("Error while delete files"); }
-			 */
-
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
@@ -174,18 +167,6 @@ public class AutomateInvoicePacketsService {
 		return null;
 	}
 	
-	/**
-	 * Deleting all files after invoice schedule completed
-	 */
-
-	/*
-	 * private void purgeDirectoryFiles() { File dir = new
-	 * File(environment.getProperty("FILESERVER_OUTPATH")); if (dir.listFiles() !=
-	 * null) { logger.info("Number of files to delete: " + dir.listFiles().length);
-	 * for (File file: dir.listFiles()) { if (!file.isDirectory()) { file.delete();
-	 * } } } else { logger.info("Number of files to delete: 0"); } }
-	 */
-
 	/**
 	 * 
 	 * @return
