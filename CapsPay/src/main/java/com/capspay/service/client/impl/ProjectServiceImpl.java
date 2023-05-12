@@ -1,7 +1,6 @@
 package com.capspay.service.client.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
@@ -9,6 +8,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringUtils;
@@ -106,6 +107,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Autowired
 	CommonDao commonDao;
+	
+	@Autowired
+	private ProjectService projectService;
 
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, Integer isClientUser, String projectName) throws Exception {
@@ -980,43 +984,44 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	    	}
 	    }
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	 public String projectServiceValidations(ProjectDto projectDto) throws Exception {
 		//logger.info("ProjectServiceImpl -> projectServiceValidations");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "CapsPayOne", "Project Validations ", null);
 		try {
 		String message = ApplicationConstants.EMPTY_STRING;
-		if(CommonUtil.nullCheck(projectDto.getLocationId1())>0 && (CommonUtil.nullCheck(projectDto.getLocationName1()).equalsIgnoreCase("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName1()).equalsIgnoreCase("Louisiana"))) {
-			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
-		}
-		if(CommonUtil.nullCheck(projectDto.getLocationId2())>0 && (CommonUtil.nullCheck(projectDto.getLocationName2()).equals("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName2()).equals("Louisiana"))) {
-			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
-		}
-		if(CommonUtil.nullCheck(projectDto.getLocationId3())>0 && (CommonUtil.nullCheck(projectDto.getLocationName3()).equals("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName3()).equals("Louisiana"))) {
-			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
-		}
-		if(CommonUtil.nullCheck(projectDto.getLocationId4())>0 && (CommonUtil.nullCheck(projectDto.getLocationName4()).equals("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName4()).equals("Louisiana"))) {
-			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
-		}
 		if(CommonUtil.nullCheck(projectDto.getLocationId1())<1) {
 			message += message.length()>0 ? " | 'You must select at least one Project Location before saving" : "'You must select at least one Project Location before saving" ;
+		}
+		if(!(CommonUtil.nullCheck(projectDto.getLocationId1())>0) && (CommonUtil.nullCheck(projectDto.getLocationName1()).equalsIgnoreCase("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName1()).equalsIgnoreCase("Louisiana"))) {
+			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
+		}
+		if(!(CommonUtil.nullCheck(projectDto.getLocationId2())>0) && (CommonUtil.nullCheck(projectDto.getLocationName2()).equals("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName2()).equals("Louisiana"))) {
+			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
+		}
+		if(!(CommonUtil.nullCheck(projectDto.getLocationId3())>0) && (CommonUtil.nullCheck(projectDto.getLocationName3()).equals("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName3()).equals("Louisiana"))) {
+			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
+		}
+		if(!(CommonUtil.nullCheck(projectDto.getLocationId4())>0) && (CommonUtil.nullCheck(projectDto.getLocationName4()).equals("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName4()).equals("Louisiana"))) {
+			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
 		}
 		if((CommonUtil.nullCheck(projectDto.getLocationId1())==0)&&((CommonUtil.nullCheck(projectDto.getLocationId2())>0)||(CommonUtil.nullCheck(projectDto.getLocationId3())>0)||(CommonUtil.nullCheck(projectDto.getLocationId4())>0))){
 			message += message.length()>0 ? " | 'You must enter Project Locations without any gaps" : "'You must enter Project Locations without any gaps" ;
 		}
-		if((projectDto.getLocationId1()>0)&&((CommonUtil.nullCheck(projectDto.getLocationId2())==CommonUtil.nullCheck(projectDto.getLocationId1()))&&(projectDto.getLocationZip2()==projectDto.getLocationZip1())||(projectDto.getLocationId3()==projectDto.getLocationId1())&&(projectDto.getLocationZip3()== projectDto.getLocationZip1()))){
+		if(!(CommonUtil.nullCheck(projectDto.getLocationId1())>0)&&((CommonUtil.nullCheck(projectDto.getLocationId2())==CommonUtil.nullCheck(projectDto.getLocationId1()))&&(projectDto.getLocationZip2()==projectDto.getLocationZip1())||(projectDto.getLocationId3()==projectDto.getLocationId1())&&(projectDto.getLocationZip3()== projectDto.getLocationZip1()))){
 			message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
 		}
 		if((CommonUtil.nullCheck(projectDto.getLocationId2())==0)&&((CommonUtil.nullCheck(projectDto.getLocationId3())>0)||(CommonUtil.nullCheck(projectDto.getLocationId4())>0))){
 			message += message.length()>0 ? " | 'You must enter Project Locations without any gaps" : "'You must enter Project Locations without any gaps" ;
 		}
-		if((projectDto.getLocationId2()>0)&&((projectDto.getLocationId3()==projectDto.getLocationId2())&&(projectDto.getLocationZip3()==projectDto.getLocationZip2())||(projectDto.getLocationId4()==projectDto.getLocationId2())&&(projectDto.getLocationZip4()== projectDto.getLocationZip2()))){
+		if(!(CommonUtil.nullCheck(projectDto.getLocationId2())>0)&&((projectDto.getLocationId3()==projectDto.getLocationId2())&&(projectDto.getLocationZip3()==projectDto.getLocationZip2())||(projectDto.getLocationId4()==projectDto.getLocationId2())&&(projectDto.getLocationZip4()== projectDto.getLocationZip2()))){
 			message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
 		}
-		if((projectDto.getLocationId3()==0)&&(projectDto.getLocationId3()>0)){
+		if((CommonUtil.nullCheck(projectDto.getLocationId3())==0)&&(projectDto.getLocationId3()>0)){
 			message += message.length()>0 ? " | 'You must enter Project Locations without any gaps" : "'You must enter Project Locations without any gaps" ;
 		}
-		if((projectDto.getLocationId3()>0)&&((projectDto.getLocationId4()==projectDto.getLocationId3())&&(projectDto.getLocationZip4()==projectDto.getLocationZip3()))){
+		if((CommonUtil.nullCheck(projectDto.getLocationId3())>0)&&((projectDto.getLocationId4()==projectDto.getLocationId3())&&(projectDto.getLocationZip4()==projectDto.getLocationZip3()))){
 			message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
 		}
 		if((CommonUtil.nullCheck(projectDto.getLocationId1())>0)&&(CommonUtil.nullCheck(projectDto.getLocationZip1()).isEmpty())){
@@ -1057,11 +1062,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			message += message.length()>0 ? " | 'You must select a Department" : "'You must select a Department" ;
 			}
 		}
-		if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1) {
-			if(CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP())==0 ||(CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP())!=0 )){
-				message += message.length()>0 ? " | 'Please select both Onboard To IPCP & Assessment Type" : "'Please select both Onboard To IPCP & Assessment Type" ;
-			}
-		}
+//		if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1) {
+//			if((CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP())==0 ||CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP())!=0 )&& projectDto.getIsExternalUser()==1){
+//				message += message.length()>0 ? " | 'Please select both Onboard To IPCP & Assessment Type" : "'Please select both Onboard To IPCP & Assessment Type" ;
+//			}
+//		}
 		return message;
 	}catch(Exception e) {
 		 commonDao.saveAPILog(methodName, "CapsPayOne", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
@@ -1077,6 +1082,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		
 			for(SecurityUserDto projectUser : projectCoordinatorList) {
 				try {
+					String projectCoordinatorValidations =ApplicationConstants.EMPTY_STRING;
+					projectCoordinatorValidations= projectService.projectCoordinatorValidations(projectUser);
+					  if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) { 
+						  throw new Exception(projectCoordinatorValidations);
+					  }
 					Map<String,String> responseVo = new HashMap<String, String>();
 					SecurityUserDto securityUserDto = new SecurityUserDto();
 					Map<String,String> result = projectDao.getUserIdPrefix(projectUser.getProjectId());
@@ -1140,5 +1150,33 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 		return responseListVo;
 	}
-
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	 public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "CapsPayOne", "project Coordinator Validations ", null);
+		String message = ApplicationConstants.EMPTY_STRING;
+		if(StringUtils.isBlank(projectUser.getEmail())){
+			message += message.length()>0 ? " | 'Email' is a required field" : "'Email' is a required field" ;
+		}else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, projectUser.getEmail().trim())) {
+			message += message.length()>0 ? " | 'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" : "'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
+		}
+		if(StringUtils.isBlank(projectUser.getFirstName())) {
+			message += message.length()>0 ? " | 'firstName' is a required field" : "'firstName' is a required field" ;
+		}else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", projectUser.getFirstName().trim())) {
+			message += message.length()>0 ? " | 'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
+		}
+		if(StringUtils.isBlank(projectUser.getLastName())){
+			message += message.length()>0 ? " | 'lastName' is a required field" : "'lastName' is a required field" ;
+		}else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", projectUser.getLastName().trim())) {
+			message += message.length()>0 ? " | 'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
+		}
+		if(StringUtils.isBlank(projectUser.getPhone())){
+			message += message.length()>0 ? " | 'PhoneNumber' is a required field" : "'PhoneNumber' is a required field" ;
+		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
+			message += message.length()>0 ? " | 'PhoneNumber' can accept only Numbers of 0-9 " : " 'PhoneNumber' can accept only Numbers of 0-9 " ;
+		}
+		return message;
+	}
 }

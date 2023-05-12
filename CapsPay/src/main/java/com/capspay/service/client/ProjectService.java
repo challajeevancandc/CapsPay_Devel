@@ -40,4 +40,6 @@ public interface ProjectService {
 	public String projectServiceValidations(ProjectDto projectDto) throws Exception;
 	
 	public List<Map<String, String>> saveOrUpdateProjectUser(List<SecurityUserDto> projectUser) throws Exception;
+	
+	public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception;
 }

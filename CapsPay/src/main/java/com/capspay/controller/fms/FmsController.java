@@ -1135,12 +1135,6 @@ public class FmsController extends ErrorHandlingController {
 				
 				
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
-				/*
-				 * String validationMessage =
-				 * projectService.projectServiceValidations(projectDto);
-				 * if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { throw new
-				 * Exception(validationMessage); }
-				 */
 				if(projectDto.getIsLatestContractType()== 1 && !projectDto.getIsAdmin()) {
 					Integer isSentToGL = projectService.isSentToGLProject(projectDto.getProjectId(),projectDto.getPrevContractTypeId());
 					if(isSentToGL != null && isSentToGL == 1) {
@@ -1221,6 +1215,11 @@ public class FmsController extends ErrorHandlingController {
 				}else {
 					throw new Exception("More than 4 locations are not allowed");
 				}
+				  String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
+				projectCoordinatorValidations = projectService.projectCoordinatorValidations(projectUser.get(0));
+				  if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) { 
+					  throw new Exception(projectCoordinatorValidations);
+				  }
 				if(projectUser != null && projectUser.size()>0) {
 					if(projectUser.size()>2) {
 						throw new Exception("More than 2 Project Users are not allowed");
@@ -1230,7 +1229,10 @@ public class FmsController extends ErrorHandlingController {
 					projectUser.remove(0);
 					projectDto.setProjectCoordinatorList(projectUser);
 				}
-
+				 String validationMessage = projectService.projectServiceValidations(projectDto);
+				  if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { 
+					  throw new Exception(validationMessage);
+				  }
 				projectDto = projectService.saveOrUpdateProject(projectDto);
 				if(projectUser != null && projectUser.size()>0) {
 					for(SecurityUserDto user : projectUser) {

@@ -174,6 +174,8 @@ public class ApplicationConstants {
 	public static final String EorId_NULL_BY_ProjectId = "eorId is not found by projectId";
 	public static final String LOI_Recieved_NULL = "Please provide isLOIReceivedDate when isLOIReceived checked";
 	public static final String ProjectORGID_Null="Unbale to find Project Organization Id";
+	public static final String Us_Email_REGEX="^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$";
+	public static final String PhoneNumber_REGEX="^[0-9]{8,15}";
 
 
 
