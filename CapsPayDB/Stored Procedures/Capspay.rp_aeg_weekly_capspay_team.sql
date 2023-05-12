@@ -2,19 +2,14 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE PROC  Capspay.rp_aeg_weekly_capspay_team
+CREATE PROCEDURE CapsPay.rp_aeg_weekly_capspay_team
+    @P_Client_Sick_Time_Pool_Ids VARCHAR(MAX),
+    @P_Client_Ids VARCHAR(MAX), -- Customer or Client Number
+    @P_Invoice_Date_From DATE,  -- invoice date
+    @P_Invoice_Date_To DATE,    -- invoice date    
+    @P_Show_SSN BIT
 AS
-DECLARE
-    @P_Client_Sick_Time_Pool_Ids VARCHAR(MAX) ,
-    @P_Client_Ids VARCHAR(MAX) ,-- Customer or Client Number
-    @P_Invoice_Date_From DATE ,-- invoice date
-    @P_Invoice_Date_To DATE ,-- invoice date    
-    @P_Ssn_From VARCHAR(50) ,-- SSN
-    @P_Ssn_To VARCHAR(50) ,-- SSN,
-    @P_Show_SSN BIT ,
-    @P_Eor_Id SMALLINT-- peor
---AS
-    BEGIN
+	BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -235,7 +230,7 @@ DECLARE
                 WHERE   sr.is_pool = 1
 				AND 1= 2;
 
-		DROP TABLE IF EXISTS #ResultSet			
+		DROP TABLE IF EXISTS #ResultSet;			
         SELECT  tmp_sdata.client_id AS clientId ,
                 tmp_sdata.client_sick_time_pool_id ,
                 tmp_sdata.eor_employee_id AS eorEmployeeId ,
@@ -350,13 +345,13 @@ DECLARE
                 emp_master.First_Name;
 
       /* Update if Client Employee Alternate ID is Zero/NULL */
+
 		UPDATE R
 		SET R.Client_Employee_Alternate_Id = eec.Client_Employee_Alternate_Id
-		--SELECT eec.* 
 		FROM #ResultSet  R 
 		JOIN CapsPay.Eo_Eor_Employee_Client eec  on R.Client_Parent_Id = eec.Client_Id AND eec.Eor_Employee_Id = R.Eor_Employee_Id
 																	AND eec.Is_Deleted = 0
-		WHERE 	( R.Client_Employee_Alternate_Id IS NULL OR  R.Client_Employee_Alternate_Id = '')
+		WHERE 	( R.Client_Employee_Alternate_Id IS NULL OR  R.Client_Employee_Alternate_Id = '');
 
 
 		SELECT customerNumber AS 'CUST NUMBER',
@@ -372,14 +367,7 @@ DECLARE
 			  isEligible AS 'IS ELIGIBLE'
 			  --,Client_Parent_Id,
 			  --Eor_Employee_Id			  
-		FROM #ResultSet R
-		
-		--Where FirstName = 'MELISSA' 
-		--AND LastName = 'LICCIARDELLO'
-
-	
-		--SELECT * FROM #ResultSet WHERE Client_Employee_Alternate_Id = 101356
-
+		FROM #ResultSet R;
 
         IF OBJECT_ID('tempdb..#tmp_employee_sick_time_data') IS NOT NULL
             DROP TABLE #tmp_employee_sick_time_data;
@@ -392,4 +380,7 @@ DECLARE
 
         IF OBJECT_ID('tempdb..#tmp_client_sick_time_pool_id') IS NOT NULL
             DROP TABLE #tmp_client_sick_time_pool_id;
+
+		DROP TABLE IF EXISTS #ResultSet;			
+
     END; 
