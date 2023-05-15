@@ -308,7 +308,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					
 					project = this.projectDao.saveOrUpdateProject(project);
 					if (projectDto.getIsExternalUser().equals(1)) {
-						if ((project.getProjectId() != null) && project.getProjectId() > 0) {
+						if ((project.getProjectId() != null) && project.getProjectId() > 0 && project.getContactEmail() != null && !project.getContactEmail().isEmpty()) {
 							SecurityUserDto securityUserDto = new SecurityUserDto();
 							String prefix = projectDto.getUserIdPrefix();
 							prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
@@ -368,7 +368,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					project.setUpdateDatetime(new Date());					
 					project = this.projectDao.saveOrUpdateProject(project);	
 					UserDto existingUser = projectDao.getActiveUserByProjectId(projectDto.getProjectId());					
-					if ((project.getProjectId() != null) && project.getProjectId() > 0 && (existingUser != null && !existingUser.getEmail().equalsIgnoreCase(projectDto.getContactEmail()))) {
+					if ((project.getProjectId() != null) && project.getProjectId() > 0 && (existingUser != null && !existingUser.getEmail().equalsIgnoreCase(projectDto.getContactEmail()))
+								&& (project.getContactEmail() != null && !project.getContactEmail().isEmpty())) {
 							SecurityUserDto securityUserDto = new SecurityUserDto();
 							String prefix = projectDto.getUserIdPrefix();
 							prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);

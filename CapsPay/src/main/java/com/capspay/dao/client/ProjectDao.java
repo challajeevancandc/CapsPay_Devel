@@ -88,4 +88,6 @@ public interface ProjectDao {
 
 	Integer getProjectUserCount(Integer projetId);
 
+	void updateContactInfo(String contactName, String contactEmail, String contactPhone);
+
 }

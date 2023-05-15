@@ -267,5 +267,9 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 		FROM CapsPay.Sys_Security_User ssu 
 		WHERE Project_Id = #{projectId} 
 	</select>
+	
+	<update id="updateContactInfo" parameterType="java.util.Map" >
+		UPDATE CapsPay.Cl_Project SET Contact_Email=#{contactEmail},Contact_Name=#{contactName},Contact_Phone=#{contactPhone}
+	</update>
 </mapper>
 

@@ -392,8 +392,17 @@ public class ProjectDaoImpl implements ProjectDao {
 		return  result;
 	}
 	
-	@Override
+	@Override   
 	public Integer getProjectUserCount(Integer projetId) {
 		return sessionTemplate.selectOne("projectSqlMap.getProjectUserCount", projetId);
+	}
+	
+	@Override
+	public void updateContactInfo(String contactName, String contactEmail, String contactPhone){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("contactName", contactName);
+		param.put("contactEmail", contactEmail);
+		param.put("contactPhone", contactPhone);
+		sessionTemplate.update("projectSqlMap.updateContactInfo", param);
 	}
 }
