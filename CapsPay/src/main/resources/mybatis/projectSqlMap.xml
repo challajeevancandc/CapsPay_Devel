@@ -261,5 +261,11 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 						JOIN CapsPay.Sys_Security_User_Role usrrol ON usrrol.Security_User_Id = usr.Security_User_Id AND usrrol.Is_Deleted=0 
 						WHERE usrrol.Security_Role_Id=1 AND usr.Is_Deleted=0 AND usr.Security_User_Id=#{updateUser})
 	</select>
+	
+	<select id="getProjectUserCount" parameterType="java.lang.Integer" resultType="java.lang.Integer"> 
+		SELECT count(ssu.User_Id) 
+		FROM CapsPay.Sys_Security_User ssu 
+		WHERE Project_Id = #{projectId} 
+	</select>
 </mapper>
 

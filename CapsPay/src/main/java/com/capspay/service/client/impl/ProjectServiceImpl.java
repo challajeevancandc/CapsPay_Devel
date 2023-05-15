@@ -1079,7 +1079,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public List<Map<String,String>> saveOrUpdateProjectUser(List<SecurityUserDto> projectCoordinatorList) throws Exception {
 		List<Map<String,String>> responseListVo = new ArrayList<Map<String, String>>();	
-		
+		Integer projectUserCount = projectDao.getProjectUserCount(projectCoordinatorList.get(0).getProjectId());
+		projectUserCount += 1;
 			for(SecurityUserDto projectUser : projectCoordinatorList) {
 				try {
 					String projectCoordinatorValidations =ApplicationConstants.EMPTY_STRING;
@@ -1102,9 +1103,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					if (prefix.length() > 8) {
 						prefix = prefix.substring(0, 8);
 					}
-					prefix = prefix + ApplicationConstants.STR_PERIOD;
+					prefix = prefix + projectUserCount + ApplicationConstants.STR_PERIOD;
 					securityUserDto.setSecurityUserId(projectUser.getSecurityUserId());
-					securityUserDto.setUserId(prefix + projectUser.getProjectId());
+					securityUserDto.setUserId(prefix +projectUser.getProjectId());
 					securityUserDto.setLastName(projectUser.getLastName());
 					securityUserDto.setFirstName(projectUser.getFirstName());
 					securityUserDto.setEmail(projectUser.getEmail());
@@ -1132,19 +1133,24 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						
 					securityUserDto = userService.saveOrUpdateUserRoles(securityUserDto);
 				
-				
-					responseVo.put("User" ,securityUserDto.getFirstName());
-					responseVo.put("SecurityUserId" ,securityUserDto.getSecurityUserId().toString());
-					responseVo.put("IsSuccess", "1");
-					responseVo.put("Message", "User added Successfully");
-				
-				
+					if(securityUserDto.getSecurityUserId() != null &&  securityUserDto.getSecurityUserId() > 0) {
+						responseVo.put("User" ,securityUserDto.getFirstName());
+						responseVo.put("SecurityUserId" ,securityUserDto.getSecurityUserId().toString());
+						responseVo.put("IsSuccess", "1");
+						responseVo.put("Message", "User added Successfully");
+					}else if(securityUserDto.getMessage() != null && !securityUserDto.getMessage().isEmpty() ) {
+						responseVo.put("User" ,securityUserDto.getFirstName());
+						responseVo.put("IsSuccess", "0");
+						responseVo.put("Message", securityUserDto.getMessage());
+					}
+
 					responseListVo.add(responseVo);
+					projectUserCount += 1;
 				}catch(Exception e) {
 					Map<String,String> responseVo = new HashMap<String, String>();
 					responseVo.put("User" ,projectUser.getFirstName());
 					responseVo.put("IsSuccess", "0");
-					responseVo.put("Message", "User failed to add");
+					responseVo.put("Message", e.getMessage());
 					responseListVo.add(responseVo);	
 				}
 			}

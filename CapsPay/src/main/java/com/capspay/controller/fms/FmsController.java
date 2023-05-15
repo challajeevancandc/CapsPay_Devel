@@ -2363,7 +2363,7 @@ public class FmsController extends ErrorHandlingController {
 			payrollInput.setPackageTrackingId(null);
 			payrollInput.setChildPackageTrackingId(null);
 			payrollInput.setPayrollInputSource(source);
-			payrollInput.setPayrollInputType("ProjectUser");
+			payrollInput.setPayrollInputType("CPO-ProjectUser");
 			payrollInput.setIsErrored(0);
 			payrollInput.setIsProcessed(0);
 			
@@ -2372,13 +2372,22 @@ public class FmsController extends ErrorHandlingController {
 			
 		 if(projectUser != null && projectUser.size()>0) {
 			 if(projectUser.size()>2) {
-				throw new Exception("More than 2 Project Users are not allowed");
+				 commonDao.saveAPILog(methodName, capsPayOneStep,projectUser.size()+" project User request to add", projectUser.get(0).getUpdateUser().toString());
+				 Map<String,String> responseVo = new HashMap<String, String>();
+				 responseVo.put("IsSuccess", "0");
+				 responseVo.put("Message", "Only 2 Project Users are allowed.");
+				 responseListVo.add(responseVo);
+				 return responseListVo;
 			 }
-			 commonDao.saveAPILog(methodName, capsPayOneStep, "Project Coordinator Creation Starts", null);
+			 commonDao.saveAPILog(methodName, capsPayOneStep, "Project Coordinator Creation Starts", projectUser.get(0).getUpdateUser().toString());
 			 responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
-			 commonDao.saveAPILog(methodName, capsPayOneStep, "Project Coordinator Creation Completed", null);
+			 commonDao.saveAPILog(methodName, capsPayOneStep, "Project Coordinator Creation Completed with response - "+responseListVo, projectUser.get(0).getUpdateUser().toString());
 		 }else {
-			 throw new Exception("Reveived Empty Request");
+			 commonDao.saveAPILog(methodName, capsPayOneStep,"Found empty Project User request.", projectUser.get(0).getUpdateUser().toString());
+			 Map<String,String> responseVo = new HashMap<String, String>();
+			 responseVo.put("IsSuccess", "0");
+			 responseVo.put("Message", "Found empty Project User request.");
+			 responseListVo.add(responseVo);
 		 }
 				
 		return  responseListVo;

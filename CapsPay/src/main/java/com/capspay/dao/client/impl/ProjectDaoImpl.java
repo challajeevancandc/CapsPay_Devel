@@ -379,8 +379,8 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 
 	@Override
-	public Map<String,String> getUserIdPrefix(Integer clientId) {
-		return  sessionTemplate.selectOne("projectSqlMap.getUserIdPrefix", clientId);
+	public Map<String,String> getUserIdPrefix(Integer projetId) {
+		return  sessionTemplate.selectOne("projectSqlMap.getUserIdPrefix", projetId);
 	}
 	
 	@Override
@@ -390,5 +390,10 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("secId", secId);
 		Integer result = sessionTemplate.selectOne("projectSqlMap.getAllowDuplicateJobPermission", param);
 		return  result;
+	}
+	
+	@Override
+	public Integer getProjectUserCount(Integer projetId) {
+		return sessionTemplate.selectOne("projectSqlMap.getProjectUserCount", projetId);
 	}
 }

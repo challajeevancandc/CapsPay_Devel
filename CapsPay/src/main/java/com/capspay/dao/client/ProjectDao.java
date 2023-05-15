@@ -86,4 +86,6 @@ public interface ProjectDao {
 
 	Integer getAllowDuplicateJobPermission(Integer updateUser, Integer secId);
 
+	Integer getProjectUserCount(Integer projetId);
+
 }
