@@ -1224,12 +1224,13 @@ public class FmsController extends ErrorHandlingController {
 					return responseListVo;
 					
 				}
-				  String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
-				// project User validation  
-				projectCoordinatorValidations = projectService.projectCoordinatorValidations(projectUser.get(0));
-				  if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) { 
-					  throw new Exception(projectCoordinatorValidations);
-				  }
+				/*
+				 * String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING; //
+				 * project User validation projectCoordinatorValidations =
+				 * projectService.projectCoordinatorValidations(projectUser.get(0));
+				 * if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations))
+				 * { throw new Exception(projectCoordinatorValidations); }
+				 */
 				if(projectUser != null && projectUser.size()>0) {
 					if(projectUser.size()>2) {
 						Map<String,String> responseVo = new HashMap<String, String>();
@@ -1246,7 +1247,11 @@ public class FmsController extends ErrorHandlingController {
 				 String validationMessage = projectService.projectServiceValidations(projectDto);
 				  if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { 
 					  commonDao.saveAPILog(methodName, "CapsPayOne", validationMessage, projectDto.getUpdateUser().toString());
-					  throw new Exception(validationMessage);
+					  Map<String,String> responseVo = new HashMap<String, String>();
+						responseVo.put("IsSuccess", "0");
+						responseVo.put("Message", validationMessage);
+						responseListVo.add(responseVo);
+						return responseListVo;
 				  }
 				// Saving project
 				projectDto = projectService.saveOrUpdateProject(projectDto);

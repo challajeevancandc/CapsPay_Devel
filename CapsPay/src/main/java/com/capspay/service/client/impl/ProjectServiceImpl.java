@@ -1010,19 +1010,19 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if((CommonUtil.nullCheck(projectDto.getLocationId1())==0)&&((CommonUtil.nullCheck(projectDto.getLocationId2())>0)||(CommonUtil.nullCheck(projectDto.getLocationId3())>0)||(CommonUtil.nullCheck(projectDto.getLocationId4())>0))){
 			message += message.length()>0 ? " | 'You must enter Project Locations without any gaps" : "'You must enter Project Locations without any gaps" ;
 		}
-		if(!(CommonUtil.nullCheck(projectDto.getLocationId1())>0)&&((CommonUtil.nullCheck(projectDto.getLocationId2())==CommonUtil.nullCheck(projectDto.getLocationId1()))&&(projectDto.getLocationZip2()==projectDto.getLocationZip1())||(projectDto.getLocationId3()==projectDto.getLocationId1())&&(projectDto.getLocationZip3()== projectDto.getLocationZip1()))){
+		if(!(CommonUtil.nullCheck(projectDto.getLocationId1())>0)&&((CommonUtil.nullCheck(projectDto.getLocationId2())==CommonUtil.nullCheck(projectDto.getLocationId1()))&&(CommonUtil.nullCheck(projectDto.getLocationZip2())==CommonUtil.nullCheck(projectDto.getLocationZip1()))||(CommonUtil.nullCheck(projectDto.getLocationId3())==CommonUtil.nullCheck(projectDto.getLocationId1()))&&(CommonUtil.nullCheck(projectDto.getLocationZip3())== CommonUtil.nullCheck(projectDto.getLocationZip1())))){
 			message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
 		}
 		if((CommonUtil.nullCheck(projectDto.getLocationId2())==0)&&((CommonUtil.nullCheck(projectDto.getLocationId3())>0)||(CommonUtil.nullCheck(projectDto.getLocationId4())>0))){
 			message += message.length()>0 ? " | 'You must enter Project Locations without any gaps" : "'You must enter Project Locations without any gaps" ;
 		}
-		if(!(CommonUtil.nullCheck(projectDto.getLocationId2())>0)&&((projectDto.getLocationId3()==projectDto.getLocationId2())&&(projectDto.getLocationZip3()==projectDto.getLocationZip2())||(projectDto.getLocationId4()==projectDto.getLocationId2())&&(projectDto.getLocationZip4()== projectDto.getLocationZip2()))){
+		if(!(CommonUtil.nullCheck(projectDto.getLocationId2())>0)&&((CommonUtil.nullCheck(projectDto.getLocationId3())==CommonUtil.nullCheck(projectDto.getLocationId2()))&&(CommonUtil.nullCheck(projectDto.getLocationZip3())==CommonUtil.nullCheck(projectDto.getLocationZip2()))||(CommonUtil.nullCheck(projectDto.getLocationId4())==CommonUtil.nullCheck(projectDto.getLocationId2()))&&(CommonUtil.nullCheck(projectDto.getLocationZip4())== CommonUtil.nullCheck(projectDto.getLocationZip2())))){
 			message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
 		}
-		if((CommonUtil.nullCheck(projectDto.getLocationId3())==0)&&(projectDto.getLocationId3()>0)){
+		if((CommonUtil.nullCheck(projectDto.getLocationId3())==0)&&(CommonUtil.nullCheck(projectDto.getLocationId3())>0)){
 			message += message.length()>0 ? " | 'You must enter Project Locations without any gaps" : "'You must enter Project Locations without any gaps" ;
 		}
-		if((CommonUtil.nullCheck(projectDto.getLocationId3())>0)&&((projectDto.getLocationId4()==projectDto.getLocationId3())&&(projectDto.getLocationZip4()==projectDto.getLocationZip3()))){
+		if((CommonUtil.nullCheck(projectDto.getLocationId3())>0)&&((CommonUtil.nullCheck(projectDto.getLocationId4())==CommonUtil.nullCheck(projectDto.getLocationId3()))&&(CommonUtil.nullCheck(projectDto.getLocationZip4())==CommonUtil.nullCheck(projectDto.getLocationZip3())))){
 			message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
 		}
 		if((CommonUtil.nullCheck(projectDto.getLocationId1())>0)&&(CommonUtil.nullCheck(projectDto.getLocationZip1()).isEmpty())){
@@ -1040,9 +1040,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		
 		Integer isClientUser =  projectDao.getIsClientUserId(projectDto.getUpdateUser());
 		
-		if(CommonUtil.nullCheck(isClientUser) == 0 &&(projectDto.getContactEmail().length()<1)) {
-			message += message.length()>0 ? " | 'You must enter an email address for the project user" : "'You must enter an email address for the project user" ;
-		}
+		/*
+		 * if(CommonUtil.nullCheck(isClientUser) == 0
+		 * &&(projectDto.getContactEmail().length()<1)) { message += message.length()>0
+		 * ? " | 'You must enter an email address for the project user" :
+		 * "'You must enter an email address for the project user" ; }
+		 */
 		if(CommonUtil.nullCheck(projectDto.getTrackingKeySetId())<1) {
 			if(CommonUtil.nullCheck(isClientUser) == 0) {
 				message += message.length()>0 ? " | 'A Tracking Key set has not been defined for this client, so you cannot create a project. Please contact CAPS support" : "'A Tracking Key set has not been defined for this client, so you cannot create a project. Please contact CAPS support" ;
