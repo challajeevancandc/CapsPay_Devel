@@ -2447,7 +2447,7 @@ public class FmsController extends ErrorHandlingController {
          JSONObject jsonVo = new JSONObject();
          String methodName = new Throwable().getStackTrace()[0].getMethodName(), source="CapsPayOne";
          
-         commonDao.saveAPILog(methodName,"CapsPayOne", "fmsController -> saveOrUpdateProjectLocation" ,null); 
+         commonDao.saveAPILog(methodName,"CapsPayOne", "fmsController -> saveOrUpdateProjectLocation" ,projectLocationDtoList.get(0).getUpdateUser().toString()); 
          
  		 PayrollInput payrollInput = new PayrollInput();
 
@@ -2471,23 +2471,26 @@ public class FmsController extends ErrorHandlingController {
                      projLocationDto = encodeClass(ProjectLocationDto.class, projLocationDto);
                      projLocationDto = this.projectLocationService.saveOrUpdateProjectLocation(projLocationDto);
                      if(!ApplicationConstants.EMPTY_STRING.equals(projLocationDto.getMessage())) {
+                    	 commonDao.saveAPILog(methodName,"CapsPayOne","Not able to save for Project Location" + projLocationDto.getLocationName()+" " +projLocationDto.getMessage(),projLocationDto.getUpdateUser().toString()); 
                          jsonVo.put("IsSuccess", "0" );
                          jsonVo.put("Message", "Not able to save for Project Location" + projLocationDto.getLocationName()+"" +projLocationDto.getMessage() +"");
                          commonDao.saveAPILog(methodName,"CapsPayOne", "Unable to save project location",null);
                          return jsonVo;
                      }
                  } catch (Exception e) {
-                     // TODO: handle exception
+                	 commonDao.saveAPILog(methodName,"CapsPayOne","Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), projLocationDto.getUpdateUser().toString()); 
                      jsonVo.put("IsSuccess", "0" );
                      jsonVo.put("Message", "Not able to save for Project Location");
-                     commonDao.saveAPILog(methodName,"CapsPayOne", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
+                     commonDao.saveAPILog(methodName,"CapsPayOne", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,projLocationDto.getUpdateUser().toString());
                      return jsonVo;
                  } 
              }
+             commonDao.saveAPILog(methodName,"CapsPayOne","Project Location has been saved successfully", projectLocationDtoList.get(0).getUpdateUser().toString()); 
              jsonVo.put("IsSuccess", "1" );
              jsonVo.put("Message", "Project Location has been saved successfully");
          }else {
         	 String errMsg = projectLocationDtoList == null ? "Received Empty Payload" : projectLocationDtoList.size()==0 ? "Received Empty Payload" : "More than 4 locations are not allowed";
+        	 commonDao.saveAPILog(methodName,"CapsPayOne",errMsg, projectLocationDtoList.get(0).getUpdateUser().toString()); 
         	 jsonVo.put("IsSuccess", "0" );
              jsonVo.put("Message", errMsg);
          }                        
