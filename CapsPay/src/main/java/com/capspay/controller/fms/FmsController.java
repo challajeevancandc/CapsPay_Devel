@@ -1478,7 +1478,7 @@ public class FmsController extends ErrorHandlingController {
 						emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
 					}
 					eorEmpMappingDto.setExceptionMessage(errMsg);
-					commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,source);
+					commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,user.toString());
 					return eorEmpMappingDto;
 				}
 				String subject = "CAPSPay Employee Onboarding Through Ingestion " +environmentName;		        
@@ -1489,7 +1489,7 @@ public class FmsController extends ErrorHandlingController {
 				msg.append("\nThanks\nCapsPay Team");
 				emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
 				eorEmpMappingDto.setExceptionMessage(errMsg);
-				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,source);
+				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,user.toString());
 				return eorEmpMappingDto;
 		 }
 		 if(StringUtils.isBlank(employeeType)) {
@@ -1502,7 +1502,7 @@ public class FmsController extends ErrorHandlingController {
 		 }
 		 if(!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
 			 eorEmpMappingDto.setExceptionMessage(errMsg);
-			 commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,source);
+			 commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,user.toString());
 			 return eorEmpMappingDto;
 		 }
 		 Integer ssnCount=0;
@@ -1512,7 +1512,7 @@ public class FmsController extends ErrorHandlingController {
 		 eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssnCheck, eorId, employeeTypeId);
 		if(CommonUtil.nullCheck(ssnCount) == 1 && eorEmpMappingDto !=null) {
 			eorEmpMappingDto.setExceptionMessage("Employee Already Exists");
-			commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Employee Already Exists "+firstName+lastName,source);
+			commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Employee Already Exists "+firstName+lastName,user.toString());
 			return eorEmpMappingDto;
 		}else {
 			try {
@@ -1615,7 +1615,7 @@ public class FmsController extends ErrorHandlingController {
 		 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
 		 if(eorEmployeeDataDtos.isEmpty()) {
 			 eorEmpMappingDto.setExceptionMessage("EOR Employee with the combination eorId and eorEmployeeId doesn't exist");
-			 commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE", "EOR Employee with the combination eorId and eorEmployeeId doesn't exist "+eorEmployeeId,source);
+			 commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE", "EOR Employee with the combination eorId and eorEmployeeId doesn't exist "+eorEmployeeId,user.toString());
 			 return eorEmpMappingDto;
 		 }
 		 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
@@ -1624,7 +1624,7 @@ public class FmsController extends ErrorHandlingController {
 		 eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, eorId, employeeTypeId);
 		 if(eorEmpMappingDto !=null && CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeMasterId())==0  ) {
 			 eorEmpMappingDto.setExceptionMessage(ApplicationConstants.EOR_MASTERID_NOTMATCHING);
-			 commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE", ApplicationConstants.EOR_MASTERID_NOTMATCHING+eorEmployeeId,source);
+			 commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE", ApplicationConstants.EOR_MASTERID_NOTMATCHING+eorEmployeeId,user.toString());
 			 return eorEmpMappingDto;		
 		 }
 		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
@@ -1638,12 +1638,12 @@ public class FmsController extends ErrorHandlingController {
 				if(i9FormData!=null) {
 					if(i9FormData.getEmployeeStatus() == null) {
 						eorEmpMappingDto.setExceptionMessage("'employeeStatus' is a required field");
-		 				commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9", "'employeeStatus' is a required field"+eorEmployeeId,source);
+		 				commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9", "'employeeStatus' is a required field"+eorEmployeeId,user.toString());
 		 				return eorEmpMappingDto;
 					}
 					else if(eorEmployeeData.getEmployeeStatus().equalsIgnoreCase("A") && i9FormData.getEmployeeStatus().equalsIgnoreCase("D")) {
 		 				eorEmpMappingDto.setExceptionMessage("Employee with 'Active' status cannot be updated with 'Draft'");
-		 				commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9", "Employee with 'Active' status cannot be updated with 'Draft'"+eorEmployeeId,source);
+		 				commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9", "Employee with 'Active' status cannot be updated with 'Draft'"+eorEmployeeId,user.toString());
 		 				return eorEmpMappingDto; 
 		 			 }
 					eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);				  
@@ -1653,7 +1653,7 @@ public class FmsController extends ErrorHandlingController {
 				String noteMsg = "";
 				if(e.getMessage() == null || e.getMessage().isEmpty()) {
 					eorEmpMappingDto.setExceptionMessage(e.getMessage());
-					commonDao.saveAPILog(methodName,"UPDATE_EMPLOYEE_I9", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
+					commonDao.saveAPILog(methodName,"UPDATE_EMPLOYEE_I9", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,user.toString());
 					return eorEmpMappingDto;
 				}
 				if(e.getMessage().contains("Symmetry")) {
@@ -1715,7 +1715,7 @@ public class FmsController extends ErrorHandlingController {
 				String noteMsg = "";
 				if(e.getMessage() == null || e.getMessage().isEmpty()) {
 					eorEmpMappingDto.setExceptionMessage(e.getMessage());
-					commonDao.saveAPILog(methodName,"UPDATE_EMPLOYEE_W4", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
+					commonDao.saveAPILog(methodName,"UPDATE_EMPLOYEE_W4", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,w4FormData.getUpdateUser().toString());
 					return eorEmpMappingDto;
 				}
 				if(e.getMessage().contains("Symmetry")) {
@@ -2139,12 +2139,12 @@ public class FmsController extends ErrorHandlingController {
 				}
 		 }
 		 if(!emptyString.equals(errMsg.trim())) {
-			 commonDao.saveAPILog(methodName, "W4_Employee", errMsg+w4FormData.getEorEmployeeId(),w4FormData.getSource());
+			 commonDao.saveAPILog(methodName, "W4_Employee", errMsg+w4FormData.getEorEmployeeId(),w4FormData.getUpdateUser().toString());
 			 throw new Exception(errMsg);
 		 }
 		 if(i9FormData != null && w4FormData != null) {
 			 if(!CommonUtil.nullCheck(i9FormData.getSsn()).equals(CommonUtil.nullCheck(w4FormData.getSsn()))) {
-				 commonDao.saveAPILog(methodName, "W4_Employee", "I9 & W4 SSN Not Matched: "+i9FormData.getEorEmployeeId(),i9FormData.getSource());
+				 commonDao.saveAPILog(methodName, "W4_Employee", "I9 & W4 SSN Not Matched: "+i9FormData.getEorEmployeeId(),i9FormData.getUpdateUser().toString());
 				 throw new Exception("I9 & W4 SSN Not Matched");
 			 }			 
 		 }
@@ -2259,7 +2259,7 @@ public class FmsController extends ErrorHandlingController {
 		 } catch (Exception e) {
 				// TODO: handle exception
 			 if(e.getMessage().contains("SSN")) {
-				 commonDao.saveAPILog(methodName, "Create_W4_Employee",e.getMessage() +w4FormData.getFirstName() +w4FormData.getLastName(),w4FormData.getSource());
+				 commonDao.saveAPILog(methodName, "Create_W4_Employee",e.getMessage() +w4FormData.getFirstName() +w4FormData.getLastName(),w4FormData.getUpdateUser().toString());
 				 if(w4FormData.getEmployeeTypeId().equals(3)) {
 					 eorEmployeeDataDto.setCurrentW4FederalFilingStatus("4");
 				 }
@@ -2308,21 +2308,7 @@ public class FmsController extends ErrorHandlingController {
 						 String strDate = sdf.format(nextYearDate);
 						 eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(strDate);
 					}
-					if(!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) || 
-							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) || 
-							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState())) ||
-							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) || 
-							!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip()))) {
-						eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
-						eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
-						eorEmployeeDataDto.setMailingAddressType("M");
-						eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
-						eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
-						eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
-						eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-						eorEmployeeDataDto.setMailingIsMailingActive(1);
-						eorEmployeeDataDto.setMailingAddressIsLatest(1);
-					}
+					//New W4 Employee Validation
 					if(w4FormData != null) {
 						errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
 					}
@@ -2332,7 +2318,7 @@ public class FmsController extends ErrorHandlingController {
 					}
 				}
 			 }else if(e.getMessage().contains("W4-A")) {
-				 commonDao.saveAPILog(methodName, "Update_W4_Employee",e.getMessage() +w4FormData.getEorEmployeeId(),w4FormData.getSource());
+				 commonDao.saveAPILog(methodName, "Update_W4_Employee",e.getMessage() +w4FormData.getEorEmployeeId(),w4FormData.getUpdateUser().toString());
 				 throw new Exception(e.getMessage());
 			 }			 
 		 }		 
