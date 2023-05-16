@@ -364,6 +364,16 @@ public class FmsController extends ErrorHandlingController {
     EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("FMSController -> saveOrUpdateEorEmployeeData");
 		try {
+			ObjectMapper mapper = new ObjectMapper();		    
+			//capture payload into payrollInput
+			 PayrollInput payrollInput = new PayrollInput();
+			 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));	
+			 payrollInput.setPayrollInputSource(eorEmployeeDataDto.getUserId());
+			 payrollInput.setPayrollInputType("EorEmployeeData");
+			 payrollInput.setIsErrored(0);
+			 payrollInput.setIsProcessed(0);
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeDataDto.getUpdateUser()));
+			 			
 			eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
 			eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
 			eorEmployeeDataDto.setIsFMSRequest(1);
@@ -843,6 +853,16 @@ public class FmsController extends ErrorHandlingController {
 	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
 		logger.info("FMSController -> saveOrUpdateEorEmployeeW4State");
 		try {
+			ObjectMapper mapper = new ObjectMapper();		    
+			//capture payload into payrollInput
+			 PayrollInput payrollInput = new PayrollInput();
+			 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeW4StateList));	
+			 payrollInput.setPayrollInputSource(eorEmployeeW4StateList.get(0).getUserId());
+			 payrollInput.setPayrollInputType("EorEmployeeW4State");
+			 payrollInput.setIsErrored(0);
+			 payrollInput.setIsProcessed(0);
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeW4StateList.get(0).getUpdateUser()));
+			 
 			eorEmployeeW4StateList = encodeClassList(new TypeReference<List<EorEmployeeW4StateParamDto>>() {}, eorEmployeeW4StateList);
 			eorEmployeeW4StateList = this.eorEmployeeService.saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
 	        if (eorEmployeeW4StateList != null && !eorEmployeeW4StateList.isEmpty()) {
@@ -874,6 +894,16 @@ public class FmsController extends ErrorHandlingController {
 	String saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
 		logger.info("FMSController -> saveOrUpdateEorEmployeeDeduction");
 		try {
+			ObjectMapper mapper = new ObjectMapper();		    
+			//capture payload into payrollInput
+			 PayrollInput payrollInput = new PayrollInput();
+			 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDeductionDto));	
+			 payrollInput.setPayrollInputSource(eorEmployeeDeductionDto.getUserId());
+			 payrollInput.setPayrollInputType("EorEmployeeDeduction");
+			 payrollInput.setIsErrored(0);
+			 payrollInput.setIsProcessed(0);
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeDeductionDto.getUpdateUser()));
+			 
 			String errorMessage = null;
 			this.eorEmployeeService.validateEorEmployeeDeductions(eorEmployeeDeductionDto); 
 			eorEmployeeDeductionDto = encodeClass(EorEmployeeDeductionDto.class, eorEmployeeDeductionDto);
@@ -894,6 +924,16 @@ public class FmsController extends ErrorHandlingController {
     String saveOrUpdateEorEmployeeDD(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
 		logger.info("FmsController -> saveOrUpdateEorEmployeeDD");
 		try {
+			ObjectMapper mapper = new ObjectMapper();		    
+			//capture payload into payrollInput
+			 PayrollInput payrollInput = new PayrollInput();
+			 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDirectDepositDto));	
+			 payrollInput.setPayrollInputSource(eorEmployeeDirectDepositDto.get(0).getUserId());
+			 payrollInput.setPayrollInputType("EorEmployeeDD");
+			 payrollInput.setIsErrored(0);
+			 payrollInput.setIsProcessed(0);
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeDirectDepositDto.get(0).getUpdateUser()));
+			
 			String errorMessage = "";
 			eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>(){}, eorEmployeeDirectDepositDto);
 			errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
@@ -947,6 +987,16 @@ public class FmsController extends ErrorHandlingController {
 				throws Exception {
 		 logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund");
 			try {
+				ObjectMapper mapper = new ObjectMapper();		    
+				//capture payload into payrollInput
+				 PayrollInput payrollInput = new PayrollInput();
+				 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeMinorTrustFundDto));	
+				 payrollInput.setPayrollInputSource(eorEmployeeMinorTrustFundDto.getUserId());
+				 payrollInput.setPayrollInputType("EorEmployeeMinorTrustFund");
+				 payrollInput.setIsErrored(0);
+				 payrollInput.setIsProcessed(0);
+				 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeMinorTrustFundDto.getUpdateUser()));
+				
 				eorEmployeeMinorTrustFundDto = encodeClass(EorEmployeeMinorTrustFundDto.class, eorEmployeeMinorTrustFundDto);
 				eorEmployeeService.validateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 				if(eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() == null || eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() < 1) {
