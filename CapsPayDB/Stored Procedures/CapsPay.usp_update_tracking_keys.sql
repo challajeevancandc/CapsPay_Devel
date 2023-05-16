@@ -244,12 +244,7 @@ BEGIN
             tce_tk10_Value BIGINT '$.tk10Value'
         );
 
-    --SELECT *
-    --FROM #timecard_header_tracking_keys;
-    --SELECT *
-    --FROM #timecard_day_tracking_keys;
-    --SELECT *
-    --FROM #timecard_expense_tracking_keys;
+    
 
     --Updating Header Table  
 
