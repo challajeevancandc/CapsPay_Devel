@@ -992,6 +992,24 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		commonDao.saveAPILog(methodName, "CapsPayOne", "Project Validations ", null);
 		try {
 		String message = ApplicationConstants.EMPTY_STRING;
+		if(StringUtils.isBlank(projectDto.getJobNumber())){
+			message += message.length()>0 ? " | 'JobNumber' is a required field" : "'JobNumber' is a required field" ;
+		}
+		if(CommonUtil.nullCheck(projectDto.getClientId())==0){
+			message += message.length()>0 ? " | 'Client Id' is a required field" : "'Client Id' is a required field" ;
+		}
+		if(StringUtils.isBlank(projectDto.getDescription())){
+			message += message.length()>0 ? " | 'Description' is a required field" : "'Description' is a required field" ;
+		}
+		if(StringUtils.isBlank(CommonUtil.nullCheck(projectDto.getProjectName()))){
+			message += message.length()>0 ? " | 'ProjectName'project name cannot be null/empty." : "'ProjectName' project name cannot be null/empty" ;
+		}
+		if(projectDto.getIsTaxIncentiveProject()==null){
+			message += message.length()>0 ? " | 'TaxIncentiveProject' Tax Incentive Project field cannot be null/empty." : "'TaxIncentiveProject' Tax Incentive Project field cannot be null/empty." ;
+		}
+		if(CommonUtil.nullCheck(projectDto.getContractTypeId())==0){
+			message += message.length()>0 ? " | 'ContractTypeId' provide valid Contract Type Id." : "'ContractTypeId' provide valid Contract Type Id." ;
+		}
 		if(CommonUtil.nullCheck(projectDto.getLocationId1())<1) {
 			message += message.length()>0 ? " | 'You must select at least one Project Location before saving" : "'You must select at least one Project Location before saving" ;
 		}
@@ -1186,6 +1204,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			message += message.length()>0 ? " | 'PhoneNumber' is a required field" : "'PhoneNumber' is a required field" ;
 		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
 			message += message.length()>0 ? " | 'PhoneNumber' can accept only Numbers of 0-9 " : " 'PhoneNumber' can accept only Numbers of 0-9 " ;
+		}
+		if(CommonUtil.nullCheck(projectUser.getProjectId())==0){
+			message += message.length()>0 ? " | 'ProjectId' is a required field" : "'ProjectId' is a required field" ;
 		}
 		return message;
 	}

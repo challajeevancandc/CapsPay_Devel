@@ -405,4 +405,8 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("contactPhone", contactPhone);
 		sessionTemplate.update("projectSqlMap.updateContactInfo", param);
 	}
+	@Override   
+	public Integer checkClientId(Integer clientId) {
+		return sessionTemplate.selectOne("projectSqlMap.checkClientId", clientId);
+	}
 }

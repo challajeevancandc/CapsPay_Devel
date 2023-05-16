@@ -271,5 +271,10 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 	<update id="updateContactInfo" parameterType="java.util.Map" >
 		UPDATE CapsPay.Cl_Project SET Contact_Email=#{contactEmail},Contact_Name=#{contactName},Contact_Phone=#{contactPhone}
 	</update>
+		<select id="checkClientId" parameterType="java.lang.Integer" resultType="java.lang.Integer"> 
+		SELECT 1 
+		FROM CapsPay.Cl_Client
+		WHERE Is_Deleted=0 AND Client_Id = #{clientId} 
+	</select>
 </mapper>
 

@@ -1203,6 +1203,16 @@ public class FmsController extends ErrorHandlingController {
 				if(projectDto.getProjectId() == null) {
 					isNewProject = 1;
 				}
+				Integer isClientAvaliable= projectDao.checkClientId(projectDto.getClientId());
+				if(CommonUtil.nullCheck(isClientAvaliable)!=1) {
+					projectDto.setMessage("Provide Valid ClientId.");
+					commonDao.saveAPILog(methodName, "CapsPayOne", projectDto.getMessage(), projectDto.getUpdateUser().toString());
+					Map<String,String> responseVo = new HashMap<String, String>();
+					responseVo.put("IsSuccess", "0");
+					responseVo.put("Message", projectDto.getMessage());
+					responseListVo.add(responseVo);
+					return responseListVo;
+				}
 				Integer isClientActive = batchService.getClientActiveStatus(projectDto.getProjectId(),projectDto.getClientId());
 				if(isClientActive == null || isClientActive == 0) {
 					projectDto.setMessage("Client is Inactive.");
@@ -1214,6 +1224,15 @@ public class FmsController extends ErrorHandlingController {
 					return responseListVo;
 				}
 				projectDto = this.setDefaultValues(projectDto);
+				if(projectDto.getProjectLocationList().size()<=0){
+					projectDto.setMessage("'ProjectLocationList' should have atleast one project location.");
+					commonDao.saveAPILog(methodName, "CapsPayOne", projectDto.getMessage(), projectDto.getUpdateUser().toString());
+					Map<String,String> responseVo = new HashMap<String, String>();
+					responseVo.put("IsSuccess", "0");
+					responseVo.put("Message",projectDto.getMessage());
+					responseListVo.add(responseVo);
+					return responseListVo;
+				}
 				
 				projectDto.setIsExternalUser(1);
 				if(projectLocationList != null && projectLocationList.size()<5) {
