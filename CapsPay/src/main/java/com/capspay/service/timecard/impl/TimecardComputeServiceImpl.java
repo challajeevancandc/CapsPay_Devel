@@ -2843,16 +2843,36 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		}
 		if(currentDayDto.getGridDate() != null && ( tcd.getGridConsecutiveDay() == 1 
-				|| (currentDayDto.getGridConsecutiveDay()==6 && previousConsecutiveDay==0))) {
-			if(previousConsecutiveDay == 5  || previousConsecutiveDay == 7 ||
-					(currentDayDto.getGridConsecutiveDay()==6 && previousConsecutiveDay==0)) {
+				|| (tcd.getGridConsecutiveDay()==6 && tcd.getGridDayNumber()==7))) {
+			
+			if(previousConsecutiveDay == 5  || previousConsecutiveDay == 7 ) {
 				weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, previousConsecutiveDay, restTime, tch, tcd);
-			}else if (previousConsecutiveDay == 6) {
-				final int prevConsecDay=previousConsecutiveDay;
-				CrewTimecardDayDto temp = tch.getTimecardDayList().stream().filter(e -> e.getGridConsecutiveDay()==prevConsecDay).findAny().orElse(null);
-				CrewTimecardDayDto tempDay=tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(temp)-1);
-				if(tempDay.getGridConsecutiveDay()==5) {
-					weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, previousConsecutiveDay, restTime, tch, tcd);
+			
+			}else if (previousConsecutiveDay == 6 || tcd.getGridConsecutiveDay()==6 && tcd.getGridDayNumber()==7) {
+				//weekly 5 day band 2 
+				CrewTimecardDayDto prevDayTcd = null;
+				if(tcd.getGridDayNumber()==7) {
+					if(tch.getTimecardDayList().indexOf(tcd)>1) {
+						prevDayTcd=tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1);
+						if(prevDayTcd.getGridConsecutiveDay()==0) {
+							weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, prevDayTcd.getGridConsecutiveDay(), restTime, tch, tcd);
+						}
+					}else {
+						
+					}
+				}else {
+					//weekly 6 day
+					final int prevConsecDay=previousConsecutiveDay;
+					CrewTimecardDayDto temp = tch.getTimecardDayList().stream().filter(e -> e.getGridConsecutiveDay()==prevConsecDay).findAny().orElse(null);
+					if(temp!=null && tch.getTimecardDayList().indexOf(temp)>-1) {
+						int index = tch.getTimecardDayList().indexOf(temp)-1==-1 ? 0 : tch.getTimecardDayList().indexOf(temp)-1; 
+						CrewTimecardDayDto tempDay=tch.getTimecardDayList().get(index);
+						if(tempDay.getGridConsecutiveDay()==5) {
+							weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, previousConsecutiveDay, restTime, tch, tcd);
+						}
+					}else {
+						
+					}
 				}
 			}
 			if(weeklyBandDetails != null && !weeklyBandDetails.isEmpty()) {
@@ -3599,7 +3619,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly6DayBandPayment()));
 			detailsMap.put("REST", String.valueOf(rvRule.getWeekly6DayBandLength()));
 			detailsMap.put("FLAT", "weeklyflat3");
-		} else if((consecutiveDay == 0 && tcd.getGridConsecutiveDay()==6)&& weekly5Duration2.compareTo(restTime) > 0 && consecDaycnt==15) {
+		} else if((consecutiveDay == 0 && tcd.getGridConsecutiveDay()==1)&& weekly5Duration2.compareTo(restTime) > 0 && consecDaycnt==15) {
 			detailsMap.put("DURATION", String.valueOf(rvRule.getWeekly5DayBand2Duration()));
 			detailsMap.put("PENALTY_DUR", rvRule.getWeekly5Day2PenaltyDur());
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly5DayBand2Payment()));
