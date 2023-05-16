@@ -1010,13 +1010,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if((CommonUtil.nullCheck(projectDto.getLocationId1())==0)&&((CommonUtil.nullCheck(projectDto.getLocationId2())>0)||(CommonUtil.nullCheck(projectDto.getLocationId3())>0)||(CommonUtil.nullCheck(projectDto.getLocationId4())>0))){
 			message += message.length()>0 ? " | 'You must enter Project Locations without any gaps" : "'You must enter Project Locations without any gaps" ;
 		}
-		if(!(CommonUtil.nullCheck(projectDto.getLocationId1())>0)&&((CommonUtil.nullCheck(projectDto.getLocationId2())==CommonUtil.nullCheck(projectDto.getLocationId1()))&&(CommonUtil.nullCheck(projectDto.getLocationZip2())==CommonUtil.nullCheck(projectDto.getLocationZip1()))||(CommonUtil.nullCheck(projectDto.getLocationId3())==CommonUtil.nullCheck(projectDto.getLocationId1()))&&(CommonUtil.nullCheck(projectDto.getLocationZip3())== CommonUtil.nullCheck(projectDto.getLocationZip1())))){
+		if((CommonUtil.nullCheck(projectDto.getLocationId1())>0)&&((CommonUtil.nullCheck(projectDto.getLocationId2())==CommonUtil.nullCheck(projectDto.getLocationId1()))&&(CommonUtil.nullCheck(projectDto.getLocationZip2())==CommonUtil.nullCheck(projectDto.getLocationZip1()))||(CommonUtil.nullCheck(projectDto.getLocationId3())==CommonUtil.nullCheck(projectDto.getLocationId1()))&&(CommonUtil.nullCheck(projectDto.getLocationZip3())== CommonUtil.nullCheck(projectDto.getLocationZip1())))){
 			message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
 		}
 		if((CommonUtil.nullCheck(projectDto.getLocationId2())==0)&&((CommonUtil.nullCheck(projectDto.getLocationId3())>0)||(CommonUtil.nullCheck(projectDto.getLocationId4())>0))){
 			message += message.length()>0 ? " | 'You must enter Project Locations without any gaps" : "'You must enter Project Locations without any gaps" ;
 		}
-		if(!(CommonUtil.nullCheck(projectDto.getLocationId2())>0)&&((CommonUtil.nullCheck(projectDto.getLocationId3())==CommonUtil.nullCheck(projectDto.getLocationId2()))&&(CommonUtil.nullCheck(projectDto.getLocationZip3())==CommonUtil.nullCheck(projectDto.getLocationZip2()))||(CommonUtil.nullCheck(projectDto.getLocationId4())==CommonUtil.nullCheck(projectDto.getLocationId2()))&&(CommonUtil.nullCheck(projectDto.getLocationZip4())== CommonUtil.nullCheck(projectDto.getLocationZip2())))){
+		if((CommonUtil.nullCheck(projectDto.getLocationId2())>0)&&((CommonUtil.nullCheck(projectDto.getLocationId3())==CommonUtil.nullCheck(projectDto.getLocationId2()))&&(CommonUtil.nullCheck(projectDto.getLocationZip3())==CommonUtil.nullCheck(projectDto.getLocationZip2()))||(CommonUtil.nullCheck(projectDto.getLocationId4())==CommonUtil.nullCheck(projectDto.getLocationId2()))&&(CommonUtil.nullCheck(projectDto.getLocationZip4())== CommonUtil.nullCheck(projectDto.getLocationZip2())))){
 			message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
 		}
 		if((CommonUtil.nullCheck(projectDto.getLocationId3())==0)&&(CommonUtil.nullCheck(projectDto.getLocationId3())>0)){
