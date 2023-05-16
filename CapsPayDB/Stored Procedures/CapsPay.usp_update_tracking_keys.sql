@@ -136,7 +136,7 @@ BEGIN
             tch_tk4_Value VARCHAR(20) '$.tk4Value',
             tch_tk5_Value VARCHAR(20) '$.tk5Value',
             tch_tk6_Value VARCHAR(20) '$.tk6Value',
-            tch_tk7_Value VARCHAR(20) '$.tk7Value,',
+            tch_tk7_Value VARCHAR(20) '$.tk7Value',
             tch_tk8_Value VARCHAR(20) '$.tk8Value',
             tch_tk9_Value VARCHAR(20) '$.tk9Value',
             tch_tk10_Value VARCHAR(20) '$.tk10Value'
@@ -244,12 +244,12 @@ BEGIN
             tce_tk10_Value BIGINT '$.tk10Value'
         );
 
-    SELECT *
-    FROM #timecard_header_tracking_keys;
-    SELECT *
-    FROM #timecard_day_tracking_keys;
-    SELECT *
-    FROM #timecard_expense_tracking_keys;
+    --SELECT *
+    --FROM #timecard_header_tracking_keys;
+    --SELECT *
+    --FROM #timecard_day_tracking_keys;
+    --SELECT *
+    --FROM #timecard_expense_tracking_keys;
 
     --Updating Header Table  
 
@@ -257,16 +257,16 @@ BEGIN
     USING #timecard_header_tracking_keys AS tk
     ON tk.Timecard_Header_Id = tchtk.Timecard_Header_Id
     WHEN MATCHED THEN
-        UPDATE SET tchtk.tk1_Value = tk.tch_tk1_Value,
-                   tchtk.tk2_Value = tk.tch_tk2_Value,
-                   tchtk.tk3_Value = tk.tch_tk3_Value,
-                   tchtk.tk4_Value = tk.tch_tk4_Value,
-                   tchtk.tk5_Value = tk.tch_tk5_Value,
-                   tchtk.tk6_Value = tk.tch_tk6_Value,
-                   tchtk.tk7_Value = tk.tch_tk7_Value,
-                   tchtk.tk8_Value = tk.tch_tk8_Value,
-                   tchtk.tk9_Value = tk.tch_tk9_Value,
-                   tchtk.tk10_Value = tk.tch_tk10_Value,
+        UPDATE SET tchtk.Tk1_Val = tk.tch_tk1_Value,
+                   tchtk.Tk2_Val = tk.tch_tk2_Value,
+                   tchtk.Tk3_Val = tk.tch_tk3_Value,
+                   tchtk.Tk4_Val = tk.tch_tk4_Value,
+                   tchtk.Tk5_Val = tk.tch_tk5_Value,
+                   tchtk.Tk6_Val = tk.tch_tk6_Value,
+                   tchtk.Tk7_Val = tk.tch_tk7_Value,
+                   tchtk.Tk8_Val = tk.tch_tk8_Value,
+                   tchtk.Tk9_Val = tk.tch_tk9_Value,
+                   tchtk.Tk10_Val = tk.tch_tk10_Value,
                    tchtk.Updated_By = tk.Created_by,
                    tchtk.Updated_On = GETDATE()
     WHEN NOT MATCHED BY TARGET THEN
@@ -295,16 +295,16 @@ BEGIN
     --Updating Day Table  
 
     UPDATE tcd
-    SET tcd.tk1_Value = tk.tcd_tk1_Value,
-        tcd.tk2_Value = tk.tcd_tk2_Value,
-        tcd.tk3_Value = tk.tcd_tk3_Value,
-        tcd.tk4_Value = tk.tcd_tk4_Value,
-        tcd.tk5_Value = tk.tcd_tk5_Value,
-        tcd.tk6_Value = tk.tcd_tk6_Value,
-        tcd.tk7_Value = tk.tcd_tk7_Value,
-        tcd.tk8_Value = tk.tcd_tk8_Value,
-        tcd.tk9_Value = tk.tcd_tk9_Value,
-        tcd.tk10_Value = tk.tcd_tk10_Value,
+    SET tcd.Tk1_Val = tk.tcd_tk1_Value,
+        tcd.Tk2_Val = tk.tcd_tk2_Value,
+        tcd.Tk3_Val = tk.tcd_tk3_Value,
+        tcd.Tk4_Val = tk.tcd_tk4_Value,
+        tcd.Tk5_Val = tk.tcd_tk5_Value,
+        tcd.Tk6_Val = tk.tcd_tk6_Value,
+        tcd.Tk7_Val = tk.tcd_tk7_Value,
+        tcd.Tk8_Val = tk.tcd_tk8_Value,
+        tcd.Tk9_Val = tk.tcd_tk9_Value,
+        tcd.Tk10_Val = tk.tcd_tk10_Value,
         tcd.Updated_By = tk.Created_by,
         tcd.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Day tcd
@@ -315,16 +315,16 @@ BEGIN
     --Updating Expense Table  
 
     UPDATE tce
-    SET tce.tk1_Value = tk.tce_tk1_Value,
-        tce.tk2_Value = tk.tce_tk2_Value,
-        tce.tk3_Value = tk.tce_tk3_Value,
-        tce.tk4_Value = tk.tce_tk4_Value,
-        tce.tk5_Value = tk.tce_tk5_Value,
-        tce.tk6_Value = tk.tce_tk6_Value,
-        tce.tk7_Value = tk.tce_tk7_Value,
-        tce.tk8_Value = tk.tce_tk8_Value,
-        tce.tk9_Value = tk.tce_tk9_Value,
-        tce.tk10_Value = tk.tce_tk10_Value,
+    SET tce.Tk1_Val = tk.tce_tk1_Value,
+        tce.Tk2_Val = tk.tce_tk2_Value,
+        tce.Tk3_Val = tk.tce_tk3_Value,
+        tce.Tk4_Val = tk.tce_tk4_Value,
+        tce.Tk5_Val = tk.tce_tk5_Value,
+        tce.Tk6_Val = tk.tce_tk6_Value,
+        tce.Tk7_Val = tk.tce_tk7_Value,
+        tce.Tk8_Val = tk.tce_tk8_Value,
+        tce.Tk9_Val = tk.tce_tk9_Value,
+        tce.Tk10_Val = tk.tce_tk10_Value,
         tce.Updated_By = tk.Created_by,
         tce.Updated_On = GETDATE()
     FROM CapsPay.Tc_Expense tce
@@ -335,16 +335,16 @@ BEGIN
     --Updating Gross Table  
 
     UPDATE tcg
-    SET tcg.tk1_Value = tk.tch_tk1_Value,
-        tcg.tk2_Value = tk.tch_tk2_Value,
-        tcg.tk3_Value = tk.tch_tk3_Value,
-        tcg.tk4_Value = tk.tch_tk4_Value,
-        tcg.tk5_Value = tk.tch_tk5_Value,
-        tcg.tk6_Value = tk.tch_tk6_Value,
-        tcg.tk7_Value = tk.tch_tk7_Value,
-        tcg.tk8_Value = tk.tch_tk8_Value,
-        tcg.tk9_Value = tk.tch_tk9_Value,
-        tcg.tk10_Value = tk.tch_tk10_Value,
+    SET tcg.Tk1_Val = tk.tch_tk1_Value,
+        tcg.Tk2_Val = tk.tch_tk2_Value,
+        tcg.Tk3_Val = tk.tch_tk3_Value,
+        tcg.Tk4_Val = tk.tch_tk4_Value,
+        tcg.Tk5_Val = tk.tch_tk5_Value,
+        tcg.Tk6_Val = tk.tch_tk6_Value,
+        tcg.Tk7_Val = tk.tch_tk7_Value,
+        tcg.Tk8_Val = tk.tch_tk8_Value,
+        tcg.Tk9_Val = tk.tch_tk9_Value,
+        tcg.Tk10_Val = tk.tch_tk10_Value,
         tcg.Updated_By = tk.Created_by,
         tcg.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Gross tcg
@@ -354,7 +354,6 @@ BEGIN
         INNER JOIN #timecard_day_tracking_keys tdtk
             ON tdtk.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcg.Is_Deleted = 0;
-
 
 END;
 
