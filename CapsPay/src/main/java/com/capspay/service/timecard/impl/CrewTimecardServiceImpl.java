@@ -2202,9 +2202,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						timecardList.get(0).getEorEmployeeId(), timecardList.get(0).getTimecardHeaderId(), timecardList.get(0).getTimecardType());
 				
 				logger.debug("copying properties to timeCardHeader - "+crewTimecardHeaderDto.getTimecardHeaderId());				
-				//org.springframework.beans.BeanUtils.copyProperties(timecardList.get(0), crewTimecardHeaderDto, "timecardDayList");
-				// CrewtimecardHeader mapping with timecardList
-				crewTimecardHeaderDto = crewtimecardHeaderMapping(timecardList);
+				org.springframework.beans.BeanUtils.copyProperties(timecardList.get(0), crewTimecardHeaderDto, "timecardDayList");
 				crewTimecardHeaderDto.setNotes("Timecard page number "+timecardList.get(0).getTcDocumentPageNumbers()+" in payroll file");
 				crewTimecardHeaderDto.setCreatedOn(strDate);
 				crewTimecardHeaderDto.setUpdateDatetime(strDate);
@@ -2376,9 +2374,41 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 
 				timecardDayDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+				//Null check for TimecardDay
+				timecardDay.setIsWalkingMeal1(CommonUtil.nullCheck(timecardDay.getIsWalkingMeal1()));
+				timecardDay.setIsWaiveMp1(CommonUtil.nullCheck(timecardDay.getIsWaiveMp1()));
+				timecardDay.setIsWaiveMp2(CommonUtil.nullCheck(timecardDay.getIsWaiveMp2()));				
+				timecardDay.setIsApplyGracePeriod1(CommonUtil.nullCheck(timecardDay.getIsApplyGracePeriod1()));
+				timecardDay.setIsApplyGracePeriod2(CommonUtil.nullCheck(timecardDay.getIsApplyGracePeriod2()));
+				timecardDay.setIsWork(CommonUtil.nullCheck(timecardDay.getIsWork()));
+				timecardDay.setIsProduction(CommonUtil.nullCheck(timecardDay.getIsProduction()));				
+				timecardDay.setIsIdle(CommonUtil.nullCheck(timecardDay.getIsIdle()));
+				timecardDay.setIsHoliday(CommonUtil.nullCheck(timecardDay.getIsHoliday()));				
+				timecardDay.setIsTravel(CommonUtil.nullCheck(timecardDay.getIsTravel()));
+				timecardDay.setIsNdb(CommonUtil.nullCheck(timecardDay.getIsNdb()));
+				timecardDay.setIsHalfDay(CommonUtil.nullCheck(timecardDay.getIsHalfDay()));
+				timecardDay.setIsWalkingMeal2(CommonUtil.nullCheck(timecardDay.getIsWalkingMeal2()));
+				timecardDay.setIsWet(CommonUtil.nullCheck(timecardDay.getIsWet()));
+				timecardDay.setIsSmoke(CommonUtil.nullCheck(timecardDay.getIsSmoke()));
+				timecardDay.setIsDust(CommonUtil.nullCheck(timecardDay.getIsDust()));				
+				timecardDay.setIsSnow(CommonUtil.nullCheck(timecardDay.getIsSnow()));
+				timecardDay.setIsWig(CommonUtil.nullCheck(timecardDay.getIsWig()));
+				timecardDay.setIsMakeup(CommonUtil.nullCheck(timecardDay.getIsMakeup()));
+				timecardDay.setIsAdditionalSpot(CommonUtil.nullCheck(timecardDay.getIsAdditionalSpot()));
+				timecardDay.setIsPhotoDouble(CommonUtil.nullCheck(timecardDay.getIsPhotoDouble()));
+				timecardDay.setIsIntegration(CommonUtil.nullCheck(timecardDay.getIsIntegration()));
+				timecardDay.setIsForeignUse(CommonUtil.nullCheck(timecardDay.getIsForeignUse()));
+				timecardDay.setIsDayEndedInGold(CommonUtil.nullCheck(timecardDay.getIsDayEndedInGold()));
+				timecardDay.setIsCalcProdFee(CommonUtil.nullCheck(timecardDay.getIsCalcProdFee()));				
+				timecardDay.setIsWorkTotalIncludeTravel(CommonUtil.nullCheck(timecardDay.getIsWorkTotalIncludeTravel()));
+				timecardDay.setIsTruckLoadingBump(CommonUtil.nullCheck(timecardDay.getIsTruckLoadingBump()));
+				timecardDay.setIsVenueMealPaid(CommonUtil.nullCheck(timecardDay.getIsVenueMealPaid()));
+				timecardDay.setIsHourcardDay(CommonUtil.nullCheck(timecardDay.getIsHourcardDay()));
+				timecardDay.setIsDisallowInOutTimes(CommonUtil.nullCheck(timecardDay.getIsDisallowInOutTimes()));
+				
 				org.springframework.beans.BeanUtils.copyProperties(timecardDay, timecardDayDto);
 
-				if (timecardDayDto.getLocationId() == null || timecardDayDto.getLocationId() == 0) {
+				if (CommonUtil.nullCheck(timecardDayDto.getLocationId()) == 0) {
 					timecardDay.setLocationId(null);
 					timecardDay.setProjectLocationId(null);
 				} else if (timecardDayDto.getProjectLocationId() == crewTimecardDto.getProjectLocationId()) {
@@ -2391,7 +2421,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardDay.setNdbTimeOut(BigDecimal.ZERO);
 					timecardDay.setIsNdb(0);
 				}
-				if (timecardDayDto.getContractUnionScheduleOccupationId() == 0 || timecardDayDto.getContractUnionScheduleOccupationId() == crewTimecardDto.getContractUnionScheduleOccupationId()) {
+				if (CommonUtil.nullCheck(timecardDayDto.getContractUnionScheduleOccupationId()) == 0 || timecardDayDto.getContractUnionScheduleOccupationId() == crewTimecardDto.getContractUnionScheduleOccupationId()) {
 					timecardDay.setContractUnionScheduleOccupationId(null);
 					timecardDay.setOccupationId(null);
 					if (timecardDayDto.getHourlyOtRate().compareTo(BigDecimal.ZERO) > 0) {
@@ -2400,7 +2430,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				} else {
 					timecardDay.setContractUnionScheduleOccupationId(timecardDayDto.getContractUnionScheduleOccupationId());
 
-					if (timecardDayDto.getOccupationId() == 0) {
+					if (CommonUtil.nullCheck(timecardDayDto.getOccupationId()) == 0) {
 						timecardDay.setOccupationId(null);
 					} else {
 						timecardDay.setOccupationId(timecardDayDto.getOccupationId());
@@ -2417,7 +2447,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardDay.setUpdateUser(timecardHeader.getUpdateUser());
 				timecardDay.setUpdateDatetime(Calendar.getInstance().getTime());
 				
-				if (timecardDayDto.getTimecardDayId() == null || timecardDayDto.getTimecardDayId() == 0) {
+				if (CommonUtil.nullCheck(timecardDayDto.getTimecardDayId()) == 0) {
 					timecardDay.setTimecardDayId(null);
 				} else {
 					timecardDay.setTimecardDayId(timecardDayDto.getTimecardDayId());
@@ -2465,22 +2495,15 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 				}
 
-				if (timecardDay.getClientProductionJobNumberId() == null
-						|| timecardDay.getClientProductionJobNumberId() == 0) {
+				if (CommonUtil.nullCheck(timecardDay.getClientProductionJobNumberId()) == 0) {
 					timecardDay.setClientProductionJobNumberId(null);
-				}
+				}				
+				timecardDay.setActualUnPaidTravelHours(timecardDayDto.getActualUnPaidTravelHours());				
 				
-				timecardDay.setActualUnPaidTravelHours(timecardDayDto.getActualUnPaidTravelHours());
-				
-
-				if (timecardDay.getClientProductionJobNumberId() == null || timecardDay.getClientProductionJobNumberId() == 0) {
-					timecardDay.setClientProductionJobNumberId(null);
-				}
-				
-				if (timecardDay.getProjectLocationId() == null || timecardDay.getProjectLocationId() == 0) {
+				if (CommonUtil.nullCheck(timecardDay.getProjectLocationId()) == 0) {
 					timecardDay.setProjectLocationId(null);
 				}
-				if (timecardDay.getContractUnionScheduleOccupationId() == null || timecardDay.getContractUnionScheduleOccupationId() == 0) {
+				if (CommonUtil.nullCheck(timecardDay.getContractUnionScheduleOccupationId()) == 0) {
 					timecardDay.setContractUnionScheduleOccupationId(null);
 				}
 				
@@ -2495,6 +2518,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		// insert notes
 		if (StringUtils.isNotBlank(crewTimecardDto.getNotes()) || (crewTimecardDto.getTextId() != null && crewTimecardDto.getTextId() > 0)) {
+			noteDto.setDeleted(CommonUtil.nullCheck(noteDto.getDeleted()));
+			noteDto.setUpdateCount(CommonUtil.nullCheck(noteDto.getUpdateCount()));
+			noteDto.setUpdateUser(CommonUtil.nullCheck(noteDto.getUpdateUser()));
 			org.springframework.beans.BeanUtils.copyProperties(noteDto, crewTimecardDto);
 			Note note = new Note();
 			note.setDeleted(noteDto.getDeleted());
@@ -2505,7 +2531,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			note.setDeleted(timecardHeader.getDeleted());
 			note.setUpdateDatetime(new Date());
 			
-			if (note.getTextId() == null || note.getTextId() < 1) {
+			if (CommonUtil.nullCheck(note.getTextId()) < 1) {
 				note.setTextId(null);
 				note.setUpdateCount(0);
 			} else {
@@ -2577,243 +2603,4 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 	}
-
-	public CrewTimecardHeaderDto crewtimecardHeaderMapping(List<AutomateIngestionTimecardDto> timecardList) {
-		logger.info("TimecardServiceImpl -> crewtimecardHeaderMapping");
-		CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();	
-		
-		crewTimecardHeaderDto.setTimecardHeaderId(timecardList.get(0).getTimecardHeaderId());
-		crewTimecardHeaderDto.setTimecardHeaderAdjustedFromId(timecardList.get(0).getTimecardHeaderAdjustedFromId());
-		crewTimecardHeaderDto.setIsNegativeAdjustment(timecardList.get(0).getIsNegativeAdjustment());
-		crewTimecardHeaderDto.setStartOfWeek(timecardList.get(0).getStartOfWeek());
-		crewTimecardHeaderDto.setLocationId(timecardList.get(0).getLocationId());
-		crewTimecardHeaderDto.setProjectLocationId(timecardList.get(0).getProjectLocationId());
-		crewTimecardHeaderDto.setWorkLocation(timecardList.get(0).getWorkLocation());
-		crewTimecardHeaderDto.setUnionLocalId(timecardList.get(0).getUnionLocalId());
-		crewTimecardHeaderDto.setUnionLocal(timecardList.get(0).getUnionLocal());
-		crewTimecardHeaderDto.setOccupationId(timecardList.get(0).getOccupationId());
-		crewTimecardHeaderDto.setOccupationCode(timecardList.get(0).getOccupationCode());
-		crewTimecardHeaderDto.setContractUnionScheduleOccupationId(timecardList.get(0).getContractUnionScheduleOccupationId());
-		crewTimecardHeaderDto.setJobTitle(timecardList.get(0).getJobTitle());
-		crewTimecardHeaderDto.setTaxFrequency(timecardList.get(0).getTaxFrequency());
-		crewTimecardHeaderDto.setClientProductionJobNumberId(timecardList.get(0).getClientProductionJobNumberId());
-		crewTimecardHeaderDto.setClientProductionJobNumber(timecardList.get(0).getClientProductionJobNumber());
-		crewTimecardHeaderDto.setNegotiationRate(timecardList.get(0).getNegotiationRate());
-		crewTimecardHeaderDto.setRateUnit(timecardList.get(0).getRateUnit());
-		crewTimecardHeaderDto.setGuaranteeHours(timecardList.get(0).getGuaranteeHours());
-		crewTimecardHeaderDto.setHourlyPayRate(timecardList.get(0).getHourlyPayRate());
-		crewTimecardHeaderDto.setIsPayPremiumOt(timecardList.get(0).getIsPayPremiumOt());
-		crewTimecardHeaderDto.setPayPremiumOtType(timecardList.get(0).getPayPremiumOtType());
-		crewTimecardHeaderDto.setScaleRate(timecardList.get(0).getScaleRate());
-		crewTimecardHeaderDto.setScaleRateUnit(timecardList.get(0).getScaleRateUnit());
-		crewTimecardHeaderDto.setHourlyScaleRate(timecardList.get(0).getHourlyScaleRate());
-		crewTimecardHeaderDto.setScaleOtRate(timecardList.get(0).getScaleOtRate());
-		crewTimecardHeaderDto.setGuaranteeDays(timecardList.get(0).getGuaranteeDays());
-		crewTimecardHeaderDto.setIsAllowPartialWorkWeek(timecardList.get(0).getIsAllowPartialWorkWeek());
-		crewTimecardHeaderDto.setIsCfwtExempt(timecardList.get(0).getIsCfwtExempt());
-		crewTimecardHeaderDto.setIsCfwtExemptForBatch(timecardList.get(0).getIsCfwtExemptForBatch());
-		crewTimecardHeaderDto.setIsOvertimeExempt(timecardList.get(0).getIsOvertimeExempt());
-		crewTimecardHeaderDto.setIsSickTimeAccrual(timecardList.get(0).getIsSickTimeAccrual());
-		crewTimecardHeaderDto.setIsSickTimeAccrualForProject(timecardList.get(0).getIsSickTimeAccrualForProject());
-		crewTimecardHeaderDto.setHireLocationId(timecardList.get(0).getHireLocationId());
-		crewTimecardHeaderDto.setHireLocationName(timecardList.get(0).getHireLocationName());
-		crewTimecardHeaderDto.setSumToTotal(timecardList.get(0).getSumToTotal());
-		crewTimecardHeaderDto.setDayOverride(timecardList.get(0).getDayOverride());
-		crewTimecardHeaderDto.setTimecardType(timecardList.get(0).getTimecardType());
-		crewTimecardHeaderDto.setTimecardTypeId(timecardList.get(0).getTimecardTypeId());
-		crewTimecardHeaderDto.setClientType(timecardList.get(0).getClientType());
-		crewTimecardHeaderDto.setPrevTimecardType(timecardList.get(0).getPrevTimecardType());
-		crewTimecardHeaderDto.setPrevTimecardTypeId(timecardList.get(0).getPrevTimecardTypeId());
-		crewTimecardHeaderDto.setOtRoundingMinutes(timecardList.get(0).getOtRoundingMinutes());
-		crewTimecardHeaderDto.setWeeklyCap(timecardList.get(0).getWeeklyCap());
-		crewTimecardHeaderDto.setSumToTatal(timecardList.get(0).getSumToTatal());
-		crewTimecardHeaderDto.setIsClientCalcTax(timecardList.get(0).getIsClientCalcTax());
-		crewTimecardHeaderDto.setIsPayProdFee(timecardList.get(0).getIsPayProdFee());
-		crewTimecardHeaderDto.setBatchId(timecardList.get(0).getBatchId());
-		crewTimecardHeaderDto.setBatchStatus(timecardList.get(0).getBatchStatus());
-		crewTimecardHeaderDto.setBatchType(timecardList.get(0).getBatchType());
-		crewTimecardHeaderDto.setWorkStartDate(timecardList.get(0).getWorkStartDate());
-		crewTimecardHeaderDto.setTimecardSOW(timecardList.get(0).getTimecardSOW());
-		crewTimecardHeaderDto.setDefaultWorkZone(timecardList.get(0).getDefaultWorkZone());
-		crewTimecardHeaderDto.setIsAllowWalkingMeals(timecardList.get(0).getIsAllowWalkingMeals());
-		crewTimecardHeaderDto.setIsAllowPayBelowScale(timecardList.get(0).getIsAllowPayBelowScale());
-		crewTimecardHeaderDto.setIsGoldTimeSuppoted(timecardList.get(0).getIsGoldTimeSuppoted());
-		crewTimecardHeaderDto.setIsSundayIsDay7(timecardList.get(0).getIsSundayIsDay7());
-		crewTimecardHeaderDto.setIsSuppressRegPay(timecardList.get(0).getIsSuppressRegPay());
-		crewTimecardHeaderDto.setIsTravelAtOTPremRate(timecardList.get(0).getIsTravelAtOTPremRate());
-		crewTimecardHeaderDto.setIsDefaultOnProd(timecardList.get(0).getIsDefaultOnProd());
-		crewTimecardHeaderDto.setIsWaiveMp(timecardList.get(0).getIsWaiveMp());
-		crewTimecardHeaderDto.setIsIgnorePremiumOT(timecardList.get(0).getIsIgnorePremiumOT());
-		crewTimecardHeaderDto.setIsAllowPremiumOT(timecardList.get(0).getIsAllowPremiumOT());
-		crewTimecardHeaderDto.setContractType(timecardList.get(0).getContractType());
-		crewTimecardHeaderDto.setAmDepartment(timecardList.get(0).getAmDepartment());
-		crewTimecardHeaderDto.setIsOnProducerWeek(timecardList.get(0).getIsOnProducerWeek());
-		crewTimecardHeaderDto.setRestrictTo8PerDay(timecardList.get(0).getRestrictTo8PerDay());
-		crewTimecardHeaderDto.setStartOfProducersWeek(timecardList.get(0).getStartOfProducersWeek());
-		crewTimecardHeaderDto.setIsOptionToWaiveMp(timecardList.get(0).getIsOptionToWaiveMp());
-		crewTimecardHeaderDto.setIsForceToZeroScale(timecardList.get(0).getIsForceToZeroScale());
-		crewTimecardHeaderDto.setIsForceNoFringeCalc(timecardList.get(0).getIsForceNoFringeCalc());
-		crewTimecardHeaderDto.setIsUnlockCommOccPayRates(timecardList.get(0).getIsUnlockCommOccPayRates());
-		crewTimecardHeaderDto.setIsUseCostcodeMapping(timecardList.get(0).getIsUseCostcodeMapping());
-		crewTimecardHeaderDto.setDistantPayRate(timecardList.get(0).getDistantPayRate());
-		crewTimecardHeaderDto.setDistantHourlyPayRate(timecardList.get(0).getDistantHourlyPayRate());
-		crewTimecardHeaderDto.setDistantGuaranteeDays(timecardList.get(0).getDistantGuaranteeDays());
-		crewTimecardHeaderDto.setDistantGuaranteeHours(timecardList.get(0).getDistantGuaranteeHours());
-		crewTimecardHeaderDto.setDistantHourlyOtRate(timecardList.get(0).getDistantHourlyOtRate());
-		crewTimecardHeaderDto.setIsForcePremOtBased10(timecardList.get(0).getIsForcePremOtBased10());
-		crewTimecardHeaderDto.setIsRetainColumns(timecardList.get(0).getIsRetainColumns());
-		crewTimecardHeaderDto.setTk1Value(timecardList.get(0).getTk1Value());
-		crewTimecardHeaderDto.setTk2Value(timecardList.get(0).getTk2Value());
-		crewTimecardHeaderDto.setTk3Value(timecardList.get(0).getTk3Value());
-		crewTimecardHeaderDto.setTk4Value(timecardList.get(0).getTk4Value());
-		crewTimecardHeaderDto.setTk5Value(timecardList.get(0).getTk5Value());
-		crewTimecardHeaderDto.setTk6Value(timecardList.get(0).getTk6Value());
-		crewTimecardHeaderDto.setTk7Value(timecardList.get(0).getTk7Value());
-		crewTimecardHeaderDto.setTk8Value(timecardList.get(0).getTk8Value());
-		crewTimecardHeaderDto.setTk9Value(timecardList.get(0).getTk9Value());
-		crewTimecardHeaderDto.setTk10Value(timecardList.get(0).getTk10Value());				
-		crewTimecardHeaderDto.setSsn(timecardList.get(0).getSsn());
-		crewTimecardHeaderDto.setLastName(timecardList.get(0).getLastName());
-		crewTimecardHeaderDto.setFirstName(timecardList.get(0).getFirstName());
-		crewTimecardHeaderDto.setFullAddress(timecardList.get(0).getFullAddress());
-		crewTimecardHeaderDto.setEmployeeTypeName(timecardList.get(0).getEmployeeTypeName());
-		crewTimecardHeaderDto.setCorporationName(timecardList.get(0).getCorporationName());
-		crewTimecardHeaderDto.setEorEmployeeId(timecardList.get(0).getEorEmployeeId());
-		crewTimecardHeaderDto.setEmployeeId(timecardList.get(0).getEmployeeId());
-		crewTimecardHeaderDto.setIsCorp(timecardList.get(0).getIsCorp());
-		crewTimecardHeaderDto.setContractId(timecardList.get(0).getContractId());
-		crewTimecardHeaderDto.setContractName(timecardList.get(0).getContractName());
-		crewTimecardHeaderDto.setScheduleCode(timecardList.get(0).getScheduleCode());				
-		crewTimecardHeaderDto.setScheduleId(timecardList.get(0).getScheduleId());
-		crewTimecardHeaderDto.setUnionId(timecardList.get(0).getUnionId());
-		crewTimecardHeaderDto.setContractUnionId(timecardList.get(0).getContractUnionId());
-		crewTimecardHeaderDto.setClientId(timecardList.get(0).getClientId());
-		crewTimecardHeaderDto.setProjectId(timecardList.get(0).getProjectId());
-		crewTimecardHeaderDto.setProjectEmployeeId(timecardList.get(0).getProjectEmployeeId());
-		crewTimecardHeaderDto.setPayRate(timecardList.get(0).getPayRate());
-		crewTimecardHeaderDto.setPayPremiumOTBasedOn(timecardList.get(0).getPayPremiumOTBasedOn());
-		crewTimecardHeaderDto.setIsPayAtScaleRate(timecardList.get(0).getIsPayAtScaleRate());
-		crewTimecardHeaderDto.setHourlyOTRate(timecardList.get(0).getHourlyOtRate());
-		crewTimecardHeaderDto.setMinCallHours(timecardList.get(0).getMinCallHours());
-		crewTimecardHeaderDto.setTotalGross(timecardList.get(0).getTotalGross());
-		crewTimecardHeaderDto.setTotalExpenses(timecardList.get(0).getTotalExpenses());
-		crewTimecardHeaderDto.setTotalOtherPay(timecardList.get(0).getTotalOtherPay());
-		crewTimecardHeaderDto.setEstimatedGross(timecardList.get(0).getEstimatedGross());
-		crewTimecardHeaderDto.setTotalEmployeeGross(timecardList.get(0).getTotalEmployeeGross());
-		crewTimecardHeaderDto.setVenueMaintCostcodeValue(timecardList.get(0).getVenueMaintCostcodeValue());
-		crewTimecardHeaderDto.setIsVenueHighTime(timecardList.get(0).getIsVenueHighTime());
-		crewTimecardHeaderDto.setIsVenueConstructTime(timecardList.get(0).getIsVenueConstructTime());
-		crewTimecardHeaderDto.setIsVenueRiggingTime(timecardList.get(0).getIsVenueRiggingTime());
-		crewTimecardHeaderDto.setIsRequiredHireLocation(timecardList.get(0).getIsRequiredHireLocation());
-		crewTimecardHeaderDto.setIsCpjnAvailable(timecardList.get(0).getIsCpjnAvailable());
-		crewTimecardHeaderDto.setIsWorkStatusFound(timecardList.get(0).getIsWorkStatusFound());
-		crewTimecardHeaderDto.setIsOnProductionFound(timecardList.get(0).getIsOnProductionFound());
-		crewTimecardHeaderDto.setIsWorkZoneFound(timecardList.get(0).getIsWorkZoneFound());
-		crewTimecardHeaderDto.setIsMeal2Found(timecardList.get(0).getIsMeal2Found());
-		crewTimecardHeaderDto.setIsWaiveMPFound(timecardList.get(0).getIsWaiveMPFound());
-		crewTimecardHeaderDto.setIsTrackingKeyFound(timecardList.get(0).getIsTrackingKeyFound());
-		crewTimecardHeaderDto.setIsHalfDayFound(timecardList.get(0).getIsHalfDayFound());
-		crewTimecardHeaderDto.setIsTravelHoursFound(timecardList.get(0).getIsTravelHoursFound());
-		crewTimecardHeaderDto.setIsUnpaidTravelHoursFound(timecardList.get(0).getIsUnpaidTravelHoursFound());
-		crewTimecardHeaderDto.setIsSetDismissalFound(timecardList.get(0).getIsSetDismissalFound());
-		crewTimecardHeaderDto.setIsTravelTimesFound(timecardList.get(0).getIsTravelTimesFound());
-		crewTimecardHeaderDto.setIsMakeupFound(timecardList.get(0).getIsMakeupFound());
-		crewTimecardHeaderDto.setIsNdbFound(timecardList.get(0).getIsNdbFound());
-		crewTimecardHeaderDto.setIsLocationFound(timecardList.get(0).getIsLocationFound());
-		crewTimecardHeaderDto.setIsForceFound(timecardList.get(0).getIsForceFound());
-		crewTimecardHeaderDto.setIsForceHoursFound(timecardList.get(0).getIsForceHoursFound());
-		crewTimecardHeaderDto.setIsWalkingFound(timecardList.get(0).getIsWalkingFound());
-		crewTimecardHeaderDto.setIsGraceFound(timecardList.get(0).getIsGraceFound());
-		crewTimecardHeaderDto.setIsWaive150Found(timecardList.get(0).getIsWaive150Found());
-		crewTimecardHeaderDto.setIsWaiveNPFound(timecardList.get(0).getIsWaiveNPFound());
-		crewTimecardHeaderDto.setIsHolidayFound(timecardList.get(0).getIsHolidayFound());
-		crewTimecardHeaderDto.setIsOccFound(timecardList.get(0).getIsOccFound());
-		crewTimecardHeaderDto.setIsMaintFound(timecardList.get(0).getIsMaintFound());
-		crewTimecardHeaderDto.setIsLoadingFound(timecardList.get(0).getIsLoadingFound());
-		crewTimecardHeaderDto.setIsDaySplitFound(timecardList.get(0).getIsDaySplitFound());
-		crewTimecardHeaderDto.setIsNonUnion(timecardList.get(0).getIsNonUnion());
-		crewTimecardHeaderDto.setIsContractUnionHoliday(timecardList.get(0).getIsContractUnionHoliday());
-		crewTimecardHeaderDto.setIsHideDriveTime(timecardList.get(0).getIsHideDriveTime());
-		crewTimecardHeaderDto.setIsHideUnpaidTravel(timecardList.get(0).getIsHideUnpaidTravel());
-		crewTimecardHeaderDto.setIsCalcProdFee(timecardList.get(0).getIsCalcProdFee());
-		crewTimecardHeaderDto.setIsHalfDayAllowed(timecardList.get(0).getIsHalfDayAllowed());
-		crewTimecardHeaderDto.setIsNdbAllowed(timecardList.get(0).getIsNdbAllowed());
-		crewTimecardHeaderDto.setIsHideGuaranteedHours(timecardList.get(0).getIsHideGuaranteedHours());
-		crewTimecardHeaderDto.setIsVenueMaintCostcodeTime(timecardList.get(0).getIsVenueMaintCostcodeTime());
-		crewTimecardHeaderDto.setIsVenueLoadingTime(timecardList.get(0).getIsVenueLoadingTime());
-		crewTimecardHeaderDto.setIsVenueJobTitleDaySplit(timecardList.get(0).getIsVenueJobTitleDaySplit());
-		crewTimecardHeaderDto.setIsScaleOT(timecardList.get(0).getIsScaleOT());
-		crewTimecardHeaderDto.setIsFlagged(timecardList.get(0).getIsFlagged());
-		crewTimecardHeaderDto.setIsPay2ndMeal(timecardList.get(0).getIsPay2ndMeal());
-		crewTimecardHeaderDto.setIsPayWklyUnWorkedHrsAt1x(timecardList.get(0).getIsPayWklyUnWorkedHrsAt1x());
-		crewTimecardHeaderDto.setIsAutoApplyWrapGrace(timecardList.get(0).getIsAutoApplyWrapGrace());
-		crewTimecardHeaderDto.setIsSuppressDailyGuarForWkly(timecardList.get(0).getIsSuppressDailyGuarForWkly());
-		crewTimecardHeaderDto.setIsDisplayMpMsg(timecardList.get(0).getIsDisplayMpMsg());
-		crewTimecardHeaderDto.setIsSuppressMpWaivedMsg(timecardList.get(0).getIsSuppressMpWaivedMsg());
-		crewTimecardHeaderDto.setIsStayOnDay7UntilBreak(timecardList.get(0).getIsStayOnDay7UntilBreak());
-		crewTimecardHeaderDto.setIsOneIdleBreaksWeek(timecardList.get(0).getIsOneIdleBreaksWeek());
-		crewTimecardHeaderDto.setPriorPeriodWorkDays(timecardList.get(0).getPriorPeriodWorkDays());
-		crewTimecardHeaderDto.setIsOverrideConsecutiveDay(timecardList.get(0).getIsOverrideConsecutiveDay());
-		crewTimecardHeaderDto.setIsPayoutHoliday(timecardList.get(0).getIsPayoutHoliday());
-		crewTimecardHeaderDto.setIsPayoutVacation(timecardList.get(0).getIsPayoutVacation());
-		crewTimecardHeaderDto.setIsPayoutOtOnly(timecardList.get(0).getIsPayoutOtOnly());
-		crewTimecardHeaderDto.setIsPayoutStOnly(timecardList.get(0).getIsPayoutStOnly());
-		crewTimecardHeaderDto.setIsDeductionCalculated(timecardList.get(0).getIsDeductionCalculated());
-		crewTimecardHeaderDto.setProdFee(timecardList.get(0).getProdFee());
-		crewTimecardHeaderDto.setProdFeeCap(timecardList.get(0).getProdFeeCap());
-		crewTimecardHeaderDto.setDistantProdFee(timecardList.get(0).getProdFeeCap());
-		crewTimecardHeaderDto.setDistantProdFeeCap(timecardList.get(0).getDistantProdFeeCap());
-		crewTimecardHeaderDto.setProdFeeUnits(timecardList.get(0).getProdFeeUnits());
-		crewTimecardHeaderDto.setwCompcode(timecardList.get(0).getwCompcode());
-		crewTimecardHeaderDto.setIsCalcFringes(timecardList.get(0).getIsCalcFringes());
-		crewTimecardHeaderDto.setIsSameBumpOnPremiumDay(timecardList.get(0).getIsSameBumpOnPremiumDay());
-		crewTimecardHeaderDto.setIsCalcError(timecardList.get(0).getIsCalcError());
-		crewTimecardHeaderDto.setUpdateCount(timecardList.get(0).getUpdateCount());
-		crewTimecardHeaderDto.setDeleted(timecardList.get(0).getDeleted());
-		crewTimecardHeaderDto.setUpdateUser(timecardList.get(0).getUpdateUser());
-		crewTimecardHeaderDto.setProjectEmployeeUpdateCount(timecardList.get(0).getProjectEmployeeUpdateCount());
-		crewTimecardHeaderDto.setOccUpdateCount(timecardList.get(0).getOccUpdateCount());
-		crewTimecardHeaderDto.setProjectName(timecardList.get(0).getProjectName());
-		crewTimecardHeaderDto.setBudgetType(timecardList.get(0).getBudgetType());
-		crewTimecardHeaderDto.setIsPrevWkConsecDays(timecardList.get(0).getIsPrevWkConsecDays());
-		crewTimecardHeaderDto.setTextUpdateCount(timecardList.get(0).getTextUpdateCount());
-		crewTimecardHeaderDto.setUserId(timecardList.get(0).getUserId());
-		crewTimecardHeaderDto.setCreatedId(timecardList.get(0).getCreatedId());
-		crewTimecardHeaderDto.setWorkState(timecardList.get(0).getWorkState());
-		crewTimecardHeaderDto.setFringeStatus(timecardList.get(0).getFringeStatus());
-		crewTimecardHeaderDto.setErrorMessage(timecardList.get(0).getErrorMessage());
-		crewTimecardHeaderDto.setIsSucces(timecardList.get(0).getIsSucces());
-		crewTimecardHeaderDto.setGeocode(timecardList.get(0).getGeocode());
-		crewTimecardHeaderDto.setTextId(timecardList.get(0).getTextId());
-		crewTimecardHeaderDto.setIsStartOfWeekChanged(timecardList.get(0).getIsStartOfWeekChanged());
-		crewTimecardHeaderDto.setIsOnCallIndicator(timecardList.get(0).getIsOnCallIndicator());
-		crewTimecardHeaderDto.setIsClientUser(timecardList.get(0).getIsClientUser());
-		crewTimecardHeaderDto.setTimecardDayList(timecardList.get(0).getTimecardDayList());
-		crewTimecardHeaderDto.setMessageList(timecardList.get(0).getMessageList());
-		crewTimecardHeaderDto.setTotalList(timecardList.get(0).getTotalList());
-		crewTimecardHeaderDto.setExpenseList(timecardList.get(0).getExpenseList());
-		crewTimecardHeaderDto.setDeductions(timecardList.get(0).getDeductions());
-		crewTimecardHeaderDto.setIsEtcTimecard(timecardList.get(0).getIsEtcTimecard());
-		crewTimecardHeaderDto.setIsMinWageError(timecardList.get(0).getIsMinWageError());
-		crewTimecardHeaderDto.setIsPensionAdjustment(timecardList.get(0).getIsPensionAdjustment());
-		crewTimecardHeaderDto.setIsHomeState(timecardList.get(0).getIsHomeState());
-		crewTimecardHeaderDto.setHomeStateLocationId(timecardList.get(0).getHomeStateLocationId());
-		crewTimecardHeaderDto.setHomeStateProjectLocationId(timecardList.get(0).getHomeStateProjectLocationId());
-		crewTimecardHeaderDto.setLocationCode(timecardList.get(0).getLocationCode());
-		crewTimecardHeaderDto.setIsHomeStateExpense(timecardList.get(0).getIsHomeStateExpense());
-		crewTimecardHeaderDto.setIsAuto(timecardList.get(0).getIsAuto());
-		crewTimecardHeaderDto.setVoucherNumber(timecardList.get(0).getVoucherNumber());				
-		crewTimecardHeaderDto.setPayrollSourceId(0);
-		crewTimecardHeaderDto.setTimeCardTrackingId(timecardList.get(0).getTimeCardTrackingId());
-		crewTimecardHeaderDto.setIsContractAtScale(0);
-		crewTimecardHeaderDto.setIsCEDraft(0);
-		crewTimecardHeaderDto.setIsPEDraft(0);
-		crewTimecardHeaderDto.setAgentName(ApplicationConstants.EMPTY_STRING);
-		crewTimecardHeaderDto.setAgentAddress(ApplicationConstants.EMPTY_STRING);
-		crewTimecardHeaderDto.setTotalWeeklyMps(0);			
-		crewTimecardHeaderDto.setRoundedGross(BigDecimal.ZERO);
-		
-		return crewTimecardHeaderDto;
-	}
-
 }
