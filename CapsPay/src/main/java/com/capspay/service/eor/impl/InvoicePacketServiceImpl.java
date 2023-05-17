@@ -50,6 +50,7 @@ import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.UploadTypeEnum;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.reports.ReportUtil;
+import com.google.gson.Gson;
 import com.jcraft.jsch.ChannelSftp;
 
 import net.sf.jasperreports.engine.JasperExportManager;
@@ -180,9 +181,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 						projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
 						fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 					}else {
-						//commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Org Response Errored");
-						errorMsg = errorMsg+"Error contacting Studio+";
-						commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Org Response Errored "+errorMsg);
+						commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Org Response Errored");
+						Gson gSon = new Gson();
+						String	errMsg = gSon.toJson(createOrgResponse.getErrors());
+						errorMsg = errorMsg+"Error contacting Studio+ because "+errMsg;
 						for(int i=0;i<createOrgResponse.getErrors().length;i++) {
 							//logger.error(createOrgResponse.getErrors()[i].getMessage());
 							commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Org Response Errored "+createOrgResponse.getErrors()[i].getMessage());
@@ -287,20 +289,19 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 						
 		} catch (Exception e) {
 			errorMsg = errorMsg+" | "+"Error while Processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id ";
-			//logger.error("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
-			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			//throw new Exception("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
 			commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Error while processing " + errorMsg +" - "+ e.getMessage()+" "+e.getStackTrace().toString());
+			throw new Exception("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id due to "+e.getMessage());
 		}
 		return responseMap;
 	}
 	
-	private String getCostCodeExportReportName(List<ReportGroupAutomationDetailDto> automationDetail, long invoiceNumber, Integer isSentToAccounting ) {
+	private String getCostCodeExportReportName(List<ReportGroupAutomationDetailDto> automationDetail, long invoiceNumber, Integer isSentToAccounting ) throws Exception {
 		String fileName = null;
+		try {
 		for (ReportGroupAutomationDetailDto report : automationDetail) {
 			if (StringUtils.isNotBlank(report.getDiskFormat())  && (isSentToAccounting != null && isSentToAccounting == 1)) {
 				ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(report.getDiskFormat());
-		        
+		        if(clientDiskReport != null) {
 				if(report.getDiskFormat().contains("TELEMAX")) {
 					String invoiceNum = Long.toString(invoiceNumber);
 					fileName = "A"+invoiceNum.substring(invoiceNum.length()-6)+ "." + clientDiskReport.getReportFormats().toLowerCase();
@@ -308,7 +309,11 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					fileName = invoiceNumber + "." + clientDiskReport.getReportFormats().toLowerCase();
 				}
 				break;
+		        }
 			}
+		}
+		}catch(Exception e) {
+			throw new Exception("Exception while generating Cost Code Export");
 		}
 		return fileName;
 	}
