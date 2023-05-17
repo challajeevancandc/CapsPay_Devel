@@ -3619,7 +3619,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly6DayBandPayment()));
 			detailsMap.put("REST", String.valueOf(rvRule.getWeekly6DayBandLength()));
 			detailsMap.put("FLAT", "weeklyflat3");
-		} else if((consecutiveDay == 0 && tcd.getGridConsecutiveDay()==1)&& weekly5Duration2.compareTo(restTime) > 0 && consecDaycnt==15) {
+		} else if((consecutiveDay == 0 && tcd.getGridConsecutiveDay()==6)&& weekly5Duration2.compareTo(restTime) > 0 && consecDaycnt==15) {
 			detailsMap.put("DURATION", String.valueOf(rvRule.getWeekly5DayBand2Duration()));
 			detailsMap.put("PENALTY_DUR", rvRule.getWeekly5Day2PenaltyDur());
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly5DayBand2Payment()));
