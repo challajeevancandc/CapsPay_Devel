@@ -9,11 +9,11 @@ CREATE TABLE [CapsPay].[Sys_Security_User]
 [Last_Name] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Email] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Supervisor_Flag] [bit] NULL,
-[Is_Client_Coordinator] [bit] NULL CONSTRAINT [DF_Sys_Security_User_Is_Client_Coordinator] DEFAULT ((0)),
-[Supervisor_User_Key] [int] NULL,
-[Is_Active] [bit] NULL,
-[Is_Deleted] [bit] NULL,
-[Update_Count] [int] NULL,
+[Is_Client_Coordinator] [BIT] NULL CONSTRAINT [DF_Sys_Security_User_Is_Client_Coordinator] DEFAULT ((0)),
+[Supervisor_User_Key] [INT] NULL,
+[Is_Active] [BIT] NULL,
+[Is_Deleted] [BIT] NULL,
+[Update_Count] [INT] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Is_Enforce_Password_Expire] [bit] NULL CONSTRAINT [DF_Sys_Security_User_Is_Enforce_Password_Expire] DEFAULT ((0)),
@@ -31,7 +31,8 @@ CREATE TABLE [CapsPay].[Sys_Security_User]
 [Security_Answer_1_Hash] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Security_Answer_2_Hash] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Security_Answer_3_Hash] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Is_Forgot_Pwd_Link_Expired] [bit] NULL
+[Is_Forgot_Pwd_Link_Expired] [bit] NULL,
+[phone] [varchar] (15) NULL
 ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Sys_Security_User] ADD CONSTRAINT [PK_Sys_Security_User] PRIMARY KEY CLUSTERED  ([Security_User_Id]) ON [PRIMARY]
