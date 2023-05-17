@@ -1313,15 +1313,18 @@ public class FmsController extends ErrorHandlingController {
 					contactPhone = projectUser.get(0).getPhone();
 				}
 				 // project Validation
-				 String validationMessage = projectService.projectServiceValidations(projectDto);
-				  if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { 
-					  commonDao.saveAPILog(methodName, "CapsPayOne", validationMessage, projectDto.getUpdateUser().toString());
-					  Map<String,String> responseVo = new HashMap<String, String>();
-						responseVo.put("IsSuccess", "0");
-						responseVo.put("Message", validationMessage);
-						responseListVo.add(responseVo);
-						return responseListVo;
-				  }
+				if(CommonUtil.nullCheck(projectDto.getDeleted())==0) {
+					String validationMessage = projectService.projectServiceValidations(projectDto);
+					  if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { 
+						  commonDao.saveAPILog(methodName, "CapsPayOne", validationMessage, projectDto.getUpdateUser().toString());
+						  Map<String,String> responseVo = new HashMap<String, String>();
+							responseVo.put("IsSuccess", "0");
+							responseVo.put("Message", validationMessage);
+							responseListVo.add(responseVo);
+							return responseListVo;
+					  }
+				}
+				 
 				// Saving project
 				projectDto = projectService.saveOrUpdateProject(projectDto);
 				
