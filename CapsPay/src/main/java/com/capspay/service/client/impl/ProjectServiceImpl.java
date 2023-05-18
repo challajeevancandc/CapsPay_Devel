@@ -36,6 +36,7 @@ import com.capspay.dto.client.IpcpResponseDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
@@ -1004,9 +1005,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if(CommonUtil.nullCheck(projectDto.getContractTypeId())==0){
 			message += message.length()>0 ? " | 'ContractTypeId' provide valid Contract Type Id." : "'ContractTypeId' provide valid Contract Type Id." ;
 		}
-		if(CommonUtil.nullCheck(projectDto.getLocationId1())<1) {
-			message += message.length()>0 ? " | 'You must select at least one Project Location before saving" : "'You must select at least one Project Location before saving" ;
-		}
+		/*
+		 * if(CommonUtil.nullCheck(projectDto.getLocationId1())<1) { message +=
+		 * message.length()>0 ?
+		 * " | 'You must select at least one Project Location before saving" :
+		 * "'You must select at least one Project Location before saving" ; }
+		 */
 		if(!(CommonUtil.nullCheck(projectDto.getLocationId1())>0) && (CommonUtil.nullCheck(projectDto.getLocationName1()).equalsIgnoreCase("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName1()).equalsIgnoreCase("Louisiana"))) {
 			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
 		}
@@ -1146,18 +1150,18 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public List<Map<String,String>> saveOrUpdateProjectUser(List<SecurityUserDto> projectCoordinatorList) throws Exception {
-		List<Map<String,String>> responseListVo = new ArrayList<Map<String, String>>();	
+	public List<ProjectCoordinatorResponse> saveOrUpdateProjectUser(List<SecurityUserDto> projectCoordinatorList) throws Exception {
+		List<ProjectCoordinatorResponse>  responseListVo = new ArrayList<ProjectCoordinatorResponse>();	
 		Integer projectUserCount = projectDao.getProjectUserCount(projectCoordinatorList.get(0).getProjectId());
 		projectUserCount += 1;
 			for(SecurityUserDto projectUser : projectCoordinatorList) {
+				ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
 				try {
 					String projectCoordinatorValidations =ApplicationConstants.EMPTY_STRING;
 					projectCoordinatorValidations= projectService.projectCoordinatorValidations(projectUser);
 					  if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) { 
 						  throw new Exception(projectCoordinatorValidations);
 					  }
-					Map<String,String> responseVo = new HashMap<String, String>();
 					SecurityUserDto securityUserDto = new SecurityUserDto();
 					Map<String,String> result = projectDao.getUserIdPrefix(projectUser.getProjectId());
 					String prefix = result.get("userIdPrefix");
@@ -1203,24 +1207,24 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					securityUserDto = userService.saveOrUpdateUserRoles(securityUserDto);
 				
 					if(securityUserDto.getSecurityUserId() != null &&  securityUserDto.getSecurityUserId() > 0) {
-						responseVo.put("User" ,securityUserDto.getFirstName());
-						responseVo.put("SecurityUserId" ,securityUserDto.getSecurityUserId().toString());
-						responseVo.put("IsSuccess", "1");
-						responseVo.put("Message", "User added Successfully");
+						responseVo.setIsSuccess(1);
+						responseVo.setMessage("Project Coordinator added successfully");
+						responseVo.setEmail(securityUserDto.getEmail());
 					}else if(securityUserDto.getMessage() != null && !securityUserDto.getMessage().isEmpty() ) {
-						responseVo.put("User" ,securityUserDto.getFirstName());
-						responseVo.put("IsSuccess", "0");
-						responseVo.put("Message", securityUserDto.getMessage());
+						responseVo.setIsSuccess(0);
+						responseVo.setMessage(securityUserDto.getMessage());
+						responseVo.setEmail(securityUserDto.getEmail());
 					}
 
 					responseListVo.add(responseVo);
 					projectUserCount += 1;
 				}catch(Exception e) {
-					Map<String,String> responseVo = new HashMap<String, String>();
-					responseVo.put("User" ,projectUser.getFirstName());
-					responseVo.put("IsSuccess", "0");
-					responseVo.put("Message", e.getMessage());
+					responseVo.setIsSuccess(0);
+					responseVo.setMessage(e.getMessage());
+					responseVo.setEmail(projectUser.getEmail());
 					responseListVo.add(responseVo);	
+					responseListVo.add(responseVo);
+					projectUserCount += 1;
 				}
 			}
 		return responseListVo;

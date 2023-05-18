@@ -2448,10 +2448,11 @@ public class FmsController extends ErrorHandlingController {
 	 
 	 @RequestMapping(value = "/fmsController/saveOrUpdateProjectUser", method = RequestMethod.POST, headers = "Accept=application/json" )
 	 public @ResponseBody
-	 List<Map<String,String>> saveOrUpdateProjectCoordinator(@RequestBody List<SecurityUserDto> projectUser) throws Exception {
+	 List<ProjectCoordinatorResponse> saveOrUpdateProjectCoordinator(@RequestBody List<SecurityUserDto> projectUser) throws Exception {
 		 
 		 String methodName = new Throwable().getStackTrace()[0].getMethodName(), source="CapsPayOne";
-		 List<Map<String,String>> responseListVo = new ArrayList<Map<String, String>>();
+		 List<ProjectCoordinatorResponse> responseListVo = new ArrayList<ProjectCoordinatorResponse>();
+		 ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
 			PayrollInput payrollInput = new PayrollInput();
 
 			Gson gson = new Gson();
@@ -2471,9 +2472,8 @@ public class FmsController extends ErrorHandlingController {
 		 if(projectUser != null && projectUser.size()>0) {
 			 if(projectUser.size()>2) {
 				 commonDao.saveAPILog(methodName, capsPayOneStep,projectUser.size()+" project User request to add", projectUser.get(0).getUpdateUser().toString());
-				 Map<String,String> responseVo = new HashMap<String, String>();
-				 responseVo.put("IsSuccess", "0");
-				 responseVo.put("Message", "Only 2 Project Users are allowed.");
+				 responseVo.setIsSuccess(0);
+				 responseVo.setMessage("Only 2 Project Users are allowed.");
 				 responseListVo.add(responseVo);
 				 return responseListVo;
 			 }
@@ -2482,9 +2482,9 @@ public class FmsController extends ErrorHandlingController {
 			 commonDao.saveAPILog(methodName, capsPayOneStep, "Project Coordinator Creation Completed with response - "+responseListVo, projectUser.get(0).getUpdateUser().toString());
 		 }else {
 			 commonDao.saveAPILog(methodName, capsPayOneStep,"Found empty Project User request.", projectUser.get(0).getUpdateUser().toString());
-			 Map<String,String> responseVo = new HashMap<String, String>();
-			 responseVo.put("IsSuccess", "0");
-			 responseVo.put("Message", "Found empty Project User request.");
+			
+			 responseVo.setIsSuccess(0);
+			 responseVo.setMessage("Found empty Project User request.");
 			 responseListVo.add(responseVo);
 		 }
 				

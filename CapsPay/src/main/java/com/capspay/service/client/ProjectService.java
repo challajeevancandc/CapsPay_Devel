@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
@@ -39,7 +40,7 @@ public interface ProjectService {
 	
 	public String projectServiceValidations(ProjectDto projectDto) throws Exception;
 	
-	public List<Map<String, String>> saveOrUpdateProjectUser(List<SecurityUserDto> projectUser) throws Exception;
+	public List<ProjectCoordinatorResponse> saveOrUpdateProjectUser(List<SecurityUserDto> projectUser) throws Exception;
 	
 	public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception;
 }
