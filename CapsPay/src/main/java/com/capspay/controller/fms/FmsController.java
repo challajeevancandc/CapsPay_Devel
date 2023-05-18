@@ -44,6 +44,9 @@ import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.common.ProjectCoordinatorResponse;
+import com.capspay.dto.common.ProjectLocationResponse;
+import com.capspay.dto.common.ProjectResponse;
 import com.capspay.dto.eor.EmployeeFormDataDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
@@ -71,6 +74,7 @@ import com.capspay.model.common.Country;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
+import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
@@ -1157,7 +1161,7 @@ public class FmsController extends ErrorHandlingController {
 
 	 @RequestMapping(value = "/fmsController/saveOrUpdateProject", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody
-		List<Map<String,String>> saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
+		ProjectResponse saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
 		 	//logger.info("fmsController -> saveOrUpdateProject");
 		 	String methodName = new Throwable().getStackTrace()[0].getMethodName(), contactPhone = "", contactName =  "", contactEmail = "", source = "CapsPayOne";
 		 	
@@ -1165,7 +1169,7 @@ public class FmsController extends ErrorHandlingController {
 		 	
 		 	List<ProjectLocationDto> projectLocationList = projectDto.getProjectLocationList();
 		 	
-		 	List<Map<String,String>> responseListVo = new ArrayList<Map<String, String>>();
+		 	ProjectResponse responseListVo = new ProjectResponse();
 			
 			commonDao.saveAPILog(methodName, "CapsPayOne", "Project Save or Update", projectDto.getUpdateUser().toString());
 			try {
@@ -1192,10 +1196,8 @@ public class FmsController extends ErrorHandlingController {
 						projectDto.setMessage("Cannot change project type and save Project - Batches are processed and sent to GL");
 						projectDto.setUpdateCount(-1);
 						commonDao.saveAPILog(methodName, "CapsPayOne", projectDto.getMessage(), projectDto.getUpdateUser().toString());
-						Map<String,String> responseVo = new HashMap<String, String>();
-						responseVo.put("IsSuccess", "0");
-						responseVo.put("Message", projectDto.getMessage());
-						responseListVo.add(responseVo);
+						responseListVo.setIsSuccess(0);
+						responseListVo.setMessage(projectDto.getMessage());
 						return responseListVo;
 					}
 				}
@@ -1207,39 +1209,31 @@ public class FmsController extends ErrorHandlingController {
 				if(CommonUtil.nullCheck(isClientAvaliable)!=1) {
 					projectDto.setMessage("Provide Valid ClientId.");
 					commonDao.saveAPILog(methodName, "CapsPayOne", projectDto.getMessage(), projectDto.getUpdateUser().toString());
-					Map<String,String> responseVo = new HashMap<String, String>();
-					responseVo.put("IsSuccess", "0");
-					responseVo.put("Message", projectDto.getMessage());
-					responseListVo.add(responseVo);
+					responseListVo.setIsSuccess(0);
+					responseListVo.setMessage(projectDto.getMessage());
 					return responseListVo;
 				}
 				Integer isClientActive = batchService.getClientActiveStatus(projectDto.getProjectId(),projectDto.getClientId());
 				if(isClientActive == null || isClientActive == 0) {
 					projectDto.setMessage("Client is Inactive.");
 					commonDao.saveAPILog(methodName, "CapsPayOne", projectDto.getMessage(), projectDto.getUpdateUser().toString());
-					Map<String,String> responseVo = new HashMap<String, String>();
-					responseVo.put("IsSuccess", "0");
-					responseVo.put("Message", "Client is Inactive.");
-					responseListVo.add(responseVo);
+					responseListVo.setIsSuccess(0);
+					responseListVo.setMessage(projectDto.getMessage());
 					return responseListVo;
 				}
 				projectDto = this.setDefaultValues(projectDto);
 				if(projectDto.getProjectLocationList().size()==0 && !ApplicationConstants.CapsPayOneSource.equalsIgnoreCase(projectDto.getSource())){
 					projectDto.setMessage("'ProjectLocationList' should have atleast one project location.");
 					commonDao.saveAPILog(methodName, "CapsPayOne", projectDto.getMessage(), projectDto.getUpdateUser().toString());
-					Map<String,String> responseVo = new HashMap<String, String>();
-					responseVo.put("IsSuccess", "0");
-					responseVo.put("Message",projectDto.getMessage());
-					responseListVo.add(responseVo);
+					responseListVo.setIsSuccess(0);
+					responseListVo.setMessage(projectDto.getMessage());
 					return responseListVo;
 				}
 				if(projectDto.getProjectCoordinatorList().size()==0){
 					projectDto.setMessage("'ProjectLocationList' should have atleast one project coordinator.");
 					commonDao.saveAPILog(methodName, "CapsPayOne", projectDto.getMessage(), projectDto.getUpdateUser().toString());
-					Map<String,String> responseVo = new HashMap<String, String>();
-					responseVo.put("IsSuccess", "0");
-					responseVo.put("Message",projectDto.getMessage());
-					responseListVo.add(responseVo);
+					responseListVo.setIsSuccess(0);
+					responseListVo.setMessage(projectDto.getMessage());
 					return responseListVo;
 				}
 				
@@ -1295,28 +1289,34 @@ public class FmsController extends ErrorHandlingController {
 					}
 				}else {
 					commonDao.saveAPILog(methodName, "CapsPayOne",projectLocationList.size() + " Project location params are found", projectDto.getUpdateUser().toString());
-					Map<String,String> responseVo = new HashMap<String, String>();
-					responseVo.put("IsSuccess", "0");
-					responseVo.put("Message", "More than 4 locations are not allowed.");
-					responseListVo.add(responseVo);
+					responseListVo.setIsSuccess(0);
+					responseListVo.setMessage("Only 4 Project Locations are allowed.");
 					return responseListVo;
 					
-				}
-				/*
-				 * String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING; //
-				 * project User validation projectCoordinatorValidations =
-				 * projectService.projectCoordinatorValidations(projectUser.get(0));
-				 * if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations))
-				 * { throw new Exception(projectCoordinatorValidations); }
-				 */
+				}				
 				if(projectUser != null && projectUser.size()>0) {
 					if(projectUser.size()>2) {
-						Map<String,String> responseVo = new HashMap<String, String>();
-						responseVo.put("IsSuccess", "0");
-						responseVo.put("Message", "Only 2 Project Users are allowed.");
-						responseListVo.add(responseVo);
+						responseListVo.setIsSuccess(0);
+						responseListVo.setMessage("Only 2 Project Coordinators are allowed.");
 						return responseListVo;
 					}
+					//  project User validation 
+					List<ProjectCoordinatorResponse>  responseList = new ArrayList<ProjectCoordinatorResponse>();	
+					for( SecurityUserDto user : projectUser) {
+						ProjectCoordinatorResponse response = new ProjectCoordinatorResponse();
+						String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
+						projectCoordinatorValidations =  projectService.projectCoordinatorValidations(user);
+						if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)){ 
+							response.setMessage(projectCoordinatorValidations);
+							response.setEmail(user.getEmail());
+							responseList.add(response);
+							responseListVo.setIsSuccess(0);
+							responseListVo.setMessage("An error occurred.  Please see details.");
+							responseListVo.setProjectCoordinatorResponseList(responseList);
+							return responseListVo;
+						}
+					}
+					
 					contactEmail = projectUser.get(0).getEmail();
 					contactName = projectUser.get(0).getFirstName()+ " "+ projectUser.get(0).getLastName();
 					contactPhone = projectUser.get(0).getPhone();
@@ -1326,11 +1326,9 @@ public class FmsController extends ErrorHandlingController {
 					String validationMessage = projectService.projectServiceValidations(projectDto);
 					  if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { 
 						  commonDao.saveAPILog(methodName, "CapsPayOne", validationMessage, projectDto.getUpdateUser().toString());
-						  Map<String,String> responseVo = new HashMap<String, String>();
-							responseVo.put("IsSuccess", "0");
-							responseVo.put("Message", validationMessage);
-							responseListVo.add(responseVo);
-							return responseListVo;
+							  responseListVo.setIsSuccess(0);
+							  responseListVo.setMessage(validationMessage);
+							  return responseListVo;
 					  }
 				}
 				 
@@ -1339,18 +1337,15 @@ public class FmsController extends ErrorHandlingController {
 				
 				if(projectDto.getMessage() != null && !projectDto.getMessage().isEmpty()) {
 					commonDao.saveAPILog(methodName, "CapsPayOne", projectDto.getMessage(), projectDto.getUpdateUser().toString());
-					Map<String,String> responseVo = new HashMap<String, String>();
-					responseVo.put("IsSuccess", "0");
-					responseVo.put("Message", projectDto.getMessage());
-					responseListVo.add(responseVo);
+					responseListVo.setIsSuccess(0);
+					responseListVo.setMessage(projectDto.getMessage());
 					return responseListVo;
 				}else {	
 					commonDao.saveAPILog(methodName, "CapsPayOne", "Project Created Successfully with project Id - " + projectDto.getProjectId(), projectDto.getUpdateUser().toString());
-					Map<String,String> responseVo = new HashMap<String, String>();
-					responseVo.put("IsSuccess", "1");
-					responseVo.put("ProjectId", projectDto.getProjectId().toString());
-					responseVo.put("Message", "Project Created Successfully");
-					responseListVo.add(responseVo);
+					
+					responseListVo.setIsSuccess(1);
+					responseListVo.setMessage("Project Created Successfully");
+					responseListVo.setProjectId(projectDto.getProjectId());
 				}
 				
 				if(projectUser != null && projectUser.size()>0) {
@@ -1360,20 +1355,11 @@ public class FmsController extends ErrorHandlingController {
 						user.setUpdateUser(projectDto.getUpdateUser());
 					}
 					// Saving Project User
-					List<Map<String,String>> responseListVo1= projectService.saveOrUpdateProjectUser(projectUser);
-					String coordinatorSucess = responseListVo1.get(0).get("IsSuccess");
-					if(coordinatorSucess.equals("0")) {
-						commonDao.saveAPILog(methodName, "CapsPayOne","Project coordinator failed - " + responseListVo1, projectDto.getUpdateUser().toString());
-						Map<String,String> responseVo = new HashMap<String, String>();
-						responseVo.put("IsSuccess", "0");
-						responseVo.put("Message", responseListVo.get(0).get("Message"));
-						responseListVo1.add(responseVo);
-						responseListVo.addAll(responseListVo1);
-						return responseListVo;
-					}else {
+					List<ProjectCoordinatorResponse> responseListVo1= projectService.saveOrUpdateProjectUser(projectUser);
+					
 						commonDao.saveAPILog(methodName, "CapsPayOne","Project coordinator created - " + responseListVo1, projectDto.getUpdateUser().toString());
-						responseListVo.addAll(responseListVo1);
-					}
+						responseListVo.setProjectCoordinatorResponseList(responseListVo1);
+					
 				}
 				projectDao.updateContactInfo(contactName, contactEmail, contactPhone);
 				if(projectDto.getDeleted() != 1) {
@@ -1383,11 +1369,9 @@ public class FmsController extends ErrorHandlingController {
 				return responseListVo;
 			} catch (Exception e) {
 				 commonDao.saveAPILog(methodName, "CapsPayOne", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
-				 Map<String,String> responseVo = new HashMap<String, String>();
-					responseVo.put("IsSuccess", "0");
-					responseVo.put("Message", e.getMessage());
-					responseListVo.add(responseVo);
-					return responseListVo;
+				 responseListVo.setIsSuccess(0);
+				 responseListVo.setMessage(e.getMessage());
+				 return responseListVo;
 			}
 		}
 	 	 
