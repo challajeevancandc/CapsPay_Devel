@@ -217,6 +217,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					try {
 						userService.updateRedisDataBySecurable(userDto);
 					} catch (Exception e) {
+						e.printStackTrace();
+						logger.info("From Redis - "+e.getMessage()+"|"+e.getLocalizedMessage());
 					}
 					
 				});
@@ -224,11 +226,14 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			}
 
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			e.printStackTrace();
 			//If Redis services down or any error from Redis it will use below flow
 			status = userService.authorizeUser(userDto.getSecurables(), shortURL, userDto.getSecurityUserId());
+			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());		
+			logger.info(e.getMessage()+"|"+e.getLocalizedMessage());
 		}
 		if(status == null) {
+			logger.info("Auth user status - "+status);
 			return false;
 		}
 		return status;
