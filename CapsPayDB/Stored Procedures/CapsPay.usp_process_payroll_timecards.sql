@@ -709,7 +709,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
                    1 ELSE
                    0 END  AS isMaskSSN,
 				   0 AS isfirstlastname,
-				   IIF(ISNULL(timecardDetailsstandardTime,0)=1,0,1)
+				   IIF(ISNULL(timecardDetailsStandardTime,0)=1,0,1) AS isMilitaryTime
 			FROM
 				OPENJSON(@json, '$.Timecards')
 				WITH
@@ -786,7 +786,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 					timecardDetailsSet VARCHAR(50) '$.Set',
 					timecardDetailsWorkState VARCHAR(10) '$.WorkState',
 					timecardDetailsWorkCity VARCHAR(100) '$.WorkCity',
-					timecardDetailsstandardTime INT '$.standardTime'
+					timecardDetailsStandardTime INT '$.StandardTime'
 
 				)
 				CROSS APPLY
@@ -910,6 +910,15 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			AND itc.isMilitaryTime=1)
 
 			UPDATE tc
+			SET tc.mTimeIn = tc.timeIn
+			FROM #timecard_details tc
+			WHERE tc.timeIn IS NOT NULL
+			AND EXISTS(SELECT 1 
+			FROM #timecard_details itc
+			WHERE tc.timecardTrackingId= itc.timecardTrackingId
+			AND itc.isMilitaryTime=1)
+
+			UPDATE tc
 			SET tc.mNDBTimeOut = IIF(tc.NDBTimeOut < tc.timeIn, 24, 0)
 								 + (CONVERT(INT, tc.NDBTimeOut)
 									+ (CONVERT(DECIMAL(4, 2), tc.NDBTimeOut - CONVERT(INT, tc.NDBTimeOut)) / 0.6)
@@ -922,6 +931,15 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			AND itc.isMilitaryTime=1)
 
 			UPDATE tc
+			SET tc.mNDBTimeOut = IIF(tc.NDBTimeOut < tc.timeIn, 24, 0)
+			FROM #timecard_details tc
+			WHERE tc.NDBTimeOut IS NOT NULL
+			AND EXISTS(SELECT 1 
+			FROM #timecard_details itc
+			WHERE tc.timecardTrackingId= itc.timecardTrackingId
+			AND itc.isMilitaryTime=1)
+
+			UPDATE tc
 			SET tc.mNDBTimeIn = IIF((tc.NDBTimeIn < COALESCE(tc.NDBTimeOut, tc.timeIn) OR tc.NDBTimeIn < tc.timeIn), 24, 0)
 								+ (CONVERT(INT, tc.NDBTimeIn)
 								   + (CONVERT(DECIMAL(4, 2), tc.NDBTimeIn - CONVERT(INT, tc.NDBTimeIn)) / 0.6)
@@ -929,6 +947,15 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			FROM #timecard_details tc
 			WHERE tc.NDBTimeIn IS NOT NULL
 			AND NOT EXISTS(SELECT 1 
+			FROM #timecard_details itc
+			WHERE tc.timecardTrackingId= itc.timecardTrackingId
+			AND itc.isMilitaryTime=1)
+
+			UPDATE tc
+			SET tc.mNDBTimeIn = IIF((tc.NDBTimeIn < COALESCE(tc.NDBTimeOut, tc.timeIn) OR tc.NDBTimeIn < tc.timeIn), 24, 0)
+			FROM #timecard_details tc
+			WHERE tc.NDBTimeIn IS NOT NULL
+			AND  EXISTS(SELECT 1 
 			FROM #timecard_details itc
 			WHERE tc.timecardTrackingId= itc.timecardTrackingId
 			AND itc.isMilitaryTime=1)
@@ -953,6 +980,23 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			AND itc.isMilitaryTime=1)
 
 			UPDATE tc
+			SET tc.mMeal1TimeOut = IIF(
+									   (
+										   tc.meal1TimeOut < COALESCE(tc.NDBTimeIn, tc.NDBTimeOut, tc.timeIn)
+										   OR tc.meal1TimeOut < tc.NDBTimeOut
+										   OR tc.meal1TimeOut < tc.timeIn
+									   ),
+									   24,
+									   0)
+			FROM #timecard_details tc
+			WHERE meal1TimeOut IS NOT NULL
+			AND EXISTS(SELECT 1 
+			FROM #timecard_details itc
+			WHERE tc.timecardTrackingId= itc.timecardTrackingId
+			AND itc.isMilitaryTime=1)
+
+
+			UPDATE tc
 			SET tc.mMeal1TimeIn = IIF(
 									  (
 										  tc.meal1TimeIn < COALESCE(tc.meal1TimeOut, tc.NDBTimeIn, tc.NDBTimeOut, tc.timeIn)
@@ -971,6 +1015,24 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			FROM #timecard_details itc
 			WHERE tc.timecardTrackingId= itc.timecardTrackingId
 			AND itc.isMilitaryTime=1)
+
+			UPDATE tc
+			SET tc.mMeal1TimeIn = IIF(
+									  (
+										  tc.meal1TimeIn < COALESCE(tc.meal1TimeOut, tc.NDBTimeIn, tc.NDBTimeOut, tc.timeIn)
+										  OR tc.meal1TimeIn < tc.NDBTimeIn
+										  OR tc.meal1TimeIn < tc.NDBTimeOut
+										  OR tc.meal1TimeIn < tc.timeIn
+									  ),
+									  24,
+									  0)
+			FROM #timecard_details tc
+			WHERE tc.meal1TimeIn IS NOT NULL
+			AND EXISTS(SELECT 1 
+			FROM #timecard_details itc
+			WHERE tc.timecardTrackingId= itc.timecardTrackingId
+			AND itc.isMilitaryTime=1)
+
 
 			UPDATE tc
 			SET tc.mMeal2TimeOut = IIF(
@@ -1000,6 +1062,34 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			AND itc.isMilitaryTime=1)
 
 			UPDATE tc
+			SET tc.mMeal2TimeOut = IIF(
+									   (
+										   tc.meal2TimeOut < COALESCE(
+																		 tc.meal1TimeIn,
+																		 tc.meal1TimeOut,
+																		 tc.NDBTimeIn,
+																		 tc.NDBTimeOut,
+																		 tc.timeIn
+																	 )
+										   OR tc.meal2TimeOut < tc.meal1TimeOut
+										   OR tc.meal2TimeOut < tc.NDBTimeIn
+										   OR tc.meal2TimeOut < tc.NDBTimeOut
+										   OR tc.meal2TimeOut < tc.timeIn
+									   ),
+									   24,
+									   0)
+								   + (CONVERT(INT, tc.meal2TimeOut)
+									  + (CONVERT(DECIMAL(4, 2), tc.meal2TimeOut - CONVERT(INT, tc.meal2TimeOut)) / 0.6)
+									 )
+			FROM #timecard_details tc
+			WHERE tc.meal2TimeOut IS NOT NULL
+			AND EXISTS(SELECT 1 
+			FROM #timecard_details itc
+			WHERE tc.timecardTrackingId= itc.timecardTrackingId
+			AND itc.isMilitaryTime=1)
+
+
+			UPDATE tc
 			SET tc.mMeal2TimeIn = IIF(
 									  (
 										  tc.meal2TimeIn < COALESCE(
@@ -1024,6 +1114,32 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			FROM #timecard_details tc
 			WHERE tc.meal2TimeIn IS NOT NULL
 			AND NOT EXISTS(SELECT 1 
+			FROM #timecard_details itc
+			WHERE tc.timecardTrackingId= itc.timecardTrackingId
+			AND itc.isMilitaryTime=1)
+
+			UPDATE tc
+			SET tc.mMeal2TimeIn = IIF(
+									  (
+										  tc.meal2TimeIn < COALESCE(
+																	   tc.meal2TimeOut,
+																	   tc.meal1TimeIn,
+																	   tc.meal1TimeOut,
+																	   tc.NDBTimeIn,
+																	   tc.NDBTimeOut,
+																	   tc.timeIn
+																   )
+										  OR tc.meal2TimeIn < tc.meal1TimeIn
+										  OR tc.meal2TimeIn < tc.meal1TimeOut
+										  OR tc.meal2TimeIn < tc.NDBTimeIn
+										  OR tc.meal2TimeIn < tc.NDBTimeOut
+										  OR tc.meal2TimeIn < tc.timeIn
+									  ),
+									  24,
+									  0)
+			FROM #timecard_details tc
+			WHERE tc.meal2TimeIn IS NOT NULL
+			AND  EXISTS(SELECT 1 
 			FROM #timecard_details itc
 			WHERE tc.timecardTrackingId= itc.timecardTrackingId
 			AND itc.isMilitaryTime=1)
@@ -1058,6 +1174,35 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 			FROM #timecard_details itc
 			WHERE tc.timecardTrackingId= itc.timecardTrackingId
 			AND itc.isMilitaryTime=1)
+
+			UPDATE tc
+			SET tc.mTimeOut = IIF(
+								  (
+									  tc.timeOut < COALESCE(
+															   tc.meal2TimeIn,
+															   tc.meal2TimeOut,
+															   tc.meal1TimeIn,
+															   tc.meal1TimeOut,
+															   tc.NDBTimeIn,
+															   tc.NDBTimeOut,
+															   tc.timeIn
+														   )
+									  OR tc.timeOut < tc.meal2TimeOut
+									  OR tc.timeOut < tc.meal1TimeIn
+									  OR tc.timeOut < tc.meal1TimeOut
+									  OR tc.timeOut < tc.NDBTimeIn
+									  OR tc.timeOut < tc.NDBTimeOut
+									  OR tc.timeOut < tc.timeIn
+								  ),
+								  24,
+								  0)
+			FROM #timecard_details tc
+			WHERE tc.timeOut IS NOT NULL
+			AND EXISTS(SELECT 1 
+			FROM #timecard_details itc
+			WHERE tc.timecardTrackingId= itc.timecardTrackingId
+			AND itc.isMilitaryTime=1)
+
 			-------MILITARY TIME LOGIC END---------
 
 			DROP TABLE IF EXISTS #startOfWeeks;
