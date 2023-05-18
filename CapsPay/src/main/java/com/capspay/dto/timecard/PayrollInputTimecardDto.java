@@ -171,7 +171,9 @@ public class PayrollInputTimecardDto {
 		 String Set;
 		 String WorkState;
 		 String WorkCity;
-		
+		 int StandardTime;
+		 
+		 
 		public TimecardDetailsDto() {}
 		
 		
@@ -276,6 +278,12 @@ public class PayrollInputTimecardDto {
 		}
 		public void setWorkCity(String workCity) {
 			WorkCity = workCity;
+		}
+		public int getStandardTime() {
+			return StandardTime;
+		}
+		public void setStandardTime(int standardTime) {
+			StandardTime = standardTime;
 		}
 	}
 	
