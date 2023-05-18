@@ -39,6 +39,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
@@ -130,6 +131,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Autowired
 	private HourTimecardDao hourTimecardDao;
 	
+	@Autowired
+	CommonDao commonDao;
 	
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -2164,12 +2167,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public void automateSaveOrUpdateTimecard(Long payrollInputId, Long batchId, Integer userId) throws Exception{
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		/*
 		 * List<List<?>> testTimecards = crewTimecardDao.getAutomateTimecards();
 		 * List<ClientDto> clientLst = (List<ClientDto>) testTimecards.get(0);
 		 * List<ProjectDto> projLst = (List<ProjectDto>) testTimecards.get(1);
 		 */
-		logger.info("TimecardServiceImpl -> AutomateSaveOrUpdateTimecard");
+		commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION", "CrewTimecardServiceImpl -> AutomateSaveOrUpdateTimecard : BatchId | "+batchId + "| PayrollInputId | "+ payrollInputId,userId.toString());
 		//saveProjectEmployee(payrollInputId, userId);
 		List<AutomateIngestionTimecardDto> automateTimecards =null;
 		List<CrewTimecardHeaderDto> timecardsToCompute = new ArrayList<CrewTimecardHeaderDto>();
@@ -2185,6 +2189,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		try {
 			automateTimecards = crewTimecardDao.getAutomateTimecards(payrollInputId, batchId, userId);
+			commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION", "getAutomateTimecards size is : "+automateTimecards.size() + "for BatchId :"+ batchId,userId.toString());
 		} catch (Exception ex) {
 			throw ex;
 		}
@@ -2193,7 +2198,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		for(String trackingId : trackingIds) {
-			logger.debug("processing timecards for tracking id - "+trackingId);
+			commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","processing timecards for tracking id - "+trackingId,userId.toString());
 			timecardList = automateTimecards.stream().filter(e->trackingId.equals(e.getTimeCardTrackingId()))
 							.collect(Collectors.toList());
 			try {
@@ -2201,7 +2206,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						timecardList.get(0).getClientId(), timecardList.get(0).getProjectId(), batchId, timecardList.get(0).getSsn(), 
 						timecardList.get(0).getEorEmployeeId(), timecardList.get(0).getTimecardHeaderId(), timecardList.get(0).getTimecardType());
 				
-				logger.debug("copying properties to timeCardHeader - "+crewTimecardHeaderDto.getTimecardHeaderId());				
+				commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","copying properties to timeCardHeader - "+crewTimecardHeaderDto.getTimecardHeaderId(),userId.toString());
 				org.springframework.beans.BeanUtils.copyProperties(timecardList.get(0), crewTimecardHeaderDto, "timecardDayList");
 				crewTimecardHeaderDto.setNotes("Timecard page number "+timecardList.get(0).getTcDocumentPageNumbers()+" in payroll file");
 				crewTimecardHeaderDto.setCreatedOn(strDate);
@@ -2214,6 +2219,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					for(CrewTimecardDayDto day : crewTimecardHeaderDto.getTimecardDayList()) {
 						if(tc.getGridDate().equals(day.getGridDate())) {
 							logger.debug("copying properties to timeCardDay -"+day.getGridDate()+"|"+day.getTimecardDayId());
+							commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","copying properties to timeCardDay -"+day.getGridDate()+"|"+day.getTimecardDayId(),userId.toString());
 							org.springframework.beans.BeanUtils.copyProperties(tc, day);
 							day.setDistantProdFeeCap(tc.getDayDistantProdFeeCap());
 							day.setLocationCode(tc.getDayLocationCode());
@@ -2231,22 +2237,25 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				//logger.info("call to saveOrUpdateCrewTimecard - "+crewTimecardHeaderDto.getTimecardHeaderId());
 				//crewTimecardHeaderDto = saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			}catch (Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(),null);
 				crewTimecardDao.updatePayrollInputErrored(payrollInputId, 1);
 				sendEmail(e.toString()+"\nat\n"+e.getStackTrace()[0], crewTimecardHeaderDto.getTimecardHeaderId());
 			}
 				
 			if(crewTimecardHeaderDto.getMessageList().size()>0) {
 				for(MessageDto msg : crewTimecardHeaderDto.getMessageList()) {
-					logger.error("isError - "+msg.getIsError()+"|msg - "+msg.getMessage());
+					commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","isError - "+msg.getIsError()+"|msg - "+msg.getMessage(),null);
 				}
 			}		
 		}
+		commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","updatePayrollInputProcessed : "+payrollInputId,null);
 		crewTimecardDao.updatePayrollInputProcessed(payrollInputId, 1);
 		ConvertUtils.deregister();
 	}
 	
 	public void saveAutomateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","CrewTimecardServiceImpl -> saveAutomateCrewTimecard : "+crewTimecardDto.getTimecardHeaderId(),null);
 		TimecardHeader timecardHeader = new TimecardHeader();
 		NoteDto noteDto = new NoteDto(); 
 		noteDto.setNote(crewTimecardDto.getNotes());
@@ -2307,7 +2316,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		timecardHeader.setIsNoPension(0);
-
+		commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","copyProperties from 'crewTimecardDto' to 'timecardHeader'"+crewTimecardDto.getTimecardHeaderId(),null);
 		BeanUtils.copyProperties(crewTimecardDto, timecardHeader);
 		
 		
@@ -2359,6 +2368,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		timecardHeader.setCalcError(crewTimecardDto.getIsCalcError());
+		commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","Entering into saveOrUpdateTimecardHeader : "+crewTimecardDto.getTimecardHeaderId(),null);
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		
 		crewTimecardDto.setOccupationId(timecardHeader.getOccupationId());
@@ -2405,7 +2415,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardDay.setIsVenueMealPaid(CommonUtil.nullCheck(timecardDay.getIsVenueMealPaid()));
 				timecardDay.setIsHourcardDay(CommonUtil.nullCheck(timecardDay.getIsHourcardDay()));
 				timecardDay.setIsDisallowInOutTimes(CommonUtil.nullCheck(timecardDay.getIsDisallowInOutTimes()));
-				
+				commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","copyProperties from 'timecardDay' to 'timecardDayDto'",null);
 				org.springframework.beans.BeanUtils.copyProperties(timecardDay, timecardDayDto);
 
 				if (CommonUtil.nullCheck(timecardDayDto.getLocationId()) == 0) {
@@ -2511,7 +2521,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardDay.setLocationId(crewTimecardDto.getHomeStateLocationId());
 					timecardDay.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
 				}
-
+				commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","Entering into 'saveOrUpdateTimecardDay'",null);
 				timecardDay = hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
 			}
 		}
@@ -2539,6 +2549,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			note.setUpdateDatetime(new Date());
 			note.setParentTable("TCH");
+			commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","Entering into 'saveOrUpdateTimecardNotes'",null);
 			hourTimecardDao.saveOrUpdateTimecardNotes(note);
 		}
 	}

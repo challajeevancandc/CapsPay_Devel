@@ -25,6 +25,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
@@ -143,7 +144,8 @@ public class ConsumerProcessService {
 	@Autowired
 	CrewTimecardDao crewTimecardDao;
 
-	
+	@Autowired
+	CommonDao commonDao;
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
 		try {
@@ -214,6 +216,7 @@ public class ConsumerProcessService {
 	}
 
 	public void processConsumerByType(String type, String messageData, Message message)throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		ObjectMapper mapper = new ObjectMapper();
 		Long invoiceGroupId = null;
 		Long batchId = null;
@@ -279,15 +282,18 @@ public class ConsumerProcessService {
 					payrollInput.setCreatedUser(Integer.parseInt(environment.getProperty("IPCP_USER")));
 					logger.debug("Inserting Json into Payroll_input table");
 					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput);*/
-					logger.debug("Porcess start for TC creation");
+					
+					commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION", "Porcess start for TC creation",null);
 					Long payrolInputId = Long.parseLong(messageData.trim());
 					Integer userId = Integer.parseInt(environment.getProperty("IPCP_USER"));
+					commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION", "Porcess start for TC creation" +payrolInputId ,userId.toString());					
 					try {
 						if(payrolInputId!=null && payrolInputId>0) {
-							logger.debug("Creating batch for Json on - "+payrolInputId);
+							commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION", "Creating batch for Json on - "+payrolInputId ,userId.toString());
 							batchId = batchService.automateSaveOrUpdateBatch(payrolInputId, userId);
+							commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION", "Batch Created :" +batchId+ " for Json on - "+payrolInputId ,userId.toString());
 							if(batchId!=null) {
-								logger.debug("Creating timecard for batch - "+batchId);
+								commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION", "Creating timecard for batch - "+batchId ,userId.toString());
 								crewTimecardService.automateSaveOrUpdateTimecard(payrolInputId, batchId, userId);
 								AutomationInput inputObj = new AutomationInput();
 								JSONObject json = new JSONObject(((TextMessage) message).getText());
@@ -317,9 +323,9 @@ public class ConsumerProcessService {
 								    }
 							}
 						}
-						logger.debug("Process end for TC creation");	
-						
+						commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION", "Process end for TC creation :" +batchId ,userId.toString());						
 					}catch (Exception e) {
+						commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION", "Entered into catch block :" +payrolInputId ,userId.toString());
 						if(batchId==null) {
 							AutomationInput inputObj = new AutomationInput();
 							JSONObject json = new JSONObject(((TextMessage) message).getText());
@@ -328,11 +334,11 @@ public class ConsumerProcessService {
 							inputObj.setPackageTrackingId(queueAttributes.getJSONObject("package_tracking_id").getString("Value"));
 							automationTimecardService.createDefaultBatch(inputObj, payrolInputId);
 						}else {
+							commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION", "Entering into updatePayrollInputErrored :" +payrolInputId ,userId.toString());
 							crewTimecardDao.updatePayrollInputErrored(payrolInputId, 1);
 						}
 						throw e;
-					}
-					
+					}					
 				}else {}
 				
 			} 
