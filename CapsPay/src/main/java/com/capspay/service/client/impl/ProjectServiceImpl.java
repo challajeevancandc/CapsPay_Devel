@@ -1091,6 +1091,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if("".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser()+""))) {
 			message += message.length()>0 ? " | 'IsExternalUser' cannot be null/empty " : "'IsExternalUser' cannot be null/empty" ;
 		}
+		if("".equals(CommonUtil.nullCheck(projectDto.getUpdateUser()+""))) {
+			message += message.length()>0 ? " | 'UpdateUser' cannot be null/empty " : "'UpdateUser' cannot be null/empty" ;
+		}
 		Integer isClientUser =  projectDao.getIsClientUserId(CommonUtil.nullCheck(projectDto.getUpdateUser()));
 		/*
 		 * if(CommonUtil.nullCheck(isClientUser) == 0
@@ -1132,6 +1135,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				message += message.length()>0 ? " | 'EmailId cannot be duplicated. " : "'EmailId cannot be duplicated." ;
 			}
 		}
+		
 		return message;
 	}catch(Exception e) {
 		 commonDao.saveAPILog(methodName, "CapsPayOne", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);

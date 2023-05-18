@@ -168,6 +168,8 @@ public class ProjectDto implements Serializable {
 	
 	private List<SecurityUserDto> projectCoordinatorList;
 	private List<ProjectLocationDto> projectLocationList;
+	
+	private String source;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -1303,5 +1305,13 @@ public class ProjectDto implements Serializable {
 
 	public void setProjectLocationList(List<ProjectLocationDto> projectLocationList) {
 		this.projectLocationList = projectLocationList;
+	}
+
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
 	}
 }

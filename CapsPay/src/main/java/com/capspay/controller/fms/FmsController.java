@@ -1224,8 +1224,17 @@ public class FmsController extends ErrorHandlingController {
 					return responseListVo;
 				}
 				projectDto = this.setDefaultValues(projectDto);
-				if(projectDto.getProjectLocationList().size()<=0){
+				if(projectDto.getProjectLocationList().size()==0 && !ApplicationConstants.CapsPayOneSource.equalsIgnoreCase(projectDto.getSource())){
 					projectDto.setMessage("'ProjectLocationList' should have atleast one project location.");
+					commonDao.saveAPILog(methodName, "CapsPayOne", projectDto.getMessage(), projectDto.getUpdateUser().toString());
+					Map<String,String> responseVo = new HashMap<String, String>();
+					responseVo.put("IsSuccess", "0");
+					responseVo.put("Message",projectDto.getMessage());
+					responseListVo.add(responseVo);
+					return responseListVo;
+				}
+				if(projectDto.getProjectCoordinatorList().size()==0){
+					projectDto.setMessage("'ProjectLocationList' should have atleast one project coordinator.");
 					commonDao.saveAPILog(methodName, "CapsPayOne", projectDto.getMessage(), projectDto.getUpdateUser().toString());
 					Map<String,String> responseVo = new HashMap<String, String>();
 					responseVo.put("IsSuccess", "0");
@@ -2500,7 +2509,7 @@ public class FmsController extends ErrorHandlingController {
 	 
 	 @RequestMapping(value = "/fmsController/saveOrUpdateProjectLocation", method = RequestMethod.POST, headers = "Accept=application/json")
      public @ResponseBody
-     JSONObject saveOrUpdateProjectLocation(@RequestBody List<ProjectLocationDto> projectLocationDtoList) throws Exception {
+     JSONObject saveOrUpdateProjectLocation(@RequestBody List<ProjectLocationDto> projectLocationDtoList, ProjectDto projectDto) throws Exception {
          logger.info("fmsController -> saveOrUpdateProjectLocation");
          JSONObject jsonVo = new JSONObject();
          String methodName = new Throwable().getStackTrace()[0].getMethodName(), source="CapsPayOne";
@@ -2527,6 +2536,14 @@ public class FmsController extends ErrorHandlingController {
              for (ProjectLocationDto projLocationDto : projectLocationDtoList) {
                  try {
                      projLocationDto = encodeClass(ProjectLocationDto.class, projLocationDto);
+                     String validationMessage = projectService.projectServiceValidations(projectDto);
+					  if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { 
+						  commonDao.saveAPILog(methodName, "CapsPayOne", validationMessage, projectDto.getUpdateUser().toString());
+							jsonVo.put("IsSuccess", "0" );
+	                         jsonVo.put("Message", validationMessage + projLocationDto.getLocationName()+"" +projLocationDto.getMessage() +"");
+	                         commonDao.saveAPILog(methodName,"CapsPayOne", "Unable to save project location"+validationMessage,null);
+	                         return jsonVo;
+					  }
                      projLocationDto = this.projectLocationService.saveOrUpdateProjectLocation(projLocationDto);
                      if(!ApplicationConstants.EMPTY_STRING.equals(projLocationDto.getMessage())) {
                     	 commonDao.saveAPILog(methodName,"CapsPayOne","Not able to save for Project Location" + projLocationDto.getLocationName()+" " +projLocationDto.getMessage(),projLocationDto.getUpdateUser().toString()); 
