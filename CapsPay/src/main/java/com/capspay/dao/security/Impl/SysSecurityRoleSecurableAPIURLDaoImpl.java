@@ -54,7 +54,7 @@ public class SysSecurityRoleSecurableAPIURLDaoImpl implements SysSecurityRoleSec
 			Map<String, Object> parameters = new HashMap<String, Object>();
 			parameters.put("url", URL);
 			parameters.put("userId", userId);
-			sessionTemplate.selectOne("userSqlMap.saveError", parameters);
+			sessionTemplate.insert("userSqlMap.saveError", parameters);
 			return false;
 		} else {
 			return true;
