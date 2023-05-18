@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
@@ -38,6 +39,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	BatchDao batchDao;
+	
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
@@ -373,16 +377,17 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	
 	@Override
 	public Long automateSaveOrUpdateBatch(Long payrollId, Integer userId) throws Exception {
-		logger.info("BatchServiceImpl -> automateSaveOrUpdateBatch");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Save/Update Batch", "BatchServiceImpl -> automateSaveOrUpdateBatch "+payrollId ,userId.toString());
 		BatchDto batchDto = batchDao.getAutomateBatchDetails(payrollId, userId);
+		commonDao.saveAPILog(methodName, "Save/Update Batch", "getAutomateBatchDetails : "+batchDto.getBatchId() ,userId.toString());
 		if(StringUtils.isEmpty(batchDto.getErrorMessage())) {
 			batchDto.setLiveChecksOnly(0);
 			batchDto.setBatchStatus(ApplicationConstants.STATUS_OPEN);
 			batchDto=saveOrUpdateBatch(batchDto);
 		}else {
 			throw new Exception("Error while creating Automation batch");
-		}
-		
+		}		
 		return batchDto.getBatchId();
 	}
 	
