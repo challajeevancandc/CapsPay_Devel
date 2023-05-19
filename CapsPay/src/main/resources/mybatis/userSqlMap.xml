@@ -471,5 +471,14 @@
 		WHERE  Security_User_Id =#{userId}
 		       AND is_deleted = 0 
 	</update>
+	
+	<select id="getUserURLInfoBySecurable" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT 1 
+		FROM CapsPay.Sys_Security_User 
+		WHERE email=#{email}
+		AND project_id=#{projectId}
+		AND is_deleted=0 
+		AND is_active=1
+	</select>
 </mapper>
 

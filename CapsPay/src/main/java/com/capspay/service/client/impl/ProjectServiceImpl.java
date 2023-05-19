@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.security.UserDao;
 import com.capspay.dto.client.IpcpProjectDto;
 import com.capspay.dto.client.IpcpResponseDto;
 import com.capspay.dto.client.ProjectDto;
@@ -111,6 +112,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Autowired
 	private ProjectService projectService;
+	
+	@Autowired
+	UserDao userDao;
 
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, Integer isClientUser, String projectName) throws Exception {
@@ -1155,6 +1159,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		List<ProjectCoordinatorResponse>  responseListVo = new ArrayList<ProjectCoordinatorResponse>();	
 		Integer projectUserCount = projectDao.getProjectUserCount(projectCoordinatorList.get(0).getProjectId());
 		projectUserCount += 1;
+		
+		if(projectCoordinatorList.size()==2) {
+			if(projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
+				throw new Exception("EmailId cannot be duplicated.") ;
+			}
+		}
 			for(SecurityUserDto projectUser : projectCoordinatorList) {
 				ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
 				try {
@@ -1163,6 +1173,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					  if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) { 
 						  throw new Exception(projectCoordinatorValidations);
 					  }
+					Integer duplicateEmail = userDao.isDuplicateEmail(projectUser.getEmail(), projectUser.getProjectId());
+					if(CommonUtil.nullCheck(duplicateEmail)==0) {
+						throw new Exception("User Already exists");
+					}
 					SecurityUserDto securityUserDto = new SecurityUserDto();
 					Map<String,String> result = projectDao.getUserIdPrefix(projectUser.getProjectId());
 					String prefix = result.get("userIdPrefix");
@@ -1223,7 +1237,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					responseVo.setIsSuccess(0);
 					responseVo.setMessage(e.getMessage());
 					responseVo.setEmail(projectUser.getEmail());
-					responseListVo.add(responseVo);	
 					responseListVo.add(responseVo);
 					projectUserCount += 1;
 				}

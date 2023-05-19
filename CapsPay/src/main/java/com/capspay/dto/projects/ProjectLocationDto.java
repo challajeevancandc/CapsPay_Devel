@@ -32,6 +32,8 @@ public class ProjectLocationDto implements Serializable {
 	private String message;
 	private String batchUse;
 	private int isProjectForm = 0;
+	
+	private String source;
 
 	public String getLocationState() {
 		return locationState;
@@ -224,5 +226,14 @@ public class ProjectLocationDto implements Serializable {
 	public void setIsProjectForm(int isProjectForm) {
 		this.isProjectForm = isProjectForm;
 	}
+	
+		public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
+	}
+
 	
 }
