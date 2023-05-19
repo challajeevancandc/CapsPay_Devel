@@ -350,5 +350,71 @@ BEGIN
             ON tdtk.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcg.Is_Deleted = 0;
 
+			 --Updating Other Pay Table  
+
+    UPDATE tco
+    SET tco.Tk1_Val = tk.tch_tk1_Value,
+        tco.Tk2_Val = tk.tch_tk2_Value,
+        tco.Tk3_Val = tk.tch_tk3_Value,
+        tco.Tk4_Val = tk.tch_tk4_Value,
+        tco.Tk5_Val = tk.tch_tk5_Value,
+        tco.Tk6_Val = tk.tch_tk6_Value,
+        tco.Tk7_Val = tk.tch_tk7_Value,
+        tco.Tk8_Val = tk.tch_tk8_Value,
+        tco.Tk9_Val = tk.tch_tk9_Value,
+        tco.Tk10_Val = tk.tch_tk10_Value,
+        tco.Updated_By = tk.Created_by,
+        tco.Updated_On = GETDATE()
+    FROM CapsPay.Tc_Other_Pay tco
+        INNER JOIN #timecard_header_tracking_keys tk
+            ON tk.Timecard_Header_Id = tco.Timecard_Header_Id
+               AND tco.Is_Deleted = 0
+        INNER JOIN #timecard_day_tracking_keys tdtk
+            ON tdtk.Timecard_Day_Id = tco.Timecard_Day_Id
+               AND tco.Is_Deleted = 0;
+
+	---Updating Timecard Deduction Table  
+
+    UPDATE tcd
+    SET tcd.Tk1_Val = tk.tch_tk1_Value,
+        tcd.Tk2_Val = tk.tch_tk2_Value,
+        tcd.Tk3_Val = tk.tch_tk3_Value,
+        tcd.Tk4_Val = tk.tch_tk4_Value,
+        tcd.Tk5_Val = tk.tch_tk5_Value,
+        tcd.Tk6_Val = tk.tch_tk6_Value,
+        tcd.Tk7_Val = tk.tch_tk7_Value,
+        tcd.Tk8_Val = tk.tch_tk8_Value,
+        tcd.Tk9_Val = tk.tch_tk9_Value,
+        tcd.Tk10_Val = tk.tch_tk10_Value,
+        tcd.Updated_By = tk.Created_by,
+        tcd.Updated_On = GETDATE()
+    FROM CapsPay.Tc_Timecard_Deduction tcd
+        INNER JOIN #timecard_header_tracking_keys tk
+            ON tk.Timecard_Header_Id = tcd.Timecard_Header_Id
+               AND tcd.Is_Deleted = 0;
+
+		DECLARE @P_Invoice_Group_Id BIGINT;
+		DECLARE @P_User_Id INT = NULL;
+		
+		SELECT @P_Invoice_Group_Id = ig.Invoice_Group_Id
+		FROM CapsPay.Pr_Invoice_Group ig
+		    JOIN CapsPay.Pr_Invoice inv
+		        ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+		           AND inv.Is_Deleted = 0
+		           AND ig.Is_Deleted = 0
+		    JOIN CapsPay.Pa_Batch pb
+		        ON inv.Invoice_Id = pb.Invoice_Id
+		           AND pb.Is_Deleted = 0
+		    JOIN CapsPay.Tc_Timecard_Header tch
+		        ON tch.Batch_Id = pb.Batch_Id
+		WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id;
+		
+		IF @P_Invoice_Group_Id IS NOT NULL
+		   OR @P_Invoice_Group_Id != ' '
+		BEGIN
+		    EXECUTE [CapsPay].[usp_remap_tk1_val_fringe] @P_Invoice_Group_Id,
+		                                                 @P_User_Id
+		    WITH RECOMPILE;
+		END
 END;
 
