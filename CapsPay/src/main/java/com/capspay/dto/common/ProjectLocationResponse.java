@@ -5,7 +5,7 @@ public class ProjectLocationResponse {
 	private Integer isSuccess;
 	private String message;
 	private Integer locationId;
-	private Integer zip;
+	private String zip;
 	public Integer getIsSuccess() {
 		return isSuccess;
 	}
@@ -24,10 +24,10 @@ public class ProjectLocationResponse {
 	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
-	public Integer getZip() {
+	public String getZip() {
 		return zip;
 	}
-	public void setZip(Integer zip) {
+	public void setZip(String zip) {
 		this.zip = zip;
 	}
 

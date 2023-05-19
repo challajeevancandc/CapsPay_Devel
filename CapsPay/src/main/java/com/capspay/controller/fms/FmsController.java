@@ -37,6 +37,7 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
@@ -159,6 +160,9 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	ContractService contractService;
+	
+	@Autowired
+	ProjectLocationDao projectLocationDao;
 	
 	String capsPayOneStep = "CapsPayOne";
 		
@@ -2505,18 +2509,18 @@ public class FmsController extends ErrorHandlingController {
 	 
 	 @RequestMapping(value = "/fmsController/saveOrUpdateProjectLocation", method = RequestMethod.POST, headers = "Accept=application/json")
      public @ResponseBody
-     JSONObject saveOrUpdateProjectLocation(@RequestBody List<ProjectLocationDto> projectLocationDtoList, ProjectDto projectDto) throws Exception {
+     List<ProjectLocationResponse> saveOrUpdateProjectLocation(@RequestBody List<ProjectLocationDto> projectLocationDtoList) throws Exception {
          logger.info("fmsController -> saveOrUpdateProjectLocation");
-         String source=projectDto.getSource();
-		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))){
-				throw new Exception(ApplicationConstants.EmptySource);				
-			}
-         JSONObject jsonVo = new JSONObject();
+			
+         String source="CapsPayOne";
+
          String methodName = new Throwable().getStackTrace()[0].getMethodName();
-         
+         Integer projectLocationId = 0;
          commonDao.saveAPILog(methodName,source, "fmsController -> saveOrUpdateProjectLocation" ,projectLocationDtoList.get(0).getUpdateUser().toString()); 
          
- 		 PayrollInput payrollInput = new PayrollInput();
+         List<ProjectLocationResponse> responseListVo = new ArrayList<ProjectLocationResponse>();
+          		
+		 PayrollInput payrollInput = new PayrollInput();
 
  		 Gson gson = new Gson();
 
@@ -2534,42 +2538,75 @@ public class FmsController extends ErrorHandlingController {
          
          if(projectLocationDtoList != null && projectLocationDtoList.size()>0 && projectLocationDtoList.size()<5) {
              for (ProjectLocationDto projLocationDto : projectLocationDtoList) {
+            	 ProjectLocationResponse responseVo = new ProjectLocationResponse();
+            	           	
                  try {
                      projLocationDto = encodeClass(ProjectLocationDto.class, projLocationDto);
-                     String validationMessage = projectService.projectServiceValidations(projectDto);
-					  if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { 
-						  commonDao.saveAPILog(methodName, source, validationMessage, projectDto.getUpdateUser().toString());
-							jsonVo.put("IsSuccess", "0" );
-	                         jsonVo.put("Message", validationMessage + projLocationDto.getLocationName()+"" +projLocationDto.getMessage() +"");
-	                         commonDao.saveAPILog(methodName,source, "Unable to save project location"+validationMessage,null);
-	                         return jsonVo;
-					  }
+                     if(CommonUtil.nullCheck(projLocationDto.getProjectId())==0 || CommonUtil.nullCheck(projLocationDto.getLocationId())==0 || CommonUtil.nullCheck(projectLocationPayload) ==""){
+                		 String msg="";
+                		 if(CommonUtil.nullCheck(projLocationDto.getProjectId())==0) {
+                			 msg="Project Id cannot be null/empty";
+                		 }
+                		 if(CommonUtil.nullCheck(projLocationDto.getLocationId())==0) {
+                			 msg= msg+" | Location Id cannot be null/empty";
+                		 }
+                		 if(CommonUtil.nullCheck(projectLocationPayload) =="") {
+                			 msg= msg+" | Zip cannot be null/empty";
+                		 }
+                		 commonDao.saveAPILog(methodName,source,msg ,projLocationDto.getUpdateUser().toString()); 
+                    	 responseVo.setIsSuccess(0);
+    					  responseVo.setMessage(msg);
+    					  responseVo.setLocationId(projLocationDto.getLocationId());
+    					  responseVo.setZip(projLocationDto.getZip());
+    					  responseListVo.add(responseVo); 
+    					  continue;
+                	 }
+                     projectLocationId = projectLocationDao.getProjectLocationId(projLocationDto.getProjectId(), projLocationDto.getZip(), projLocationDto.getLocationId());
+                     if(CommonUtil.nullCheck(projectLocationId) > 0) {
+                    	 commonDao.saveAPILog(methodName,source,"Duplicate Zip found" + projLocationDto.getLocationId(),projLocationDto.getUpdateUser().toString()); 
+                    	 responseVo.setIsSuccess(0);
+						  responseVo.setMessage("Location already exists");
+						  responseVo.setLocationId(projLocationDto.getLocationId());
+						  responseVo.setZip(projLocationDto.getZip());
+						  responseListVo.add(responseVo); 
+						  continue;
+                     }
                      projLocationDto = this.projectLocationService.saveOrUpdateProjectLocation(projLocationDto);
                      if(!ApplicationConstants.EMPTY_STRING.equals(projLocationDto.getMessage())) {
                     	 commonDao.saveAPILog(methodName,source,"Not able to save for Project Location" + projLocationDto.getLocationName()+" " +projLocationDto.getMessage(),projLocationDto.getUpdateUser().toString()); 
-                         jsonVo.put("IsSuccess", "0" );
-                         jsonVo.put("Message", "Not able to save for Project Location" + projLocationDto.getLocationName()+"" +projLocationDto.getMessage() +"");
-                         commonDao.saveAPILog(methodName,"CapsPayOne", "Unable to save project location",null);
-                         return jsonVo;
+                    	 responseVo.setIsSuccess(0);
+						  responseVo.setMessage(projLocationDto.getMessage());
+						  responseVo.setLocationId(projLocationDto.getLocationId());
+						  responseVo.setZip(projLocationDto.getZip());
+						  responseListVo.add(responseVo);
+                     }else {
+                    	 commonDao.saveAPILog(methodName,source,"Project Location has been saved successfully", projectLocationDtoList.get(0).getUpdateUser().toString()); 
+                         responseVo.setIsSuccess(1);
+    					  responseVo.setMessage("Project location added successfully.");
+    					  responseVo.setLocationId(projLocationDto.getLocationId());
+    					  responseVo.setZip(projLocationDto.getZip());
+    					  responseListVo.add(responseVo);
                      }
+                     
                  } catch (Exception e) {
                 	 commonDao.saveAPILog(methodName,source,"Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), projLocationDto.getUpdateUser().toString()); 
-                     jsonVo.put("IsSuccess", "0" );
-                     jsonVo.put("Message", "Not able to save for Project Location");
-                     commonDao.saveAPILog(methodName,"CapsPayOne", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,projLocationDto.getUpdateUser().toString());
-                     return jsonVo;
+                	 responseVo.setIsSuccess(0);
+					  responseVo.setMessage(e.getMessage());
+					  responseVo.setLocationId(projLocationDto.getLocationId());
+					  responseVo.setZip(projLocationDto.getZip());
+					  responseListVo.add(responseVo);
                  } 
              }
-             commonDao.saveAPILog(methodName,source,"Project Location has been saved successfully", projectLocationDtoList.get(0).getUpdateUser().toString()); 
-             jsonVo.put("IsSuccess", "1" );
-             jsonVo.put("Message", "Project Location has been saved successfully");
+             
          }else {
         	 String errMsg = projectLocationDtoList == null ? "Received Empty Payload" : projectLocationDtoList.size()==0 ? "Received Empty Payload" : "More than 4 locations are not allowed";
         	 commonDao.saveAPILog(methodName,source,errMsg, projectLocationDtoList.get(0).getUpdateUser().toString()); 
-        	 jsonVo.put("IsSuccess", "0" );
-             jsonVo.put("Message", errMsg);
+        	 ProjectLocationResponse responseVo = new ProjectLocationResponse();
+        	 responseVo.setIsSuccess(0);
+			 responseVo.setMessage(errMsg);  
+			 responseListVo.add(responseVo);
          }                        
-         return jsonVo;
+         return responseListVo;
      }
 
 	 private ProjectDto setDefaultValues(ProjectDto projectDto) throws Exception {

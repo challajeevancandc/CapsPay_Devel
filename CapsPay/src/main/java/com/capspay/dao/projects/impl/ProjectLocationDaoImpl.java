@@ -132,4 +132,14 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+	
+	@Override
+	public Integer getProjectLocationId(Integer projectId, String zip, Integer locationId) {
+		logger.info("ClientCoordinatorsDaoImpl -> checkDuplicateCoOrdinator");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("zip", zip);
+		params.put("locationId", locationId);
+		return sessionTemplate.selectOne("projectLocationSqlMap.getProjectLocationId", params);
+	}
 }

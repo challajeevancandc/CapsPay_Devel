@@ -33,4 +33,6 @@ public interface ProjectLocationDao {
 
 	ProjectLocation saveOrUpdateProjectLocationApi(ProjectLocation projectLocation);
 	
+	Integer getProjectLocationId(Integer projectId, String zip, Integer locationId);
+	
 }

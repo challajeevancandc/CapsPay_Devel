@@ -262,5 +262,23 @@
 	<select id="getSymmetryGeoCode" parameterType="java.lang.String" resultType="java.lang.String">
 		SELECT CapsPay.fn_zip_to_geocode(#{zipCode}) as geocode
 	</select>
+	 <select id="getProjectLocationId" parameterType="java.util.Map" resultType="java.lang.Integer">
+     
+       	DECLARE 
+       		@Location_Id INT = #{locationId}, 
+			@Project_Id INT = #{projectId}, 
+			@zip VARCHAR(10) =#{zip}; 
+
+
+		SELECT Project_Location_Id AS projectLocationId 
+		FROM CapsPay.Cl_Project_Location WITH (NOLOCK) 
+		WHERE Location_Id = @Location_Id 
+		AND Project_Id = @Project_Id 
+		AND Zip = @zip 
+		AND Is_Deleted = 0 
+		ORDER BY Project_Location_Id 
+		OFFSET 0 ROWS FETCH FIRST 1 ROWS ONLY;
+                
+	</select>
 	
 </mapper>
