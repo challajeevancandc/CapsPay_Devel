@@ -2443,22 +2443,20 @@ public class FmsController extends ErrorHandlingController {
 	 
 	 @RequestMapping(value = "/fmsController/getProjectWorkLocationList", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
-			List<LocationComboDto> getProjectWorkLocationList(@RequestParam Integer clientId,@RequestParam Integer isExternalUser,String source) throws Exception {
+			List<LocationComboDto> getProjectWorkLocationList(@RequestParam Integer clientId,@RequestParam Integer isExternalUser) throws Exception {
 				//logger.info("fmsController -> getProjectWorkLocationList");
 		 	
 		   	String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		   
-		 	if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))){
-				throw new Exception(ApplicationConstants.EmptySource);				
-			}
-			commonDao.saveAPILog(methodName, source, "Get Project Location List"+clientId,null);
+		 	
+			commonDao.saveAPILog(methodName, "ProjectWorkLocation", "Get Project Location List"+clientId,null);
 		   try {
 				List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
 				isExternalUser = CommonUtil.nullCheck(isExternalUser)==0 ? 0 : 1;
 				locationComboDtoList = this.projectLocationService.getClientWorkLocationList(clientId, isExternalUser);
 				return locationComboDtoList;
 		   }catch(Exception e) {
-			   commonDao.saveAPILog(methodName, capsPayOneStep, "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			   commonDao.saveAPILog(methodName, "ProjectWorkLocation", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 			   throw e;
 		   }
 		 }
