@@ -300,7 +300,8 @@
 		           AND pinp.Is_Deleted = 0
 		WHERE pb.Is_Deleted = 0
 		      AND pb.Batch_Id = #{batchId}
-		      AND pinp.Child_Package_Tracking_Id IS NULL;
+		      AND pinp.Child_Package_Tracking_Id IS NULL
+		      AND (pinp.payroll_input_type ='TIMECARD' OR pinp.payroll_input_type='TIMECARD_REVIEW');
 		
 		UPDATE pb
 		SET pb.Is_Master_Filed = 1,

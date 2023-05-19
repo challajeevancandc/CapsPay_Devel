@@ -404,9 +404,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public void updateFileRefIdByFileInputId(Integer fileInputId, String fileRefId) {
 		batchDao.updateFileRefIdByFileInputId(fileInputId , fileRefId);
 	}
+	
 	@Override
 	public void updatingIsReviewedAndIsProcessedFlags(Long batchId) {
 		batchDao.updatingIsReviewedAndIsProcessedFlags(batchId);
 	}
-
+	
+	@Override
+	public void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId, Integer userId) {
+		batchDao.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, userId);
+	}
 }

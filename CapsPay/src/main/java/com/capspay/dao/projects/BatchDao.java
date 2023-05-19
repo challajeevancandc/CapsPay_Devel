@@ -77,6 +77,8 @@ public interface BatchDao {
 	
 	public void updateFileRefIdByFileInputId(Integer fileInputId,String fileRefId);
 
+	void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId, Integer userId);
+
 	Integer getBatchUpdateCount(Long batchId);
 
 	List<String> validateContractType(Integer projectId);

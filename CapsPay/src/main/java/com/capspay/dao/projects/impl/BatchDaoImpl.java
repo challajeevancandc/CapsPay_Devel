@@ -392,6 +392,21 @@ public class BatchDaoImpl implements BatchDao {
 	}
 	
 	@Override
+	public void updatingIsReviewedAndIsProcessedFlags(Long batchId) {
+		logger.info("BatchDaoImpl -> updatingIsReviewedAndIsProcessedFlags");
+		sessionTemplate.update("batchSqlMap.updatingIsReviewedAndIsProcessedFlags", batchId);
+	}
+
+	@Override
+	public void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId, Integer userId) {
+		logger.info("BatchDaoImpl -> updatingIsMasterFiledAndIsCheckKeyedFlags");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("userId", userId);
+		sessionTemplate.update("batchSqlMap.updatingIsMasterFiledAndIsCheckKeyedFlags", params);
+	}
+	
+	@Override
 	public Integer getBatchUpdateCount(Long batchId) {
 		return sessionTemplate.selectOne("batchSqlMap.getBatchUpdateCount", batchId);
 	}
@@ -409,10 +424,5 @@ public class BatchDaoImpl implements BatchDao {
 	@Override
 	public List<Integer> getStudioFileInputIds(Long batchId) {
 		return sessionTemplate.selectList("batchSqlMap.getStudioFileInputIds", batchId);
-	}
-
-	public void updatingIsReviewedAndIsProcessedFlags(Long batchId) {
-		logger.info("BatchDaoImpl -> updatingIsReviewedAndIsProcessedFlags");
-		sessionTemplate.update("batchSqlMap.updatingIsReviewedAndIsProcessedFlags", batchId);
 	}
 }
