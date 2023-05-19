@@ -206,10 +206,11 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		try {
 			int urlId = URLDetails.getUrlIdByURL(shortURL);
 			// Checking Access from Redis
-			String key = userDto.getUserId() + "_" + urlId;
 			if(userDto.getUserId() == null) {
+				logger.info("User ID is null | AuthenticationTokenProcessingInterceptor->getAuthorizationStatus for "+shortURL);
 				return false;
 			}
+			String key = userDto.getUserId() + "_" + urlId;
 			status = userService.checkAccessToAPI(key);
 			if(status == null) {
 				status = userService.authorizeUser(userDto.getSecurables(), shortURL, userDto.getSecurityUserId());
@@ -233,7 +234,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			logger.info(e.getMessage()+"|"+e.getLocalizedMessage());
 		}
 		if(status == null) {
-			logger.info("Auth user status - "+status);
+			logger.info("Auth user status - "+status+"|"+userDto.getUserId());
 			return false;
 		}
 		return status;
