@@ -367,6 +367,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			}
 			return false;
 		} else {
+			logger.info("Key "+key+", not present in redis");
 			return null;
 		}
 	}

@@ -50,7 +50,7 @@ public class RedisDAOImpl implements RedisDAO {
 		try {
 			data = (String)template.opsForValue().get(key);
 		} catch (Exception e) {
-			logger.error("Error while getting value by key");
+			logger.info("Error while getting value by key -"+key);
 		} finally {
 			this.closeConnection(template);
 		}
@@ -59,8 +59,15 @@ public class RedisDAOImpl implements RedisDAO {
 
 	@Override
 	public boolean hasKey(String key) {
-		template.afterPropertiesSet();
-		boolean  status = template.hasKey(key);
+		boolean  status = false;
+		try {
+			template.afterPropertiesSet();
+			status = template.hasKey(key);
+		}catch (Exception e) {
+			logger.info("Failed at hasKey from RedisDao - "+e.getMessage());
+			throw e;
+		}
+		
 		return status;
 	}
 
@@ -120,7 +127,7 @@ public class RedisDAOImpl implements RedisDAO {
 						}
 					});
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.info("From Redis - Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage()+"|"+e.getLocalizedMessage());
 		} finally {
 			this.closeConnection(template);
 		}
