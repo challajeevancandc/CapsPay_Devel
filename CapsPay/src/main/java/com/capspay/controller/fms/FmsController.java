@@ -1109,7 +1109,8 @@ public class FmsController extends ErrorHandlingController {
 	 @RequestMapping(value="/fmsController/updateBatchStatus",method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody String updateBatchStatus(@RequestBody UpdateBatchDto updateBatchDto ) throws Exception
 		 {			
-	 		logger.info("fmsController->updateBatchStatus" + updateBatchDto.getBatchId());
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
+         commonDao.saveAPILog(methodName,"Updating Batch Status", "fmsController->updateBatchStatus" + updateBatchDto.getBatchId(), null);
 				
  			 Long batchId=updateBatchDto.getBatchId();
 			 String batchStatus=updateBatchDto.getBatchStatus();
@@ -1137,18 +1138,21 @@ public class FmsController extends ErrorHandlingController {
 				 {	
 					 try 
 					 {
+						commonDao.saveAPILog(methodName,"Updating Batch Status", "Entering into 'updateBatchStatus' method: " + batchId, userId); 
 						timecardService.updateBatchStatus(batchId,Integer.valueOf(userId), batchStatus);
 						String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();  								
 						automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.parseInt(userId.trim()));
 						if(status.equalsIgnoreCase(FileStatusEnum.Completed.getStatus())) {
 							batchService.updatingIsReviewedAndIsProcessedFlags(batchId);
-						}
-						
+							// Updating Is_Master_Filed and Is_Checked_Keyed to 1 for Completed-ING Batches(In Worklist Screen)
+							batchService.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, Integer.parseInt(userId.trim()));
+						}						
 					 }
 					 catch(Exception e) 
 					 {	
-						 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-							throw e;
+						 commonDao.saveAPILog(methodName,"Updating Batch Status : "+batchId, "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
+						// logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+						 throw e;
 					 }
 					 rtnStatus = ApplicationConstants.BatchING_Success_Status;
 				 }

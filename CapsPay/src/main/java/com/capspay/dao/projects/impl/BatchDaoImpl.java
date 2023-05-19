@@ -398,4 +398,13 @@ public class BatchDaoImpl implements BatchDao {
 		logger.info("BatchDaoImpl -> updatingIsReviewedAndIsProcessedFlags");
 		sessionTemplate.update("batchSqlMap.updatingIsReviewedAndIsProcessedFlags", batchId);
 	}
+	
+	@Override
+	public void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId, Integer userId) {
+		logger.info("BatchDaoImpl -> updatingIsMasterFiledAndIsCheckKeyedFlags");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("userId", userId);
+		sessionTemplate.update("batchSqlMap.updatingIsMasterFiledAndIsCheckKeyedFlags", params);
+	}
 }

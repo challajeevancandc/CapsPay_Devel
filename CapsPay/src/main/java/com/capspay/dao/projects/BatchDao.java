@@ -78,5 +78,6 @@ public interface BatchDao {
 	public void updateFileRefIdByFileInputId(Integer fileInputId,String fileRefId);
 	
 	void updatingIsReviewedAndIsProcessedFlags(Long batchId);
-
+	
+	void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId, Integer userId);
 }

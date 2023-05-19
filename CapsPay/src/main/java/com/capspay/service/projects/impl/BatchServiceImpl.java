@@ -409,4 +409,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public void updatingIsReviewedAndIsProcessedFlags(Long batchId) {
 		batchDao.updatingIsReviewedAndIsProcessedFlags(batchId);
 	}
+	
+	@Override
+	public void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId, Integer userId) {
+		batchDao.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, userId);
+	}
 }

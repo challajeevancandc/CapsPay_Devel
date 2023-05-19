@@ -289,5 +289,15 @@
 		AND finp.Is_Errored=0 
 		AND pb.Batch_Id=#{batchId}
 	</update>
+	<update id="updatingIsMasterFiledAndIsCheckKeyedFlags" parameterType="java.util.Map">	
+		UPDATE pb SET pb.Is_Master_Filed=1,
+			   pb.Master_Filed_Updated_By=#{userId},
+			   pb.Master_Filed_Updated_On=GETDATE(),
+			   pb.Is_Checked_Keyed=1,
+			   pb.Checked_Keyed_Updated_By=#{userId},
+			   pb.Checked_Keyed_Updated_On=GETDATE()
+		FROM CapsPay.Pa_Batch pb
+		WHERE Batch_Id=#{batchId}
+	</update>
 </mapper>
 
