@@ -2546,7 +2546,7 @@ public class FmsController extends ErrorHandlingController {
             	           	
                  try {
                      projLocationDto = encodeClass(ProjectLocationDto.class, projLocationDto);
-                     if(CommonUtil.nullCheck(projLocationDto.getProjectId())==0 || CommonUtil.nullCheck(projLocationDto.getLocationId())==0 || CommonUtil.nullCheck(projectLocationPayload) ==""){
+                     if(CommonUtil.nullCheck(projLocationDto.getProjectId())==0 || CommonUtil.nullCheck(projLocationDto.getLocationId())==0 || "".equals(CommonUtil.nullCheck(projLocationDto.getZip()))){
                 		 String msg="";
                 		 if(CommonUtil.nullCheck(projLocationDto.getProjectId())==0) {
                 			 msg="Project Id cannot be null/empty";
@@ -2554,7 +2554,7 @@ public class FmsController extends ErrorHandlingController {
                 		 if(CommonUtil.nullCheck(projLocationDto.getLocationId())==0) {
                 			 msg= msg+" | Location Id cannot be null/empty";
                 		 }
-                		 if(CommonUtil.nullCheck(projectLocationPayload) =="") {
+                		 if("".equals(CommonUtil.nullCheck(projLocationDto.getZip()))) {
                 			 msg= msg+" | Zip cannot be null/empty";
                 		 }
                 		 commonDao.saveAPILog(methodName,source,msg ,projLocationDto.getUpdateUser().toString()); 
