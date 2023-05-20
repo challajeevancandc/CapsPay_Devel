@@ -1249,62 +1249,34 @@ public class FmsController extends ErrorHandlingController {
 					return responseListVo;
 				}
 				
-				projectDto.setIsExternalUser(1);
 				if(projectLocationList != null && projectLocationList.size()<5) {
-					if(projectLocationList != null && projectLocationList.size()> 0) {
-						projectDto.setLocationState1(projectLocationList.get(0).getState());
-						projectDto.setLocationCountry1(projectLocationList.get(0).getCountry());
-						projectDto.setLocationZip1(projectLocationList.get(0).getZip());
-						projectDto.setLocationGeocode1(projectLocationList.get(0).getGeocode());
-						projectDto.setLocationId1(projectLocationList.get(0).getLocationId());
-						projectDto.setProjectLocationId1(projectLocationList.get(0).getProjectLocationId());
-						projectDto.setIsLatestProjectLocation1(1);
-						projectDto.setProjectLocationUpdateCount1(0);
-						projectLocationList.remove(0);
-						projectDto.setProjectLocationList(projectLocationList);
-					}
-					if(projectLocationList != null && projectLocationList.size()> 0) {
-						projectDto.setLocationState2(projectLocationList.get(0).getState());
-						projectDto.setLocationCountry2(projectLocationList.get(0).getCountry());
-						projectDto.setLocationZip2(projectLocationList.get(0).getZip());
-						projectDto.setLocationGeocode2(projectLocationList.get(0).getGeocode());
-						projectDto.setLocationId2(projectLocationList.get(0).getLocationId());
-						projectDto.setProjectLocationId2(projectLocationList.get(0).getProjectLocationId());
-						projectDto.setIsLatestProjectLocation2(1);
-						projectDto.setProjectLocationUpdateCount2(0);
-						projectLocationList.remove(0);
-						projectDto.setProjectLocationList(projectLocationList);
-					}
-					if(projectLocationList != null && projectLocationList.size()> 0) {
-						projectDto.setLocationState3(projectLocationList.get(0).getState());
-						projectDto.setLocationCountry3(projectLocationList.get(0).getCountry());
-						projectDto.setLocationZip3(projectLocationList.get(0).getZip());
-						projectDto.setLocationGeocode3(projectLocationList.get(0).getGeocode());
-						projectDto.setLocationId3(projectLocationList.get(0).getLocationId());
-						projectDto.setProjectLocationId3(projectLocationList.get(0).getProjectLocationId());
-						projectDto.setIsLatestProjectLocation3(1);
-						projectDto.setProjectLocationUpdateCount3(0);
-						projectLocationList.remove(0);
-						projectDto.setProjectLocationList(projectLocationList);
-					}
-					if(projectLocationList != null && projectLocationList.size()> 0) {
-						projectDto.setLocationState4(projectLocationList.get(0).getState());
-						projectDto.setLocationCountry4(projectLocationList.get(0).getCountry());
-						projectDto.setLocationZip4(projectLocationList.get(0).getZip());
-						projectDto.setLocationGeocode4(projectLocationList.get(0).getGeocode());
-						projectDto.setLocationId4(projectLocationList.get(0).getLocationId());
-						projectDto.setProjectLocationId4(projectLocationList.get(0).getProjectLocationId());
-						projectDto.setIsLatestProjectLocation4(1);
-						projectDto.setProjectLocationUpdateCount4(0);
-						projectLocationList.remove(0);
-						projectDto.setProjectLocationList(projectLocationList);
+					
+					List<ProjectLocationResponse>  responseList = new ArrayList<ProjectLocationResponse>();	
+					for(ProjectLocationDto location : projectLocationList) {
+						ProjectLocationResponse response = new ProjectLocationResponse();
+						String msg ="";
+						if(CommonUtil.nullCheck(location.getLocationId())==0 || "".equals(CommonUtil.nullCheck(location.getZip()))) {
+							if(CommonUtil.nullCheck(location.getLocationId())==0) {
+								msg=" Location Id is required feild";
+							}
+							if("".equals(CommonUtil.nullCheck(location.getZip()))) {
+								msg=" Zip is required feild";
+							}
+							response.setZip(location.getZip());
+							response.setLocationId(location.getLocationId());
+							response.setMessage(msg);
+							responseList.add(response);
+							responseListVo.setIsSuccess(0);
+							responseListVo.setMessage("An error occurred. Please see details.");
+							responseListVo.setProjectLocationResponseList(responseList);
+							return responseListVo;
+						}
 					}
 				}else {
 					commonDao.saveAPILog(methodName, source,projectLocationList.size() + " Project location params are found", projectDto.getUpdateUser().toString());
 					responseListVo.setIsSuccess(0);
 					responseListVo.setMessage("Only 4 Project Locations are allowed.");
 					return responseListVo;
-					
 				}				
 				if(projectUser != null && projectUser.size()>0) {
 					if(projectUser.size()>2) {
@@ -1373,6 +1345,15 @@ public class FmsController extends ErrorHandlingController {
 						responseListVo.setProjectCoordinatorResponseList(responseListVo1);
 					
 				}
+				if(projectLocationList != null && projectLocationList.size()<5) {
+					for(ProjectLocationDto location : projectLocationList) {
+						location.setProjectId(projectDto.getProjectId());
+					}
+					// Saving Project location
+					List<ProjectLocationResponse> responseListVo1= this.saveOrUpdateProjectLocation(projectLocationList);
+					commonDao.saveAPILog(methodName, "CapsPayOne","Project coordinator created - " + responseListVo1, projectDto.getUpdateUser().toString());
+					responseListVo.setProjectLocationResponseList(responseListVo1);
+				}
 				projectDao.updateContactInfo(contactName, contactEmail, contactPhone);
 				if(projectDto.getDeleted() != 1) {
 					commonDao.saveAPILog(methodName, source,"onboard Project To Studio+" , projectDto.getUpdateUser().toString());
@@ -1381,8 +1362,10 @@ public class FmsController extends ErrorHandlingController {
 				return responseListVo;
 			} catch (Exception e) {
 				 commonDao.saveAPILog(methodName, source, "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
-				 responseListVo.setIsSuccess(0);
-				 responseListVo.setMessage(e.getMessage());
+				 if(!e.getMessage().contains("Studio") && !e.getMessage().contains("Error while adding coordinator to folders of the project ")) {
+					 responseListVo.setIsSuccess(0);
+					 responseListVo.setMessage(e.getMessage()); 
+				 }
 				 return responseListVo;
 			}
 		}
@@ -2625,6 +2608,9 @@ public class FmsController extends ErrorHandlingController {
 			 }else {
 				 projectDto.setIsAllowWalkingMeals(1);
 				 projectDto.setIsWaiveMP(0);
+			 }
+			 if("CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
+				 projectDto.setIsExternalUser(1); 
 			 }
 			 projectDto.setClientName(defaultValues.getClientName());
 			 projectDto.setUserIdPrefix(defaultValues.getUserIdPrefix());

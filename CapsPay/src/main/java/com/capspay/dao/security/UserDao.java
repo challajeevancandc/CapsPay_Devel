@@ -55,7 +55,7 @@ public interface UserDao {
 
 	void deleteProjectCoordinator(Integer projectId,Integer securityUserId);
 
-	Integer isDuplicateEmail(String email, Integer ProjectId);
+	Integer isDuplicateProjectCoordinator(String email, Integer ProjectId);
 
 
 }

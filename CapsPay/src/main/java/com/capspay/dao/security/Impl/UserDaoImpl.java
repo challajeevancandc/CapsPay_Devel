@@ -193,11 +193,11 @@ public class UserDaoImpl implements UserDao {
 	}
 	
 	@Override
-	public Integer isDuplicateEmail(String email, Integer ProjectId) {
+	public Integer isDuplicateProjectCoordinator(String email, Integer ProjectId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("email", email);
 		params.put("ProjectId", ProjectId);
-		return sessionTemplate.selectOne("userSqlMap.getPwdDetils", params);
+		return sessionTemplate.selectOne("userSqlMap.isDuplicateProjectCoordinator", params);
 	}
 	
 	

@@ -472,7 +472,7 @@
 		       AND is_deleted = 0 
 	</update>
 	
-	<select id="getUserURLInfoBySecurable" parameterType="java.util.Map" resultType="java.lang.Integer">
+	<select id="isDuplicateProjectCoordinator" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT 1 
 		FROM CapsPay.Sys_Security_User 
 		WHERE email=#{email}
