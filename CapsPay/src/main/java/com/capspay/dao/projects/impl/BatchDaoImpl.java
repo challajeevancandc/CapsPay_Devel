@@ -416,4 +416,8 @@ public class BatchDaoImpl implements BatchDao {
 
 	}
 
+	public void updatingIsReviewedAndIsProcessedFlags(Long batchId) {
+		logger.info("BatchDaoImpl -> updatingIsReviewedAndIsProcessedFlags");
+		sessionTemplate.update("batchSqlMap.updatingIsReviewedAndIsProcessedFlags", batchId);
+	}
 }

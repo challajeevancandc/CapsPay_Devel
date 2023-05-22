@@ -40,4 +40,6 @@ public interface BatchService {
 	public void updateFileRefIdByFileInputId(Integer fileInputId, String fileRefId);
 	void updatingIsReviewedAndIsProcessedFlags(Long batchId);
 
+	
+	void updatingIsReviewedAndIsProcessedFlags(Long batchId);
 }
