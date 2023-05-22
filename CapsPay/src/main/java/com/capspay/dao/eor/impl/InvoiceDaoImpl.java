@@ -541,10 +541,5 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	@Override
 	public void updateFrFollowUp(Long invoiceGroupId) {
 		sessionTemplate.update("invoiceSqlMap.updateFrFollowUp", invoiceGroupId);
-	}
-
-	@Override
-	public void updateFmsFlagForInterruptedInvoice() {
-		sessionTemplate.update("invoiceSqlMap.updateFmsFlagForIntruptedInvoice");
 	}	
 }

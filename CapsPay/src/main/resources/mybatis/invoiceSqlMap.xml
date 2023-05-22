@@ -516,15 +516,4 @@
 	  	FROM CapsPay.Pa_Batch pb JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted = 0 JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted = 0
 			WHERE pb.Batch_Id= #{batch}
 	</select>
-	
-	<update id="updateFmsFlagForInterruptedInvoice">
-	<![CDATA[
-		UPDATE ing 
-		SET ing.Is_Ready_To_Push_Fms=1
-		FROM CapsPay.pr_Invoice_Group ing
-		WHERE ing.Is_deleted=0 AND ing.Is_Sent_To_Accounting = 1
-		AND ing.Is_Ready_To_Push_Fms=0 AND DATEDIFF(HOUR,ing.Hold_Release_On,GETDATE())>=2
-		AND ing.File_Reference_Id IS NULL AND DATEDIFF(DAY,ing.Hold_Release_On,GETDATE())<=2
-		]]>
-	</update>
 </mapper>
