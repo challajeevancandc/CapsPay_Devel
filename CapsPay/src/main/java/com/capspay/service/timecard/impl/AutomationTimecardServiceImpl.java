@@ -457,7 +457,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			//update file name
 			fileDetailsVo.setFileName(fileName);
 			try {
-				if(batchFileUploadDto.getIsStudioPlusClientFolderCreated() != null && batchFileUploadDto.getIsStudioPlusClientFolderCreated() > 0) {
+				if(batchFileUploadDto.getIsEnabledForAutomation() != null && batchFileUploadDto.getIsEnabledForAutomation() > 0) {
 					if(batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == null || batchFileUploadDto.getIsStudioPlusProjectFolderCreated() == 0) {
 						errorMsg = errorMsg.isEmpty() ? errorMsg+"Project not onboarded on studio Plus. Files upload did not initiate for batch ID "+ batchFileUploadDto.getBatchId(): errorMsg;
 						commonDao.saveAPILog(methodName, "BatchRF",errorMsg, null);
