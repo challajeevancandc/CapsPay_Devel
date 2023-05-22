@@ -148,7 +148,6 @@ AS
                        AND pp.is_deleted = 0
 					   AND ps.Pay_Date>=''12/05/2019''			   
 					   AND ps.Check_Number IS NOT NULL
-					   and ps.FMS_Upload_Initiated_On is null
 					   AND ISNULL(pp.payment_status,'''')!=''V''
 					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 1000 rows only';
 
@@ -213,25 +212,6 @@ AS
       SET    res.checkgross = tcg.pay_amount
       FROM   #tmp_results res
              INNER JOIN #tmp_gross tcg ON res.paysheetid = tcg.pay_sheet_id
-		BEGIN TRY
-			BEGIN TRAN updatepaysheet
-
-			UPDATE CapsPay.Ps_Pay_Sheet
-			SET FMS_Upload_Initiated_On=NULL
-			WHERE DATEDIFF(HOUR,FMS_Upload_Initiated_On,GETDATE())>=2
-			AND File_Reference_Id IS NULL;
-
-			UPDATE ps SET FMS_Upload_Initiated_On=GETDATE()
-			FROM #tmp_results t
-			JOIN CapsPay.Ps_Pay_Sheet ps ON t.paysheetid=ps.Pay_Sheet_Id;
-
-			COMMIT TRAN updatepaysheet;
-		END TRY
-		BEGIN CATCH
-			ROLLBACK TRAN updatepaysheet;
-		THROW;
-
-		END CATCH
 	  
       SELECT *
       FROM   #tmp_results
