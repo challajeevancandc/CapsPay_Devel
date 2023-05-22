@@ -231,6 +231,10 @@
 		WHERE Batch_Id=#{batchId} AND File_Reference_Id=#{fileRefId}
 		AND ISNULL(Is_Reviewed, 0)=0 AND ISNULL(Is_Deleted,0)=0
 	</update>
-
+	<update id="updateStatusForFile" parameterType="java.util.Map">
+		UPDATE finp SET finp.Is_Deleted=1, finp.Updated_On=GETDATE(), finp.Updated_By= #{updateUser}
+		FROM CapsPay.File_Input finp
+		WHERE File_Input_Id=#{fileInputId}
+	</update>
 </mapper>
 
