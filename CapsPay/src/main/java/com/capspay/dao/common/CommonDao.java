@@ -33,6 +33,7 @@ public interface CommonDao {
 
 	void saveAPILog(String methodName, String step, String msg, String createdBy);
 	public void uploadReportFileReference (Long invoiceGrpId,String referenceId,Integer reportId, String reportFileName,Integer userId);
+
 	
 	public UploadBatchFMSDto getBatchFileMetaData(Long batch);
 
