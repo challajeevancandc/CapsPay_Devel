@@ -774,7 +774,8 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			commonDao.saveScheduleJobLog(params,jobType, "Error in preparing MetaData from properties");
 		}
 		return map;
-	}
+
+}
 
 	@RequestMapping(value = "/commonController/getFileFormatTypeList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
