@@ -1904,7 +1904,6 @@ WHERE tc.lastName IS NULL AND tc.isfirstlastname=0
 
     UPDATE tc
 SET tc.firstName=PARSENAME(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'))-LEN(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(tc.employeeName, '.', ''), ',', ' '), ' ', '<>'), '><', ''), '<>', ' '), ' ', '.'), '.', ''))+1)
-
 FROM #timecard_details tc 
 WHERE tc.firstName IS NULL AND tc.isfirstlastname=0  
 
@@ -3078,4 +3077,3 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
   END CATCH;  
  END;  
  GO	
->>>>>>> cf7c3a9658... #15925 - Added concat in SP
