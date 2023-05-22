@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.eor.VoidAdjustmentDao;
@@ -117,6 +118,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	GtnCalculationDao gtnCalculationDao;
+	
+	
+	@Autowired
+	CommonDao commonDao;
 
 	@Autowired
 	InvoiceDao invoiceDao;
@@ -351,13 +356,19 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	@Transactional(propagation = Propagation.REQUIRED, timeout = 2400)
 	public void runAfterGtnProcessFromConsumer(GtnBatchInfoDto batchInfo,
 			PreInvoiceAuditDto result, Integer updateUser)throws Exception {
-		logger.info("GTN process from consumer has started with invoice group ID :" + result.getInvoiceGroupId());
+	
+		//logger.info("GTN process from consumer has started with invoice group ID :" + result.getInvoiceGroupId());
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "preInvoiceAuditService", "GTN process from consumer has started with invoice group ID"+ result.getInvoiceGroupId() ,null);
+	try {
 		int isFinalized = 0;
 		String payDate = result.getPayDate();
 		Long invoiceGroupId = result.getInvoiceGroupId();
 		Long batchId = batchInfo.getBatchId();
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, RUNNING, 0);
-//		logger.info("Invoice Group Status :" + invoiceGroupId);
+		//logger.debug("Invoice Group Status :" + invoiceGroupId);
+		commonDao.saveAPILog(methodName, "preInvoiceAuditService", "Invoice Group Status :"+invoiceGroupId ,null);
+
 		if ("Reissue-Checks".equalsIgnoreCase(batchInfo.getBatchType())) {
 			String status = gtnService.reIssueChecks(invoiceGroupId, payDate, updateUser);
 			if (PROCESSED.equalsIgnoreCase(status)) {
@@ -379,6 +390,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					}
 				} catch (Exception e) {
 					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+					commonDao.saveAPILog(methodName, "GTN", "Exception in Class :"+e.getMessage(), updateUser.toString());
 					result.setStatus(ERRORED);
 					gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
 				}
@@ -423,7 +435,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(batchInfo.getInvoiceGroupId());
 	
 
+	}catch(Exception e) {
+		commonDao.saveAPILog(methodName, "GTN", "Exception Message"+e.getStackTrace() ,updateUser.toString());
+		
 	}
+		
+}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
@@ -551,6 +568,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	@Override
 	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
 	public PreInvoiceAuditDto performRerunGtnProcessFromQueue(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, String batchList, String invoiceList) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "performRerunGtnProcessFromQueue",  updateUser.toString());
 		if (StringUtils.isBlank(payDate)) {
 			payDate = DateUtil.getCurrentDate();
 		}
@@ -558,18 +577,17 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if (DateUtil.parseDate(payDate).before(DateUtil.getFullDate())) {
 			payDate = DateUtil.getCurrentDate();
 		}
-		
 		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
 		
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
-		
+	
 		result.setInvoiceGroupId(invoiceGroupId);
 		result.setClientId(clientId);
 		result.setEorId(eorId);
 		result.setPayDate(payDate);
 		result.setBatchList(batchList);
 		result.setInvoiceList(invoiceList);
-		
+		try {
 		PreInvoiceAuditDto auditDto = preInvoiceAuditDao.checkFinalizedOrNot(invoiceGroupId);
 		if (auditDto == null) {
 			result.setStatus("Unconsolidate");
@@ -595,8 +613,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(invoiceGroupId);
 			}
 		}
-		return result;
+		
+	}catch(Exception e) {
+		commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
 	}
+		return result;
+}
 	
 	
 	
@@ -655,7 +677,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Override
 	public void runInvoiceFromQueue(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, PreInvoiceAuditDto preInvoiceAuditDto) throws Exception {
-		
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "INVOICE", "runInvoiceFromQueue", null);
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
 		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
 		String approveStatus = preInvoiceAuditDto.getApprovalStatus() == null ? "0" : preInvoiceAuditDto.getApprovalStatus();
@@ -718,7 +741,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					//*********************************GTN RUNS HERE***********************************************
 					result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
 				}
-			logger.debug("Finalize: Run gtn completed with status "+ result.getStatus() +" for invoice group id "+ invoiceGroupId);
+			//logger.info("Finalize: Run gtn completed with status "+ result.getStatus() +" for invoice group id "+ invoiceGroupId);
+				commonDao.saveAPILog(methodName, "INVOICE", "Finalize: Run gtn completed with status "+ result.getStatus() +" for invoice group id "+ invoiceGroupId, null);
 				if(autoMode != null && autoMode.equalsIgnoreCase("Y") && result.getStatus() != null && result.getStatus().equalsIgnoreCase(ERRORED)) {
 					String subject = EMPTY_STRING;
 					String toAddresses = EMPTY_STRING;
@@ -760,21 +784,24 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		} else {
 			// undelete recoup Deductions
 			if (adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
-		//		logger.info("Finalize: Starting Recoup Deduction creation for invoice group id "+ invoiceGroupId);
+				//logger.debug("Finalize: Starting Recoup Deduction creation for invoice group id "+ invoiceGroupId);
+				commonDao.saveAPILog(methodName, "INVOICE", "Finalize: Starting Recoup Deduction creation for invoice group id "+ invoiceGroupId, null);
 				preInvoiceAuditDao.createRecoupDeduction(invoiceGroupId, updateUser);
 			}
 			result.setStatus(PROCESSED);
 		}
 		
 		if ((StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) && (autoMode == null || autoMode.equalsIgnoreCase("N") || approveStatus.equalsIgnoreCase("3"))) {
-		//	logger.info("Finalize: Run reports started for invoice group id "+ invoiceGroupId);
+			//logger.debug("Finalize: Run reports started for invoice group id "+ invoiceGroupId);
+			commonDao.saveAPILog(methodName, "INVOICE", "Finalize: Run reports started for invoice group id "+ invoiceGroupId, null);
 			runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
 		}
 		
 		if(!result.getStatus().equalsIgnoreCase(ERRORED)) {
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, PROCESSED);
 		}else {
-	//		logger.info("Finalize: invoice group id "+ invoiceGroupId+" after run reports");
+			//logger.debug("Finalize: invoice group id "+ invoiceGroupId+" after run reports");
+			commonDao.saveAPILog(methodName, "INVOICE", "Finalize: invoice group id "+ invoiceGroupId+" after run reports", null);
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, ERRORED);
 		}
 			
@@ -790,7 +817,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				PrintJobDto printJobDto = new PrintJobDto();
 				List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
 				Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDto.getOfficeId(), eorId, preInvoiceAuditDto.getInvoiceGroupId());
-				logger.info("Bank Id - "+bankId+" set at before Pushing to queue, for Invgrp Id "+invoiceGroupId);
+				commonDao.saveAPILog(methodName, "INVOICE", "Bank Id - "+bankId+" set at before Pushing to queue, for Invgrp Id "+invoiceGroupId, null);
+				//logger.info("Bank Id - "+bankId+" set at before Pushing to queue, for Invgrp Id "+invoiceGroupId);
 				printJobDto.setInvoiceGroupId(invoiceGroupId);
 				printJobDto.setClientId(clientId);
 				printJobDto.setEorId(eorId);

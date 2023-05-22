@@ -1947,9 +1947,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				if (reportGroupId == null) {
 					// No report group
 					preInvoiceAudit.setErrorMessage("Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!");
+					commonDao.saveAPILog(methodName, "Invoice group", "Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!" ,null);
+
 				} else {
 					// Invoice has report group set up. Execute reports based on order.
-//					logger.info("reportGroupId :: " + reportGroupId + " projectId : " +  projectId);
+					//logger.debug("reportGroupId :: " + reportGroupId + " projectId : " +  projectId);
+					commonDao.saveAPILog(methodName, "Invoice group", "reportGroupId"+ reportGroupId ,null);
+
 					List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
 					
 					if (automationDetail.size() == 0) {

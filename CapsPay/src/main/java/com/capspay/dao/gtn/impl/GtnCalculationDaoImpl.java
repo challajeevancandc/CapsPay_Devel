@@ -373,9 +373,17 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public List<GtnReissuePaymentDto> getReissueEmployeeDetails(final Long invoiceGroupId) {
-		logger.info("GtnCalculationDaoImpl -> getReissueEmployeeDetails");
-		return sessionTemplate.selectList("gtnCalculationSqlMap.getReissueEmployeeDetails", invoiceGroupId);
-	}
+		//logger.info("GtnCalculationDaoImpl -> getReissueEmployeeDetails");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "getReissueEmployeeDetails", null);
+			return sessionTemplate.selectList("gtnCalculationSqlMap.getReissueEmployeeDetails", invoiceGroupId);
+		}catch(Exception e){
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+			throw e;
+		}
+		
+}
 	
 	@Override
 	public List<GtnPaymentDto> getPaymentList(final Long invoiceGroupId) {
@@ -461,11 +469,17 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public void updateInvoiceGroupStatus(final Long invoiceGroupId, final String status) {
-		logger.info("GtnCalculationDaoImpl -> updateInvoiceGroupStatus" + " Invoice Group Id " + invoiceGroupId + " Status " + status);
+		//logger.info("GtnCalculationDaoImpl -> updateInvoiceGroupStatus" + " Invoice Group Id " + invoiceGroupId + " Status " + status);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Invoice Group Id "+ invoiceGroupId, "Status"+status,null);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("status", status);
-		sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceGroupStatus", params);
+		try {
+				sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceGroupStatus", params);
+		}catch(Exception e) {
+			 commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+		}
 	}
 	
 	@Override
@@ -480,8 +494,15 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public int setChecksPrinted(final Long invoiceGroupId) {
-		logger.info("GtnCalculationDaoImpl -> setChecksPrinted");
-		return sessionTemplate.update("gtnCalculationSqlMap.setChecksPrinted", invoiceGroupId);
+		//logger.info("GtnCalculationDaoImpl -> setChecksPrinted");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "CHECKPRINT", "setChecksPrinted", null);
+		try {
+			return sessionTemplate.update("gtnCalculationSqlMap.setChecksPrinted", invoiceGroupId);
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "CHECKPRINT", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			throw e;
+		}
 	}
 	
 	@Override
@@ -498,7 +519,9 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser) {
-		logger.info("GtnCalculationDaoImpl -> reIssueChecks");
+		//logger.info("GtnCalculationDaoImpl -> reIssueChecks");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "reIssueChecks",updateUser.toString());
 		Map<String, Object> params = new HashMap<String, Object>();
 		String result = "";
 		try {
@@ -509,6 +532,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 			result = "Processed";
 		} catch (Exception e) {
 			result = "Errored";
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+result,updateUser.toString());
 		}
 		return result;
 	}
@@ -522,6 +546,8 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	@Override
 	public String createNegativesForAdjustments(Long invoiceGroupId, Integer updateUser) {
 		logger.info("GtnCalculationDaoImpl -> createNegativesForAdjustments");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "createNegativesForAdjustments",  updateUser.toString());
 		Map<String, Object> params = new HashMap<String, Object>();
 		String result = "";
 		try {
@@ -532,6 +558,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 			result = params.get("message").toString();
 		} catch (Exception e) {
 			result = "Errored";
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+result, updateUser.toString());
 		}
 		return result;
 	}
@@ -640,13 +667,20 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public void processVoidAdjustments(final Long invoiceGroupId, final Integer updateUser, String voidType, int isNetReturned) {
-		logger.info("GtnCalculationDaoImpl -> updatePsPaySheetForGarnishment");
+		//logger.info("GtnCalculationDaoImpl -> updatePsPaySheetForGarnishment");
 		Map<String, Object> params = new HashMap<String, Object>();
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "updatePsPaySheetForGarnishment",  updateUser.toString());
+		try {
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("updateUser", updateUser);
 		params.put("isNetReturned", isNetReturned);
 		params.put("voidType", voidType);
 		sessionTemplate.update("gtnCalculationSqlMap.processVoidAdjustments", params);
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), updateUser.toString());
+			
+		}
 	}
 	@Override
 	public SubmitReportAudit saveSubmitReportAuditRow(SubmitReportAudit auditRow) {
@@ -670,8 +704,15 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public void updateFirstPreInvoicedDateByInvoiceGroupId(Long invoiceGroupId) {
-		logger.info("GtnCalculationDaoImpl -> updateFirstPreInvoicedDateByInvoiceGroupId");
-		 sessionTemplate.selectList("gtnCalculationSqlMap.updateFirstPreInvoicedDateByInvoiceGroupId", invoiceGroupId);
+		//logger.info("GtnCalculationDaoImpl -> updateFirstPreInvoicedDateByInvoiceGroupId");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "New Token Creation", null);
+			sessionTemplate.selectList("gtnCalculationSqlMap.updateFirstPreInvoicedDateByInvoiceGroupId", invoiceGroupId);
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+		}
+		 
 	}
 	
 	@Override
@@ -739,7 +780,9 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 
 	@Override
 	public String processPensionAdjustments(Long invoiceGroupId, String payDate, Integer updateUser) {
-		logger.info("GtnCalculationDaoImpl -> processPensionAdjustments");
+		//logger.info("GtnCalculationDaoImpl -> processPensionAdjustments");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "processPensionAdjustments",  updateUser.toString());
 		Map<String, Object> params = new HashMap<String, Object>();
 		String result = "";
 		try {
@@ -748,8 +791,10 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 			params.put("updateUser", updateUser);
 			sessionTemplate.selectOne("gtnCalculationSqlMap.processPensionAdjustments", params);
 			result = "Processed";
+			commonDao.saveAPILog(methodName, "GTN", "Processed"+result,  updateUser.toString());
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			 commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
 			throw e;
 			/*result = "Errored";*/
 		}
@@ -781,9 +826,18 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 
 	public String getPreviousInvoicePayDate(Long batchId) {
-		logger.info("getPreviousInvoicePayDate");
-		String invoiceDate = sessionTemplate.selectOne("gtnCalculationSqlMap.getPreviousInvoicePayDate", batchId);
-		return invoiceDate;
+		//logger.info("getPreviousInvoicePayDate");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "getPreviousInvoicePayDate",  null);
+			String invoiceDate = sessionTemplate.selectOne("gtnCalculationSqlMap.getPreviousInvoicePayDate", batchId);
+			return invoiceDate;
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(),  null);
+			throw e;
+		}
+		
+		
 	}
 	
 	@Override
@@ -827,11 +881,19 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public void updateInvoiceProcesStatus(final Long invoiceGroupId,  int status) {
-		logger.info("GtnCalculationDaoImpl -> updateInvoiceProcesStatus" + " Invoice Group Id " + invoiceGroupId + " Status " + status);
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("status", status);
-		sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceProcesStatus", params);
+		//logger.info("GtnCalculationDaoImpl -> updateInvoiceProcesStatus" + " Invoice Group Id " + invoiceGroupId + " Status " + status);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Invoice Group Id"+invoiceGroupId, "Status"+status, null);
+		try {
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("invoiceGroupId", invoiceGroupId);
+			params.put("status", status);
+			sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceProcesStatus", params);
+		}catch(Exception e){
+			commonDao.saveAPILog(methodName, "Exception Message "+e.getStackTrace(), "Status"+status, null);
+			
+		}
+		
 	}
 
 	@Override

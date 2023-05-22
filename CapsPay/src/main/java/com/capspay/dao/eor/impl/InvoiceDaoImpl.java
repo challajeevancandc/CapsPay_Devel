@@ -18,6 +18,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.client.CodClientEmailDto;
 import com.capspay.dto.eor.FundsReceiveDto;
@@ -42,6 +43,10 @@ public class InvoiceDaoImpl implements InvoiceDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	CommonDao commonDao;
+	
 
 	private static final Logger logger = LoggerFactory.getLogger(InvoiceDaoImpl.class);
 
@@ -150,8 +155,16 @@ public class InvoiceDaoImpl implements InvoiceDao {
 
 	@Override
 	public InvoiceGroupDto getInvoiceGroupById(Long invoiceGroupId) {
-		logger.info("InvoiceDaoImpl -> getInvoiceGroupById");
+		//logger.info("InvoiceDaoImpl -> getInvoiceGroupById");
+
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "getInvoiceGroupById",null);
+		try {
 		return rptSessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupById", invoiceGroupId);
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message"+e.getStackTrace(), null);
+			throw e;
+		}
 	}
 
 	@Override
@@ -334,8 +347,16 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	
 	@Override
 	public Long getInvoiceGroupIdByInvoiceNum(Long invoiceNumber) {
-		logger.info("InvoiceDaoImpl -> getInvoiceGroupIdByInvoiceNum" + " Invoice Number " + invoiceNumber);
-		return rptSessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupIdByInvoiceNum", invoiceNumber);
+		//logger.info("InvoiceDaoImpl -> getInvoiceGroupIdByInvoiceNum" + " Invoice Number " + invoiceNumber);
+
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", " Invoice Number " + invoiceNumber,null);
+		try {
+			return rptSessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupIdByInvoiceNum", invoiceNumber);
+		}catch(Exception e) {
+			 commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+			 throw e;
+		}
 	}
 
 	@Override

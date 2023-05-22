@@ -23,6 +23,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
@@ -53,6 +54,9 @@ public class TimecardDaoImpl implements TimecardDao {
 	
 	@Autowired
 	Environment environment;
+	
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filterParams) {
@@ -215,7 +219,14 @@ public class TimecardDaoImpl implements TimecardDao {
 	@Override
 	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) {
 		logger.info("TimecardDaoImpl -> saveOrUpdateTimecardHeader");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "TIMECARD", "saveOrUpdateTimecardHeader",null);
+	try {
 		return entityManager.merge(timecardHeader);
+	}catch(Exception e) {
+			 commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+			 throw e;
+		}
 	}
 
 	@Override

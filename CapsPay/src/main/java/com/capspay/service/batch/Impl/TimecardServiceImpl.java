@@ -1187,7 +1187,17 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 		}	
 	}	
 	
-
+	@Override
+	public String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "PensionOnly", "getBatchType",null);
+	try {
+		return this.batchDao.getBatchTypeByInvoiceGroupId(invoiceGroupId) ;
+	}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "PensionOnly", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+		throw e;
+		}
+	}
 	@Override
 	public String validateFilename(String filename) throws Exception {
 		String validFilename = filename;

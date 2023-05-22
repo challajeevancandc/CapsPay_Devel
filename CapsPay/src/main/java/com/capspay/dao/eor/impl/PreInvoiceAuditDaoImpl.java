@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.NetCalcDetailsDto;
@@ -48,6 +49,9 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	
 	@Autowired
 	private SqlSessionTemplate rptSessionTemplate;
+	
+	@Autowired
+	CommonDao commonDao;
 	
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) {
@@ -192,24 +196,35 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 
 	@Override
 	public void createPaySheetsByInvoiceGroup(final Long invoiceGroupId, final Integer updateUser, final String payDate) {
-		logger.info("PreInvoiceAuditDaoImpl -> createPaySheetsByInvoiceGroup");
+		//logger.info("PreInvoiceAuditDaoImpl -> createPaySheetsByInvoiceGroup");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "createPaySheetsByInvoiceGroup", updateUser.toString());
 		Map<String, Object> params = new HashMap<String, Object>();
+		try {
 		params.put("updateUser", updateUser);
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
-		
 		sessionTemplate.update("preInvoiceAuditSqlMap.createPaySheetsByInvoiceGroup", params);
+		}catch(Exception e){
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), updateUser.toString());
+		}
+		
 	}
 	
 	@Override
 	public void createPaySheetsW4StateByInvoiceGroup(final Long invoiceGroupId, final Integer updateUser, final String payDate) {
-		logger.info("PreInvoiceAuditDaoImpl -> createPaySheetsW4StateByInvoiceGroup");
+		//logger.info("PreInvoiceAuditDaoImpl -> createPaySheetsW4StateByInvoiceGroup");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "createPaySheetsW4StateByInvoiceGroup",  updateUser.toString());
 		Map<String, Object> params = new HashMap<String, Object>();
+		try {
 		params.put("updateUser", updateUser);
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
-		
 		sessionTemplate.update("preInvoiceAuditSqlMap.createPaySheetsW4StateByInvoiceGroup", params);
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), updateUser.toString());
+		}
 	}
 	
 	@Override
@@ -293,26 +308,45 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	
 	@Override
 	public void createRecoupDeduction(Long invoiceGroupId, Integer updateUser) throws Exception {
-		logger.info("PreInvoiceAuditDaoImpl -> createREcoupDeduction");
-		
+		//logger.info("PreInvoiceAuditDaoImpl -> createREcoupDeduction");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "INVOICE", "createREcoupDeduction", null);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("updateUser", updateUser);
-		
+		try {
 		sessionTemplate.update("preInvoiceAuditSqlMap.createRecoupDeduction", params);
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "INVOICE", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+		}
 		
 	}
 
 	@Override
 	public PreInvoiceAuditDto checkFinalizedOrNot(Long invoiceGroupId) {
 		logger.info("PreInvoiceAuditDaoImpl -> checkFinalizedOrNot");
-		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.checkFinalizedOrNot", invoiceGroupId);		
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "checkFinalizedOrNot",  null);
+			return sessionTemplate.selectOne("preInvoiceAuditSqlMap.checkFinalizedOrNot", invoiceGroupId);		
+		}catch(Exception e) {
+			 commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+			throw e;
+		}
+		
 	}
 	
 	@Override
 	public List<PreInvoiceAuditDto> getInvoiceDataForReport(Long invoiceGroupId)throws Exception {
-		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceDataForReport" + " Invoice Group Id " + invoiceGroupId);
-		return sessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceDataForReport", invoiceGroupId);	
+		//logger.info("PreInvoiceAuditDaoImpl -> getInvoiceDataForReport" + " Invoice Group Id " + invoiceGroupId);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", " Invoice Group Id "+ invoiceGroupId,null);
+	try {
+		return sessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceDataForReport", invoiceGroupId);
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+			throw e;
+		}
 	}
 	
 	@Override
@@ -345,12 +379,19 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	@Override
 	public Integer getBankIdForOfficeLoc(Integer officeId, Integer eorId, Long invoiceGroupId) {
 		logger.info("PreInvoiceAuditDaoImpl -> getBankIdForOfficeLoc");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "TIMECARD", "getAutomateTimecards", null);
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("officeId", officeId);
 		parameters.put("eorId", eorId);
 		parameters.put("invoiceGroupId", invoiceGroupId);
+		try {
 		Integer bankId = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getBankIdForOfficeLoc", parameters);
 		return bankId;
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			throw e;
+		}
 	}
 	
 	@Override

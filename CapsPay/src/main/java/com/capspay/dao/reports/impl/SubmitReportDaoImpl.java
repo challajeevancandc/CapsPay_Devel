@@ -46,7 +46,8 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	private SqlSessionTemplate rptSessionTemplate;
 	
 	@Autowired
-	CommonDao commonDao;	
+	CommonDao commonDao;
+	
 
 	@Override
 	public List<ReportComboDto> getSubmitReportComboList() {
@@ -339,8 +340,15 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	
 	@Override
 	public void updateBatchInvoiceOffice(Long invoiceGroupId) {
-		logger.info("SubmitReportDaoImpl -> updateBatchInvoiceOffice" + " Invoice Group Id " +invoiceGroupId);
-		sessionTemplate.update("reportSqlMap.updateBatchInvoiceOffice", invoiceGroupId);
+		//logger.info("SubmitReportDaoImpl -> updateBatchInvoiceOffice" + " Invoice Group Id " +invoiceGroupId);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "Invoice Group Id "+invoiceGroupId,  null);
+		try {
+			sessionTemplate.update("reportSqlMap.updateBatchInvoiceOffice", invoiceGroupId);
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+		}
+		
 	}
 	
 	@Override

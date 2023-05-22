@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -55,6 +56,9 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 	
 	@Autowired
 	EorEmployeeService eorEmployeeService;
+	
+	@Autowired
+	CommonDao commonDao;
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
@@ -586,11 +590,14 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processReissuePayments(Long invoiceGroupId, Integer updateUser, int isFinalized) throws Exception {
 		logger.info("processReissuePayments - started");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Studio", "New Token Creation", updateUser.toString());
 		List<GtnReissuePaymentDto> reissuePayments = gtnCalculationService.getReissueEmployeeDetails(invoiceGroupId);
 		
 		// checkpayments method out of for loop
 		
 		// Take latest information from eor employee
+		try {
 		if (reissuePayments != null && !reissuePayments.isEmpty()) {
 			for (GtnReissuePaymentDto gtnReissuePaymentDto : reissuePayments) {
 				checkForPayments(invoiceGroupId, gtnReissuePaymentDto.getEorEmployeeId(), gtnReissuePaymentDto.getSsn(),
@@ -598,7 +605,11 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 						gtnReissuePaymentDto.getIsPayExpenseSepCheck(), gtnReissuePaymentDto.getTotalNet(), updateUser, isFinalized);
 			}
 		}
-		logger.info("processReissuePayments - Completed");
+		//logger.info("processReissuePayments - Completed");
+		commonDao.saveAPILog(methodName, "GTN", "Completed", updateUser.toString());
+		}catch(Exception e){
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message"+e.getStackTrace(), updateUser.toString());
+		}
 		return true;
 	}
 	

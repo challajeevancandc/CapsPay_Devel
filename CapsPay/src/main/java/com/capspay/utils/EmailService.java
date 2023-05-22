@@ -31,6 +31,7 @@ public class EmailService {
 	
 	public void sendEmail(String toAddresses,  String ccAddresses, String subject, String message) {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "sendEmail",null);
 		try {
 			SimpleMailMessage smm = new SimpleMailMessage();
 			
@@ -45,8 +46,9 @@ public class EmailService {
 			smm.setText(message);
 			mailSender.send(smm);
 		} catch (Exception e) {
-
-			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			 commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			logger.error(e.getMessage());
 		}
 		
 	}
