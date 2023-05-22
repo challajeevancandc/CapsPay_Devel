@@ -582,30 +582,22 @@ public class TimecardController extends ErrorHandlingController {
 			return null;
 		}
 	}
-
-	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET,headers = "Accept=application/json")
-	public @ResponseBody List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName,
-			String sscn, int eorId) throws Exception {
-
+@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId) throws Exception {
 		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
 		try {
-
-			timecardService.uploadReviewTimecardFile(newFileName,batchId, createdBy,ApplicationConstants.EMPTY_STRING);			
-			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
-			resultFile.createNewFile();
-			FileOutputStream fos = new FileOutputStream(resultFile);
-			fos.write(file.getBytes());
-			fos.close();
-			automationTimecardService.updatedReviewLogByFileName(newFileName, FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
-			jsonVo.put("status", "Success" );
-			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
-			
-		} catch (Exception e) {
-			jsonVo.put("status", "Error");
-			jsonVo.put("msg", e.getMessage());
-			throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
-	  }
-		return jsonVo;
+			firstName = escapeHtml(firstName);
+			lastName = escapeHtml(lastName);
+			sscn = escapeHtml(sscn);
+			firstName = unescapeHtml(firstName);
+			lastName = unescapeHtml(lastName);
+			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId);
+		} catch (Exception e){
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error(e.getLocalizedMessage());
+			throw e;
+		}
 	}
 	
 	@RequestMapping(value = "/timecardController/getWarningListForBatch", method = RequestMethod.GET,headers = "Accept=application/json")
@@ -889,7 +881,7 @@ public class TimecardController extends ErrorHandlingController {
 			newFileName += "_" + batchId + "_" + rndchars;
 		}
 		try {
-			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy);
+			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
 			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
 			resultFile.createNewFile();
 			final FileOutputStream fos = new FileOutputStream(resultFile);
