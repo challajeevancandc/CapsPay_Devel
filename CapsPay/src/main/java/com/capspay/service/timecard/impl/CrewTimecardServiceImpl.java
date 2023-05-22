@@ -2580,37 +2580,4 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public void setTimecardMessageDao(TimecardMessageDao timecardMessageDao) {
 		this.timecardMessageDao = timecardMessageDao;
 	}
-
-
-	@Override
-	public String saveModifiedTkValues(String timecardTK) {
-		logger.info("CrewTimecardService -> saveModifiedTkValues");
-		String currentTkJson = timecardTK;
-		Gson gson = new Gson();
-		String previousTkJson = null;
-		Integer fieldChanged  = null;
-		try {
-			TimecardTrackingKeysDto timecardTrackingKeys = gson.fromJson(timecardTK , TimecardTrackingKeysDto.class);
-	
-			List<TimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(), "Timecard");
-			if(trackingKeys != null) {
-				previousTkJson = gson.toJson(trackingKeys);
-			}
-
-			if(crewTimecardDao.getTimecardModifiedTkId(timecardTrackingKeys.getTimecardHeaderId(),"Timecard") != null){
-				fieldChanged = crewTimecardDao.updateTimecardModifiedTk(timecardTrackingKeys.getTimecardHeaderId(), currentTkJson, previousTkJson, timecardTrackingKeys.getUserId(), "Timecard");
-			} else {
-				fieldChanged = crewTimecardDao.insertTimecardModifiedTk(timecardTrackingKeys.getTimecardHeaderId(), currentTkJson, previousTkJson, timecardTrackingKeys.getUserId(), "Timecard");
-			}
-			if(fieldChanged == 1) {
-				crewTimecardDao.updateTrackingKeys(timecardTrackingKeys.getTimecardHeaderId());
-			}
-			
-			return "Success";
-		}catch(Exception e) {
-			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			return "Fail";
-		}
-		
-	}
 }
