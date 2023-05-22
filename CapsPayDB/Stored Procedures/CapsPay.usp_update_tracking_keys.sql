@@ -392,29 +392,5 @@ BEGIN
         INNER JOIN #timecard_header_tracking_keys tk
             ON tk.Timecard_Header_Id = tcd.Timecard_Header_Id
                AND tcd.Is_Deleted = 0;
-
-		DECLARE @P_Invoice_Group_Id BIGINT;
-		DECLARE @P_User_Id INT = NULL;
-		
-		SELECT @P_Invoice_Group_Id = ig.Invoice_Group_Id
-		FROM CapsPay.Pr_Invoice_Group ig
-		    JOIN CapsPay.Pr_Invoice inv
-		        ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
-		           AND inv.Is_Deleted = 0
-		           AND ig.Is_Deleted = 0
-		    JOIN CapsPay.Pa_Batch pb
-		        ON inv.Invoice_Id = pb.Invoice_Id
-		           AND pb.Is_Deleted = 0
-		    JOIN CapsPay.Tc_Timecard_Header tch
-		        ON tch.Batch_Id = pb.Batch_Id
-		WHERE tch.Timecard_Header_Id = @P_Timecard_Header_Id;
-		
-		IF @P_Invoice_Group_Id IS NOT NULL
-		   OR @P_Invoice_Group_Id != ' '
-		BEGIN
-		    EXECUTE [CapsPay].[usp_remap_tk1_val_fringe] @P_Invoice_Group_Id,
-		                                                 @P_User_Id
-		    WITH RECOMPILE;
-		END
 END;
 
