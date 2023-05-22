@@ -1171,18 +1171,19 @@ public class FmsController extends ErrorHandlingController {
 		public @ResponseBody
 		ProjectResponse saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
 		 	//logger.info("fmsController -> saveOrUpdateProject");
-		 	String source= projectDto.getSource();
-		 	if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getSource()))){
-				throw new Exception(ApplicationConstants.EmptySource);				
-			}
-		 	String methodName = new Throwable().getStackTrace()[0].getMethodName(), contactPhone = "", contactName =  "", contactEmail = "";
-		 	
+		 ProjectResponse responseListVo = new ProjectResponse();
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName(), contactPhone = "", contactName = "", contactEmail = ""; String source= projectDto.getSource(); 
+		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getSource()))){ 
+			 commonDao.saveAPILog(methodName, source, ApplicationConstants.EmptySource, projectDto.getUpdateUser().toString()); 
+			 responseListVo.setIsSuccess(0); 
+			 responseListVo.setMessage(ApplicationConstants.EmptySource); 
+			 return responseListVo; 
+		 }
+
 		 	List<SecurityUserDto> projectUser = projectDto.getProjectCoordinatorList();
 		 	
 		 	List<ProjectLocationDto> projectLocationList = projectDto.getProjectLocationList();
-		 	
-		 	ProjectResponse responseListVo = new ProjectResponse();
-			
+
 			commonDao.saveAPILog(methodName, source, "Project Save or Update", projectDto.getUpdateUser().toString());
 			try {
 				projectDto = encodeClass(ProjectDto.class, projectDto);
@@ -1345,7 +1346,7 @@ public class FmsController extends ErrorHandlingController {
 						responseListVo.setProjectCoordinatorResponseList(responseListVo1);
 					
 				}
-				if(projectLocationList != null && projectLocationList.size()<5) {
+				if(projectLocationList != null && projectLocationList.size()<5 && projectLocationList.size()>0) {
 					for(ProjectLocationDto location : projectLocationList) {
 						location.setProjectId(projectDto.getProjectId());
 					}
@@ -2459,14 +2460,24 @@ public class FmsController extends ErrorHandlingController {
 	 @RequestMapping(value = "/fmsController/saveOrUpdateProjectUser", method = RequestMethod.POST, headers = "Accept=application/json" )
 	 public @ResponseBody
 	 List<ProjectCoordinatorResponse> saveOrUpdateProjectCoordinator(@RequestBody List<SecurityUserDto> projectUser) throws Exception {
-		  String source=projectUser.get(0).getSource();
-		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUser.get(0).getSource()))){
-				throw new Exception(ApplicationConstants.EmptySource);				
-			}
-		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		 
 		 List<ProjectCoordinatorResponse> responseListVo = new ArrayList<ProjectCoordinatorResponse>();
 		 ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
-			PayrollInput payrollInput = new PayrollInput();
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName(),  source= ""; 
+		 for(SecurityUserDto list :projectUser) {	
+		 		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(list.getSource()))) {
+		 			source = list.getSource();
+		 			break;
+		 		}
+		}
+		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))){ 
+			 commonDao.saveAPILog(methodName, source,projectUser.size()+ApplicationConstants.EmptySource, CommonUtil.nullCheck(projectUser.get(0).getUpdateUser())+"");
+			 responseVo.setIsSuccess(0);
+			 responseVo.setMessage(ApplicationConstants.EmptySource);
+			 responseListVo.add(responseVo);
+			 return responseListVo;
+		 }
+		 PayrollInput payrollInput = new PayrollInput();	
 
 			Gson gson = new Gson();
 
@@ -2482,6 +2493,7 @@ public class FmsController extends ErrorHandlingController {
 			
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUser.get(0).getUpdateUser());
 			
+
 		 if(projectUser != null && projectUser.size()>0) {
 			 if(projectUser.size()>2) {
 				 commonDao.saveAPILog(methodName, source,projectUser.size()+" project User request to add", projectUser.get(0).getUpdateUser().toString());
@@ -2490,6 +2502,20 @@ public class FmsController extends ErrorHandlingController {
 				 responseListVo.add(responseVo);
 				 return responseListVo;
 			 }
+		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUser.get(0).getProjectId()+""))) {
+					 responseVo.setIsSuccess(0);
+					 responseVo.setMessage("'ProjectId' cannot be null/empty");
+					 responseVo.setEmail(projectUser.get(0).getEmail());
+					 responseListVo.add(responseVo);
+					 return responseListVo;
+			}
+		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUser.get(1).getProjectId()+""))) {
+					  	 responseVo.setIsSuccess(0);
+						 responseVo.setMessage("'ProjectId' cannot be null/empty");
+						 responseVo.setEmail(projectUser.get(1).getEmail());
+						 responseListVo.add(responseVo);
+						 return responseListVo;
+			}
 			 commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Starts", projectUser.get(0).getUpdateUser().toString());
 			 responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
 			 commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Completed with response - "+responseListVo, projectUser.get(0).getUpdateUser().toString());
@@ -2508,14 +2534,24 @@ public class FmsController extends ErrorHandlingController {
      public @ResponseBody
      List<ProjectLocationResponse> saveOrUpdateProjectLocation(@RequestBody List<ProjectLocationDto> projectLocationDtoList) throws Exception {
          logger.info("fmsController -> saveOrUpdateProjectLocation");
-			
-         String source="CapsPayOne";
-
-         String methodName = new Throwable().getStackTrace()[0].getMethodName();
-         Integer projectLocationId = 0;
-         commonDao.saveAPILog(methodName,source, "fmsController -> saveOrUpdateProjectLocation" ,projectLocationDtoList.get(0).getUpdateUser().toString()); 
-         
+         String methodName = new Throwable().getStackTrace()[0].getMethodName(),  source= "";
+         Integer projectLocationId=0;
          List<ProjectLocationResponse> responseListVo = new ArrayList<ProjectLocationResponse>();
+         for(ProjectLocationDto list :projectLocationDtoList) {	
+        	 if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(list.getSource()))) {
+        		 source = list.getSource();
+        		 break;
+        	 }
+		}
+ 		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))){ 
+ 			 ProjectLocationResponse responseVo = new ProjectLocationResponse();
+ 			 commonDao.saveAPILog(methodName, source,projectLocationDtoList.size()+ApplicationConstants.EmptySource, CommonUtil.nullCheck(projectLocationDtoList.get(0).getUpdateUser()+""));
+ 			 responseVo.setIsSuccess(0);
+ 			 responseVo.setMessage(ApplicationConstants.EmptySource);
+ 			 responseListVo.add(responseVo);
+ 			 return responseListVo;
+ 		 }
+		
           		
 		 PayrollInput payrollInput = new PayrollInput();
 
@@ -2569,7 +2605,7 @@ public class FmsController extends ErrorHandlingController {
 						  continue;
                      }
                      projLocationDto = this.projectLocationService.saveOrUpdateProjectLocation(projLocationDto);
-                     if(!ApplicationConstants.EMPTY_STRING.equals(projLocationDto.getMessage())) {
+                     if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projLocationDto.getMessage()))) {
                     	 commonDao.saveAPILog(methodName,source,"Not able to save for Project Location" + projLocationDto.getLocationName()+" " +projLocationDto.getMessage(),projLocationDto.getUpdateUser().toString()); 
                     	 responseVo.setIsSuccess(0);
 						  responseVo.setMessage(projLocationDto.getMessage());

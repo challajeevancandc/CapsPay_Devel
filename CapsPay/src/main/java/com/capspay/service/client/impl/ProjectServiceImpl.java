@@ -1083,30 +1083,25 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if((CommonUtil.nullCheck(projectDto.getLocationId3())==0)&&(CommonUtil.nullCheck(projectDto.getLocationId3())>0)){
 			message += message.length()>0 ? " | 'You must enter Project Locations without any gaps" : "'You must enter Project Locations without any gaps" ;
 		}	
-		if((CommonUtil.nullCheck(projectDto.getLocationId1())>0)&&(CommonUtil.nullCheck(projectDto.getLocationZip1()).isEmpty())){
+		if(("".equals(CommonUtil.nullCheck(projectDto.getLocationId1()+""))&&("".equals(CommonUtil.nullCheck(projectDto.getLocationZip1()+""))))){
 			message += message.length()>0 ? " | 'You must enter a zip code for each Project Location" : "'You must enter a zip code for each Project Location" ;
 		}
-		if((CommonUtil.nullCheck(projectDto.getLocationId2())>0)&&(CommonUtil.nullCheck(projectDto.getLocationZip2()).isEmpty())){
+		if(("".equals(CommonUtil.nullCheck(projectDto.getLocationId2()+""))&&("".equals(CommonUtil.nullCheck(projectDto.getLocationZip2()+""))))){
 			message += message.length()>0 ? " | 'You must enter a zip code for each Project Location" : "'You must enter a zip code for each Project Location" ;
 		}
-		if((CommonUtil.nullCheck(projectDto.getLocationId3())>0)&&(CommonUtil.nullCheck(projectDto.getLocationZip3()).isEmpty())){
+		if(("".equals(CommonUtil.nullCheck(projectDto.getLocationId3()+""))&&("".equals(CommonUtil.nullCheck(projectDto.getLocationZip3()+""))))){
 			message += message.length()>0 ? " | 'You must enter a zip code for each Project Location" : "'You must enter a zip code for each Project Location" ;
 		}
-		if((CommonUtil.nullCheck(projectDto.getLocationId4())>0)&&(CommonUtil.nullCheck(projectDto.getLocationZip4()).isEmpty())){
+		if(("".equals(CommonUtil.nullCheck(projectDto.getLocationId4()+""))&&("".equals(CommonUtil.nullCheck(projectDto.getLocationZip4()+""))))){
 			message += message.length()>0 ? " | 'You must enter a zip code for each Project Location" : "'You must enter a zip code for each Project Location" ;
-		}
-		
+		}		
 		if("".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser()+""))) {
 			message += message.length()>0 ? " | 'IsExternalUser' cannot be null/empty " : "'IsExternalUser' cannot be null/empty" ;
 		}
 		if("".equals(CommonUtil.nullCheck(projectDto.getUpdateUser()+""))) {
 			message += message.length()>0 ? " | 'UpdateUser' cannot be null/empty " : "'UpdateUser' cannot be null/empty" ;
 		}
-		/*
-		 * if("".equals(CommonUtil.nullCheck(projectDto.getProjectId()+""))) { message
-		 * += message.length()>0 ? " | 'ProjectId' cannot be null/empty " :
-		 * "'ProjectId' cannot be null/empty" ; }
-		 */
+		
 		Integer isClientUser =  projectDao.getIsClientUserId(CommonUtil.nullCheck(projectDto.getUpdateUser()));
 		/*
 		 * if(CommonUtil.nullCheck(isClientUser) == 0
@@ -1176,8 +1171,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						  throw new Exception(projectCoordinatorValidations);
 					  }
 					Integer duplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId());
-					if(CommonUtil.nullCheck(duplicateEmail)==0) {
-						throw new Exception("User Already exists");
+					if(CommonUtil.nullCheck(duplicateEmail)>0) {
+						throw new Exception("Coordinator Already exists");
 					}
 					SecurityUserDto securityUserDto = new SecurityUserDto();
 					Map<String,String> result = projectDao.getUserIdPrefix(projectUser.getProjectId());
@@ -1270,17 +1265,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
 			message += message.length()>0 ? " | 'PhoneNumber' can accept only Numbers of 0-9 " : " 'PhoneNumber' can accept only Numbers of 0-9 " ;
 		}
-		/*
-		 * if(CommonUtil.nullCheck(projectUser.getProjectId())==0){ message +=
-		 * message.length()>0 ? " | 'ProjectId' is a required field" :
-		 * "'ProjectId' is a required field" ; }
-		 * if("".equals(CommonUtil.nullCheck(projectUser.getIsActive()+""))) { message
-		 * += message.length()>0 ? " | 'IsActive' cannot be null/empty " :
-		 * "'IsActive' cannot be null/empty" ; }
-		 * if("".equals(CommonUtil.nullCheck(projectUser.getDeleted()+""))) { message +=
-		 * message.length()>0 ? " | 'Deleted' cannot be null/empty " :
-		 * "'Deleted' cannot be null/empty" ; }
-		 */
+		if("".equals(CommonUtil.nullCheck(projectUser.getIsActive()+""))) {
+			 message += message.length()>0 ? " | 'IsActive' cannot be null/empty " :"'IsActive' cannot be null/empty" ; 
+		}
+		  if("".equals(CommonUtil.nullCheck(projectUser.getDeleted()+""))) { 
+			  message +=message.length()>0 ? " | 'Deleted' cannot be null/empty " :"'Deleted' cannot be null/empty" ; 
+	    }
+		
 		
 		return message;
 	}
