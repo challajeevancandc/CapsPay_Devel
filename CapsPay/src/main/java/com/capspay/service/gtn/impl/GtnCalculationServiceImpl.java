@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
@@ -112,6 +113,10 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Autowired
 	PreInvoiceAuditDao preInvoiceAuditDao;
+	
+	@Autowired
+	CommonDao commonDao;
+	
 	
 	@Override
 	public GtnBatchInfoDto getBatchInfo(Long batchId) {
@@ -752,6 +757,9 @@ import com.symmetry.ste.FederalFilingStatus;
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
 	public void saveInvoiceMessage(Long invoiceGroupId, String messageType,  String severity, Integer updateUser, String message) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN-CHECK", "saveInvoiceMessage", null);
+		try {
 		InvoiceMessage invoiceMessage = new InvoiceMessage();
 		invoiceMessage.setInvoiceGroupId(invoiceGroupId);
 		invoiceMessage.setMessageType(messageType);
@@ -767,6 +775,9 @@ import com.symmetry.ste.FederalFilingStatus;
 			invoiceMessage.setInvoiceSheetId(null);
 		}
 		invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN-CHECK", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+		}
 	}
 	
 	@Override
@@ -794,8 +805,16 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Override
 	public List<GtnReissuePaymentDto> getReissueEmployeeDetails(final Long invoiceGroupId) {
-		logger.info("getReissueEmployeeDetails");
-		return gtnCalculationDao.getReissueEmployeeDetails(invoiceGroupId);
+		//logger.info("getReissueEmployeeDetails");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			commonDao.saveAPILog(methodName, "GTN", "getReissueEmployeeDetails", null);
+			return gtnCalculationDao.getReissueEmployeeDetails(invoiceGroupId);
+		}catch(Exception e){
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+			throw e;
+		}
+		
 	}
 	
 	@Override
@@ -1062,8 +1081,15 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Override
 	public InvoiceGroupDto getInvoiceGroupById(final Long invoiceGroupId) {
-		logger.info("getInvoiceGroupById - invoiceGroupId : " + invoiceGroupId);
-		return invoiceDao.getInvoiceGroupById(invoiceGroupId);	
+		//logger.info("getInvoiceGroupById - invoiceGroupId : " + invoiceGroupId);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "invoiceGroupId :"+invoiceGroupId, null);
+		try {
+			return invoiceDao.getInvoiceGroupById(invoiceGroupId);
+			}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message"+e.getStackTrace(), null);
+			throw e;
+		}
 	}
 	
 	@Override
@@ -1184,8 +1210,14 @@ import com.symmetry.ste.FederalFilingStatus;
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void updateInvoiceGroupStatus(final Long invoiceGroupId, final String status) throws Exception {
-		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupStatus" + " Invoice Group Id " + invoiceGroupId + " Status " + status);
-		gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupId, status);
+		//logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupStatus" + " Invoice Group Id " + invoiceGroupId + " Status " + status);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Invoice Group Id "+invoiceGroupId, "Status"+status,null);
+		try {
+			gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupId, status);
+		}catch(Exception e) {
+			  commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+		}
 	}
 	
 	@Override
@@ -1244,8 +1276,15 @@ import com.symmetry.ste.FederalFilingStatus;
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public int setChecksPrinted(final Long invoiceGroupId) {
-		logger.info("GtnCalculationServiceImpl -> setChecksPrinted");
-		return gtnCalculationDao.setChecksPrinted(invoiceGroupId);
+		//logger.info("GtnCalculationServiceImpl -> setChecksPrinted");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "CHECKPRINT", "setChecksPrinted"+invoiceGroupId, null);
+		try {
+			return gtnCalculationDao.setChecksPrinted(invoiceGroupId);
+		}catch(Exception e) {
+			  commonDao.saveAPILog(methodName, "CHECKPRINT", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			  throw e;
+		}
 	}
 	
 	@Override
@@ -1320,7 +1359,15 @@ import com.symmetry.ste.FederalFilingStatus;
 
 	@Override
 	public void updateInvoiceProcesStatus(Long invoiceGroupId, int status) {
-		gtnCalculationDao.updateInvoiceProcesStatus(invoiceGroupId, status);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "updateInvoiceProcesStatus" ,null);
+		try {
+			gtnCalculationDao.updateInvoiceProcesStatus(invoiceGroupId, status);
+		}catch(Exception e){
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace() ,null);
+			
+		}
+		
 		
 	}
 

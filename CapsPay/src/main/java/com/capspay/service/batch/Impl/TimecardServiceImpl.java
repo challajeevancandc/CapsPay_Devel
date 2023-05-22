@@ -40,6 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientEmployeeDao;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.eor.TimecardMessageDao;
@@ -158,6 +159,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	
 	@Autowired
 	SubmitReportDao submitReportDao;
+	
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
@@ -1184,7 +1188,14 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 	
 	@Override
 	public String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "PensionOnly", "getBatchType",null);
+	try {
 		return this.batchDao.getBatchTypeByInvoiceGroupId(invoiceGroupId) ;
+	}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "PensionOnly", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+		throw e;
+		}
 	}
 	@Override
 	public String validateFilename(String filename) throws Exception {

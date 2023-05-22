@@ -1869,7 +1869,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
 	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {		
-		
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
 		if (invoiceGroupId == null && preInvoiceAudit.getInvoiceNumber() != null) {
 			invoiceGroupId = invoiceDao.getInvoiceGroupIdByInvoiceNum(preInvoiceAudit.getInvoiceNumber());
@@ -1917,9 +1917,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				if (reportGroupId == null) {
 					// No report group
 					preInvoiceAudit.setErrorMessage("Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!");
+					commonDao.saveAPILog(methodName, "Invoice group", "Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!" ,null);
+
 				} else {
 					// Invoice has report group set up. Execute reports based on order.
-					logger.debug("reportGroupId :: " + reportGroupId + " projectId : " +  projectId);
+					//logger.debug("reportGroupId :: " + reportGroupId + " projectId : " +  projectId);
+					commonDao.saveAPILog(methodName, "Invoice group", "reportGroupId"+ reportGroupId ,null);
+
 					List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
 					
 					if (automationDetail.size() == 0) {

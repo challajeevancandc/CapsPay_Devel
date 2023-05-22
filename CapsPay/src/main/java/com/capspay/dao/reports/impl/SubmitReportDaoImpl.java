@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
@@ -43,6 +44,9 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	
 	@Autowired
 	private SqlSessionTemplate rptSessionTemplate;
+	
+	@Autowired
+	CommonDao commonDao;
 	
 
 	@Override
@@ -336,8 +340,15 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	
 	@Override
 	public void updateBatchInvoiceOffice(Long invoiceGroupId) {
-		logger.info("SubmitReportDaoImpl -> updateBatchInvoiceOffice" + " Invoice Group Id " +invoiceGroupId);
-		sessionTemplate.update("reportSqlMap.updateBatchInvoiceOffice", invoiceGroupId);
+		//logger.info("SubmitReportDaoImpl -> updateBatchInvoiceOffice" + " Invoice Group Id " +invoiceGroupId);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "Invoice Group Id "+invoiceGroupId,  null);
+		try {
+			sessionTemplate.update("reportSqlMap.updateBatchInvoiceOffice", invoiceGroupId);
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+		}
+		
 	}
 	
 	@Override
@@ -350,10 +361,19 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	
 	@Override
 	public List<Object[]> adjestmentConsolidatedReportInfo(Long invoiceGroupId) {
-		logger.info("SubmitReportDaoImpl -> adjestmentConsolidatedReportInfo" + " Invoice Group Id " + invoiceGroupId);
+		//logger.info("SubmitReportDaoImpl -> adjestmentConsolidatedReportInfo" + " Invoice Group Id " + invoiceGroupId);
+
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", " Invoice Group Id "+invoiceGroupId ,null);
+
 		Map<String, Object> map = new HashMap<String, Object>();
 		map.put("invoiceGroupId", invoiceGroupId);
+		try {
 		return sessionTemplate.selectList("reportSqlMap.adjestmentConsolidatedReportInfo", invoiceGroupId);
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+			throw e;
+		}
 	}
 	
 	@Override

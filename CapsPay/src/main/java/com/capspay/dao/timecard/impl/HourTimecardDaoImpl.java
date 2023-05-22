@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
@@ -43,6 +44,9 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@Autowired
+	CommonDao commonDao;
 	
 	@Override
 	public List<HourTimecardDto> getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sscn, Integer eorEmployeeId, Long timecardHeaderId) {
@@ -246,8 +250,14 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	
 	@Override
 	public void saveOrUpdateTimecardNotes(Note note) {
-		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardNotes");
+		//logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardNotes");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "TIMECARD", "saveOrUpdateTimecardNotes",null);
+		try {
 		entityManager.merge(note);
+		}catch(Exception e) {
+			 commonDao.saveAPILog(methodName, "TIMECARD", "Exception Message : "+e.getStackTrace(), null);
+		}
 	}
 	
 	@Override

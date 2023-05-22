@@ -99,7 +99,9 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, timeout = 1200)
 	public List<PrintJobDto> printChecks(List<PrintJobDto> jobs) throws Exception {
-		logger.info("GtnCheckPrintServiceImpl: printChecks - Started");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "printChecks", "Started", null);
+		//logger.info("GtnCheckPrintServiceImpl: printChecks - Started");
 		Map<Long, GtnCheckPrintingDto>  checkPrintingMaps = new HashMap<Long, GtnCheckPrintingDto>();
 		List<GtnCheckPrintingDto> checkPrintingDtos = new ArrayList<GtnCheckPrintingDto>();
 		
@@ -336,7 +338,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
 			}
 		}
-		logger.info("printChecks - Completed");
+		//logger.info("printChecks - Completed");
+		commonDao.saveAPILog(methodName, "printChecks", "Completed",null);
 		return processedJobs;
 	}
 

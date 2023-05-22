@@ -15,6 +15,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dto.eor.PaySheetDto;
 import com.capspay.dto.gtn.BankCheckNumberDto;
@@ -33,6 +34,9 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public int lockCheckNumberForBank(BankCheckNumberDto bankCheckNumberDto) {
@@ -60,8 +64,15 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 
 	@Override
 	public int updateBankNextCheckNumber(BankCheckNumberDto checkNumberDto) {
-		logger.info("CheckPrintDaoImpl -> updateBankNextCheckNumber");
-		return sessionTemplate.update("checkPrintSqlMap.updateBankNextCheckNumber", checkNumberDto);
+		//logger.info("CheckPrintDaoImpl -> updateBankNextCheckNumber");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "updateBankNextCheckNumber"+checkNumberDto,null);
+		try {
+			return sessionTemplate.update("checkPrintSqlMap.updateBankNextCheckNumber", checkNumberDto);
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			throw e;
+		}
 	}
 
 	@Override
