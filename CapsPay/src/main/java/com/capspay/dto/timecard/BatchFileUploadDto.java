@@ -16,6 +16,7 @@ public class BatchFileUploadDto {
 	private Integer fileInputId;
 	private List<String> fileList;
 	private Integer updateUser;
+	private Integer isEnabledForAutomation;
 	
 	public BatchFileUploadDto() {}
 	
@@ -104,7 +105,14 @@ public class BatchFileUploadDto {
 		BatchFileUploadDto other = (BatchFileUploadDto) obj;
 		return Objects.equals(batchId, other.batchId);
 	}
-	
+
+	public Integer getIsEnabledForAutomation() {
+		return isEnabledForAutomation;
+	}
+
+	public void setIsEnabledForAutomation(Integer isEnabledForAutomation) {
+		this.isEnabledForAutomation = isEnabledForAutomation;
+	}
 	
 	
 }
