@@ -38,7 +38,8 @@ BEGIN
                ISNULL(pr.Is_Studio_Plus_Folder_Created, 0) AS isStudioPlusProjectFolderCreated,
                b.Batch_Id AS batchId,
                b.Work_Start_Date AS workStartDate,
-               fi.File_Input_Id AS fileInputId
+               fi.File_Input_Id AS fileInputId,
+			   cl.Is_Enabled_For_Automation AS isEnabledForAutomation
         INTO #tmpfilerecords
         FROM CapsPay.Cl_Client cl
             INNER JOIN CapsPay.Cl_Project pr WITH (NOLOCK)
