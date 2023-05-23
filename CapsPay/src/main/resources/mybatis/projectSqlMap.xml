@@ -227,8 +227,12 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 	</select>
 	
 	<select id="getUserIdPrefix" parameterType="java.lang.Integer" resultType="java.util.Map">
-		Select cl.Client_Id AS clientId,cl.User_Id_Prefix AS userIdPrefix
-		from CapsPay.Cl_Project proj join CapsPay.Cl_Client cl on proj.Client_Id = cl.Client_Id and cl.Is_Deleted=0
+		SELECT
+		cl.Client_Name AS clientName,
+		cl.Client_Id AS clientId,
+		cl.User_Id_Prefix AS userIdPrefix,
+		proj.Proj_Name AS projectName
+		FROM CapsPay.Cl_Project proj join CapsPay.Cl_Client cl ON proj.Client_Id = cl.Client_Id and cl.Is_Deleted=0
 		where proj.Is_Deleted=0 and proj.Project_Id=#{projectId}
 	</select>
 	

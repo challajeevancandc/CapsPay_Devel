@@ -1042,19 +1042,25 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					  if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) { 
 						  throw new Exception(projectCoordinatorValidations);
 					  }
+					 Integer isProjectAvaliable = projectDao.checkProjectId(projectUser.getProjectId());
+	       			 if(isProjectAvaliable==0) {
+	       			 	throw new Exception("Project not Avaliable");
+	       			 }
 					Integer duplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId());
 					if(CommonUtil.nullCheck(duplicateEmail)>0) {
 						throw new Exception("Coordinator Already exists");
 					}
-					Integer isProjectAvaliable = projectDao.checkProjectId(projectUser.getProjectId());
-       			 	if(isProjectAvaliable==0) {
-       			 		throw new Exception("Project not Avaliable");
-       			 	}
 					SecurityUserDto securityUserDto = new SecurityUserDto();
 					Map<String,String> result = projectDao.getUserIdPrefix(projectUser.getProjectId());
 					String prefix = result.get("userIdPrefix");
 					if(projectUser.getClientId() == null) {
 						projectUser.setClientId(Integer.parseInt(String.valueOf(result.get("clientId"))));
+					}
+					if(StringUtils.isBlank(projectUser.getFirstName())) {
+						projectUser.setFirstName(result.get("projectName"));
+					}
+					if(StringUtils.isBlank(projectUser.getLastName())) {
+						projectUser.setLastName(result.get("clientName"));
 					}
 					prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
 					prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);
@@ -1128,14 +1134,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, projectUser.getEmail().trim())) {
 			message += message.length()>0 ? " | 'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" : "'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
 		}
-		if(StringUtils.isBlank(projectUser.getFirstName())) {
-			message += message.length()>0 ? " | 'firstName' is a required field" : "'firstName' is a required field" ;
-		}else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", projectUser.getFirstName().trim())) {
+		if(!StringUtils.isBlank(projectUser.getFirstName()) && !Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", projectUser.getFirstName().trim())) {
 			message += message.length()>0 ? " | 'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
 		}
-		if(StringUtils.isBlank(projectUser.getLastName())){
-			message += message.length()>0 ? " | 'lastName' is a required field" : "'lastName' is a required field" ;
-		}else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", projectUser.getLastName().trim())) {
+		if(!StringUtils.isBlank(projectUser.getLastName()) && !Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", projectUser.getLastName().trim())){
 			message += message.length()>0 ? " | 'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
 		}
 		if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
