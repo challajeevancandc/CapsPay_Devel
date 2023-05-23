@@ -2935,6 +2935,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			 Calendar cal = Calendar.getInstance();
 			 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");		
 			 cal.add(Calendar.YEAR, -99); // to get previous year add -1
+			 cal.set(Calendar.MONTH, 0);	
+			 cal.set(Calendar.DATE, 1);
 			 Date nextYear = cal.getTime();
 			 String strDate = sdf.format(nextYear);
 			 eorEmployeeDataDto.setBirthDate(strDate);
