@@ -1616,11 +1616,21 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 				}				
 			}catch(Exception e) {
+				EorEmployeeMappingDataDto eorEmpMappingDto1 = new EorEmployeeMappingDataDto();
 				String addMsg = eorEmployeeDataDto.getMessage();
 				if(eorEmployeeDataDto.getAddressMessage().contains("Error in Permanent Address")){
 					eorEmployeeService.insertPermanentAddress(eorEmployeeDataDto);
 				}else if(eorEmployeeDataDto.getAddressMessage().contains("Error in Mailing Address")) {
 					eorEmployeeService.insertMailingAddress(eorEmployeeDataDto);
+				}
+				if(e.getMessage().contains("I9 & W4 SSN Not Matched")) {
+					commonDao.saveAPILog(methodName, "CREATE_W4_EMPLOYEE", "I9 & W4 SSN Not Matched",user.toString());
+					eorEmpMappingDto1.setExceptionMessage(e.getMessage());
+					return eorEmpMappingDto1;
+				}else if(e.getMessage().contains("SSN")) {
+					commonDao.saveAPILog(methodName, "CREATE_W4_EMPLOYEE", e.getMessage()+"",user.toString());
+					eorEmpMappingDto1.setExceptionMessage(e.getMessage());
+					return eorEmpMappingDto1;
 				}
 				if(!e.getMessage().contains("SSN")) {
 					eorEmployeeDataDto.setMessage(addMsg + " | Not able to geocode address. Please verify");	
@@ -1826,6 +1836,9 @@ public class FmsController extends ErrorHandlingController {
 					noteDto.setUpdateUser(user);
 					noteDto.setDeleted(0);
 					saveOrUpdateNote(noteDto);
+					eorEmpMappingDto.setExceptionMessage(e.getMessage());
+					return eorEmpMappingDto;
+				}else if(e.getMessage().contains("Not able to geocode address for W4")) {
 					eorEmpMappingDto.setExceptionMessage(e.getMessage());
 					return eorEmpMappingDto;
 				}
@@ -2231,6 +2244,36 @@ public class FmsController extends ErrorHandlingController {
 			 }
 			 
 			 if(!eorEmployeeDataDtos.isEmpty()){
+				//Checking address from Symmetry
+				 AddressVerificationData avd = new AddressVerificationData();
+					avd.setOriginalAddress1(w4FormData.getAddressLine1());
+					avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
+					avd.setOriginalCity(w4FormData.getCity());
+					avd.setOriginalState(w4FormData.getState());
+					avd.setOriginalZip(w4FormData.getZip());				
+					avd.setOriginalAddress(w4FormData.getAddressLine1()
+							+ ApplicationConstants.STR_COMMA_SPACE + ApplicationConstants.EMPTY_STRING
+							+ ApplicationConstants.STR_COMMA_SPACE + w4FormData.getCity()
+							+ ApplicationConstants.STR_COMMA_SPACE + w4FormData.getState()
+							+ ApplicationConstants.STR_COMMA_SPACE + w4FormData.getZip());
+					
+					avd = addressVerificationService.geoCodeAddress(avd);
+					if (avd.isGeoCoded()) {
+						w4FormData.setAddressLine1(avd.getNormalizedAddress1());
+						w4FormData.setCity(avd.getNormalizedCity());
+						w4FormData.setState(avd.getNormalizedState());
+						w4FormData.setZip(avd.getNormalizedZip());
+					} else {
+						String noteMsg = "Not able to geocode address. While W4 mailing address |" + w4FormData.getAddressLine1() + "|" + w4FormData.getCity() + "|" + w4FormData.getState() + "|" + eorEmployeeDataDto.getMailingCountry() + "|" + w4FormData.getZip() + "|";
+						noteDto.setParentTable("EOREM");
+						noteDto.setParentKey(eorEmployeeDataDto.getEorEmployeeId().longValue());
+						noteDto.setNote(noteMsg);
+						noteDto.setUpdateDatetime(effectiveDate);
+						noteDto.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+						noteDto.setDeleted(0);
+						saveOrUpdateNote(noteDto);
+						throw new Exception("Not able to geocode address for W4. Please verify");
+					}
 				// Comparing Existing With Payload Values For Mailing Address
 					if(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1()))
 					   && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine2()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine2()))
@@ -2406,7 +2449,10 @@ public class FmsController extends ErrorHandlingController {
 			 }else if(e.getMessage().contains("W4-A")) {
 				 commonDao.saveAPILog(methodName, "Update_W4_Employee",e.getMessage() +w4FormData.getEorEmployeeId(),w4FormData.getUpdateUser().toString());
 				 throw new Exception(e.getMessage());
-			 }			 
+			 }else if(e.getMessage().contains("Not able to geocode address for W4")) {
+				 commonDao.saveAPILog(methodName, "Update_W4_Employee",e.getMessage() +w4FormData.getEorEmployeeId(),w4FormData.getUpdateUser().toString());
+				 throw new Exception(e.getMessage());
+			 }		 
 		 }		 
 		 return eorEmployeeDataDto;
 	 }
