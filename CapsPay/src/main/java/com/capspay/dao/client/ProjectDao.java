@@ -92,4 +92,6 @@ public interface ProjectDao {
 	
 	Integer checkClientId(Integer ClientId);
 
+	Integer checkProjectId(Integer projectId);
+
 }

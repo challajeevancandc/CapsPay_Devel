@@ -2579,6 +2579,11 @@ public class FmsController extends ErrorHandlingController {
                 		 String msg="";
                 		 if(CommonUtil.nullCheck(projLocationDto.getProjectId())==0) {
                 			 msg="Project Id cannot be null/empty";
+                		 }else {
+                			 Integer isProjectAvaliable = projectDao.checkProjectId(projLocationDto.getProjectId());
+                			 if(isProjectAvaliable==0) {
+                				 msg= msg+" | Project not Avaliable";
+                			 }
                 		 }
                 		 if(CommonUtil.nullCheck(projLocationDto.getLocationId())==0) {
                 			 msg= msg+" | Location Id cannot be null/empty";

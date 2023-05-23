@@ -409,4 +409,8 @@ public class ProjectDaoImpl implements ProjectDao {
 	public Integer checkClientId(Integer clientId) {
 		return sessionTemplate.selectOne("projectSqlMap.checkClientId", clientId);
 	}
+	@Override   
+	public Integer checkProjectId(Integer projectId) {
+		return sessionTemplate.selectOne("projectSqlMap.checkProjectId", projectId);
+	}
 }
