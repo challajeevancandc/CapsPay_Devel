@@ -479,6 +479,7 @@
 		AND project_id=#{projectId}
 		AND is_deleted=0 
 		AND is_active=1
+		ORDER BY 1 OFFSET 0 ROWS FETCH NEXT 1 ROW Only
 	</select>
 </mapper>
 

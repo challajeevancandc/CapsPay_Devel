@@ -1174,6 +1174,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					if(CommonUtil.nullCheck(duplicateEmail)>0) {
 						throw new Exception("Coordinator Already exists");
 					}
+					Integer isProjectAvaliable = projectDao.checkProjectId(projectUser.getProjectId());
+       			 	if(isProjectAvaliable==0) {
+       			 		throw new Exception("Project not Avaliable");
+       			 	}
 					SecurityUserDto securityUserDto = new SecurityUserDto();
 					Map<String,String> result = projectDao.getUserIdPrefix(projectUser.getProjectId());
 					String prefix = result.get("userIdPrefix");
