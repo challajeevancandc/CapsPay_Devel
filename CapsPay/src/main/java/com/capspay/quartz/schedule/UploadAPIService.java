@@ -314,6 +314,7 @@ public class UploadAPIService {
 
 	
 	private String replaceFileInFMS(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws ClientProtocolException, IOException, URISyntaxException {
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		ResponseVO responseVO = null;
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
