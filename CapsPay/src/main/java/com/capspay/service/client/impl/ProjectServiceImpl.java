@@ -1009,135 +1009,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if(CommonUtil.nullCheck(projectDto.getContractTypeId())==0){
 			message += message.length()>0 ? " | 'ContractTypeId' provide valid Contract Type Id." : "'ContractTypeId' provide valid Contract Type Id." ;
 		}
-		/*
-		 * if(CommonUtil.nullCheck(projectDto.getLocationId1())<1) { message +=
-		 * message.length()>0 ?
-		 * " | 'You must select at least one Project Location before saving" :
-		 * "'You must select at least one Project Location before saving" ; }
-		 */
-		if(!(CommonUtil.nullCheck(projectDto.getLocationId1())>0) && (CommonUtil.nullCheck(projectDto.getLocationName1()).equalsIgnoreCase("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName1()).equalsIgnoreCase("Louisiana"))) {
-			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
-		}
-		if(!(CommonUtil.nullCheck(projectDto.getLocationId2())>0) && (CommonUtil.nullCheck(projectDto.getLocationName2()).equals("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName2()).equals("Louisiana"))) {
-			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
-		}
-		if(!(CommonUtil.nullCheck(projectDto.getLocationId3())>0) && (CommonUtil.nullCheck(projectDto.getLocationName3()).equals("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName3()).equals("Louisiana"))) {
-			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
-		}
-		if(!(CommonUtil.nullCheck(projectDto.getLocationId4())>0) && (CommonUtil.nullCheck(projectDto.getLocationName4()).equals("Georgia")|| CommonUtil.nullCheck(projectDto.getLocationName4()).equals("Louisiana"))) {
-			message += message.length()>0 ? " | 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." : "'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information." ;
-		}
-		if((CommonUtil.nullCheck(projectDto.getLocationId1())==0)&&((CommonUtil.nullCheck(projectDto.getLocationId2())>0)||(CommonUtil.nullCheck(projectDto.getLocationId3())>0)||(CommonUtil.nullCheck(projectDto.getLocationId4())>0))){
-			message += message.length()>0 ? " | 'You must enter Project Locations without any gaps" : "'You must enter Project Locations without any gaps" ;
-		}
-		// comparision 1 & 2
-		if(!"".equals(CommonUtil.nullCheck(projectDto.getLocationId1()+"")) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationId2()+"")) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationZip2())) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationZip1()))){
-			if((CommonUtil.nullCheck(projectDto.getLocationId1())+"").equals(CommonUtil.nullCheck(projectDto.getLocationId2()+"")) && CommonUtil.nullCheck(projectDto.getLocationZip2()).equals(CommonUtil.nullCheck(projectDto.getLocationZip1()))){
-				message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
-			}
-			
-		}
-				//comparision 1&3
-		if(!"".equals(CommonUtil.nullCheck(projectDto.getLocationId1()+"")) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationId3()+"")) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationZip1())) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationZip3()))){
-			if((CommonUtil.nullCheck(projectDto.getLocationId1()+"").equals(CommonUtil.nullCheck(projectDto.getLocationId3()+"")) && CommonUtil.nullCheck(projectDto.getLocationZip1()).equals(CommonUtil.nullCheck(projectDto.getLocationZip3())))){
-				message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
-			}
-			
-		}
-		
-				//comparision 1&4
-		if(!"".equals(CommonUtil.nullCheck(projectDto.getLocationId1()+"")) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationId4()+"")) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationZip1())) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationZip4()))){
-			if(CommonUtil.nullCheck(projectDto.getLocationId1()+"").equals(CommonUtil.nullCheck(projectDto.getLocationId4()+"")) && CommonUtil.nullCheck(projectDto.getLocationZip1()).equals(CommonUtil.nullCheck(projectDto.getLocationZip4()))){
-				message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
-			}
-			
-		}
-		
-				//comparision 2&3
-		if(!"".equals(CommonUtil.nullCheck(projectDto.getLocationId2()+"")) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationId3()+"")) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationZip2())) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationZip2()))){
-			if(CommonUtil.nullCheck(projectDto.getLocationId2()+"").equals( CommonUtil.nullCheck(projectDto.getLocationId3()+"")) && CommonUtil.nullCheck(projectDto.getLocationZip2()).equals(CommonUtil.nullCheck(projectDto.getLocationZip3()))){
-				message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
-			}
-			
-		}
-		
-				//comparision 2&4
-		if(!"".equals(CommonUtil.nullCheck(projectDto.getLocationId2()+"")) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationId4()+"")) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationZip2())) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationZip4()))){
-			if(CommonUtil.nullCheck(projectDto.getLocationId2()+"").equals(CommonUtil.nullCheck(projectDto.getLocationId4()+"")) && CommonUtil.nullCheck(projectDto.getLocationZip2()).equals(CommonUtil.nullCheck(projectDto.getLocationZip4()))){
-				message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
-			}
-			
-		}
 
-				//comparision 3&4
-		if(!"".equals(CommonUtil.nullCheck(projectDto.getLocationId3()+"")) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationId4()+"")) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationZip3())) && !"".equals(CommonUtil.nullCheck(projectDto.getLocationZip4()))){
-			if(CommonUtil.nullCheck(projectDto.getLocationId3()+"").equals(CommonUtil.nullCheck(projectDto.getLocationId4()+"")) && CommonUtil.nullCheck(projectDto.getLocationZip3()).equals(CommonUtil.nullCheck(projectDto.getLocationZip4()))){
-				message += message.length()>0 ? " | 'You must not enter duplicate Project Locations" : "'You must not enter duplicate Project Locations" ;
-			}
-			
-		}
-
-		if((CommonUtil.nullCheck(projectDto.getLocationId2())==0)&&((CommonUtil.nullCheck(projectDto.getLocationId3())>0)||(CommonUtil.nullCheck(projectDto.getLocationId4())>0))){
-			message += message.length()>0 ? " | 'You must enter Project Locations without any gaps" : "'You must enter Project Locations without any gaps" ;
-		}
-		if((CommonUtil.nullCheck(projectDto.getLocationId3())==0)&&(CommonUtil.nullCheck(projectDto.getLocationId3())>0)){
-			message += message.length()>0 ? " | 'You must enter Project Locations without any gaps" : "'You must enter Project Locations without any gaps" ;
-		}	
-		if(("".equals(CommonUtil.nullCheck(projectDto.getLocationId1()+""))&&("".equals(CommonUtil.nullCheck(projectDto.getLocationZip1()+""))))){
-			message += message.length()>0 ? " | 'You must enter a zip code for each Project Location" : "'You must enter a zip code for each Project Location" ;
-		}
-		if(("".equals(CommonUtil.nullCheck(projectDto.getLocationId2()+""))&&("".equals(CommonUtil.nullCheck(projectDto.getLocationZip2()+""))))){
-			message += message.length()>0 ? " | 'You must enter a zip code for each Project Location" : "'You must enter a zip code for each Project Location" ;
-		}
-		if(("".equals(CommonUtil.nullCheck(projectDto.getLocationId3()+""))&&("".equals(CommonUtil.nullCheck(projectDto.getLocationZip3()+""))))){
-			message += message.length()>0 ? " | 'You must enter a zip code for each Project Location" : "'You must enter a zip code for each Project Location" ;
-		}
-		if(("".equals(CommonUtil.nullCheck(projectDto.getLocationId4()+""))&&("".equals(CommonUtil.nullCheck(projectDto.getLocationZip4()+""))))){
-			message += message.length()>0 ? " | 'You must enter a zip code for each Project Location" : "'You must enter a zip code for each Project Location" ;
-		}		
-		if("".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser()+""))) {
-			message += message.length()>0 ? " | 'IsExternalUser' cannot be null/empty " : "'IsExternalUser' cannot be null/empty" ;
-		}
-		if("".equals(CommonUtil.nullCheck(projectDto.getUpdateUser()+""))) {
-			message += message.length()>0 ? " | 'UpdateUser' cannot be null/empty " : "'UpdateUser' cannot be null/empty" ;
-		}
-		
-		Integer isClientUser =  projectDao.getIsClientUserId(CommonUtil.nullCheck(projectDto.getUpdateUser()));
-		/*
-		 * if(CommonUtil.nullCheck(isClientUser) == 0
-		 * &&(projectDto.getContactEmail().length()<1)) { message += message.length()>0
-		 * ? " | 'You must enter an email address for the project user" :
-		 * "'You must enter an email address for the project user" ; }
-		 */
-		
-		
-		if(CommonUtil.nullCheck(projectDto.getTrackingKeySetId())<1) {
-			if(CommonUtil.nullCheck(isClientUser) == 0) {
-				message += message.length()>0 ? " | 'A Tracking Key set has not been defined for this client, so you cannot create a project. Please contact CAPS support" : "'A Tracking Key set has not been defined for this client, so you cannot create a project. Please contact CAPS support" ;
-			}else {
-				message += message.length()>0 ? " | 'You must select a Tracking Key set before saving" : "'You must select a Tracking Key set before saving" ;
-			}
-		}
-		if(CommonUtil.nullCheck(projectDto.getReportGroupId())<1) {
-			if(CommonUtil.nullCheck(isClientUser) == 0) {
-			message += message.length()>0 ? " | 'A Report Group has not been defined for this client, so you cannot create a project. Please contact CAPS support" : "'A Report Group has not been defined for this client, so you cannot create a project. Please contact CAPS support" ;
-			
-		}else {
-			message += message.length()>0 ? " | 'You must select a Report Group" : "'You must select a Report Group" ;
-			}			
-		}
-			if(CommonUtil.nullCheck(projectDto.getDepartmentId())<1) {
-				if((CommonUtil.nullCheck(isClientUser) == 0)) {
-					message += message.length()>0 ? " | 'You must select a Department" : "'You must select a Department" ;
-			}
-		}
-//		if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1) {
-//			if((CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP())==0 ||CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP())!=0 )&& projectDto.getIsExternalUser()==1){
-//				message += message.length()>0 ? " | 'Please select both Onboard To IPCP & Assessment Type" : "'Please select both Onboard To IPCP & Assessment Type" ;
-//			}
-//		}
-			
-		
 		
 		if("".equals(CommonUtil.nullCheck(projectDto.getDeleted()+""))) {
 			message += message.length()>0 ? " | 'Deleted' cannot be null/empty " : "'Deleted' cannot be null/empty" ;
@@ -1269,12 +1141,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
 			message += message.length()>0 ? " | 'PhoneNumber' can accept only Numbers of 0-9 " : " 'PhoneNumber' can accept only Numbers of 0-9 " ;
 		}
-		if("".equals(CommonUtil.nullCheck(projectUser.getIsActive()+""))) {
-			 message += message.length()>0 ? " | 'IsActive' cannot be null/empty " :"'IsActive' cannot be null/empty" ; 
-		}
-		  if("".equals(CommonUtil.nullCheck(projectUser.getDeleted()+""))) { 
-			  message +=message.length()>0 ? " | 'Deleted' cannot be null/empty " :"'Deleted' cannot be null/empty" ; 
-	    }
 		
 		
 		return message;
