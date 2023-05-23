@@ -322,6 +322,8 @@ public class UploadAPIService {
 		file = new File(environment.getProperty("MOUNT_PATH")+"/AdhocChecks/", fileDataVO.getFileName() + ".pdf");
 		if(!file.exists()) {
 			file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+		}else {
+			commonDao.saveScheduleJobLog(fileDataVO.getFileName(),jobType,"file picked from AdhocCheckFile path");
 		}
 		HttpResponse httpResponse = null;
 		Map<String, String> headers = new HashMap<String,String>();
