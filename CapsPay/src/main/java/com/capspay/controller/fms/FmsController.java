@@ -164,7 +164,6 @@ public class FmsController extends ErrorHandlingController {
 	@Autowired
 	ProjectLocationDao projectLocationDao;
 	
-	String capsPayOneStep = "CapsPayOne";
 		
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -2548,10 +2547,9 @@ public class FmsController extends ErrorHandlingController {
 		 String methodName = new Throwable().getStackTrace()[0].getMethodName(),  source= ""; 
 		 for(SecurityUserDto list :projectUser) {	
 			//Handle isActive and Delete
-			 list.setDeleted(0);
+			 	list.setDeleted(0);
 				if("".equals(CommonUtil.nullCheck(list.getIsActive()+""))) {
 					list.setIsActive(1);
-					//list.setDeleted(0);
 				}
 				if(ApplicationConstants.EMPTY_STRING.equals(source)) {
 		 		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(list.getSource()))) {
@@ -2600,6 +2598,16 @@ public class FmsController extends ErrorHandlingController {
 					 return responseListVo;
 			}
 		}
+		if(projectUser.size()==2) {
+			 commonDao.saveAPILog(methodName, source,projectUser.size()+" project User request to add", projectUser.get(0).getUpdateUser().toString());
+			if(!(projectUser.get(0).getProjectId()+"").equals(projectUser.get(1).getProjectId()+"")) {
+				 responseVo.setIsSuccess(0);
+				 responseVo.setMessage("Two different projectId's can not be accepted.");
+				 responseVo.setEmail("");
+				 responseListVo.add(responseVo);
+				 return responseListVo;	
+			}
+		 }
 			 commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Starts", projectUser.get(0).getUpdateUser().toString());
 			 responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
 			 commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Completed with response - "+responseListVo, projectUser.get(0).getUpdateUser().toString());
@@ -2652,7 +2660,26 @@ public class FmsController extends ErrorHandlingController {
  		
  		
  		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.get(0).getUpdateUser());
-         
+ 		 int locationIndex=1;
+         if(projectLocationDtoList != null && projectLocationDtoList.size()>1 && projectLocationDtoList.size()<5) {
+        	 ProjectLocationResponse responseVo = new ProjectLocationResponse();
+        	 for (ProjectLocationDto projLocationDto : projectLocationDtoList) {
+        		 if(locationIndex==1) {
+        			 locationIndex++;
+        			 continue;
+        		 }else {
+        			 if(!(projectLocationDtoList.get(0).getProjectId()+"").equals(projLocationDto.getProjectId()+"")){
+        			  responseVo.setIsSuccess(1);
+   					  responseVo.setMessage("Two different projectId's can not be accepted.");
+   					  responseVo.setLocationId(projLocationDto.getLocationId());
+   					  responseVo.setZip(projLocationDto.getZip());
+   					  responseListVo.add(responseVo);
+   					  return responseListVo;
+        			 }
+        		 }
+        			 
+        	 }
+         }
          if(projectLocationDtoList != null && projectLocationDtoList.size()>0 && projectLocationDtoList.size()<5) {
              for (ProjectLocationDto projLocationDto : projectLocationDtoList) {
             	 ProjectLocationResponse responseVo = new ProjectLocationResponse();
@@ -2663,7 +2690,7 @@ public class FmsController extends ErrorHandlingController {
                      if(CommonUtil.nullCheck(projLocationDto.getProjectId())==0 || CommonUtil.nullCheck(projLocationDto.getLocationId())==0 || "".equals(CommonUtil.nullCheck(projLocationDto.getZip()))){
                 		 String msg="";
                 		 if(CommonUtil.nullCheck(projLocationDto.getProjectId())==0) {
-                			 msg="Project Id cannot be null/empty";
+                			 msg="Project Id can not be null/empty";
                 		 }else {
                 			 Integer isProjectAvaliable = projectDao.checkProjectId(projLocationDto.getProjectId());
                 			 if(isProjectAvaliable==0) {
