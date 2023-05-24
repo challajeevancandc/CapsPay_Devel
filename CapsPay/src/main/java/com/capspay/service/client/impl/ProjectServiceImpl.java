@@ -1054,11 +1054,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					if(projectUser.getClientId() == null) {
 						projectUser.setClientId(Integer.parseInt(String.valueOf(result.get("clientId"))));
 					}
-					if(StringUtils.isBlank(projectUser.getFirstName())) {
-						projectUser.setFirstName(result.get("projectName"));
-					}
-					if(StringUtils.isBlank(projectUser.getLastName())) {
-						projectUser.setLastName(result.get("clientName"));
+					if("".equals(CommonUtil.nullCheck(projectUser.getFirstName()))) { 
+						projectUser.setFirstName(result.get("projectName")); 
+					} 
+					if("".equals(CommonUtil.nullCheck(projectUser.getLastName()))){ 
+						projectUser.setLastName(result.get("clientName")); 
 					}
 					prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
 					prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);

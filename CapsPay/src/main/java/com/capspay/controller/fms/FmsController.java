@@ -68,6 +68,7 @@ import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.ProjectLocationDto;
+import com.capspay.dto.security.ProjectCoordinatorDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.PayrollInputDto;
@@ -1196,7 +1197,14 @@ public class FmsController extends ErrorHandlingController {
 			if("".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser()+""))) {
 				projectDto.setIsExternalUser(1);
 			}
-		 	List<SecurityUserDto> projectUser = projectDto.getProjectCoordinatorList();
+		 	List<ProjectCoordinatorDto> projectUserList = projectDto.getProjectCoordinatorList();
+		 	
+		 	List<SecurityUserDto> projectUser = new ArrayList<SecurityUserDto>();
+			 for(ProjectCoordinatorDto list : projectUserList ) {
+				 SecurityUserDto user = new SecurityUserDto();
+				 BeanUtils.copyProperties(list, user);
+				 projectUser.add(user);
+			 }
 		 	
 		 	List<ProjectLocationDto> projectLocationList = projectDto.getProjectLocationList();
 
@@ -1219,7 +1227,17 @@ public class FmsController extends ErrorHandlingController {
 				
 				
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
-				//comapre contract type from request vs in db and it is different set latest contract type 1
+				if(CommonUtil.nullCheck(projectDto.getProjectId()) !=0){
+					Integer contractTypeId = projectDao.getIsLatestContractType(projectDto.getProjectId());
+					if(CommonUtil.nullCheck(projectDto.getContractTypeId()) != contractTypeId) {
+						projectDto.setPrevContractTypeId(contractTypeId);
+						projectDto.setIsLatestContractType(1);
+					}else {
+						projectDto.setIsLatestContractType(0);
+					}
+				}else{
+					projectDto.setIsLatestContractType(0);
+				}
 				if(projectDto.getIsLatestContractType()== 1) {
 					Integer isSentToGL = projectService.isSentToGLProject(projectDto.getProjectId(),projectDto.getPrevContractTypeId());
 					if(isSentToGL != null && isSentToGL == 1) {
@@ -1286,6 +1304,7 @@ public class FmsController extends ErrorHandlingController {
 							if("".equals(CommonUtil.nullCheck(location.getZip()))) {
 								msg=" Zip is required feild";
 							}
+							response.setIsSuccess(0);
 							response.setZip(location.getZip());
 							response.setLocationId(location.getLocationId());
 							response.setMessage(msg);
@@ -1322,6 +1341,7 @@ public class FmsController extends ErrorHandlingController {
 						String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
 						projectCoordinatorValidations =  projectService.projectCoordinatorValidations(user);
 						if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)){ 
+							response.setIsSuccess(0);
 							response.setMessage(projectCoordinatorValidations);
 							response.setEmail(user.getEmail());
 							responseList.add(response);
@@ -2538,16 +2558,21 @@ public class FmsController extends ErrorHandlingController {
 		   }
 		 }
 	 
-	 @RequestMapping(value = "/fmsController/saveOrUpdateProjectUser", method = RequestMethod.POST, headers = "Accept=application/json" )
+	 @RequestMapping(value = "/fmsController/saveOrUpdateProjectCoordinator", method = RequestMethod.POST, headers = "Accept=application/json" )
 	 public @ResponseBody
-	 List<ProjectCoordinatorResponse> saveOrUpdateProjectCoordinator(@RequestBody List<SecurityUserDto> projectUser) throws Exception {
-		 
+	 List<ProjectCoordinatorResponse> saveOrUpdateProjectCoordinator(@RequestBody List<ProjectCoordinatorDto> projectUserList) throws Exception {
+		 List<SecurityUserDto> projectUser = new ArrayList<SecurityUserDto>();
+		 for(ProjectCoordinatorDto list : projectUserList ) {
+			 SecurityUserDto user = new SecurityUserDto();
+			 BeanUtils.copyProperties(list, user);
+			 projectUser.add(user);
+		 }
 		 List<ProjectCoordinatorResponse> responseListVo = new ArrayList<ProjectCoordinatorResponse>();
 		 ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
 		 String methodName = new Throwable().getStackTrace()[0].getMethodName(),  source= ""; 
 		 for(SecurityUserDto list :projectUser) {	
 			//Handle isActive and Delete
-			 	list.setDeleted(0);
+			 list.setDeleted(0);
 				if("".equals(CommonUtil.nullCheck(list.getIsActive()+""))) {
 					list.setIsActive(1);
 				}
@@ -2598,16 +2623,6 @@ public class FmsController extends ErrorHandlingController {
 					 return responseListVo;
 			}
 		}
-		if(projectUser.size()==2) {
-			 commonDao.saveAPILog(methodName, source,projectUser.size()+" project User request to add", projectUser.get(0).getUpdateUser().toString());
-			if(!(projectUser.get(0).getProjectId()+"").equals(projectUser.get(1).getProjectId()+"")) {
-				 responseVo.setIsSuccess(0);
-				 responseVo.setMessage("Two different projectId's can not be accepted.");
-				 responseVo.setEmail("");
-				 responseListVo.add(responseVo);
-				 return responseListVo;	
-			}
-		 }
 			 commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Starts", projectUser.get(0).getUpdateUser().toString());
 			 responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
 			 commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Completed with response - "+responseListVo, projectUser.get(0).getUpdateUser().toString());
@@ -2677,7 +2692,7 @@ public class FmsController extends ErrorHandlingController {
    					  return responseListVo;
         			 }
         		 }
-        			 
+         
         	 }
          }
          if(projectLocationDtoList != null && projectLocationDtoList.size()>0 && projectLocationDtoList.size()<5) {
@@ -2690,7 +2705,7 @@ public class FmsController extends ErrorHandlingController {
                      if(CommonUtil.nullCheck(projLocationDto.getProjectId())==0 || CommonUtil.nullCheck(projLocationDto.getLocationId())==0 || "".equals(CommonUtil.nullCheck(projLocationDto.getZip()))){
                 		 String msg="";
                 		 if(CommonUtil.nullCheck(projLocationDto.getProjectId())==0) {
-                			 msg="Project Id can not be null/empty";
+                			 msg="Project Id cannot be null/empty";
                 		 }else {
                 			 Integer isProjectAvaliable = projectDao.checkProjectId(projLocationDto.getProjectId());
                 			 if(isProjectAvaliable==0) {

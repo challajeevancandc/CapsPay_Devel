@@ -94,4 +94,6 @@ public interface ProjectDao {
 
 	Integer checkProjectId(Integer projectId);
 
+	Integer getIsLatestContractType(Integer projectId);
+
 }

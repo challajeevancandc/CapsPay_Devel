@@ -413,4 +413,13 @@ public class ProjectDaoImpl implements ProjectDao {
 	public Integer checkProjectId(Integer projectId) {
 		return sessionTemplate.selectOne("projectSqlMap.checkProjectId", projectId);
 	}
+	
+	@Override
+	public Integer getIsLatestContractType(Integer projectId) {
+		logger.info("projectDaoImpl -> isSentToGLProject");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		
+		return sessionTemplate.selectOne("projectSqlMap.getIsLatestContractType", params);
+	}
 }

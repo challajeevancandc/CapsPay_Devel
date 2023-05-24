@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import com.capspay.dto.projects.ProjectLocationDto;
+import com.capspay.dto.security.ProjectCoordinatorDto;
 import com.capspay.dto.security.SecurityUserDto;
 
 public class ProjectDto implements Serializable {
@@ -166,7 +167,7 @@ public class ProjectDto implements Serializable {
 	private String locationName3;
 	private String locationName4;
 	
-	private List<SecurityUserDto> projectCoordinatorList;
+	private List<ProjectCoordinatorDto> projectCoordinatorList;
 	private List<ProjectLocationDto> projectLocationList;
 	
 	private String source;
@@ -1291,11 +1292,11 @@ public class ProjectDto implements Serializable {
 		this.locationName4 = locationName4;
 	}
 
-	public List<SecurityUserDto> getProjectCoordinatorList() {
+	public List<ProjectCoordinatorDto> getProjectCoordinatorList() {
 		return projectCoordinatorList;
 	}
 
-	public void setProjectCoordinatorList(List<SecurityUserDto> projectCoordinatorList) {
+	public void setProjectCoordinatorList(List<ProjectCoordinatorDto> projectCoordinatorList) {
 		this.projectCoordinatorList = projectCoordinatorList;
 	}
 
