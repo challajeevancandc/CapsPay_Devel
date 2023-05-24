@@ -30,6 +30,9 @@ AS
           SELECT *
           INTO   #tmp_gross_lines
           FROM   (SELECT     DISTINCT
+		                     tcg.Timecard_Gross_Id,
+							 NULL AS Timecard_Expense_Id,
+							 NULL AS Timecard_Other_Pay_Id,
                              tch.timecard_header_id,
                              tcd.timecard_day_id,
                              cont.contract_id,
@@ -64,6 +67,9 @@ AS
                              AND tch.is_deleted = 0
                   UNION ALL
                   SELECT     DISTINCT
+				             tcg.Timecard_Gross_Id,
+							 NULL,
+							 NULL,
                              tch.timecard_header_id,
                              NULL AS timecard_day_id,
                              cont.contract_id,
@@ -96,6 +102,9 @@ AS
                              AND tcg.timecard_day_id IS NULL
                   UNION ALL
                   SELECT     DISTINCT
+				             NULL,
+							 tce.Timecard_Expense_Id,
+							 NULL,
                              tch.timecard_header_id,
                              NULL AS timecard_day_id,
                              cont.contract_id,
@@ -129,6 +138,9 @@ AS
                              AND tch.is_deleted = 0
                   UNION ALL
                   SELECT     DISTINCT
+				             NULL,
+				             NULL,
+				             tco.Timecard_Other_Pay_Id,
                              tch.timecard_header_id,
                              NULL AS timecard_day_id,
                              cont.contract_id,
