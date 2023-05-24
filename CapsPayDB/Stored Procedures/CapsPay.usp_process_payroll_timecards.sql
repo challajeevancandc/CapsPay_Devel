@@ -3066,7 +3066,22 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
     ROLLBACK TRANSACTION defaultmessages;  
     THROW;  
    END CATCH;  
-  
+   
+	   BEGIN TRY
+	    BEGIN TRANSACTION worklistcheckbox;
+	    UPDATE CapsPay.Pa_Batch
+	    SET Is_Checked_Keyed = 1,
+	        Checked_Keyed_Updated_By = 40299,
+	        Checked_Keyed_Updated_On = GETDATE()
+	    WHERE Payroll_Input_Id = @P_Payroll_Input_Id;
+	    COMMIT TRANSACTION worklistcheckbox;
+	END TRY
+	BEGIN CATCH
+	    ROLLBACK TRANSACTION worklistcheckbox;
+	    THROW;
+	END CATCH;
+
+
    SELECT *  
    FROM #timecard_details tc  
    WHERE isErrored = 0;  
