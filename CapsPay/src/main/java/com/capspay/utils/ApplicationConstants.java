@@ -177,6 +177,7 @@ public class ApplicationConstants {
 	public static final String Us_Email_REGEX="^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$";
 	public static final String PhoneNumber_REGEX="^[0-9]{8,15}";
 	public static final String CapsPaySource = "CapsPay";
+	public static final String ExternalUserDeletion = "Record can not be deleted for external User";
 	
 
 
