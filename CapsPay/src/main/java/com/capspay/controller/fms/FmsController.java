@@ -1180,10 +1180,14 @@ public class FmsController extends ErrorHandlingController {
 			 return responseListVo; 
 		 }
 		 	//Handle isActive and Delete
+		 //handle validation for the external user 1 isdeleted 1 throw error
 		 	projectDto.setDeleted(CommonUtil.nullCheck(projectDto.getDeleted()));
 			if("".equals(CommonUtil.nullCheck(projectDto.getIsActive()+""))) {
 				projectDto.setIsActive(1);
-				projectDto.setDeleted(0);
+				//projectDto.setDeleted(0);
+			}
+			if("".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser()+""))) {
+				projectDto.setIsExternalUser(1);
 			}
 		 	List<SecurityUserDto> projectUser = projectDto.getProjectCoordinatorList();
 		 	
@@ -1208,7 +1212,8 @@ public class FmsController extends ErrorHandlingController {
 				
 				
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
-				if(projectDto.getIsLatestContractType()== 1 && !projectDto.getIsAdmin()) {
+				//comapre contract type from request vs in db and it is different set latest contract type 1
+				if(projectDto.getIsLatestContractType()== 1) {
 					Integer isSentToGL = projectService.isSentToGLProject(projectDto.getProjectId(),projectDto.getPrevContractTypeId());
 					if(isSentToGL != null && isSentToGL == 1) {
 						projectDto.setMessage("Cannot change project type and save Project - Batches are processed and sent to GL");
@@ -1247,7 +1252,7 @@ public class FmsController extends ErrorHandlingController {
 					responseListVo.setMessage(projectDto.getMessage());
 					return responseListVo;
 				}*/
-				if(projectDto.getProjectCoordinatorList().size()==0){
+				if(projectDto.getProjectCoordinatorList().size()==0 && projectDto.getIsExternalUser()==1){
 					projectDto.setMessage("'ProjectLocationList' should have atleast one project coordinator.");
 					commonDao.saveAPILog(methodName, source, projectDto.getMessage(), projectDto.getUpdateUser().toString());
 					responseListVo.setIsSuccess(0);
@@ -1355,7 +1360,7 @@ public class FmsController extends ErrorHandlingController {
 					// Saving Project User
 					List<ProjectCoordinatorResponse> responseListVo1= projectService.saveOrUpdateProjectUser(projectUser);
 					
-						commonDao.saveAPILog(methodName, "CapsPayOne","Project coordinator created - " + responseListVo1, projectDto.getUpdateUser().toString());
+						commonDao.saveAPILog(methodName, source,"Project coordinator created - " + responseListVo1, projectDto.getUpdateUser().toString());
 						responseListVo.setProjectCoordinatorResponseList(responseListVo1);
 					
 				}
@@ -1364,8 +1369,9 @@ public class FmsController extends ErrorHandlingController {
 						location.setProjectId(projectDto.getProjectId());
 					}
 					// Saving Project location
+					projectLocationList.get(0).setSource(source);
 					List<ProjectLocationResponse> responseListVo1= this.saveOrUpdateProjectLocation(projectLocationList);
-					commonDao.saveAPILog(methodName, "CapsPayOne","Project coordinator created - " + responseListVo1, projectDto.getUpdateUser().toString());
+					commonDao.saveAPILog(methodName, source,"Project coordinator created - " + responseListVo1, projectDto.getUpdateUser().toString());
 					responseListVo.setProjectLocationResponseList(responseListVo1);
 				}
 				projectDao.updateContactInfo(contactName, contactEmail, contactPhone);
@@ -2525,10 +2531,10 @@ public class FmsController extends ErrorHandlingController {
 		 String methodName = new Throwable().getStackTrace()[0].getMethodName(),  source= ""; 
 		 for(SecurityUserDto list :projectUser) {	
 			//Handle isActive and Delete
-			 list.setDeleted(CommonUtil.nullCheck(list.getDeleted()));
+			 list.setDeleted(0);
 				if("".equals(CommonUtil.nullCheck(list.getIsActive()+""))) {
 					list.setIsActive(1);
-					list.setDeleted(0);
+					//list.setDeleted(0);
 				}
 				if(ApplicationConstants.EMPTY_STRING.equals(source)) {
 		 		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(list.getSource()))) {
