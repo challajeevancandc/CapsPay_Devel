@@ -1173,19 +1173,27 @@ public class FmsController extends ErrorHandlingController {
 		 	//logger.info("fmsController -> saveOrUpdateProject");
 		 ProjectResponse responseListVo = new ProjectResponse();
 		 String methodName = new Throwable().getStackTrace()[0].getMethodName(), contactPhone = "", contactName = "", contactEmail = ""; String source= projectDto.getSource(); 
+		 
 		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getSource()))){ 
 			 commonDao.saveAPILog(methodName, source, ApplicationConstants.EmptySource, projectDto.getUpdateUser().toString()); 
 			 responseListVo.setIsSuccess(0); 
 			 responseListVo.setMessage(ApplicationConstants.EmptySource); 
 			 return responseListVo; 
 		 }
+		 if("CapsPayOne".equalsIgnoreCase(source)) {
+			 projectDto.setIsExternalUser(1); 
+		 }
 		 	//Handle isActive and Delete
-		 //handle validation for the external user 1 isdeleted 1 throw error
 		 	projectDto.setDeleted(CommonUtil.nullCheck(projectDto.getDeleted()));
 			if("".equals(CommonUtil.nullCheck(projectDto.getIsActive()+""))) {
 				projectDto.setIsActive(1);
-				//projectDto.setDeleted(0);
 			}
+			if(CommonUtil.nullCheck(projectDto.getDeleted())==1 && projectDto.getIsExternalUser()==1){ 
+				 commonDao.saveAPILog(methodName, source, ApplicationConstants.ExternalUserDeletion, projectDto.getUpdateUser().toString()); 
+				 responseListVo.setIsSuccess(0); 
+				 responseListVo.setMessage(ApplicationConstants.ExternalUserDeletion); 
+				 return responseListVo; 
+			 }
 			if("".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser()+""))) {
 				projectDto.setIsExternalUser(1);
 			}
@@ -1252,8 +1260,14 @@ public class FmsController extends ErrorHandlingController {
 					responseListVo.setMessage(projectDto.getMessage());
 					return responseListVo;
 				}*/
-				if(projectDto.getProjectCoordinatorList().size()==0 && projectDto.getIsExternalUser()==1){
-					projectDto.setMessage("'ProjectLocationList' should have atleast one project coordinator.");
+				if(projectDto.getProjectCoordinatorList()==null ){
+					projectDto.setMessage("'ProjectCoordinatorList' should have atleast one project coordinator.");
+					commonDao.saveAPILog(methodName, source, projectDto.getMessage(), projectDto.getUpdateUser().toString());
+					responseListVo.setIsSuccess(0);
+					responseListVo.setMessage(projectDto.getMessage());
+					return responseListVo;
+				}else if(projectDto.getProjectCoordinatorList().size()==0 && CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
+					projectDto.setMessage("'ProjectCoordinatorList' should have atleast one project coordinator.");
 					commonDao.saveAPILog(methodName, source, projectDto.getMessage(), projectDto.getUpdateUser().toString());
 					responseListVo.setIsSuccess(0);
 					responseListVo.setMessage(projectDto.getMessage());
@@ -1304,7 +1318,6 @@ public class FmsController extends ErrorHandlingController {
 						user.setDeleted(CommonUtil.nullCheck(user.getDeleted()));
 						if("".equals(CommonUtil.nullCheck(user.getIsActive()+""))) {
 							user.setIsActive(1);
-							user.setDeleted(0);
 						}
 						ProjectCoordinatorResponse response = new ProjectCoordinatorResponse();
 						String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;

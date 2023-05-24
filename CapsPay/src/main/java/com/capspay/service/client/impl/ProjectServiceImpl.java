@@ -1132,18 +1132,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
 			message += message.length()>0 ? " | 'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" : "'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
 		}
-		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getFirstName()))) {
-			message += message.length()>0 ? " | 'firstName' is a required field" : "'firstName' is a required field" ;
-		}else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", projectUser.getFirstName().trim())) {
+		if(!StringUtils.isBlank(projectUser.getFirstName()) && !Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", projectUser.getFirstName().trim())) {
 			message += message.length()>0 ? " | 'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
 		}
-		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getLastName()))){
-			message += message.length()>0 ? " | 'lastName' is a required field" : "'lastName' is a required field" ;
-		}else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", projectUser.getLastName().trim())) {
+		if(!StringUtils.isBlank(projectUser.getLastName()) && !Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", projectUser.getLastName().trim())){
 			message += message.length()>0 ? " | 'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
 		}
-		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getPhone()))){
-			message += message.length()>0 ? " | 'PhoneNumber' is cannot Empty/Null." : "'PhoneNumber' is cannot Empty/Null." ;
+		if("".equals(CommonUtil.nullCheck(projectUser.getPhone()))){
+			projectUser.setPhone(null);
 		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
 			message += message.length()>0 ? " | 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits" : " 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits " ;
 		}
