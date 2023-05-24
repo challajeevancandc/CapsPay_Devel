@@ -1219,6 +1219,7 @@ public class FmsController extends ErrorHandlingController {
 				}else if("PROD".equals(serverEnvironment)) {
 					List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(clientId);
 					for(StudioPlusClientCoordinatorDto coordinator : coordinatorList) {
+						commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Triggered -" +firstName+lastName,user.toString());
 						toAddresses = coordinator.getEmail();
 						environmentName = " in "+serverEnvironment;
 						String subject = "CAPSPay Employee Onboarding Through Ingestion " +environmentName;		        
@@ -1228,10 +1229,12 @@ public class FmsController extends ErrorHandlingController {
 						msg.append("Page Number(s) : "+ documentPageNumbers).append(" \n");
 						msg.append("\nThanks\nCapsPay Team");
 						emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
+						commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Sent -" +firstName+lastName,user.toString());
 					}
 					eorEmpMappingDto.setExceptionMessage(errMsg);
 					return eorEmpMappingDto;
 				}
+				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Triggered -" +firstName+lastName,user.toString());
 				String subject = "CAPSPay Employee Onboarding Through Ingestion " +environmentName;		        
 				msg.append("Dear Payroll Coordinator,\n\nThe following employee EOR could not be created or updated through ingestion, due to insufficient or invalid SSN details.").append("\n\n" );
 				msg.append("File Name : "+ fileName).append("\n\n");
@@ -1239,6 +1242,7 @@ public class FmsController extends ErrorHandlingController {
 				msg.append("Page Number(s) : "+ documentPageNumbers).append(" \n");
 				msg.append("\nThanks\nCapsPay Team");
 				emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
+				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Sent -" +firstName+lastName,user.toString());
 				eorEmpMappingDto.setExceptionMessage(errMsg);
 				return eorEmpMappingDto;
 		 }
