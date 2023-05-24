@@ -1560,6 +1560,7 @@ public class FmsController extends ErrorHandlingController {
 				}else if("PROD".equals(serverEnvironment)) {
 					List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(clientId);
 					for(StudioPlusClientCoordinatorDto coordinator : coordinatorList) {
+						commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Triggered -" +firstName+lastName,user.toString());
 						toAddresses = coordinator.getEmail();
 						environmentName = " in "+serverEnvironment;
 						String subject = "CAPSPay Employee Onboarding Through Ingestion " +environmentName;		        
@@ -1569,11 +1570,13 @@ public class FmsController extends ErrorHandlingController {
 						msg.append("Page Number(s) : "+ documentPageNumbers).append(" \n");
 						msg.append("\nThanks\nCapsPay Team");
 						emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
+						commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Sent -" +firstName+lastName,user.toString());
 					}
 					eorEmpMappingDto.setExceptionMessage(errMsg);
 					commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,user.toString());
 					return eorEmpMappingDto;
 				}
+				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Triggered -" +firstName+lastName,user.toString());
 				String subject = "CAPSPay Employee Onboarding Through Ingestion " +environmentName;		        
 				msg.append("Dear Payroll Coordinator,\n\nThe following employee EOR could not be created or updated through ingestion, due to insufficient or invalid SSN details.").append("\n\n" );
 				msg.append("File Name : "+ fileName).append("\n\n");
@@ -1581,6 +1584,7 @@ public class FmsController extends ErrorHandlingController {
 				msg.append("Page Number(s) : "+ documentPageNumbers).append(" \n");
 				msg.append("\nThanks\nCapsPay Team");
 				emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
+				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Sent -" +firstName+lastName,user.toString());
 				eorEmpMappingDto.setExceptionMessage(errMsg);
 				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,user.toString());
 				return eorEmpMappingDto;
@@ -2312,7 +2316,7 @@ public class FmsController extends ErrorHandlingController {
 										  CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) &&
 										  CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState())) &&
 										  CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) &&
-										  CommonUtil.nullCheck(eorEmployeeDataDto.getpZip().substring(0,5)).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip())))) {
+										  CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip())))) {
 								    eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
 									eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
 									eorEmployeeDataDto.setMailingAddressType("M");
