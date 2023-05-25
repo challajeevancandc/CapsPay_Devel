@@ -1,27 +1,23 @@
-SET ANSI_NULLS ON;
+SET ANSI_NULLS ON
 GO
-SET QUOTED_IDENTIFIER ON;
+SET QUOTED_IDENTIFIER ON
 GO
-CREATE PROCEDURE CapsPay.rp_aeg_weekly_capspay_team
-    @P_Client_Sick_Time_Pool_Ids VARCHAR(MAX),
-    @P_Client_Ids VARCHAR(MAX), -- Customer or Client Number
-    @P_Invoice_Date_From DATE,  -- invoice date
-    @P_Invoice_Date_To DATE,    -- invoice date    
-    @P_Show_SSN BIT
+CREATE PROC  [CapsPay].[rp_aeg_weekly_capspay_team]
 AS
-	BEGIN
+DECLARE
+    @P_Client_Sick_Time_Pool_Ids VARCHAR(MAX) ,
+    @P_Client_Ids VARCHAR(MAX) ,-- Customer or Client Number
+    @P_Invoice_Date_From DATE ,-- invoice date
+    @P_Invoice_Date_To DATE ,-- invoice date    
+    @P_Ssn_From VARCHAR(50) ,-- SSN
+    @P_Ssn_To VARCHAR(50) ,-- SSN,
+    @P_Show_SSN BIT ,
+    @P_Eor_Id SMALLINT-- peor
+--AS
+    BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      /*
-	  EXECUTE CapsPay.rp_sick_time_accrual_data 
-        @P_Client_Ids = '10699', -- varchar(max)
-        @P_Invoicedate_From = NULL, -- date
-        @P_Invoicedate_To = NULL, -- date
-        @P_Ssn_From = '606347599', -- varchar(50)
-        @P_Ssn_To = '606347599', -- varchar(50)
-        @P_Eor_Id = 1 -- bigint
-      */
         IF OBJECT_ID('tempdb..#tmp_employee_sick_time_data') IS NOT NULL
             DROP TABLE #tmp_employee_sick_time_data;
 
@@ -230,7 +226,7 @@ AS
                 WHERE   sr.is_pool = 1
 				AND 1= 2;
 
-		DROP TABLE IF EXISTS #ResultSet;			
+		DROP TABLE IF EXISTS #ResultSet			
         SELECT  tmp_sdata.client_id AS clientId ,
                 tmp_sdata.client_sick_time_pool_id ,
                 tmp_sdata.eor_employee_id AS eorEmployeeId ,
@@ -286,11 +282,8 @@ AS
                 AND cl.Is_Deleted = 0
                 AND tmp_sdata.is_pool = 0
 				
+       UNION ALL
 
-			--SELECT * FROM #tmp_employee_sick_time_data WHERE eor_employee_id = 1830344
-
-
-        UNION ALL
         SELECT  tmp_sdata.client_id AS clientId ,
                 tmp_sdata.client_sick_time_pool_id ,
                 tmp_sdata.eor_employee_id AS eorEmployeeId ,
@@ -345,13 +338,13 @@ AS
                 emp_master.First_Name;
 
       /* Update if Client Employee Alternate ID is Zero/NULL */
-
 		UPDATE R
 		SET R.Client_Employee_Alternate_Id = eec.Client_Employee_Alternate_Id
+		--SELECT eec.* 
 		FROM #ResultSet  R 
 		JOIN CapsPay.Eo_Eor_Employee_Client eec  on R.Client_Parent_Id = eec.Client_Id AND eec.Eor_Employee_Id = R.Eor_Employee_Id
 																	AND eec.Is_Deleted = 0
-		WHERE 	( R.Client_Employee_Alternate_Id IS NULL OR  R.Client_Employee_Alternate_Id = '');
+		WHERE 	( R.Client_Employee_Alternate_Id IS NULL OR  R.Client_Employee_Alternate_Id = '')
 
 
 		SELECT customerNumber AS 'CUST NUMBER',
@@ -367,7 +360,8 @@ AS
 			  isEligible AS 'IS ELIGIBLE'
 			  --,Client_Parent_Id,
 			  --Eor_Employee_Id			  
-		FROM #ResultSet R;
+		FROM #ResultSet R
+		
 
         IF OBJECT_ID('tempdb..#tmp_employee_sick_time_data') IS NOT NULL
             DROP TABLE #tmp_employee_sick_time_data;
@@ -381,6 +375,5 @@ AS
         IF OBJECT_ID('tempdb..#tmp_client_sick_time_pool_id') IS NOT NULL
             DROP TABLE #tmp_client_sick_time_pool_id;
 
-		DROP TABLE IF EXISTS #ResultSet;			
 
     END; 
