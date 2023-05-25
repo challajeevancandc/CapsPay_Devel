@@ -31,10 +31,21 @@ CREATE TABLE [CapsPay].[Sys_Security_User]
 [Security_Answer_1_Hash] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Security_Answer_2_Hash] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Security_Answer_3_Hash] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Is_Forgot_Pwd_Link_Expired] [bit] NULL
-) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Sys_Security_User] ADD CONSTRAINT [PK_Sys_Security_User] PRIMARY KEY CLUSTERED  ([Security_User_Id]) ON [PRIMARY]
+[Is_Forgot_Pwd_Link_Expired] [bit] NULL,
+[phone] [varchar] (15) NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+CONSTRAINT [PK_Sys_Security_User] PRIMARY KEY CLUSTERED
+(
+	[Security_User_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Sys_Security_User] )
+)
 GO
 CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Is_Active_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Is_Active], [Is_Deleted]) INCLUDE ([Email], [User_Id]) ON [PRIMARY]
 GO
