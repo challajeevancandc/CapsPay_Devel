@@ -2,6 +2,7 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER OFF
 GO
+
 CREATE PROCEDURE [CapsPay].[rp_invoice_to_oracle]
 (
   												   @P_Office_Id_From        INT,
@@ -22,7 +23,7 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_to_oracle]
                                                    @P_Invoice_State         SMALLINT,    
                                                    @P_Order_By              VARCHAR(100),
                                                    @P_Eor_Id                TINYINT,
-                                                   @P_User_Id               INT
+                                                   @P_User_Id               INT=707
 ) 
 AS
 BEGIN
@@ -93,13 +94,52 @@ BEGIN
 	  IF OBJECT_ID('tempdb..#t_wc_rebate_gross') IS NOT NULL
         DROP TABLE #t_wc_rebate_gross
 
-/* SELECT MAX(PAY_DATE) FROM [CapsPay].[Pr_AR_Invoice]
-2022-03-07
-select eor_id, pay_date, count(*)
-from capspay.pr_invoice_group
-where is_deleted = 0  and year(pay_date) = year(getdate())
-group by eor_id, pay_date
-order by pay_date desc
+/* 
+
+DECLARE @RC int
+DECLARE @P_Office_Id_From int
+DECLARE @P_Client_Name_From varchar(100)
+DECLARE @P_Client_Name_To varchar(100)
+DECLARE @P_Proj_Name_From varchar(100)
+DECLARE @P_Proj_Name_To varchar(100)
+DECLARE @P_Invoice_Group_Id_From int
+DECLARE @P_Invoice_Group_Id_To int
+DECLARE @P_Invoice_Number_From bigint=1001151197
+DECLARE @P_Invoice_Number_To bigint=1001151197
+DECLARE @P_Batch_Id_From int
+DECLARE @P_Batch_Id_To int
+DECLARE @P_Invoice_Date_From date
+DECLARE @P_Invoice_Date_To date
+DECLARE @P_Check_Date_From date
+DECLARE @P_Check_Date_To date
+DECLARE @P_Invoice_State smallint
+DECLARE @P_Order_By varchar(100)
+DECLARE @P_Eor_Id tinyint
+DECLARE @P_User_Id int=707
+
+-- TODO: Set parameter values here.
+
+EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle] 
+   @P_Office_Id_From
+  ,@P_Client_Name_From
+  ,@P_Client_Name_To
+  ,@P_Proj_Name_From
+  ,@P_Proj_Name_To
+  ,@P_Invoice_Group_Id_From
+  ,@P_Invoice_Group_Id_To
+  ,@P_Invoice_Number_From
+  ,@P_Invoice_Number_To
+  ,@P_Batch_Id_From
+  ,@P_Batch_Id_To
+  ,@P_Invoice_Date_From
+  ,@P_Invoice_Date_To
+  ,@P_Check_Date_From
+  ,@P_Check_Date_To
+  ,@P_Invoice_State
+  ,@P_Order_By
+  ,@P_Eor_Id
+  ,@P_User_Id
+GO
 
 */
       CREATE TABLE #rp_invoice_to_am
@@ -2596,7 +2636,7 @@ order by pay_date desc
 		LEFT JOIN  CapsPay.Cc_Overhead_Type ot				ON ft.Overhead_Type_Id =  ot.Overhead_Type_Id	
 											AND ot.overhead_type = 'HAND'
         */
-
+		-- select * from #t_hf_rebate_gross
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) AS batch_id,
                  '6' AS category,
@@ -2613,7 +2653,7 @@ order by pay_date desc
                  LEFT(billing.work_state, 2) AS state,
                  LEFT(MAX(feeType.fee_type), 10) AS sort_order,
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
-                 coalesce(cf.rate, feeType.rate) AS calc_rate,
+                 case when isnull(cf.rate, 0) = 0 then isnull(feeType.rate, 0) end AS calc_rate,
                  LEFT(COALESCE(lu.description, feeType.rate_type), 10) AS rate_type,
                  ROUND(SUM(isnull(billing.amount, 0)), 2) AS item_amount,
                  LEFT(billing.work_state, 2) AS tax_state,
@@ -2682,7 +2722,8 @@ order by pay_date desc
         -- batch.batch_id,
 	    feeType.Fee_Type,
         lu.description,
-		coalesce(cf.rate, feeType.rate),
+		-- coalesce(cf.rate, feeType.rate),
+		case when isnull(cf.rate, 0) = 0 then isnull(feeType.rate, 0) end,
         feeType.rate_type,
 		cf.Rebate_Rate,
 		cli.Am_Customer_Num,
@@ -2768,6 +2809,8 @@ order by pay_date desc
 
 
 	  -- select * from #tmptx where type like '%rebate%';
+	  -- select * from #t_hf_rebate_gross f
+
 	  /* debit */
       INSERT INTO #tmptx
                   (invoice_id,
@@ -5136,7 +5179,6 @@ order by pay_date desc
 	  ORDER BY ideor, idinvoice_group, invoice_num, item_type, item_description, gl_account;
 
       -- Temp tables
-
       IF OBJECT_ID('tempdb..#tmpTx') IS NOT NULL
         DROP TABLE #tmpTx
 
@@ -5193,7 +5235,6 @@ order by pay_date desc
 
 	  IF OBJECT_ID('tempdb..#t_wc_rebate_gross') IS NOT NULL
         DROP TABLE #t_wc_rebate_gross
-
   ----------------------------------------------------------------------------------------------------
 END
 GO
