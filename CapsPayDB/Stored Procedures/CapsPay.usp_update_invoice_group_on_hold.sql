@@ -99,14 +99,9 @@ AS
 		AND ISNULL(pb.ECAD,'')='' AND ISNULL(pb.Is_Do_Not_Display_Checks,0)=0
 		AND ig.Status='Processed';
 
-		/* moving functionality to:  CapsPay.usp_update_invoice_total
+		/* credit_terms and payment_due_on also has update functionality in:  CapsPay.usp_update_invoice_total */
         UPDATE  capspay.Pr_Invoice
-        SET     pr_invoice.credit_terms = COALESCE(CASE WHEN LEN(LTRIM(RTRIM(ISNULL(proj.credit_terms,
-                                                              '')))) = 0
-                                                        THEN NULL
-                                                        ELSE proj.credit_terms
-                                                   END, cli.credit_terms),
-                pr_invoice.payment_due_on = DATEADD(DAY,
+        SET     pr_invoice.payment_due_on = DATEADD(DAY,
                                                     CASE WHEN TRY_PARSE( LEFT(SUBSTRING(value, PATINDEX('%[0-9.-]%', value), 8000), PATINDEX('%[^0-9.-]%', SUBSTRING(value, PATINDEX('%[0-9.-]%', value), 8000)
 		                                                                                                                                                   + 'X') - 1) AS INT) IS NULL
                                                          THEN 0
@@ -133,5 +128,5 @@ AS
                                                               cli.credit_terms)
                                                     AND Terms.is_deleted = 0
         WHERE   ig.invoice_group_id IN ( SELECT * FROM #tmp_invg_id ); 
-		*/
+		
     END; 
