@@ -3,12 +3,13 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.rp_onboarding_employee_review_log 
+CREATE PROCEDURE CapsPay.rp_onboarding_employee_review_log
 (@P_Batch_Id BIGINT)
 AS
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 BEGIN
+
 
     DROP TABLE IF EXISTS #payroll_list;
     CREATE TABLE #payroll_list
@@ -23,6 +24,7 @@ BEGIN
     DROP TABLE IF EXISTS #emp_list;
     CREATE TABLE #emp_list
     (
+        Id BIGINT IDENTITY(1, 1) NOT FOR REPLICATION NOT NULL,
         ssn VARCHAR(30),
         employeeStatus VARCHAR(10),
         lastName VARCHAR(50),
@@ -31,6 +33,12 @@ BEGIN
         eorEmployeeId VARCHAR(100),
         isReviewRequired BIT,
         isSkipped BIT
+    );
+    DROP TABLE IF EXISTS #pdfPageNumber;
+    CREATE TABLE #pdfPageNumber
+    (
+        Id BIGINT IDENTITY(1, 1) NOT FOR REPLICATION NOT NULL,
+        pdfPageNumber INT
     );
 
     INSERT INTO #payroll_list
@@ -126,51 +134,105 @@ BEGIN
 
     END;
 
+    DECLARE @count2 INT =
+            (
+                SELECT COUNT(1)FROM #payroll_list
+            );
 
+    DECLARE @k INT = 1;
+    WHILE (@k <= @count2)
+    BEGIN
+        DECLARE @json2 VARCHAR(MAX) =
+                (
+                    SELECT Payroll_Input FROM #payroll_list WHERE Id = @k
+                );
+        INSERT INTO #pdfPageNumber
+        (
+            pdfPageNumber
+        )
+        SELECT pdfPageNumber
+        FROM
+            OPENJSON(@json2, '$.packageTrackingDetailsDto')
+            WITH
+            (
+                pdfPageNumber NVARCHAR(10) '$.documentPageNumbers'
+            )
+        UNION
+        SELECT pdfPageNumber
+        FROM
+            OPENJSON(@json2, '$.packageTrackingDetailsDto')
+            WITH
+            (
+                pdfPageNumber NVARCHAR(10) '$.documentPageNumbers'
+            );
 
-    SELECT ssn,
-           lastName,
-           firstName,
-           middleInitial,
-           CASE
-               WHEN isReviewRequired IS NULL THEN
-                   'N'
-               ELSE
-                   'Y'
-           END AS needReview,
-           CASE
-               WHEN isSkipped IS NULL THEN
-                   'N'
-               ELSE
-                   'Y'
-           END AS isSkipped,
-           CASE
-               WHEN eorEmployeeId IS NULL THEN
-                   'Y'
-               ELSE
-                   'N'
-           END AS newEmployee,
-           CASE
-               WHEN eorEmployeeId IS NOT NULL THEN
-                   'Y'
-               ELSE
-                   'N'
-           END AS updatedEmployee
-    FROM #emp_list;
+        SET @k = @k + 1;
 
-    SELECT COUNT(DISTINCT ssn) AS totalOnboardedEmployees
-    FROM #emp_list;
+    END;
 
-    SELECT COUNT(*) AS newEmployee
-    FROM #emp_list
-    WHERE eorEmployeeId IS NULL;
+    IF (@P_Output_Id = 1)
+    BEGIN
+        SELECT ssn,
+               lastName,
+               firstName,
+               middleInitial,
+               CONCAT(ISNULL(CONCAT(lastName, ', '), ''), ISNULL(firstName, ''), ISNULL(CONCAT(' ', middleInitial), '')) AS Employee_Name,
+               CASE
+                   WHEN isReviewRequired IS NULL THEN
+                       'N'
+                   ELSE
+                       'Y'
+               END AS needReview,
+               CASE
+                   WHEN isSkipped IS NULL THEN
+                       'N'
+                   ELSE
+                       'Y'
+               END AS isSkipped,
+               CASE
+                   WHEN eorEmployeeId IS NULL THEN
+                       'Y'
+                   ELSE
+                       'N'
+               END AS newEmployee,
+               CASE
+                   WHEN eorEmployeeId IS NOT NULL THEN
+                       'Y'
+                   ELSE
+                       'N'
+               END AS updatedEmployee,
+               pdf.pdfPageNumber AS pdfPageNumber
+        FROM #emp_list emp
+            JOIN #pdfPageNumber pdf
+                ON pdf.Id = emp.Id;
 
-    SELECT COUNT(*) AS updatedEmployee
-    FROM #emp_list
-    WHERE eorEmployeeId IS NOT NULL;
+    END;
+    IF (@P_Output_Id = 2)
+    BEGIN
+
+        DECLARE @totalOnboardedEmployees INT;
+        DECLARE @newEmployee INT;
+        DECLARE @updatedEmployee INT;
+
+        SELECT @totalOnboardedEmployees = COUNT(DISTINCT ssn)
+        FROM #emp_list;
+
+        SELECT @newEmployee = COUNT(*)
+        FROM #emp_list
+        WHERE eorEmployeeId IS NULL;
+
+        SELECT @updatedEmployee = COUNT(*)
+        FROM #emp_list
+        WHERE eorEmployeeId IS NOT NULL;
+
+        SELECT @totalOnboardedEmployees AS totalOnboardedEmployees,
+               @newEmployee AS newEmployee,
+               @updatedEmployee AS updatedEmployee;
+    END;
 
     DROP TABLE IF EXISTS #payroll_list;
     DROP TABLE IF EXISTS #emp_list;
+
 
 
 END;
