@@ -1579,7 +1579,7 @@ public class FmsController extends ErrorHandlingController {
 				}else if("PROD".equals(serverEnvironment)) {
 					List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(clientId);
 					for(StudioPlusClientCoordinatorDto coordinator : coordinatorList) {
-						commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Triggered -" +firstName+lastName,user.toString());
+						commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Triggered",user.toString());
 						toAddresses = coordinator.getEmail();
 						environmentName = " in "+serverEnvironment;
 						String subject = "CAPSPay Employee Onboarding Through Ingestion " +environmentName;		        
@@ -1589,7 +1589,7 @@ public class FmsController extends ErrorHandlingController {
 						msg.append("Page Number(s) : "+ documentPageNumbers).append(" \n");
 						msg.append("\nThanks\nCapsPay Team");
 						emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
-						commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Sent -" +firstName+lastName,user.toString());
+						commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Sent",user.toString());
 					}
 					eorEmpMappingDto.setExceptionMessage(errMsg);
 					commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,user.toString());
