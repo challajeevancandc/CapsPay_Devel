@@ -644,7 +644,7 @@ BEGIN
             ON tcg.Location_Id = loc.Location_Id  
     WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%' 
-		  AND NOT (pt.Is_Misc=1 OR pt.Is_Taxable=0)
+		  AND NOT pt.Is_Expense=1 
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              concat((CASE
@@ -739,9 +739,9 @@ BEGIN
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
            'a' AS tx_type,  
-           ISNULL(sched_occ.Description, '') AS tx_occupation,  
-           loc.Loc_State AS tx_state,  
-           un.Description AS tx_union_name,  
+           null AS tx_occupation,  
+           loc.Loc_State AS tx_state,   
+           NULL AS tx_union_name,  
            concat((CASE
                           WHEN isnull(tcg.tk1_val, '') = '' THEN
                             ''
@@ -793,10 +793,10 @@ BEGIN
                                                                                          ELSE
                                                                                            concat('~', tcg.tk10_val)
                                                                                        END)) AS tx_cost_code,  
-           (tcg.Expense_Date) AS tx_work_start,  
-           (tcg.Expense_Date) AS tx_work_end,  
-           pt.Description AS tx_description,  
-           SUM(tcg.Expense_Quantity) AS tx_units,  
+           tcg.Expense_Date AS tx_work_start,  
+           tcg.Expense_Date AS tx_work_end,  
+         pt.Description  AS tx_description,  
+           NULL AS tx_units,  
            tcg.Expense_Rate AS tx_rate,  
            NULL AS tx_rate_type,  
            1 AS tx_scale,  
@@ -830,7 +830,7 @@ BEGIN
             ON tcg.Location_Id = loc.Location_Id  
        WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%' 
-         AND NOT (pt.Is_Misc=1 OR pt.Is_Taxable=0)
+         AND NOT pt.Is_Expense=1 
 		    GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
             concat((CASE
@@ -884,12 +884,12 @@ BEGIN
                                                                                          ELSE
                                                                                            concat('~', tcg.tk10_val)
                                                                                        END)),  
-             ISNULL(sched_occ.Description,  ''), 
-			  tcg.Expense_Date ,  
-			  loc.Loc_State,  
-             un.Description,  
-             pt.Description,  
-             tcg.Expense_Rate
+          
+			
+			  loc.Loc_State, 
+			  pt.Description,
+			  tcg.Expense_Date,
+              tcg.Expense_Rate
     ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              tx_cost_code,  
@@ -1012,7 +1012,7 @@ BEGIN
     WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%' 
          AND  tcg.Is_Taxable=1
-		 AND NOT (pt.Is_Misc=1 OR pt.Is_Taxable=0)
+		 AND NOT pt.Is_Expense=1 
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
             concat((CASE
@@ -2079,7 +2079,7 @@ concat((CASE
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
            'b' AS tx_type,  
-           MAX(#tmpcrkeys.occ_description) AS tx_occupation,  
+           NULL AS tx_occupation,  
            #tmpcrkeys.work_state AS tx_state,  
            #tmpcrkeys.union_name AS tx_union_name,  
      concat((CASE
@@ -2152,7 +2152,7 @@ concat((CASE
         INNER JOIN Capspay.Pr_Pay_Type pt ON tcb.pay_type_id = pt.pay_type_id
       WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%'
-		  AND (pt.Is_Misc=1 OR pt.Is_Taxable=0)
+		  AND pt.Is_Expense=1 
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              concat((CASE
@@ -2238,7 +2238,7 @@ concat((CASE
     SELECT #tmpcrkeys.invoice_id,  
            #tmpcrkeys.pay_sheet_id,  
            'b' AS tx_type,  
-           #tmpcrkeys.occ_description AS tx_occupation,  
+        NULL AS tx_occupation,  
            #tmpcrkeys.work_state AS tx_state,  
            #tmpcrkeys.union_name AS tx_union_name,  
      concat((CASE
@@ -2294,7 +2294,7 @@ concat((CASE
                                                                                        END)) AS tx_cost_code,  
            NULL AS tx_work_start,  
            NULL AS tx_work_end,  
-           pt.Description AS tx_description,  
+            pt.Description AS tx_description,  
            0 AS tx_units,  
            NULL AS tx_rate,  
            NULL AS tx_rate_type,  
@@ -2311,11 +2311,11 @@ concat((CASE
         INNER JOIN Capspay.Pr_Pay_Type pt ON tcb.pay_type_id = pt.pay_type_id
       WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%'
-		  AND (pt.Is_Misc=1 OR pt.Is_Taxable=0)
+		  AND pt.Is_Expense=1 
 
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
-             #tmpcrkeys.occ_description,  
+  
              concat((CASE
                           WHEN isnull(tcb.tk1_val, '') = '' THEN
                             ''
@@ -2367,9 +2367,9 @@ concat((CASE
                                                                                          ELSE
                                                                                            concat('~', tcb.tk10_val)
                                                                                        END)),  
-             #tmpcrkeys.work_state,  
-             #tmpcrkeys.union_name,
-			 pt.Description
+             #tmpcrkeys.work_state,
+			 pt.Description,
+             #tmpcrkeys.union_name
     ORDER BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
              tx_cost_code,  
@@ -2472,7 +2472,7 @@ concat((CASE
         INNER JOIN Capspay.Pr_Pay_Type pt ON tcb.pay_type_id = pt.pay_type_id
       WHERE pt.Description NOT LIKE '%VACATION%'  
           AND pt.Description NOT LIKE '%HOLIDAY%'
-		  AND (pt.Is_Misc=1 OR pt.Is_Taxable=0)
+		  AND pt.Is_Expense=1 
 
     GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
@@ -2997,19 +2997,19 @@ concat((CASE
   
 		DROP TABLE IF EXISTS #maxsortorder;
 		SELECT invoice_id,
-			   pay_sheet_id,
+			   --pay_sheet_id,
 			   MAX(Sortorder) + 1 AS maxSortOrder
 		INTO #maxsortorder
 		FROM #tmpcrtx
-		GROUP BY invoice_id,
-				 pay_sheet_id;
+		GROUP BY invoice_id--,
+				 --pay_sheet_id;
 
 		UPDATE #tmpcrtx1
 		SET Sortorder = maxSortOrder
 		FROM #tmpcrtx1 #tmpcrtx1
 			JOIN #maxsortorder ms
 				ON ms.invoice_id = #tmpcrtx1.invoice_id
-				   AND ms.pay_sheet_id = #tmpcrtx1.pay_sheet_id
+				   --AND ms.pay_sheet_id = #tmpcrtx1.pay_sheet_id
 		WHERE #tmpcrtx1.tx_work_state IS NULL
 			  AND #tmpcrtx1.tx_work_end IS NULL;
   
@@ -4170,9 +4170,11 @@ concat((CASE
 			 --idPay_sheet,
 			 costcodegroup,
              #tmpcragg.category_code,
+			  eor_employee_id,
+		      work_days,
 			 #tmpcragg.sortorder,
-			 --,  
-			 --rownum,
+			 	
+					--rownum,
 			 
     --         CASE  
     --             WHEN #tmpcragg.cost_code = '' THEN  
