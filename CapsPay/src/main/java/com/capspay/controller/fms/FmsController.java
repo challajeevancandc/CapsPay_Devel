@@ -2642,7 +2642,6 @@ public class FmsController extends ErrorHandlingController {
      List<ProjectLocationResponse> saveOrUpdateProjectLocation(@RequestBody List<ProjectLocationDto> projectLocationDtoList) throws Exception {
          logger.info("fmsController -> saveOrUpdateProjectLocation");
          String methodName = new Throwable().getStackTrace()[0].getMethodName(),  source= "";
-         Integer projectLocationId=0;
          List<ProjectLocationResponse> responseListVo = new ArrayList<ProjectLocationResponse>();
          for(ProjectLocationDto list :projectLocationDtoList) {	
         	 if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(list.getSource()))) {
@@ -2697,6 +2696,8 @@ public class FmsController extends ErrorHandlingController {
          }
          if(projectLocationDtoList != null && projectLocationDtoList.size()>0 && projectLocationDtoList.size()<5) {
              for (ProjectLocationDto projLocationDto : projectLocationDtoList) {
+            	 Integer projectLocationId=0;
+                 Integer updateCount=0;
             	 ProjectLocationResponse responseVo = new ProjectLocationResponse();
             	           	
                  try {
@@ -2727,8 +2728,14 @@ public class FmsController extends ErrorHandlingController {
     					  continue;
                 	 }
                      projLocationDto.setDeleted(CommonUtil.nullCheck(projLocationDto.getDeleted()));
-                     projectLocationId = projectLocationDao.getProjectLocationId(projLocationDto.getProjectId(), projLocationDto.getZip(), projLocationDto.getLocationId());
-                     if(CommonUtil.nullCheck(projectLocationId) > 0) {
+                     Map<String, String> result =  projectLocationDao.getProjectLocationId(projLocationDto.getProjectId(), projLocationDto.getZip(), projLocationDto.getLocationId());
+                     if(result != null) {
+                    	 projectLocationId = Integer.parseInt(String.valueOf(result.get("projectLocationId")));
+                         updateCount = Integer.parseInt(String.valueOf(result.get("updateCount")));
+                         projLocationDto.setProjectLocationId(projectLocationId);
+                         projLocationDto.setUpdateCount(updateCount);
+                     }
+                     if(CommonUtil.nullCheck(projectLocationId) > 0 && projLocationDto.getDeleted()!=1) {
                     	 commonDao.saveAPILog(methodName,source,"Duplicate Zip found" + projLocationDto.getLocationId(),projLocationDto.getUpdateUser().toString()); 
                     	 responseVo.setIsSuccess(0);
 						  responseVo.setMessage("Location already exists");
@@ -2736,6 +2743,25 @@ public class FmsController extends ErrorHandlingController {
 						  responseVo.setZip(projLocationDto.getZip());
 						  responseListVo.add(responseVo); 
 						  continue;
+                     }else if( projLocationDto.getDeleted()==1 ) {
+                    	 if(CommonUtil.nullCheck(projectLocationId) > 0 ) {
+                    		 Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(projLocationDto.getProjectLocationId(),1);
+                    		 if(CommonUtil.nullCheck(isProjectLocationInUse)== 1) {
+                        		  responseVo.setIsSuccess(0);
+          						  responseVo.setMessage("Location is used in batch");
+          						  responseVo.setLocationId(projLocationDto.getLocationId());
+          						  responseVo.setZip(projLocationDto.getZip());
+          						  responseListVo.add(responseVo); 
+          						  continue; 
+                        	 }
+                    	 }else {
+                          responseVo.setIsSuccess(0);
+   						  responseVo.setMessage("Location not avaliable");
+   						  responseVo.setLocationId(projLocationDto.getLocationId());
+   						  responseVo.setZip(projLocationDto.getZip());
+   						  responseListVo.add(responseVo); 
+   						  continue;
+                    	 } 
                      }
                      projLocationDto = this.projectLocationService.saveOrUpdateProjectLocation(projLocationDto);
                      if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projLocationDto.getMessage()))) {
@@ -2746,9 +2772,9 @@ public class FmsController extends ErrorHandlingController {
 						  responseVo.setZip(projLocationDto.getZip());
 						  responseListVo.add(responseVo);
                      }else {
-                    	 commonDao.saveAPILog(methodName,source,"Project Location has been saved successfully", projectLocationDtoList.get(0).getUpdateUser().toString()); 
+                    	 responseVo.setMessage(projLocationDto.getDeleted()==1 ? "Project location deleted successfully." : "Project location added successfully.");
+                    	 commonDao.saveAPILog(methodName,source,responseVo.getMessage(), projectLocationDtoList.get(0).getUpdateUser().toString()); 
                          responseVo.setIsSuccess(1);
-    					  responseVo.setMessage("Project location added successfully.");
     					  responseVo.setLocationId(projLocationDto.getLocationId());
     					  responseVo.setZip(projLocationDto.getZip());
     					  responseListVo.add(responseVo);

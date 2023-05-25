@@ -91,7 +91,7 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 
 	@Override
 	public Integer checkIsExistingZip(Integer projectId, String zip, Integer projectLocationId) {
-		logger.info("ClientCoordinatorsDaoImpl -> checkDuplicateCoOrdinator");
+		logger.info("ProjectLocationDaoImpl -> checkDuplicateCoOrdinator");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);
 		params.put("zip", zip);
@@ -134,12 +134,21 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 	}
 	
 	@Override
-	public Integer getProjectLocationId(Integer projectId, String zip, Integer locationId) {
-		logger.info("ClientCoordinatorsDaoImpl -> checkDuplicateCoOrdinator");
+	public Map<String,String> getProjectLocationId(Integer projectId, String zip, Integer locationId) {
+		logger.info("ProjectLocationDaoImpl -> checkDuplicateCoOrdinator");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);
 		params.put("zip", zip);
 		params.put("locationId", locationId);
 		return sessionTemplate.selectOne("projectLocationSqlMap.getProjectLocationId", params);
+	}
+	
+	@Override
+	public Integer IsProjectLocationInUse(Integer projectLocationId, Integer isExternalUser) {
+		logger.info("ProjectLocationDaoImpl -> IsProjectLocationInUse");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectLocationId", projectLocationId);
+		params.put("isExternalUser", isExternalUser);
+		return sessionTemplate.selectOne("projectLocationSqlMap.IsProjectLocationInUse", params);
 	}
 }

@@ -287,14 +287,14 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 			(SELECT 1 FROM CapsPay.Cl_Project WITH (NOLOCK)
 				WHERE Is_Active = 1 
 				AND Is_Deleted = 0 
-				AND Project_Id = 121 ) 
+				AND Project_Id = #{projectId}) 
  	   UNION ALL 
  	   SELECT 0 AS isProjectAvaliable 
  			WHERE NOT EXISTS 
  			(SELECT 1 FROM CapsPay.Cl_Project WITH (NOLOCK) 
 				WHERE Is_Active = 1 
 				AND Is_Deleted = 0 
-				AND Project_Id = 121 ); 
+				AND Project_Id = #{projectId}); 
 	</select>
 	
 	<select id="getIsLatestContractType" parameterType="java.util.Map" resultType="java.lang.Integer"> 
