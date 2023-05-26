@@ -1,10 +1,7 @@
-SET Quoted_identifier ON;
-
-Go
-
-SET Ansi_nulls ON;
-
-Go
+SET QUOTED_IDENTIFIER ON;
+GO
+SET ANSI_NULLS ON;
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_phbp_aso_report] @P_Office_Id          INT,
                                                 @P_Client_Id          VARCHAR(Max),
@@ -275,6 +272,7 @@ AS
            cempno         VARCHAR(20),-- unused in Crystal report
            cfname         VARCHAR(50),
            clname         VARCHAR(50),
+		   empemail		  VARCHAR(100),
            cminitial      VARCHAR(50),
            cssn           VARCHAR(15),
            cbirthdate     DATE,
@@ -312,6 +310,7 @@ AS
                    cempno,
                    cfname,
                    clname,
+				   empemail,
                    cssn,
                    cbirthdate,
                    caddr,
@@ -769,6 +768,7 @@ AS
            idpay_sheet     BIGINT,
            is_negative     SMALLINT,
            ideor_employee  BIGINT,
+		   empemail	       VARCHAR(100),
            ideor           BIGINT,
            idproject       BIGINT,
            idclient        BIGINT,
@@ -803,6 +803,7 @@ AS
                   (idpay_sheet,
                    is_negative,
                    ideor_employee,
+				   empemail,
                    ideor,
                    idproject,
                    idclient,
@@ -835,6 +836,7 @@ AS
                              tcha.is_negative_adjustment
                          END), 0) AS is_negative,
                  MAX(ps.eor_employee_id),
+				 MAX(emp_m.Email) AS empemail,
                  MAX(ig.eor_id),
                  MAX(proj.project_id),
                  MAX(cl.client_id),
@@ -917,6 +919,7 @@ AS
                    cempno,
                    cfname,
                    clname,
+				   empemail,
                    cminitial,
                    cssn,
                    cbirthdate,
@@ -950,6 +953,7 @@ AS
                  tw.cempno,
                  tw.cfname,
                  tw.clname,
+				 tw.empemail,
                  tw.cminitial,
                  tw.cssn,
                  tw.cbirthdate,
@@ -992,6 +996,7 @@ AS
              cempno,
              cfname,
              clname,
+			 empemail,
              cminitial,
              cssn,
              cbirthdate,
