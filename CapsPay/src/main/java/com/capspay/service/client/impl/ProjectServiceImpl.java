@@ -52,6 +52,7 @@ import com.capspay.service.client.ClientCoordinatorService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.security.UserService;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
@@ -115,6 +116,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Autowired
 	UserDao userDao;
+	
+	@Autowired
+	BatchService batchService;
 
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, Integer isClientUser, String projectName) throws Exception {
@@ -990,13 +994,77 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	    	}
 	    }
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	 public String projectServiceValidations(ProjectDto projectDto) throws Exception {
-		//logger.info("ProjectServiceImpl -> projectServiceValidations");
+	public String projectValidations(ProjectDto projectDto) throws Exception {
+		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "CapsPayOne", "Project Validations ", null);
 		try {
 		String message = ApplicationConstants.EMPTY_STRING;
+		if(CommonUtil.nullCheck(projectDto.getDeleted())==1 && projectDto.getIsExternalUser()==1){ 
+			message = ApplicationConstants.ExternalUserDeletion; 
+			 return message; 
+		 }
+		
+		if(CommonUtil.nullCheck(projectDto.getProjectId()) !=0){
+			Integer contractTypeId = projectDao.getIsLatestContractType(projectDto.getProjectId());
+			if(CommonUtil.nullCheck(projectDto.getContractTypeId()) != contractTypeId) {
+				projectDto.setPrevContractTypeId(contractTypeId);
+				projectDto.setIsLatestContractType(1);
+			}else {
+				projectDto.setIsLatestContractType(0);
+			}
+		}else{
+			projectDto.setIsLatestContractType(0);
+		}
+		if(projectDto.getIsLatestContractType()== 1) {
+			Integer isSentToGL = projectService.isSentToGLProject(projectDto.getProjectId(),projectDto.getPrevContractTypeId());
+			if(isSentToGL != null && isSentToGL == 1) {
+				message = "Cannot change project type and save Project - Batches are processed and sent to GL";
+				return message;	
+			}
+		}
+		
+		Integer isClientAvaliable= projectDao.checkClientId(projectDto.getClientId());
+		if(CommonUtil.nullCheck(isClientAvaliable)!=1) {
+			message = "Provide Valid ClientId.";
+			return message;
+		}
+		
+		Integer isClientActive = batchService.getClientActiveStatus(projectDto.getProjectId(),projectDto.getClientId());
+		if(isClientActive == null || isClientActive == 0) {
+			message = "Client is Inactive.";
+			return message;
+		}
+		
+		if(projectDto.getProjectLocationList() != null) {
+			if(projectDto.getProjectLocationList().size()>4) {
+				message = "Only 4 Project Locations are allowed.";
+				return message;
+			}else if(projectDto.getProjectLocationList().size()<0 && !"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
+				message = "'ProjectLocationList' Can not be empty/null.";
+				return message;
+			}
+			
+		}else if(!"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
+			message = "'ProjectLocationList' Can not be empty/null.";
+			return message;
+		}
+		
+		if(CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
+			if(projectDto.getProjectCoordinatorList() != null){
+				if(projectDto.getProjectCoordinatorList().size()<0) {
+					message = "'ProjectCoordinatorList' should have atleast 1 coordinator.";
+					return message;
+				}else if(projectDto.getProjectCoordinatorList().size()>2){
+					message = "Only @ Project Coordinators are allowed.";
+					return message;
+				}
+			}else if(projectDto.getProjectCoordinatorList() == null){
+				message = "'ProjectCoordinatorList' Can not be empty/null";
+				return message;
+			}
+		}
+
 		if(CommonUtil.nullCheck(projectDto.getClientId())==0){
 			message += message.length()>0 ? " | 'Client Id' is a required field" : "'Client Id' is a required field" ;
 		}
@@ -1010,8 +1078,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			message += message.length()>0 ? " | 'ContractTypeId' provide valid Contract Type Id." : "'ContractTypeId' provide valid Contract Type Id." ;
 		}
 
-		
-		
 		return message;
 	}catch(Exception e) {
 		 commonDao.saveAPILog(methodName, "CapsPayOne", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
@@ -1029,7 +1095,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		
 		if(projectCoordinatorList.size()==2) {
 			if(projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
-				throw new Exception("EmailId cannot be duplicated.") ;
+				ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
+				responseVo.setIsSuccess(0);
+				responseVo.setMessage("EmailId cannot be duplicated.");
+				responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
+				responseListVo.add(responseVo);
+				return responseListVo;
 			}
 		}
 			for(SecurityUserDto projectUser : projectCoordinatorList) {
@@ -1037,17 +1108,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				try {
 					String projectCoordinatorValidations =ApplicationConstants.EMPTY_STRING;
 					projectCoordinatorValidations= projectService.projectCoordinatorValidations(projectUser);
-					  if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) { 
+					 if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) { 
 						  throw new Exception(projectCoordinatorValidations);
-					  }
-					 Integer isProjectAvaliable = projectDao.checkProjectId(projectUser.getProjectId());
-	       			 if(isProjectAvaliable==0) {
-	       			 	throw new Exception("Project not Avaliable");
-	       			 }
-					Integer duplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId());
-					if(CommonUtil.nullCheck(duplicateEmail)>0) {
-						throw new Exception("Coordinator Already exists");
-					}
+					 }
+					 
 					SecurityUserDto securityUserDto = new SecurityUserDto();
 					Map<String,String> result = projectDao.getUserIdPrefix(projectUser.getProjectId());
 					String prefix = result.get("userIdPrefix");
@@ -1124,9 +1188,25 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	 public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception {
+		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "CapsPayOne", "project Coordinator Validations ", null);
+		commonDao.saveAPILog(methodName, "CapsPayOne", "project Coordinator Validations ", projectUser.getUpdateUser().toString());
+		
 		String message = ApplicationConstants.EMPTY_STRING;
+		if(CommonUtil.nullCheck(projectUser.getProjectId())>0) {
+			Integer isProjectAvaliable = projectDao.checkProjectId(projectUser.getProjectId());
+			if(isProjectAvaliable==0) {
+				message = "Project not Avaliable";
+				return message;
+			}
+		}
+		
+		Integer duplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId());
+		if(CommonUtil.nullCheck(duplicateEmail)>0) {
+			message = "Coordinator Already exists";
+			return message;
+		}
+		
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getEmail()))){
 			message += message.length()>0 ? " | 'Email' is a required field" : "'Email' is a required field" ;
 		}else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
@@ -1143,8 +1223,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
 			message += message.length()>0 ? " | 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits" : " 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits " ;
 		}
-		
-		
 		return message;
 	}
 }

@@ -4,6 +4,8 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.capspay.dto.projects.CoordinatorDto;
+import com.capspay.dto.projects.LocationDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.ProjectCoordinatorDto;
 import com.capspay.dto.security.SecurityUserDto;
@@ -167,8 +169,8 @@ public class ProjectDto implements Serializable {
 	private String locationName3;
 	private String locationName4;
 	
-	private List<ProjectCoordinatorDto> projectCoordinatorList;
-	private List<ProjectLocationDto> projectLocationList;
+	private List<CoordinatorDto> projectCoordinatorList;
+	private List<LocationDto> projectLocationList;
 	
 	private String source;
 
@@ -1292,19 +1294,19 @@ public class ProjectDto implements Serializable {
 		this.locationName4 = locationName4;
 	}
 
-	public List<ProjectCoordinatorDto> getProjectCoordinatorList() {
+	public List<CoordinatorDto> getProjectCoordinatorList() {
 		return projectCoordinatorList;
 	}
 
-	public void setProjectCoordinatorList(List<ProjectCoordinatorDto> projectCoordinatorList) {
+	public void setProjectCoordinatorList(List<CoordinatorDto> projectCoordinatorList) {
 		this.projectCoordinatorList = projectCoordinatorList;
 	}
 
-	public List<ProjectLocationDto> getProjectLocationList() {
+	public List<LocationDto> getProjectLocationList() {
 		return projectLocationList;
 	}
 
-	public void setProjectLocationList(List<ProjectLocationDto> projectLocationList) {
+	public void setProjectLocationList(List<LocationDto> projectLocationList) {
 		this.projectLocationList = projectLocationList;
 	}
 
