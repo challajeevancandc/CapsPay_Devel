@@ -243,34 +243,3 @@ WHERE sp.Employee_Accrual_Id IN
       );
 
 
-EXEC CapsPay.usp_sick_time_process @P_Invoice_Group_Ids = NULL,        -- varchar(max)
-                                   @P_Rerun_Start_Date = '04/24/2023', -- varchar(100)
-                                   @P_Rerun_End_Date = '04/30/2023',   -- varchar(100)
-                                   @P_SSN = NULL;                      -- varchar(20)
-GO
-
-EXEC CapsPay.usp_sick_time_process @P_Invoice_Group_Ids = NULL,        -- varchar(max)
-                                   @P_Rerun_Start_Date = '05/01/2023', -- varchar(100)
-                                   @P_Rerun_End_Date = '05/07/2023',   -- varchar(100)
-                                   @P_SSN = NULL;                      -- varchar(20)
-GO
-EXEC CapsPay.usp_sick_time_process @P_Invoice_Group_Ids = NULL,        -- varchar(max)
-                                   @P_Rerun_Start_Date = '05/08/2023', -- varchar(100)
-                                   @P_Rerun_End_Date = '05/14/2023',   -- varchar(100)
-                                   @P_SSN = NULL;                      -- varchar(20)
-GO
-EXEC CapsPay.usp_sick_time_process @P_Invoice_Group_Ids = NULL,        -- varchar(max)
-                                   @P_Rerun_Start_Date = '05/15/2023', -- varchar(100)
-                                   @P_Rerun_End_Date = '05/21/2023',   -- varchar(100)
-                                   @P_SSN = NULL;                      -- varchar(20)
-GO
-
-EXEC CapsPay.usp_sick_time_process @P_Invoice_Group_Ids = NULL,        -- varchar(max)
-                                   @P_Rerun_Start_Date = '05/22/2023', -- varchar(100)
-                                   @P_Rerun_End_Date = '05/26/2023',   -- varchar(100)
-                                   @P_SSN = NULL;                      -- varchar(20)
-GO
-
-
-
-
