@@ -38,9 +38,10 @@ public interface ProjectService {
 
 	void addProjectCoordinator(ProjectDto projectDto, FileDataVO fileDataVO) throws Exception;
 	
-	public String projectServiceValidations(ProjectDto projectDto) throws Exception;
+	public String projectValidations(ProjectDto projectDto) throws Exception;
 	
 	public List<ProjectCoordinatorResponse> saveOrUpdateProjectUser(List<SecurityUserDto> projectUser) throws Exception;
 	
 	public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception;
+
 }

@@ -38,4 +38,6 @@ public interface ProjectLocationDao {
 	
 	Integer IsProjectLocationInUse(Integer projectLocationId, Integer isExternalUser);
 	
+	Integer IsLocationAvaliable(Integer projectId, Integer locationId);
+	
 }

@@ -151,4 +151,13 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 		params.put("isExternalUser", isExternalUser);
 		return sessionTemplate.selectOne("projectLocationSqlMap.IsProjectLocationInUse", params);
 	}
+	
+	@Override
+	public Integer IsLocationAvaliable(Integer projectId, Integer locationId) {
+		logger.info("ProjectLocationDaoImpl -> IsLocationAvaliable");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("locationId", locationId);
+		params.put("projectId", projectId);
+		return sessionTemplate.selectOne("projectLocationSqlMap.IsLocationAvaliable", params);
+	}
 }

@@ -67,8 +67,11 @@ import com.capspay.dto.eor.SearchEmployeeDetailsDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.projects.BatchDto;
+import com.capspay.dto.projects.CoordinatorDto;
+import com.capspay.dto.projects.LocationDto;
+import com.capspay.dto.projects.ProjectCoordinatorDataDto;
+import com.capspay.dto.projects.ProjectLocationDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
-import com.capspay.dto.security.ProjectCoordinatorDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.PayrollInputDto;
@@ -76,7 +79,6 @@ import com.capspay.model.common.Country;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
-import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
@@ -1168,52 +1170,27 @@ public class FmsController extends ErrorHandlingController {
 	 
 
 	 @RequestMapping(value = "/fmsController/saveOrUpdateProject", method = RequestMethod.POST, headers = "Accept=application/json")
-		public @ResponseBody
-		ProjectResponse saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
-		 	//logger.info("fmsController -> saveOrUpdateProject");
-		 ProjectResponse responseListVo = new ProjectResponse();
-		 String methodName = new Throwable().getStackTrace()[0].getMethodName(), contactPhone = "", contactName = "", contactEmail = ""; String source= projectDto.getSource(); 
+	 public @ResponseBody
+	 ProjectResponse saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
+
+		 	ProjectResponse responseListVo = new ProjectResponse();
+		 	String methodName = new Throwable().getStackTrace()[0].getMethodName(), contactPhone = "", contactName = "", contactEmail = "", source= projectDto.getSource(); 
 		 
-		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getSource()))){ 
-			 commonDao.saveAPILog(methodName, source, ApplicationConstants.EmptySource, projectDto.getUpdateUser().toString()); 
-			 responseListVo.setIsSuccess(0); 
-			 responseListVo.setMessage(ApplicationConstants.EmptySource); 
-			 return responseListVo; 
-		 }
-		 if("CapsPayOne".equalsIgnoreCase(source)) {
-			 projectDto.setIsExternalUser(1); 
-		 }
-		 	//Handle isActive and Delete
-		 	projectDto.setDeleted(CommonUtil.nullCheck(projectDto.getDeleted()));
-			if("".equals(CommonUtil.nullCheck(projectDto.getIsActive()+""))) {
-				projectDto.setIsActive(1);
+		 	if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))){ 
+		 		commonDao.saveAPILog(methodName, source, ApplicationConstants.EmptySource, projectDto.getUpdateUser().toString()); 
+		 		responseListVo.setIsSuccess(0); 
+		 		responseListVo.setMessage(ApplicationConstants.EmptySource); 
+		 		return responseListVo; 
 			}
-			if(CommonUtil.nullCheck(projectDto.getDeleted())==1 && projectDto.getIsExternalUser()==1){ 
-				 commonDao.saveAPILog(methodName, source, ApplicationConstants.ExternalUserDeletion, projectDto.getUpdateUser().toString()); 
-				 responseListVo.setIsSuccess(0); 
-				 responseListVo.setMessage(ApplicationConstants.ExternalUserDeletion); 
-				 return responseListVo; 
-			 }
-			if("".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser()+""))) {
-				projectDto.setIsExternalUser(1);
-			}
-		 	List<ProjectCoordinatorDto> projectUserList = projectDto.getProjectCoordinatorList();
 		 	
 		 	List<SecurityUserDto> projectUser = new ArrayList<SecurityUserDto>();
-			 for(ProjectCoordinatorDto list : projectUserList ) {
-				 SecurityUserDto user = new SecurityUserDto();
-				 BeanUtils.copyProperties(list, user);
-				 projectUser.add(user);
-			 }
-		 	
-		 	List<ProjectLocationDto> projectLocationList = projectDto.getProjectLocationList();
-
+		 	List<LocationDto> projectLocationList = projectDto.getProjectLocationList();
 			commonDao.saveAPILog(methodName, source, "Project Save or Update", projectDto.getUpdateUser().toString());
+			
 			try {
 				projectDto = encodeClass(ProjectDto.class, projectDto);
 				
 				PayrollInput payrollInput = new PayrollInput();
-
 				Gson gson = new Gson();
 
 				String projectPayload = gson.toJson(projectDto);		 
@@ -1224,119 +1201,69 @@ public class FmsController extends ErrorHandlingController {
 				payrollInput.setPayrollInputType("CPO-CreateProject");
 				payrollInput.setIsErrored(0);
 				payrollInput.setIsProcessed(0);
-				
-				
+
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
-				if(CommonUtil.nullCheck(projectDto.getProjectId()) !=0){
-					Integer contractTypeId = projectDao.getIsLatestContractType(projectDto.getProjectId());
-					if(CommonUtil.nullCheck(projectDto.getContractTypeId()) != contractTypeId) {
-						projectDto.setPrevContractTypeId(contractTypeId);
-						projectDto.setIsLatestContractType(1);
-					}else {
-						projectDto.setIsLatestContractType(0);
-					}
-				}else{
-					projectDto.setIsLatestContractType(0);
-				}
-				if(projectDto.getIsLatestContractType()== 1) {
-					Integer isSentToGL = projectService.isSentToGLProject(projectDto.getProjectId(),projectDto.getPrevContractTypeId());
-					if(isSentToGL != null && isSentToGL == 1) {
-						projectDto.setMessage("Cannot change project type and save Project - Batches are processed and sent to GL");
-						projectDto.setUpdateCount(-1);
-						commonDao.saveAPILog(methodName, source, projectDto.getMessage(), projectDto.getUpdateUser().toString());
+				
+				//Setting External Project Defaults
+				projectDto = this.setDefaultValues(projectDto);
+				
+				// project Validation
+				if(CommonUtil.nullCheck(projectDto.getDeleted())==0) {
+					String validationMessage = projectService.projectValidations(projectDto);
+					if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { 
+						commonDao.saveAPILog(methodName, source, validationMessage, projectDto.getUpdateUser().toString());
 						responseListVo.setIsSuccess(0);
-						responseListVo.setMessage(projectDto.getMessage());
+						responseListVo.setMessage(validationMessage);
 						return responseListVo;
 					}
 				}
+				
 				Integer isNewProject = 0;
 				if(projectDto.getProjectId() == null) {
 					isNewProject = 1;
 				}
-				Integer isClientAvaliable= projectDao.checkClientId(projectDto.getClientId());
-				if(CommonUtil.nullCheck(isClientAvaliable)!=1) {
-					projectDto.setMessage("Provide Valid ClientId.");
-					commonDao.saveAPILog(methodName, source, projectDto.getMessage(), projectDto.getUpdateUser().toString());
-					responseListVo.setIsSuccess(0);
-					responseListVo.setMessage(projectDto.getMessage());
-					return responseListVo;
-				}
-				Integer isClientActive = batchService.getClientActiveStatus(projectDto.getProjectId(),projectDto.getClientId());
-				if(isClientActive == null || isClientActive == 0) {
-					projectDto.setMessage("Client is Inactive.");
-					commonDao.saveAPILog(methodName, source, projectDto.getMessage(), projectDto.getUpdateUser().toString());
-					responseListVo.setIsSuccess(0);
-					responseListVo.setMessage(projectDto.getMessage());
-					return responseListVo;
-				}
-				projectDto = this.setDefaultValues(projectDto);
-				/*if(projectDto.getProjectLocationList().size()==0 && !ApplicationConstants.CapsPaySource.equalsIgnoreCase(projectDto.getSource())){
-					projectDto.setMessage("'ProjectLocationList' should have atleast one project location.");
-					commonDao.saveAPILog(methodName, source, projectDto.getMessage(), projectDto.getUpdateUser().toString());
-					responseListVo.setIsSuccess(0);
-					responseListVo.setMessage(projectDto.getMessage());
-					return responseListVo;
-				}*/
-				if(projectDto.getProjectCoordinatorList()==null ){
-					projectDto.setMessage("'ProjectCoordinatorList' should have atleast one project coordinator.");
-					commonDao.saveAPILog(methodName, source, projectDto.getMessage(), projectDto.getUpdateUser().toString());
-					responseListVo.setIsSuccess(0);
-					responseListVo.setMessage(projectDto.getMessage());
-					return responseListVo;
-				}else if(projectDto.getProjectCoordinatorList().size()==0 && CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
-					projectDto.setMessage("'ProjectCoordinatorList' should have atleast one project coordinator.");
-					commonDao.saveAPILog(methodName, source, projectDto.getMessage(), projectDto.getUpdateUser().toString());
-					responseListVo.setIsSuccess(0);
-					responseListVo.setMessage(projectDto.getMessage());
-					return responseListVo;
-				}
-				
+
 				if(projectLocationList != null ) {
 					if( projectLocationList.size()<5) {
-					List<ProjectLocationResponse>  responseList = new ArrayList<ProjectLocationResponse>();	
-					for(ProjectLocationDto location : projectLocationList) {
-						ProjectLocationResponse response = new ProjectLocationResponse();
-						String msg ="";
-						if(CommonUtil.nullCheck(location.getLocationId())==0 || "".equals(CommonUtil.nullCheck(location.getZip()))) {
-							if(CommonUtil.nullCheck(location.getLocationId())==0) {
-								msg=" Location Id is required feild";
+						List<ProjectLocationResponse>  responseList = new ArrayList<ProjectLocationResponse>();	
+						for(LocationDto location : projectLocationList) {
+							ProjectLocationResponse response = new ProjectLocationResponse();
+							String msg ="";
+							if(CommonUtil.nullCheck(location.getLocationId())==0 || "".equals(CommonUtil.nullCheck(location.getZip()))) {
+								if(CommonUtil.nullCheck(location.getLocationId())==0) {
+									msg=" Location Id is required feild";
+								}
+								if("".equals(CommonUtil.nullCheck(location.getZip()))) {
+									msg=" Zip is required feild";
+								}
+								response.setIsSuccess(0);
+								response.setZip(location.getZip());
+								response.setLocationId(location.getLocationId());
+								response.setMessage(msg);
+								responseList.add(response);
+								responseListVo.setIsSuccess(0);
+								responseListVo.setMessage("An error occurred. Please see details.");
+								responseListVo.setProjectLocationResponseList(responseList);
+								return responseListVo;
 							}
-							if("".equals(CommonUtil.nullCheck(location.getZip()))) {
-								msg=" Zip is required feild";
-							}
-							response.setIsSuccess(0);
-							response.setZip(location.getZip());
-							response.setLocationId(location.getLocationId());
-							response.setMessage(msg);
-							responseList.add(response);
-							responseListVo.setIsSuccess(0);
-							responseListVo.setMessage("An error occurred. Please see details.");
-							responseListVo.setProjectLocationResponseList(responseList);
-							return responseListVo;
 						}
 					}
+				}
 				
-				}else {
-					commonDao.saveAPILog(methodName, source, projectLocationList.size()+" Project location params are found", projectDto.getUpdateUser().toString());
-					responseListVo.setIsSuccess(0);
-					responseListVo.setMessage("Only 4 Project Locations are allowed.");
-					return responseListVo;
-				}
-				}
-				if(projectUser != null && projectUser.size()>0) {
-					if(projectUser.size()>2) {
-						responseListVo.setIsSuccess(0);
-						responseListVo.setMessage("Only 2 Project Coordinators are allowed.");
-						return responseListVo;
-					}
-					
-					//  project User validation 
+				if(projectDto.getProjectCoordinatorList()!= null && CommonUtil.nullCheck(projectDto.getIsExternalUser())==1){
+					 for(CoordinatorDto list : projectDto.getProjectCoordinatorList() ) {
+						 SecurityUserDto user = new SecurityUserDto();
+						 BeanUtils.copyProperties(list, user);
+						 projectUser.add(user);
+					 }
+					//  project Coordinator validation 
 					List<ProjectCoordinatorResponse>  responseList = new ArrayList<ProjectCoordinatorResponse>();	
 					for( SecurityUserDto user : projectUser) {
 						user.setDeleted(CommonUtil.nullCheck(user.getDeleted()));
 						if("".equals(CommonUtil.nullCheck(user.getIsActive()+""))) {
 							user.setIsActive(1);
 						}
+						user.setUpdateUser(projectDto.getUpdateUser());
 						ProjectCoordinatorResponse response = new ProjectCoordinatorResponse();
 						String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
 						projectCoordinatorValidations =  projectService.projectCoordinatorValidations(user);
@@ -1351,22 +1278,11 @@ public class FmsController extends ErrorHandlingController {
 							return responseListVo;
 						}
 					}
-					
 					contactEmail = projectUser.get(0).getEmail();
-					contactName = projectUser.get(0).getFirstName()+ " "+ projectUser.get(0).getLastName();
-					contactPhone = projectUser.get(0).getPhone();
+					contactName = CommonUtil.nullCheck(projectUser.get(0).getFirstName())+ " "+ CommonUtil.nullCheck(projectUser.get(0).getLastName());
+					contactPhone = CommonUtil.nullCheck(projectUser.get(0).getPhone());		
 				}
-				 // project Validation
-				if(CommonUtil.nullCheck(projectDto.getDeleted())==0) {
-					String validationMessage = projectService.projectServiceValidations(projectDto);
-					  if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { 
-						  commonDao.saveAPILog(methodName, source, validationMessage, projectDto.getUpdateUser().toString());
-							  responseListVo.setIsSuccess(0);
-							  responseListVo.setMessage(validationMessage);
-							  return responseListVo;
-					  }
-				}
-				 
+				
 				// Saving project
 				projectDto = projectService.saveOrUpdateProject(projectDto);
 				
@@ -1377,41 +1293,46 @@ public class FmsController extends ErrorHandlingController {
 					return responseListVo;
 				}else {	
 					commonDao.saveAPILog(methodName, source, "Project Created Successfully with project Id - " + projectDto.getProjectId(), projectDto.getUpdateUser().toString());
-					
 					responseListVo.setIsSuccess(1);
 					responseListVo.setMessage("Project Created Successfully");
 					responseListVo.setProjectId(projectDto.getProjectId());
 				}
 				
-				if(projectUser != null && projectUser.size()>0) {
+				// Saving Project User
+				if(projectUser != null && CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
 					for(SecurityUserDto user : projectUser) {
 						user.setProjectId(projectDto.getProjectId());
 						user.setClientId(projectDto.getClientId());
 						user.setUpdateUser(projectDto.getUpdateUser());
 					}
-					// Saving Project User
 					List<ProjectCoordinatorResponse> responseListVo1= projectService.saveOrUpdateProjectUser(projectUser);
-					
-						commonDao.saveAPILog(methodName, source,"Project coordinator created - " + responseListVo1, projectDto.getUpdateUser().toString());
-						responseListVo.setProjectCoordinatorResponseList(responseListVo1);
+					commonDao.saveAPILog(methodName, source,"Project coordinator created - " + responseListVo1, projectDto.getUpdateUser().toString());
+					responseListVo.setProjectCoordinatorResponseList(responseListVo1);
+					//Updating Contact Info for UI
+					projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim());
 					
 				}
-				if(projectLocationList != null && projectLocationList.size()<5 && projectLocationList.size()>0) {
-					for(ProjectLocationDto location : projectLocationList) {
-						location.setProjectId(projectDto.getProjectId());
-					}
-					// Saving Project location
-					projectLocationList.get(0).setSource(source);
-					List<ProjectLocationResponse> responseListVo1= this.saveOrUpdateProjectLocation(projectLocationList);
+				
+				// Saving Project location
+				if(projectLocationList != null && projectLocationList.size()>0) {
+					ProjectLocationDataDto projectLocationDtoList = new ProjectLocationDataDto();
+					projectLocationDtoList.setProjectId(projectDto.getProjectId());
+					projectLocationDtoList.setUpdateUser(projectDto.getUpdateUser());
+					projectLocationDtoList.setSource(source);
+					projectLocationDtoList.setLocationList(projectLocationList);
+					
+					List<ProjectLocationResponse> responseListVo1= this.saveOrUpdateProjectLocation(projectLocationDtoList);
 					commonDao.saveAPILog(methodName, source,"Project coordinator created - " + responseListVo1, projectDto.getUpdateUser().toString());
 					responseListVo.setProjectLocationResponseList(responseListVo1);
 				}
-				projectDao.updateContactInfo(contactName, contactEmail, contactPhone);
+				
 				if(projectDto.getDeleted() != 1) {
 					commonDao.saveAPILog(methodName, source,"onboard Project To Studio+" , projectDto.getUpdateUser().toString());
 					projectDto = projectService.onboardProjectToStudioPlus(projectDto, isNewProject);
 				}
+				
 				return responseListVo;
+				
 			} catch (Exception e) {
 				 commonDao.saveAPILog(methodName, source, "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 				 if(!e.getMessage().contains("Studio") && !e.getMessage().contains("Error while adding coordinator to folders of the project ")) {
@@ -2560,50 +2481,44 @@ public class FmsController extends ErrorHandlingController {
 	 
 	 @RequestMapping(value = "/fmsController/saveOrUpdateProjectCoordinator", method = RequestMethod.POST, headers = "Accept=application/json" )
 	 public @ResponseBody
-	 List<ProjectCoordinatorResponse> saveOrUpdateProjectCoordinator(@RequestBody List<ProjectCoordinatorDto> projectUserList) throws Exception {
-		 List<SecurityUserDto> projectUser = new ArrayList<SecurityUserDto>();
-		 for(ProjectCoordinatorDto list : projectUserList ) {
-			 SecurityUserDto user = new SecurityUserDto();
-			 BeanUtils.copyProperties(list, user);
-			 projectUser.add(user);
-		 }
+	 List<ProjectCoordinatorResponse> saveOrUpdateProjectCoordinator(@RequestBody ProjectCoordinatorDataDto projectUserList) throws Exception {
+		
 		 List<ProjectCoordinatorResponse> responseListVo = new ArrayList<ProjectCoordinatorResponse>();
 		 ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
-		 String methodName = new Throwable().getStackTrace()[0].getMethodName(),  source= ""; 
-		 for(SecurityUserDto list :projectUser) {	
-			//Handle isActive and Delete
-			 list.setDeleted(0);
-				if("".equals(CommonUtil.nullCheck(list.getIsActive()+""))) {
-					list.setIsActive(1);
-				}
-				if(ApplicationConstants.EMPTY_STRING.equals(source)) {
-		 		if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(list.getSource()))) {
-		 			source = list.getSource();
-		 			}
-		 		}
-		}
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName(),  source= projectUserList.getSource(); 
 		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))){ 
-			 commonDao.saveAPILog(methodName, source,projectUser.size()+ApplicationConstants.EmptySource, CommonUtil.nullCheck(projectUser.get(0).getUpdateUser())+"");
+			 commonDao.saveAPILog(methodName, source,ApplicationConstants.EmptySource, CommonUtil.nullCheck(projectUserList.getUpdateUser())+"");
 			 responseVo.setIsSuccess(0);
 			 responseVo.setMessage(ApplicationConstants.EmptySource);
 			 responseListVo.add(responseVo);
 			 return responseListVo;
 		 }
+		 List<SecurityUserDto> projectUser = new ArrayList<SecurityUserDto>();
+		 for( CoordinatorDto list: projectUserList.getCoordinatorList() ) {
+			 SecurityUserDto user = new SecurityUserDto();
+			 user.setUpdateUser(projectUserList.getUpdateUser());
+			 user.setProjectId(projectUserList.getProjectId());
+			 if("".equals(CommonUtil.nullCheck(list.getIsActive()+""))) {
+				 user.setIsActive(1);
+			}
+			 BeanUtils.copyProperties(list, user);
+			 projectUser.add(user);
+		 }
+
 		 PayrollInput payrollInput = new PayrollInput();	
 
-			Gson gson = new Gson();
+		Gson gson = new Gson();
 
-			String projectUserPayload = gson.toJson(projectUser);		 
-			payrollInput.setPayrollInput(projectUserPayload);								
-			payrollInput.setPackageTrackingId(null);
-			payrollInput.setChildPackageTrackingId(null);
-			payrollInput.setPayrollInputSource(source);
-			payrollInput.setPayrollInputType("CPO-ProjectUser");
-			payrollInput.setIsErrored(0);
-			payrollInput.setIsProcessed(0);
-			
-			
-			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUser.get(0).getUpdateUser());
+		String projectUserPayload = gson.toJson(projectUser);		 
+		payrollInput.setPayrollInput(projectUserPayload);								
+		payrollInput.setPackageTrackingId(null);
+		payrollInput.setChildPackageTrackingId(null);
+		payrollInput.setPayrollInputSource(source);
+		payrollInput.setPayrollInputType("CPO-ProjectUser");
+		payrollInput.setIsErrored(0);
+		payrollInput.setIsProcessed(0);
+	
+		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUser.get(0).getUpdateUser());
 			
 
 		 if(projectUser != null && projectUser.size()>0) {
@@ -2614,21 +2529,11 @@ public class FmsController extends ErrorHandlingController {
 				 responseListVo.add(responseVo);
 				 return responseListVo;
 			 }
-		for(SecurityUserDto list :projectUser) {
-		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(list.getProjectId()+""))) {
-					 responseVo.setIsSuccess(0);
-					 responseVo.setMessage("'ProjectId' cannot be null/empty");
-					 responseVo.setEmail(list.getEmail());
-					 responseListVo.add(responseVo);
-					 return responseListVo;
-			}
-		}
 			 commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Starts", projectUser.get(0).getUpdateUser().toString());
 			 responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
 			 commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Completed with response - "+responseListVo, projectUser.get(0).getUpdateUser().toString());
 		 }else {
 			 commonDao.saveAPILog(methodName, source,"Found empty Project User request.", projectUser.get(0).getUpdateUser().toString());
-			
 			 responseVo.setIsSuccess(0);
 			 responseVo.setMessage("Found empty Project User request.");
 			 responseListVo.add(responseVo);
@@ -2639,26 +2544,32 @@ public class FmsController extends ErrorHandlingController {
 	 
 	 @RequestMapping(value = "/fmsController/saveOrUpdateProjectLocation", method = RequestMethod.POST, headers = "Accept=application/json")
      public @ResponseBody
-     List<ProjectLocationResponse> saveOrUpdateProjectLocation(@RequestBody List<ProjectLocationDto> projectLocationDtoList) throws Exception {
+     List<ProjectLocationResponse> saveOrUpdateProjectLocation(@RequestBody ProjectLocationDataDto projectLocationDtoList) throws Exception {
          logger.info("fmsController -> saveOrUpdateProjectLocation");
-         String methodName = new Throwable().getStackTrace()[0].getMethodName(),  source= "";
+         String methodName = new Throwable().getStackTrace()[0].getMethodName(),  source= projectLocationDtoList.getSource();
          List<ProjectLocationResponse> responseListVo = new ArrayList<ProjectLocationResponse>();
-         for(ProjectLocationDto list :projectLocationDtoList) {	
-        	 if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(list.getSource()))) {
-        		 source = list.getSource();
-        		 break;
-        	 }
-		}
- 		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))){ 
+         
+ 		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectLocationDtoList.getProjectId())==0 ){ 
  			 ProjectLocationResponse responseVo = new ProjectLocationResponse();
- 			 commonDao.saveAPILog(methodName, source,projectLocationDtoList.size()+ApplicationConstants.EmptySource, CommonUtil.nullCheck(projectLocationDtoList.get(0).getUpdateUser()+""));
+ 			 String msg="";
+    		 if(CommonUtil.nullCheck(projectLocationDtoList.getProjectId())==0) {
+    			 msg="Project Id cannot be null/empty";
+    		 }else {
+    			 Integer isProjectAvaliable = projectDao.checkProjectId(projectLocationDtoList.getProjectId());
+    			 if(isProjectAvaliable==0) {
+    				 msg= msg +(msg.length()>0? " | ": "" )+"Project not Avaliable";
+    			 }
+    		 }
+    		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
+    			 msg = ApplicationConstants.EmptySource;
+    		 }
+ 			 commonDao.saveAPILog(methodName, source,msg, CommonUtil.nullCheck(projectLocationDtoList.getUpdateUser()+""));
  			 responseVo.setIsSuccess(0);
- 			 responseVo.setMessage(ApplicationConstants.EmptySource);
+ 			 responseVo.setMessage(msg.trim());
  			 responseListVo.add(responseVo);
  			 return responseListVo;
  		 }
 		
-          		
 		 PayrollInput payrollInput = new PayrollInput();
 
  		 Gson gson = new Gson();
@@ -2673,115 +2584,95 @@ public class FmsController extends ErrorHandlingController {
  		 payrollInput.setIsProcessed(0);
  		
  		
- 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.get(0).getUpdateUser());
- 		 int locationIndex=1;
-         if(projectLocationDtoList != null && projectLocationDtoList.size()>1 && projectLocationDtoList.size()<5) {
-        	 ProjectLocationResponse responseVo = new ProjectLocationResponse();
-        	 for (ProjectLocationDto projLocationDto : projectLocationDtoList) {
-        		 if(locationIndex==1) {
-        			 locationIndex++;
-        			 continue;
-        		 }else {
-        			 if(!(projectLocationDtoList.get(0).getProjectId()+"").equals(projLocationDto.getProjectId()+"")){
-        			  responseVo.setIsSuccess(1);
-   					  responseVo.setMessage("Two different projectId's can not be accepted.");
-   					  responseVo.setLocationId(projLocationDto.getLocationId());
-   					  responseVo.setZip(projLocationDto.getZip());
-   					  responseListVo.add(responseVo);
-   					  return responseListVo;
-        			 }
-        		 }
-         
-        	 }
-         }
-         if(projectLocationDtoList != null && projectLocationDtoList.size()>0 && projectLocationDtoList.size()<5) {
-             for (ProjectLocationDto projLocationDto : projectLocationDtoList) {
+ 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.getUpdateUser());
+ 		
+         if(projectLocationDtoList != null && projectLocationDtoList.getLocationList().size()>0 && projectLocationDtoList.getLocationList().size()<5) {
+             for (LocationDto projLocationDto : projectLocationDtoList.getLocationList()) {
             	 Integer projectLocationId=0;
                  Integer updateCount=0;
             	 ProjectLocationResponse responseVo = new ProjectLocationResponse();
             	           	
                  try {
                 	 
-                     projLocationDto = encodeClass(ProjectLocationDto.class, projLocationDto);
-                     if(CommonUtil.nullCheck(projLocationDto.getProjectId())==0 || CommonUtil.nullCheck(projLocationDto.getLocationId())==0 || "".equals(CommonUtil.nullCheck(projLocationDto.getZip()))){
-                		 String msg="";
-                		 if(CommonUtil.nullCheck(projLocationDto.getProjectId())==0) {
-                			 msg="Project Id cannot be null/empty";
-                		 }else {
-                			 Integer isProjectAvaliable = projectDao.checkProjectId(projLocationDto.getProjectId());
-                			 if(isProjectAvaliable==0) {
-                				 msg= msg+" | Project not Avaliable";
-                			 }
-                		 }
-                		 if(CommonUtil.nullCheck(projLocationDto.getLocationId())==0) {
-                			 msg= msg+" | Location Id cannot be null/empty";
-                		 }
-                		 if("".equals(CommonUtil.nullCheck(projLocationDto.getZip()))) {
-                			 msg= msg+" | Zip cannot be null/empty";
-                		 }
-                		 commonDao.saveAPILog(methodName,source,msg ,projLocationDto.getUpdateUser().toString()); 
-                    	 responseVo.setIsSuccess(0);
-    					  responseVo.setMessage(msg);
-    					  responseVo.setLocationId(projLocationDto.getLocationId());
-    					  responseVo.setZip(projLocationDto.getZip());
-    					  responseListVo.add(responseVo); 
-    					  continue;
-                	 }
-                     projLocationDto.setDeleted(CommonUtil.nullCheck(projLocationDto.getDeleted()));
-                     Map<String, String> result =  projectLocationDao.getProjectLocationId(projLocationDto.getProjectId(), projLocationDto.getZip(), projLocationDto.getLocationId());
+                     projLocationDto = encodeClass(LocationDto.class, projLocationDto);
+                          
+                     
+                     ProjectLocationDto pld=new ProjectLocationDto();
+                     pld.setUpdateUser(projectLocationDtoList.getUpdateUser());
+                     pld.setProjectId(projectLocationDtoList.getProjectId());
+                     pld.setDeleted(CommonUtil.nullCheck(pld.getDeleted()));
+                     BeanUtils.copyProperties(projLocationDto, pld);
+                     if(pld.getDeleted()!=1) {
+                    	 String projectCoordinatorValidations =ApplicationConstants.EMPTY_STRING;
+     					 projectCoordinatorValidations= projectLocationService.projectLocationValidations(pld);
+     					 if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) { 
+     						commonDao.saveAPILog(methodName,source,projectCoordinatorValidations + pld.getLocationId(),pld.getUpdateUser().toString()); 
+     						  responseVo.setIsSuccess(0);
+    						  responseVo.setMessage(projectCoordinatorValidations);
+    						  responseVo.setLocationId(pld.getLocationId());
+    						  responseVo.setZip(pld.getZip());
+    						  responseListVo.add(responseVo); 
+    						  continue;
+     					 }
+                     }
+                     
+                     Map<String, String> result =  projectLocationDao.getProjectLocationId(pld.getProjectId(), pld.getZip(), pld.getLocationId());
                      if(result != null) {
                     	 projectLocationId = Integer.parseInt(String.valueOf(result.get("projectLocationId")));
                          updateCount = Integer.parseInt(String.valueOf(result.get("updateCount")));
-                         projLocationDto.setProjectLocationId(projectLocationId);
-                         projLocationDto.setUpdateCount(updateCount);
+                         pld.setProjectLocationId(projectLocationId);
+                         pld.setUpdateCount(updateCount);
                      }
-                     if(CommonUtil.nullCheck(projectLocationId) > 0 && projLocationDto.getDeleted()!=1) {
-                    	 commonDao.saveAPILog(methodName,source,"Duplicate Zip found" + projLocationDto.getLocationId(),projLocationDto.getUpdateUser().toString()); 
+                     if(CommonUtil.nullCheck(projectLocationId) > 0 && pld.getDeleted()!=1) {
+                    	 commonDao.saveAPILog(methodName,source,"Duplicate Zip found" + pld.getLocationId(),pld.getUpdateUser().toString()); 
                     	 responseVo.setIsSuccess(0);
 						  responseVo.setMessage("Location already exists");
-						  responseVo.setLocationId(projLocationDto.getLocationId());
-						  responseVo.setZip(projLocationDto.getZip());
+						  responseVo.setLocationId(pld.getLocationId());
+						  responseVo.setZip(pld.getZip());
 						  responseListVo.add(responseVo); 
 						  continue;
-                     }else if( projLocationDto.getDeleted()==1 ) {
+                     }else if( pld.getDeleted()==1 ) {
                     	 if(CommonUtil.nullCheck(projectLocationId) > 0 ) {
-                    		 Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(projLocationDto.getProjectLocationId(),1);
+                    		 Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(),1);
                     		 if(CommonUtil.nullCheck(isProjectLocationInUse)== 1) {
                         		  responseVo.setIsSuccess(0);
           						  responseVo.setMessage("Location is used in batch");
-          						  responseVo.setLocationId(projLocationDto.getLocationId());
-          						  responseVo.setZip(projLocationDto.getZip());
+          						  responseVo.setLocationId(pld.getLocationId());
+          						  responseVo.setZip(pld.getZip());
           						  responseListVo.add(responseVo); 
           						  continue; 
                         	 }
                     	 }else {
                           responseVo.setIsSuccess(0);
    						  responseVo.setMessage("Location not avaliable");
-   						  responseVo.setLocationId(projLocationDto.getLocationId());
-   						  responseVo.setZip(projLocationDto.getZip());
+   						  responseVo.setLocationId(pld.getLocationId());
+   						  responseVo.setZip(pld.getZip());
    						  responseListVo.add(responseVo); 
    						  continue;
                     	 } 
                      }
-                     projLocationDto = this.projectLocationService.saveOrUpdateProjectLocation(projLocationDto);
-                     if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projLocationDto.getMessage()))) {
-                    	 commonDao.saveAPILog(methodName,source,"Not able to save for Project Location" + projLocationDto.getLocationName()+" " +projLocationDto.getMessage(),projLocationDto.getUpdateUser().toString()); 
+
+                     
+                     
+                     pld = this.projectLocationService.saveOrUpdateProjectLocation(pld);
+                     if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(pld.getMessage()))) {
+                    	 commonDao.saveAPILog(methodName,source,"Not able to save for Project Location" + pld.getLocationName()+" " +pld.getMessage(),projectLocationDtoList.getUpdateUser().toString()); 
                     	 responseVo.setIsSuccess(0);
-						  responseVo.setMessage(projLocationDto.getMessage());
-						  responseVo.setLocationId(projLocationDto.getLocationId());
-						  responseVo.setZip(projLocationDto.getZip());
+						  responseVo.setMessage(pld.getMessage());
+						  responseVo.setLocationId(pld.getLocationId());
+						  responseVo.setZip(pld.getZip());
 						  responseListVo.add(responseVo);
                      }else {
-                    	 responseVo.setMessage(projLocationDto.getDeleted()==1 ? "Project location deleted successfully." : "Project location added successfully.");
-                    	 commonDao.saveAPILog(methodName,source,responseVo.getMessage(), projectLocationDtoList.get(0).getUpdateUser().toString()); 
+                    	 responseVo.setMessage(pld.getDeleted()==1 ? "Project location deleted successfully." : "Project location added successfully.");
+                    	 commonDao.saveAPILog(methodName,source,responseVo.getMessage(), projectLocationDtoList.getUpdateUser().toString()); 
                          responseVo.setIsSuccess(1);
-    					  responseVo.setLocationId(projLocationDto.getLocationId());
-    					  responseVo.setZip(projLocationDto.getZip());
+    					  responseVo.setLocationId(pld.getLocationId());
+    					  responseVo.setZip(pld.getZip());
     					  responseListVo.add(responseVo);
                      }
                      
                  } catch (Exception e) {
-                	 commonDao.saveAPILog(methodName,source,"Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), projLocationDto.getUpdateUser().toString()); 
+                	 commonDao.saveAPILog(methodName,source,"Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), projectLocationDtoList.getUpdateUser().toString()); 
                 	 responseVo.setIsSuccess(0);
 					  responseVo.setMessage(e.getMessage());
 					  responseVo.setLocationId(projLocationDto.getLocationId());
@@ -2791,8 +2682,8 @@ public class FmsController extends ErrorHandlingController {
              }
              
          }else {
-        	 String errMsg = projectLocationDtoList == null ? "Received Empty Payload" : projectLocationDtoList.size()==0 ? "Received Empty Payload" : "More than 4 locations are not allowed";
-        	 commonDao.saveAPILog(methodName,source,errMsg, projectLocationDtoList.get(0).getUpdateUser().toString()); 
+        	 String errMsg = projectLocationDtoList == null ? "Received Empty Payload" : projectLocationDtoList.getLocationList().size()==0 ? "Received Empty Payload" : "More than 4 locations are not allowed";
+        	 commonDao.saveAPILog(methodName,source,errMsg, projectLocationDtoList.getUpdateUser().toString()); 
         	 ProjectLocationResponse responseVo = new ProjectLocationResponse();
         	 responseVo.setIsSuccess(0);
 			 responseVo.setMessage(errMsg);  
@@ -2809,6 +2700,10 @@ public class FmsController extends ErrorHandlingController {
 			 List<ClientHeaderComboDto> clientDetails = clientService.getCurrentClientDetailByClientId(projectDto.getClientId(),projectDto.getUpdateUser());
 			 defaultValues = clientDetails.get(0);
 			 Integer secId = 368;
+			 projectDto.setDeleted(CommonUtil.nullCheck(projectDto.getDeleted()));
+			if("".equals(CommonUtil.nullCheck(projectDto.getIsActive()+""))) {
+				projectDto.setIsActive(1);
+			}
 			 isCommercialsClient = defaultValues.getClientTypeId() == 1 ? true : false;
 			 if(!isCommercialsClient) {
 				 projectDto.setIsWaiveMP(defaultValues.getWaiveMp());
@@ -2816,7 +2711,7 @@ public class FmsController extends ErrorHandlingController {
 				 projectDto.setIsAllowWalkingMeals(1);
 				 projectDto.setIsWaiveMP(0);
 			 }
-			 if("CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
+			 if("CapsPayOne".equalsIgnoreCase(projectDto.getSource()) || "".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser()+""))) {
 				 projectDto.setIsExternalUser(1); 
 			 }
 			 projectDto.setClientName(defaultValues.getClientName());
