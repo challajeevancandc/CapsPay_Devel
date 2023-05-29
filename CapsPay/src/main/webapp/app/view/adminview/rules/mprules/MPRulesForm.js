@@ -1410,6 +1410,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 					maxValue : 999,
 					maxLength : 8,
 					name : 'elapsedMinMPs',
+					referene : 'elapsedMinMPs',
 					value : '0.00'
 				}, {
 					columnWidth : .05,
@@ -1428,7 +1429,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 					maxLength : 2,
 					minValue : 0,
 					name : 'mealIntervals',
-					reference : 'nfMeal1Intervals',
+					reference : 'nfMeal1IntervalsWeekly',
 					allowDecimals : false,
 					value : '0'
 				}, {
