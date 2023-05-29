@@ -365,7 +365,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			} 
 			else if(projectDto.getIsExternalUser().equals(1) && projectDto.getProjectId() != null){				
 				UserDto existingUser = projectDao.getActiveUserByProjectId(projectDto.getProjectId());
-				if(!existingUser.getEmail().equalsIgnoreCase(projectDto.getContactEmail())) {				
+				if(!existingUser.getEmail().equalsIgnoreCase(projectDto.getContactEmail())) {
+				if(projectDto.getIsTaxIncentiveProject() == null && projectDto.getIsExternalUser() != 1){		
+					throw new Exception("Cannot create project - Tax Incentive Project must be choosen");
+				}
 				if (duplicateProjectName) {
 					projectDto.setUpdateCount(-1);
 					projectDto.setMessage("Cannot create project - project name has been used on another row.");
@@ -376,9 +379,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					return projectDto;
 				} else {
 					BeanUtils.copyProperties(projectDto, project);
-					project.setUpdateDatetime(new Date());					
-					project = this.projectDao.saveOrUpdateProject(project);					
-					if ((project.getProjectId() != null) && project.getProjectId() > 0) {
+					// save new project
+					//project.setIsOnboardedToStudioPlus(projectDao.getIsOnboardedToStudioPlusByClientId(projectDto.getClientId()));
+					
+					project.setUpdateDatetime(new Date());
+					
+					project = this.projectDao.saveOrUpdateProject(project);
+					if (projectDto.getIsExternalUser().equals(1)) {
+						if ((project.getProjectId() != null) && project.getProjectId() > 0) {
 							SecurityUserDto securityUserDto = new SecurityUserDto();
 							String prefix = projectDto.getUserIdPrefix();
 							prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
@@ -422,7 +430,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							{
 								projectDao.setStatusForExistingProjectCoordinator(existingUser.getSecurityUserId());
 							}
-					}					
+						}
+					}
 					BeanUtils.copyProperties(project, projectDto);
 				}
 			}
@@ -782,10 +791,16 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				coordinatorService.sendEmailToCoordinators(coordinator, projectDto.getClientName());
 			}
 			if(projectDto.getIsExternalUser() == 1) {
-				UserDto projectUser = projectDao.getActiveUserByProjectId(projectDto.getProjectId());				
-				removeProjectCoordinator(projectDto,fileDataVO);				
-				userService.deleteProjectCoordinator(projectDto.getProjectId(),projectUser.getSecurityUserId());				
+				removeProjectCoordinator(projectDto,fileDataVO);
+				UserDto user = projectDao.getInActiveUserByProjectId(projectDto.getProjectId());
+				userService.deleteProjectCoordinator(projectDto.getProjectId(),user.getSecurityUserId());
 			}
+		}else if (projectDto.getIsExternalUser() == 1 && projectDto.getIsOnboardedToStudioPlus()!=null && 
+				(projectDto.getIsOnboardedToStudioPlus() == 0 || 
+				(projectDto.getIsOnboardedToStudioPlus()==1 && projectDto.getDeleted() == 0))) {
+			removeProjectCoordinator(projectDto,fileDataVO);			
+			UserDto user = projectDao.getInActiveUserByProjectId(projectDto.getProjectId());
+			userService.deleteProjectCoordinator(projectDto.getProjectId(),user.getSecurityUserId());
 		}
 		
 		return projectDto;
@@ -815,12 +830,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							fileDataVO.setClientId(projectDto.getClientId());
 							fileDataVO.setProjectId(projectDto.getProjectId());
 							fileDataVO.setProjectName(projectDto.getProjectName());
-							UserDto existingUser = projectDao.getInActiveUserByProjectId(projectDto.getProjectId());
-							if(!existingUser.getEmail().equalsIgnoreCase(projectDto.getContactEmail())) {
 							removeProjectCoordinator(projectDto, fileDataVO);
 							addProjectCoordinator(projectDto, fileDataVO);
-							userService.deleteProjectCoordinator(projectDto.getProjectId(),existingUser.getSecurityUserId());
-							}
+							UserDto user = projectDao.getInActiveUserByProjectId(projectDto.getProjectId());
+							userService.deleteProjectCoordinator(projectDto.getProjectId(),user.getSecurityUserId());
 						}	
 					}catch (Exception e) {
 						String msg = null;
