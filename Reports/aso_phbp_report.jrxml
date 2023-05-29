@@ -1,39 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="aso_phbp_report" pageWidth="1800" pageHeight="612" orientation="Landscape" columnWidth="1764" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" isSummaryNewPage="true" uuid="52b6b9fd-68d5-42f9-bd96-fe88e9176647">
-	<property name="ireport.zoom" value="3.0"/>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="aso_phbp_report" pageWidth="1950" pageHeight="612" orientation="Landscape" columnWidth="1914" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" isSummaryNewPage="true" uuid="52b6b9fd-68d5-42f9-bd96-fe88e9176647">
+	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pOffice" class="java.lang.String">
+	<parameter name="pOffice" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pClient_from" class="java.lang.String">
+	<parameter name="pClient_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pUnionRange_from" class="java.lang.String">
+	<parameter name="pUnionRange_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pContract_from" class="java.lang.String">
+	<parameter name="pContract_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_from" class="java.lang.String">
+	<parameter name="pInvoice_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_to" class="java.lang.String">
+	<parameter name="pInvoice_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pJob_from" class="java.lang.String">
+	<parameter name="pJob_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_from" class="java.lang.String">
+	<parameter name="pBatch_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_to" class="java.lang.String">
+	<parameter name="pBatch_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceDate_from" class="java.lang.String">
+	<parameter name="pInvoiceDate_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceDate_to" class="java.lang.String">
+	<parameter name="pInvoiceDate_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pCheckDate_from" class="java.lang.String">
@@ -42,25 +42,25 @@
 	<parameter name="pCheckDate_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pWorkDate_from" class="java.lang.String">
+	<parameter name="pWorkDate_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pWorkDate_to" class="java.lang.String">
+	<parameter name="pWorkDate_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSortBy" class="java.lang.String">
+	<parameter name="pSortBy" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pShowAdjustment" class="java.lang.Byte">
+	<parameter name="pShowAdjustment" class="java.lang.Byte" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pPrintParams" class="java.lang.Boolean">
+	<parameter name="pPrintParams" class="java.lang.Boolean" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="peor" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pUserId" class="java.lang.Long">
+	<parameter name="pUserId" class="java.lang.Long" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
@@ -117,6 +117,7 @@
 	<field name="AM_cCompany" class="java.lang.String"/>
 	<field name="AM_cTitle" class="java.lang.String"/>
 	<field name="paramStr" class="java.lang.String"/>
+	<field name="empemail" class="java.lang.String"/>
 	<variable name="RptnunitsSum" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{nunits}]]></variableExpression>
 	</variable>
@@ -163,7 +164,7 @@
 				<textFieldExpression><![CDATA[$F{AM_cTitle}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="8536f0eb-3e5a-4f3c-9d8c-0b90c1a4950f" x="1175" y="0" width="589" height="24"/>
+				<reportElement uuid="8536f0eb-3e5a-4f3c-9d8c-0b90c1a4950f" x="1175" y="0" width="709" height="24"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
@@ -330,6 +331,13 @@
 				</textElement>
 				<text><![CDATA[Date of Birth]]></text>
 			</staticText>
+			<staticText>
+				<reportElement uuid="596a27f9-5c83-4fa4-96fb-26d0063a0f23" x="1764" y="25" width="120" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Email]]></text>
+			</staticText>
 		</band>
 	</title>
 	<detail>
@@ -385,7 +393,7 @@
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="M/d/yy" isBlankWhenNull="true">
 				<reportElement uuid="a1c7dd50-4f8e-4430-9fa1-7aab1f1c050b" mode="Transparent" x="1726" y="0" width="38" height="10"/>
-				<textElement textAlignment="Right" verticalAlignment="Bottom">
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
 					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{dcheck}]]></textFieldExpression>
@@ -496,6 +504,13 @@ new SimpleDateFormat("MM/dd/yyyy").format($F{dworkend})]]></textFieldExpression>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cbirthdate}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="3ea12917-e36f-4797-bd84-e61b1940e01b" x="1764" y="0" width="120" height="10"/>
+				<textElement textAlignment="Justified" verticalAlignment="Bottom">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{empemail}]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
