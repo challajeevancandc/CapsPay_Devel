@@ -26,7 +26,10 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	private Integer isAllowedForCorp;
 	private Integer isExecutive;
 
-	private Integer isNyMtf;		
+	private Integer isNyMtf;
+	private Integer isPresumedSalary;
+	private BigDecimal presumedSalary;
+	private Integer isFringeable;
 
 	private Integer updateUser;
 	private Integer updateCount;
@@ -202,5 +205,12 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	}
 	public void setExpiryDate(String expiryDate) {
 		this.expiryDate = expiryDate;
+
+	public Integer getIsFringeable() {
+		return isFringeable;
+	}
+	public void setIsFringeable(Integer isFringeable) {
+		this.isFringeable = isFringeable;
+
 	}	
 }
