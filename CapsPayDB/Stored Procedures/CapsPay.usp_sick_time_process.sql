@@ -161,7 +161,8 @@ AS
 		  INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
 		  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
 		  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
-          WHERE      (@P_Invoice_Group_Ids IS NULL
+          WHERE      (@P_Invoice_Group_Ids IS NULL 
+		           AND (@P_SSN IS NULL  OR ps.Ssn=@P_SSN)  
                       AND ((@P_Start_Date IS NULL
                             AND (ps.pay_date BETWEEN DATEADD(DAY, -7, CONVERT(DATE, GETDATE())) AND CONVERT(DATE, GETDATE())))
                             OR (@P_Start_Date IS NOT NULL
