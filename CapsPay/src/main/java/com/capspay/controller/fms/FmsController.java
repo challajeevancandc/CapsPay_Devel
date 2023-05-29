@@ -1182,7 +1182,9 @@ public class FmsController extends ErrorHandlingController {
 		 		responseListVo.setMessage(ApplicationConstants.EmptySource); 
 		 		return responseListVo; 
 			}
-		 	
+		 	if("CapsPayOne".equalsIgnoreCase(projectDto.getSource()) || "".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser()+""))) {
+				 projectDto.setIsExternalUser(1); 
+			 }
 		 	List<SecurityUserDto> projectUser = new ArrayList<SecurityUserDto>();
 		 	List<LocationDto> projectLocationList = projectDto.getProjectLocationList();
 			commonDao.saveAPILog(methodName, source, "Project Save or Update", projectDto.getUpdateUser().toString());
@@ -1198,11 +1200,19 @@ public class FmsController extends ErrorHandlingController {
 				payrollInput.setPackageTrackingId(null);
 				payrollInput.setChildPackageTrackingId(null);
 				payrollInput.setPayrollInputSource(source);
-				payrollInput.setPayrollInputType("CPO-CreateProject");
+				payrollInput.setPayrollInputType("CreateProject");
 				payrollInput.setIsErrored(0);
 				payrollInput.setIsProcessed(0);
 
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
+				
+				
+				if(CommonUtil.nullCheck(projectDto.getDeleted())==1 && projectDto.getIsExternalUser()==1){ 
+					commonDao.saveAPILog(methodName, source, ApplicationConstants.ExternalUserDeletion, projectDto.getUpdateUser().toString()); 
+			 		responseListVo.setIsSuccess(0); 
+			 		responseListVo.setMessage(ApplicationConstants.ExternalUserDeletion); 
+			 		return responseListVo; 
+				 }
 				
 				//Setting External Project Defaults
 				projectDto = this.setDefaultValues(projectDto);
@@ -1231,10 +1241,10 @@ public class FmsController extends ErrorHandlingController {
 							String msg ="";
 							if(CommonUtil.nullCheck(location.getLocationId())==0 || "".equals(CommonUtil.nullCheck(location.getZip()))) {
 								if(CommonUtil.nullCheck(location.getLocationId())==0) {
-									msg=" Location Id is required feild";
+									msg=" Location Id is required field";
 								}
 								if("".equals(CommonUtil.nullCheck(location.getZip()))) {
-									msg=" Zip is required feild";
+									msg=" Zip is required field";
 								}
 								response.setIsSuccess(0);
 								response.setZip(location.getZip());
@@ -2498,7 +2508,7 @@ public class FmsController extends ErrorHandlingController {
 			 SecurityUserDto user = new SecurityUserDto();
 			 user.setUpdateUser(projectUserList.getUpdateUser());
 			 user.setProjectId(projectUserList.getProjectId());
-			 if("".equals(CommonUtil.nullCheck(list.getIsActive()+""))) {
+			 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(list.getIsActive()+""))) {
 				 user.setIsActive(1);
 			}
 			 BeanUtils.copyProperties(list, user);
@@ -2514,7 +2524,7 @@ public class FmsController extends ErrorHandlingController {
 		payrollInput.setPackageTrackingId(null);
 		payrollInput.setChildPackageTrackingId(null);
 		payrollInput.setPayrollInputSource(source);
-		payrollInput.setPayrollInputType("CPO-ProjectUser");
+		payrollInput.setPayrollInputType("ProjectUser");
 		payrollInput.setIsErrored(0);
 		payrollInput.setIsProcessed(0);
 	
@@ -2710,9 +2720,6 @@ public class FmsController extends ErrorHandlingController {
 			 }else {
 				 projectDto.setIsAllowWalkingMeals(1);
 				 projectDto.setIsWaiveMP(0);
-			 }
-			 if("CapsPayOne".equalsIgnoreCase(projectDto.getSource()) || "".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser()+""))) {
-				 projectDto.setIsExternalUser(1); 
 			 }
 			 projectDto.setClientName(defaultValues.getClientName());
 			 projectDto.setUserIdPrefix(defaultValues.getUserIdPrefix());

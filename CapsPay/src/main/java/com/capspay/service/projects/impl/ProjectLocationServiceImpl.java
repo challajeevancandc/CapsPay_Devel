@@ -372,17 +372,17 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	@Override
 	 public String projectLocationValidations(ProjectLocationDto projectLocation) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "CapsPayOne", "project Coordinator Validations ", projectLocation.getUpdateUser().toString());
+		commonDao.saveAPILog(methodName, projectLocation.getSource(), "project Coordinator Validations ", projectLocation.getUpdateUser().toString());
 		
 		String message = ApplicationConstants.EMPTY_STRING;
 		
-		if( CommonUtil.nullCheck(projectLocation.getLocationId())==0 || "".equals(CommonUtil.nullCheck(projectLocation.getZip()))){
+		if( CommonUtil.nullCheck(projectLocation.getLocationId())==0 || ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip()))){
    		 
 			if(CommonUtil.nullCheck(projectLocation.getLocationId())==0) {
 				message= message+"Location Id cannot be null/empty";
 				return message;
    		 	}
-   		 	if("".equals(CommonUtil.nullCheck(projectLocation.getZip()))) {
+   		 	if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip()))) {
    		 		message= message+"Zip cannot be null/empty";
    		 	return message;
    		 	}

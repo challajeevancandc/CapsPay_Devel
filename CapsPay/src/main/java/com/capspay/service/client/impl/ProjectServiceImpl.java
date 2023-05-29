@@ -997,13 +997,22 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	public String projectValidations(ProjectDto projectDto) throws Exception {
 		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "CapsPayOne", "Project Validations ", null);
+		commonDao.saveAPILog(methodName,projectDto.getSource(), "Project Validations ", projectDto.getUpdateUser().toString());
 		try {
 		String message = ApplicationConstants.EMPTY_STRING;
-		if(CommonUtil.nullCheck(projectDto.getDeleted())==1 && projectDto.getIsExternalUser()==1){ 
-			message = ApplicationConstants.ExternalUserDeletion; 
-			 return message; 
-		 }
+		
+		if(CommonUtil.nullCheck(projectDto.getClientId())==0){
+			message += message.length()>0 ? " | 'Client Id' is a required field" : "'Client Id' is a required field" ;
+		}
+		if(StringUtils.isBlank(CommonUtil.nullCheck(projectDto.getProjectName()))){
+			message += message.length()>0 ? " | 'ProjectName'project name cannot be null/empty." : "'ProjectName' project name cannot be null/empty" ;
+		}
+		if(projectDto.getIsTaxIncentiveProject()==null){
+			message += message.length()>0 ? " | 'TaxIncentiveProject' Tax Incentive Project field cannot be null/empty." : "'TaxIncentiveProject' Tax Incentive Project field cannot be null/empty." ;
+		}
+		if(CommonUtil.nullCheck(projectDto.getContractTypeId())==0){
+			message += message.length()>0 ? " | 'ContractTypeId' provide valid Contract Type Id." : "'ContractTypeId' provide valid Contract Type Id." ;
+		}
 		
 		if(CommonUtil.nullCheck(projectDto.getProjectId()) !=0){
 			Integer contractTypeId = projectDao.getIsLatestContractType(projectDto.getProjectId());
@@ -1040,7 +1049,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if(projectDto.getProjectLocationList().size()>4) {
 				message = "Only 4 Project Locations are allowed.";
 				return message;
-			}else if(projectDto.getProjectLocationList().size()<0 && !"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
+			}else if(projectDto.getProjectLocationList().size()<=0 && !"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
 				message = "'ProjectLocationList' Can not be empty/null.";
 				return message;
 			}
@@ -1052,11 +1061,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		
 		if(CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
 			if(projectDto.getProjectCoordinatorList() != null){
-				if(projectDto.getProjectCoordinatorList().size()<0) {
+				if(projectDto.getProjectCoordinatorList().size()<=0) {
 					message = "'ProjectCoordinatorList' should have atleast 1 coordinator.";
 					return message;
 				}else if(projectDto.getProjectCoordinatorList().size()>2){
-					message = "Only @ Project Coordinators are allowed.";
+					message = "Only 2 Project Coordinators are allowed.";
 					return message;
 				}
 			}else if(projectDto.getProjectCoordinatorList() == null){
@@ -1064,23 +1073,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				return message;
 			}
 		}
-
-		if(CommonUtil.nullCheck(projectDto.getClientId())==0){
-			message += message.length()>0 ? " | 'Client Id' is a required field" : "'Client Id' is a required field" ;
-		}
-		if(StringUtils.isBlank(CommonUtil.nullCheck(projectDto.getProjectName()))){
-			message += message.length()>0 ? " | 'ProjectName'project name cannot be null/empty." : "'ProjectName' project name cannot be null/empty" ;
-		}
-		if(projectDto.getIsTaxIncentiveProject()==null){
-			message += message.length()>0 ? " | 'TaxIncentiveProject' Tax Incentive Project field cannot be null/empty." : "'TaxIncentiveProject' Tax Incentive Project field cannot be null/empty." ;
-		}
-		if(CommonUtil.nullCheck(projectDto.getContractTypeId())==0){
-			message += message.length()>0 ? " | 'ContractTypeId' provide valid Contract Type Id." : "'ContractTypeId' provide valid Contract Type Id." ;
-		}
-
 		return message;
 	}catch(Exception e) {
-		 commonDao.saveAPILog(methodName, "CapsPayOne", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+		 commonDao.saveAPILog(methodName, projectDto.getSource(), "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 		 throw e;
 	}
 		
@@ -1190,7 +1185,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	 public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception {
 		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "CapsPayOne", "project Coordinator Validations ", projectUser.getUpdateUser().toString());
+		commonDao.saveAPILog(methodName, projectUser.getSource(), "project Coordinator Validations ", projectUser.getUpdateUser().toString());
 		
 		String message = ApplicationConstants.EMPTY_STRING;
 		if(CommonUtil.nullCheck(projectUser.getProjectId())>0) {
@@ -1218,7 +1213,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if(!StringUtils.isBlank(projectUser.getLastName()) && !Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", projectUser.getLastName().trim())){
 			message += message.length()>0 ? " | 'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
 		}
-		if("".equals(CommonUtil.nullCheck(projectUser.getPhone()))){
+		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUser.getPhone()))){
 			projectUser.setPhone(null);
 		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
 			message += message.length()>0 ? " | 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits" : " 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits " ;
