@@ -883,10 +883,70 @@ AS
                      AND sheet.pay_date >= '2014-01-01'
                      AND tcg.work_start_date >= '2014-01-01'
 
-          SELECT DISTINCT
-                 *
-          INTO   #pre_employee_work_days2
-          FROM   (SELECT     pd.client_id,
+		 DROP TABLE IF EXISTS #pre_employee_work_days21;
+		 CREATE TABLE #pre_employee_work_days21
+		 (client_id INT NULL,
+          client_sick_time_pool_id INT NULL,
+          eor_employee_id INT NULL,
+          pay_sheet_id INT NULL,
+          pay_date DATE NULL,
+          batch_id INT NULL,
+          timecard_header_id BIGINT NULL,
+          timecard_gross_id BIGINT NULL,
+          work_state VARCHAR(50) NULL,
+          work_start_date DATE null,
+          work_end_date DATE null,
+          sick_time_hours DECIMAL(8,2) null,
+          is_negative_line tinyint null,
+          city varchar(50) null,
+          is_sick_time_processed tinyint null,
+          timecard_header_adjusted_from_id int null,
+          timecard_header_adjusted_to_id int NULL)
+
+		 DROP TABLE IF EXISTS #pre_employee_work_days22;
+		 CREATE TABLE #pre_employee_work_days22
+		 (client_id INT NULL,
+          client_sick_time_pool_id INT NULL,
+          eor_employee_id INT NULL,
+          pay_sheet_id INT NULL,
+          pay_date DATE NULL,
+          batch_id INT NULL,
+          timecard_header_id BIGINT NULL,
+          timecard_gross_id BIGINT NULL,
+          work_state VARCHAR(50) NULL,
+          work_start_date DATE null,
+          work_end_date DATE null,
+          sick_time_hours DECIMAL(8,2) null,
+          is_negative_line tinyint null,
+          city varchar(50) null,
+          is_sick_time_processed tinyint null,
+          timecard_header_adjusted_from_id int null,
+          timecard_header_adjusted_to_id int NULL)
+
+		 DROP TABLE IF EXISTS #pre_employee_work_days2;
+		 CREATE TABLE #pre_employee_work_days2
+		 (client_id INT NULL,
+          client_sick_time_pool_id INT NULL,
+          eor_employee_id INT NULL,
+          pay_sheet_id INT NULL,
+          pay_date DATE NULL,
+          batch_id INT NULL,
+          timecard_header_id BIGINT NULL,
+          timecard_gross_id BIGINT NULL,
+          work_state VARCHAR(50) NULL,
+          work_start_date DATE null,
+          work_end_date DATE null,
+          sick_time_hours DECIMAL(8,2) null,
+          is_negative_line tinyint null,
+          city varchar(50) null,
+          is_sick_time_processed tinyint null,
+          timecard_header_adjusted_from_id int null,
+          timecard_header_adjusted_to_id int NULL)
+
+		  
+
+			INSERT INTO #pre_employee_work_days21
+			SELECT     pd.client_id,
                              pd.client_sick_time_pool_id,
                              pd.eor_employee_id,
                              pd.pay_sheet_id,
@@ -908,7 +968,7 @@ AS
                                                                             AND (pd.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                                   OR isnull(zip.city, '') = '')
 																				  AND zip.is_deleted=0
-                  UNION ALL
+                  INSERT INTO #pre_employee_work_days22
                   SELECT     pd.client_id AS client_id,
                              pd.client_sick_time_pool_id,
                              pd.eor_employee_id,
@@ -935,7 +995,15 @@ AS
 																				  AND zip.is_deleted=0
 			      WHERE zip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL
 				  --AND sr.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE','CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave'
-				  ) AS a
+				  
+				  INSERT INTO #pre_employee_work_days2
+				  SELECT DISTINCT client_id, client_sick_time_pool_id, eor_employee_id, pay_sheet_id, pay_date, batch_id, timecard_header_id, timecard_gross_id, work_state, work_start_date, work_end_date, sick_time_hours, is_negative_line, city, is_sick_time_processed, timecard_header_adjusted_from_id, timecard_header_adjusted_to_id
+				  FROM (
+				  SELECT client_id, client_sick_time_pool_id, eor_employee_id, pay_sheet_id, pay_date, batch_id, timecard_header_id, timecard_gross_id, work_state, work_start_date, work_end_date, sick_time_hours, is_negative_line, city, is_sick_time_processed, timecard_header_adjusted_from_id, timecard_header_adjusted_to_id
+				  FROM #pre_employee_work_days21
+				  UNION ALL
+				  SELECT client_id, client_sick_time_pool_id, eor_employee_id, pay_sheet_id, pay_date, batch_id, timecard_header_id, timecard_gross_id, work_state, work_start_date, work_end_date, sick_time_hours, is_negative_line, city, is_sick_time_processed, timecard_header_adjusted_from_id, timecard_header_adjusted_to_id
+				  FROM #pre_employee_work_days22) AS a
 
           SELECT sw.client_id,
                  sw.eor_employee_id,
