@@ -195,33 +195,6 @@
 		AND		client_id = #{clientId}
 	</select>
 	
-	<select id="getCapsPayActiveUserId" resultType="com.capspay.dto.security.UserDto"
-		parameterType="java.lang.Integer">
-		SELECT usr.security_user_id AS securityUserId,
-				usr.user_id AS userId,
-				usr.email AS email,				
-				usr.client_id AS clientId,				
-				usr.project_id AS projectId,
-				usr.first_name AS firstName,
-				usr.last_name AS lastName	
-		FROM CapsPay.Sys_Security_User usr
-		WHERE Project_Id=#{projectId} AND is_deleted = 0 AND Is_Active=1;
-	</select>
-	<select id="getCapsPayInActiveUserId" resultType="com.capspay.dto.security.UserDto"
-		parameterType="java.lang.Integer">
-		SELECT usr.security_user_id AS securityUserId,
-				usr.user_id AS userId,
-				usr.email AS email,				
-				usr.client_id AS clientId,				
-				usr.project_id AS projectId,
-				usr.first_name AS firstName,
-				usr.last_name AS lastName	
-		FROM CapsPay.Sys_Security_User usr
-		WHERE Project_Id=#{projectId} AND is_deleted = 0 AND Is_Active=0;
-	</select>
-	<update id="setStatusForExistingProjectCoordinator" parameterType="java.lang.Integer" >
-		UPDATE CapsPay.Sys_Security_User SET Is_Active=0 WHERE Security_User_Id=#{securityUserId}
-	</update>
 	<select id="getisClientUserId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM capsPay.sys_security_user WHERE Security_User_Id =#{updateUser}
 	</select>

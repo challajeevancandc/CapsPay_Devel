@@ -319,22 +319,6 @@
 		WHERE project_id = #{projectId}
 	</update>
 	
-	   <update id="deleteProjectCoordinator" parameterType="com.capspay.dto.security.UserDto">
-		UPDATE capspay.sys_security_user 
-		SET Is_Deleted = 1
-		WHERE project_id = #{projectId}
-		AND Is_Active = 0
-		AND Security_User_Id = #{securityUserId}
-	   </update>
-	
-	<update id="updateProjectUser" parameterType="com.capspay.dto.security.UserDto">
-		UPDATE capspay.sys_security_user 
-		SET email=#{email}, 
-		Updated_By = #{updateUser},
-		Updated_On = GETDATE()
-		WHERE project_id = #{projectId}
-	</update>
-	
 	<update id="deleteClientUser" parameterType="java.util.Map">
 		UPDATE capspay.sys_security_user 
 		SET Is_Active = 0, 

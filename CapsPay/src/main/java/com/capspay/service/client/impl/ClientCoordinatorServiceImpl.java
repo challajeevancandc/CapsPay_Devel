@@ -302,7 +302,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	}
 	
 	@Override
-	public void sendEmailToCoordinators(StudioPlusClientCoordinatorDto coordinator, String name) {
+	public void sendEmailToCoordinators(StudioPlusClientCoordinatorDto coordinator, String clientName) {
 		String toAddress = coordinator.getEmail();
 		String ccAddress = EMPTY_STRING;
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
@@ -313,29 +313,20 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 		}
 		String subject = "Studio+ Folder Access"+environmentName;
 		StringBuilder message = new StringBuilder();
-		if(coordinator.getIsAdd()!=null && coordinator.getIsAdd()==1 && !coordinator.isExternalUser()) {
+		if(coordinator.getIsAdd()!=null && coordinator.getIsAdd()==1) {
 			message.append("Hi,\n\nYou have granted access to the below client folder and all project folders under this client" );
 			//message.append("\n"+coordinator.getEmail());
-			message.append("\nClient: ").append(name);
-		}else if(coordinator.getIsRemove()!=null && coordinator.getIsRemove()==1 && !coordinator.isExternalUser()) {
+		}else if(coordinator.getIsRemove()!=null && coordinator.getIsRemove()==1) {
 			subject = "Studio+ Folder Access Removed"+environmentName;
 			message.append("Hi,\n\nStudio+ Folder Access Removed for below client folder and all project folders under this client" );
 			//message.append("\n"+coordinator.getEmail());
-			message.append("\nClient: ").append(name);
-		}else if(coordinator.getIsAdd()!=null && coordinator.getIsAdd()==1 && coordinator.isExternalUser()) {
-			message.append("Hi,\n\nYou have granted access to the below project folder" );	
-			message.append("\nProject: ").append(name);
-		}else if(coordinator.getIsRemove()!=null && coordinator.getIsRemove()==1 && coordinator.isExternalUser()) {
-			subject = "Studio+ Folder Access Removed"+environmentName;
-			message.append("Hi,\n\nStudio+ Folder Access Removed for below project folder" );	
-			message.append("\nProject: ").append(name);
 		}
 		if (environment.getProperty("SKIP_NONPROD_EMAIL") != null
 				&& environment.getProperty("NON_PROD_EMAILS") != null
-				&& environment.getProperty("SKIP_NONPROD_EMAIL").equalsIgnoreCase("Y") && !coordinator.isExternalUser()) {
+				&& environment.getProperty("SKIP_NONPROD_EMAIL").equalsIgnoreCase("Y")) {
 			toAddress = environment.getProperty("NON_PROD_EMAILS");
 		}
-		
+		message.append("\nClient: ").append(clientName);
 		message.append("\n\nThanks\nCapsPay Team");
 		emailService.sendEmail(toAddress, ccAddress, subject, message.toString());
 		
@@ -347,7 +338,6 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 		return userService.getUserDetailsById(userId);
 	}
 	
-	@Override
 	public void sendErrorEmail(String sub, String message) {
 		String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
 		String ccAddresses = EMPTY_STRING;

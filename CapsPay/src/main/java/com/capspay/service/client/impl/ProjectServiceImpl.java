@@ -40,10 +40,8 @@ import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
-import com.capspay.dto.security.UserDto;
 import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.client.Project;
-import com.capspay.model.security.User;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
@@ -362,71 +360,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					BeanUtils.copyProperties(project, projectDto);
 				}
 
-			} 
-			else if(projectDto.getIsExternalUser().equals(1) && projectDto.getProjectId() != null){		
-				if (duplicateProjectName) {
-					projectDto.setUpdateCount(-1);
-					projectDto.setMessage("Cannot create project - project name has been used on another row.");
-					return projectDto;
-				} else if (duplicateJobNumber) {
-					projectDto.setUpdateCount(-2);
-					projectDto.setMessage("Job number cannot be duplicated.");
-					return projectDto;
-				} else {
-					BeanUtils.copyProperties(projectDto, project);
-					project.setUpdateDatetime(new Date());					
-					project = this.projectDao.saveOrUpdateProject(project);	
-					UserDto existingUser = projectDao.getActiveUserByProjectId(projectDto.getProjectId());					
-					if ((project.getProjectId() != null) && project.getProjectId() > 0 && (existingUser != null && !existingUser.getEmail().equalsIgnoreCase(projectDto.getContactEmail()))
-								&& (project.getContactEmail() != null && !project.getContactEmail().isEmpty())) {
-							SecurityUserDto securityUserDto = new SecurityUserDto();
-							String prefix = projectDto.getUserIdPrefix();
-							prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
-							prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);
-							prefix = prefix.replace("-", ApplicationConstants.EMPTY_STRING);
-							prefix = prefix.replace("/", ApplicationConstants.EMPTY_STRING);
-							prefix = prefix.replace("\\", ApplicationConstants.EMPTY_STRING);
-							if (prefix.length() > 8) {
-								prefix = prefix.substring(0, 8);
-							}
-							prefix = prefix + ApplicationConstants.STR_PERIOD;
-							securityUserDto.setUserId(prefix + project.getProjectId());
-							securityUserDto.setLastName(projectDto.getClientName());
-							securityUserDto.setFirstName(projectDto.getProjectName());
-							securityUserDto.setEmail(projectDto.getContactEmail());
-							securityUserDto.setOfficeId(1);
-							securityUserDto.setClientId(projectDto.getClientId());
-							securityUserDto.setProjectId(project.getProjectId());
-							securityUserDto.setIsActive(1);
-							securityUserDto.setPwrdHash(ApplicationConstants.EMPTY_STRING);
-							securityUserDto.setIsClientCoordinator(0);
-							securityUserDto.setIsSupervisorFlag(0);
-							securityUserDto.setSupervisorUserKey(0);
-							securityUserDto.setIsEnforcePasswordExpire(0);
-							securityUserDto.setUpdateCount(0);
-							securityUserDto.setDeleted(0);
-							securityUserDto.setUpdateUser(projectDto.getUpdateUser());
-							securityUserDto.setIsExternalUser(1);
-							List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
-							UserRolesMappingDto userRoles = new UserRolesMappingDto();
-							userRoles.setSecurityRoleId(7);
-							userRoles.setUpdateCount(0);
-							userRoles.setUpdateUser(projectDto.getUpdateUser());
-							userRolesMappingList.add(userRoles);
-	
-							securityUserDto.setUserRolesMappingDtoList(userRolesMappingList);
-	
-							userService.saveOrUpdateUserRoles(securityUserDto);
-							projectDto.setProjectUserId(securityUserDto.getUserId());
-							if(!"".equals(CommonUtil.nullCheck(securityUserDto.getUserId()))) 
-							{
-								projectDao.setStatusForExistingProjectCoordinator(existingUser.getSecurityUserId());
-							}
-					}					
-					BeanUtils.copyProperties(project, projectDto);
-				}			
-			
-			}else {
+			} else {
 				// update/delete row
 				boolean okToUpdate = true;
 				String inUse = ApplicationConstants.EMPTY_STRING;
@@ -751,10 +685,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				coordinator.setIsAdd(1);
 				coordinatorService.sendEmailToCoordinators(coordinator, projectDto.getClientName());
 			}
-			if(projectDto.getIsExternalUser() == 1) {
-				addProjectCoordinator(projectDto, fileDataVO);	
-				
-			}
 			
 		}else if (projectDto.getIsOnboardedToStudioPlus()!=null && 
 					(projectDto.getIsOnboardedToStudioPlus() == 0 || 
@@ -780,11 +710,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				coordinator.setIsRemove(1);
 				coordinatorService.sendEmailToCoordinators(coordinator, projectDto.getClientName());
 			}
-			if(projectDto.getIsExternalUser() == 1) {
-				UserDto projectUser = projectDao.getActiveUserByProjectId(projectDto.getProjectId());				
-				removeProjectCoordinator(projectDto,fileDataVO);				
-				userService.deleteProjectCoordinator(projectDto.getProjectId(),projectUser.getSecurityUserId());				
-			}
 		}
 		
 		return projectDto;
@@ -809,17 +734,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						if((projectDto.getIsOnboardedToStudioPlus() == 1 && isProjectOnboardedBefore == 0) ||
 								(projectDto.getIsOnboardedToStudioPlus() == 0 && isProjectOnboardedBefore == 1)) {
 							projectDto=addUserProvisionToFolders(projectDto);
-						}else if(projectDto.getIsOnboardedToStudioPlus() == 1 && isProjectOnboardedBefore == 1 && projectDto.getIsExternalUser() == 1 && projectDto.getDeleted()==0) {
-							FileDataVO fileDataVO = new FileDataVO();
-							fileDataVO.setClientId(projectDto.getClientId());
-							fileDataVO.setProjectId(projectDto.getProjectId());
-							fileDataVO.setProjectName(projectDto.getProjectName());
-							UserDto existingUser = projectDao.getInActiveUserByProjectId(projectDto.getProjectId());
-							if((existingUser != null) && !existingUser.getEmail().equalsIgnoreCase(projectDto.getContactEmail())) {								
-							removeProjectCoordinator(projectDto, fileDataVO);
-							addProjectCoordinator(projectDto, fileDataVO);
-							userService.deleteProjectCoordinator(projectDto.getProjectId(),existingUser.getSecurityUserId());
-							}
 						}	
 					}catch (Exception e) {
 						String msg = null;
@@ -921,78 +835,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			throw e;
 		}
 	}
-	
-	@Override
-	public void addProjectCoordinator(ProjectDto projectDto, FileDataVO fileDataVO) throws Exception {
-    	StringBuilder message = new StringBuilder();
-    	try {
-    	if(projectDto.getIsExternalUser() == 1) {
-			AddMemberToOrgResponse addMemberToOrgRes =  null;
-			logger.info("Provision the Project Coordinator to the folder in Studio+");
-			addMemberToOrgRes = studioPlusUserService.addProjectCoordinatorToOrgProcess(fileDataVO, projectDto);
-			if(addMemberToOrgRes == null || addMemberToOrgRes.getErrors() != null){
-				message.setLength(0);
-				message.append(addMemberToOrgRes == null ? "Error contacting Studio+. 400 Error."
-						: "Error while adding project coordinators to folders of the project "+projectDto.getProjectName()+" for below reason\n");
-				for(int i=0; i<addMemberToOrgRes.getErrors().length; i++) {
-					message.append("-  "+addMemberToOrgRes.getErrors()[i].getMessage()+"\n");
-					logger.error(addMemberToOrgRes.getErrors()[i].getMessage());
-				}
-				throw new Exception("Error while adding project coordinators to the folders for project "+projectDto.getProjectName());
-			}else {
-				UserDto newUser = projectDao.getActiveUserByProjectId(projectDto.getProjectId());
-				StudioPlusClientCoordinatorDto coordinator = new StudioPlusClientCoordinatorDto();
-				coordinator.setFirstName(newUser.getFirstName());
-				coordinator.setLastName(newUser.getLastName());
-				coordinator.setEmail(newUser.getEmail());
-				coordinator.setIsAdd(1);
-				coordinator.setIsRemove(0);
-				coordinator.setExternalUser(true);
-				coordinatorService.sendEmailToCoordinators(coordinator, projectDto.getProjectName());
-			    projectDao.insertStudioPlusProjectCoordinatorPermision(fileDataVO, projectDto, projectDto.getUpdateUser(), StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
-			}
-			
-			}
-    	}catch(Exception e) {
-    		coordinatorService.sendErrorEmail("Error adding project coordinator to Studio+ folder", message.toString());
-			throw new Exception("Error while adding coordinator to folders of the project '"+projectDto.getProjectName()+"'.");
-		
-    	}
-    }
-	@Override
-	 public void removeProjectCoordinator(ProjectDto projectDto, FileDataVO fileDataVO) throws Exception {
-	    	StringBuilder message = new StringBuilder();
-	        try {    	
-	    	RemoveMemberToOrgResponse removeProjectCoordinatorToOrgResponse =  null;
-			logger.info("Remove Project Coordinator Provision to the folder in Studio+");
-			removeProjectCoordinatorToOrgResponse = studioPlusUserService.removeProjectCoordinatorToOrgProcess(fileDataVO,projectDto);
-			if(removeProjectCoordinatorToOrgResponse == null || removeProjectCoordinatorToOrgResponse.getErrors()!=null) {
-				message.setLength(0);
-				message.append(removeProjectCoordinatorToOrgResponse == null ? "Error contacting Studio+. 400 Error."
-						: "Error while removing project coordinator from folders of the project "+projectDto.getProjectName()+" for below reason \n");
-				for(int i=0; i<removeProjectCoordinatorToOrgResponse.getErrors().length; i++) {
-					message.append("-  "+removeProjectCoordinatorToOrgResponse.getErrors()[i].getMessage()+"\n");
-					logger.error(removeProjectCoordinatorToOrgResponse.getErrors()[i].getMessage());
-				}
-				throw new Exception("Error while removing project coordinator from the folders for project "+projectDto.getProjectName());
-			}else {
-				UserDto existingUser = projectDao.getInActiveUserByProjectId(projectDto.getProjectId());
-				StudioPlusClientCoordinatorDto coordinator = new StudioPlusClientCoordinatorDto();
-				coordinator.setFirstName(existingUser.getFirstName());
-				existingUser.setLastName(existingUser.getLastName());
-				coordinator.setEmail(existingUser.getEmail());
-				coordinator.setIsRemove(1);
-				coordinator.setIsAdd(0);
-				coordinator.setExternalUser(true);
-				coordinatorService.sendEmailToCoordinators(coordinator, projectDto.getProjectName());		
-				projectDao.updateStudioPlusProjectCoordinatorPermision(fileDataVO,projectDto,projectDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
-			}
-	    	}catch(Exception e) {	    		
-	    		coordinatorService.sendErrorEmail("Error removing project coordinator from Studio+ folder", message.toString());
-				throw new Exception("Error while removing project coordinator from folders of the project '"+projectDto.getProjectName()+"'.");
-			
-	    	}
-	    }
 	@Override
 	public String projectValidations(ProjectDto projectDto) throws Exception {
 		

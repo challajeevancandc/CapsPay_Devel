@@ -15,19 +15,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dto.client.IpcpProjectDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
-import com.capspay.dto.security.UserDto;
 import com.capspay.model.client.Project;
-import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
-import com.capspay.service.security.UserService;
 
 /**
  * DB layer for cl_project(Projects) table
@@ -46,9 +41,6 @@ public class ProjectDaoImpl implements ProjectDao {
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-	
-	@Autowired
-	UserService userService;
 	
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, final Integer isClientUser, final String projectName) {
@@ -297,46 +289,6 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectList("projectSqlMap.getStudioPlusProjectUserPermisionList", param);
 	}
 	
-	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void insertStudioPlusProjectCoordinatorPermision(FileDataVO fileDataVO, ProjectDto projectDto,
-			Integer updateUser, Integer permisionValue) throws Exception {
-		UserDto user = getActiveUserByProjectId(projectDto.getProjectId());	
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("clientId", fileDataVO.getClientId());
-		params.put("projectId", fileDataVO.getProjectId());
-		params.put("securityUserId", user.getSecurityUserId());
-		params.put("createdBy", updateUser);
-		params.put("permisionValue", permisionValue);
-		sessionTemplate.insert("clientSqlMap.insertStudioPlusUserPermision", params);
-	}
-	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void updateStudioPlusProjectCoordinatorPermision(FileDataVO fileDataVO, ProjectDto projectDto,
-			Integer updateUser, Integer permisionValue) throws Exception {
-		Map<String, Object> params = new HashMap<String, Object>();
-		UserDto user = getInActiveUserByProjectId(projectDto.getProjectId());
-		params.put("clientId", fileDataVO.getClientId());
-		params.put("projectId", fileDataVO.getProjectId());
-		params.put("securityUserId", user.getSecurityUserId());
-		params.put("updatedBy", updateUser);
-		params.put("permisionValue", permisionValue);
-		sessionTemplate.update("clientSqlMap.updateStudioPlusUserPermision", params);
-	}
-	public UserDto getActiveUserByProjectId(Integer projectId) {
-		UserDto user = sessionTemplate.selectOne("projectSqlMap.getCapsPayActiveUserId", projectId);
-		if(user != null) {
-		    user.setIsActive(1);
-		}
-		return user;
-	}
-	public UserDto getInActiveUserByProjectId(Integer projectId) {
-		UserDto user = sessionTemplate.selectOne("projectSqlMap.getCapsPayInActiveUserId", projectId);
-		if(user != null) {
-			user.setIsActive(0);
-		}		
-		return user;
-	}
 	public void updateCoordinatorsOnProject(Integer clientId, int status) {
 		logger.info("projectDaoImpl -> updateStudioPlusOrgStatusForClient");
 		Map<String, Object> param = new HashMap<String, Object>();
@@ -365,12 +317,6 @@ public class ProjectDaoImpl implements ProjectDao {
 	public Integer getIsOnboardedToStudioPlusByClientId(Integer clientId){
 		logger.info("projectDaoImpl -> getIsOnboardedToStudioPlusByClientId");
 		return sessionTemplate.selectOne("projectSqlMap.getIsOnboardedToStudioPlusByClientId", clientId);
-	}
-	
-	@Override
-	public void setStatusForExistingProjectCoordinator(Integer securityUserId){
-		logger.info("projectDaoImpl -> setStatusForExistingProjectCoordinator");
-		sessionTemplate.update("projectSqlMap.setStatusForExistingProjectCoordinator", securityUserId);
 	}
 	
 	@Override
