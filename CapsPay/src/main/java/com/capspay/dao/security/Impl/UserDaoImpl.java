@@ -135,14 +135,6 @@ public class UserDaoImpl implements UserDao {
 	}
 	
 	@Override
-	public void deleteProjectCoordinator(Integer projectId,Integer securityUserId) {
-	    logger.info("UserDaoImpl -> deleteProjectCoordinator");
-	    Map<String, Object> params = new HashMap<String, Object>();
-	    params.put("projectId", projectId);
-	    params.put("securityUserId", securityUserId);
-	    sessionTemplate.update("userSqlMap.deleteProjectCoordinator", params);
-    }
-	@Override
 	public List<String> getUserRoleNames(Integer securityUserId) {
 		logger.info("UserDaoImpl -> getUserRoleNames");
 		List<String> result = sessionTemplate.selectList("userSqlMap.getUserRoleNames", securityUserId);

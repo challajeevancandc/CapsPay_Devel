@@ -53,7 +53,6 @@ public interface UserDao {
 
 	void deleteSysUserCryptoDetils(Integer userId);
 
-	void deleteProjectCoordinator(Integer projectId,Integer securityUserId);
 
 	Integer isDuplicateProjectCoordinator(String email, Integer ProjectId);
 

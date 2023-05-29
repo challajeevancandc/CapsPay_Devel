@@ -47,6 +47,4 @@ public interface UserService {
 	CryptoAESDetailsVO getPwdDetils(String keyValue);
 
 	UserDto getUserDetailsById(Integer userId) throws Exception;
-
-	void deleteProjectCoordinator(Integer projectId, Integer securityUserId);
 }

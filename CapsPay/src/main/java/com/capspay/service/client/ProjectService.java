@@ -33,10 +33,6 @@ public interface ProjectService {
 	ProjectDto addUserProvisionToFolders(ProjectDto projectDto) throws Exception;
 	
 	ProjectDto onboardProjectToStudioPlus(ProjectDto projectDto, int isNewProject) throws Exception;
-
-	void removeProjectCoordinator(ProjectDto projectDto, FileDataVO fileDataVO) throws Exception;
-
-	void addProjectCoordinator(ProjectDto projectDto, FileDataVO fileDataVO) throws Exception;
 	
 	public String projectValidations(ProjectDto projectDto) throws Exception;
 	

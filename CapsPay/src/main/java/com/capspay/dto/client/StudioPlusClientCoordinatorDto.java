@@ -12,8 +12,6 @@ public class StudioPlusClientCoordinatorDto implements Serializable {
 	private Integer userId;
 	private Integer isAdd;
 	private Integer isRemove;
-	private boolean externalUser=false;
-	
 
 	public String getFirstName() {
 		return firstName;
@@ -85,12 +83,6 @@ public class StudioPlusClientCoordinatorDto implements Serializable {
 		} else if (!lastName.equals(other.lastName))
 			return false;
 		return true;
-	}
-	public boolean isExternalUser() {
-		return externalUser;
-	}
-	public void setExternalUser(boolean externalUser) {
-		this.externalUser = externalUser;
 	}
 	
 	
