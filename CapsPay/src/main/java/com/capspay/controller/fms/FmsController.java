@@ -1217,6 +1217,8 @@ public class FmsController extends ErrorHandlingController {
 				//Setting External Project Defaults
 				projectDto = this.setDefaultValues(projectDto);
 				
+				
+				
 				// project Validation
 				if(CommonUtil.nullCheck(projectDto.getDeleted())==0) {
 					String validationMessage = projectService.projectValidations(projectDto);
@@ -2721,6 +2723,9 @@ public class FmsController extends ErrorHandlingController {
 				 projectDto.setIsAllowWalkingMeals(1);
 				 projectDto.setIsWaiveMP(0);
 			 }
+			 if (projectDto.getJobNumber() == null) {
+					projectDto.setJobNumber("");
+			}
 			 projectDto.setClientName(defaultValues.getClientName());
 			 projectDto.setUserIdPrefix(defaultValues.getUserIdPrefix());
 			 projectDto.setTrackingKeySetId(defaultValues.getTrackingKeySetId());
@@ -2734,7 +2739,6 @@ public class FmsController extends ErrorHandlingController {
 			 projectDto.setIsIgnorePremiumOT(defaultValues.getIgnorePremiumOt());
 			 projectDto.setIsUseCostCodeMapping(defaultValues.getUseCostcodeMapping());
 			 projectDto.setStartOfProducersWeek(defaultValues.getStartOfProducersWeek());
-			 projectDto.setIsActive(1);
 			 if(projectDto.getGarnishmentWorkWeek() == null) {
 				 projectDto.setGarnishmentWorkWeek(0);
 			 }
