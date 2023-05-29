@@ -47,34 +47,11 @@ AS
                                                     AND rg.rule_id = sr.rule_id
             WHERE     rg.eor_employee_id IS NULL;
 
-            INSERT INTO #tmp_for_rehiregapcheck
-            SELECT a.client_id,
-                   a.client_sick_time_pool_id,
-                   a.eor_employee_id,
-                   MIN(a.first_start_date) AS first_start_date,
-                   MAX(a.last_worked_date) AS last_worked_date,
-                   a.rule_id,
-                   0 AS dg,
-                   1 AS is_new
-            FROM   (SELECT isnull(cur.client_id, hist.client_id) AS Client_Id,
-                           hist.client_sick_time_pool_id,
-                           isnull(cur.eor_employee_id, hist.eor_employee_id) AS Eor_Employee_Id,
-                           isnull(cur.first_start_date, CONVERT(DATE, GETDATE())) AS first_start_date,
-                           hist.last_worked_date,
-                           cur.rule_id,
-                           isnull(DATEDIFF(DAY, hist.last_worked_date, isnull(cur.first_start_date, CONVERT(DATE, GETDATE()))), 0) AS dg
-                    FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data AS hist
-                    JOIN   #tmp_first_time_working_employees ftwe ON ftwe.client_id = hist.client_id
-                                                                     AND ftwe.eor_employee_id = hist.eor_employee_id
-                    JOIN   #tmp_sick_accrual_rule swsr ON swsr.city = hist.city
-                                                          AND hist.work_state = swsr.state
-														  AND swsr.record_type='Standard'
-                                                          AND swsr.is_deleted = 0
-                                                          AND swsr.is_active = 1
-                    JOIN   (SELECT     ig.client_id,
+			SELECT     ig.client_id,
                                        ps.eor_employee_id,
                                        sickRule.rule_id,
                                        MIN(tcg.work_start_date) AS first_start_date
+									   INTO #calc_cur
                             FROM       CapsPay.Ps_Pay_Sheet ps
                             JOIN       #tmp_paysheet sheet ON ps.pay_sheet_id = sheet.pay_sheet_id
                             JOIN       CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
@@ -111,9 +88,38 @@ AS
                             GROUP      BY
                              ig.client_id,
                              ps.eor_employee_id,
-                             sickRule.rule_id) cur ON cur.client_id = hist.client_id
+                             sickRule.rule_id
+
+			SELECT isnull(cur.client_id, hist.client_id) AS Client_Id,
+                           hist.client_sick_time_pool_id,
+                           isnull(cur.eor_employee_id, hist.eor_employee_id) AS Eor_Employee_Id,
+                           isnull(cur.first_start_date, CONVERT(DATE, GETDATE())) AS first_start_date,
+                           hist.last_worked_date,
+                           cur.rule_id,
+                           isnull(DATEDIFF(DAY, hist.last_worked_date, isnull(cur.first_start_date, CONVERT(DATE, GETDATE()))), 0) AS dg
+						   INTO #subqueryforrgc
+                    FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data AS hist
+                    JOIN   #tmp_first_time_working_employees ftwe ON ftwe.client_id = hist.client_id
+                                                                     AND ftwe.eor_employee_id = hist.eor_employee_id
+                    JOIN   #tmp_sick_accrual_rule swsr ON swsr.city = hist.city
+                                                          AND hist.work_state = swsr.state
+														  AND swsr.record_type='Standard'
+                                                          AND swsr.is_deleted = 0
+                                                          AND swsr.is_active = 1
+                    JOIN   #calc_cur cur ON cur.client_id = hist.client_id
                                                       AND cur.eor_employee_id = hist.eor_employee_id
-                                                      AND cur.rule_id = swsr.rule_id) AS a
+                                                      AND cur.rule_id = swsr.rule_id
+
+            INSERT INTO #tmp_for_rehiregapcheck
+            SELECT a.client_id,
+                   a.client_sick_time_pool_id,
+                   a.eor_employee_id,
+                   MIN(a.first_start_date) AS first_start_date,
+                   MAX(a.last_worked_date) AS last_worked_date,
+                   a.rule_id,
+                   0 AS dg,
+                   1 AS is_new
+            FROM   #subqueryforrgc AS a
             WHERE  NOT EXISTS(SELECT 1
                               FROM   #tmp_for_rehiregapcheck nrg
                               WHERE  a.client_id = nrg.client_id
