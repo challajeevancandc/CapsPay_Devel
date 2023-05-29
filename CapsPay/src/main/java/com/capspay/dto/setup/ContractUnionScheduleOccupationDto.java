@@ -28,6 +28,7 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	private Integer isNyMtf;
 	private Integer isPresumedSalary;
 	private BigDecimal presumedSalary;
+	private Integer isFringeable;
 	private Integer updateUser;
 	private Integer updateCount;
 	private Integer deleted;
@@ -207,5 +208,11 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	}
 	public void setEeo1Code(String eeo1Code) {
 		this.eeo1Code = eeo1Code;
+	}
+	public Integer getIsFringeable() {
+		return isFringeable;
+	}
+	public void setIsFringeable(Integer isFringeable) {
+		this.isFringeable = isFringeable;
 	}	
 }

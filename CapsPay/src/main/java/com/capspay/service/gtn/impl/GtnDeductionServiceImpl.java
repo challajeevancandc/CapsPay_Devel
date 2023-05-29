@@ -20,12 +20,16 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.gtn.GtnDeductionDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.gtn.GtnDeductionDto;
+import com.capspay.dto.setup.ContractUnionDeductionDto;
+import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto;
 import com.capspay.dto.timecard.HtgDeductionDto;
 import com.capspay.dto.timecard.VacationHolidayGross;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.gtn.GtnDeductionService;
+import com.capspay.service.setup.ContractUnionDeductionService;
+import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.utils.ApplicationConstants;
 import com.symmetry.ste.BenefitType;
@@ -44,10 +48,16 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 	
 	@Autowired
 	InvoiceMessageDao invoiceMessageDao;
+	
+	@Autowired
+	private ContractUnionDeductionService contractUnionDeductionService;
+	
+	@Autowired
+	private ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, String payDate, Integer updateUser) {
+	public Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception {
 		
 		logger.info("GtnDeductionServiceImpl -> calculateGtnDeductions");
 
@@ -535,7 +545,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		}
 	}
 
-	private void calculateDeductions(DeductionDto deductionDto) {
+	private void calculateDeductions(DeductionDto deductionDto) throws Exception {
 		logger.info("GtnDeductionServiceImpl -> calculateDeductions");
 		
 		InvoiceMessage invoiceMessage = new InvoiceMessage();
@@ -549,12 +559,22 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 				deductionDto.setPeriodHol(vacationHolidayGross.getHolidayGross());
 			}
 		}
-		
-		if (deductionDto.getIsActive() == null || deductionDto.getIsActive() != 1) {
-			
+		List<ContractUnionDeductionDto> contractUnionDeductionList = null;
+		List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDtoList = null;		
+		contractUnionDeductionList = contractUnionDeductionService.getContractUnionDeductionList(deductionDto.getContractUnionId());
+		contractUnionScheduleOccupationDtoList = this.getPresumedSalary(deductionDto.getTimecardHeaderId());		
+		BigDecimal amntCalculated=new BigDecimal(0.00);
+		if (deductionDto.getIsActive() == null || deductionDto.getIsActive() != 1) {			
 			deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
 			deductionDto.setCalculateRate(BigDecimal.ZERO);
-		} else {
+		} else if(deductionDto.getDeductionTypes()!=null && deductionDto.getDeductionTypes().equalsIgnoreCase("UNION") && contractUnionDeductionList!=null && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary()!=null  && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary()==1 && contractUnionScheduleOccupationDtoList.get(0).getPresumedSalary()!=null){
+			for(ContractUnionScheduleOccupationDto contractUnionScheduleOccupation : contractUnionScheduleOccupationDtoList) {
+				    if(contractUnionScheduleOccupation.getIsFringeable()!=null && contractUnionScheduleOccupation.getIsFringeable() == 1) {
+				    	amntCalculated=amntCalculated.add(contractUnionScheduleOccupation.getPresumedSalary());
+				    }					
+					deductionDto.setAmountCalculatedOn(amntCalculated);								
+			}
+		}else {
 			if (deductionDto.getCalcOn().equalsIgnoreCase("F") || deductionDto.getCalcOn().equalsIgnoreCase("G")) {	// FLAT or Gross
 				deductionDto.setAmountCalculatedOn(deductionDto.getPeriodGross());
 				
@@ -682,5 +702,16 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 			}
 		}
 		return periodDeduction;
+	}
+	@Override
+	public List<ContractUnionScheduleOccupationDto> getPresumedSalary(Long timecardHeaderId) throws Exception {
+		logger.info("GtnDeductionServiceImpl -> getPresumedSalary");		
+		try {
+			List<ContractUnionScheduleOccupationDto>  ContractUnionScheduleOccupationDtoList = gtnDeductionDao.getPresumedSalary(timecardHeaderId);
+			return ContractUnionScheduleOccupationDtoList;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
 	}
 }
