@@ -65,15 +65,6 @@ public interface ProjectDao {
 	void saveIpcpOnboardingDetails(IpcpProjectDto projectDto);
 	
 	public Integer getIsOnboardedToStudioPlusByClientId(Integer clientId);
-
-	UserDto getActiveUserByProjectId(Integer projectId);
-	
-	UserDto getInActiveUserByProjectId(Integer projectId);
-
-	void updateStudioPlusProjectCoordinatorPermision(FileDataVO fileDataVO, ProjectDto projectDto, Integer updateUser,
-			Integer permisionValue) throws Exception;
-
-	void setStatusForExistingProjectCoordinator(Integer securityUserId);
 	
 	Integer getIsClientUserId(Integer UpdatedUser);
 

@@ -40,8 +40,6 @@ public class StudioPlusUserService {
 	@Autowired
 	StudioPlusAuthenticateService studioPlusAuthenticateService;
 	
-	@Autowired
-	UserService userService;
 	
 	@Autowired
 	ProjectDao projectDao;
