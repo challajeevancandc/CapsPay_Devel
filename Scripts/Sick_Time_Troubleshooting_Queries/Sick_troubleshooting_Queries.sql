@@ -1,27 +1,33 @@
+USE Caps_Pay_Payroll_Dev_Redesign
+GO
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+DROP TABLE IF EXISTS #test_sick_data;
+SELECT DISTINCT sp.*
+INTO #test_sick_data
+FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+	JOIN (SELECT DISTINCT sp.Client_Id,sp.Eor_Employee_Id,sp.rule_id
+FROM CapsPay.Sick_Time_Accrual_Processed_History_Data sp
+WHERE sp.Total_Sick_Time_Availble IS NULL) AS a
+ON a.Client_Id = sp.Client_Id AND a.Eor_Employee_Id = sp.Eor_Employee_Id
+AND a.rule_id = sp.rule_id
+
+DROP TABLE IF EXISTS #tempsickhours
 SELECT ps.Eor_Employee_Id,
     --   cl.Am_Customer_Num,
-    --   cl.Client_Id,
-    --   pb.Batch_Id,
-	   --tcg.Timecard_Header_Id,
-	   --tcg.Timecard_Gross_Id,
-    --   tcg.Work_State,
-    --   zip.sick_rule_id,
-    --   ps.Pay_Date,
-    --   tcg.Work_Start_Date,
-    --   tcg.Work_End_Date,
-	   --tch.Is_Sick_Time_Processed,
-    --   CASE
-    --       WHEN pay.Is_Sicktime_Accrual = 1 THEN
-    --           1
-    --       ELSE
-    --           0
-    --   END AS paytype,
-       --ing.Hold_Release_On,
-	   --ps.Pay_Date,
-	   sp.rule_id,
-       SUM(tcg.Sick_Time_Hours) AS sickhours,
-       SUM(tcg.G_Hours) AS workedhours
-FROM CapsPay.Ps_Pay_Sheet ps
+       cl.Client_Id,
+	   sr.rule_id,
+       CONVERT(DECIMAL(18,6),SUM(CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE()) THEN tcg.Sick_Time_Hours ELSE 0 END)) AS totalWorkedHours,
+	   CONVERT(DECIMAL(18,6),SUM(CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE()) AND pay.Is_Sicktime_Accrual=1 THEN IIF((tcg.Sick_Time_Hours*sr.Accrual_Rate)=0,0,(tcg.Sick_Time_Hours*sr.Accrual_Rate))/sr.Accrual_Min_Hours ELSE 0 END)) AS totalAccruedHours,
+	   CONVERT(DECIMAL(18,6),SUM(CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE()) AND ISNULL(pay.Is_Sicktime_Accrual,0)=0 THEN tcg.Sick_Time_Hours ELSE 0 END)) AS totalSickTakenHours,
+	   CONVERT(DECIMAL(18,6),SUM(CASE WHEN YEAR(tcg.Work_Start_Date)!=YEAR(GETDATE()) THEN IIF((tcg.Sick_Time_Hours*sr.Accrual_Rate)=0,0,(tcg.Sick_Time_Hours*sr.Accrual_Rate))/sr.Accrual_Min_Hours ELSE 0 END)) AS PYC,
+       CONVERT(DECIMAL(18,6),NULL) AS modifiedAccruedHours,
+	   SUM(tcg.G_Hours) AS workedhours
+	   INTO #tempsickhours
+FROM #test_sick_data t
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Eor_Employee_Id = t.Eor_Employee_Id
+AND ps.Is_Deleted=0
     JOIN CapsPay.Tc_Timecard_Header tch
         ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
            AND tch.Is_Deleted = 0
@@ -33,9 +39,10 @@ FROM CapsPay.Ps_Pay_Sheet ps
            AND pb.Is_Deleted = 0
     JOIN CapsPay.Cl_Project proj
         ON proj.Project_Id = pb.Project_Id
+		AND proj.Client_Id=t.Client_Id
            AND proj.Is_Deleted = 0
     JOIN CapsPay.Cl_Client cl
-        ON cl.Client_Id = proj.Client_Id
+        ON cl.Client_Id = proj.Client_Id		
            AND cl.Is_Deleted = 0
     JOIN CapsPay.Pr_Invoice_Group ing
         ON ing.Invoice_Group_Id = ps.Invoice_Group_Id
@@ -47,70 +54,82 @@ FROM CapsPay.Ps_Pay_Sheet ps
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
            AND projloc.Project_Id = proj.Project_Id
-    LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
+    JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State=tcg.Work_State
+	AND sr.Effective_Date<=tcg.Work_Start_Date
+	AND sr.Effective_Date<=tcg.Work_End_Date
+	AND sr.Is_Deleted=0 AND sr.Is_Active=1
+	AND sr.Rule_Id=t.rule_id
+	JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
         ON zip.State = tcg.Work_State
            AND projloc.Zip
            BETWEEN zip.zip_from AND zip.zip_to
-   JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp 
-   ON sp.Client_Id = cl.Client_Id AND sp.Eor_Employee_Id = ps.Eor_Employee_Id
-WHERE 
-ps.Eor_Employee_Id IN (602306)
-AND 
-cl.Client_Id=8112 AND sp.rule_id=8
-
+		   AND zip.is_deleted=0
+		   AND tcg.Work_Start_Date>=zip.effective_date
+		   AND tcg.Work_End_Date>=zip.effective_date
+		   AND sr.Rule_Id=zip.sick_rule_id           
+WHERE cl.Client_Sick_Time_Pool_Id IS NULL 
+AND tch.Is_Sick_Time_Processed=1
       AND ing.Is_Sent_To_Accounting = 1
+
       AND
       (
           pay.Is_Sicktime_Accrual = 1
-          OR pay.Pay_Type NOT  IN ( 'SICK', '91', '432', '328', '004' )
+          OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004' )
       )
-      --AND ps.Pay_Date < '05/26/2023'
-      --AND YEAR(ps.Pay_Date) = '2023'
+
 GROUP BY ps.Eor_Employee_Id,
-   --      cl.Am_Customer_Num,
          cl.Client_Id,
-		 sp.rule_id--,
---		 ps.Pay_Date
-		 ----ORDER BY ps.Eor_Employee_Id
-   --      pb.Batch_Id,
-		 --	   tcg.Timecard_Header_Id,
-		 --	   tcg.Timecard_Gross_Id,
-   --      tcg.Work_State,
-   --      ps.Pay_Date,
-   --      tcg.Work_Start_Date,
-   --      tcg.Work_End_Date,
-		 --	   tch.Is_Sick_Time_Processed,
-   --      CASE
-   --          WHEN pay.Is_Sicktime_Accrual = 1 THEN
-   --              1
-   --          ELSE
-   --              0
-   --      END,
-   --      zip.sick_rule_id,
-   --      ing.Hold_Release_On
---ORDER BY ps.Pay_Date,
---         tcg.Work_Start_Date,
---         tcg.Work_End_Date;
+		 sr.rule_id
 
-ORDER BY 
-ps.Eor_Employee_Id
+UPDATE t
+SET t.modifiedAccruedHours=sr.Max_Accrual_Per_Year-sp.prev_year_sick_time_available
+FROM #tempsickhours t
+JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp
+ON sp.Client_Id = t.Client_Id
+AND sp.Eor_Employee_Id = t.Eor_Employee_Id
+AND sp.rule_id = t.Rule_Id
+JOIN #test_sick_data ts ON ts.Employee_Accrual_Id=sp.Employee_Accrual_Id
+JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
+WHERE T.totalAccruedHours!=SP.Total_Sick_Time_Availble
+AND sr.Max_Accrual_Per_Year>0 AND sr.Max_Accrual_Per_Year<(sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)
 
 
+SELECT sp.Employee_Accrual_Id,sp.Client_Id,sp.Eor_Employee_Id,sp.rule_id,t.totalWorkedHours,sp.Total_Worked_Hours,t.totalAccruedHours,sp.Total_Sick_Time_Availble,
+t.totalSickTakenHours,sp.Total_Sick_Time_Taken,t.PYC,sp.prev_year_sick_time_available
+FROM #tempsickhours t
+JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp
+ON sp.Client_Id = t.Client_Id
+AND sp.Eor_Employee_Id = t.Eor_Employee_Id
+AND sp.rule_id = t.Rule_Id
+JOIN #test_sick_data ts ON ts.Employee_Accrual_Id=sp.Employee_Accrual_Id
+JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
+WHERE t.modifiedAccruedHours!=sp.Total_Sick_Time_Availble
+--T.totalAccruedHours!=SP.Total_Sick_Time_Availble
+--t.PYC!=sp.prev_year_sick_time_available
+--AND sp.Eor_Employee_Id=800710
+AND NOT EXISTS(SELECT 1
+FROM CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
+WHERE sw.Eor_Employee_Id=sp.Eor_Employee_Id
+AND sw.Client_Id=sp.Client_Id
+AND sw.rule_id=sp.Rule_Id
+AND sw.Last_Run_Date='01/05/2023')
+AND NOT EXISTS(SELECT 1
+FROM CapsPay.Sick_Time_Accrual_Processed_History_Data sw2
+WHERE sw2.Eor_Employee_Id=sp.Eor_Employee_Id
+AND sw2.Client_Id=sp.Client_Id
+AND sw2.rule_id=sp.Rule_Id
+AND sw2.Last_Run_Date='05/12/2023')
+AND NOT EXISTS(SELECT 1
+FROM CapsPay.Sick_Time_Accrual_Processed_Data isp
+WHERE YEAR(isp.Last_Paid_Date)<YEAR(GETDATE())
+AND  YEAR(isp.Last_Worked_Date)<YEAR(GETDATE())
+AND isp.Total_Worked_Hours!=0
+AND isp.is_deleted=0
+AND isp.Eor_Employee_Id=sp.Eor_Employee_Id
+AND isp.Client_Id=sp.Client_Id
+AND isp.rule_id=sp.rule_id)
 
 
-
-
-
---SELECT t.*,sp.*,clsick.Front_Load_All_Employees,clsick.Max_Accrual_Per_Year,clempsick.Front_Load_Hours,clempsick.Max_Accrual_Per_Year
---FROM dbo.temptable t
---JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON t.Employee_Accrual_Id=sp.Employee_Accrual_Id
---JOIN CapsPay.Cl_Client  cl ON cl.Client_Id = sp.Client_Id
---AND cl.Is_Deleted=0
---LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule clsick ON clsick.Client_Id = cl.Client_Id
---AND clsick.Is_Deleted=0 AND clsick.Is_Active=1
---LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual clempsick ON clempsick.Eor_Employee_Id = t.Eor_Employee_Id
---AND clempsick.Client_Id = t.Client_Id
---AND clempsick.Is_Deleted=0 
---WHERE sp.Total_Worked_Hours!=t.Total_Worked_Hours
---AND sp.Total_Sick_Time_Availble>sp.Total_Worked_Hours
---ORDER BY sp.Eor_Employee_Id 
+--UPDATE sp SET sp.Total_Sick_Time_Taken=0
+--FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+--WHERE sp.Employee_Accrual_Id IN (2771864,2803647)
