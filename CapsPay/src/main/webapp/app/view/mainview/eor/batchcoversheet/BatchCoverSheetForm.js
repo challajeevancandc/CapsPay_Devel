@@ -446,7 +446,7 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 					reference : 'uploadFileType'
 				}, {
 					xtype : 'textareafield',
-					maxLength : 500,
+					maxLength : 1000,
 					margin : '5 0 0 20',
 					vtype : 'alphaNemericWithSpecialChar',
 					name : 'clientSetupNotes',
