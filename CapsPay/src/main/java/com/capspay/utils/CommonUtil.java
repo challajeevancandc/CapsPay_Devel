@@ -1,9 +1,15 @@
 package com.capspay.utils;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
@@ -225,6 +231,19 @@ public class CommonUtil {
 		
 		return filterParams;
 	}
+	//Adding Files to Zip
+	public static void addReportsToZipFile(String fileName, File file, ZipOutputStream zos) throws FileNotFoundException, IOException {
+		FileInputStream fis = new FileInputStream(file);
+		ZipEntry zipEntry = new ZipEntry(fileName);
+		zos.putNextEntry(zipEntry);
 
+		byte[] bytes = new byte[1024];
+		int length;
+		while ((length = fis.read(bytes)) >= 0) {
+			zos.write(bytes, 0, length);
+		}
+		zos.closeEntry();
+		fis.close();
+	}
 	
 }

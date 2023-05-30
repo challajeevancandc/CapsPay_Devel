@@ -3766,7 +3766,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			for (int i = 0; i < files.size(); i++) {
 				if(files.get(i) != null && !files.get(i).isEmpty()) {
 					File file = new File(environment.getProperty("FILESERVER_OUTPATH"), files.get(i));
-					addReportsToZipFile(files.get(i), file, zos);
+					CommonUtil.addReportsToZipFile(files.get(i), file, zos);
 				}
 			}
 			zos.close();
@@ -3777,20 +3777,6 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		return zipFileName;
 	}
 	
-	public static void addReportsToZipFile(String fileName, File file, ZipOutputStream zos) throws FileNotFoundException, IOException {
-		FileInputStream fis = new FileInputStream(file);
-		ZipEntry zipEntry = new ZipEntry(fileName);
-		zos.putNextEntry(zipEntry);
-
-		byte[] bytes = new byte[1024];
-		int length;
-		while ((length = fis.read(bytes)) >= 0) {
-			zos.write(bytes, 0, length);
-		}
-		zos.closeEntry();
-		fis.close();
-	}
-
 	@Override
 	public Map<String, Object> checkReportFileExistOrNot(String invoiceNumber, String batchNumber,
 			Integer invoiceGroupId, String reportName)throws Exception {

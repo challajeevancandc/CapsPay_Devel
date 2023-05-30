@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 	},
 	
 	onGridRecordSelect : function(view, selectedRecord, item, index, events){
-		var me = this, view = me.getView();
+		var me = this;
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var paramsObject = {
 			fileRefId : selectedRecord.data.fileRefId,
@@ -31,12 +31,47 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 					if(url == '' || url == null){
 						Ext.Msg.alert('Error','File not avaliable in IPCP for batch '+ batchId);	
 					}else{					
-						Helper.openURLInNewWindow(url);
-						view.destroy();
+						Helper.openURLInNewWindow(url);						
 					}	
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
+	
+	onDownloadAllBtnClicked : function() {
+		var me = this, view = me.getView();	
+		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		var paramsObject = {
+			batchId : batchId,
+			userId : Helper.getLoginData().userId		
+		};	
+		Ext.Ajax.setTimeout(360000);
+			Ext.Ajax.request({
+				url : 'timecardController/tcReviewBatchFilesToZip', 
+				timeout : 360000,
+				method : 'POST',
+				params : paramsObject,
+			success : function(response) {
+				try {
+					if(!Ext.isEmpty(response.responseText)) {
+						view.destroy();
+						window.open("gtnController/downloadReportToDrive" + "?fileName=" + response.responseText);
+					} else {
+						Ext.Msg.ERROR('Status', 'File not found to download');
+					}
+					return;
+				} catch (ex) {
 					if (ex.Message) {
 						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 					}
