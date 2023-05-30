@@ -64,7 +64,7 @@ public class RedisDAOImpl implements RedisDAO {
 			template.afterPropertiesSet();
 			status = template.hasKey(key);
 		}catch (Exception e) {
-			logger.info("Failed at hasKey from RedisDao - "+e.getMessage());
+			logger.info("Failed at hasKey from RedisDao for key - "+key+"|"+e.getMessage());
 			throw e;
 		}
 		

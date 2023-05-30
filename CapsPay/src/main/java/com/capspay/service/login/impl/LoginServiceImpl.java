@@ -153,20 +153,22 @@ public class LoginServiceImpl implements LoginService {
         Boolean isInvoiceDataToFMS = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
         boolean queueStatus = environment.getProperty("QUEUE_ENABLED") == null ? false : Boolean.parseBoolean(environment.getProperty("QUEUE_ENABLED"));
 		logger.info("queueStatus in verifyUserOktaCredentials : " + queueStatus);
-        for (String ut : usersList) {
-					userDto = loginDao.getUserByUserName(ut);
-				
-				if (userDto == null) {
-					errorCount = errorCount + 1;
-					if (usersList.size() == errorCount) {
-						throw new Exception("User not found");
-					}
-					continue;
-				}
-        	userDto.setLoginSuccess(true);
-        	
-			SystemMessageDto systemMessageDto = loginDao.getSystemMessage();
+        
+		if(usersList!=null && usersList.size()>0) {
+        	for (String ut : usersList) {
+				userDto = loginDao.getUserByUserName(ut);
 			
+			if (userDto == null) {
+				errorCount = errorCount + 1;
+				if (usersList.size() == errorCount) {
+					throw new Exception("User not found");
+				}
+				continue;
+			}
+			userDto.setLoginSuccess(true);
+    	
+			SystemMessageDto systemMessageDto = loginDao.getSystemMessage();
+		
 			if (systemMessageDto != null && !systemMessageDto.getSystemMessage().isEmpty()) {
 				userDto.setSystemMessage(systemMessageDto.getSystemMessage());
 				userDto.setSystemDown(systemMessageDto.isSystemDown());
@@ -176,15 +178,17 @@ public class LoginServiceImpl implements LoginService {
 				userDto.setLoginSuccess(false);
 			}
 
-			// Assign roles, securables and create user session
-        	oktaAssignRoles(userDto);
-        	userDto.setSecuredToken(acessToken);
-        	userDto.setInvPushToFMS(isInvoiceDataToFMS);
-        	userDto.setQueueEnabled(queueStatus);
-        	usersdataList.add(userDto);
+		// Assign roles, securables and create user session
+			oktaAssignRoles(userDto);
+			userDto.setSecuredToken(acessToken);
+			userDto.setInvPushToFMS(isInvoiceDataToFMS);
+			userDto.setQueueEnabled(queueStatus);
+			usersdataList.add(userDto);
+        	}
         }
         
         return usersdataList;
+		
 		}
 		catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
