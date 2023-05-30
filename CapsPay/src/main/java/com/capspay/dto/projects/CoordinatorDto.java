@@ -6,7 +6,7 @@ public class CoordinatorDto {
 	private String lastName;
 	private String email;
 	private String phone;
-	private String isActive;
+	private Integer isActive;
 	
 	
 	public String getFirstName() {
@@ -33,10 +33,10 @@ public class CoordinatorDto {
 	public void setPhone(String phone) {
 		this.phone = phone;
 	}
-	public String getIsActive() {
+	public Integer getIsActive() {
 		return isActive;
 	}
-	public void setIsActive(String isActive) {
+	public void setIsActive(Integer isActive) {
 		this.isActive = isActive;
 	}
 		
