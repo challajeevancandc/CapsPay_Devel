@@ -21,7 +21,7 @@ SELECT ps.Eor_Employee_Id,
        CONVERT(DECIMAL(18,6),SUM(CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE()) THEN tcg.Sick_Time_Hours ELSE 0 END)) AS totalWorkedHours,
 	   CONVERT(DECIMAL(18,6),SUM(CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE()) AND pay.Is_Sicktime_Accrual=1 THEN IIF((tcg.Sick_Time_Hours*sr.Accrual_Rate)=0,0,(tcg.Sick_Time_Hours*sr.Accrual_Rate))/sr.Accrual_Min_Hours ELSE 0 END)) AS totalAccruedHours,
 	   CONVERT(DECIMAL(18,6),SUM(CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE()) AND ISNULL(pay.Is_Sicktime_Accrual,0)=0 THEN tcg.Sick_Time_Hours ELSE 0 END)) AS totalSickTakenHours,
-	   CONVERT(DECIMAL(18,6),SUM(CASE WHEN YEAR(tcg.Work_Start_Date)!=YEAR(GETDATE()) THEN IIF((tcg.Sick_Time_Hours*sr.Accrual_Rate)=0,0,(tcg.Sick_Time_Hours*sr.Accrual_Rate))/sr.Accrual_Min_Hours ELSE 0 END)) AS PYC,
+	   CONVERT(DECIMAL(18,6),SUM(CASE WHEN YEAR(tcg.Work_Start_Date)!=YEAR(GETDATE()) AND pay.Is_Sicktime_Accrual=1  THEN IIF((tcg.Sick_Time_Hours*sr.Accrual_Rate)=0,0,(tcg.Sick_Time_Hours*sr.Accrual_Rate))/sr.Accrual_Min_Hours ELSE 0 END)) AS PYC,
        CONVERT(DECIMAL(18,6),NULL) AS modifiedAccruedHours,
 	   SUM(tcg.G_Hours) AS workedhours
 	   INTO #tempsickhours
@@ -93,6 +93,22 @@ JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Dele
 WHERE T.totalAccruedHours!=SP.Total_Sick_Time_Availble
 AND sr.Max_Accrual_Per_Year>0 AND sr.Max_Accrual_Per_Year<(sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)
 
+UPDATE t
+SET t.PYC =sr.Balance_Carry_Over_Cap
+--SELECT sp.prev_year_sick_time_available,Balance_Carry_Over_Cap,t.*
+FROM #tempsickhours t
+JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp
+ON sp.Client_Id = t.Client_Id
+AND sp.Eor_Employee_Id = t.Eor_Employee_Id
+AND sp.rule_id = t.Rule_Id
+JOIN #test_sick_data ts ON ts.Employee_Accrual_Id=sp.Employee_Accrual_Id
+JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
+WHERE 
+T.PYC!=SP.prev_year_sick_time_available 
+AND sr.Is_Balance_Carry_Over=1 AND sr.Balance_Carry_Over_Cap>0 AND sr.Balance_Carry_Over_Cap<t.PYC
+--AND 
+--sp.Eor_Employee_Id=1858850
+
 
 SELECT sp.Employee_Accrual_Id,sp.Client_Id,sp.Eor_Employee_Id,sp.rule_id,t.totalWorkedHours,sp.Total_Worked_Hours,t.totalAccruedHours,sp.Total_Sick_Time_Availble,
 t.totalSickTakenHours,sp.Total_Sick_Time_Taken,t.PYC,sp.prev_year_sick_time_available
@@ -103,9 +119,11 @@ AND sp.Eor_Employee_Id = t.Eor_Employee_Id
 AND sp.rule_id = t.Rule_Id
 JOIN #test_sick_data ts ON ts.Employee_Accrual_Id=sp.Employee_Accrual_Id
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
-WHERE t.modifiedAccruedHours!=sp.Total_Sick_Time_Availble
+WHERE 
+--t.modifiedAccruedHours!=sp.Total_Sick_Time_Availble
 --T.totalAccruedHours!=SP.Total_Sick_Time_Availble
---t.PYC!=sp.prev_year_sick_time_available
+t.PYC!=sp.prev_year_sick_time_available
+AND (t.PYC-sp.prev_year_sick_time_available)>0.1
 --AND sp.Eor_Employee_Id=800710
 AND NOT EXISTS(SELECT 1
 FROM CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
