@@ -9,27 +9,24 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+    DROP TABLE IF EXISTS #Master;
+    SELECT DISTINCT
+           Eor_Employee_Master_Id
+    INTO #Master
+    FROM CapsPay.Eo_Eor_Employee_Master
+    WHERE SSN = @P_SSN
+          AND Is_Deleted = 0;
 
     IF (@P_Output_Id = 1)
     BEGIN
-        DROP TABLE IF EXISTS #Master;
-        SELECT DISTINCT
-               Eor_Employee_Master_Id
-        INTO #Master
-        FROM CapsPay.Eo_Eor_Employee_Master
-        WHERE SSN = @P_SSN
-              AND Is_Deleted = 0;
-
-
-        SELECT 'current' AS recordType,
+        SELECT 'current' AS Record_Type,
                mast.Eor_Employee_Master_Id,
-               --tmpmas.Eor_Employee_Master_Id,
                CONCAT(
                          ISNULL(CONCAT(mast.Last_Name, ', '), ''),
                          ISNULL(mast.First_Name, ''),
                          ISNULL(CONCAT(' ', mast.Middle_Initial), '')
                      ) AS Employee_Name,
-               RIGHT(mast.SSN, 4) AS Last4SSN,
+               RIGHT(mast.SSN, 4) AS Last4_SSN,
                mast.Gender,
                mast.Ethnicity,
                mast.Citizen_Status,
@@ -41,15 +38,13 @@ BEGIN
                mast.Home_Division,
                mast.Home_Department,
                mast.Is_Ssn_Verified,
-               mast.Is_Deleted AS MasteremployeeDeleted,
-               mast.Created_On AS masterRecordCreatedOn,
-               mast.Updated_On AS masterRecordUpdatedOn,
+               mast.Is_Deleted AS Master_Employee_Deleted,
+               mast.Created_On AS Master_Record_Created_On,
+               mast.Updated_On AS Master_Record_Updated_On,
                mast.alternate_employee_id,
                mast.Paystub_Notification_Opt_In,
-               --mast.Valid_From,
-               --mast.Valid_To,
                mast.Is_Paperless_W2_Opt_In,
-               musr.User_Id AS masterRecordModifiedBy,
+               musr.User_Id AS Master_Record_Modified_By,
                eor.Eor_Employee_Id,
                eor.Eor_Id,
                eor.Employee_Type_Id,
@@ -65,9 +60,9 @@ BEGIN
                eor.Term_Date,
                eor.Warning_Message,
                eor.Check_Memo,
-               eor.Is_Deleted AS eorEmployeeDeleted,
-               eor.Created_On AS eorRecordCreatedOn,
-               eor.Updated_On AS eorEmployeeUpdatedOn,
+               eor.Is_Deleted AS Eor_Employee_Deleted,
+               eor.Created_On AS Eor_Record_Created_On,
+               eor.Updated_On AS Eor_Employee_Updated_On,
                eor.Nra_Expiry_Date,
                eor.Source,
                eor.Is_Completed_I9_Received,
@@ -79,9 +74,7 @@ BEGIN
                eor.LOI_Updated_By,
                eor.LOI_Updated_On,
                eor.Corporation_Type_Id,
-               --eor.Valid_From,
-               --eor.Valid_To,
-               usr.User_Id AS eorEmployeeModifiedBy
+               usr.User_Id AS Eor_Employee_Modified_By
         FROM #Master tmpmas
             JOIN CapsPay.Eo_Eor_Employee_Master mast
                 ON mast.Eor_Employee_Master_Id = tmpmas.Eor_Employee_Master_Id
@@ -94,14 +87,14 @@ BEGIN
                 ON musr.Security_User_Id = mast.Updated_By
         UNION ALL
         SELECT DISTINCT
-               'history' AS recordType,
+               'history' AS Record_Type,
                hmast.Eor_Employee_Master_Id,
                CONCAT(
                          ISNULL(CONCAT(hmast.Last_Name, ', '), ''),
                          ISNULL(hmast.First_Name, ''),
                          ISNULL(CONCAT(' ', hmast.Middle_Initial), '')
                      ) AS Employee_Name,
-               RIGHT(hmast.SSN, 4) AS Last4SSN,
+               RIGHT(hmast.SSN, 4) AS Last4_SSN,
                hmast.Gender,
                hmast.Ethnicity,
                hmast.Citizen_Status,
@@ -118,10 +111,8 @@ BEGIN
                hmast.Updated_On,
                hmast.alternate_employee_id,
                hmast.Paystub_Notification_Opt_In,
-               --hmast.Valid_From,
-               --hmast.Valid_To,
                hmast.Is_Paperless_W2_Opt_In,
-               musr.User_Id AS masterRecordModifiedBy,
+               musr.User_Id AS Master_Record_Modified_By,
                heor.Eor_Employee_Id,
                heor.Eor_Id,
                heor.Employee_Type_Id,
@@ -151,9 +142,7 @@ BEGIN
                heor.LOI_Updated_By,
                heor.LOI_Updated_On,
                heor.Corporation_Type_Id,
-               --heor.Valid_From,
-               --heor.Valid_To,
-               usr.User_Id AS eorEmployeeModifiedBy
+               usr.User_Id AS Eor_Employee_Modified_By
         FROM #Master tmpmas
             JOIN CapsPay.Eo_Eor_Employee_Master empm
                 ON empm.Eor_Employee_Master_Id = tmpmas.Eor_Employee_Master_Id
@@ -167,20 +156,20 @@ BEGIN
                 ON usr.Security_User_Id = heor.Updated_By
             LEFT JOIN CapsPay.Sys_Security_User musr
                 ON musr.Security_User_Id = hmast.Updated_By
-        ORDER BY masterRecordUpdatedOn DESC,
-                 eorEmployeeUpdatedOn DESC;
+        ORDER BY Master_Record_Updated_On DESC,
+                 Eor_Employee_Updated_On DESC;
     END;
 
     IF (@P_Output_Id = 2)
     BEGIN
-        SELECT 'Employee address' AS recordType,
+        SELECT 'Employee address' AS Record_Type,
                empm.Eor_Employee_Master_Id,
                CONCAT(
                          ISNULL(CONCAT(empm.Last_Name, ', '), ''),
                          ISNULL(empm.First_Name, ''),
                          ISNULL(CONCAT(' ', empm.Middle_Initial), '')
                      ) AS Employee_Name,
-               RIGHT(empm.SSN, 4) AS Last4SSN,
+               RIGHT(empm.SSN, 4) AS Last4_SSN,
                empm.Gender,
                empm.Ethnicity,
                empm.Citizen_Status,
@@ -192,14 +181,11 @@ BEGIN
                empm.Home_Division,
                empm.Home_Department,
                empm.Is_Ssn_Verified,
-               empm.Is_Deleted AS MasteremployeeDeleted,
-               empm.Created_On AS masterRecordCreatedOn,
-               empm.Updated_On AS masterRecordUpdatedOn,
-               --empm.Updated_By,
+               empm.Is_Deleted AS Master_Employee_Deleted,
+               empm.Created_On AS Master_Record_Created_On,
+               empm.Updated_On AS Master_Record_Updated_On,
                empm.alternate_employee_id,
                empm.Paystub_Notification_Opt_In,
-               --empm.Valid_From,
-               --empm.Valid_To,
                empm.Is_Paperless_W2_Opt_In,
                emp.Eor_Employee_Id,
                emp.Eor_Id,
@@ -216,10 +202,9 @@ BEGIN
                emp.Term_Date,
                emp.Warning_Message,
                emp.Check_Memo,
-               emp.Is_Deleted AS eorEmployeeDeleted,
-               emp.Created_On AS eorRecordCreatedOn,
-               emp.Updated_On AS eorEmployeeUpdatedOn,
-               --emp.Updated_By,
+               emp.Is_Deleted AS Eor_Employee_Deleted,
+               emp.Created_On AS Eor_Record_Created_On,
+               emp.Updated_On AS Eor_Employee_Updated_On,
                emp.Nra_Expiry_Date,
                emp.Source,
                emp.Is_Completed_I9_Received,
@@ -231,8 +216,6 @@ BEGIN
                emp.LOI_Updated_By,
                emp.LOI_Updated_On,
                emp.Corporation_Type_Id,
-               --emp.Valid_From,
-               --emp.Valid_To
                addr.Eor_Employee_Address_Id,
                addr.Effective_Date,
                addr.Addr_Type,
@@ -248,12 +231,12 @@ BEGIN
                addr.School_District_Code,
                addr.Transit_District_Code,
                addr.Is_Mailing_Active,
-               addr.Is_Deleted AS AddressDeleted,
-               addr.Created_On AS addressCreatedOn,
-               addr.Updated_On AS addressUpdatedOn,
-               addr.Updated_By AS addressUpdatedBy,
+               addr.Is_Deleted AS Address_Deleted,
+               addr.Created_On AS Address_Created_On,
+               addr.Updated_On AS Address_Updated_On,
+               addr.Updated_By AS Address_Updated_By,
                addr.Is_Latest,
-               usr.User_Id AS eorEmployeeModifiedBy
+               usr.User_Id AS Eor_Employee_Modified_By
         FROM #Master tempmas
             JOIN CapsPay.Eo_Eor_Employee_Master empm
                 ON empm.Eor_Employee_Master_Id = tempmas.Eor_Employee_Master_Id
@@ -271,14 +254,14 @@ BEGIN
 
     IF (@P_Output_Id = 3)
     BEGIN
-        SELECT 'w4fed Employee' AS recordType,
+        SELECT 'w4fed Employee' AS Record_Type,
                empm.Eor_Employee_Master_Id,
                CONCAT(
                          ISNULL(CONCAT(empm.Last_Name, ', '), ''),
                          ISNULL(empm.First_Name, ''),
                          ISNULL(CONCAT(' ', empm.Middle_Initial), '')
                      ) AS Employee_Name,
-               RIGHT(empm.SSN, 4) AS Last4SSN,
+               RIGHT(empm.SSN, 4) AS Last4_SSN,
                empm.Gender,
                empm.Ethnicity,
                empm.Citizen_Status,
@@ -290,14 +273,11 @@ BEGIN
                empm.Home_Division,
                empm.Home_Department,
                empm.Is_Ssn_Verified,
-               empm.Is_Deleted AS MasteremployeeDeleted,
-               empm.Created_On AS masterRecordCreatedOn,
-               empm.Updated_On AS masterRecordUpdatedOn,
-               --empm.Updated_By,
+               empm.Is_Deleted AS Master_Employee_Deleted,
+               empm.Created_On AS Master_Record_Created_On,
+               empm.Updated_On AS Master_Record_Updated_On,
                empm.alternate_employee_id,
                empm.Paystub_Notification_Opt_In,
-               --empm.Valid_From,
-               --empm.Valid_To,
                empm.Is_Paperless_W2_Opt_In,
                emp.Eor_Employee_Id,
                emp.Eor_Id,
@@ -314,10 +294,9 @@ BEGIN
                emp.Term_Date,
                emp.Warning_Message,
                emp.Check_Memo,
-               emp.Is_Deleted AS eorEmployeeDeleted,
-               emp.Created_On AS eorRecordCreatedOn,
-               emp.Updated_On AS eorEmployeeUpdatedOn,
-               --emp.Updated_By,
+               emp.Is_Deleted AS Eor_Employee_Deleted,
+               emp.Created_On AS Eor_Record_Created_On,
+               emp.Updated_On AS Eor_Employee_Updated_On,
                emp.Nra_Expiry_Date,
                emp.Source,
                emp.Is_Completed_I9_Received,
@@ -329,8 +308,6 @@ BEGIN
                emp.LOI_Updated_By,
                emp.LOI_Updated_On,
                emp.Corporation_Type_Id,
-               --emp.Valid_From,
-               --emp.Valid_To
                w4fed.Eor_Employee_W4_Fed_Id,
                w4fed.Eor_Employee_Id,
                w4fed.Effective_Date,
@@ -344,10 +321,10 @@ BEGIN
                w4fed.Res_State,
                w4fed.Sui_State,
                w4fed.Is_Irs_Status_Lock,
-               w4fed.Is_Deleted AS w4fedDeleted,
-               w4fed.Created_On AS w4fedCreatedOn,
-               w4fed.Updated_On AS w4fedUpdatedOn,
-               w4fed.Updated_By AS w4fedUpdatedBy,
+               w4fed.Is_Deleted AS W4fed_Deleted,
+               w4fed.Created_On AS W4fed_Created_On,
+               w4fed.Updated_On AS W4fed_Updated_On,
+               w4fed.Updated_By AS W4fed_Updated_By,
                w4fed.Is_Latest,
                w4fed.Is_Multiple_Jobs,
                w4fed.Dependent_Amounts,
@@ -356,7 +333,7 @@ BEGIN
                w4fed.Is_Current_W4_Federal,
                w4fed.Include_GTL_Income_In_FIT,
                w4fed.Job_Pension_Total,
-               usr.User_Id AS eorEmployeeModifiedBy
+               usr.User_Id AS Eor_Employee_Modified_By
         FROM #Master m
             JOIN CapsPay.Eo_Eor_Employee_Master empm
                 ON empm.Eor_Employee_Master_Id = m.Eor_Employee_Master_Id
@@ -370,10 +347,6 @@ BEGIN
             JOIN CapsPay.Sys_Security_User musr
                 ON musr.Security_User_Id = empm.Updated_By
         ORDER BY w4fed.Updated_On DESC;
-    END;
-    ELSE
-    BEGIN
-        PRINT 'Output_Id parameter is null OR not between 1 and 3';
     END;
     DROP TABLE IF EXISTS #Master;
 
