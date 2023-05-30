@@ -32,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.security.UserDao;
+import com.capspay.dao.setup.ContractDao;
 import com.capspay.dto.client.IpcpProjectDto;
 import com.capspay.dto.client.IpcpResponseDto;
 import com.capspay.dto.client.ProjectDto;
@@ -117,6 +118,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Autowired
 	BatchService batchService;
+	
+	@Autowired
+	ContractDao contractDao;
 
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, Integer isClientUser, String projectName) throws Exception {
@@ -854,8 +858,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if(projectDto.getIsTaxIncentiveProject()==null){
 			message += message.length()>0 ? " | 'TaxIncentiveProject' Tax Incentive Project field cannot be null/empty." : "'TaxIncentiveProject' Tax Incentive Project field cannot be null/empty." ;
 		}
-		if(CommonUtil.nullCheck(projectDto.getContractTypeId())==0){
-			message += message.length()>0 ? " | 'ContractTypeId' provide valid Contract Type Id." : "'ContractTypeId' provide valid Contract Type Id." ;
+		Integer contractTypeExist = contractDao.validateContractTypeId(projectDto.getClientId(),projectDto.getContractTypeId());
+		if(CommonUtil.nullCheck(projectDto.getContractTypeId())==0 || CommonUtil.nullCheck(contractTypeExist)==0){
+			message += message.length()>0 ? " | Provide valid Contract Type Id." : "Provide valid Contract Type Id." ;
 		}
 		if(CommonUtil.nullCheck(projectDto.getProjectId()) !=0){
 			Integer contractTypeId = projectDao.getIsLatestContractType(projectDto.getProjectId());

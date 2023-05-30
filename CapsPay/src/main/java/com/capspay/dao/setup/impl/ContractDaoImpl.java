@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractDao;
+import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.setup.ContractDto;
@@ -124,5 +125,12 @@ public class ContractDaoImpl implements ContractDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-	
+	@Override
+	public Integer validateContractTypeId(Integer clientId,Integer contractTypeId) {
+		logger.info("ContractDaoImpl -> getContractComboList");
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("clientId", clientId);
+		parameterMap.put("contractTypeId", contractTypeId);
+		return sessionTemplate.selectOne("contractSqlMap.validateContractTypeId",parameterMap);
+	}
 }
