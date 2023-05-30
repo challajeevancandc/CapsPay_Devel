@@ -842,7 +842,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		commonDao.saveAPILog(methodName,projectDto.getSource(), "Project Validations ", projectDto.getUpdateUser().toString());
 		try {
 		String message = ApplicationConstants.EMPTY_STRING;
-		
+		if(projectDto.getProjectId()== null && projectDto.getIsActive()==0) {
+			message += message.length()>0 ? " | Can not Create inactive Project" : "Can not Create inactive Project" ;
+		}
 		if(CommonUtil.nullCheck(projectDto.getClientId())==0){
 			message += message.length()>0 ? " | 'Client Id' is a required field" : "'Client Id' is a required field" ;
 		}
@@ -855,7 +857,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if(CommonUtil.nullCheck(projectDto.getContractTypeId())==0){
 			message += message.length()>0 ? " | 'ContractTypeId' provide valid Contract Type Id." : "'ContractTypeId' provide valid Contract Type Id." ;
 		}
-		
 		if(CommonUtil.nullCheck(projectDto.getProjectId()) !=0){
 			Integer contractTypeId = projectDao.getIsLatestContractType(projectDto.getProjectId());
 			if(CommonUtil.nullCheck(projectDto.getContractTypeId()) != contractTypeId) {
@@ -1042,8 +1043,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if(CommonUtil.nullCheck(duplicateEmail)>0) {
 			message = "Coordinator Already exists";
 			return message;
+		}else if(projectUser.getIsActive()==0) {
+			message += message.length()>0 ? " | Can not Create Inactive Coordinator" : "Can not Create Inactive Coordinator" ;
 		}
-		
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getEmail()))){
 			message += message.length()>0 ? " | 'Email' is a required field" : "'Email' is a required field" ;
 		}else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {

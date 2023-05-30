@@ -344,11 +344,13 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 	
 	@Override
-	public void updateContactInfo(String contactName, String contactEmail, String contactPhone){
+	public void updateContactInfo(String contactName, String contactEmail, String contactPhone, Integer projectId){
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("contactName", contactName);
 		param.put("contactEmail", contactEmail);
 		param.put("contactPhone", contactPhone);
+		param.put("projectId", projectId);
+		
 		sessionTemplate.update("projectSqlMap.updateContactInfo", param);
 	}
 	@Override   
@@ -364,6 +366,12 @@ public class ProjectDaoImpl implements ProjectDao {
 	public Integer getIsLatestContractType(Integer projectId) {
 		logger.info("projectDaoImpl -> getIsLatestContractType");
 		return sessionTemplate.selectOne("projectSqlMap.getIsLatestContractType", projectId);
+	}
+
+	@Override
+	public Integer getProjectUpdateCount(Integer projectId) {
+		logger.info("projectDaoImpl -> getProjectUpdateCount");
+		return sessionTemplate.selectOne("projectSqlMap.getProjectUpdateCount", projectId);
 	}
 
 }

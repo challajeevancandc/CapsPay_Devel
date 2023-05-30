@@ -74,12 +74,14 @@ public interface ProjectDao {
 
 	Integer getProjectUserCount(Integer projetId);
 
-	void updateContactInfo(String contactName, String contactEmail, String contactPhone);
+	void updateContactInfo(String contactName, String contactEmail, String contactPhone, Integer projectId);
 	
 	Integer checkClientId(Integer ClientId);
 
 	Integer checkProjectId(Integer projectId);
 
 	Integer getIsLatestContractType(Integer projectId);
+	
+	Integer getProjectUpdateCount(Integer projectId);
 
 }

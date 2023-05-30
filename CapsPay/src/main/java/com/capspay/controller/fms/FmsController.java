@@ -1304,9 +1304,10 @@ public class FmsController extends ErrorHandlingController {
 					responseListVo.setMessage(projectDto.getMessage());
 					return responseListVo;
 				}else {	
-					commonDao.saveAPILog(methodName, source, "Project Created Successfully with project Id - " + projectDto.getProjectId(), projectDto.getUpdateUser().toString());
+					String msg = projectDto.getUpdateCount() > 0 ?"Project Updated Successfully" : "Project Created Successfully";
+					commonDao.saveAPILog(methodName, source, msg+" with project Id - " + projectDto.getProjectId(), projectDto.getUpdateUser().toString());
 					responseListVo.setIsSuccess(1);
-					responseListVo.setMessage("Project Created Successfully");
+					responseListVo.setMessage(msg);
 					responseListVo.setProjectId(projectDto.getProjectId());
 				}
 				
@@ -1321,10 +1322,9 @@ public class FmsController extends ErrorHandlingController {
 					commonDao.saveAPILog(methodName, source,"Project coordinator created - " + responseListVo1, projectDto.getUpdateUser().toString());
 					responseListVo.setProjectCoordinatorResponseList(responseListVo1);
 					//Updating Contact Info for UI
-					projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim());
+ 					projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(),projectDto.getProjectId());
 					
 				}
-				
 				// Saving Project location
 				if(projectLocationList != null && projectLocationList.size()>0) {
 					ProjectLocationDataDto projectLocationDtoList = new ProjectLocationDataDto();
@@ -2761,6 +2761,9 @@ public class FmsController extends ErrorHandlingController {
 				 projectDto.setDuplicateJobNumber(true);
 			 }else {
 				 projectDto.setDuplicateJobNumber(false);
+			 }
+			 if(projectDto.getProjectId() != null) {
+				 projectDto.setUpdateCount(CommonUtil.nullCheck(projectDao.getProjectUpdateCount(projectDto.getProjectId())));
 			 }
 		 }catch(Exception e) {
 			 throw e;
