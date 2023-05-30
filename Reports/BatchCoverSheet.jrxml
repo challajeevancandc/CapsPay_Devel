@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="BatchCoverSheet" pageWidth="800" pageHeight="2300" columnWidth="755" leftMargin="25" rightMargin="20" topMargin="20" bottomMargin="20" uuid="b6790d28-1d0d-4289-af7a-9a77ce3b4787">
 	<property name="ireport.zoom" value="0.9090909090909094"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="2261"/>
+	<property name="ireport.y" value="0"/>
 	<parameter name="Batch_Id" class="java.lang.String">
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -95,7 +95,7 @@ $P{User_Id}]]>
 		<band splitType="Stretch"/>
 	</background>
 	<detail>
-		<band height="1102" splitType="Stretch">
+		<band height="1780" splitType="Stretch">
 			<textField>
 				<reportElement uuid="ee8f5fd8-37c1-42ae-9a91-1ec883c2edb8" x="66" y="15" width="110" height="20"/>
 				<box leftPadding="2"/>
@@ -581,7 +581,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA[$F{invoiceDelivery} != null && $F{invoiceDelivery}.equals("STUDIO+")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="6e32943c-ce66-4ccf-913f-aecbd93fc1e9" stretchType="RelativeToTallestObject" x="176" y="245" width="440" height="236"/>
+				<reportElement uuid="6e32943c-ce66-4ccf-913f-aecbd93fc1e9" x="176" y="245" width="440" height="236"/>
 				<box>
 					<topPen lineWidth="0.5"/>
 					<rightPen lineWidth="0.5"/>
@@ -898,8 +898,8 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA["No"]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="ca6c7b87-028f-4b95-a363-da25a2d76ec5" key="staticText-37" mode="Transparent" x="326" y="585" width="136" height="15" backcolor="#FFFFFF"/>
-				<textElement verticalAlignment="Bottom">
+				<reportElement uuid="ca6c7b87-028f-4b95-a363-da25a2d76ec5" key="staticText-37" positionType="Float" mode="Transparent" x="326" y="805" width="136" height="236" backcolor="#FFFFFF"/>
+				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
@@ -935,8 +935,8 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA[$F{isUploadFiles} != null && $F{isUploadFiles}==0 ? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="524cdf91-4234-4202-9834-571f66094bad" key="staticText-37" mode="Transparent" x="326" y="570" width="136" height="15" backcolor="#FFFFFF"/>
-				<textElement verticalAlignment="Bottom">
+				<reportElement uuid="524cdf91-4234-4202-9834-571f66094bad" key="staticText-37" positionType="Float" mode="Transparent" x="326" y="569" width="136" height="236" backcolor="#FFFFFF"/>
+				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
@@ -944,12 +944,12 @@ $P{User_Id}]]>
 ]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="bb0b2144-b3fb-49ac-8575-52a729170a4e" x="462" y="585" width="154" height="15"/>
+				<reportElement uuid="bb0b2144-b3fb-49ac-8575-52a729170a4e" positionType="Float" x="462" y="805" width="154" height="236"/>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
-				<textElement verticalAlignment="Bottom">
-					<font fontName="Arial" size="9" isBold="false"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{uploadFileType}]]></textFieldExpression>
 			</textField>
@@ -974,12 +974,12 @@ $P{User_Id}]]>
 ]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="41ba22e6-9abd-4c7c-b430-5f50aba7c0e7" x="462" y="570" width="154" height="15"/>
+				<reportElement uuid="41ba22e6-9abd-4c7c-b430-5f50aba7c0e7" positionType="Float" x="462" y="569" width="154" height="236"/>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
-				<textElement verticalAlignment="Bottom">
-					<font fontName="Arial" size="9" isBold="false"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{signatoryTo}]]></textFieldExpression>
 			</textField>
@@ -1016,7 +1016,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA["Yes"]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="13d70459-f372-48b3-b439-ffd0558b968f" x="326" y="600" width="290" height="236" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="13d70459-f372-48b3-b439-ffd0558b968f" positionType="Float" x="326" y="1041" width="290" height="472" isPrintWhenDetailOverflows="true"/>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
@@ -1114,7 +1114,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA["ETC"]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="a130f7ea-f21d-4511-8995-1a61b8f37482" x="410" y="851" width="52" height="15"/>
+				<reportElement uuid="a130f7ea-f21d-4511-8995-1a61b8f37482" x="410" y="1528" width="52" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
 					<font fontName="Arial" size="8" isBold="false"/>
@@ -1122,7 +1122,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA["No"]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="919370f6-b2ae-4671-afb6-d74cf50764cd" key="staticText-37" mode="Transparent" x="66" y="851" width="260" height="15" backcolor="#FFFFFF"/>
+				<reportElement uuid="919370f6-b2ae-4671-afb6-d74cf50764cd" key="staticText-37" mode="Transparent" x="66" y="1528" width="260" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2">
 					<leftPen lineWidth="0.5"/>
 				</box>
@@ -1134,7 +1134,7 @@ $P{User_Id}]]>
 ]]></text>
 			</staticText>
 			<textField pattern="" isBlankWhenNull="false">
-				<reportElement uuid="6170b842-0094-4cec-9272-0759714bf2ed" mode="Transparent" x="326" y="851" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
+				<reportElement uuid="6170b842-0094-4cec-9272-0759714bf2ed" mode="Transparent" x="326" y="1528" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
 					<font fontName="Arial" size="10" isBold="false"/>
@@ -1142,7 +1142,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA[$F{isAcceptsNonUnionGuarantees} != null && $F{isAcceptsNonUnionGuarantees}== 1 ? "\u2611" :"\u2610"]]></textFieldExpression>
 			</textField>
 			<textField pattern="" isBlankWhenNull="false">
-				<reportElement uuid="38eee39a-567c-4c5d-b8a2-68bbb5460df5" mode="Transparent" x="392" y="851" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
+				<reportElement uuid="38eee39a-567c-4c5d-b8a2-68bbb5460df5" mode="Transparent" x="392" y="1528" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
 					<font fontName="Arial" size="10" isBold="false"/>
@@ -1150,7 +1150,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA[$F{isAcceptsNonUnionGuarantees} != null && $F{isAcceptsNonUnionGuarantees}==0 ? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="de2bae24-7acc-4eea-a343-0bc4e3d22041" mode="Opaque" x="66" y="836" width="550" height="15" backcolor="#CCCCCC"/>
+				<reportElement uuid="de2bae24-7acc-4eea-a343-0bc4e3d22041" mode="Opaque" x="66" y="1513" width="550" height="15" backcolor="#CCCCCC"/>
 				<box leftPadding="2">
 					<leftPen lineWidth="0.5"/>
 					<rightPen lineWidth="0.5"/>
@@ -1161,7 +1161,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA["PROCESSING PROTOCOL"]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="ab5bb3fa-cf9f-46ba-9a90-ad671d3cd9e0" x="344" y="851" width="48" height="15"/>
+				<reportElement uuid="ab5bb3fa-cf9f-46ba-9a90-ad671d3cd9e0" x="344" y="1528" width="48" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
 					<font fontName="Arial" size="8" isBold="false"/>
@@ -1169,14 +1169,13 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA["Yes"]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="c9728b5e-d92e-4b05-b56a-35e99e4d373c" x="462" y="851" width="154" height="15"/>
+				<reportElement uuid="c9728b5e-d92e-4b05-b56a-35e99e4d373c" x="462" y="1528" width="154" height="15"/>
 				<box leftPadding="2">
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
 					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[]]></textFieldExpression>
 			</textField>
 			<textField pattern="" isBlankWhenNull="false">
 				<reportElement uuid="735f62f3-97a9-4e61-b47a-1aae55c19945" mode="Transparent" x="176" y="630" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
@@ -1195,7 +1194,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA["BOTH"]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="6ebdc302-a0ff-489d-ae3a-9a681a9181c1" key="staticText-37" positionType="Float" mode="Transparent" x="66" y="866" width="110" height="235" backcolor="#FFFFFF"/>
+				<reportElement uuid="6ebdc302-a0ff-489d-ae3a-9a681a9181c1" key="staticText-37" positionType="Float" mode="Transparent" x="66" y="1543" width="110" height="236" backcolor="#FFFFFF"/>
 				<box leftPadding="2">
 					<leftPen lineWidth="0.5"/>
 				</box>
@@ -1207,7 +1206,7 @@ $P{User_Id}]]>
 ]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="7fe837a6-f10a-4a3f-ac6d-1d436aae45e6" positionType="Float" stretchType="RelativeToTallestObject" x="176" y="866" width="440" height="235"/>
+				<reportElement uuid="7fe837a6-f10a-4a3f-ac6d-1d436aae45e6" positionType="Float" stretchType="RelativeToTallestObject" x="176" y="1543" width="440" height="236"/>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
@@ -1216,6 +1215,17 @@ $P{User_Id}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{questionsSentTo}]]></textFieldExpression>
 			</textField>
+			<staticText>
+				<reportElement uuid="77734949-d6e4-4f38-b814-a9704345dfaa" key="staticText-37" mode="Transparent" x="67" y="836" width="110" height="677" backcolor="#FFFFFF"/>
+				<box leftPadding="2">
+					<leftPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="9" isBold="true"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
 		</band>
 		<band height="2169">
 			<staticText>
