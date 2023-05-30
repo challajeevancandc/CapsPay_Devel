@@ -42,5 +42,13 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 			}
 		}],
 		  		
+	}],
+	bbar : ['->', {
+		xtype : 'button',
+		text : 'Download All',
+		iconCls: 'x-fa fa-download',
+		//disabled : true,
+		reference : 'downloadAllBtn',
+		handler : 'onDownloadAllBtnClicked'
 	}]
 });

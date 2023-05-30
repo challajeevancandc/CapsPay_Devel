@@ -4,19 +4,25 @@ import static com.capspay.utils.HtgConstants.HOMESTATE;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.net.URL;
+import java.nio.channels.Channels;
+import java.nio.channels.ReadableByteChannel;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.zip.ZipOutputStream;
 
 import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.RandomStringUtils;
 import org.apache.commons.lang.StringUtils;
+import org.joda.time.DateTime;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.batch.ComputeBatchDto;
 import com.capspay.dto.batch.LookupEmployeeData;
@@ -107,6 +114,8 @@ public class TimecardController extends ErrorHandlingController {
 	@Autowired
 	TimecardService timecardService;
 	
+	@Autowired
+	CommonDao commonDao;
 
 	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -556,17 +565,19 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "/timecardController/getTcReviewBatchUrlByFileRefId", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String getTcReviewBatchUrlByFileRefId(String fileRefId) throws Exception {
-		logger.info("TimecardController -> getTcReviewBatchUrlByFileRefId");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "getTcReviewBatchUrlByFileRefId", "timecardController -> getTcReviewBatchUrlByFileRefId: "+fileRefId,null);
 		try {
+			
 			fileRefId=escapeHtml(CommonUtil.nullCheck(fileRefId));
 			if (!"".equals(fileRefId)) {
 				String preSgndLnk = null;
 				if(!(StringUtils.isBlank(fileRefId))) {
-					logger.info("Getting URL for for Reference Id: "+fileRefId);
+					commonDao.saveAPILog(methodName, "getTcReviewBatchUrlByFileRefId", "getPreSignedURLByFileID: "+fileRefId,null);
 					preSgndLnk = timecardService.getPreSignedURLByFileID(fileRefId);
 				}
 				if(StringUtils.isBlank(preSgndLnk)) {
-					logger.info("Url is blank  for Reference Id: "+fileRefId);
+					commonDao.saveAPILog(methodName, "getTcReviewBatchUrlByFileRefId", "PresignedURL is blank for fileRefId: "+fileRefId,null);
 					return null;
 				}else {
 					if(preSgndLnk.contains(fileRefId+".pdf")) {
@@ -577,8 +588,8 @@ public class TimecardController extends ErrorHandlingController {
 				}	
 			} 
 			return null;
-		} catch (final Exception e) {
-			e.printStackTrace();
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "getTcReviewBatchUrlByFileRefId", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(),null);
 			return null;
 		}
 	}
@@ -898,5 +909,57 @@ public class TimecardController extends ErrorHandlingController {
 			throw new Exception("Error while uploading file for " + batchId + "\n" + e.getMessage());
 		}
 		return jsonVo;
+	}
+
+	@RequestMapping(value = "/timecardController/tcReviewBatchFilesToZip", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	String tcReviewBatchFilesToZip(Long batchId, String userId) throws Exception {
+		logger.info("timecardController -> tcReviewBatchFilesToZip");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();		
+		String zipFileName = ApplicationConstants.EMPTY_STRING;
+		userId = escapeHtml(userId);
+		commonDao.saveAPILog(methodName, "TcReviewBatchZip", "timecardController -> tcReviewBatchFilesToZip: "+batchId,null);
+		try {
+			List<FileInputDto> filesList = new ArrayList<>();
+			// Fetching File List by passing batchId
+			commonDao.saveAPILog(methodName, "TcReviewBatchZip", "getTcReviewBatchFileReferenceId: "+batchId,null);
+			filesList = timecardService.getTcReviewBatchFileReferenceId(batchId);
+			String downloadFilePath =environment.getProperty("FILESERVER_OUTPATH")+batchId;
+			File directory = new File(downloadFilePath);
+			if(!directory.exists()) {
+			   directory.mkdir();
+			}
+			for(FileInputDto fileCreate : filesList) {
+				// retrieving presignedURL from IPCP by passing FileReferenceId
+				commonDao.saveAPILog(methodName, "TcReviewBatchZip", "getTcReviewBatchUrlByFileRefId: "+batchId,null);
+				String result = this.getTcReviewBatchUrlByFileRefId(fileCreate.getFileRefId());				
+				URL linkFile = new URL(result);
+			    ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
+			    File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
+				FileOutputStream fos = new FileOutputStream(resFile);
+				fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);
+				fos.close();
+				chh.close();
+			}
+			if (filesList.size() > 0) {
+			    zipFileName = "TCReview_"+batchId+"_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
+				FileOutputStream fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH") + zipFileName);
+				ZipOutputStream zos = new ZipOutputStream(fos);
+				for (int i = 0; i < filesList.size(); i++) {
+					String uploadFileName = filesList.get(i).getUploadFileName()+".pdf";			
+					File file = new File(directory, uploadFileName);
+					// ZIP Creation
+					CommonUtil.addReportsToZipFile(uploadFileName, file, zos);
+					file.delete();		
+				}				
+				zos.close();
+				fos.close();
+			}
+			FileUtils.deleteDirectory(directory);		
+			return zipFileName;
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "TcReviewBatchZip", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(),null);
+			throw new Exception("Error while uploading file");
+		}
 	}
 }
