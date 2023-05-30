@@ -996,7 +996,7 @@ AS
              cempno,
              cfname,
              clname,
-			 empemail,
+			 ISNULL(empemail,'') as empemail,
              cminitial,
              cssn,
              cbirthdate,
