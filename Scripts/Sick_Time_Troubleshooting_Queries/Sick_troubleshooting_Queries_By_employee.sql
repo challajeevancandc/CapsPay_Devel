@@ -1,7 +1,7 @@
 
-DECLARE @eoremployeeid int=1879663,
-@clientid INT = 12825,
-@ruleid INT=8
+DECLARE @eoremployeeid int=1802569,
+@clientid INT = 13099,
+@ruleid INT=9
 
 
 SELECT ps.Eor_Employee_Id,
@@ -16,6 +16,7 @@ SELECT ps.Eor_Employee_Id,
 	   ing.Pay_Date,
 	   tcg.Work_State,
 	   zip.City,
+	   CONVERT(DECIMAL(18,6),SUM(CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE()) THEN tcg.Sick_Time_Hours ELSE 0 END)) AS totalWorkedHours,
 	   SUM(tcg.G_Hours),
 	   SUM(tcg.Sick_Time_Hours)
 
