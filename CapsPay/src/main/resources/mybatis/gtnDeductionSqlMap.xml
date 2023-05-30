@@ -60,7 +60,7 @@
 		SELECT  so.Presumed_Salary AS presumedSalary,
 		        tg.Is_Pensionable AS isFringeable
         FROM    CapsPay.Hg_Schedule_Occupation so WITH (NOLOCK)
-        JOIN    CapsPay.Tc_Timecard_Gross tg ON tg.Schedule_Occupation_Id = so.Schedule_Occupation_Id
+        JOIN    CapsPay.Tc_Timecard_Gross tg ON so.Schedule_Occupation_Id = tg.Schedule_Occupation_Id
         WHERE   tg.Timecard_Header_Id = #{timecardHeaderId} 
                 AND tg.Is_Deleted=0 
                 AND so.Is_Deleted=0 
