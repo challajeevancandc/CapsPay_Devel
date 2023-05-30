@@ -378,7 +378,7 @@ public class FmsController extends ErrorHandlingController {
 			//capture payload into payrollInput
 			 PayrollInput payrollInput = new PayrollInput();
 			 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));	
-			 payrollInput.setPayrollInputSource(eorEmployeeDataDto.getUserId());
+			 payrollInput.setPayrollInputSource(eorEmployeeDataDto.getSource());
 			 payrollInput.setPayrollInputType("EorEmployeeData");
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
@@ -867,7 +867,7 @@ public class FmsController extends ErrorHandlingController {
 			//capture payload into payrollInput
 			 PayrollInput payrollInput = new PayrollInput();
 			 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeW4StateList));	
-			 payrollInput.setPayrollInputSource(eorEmployeeW4StateList.get(0).getUserId());
+			 payrollInput.setPayrollInputSource(eorEmployeeW4StateList.get(0).getUpdateUser()+"");
 			 payrollInput.setPayrollInputType("EorEmployeeW4State");
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
