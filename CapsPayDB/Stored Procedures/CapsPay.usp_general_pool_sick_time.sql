@@ -1,5 +1,8 @@
-SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON
 GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE CapsPay.usp_general_pool_sick_time
 (
     @P_Start_Date DATE,
@@ -59,14 +62,14 @@ BEGIN
            tcg.Work_Start_Date,
            tcg.Work_End_Date,
            CASE
-               WHEN tcg.Pay_Type NOT IN ( 'SICK', '91', '432', '328' ) THEN
+               WHEN tcg.Pay_Type NOT IN ('SICK', '91', '432', '328', '004','680','681','682','675') THEN
                    tcg.G_Hours
                ELSE
                    0
            END AS Total_Worked_Hours,
            tcg.Sick_Time_Hours,
            CASE
-               WHEN tcg.Pay_Type IN ( 'SICK', '91', '432', '328' ) THEN
+               WHEN tcg.Pay_Type IN ('SICK', '91', '432', '328', '004','680','681','682','675') THEN
                    tcg.G_Hours
                ELSE
                    0
@@ -107,7 +110,7 @@ BEGIN
         JOIN CapsPay.Cl_Client cl
             ON cl.Client_Id = proj.Client_Id
                AND cl.Is_Deleted = 0
-        JOIN CapsPay.Tc_Timecard_Gross tcg
+        JOIN CapsPay.vw_tc_timecard_gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
         LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
@@ -116,7 +119,7 @@ BEGIN
         JOIN CapsPay.Pr_Pay_Type pt
             ON pt.Pay_Type_Id = tcg.Pay_Type_Id
                AND pt.Is_Deleted = 0
-              AND (pt.Is_Sicktime_Accrual = 1 OR pt.Pay_Type IN ('SICK', '91', '432', '328'))
+              AND (pt.Is_Sicktime_Accrual = 1 OR pt.Pay_Type IN ('SICK', '91', '432', '328', '004','680','681','682','675'))
     WHERE ig.Is_Sent_To_Accounting = 1
           AND cl.Is_Sick_Time_Accrual = 1
           AND ps.Pay_Date >= @P_Start_Date
@@ -155,7 +158,7 @@ BEGIN
         JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Batch_Id = pb.Batch_Id
                AND tch.Is_Deleted = 0
-        JOIN CapsPay.Tc_Timecard_Gross tcg
+        JOIN CapsPay.tc_timecard_gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
         JOIN CapsPay.Ps_Pay_Sheet ps
@@ -463,7 +466,7 @@ BEGIN
                AND csr.Pool_Sick_Time_Rule_Id = sp.pool_Sick_Time_Rule_Id
     WHERE sp.Days_Gap > COALESCE(
                                     IIF(csr.Is_Carry_On_Rehire = 1, csr.Rehired_Days, NULL),
-                                    IIF(csr.Is_Carry_On_Rehire = 1, sr.Rehired_Days, 9999)
+                                    IIF(sr.Is_Carry_On_Rehire = 1, sr.Rehired_Days, 9999)
                                 )
           AND sp.Is_Expired = 0
     GROUP BY sp.Client_Sick_Time_Pool_Id,
