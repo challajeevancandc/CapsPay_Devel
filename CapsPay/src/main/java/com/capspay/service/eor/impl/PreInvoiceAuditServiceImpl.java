@@ -983,6 +983,23 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 			gtnService.createPaySheetsW4StateByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 			
+			PreInvoiceAuditDto preInvoiceAuditDto = new PreInvoiceAuditDto();
+			 if (!gtnService.processBatchLevelFee(invoiceGroupId, batchInfo.getClientId(), batchInfo.getEorId(), payDate, updateUser)) {
+				 preInvoiceAuditDto.setErrorMessage(ERRORED);
+			}
+			// RUN PRORATION BILLING / SPLIT GTN BILLING
+			PreInvoiceAuditDto invGrpDetails = gtnService.getInvoiceGroupDetails(invoiceGroupId);
+			PostGtnDto postGtnDto = new PostGtnDto();
+			postGtnDto.setInvoiceGroupId(invoiceGroupId);
+			postGtnDto.setUpdateUser(updateUser);
+			postGtnDto.setProcedureReturnCode(0);
+			postGtnDto.setErrorMessage(EMPTY_STRING);
+			postGtnDto = gtnService.runProrateBillingProcess(postGtnDto, invGrpDetails);
+
+			 if (postGtnDto.getProcedureReturnCode() < 0 ) {
+			  throw new Exception("Proration billing Error: " + postGtnDto.getErrorMessage());
+			  }
+			
 		} else if (batchInfo.getBatchStatus().equalsIgnoreCase(INVOICED)) {
 			result.setInvoiceGroupId(batchInfo.getInvoiceGroupId());
 			if (batchInfo.getProcessStatus().equalsIgnoreCase(RUNNING)) {
