@@ -13,21 +13,17 @@ CREATE TABLE [CapsPay].[Sick_Time_Data]
         [Sick_Taken_Hours]                 [DECIMAL](9, 2) NULL,
         [Is_Negative_Adjustment]           BIT             NULL,
         [Days_Gap]                         INT             NULL,
+		[Day_Work_Start]                   DATE            NULL,
         [Is_Expired]                       BIT             NOT NULL
             DEFAULT ((0)),
         [Pay_Date]                         [DATE]          NULL,
         [Pay_Year]                         [INT]           NULL,
         [Last_Run_Date]                    [DATE]          NULL,
-<<<<<<< HEAD
-        [Is_Deleted]                       BIT             NOT NULL
-            DEFAULT ((0))
-=======
         [Is_Deleted]                       BIT             NOT NULL CONSTRAINT [DF_Sick_Time_Data_Is_Deleted]
             DEFAULT ((0)),
 		[Is_Processed]                       BIT             NOT NULL CONSTRAINT [DF_Sick_Time_Data_Is_Processed]
             DEFAULT ((0)),
 		 [Client_Sick_Time_Pool_Id]                         INT             NULL	
->>>>>>> 5d7c6b63a6 (#12691 Updated code and added new column)
     ) ON [PRIMARY];
 
 ALTER TABLE [CapsPay].[Sick_Time_Data]
