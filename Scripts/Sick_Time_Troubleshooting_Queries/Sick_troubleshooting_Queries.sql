@@ -14,17 +14,24 @@ ON a.Client_Id = sp.Client_Id AND a.Eor_Employee_Id = sp.Eor_Employee_Id
 AND a.rule_id = sp.rule_id
 --WHERE sp.Client_Id IN (15281,13099)
 --WHERE sp.Eor_Employee_Id=1447534
-DROP TABLE IF EXISTS #tempsickhours
-SELECT ps.Eor_Employee_Id,
-    --   cl.Am_Customer_Num,
+DROP TABLE IF EXISTS tempsickhourdetails
+SELECT ROW_NUMBER()OVER(PARTITION BY ig.Hold_Release_On,cl.Client_Id,ps.Eor_Employee_Id,sr.Rule_Id ORDER BY tcg.Work_End_Date) AS rowNum,
+ps.Eor_Employee_Id,
        cl.Client_Id,
 	   sr.rule_id,
+	   tcg.Timecard_Gross_Id,
+	   ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
+                                                                                ps.Eor_Employee_Id
+                                                                   ORDER BY tcg.Timecard_Gross_Id
+                                                                  ),
+                                   tcg.Work_Start_Date
+                               ) AS Previous_Work_End_Date,
 	   tcg.Work_Start_Date,
 	   tcg.Work_End_Date,
 	                  DATEDIFF(
                        DAY,
                       
-                       COALESCE(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
+                       ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                                                 ps.Eor_Employee_Id
                                                                    ORDER BY tcg.Timecard_Gross_Id
                                                                   ),
@@ -32,16 +39,17 @@ SELECT ps.Eor_Employee_Id,
                                ),
 							    tcg.Work_Start_Date
                    ) AS Days_Gap,
-       CONVERT(DECIMAL(18,6),SUM(CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE()) THEN tcg.Sick_Time_Hours ELSE 0 END)) AS totalWorkedHours,
-	   CONVERT(DECIMAL(18,6),SUM(CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE()) AND pay.Is_Sicktime_Accrual=1 THEN IIF((tcg.Sick_Time_Hours*sr.Accrual_Rate)=0,0,(tcg.Sick_Time_Hours*sr.Accrual_Rate))/sr.Accrual_Min_Hours ELSE 0 END)) AS totalAccruedHours,
-	   CONVERT(DECIMAL(18,6),SUM(CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE()) AND ISNULL(pay.Is_Sicktime_Accrual,0)=0 THEN tcg.Sick_Time_Hours ELSE 0 END)) AS totalSickTakenHours,
-	   CONVERT(DECIMAL(18,6),SUM(CASE WHEN YEAR(tcg.Work_Start_Date)<YEAR(GETDATE()) AND pay.Is_Sicktime_Accrual=1  THEN IIF((tcg.Sick_Time_Hours*sr.Accrual_Rate)=0,0,(tcg.Sick_Time_Hours*sr.Accrual_Rate))/sr.Accrual_Min_Hours ELSE 0 END)) 
-	   - CONVERT(DECIMAL(18,6),SUM(CASE WHEN YEAR(tcg.Work_Start_Date)<YEAR(GETDATE()) AND ISNULL(pay.Is_Sicktime_Accrual,0)=0 THEN tcg.Sick_Time_Hours ELSE 0 END))
-	   AS PYC,
+				   CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE()) THEN tcg.Sick_Time_Hours ELSE 0 END AS totalWorkedHours,
+				   CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE()) AND pay.Is_Sicktime_Accrual=1 THEN IIF((tcg.Sick_Time_Hours*sr.Accrual_Rate)=0,0,(tcg.Sick_Time_Hours*sr.Accrual_Rate))/sr.Accrual_Min_Hours ELSE 0 END AS totalAccruedHours,
+				   CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE()) AND ISNULL(pay.Is_Sicktime_Accrual,0)=0 THEN tcg.Sick_Time_Hours ELSE 0 END AS totalSickTakenHours,
+				   (CASE WHEN YEAR(tcg.Work_Start_Date)<YEAR(GETDATE()) AND pay.Is_Sicktime_Accrual=1  THEN IIF((tcg.Sick_Time_Hours*sr.Accrual_Rate)=0,0,(tcg.Sick_Time_Hours*sr.Accrual_Rate))/sr.Accrual_Min_Hours ELSE 0 END)-
+				   (CASE WHEN YEAR(tcg.Work_Start_Date)<YEAR(GETDATE()) AND ISNULL(pay.Is_Sicktime_Accrual,0)=0 THEN tcg.Sick_Time_Hours ELSE 0 END) AS PYC,
        CONVERT(DECIMAL(18,6),0) AS modifiedAccruedHours,
-	   SUM(tcg.G_Hours) AS workedhours,
-	   0 AS rehire
-	   INTO #tempsickhours
+	   tcg.G_Hours AS workedhours,
+	   0 AS rehire,
+	   CONVERT(DATE,null) AS rehireDate,
+	   CONVERT(BIT,0) AS isDeleted
+	   INTO #tempsickhourdetails
 FROM #test_sick_data t
 JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Eor_Employee_Id = t.Eor_Employee_Id
 AND ps.Is_Deleted=0
@@ -61,9 +69,9 @@ AND ps.Is_Deleted=0
     JOIN CapsPay.Cl_Client cl
         ON cl.Client_Id = proj.Client_Id		
            AND cl.Is_Deleted = 0
-    JOIN CapsPay.Pr_Invoice_Group ing
-        ON ing.Invoice_Group_Id = ps.Invoice_Group_Id
-           AND ing.Is_Deleted = 0
+    JOIN CapsPay.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+           AND ig.Is_Deleted = 0
     JOIN CapsPay.Pr_Pay_Type pay
         ON pay.Pay_Type_Id = tcg.Pay_Type_Id
            AND pay.Is_Deleted = 0
@@ -86,7 +94,7 @@ AND ps.Is_Deleted=0
 		   AND sr.Rule_Id=zip.sick_rule_id           
 WHERE cl.Client_Sick_Time_Pool_Id IS NULL 
 AND tch.Is_Sick_Time_Processed=1
-      AND ing.Is_Sent_To_Accounting = 1
+      AND ig.Is_Sent_To_Accounting = 1
 
       AND
       (
@@ -94,64 +102,45 @@ AND tch.Is_Sick_Time_Processed=1
           OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004' )
       )
 
-GROUP BY ps.Eor_Employee_Id,
-         cl.Client_Id,
-		 sr.rule_id,
-		 tcg.Timecard_Gross_Id,
-		 tcg.Work_Start_Date,
-		 tcg.Work_End_Date
-
-		 --ALTER TABLE CapsPay.Pr_Invoice_Group ADD Auto_Invoice_Report_Sent_On DATETIME
-
-
-
---		 UPDATE t 
---SET t.rehire=1
-SELECT sr.Rehired_Days,sp.prev_year_sick_time_available,Balance_Carry_Over_Cap,t.*
-FROM #tempsickhours t
-JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp
-ON sp.Client_Id = t.Client_Id
-AND sp.Eor_Employee_Id = t.Eor_Employee_Id
-AND sp.rule_id = t.Rule_Id
-JOIN #test_sick_data ts ON ts.Employee_Accrual_Id=sp.Employee_Accrual_Id
-JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
-WHERE  sr.Is_Carry_On_Rehire=1 AND 
-sr.Rehired_Days < t.Days_Gap AND t.Rule_Id=5
-UPDATE t 
-SET t.rehire=1
---SELECT sr.Rehired_Days,sp.prev_year_sick_time_available,Balance_Carry_Over_Cap,t.*
-FROM #tempsickhours t
-JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp
-ON sp.Client_Id = t.Client_Id
-AND sp.Eor_Employee_Id = t.Eor_Employee_Id
-AND sp.rule_id = t.Rule_Id
-JOIN #test_sick_data ts ON ts.Employee_Accrual_Id=sp.Employee_Accrual_Id
-JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
-WHERE sr.Is_Carry_On_Rehire=1 AND 
-sr.Rehired_Days < t.Days_Gap --AND t.Rule_Id=5
-
+UPDATE t SET t.rehireDate=Work_Start_Date,t.rehire=1
+FROM #tempsickhourdetails t
+JOIN CapsPay.Sick_Time_Accrual_Rule sr
+ON sr.Rule_Id = t.Rule_Id
+AND sr.Is_Carry_On_Rehire=1 AND sr.Rehired_Days>0
+AND Days_Gap>sr.Rehired_Days
 
 DROP TABLE IF EXISTS #rehiredate
-SELECT Eor_Employee_Id,Client_Id,Rule_Id,MAX(Work_End_Date) AS Work_End_Date
+SELECT t.Client_Id,t.Eor_Employee_Id,t.Rule_Id,MAX(t.rehireDate) AS rehireDate
 INTO #rehiredate
-FROM #tempsickhours
-WHERE rehire=1
-GROUP BY Eor_Employee_Id,Client_Id,Rule_Id
+FROM #tempsickhourdetails t
+WHERE t.rehire=1
+GROUP BY t.Client_Id,t.Eor_Employee_Id,t.Rule_Id
 
-DROP TABLE IF EXISTS #rehireupdate
-SELECT t.Eor_Employee_Id,t.Client_Id,t.Rule_Id,SUM(totalWorkedHours) AS totalWorkedHours,SUM(totalAccruedHours) AS totalAccruedHours,
-SUM(totalSickTakenHours) AS totalSickTakenHours,SUM(PYC) AS PYC
-INTO #rehireupdate
-FROM #tempsickhours t 
-JOIN #rehiredate re ON re.Client_Id = t.Client_Id
-AND re.Eor_Employee_Id = t.Eor_Employee_Id AND re.Rule_Id = t.Rule_Id
-AND re.Work_End_Date <= t.Work_End_Date
-GROUP BY 
-t.Eor_Employee_Id,t.Client_Id,t.Rule_Id
+UPDATE t SET t.isDeleted=1
+FROM #tempsickhourdetails t
+JOIN #rehiredate r ON r.Client_Id = t.Client_Id AND r.Eor_Employee_Id = t.Eor_Employee_Id
+AND r.Rule_Id = t.Rule_Id
+AND t.Work_End_Date<r.rehireDate
 
+DROP TABLE IF EXISTS #tempsickhours
+SELECT t.Eor_Employee_Id,
+       t.Client_Id,
+	   t.rule_id,
+	  
+       CONVERT(DECIMAL(18,6),SUM(t.totalWorkedHours)) AS totalWorkedHours,
+	   CONVERT(DECIMAL(18,6),SUM(t.totalAccruedHours)) AS totalAccruedHours,
+	   CONVERT(DECIMAL(18,6),SUM(t.totalSickTakenHours)) AS totalSickTakenHours,
+	   CONVERT(DECIMAL(18,6),SUM(t.PYC)) AS PYC,
+       CONVERT(DECIMAL(18,6),0) AS modifiedAccruedHours,
+	   SUM(t.workedhours) AS workedhours
+	   INTO #tempsickhours
+FROM #tempsickhourdetails t
+WHERE t.isDeleted=0
 
---SELECT * FROM #rehireupdate ORDER BY Eor_Employee_Id 
---SELECT * FROM #test_sick_data  WHERE Eor_Employee_Id IN (SELECT Eor_Employee_Id FROM #rehireupdate) ORDER BY Eor_Employee_Id
+GROUP BY t.Eor_Employee_Id,
+       t.Client_Id,
+	   t.rule_id
+	   
 UPDATE t
 SET t.PYC =sr.Balance_Carry_Over_Cap
 --SELECT sp.prev_year_sick_time_available,Balance_Carry_Over_Cap,t.*
