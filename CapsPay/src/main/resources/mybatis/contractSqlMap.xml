@@ -261,15 +261,15 @@
 	
 	<select id="validateContractTypeId" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT 1 AS isContractTypeExists 
-		WHERE (EXISTS( SELECT 1 FROM CapsPay.Cl_Client_Contract clientcont
-		JOIN CapsPay.Hg_Contract cont ON cont.Contract_Id = clientcont.Contract_Id AND cont.Is_Deleted=0
+		WHERE (EXISTS( SELECT 1 FROM CapsPay.Cl_Client_Contract clientcont WITH (NOLOCK)
+		JOIN CapsPay.Hg_Contract cont WITH (NOLOCK) ON cont.Contract_Id = clientcont.Contract_Id AND cont.Is_Deleted=0
 		WHERE clientcont.is_deleted=0 and clientcont.Client_Id=#{clientId} AND cont.Contract_Type_Id=#{contractTypeId})
 		OR EXISTS( 
-		SELECT 1 FROM CapsPay.Cl_Project proj
-		JOIN CapsPay.Cl_Project_Contract projcont ON
+		SELECT 1 FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+		JOIN CapsPay.Cl_Project_Contract projcont WITH (NOLOCK) ON
 		projcont.Project_Id = proj.Project_Id AND
 		projcont.Is_Deleted=0
-		JOIN CapsPay.Hg_Contract cont ON cont.Contract_Id=projcont.Contract_Id AND cont.Is_Deleted=0
-		WHERE proj.is_deleted=0 and proj.Client_Id=#{clientId} AND cont.Contract_Type_Id=#{contractTypeId}))  	
+		JOIN CapsPay.Hg_Contract cont WITH (NOLOCK) ON cont.Contract_Id=projcont.Contract_Id AND cont.Is_Deleted=0
+		WHERE proj.is_deleted=0 and proj.Client_Id=#{clientId} AND cont.Contract_Type_Id=#{contractTypeId}))	
 	</select>
 </mapper>
