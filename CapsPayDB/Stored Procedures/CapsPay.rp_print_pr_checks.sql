@@ -27,7 +27,7 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks]@P_Eor_Id                TINYINT,
                                                 @P_Is_Check_Stub         BIT = 0,
                                                 @P_Is_Features_Checks    SMALLINT = 0,
                                                 @P_Is_Bmp                BIT = 0,
-												@P_Is_Gtn				 BIT=0
+												@P_Is_Gtn				 Bit=0
 AS  
   
   BEGIN  
@@ -5271,16 +5271,6 @@ AS
       JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id  
                   AND tcha.is_deleted = 0  
   WHERE  tcha.adjustment_type = 'REISSUE_CHECK_PRIOR';  
-
-		DECLARE @jobnamecount INT;
-
-		DROP TABLE IF EXISTS #Distinctcount;
-		SELECT COUNT(DISTINCT job_name) AS jobnamecount
-		INTO #Distinctcount
-		FROM #tworking result;
-
-		SELECT @jobnamecount = jobnamecount
-		FROM #Distinctcount;
   
 IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL  
 BEGIN  
@@ -5374,9 +5364,8 @@ INSERT INTO #tworking_pp
              customer_name,  
              job_number,  
              batch_number,  
-             job_type, 
-			       job_name,
-             IIF(@jobnamecount > 1, 'MULTIPLE', job_name) aeg_job_name,
+             job_type,  
+             job_name,  
              job_client,  
              client_job_number,  
              marital_status_fed,  
@@ -5552,9 +5541,8 @@ Begin
              customer_name,  
              job_number,  
              batch_number,  
-             job_type, 
-			       job_name,
-             IIF(@jobnamecount > 1, 'MULTIPLE', job_name) aeg_job_name,
+             job_type,  
+             job_name,  
              job_client,  
              client_job_number,  
              marital_status_fed,  
