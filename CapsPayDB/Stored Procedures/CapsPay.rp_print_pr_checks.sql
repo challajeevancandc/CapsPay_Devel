@@ -27,7 +27,7 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks]@P_Eor_Id                TINYINT,
                                                 @P_Is_Check_Stub         BIT = 0,
                                                 @P_Is_Features_Checks    SMALLINT = 0,
                                                 @P_Is_Bmp                BIT = 0,
-												@P_Is_Gtn				 BIT=0
+												@P_Is_Gtn				 Bit=0
 AS  
   
   BEGIN  
@@ -5374,9 +5374,8 @@ INSERT INTO #tworking_pp
              customer_name,  
              job_number,  
              batch_number,  
-             job_type, 
-			       job_name,
-             IIF(@jobnamecount > 1, 'MULTIPLE', job_name) aeg_job_name,
+             job_type,  
+             IIF(@jobnamecount > 1, 'MULTIPLE', job_name) job_name,
              job_client,  
              client_job_number,  
              marital_status_fed,  
@@ -5552,9 +5551,8 @@ Begin
              customer_name,  
              job_number,  
              batch_number,  
-             job_type, 
-			       job_name,
-             IIF(@jobnamecount > 1, 'MULTIPLE', job_name) aeg_job_name,
+             job_type,  
+             IIF(@jobnamecount > 1, 'MULTIPLE', job_name) job_name,
              job_client,  
              client_job_number,  
              marital_status_fed,  
