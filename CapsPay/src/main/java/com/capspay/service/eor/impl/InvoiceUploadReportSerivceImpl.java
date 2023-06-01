@@ -205,7 +205,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", jobType, "Finished Uploading Cost Code Export");
 	}
 	
-	private void uploadBatchEntryAudit(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse, Map<String, FMSDataVO> responseMap) {
+	private void uploadBatchEntryAudit(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse, Map<String, FMSDataVO> responseMap) throws Exception {
 		commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", jobType, "Started Uploading Batch Entry Audit");
 		Integer reportID = reportGroupDetailDao.getReportIdByName("Batch Entry Audit");
 		UploadReportDto uploadReportDto = new UploadReportDto();
