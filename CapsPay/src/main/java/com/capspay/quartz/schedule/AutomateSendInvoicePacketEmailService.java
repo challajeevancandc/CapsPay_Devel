@@ -125,7 +125,7 @@ public class AutomateSendInvoicePacketEmailService {
 						invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
 						commonDao.saveAPILog(methodName, "UpdatedAutoInvoiceReportSent", "Auto Invoice Report Sent Flag updated"+reportDto.getInvoiceGroupId(), updateUser.toString());
 					} catch (Exception e) {
-						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+						commonDao.saveAPILog(methodName,"SendInvoicePacketEmail","sendInvoicePacketEmails Failed for Inv Grp:"+reportDto.getInvoiceGroupId()+"|Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), updateUser.toString());
 					}
 				}else {
 					commonDao.saveAPILog(methodName,"OtherInvoiceDeliveryIsEmpty","OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is empty", updateUser.toString());

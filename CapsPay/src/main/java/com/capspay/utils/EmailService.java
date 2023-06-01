@@ -48,7 +48,7 @@ public class EmailService {
 	}
 	
 	public void sendEmailWithAttachments(String toAddresses,  String ccAddresses, String subject, String textMessage, List<FileAttachmentDto> fileList) {
-
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();	
 		try {
 			
 			 MimeMessage message = mailSender.createMimeMessage();
@@ -77,11 +77,10 @@ public class EmailService {
 			}
 			
 			mailSender.send(message);
-			String methodName = new Throwable().getStackTrace()[0].getMethodName();		
+				
 			commonDao.saveAPILog(methodName, "SendInvoicePacketEmail", "Email has been sent ", null);
-		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			logger.error(e.getMessage());
+		} catch (Exception e) {			
+			commonDao.saveAPILog(methodName, "SendInvoicePacketEmail", "Failed to send email | "+"Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
 		}
 		
 	}
