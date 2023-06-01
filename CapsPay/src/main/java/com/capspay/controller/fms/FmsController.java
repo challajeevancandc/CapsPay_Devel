@@ -373,6 +373,7 @@ public class FmsController extends ErrorHandlingController {
     public @ResponseBody
     EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("FMSController -> saveOrUpdateEorEmployeeData");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			ObjectMapper mapper = new ObjectMapper();		    
 			//capture payload into payrollInput
@@ -783,6 +784,7 @@ public class FmsController extends ErrorHandlingController {
 			eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 			return eorEmployeeDataDto;
 		} catch (Exception e) {
+			commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDataDto.getUpdateUser().toString());
 			throw e;
 		}
 	}
@@ -862,6 +864,7 @@ public class FmsController extends ErrorHandlingController {
 	public @ResponseBody
 	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
 		logger.info("FMSController -> saveOrUpdateEorEmployeeW4State");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			ObjectMapper mapper = new ObjectMapper();		    
 			//capture payload into payrollInput
@@ -895,6 +898,7 @@ public class FmsController extends ErrorHandlingController {
 			}
 	       	return eorEmployeeW4StateList;
 		} catch (Exception e) {
+			commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeW4StateList.get(0).getUpdateUser()+"");
 			throw e;
 		}
 	}
@@ -903,6 +907,7 @@ public class FmsController extends ErrorHandlingController {
     public @ResponseBody
 	String saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
 		logger.info("FMSController -> saveOrUpdateEorEmployeeDeduction");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			ObjectMapper mapper = new ObjectMapper();		    
 			//capture payload into payrollInput
@@ -925,6 +930,7 @@ public class FmsController extends ErrorHandlingController {
 			errorMessage =  "Deduction Information Updated Successfully!";
 			return errorMessage;
 		} catch (Exception e) {
+			commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDeductionDto.getUpdateUser().toString());
 			throw e;
 		}
 	}
@@ -933,6 +939,7 @@ public class FmsController extends ErrorHandlingController {
     public @ResponseBody
     String saveOrUpdateEorEmployeeDD(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
 		logger.info("FmsController -> saveOrUpdateEorEmployeeDD");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			ObjectMapper mapper = new ObjectMapper();		    
 			//capture payload into payrollInput
@@ -963,6 +970,7 @@ public class FmsController extends ErrorHandlingController {
 			}
 			return errorMessage;
 		} catch (Exception e) {
+			commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDirectDepositDto.get(0).getUpdateUser().toString());
 			throw e;
 		}
 	}
@@ -996,6 +1004,7 @@ public class FmsController extends ErrorHandlingController {
 		EorEmployeeMinorTrustFundDto saveOrUpdateEorEmployeeMinorTrustFund(@RequestBody EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto)
 				throws Exception {
 		 logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund");
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
 			try {
 				ObjectMapper mapper = new ObjectMapper();		    
 				//capture payload into payrollInput
@@ -1016,6 +1025,7 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeMinorTrustFundDto = this.eorEmployeeService.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 				return eorEmployeeMinorTrustFundDto;
 			} catch (Exception e) {
+				commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeMinorTrustFundDto.getUpdateUser().toString());	
 				throw e;
 			}
 		}
