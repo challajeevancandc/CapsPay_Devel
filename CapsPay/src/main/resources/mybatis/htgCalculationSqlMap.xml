@@ -1463,6 +1463,15 @@
     <select id="getConsecutiveDaysCount" parameterType="java.util.Map" resultType="java.lang.Integer">
     	EXEC [CapsPay].[usp_get_prev_week_consecutive_days_count] #{timecardHeaderId}, #{projectEmpId}, #{limit} 
     </select>
+    
+    <select id="getPrevWeekTcDetials" parameterType="java.util.Map" resultType="java.lang.Integer">
+    	SELECT DISTINCT  
+		G_Date AS gridDate, G_Day_Of_Week AS gridDayNumber, 
+		G_Work_Day_Num  AS gridConsecutiveDay, Work_Status AS workStatus, 
+		G_Grid_Index AS gridIndex
+		FROM CapsPay.Tc_Timecard_Day 
+		WHERE Timecard_Header_Id = #{timecardHeaderId} AND Is_Deleted = 0 ORDER BY G_Date	
+    </select>
 	<!-- <select id="getScaleRateDetails" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto">
 	
 	   EXECUTE CapsPay.usp_htg_get_union_id_list #{contractId}, #{unionLocalId}, #{contractUnionScheduleOccupationId}, #{contractTypeId}, #{effectiveDate};

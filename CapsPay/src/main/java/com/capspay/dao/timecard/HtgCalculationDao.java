@@ -22,6 +22,7 @@ import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
+import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.OverlapingDaysDto;
 
 public interface HtgCalculationDao {
@@ -102,4 +103,6 @@ public interface HtgCalculationDao {
 	Integer getWeeklyMpsforTC(Long timecardHeaderId, Integer projectEmpId);
 	
 	Integer getConsecutiveDaysCount(Long timecardHeaderId, Integer projectEmpId, Integer limit);
+	
+	List<CrewTimecardDayDto> getPrevWeekTcDetials(Long timecardHeaderId);
 }

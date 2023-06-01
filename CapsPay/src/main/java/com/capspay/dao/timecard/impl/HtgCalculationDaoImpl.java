@@ -33,6 +33,7 @@ import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
+import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.OverlapingDaysDto;
 
 @Repository
@@ -275,5 +276,12 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("limit", limit);
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getConsecutiveDaysCount", params);
+	}
+	
+	@Override
+	public List<CrewTimecardDayDto> getPrevWeekTcDetials(Long timecardHeaderId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		return sessionTemplate.selectList("htgCalculationSqlMap.getPrevWeekTcDetials", params);
 	}
 }

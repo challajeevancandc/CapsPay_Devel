@@ -2858,7 +2858,18 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, prevDayTcd.getGridConsecutiveDay(), restTime, tch, tcd);
 						}
 					}else {
-						
+						List<CrewTimecardDayDto> prevWeekDetails=htgCalculationDao.getPrevWeekTcDetials(tcd.getTimecardHeaderId());
+						SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+						Calendar cal = Calendar.getInstance();
+						cal.setTime(new Date(tcd.getStartOfWeek()));
+						cal.add(cal.DAY_OF_MONTH, -1);
+						String prevWeekLastDay=sdf.format(cal.getTime());
+						for(CrewTimecardDayDto crewTimecardDayDto : prevWeekDetails) {
+							if( crewTimecardDayDto.getGridDate().compareTo(prevWeekLastDay)==0) {
+								prevDayTcd=crewTimecardDayDto;
+							}
+						}
+						weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, prevDayTcd.getGridConsecutiveDay(), restTime, tch, tcd);
 					}
 				}else {
 					//weekly 6 day
@@ -3598,7 +3609,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}else {
 						break;
 					}
-					
 				}
 			}
 		} catch (ParseException e1) {
