@@ -2,20 +2,20 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER OFF
 GO
-
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_AgilLink]
 (
-                                                        @P_Invoice_Number_From BIGINT=1001149951,
-                                                        @P_Invoice_Number_To   BIGINT=1001149951,
+
+                                                        @P_Invoice_Number_From BIGINT=1500122151,
+                                                        @P_Invoice_Number_To   BIGINT=1500122151,
                                                         @P_Rpt_Format          VARCHAR(50)='CSV',
                                                         @P_User_Id             INT=707,
-                                                        @P_Eor_Id              TINYINT=1
+                                                        @P_Eor_Id              TINYINT=3
 )
 AS SPROC:
       BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
+	  DECLARE @Assert SMALLINT = 0;
       DECLARE @Field_Delimiter VARCHAR(2)
       IF @P_Rpt_Format = 'CSV'
         SET @Field_Delimiter = ',';
@@ -25,6 +25,7 @@ AS SPROC:
 /*
 use Caps_Pay_Payroll_Dev_Redesign
 select df.disk_format, ba.batch_id, ba.invoice_id, inv.invoice_num, ig.invoice_group_id, ig.is_on_hold, 
+ig.invoice_amount, ig.check_count,
 ig.is_ach_debit, is_ach_debit_approved, ach_debit_approve_date, inv.is_deleted, ig.is_deleted, ig.hold_release_on, ig.finalized_date, ig.pay_date, df.disk_format, inv.credit_terms, inv.payment_due_on, 
 ig.check_count, ig.invoice_amount
 FROM capspay.pa_batch ba (nolock)
@@ -41,7 +42,12 @@ join capspay.cl_client cli (nolock)
 on proj.client_id = cli.client_id
 join capspay.ax_disk_format df (nolock)
 on df.disk_format_id = coalesce(proj.disk_format_id, cli.disk_format_id)
-where cli.am_customer_num='TEST01'
+where df.disk_format like '%datafaction%'
+and cli.cost_group_id is not null
+and ig.pay_date between CONVERT(DATE, DATEADD(YEAR, -1, GETDATE())) AND CONVERT(DATE, DATEADD(DAY, 1, GETDATE()))
+AND ig.is_sent_to_accounting = 1
+-- and cli.am_customer_num like '%TEST%'
+-- and inv.invoice_num=1000230799
 ORDER BY ig.pay_date
 
 "1001149951","2023-01-09","NEW CAPS, LLC","","",0.00,2318.83,," ABC-12345"," ABC-12345",2318.83,""
@@ -49,14 +55,14 @@ ORDER BY ig.pay_date
 1001168887
 1001149951
 
+1480169, 1500122421
+
 DECLARE @RC int
-DECLARE @P_Invoice_Number_From bigint=1001149951
-DECLARE @P_Invoice_Number_To bigint=1001149951
+DECLARE @P_Invoice_Number_From bigint=1500122151
+DECLARE @P_Invoice_Number_To bigint=1500122151
 DECLARE @P_Rpt_Format varchar(50)='CSV'
 DECLARE @P_User_Id int=707
-DECLARE @P_Eor_Id tinyint=1
-
--- TODO: Set parameter values here.
+DECLARE @P_Eor_Id tinyint=3
 
 EXECUTE @RC = [CapsPay].[rp_cost_code_export_AgilLink] 
    @P_Invoice_Number_From
@@ -69,26 +75,15 @@ GO
 */
 
 
-
-
-
-      IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
-        DROP TABLE #tResult
-
-      IF OBJECT_ID('tempdb..#tResultFinal') IS NOT NULL
-        DROP TABLE #tResultFinal
-
-      IF OBJECT_ID('tempdb..#tExport') IS NOT NULL
-        DROP TABLE #tExport
-
-      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tWorking
-
-	  IF OBJECT_ID('tempdb..#tcat_e_i') IS NOT NULL
-		DROP TABLE #tcat_e_i
-
-	  IF OBJECT_ID('tempdb..#tout') IS NOT NULL
-		DROP TABLE #tout
+	  DROP TABLE IF EXISTS #t_ee_info;
+	  DROP TABLE IF EXISTS #t_ee_taxes;
+	  DROP TABLE IF EXISTS #t_net_pay;
+	  DROP TABLE IF EXISTS #tResult;
+	  DROP TABLE IF EXISTS #tResultFinal;
+	  DROP TABLE IF EXISTS #tExport;
+	  DROP TABLE IF EXISTS #tWorking;
+  	  DROP TABLE IF EXISTS #tcat_e_i;
+	  DROP TABLE IF EXISTS #tout;
 
       CREATE TABLE #tResult
         (
@@ -111,11 +106,11 @@ GO
            lcdigits                    VARCHAR(30),
            segment1                    VARCHAR(10),
            cattype                     VARCHAR(10),
-           gl_code                     VARCHAR(50),
+           gl_code                     VARCHAR(20),
 		   client_id				   BIGINT,
 		   am_customer_num			   VARCHAR(20),
-		   gl_code_debit               VARCHAR(50),
-		   gl_code_credit			   VARCHAR(50),
+		   gl_code_debit               VARCHAR(20),
+		   gl_code_credit			   VARCHAR(20),
 		   overhead_type			   VARCHAR(10),
 		   grouping_level              VARCHAR(10),
 		   project_name                VARCHAR(45),
@@ -125,7 +120,10 @@ GO
 		   corp_code                   VARCHAR(45),
 		   corp_name                   VARCHAR(100),
 		   [External_Client_Id]        VARCHAR(40),
-		   fringe_code               VARCHAR(100)
+		   fringe_code               VARCHAR(100),
+		   payment_type                VARCHAR(1),
+		   payment_type_description    VARCHAR(50),
+		   Eor_Employee_Id             BIGINT
         )
 
       CREATE TABLE #tExport
@@ -256,7 +254,9 @@ GO
            overhead_type_description VARCHAR(50),
 		   grouping_level            VARCHAR(10),
 		   net_check_amount          DECIMAL(18, 2),
-		   [External_Client_Id]      varchar(40)
+		   [External_Client_Id]      varchar(40),
+		   payment_type                VARCHAR(1),
+		   payment_type_description    VARCHAR(50)
            PRIMARY KEY(recid)
         )
 
@@ -299,7 +299,7 @@ GO
         NULL,
         @P_Eor_Id
 
-	  UPDATE #tworking SET overhead_type = 'EARNINGS' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ((ISNULL(earnings_amount,0) != 0) OR (ISNULL(vacation_paid,0) != 0) OR (ISNULL(holiday_paid,0) != 0) OR record_type = 'EARNINGS')
+	  UPDATE #tworking SET overhead_type = 'EARNINGS', fringe_code='EARNINGS' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ((ISNULL(earnings_amount,0) != 0) OR (ISNULL(vacation_paid,0) != 0) OR (ISNULL(holiday_paid,0) != 0) OR record_type = 'EARNINGS')
 	  UPDATE #tworking SET overhead_type = 'TAX' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ( (ISNULL(fica,0) + ISNULL(medicare,0) + ISNULL(fui,0) + ISNULL(sui,0) + ISNULL(other_tax,0) != 0) OR fringe_code in ('FICA', 'FUI', 'SUI', 'MED'))
 	  UPDATE #tworking SET overhead_type = 'WC' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ((ISNULL(wc,0) != 0) OR fringe_code in ('WC'))
 	  UPDATE #tworking SET overhead_type = 'HAND' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ((ISNULL(handling_fee,0) != 0) OR fringe_code like '%hf%')
@@ -313,7 +313,223 @@ GO
 	  UPDATE #tworking SET grouping_level = '1' WHERE overhead_type = 'EARNINGS';
 	  UPDATE #tworking SET grouping_level = '2' WHERE reimbursable_amount != 0;
 	  UPDATE #tworking SET grouping_level = '3' WHERE occupation like '%KIT RENT%';
+
+	  UPDATE #tWorking SET payment_type_description = 'Paychex Taxpay' where overhead_type = 'TAX';
+	  UPDATE #tWorking SET payment_type_description = CONCAT('', check_number, '') where record_type IN ('EARNINGS');
+	  UPDATE #tWorking SET payment_type_description = CONCAT('', check_number, '') where record_type IN ('FRINGE', 'BILLING') AND overhead_type in ('HAND', 'WC', 'PHW');
+
+      --SELECT * FROM #tWorking;
+
+	  SELECT DISTINCT ideor, idpay_sheet, idEor_employee AS Eor_Employee_Id,  employee_name, employee_last_name, employee_first_name, employee_middle_initial, 
+	  employee_address1, employee_address2, employee_city, employee_state, employee_zip, masked_social_security, social_security, check_number, check_date,
+	  client_name, project_name, po_number, [External_Client_Id], idinvoice_group, idInvoice, invoice_number, idBatch, idClient, idProject, invoice_date, overhead_type
+	  INTO #t_ee_info
+	  FROM #tWorking w
+
+
+	  drop table if exists #t_net_pay
+	  SELECT tch.pay_sheet_id, ps.net_amount, chk.payment_type, 
+	  chk.check_number,
+	  SUM(chk.amount) amount, 
+	  chk.payment_number, ps.ssn, ps.Last_Name, ps.first_name, ps.Payee, ps.pay_date, ps.Eor_Employee_Id, 'NET_PAY' as record_type,
+	  CONVERT(VARCHAR(50), SPACE(1)) AS payment_type_description,
+	  'NET_PAY' as fringe_code, overhead_type
+	  INTO #t_net_pay
+	  FROM  (select distinct idPay_sheet, overhead_type FROM #tWorking) w
+	  JOIN capspay.tc_timecard_header tch 
+	  on w.idpay_sheet = tch.pay_sheet_id
+	  and tch.is_deleted = 0
+	  JOIN capspay.ps_pay_sheet ps
+	  on tch.pay_sheet_id = ps.pay_sheet_id
+	  and ps.is_deleted = 0
+	  join capspay.ps_payment chk
+	  on ps.pay_sheet_id = chk.pay_sheet_id
+	  and chk.is_deleted = 0
+	  group by  tch.pay_sheet_id, chk.payment_type, chk.check_number, chk.payment_number, ps.net_amount, ps.ssn, ps.Last_Name, ps.first_name, ps.Payee, ps.pay_date, ps.Eor_Employee_Id, W.overhead_type
+
+
+	  UPDATE #t_net_pay
+	  SET payment_type_description = 'PayChex DirDep/RCX'
+	  WHERE Payment_Type = 'D';
+
+
+	  drop table if exists #t_ee_taxes
+	  SELECT tch.pay_sheet_id, tch.Eor_Employee_Id, SUM(tax.amount) as total_ee_taxes, 'EE_TAX' as record_type, 
+	  CONVERT(BIGINT, 0) AS check_number,
+	  CONVERT(VARCHAR(50), SPACE(1)) as payment_type,
+	  CONVERT(VARCHAR(50), SPACE(1)) AS payment_type_description,
+	  'EE_TAX' as fringe_code,
+	  overhead_type
+	  INTO #t_ee_taxes
+	  FROM  (select distinct idPay_sheet, overhead_type FROM #tWorking) w
+	  JOIN capspay.tc_timecard_header tch 
+	  on w.idpay_sheet = tch.pay_sheet_id
+	  and tch.is_deleted = 0
+	  JOIN capspay.ps_eor_tax tax
+	  on tch.timecard_header_id = tax.timecard_header_id
+	  and tax.is_deleted = 0
+	  and tax.Is_Employee_Tax = 1
+	  group by  tch.pay_sheet_id, tch.Eor_Employee_Id, overhead_type
+
+
+	  UPDATE t
+	  SET t.Check_Number = chk.check_number,
+	  t.payment_type_description = CONCAT('', chk.check_number, ''),
+	  t.payment_type = chk.payment_type
+	  FROM #t_ee_taxes t
+	  JOIN capspay.ps_pay_sheet ps
+	  ON t.Pay_Sheet_Id = ps.pay_sheet_id
+	  and ps.is_deleted = 0
+	  join capspay.ps_payment chk
+	  on ps.pay_sheet_id = chk.pay_sheet_id
+	  and chk.is_deleted = 0;
+
+	  --select * from #t_ee_taxes
+
+--	  UPDATE #t_ee_taxes
+--	  SET payment_type_description = 'PayChex Taxpay'
+--	  WHERE Payment_Type = 'D';
   
+	  drop table if exists #t_ee_deductions
+	  SELECT tch.pay_sheet_id, tch.Eor_Employee_Id, SUM(ded.amount) as total_ee_deductions, 'EE_DEDUCTION' as record_type, 
+	  CONVERT(BIGINT, 0) AS check_number,
+	  CONVERT(VARCHAR(50), SPACE(1)) as payment_type,
+	  CONVERT(VARCHAR(50), SPACE(1)) AS payment_type_description,
+	  'EE_DEDUCTION' AS fringe_code,
+	  overhead_type
+	  INTO #t_ee_deductions
+	  FROM   #tWorking w
+	  JOIN capspay.tc_timecard_header tch 
+	  on w.idtimecard_header = tch.timecard_header_id
+	  and tch.is_deleted = 0
+	  JOIN capspay.tc_timecard_deduction ded
+	  on tch.timecard_header_id = ded.timecard_header_id
+	  and ded.is_deleted = 0
+	  group by  tch.pay_sheet_id, tch.Eor_Employee_Id, overhead_type
+
+
+	  INSERT INTO #t_ee_deductions (pay_sheet_id, Eor_Employee_Id, total_ee_deductions, record_type, fringe_code, overhead_type)
+	  SELECT pay_sheet_id, eor_employee_id, sum(amount) as total_ee_deductions, 'EE_DEDUCTION', 'EE_DEDUCTION', overhead_type
+	  FROM
+	  (
+	  SELECT DISTINCT tch.pay_sheet_id, tch.Eor_Employee_Id, ded.Ps_Deduction_Id, ded.amount, overhead_type
+	  FROM   #tWorking w
+	  JOIN capspay.tc_timecard_header tch 
+	  on w.idtimecard_header = tch.timecard_header_id
+	  and tch.is_deleted = 0
+	  JOIN capspay.ps_deduction ded
+	  on tch.pay_sheet_id = ded.pay_sheet_id
+	  and ded.is_deleted = 0
+	  ) details
+	  group by  pay_sheet_id, Eor_Employee_Id, overhead_type
+
+	  UPDATE d
+	  SET d.Check_Number = chk.check_number,
+	  d.payment_type = chk.payment_type
+	  FROM #t_ee_deductions d
+	  JOIN capspay.ps_pay_sheet ps
+	  ON d.Pay_Sheet_Id = ps.pay_sheet_id
+	  and ps.is_deleted = 0
+	  join capspay.ps_payment chk
+	  on ps.pay_sheet_id = chk.pay_sheet_id
+
+	  UPDATE w
+	  SET w.payment_type = chk.payment_type
+	  FROM #tWorking w
+	  JOIN capspay.ps_pay_sheet ps
+	  ON w.idpay_sheet = ps.pay_sheet_id
+	  and ps.is_deleted = 0
+	  join capspay.ps_payment chk
+	  on ps.pay_sheet_id = chk.pay_sheet_id
+	  and chk.is_deleted = 0
+
+	  UPDATE #t_ee_deductions
+	  SET payment_type_description = 'PayChex Taxpay'
+	  WHERE Payment_Type = 'D';
+
+
+
+	  INSERT INTO #tWorking (idEor_employee, idpay_sheet, other_amount, record_type, transaction_amount, check_number, payment_type, payment_type_description, fringe_code, overhead_type)
+	  SELECT eor_employee_id, pay_sheet_id, amount, record_type, amount, Check_Number, payment_type, payment_type_description, fringe_code, overhead_type
+	  FROM #t_net_pay;
+
+	  INSERT INTO #tWorking (idEor_employee, idpay_sheet, other_amount, record_type, transaction_amount, check_number, payment_type, payment_type_description, fringe_code, overhead_type)
+	  SELECT eor_employee_id, pay_sheet_id, total_ee_taxes, record_type, total_ee_taxes, check_number, payment_type, payment_type_description, fringe_code, overhead_type
+	  FROM #t_ee_taxes;
+
+	  INSERT INTO #tWorking (idEor_employee, idpay_sheet, other_amount, record_type, transaction_amount, check_number, payment_type, payment_type_description, fringe_code, overhead_type)
+	  SELECT eor_employee_id, pay_sheet_id, total_ee_deductions, record_type, total_ee_deductions, check_number, payment_type, payment_type_description, fringe_code, overhead_type
+	  FROM #t_ee_deductions
+
+
+	  	  /*
+1000 Cash
+2000 Accrued Payroll
+2001 Health Insurance Payable
+2002 Garn payable
+7000 Salaries & Wages
+7200 Payroll Taxes
+7300 EXPENSE_ACCOUNTS: 
+
+
+
+
+	  */
+	  UPDATE w
+	  SET w.idinvoice = ee.idinvoice_group,
+	  w.invoice_number = ee.invoice_number,
+	  w.invoice_date = ee.invoice_date,
+	  w.client_name = ee.client_name,
+	  w.project_name = ee.project_name, 
+	  w.po_number = ee.po_number, 
+	  w.[External_Client_Id] = ee.External_Client_Id, 
+	  w.idinvoice_group = ee.idinvoice_group, 
+	  w.idBatch = ee.idBatch, 
+	  w.idClient = ee.idClient, 
+	  w.idProject = ee.idProject,
+	  w.masked_social_security = ee.masked_social_security, 
+	  w.social_security=ee.social_security, 
+	  w.check_number=ee.check_number, 
+	  w.check_date=ee.check_date,
+	  w.employee_name=ee.employee_name, 
+	  w.employee_last_name=ee.employee_last_name, 
+	  w.employee_first_name=ee.employee_first_name, 
+	  w.employee_middle_initial=ee.employee_middle_initial, 
+	  w.employee_address1=ee.employee_address1, 
+	  w.employee_address2=ee.employee_address2, 
+	  w.employee_city=ee.employee_city, 
+	  w.employee_state=ee.employee_state, 
+	  w.employee_zip=ee.employee_zip,
+	  w.cost_code = CASE WHEN record_type = 'NET_PAY' THEN '1000' WHEN record_type = 'EE_TAX' THEN '2000' ELSE '2301-002' END,
+	  w.tk1_val = CASE WHEN record_type = 'NET_PAY' THEN '1000' WHEN record_type = 'EE_TAX' THEN '2301-001' ELSE '2301-002' END,
+	  w.ideor = ee.ideor
+	  /*idpay_sheet, idEor_employee,  
+	  */
+	  FROM #tworking  w 
+	  JOIN #t_ee_info ee
+	  ON w.idEor_employee = ee.Eor_Employee_Id
+	  and w.idpay_sheet = ee.idpay_sheet
+	  WHERE record_type IN ('NET_PAY', 'EE_TAX', 'EE_DEDUCTION')
+
+
+      UPDATE w
+	  SET w.employee_address1 = ee.employee_address1,
+	  w.employee_address2 = ee.employee_address2,
+	  w.employee_city = ee.employee_city,
+	  w.employee_zip = ee.employee_zip,
+	  w.employee_first_name = ee.employee_first_name,
+	  w.employee_last_name = ee.employee_last_name,
+	  w.employee_name = ee.employee_name,
+	  w.client_name = ee.client_name,
+	  w.project_name = ee.project_name,
+	  w.po_number = ee.po_number,
+	  w.External_Client_Id = ee.External_Client_Id
+	  FROM #tWorking w
+	  JOIN #t_ee_info ee
+	  on w.idEor_employee = ee.Eor_Employee_Id
+	  and w.idpay_sheet  = ee.idpay_sheet
+	  AND w.record_type in ('NET_PAY', 'EE_TAX', 'EE_DEDUCTION');
+
 
       INSERT INTO #tResult
                   (record_type,
@@ -348,7 +564,10 @@ GO
 		           corp_code,
 				   corp_name,
 				   [External_Client_Id],
-				   fringe_code
+				   fringe_code, 
+				   payment_type, 
+				   payment_type_description,
+				   Eor_Employee_Id
 				   )
       SELECT record_type,
              po_number,
@@ -358,7 +577,7 @@ GO
              tk1_val,
              tk1_val_fringe,
              (CASE
-                WHEN record_type = 'earnings' THEN
+                WHEN record_type IN ('earnings', 'NET_PAY', 'EE_TAX', 'EE_DEDUCTION') THEN
                   tk1_val
                 ELSE
                   tk1_val_fringe
@@ -411,7 +630,10 @@ GO
 		     eor.corp_code,
 			 eor.Corp_Name,
 			 cl_client.[External_Client_Id],
-			 case when len(ltrim(rtrim(isnull(fringe_code, '')))) > 0 then fringe_code else overhead_type end
+			 case when len(ltrim(rtrim(isnull(fringe_code, '')))) > 0 then fringe_code else overhead_type end,
+			 payment_type, 
+			 payment_type_description,
+			 Eor_Employee_Id
       FROM   #tWorking
              LEFT JOIN [CapsPay].cl_client
                     ON cl_client.Client_Id = #tWorking.idClient
@@ -425,95 +647,27 @@ GO
 	UPDATE r
 	SET tk1_val = tk1_val_fringe
 	FROM #tResult r
-	WHERE Record_type != 'Earnings';
+	WHERE Record_type not in ('Earnings', 'NET_PAY', 'EE_TAX', 'EE_DEDUCTION');
 					
-	  /* ticket #5009 #5010 #5011  */
-	  /*
-	  SELECT tk1, 
-		  cattype,
-		  employee_number,
-		  client_id
-	  INTO #tcat_e_i
-	  FROM #tresult 
-	  WHERE am_customer_num  IN ('DUMM01', 'SOME01', 'IMPE05')
-		AND cattype IN ('E', 'I') 
-		AND record_type = 'EARNINGS';
-
-	  UPDATE #tresult
-	  SET #tresult.tk1 = t2.tk1
-	  FROM #tresult t1
-	  JOIN #tcat_e_i t2 
-		ON t1.client_id = t2.client_id 
-		AND t1.employee_number = t2.employee_number 
-		AND t1.cattype = t2.cattype 
-		AND t1.record_type != 'EARNINGS';
-		*/
-
-	  /* ticket #5010 */
-      -- UPDATE #tresult SET po_number = CONCAT(RTRIM(LTRIM(RTRIM(po_number))), '-X') WHERE am_customer_num = 'SOME01' AND RIGHT(LTRIM(RTRIM(po_number)), 2) != '-X'
-
-
---	  UPDATE #tresult SET overhead_type = '' WHERE am_customer_num NOT IN ('ARTS01', 'SOME01', 'DUMM01', 'RCKT01', 'VARI01', 'WDSH01', 'NEED01');
-
 
 	  UPDATE #tResult SET po_number = '' WHERE po_number IS NULL;
+	  	   
 
-
-
-
-	  UPDATE #tresult SET gl_code_credit = '74010'
-	  UPDATE #tresult SET gl_code_debit = '51020'
-
-	  UPDATE #tresult SET gl_code_debit = '51020' WHERE record_type = 'EARNINGS' and #tresult.po_number != '';
-	  /*
-			61120	  44-11-000-122.000	Production Staff
-		•	And, for the debit account for jobs, can you use 51020 instead of 61120?
-			61230	  44-11-000-123.000	Assist Artists Fees
-			61250	  44-11-000-125.000	Artist Fees
-			61190	  44-11-000-126.000	Freelancers
-	  */
-
-	  UPDATE #tresult SET gl_code_debit = '74000' WHERE record_type = 'EARNINGS' and #tresult.po_number = '';
-	  /*
-			74000	  44-11-000-400.000	Office Salaries   
-			74020	  44-11-000-402.000	Overtime Pay   
-			74050	  44-11-000-405.000	Other Salaries - Temporary   
-	  */
-	  UPDATE #tresult SET gl_code_debit = '74050' WHERE record_type = 'EARNINGS';
-	  UPDATE #tresult SET gl_code_debit = '74550' WHERE record_type != 'EARNINGS';
-	  UPDATE #tresult SET gl_code_debit = '74570' WHERE overhead_type = 'WC' ;
-	  UPDATE #tresult SET gl_code_debit = '74560' WHERE overhead_type = 'HAND';
-	  UPDATE #tresult SET gl_code_debit = '74410' WHERE overhead_type = 'REIMB';
-	  UPDATE #tresult SET gl_code_debit = '20641' WHERE overhead_type = '401';
-	  UPDATE #tresult SET gl_code_debit = '74010' WHERE overhead_type = 'TRANSIT';
-	  UPDATE #tresult SET gl_code_debit = '74410' WHERE overhead_type = 'MEDICAL';
-	  UPDATE #tresult SET gl_code_debit = '74010' WHERE overhead_type = 'DEDUCTION';
-
-	  -- UPDATE #tresult SET tk1_val = '', tk1_val_fringe = '', cattype = '' WHERE po_number = '';
-	  UPDATE #tresult SET gl_code_debit='51020' WHERE po_number != '';
-
-
-	  UPDATE #tresult SET gl_code_debit = '74560' WHERE overhead_type = 'HAND' and (project_name like '%STAFF%' or project_name like '%OVERHEAD%' or project_name = 'OH')
-	  UPDATE #tresult SET gl_code_debit = '74050' WHERE record_type = 'EARNINGS' and (project_name like '%STAFF%' or project_name like '%OVERHEAD%' or project_name = 'OH')
-  	  UPDATE #tresult SET gl_code_debit = '74550' WHERE overhead_type = 'TAX' and (project_name like '%STAFF%' or project_name like '%OVERHEAD%' or project_name = 'OH')
-  	  UPDATE #tresult SET gl_code_debit = '74570' WHERE overhead_type = 'WC' and (project_name like '%STAFF%' or project_name like '%OVERHEAD%' or project_name = 'OH')
-
-
-	  /*
-20641	  44-00-000-064.401	401k/Roth Contributions
-74410	  44-11-000-441.000	Health Insurance 
-74550	  44-11-000-455.000	Payroll Taxes   
-74560	  44-11-000-456.000	Handling Fees
-74570	  44-11-000-457.000	Workers Comp Insurance   
-74950	  44-11-000-495.000	Bonuses   
-74070	  44-11-000-407.000	Mileage
-74100	  44-11-000-410.000	Office Food   
-74960	  44-11-000-496.000	Management - Travel   
-74990	  44-11-000-499.000	Management - Meals   
-*/
-
-
-
+/*
+	  UPDATE #tresult SET gl_code_debit = '7000', gl_code_credit = '' WHERE record_type = 'EARNINGS';
+	  UPDATE #tresult SET gl_code_debit = '7300', gl_code_credit = '1000' WHERE record_type = 'NET_PAY';
+	 -- UPDATE #tresult SET gl_code_debit = '7300', gl_code_credit = '1000' WHERE record_type != 'EARNINGS';
+	  UPDATE #tresult SET gl_code_debit = '7300', gl_code_credit = '2001' WHERE overhead_type = 'WC' ;
+	  UPDATE #tresult SET gl_code_debit = '', gl_code_credit = '' WHERE overhead_type = 'HAND';
+	  UPDATE #tresult SET gl_code_debit = '7000', gl_code_credit = '' WHERE overhead_type = 'REIMB';
+	  UPDATE #tresult SET gl_code_debit = '', gl_code_credit = '2001' WHERE overhead_type = '401';
+	  UPDATE #tresult SET gl_code_debit = '7000', gl_code_credit = '' WHERE overhead_type = 'TRANSIT';
+	  UPDATE #tresult SET gl_code_debit = '', gl_code_credit = '2001' WHERE overhead_type = 'MEDICAL';
+	  UPDATE #tresult SET gl_code_debit = '', gl_code_credit = '2002' WHERE overhead_type = 'GARNISHMENT';
+	  UPDATE #tresult SET gl_code_debit = '', gl_code_credit = '2001' WHERE overhead_type = 'EE_DEDUCTION';
+	  UPDATE #tresult SET gl_code_debit = '', gl_code_credit = '2000' WHERE overhead_type = 'EE_TAX';
+	  UPDATE #tresult SET gl_code_debit = '7200', gl_code_credit = '2000' WHERE overhead_type = 'ER_TAX';
+*/	  	   	   	  	 
 	  CREATE TABLE #tResultFinal (
 	  corp_code varchar(50),
 	  [description] varchar(100),
@@ -529,13 +683,19 @@ GO
 	  employee_name varchar(100), 
 	  transaction_amount decimal(18, 2), 
 	  tk1_val varchar(20), 
-	  gl_code_debit varchar(50), 
-	  gl_code_credit varchar(50), 
+	  gl_code varchar(20), 
+	  gl_code_debit varchar(20), 
+	  gl_code_credit varchar(20), 
 	  cattype varchar(10), 
 	  project_name varchar(45),
 	  masked_social_security varchar(20),
 	  [External_Client_Id]        VARCHAR(40),
-	fringe_code               VARCHAR(100),
+		fringe_code               VARCHAR(100),
+		record_type               varchar(50),
+		payment_type varchar(1),
+		payment_type_description varchar(50),
+		overhead_type VARCHAR(10),
+		Eor_Employee_Id BIGINT,
 	  sequence bigint identity);
 
 
@@ -547,6 +707,7 @@ GO
 	  employee_name, 
 	  transaction_amount, 
 	  tk1_val, 
+	  gl_code,
 	  gl_code_debit, 
 	  gl_code_credit, 
 	  cattype,
@@ -559,7 +720,12 @@ GO
 	  debit_amount,
 	  credit_amount,
 	  masked_social_security,
-	  External_Client_Id
+	  External_Client_Id,
+	  record_type,
+	  payment_type,
+	  payment_type_description,
+	  overhead_type,
+	  Eor_Employee_Id
 	  )
       SELECT isnull(po_number, '') AS po_number,
              isnull(invoice_number, '') AS invoice_number,
@@ -567,6 +733,7 @@ GO
              employee_name,
              sum(transaction_amount) AS transaction_amount,
              tk1_val,
+			 gl_code,
 			 gl_code_debit,
 			 gl_code_credit,
 			 cattype,
@@ -579,7 +746,12 @@ GO
 			 sum(transaction_amount) AS debit_amount,
 			 sum(transaction_amount) AS credit_amount,
 			 masked_social_security,
-			 External_Client_Id
+			 External_Client_Id,
+			 record_type,
+			 payment_type, 
+			 payment_type_description,
+			 overhead_type,
+			 Eor_Employee_Id
       FROM   #tResult
       GROUP  BY
         po_number,
@@ -587,6 +759,7 @@ GO
 		invoice_date,
         employee_name,
         tk1_val,
+		gl_code,
 		gl_code_debit,
 		gl_code_credit,
 		overhead_type,
@@ -599,15 +772,21 @@ GO
 		check_number,
 		masked_social_security,
 		External_Client_Id,
-		fringe_code
+		fringe_code,
+		record_type, 
+		payment_type, 
+		payment_type_description,
+		overhead_type,
+		Eor_Employee_Id
       ORDER  BY
         po_number,
         invoice_number,
         employee_name,
+		overhead_type,
+		fringe_code,
         tk1_val,
 		gl_code_debit,
 		gl_code_credit,
-		overhead_type,
 		cattype,
 		cvouchno,
 		grouping_level,
@@ -615,74 +794,172 @@ GO
 --		select * from #tWORKING
 --		select * from #tresult
 --		select * from #tresultfinal
-		select invoice_number, invoice_date, project, [Project Task], [Cost Code], [Transaction Description], [Debit Amount],  [Credit Amount], [Account], [description], [employee_name], [masked_social_security], [check_number], [External_client_id], transaction_amount, corp_code, sequence
+
+		UPDATE f
+		SET f.payment_type_description = CONCAT('', check_number, '')
+		FROM #tResultFinal f
+		WHERE ISNULL(f.payment_type, '') != 'D';
+		
+		UPDATE f
+			set transaction_amount = -transaction_amount
+		FROM #tResultFinal f
+	    WHERE record_type IN ('NET_PAY', 'EE_TAX', 'EE_DEDUCTION')
+		OR (record_type = 'BILLING' and overhead_type = 'TAX')
+
+/*		select invoice_number, invoice_date, check_number, 
+		project, [Project Task], [Cost Code], 
+		[Transaction Description], [Debit Amount],  [Credit Amount], 
+		[Account], gl_code_debit, gl_code_credit, 
+		[description], [employee_name], [masked_social_security], 
+		transaction_amount, [payment_type_description], [External_client_id], 
+		corp_code, sequence, record_type
 		into #tout
 		from
 		(
+*/
+
+	  UPDATE #tResultFinal SET gl_code_debit = '7000', gl_code_credit = '' WHERE record_type = 'EARNINGS';
+	  UPDATE #tResultFinal SET gl_code_debit = '7300', gl_code_credit = '1000' WHERE fringe_code = 'NET_PAY';
+	 -- UPDATE #tresult SET gl_code_debit = '7300', gl_code_credit = '1000' WHERE record_type != 'EARNINGS';
+	  UPDATE #tResultFinal SET gl_code_debit = '7300', gl_code_credit = '2001' WHERE overhead_type = 'WC' ;
+	  UPDATE #tResultFinal SET gl_code_debit = '7200', gl_code_credit = '2000' WHERE overhead_type = 'HAND' and record_type='Billing';
+	  UPDATE #tResultFinal SET gl_code_debit = '7000', gl_code_credit = '' WHERE overhead_type = 'REIMB';
+	  UPDATE #tResultFinal SET gl_code_debit = '', gl_code_credit = '2001' WHERE overhead_type = '401';
+	  UPDATE #tResultFinal SET gl_code_debit = '7000', gl_code_credit = '' WHERE overhead_type = 'TRANSIT';
+	  UPDATE #tResultFinal SET gl_code_debit = '', gl_code_credit = '2001' WHERE overhead_type = 'MEDICAL';
+	  UPDATE #tResultFinal SET gl_code_debit = '', gl_code_credit = '2002' WHERE overhead_type = 'GARNISHMENT';
+	  UPDATE #tResultFinal SET gl_code_debit = '', gl_code_credit = '2001' WHERE overhead_type = 'EE_DEDUCTION';
+	  UPDATE #tResultFinal SET gl_code_debit = '', gl_code_credit =  '2000' WHERE fringe_code = 'EE_TAX';
+	  UPDATE #tResultFinal SET gl_code_debit = '7200', gl_code_credit = '2000' WHERE overhead_type = 'TAX' and record_type='Billing';
+
  		    -- select invoice_number,  CASE WHEN ISNULL(project_name, '') = 'STAFF' THEN concat(cvouchno, 'OH') WHEN ISNULL(project_name, '') = 'OVERHEAD' THEN concat(cvouchno, 'OH') WHEN ISNULL(project_name, '') = 'OH' THEN concat(cvouchno, project_name) WHEN ISNULL(po_number, '') = '' THEN 'X' ELSE concat(cvouchno, '',po_number ) END as Project, CASE WHEN ISNULL(po_number, '') = '' THEN '' ELSE '01' END as [Project Task], CONCAT(CASE WHEN ISNULL(po_number, '') = '' THEN '' ELSE '0' END, cattype, tk1_val) AS [Cost Code], employee_name AS [Transaction Description], transaction_amount as  [Debit Amount],  0 as [Credit Amount], gl_code_debit AS [Account], sequence from #tResultFinal
-			select invoice_number,  invoice_date,
-						CASE WHEN ISNULL(project_name, '') = 'STAFF' THEN 'X' WHEN ISNULL(project_name, '') = 'OVERHEAD' THEN 'X' WHEN ISNULL(project_name, '') = 'OH' THEN 'X' WHEN ISNULL(po_number, '') = '' THEN 'X' ELSE concat(cvouchno, '',CASE WHEN cvouchno='BI' THEN CONCAT(LEFT(po_number, 2), '-', SUBSTRING(po_number, 3, LEN(po_number))) ELSE po_number end ) END as Project, 
-						CASE WHEN ISNULL(project_name, '') = 'STAFF' THEN '' WHEN ISNULL(project_name, '') = 'OVERHEAD' THEN '' WHEN ISNULL(project_name, '') = 'OH' THEN '' WHEN ISNULL(po_number, '') = '' THEN '' ELSE '01' END as [Project Task],
-						CASE WHEN ISNULL(project_name, '') = 'STAFF' THEN '00' WHEN ISNULL(project_name, '') = 'OVERHEAD' THEN '00' WHEN ISNULL(project_name, '') = 'OH' THEN '00' WHEN ISNULL(po_number, '') = '' THEN '00' ELSE CONCAT('0', cattype, tk1_val) END AS [Cost Code 2],
+			
+			select invoice_number,  invoice_date, check_number,
+						[Cost Code],
+						[Transaction Description], 
+						[Debit Amount],  
+						[Credit Amount], 
+						[Account],  
+						gl_code,
+						gl_code_debit,
+						-- abs(convert(bigint, ISNULL(gl_code_debit, ''))) AS gl_code_debit,
+						gl_code_credit, 
+						 amount,
+						 [description], 
+						[employee_name], 
+						[masked_social_security], 
+						Eor_Employee_Id,
+						payment_type_description, 
+						overhead_type,
+						 fringe_code,
+						External_Client_Id, 
+						corp_code,
+						sequence, record_type 
+						into #tout
+			From
+			(
+			select invoice_number,  invoice_date, check_number,
 						ISNULL(tk1_val, SPACE(10)) AS [Cost Code],
-						employee_name AS [Transaction Description], transaction_amount as  [Debit Amount],  0 as [Credit Amount], tk1_val AS [Account],  -- gl_code_debit AS [Account], 
-						CONCAT([description], ' (', ISNULL(fringe_code,''), ')') as [description], [employee_name], [masked_social_security], check_number, External_Client_Id, transaction_amount, corp_code,
-						sequence from #tResultFinal
+						employee_name AS [Transaction Description], 
+						CASE WHEN ISNULL(gl_code_debit, '') != '' THEN transaction_amount END AS  [Debit Amount],  
+						-- CASE WHEN ISNULL(gl_code_credit, '') != '' THEN -transaction_amount END	AS 
+						null as [Credit Amount], 
+						tk1_val AS [Account],  
+						gl_code_debit as gl_code,
+						gl_code_debit,
+						-- abs(convert(bigint, ISNULL(gl_code_debit, ''))) AS gl_code_debit,
+						-- ISNULL(gl_code_credit, '') AS 
+						space(20) as gl_code_credit, 
+						 -[Transaction_amount] as amount,
+						CONCAT([description], ' (', ISNULL(fringe_code,'') , ')') as [description], 
+						[employee_name], 
+						[masked_social_security], 
+						Eor_Employee_Id,
+						payment_type_description, 
+						overhead_type,
+						ISNULL(fringe_code,'')  as fringe_code,
+						External_Client_Id, 
+						corp_code,
+						sequence, record_type 
+						from #tResultFinal where LEN(ISNULL(gl_code_debit, '')) > 0
 			union all
---			select invoice_number,  CASE WHEN ISNULL(po_number, '') = '' THEN 'X' ELSE 'X' END AS Project, CASE WHEN ISNULL(po_number, '') = '' THEN '' ELSE '01' END as [Project Task], CONCAT(CASE WHEN ISNULL(po_number, '') = '' THEN '' ELSE '0' END, cattype, tk1_val) AS [Cost Code], employee_name AS [Transaction Description], 0 as  [Debit Amount],  transaction_amount as [Credit Amount], gl_code_credit AS [Account], sequence from #tResultFinal
-			select invoice_number, invoice_date,  'X' AS Project, '' as [Project Task], '' AS [Cost Code], '10000' AS [Cost Code], invoice_number AS [Transaction Description], 0 as  [Debit Amount],  SUM(transaction_amount) as [Credit Amount], gl_code_credit AS [Account], 
-			[description], '', '', '', External_Client_Id, -SUM(transaction_amount) AS transaction_amount, corp_code,
-			999999999 AS sequence from #tResultFinal GROUP BY invoice_number, gl_code_credit, invoice_date, [description], External_Client_Id, corp_code
+			select invoice_number,  invoice_date,check_number,
+						ISNULL(tk1_val, SPACE(10)) AS [Cost Code],
+						employee_name AS [Transaction Description], 
+						-- CASE WHEN ISNULL(gl_code_debit, '') != '' THEN transaction_amount END AS  
+						null as [Debit Amount],  
+						CASE WHEN ISNULL(gl_code_credit, '') != '' THEN -transaction_amount END	AS [Credit Amount], 
+						tk1_val AS [Account],  
+						gl_code_credit as gl_code,
+						space(20) AS gl_code_debit,
+						 -- abs(convert(bigint, ISNULL(gl_code_credit, ''))) AS gl_code_credit, 
+						 gl_code_credit, 
+						 -[Transaction_amount] as amount,
+						CONCAT([description], ' (', ISNULL(fringe_code,'') , ')') as [description], 
+						[employee_name], 
+						[masked_social_security], 
+						Eor_Employee_Id,
+						payment_type_description, 
+						overhead_type,
+						ISNULL(fringe_code,'') as fringe_code,
+						External_Client_Id, 
+						corp_code,
+						sequence, record_type from #tResultFinal where len(ISNULL(gl_code_credit, '')) > 0
+
 		) agg
 		order by sequence
-
-
+--select * from #tWorking
+--select * from #tResult
+--select * from #tResultFinal
 		
 	  INSERT INTO #texport (data_record, record_order)
 	  -- SELECT 'Account,Project/Contract,Project Task,Cost Code,Ref. Number,Debit Amount,Credit Amount,Transaction Description' AS data_out, 0 as record_order;
 	  SELECT '"Journal Number","Date","Description","Account Number","Name","Debit Amount","Credit Amount","Check Number","Branch Number","Client Number","Amount","Emp Nbr"' AS data_out, 0 as record_order;
 
 	  
---DECLARE 	  @Field_Delimiter VARCHAR(5) = ','
+
+
 	  INSERT INTO #texport (data_record, record_order)
       SELECT 
 	  		 CONCAT(
-			 '"', isnull(CONVERT(varchar(255), [Invoice_Number]), ''), '"',
+			 '"', isnull(CONVERT(varchar(255), [check_number]), ''), '"',
 			 @Field_Delimiter ,CONCAT('"', isnull(CONVERT(varchar(255), [Invoice_Date]), ''), '"'),
 			 @Field_Delimiter ,CONCAT('"', isnull(CONVERT(varchar(255), [description]), ''), '"'),
-			 @Field_Delimiter , CONCAT('"', isnull(CONVERT(VARCHAR, [Cost Code]), ''), '"') ,
+			 @Field_Delimiter , CONCAT('"', isnull(CONVERT(VARCHAR, [gl_code]), ''), '"') ,
 			 @Field_Delimiter , CONCAT('"', isnull(CONVERT(VARCHAR, [employee_name]), ''), '"') ,
 			 @Field_Delimiter , isnull(convert(varchar(50), [Debit Amount]), '') ,
 			 @Field_Delimiter , isnull(convert(varchar(50), [Credit Amount]), ''),
-			 @Field_Delimiter , isnull(convert(varchar(50), [check_number]), ''),
+			 @Field_Delimiter , isnull(convert(varchar(50), [payment_type_description]), ''),
 			 @Field_Delimiter , CONCAT('"', isnull(convert(varchar(50), [corp_code]), ''), '"') ,
 			 @Field_Delimiter , CONCAT('"', isnull(convert(varchar(50), [External_Client_id]), ''), '"') ,
-			 @Field_Delimiter , isnull(convert(varchar(50), [Transaction_amount]), ''),
+			 @Field_Delimiter , isnull(convert(varchar(50), [amount]), ''),
 			 @Field_Delimiter , CONCAT('"', isnull(CONVERT(VARCHAR, [masked_social_security]), ''),  '"') 
 			 ),
 			 sequence
-      FROM  #tout ORDER BY sequence, [Project Task], [Transaction Description], [Cost Code], CASE WHEN [Account] = '74010' THEN '99999' ELSE [Account] END
+      FROM  #tout ORDER BY sequence, [Transaction Description], [Cost Code], CASE WHEN [Account] = '74010' THEN '99999' ELSE [Account] END
 
       SELECT data_record
       FROM   #tExport
       ORDER  BY
         record_order
-      IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
-        DROP TABLE #tResult
 
-      IF OBJECT_ID('tempdb..#tResultFinal') IS NOT NULL
-        DROP TABLE #tResultFinal
+		IF ISNULL(@Assert, 0) = 1
+		BEGIN
+			-- SELECT  * FROM #tWorking;
+			--SELECT * FROM #t_net_pay;
+			--SELECT * FROM #t_ee_taxes;
+			--SELECT * FROM #tout;
+			SELECT  * FROM #tResultFinal;
+		END
+	  DROP TABLE IF EXISTS #t_ee_info;
+	  DROP TABLE IF EXISTS #t_ee_taxes;
+	  DROP TABLE IF EXISTS #t_net_pay;
+	  DROP TABLE IF EXISTS #tResult;
+	  DROP TABLE IF EXISTS #tResultFinal;
+	  DROP TABLE IF EXISTS #tExport;
+	  DROP TABLE IF EXISTS #tWorking;
+  	  DROP TABLE IF EXISTS #tcat_e_i;
+	  DROP TABLE IF EXISTS #tout;
 
-      IF OBJECT_ID('tempdb..#tExport') IS NOT NULL
-        DROP TABLE #tExport
-  
-      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tWorking
-
-	  IF OBJECT_ID('tempdb..#tcat_e_i') IS NOT NULL
-		DROP TABLE #tcat_e_i
-
-	  IF OBJECT_ID('tempdb..#tout') IS NOT NULL
-		DROP TABLE #tout
 END
 
