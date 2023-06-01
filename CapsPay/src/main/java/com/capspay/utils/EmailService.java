@@ -86,7 +86,7 @@ public class EmailService {
 				
 			commonDao.saveAPILog(methodName, "SendInvoicePacketEmail", "Email has been sent ", null);
 		} catch (Exception e) {			
-			commonDao.saveAPILog(methodName, "SendInvoicePacketEmail", "Failed to send email | "+"Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
+			commonDao.saveAPILog(methodName, "SendInvoicePacketEmail", "Failed to send email | "+"Exception Message : "+e.getMessage(), null);
 		}
 		
 	}
