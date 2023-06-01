@@ -87,7 +87,7 @@ public class AutomateSendInvoicePacketEmailService {
 				commonDao.saveAPILog(methodName,"InvoiceReportsList","Invoice Reports List is empty", updateUser.toString());
 			}
 			for(AutoInvoiceReportDto reportDto : invoiceReports) {
-				commonDao.saveAPILog(methodName,"CheckOtherInvoiceDelivery","OtherInvoiceDelivery for client is- "+reportDto.getOtherInvoiceDelivery()+"for inv grp:"+reportDto.getInvoiceGroupId(), updateUser.toString());
+				commonDao.saveAPILog(methodName,"CheckOtherInvoiceDelivery","OtherInvoiceDelivery for client is- "+reportDto.getOtherInvoiceDelivery()+"for inv grp: "+reportDto.getInvoiceGroupId(), updateUser.toString());
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportDto.getReportName());
 
 				if(StringUtils.isNotEmpty(reportDto.getOtherInvoiceDelivery())) {
@@ -123,14 +123,14 @@ public class AutomateSendInvoicePacketEmailService {
 						//File finalRep = new File(environment.getProperty("FILESERVER_OUTPATH"), "Auto_"+reportName);
 						sendMail(report, reportDto);
 						invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
-						commonDao.saveAPILog(methodName, "UpdatedAutoInvoiceReportSent", "Auto Invoice Report Sent Flag updated"+reportDto.getInvoiceGroupId(), updateUser.toString());
+						commonDao.saveAPILog(methodName, "UpdatedAutoInvoiceReportSent", "Auto Invoice Report Sent Flag updated for Inv Grp:"+reportDto.getInvoiceGroupId(), updateUser.toString());
 					} catch (Exception e) {
-						commonDao.saveAPILog(methodName,"SendInvoicePacketEmail","sendInvoicePacketEmails Failed for Inv Grp:"+reportDto.getInvoiceGroupId()+"|Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), updateUser.toString());
+						commonDao.saveAPILog(methodName,"SendInvoicePacketEmail","sendInvoicePacketEmails Failed for Inv Grp:"+reportDto.getInvoiceGroupId()+" | Exception Message : "+e.getMessage(), updateUser.toString());
 					}
 				}else {
 					commonDao.saveAPILog(methodName,"OtherInvoiceDeliveryIsEmpty","OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is empty", updateUser.toString());
 					invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
-					commonDao.saveAPILog(methodName, "UpdatedAutoInvoiceReportSent", "Auto Invoice Report Sent Flag has been updated"+reportDto.getInvoiceGroupId(), updateUser.toString());
+					commonDao.saveAPILog(methodName, "UpdatedAutoInvoiceReportSent", "Auto Invoice Report Sent Flag has been updated for Inv Grp:"+reportDto.getInvoiceGroupId(), updateUser.toString());
 				}
 			}
 		}	
