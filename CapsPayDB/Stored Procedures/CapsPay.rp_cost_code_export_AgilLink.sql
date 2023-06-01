@@ -333,9 +333,9 @@ GO
 	  SUM(chk.amount) amount, 
 	  chk.payment_number, ps.ssn, ps.Last_Name, ps.first_name, ps.Payee, ps.pay_date, ps.Eor_Employee_Id, 'NET_PAY' as record_type,
 	  CONVERT(VARCHAR(50), SPACE(1)) AS payment_type_description,
-	  'NET_PAY' as fringe_code, overhead_type
+	  'NET_PAY' as fringe_code, 'NET_PAY' as overhead_type
 	  INTO #t_net_pay
-	  FROM  (select distinct idPay_sheet, overhead_type FROM #tWorking) w
+	  FROM  (select distinct idPay_sheet FROM #tWorking) w
 	  JOIN capspay.tc_timecard_header tch 
 	  on w.idpay_sheet = tch.pay_sheet_id
 	  and tch.is_deleted = 0
@@ -345,7 +345,7 @@ GO
 	  join capspay.ps_payment chk
 	  on ps.pay_sheet_id = chk.pay_sheet_id
 	  and chk.is_deleted = 0
-	  group by  tch.pay_sheet_id, chk.payment_type, chk.check_number, chk.payment_number, ps.net_amount, ps.ssn, ps.Last_Name, ps.first_name, ps.Payee, ps.pay_date, ps.Eor_Employee_Id, W.overhead_type
+	  group by  tch.pay_sheet_id, chk.payment_type, chk.check_number, chk.payment_number, ps.net_amount, ps.ssn, ps.Last_Name, ps.first_name, ps.Payee, ps.pay_date, ps.Eor_Employee_Id;
 
 
 	  UPDATE #t_net_pay
@@ -359,9 +359,9 @@ GO
 	  CONVERT(VARCHAR(50), SPACE(1)) as payment_type,
 	  CONVERT(VARCHAR(50), SPACE(1)) AS payment_type_description,
 	  'EE_TAX' as fringe_code,
-	  overhead_type
+	  'EE_TAX' AS overhead_type
 	  INTO #t_ee_taxes
-	  FROM  (select distinct idPay_sheet, overhead_type FROM #tWorking) w
+	  FROM  (select distinct idPay_sheet FROM #tWorking) w
 	  JOIN capspay.tc_timecard_header tch 
 	  on w.idpay_sheet = tch.pay_sheet_id
 	  and tch.is_deleted = 0
@@ -369,7 +369,7 @@ GO
 	  on tch.timecard_header_id = tax.timecard_header_id
 	  and tax.is_deleted = 0
 	  and tax.Is_Employee_Tax = 1
-	  group by  tch.pay_sheet_id, tch.Eor_Employee_Id, overhead_type
+	  group by  tch.pay_sheet_id, tch.Eor_Employee_Id;
 
 
 	  UPDATE t
@@ -819,7 +819,7 @@ GO
 */
 
 	  UPDATE #tResultFinal SET gl_code_debit = '7000', gl_code_credit = '' WHERE record_type = 'EARNINGS';
-	  UPDATE #tResultFinal SET gl_code_debit = '7300', gl_code_credit = '1000' WHERE fringe_code = 'NET_PAY';
+	  UPDATE #tResultFinal SET gl_code_debit = '', gl_code_credit = '1000' WHERE fringe_code = 'NET_PAY';
 	 -- UPDATE #tresult SET gl_code_debit = '7300', gl_code_credit = '1000' WHERE record_type != 'EARNINGS';
 	  UPDATE #tResultFinal SET gl_code_debit = '7300', gl_code_credit = '2001' WHERE overhead_type = 'WC' ;
 	  UPDATE #tResultFinal SET gl_code_debit = '7200', gl_code_credit = '2000' WHERE overhead_type = 'HAND' and record_type='Billing';
@@ -861,7 +861,7 @@ GO
 			select invoice_number,  invoice_date, check_number,
 						ISNULL(tk1_val, SPACE(10)) AS [Cost Code],
 						employee_name AS [Transaction Description], 
-						CASE WHEN ISNULL(gl_code_debit, '') != '' THEN transaction_amount END AS  [Debit Amount],  
+						CASE WHEN ISNULL(gl_code_debit, '') != '' THEN abs(transaction_amount) END AS  [Debit Amount],  
 						-- CASE WHEN ISNULL(gl_code_credit, '') != '' THEN -transaction_amount END	AS 
 						null as [Credit Amount], 
 						tk1_val AS [Account],  
@@ -870,7 +870,7 @@ GO
 						-- abs(convert(bigint, ISNULL(gl_code_debit, ''))) AS gl_code_debit,
 						-- ISNULL(gl_code_credit, '') AS 
 						space(20) as gl_code_credit, 
-						 -[Transaction_amount] as amount,
+						 case when [Transaction_amount] < 0 then -[Transaction_amount] else [Transaction_amount] end as amount,
 						CONCAT([description], ' (', ISNULL(fringe_code,'') , ')') as [description], 
 						[employee_name], 
 						[masked_social_security], 
@@ -888,13 +888,13 @@ GO
 						employee_name AS [Transaction Description], 
 						-- CASE WHEN ISNULL(gl_code_debit, '') != '' THEN transaction_amount END AS  
 						null as [Debit Amount],  
-						CASE WHEN ISNULL(gl_code_credit, '') != '' THEN -transaction_amount END	AS [Credit Amount], 
+						CASE WHEN ISNULL(gl_code_credit, '') != '' THEN abs(transaction_amount) END	AS [Credit Amount], 
 						tk1_val AS [Account],  
 						gl_code_credit as gl_code,
 						space(20) AS gl_code_debit,
 						 -- abs(convert(bigint, ISNULL(gl_code_credit, ''))) AS gl_code_credit, 
 						 gl_code_credit, 
-						 -[Transaction_amount] as amount,
+						 case when [Transaction_amount] > 0 then -[Transaction_amount] else [Transaction_amount] end as amount,
 						CONCAT([description], ' (', ISNULL(fringe_code,'') , ')') as [description], 
 						[employee_name], 
 						[masked_social_security], 
@@ -937,6 +937,8 @@ GO
 			 ),
 			 sequence
       FROM  #tout ORDER BY sequence, [Transaction Description], [Cost Code], CASE WHEN [Account] = '74010' THEN '99999' ELSE [Account] END
+
+--	  select fringe_code, sum([debit amount]) debit_amount, sum([credit amount]) credit_amount from #tout group by fringe_code
 
       SELECT data_record
       FROM   #tExport
