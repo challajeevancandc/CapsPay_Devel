@@ -1528,7 +1528,7 @@ public class FmsController extends ErrorHandlingController {
 					commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,user.toString());
 					return eorEmpMappingDto;
 				}
-				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Triggered -" +firstName+lastName,user.toString());
+				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Triggered",user.toString());
 				String subject = "CAPSPay Employee Onboarding Through Ingestion " +environmentName;		        
 				msg.append("Dear Payroll Coordinator,\n\nThe following employee EOR could not be created or updated through ingestion, due to insufficient or invalid SSN details.").append("\n\n" );
 				msg.append("File Name : "+ fileName).append("\n\n");
@@ -1536,7 +1536,7 @@ public class FmsController extends ErrorHandlingController {
 				msg.append("Page Number(s) : "+ documentPageNumbers).append(" \n");
 				msg.append("\nThanks\nCapsPay Team");
 				emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
-				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Sent -" +firstName+lastName,user.toString());
+				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", "Email Sent",user.toString());
 				eorEmpMappingDto.setExceptionMessage(errMsg);
 				commonDao.saveAPILog(methodName, "CREATE_EMPLOYEE", errMsg +firstName+lastName,user.toString());
 				return eorEmpMappingDto;
