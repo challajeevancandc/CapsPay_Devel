@@ -7,12 +7,12 @@ DROP TABLE IF EXISTS #test_sick_data;
 SELECT DISTINCT sp.*
 INTO #test_sick_data
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
---	JOIN (SELECT DISTINCT sp.Client_Id,sp.Eor_Employee_Id,sp.rule_id
---FROM CapsPay.Sick_Time_Accrual_Processed_History_Data sp
---WHERE sp.Total_Sick_Time_Availble IS NULL) AS a
---ON a.Client_Id = sp.Client_Id AND a.Eor_Employee_Id = sp.Eor_Employee_Id
---AND a.rule_id = sp.rule_id
-WHERE sp.Client_Id IN (15281,13099)
+	JOIN (SELECT DISTINCT sp.Client_Id,sp.Eor_Employee_Id,sp.rule_id
+FROM CapsPay.Sick_Time_Accrual_Processed_History_Data sp
+WHERE sp.Total_Sick_Time_Availble IS NULL) AS a
+ON a.Client_Id = sp.Client_Id AND a.Eor_Employee_Id = sp.Eor_Employee_Id
+AND a.rule_id = sp.rule_id
+--WHERE sp.Client_Id IN (15281,13099)
 --WHERE sp.Eor_Employee_Id=1866949
 
 DROP TABLE IF EXISTS #tempsickhourdetails
@@ -91,6 +91,10 @@ AND ps.Is_Deleted=0
 	AND sr.Effective_Date<=tcg.Work_End_Date
 	AND sr.Is_Deleted=0 AND sr.Is_Active=1
 	AND sr.Rule_Id=t.rule_id
+	LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule csr ON csr.Client_Id = cl.Client_Id
+	AND csr.Sick_Time_Rule_Id = sr.Rule_Id AND csr.Is_Deleted=0 AND csr.Is_Active=1
+	LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.Client_Id = cl.Client_Id
+	AND cesr.Sick_Time_Rule_Id = sr.Rule_Id AND cesr.Is_Deleted=0 AND cesr.Is_Apply_Sick_Time=1
 	LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
         ON zip.State = tcg.Work_State
            AND projloc.Zip
@@ -100,6 +104,8 @@ AND ps.Is_Deleted=0
 		   AND tcg.Work_End_Date>=zip.effective_date
 		   AND sr.Rule_Id=zip.sick_rule_id           
 WHERE cl.Client_Sick_Time_Pool_Id IS NULL 
+AND csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
+AND cesr.Client_Employee_Sick_Time_Accrual_Id IS NULL
 AND tch.Is_Sick_Time_Processed=1
       AND ig.Is_Sent_To_Accounting = 1
 
@@ -240,12 +246,7 @@ WHERE sp.Client_Id IN (15281,13099) AND
 --T.totalWorkedHours!=SP.Total_Worked_Hours)
 t.totalSickTakenHours!=sp.Total_Sick_Time_Taken
 
-SELECT TOP 10 * FROM CapsPay.API_Log
 
-
-SELECT *
-FROM CapsPay.Sick_Time_Accrual_Processed_Data
-WHERE Last_Run_Date='05/31/2023'
 
 
 (((t.totalAccruedHours!=sp.totalAccruedHours or
