@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -59,28 +60,31 @@ public class AutomateSendInvoicePacketEmailService {
 	@Autowired
 	EorDao eorDao;
 	
+	@Autowired
+	CommonDao commonDao;
 	
-	public void sendInvoicePacketEmails() {
-		System.out.println("**********Inside auto send emails********");
-		
+	public void sendInvoicePacketEmails() {		
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();	
 		int isCheckIntervalEnabled = 0;
 		String scheduleStatus = environment.getProperty("AUTO_SEND_INVOICE_REPORTS_MAIL");
 		Integer updateUser = Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim());
 		String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
-		logger.debug("Entry into Auto Send Invoice reports scheduleStatus : " + scheduleStatus);
+		commonDao.saveAPILog(methodName, "SendInvoicePacketEmail", "Entry into Auto Send Invoice reports scheduleStatus : " + scheduleStatus, updateUser.toString());	
 		if(scheduleStatus != null && scheduleStatus.equals("true")) {
 			String scheduleJob = ScheduleErrorLog.AUTO_SEND_INVOICE_REPORTS_MAIL_JOB;
 			isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
 			if (isCheckIntervalEnabled == 0) {
-				logger.debug("Auto Invoice reports Job Schedule is not enabled for the Interval : " + interval);
+				commonDao.saveAPILog(methodName, "SendInvoicePacketEmail", "Auto Invoice reports Job Schedule is not enabled for the Interval: "+interval, updateUser.toString());
 			}
 		}
 		if(isCheckIntervalEnabled == 1) {
 			List<AutoInvoiceReportDto> invoiceReports = invoiceDao.getInvoiceReportDto();
 			
 			for(AutoInvoiceReportDto reportDto : invoiceReports) {
+				commonDao.saveAPILog(methodName,"CheckOtherInvoiceDelivery","OtherInvoiceDelivery for client - "+reportDto.getOtherInvoiceDelivery(), updateUser.toString());
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportDto.getReportName());
 				if(StringUtils.isNotEmpty(reportDto.getOtherInvoiceDelivery())) {
+					commonDao.saveAPILog(methodName,"OtherInvoiceDeliveryIsEmpty","OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is not empty", updateUser.toString());
 					String reportName ="Invoice Report";
 					Map<String, Object> result = null;
 					
@@ -113,13 +117,14 @@ public class AutomateSendInvoicePacketEmailService {
 						//File finalRep = new File(environment.getProperty("FILESERVER_OUTPATH"), "Auto_"+reportName);
 						sendMail(report, reportDto);
 						invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
-						
+						commonDao.saveAPILog(methodName, "UpdatedAutoInvoiceReportSent", "Auto Invoice Report Sent Flag updated", updateUser.toString());
 					} catch (Exception e) {
 						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					}
 				}else {
-					logger.error("OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is empty");
+					commonDao.saveAPILog(methodName,"OtherInvoiceDeliveryIsEmpty","OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is empty", updateUser.toString());
 					invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
+					commonDao.saveAPILog(methodName, "UpdatedAutoInvoiceReportSent", "Auto Invoice Report Sent Flag has been updated", updateUser.toString());
 				}
 				resultFile.delete();
 			}

@@ -464,7 +464,8 @@
 	</select>
 	
 	<update id="updateAutoInvoiceReportSent" parameterType="java.util.Map">
-		UPDATE CapsPay.Pr_Invoice_Group SET is_auto_invoice_report_sent= #{status}
+		UPDATE CapsPay.Pr_Invoice_Group SET is_auto_invoice_report_sent= #{status},
+		Auto_Invoice_Report_Sent_On = GETDATE()
 		WHERE Invoice_Group_Id=#{invoiceGroupId}
 	</update>
 	
