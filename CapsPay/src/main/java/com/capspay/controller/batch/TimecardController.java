@@ -864,16 +864,15 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/tcReviewBatchFilesToZip", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	String tcReviewBatchFilesToZip(Long batchId, String userId) throws Exception {
-		logger.info("timecardController -> tcReviewBatchFilesToZip");
+	String tcReviewBatchFilesToZip(Long batchId, String userId, Integer securityUserId) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();		
 		String zipFileName = ApplicationConstants.EMPTY_STRING;
 		userId = escapeHtml(userId);
-		commonDao.saveAPILog(methodName, "TcReviewBatchZip", "timecardController -> tcReviewBatchFilesToZip: "+batchId,null);
+		commonDao.saveAPILog(methodName, "TcReviewBatchZip", "timecardController -> tcReviewBatchFilesToZip: "+batchId,securityUserId.toString());
 		try {
 			List<FileInputDto> filesList = new ArrayList<>();
 			// Fetching File List by passing batchId
-			commonDao.saveAPILog(methodName, "TcReviewBatchZip", "getTcReviewBatchFileReferenceId: "+batchId,null);
+			commonDao.saveAPILog(methodName, "TcReviewBatchZip", "getTcReviewBatchFileReferenceId: "+batchId,securityUserId.toString());
 			filesList = timecardService.getTcReviewBatchFileReferenceId(batchId);
 			String downloadFilePath =environment.getProperty("FILESERVER_OUTPATH")+batchId;
 			File directory = new File(downloadFilePath);
@@ -882,7 +881,7 @@ public class TimecardController extends ErrorHandlingController {
 			}
 			for(FileInputDto fileCreate : filesList) {
 				// retrieving presignedURL from IPCP by passing FileReferenceId
-				commonDao.saveAPILog(methodName, "TcReviewBatchZip", "getTcReviewBatchUrlByFileRefId: "+batchId,null);
+				commonDao.saveAPILog(methodName, "TcReviewBatchZip", "getTcReviewBatchUrlByFileRefId: "+batchId,securityUserId.toString());
 				String result = this.getTcReviewBatchUrlByFileRefId(fileCreate.getFileRefId());				
 				URL linkFile = new URL(result);
 			    ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
@@ -909,7 +908,7 @@ public class TimecardController extends ErrorHandlingController {
 			FileUtils.deleteDirectory(directory);		
 			return zipFileName;
 		} catch (Exception e) {
-			commonDao.saveAPILog(methodName, "TcReviewBatchZip", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(),null);
+			commonDao.saveAPILog(methodName, "TcReviewBatchZip", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(),securityUserId.toString());
 			throw new Exception("Error while uploading file");
 		}
 	}
