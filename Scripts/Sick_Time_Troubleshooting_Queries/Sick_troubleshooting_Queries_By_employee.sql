@@ -1,5 +1,5 @@
 
-DECLARE @eoremployeeid int=1802569,
+DECLARE @eoremployeeid int=1824990,
 @clientid INT = 13099,
 @ruleid INT=9
 
@@ -82,17 +82,19 @@ GROUP BY ps.Eor_Employee_Id,
 	   zip.City
 ORDER BY tcg.Work_Start_Date,tcg.Work_End_Date
 
-SELECT *
-FROM CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
-WHERE Eor_Employee_Id=@eoremployeeid AND Client_Id=@clientid AND Rule_Id=@ruleid
+SELECT * FROM CapsPay.Sick_Time_Accrual_Rule WHERE Rule_Id=9
 
-SELECT *
-FROM CapsPay.Sick_Time_Accrual_Processed_Data
-WHERE Eor_Employee_Id=@eoremployeeid AND Client_Id=@clientid AND Rule_Id=@ruleid
+--SELECT *
+--FROM CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
+--WHERE Eor_Employee_Id=@eoremployeeid AND Client_Id=@clientid AND Rule_Id=@ruleid
 
-SELECT *
-FROM CapsPay.Sick_Time_Accrual_Processed_History_Data
-WHERE Eor_Employee_Id=@eoremployeeid AND Client_Id=@clientid AND Rule_Id=@ruleid
+--SELECT *
+--FROM CapsPay.Sick_Time_Accrual_Processed_Data
+--WHERE Eor_Employee_Id=@eoremployeeid AND Client_Id=@clientid AND Rule_Id=@ruleid
+
+--SELECT *
+--FROM CapsPay.Sick_Time_Accrual_Processed_History_Data
+--WHERE Eor_Employee_Id=@eoremployeeid AND Client_Id=@clientid AND Rule_Id=@ruleid
 
 
 --SELECT *
