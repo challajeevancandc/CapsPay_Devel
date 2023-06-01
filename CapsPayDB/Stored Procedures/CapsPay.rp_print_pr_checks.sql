@@ -5271,16 +5271,6 @@ AS
       JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id  
                   AND tcha.is_deleted = 0  
   WHERE  tcha.adjustment_type = 'REISSUE_CHECK_PRIOR';  
-
-		DECLARE @jobnamecount INT;
-
-		DROP TABLE IF EXISTS #Distinctcount;
-		SELECT COUNT(DISTINCT job_name) AS jobnamecount
-		INTO #Distinctcount
-		FROM #tworking result;
-
-		SELECT @jobnamecount = jobnamecount
-		FROM #Distinctcount;
   
 IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL  
 BEGIN  
@@ -5375,7 +5365,7 @@ INSERT INTO #tworking_pp
              job_number,  
              batch_number,  
              job_type,  
-             IIF(@jobnamecount > 1, 'MULTIPLE', job_name) job_name,
+             job_name,  
              job_client,  
              client_job_number,  
              marital_status_fed,  
@@ -5552,7 +5542,7 @@ Begin
              job_number,  
              batch_number,  
              job_type,  
-             IIF(@jobnamecount > 1, 'MULTIPLE', job_name) job_name,
+             job_name,  
              job_client,  
              client_job_number,  
              marital_status_fed,  
