@@ -183,12 +183,12 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		
 		return responseMap;
 	}
-	private void uploadCostCodeReport(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse,	Map<String, FMSDataVO> responseMap){
+	private void uploadCostCodeReport(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse,	Map<String, FMSDataVO> responseMap) throws Exception{
 		
 		commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", jobType, "Started Uploading Cost Code Export");
 		FileDataVO fileDetailsVo = new FileDataVO();
 		List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId());
-		String costCodeFileName = this.getCostCodeExportReportName(automationDetail, preInvoiceAuditDto.getInvoiceNumber(), preInvoiceAuditDto.getIsSentToAccounting());
+		String costCodeFileName = this.getCostCodeExportReportName(automationDetail, preInvoiceAuditDto, preInvoiceAuditDto.getIsSentToAccounting());
 		fileDetailsVo.setCostCodeAuditFileName(costCodeFileName);
 		fileDetailsVo.setFileName(costCodeFileName);
 				
@@ -219,25 +219,32 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		this.uploadToFMS(preInvoiceAuditDto, authResponse, responseMap, fileDetailsVo, uploadReportDto);
 		commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", jobType, "Finished Uploading Batch Entry Audit");
 	}
-	private String getCostCodeExportReportName(List<ReportGroupAutomationDetailDto> automationDetail, long invoiceNumber, Integer isSentToAccounting ){
+	private String getCostCodeExportReportName(List<ReportGroupAutomationDetailDto> automationDetail, PreInvoiceAuditDto preInvoiceAuditDto, Integer isSentToAccounting ) throws Exception{
 		logger.info("InvoicePacketServiceImpl -> getCostCodeExportReportName Started");
 		String fileName = null;
+		String paramId = preInvoiceAuditDto.getInvoiceGroupId().toString();
+		try {
 		for (ReportGroupAutomationDetailDto report : automationDetail) {
 			if (StringUtils.isNotBlank(report.getDiskFormat())  && (isSentToAccounting != null && isSentToAccounting == 1)) {
 				ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(report.getDiskFormat());
-		        
+				if(clientDiskReport != null) {
 				if(report.getDiskFormat().contains("TELEMAX")) {
-					String invoiceNum = Long.toString(invoiceNumber);
+					String invoiceNum = Long.toString(preInvoiceAuditDto.getInvoiceNumber());
 					fileName = "A"+invoiceNum.substring(invoiceNum.length()-6)+ "." + clientDiskReport.getReportFormats().toLowerCase();
 				}else {
-					fileName = invoiceNumber + "." + clientDiskReport.getReportFormats().toLowerCase();
+					fileName = preInvoiceAuditDto.getInvoiceNumber() + "." + clientDiskReport.getReportFormats().toLowerCase();
 				}
 				break;
+				}
 			}
+		}
+		}catch(Exception e) {			
+			commonDao.saveScheduleJobLog(paramId, jobType,"Cost Code Export Report Failed");
+			throw new Exception("Exception while generating Cost Code Export");
 		}
 		return fileName;
 	}
-	private Map<String, FMSDataVO> uploadToFMS(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse, Map<String, FMSDataVO> responseMap, FileDataVO fileDetailsVo,UploadReportDto reports) {
+	private Map<String, FMSDataVO> uploadToFMS(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse, Map<String, FMSDataVO> responseMap, FileDataVO fileDetailsVo,UploadReportDto reports) throws Exception {
 		String errorMsg ="";
 		String paramId = preInvoiceAuditDto.getInvoiceGroupId().toString();
 		try {
@@ -273,7 +280,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 					}else {
 						String errMsg = createOrgResponse.getErrors().toString();
 						commonDao.saveScheduleJobLog(paramId, jobType,errMsg );
-						throw new Exception(errorMsg);
+						throw new Exception(errMsg);
 					}
 				}else {
 					logger.error("Client not onboarded on studio Plus. Reports upload not initiated");
@@ -363,6 +370,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				autoChecksPrintErrorLog.setKeyValue(preInvoiceAuditDto.getInvoiceGroupId().toString());
 				autoChecksPrintErrorLog.setErrorMessage(e.getMessage());
 				submitReportService.saveErrorLogData(autoChecksPrintErrorLog, ScheduleErrorLog.INVOICE_REPORTS_CATEGORY_TYPE);
+				throw new Exception("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id due to "+e.getMessage());
 			}
 		}
 		return responseMap;
