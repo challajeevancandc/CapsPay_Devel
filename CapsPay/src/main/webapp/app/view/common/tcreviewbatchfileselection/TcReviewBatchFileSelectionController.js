@@ -54,7 +54,8 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var paramsObject = {
 			batchId : batchId,
-			userId : Helper.getLoginData().userId		
+			userId : Helper.getLoginData().userId,
+			securityUserId : Helper.getLoginData().securityUserId	
 		};	
 		Ext.Ajax.setTimeout(360000);
 			Ext.Ajax.request({
