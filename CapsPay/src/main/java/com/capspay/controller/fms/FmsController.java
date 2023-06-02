@@ -44,6 +44,7 @@ import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.LocationComboDto;
+import com.capspay.dto.common.BatchResponse;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectLocationResponse;
@@ -2673,9 +2674,6 @@ public class FmsController extends ErrorHandlingController {
    						  continue;
                     	 } 
                      }
-
-                     
-                     
                      pld = this.projectLocationService.saveOrUpdateProjectLocation(pld);
                      if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(pld.getMessage()))) {
                     	 commonDao.saveAPILog(methodName,source,"Not able to save for Project Location" + pld.getLocationName()+" " +pld.getMessage(),projectLocationDtoList.getUpdateUser().toString()); 
@@ -2799,57 +2797,65 @@ public class FmsController extends ErrorHandlingController {
 	 
 	 @RequestMapping(value = "/fmsController/saveOrUpdateBatch", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody
-		JSONObject saveOrUpdateBatch(@RequestBody BatchDto batchDto) throws Exception {
+		BatchResponse saveOrUpdateBatch(@RequestBody BatchDto batchDto) throws Exception {
 			logger.info("fmsController -> saveOrUpdateBatch");
-			JSONObject jsonVo = new JSONObject();
-	         String methodName = new Throwable().getStackTrace()[0].getMethodName(), source="CapsPayOne";
+			BatchResponse response = new BatchResponse();
+	         String methodName = new Throwable().getStackTrace()[0].getMethodName(), source=batchDto.getSource();
 	         
-	         commonDao.saveAPILog(methodName,"CapsPayOne", "fmsController -> saveOrUpdateProjectLocation" ,null); 
-
+	         commonDao.saveAPILog(methodName,source, "fmsController -> saveOrUpdateProjectLocation" ,batchDto.getUpdateUser().toString()); 
+	         if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
+    			response.setIsSuccess(0);
+				response.setMessage(ApplicationConstants.EmptySource);
+                commonDao.saveAPILog(methodName,source, batchDto.getMessage() ,batchDto.getUpdateUser().toString());
+                return response;
+    		 }
 			try {
 				batchDto = encodeClass(BatchDto.class, batchDto);
-				 PayrollInput payrollInput = new PayrollInput();
+				PayrollInput payrollInput = new PayrollInput();
 
-		 		 Gson gson = new Gson();
+				Gson gson = new Gson();
+		 		String projectLocationPayload = gson.toJson(batchDto);		 
+		 		payrollInput.setPayrollInput(projectLocationPayload);								
+		 		payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING);
+		 		payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING);
+		 		payrollInput.setPayrollInputSource(source);
+		 		payrollInput.setPayrollInputType("BatchCreation");
+		 		payrollInput.setIsErrored(0);
+		 		payrollInput.setIsProcessed(0);
 
-		 		 String projectLocationPayload = gson.toJson(batchDto);		 
-		 		 payrollInput.setPayrollInput(projectLocationPayload);								
-		 		 payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING);
-		 		 payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING);
-		 		 payrollInput.setPayrollInputSource(source);
-		 		 payrollInput.setPayrollInputType("CPO-Batch");
-		 		 payrollInput.setIsErrored(0);
-		 		 payrollInput.setIsProcessed(0);
-
-		 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
+		 		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
+		 		
+				//Setting Batch Default
+		 		batchDto = batchService.SetBatchDefaults(batchDto);
 				
-				Integer isClientActive = batchService.getClientActiveStatus(batchDto.getProjectId(), batchDto.getClientId());
+				Integer isClientActive = CommonUtil.nullCheck(batchService.getClientActiveStatus(batchDto.getProjectId(), batchDto.getClientId()));
 				if(isClientActive == null || isClientActive == 0 ) {
+					
 					batchDto.setMessage("Client is Inactive.");
-					jsonVo.put("IsSuccess", "0" );
-                    jsonVo.put("Message", batchDto.getMessage());
-                    commonDao.saveAPILog(methodName,"CapsPayOne", batchDto.getMessage() ,batchDto.getUpdateUser().toString());
-                    return jsonVo;
+					response.setIsSuccess(0);
+					response.setMessage(batchDto.getMessage());
+                    commonDao.saveAPILog(methodName,source, batchDto.getMessage() ,batchDto.getUpdateUser().toString());
+                    return response;
 				}
 				batchDto = batchService.saveOrUpdateBatch(batchDto);
 				if(batchDto.getMessage() != null) {
-					jsonVo.put("IsSuccess", "0" );
-                    jsonVo.put("Message", batchDto.getMessage());
-                    commonDao.saveAPILog(methodName,"CapsPayOne", batchDto.getMessage() ,batchDto.getUpdateUser().toString());
-                    return jsonVo;
+					response.setIsSuccess(0);
+					response.setMessage(batchDto.getMessage());
+                    commonDao.saveAPILog(methodName,source, batchDto.getMessage() ,batchDto.getUpdateUser().toString());
+                    return response;
 				}else {
-					jsonVo.put("IsSuccess", "1" );
-                    jsonVo.put("Message","Batch Created Sucessfully");
-                    jsonVo.put("BatchId", batchDto.getBatchId());
-                    commonDao.saveAPILog(methodName,"CapsPayOne", batchDto.getMessage() ,batchDto.getUpdateUser().toString());
-                    return jsonVo;
+					String msg = CommonUtil.nullCheck(batchDto.getUpdateCount())==0 ? "Batch Created Successfully" : "Batch Updated Successfully";
+					response.setIsSuccess(1);
+					response.setMessage(msg);
+					response.setBatchId(batchDto.getBatchId());
+                    commonDao.saveAPILog(methodName,source,msg+" batch id "+batchDto.getBatchId(),batchDto.getUpdateUser().toString());
+                    return response;
 				}
 			} catch (Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				jsonVo.put("IsSuccess", "1" );
-                jsonVo.put("Message",e.getMessage());
-                commonDao.saveAPILog(methodName,"CapsPayOne","Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(),batchDto.getUpdateUser().toString());
-                return jsonVo;
+				response.setIsSuccess(0);
+				response.setMessage(e.getMessage());
+                commonDao.saveAPILog(methodName,source, e.getMessage() ,batchDto.getUpdateUser().toString());
+                return response;
 			}
 		}
 } 

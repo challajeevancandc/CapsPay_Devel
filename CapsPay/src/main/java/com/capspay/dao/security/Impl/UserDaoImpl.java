@@ -15,6 +15,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.login.PasswordHistoryDto;
+import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.security.CryptoAESDetailsVO;
 import com.capspay.dto.security.RoleMappingDto;
@@ -193,5 +194,11 @@ public class UserDaoImpl implements UserDao {
 		return result;
 	}
 	
-	
+	@Override
+	public BatchDto getExternalUserDetails(Integer updateUser, Integer projectId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("updateUser", updateUser);
+		params.put("projectId", projectId);
+		return sessionTemplate.selectOne("userSqlMap.getExternalUserDetails", params);
+	}
 }

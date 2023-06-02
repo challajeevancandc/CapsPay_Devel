@@ -3,6 +3,7 @@ package com.capspay.dao.security;
 import java.util.List;
 
 import com.capspay.dto.login.PasswordHistoryDto;
+import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.security.CryptoAESDetailsVO;
 import com.capspay.dto.security.RoleMappingDto;
@@ -56,5 +57,6 @@ public interface UserDao {
 
 	Integer isDuplicateProjectCoordinator(String email, Integer ProjectId);
 
+	BatchDto getExternalUserDetails(Integer updateUser, Integer projectId);
 
 }

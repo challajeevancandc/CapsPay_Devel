@@ -42,4 +42,6 @@ public interface BatchService {
 	void updatingIsReviewedAndIsProcessedFlags(Long batchId);
 	
 	void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId,Integer userId);
+
+	BatchDto SetBatchDefaults(BatchDto batchDto);
 }

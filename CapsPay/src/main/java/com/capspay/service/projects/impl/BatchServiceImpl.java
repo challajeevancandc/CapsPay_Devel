@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.BatchDao;
+import com.capspay.dao.security.UserDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
@@ -29,6 +30,7 @@ import com.capspay.model.projects.BatchDefault;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 
 
 @Service(value = "batchService")
@@ -42,6 +44,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	
 	@Autowired
 	CommonDao commonDao;
+	
+	@Autowired
+	UserDao userDao;
 
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
@@ -217,7 +222,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				    DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
 				    String payDate = df.format(todaysDate);
 					batch.setPayDate(payDate);
-					batch.setSource("CapsPay");
+					if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batch.getSource()))) {
+						batch.setSource("CapsPay");
+					}
 					batch.setUpdateCount(0);
 					batch.setDeleted(0);
 					batch.setUpdateDatetime(new Date());
@@ -259,11 +266,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						if (StringUtils.isBlank(batchDto.getBatchStatus())) {
 							batch.setBatchStatus("Open");
 						}
-						
-						if (batch.getIsEtcBatch() == null || batch.getIsEtcBatch() == 0) {
+						if (ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batch.getSource())) && (batch.getIsEtcBatch() == null || batch.getIsEtcBatch() == 0)) {
 							batch.setSource("CapsPay");
 						}
-						
 						batch.setUpdateCount(batchDto.getUpdateCount() + 1);
 						batch.setUpdateDatetime(new Date());
 						batch = batchDao.saveOrUpdateBatch(batch);
@@ -413,5 +418,53 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Override
 	public void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId, Integer userId) {
 		batchDao.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, userId);
+	}
+	
+	@Override
+	public BatchDto SetBatchDefaults(BatchDto batchDto) {
+		
+		if(CommonUtil.nullCheck(batchDto.getBatchStatus()) == ApplicationConstants.EMPTY_STRING) {
+			batchDto.setBatchStatus("open"); 
+		} 
+		if(CommonUtil.nullCheck(batchDto.getBatchType()) == ApplicationConstants.EMPTY_STRING) { 
+			batchDto.setBatchType("Crew"); 
+		}
+	
+		BatchDto details = new BatchDto();
+		details = userDao.getExternalUserDetails(batchDto.getUpdateUser(), batchDto.getProjectId());
+		 if(details.getClientId()>0 && (!"COMMERCIAL".equalsIgnoreCase(details.getClientType())&& details.getDefaultWorkZone()!=null)) {
+			 batchDto.setDefaultWorkZone(details.getDefaultWorkZone());
+		 }
+		 if("COMMERCIAL".equalsIgnoreCase(details.getClientType())){
+			 batchDto.setIsWaiveMp(0);
+		 }else {
+			 if(details.getIsWaiveMp()!=null) {
+				 batchDto.setIsWaiveMp(details.getIsWaiveMp());
+			 }
+		 }
+		 if(details.getIsIgnorePremiumOT()==1) {
+			 batchDto.setIsIgnorePremiumOT(1);
+		 }
+		 
+		 batchDto.setIsAllowWalkingMeals(details.getIsAllowWalkingMeals());
+		 batchDto.setIsUseFrenchHours(details.getIsUseFrenchHours());
+		 batchDto.setProjectSpecialRuleId(details.getProjectSpecialRuleId());
+		 batchDto.setIsTravelAtOTPremRate(details.getIsTravelAtOTPremRate());
+		 batchDto.setIsDefaultOnProd(details.getIsDefaultOnProd());
+		 batchDto.setSignatoryNumber(details.getSignatoryNumber());
+		 batchDto.setIsCfwtExempt(details.getIsCfwtExempt());
+		 batchDto.setLiveChecksOnly(CommonUtil.nullCheck(batchDto.getLiveChecksOnly()));
+		 
+		 if(details.getOfficeId()!=null && details.getOfficeId()>0) {
+			 batchDto.setOfficeId(details.getOfficeId());
+			 batchDto.setOfficeInvoiceId(details.getOfficeId());
+		 }else {
+			 batchDto.setOfficeId(1);
+			 batchDto.setOfficeInvoiceId(1); 
+		 }
+		 if(details.getClientId()==null && details.getClientId()>0) {
+			 batchDto.setIsInternalUse(1);
+		 }
+		return batchDto;
 	}
 }
