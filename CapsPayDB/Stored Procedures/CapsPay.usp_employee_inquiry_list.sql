@@ -174,9 +174,9 @@ AS
                               Job_num.prod_job_num AS Job_number,
                               Cl.am_customer_num,
                               Tcg.g_pension_hours,
-                              IIF((Ps.check_number IS NOT NULL
+                              IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1
                                     OR Tcha.is_negative_adjustment = 1)
-                                  AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,
+                                  AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,
                               IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,
                               Tcd.timecard_day_id
@@ -250,10 +250,10 @@ AS
                                               OR ISNULL(Tcg.work_end_date, tcd.g_date) <= @P_Work_End_Date)))
                               AND (@P_Payment_Status = 1
                                     OR (@P_Payment_Status = 3
-                                        AND (Ps.check_number IS NULL
+                                        AND (Ps.check_number IS NULL AND ig.Is_Checks_Printed = 0
                                               OR Ig.is_sent_to_accounting = 0))
                                     OR (@P_Payment_Status = 2
-                                        AND ((Ps.check_number IS NOT NULL
+                                        AND ((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed = 1
                                                OR Tcha.is_negative_adjustment = 1)
                                              AND Ig.is_sent_to_accounting = 1)))
               UNION ALL
@@ -284,9 +284,9 @@ AS
                               Job_num.prod_job_num AS Job_number,
                               Cl.am_customer_num,
                               Tcg.g_pension_hours,
-                              IIF((Ps.check_number IS NOT NULL
+                              IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1
                                     OR Tcha.is_negative_adjustment = 1)
-                                  AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,
+                                  AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,
                               IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,
                               NULL AS timecard_day_id
@@ -357,10 +357,10 @@ AS
                                               OR Tcg.work_end_date <= @P_Work_End_Date)))
                               AND (@P_Payment_Status = 1
                                     OR (@P_Payment_Status = 3
-                                        AND (Ps.check_number IS NULL
+                                        AND (Ps.check_number IS NULL AND ig.Is_Checks_Printed = 0
                                               OR Ig.is_sent_to_accounting = 0))
                                     OR (@P_Payment_Status = 2
-                                        AND ((Ps.check_number IS NOT NULL
+                                        AND ((Ps.check_number IS NOT NULL OR ig.Is_Checks_Printed = 1
                                                OR Tcha.is_negative_adjustment = 1)
                                              AND Ig.is_sent_to_accounting = 1)))
               UNION ALL
@@ -391,9 +391,9 @@ AS
                               Job_num.prod_job_num AS Job_number,
                               Cl.am_customer_num,
                               0 AS G_pension_hours,
-                              IIF((Ps.check_number IS NOT NULL
+                              IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1
                                     OR Tcha.is_negative_adjustment = 1)
-                                  AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,
+                                  AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,
                               IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,
                               Tce.timecard_expense_id
@@ -468,10 +468,10 @@ AS
                                          OR Tce.expense_date BETWEEN @P_Work_Start_Date AND @P_Work_End_Date))
                               AND (@P_Payment_Status = 1
                                     OR (@P_Payment_Status = 3
-                                        AND (Ps.check_number IS NULL
+                                        AND (Ps.check_number IS NULL AND ig.Is_Checks_Printed = 0
                                               OR Ig.is_sent_to_accounting = 0))
                                     OR (@P_Payment_Status = 2
-                                        AND ((Ps.check_number IS NOT NULL
+                                        AND ((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed = 1
                                                OR Tcha.is_negative_adjustment = 1)
                                              AND Ig.is_sent_to_accounting = 1)))
               UNION ALL
@@ -502,9 +502,9 @@ AS
                               Job_num.prod_job_num AS Job_number,
                               Cl.am_customer_num,
                               0 AS G_pension_hours,
-                              IIF((Ps.check_number IS NOT NULL
+                              IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1
                                     OR Tcha.is_negative_adjustment = 1)
-                                  AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,
+                                  AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,
                               IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,
                               Tco.timecard_other_pay_id
@@ -579,10 +579,10 @@ AS
                                          OR Tco.other_pay_date BETWEEN @P_Work_Start_Date AND @P_Work_End_Date))
                               AND (@P_Payment_Status = 1
                                     OR (@P_Payment_Status = 3
-                                        AND (Ps.check_number IS NULL
+                                        AND (Ps.check_number IS NULL AND ig.Is_Checks_Printed = 0
                                               OR Ig.is_sent_to_accounting = 0))
                                     OR (@P_Payment_Status = 2
-                                        AND ((Ps.check_number IS NOT NULL
+                                        AND ((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed = 1
                                                OR Tcha.is_negative_adjustment = 1)
                                              AND Ig.is_sent_to_accounting = 1)))) AS A
       GROUP  BY
