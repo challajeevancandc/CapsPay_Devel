@@ -290,21 +290,31 @@
 		AND pb.Batch_Id=#{batchId}
 	</update>
 	<update id="updatingIsMasterFiledAndIsCheckKeyedFlags" parameterType="java.util.Map">	
-		UPDATE pb SET pb.Is_Checked_Keyed=1,
-			pb.Checked_Keyed_Updated_By=#{userId},
-			pb.Checked_Keyed_Updated_On=GETDATE()
-		FROM CapsPay.Pa_Batch pb
-		JOIN CapsPay.Payroll_Input pinp ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id AND pinp.Is_Deleted=0
-		WHERE Batch_Id=#{batchId} AND Child_Package_Tracking_Id IS NULL
+		UPDATE pb
+		SET pb.Is_Checked_Keyed = 1,
+		    pb.Checked_Keyed_Updated_By = #{userId},
+		    pb.Checked_Keyed_Updated_On = GETDATE()
+		FROM CapsPay.Pa_Batch pb WITH (NOLOCK)
+		    JOIN CapsPay.Payroll_Input pinp WITH (NOLOCK)
+		        ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id
+		           AND pinp.Is_Deleted = 0
+		WHERE pb.Is_Deleted = 0
+		      AND pb.Batch_Id = #{batchId}
+		      AND pinp.Child_Package_Tracking_Id IS NULL;
 		
-
-		UPDATE pb SET pb.Is_Master_Filed=1,
-			pb.Master_Filed_Updated_By=#{userId},
-			pb.Master_Filed_Updated_On=GETDATE()
-		FROM CapsPay.Pa_Batch pb
-		JOIN CapsPay.Payroll_Input pinp ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id AND pinp.Is_Deleted=0
-		JOIN CapsPay.Payroll_Input cpinp ON pinp.Package_Tracking_Id=cpinp.Package_Tracking_Id
-		WHERE Batch_Id=#{batchId} AND Child_Package_Tracking_Id IS NOT NULL
+		UPDATE pb
+		SET pb.Is_Master_Filed = 1,
+		    pb.Master_Filed_Updated_By = #{userId},
+		    pb.Master_Filed_Updated_On = GETDATE()
+		FROM CapsPay.Pa_Batch pb WITH (NOLOCK)
+		    JOIN CapsPay.Payroll_Input pinp WITH (NOLOCK)
+		        ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id
+		           AND pinp.Is_Deleted = 0
+		    JOIN CapsPay.Payroll_Input cpinp WITH (NOLOCK)
+		        ON pinp.Package_Tracking_Id = cpinp.Package_Tracking_Id
+		WHERE pb.Is_Deleted = 0
+		      AND pb.Batch_Id = #{batchId}
+		      AND cpinp.Child_Package_Tracking_Id IS NOT NULL;
 	</update>
 </mapper>
 
