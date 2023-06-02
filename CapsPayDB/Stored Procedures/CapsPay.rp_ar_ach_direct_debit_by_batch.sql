@@ -8,12 +8,14 @@ CREATE PROCEDURE [CapsPay].[rp_ar_ach_direct_debit_by_batch]
 AS 
 BEGIN 
 -- exec capspay.rp_ar_ach_direct_debit_by_batch        @P_Start_Date = '2019-06-20', @P_End_Date='2019-06-20', @P_Invoice_Payment_Batch_Id  = null, @P_Eor_Id  = null
+-- exec capspay.rp_ar_ach_direct_debit_by_batch        @P_Start_Date = '2023-04-20', @P_End_Date='2023-04-20', @P_Invoice_Payment_Batch_Id  = 3705646, @P_Eor_Id  = null
+-- exec capspay.rp_ar_ach_direct_debit_by_batch        @P_Start_Date =null, @P_End_Date=null, @P_Invoice_Payment_Batch_Id  = 3705649, @P_Eor_Id  = null
 -- exec capspay.rp_ar_ach_direct_debit_by_batch        @P_Start_Date = NULL, @P_End_Date = NULL, @P_Invoice_Payment_Batch_Id  = 3701699, @P_Eor_Id  = null
-SELECT distinct legal_name 
-        ,cli.cc_prodco 
-        ,proj.cc_project 
-        ,cli.client_name AS production_name 
-        ,proj.proj_name AS project_title 
+SELECT  max(legal_name) legal_name
+        ,max(cli.cc_prodco) cc_prodco
+        ,max(proj.cc_project ) cc_project
+        ,max(REPLACE(cli.client_name, '"', '')) AS production_name 
+        ,max(REPLACE(proj.proj_name, '"', '')) AS project_title 
         ,inv.Invoice_Num 
         ,invoice_date 
         ,inv.Payment_Due_On 
@@ -36,6 +38,7 @@ FROM (
         JOIN capspay.Pr_Invoice inv  (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id 
                 AND inv.is_deleted = 0 
                 AND ig.is_deleted = 0 
+				-- and inv.Invoice_Num = 1001176082
         JOIN capspay.pr_invoice_payment p  (NOLOCK) ON inv.invoice_id = p.invoice_id 
                 AND ig.is_deleted = 0 
                 AND p.is_deleted = 0 
@@ -53,6 +56,15 @@ JOIN capspay.pr_invoice_payment_batch arb  (NOLOCK) ON inv.Invoice_Payment_Batch
         AND arb.Is_Deleted = 0 
         AND (@P_Invoice_Payment_Batch_Id IS NULL OR arb.Invoice_Payment_Batch_Id = @P_Invoice_Payment_Batch_Id) 
 WHERE (@P_Start_Date IS NULL OR arb.Batch_Processed_On BETWEEN @P_Start_Date AND @P_End_Date) 
+group by inv.Invoice_Num 
+        ,invoice_date 
+        ,inv.Payment_Due_On 
+        ,inv.Credit_Terms 
+        ,inv.Amount 
+        ,arb.Invoice_Payment_Batch_Id 
+        ,arb.Batch_Total 
+        ,arb.Total_Invoices_Paid 
+        ,arb.Batch_File_Name 
 ORDER BY arb.Invoice_Payment_Batch_Id 
         ,arb.Batch_File_Name 
         ,production_name 
