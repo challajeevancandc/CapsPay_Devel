@@ -1,3 +1,8 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[rp_ar_ach_direct_debit_by_batch]
 ( 
         @P_Start_Date DATE = NULL, 
@@ -7,10 +12,10 @@ CREATE PROCEDURE [CapsPay].[rp_ar_ach_direct_debit_by_batch]
 ) 
 AS 
 BEGIN 
--- exec capspay.rp_ar_ach_direct_debit_by_batch        @P_Start_Date = '2019-06-20', @P_End_Date='2019-06-20', @P_Invoice_Payment_Batch_Id  = null, @P_Eor_Id  = null
--- exec capspay.rp_ar_ach_direct_debit_by_batch        @P_Start_Date = '2023-04-20', @P_End_Date='2023-04-20', @P_Invoice_Payment_Batch_Id  = 3705646, @P_Eor_Id  = null
--- exec capspay.rp_ar_ach_direct_debit_by_batch        @P_Start_Date =null, @P_End_Date=null, @P_Invoice_Payment_Batch_Id  = 3705649, @P_Eor_Id  = null
--- exec capspay.rp_ar_ach_direct_debit_by_batch        @P_Start_Date = NULL, @P_End_Date = NULL, @P_Invoice_Payment_Batch_Id  = 3701699, @P_Eor_Id  = null
+
+-- exec capspay.rp_ar_ach_direct_debit_by_batch        @P_Start_Date = '2023-04-21', @P_End_Date='2023-04-21', @P_Invoice_Payment_Batch_Id = null , @P_Eor_Id  = null
+-- exec capspay.rp_ar_ach_direct_debit_by_batch        @P_Start_Date = '2023-04-20', @P_End_Date='2023-04-20', @P_Invoice_Payment_Batch_Id = null , @P_Eor_Id  = null
+
 SELECT  max(legal_name) legal_name
         ,max(cli.cc_prodco) cc_prodco
         ,max(proj.cc_project ) cc_project
