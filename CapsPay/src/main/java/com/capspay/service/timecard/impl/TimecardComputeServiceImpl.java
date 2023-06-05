@@ -51,6 +51,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import org.apache.commons.beanutils.BeanUtils;
@@ -2830,7 +2831,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		} 
 		if(crewTimeCardHtgDetails.getPrevWorkDate()!= null) {
 			long difference_In_Time = currentWorkDate.getTime() - crewTimeCardHtgDetails.getPrevWorkDate().getTime();
-			long difference_In_Hours = ((difference_In_Time / (1000 * 60 * 60))-24);
+			//long difference_In_Hours = ((difference_In_Time / (1000 * 60 * 60))-24);
+			long difference_In_Hours = TimeUnit.MILLISECONDS.toHours(difference_In_Time)-24 ;
 			commonDao.saveAPILog("checkForRestViolations", "Diff in time - "+tcd.getTimecardDayId(), difference_In_Hours+"", "45482");
 			restTime = restTime.add(BigDecimal.valueOf(difference_In_Hours));
 		}
