@@ -2831,7 +2831,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		if(crewTimeCardHtgDetails.getPrevWorkDate()!= null) {
 			long difference_In_Time = currentWorkDate.getTime() - crewTimeCardHtgDetails.getPrevWorkDate().getTime();
 			long difference_In_Hours = ((difference_In_Time / (1000 * 60 * 60))-24);
-			commonDao.saveAPILog("checkForRestViolations", "Diff in time - "+tcd.getTimecardDayId(), difference_In_Hours+"", "rest");
+			commonDao.saveAPILog("checkForRestViolations", "Diff in time - "+tcd.getTimecardDayId(), difference_In_Hours+"", "45482");
 			restTime = restTime.add(BigDecimal.valueOf(difference_In_Hours));
 		}
 		boolean isWeeklyBandApplied = false;
@@ -2860,7 +2860,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					if(tch.getTimecardDayList().indexOf(tcd)>1) {
 						prevDayTcd=tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1);
 						if(prevDayTcd.getGridConsecutiveDay()==0) {
-							commonDao.saveAPILog("checkForRestViolations", "Calc rest time - "+tcd.getTimecardDayId(), restTime+"", "rest");
+							commonDao.saveAPILog("checkForRestViolations", "Calc rest time - "+tcd.getTimecardDayId(), restTime+"", "45482");
 							weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, prevDayTcd.getGridConsecutiveDay(), restTime, tch, tcd);
 						}
 					}else {
@@ -3481,7 +3481,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		BigDecimal tempHours = invadedHours;
 		BigDecimal invadedGross = BigDecimal.ZERO;
 		weeklyDuration = htgDetails.getWorkedHours();
-		commonDao.saveAPILog("calcRvGrossWeekly", "invadedHours - "+tcd.getTimecardDayId(), tempHours+"", "rest");
+		commonDao.saveAPILog("calcRvGrossWeekly", "invadedHours - "+tcd.getTimecardDayId(), tempHours+"", "45482");
 		if (tempHours.compareTo(BigDecimal.ZERO) > 0) {
 			
 			while (tempHours.compareTo(BigDecimal.ZERO) > 0) {
@@ -3504,7 +3504,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 			}
 		}
-		commonDao.saveAPILog("calcRvGrossWeekly", "gross caluculated - "+tcd.getTimecardDayId(), invadedGross+"|"+multiplier, "rest");
+		commonDao.saveAPILog("calcRvGrossWeekly", "gross caluculated - "+tcd.getTimecardDayId(), invadedGross+"|"+multiplier, "45482");
 		return invadedGross.setScale(2, RoundingMode.HALF_UP);
 		/*********************************************
 		
