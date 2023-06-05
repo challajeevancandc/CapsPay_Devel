@@ -869,20 +869,23 @@ public class TimecardController extends ErrorHandlingController {
 		String zipFileName = ApplicationConstants.EMPTY_STRING;
 		userId = escapeHtml(userId);
 		commonDao.saveAPILog(methodName, "TcReviewBatchZip", "timecardController -> tcReviewBatchFilesToZip: "+batchId,securityUserId.toString());
+		String downloadFilePath =environment.getProperty("FILESERVER_OUTPATH")+batchId;
+		File directory = new File(downloadFilePath);
+		if(!directory.exists()) {
+		   directory.mkdir();
+		}
 		try {
 			List<FileInputDto> filesList = new ArrayList<>();
 			// Fetching File List by passing batchId
 			commonDao.saveAPILog(methodName, "TcReviewBatchZip", "getTcReviewBatchFileReferenceId: "+batchId,securityUserId.toString());
 			filesList = timecardService.getTcReviewBatchFileReferenceId(batchId);
-			String downloadFilePath =environment.getProperty("FILESERVER_OUTPATH")+batchId;
-			File directory = new File(downloadFilePath);
-			if(!directory.exists()) {
-			   directory.mkdir();
-			}
 			for(FileInputDto fileCreate : filesList) {
 				// retrieving presignedURL from IPCP by passing FileReferenceId
 				commonDao.saveAPILog(methodName, "TcReviewBatchZip", "getTcReviewBatchUrlByFileRefId: "+batchId,securityUserId.toString());
-				String result = this.getTcReviewBatchUrlByFileRefId(fileCreate.getFileRefId());				
+				String result = this.getTcReviewBatchUrlByFileRefId(fileCreate.getFileRefId());
+				if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(result))) {
+					throw new Exception("File not avaliable in IPCP");
+				}
 				URL linkFile = new URL(result);
 			    ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
 			    File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
@@ -909,7 +912,11 @@ public class TimecardController extends ErrorHandlingController {
 			return zipFileName;
 		} catch (Exception e) {
 			commonDao.saveAPILog(methodName, "TcReviewBatchZip", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(),securityUserId.toString());
-			throw new Exception("Error while uploading file");
+			FileUtils.deleteDirectory(directory);
+			if(e.getMessage() != null && e.getMessage().contains("File not avaliable in IPCP")) {
+				throw new Exception(e.getMessage());
+			}else
+			throw new Exception("Error while downloading file");
 		}
 	}
 }
