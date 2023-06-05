@@ -28,4 +28,5 @@ public interface CommonDao {
 
 	List<OriginalCheckFMSDto> getInvoiceGroupList();
 	public void updateFileReference(Long invoiceGrpId, String referenceId);
+	void saveAPILog(String methodName, String step, String msg, String createdBy);
 }

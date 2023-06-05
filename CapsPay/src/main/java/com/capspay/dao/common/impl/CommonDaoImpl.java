@@ -22,6 +22,7 @@ import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.StateDto;
 
 import com.capspay.dto.eor.OriginalCheckFMSDto;
+import com.capspay.model.common.APILog;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.model.common.ScheduleJobLog;
@@ -160,4 +161,24 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		params.put("referenceId", referenceId);
 		sessionTemplate.update("invoiceSqlMap.updateFileReference",params);
 	}
+	
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Override
+	public void saveAPILog(String methodName,String step, String msg, String createdBy) {
+		try {
+			APILog apiLog = new APILog();
+			apiLog.setMethodName(methodName);
+			apiLog.setStep(step);
+			apiLog.setMsg(msg);
+			apiLog.setCreatedBy(createdBy);
+			apiLog.setCreatedOn(new Date());
+			entityManager.persist(apiLog);
+			entityManager.clear();
+		} catch (Exception e) {
+			// TODO: handle exception
+			throw e;
+		}
+		
+	}
+	
 }
