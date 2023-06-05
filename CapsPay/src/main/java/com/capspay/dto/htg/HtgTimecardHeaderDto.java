@@ -54,6 +54,8 @@ public class HtgTimecardHeaderDto implements Serializable {
 	private BigDecimal prodFeeCap = BigDecimal.ZERO;
 	
 	private String prodFeeUnits;
+	
+	private Integer totalWeeklyMPs=0;
 
 	List<HtgTimecardDayDto> timecardDayList = new ArrayList<HtgTimecardDayDto>();
 
@@ -268,6 +270,14 @@ public class HtgTimecardHeaderDto implements Serializable {
 
 	public void setIsClientUser(Integer isClientUser) {
 		this.isClientUser = isClientUser;
+	}
+
+	public Integer getTotalWeeklyMPs() {
+		return totalWeeklyMPs;
+	}
+
+	public void setTotalWeeklyMPs(Integer totalWeeklyMPs) {
+		this.totalWeeklyMPs = totalWeeklyMPs;
 	}
 	
 

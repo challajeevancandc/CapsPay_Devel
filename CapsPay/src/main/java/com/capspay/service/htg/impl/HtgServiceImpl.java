@@ -104,7 +104,7 @@ public class HtgServiceImpl implements HtgService
 	
 	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 	SimpleDateFormat sdfShort = new SimpleDateFormat("MM/dd");
-	
+	Integer totalWeeklyMPs=0;
 	@Override
 	public void applyHtgRules(HtgTimecardHeaderDto tch, HtgTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails, HtgOtRule otRule, HtgMpRule mpRule, 
 			HtgNpRule npRule, HtgCodRule codRule, int dayIndex) throws Exception {
@@ -1709,7 +1709,7 @@ public class HtgServiceImpl implements HtgService
 		int mealDetailIndex = 0;
 		int mealNumber = 0;
 		int isSecondHalfMP = 0;
-		
+		int  occuredMealPenalities=0;
 		if (tch.getTimecardType().equals("1DSAG") && tcd.getIsNdb() == 1 && tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) == 0) {
 			tch.setIsSucces(1);
 			tch.getMessageList().add(new MessageDto(0, "NDB DOES NOT HAVE START AND END TIMES AND HAS BEEN IGNORED ON " + sdfShort.format(gDate)));

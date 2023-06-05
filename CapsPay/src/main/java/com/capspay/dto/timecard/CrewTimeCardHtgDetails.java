@@ -211,6 +211,8 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int consecutiveDayNum;
 	
 	private Integer isAtScale;
+	
+	private Integer totalWeeklyMPs=0;
 
 	public int getIsCommercialCard() {
 		return isCommercialCard;
@@ -1249,6 +1251,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setIsAtScale(Integer isAtScale) {
 		this.isAtScale = isAtScale;
+	}
+
+	public Integer getTotalWeeklyMPs() {
+		return totalWeeklyMPs;
+	}
+
+	public void setTotalWeeklyMPs(Integer totalWeeklyMPs) {
+		this.totalWeeklyMPs = totalWeeklyMPs;
 	}
 	
 }
