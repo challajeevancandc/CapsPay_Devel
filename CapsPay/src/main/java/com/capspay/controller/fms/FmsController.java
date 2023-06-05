@@ -2222,6 +2222,13 @@ public class FmsController extends ErrorHandlingController {
 				 throw new Exception("I9 & W4 SSN Not Matched");
 			 }			 
 		 }
+		 // Checking Country from Sys_Iso_Country table
+		 if(CommonUtil.nullCheck(w4FormData.getCountry()).length()>2){
+			String iso = eorEmployeeDao.getIsoByCountry(w4FormData.getCountry());
+			if(iso != null) {
+				w4FormData.setCountry(iso);
+			}			
+		 }
 		 try {
 			 List<EorEmployeeDataDto> eorEmployeeDataDtos = getFindEmployeeDetailsByParams(w4FormData.getEorId(), w4FormData.getSsn(), w4FormData.getEmployeeTypeId());
 			 if(!eorEmployeeDataDtos.isEmpty()) {
@@ -2230,7 +2237,6 @@ public class FmsController extends ErrorHandlingController {
 			 }
 			 
 			 if(!eorEmployeeDataDtos.isEmpty()){
-				//Checking address from Symmetry
 				 AddressVerificationData avd = new AddressVerificationData();
 					avd.setOriginalAddress1(w4FormData.getAddressLine1());
 					avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
