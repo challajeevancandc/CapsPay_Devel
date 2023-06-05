@@ -57,10 +57,10 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 			userId : Helper.getLoginData().userId,
 			securityUserId : Helper.getLoginData().securityUserId	
 		};	
-		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.setTimeout(600000);
 			Ext.Ajax.request({
 				url : 'timecardController/tcReviewBatchFilesToZip', 
-				timeout : 360000,
+				timeout : 600000,
 				method : 'POST',
 				params : paramsObject,
 			success : function(response) {
@@ -80,7 +80,8 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 			},
 			failure : function(response) {
 				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
+					view.destroy();
+					Ext.Msg.alert('Error', response.responseText);					
 				}
 			}
 		});
