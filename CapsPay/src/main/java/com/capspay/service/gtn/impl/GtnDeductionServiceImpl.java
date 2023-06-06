@@ -574,15 +574,15 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 				    }					
 					deductionDto.setAmountCalculatedOn(amntCalculated);								
 			}
-           if (deductionDto.getCalculateBy().equalsIgnoreCase("F")) {
+           if ("F".equalsIgnoreCase(deductionDto.getCalculateBy())) {        	  
 				// Flat
-				if (deductionDto.getCalcOn().equalsIgnoreCase("F")) {
+				if ("F".equalsIgnoreCase(deductionDto.getCalcOn())) {
 					deductionDto.setCalculatedDeduction(deductionDto.getCalculateRate());
 				} else {
 					//Flat Amount per Hour or Day
 					deductionDto.setCalculatedDeduction(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate().setScale(2, RoundingMode.HALF_UP)));
 				}
-			} else if (deductionDto.getCalculateBy().equalsIgnoreCase("P")) {
+			} else if ("P".equalsIgnoreCase(deductionDto.getCalculateBy())) {
 				// Percent
 				deductionDto.setCalculatedDeduction(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
 			}
