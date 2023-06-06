@@ -2831,6 +2831,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		} 
 		if(crewTimeCardHtgDetails.getPrevWorkDate()!= null) {
 			long difference_In_Time = currentWorkDate.getTime() - crewTimeCardHtgDetails.getPrevWorkDate().getTime();
+			commonDao.saveAPILog("checkForRestViolations", "Diff in time - "+tcd.getTimecardDayId(), 
+					currentWorkDate+";"+crewTimeCardHtgDetails.getPrevWorkDate()+"|"
+							+currentWorkDate.getTime()+";"+crewTimeCardHtgDetails.getPrevWorkDate().getTime(), "45482");
 			//long difference_In_Hours = ((difference_In_Time / (1000 * 60 * 60))-24);
 			long difference_In_Hours = TimeUnit.MILLISECONDS.toHours(difference_In_Time)-24 ;
 			commonDao.saveAPILog("checkForRestViolations", "Diff in time - "+tcd.getTimecardDayId(), difference_In_Hours+"", "45482");
