@@ -2716,6 +2716,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		BigDecimal prevDayMultiplier = BigDecimal.ZERO;
 		BigDecimal prevDayRate = BigDecimal.ZERO;
 		BigDecimal rvOverrideBand1 = BigDecimal.ZERO;
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		
 		additionalMultiplier = BigDecimal.ZERO;
 		subtractMultiplier = BigDecimal.ZERO;
@@ -2825,12 +2826,17 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		restTime = restTime.add(inTime);
 		Date currentWorkDate = new Date();
 		try {
-			currentWorkDate = new SimpleDateFormat("yyyy-MM-dd").parse(tcd.getGridDate());
+			currentWorkDate = sdf.parse(tcd.getGridDate());
 		} catch (ParseException e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		} 
 		if(crewTimeCardHtgDetails.getPrevWorkDate()!= null) {
-			long difference_In_Time = currentWorkDate.getTime() - crewTimeCardHtgDetails.getPrevWorkDate().getTime();
+			long difference_In_Time=0L;
+			try {
+				difference_In_Time = currentWorkDate.getTime() - sdf.parse(sdf.format(crewTimeCardHtgDetails.getPrevWorkDate())).getTime();
+			} catch (ParseException e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			} 
 			commonDao.saveAPILog("checkForRestViolations", "Diff in time - "+tcd.getTimecardDayId(), 
 					currentWorkDate+";"+crewTimeCardHtgDetails.getPrevWorkDate()+"|"
 							+currentWorkDate.getTime()+";"+crewTimeCardHtgDetails.getPrevWorkDate().getTime(), "45482");
@@ -2870,7 +2876,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						}
 					}else {
 						List<CrewTimecardDayDto> prevWeekDetails=htgCalculationDao.getPrevWeekTcDetials(tcd.getTimecardHeaderId());
-						SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 						Calendar cal = Calendar.getInstance();
 						cal.setTime(new Date(tcd.getStartOfWeek()));
 						cal.add(cal.DAY_OF_MONTH, -1);
