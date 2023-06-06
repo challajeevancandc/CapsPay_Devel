@@ -395,7 +395,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		List<HourTimecardGrossDto> timecardGrossList = null;
 		timecardGrossList = hourTimecardDto.getHourTimecardGrossList();
 		BigDecimal amntCalculated=new BigDecimal(0.00);
-		if(timecardGrossList!=null && deductionDto.getDeductionTypes()!=null && deductionDto.getDeductionTypes().equalsIgnoreCase("UNION") && contractUnionDeductionList!=null && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary()!=null && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary() == 1 && contractUnionScheduleOccupationDto!=null && contractUnionScheduleOccupationDto.getIsPresumedSalary()!=null && contractUnionScheduleOccupationDto.getIsPresumedSalary() == 1 && contractUnionScheduleOccupationDto.getPresumedSalary()!=null) {
+		if(timecardGrossList!=null && deductionDto.getDeductionTypes()!=null && "UNION".equalsIgnoreCase(deductionDto.getDeductionTypes()) && !contractUnionDeductionList.isEmpty() && contractUnionDeductionList!=null && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary()!=null && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary() == 1 && contractUnionScheduleOccupationDto!=null && contractUnionScheduleOccupationDto.getIsPresumedSalary()!=null && contractUnionScheduleOccupationDto.getIsPresumedSalary() == 1 && contractUnionScheduleOccupationDto.getPresumedSalary()!=null) {
 			for(HourTimecardGrossDto hourTimecardGross : timecardGrossList) {
 				if(hourTimecardGross.getIsFringeable()!=null && hourTimecardGross.getIsFringeable() == 1) {
 					amntCalculated=amntCalculated.add(contractUnionScheduleOccupationDto.getPresumedSalary());

@@ -568,7 +568,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		if (deductionDto.getIsActive() == null || deductionDto.getIsActive() != 1) {			
 			deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
 			deductionDto.setCalculateRate(BigDecimal.ZERO);
-		} else if(deductionDto.getDeductionTypes()!=null && deductionDto.getDeductionTypes().equalsIgnoreCase("UNION") && contractUnionDeductionList!=null && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary()!=null  && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary()==1 && contractUnionScheduleOccupationDtoList.get(0).getPresumedSalary()!=null){
+		} else if(deductionDto.getDeductionTypes()!=null && "UNION".equalsIgnoreCase(deductionDto.getDeductionTypes()) && !contractUnionDeductionList.isEmpty() && contractUnionDeductionList!=null && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary()!=null  && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary()==1 && !contractUnionScheduleOccupationDtoList.isEmpty() && contractUnionScheduleOccupationDtoList!=null && contractUnionScheduleOccupationDtoList.get(0).getPresumedSalary()!=null){
 			for(ContractUnionScheduleOccupationDto contractUnionScheduleOccupation : contractUnionScheduleOccupationDtoList) {
 				    if(contractUnionScheduleOccupation.getIsFringeable()!=null && contractUnionScheduleOccupation.getIsFringeable() == 1) {
 				    	amntCalculated=amntCalculated.add(contractUnionScheduleOccupation.getPresumedSalary());
