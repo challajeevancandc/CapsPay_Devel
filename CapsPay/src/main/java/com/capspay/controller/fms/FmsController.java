@@ -1158,8 +1158,13 @@ public class FmsController extends ErrorHandlingController {
 			 employeeType = i9FormData != null ? i9FormData.getEmployeeType() : w4FormData.getEmployeeType();
 			 eorId = i9FormData != null ? i9FormData.getEorId() : w4FormData.getEorId();
 			 user = i9FormData != null ? i9FormData.getUpdateUser() : w4FormData.getUpdateUser();
-			 firstName = i9FormData != null ? i9FormData.getFirstName().toUpperCase() : w4FormData.getFirstName().toUpperCase();
-			 lastName = i9FormData != null ? i9FormData.getLastName().toUpperCase() : w4FormData.getLastName().toUpperCase();
+			 if(i9FormData != null) {
+				 firstName =  ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getFirstName())) ? "" : i9FormData.getFirstName().toUpperCase();
+				 lastName = ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getLastName())) ? "" : i9FormData.getLastName().toUpperCase();
+			 }else {
+				 firstName =  ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getFirstName())) ? "" : w4FormData.getFirstName().toUpperCase();
+				 lastName = ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getLastName())) ? "" : w4FormData.getLastName().toUpperCase();
+			 }
 			 employeeTypeId = i9FormData != null ? i9FormData.getEmployeeTypeId() : w4FormData.getEmployeeTypeId();
 			 if(i9FormData != null) {
 				 exceptionMessage = ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getExceptionMessage())) ? "" : i9FormData.getExceptionMessage(); 
