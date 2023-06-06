@@ -44,4 +44,6 @@ public interface BatchService {
 	void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId,Integer userId);
 
 	BatchDto SetBatchDefaults(BatchDto batchDto);
+	
+	String batchServiceValidations(BatchDto batchDto) throws Exception;
 }

@@ -2830,6 +2830,11 @@ public class FmsController extends ErrorHandlingController {
                 commonDao.saveAPILog(methodName,source, batchDto.getMessage() ,batchDto.getUpdateUser().toString());
                 return response;
     		 }
+	         if("CapsPayOne".equalsIgnoreCase(source)) {
+	        	 batchDto.setIsExternalUser(1);
+	         }else {
+	        	 batchDto.setIsExternalUser(CommonUtil.nullCheck(batchDto.getIsExternalUser()));
+	         }
 			try {
 				batchDto = encodeClass(BatchDto.class, batchDto);
 				PayrollInput payrollInput = new PayrollInput();
@@ -2845,7 +2850,14 @@ public class FmsController extends ErrorHandlingController {
 		 		payrollInput.setIsProcessed(0);
 
 		 		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
-		 		
+		 		//Batch Validations
+		 		String validationMessage = batchService.batchServiceValidations(batchDto);
+				if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { 
+					commonDao.saveAPILog(methodName, source, validationMessage, batchDto.getUpdateUser().toString());
+					response.setIsSuccess(0);
+					response.setMessage(validationMessage);
+					return response;
+				}
 				//Setting Batch Default
 		 		batchDto = batchService.SetBatchDefaults(batchDto);
 				

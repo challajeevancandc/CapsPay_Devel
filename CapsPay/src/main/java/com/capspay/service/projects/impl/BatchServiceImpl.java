@@ -4,6 +4,9 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.Period;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -22,6 +25,7 @@ import com.capspay.dao.security.UserDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
+import com.capspay.dto.combo.ProjectLocationComboDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
@@ -29,6 +33,7 @@ import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
+import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 
@@ -47,6 +52,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	
 	@Autowired
 	UserDao userDao;
+	
+	@Autowired
+	ProjectLocationService projectLocationService;
 
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
@@ -467,4 +475,58 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		 }
 		return batchDto;
 	}
+	@Override
+	public String batchServiceValidations(BatchDto batchDto) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, batchDto.getSource(), "Batch Screen Validations ", batchDto.getUpdateUser().toString());
+		String message = ApplicationConstants.EMPTY_STRING;
+		if(StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getBatchDescription()))){
+			message += message.length()>0 ? " | 'BatchDescription' is a required field" : "'BatchDescription' is a required field" ;
+		}
+		if(StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getWorkStartDate()))){
+			message += message.length()>0 ? " | 'WorkStartDate' is a required field" : "'WorkStartDate' is a required field" ;
+		}
+		List<ProjectLocationComboDto> projectLocationComboList = projectLocationService.getProjectLocationComboList(batchDto.getProjectId(),1);
+		if(projectLocationComboList.size()<0) {
+			message += message.length()>0 ? " |  You must select a default work-location for the batch" : "You must select a default work-location for the batch" ;
+		}
+		if(CommonUtil.nullCheck(batchDto.getProjectId())==0) {
+			message += message.length()>0 ? " |  'ProjectId' is required field" : "'ProjectId' is required field" ;
+		}
+		if(CommonUtil.nullCheck(batchDto.getProjectLocationId())==0) {
+			message += message.length()>0 ? " |  'ProjectLocationId' is required field" : "'ProjectLocationId' is required field" ;
+		}
+
+		if(CommonUtil.nullCheck(batchDto.getWorkStartDate().length())< 10) {
+			message += message.length()>0 ? " | You must enter a start date for the batch before adding shoot days" : "'You must enter a start date for the batch before adding shoot days" ;	
+		}
+		if(CommonUtil.nullCheck(batchDto.getWorkStartDate().length()) == 10) {
+			LocalDate currentDate = LocalDate.now();
+			LocalDate currentDateMinus6Months = currentDate.minusMonths(6);
+			LocalDate date1 = LocalDate.parse(batchDto.getWorkStartDate());
+			if(date1.isBefore(currentDateMinus6Months)||date1.isAfter(currentDateMinus6Months)) {
+				message += message.length()>0 ? " |  Work Start Date is 6 months before/after the current date. Please verify." : " Work Start Date is 6 months before/after the current date. Please verify." ;
+			}
+		}
+		if(batchDto.getBatchDefaultDtoList().size()<=10) {
+			message += message.length()>0 ? " |  'BatchDefault' Minimum 10 Batchdefault can be added " : "'BatchDefault' Minimum 10 Batchdefault can be added " ;
+		}
+		List<BatchDefaultDto> batchDefaultDtoList = batchDao.getBatchDefaultList(batchDto.getBatchId());
+		for(BatchDefaultDto defaults :batchDefaultDtoList) {
+			if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getShootDate()))) {
+				message += message.length()>0 ? " | You must select a Shoot Date for each shoot day" : "You must select a Shoot Date for each shoot day" ;		  
+			}
+			if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getWorkZone()))){
+				message += message.length()>0 ? " | You must select a Work Zone for each shoot day" : "You must select a Work Zone for each shoot day" ;		
+			}
+			if((defaults.getIsNdbFlag()==1 && (defaults.getCrewCallTime().floatValue()<=0))){
+				message += message.length()>0 ? " | You must select a Work Zone for each shoot day" : "You must select a Work Zone for each shoot day" ;	
+			}
+		}
+		return message;
+	}
+
+		
+	
+	
 }
