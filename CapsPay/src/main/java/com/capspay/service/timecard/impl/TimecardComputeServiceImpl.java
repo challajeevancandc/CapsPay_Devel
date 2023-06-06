@@ -51,6 +51,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -2826,6 +2827,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		restTime = restTime.add(inTime);
 		Date currentWorkDate = new Date();
 		try {
+			sdf.setTimeZone(TimeZone.getDefault());
 			currentWorkDate = sdf.parse(tcd.getGridDate());
 		} catch (ParseException e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -2833,7 +2835,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		if(crewTimeCardHtgDetails.getPrevWorkDate()!= null) {
 			long difference_In_Time=0L;
 			try {
-				difference_In_Time = currentWorkDate.getTime() - sdf.parse(sdf.format(crewTimeCardHtgDetails.getPrevWorkDate())).getTime();
+				String prevDate = sdf.format(crewTimeCardHtgDetails.getPrevWorkDate());
+				sdf.setTimeZone(TimeZone.getDefault());
+				difference_In_Time = currentWorkDate.getTime() - sdf.parse(prevDate).getTime();
 			} catch (ParseException e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			} 
