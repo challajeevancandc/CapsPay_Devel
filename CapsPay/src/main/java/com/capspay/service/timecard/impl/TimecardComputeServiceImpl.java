@@ -2843,9 +2843,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			} catch (ParseException e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			} 
-			commonDao.saveAPILog("checkForRestViolations", "Diff in time - "+tcd.getTimecardDayId(), 
-					currentWorkDate+";"+crewTimeCardHtgDetails.getPrevWorkDate()+"|"
-							+currentWorkDate.getTime()+";"+crewTimeCardHtgDetails.getPrevWorkDate().getTime(), "45482");
 			//long difference_In_Hours = ((difference_In_Time / (1000 * 60 * 60))-24);
 			long difference_In_Hours = TimeUnit.MILLISECONDS.toHours(difference_In_Time)-24 ;
 			TimeUnit.MILLISECONDS.toDays(259200000);
@@ -2857,7 +2854,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			prevCal.get(Calendar.DATE);
 			int diff=currentCal.get(Calendar.DATE) - prevCal.get(Calendar.DATE);
 			diff--;
-			commonDao.saveAPILog("checkForRestViolations", "Diff in time - "+tcd.getTimecardDayId(), difference_In_Hours+"", "45482");
+			commonDao.saveAPILog("checkForRestViolations", "Diff in time - "+tcd.getTimecardDayId(),
+					currentCal.get(Calendar.DATE)+"|"+prevCal.get(Calendar.DATE)+"|"+diff+"|"+diff*24, "45482");
 			restTime = restTime.add(BigDecimal.valueOf(diff*24));
 		}
 		boolean isWeeklyBandApplied = false;
