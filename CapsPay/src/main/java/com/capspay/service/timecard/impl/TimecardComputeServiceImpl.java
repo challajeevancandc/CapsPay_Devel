@@ -2816,15 +2816,18 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Make any AM/PM adjustments. This is used on some of the DGA contracts
 		if (rvRule.getPmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
 			restTime = restTime.add(rvRule.getPmAdjustmentHours());
+			commonDao.saveAPILog("checkForRestViolations", "Adjustment Hrs - "+tcd.getTimecardDayId(),restTime+"", "45482");
 		}
 
 		if (rvRule.getAmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
 			inTime = inTime.subtract(rvRule.getAmAdjustmentHours());
+			commonDao.saveAPILog("checkForRestViolations", "Adjustment Hrs - "+tcd.getTimecardDayId(),restTime+"", "45482");
 		}
 
 
 		// total rest time >= RV rules rest time
 		restTime = restTime.add(inTime);
+		commonDao.saveAPILog("checkForRestViolations", "Adding inTime - "+tcd.getTimecardDayId(),restTime+"", "45482");
 		Date currentWorkDate = new Date();
 		try {
 			sdf.setTimeZone(TimeZone.getDefault());
@@ -2855,7 +2858,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			int diff=currentCal.get(Calendar.DATE) - prevCal.get(Calendar.DATE);
 			diff--;
 			commonDao.saveAPILog("checkForRestViolations", "Diff in time - "+tcd.getTimecardDayId(),
-					currentCal.get(Calendar.DATE)+"|"+prevCal.get(Calendar.DATE)+"|"+diff+"|"+diff*24, "45482");
+					currentCal.get(Calendar.DATE)+"|"+prevCal.get(Calendar.DATE)+"|"+diff+"|"+diff*24+"|"+restTime, "45482");
 			restTime = restTime.add(BigDecimal.valueOf(diff*24));
 		}
 		boolean isWeeklyBandApplied = false;
