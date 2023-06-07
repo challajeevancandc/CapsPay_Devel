@@ -15,7 +15,7 @@ AS SPROC:
       BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-	  DECLARE @Assert SMALLINT = 0;
+	  DECLARE @Debug_On SMALLINT = 0;
       DECLARE @Field_Delimiter VARCHAR(2)
       IF @P_Rpt_Format = 'CSV'
         SET @Field_Delimiter = ',';
@@ -683,6 +683,7 @@ GO
 	  employee_name varchar(100), 
 	  transaction_amount decimal(18, 2), 
 	  tk1_val varchar(20), 
+	  tk1_val_fringe varchar(20), 
 	  gl_code varchar(20), 
 	  gl_code_debit varchar(20), 
 	  gl_code_credit varchar(20), 
@@ -707,6 +708,7 @@ GO
 	  employee_name, 
 	  transaction_amount, 
 	  tk1_val, 
+	  tk1_val_fringe, 
 	  gl_code,
 	  gl_code_debit, 
 	  gl_code_credit, 
@@ -733,6 +735,7 @@ GO
              employee_name,
              sum(transaction_amount) AS transaction_amount,
              tk1_val,
+			 tk1_val_fringe,
 			 gl_code,
 			 gl_code_debit,
 			 gl_code_credit,
@@ -759,6 +762,7 @@ GO
 		invoice_date,
         employee_name,
         tk1_val,
+		tk1_val_fringe,
 		gl_code,
 		gl_code_debit,
 		gl_code_credit,
@@ -785,6 +789,7 @@ GO
 		overhead_type,
 		fringe_code,
         tk1_val,
+		tk1_val_fringe,
 		gl_code_debit,
 		gl_code_credit,
 		cattype,
@@ -833,16 +838,17 @@ GO
 	  UPDATE #tResultFinal SET gl_code_debit = '7200', gl_code_credit = '2000' WHERE overhead_type = 'TAX' and record_type='Billing';
 
  		    -- select invoice_number,  CASE WHEN ISNULL(project_name, '') = 'STAFF' THEN concat(cvouchno, 'OH') WHEN ISNULL(project_name, '') = 'OVERHEAD' THEN concat(cvouchno, 'OH') WHEN ISNULL(project_name, '') = 'OH' THEN concat(cvouchno, project_name) WHEN ISNULL(po_number, '') = '' THEN 'X' ELSE concat(cvouchno, '',po_number ) END as Project, CASE WHEN ISNULL(po_number, '') = '' THEN '' ELSE '01' END as [Project Task], CONCAT(CASE WHEN ISNULL(po_number, '') = '' THEN '' ELSE '0' END, cattype, tk1_val) AS [Cost Code], employee_name AS [Transaction Description], transaction_amount as  [Debit Amount],  0 as [Credit Amount], gl_code_debit AS [Account], sequence from #tResultFinal
-			
+			if ISNULL(@Debug_On, 0) = 1
+				SELECT * from #tResultFinal;
+
 			select invoice_number,  invoice_date, check_number,
 						[Cost Code],
 						[Transaction Description], 
 						[Debit Amount],  
 						[Credit Amount], 
 						[Account],  
-						gl_code,
+						case when ISNULL(@Debug_On, 0) = 1 THEN gl_code ELSE [Account] END AS gl_code,
 						gl_code_debit,
-						-- abs(convert(bigint, ISNULL(gl_code_debit, ''))) AS gl_code_debit,
 						gl_code_credit, 
 						 amount,
 						 [description], 
@@ -881,7 +887,8 @@ GO
 						External_Client_Id, 
 						corp_code,
 						sequence, record_type 
-						from #tResultFinal where LEN(ISNULL(gl_code_debit, '')) > 0
+						from #tResultFinal 
+						where LEN(ISNULL(gl_code_debit, '')) > 0
 			union all
 			select invoice_number,  invoice_date,check_number,
 						ISNULL(tk1_val, SPACE(10)) AS [Cost Code],
@@ -904,7 +911,9 @@ GO
 						ISNULL(fringe_code,'') as fringe_code,
 						External_Client_Id, 
 						corp_code,
-						sequence, record_type from #tResultFinal where len(ISNULL(gl_code_credit, '')) > 0
+						sequence, record_type 
+						from #tResultFinal 
+						where len(ISNULL(gl_code_credit, '')) > 0
 
 		) agg
 		order by sequence
@@ -933,7 +942,7 @@ GO
 			 @Field_Delimiter , CONCAT('"', isnull(convert(varchar(50), [corp_code]), ''), '"') ,
 			 @Field_Delimiter , CONCAT('"', isnull(convert(varchar(50), [External_Client_id]), ''), '"') ,
 			 @Field_Delimiter , isnull(convert(varchar(50), [amount]), ''),
-			 @Field_Delimiter , CONCAT('"', isnull(CONVERT(VARCHAR, [masked_social_security]), ''),  '"') 
+			 @Field_Delimiter , CONCAT('"', isnull(CONVERT(VARCHAR, [Eor_Employee_Id]), ''),  '"') 
 			 ),
 			 sequence
       FROM  #tout ORDER BY sequence, [Transaction Description], [Cost Code], CASE WHEN [Account] = '74010' THEN '99999' ELSE [Account] END
@@ -945,14 +954,6 @@ GO
       ORDER  BY
         record_order
 
-		IF ISNULL(@Assert, 0) = 1
-		BEGIN
-			-- SELECT  * FROM #tWorking;
-			--SELECT * FROM #t_net_pay;
-			--SELECT * FROM #t_ee_taxes;
-			--SELECT * FROM #tout;
-			SELECT  * FROM #tResultFinal;
-		END
 	  DROP TABLE IF EXISTS #t_ee_info;
 	  DROP TABLE IF EXISTS #t_ee_taxes;
 	  DROP TABLE IF EXISTS #t_net_pay;
