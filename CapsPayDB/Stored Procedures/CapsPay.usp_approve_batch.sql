@@ -412,7 +412,7 @@ AS
       JOIN   CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                                        AND pt.is_deleted = 0
       WHERE  tch.batch_id = @P_Batch_Id
-             AND pt.pay_type IN ('SICK', '91', '432', '328')
+             AND pt.pay_type IN ('SICK', '91', '432', '328','004','SICK1','704')
              AND tcg.is_deleted = 0
              AND cc.is_negative_sick_time_warning = 1
       GROUP  BY

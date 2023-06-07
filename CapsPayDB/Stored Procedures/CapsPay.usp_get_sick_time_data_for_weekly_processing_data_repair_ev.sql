@@ -172,7 +172,7 @@ AS
                                     WHERE  Is_Active = 1  
                                            AND Is_Deleted = 0  
                                 )  
-               AND pt.Pay_Type NOT IN ( 'SICK', '91', '432', '328' );  
+               AND pt.Pay_Type NOT IN ('SICK', '91', '432', '328', '004','sick1','704');  
   
         INSERT INTO #zz_hourly_cards_list  
                     SELECT tcg.Timecard_Header_Id ,  
@@ -261,7 +261,7 @@ AS
                                                 WHERE  Is_Active = 1  
                                                        AND Is_Deleted = 0  
                                             )  
-                           AND pt.Pay_Type NOT IN ( 'SICK', '91', '432', '328' );  
+                           AND pt.Pay_Type NOT IN ('SICK', '91', '432', '328', '004','sick1','704');  
   
         INSERT INTO #zz_hourly_cards_list  
                     SELECT tcg.Timecard_Header_Id ,  
@@ -326,7 +326,7 @@ AS
                                                                                  AND sickRule.City = COALESCE(map.City, '')  
                            JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cpl.Client_Id  
                                                         AND cl.Is_Deleted = 0  
-                    WHERE  pt.Pay_Type IN ( 'SICK', '91', '432', '328', '004' )  
+                    WHERE  pt.Pay_Type IN ('SICK', '91', '432', '328', '004','sick1','704') 
                            AND cl.Is_Sick_Time_Accrual = 1  
 						   AND tcg.Work_State='CA'
                            AND YEAR(tcg.Work_Start_Date) = (   SELECT CASE WHEN iteration = 1  

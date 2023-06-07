@@ -167,13 +167,13 @@ WHERE
 	tcgross.work_start_date BETWEEN dateadd(d,-6,cast(getdate()as date)) and cast(getdate() as date)
 	AND tcgross.work_end_date BETWEEN dateadd(d,-6,cast(getdate()as date)) and cast(getdate() as date)
  	AND (cl_c.Client_Parent_Id = 8447 or cl_c.am_customer_num = 'AEGL40')
-	and
-	(pr_pt.is_sicktime_accrual = 1 or pr_pt.pay_type in (
+	AND
+	(pr_pt.is_sicktime_accrual = 1 OR pr_pt.pay_type IN (
 	'178','179','230','262','267','268','262','267','268','327','328','347','410','815','820','PI','367','94','406','SICK',
 	'365','FLH','13','145','424','94','478','346','144','60','381','382','005','423','172','372','14','242','3PS',
-	'3PS','432','328','004','91','391','101','411','327','61','383','003'))	
+	'3PS','432','328','004','91','391','101','411','327','61','383','003','SICK1','704'))	
  	AND ps_ps.Pay_Sheet_Id NOT IN
- (select distinct Pay_Sheet_Id from #strate	)
+ (SELECT DISTINCT Pay_Sheet_Id FROM #strate	)
 GROUP BY
 	ps_ps.Eor_Employee_Id
 	,ps_ps.Pay_Sheet_Id
@@ -189,7 +189,7 @@ SELECT
 	Eor_Employee_id
 	,Pay_Sheet_Id
 	,SUM(amount) AS netpay
-into #netinfo
+INTO #netinfo
 FROM
 (
 SELECT DISTINCT
@@ -206,19 +206,19 @@ INNER JOIN
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
 	CapsPay.Tc_Timecard_Header tched	ON ps_ps.Pay_Sheet_id = tched.Pay_Sheet_Id
-										and tched.Is_Deleted = 0
+										AND tched.Is_Deleted = 0
 INNER JOIN
 	CapsPay.vw_tc_timecard_gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
-										and tcgross.is_deleted = 0
+										AND tcgross.is_deleted = 0
 INNER JOIN
 	CapsPay.Ps_Payment ps_pay			ON ps_ps.Pay_Sheet_Id = ps_pay.Pay_Sheet_Id
 										AND ps_pay.Is_Deleted = 0
 INNER JOIN
 	CapsPay.Cl_Client cl_c		ON pr_ig.Client_Id = cl_c.Client_Id
 WHERE
-	 tcgross.work_start_date BETWEEN dateadd(d,-6,cast(getdate()as date)) and cast(getdate() as date)
-	AND tcgross.work_end_date BETWEEN dateadd(d,-6,cast(getdate()as date)) and cast(getdate() as date)
- 	AND (cl_c.Client_Parent_Id = 8447 or cl_c.am_customer_num = 'AEGL40')
+	 tcgross.work_start_date BETWEEN DATEADD(d,-6,CAST(GETDATE()AS DATE)) AND CAST(GETDATE() AS DATE)
+	AND tcgross.work_end_date BETWEEN DATEADD(d,-6,CAST(GETDATE()AS DATE)) AND CAST(GETDATE() AS DATE)
+ 	AND (cl_c.Client_Parent_Id = 8447 OR cl_c.am_customer_num = 'AEGL40')
  ) zz
 GROUP BY
 	Eor_Employee_Id
@@ -332,7 +332,7 @@ WHERE
 	(pr_pt.is_sicktime_accrual = 1 or pr_pt.pay_type in (
 	'178','179','230','262','267','268','262','267','268','327','328','347','410','815','820','PI','367','94','406','SICK',
 	'365','FLH','13','145','424','94','478','346','144','60','381','382','005','423','172','372','14','242','3PS',
-	'3PS','432','328','004','91','391','101','411','327','61','383','003'))	
+	'3PS','432','328','004','91','391','101','411','327','61','383','003','SICK1','704'))	
  GROUP BY
 	ps_ps.Eor_Employee_Id
 	,ps_ps.Pay_Sheet_Id
