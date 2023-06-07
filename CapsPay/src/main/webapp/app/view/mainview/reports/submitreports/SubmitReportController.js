@@ -114,6 +114,9 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				case 'GENERICTEXT':
 					if(selectedReport.data.reportName == 'Batch Cover Sheet' && paramsList[i].get('parameterName') == 'pInvoice_Group'){
 						break;
+					}else if (paramsList[i].get('parameterName') == 'p_SSN') {
+						fields = me.createSSNTextFieldRange(paramsList[i], i, '', paramsList[i].get('parameterName'));
+						break;
 					}else{
 						fields = me.createGenericTextField(paramsList[i], i);
 						break;
