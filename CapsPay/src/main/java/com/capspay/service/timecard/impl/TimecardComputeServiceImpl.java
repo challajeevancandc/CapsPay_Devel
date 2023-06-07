@@ -2838,6 +2838,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				String prevDate = sdf.format(crewTimeCardHtgDetails.getPrevWorkDate());
 				sdf.setTimeZone(TimeZone.getDefault());
 				difference_In_Time = currentWorkDate.getTime() - sdf.parse(prevDate).getTime();
+				//difference_In_Time = currentWorkDate.getDay() - sdf.parse(prevDate).getDay();
+				
 			} catch (ParseException e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			} 
@@ -2846,8 +2848,17 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							+currentWorkDate.getTime()+";"+crewTimeCardHtgDetails.getPrevWorkDate().getTime(), "45482");
 			//long difference_In_Hours = ((difference_In_Time / (1000 * 60 * 60))-24);
 			long difference_In_Hours = TimeUnit.MILLISECONDS.toHours(difference_In_Time)-24 ;
+			TimeUnit.MILLISECONDS.toDays(259200000);
+			Calendar currentCal = Calendar.getInstance();
+			currentCal.setTime(currentWorkDate);
+			currentCal.get(Calendar.DATE);
+			Calendar prevCal = Calendar.getInstance();
+			prevCal.setTime(crewTimeCardHtgDetails.getPrevWorkDate());
+			prevCal.get(Calendar.DATE);
+			int diff=currentCal.get(Calendar.DATE) - prevCal.get(Calendar.DATE);
+			diff--;
 			commonDao.saveAPILog("checkForRestViolations", "Diff in time - "+tcd.getTimecardDayId(), difference_In_Hours+"", "45482");
-			restTime = restTime.add(BigDecimal.valueOf(difference_In_Hours));
+			restTime = restTime.add(BigDecimal.valueOf(diff*24));
 		}
 		boolean isWeeklyBandApplied = false;
 		//Check week start date and weekly band setup available then get weekly band details from below method
