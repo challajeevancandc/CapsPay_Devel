@@ -29,6 +29,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
 import java.util.Date;
 import com.capspay.model.system.ScheduleErrorLog;
@@ -53,14 +55,21 @@ public class AutomateUploadPrintedCheckService {
 	EorDao eorDao;
 	public void uploadOriginalChecksToFMS() {
 		
-		logger.info("AutomatePrintedCheckService -> uploadPrintedChecks");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		LocalDateTime date = LocalDateTime.now();
+	    DateTimeFormatter format1 =
+	    DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+		commonDao.saveScheduleJobLog(methodName, "PCHK", "uploadPrintedChecks starts : "+date.format(format1));
+		
 		 try {
 			 int isCheckIntervalEnabled = 0;
 			 String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			 String scheduleJob = ScheduleErrorLog.FMS_PRINTED_CHECKS_UPLOAD;
-
+				commonDao.saveScheduleJobLog(methodName, "PCHK", scheduleJob);
 				AuthResponse ar=commonController.fmsAuthentication("PCHK","");
+				
 			 isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
+			 commonDao.saveScheduleJobLog(methodName, "PCHK","isCheckIntervalEnabled :"+isCheckIntervalEnabled);
 			 				if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 0) {
 			 					commonDao.saveScheduleJobLog("", "PCHK", "Job not triggered for the interval- "+interval);	
 			 					//logger.debug("Upload Printed Checks FMS Job Schedule is not enabled for the Interval : " + interval);
