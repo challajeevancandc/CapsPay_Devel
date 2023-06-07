@@ -83,10 +83,9 @@ public class EmailService {
 			}
 			
 			mailSender.send(message);
-				
-			commonDao.saveAPILog(methodName, "SendInvoicePacketEmail", "Email has been sent ", null);
-		} catch (Exception e) {			
-			commonDao.saveAPILog(methodName, "SendInvoicePacketEmail", "Failed to send email | "+"Exception Message : "+e.getMessage(), null);
+			commonDao.saveScheduleJobLog("", "sendEmailWithAttachments", "Email has been sent: "+subject);				
+		} catch (Exception e) {
+			commonDao.saveScheduleJobLog("", "sendEmailWithAttachments", "Failed to send email | "+subject+" | Exception Message : "+e.getMessage());
 		}
 		
 	}
