@@ -63,35 +63,32 @@ public class AutomateSendInvoicePacketEmailService {
 	@Autowired
 	CommonDao commonDao;
 	
-	public void sendInvoicePacketEmails() {		
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();	
+	public void sendInvoicePacketEmails() {	
 		int isCheckIntervalEnabled = 0;
 		String scheduleStatus = environment.getProperty("AUTO_SEND_INVOICE_REPORTS_MAIL");
 		Integer updateUser = Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim());
-		String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 
-		commonDao.saveAPILog(methodName, "SendInvoicePacketEmail", "Entry into Auto Send Invoice reports scheduleStatus : " + scheduleStatus, updateUser.toString());	
-
+		String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());		
+		commonDao.saveScheduleJobLog("", "sendInvoicePacketEmails", "Entry into Auto Send Invoice reports scheduleStatus : "+scheduleStatus);
 		if(scheduleStatus != null && scheduleStatus.equals("true")) {
 			String scheduleJob = ScheduleErrorLog.AUTO_SEND_INVOICE_REPORTS_MAIL_JOB;
 			isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
-			if (isCheckIntervalEnabled == 0) {
-
-				commonDao.saveAPILog(methodName, "SendInvoicePacketEmail", "Auto Invoice reports Job Schedule is not enabled for the Interval: "+interval, updateUser.toString());
+			if (isCheckIntervalEnabled == 0) {				
+				commonDao.saveScheduleJobLog("", "sendInvoicePacketEmails", "Auto Invoice reports Job Schedule is not enabled for the Interval: "+interval);
 
 			}
 		}
 		if(isCheckIntervalEnabled == 1) {
 			List<AutoInvoiceReportDto> invoiceReports = invoiceDao.getInvoiceReportDto();
 			if(invoiceReports.isEmpty()) {
-				commonDao.saveAPILog(methodName,"InvoiceReportsList","Invoice Reports List is empty", updateUser.toString());
+				commonDao.saveScheduleJobLog("", "InvoiceReportsList", "Invoice Reports List is empty");	
 			}
 			for(AutoInvoiceReportDto reportDto : invoiceReports) {
-				commonDao.saveAPILog(methodName,"CheckOtherInvoiceDelivery","OtherInvoiceDelivery for client is- "+reportDto.getOtherInvoiceDelivery()+"for inv grp: "+reportDto.getInvoiceGroupId(), updateUser.toString());
+				commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "CheckOtherInvoiceDelivery", "OtherInvoiceDelivery for client is- "+reportDto.getOtherInvoiceDelivery());	
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportDto.getReportName());
 
 				if(StringUtils.isNotEmpty(reportDto.getOtherInvoiceDelivery())) {
-					commonDao.saveAPILog(methodName,"OtherInvoiceDeliveryIsEmpty","OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is not empty", updateUser.toString());
+					commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "OtherInvoiceDeliveryIsEmpty", "OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is not empty");
 					String reportName ="Invoice Report";
 					Map<String, Object> result = null;
 					File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportDto.getReportName());
@@ -123,15 +120,20 @@ public class AutomateSendInvoicePacketEmailService {
 						//File finalRep = new File(environment.getProperty("FILESERVER_OUTPATH"), "Auto_"+reportName);
 						sendMail(report, reportDto);
 						invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
-						commonDao.saveAPILog(methodName, "UpdatedAutoInvoiceReportSent", "Auto Invoice Report Sent Flag updated for Inv Grp:"+reportDto.getInvoiceGroupId(), updateUser.toString());
+						commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "UpdatedAutoInvoiceReportSent", "Auto Invoice Report Sent Flag updated");
+						
 					} catch (Exception e) {
-						commonDao.saveAPILog(methodName,"SendInvoicePacketEmail","sendInvoicePacketEmails Failed for Inv Grp:"+reportDto.getInvoiceGroupId()+" | Exception Message : "+e.getMessage(), updateUser.toString());
+						commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "SendInvoicePacketEmail", "sendInvoicePacketEmails Failed"+e.getMessage());						
 					}
 				}else {
-					commonDao.saveAPILog(methodName,"OtherInvoiceDeliveryIsEmpty","OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is empty", updateUser.toString());
+					commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "OtherInvoiceDeliveryIsEmpty", "OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is empty");	
+					
 					invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
-					commonDao.saveAPILog(methodName, "UpdatedAutoInvoiceReportSent", "Auto Invoice Report Sent Flag has been updated for Inv Grp:"+reportDto.getInvoiceGroupId(), updateUser.toString());
-				}
+
+					commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "UpdatedAutoInvoiceReportSent", "Auto Invoice Report Sent Flag updated has been updated");	
+					}
+				resultFile.delete();
+
 			}
 		}	
 	}
