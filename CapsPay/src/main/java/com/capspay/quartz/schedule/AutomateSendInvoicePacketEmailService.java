@@ -123,7 +123,7 @@ public class AutomateSendInvoicePacketEmailService {
 						commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "UpdatedAutoInvoiceReportSent", "Auto Invoice Report Sent Flag updated");
 						
 					} catch (Exception e) {
-						commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "SendInvoicePacketEmail", "sendInvoicePacketEmails Failed"+e.getMessage());						
+						commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "SendInvoicePacketEmail", "sendInvoicePacketEmails Failed"+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage());						
 					}
 				}else {
 					commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "OtherInvoiceDeliveryIsEmpty", "OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is empty");	
@@ -142,7 +142,9 @@ public class AutomateSendInvoicePacketEmailService {
 	public File displayReportNew(String tcReportName, Integer userId, String reportName) {
 
 		reportName = StringEscapeUtils.escapeHtml(reportName);
-		logger.info("Entry into displayReportNew " , reportName);
+
+		commonDao.saveScheduleJobLog("", "DisplayReportNew", "Entry into displayReportNew"+reportName);		
+
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
 		File resultFile = null;
@@ -155,7 +157,9 @@ public class AutomateSendInvoicePacketEmailService {
 				inputFilename = reportName;
 				auditRow.setFileExt("pdf");
 			}	
-			logger.info("inputFilename ::  " + inputFilename);
+
+			commonDao.saveScheduleJobLog("", "DisplayReportNew", "inputFilename ::  " + inputFilename);			
+
 			// Export all .jprint files to PDF if they don't already exist
 			if (auditRow.getFileExt().equals("jprint")) {
 				File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), inputFilename);
@@ -189,23 +193,19 @@ public class AutomateSendInvoicePacketEmailService {
 				}
 			}
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			logger.debug(e.toString(), e);
+			commonDao.saveScheduleJobLog("", "ExceptionAtDisplayReportNew", "Exception Message ::  " + e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage());				
 			ReportEvent reportError = new ReportEvent("'" + inputFilename + "' CLIENT OUTPUT ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
 			try {
 				resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
 			} catch (Exception ex) {
-				logger.error(ex.toString(), ex);
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
+				commonDao.saveScheduleJobLog("", "ExceptionAtDisplayReportNew", "Exception Message for errorfile::  " + ex.getStackTrace()[1].getClassName()+" and Method :"+ex.getStackTrace()[1].getMethodName()+":"+ex.getMessage());					
 			}
 		} finally {
-			if (logger.isDebugEnabled()) {
-				logger.debug("******************* ReportControllerService EVENTS");
+			if (logger.isDebugEnabled()) {				
 				for (ReportEvent event : reportEvents) {
 					logger.debug(event.getEventDescription() + " elapsed time = " + event.elapsed());
-				}
-				logger.debug("******************* END ReportControllerService EVENTS");
+				}				
 			}
 		}
 		return resultFile;

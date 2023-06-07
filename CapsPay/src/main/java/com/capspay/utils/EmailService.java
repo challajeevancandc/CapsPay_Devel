@@ -41,14 +41,13 @@ public class EmailService {
 			smm.setText(message);
 			mailSender.send(smm);
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			logger.error(e.getMessage());
+
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 		}
 		
 	}
 	
-	public void sendEmailWithAttachments(String toAddresses,  String ccAddresses, String subject, String textMessage, List<FileAttachmentDto> fileList) {
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();	
+	public void sendEmailWithAttachments(String toAddresses,  String ccAddresses, String subject, String textMessage, List<FileAttachmentDto> fileList) {		
 		try {
 			
 			 MimeMessage message = mailSender.createMimeMessage();
@@ -79,7 +78,7 @@ public class EmailService {
 			mailSender.send(message);
 			commonDao.saveScheduleJobLog("", "sendEmailWithAttachments", "Email has been sent: "+subject);				
 		} catch (Exception e) {
-			commonDao.saveScheduleJobLog("", "sendEmailWithAttachments", "Failed to send email | "+subject+" | Exception Message : "+e.getMessage());
+			commonDao.saveScheduleJobLog("", "sendEmailWithAttachments", "Failed to send email | "+subject+" | Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage());
 		}
 		
 	}
