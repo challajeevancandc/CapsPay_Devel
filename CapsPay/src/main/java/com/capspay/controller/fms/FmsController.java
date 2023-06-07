@@ -2372,7 +2372,7 @@ public class FmsController extends ErrorHandlingController {
 						noteDto.setParentKey(eorEmployeeDataDto.getEorEmployeeId().longValue());
 						noteDto.setNote(noteMsg);
 						noteDto.setUpdateDatetime(effectiveDate);
-						noteDto.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+						noteDto.setUpdateUser(w4FormData.getUpdateUser());
 						noteDto.setDeleted(0);
 						saveOrUpdateNote(noteDto);
 					}					
