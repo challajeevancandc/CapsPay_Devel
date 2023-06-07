@@ -755,11 +755,13 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			// ****Do the PDF
 			logger.info("Export to pdf start"+"-"+invoiceGrpId);
 			JasperExportManager.exportReportToPdfFile(fillFile.getAbsolutePath(), outputFile.getAbsolutePath());
-			commonDao.saveAPILog(methodName,"invoiceGrpId : "+invoiceGrpId+" , isReprint : "+isReprint, "check whether it is an original check",null);
+			
 			if(isReprint!=1) {
+				commonDao.saveAPILog(methodName,"PCHK","invoiceGrpId : "+invoiceGrpId+" , isReprint : "+isReprint,null);
 				File OrginalPrntChk=new File(orgnlPrntChkPath,outputFilename + ".pdf");
 				JasperExportManager.exportReportToPdfFile(fillFile.getAbsolutePath(), OrginalPrntChk.getAbsolutePath());
-				commonDao.saveAPILog(methodName,"PCHK","invoiceGrpId : "+invoiceGrpId+" , file exist ? : "+OrginalPrntChk.exists()+" & size of the file : "+FileUtils.sizeOf(OrginalPrntChk),null);			
+				commonDao.saveAPILog(methodName,"PCHK","invoiceGrpId : "+invoiceGrpId+" , file exist ? : "+OrginalPrntChk.exists(),null);
+
 			}
 			//logger.info(outputFile.getName()+" created on path "+outputFile.getAbsolutePath());
 			
