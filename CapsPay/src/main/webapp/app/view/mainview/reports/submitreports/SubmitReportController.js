@@ -115,7 +115,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					if(selectedReport.data.reportName == 'Batch Cover Sheet' && paramsList[i].get('parameterName') == 'pInvoice_Group'){
 						break;
 					}else if (paramsList[i].get('parameterName') == 'p_SSN') {
-						fields = me.createSSNTextFieldRange(paramsList[i], i, '', paramsList[i].get('parameterName'));
+						fields = me.createGenericTextFieldForAuditReport(paramsList[i], i, '', paramsList[i].get('parameterName'));
 						break;
 					}else{
 						fields = me.createGenericTextField(paramsList[i], i);
@@ -1146,6 +1146,62 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					margin : '0 0 0 10',
 					value : defaultValues == null ? '' : defaultValues,
 					disabled : true,
+					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+					reference : 'txtGeneric' + i// ,
+				// disabled:
+				// '{!(cbGenericTextField'+i+').checked}'
+				}]
+
+			}]
+		});
+
+		return genericTextField;
+	},
+	
+	createGenericTextFieldForAuditReport : function(record, i, defaultValues, name) {
+		defaultValues = null;
+		// var cbGenericTextFieldRef = 'cbGenericTextField' + i;
+		var genericTextField = Ext.create('Ext.container.Container', {
+			layout : {
+				type : 'column',
+				pack : 'start'
+			},
+			margin : '5 0 0 0',
+			items : [{
+				columnWidth : 0.20,
+				maxWidth : 100,
+				xtype : 'displayfield',
+				labelSeparator : '',
+				fieldLabel : record.get('parameterPrompt')
+			}, {
+				columnWidth : 0.10,
+				maxWidth : 15,
+				xtype : 'checkbox',
+				margin : '1 0 0 10',
+				inputValue : 1,
+				uncheckedValue : 0,
+				// checked : defaultValues == null ? false : true,
+				// checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+				reference : 'cbGenericTextField' + i,
+				listeners : {
+					change : 'onGenericTextCheckBoxClick'
+				}
+			}, {
+				columnWidth : 0.35,
+				maxWidth : 350,
+				xtype : 'container',
+				layout : {
+					type : 'vbox',
+					align : 'stretch'
+				},
+				items : [{
+					xtype : 'textfield',
+					margin : '0 0 0 10',
+					value : defaultValues == null ? '' : defaultValues,
+					disabled : true,
+					name : name,
+					maskType : 'ssn',
+					maskRe : /[+0-9]/,
 					// disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 					reference : 'txtGeneric' + i// ,
 				// disabled:
