@@ -13,6 +13,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.gtn.FileAttachmentDto;
 
 
@@ -22,11 +23,14 @@ public class EmailService {
 	@Autowired
 	private JavaMailSender mailSender;
 	
+	@Autowired
+	CommonDao commonDao;
+	
 	private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
 
 	
 	public void sendEmail(String toAddresses,  String ccAddresses, String subject, String message) {
-
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			SimpleMailMessage smm = new SimpleMailMessage();
 			

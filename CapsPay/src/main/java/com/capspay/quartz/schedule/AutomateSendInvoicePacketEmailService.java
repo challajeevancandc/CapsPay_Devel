@@ -91,7 +91,6 @@ public class AutomateSendInvoicePacketEmailService {
 					commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "OtherInvoiceDeliveryIsEmpty", "OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is not empty");
 					String reportName ="Invoice Report";
 					Map<String, Object> result = null;
-					File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportDto.getReportName());
 					if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
 						result = new HashMap<String, Object>();
 						result.put("REPORT_NAME", reportDto.getReportName());
