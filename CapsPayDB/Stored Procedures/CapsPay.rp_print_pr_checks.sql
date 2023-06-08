@@ -31,6 +31,7 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks]
     @P_Is_Bmp BIT = 0,
     @P_Is_Gtn BIT = 0
 AS
+  BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     DECLARE @V_Earnings_Rows_Per_Page INT = 9;
