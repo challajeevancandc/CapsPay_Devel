@@ -192,10 +192,10 @@
 		WHERE      emp_m.ssn = #{ssn}
 		           AND emp.eor_id = #{eorId}
 		           <if test="eorEmployeeId != null">
-		           		AND emp.Eor_employee_id != #{eorEmployeeId}
+		           		AND emp.Eor_employee_id != ISNULL(#{eorEmployeeId},0)
 		           </if>
 		           AND emp.is_deleted = 0
-		           AND emp.[status] = 'A';
+		           AND emp.[status] IN ('A','P');
     </select>
     
     <select id="selectNonCorpSSNExists" parameterType="java.util.Map" resultType="java.lang.Integer">
@@ -209,9 +209,9 @@
 		WHERE      emp_m.ssn = #{ssn}
 		           AND emp.eor_id = #{eorId}
 		           <if test="eorEmployeeId != null">
-		           		AND emp.Eor_Employee_Id != #{eorEmployeeId}
+		           		AND emp.Eor_Employee_Id != ISNULL(#{eorEmployeeId},0)
 		           </if>
-		           AND emp.Status = 'A'
+		           AND emp.Status IN ('A','D')
 		           AND emp.is_deleted = 0;
     </select>
     
