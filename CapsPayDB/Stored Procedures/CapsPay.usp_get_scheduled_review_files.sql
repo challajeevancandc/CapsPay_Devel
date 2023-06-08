@@ -29,6 +29,19 @@ BEGIN
               AND ISNULL(fi.Is_File_Upload_In_Progress, 0) = 0
         ORDER BY 1 DESC OFFSET 0 ROWS FETCH NEXT 20 ROW ONLY;
 
+		DROP TABLE IF EXISTS #firstcreatedfile
+SELECT tp.Batch_Id,
+       MIN(fi.Created_On) AS firstcreatedfile
+	   INTO #firstcreatedfile
+FROM #tmpbatches tp
+    JOIN CapsPay.File_Input fi
+        ON fi.Batch_Id = tp.Batch_Id
+		WHERE fi.Is_Reviewed=0
+		AND fi.Is_Deleted=0
+		GROUP BY tp.Batch_Id
+
+
+
         DROP TABLE IF EXISTS #tmpfilerecords;
         SELECT cl.Client_Id AS clientId,
                cl.Client_Name AS clientName,
@@ -58,7 +71,10 @@ BEGIN
               AND ISNULL(fi.Is_Reviewed, 0) = 0
               AND ISNULL(cl.Is_Enabled_For_Automation, 0) = 1
 			  AND ISNULL(pr.Is_Studio_Plus_Folder_Created, 0) = 1
-              AND ISNULL(fi.Is_File_Upload_In_Progress, 0) = 0;
+              AND ISNULL(fi.Is_File_Upload_In_Progress, 0) = 0
+			  AND NOT EXISTS (SELECT 1 
+			  FROM #firstcreatedfile fc WHERE b.Batch_Id=fc.Batch_Id
+			AND fi.Created_On<=DATEADD(MINUTE,-5,GETDATE()))
 
 
         BEGIN TRAN inprogress;
