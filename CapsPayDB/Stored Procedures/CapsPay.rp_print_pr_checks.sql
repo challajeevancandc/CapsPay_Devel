@@ -160,6 +160,9 @@ BEGIN
     IF OBJECT_ID('tempdb..#tmpagecheck') IS NOT NULL
         DROP TABLE #tmpagecheck;
 
+	DROP TABLE IF EXISTS #tmp_aeg_check_stub;
+	DROP TABLE IF EXISTS #tmp_agg_job_name;
+
     ----------------------------------------------------------------------------------------------------  
     CREATE TABLE #tworking
     (
@@ -248,6 +251,7 @@ BEGIN
         batch_number BIGINT,
         job_type VARCHAR(50),
         job_name VARCHAR(50),
+        job_name_aeg_check_stub VARCHAR(50),
         job_client VARCHAR(150),
         client_job_number VARCHAR(50),
         marital_status_fed VARCHAR(50),
@@ -401,6 +405,7 @@ BEGIN
                batch_number,
                job_type,
                job_name,
+			   job_name_aeg_check_stub,
                job_client,
                client_job_number,
                marital_status_fed,
@@ -2734,6 +2739,55 @@ BEGIN
               OR @P_Check_Date_To >= ISNULL(ps_reprint.Pay_Date, ps.pay_date)
           );
 
+		  --Job Name to display "MULTIPLE" for AEG Check stub.
+
+		DROP TABLE IF EXISTS #tmp_aeg_check_stub;
+		CREATE TABLE #tmp_aeg_check_stub
+		(
+		    invoice_group_id INT,
+		    job_name VARCHAR(50)
+		);
+		
+		INSERT INTO #tmp_aeg_check_stub
+		(
+		    invoice_group_id,
+		    job_name
+		)
+		SELECT invoice_group_id,
+		       job_name
+		FROM #tworking;
+		
+		DROP TABLE IF EXISTS #tmp_agg_job_name;
+		CREATE TABLE #tmp_agg_job_name
+		(
+		    invoice_group_id INT,
+		    agg_project VARCHAR(200),
+		    job_name_count VARCHAR(50)
+		);
+		INSERT INTO #tmp_agg_job_name
+		SELECT invoice_group_id,
+		       STRING_AGG(job_name, ',') AS agg_project,
+		       CASE
+		           WHEN
+		           (
+		               SELECT COUNT(DISTINCT job_name)
+		               FROM #tmp_aeg_check_stub i
+		               WHERE i.invoice_group_id = o.invoice_group_id
+		               GROUP BY i.invoice_group_id
+		           ) > 1 THEN
+		               'MULTIPLE'
+		           ELSE
+		               MAX(o.job_name)
+		       END AS job_name_count
+		FROM #tworking o
+		GROUP BY invoice_group_id;
+		
+		UPDATE t1
+		SET job_name_aeg_check_stub = agg.job_name_count
+		FROM #tworking t1
+		JOIN #tmp_agg_job_name agg ON agg.invoice_group_id = t1.invoice_group_id 
+		
+		
     --    allowances for res state, work states  
     CREATE TABLE #zz_ig_employee_states
     (
@@ -4721,6 +4775,7 @@ BEGIN
                     batch_number,
                     job_type,
                     job_name,
+					          job_name_aeg_check_stub,
                     job_client,
                     client_job_number,
                     marital_status_fed,
@@ -4852,6 +4907,7 @@ BEGIN
                        batch_number,
                        job_type,
                        job_name,
+					             job_name_aeg_check_stub,
                        job_client,
                        client_job_number,
                        marital_status_fed,
@@ -5020,6 +5076,7 @@ BEGIN
                     batch_number,
                     job_type,
                     job_name,
+					          job_name_aeg_check_stub,
                     job_client,
                     client_job_number,
                     marital_status_fed,
@@ -5151,6 +5208,7 @@ BEGIN
                        batch_number,
                        job_type,
                        job_name,
+					             job_name_aeg_check_stub,
                        job_client,
                        client_job_number,
                        marital_status_fed,
@@ -5296,6 +5354,7 @@ BEGIN
                 batch_number,
                 job_type,
                 job_name,
+			        	job_name_aeg_check_stub,
                 job_client,
                 client_job_number,
                 marital_status_fed,
@@ -5427,6 +5486,7 @@ BEGIN
                    batch_number,
                    job_type,
                    job_name,
+				           job_name_aeg_check_stub,
                    job_client,
                    client_job_number,
                    marital_status_fed,
@@ -5870,6 +5930,7 @@ BEGIN
                 batch_number,
                 job_type,
                 job_name,
+		        		job_name_aeg_check_stub,
                 job_client,
                 client_job_number,
                 marital_status_fed,
@@ -6004,6 +6065,7 @@ BEGIN
                    batch_number,
                    job_type,
                    job_name,
+				           job_name_aeg_check_stub,
                    job_client,
                    client_job_number,
                    marital_status_fed,
@@ -6296,6 +6358,7 @@ BEGIN
                batch_number,
                job_type,
                job_name,
+	      		   job_name_aeg_check_stub,
                job_client,
                client_job_number,
                marital_status_fed,
@@ -6493,6 +6556,7 @@ BEGIN
                batch_number,
                job_type,
                job_name,
+		      	   job_name_aeg_check_stub,
                job_client,
                client_job_number,
                marital_status_fed,
@@ -6689,6 +6753,10 @@ BEGIN
 
     IF OBJECT_ID('tempdb..#results') IS NOT NULL
         DROP TABLE #results;
+	
+	DROP TABLE IF EXISTS #tmp_aeg_check_stub;
+	DROP TABLE IF EXISTS #tmp_agg_job_name;
+
 
 ----------------------------------------------------------------------------------------------------  
 END;
