@@ -160,8 +160,8 @@ AS
     IF OBJECT_ID('tempdb..#tmpagecheck') IS NOT NULL
         DROP TABLE #tmpagecheck;
 
-	DROP TABLE IF EXISTS #tmp_aeg_check_stub;
-	DROP TABLE IF EXISTS #tmp_agg_job_name;
+		DROP TABLE IF EXISTS #distinctprojbypaysheet
+		DROP TABLE IF EXISTS #tmp_aeg_check_stub;
 
     ----------------------------------------------------------------------------------------------------  
     CREATE TABLE #tworking
@@ -2741,42 +2741,53 @@ AS
 
 		  --Job Name to display "MULTIPLE" for AEG Check stub.
 
-				DROP TABLE IF EXISTS #tmp_aeg_check_stub;
+				DROP TABLE IF EXISTS #distinctprojbypaysheet;
+		SELECT DISTINCT
+		       o.Pay_Sheet_Id,
+		       proj.Proj_Name
+		INTO #distinctprojbypaysheet
+		FROM #tworking o
+		    JOIN CapsPay.Tc_Timecard_Header tch
+		        ON tch.Pay_Sheet_Id = o.Pay_Sheet_Id
+		           AND tch.Is_Deleted = 0
+		    JOIN CapsPay.Pa_Batch pb
+		        ON pb.Batch_Id = tch.Batch_Id
+		           AND pb.Is_Deleted = 0
+		    JOIN CapsPay.Cl_Project proj
+		        ON proj.Project_Id = pb.Project_Id
+		           AND proj.Is_Deleted = 0;
+		
+		DROP TABLE IF EXISTS #tmp_aeg_check_stub;
 		CREATE TABLE #tmp_aeg_check_stub
 		(
 		    Pay_sheet_id INT,
-		    job_name VARCHAR(50),
-		    job_name_count VARCHAR(50)
+		    isMultiple BIT NOT NULL
+		        DEFAULT ((0))
 		);
 		
 		INSERT INTO #tmp_aeg_check_stub
 		(
 		    Pay_sheet_id,
-		    job_name,
-		    job_name_count
+		    isMultiple
 		)
-		SELECT Pay_sheet_id,
-		       job_name,
+		SELECT o.Pay_Sheet_Id,
 		       CASE
 		           WHEN
 		           (
-		               SELECT COUNT(DISTINCT job_name)
-		               FROM #tmp_aeg_check_stub i
-		               WHERE i.Pay_sheet_id = o.Pay_sheet_id
-		               GROUP BY i.Pay_sheet_id,
-		                        job_name
+		               SELECT COUNT(DISTINCT i.Proj_Name)
+		               FROM #distinctprojbypaysheet i
+		               WHERE i.Pay_Sheet_Id = o.Pay_Sheet_Id
+		               GROUP BY i.Pay_Sheet_Id
 		           ) > 1 THEN
-		               'MULTIPLE'
+		               1
 		           ELSE
-		               MAX(o.job_name)
-		       END AS job_name_count
-		FROM #tworking o
-		GROUP BY Pay_sheet_id,
-		         job_name;
-		
+		               0
+		       END AS isMultiple
+		FROM #distinctprojbypaysheet o
+		GROUP BY o.Pay_Sheet_Id;
 		
 		UPDATE t1
-		SET job_name_aeg_check_stub = agg.job_name_count
+		SET job_name_aeg_check_stub = IIF(agg.isMultiple = 1, 'MULTIPLE', t1.job_name)
 		FROM #tworking t1
 		    JOIN #tmp_aeg_check_stub agg
 		        ON agg.Pay_sheet_id = t1.Pay_sheet_id;
@@ -6643,7 +6654,7 @@ AS
                  pay_sheet_id,
                  check_page;
     END;
-
+	
     ----------------------------------------------------------------------------------------------------  
     -- Temp tables  
     IF OBJECT_ID('tempdb..#tmp_filter_pr_invoice_group') IS NOT NULL
@@ -6747,11 +6758,12 @@ AS
 
     IF OBJECT_ID('tempdb..#results') IS NOT NULL
         DROP TABLE #results;
+
+		
+		DROP TABLE IF EXISTS #distinctprojbypaysheet
+		DROP TABLE IF EXISTS #tmp_aeg_check_stub;
+
 	
-	DROP TABLE IF EXISTS #tmp_aeg_check_stub;
-	DROP TABLE IF EXISTS #tmp_agg_job_name;
-
-
 ----------------------------------------------------------------------------------------------------  
 END;
 GO
