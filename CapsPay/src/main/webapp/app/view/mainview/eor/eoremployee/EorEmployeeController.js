@@ -1020,7 +1020,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						result[0].termDate = result[0].termDate.substring(0, 10);
 					}
 					result[0].updateDatetime = Ext.util.Format.date(new Date(result[0].updateDatetime), Helper.getDefaultDateTimeFormat());
-					result[0].pUpdateDatetime = Ext.util.Format.date(new Date(result[0].pUpdateDatetime), Helper.getDefaultDateTimeFormat());
+					if(result[0].pUpdateDatetime != null){
+						result[0].pUpdateDatetime = Ext.util.Format.date(new Date(result[0].pUpdateDatetime), Helper.getDefaultDateTimeFormat());
+					}					
 					if(result[0].loiUpdateDatetime!=null && result[0].loiUpdateDatetime!=""){
 						result[0].loiUpdateDatetime = Ext.util.Format.date(new Date(result[0].loiUpdateDatetime), Helper.getDefaultDateTimeFormat());
 					}					
