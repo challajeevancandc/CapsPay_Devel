@@ -1298,9 +1298,9 @@
     </select>
     
     <select id="getIsoByCountry" parameterType="java.lang.String" resultType="java.lang.String" >
-	    SELECT Iso AS iso 
-		FROM CapsPay.Sys_Iso_Country 
-		WHERE Country = #{country}
+	    SELECT DISTINCT Iso
+		FROM CapsPay.Sys_Iso_Country
+		WHERE Iso = #{country} OR Country = #{country} OR Country_Code = #{country}
     </select>
     
     <select id="getCountryListByName" parameterType="java.lang.String" resultType="com.capspay.model.common.Country">
