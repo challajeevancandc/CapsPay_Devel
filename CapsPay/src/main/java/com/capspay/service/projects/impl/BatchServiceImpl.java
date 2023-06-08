@@ -503,13 +503,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		if(CommonUtil.nullCheck(batchDto.getWorkStartDate().length()) == 10) {
 			LocalDate currentDate = LocalDate.now();
 			LocalDate currentDateMinus6Months = currentDate.minusMonths(6);
+			LocalDate currentDateMaxus6Months = currentDate.minusMonths(-6);
 			LocalDate date1 = LocalDate.parse(batchDto.getWorkStartDate());
-			if(date1.isBefore(currentDateMinus6Months)||date1.isAfter(currentDateMinus6Months)) {
+			if(date1.isBefore(currentDateMinus6Months)||date1.isAfter(currentDateMaxus6Months)) {
 				message += message.length()>0 ? " |  Work Start Date is 6 months before/after the current date. Please verify." : " Work Start Date is 6 months before/after the current date. Please verify." ;
 			}
-		}
-		if(batchDto.getBatchDefaultDtoList().size()<=10) {
-			message += message.length()>0 ? " |  'BatchDefault' Minimum 10 Batchdefault can be added " : "'BatchDefault' Minimum 10 Batchdefault can be added " ;
 		}
 		List<BatchDefaultDto> batchDefaultDtoList = batchDao.getBatchDefaultList(batchDto.getBatchId());
 		for(BatchDefaultDto defaults :batchDefaultDtoList) {
@@ -520,7 +518,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				message += message.length()>0 ? " | You must select a Work Zone for each shoot day" : "You must select a Work Zone for each shoot day" ;		
 			}
 			if((defaults.getIsNdbFlag()==1 && (defaults.getCrewCallTime().floatValue()<=0))){
-				message += message.length()>0 ? " | You must select a Work Zone for each shoot day" : "You must select a Work Zone for each shoot day" ;	
+				message += message.length()>0 ? " | You must enter a Crew Call Time if there is an NDB on a shoot day" : "You must enter a Crew Call Time if there is an NDB on a shoot day" ;	
 			}
 		}
 		return message;
