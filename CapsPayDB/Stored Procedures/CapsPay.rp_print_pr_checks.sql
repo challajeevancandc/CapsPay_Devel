@@ -31,7 +31,6 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks]
     @P_Is_Bmp BIT = 0,
     @P_Is_Gtn BIT = 0
 AS
-BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     DECLARE @V_Earnings_Rows_Per_Page INT = 9;
@@ -2741,52 +2740,46 @@ BEGIN
 
 		  --Job Name to display "MULTIPLE" for AEG Check stub.
 
-		DROP TABLE IF EXISTS #tmp_aeg_check_stub;
+				DROP TABLE IF EXISTS #tmp_aeg_check_stub;
 		CREATE TABLE #tmp_aeg_check_stub
 		(
-		    invoice_group_id INT,
-		    job_name VARCHAR(50)
+		    Pay_sheet_id INT,
+		    job_name VARCHAR(50),
+		    job_name_count VARCHAR(50)
 		);
 		
 		INSERT INTO #tmp_aeg_check_stub
 		(
-		    invoice_group_id,
-		    job_name
+		    Pay_sheet_id,
+		    job_name,
+		    job_name_count
 		)
-		SELECT invoice_group_id,
-		       job_name
-		FROM #tworking;
-		
-		DROP TABLE IF EXISTS #tmp_agg_job_name;
-		CREATE TABLE #tmp_agg_job_name
-		(
-		    invoice_group_id INT,
-		    agg_project VARCHAR(200),
-		    job_name_count VARCHAR(50)
-		);
-		INSERT INTO #tmp_agg_job_name
-		SELECT invoice_group_id,
-		       STRING_AGG(job_name, ',') AS agg_project,
+		SELECT Pay_sheet_id,
+		       job_name,
 		       CASE
 		           WHEN
 		           (
 		               SELECT COUNT(DISTINCT job_name)
 		               FROM #tmp_aeg_check_stub i
-		               WHERE i.invoice_group_id = o.invoice_group_id
-		               GROUP BY i.invoice_group_id
+		               WHERE i.Pay_sheet_id = o.Pay_sheet_id
+		               GROUP BY i.Pay_sheet_id,
+		                        job_name
 		           ) > 1 THEN
 		               'MULTIPLE'
 		           ELSE
 		               MAX(o.job_name)
 		       END AS job_name_count
 		FROM #tworking o
-		GROUP BY invoice_group_id;
+		GROUP BY Pay_sheet_id,
+		         job_name;
+		
 		
 		UPDATE t1
 		SET job_name_aeg_check_stub = agg.job_name_count
 		FROM #tworking t1
-		JOIN #tmp_agg_job_name agg ON agg.invoice_group_id = t1.invoice_group_id 
-		
+		    JOIN #tmp_aeg_check_stub agg
+		        ON agg.Pay_sheet_id = t1.Pay_sheet_id;
+
 		
     --    allowances for res state, work states  
     CREATE TABLE #zz_ig_employee_states
