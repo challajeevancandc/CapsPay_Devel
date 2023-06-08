@@ -128,6 +128,7 @@ CREATE TABLE #tworking_pp
            batch_number                  BIGINT,
            job_type                      VARCHAR(50),
            job_name                      VARCHAR(50),
+           job_name_aeg_check_stub       VARCHAR(50),
            job_client                    VARCHAR(150),
            client_job_number             VARCHAR(50),
            marital_status_fed            VARCHAR(50),
@@ -277,6 +278,10 @@ BEGIN
 END;
 IF (@P_Report_Id = 4)
 BEGIN
+
+	UPDATE #tworking_pp
+	SET job_name = job_name_aeg_check_stub;
+
     UPDATE #tworking_pp
     SET pay_period_start = DATEADD(
                                       DAY,
