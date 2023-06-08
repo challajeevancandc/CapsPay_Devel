@@ -486,9 +486,16 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		if(StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getWorkStartDate()))){
 			message += message.length()>0 ? " | 'WorkStartDate' is a required field" : "'WorkStartDate' is a required field" ;
 		}
-		List<ProjectLocationComboDto> projectLocationComboList = projectLocationService.getProjectLocationComboList(batchDto.getProjectId(),1);
-		if(projectLocationComboList.size()<0) {
-			message += message.length()>0 ? " |  You must select a default work-location for the batch" : "You must select a default work-location for the batch" ;
+		Integer isLocationAvailable  = 0;
+		List<ProjectLocationComboDto> projectLocationComboDto = projectLocationService.getProjectLocationComboList(batchDto.getProjectId(),1);
+		for(ProjectLocationComboDto result :projectLocationComboDto){
+			if(result.getProjectLocationId().equals(batchDto.getProjectLocationId())) {
+				isLocationAvailable=1;
+				break;
+			}
+		}
+		if(isLocationAvailable==0){
+			message += message.length()>0 ? " |  Location is not avaliable for this batch" : "Location is not avaliable for this batch" ;
 		}
 		if(CommonUtil.nullCheck(batchDto.getProjectId())==0) {
 			message += message.length()>0 ? " |  'ProjectId' is required field" : "'ProjectId' is required field" ;
@@ -509,22 +516,22 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				message += message.length()>0 ? " |  Work Start Date is 6 months before/after the current date. Please verify." : " Work Start Date is 6 months before/after the current date. Please verify." ;
 			}
 		}
-		List<BatchDefaultDto> batchDefaultDtoList = batchDao.getBatchDefaultList(batchDto.getBatchId());
+		List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
 		for(BatchDefaultDto defaults :batchDefaultDtoList) {
 			if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getShootDate()))) {
-				message += message.length()>0 ? " | You must select a Shoot Date for each shoot day" : "You must select a Shoot Date for each shoot day" ;		  
+				message += message.length()>0 ? " | You must select a Shoot Date for each shoot day" : "You must select a Shoot Date for each shoot day" ;
+				return message;
 			}
 			if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getWorkZone()))){
-				message += message.length()>0 ? " | You must select a Work Zone for each shoot day" : "You must select a Work Zone for each shoot day" ;		
+				message += message.length()>0 ? " | You must select a Work Zone for each shoot day" : "You must select a Work Zone for each shoot day" ;
+				return message;
 			}
 			if((defaults.getIsNdbFlag()==1 && (defaults.getCrewCallTime().floatValue()<=0))){
-				message += message.length()>0 ? " | You must enter a Crew Call Time if there is an NDB on a shoot day" : "You must enter a Crew Call Time if there is an NDB on a shoot day" ;	
+				message += message.length()>0 ? " | You must enter a Crew Call Time if there is an NDB on a shoot day" : "You must enter a Crew Call Time if there is an NDB on a shoot day" ;
+				return message;
 			}
 		}
 		return message;
 	}
-
-		
-	
 	
 }
