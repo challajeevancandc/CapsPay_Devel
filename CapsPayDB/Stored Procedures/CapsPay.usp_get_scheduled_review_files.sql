@@ -36,8 +36,9 @@ SELECT tp.Batch_Id,
 FROM #tmpbatches tp
     JOIN CapsPay.File_Input fi
         ON fi.Batch_Id = tp.Batch_Id
-		WHERE fi.Is_Reviewed=0
+		WHERE ISNULL(fi.Is_Reviewed,0)=0
 		AND fi.Is_Deleted=0
+		AND ISNULL(fi.Is_File_Upload_In_Progress,0)=0
 		GROUP BY tp.Batch_Id
 
 
