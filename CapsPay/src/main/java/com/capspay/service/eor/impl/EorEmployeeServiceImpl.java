@@ -286,9 +286,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						ssnExists = (Integer) this.eorEmployeeDao.selectNonCorpSSNExists(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEorEmployeeId()) == 0 ? false : true;
 					}
 				} else {
-					if (!eorEmployeeDataDto.getEmployeeStatus().equals("A")) {
-						ssnExists = false;
-					} else if (eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
+					if (eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
 						ssnExists = (Integer) this.eorEmployeeDao.selectCorpSSNExists(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEorEmployeeId()) == 0 ? false : true;
 					} else {
 						ssnExists = (Integer) this.eorEmployeeDao.selectNonCorpSSNExists(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEorEmployeeId()) == 0 ? false : true;
