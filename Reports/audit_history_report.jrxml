@@ -3,7 +3,7 @@
 	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pSSN" class="java.lang.String">
+	<parameter name="p_SSN" class="java.lang.String">
 		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -12,7 +12,7 @@
 	</parameter>
 	<queryString>
 		<![CDATA[EXEC [CapsPay].[rp_employee_history_data]
-     $P{pSSN},1]]>
+     $P{p_SSN},1]]>
 	</queryString>
 	<field name="Record_Type" class="java.lang.String"/>
 	<field name="Eor_Employee_Master_Id" class="java.lang.Integer"/>
@@ -720,7 +720,7 @@
 			<subreport>
 				<reportElement uuid="f72f8377-4574-4e0e-b1d9-57e2e15a4861" x="-12" y="6" width="6092" height="20"/>
 				<subreportParameter name="pSSN">
-					<subreportParameterExpression><![CDATA[$P{pSSN}]]></subreportParameterExpression>
+					<subreportParameterExpression><![CDATA[$P{p_SSN}]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="SUBREPORT_DIR"/>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>

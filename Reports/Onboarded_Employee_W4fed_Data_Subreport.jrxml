@@ -3,13 +3,13 @@
 	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pSSN" class="java.lang.String">
+	<parameter name="p_SSN" class="java.lang.String">
 		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
 		<![CDATA[EXEC [CapsPay].[rp_employee_history_data]
-   $P{pSSN},3]]>
+   $P{p_SSN},3]]>
 	</queryString>
 	<field name="Record_Type" class="java.lang.String"/>
 	<field name="Eor_Employee_Master_Id" class="java.lang.Integer"/>

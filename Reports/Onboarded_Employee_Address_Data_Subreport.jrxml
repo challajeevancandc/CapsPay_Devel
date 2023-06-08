@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="employee_address_data" pageWidth="2500" pageHeight="842" columnWidth="2460" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="b2d8e431-3864-4542-9d09-bd27caed64b6">
 	<property name="ireport.zoom" value="1.0"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="16"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pSSN" class="java.lang.String">
+	<parameter name="p_SSN" class="java.lang.String">
 		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -12,7 +12,7 @@
 	</parameter>
 	<queryString>
 		<![CDATA[EXEC [CapsPay].[rp_employee_history_data]
-     $P{pSSN},2]]>
+     $P{p_SSN},2]]>
 	</queryString>
 	<field name="Record_Type" class="java.lang.String"/>
 	<field name="Eor_Employee_Master_Id" class="java.lang.Integer"/>
@@ -367,7 +367,7 @@
 			<subreport>
 				<reportElement uuid="6665d7dc-cbb9-4b77-9ae6-0f170ee2fa8c" x="-14" y="0" width="2464" height="20"/>
 				<subreportParameter name="pSSN">
-					<subreportParameterExpression><![CDATA[$P{pSSN}]]></subreportParameterExpression>
+					<subreportParameterExpression><![CDATA[$P{p_SSN}]]></subreportParameterExpression>
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Onboarded_Employee_W4fed_Data_Subreport.jasper"]]></subreportExpression>
