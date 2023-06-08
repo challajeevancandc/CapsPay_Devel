@@ -59,18 +59,14 @@ public class AutomateUploadPrintedCheckService {
 		LocalDateTime date = LocalDateTime.now();
 	    DateTimeFormatter format1 =
 	    DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
-		commonDao.saveScheduleJobLog(methodName, "PCHK", "uploadPrintedChecks starts : "+date.format(format1));
-		
 		 try {
 			 int isCheckIntervalEnabled = 0;
 			 String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			 String scheduleJob = ScheduleErrorLog.FMS_PRINTED_CHECKS_UPLOAD;
-				commonDao.saveScheduleJobLog(methodName, "PCHK", scheduleJob);
-				AuthResponse ar=commonController.fmsAuthentication("PCHK","");
-				
+			 AuthResponse ar=commonController.fmsAuthentication("PCHK","");
+			
 			 isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
-			 commonDao.saveScheduleJobLog(methodName, "PCHK","isCheckIntervalEnabled :"+isCheckIntervalEnabled);
-			 				if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 0) {
+			 		if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 0) {
 			 					commonDao.saveScheduleJobLog("", "PCHK", "Job not triggered for the interval- "+interval);	
 			 					//logger.debug("Upload Printed Checks FMS Job Schedule is not enabled for the Interval : " + interval);
 			 				}
