@@ -52,6 +52,7 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 	onDownloadAllBtnClicked : function() {
 		var me = this, view = me.getView();	
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		Ext.Msg.alert('Info', 'Downloading is in progress and zip file will be downloaded in sometime');
 		var paramsObject = {
 			batchId : batchId,
 			userId : Helper.getLoginData().userId,
