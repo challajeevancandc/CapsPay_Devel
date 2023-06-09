@@ -15,7 +15,6 @@ public class AutomationInputDto {
 	private Long projectId;
 	private Long clientId;
 	
-	
 	public AutomationInputDto() {}
 
 	
@@ -50,6 +49,7 @@ public class AutomationInputDto {
 		private VacationDetailsDto vacationDetails;
 		private WorkZoneDto workZone;
 		private List<TimecardGrossDetails> grossDetails;
+		private List<ReimbursementDetailsDto> expenseDetails;
 		
 		public CapspayTimecardHeader() {}
 
@@ -273,7 +273,16 @@ public class AutomationInputDto {
 		public void setActualTotal(BigDecimal actualTotal) {
 			this.actualTotal = actualTotal;
 		}
-		
+
+
+		public List<ReimbursementDetailsDto> getExpenseDetails() {
+			return expenseDetails;
+		}
+
+
+		public void setExpenseDetails(List<ReimbursementDetailsDto> expenseDetails) {
+			this.expenseDetails = expenseDetails;
+		}		
 	}
 	
 	
@@ -422,8 +431,6 @@ public class AutomationInputDto {
 		}
 		
 	}
-	
-	
 	
 	private static class ReimbursementDto {
 		private String acctPerdiemNonTax;
@@ -1581,6 +1588,45 @@ public class AutomationInputDto {
 			this.sortOrder = sortOrder;
 		}
 
+	}
+	
+	private static class ReimbursementDetailsDto {
+		private String expenseName;
+		private Integer expenseId;
+		private BigDecimal expenseRate;
+		private String expenseDate;
+		private String expenseAcct;
+		
+		public String getExpenseName() {
+			return expenseName;
+		}
+		public void setExpenseName(String expenseName) {
+			this.expenseName = expenseName;
+		}
+		public Integer getExpenseId() {
+			return expenseId;
+		}
+		public void setExpenseId(Integer expenseId) {
+			this.expenseId = expenseId;
+		}
+		public BigDecimal getExpenseRate() {
+			return expenseRate;
+		}
+		public void setExpenseRate(BigDecimal expenseRate) {
+			this.expenseRate = expenseRate;
+		}
+		public String getExpenseDate() {
+			return expenseDate;
+		}
+		public void setExpenseDate(String expenseDate) {
+			this.expenseDate = expenseDate;
+		}
+		public String getExpenseAcct() {
+			return expenseAcct;
+		}
+		public void setExpenseAcct(String expenseAcct) {
+			this.expenseAcct = expenseAcct;
+		}
 	}
 	
 	
