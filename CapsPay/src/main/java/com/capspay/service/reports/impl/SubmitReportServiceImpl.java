@@ -72,6 +72,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
@@ -196,6 +197,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	ScheduleErrorLogDao scheduleErrorLogDao;
+	
+	@Autowired
+	CommonDao commonDao;
 	
 
 	private static Pattern trailingSpaces = Pattern.compile("\\s+,");
@@ -603,7 +607,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	private Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath, boolean isScheduleFMS) throws Exception {
-
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Map<String, String> results = new HashMap<String, String>();
 
 		String fileName = report.getFileName(); // file system name xxxx.yyy
@@ -641,7 +645,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2 (Mon-Sun)")) {
 			parameters.put("pReportId","10");
 		}
-
+		commonDao.saveAPILog(methodName, "BuildReport","Generating the report for ID: "+parameters.get("pReportId") ,parameters.get("pUserId"));
+		if(parameters.get("pCheckNumber_from")!=null) {
+			commonDao.saveAPILog(methodName, "BuildReport","Generating the report for: "+parameters.get("pCheckNumber_from") ,parameters.get("pUserId"));
+		}
+		
 		// Default fileExt is PDF
 		String reportFormatParameter = parameters.remove("reportFormat");
 		if (reportFormatParameter == null) {
@@ -649,7 +657,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		parameters.put("reportName", reportName);// name of the report
 													// "Invoice / Tax Wage Statement"
-
+		commonDao.saveAPILog(methodName, "BuildReport","Generating the report for report name: "+parameters.get("reportName") ,parameters.get("pUserId"));
+		
 		// Insert initial row in the database
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
 		if (useOutPath && auditRow != null) {
