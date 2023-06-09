@@ -2,7 +2,9 @@ package com.capspay.service.system.impl;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -144,6 +146,14 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	public void setLookupDao(LookupDao lookupDao) {
 		this.lookupDao = lookupDao;
+	}
+	
+	@Override
+	public List<LookupComboDto> getLookUpTableForProject(Integer clientId,Integer eorId,String contractType) {
+		logger.info("LookupServiceImpl -> getLookUpTableForProject");
+		List<LookupComboDto> lookupComboList = new ArrayList<LookupComboDto>();
+		lookupComboList = lookupDao.getLookUpTableListForProject(clientId, eorId, contractType);
+		return lookupComboList;
 	}
 
 }

@@ -1,7 +1,9 @@
 package com.capspay.dao.system.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -127,5 +129,18 @@ public class LookupDaoImpl implements LookupDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+	
+	@Override
+	public List<LookupComboDto> getLookUpTableListForProject(Integer clientId,Integer eorId,String contractType) {
+		logger.info("LookupDaoImpl -> getLookUpTableListForProject");
+		List<LookupComboDto> lookupComboList = new ArrayList<LookupComboDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("contractType", contractType);
+		params.put("eorId", eorId);
+		params.put("clientId", clientId);
+		lookupComboList = sessionTemplate.selectList("lookUpTableComboSqlMap.getLookUpTableListForProject",params);
+		return lookupComboList;
+	}
+
 
 }

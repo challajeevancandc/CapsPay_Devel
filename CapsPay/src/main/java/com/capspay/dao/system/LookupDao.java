@@ -37,4 +37,6 @@ public interface LookupDao {
 	ProjectSpecialRule saveOrUpdateProjectSpecialRule(ProjectSpecialRule projectSpecialRule);
 
 	List<LookupComboDto> getLookupComboList(String lookupName);
+
+	List<LookupComboDto> getLookUpTableListForProject(Integer clientId, Integer eorId, String contractType);
 }

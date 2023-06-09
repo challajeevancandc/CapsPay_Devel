@@ -1357,7 +1357,7 @@ public class FmsController extends ErrorHandlingController {
 				return responseListVo;
 				
 			} catch (Exception e) {
-				 commonDao.saveAPILog(methodName, source, "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+				 commonDao.saveAPILog(methodName, source, "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), projectDto.getUpdateUser().toString());
 				 if(!e.getMessage().contains("Studio") && !e.getMessage().contains("Error while adding coordinator to folders of the project ")) {
 					 responseListVo.setIsSuccess(0);
 					 responseListVo.setMessage(e.getMessage()); 
@@ -2285,38 +2285,38 @@ public class FmsController extends ErrorHandlingController {
 						   && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingState())) 
 						   && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()))
 						   && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()))) {
-							 if(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
-								   if(!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) && 
-											  CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) &&
-											  CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState())) &&
-											  CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) &&
-											  CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip())))) {
-									    eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
-										eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
-										eorEmployeeDataDto.setMailingAddressType("M");
-										eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
-										eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
-										eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
-										eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-										eorEmployeeDataDto.setMailingIsMailingActive(1);
-										eorEmployeeDataDto.setMailingAddressIsLatest(1);
-								   }
-							  }else if(!CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
-								  if(!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) && 
+						 if(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
+							   if(!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) && 
 										  CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) &&
+										  CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState())) &&
 										  CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) &&
 										  CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip())))) {
-										eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
-										eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
-										eorEmployeeDataDto.setMailingAddressType("M");
-										eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
-										eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
-										eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
-										eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-										eorEmployeeDataDto.setMailingIsMailingActive(1);
-										eorEmployeeDataDto.setMailingAddressIsLatest(1);
-								   }
-							  }				 
+								    eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+									eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+									eorEmployeeDataDto.setMailingAddressType("M");
+									eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+									eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+									eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+									eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+									eorEmployeeDataDto.setMailingIsMailingActive(1);
+									eorEmployeeDataDto.setMailingAddressIsLatest(1);
+							   }
+						  }else if(!CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
+							  if(!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) && 
+									  CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) &&
+									  CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) &&
+									  CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip())))) {
+									eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+									eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+									eorEmployeeDataDto.setMailingAddressType("M");
+									eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+									eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+									eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+									eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+									eorEmployeeDataDto.setMailingIsMailingActive(1);
+									eorEmployeeDataDto.setMailingAddressIsLatest(1);
+							   }
+						  }					 
 					   }else {
 						   eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
 							eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
@@ -2639,8 +2639,7 @@ public class FmsController extends ErrorHandlingController {
                  try {
                 	 
                      projLocationDto = encodeClass(LocationDto.class, projLocationDto);
-                          
-                     
+
                      ProjectLocationDto pld=new ProjectLocationDto();
                      pld.setUpdateUser(projectLocationDtoList.getUpdateUser());
                      pld.setProjectId(projectLocationDtoList.getProjectId());
@@ -2757,17 +2756,35 @@ public class FmsController extends ErrorHandlingController {
 			}
 			 projectDto.setClientName(defaultValues.getClientName());
 			 projectDto.setUserIdPrefix(defaultValues.getUserIdPrefix());
-			 projectDto.setTrackingKeySetId(defaultValues.getTrackingKeySetId());
-			 projectDto.setProjectSpecialRuleId(defaultValues.getProjectSpecialRuleId());
-			 projectDto.setDepartmentId(defaultValues.getDepartmentId());
-			 projectDto.setIsSickTimeAccrual(defaultValues.getIsSickTimeAccrual());
-			 projectDto.setProjectCategoryId(defaultValues.getProjectCategoryId());
-			 projectDto.setIsNoBillingCutOffs(defaultValues.getIsNoBillingCutoffs());
-			 projectDto.setReportGroupId(defaultValues.getReportGroupId());
-			 projectDto.setDiskFormatId(defaultValues.getDiskFormatId());
-			 projectDto.setIsIgnorePremiumOT(defaultValues.getIgnorePremiumOt());
-			 projectDto.setIsUseCostCodeMapping(defaultValues.getUseCostcodeMapping());
-			 projectDto.setStartOfProducersWeek(defaultValues.getStartOfProducersWeek());
+			 if(projectDto.getIsExternalUser()==1) {
+				 projectDto.setIsSickTimeAccrual(defaultValues.getIsSickTimeAccrual());
+				 projectDto.setIsIgnorePremiumOT(defaultValues.getIgnorePremiumOt());
+				 projectDto.setIsNoBillingCutOffs(defaultValues.getIsNoBillingCutoffs());
+				 projectDto.setIsUseCostCodeMapping(defaultValues.getUseCostcodeMapping());
+			 }
+			 if(projectDto.getTrackingKeySetId()==null) {
+				 projectDto.setTrackingKeySetId(defaultValues.getTrackingKeySetId()); 
+			 }
+			 if(projectDto.getProjectSpecialRuleId()==null) {
+				 projectDto.setProjectSpecialRuleId(defaultValues.getProjectSpecialRuleId()); 
+			 }
+			 if(projectDto.getDepartmentId()==null) {
+				 projectDto.setDepartmentId(defaultValues.getDepartmentId());
+			 }
+			 if(projectDto.getProjectCategoryId() == null) {
+				 projectDto.setProjectCategoryId(defaultValues.getProjectCategoryId());
+			 } 
+			 
+			 if(projectDto.getReportGroupId()==null) {
+				 projectDto.setReportGroupId(defaultValues.getReportGroupId());
+			 }
+			if(projectDto.getDiskFormatId()==null) {
+				 projectDto.setDiskFormatId(defaultValues.getDiskFormatId());
+			}
+			if(projectDto.getStartOfProducersWeek()==null) {
+				projectDto.setStartOfProducersWeek(defaultValues.getStartOfProducersWeek());
+			}
+			 
 			 if(projectDto.getGarnishmentWorkWeek() == null) {
 				 projectDto.setGarnishmentWorkWeek(0);
 			 }
@@ -2782,7 +2799,6 @@ public class FmsController extends ErrorHandlingController {
 			 }else {
 				 projectDto.setIsOnboardedToStudioPlus(0); 
 			 }
-			 
 			 if(projectDto.getIsWaiveMP() == 1) {
 				 projectDto.setIsOptionToWaiveMP(1);
 			 }
@@ -2794,6 +2810,10 @@ public class FmsController extends ErrorHandlingController {
 			 if(projectDto.getProjectId() != null) {
 				 projectDto.setUpdateCount(CommonUtil.nullCheck(projectDao.getProjectUpdateCount(projectDto.getProjectId())));
 			 }
+			 projectDto.setIsAllowClientUse(CommonUtil.nullCheck(projectDto.getIsAllowClientUse()));
+			 projectDto.setIsDefaultOnProd(CommonUtil.nullCheck(projectDto.getIsDefaultOnProd()));
+			 projectDto.setIsDefaultSUIOnResident(CommonUtil.nullCheck(projectDto.getIsDefaultSUIOnResident()));
+			 projectDto.setIsDefaultWCOnResident(CommonUtil.nullCheck(projectDto.getIsDefaultWCOnResident()));
 		 }catch(Exception e) {
 			 throw e;
 		 }
@@ -2837,19 +2857,19 @@ public class FmsController extends ErrorHandlingController {
 	         }
 			try {
 				batchDto = encodeClass(BatchDto.class, batchDto);
-				PayrollInput payrollInput = new PayrollInput();
+				 PayrollInput payrollInput = new PayrollInput();
 
-				Gson gson = new Gson();
-		 		String projectLocationPayload = gson.toJson(batchDto);		 
-		 		payrollInput.setPayrollInput(projectLocationPayload);								
-		 		payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING);
-		 		payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING);
-		 		payrollInput.setPayrollInputSource(source);
+		 		 Gson gson = new Gson();
+		 		 String projectLocationPayload = gson.toJson(batchDto);		 
+		 		 payrollInput.setPayrollInput(projectLocationPayload);								
+		 		 payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING);
+		 		 payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING);
+		 		 payrollInput.setPayrollInputSource(source);
 		 		payrollInput.setPayrollInputType("BatchCreation");
-		 		payrollInput.setIsErrored(0);
-		 		payrollInput.setIsProcessed(0);
+		 		 payrollInput.setIsErrored(0);
+		 		 payrollInput.setIsProcessed(0);
 
-		 		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
+		 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
 		 		//Batch Validations
 		 		String validationMessage = batchService.batchServiceValidations(batchDto);
 				if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { 

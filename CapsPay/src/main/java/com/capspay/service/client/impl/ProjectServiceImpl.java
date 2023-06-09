@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringUtils;
@@ -54,6 +55,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.security.UserService;
+import com.capspay.service.system.LookupService;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.StudioPlusPermisionEnum;
 import com.capspay.upload.studioplus.StudioPlusUserService;
@@ -70,6 +72,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.LocationComboDto;
+import com.capspay.dto.combo.LookupComboDto;
 
 @Service(value = "projectService")
 @Transactional
@@ -121,6 +124,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Autowired
 	ContractDao contractDao;
+	
+	@Autowired
+	LookupService lookupService;
 
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, Integer isClientUser, String projectName) throws Exception {
@@ -856,7 +862,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			message += message.length()>0 ? " | 'ProjectName'project name cannot be null/empty." : "'ProjectName' project name cannot be null/empty" ;
 		}
 		if(projectDto.getIsTaxIncentiveProject()==null){
-			message += message.length()>0 ? " | 'TaxIncentiveProject' Tax Incentive Project field cannot be null/empty." : "'TaxIncentiveProject' Tax Incentive Project field cannot be null/empty." ;
+			message += message.length()>0 ? " | 'Tax Incentive Project' field cannot be null/empty." : "'Tax Incentive Project' field cannot be null/empty." ;
 		}
 		Integer contractTypeExist = contractDao.validateContractTypeId(projectDto.getClientId(),projectDto.getContractTypeId());
 		if(CommonUtil.nullCheck(projectDto.getContractTypeId())==0 || CommonUtil.nullCheck(contractTypeExist)==0){
@@ -898,33 +904,195 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				message = "Only 4 Project Locations are allowed.";
 				return message;
 			}else if(projectDto.getProjectLocationList().size()<=0 && !"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
-				message = "'ProjectLocationList' Can not be empty/null.";
+				message = "'Project Location' Can not be empty/null.";
 				return message;
 			}
 			
 		}else if(!"CapsPayOne".equalsIgnoreCase(projectDto.getSource())) {
-			message = "'ProjectLocationList' Can not be empty/null.";
+			message = "'Project Location' Can not be empty/null.";
 			return message;
 		}
 		
 		if(CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
 			if(projectDto.getProjectCoordinatorList() != null){
 				if(projectDto.getProjectCoordinatorList().size()<=0) {
-					message = "'ProjectCoordinatorList' should have atleast 1 coordinator.";
+					message = "Project Coordinator' Can not be empty/null";
 					return message;
 				}else if(projectDto.getProjectCoordinatorList().size()>2){
 					message = "Only 2 Project Coordinators are allowed.";
 					return message;
 				}
 			}else if(projectDto.getProjectCoordinatorList() == null){
-				message = "'ProjectCoordinatorList' Can not be empty/null";
+				message = "'Project Coordinator' Can not be empty/null";
 				return message;
 			}
+		}else {
+			
+			List<LookupComboDto> lookUpList = lookupService.getLookUpTableForProject(isClientAvaliable, isClientActive, message);
+			
+			if(projectDto.getTrackingKeySetId()== null || projectDto.getTrackingKeySetId()==0) {
+				message = "'Tracking Key Set Id' Can not be empty/null";
+				return message;
+			}else {
+				
+				List<LookupComboDto> trackingKeyLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getTrackingKeySetId()) 
+						&& e.getLookupName().equalsIgnoreCase("TRACKING_KEY")).collect(Collectors.toList());			
+				if(trackingKeyLookUpList.size()<0) {
+					message = "'Tracking Key Set Id' not valid";
+					return message;
+				}
+			}
+			
+			if(projectDto.getReportGroupId()==null || projectDto.getReportGroupId()==0) {
+				message = "'Report Group Id' Can not be empty/null";
+				return message;
+			}else {
+				List<LookupComboDto> reportGroupLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getReportGroupId())
+						&& e.getLookupName().equalsIgnoreCase("REPORT_GROUP")).collect(Collectors.toList());
+				if(reportGroupLookUpList.size()<0) {
+					message = "'Report Group Id' not valid";
+					return message;
+				}
+			}
+			
+			if(projectDto.getDepartmentId()==null || projectDto.getDepartmentId()== 0) {
+				message = "'Report Group Id' Can not be empty/null";
+				return message;
+			}else {
+				List<LookupComboDto> departmentLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getDepartmentId())
+						&& e.getLookupName().equalsIgnoreCase("AM_DEPARTMENT")).collect(Collectors.toList());
+				if(departmentLookUpList.size()<=0) {
+					message = "'Department Id' not valid";
+					return message;
+				}
+			}
+			
+			if(projectDto.getBudgetTypeId() != null) {
+				//check correct id
+				List<LookupComboDto> budgetTypeLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getBudgetTypeId())
+						&& e.getLookupName().equalsIgnoreCase("BUDGET")).collect(Collectors.toList());
+				if(budgetTypeLookUpList.size()<=0) {
+					message = "'Budget Type Id' not valid";
+					return message;
+				}
+			}
+			if(projectDto.getWcGroupId() != null) {
+				//check correct id
+				List<LookupComboDto> wcGroupLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getWcGroupId())
+						&& e.getLookupName().equalsIgnoreCase("WC_GROUP")).collect(Collectors.toList());
+				if(wcGroupLookUpList.size()<=0) {
+					message = "'Wc Group Id' not valid";
+					return message;
+				}
+			}
+			if(projectDto.getClientProductionJobNumberId() != null) {
+				//check correct id
+				List<LookupComboDto> clientProductionJobNumberIdLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getClientProductionJobNumberId())
+						&& e.getLookupName().equalsIgnoreCase("WC_GROUP")).collect(Collectors.toList());
+				if(clientProductionJobNumberIdLookUpList.size()<=0) {
+					message = "'Client Production Job Number Id' not valid";
+					return message;
+				}
+			}
+			if(projectDto.getProjectCategoryId()!= null) {
+				//check correct id
+				List<LookupComboDto> projectCategoryLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getProjectCategoryId())
+						&& e.getLookupName().equalsIgnoreCase("PROJECT_CATEGORY")).collect(Collectors.toList());
+				if(projectCategoryLookUpList.size()<=0) {
+					message = "'Project Category Id' not valid";
+					return message;
+				}
+			}
+			if(projectDto.getHireLocationId() != null) {
+				//check correct id
+				List<LookupComboDto> hireLocationLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getHireLocationId())
+						&& e.getLookupName().equalsIgnoreCase("HIRE_LOCATION")).collect(Collectors.toList());
+				if(hireLocationLookUpList.size()<=0) {
+					message = "'Hire Location Id' not valid";
+					return message;
+				}
+			}
+			if(CommonUtil.nullCheck(projectDto.getCreditTerms())=="") {
+				//check correct Name
+				List<LookupComboDto> creditTermsLookUpList = lookUpList.stream().filter(e -> e.getValue().equals(projectDto.getCreditTerms())
+						&& e.getLookupName().equalsIgnoreCase("CLIENT_PAYMENT_TERMS")).collect(Collectors.toList());
+				if(creditTermsLookUpList.size()<=0) {
+					message = "'Credit Terms' not valid";
+					return message;
+				}
+			}
+			if(CommonUtil.nullCheck(projectDto.getDefaultWorkZone())!="") {
+				//check correct Name
+				List<LookupComboDto> defaultWorkZoneLookUpList = lookUpList.stream().filter(e -> e.getValue().equals(projectDto.getDefaultWorkZone())
+						&& e.getLookupName().equalsIgnoreCase("DEFAULT_WORK_ZONE")).collect(Collectors.toList());
+				if(defaultWorkZoneLookUpList.size()<=0) {
+					message = "'Default Work Zone' not valid";
+					return message;
+				}
+			}
+			if(projectDto.getCostGroupId() != null) {
+				//check correct id
+				List<LookupComboDto> CostGroupLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getCostGroupId())
+						&& e.getLookupName().equalsIgnoreCase("COST_GROUP")).collect(Collectors.toList());
+				if(CostGroupLookUpList.size()<=0) {
+					message = "'Cost Group Id' not valid";
+					return message;
+				}
+			}
+			if(projectDto.getProjectSpecialRuleId() != null) {
+				//check correct id
+				List<LookupComboDto> projectSpecialRuleLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getProjectSpecialRuleId())
+						&& e.getLookupName().equalsIgnoreCase("PROJECT_SPECIAL_RULE")).collect(Collectors.toList());
+				if(projectSpecialRuleLookUpList.size()<=0) {
+					message = "'Project Special Rule Id' not valid";
+					return message;
+				}
+			}
+			if(projectDto.getDiskFormatId() != null) {
+				//check correct id
+				List<LookupComboDto> diskFormatLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getDiskFormatId())
+						&& e.getLookupName().equalsIgnoreCase("DISK_FORMAT")).collect(Collectors.toList());
+				if(diskFormatLookUpList.size()<=0) {
+					message = "'Disk Format Id' not valid";
+					return message;
+				}
+			}
+			if(projectDto.getProductLineId() != null) {
+				//check correct id
+				List<LookupComboDto> productLineLookUpList = lookUpList.stream().filter(e -> e.getLookupId().equals(projectDto.getProductLineId())
+						&& e.getLookupName().equalsIgnoreCase("PRODUCT_LINE")).collect(Collectors.toList());
+				if(productLineLookUpList.size()<=0) {
+					message = "'Product Line Id' not valid";
+					return message;
+				}
+			}
+			if(projectDto.getGarnishmentWorkWeek()!=null) {
+				//check correct id
+				if(projectDto.getGarnishmentWorkWeek()<0 || projectDto.getGarnishmentWorkWeek()>=8) {
+					message = "'Garnishment Work Week' not valid";
+					return message;
+				}
+			}
+			if(projectDto.getIpcpAssessmentType()!=null) {
+				//check correct id
+				if(CommonUtil.nullCheck(projectDto.getIpcpAssessmentType())!=1 && CommonUtil.nullCheck(projectDto.getIpcpAssessmentType())!=2) {
+					message = "'IPCP Assessment Type' not valid";
+					return message;
+				}
+			}
+			if(projectDto.getExtrasProjectTypeId()!=null) {
+				//check correct id
+				if(projectDto.getExtrasProjectTypeId() <= 0 || projectDto.getExtrasProjectTypeId() > 6) {
+					message = "'Extras Project Type Id' not valid";
+					return message;
+				}
+			}
+			
 		}
 		return message;
 	}catch(Exception e) {
 		 commonDao.saveAPILog(methodName, projectDto.getSource(), "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
-		 throw e;
+		 throw new Exception(e.getMessage());
 	}
 		
 }
@@ -1069,4 +1237,5 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 		return message;
 	}
+	
 }

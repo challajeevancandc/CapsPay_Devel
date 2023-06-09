@@ -149,5 +149,253 @@
 		END
 			   
     </select>
+    
+    <select id="getLookUpTableListForProject" resultType="com.capspay.dto.combo.LookupComboDto" parameterType="java.util.Map">
+		SELECT 	t1.project_category_id AS lookupId, 
+				'PROJECT_CATEGORY' AS lookupName, 
+				t1.project_category AS value, 
+				t1.project_category_description AS description, 
+				t1.is_deleted AS deleted, 
+				t1.update_count AS updateCount, 
+				t1.updated_by AS updateUser 
+		FROM capspay.cl_project_category t1 WITH(NOLOCK) 
+		WHERE t1.Is_Deleted = 0 
+
+		Union All 
+
+		SELECT 	t2.project_special_rule_id AS lookupId, 
+				'PROJECT_SPECIAL_RULE' AS lookupName, 
+				t2.project_special_rule AS value, 
+				t2.project_special_rule_description AS description, 
+				t2.is_deleted AS deleted, 
+				t2.update_count AS updateCount, 
+				t2.updated_by AS updateUser 
+		FROM capspay.cl_project_special_rule t2 WITH(NOLOCK) 
+		WHERE t2.Is_Deleted = 0
+ 
+		union all 
+
+		SELECT 	t3.contract_type_id AS lookupId, 
+				'CONTRACT_TYPE' AS lookupName, 
+				t3.contract_type AS value, 
+				t3.contract_type_description AS description, 
+				t3.is_deleted AS deleted, 
+				t3.update_count AS updateCount, 
+				t3.updated_by AS updateUser 
+		FROM capspay.hg_contract_type t3 WITH(NOLOCK) 
+		WHERE t3.Is_Deleted = 0 
+
+		Union all 
+
+		SELECT 	t4.garnishment_type_id AS lookupId, 
+				'GARNISHMENT_TYPE' AS lookupName, 
+				t4.garnishment_type AS value, 
+				t4.garnishment_type_description AS description, 
+				t4.is_deleted AS deleted, 
+				t4.update_count AS updateCount, 
+				t4.updated_by AS updateUser 
+		FROM capspay.pr_garnishment_type t4 WITH(NOLOCK) 
+		WHERE t4.Is_Deleted = 0 
+
+		union all 
+
+		SELECT 	t5.department_id AS lookupId, 
+				'AM_DEPARTMENT' AS lookupName, 
+				t5.department_name AS value, 
+				t5.department_description AS description, 
+				t5.is_deleted AS deleted, 
+				t5.update_count AS updateCount, 
+				t5.updated_by AS updateUser 
+		FROM capspay.cl_department t5 WITH(NOLOCK) 
+		WHERE t5.Is_Deleted = 0 
+
+		union all 
+
+		SELECT 	t6.benefit_project_id AS lookupId, 
+				'BENEFIT_PROJ' AS lookupName, 
+				t6.benefit_project AS value, 
+				t6.benefit_project_description AS description, 
+				t6.is_deleted AS deleted, 
+				t6.update_count AS updateCount, 
+				t6.updated_by AS updateUser 
+		FROM capspay.cl_benefit_project_mapping t6 WITH(NOLOCK) 
+		WHERE t6.Is_Deleted = 0 
+
+		union all 
+
+		SELECT 	t7.benefit_sub_project_id AS lookupId, 
+				'BENEFIT_SUB_PROJ' AS lookupName, 
+				t7.benefit_sub_project AS value, 
+				t7.benefit_subproject_description AS description, 
+				t7.is_deleted AS deleted, 
+				t7.update_count AS updateCount, 
+				t7.updated_by AS updateUser 
+		FROM capspay.cl_benefit_sub_project_mapping t7 WITH(NOLOCK) 
+		WHERE t7.Is_Deleted = 0 
+
+		union all 
+
+		SELECT t8.budget_type_id AS lookupId, 
+		'BUDGET' AS lookupName, 
+		t8.budget_type AS value, 	
+		t8.budget_type_description AS description, 
+		t8.is_deleted AS deleted, 
+		t8.update_count AS updateCount, 
+		t8.updated_by AS updateUser 
+		FROM capspay.cl_budget_type t8 WITH(NOLOCK) 
+		WHERE t8.Is_Deleted = 0 
+
+		union all 
+
+		SELECT 	t9.client_type_id AS lookupId, 
+				'CLIENT_TYPE' AS lookupName, 
+				t9.client_type AS value, 
+				t9.client_type_description AS description, 
+				t9.is_deleted AS deleted, 
+				t9.update_count AS updateCount, 
+				t9.updated_by AS updateUser 
+		FROM capspay.cl_client_type t9 WITH(NOLOCK) 
+		WHERE t9.Is_Deleted = 0 
+
+		union all 
+
+		SELECT 	t10.tracking_key_set_id AS lookupId, 
+				'TRACKING_KEY' AS lookupName, 
+				t10.Set_Name AS value, 
+				'' AS description, 
+				t10.is_deleted AS deleted, 
+				t10.update_count AS updateCount, 
+				t10.updated_by AS updateUser 
+		FROM capspay.su_tracking_key_set t10 WITH(NOLOCK) 
+		WHERE t10.Is_Deleted = 0 
+
+		union all 
+
+		SELECT 	t11.Report_Group_Id AS lookupId, 
+				'REPORT_GROUP' AS lookupName, 
+				t11.Report_Group_Code AS value, 
+				t11.Description AS description, 
+				t11.is_deleted AS deleted, 
+				t11.update_count AS updateCount, 
+				t11.updated_by AS updateUser 
+		FROM capspay.rp_report_group t11 WITH(NOLOCK) 
+		WHERE t11.Is_Deleted = 0 
+
+		union all 
+
+		SELECT 	t12.WC_Group_Id AS lookupId, '
+				WC_GROUP' AS lookupName, 
+				t12.WC_Group AS value, 
+				t12.Description AS description, 
+				t12.is_deleted AS deleted, 
+				t12.update_count AS updateCount, 
+				t12.updated_by AS updateUser 
+		FROM capspay.cf_wc_group t12 WITH(NOLOCK) 
+		WHERE t12.Is_Deleted = 0 
+
+		union all 
+
+		SELECT 	t13.client_prod_job_num_Id AS lookupId, 
+				'CLIENT_PROD_JOB_NUM' AS lookupName, 
+				t13.Prod_Job_Num AS value, 
+				t13.Description AS description, 
+				t13.is_deleted AS deleted, 
+				t13.update_count AS updateCount, 
+				t13.updated_by AS updateUser 
+		FROM capspay.cl_client_prod_job_num t13 WITH(NOLOCK) 
+		WHERE t13.Is_Deleted = 0 
+		AND t13.Client_id=8289 
+
+		union all 
+
+		SELECT 	t14.Hire_Location_Id AS lookupId, 
+				'HIRE_LOCATION' AS lookupName, 
+				t14.Hire_Location_Code AS value, 
+				t14.Hire_Location_Name AS description, 
+				t14.is_deleted AS deleted, 
+				t14.update_count AS updateCount, 
+				t14.updated_by AS updateUser 
+		FROM capspay.Su_Hire_Location t14 WITH(NOLOCK) 
+		WHERE t14.Is_Deleted = 0 
+
+		union all 
+
+		SELECT 	t15.Client_Billing_Contact_Id AS lookupId, 
+				'CLIENT_BILLING_CONTACT' AS lookupName, 
+				CONCAT(t15.contact_last_name,' , ', t15.contact_first_name) AS value, 
+				t15.Addr_Line_1 AS description, 
+				t15.is_deleted AS deleted, 
+				t15.update_count AS updateCount, 
+				t15.updated_by AS updateUser 
+		FROM capspay.cl_client_billing_contact t15 WITH(NOLOCK) 
+		WHERE t15.Is_Deleted = 0 
+		AND t15.Client_id=8289 
+
+		union all 
+
+		SELECT 	t16.Work_Zone_Id AS lookupId, 
+				'DEFAULT_WORK_ZONE' AS lookupName, 
+				t16.Work_Zone AS value, 
+				t16.Work_Zone_Desc AS description, 
+				t16.is_deleted AS deleted, 
+				t16.update_count AS updateCount, 
+				t16.updated_by AS updateUser 
+		FROM capspay.su_work_zone t16 WITH (NOLOCK) 
+		LEFT JOIN capspay.hg_contract_type ct WITH (NOLOCK) ON t16.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0 
+		WHERE t16.is_deleted = 0 
+		AND (ct.contract_type = 'Commercial' OR 'Commercial' = '') 
+
+		union all 
+
+		SELECT 	t17.Cost_Group_Id AS lookupId, 
+				'COST_GROUP' AS lookupName, 
+				t17.Cost_Group AS value, 
+				t17.Description AS description, 
+				t17.is_deleted AS deleted, 
+				t17.update_count AS updateCount, 
+				t17.updated_by AS updateUser 
+		FROM capspay.cc_cost_group t17 WITH(NOLOCK) 
+		WHERE t17.eor_id = 1 AND t17.is_deleted = 0 
+
+		union all 
+
+		SELECT 	t10.Disk_Format_Id AS lookupId, 
+				'DISK_FORMAT' AS lookupName, 
+				t10.Disk_Format AS value, 
+				t10.Disk_Format AS description, 
+				t10.is_deleted AS deleted, 
+				t10.update_count AS updateCount, 
+				t10.updated_by AS updateUser 
+		FROM capspay.ax_disk_format t10 WITH(NOLOCK) 
+		WHERE t10.Is_Deleted = 0 
+
+		union all 
+
+		SELECT 	t19.Product_Line_Id AS lookupId, 
+				'PRODUCT_LINE' AS lookupName, 
+				t19.Product_Line AS value, 
+				t19.Description AS description, 
+				t19.is_deleted AS deleted, 
+				t19.update_count AS updateCount, 
+				t19.updated_by AS updateUser 
+		FROM capspay.ax_product_line t19 WITH(NOLOCK) 
+		WHERE t19.Is_Deleted = 0 
+
+		union all 
+
+		SELECT 	t20.lookup_id AS lookupId,
+			t20.lookup_name AS lookupName, 
+			t20.value AS value, 
+			t20.description AS description, 
+			t20.is_deleted AS deleted, 
+			t20.update_count AS updateCount, 
+			t20.updated_by AS updateUser 
+		FROM capspay.su_lookup t20 WITH(NOLOCK) 
+		WHERE t20.Is_Deleted = 0 
+		AND t20.Lookup_Name='CLIENT_PAYMENT_TERMS' 
+
+		ORDER BY lookupName
+			   
+    </select>
 </mapper>
 
