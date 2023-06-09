@@ -757,12 +757,12 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				JasperExportManager.exportReportToPdfFile(fillFile.getAbsolutePath(), OrginalPrntChk.getAbsolutePath());
 				commonDao.saveAPILog(methodName,"PCHK","invoiceGrpId : "+invoiceGrpId+" , file exist ? : "+OrginalPrntChk.exists(),null);
 			}
-			logger.info(outputFile.getName()+" created on path "+outputFile.getAbsolutePath());
+			//logger.info(outputFile.getName()+" created on path "+outputFile.getAbsolutePath());
 
 			
 			
 			/*below code to generate check file into mount path for troubleshooting checks print issues(code not meant for prod)*/
-			String fileServerMountPath = environment.getProperty("MOUNT_PATH");
+			/*String fileServerMountPath = environment.getProperty("MOUNT_PATH");
 			File outputMountFile = new File(fileServerMountPath, outputFilename + ".pdf");
 			
 			//Insert PDF To ochk Path
@@ -770,6 +770,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			File fillFileMountPath = new File(fileServerTmpPath, outputFilename + ".jprint");
 			JasperFillManager.fillReportToFile(sourceFile.getAbsolutePath(), fillFileMountPath.getAbsolutePath(), fillParameters, connection);
 			JasperExportManager.exportReportToPdfFile(fillFileMountPath.getAbsolutePath(), outputMountFile.getAbsolutePath());
+			*/
 						/*  ******************************************************************************************************************* */
 						
 		} catch (Exception e) {
