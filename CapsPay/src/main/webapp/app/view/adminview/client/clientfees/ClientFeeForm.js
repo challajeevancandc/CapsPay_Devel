@@ -153,7 +153,15 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				maxLength : 16,
 				bind:{
 				disabled : '{!techFeeFlag.checked}'
-			}}]
+			}
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'Default Tech Fee Rate',
+				maxWidth : 250,
+				name : 'defaultTechFeeRate',
+				renderer : Ext.util.Format.numberRenderer('0.000000'),
+				reference : 'txtTechFeeRate'
+			}]
 		}, {
 			columnWidth : 0.5,
 			maxWidth : 550,
