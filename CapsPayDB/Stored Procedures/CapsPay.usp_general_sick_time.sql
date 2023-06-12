@@ -44,7 +44,6 @@ BEGIN
         Work_Start_Date,
         Work_End_Date,
         Total_Worked_Hours,
-        Sick_Time_Hours,
         Sick_Taken_Hours,
         Is_Negative_Adjustment,
         Days_Gap,
@@ -64,15 +63,14 @@ BEGIN
            tcg.Work_Start_Date,
            tcg.Work_End_Date,
            CASE
-               WHEN tcg.Pay_Type NOT IN ( 'SICK', '91', '432', '328' ) THEN
-                   tcg.G_Hours
+               WHEN tcg.Pay_Type NOT IN ('SICK', '91', '432', '328', '004','680','681','682','675','SICK1','704') AND pt.Is_Sicktime_Accrual=1 THEN
+                   tcg.Sick_Time_Hours
                ELSE
                    0
            END AS Total_Worked_Hours,
-           tcg.Sick_Time_Hours,
            CASE
                WHEN tcg.Pay_Type IN ( 'SICK', '91', '432', '328' ) THEN
-                   tcg.G_Hours
+                   tcg.Sick_Time_Hours
                ELSE
                    0
            END AS Sick_Taken_Hours,
@@ -595,7 +593,7 @@ BEGIN
         SELECT DISTINCT
                std.Client_Id,
                std.Eor_Employee_Id,
-               SUM(isnull(st.Sick_Time_Hours,0)) AS Total_Worked_Hours,
+               SUM(isnull(st.Total_Worked_Hours,0)) AS Total_Worked_Hours,
                std.Rule_Id,
                std.Client_Sick_Time_Rule_Id,
                std.Client_Employee_Sick_Time_Accrual_Id
@@ -622,12 +620,12 @@ BEGIN
     SELECT DISTINCT
            std.Client_Id,
            std.Eor_Employee_Id,
-           SUM(IIF(YEAR(std.Work_Start_Date) >= YEAR(GETDATE()), std.Sick_Time_Hours, 0)) AS Total_Worked_Hours,
+           SUM(IIF(YEAR(std.Work_Start_Date) >= YEAR(GETDATE()), std.Total_Worked_Hours, 0)) AS Total_Worked_Hours,
            SUM(IIF(YEAR(std.Work_Start_Date) >= YEAR(GETDATE()), std.Sick_Taken_Hours, 0)) AS Sick_Taken_Hours,
            SUM(IIF(YEAR(std.Work_Start_Date) < YEAR(GETDATE()), std.Sick_Taken_Hours, 0)) AS previous_Sick_Taken_Hours,
            MAX(std.Work_End_Date) AS lastworkdate,
            MAX(std.Pay_Date) AS lastpaydate,
-           SUM(IIF(YEAR(std.Work_Start_Date) < YEAR(GETDATE()), std.Sick_Time_Hours, 0)) AS previous_year_Worked_Hours,
+           SUM(IIF(YEAR(std.Work_Start_Date) < YEAR(GETDATE()), std.Total_Worked_Hours, 0)) AS previous_year_Worked_Hours,
            MIN(std.Work_Start_Date) AS Day_work_start,
            std.Rule_Id,
            std.Client_Sick_Time_Rule_Id,
