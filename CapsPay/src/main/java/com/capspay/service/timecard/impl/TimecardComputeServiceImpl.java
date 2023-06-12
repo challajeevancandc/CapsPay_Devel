@@ -2816,18 +2816,18 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Make any AM/PM adjustments. This is used on some of the DGA contracts
 		if (rvRule.getPmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
 			restTime = restTime.add(rvRule.getPmAdjustmentHours());
-			commonDao.saveAPILog("checkForRestViolations", "Adjustment Hrs - "+tcd.getTimecardDayId(),restTime+"", "45482");
+			//commonDao.saveAPILog("checkForRestViolations", "Adjustment Hrs - "+tcd.getTimecardDayId(),restTime+"", "45482");
 		}
 
 		if (rvRule.getAmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
 			inTime = inTime.subtract(rvRule.getAmAdjustmentHours());
-			commonDao.saveAPILog("checkForRestViolations", "Adjustment Hrs - "+tcd.getTimecardDayId(),restTime+"", "45482");
+			//commonDao.saveAPILog("checkForRestViolations", "Adjustment Hrs - "+tcd.getTimecardDayId(),restTime+"", "45482");
 		}
 
 
 		// total rest time >= RV rules rest time
 		restTime = restTime.add(inTime);
-		commonDao.saveAPILog("checkForRestViolations", "Adding inTime - "+tcd.getTimecardDayId(),restTime+"", "45482");
+		//commonDao.saveAPILog("checkForRestViolations", "Adding inTime - "+tcd.getTimecardDayId(),restTime+"", "45482");
 		Date currentWorkDate = new Date();
 		try {
 			sdf.setTimeZone(TimeZone.getDefault());
@@ -2857,8 +2857,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			prevCal.get(Calendar.DATE);
 			int diff=currentCal.get(Calendar.DATE) - prevCal.get(Calendar.DATE);
 			diff--;
-			commonDao.saveAPILog("checkForRestViolations", "Diff in time - "+tcd.getTimecardDayId(),
-					currentCal.get(Calendar.DATE)+"|"+prevCal.get(Calendar.DATE)+"|"+diff+"|"+diff*24+"|"+restTime, "45482");
+			//commonDao.saveAPILog("checkForRestViolations", "Diff in time - "+tcd.getTimecardDayId(),
+				//	currentCal.get(Calendar.DATE)+"|"+prevCal.get(Calendar.DATE)+"|"+diff+"|"+diff*24+"|"+restTime, "45482");
 			restTime = restTime.add(BigDecimal.valueOf(diff*24));
 		}
 		boolean isWeeklyBandApplied = false;
@@ -2887,7 +2887,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					if(tch.getTimecardDayList().indexOf(tcd)>1) {
 						prevDayTcd=tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1);
 						if(prevDayTcd.getGridConsecutiveDay()==0) {
-							commonDao.saveAPILog("checkForRestViolations", "Calc rest time - "+tcd.getTimecardDayId(), restTime+"", "45482");
+							//commonDao.saveAPILog("checkForRestViolations", "Calc rest time - "+tcd.getTimecardDayId(), restTime+"", "45482");
 							weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, prevDayTcd.getGridConsecutiveDay(), restTime, tch, tcd);
 						}
 					}else {
@@ -3507,7 +3507,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		BigDecimal tempHours = invadedHours;
 		BigDecimal invadedGross = BigDecimal.ZERO;
 		weeklyDuration = htgDetails.getWorkedHours();
-		commonDao.saveAPILog("calcRvGrossWeekly", "invadedHours - "+tcd.getTimecardDayId(), tempHours+"", "45482");
+		//commonDao.saveAPILog("calcRvGrossWeekly", "invadedHours - "+tcd.getTimecardDayId(), tempHours+"", "45482");
 		if (tempHours.compareTo(BigDecimal.ZERO) > 0) {
 			
 			while (tempHours.compareTo(BigDecimal.ZERO) > 0) {
@@ -3530,7 +3530,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 			}
 		}
-		commonDao.saveAPILog("calcRvGrossWeekly", "gross caluculated - "+tcd.getTimecardDayId(), invadedGross+"|"+multiplier, "45482");
+		//commonDao.saveAPILog("calcRvGrossWeekly", "gross caluculated - "+tcd.getTimecardDayId(), invadedGross+"|"+multiplier, "45482");
 		return invadedGross.setScale(2, RoundingMode.HALF_UP);
 		/*********************************************
 		
