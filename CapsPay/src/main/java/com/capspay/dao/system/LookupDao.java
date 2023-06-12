@@ -38,5 +38,5 @@ public interface LookupDao {
 
 	List<LookupComboDto> getLookupComboList(String lookupName);
 
-	List<LookupComboDto> getLookUpTableListForProject(Integer clientId, Integer eorId, String contractType);
+	List<LookupComboDto> getLookUpTableListForProject(Integer clientId, Integer eorId, Integer contractTypeId);
 }

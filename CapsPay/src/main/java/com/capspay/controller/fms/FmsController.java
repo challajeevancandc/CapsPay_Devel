@@ -17,7 +17,6 @@ import java.util.ResourceBundle;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang.StringUtils;
-import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -2739,7 +2738,7 @@ public class FmsController extends ErrorHandlingController {
 			 Boolean isCommercialsClient;
 			 List<ClientHeaderComboDto> clientDetails = clientService.getCurrentClientDetailByClientId(projectDto.getClientId(),projectDto.getUpdateUser());
 			 defaultValues = clientDetails.get(0);
-			 Integer secId = 368;
+			 Integer securableId = ApplicationConstants.ClProject_AllowDuplicateJobNumbers;
 			 projectDto.setDeleted(CommonUtil.nullCheck(projectDto.getDeleted()));
 			if("".equals(CommonUtil.nullCheck(projectDto.getIsActive()+""))) {
 				projectDto.setIsActive(1);
@@ -2802,13 +2801,16 @@ public class FmsController extends ErrorHandlingController {
 			 if(projectDto.getIsWaiveMP() == 1) {
 				 projectDto.setIsOptionToWaiveMP(1);
 			 }
-			 if(projectDao.getAllowDuplicateJobPermission(projectDto.getUpdateUser(), secId) == 1) {
+			 if(projectDao.getAllowDuplicateJobPermission(projectDto.getUpdateUser(), securableId) == 1) {
 				 projectDto.setDuplicateJobNumber(true);
 			 }else {
 				 projectDto.setDuplicateJobNumber(false);
 			 }
 			 if(projectDto.getProjectId() != null) {
 				 projectDto.setUpdateCount(CommonUtil.nullCheck(projectDao.getProjectUpdateCount(projectDto.getProjectId())));
+			 }
+			 if(CommonUtil.nullCheck(projectDto.getEorId())!=1 && CommonUtil.nullCheck(projectDto.getEorId())!=3) {
+				 projectDto.setEorId(1);
 			 }
 			 projectDto.setIsAllowClientUse(CommonUtil.nullCheck(projectDto.getIsAllowClientUse()));
 			 projectDto.setIsDefaultOnProd(CommonUtil.nullCheck(projectDto.getIsDefaultOnProd()));

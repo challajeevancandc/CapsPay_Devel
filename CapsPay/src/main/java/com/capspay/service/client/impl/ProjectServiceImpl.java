@@ -928,7 +928,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 		}else {
 			
-			List<LookupComboDto> lookUpList = lookupService.getLookUpTableForProject(isClientAvaliable, isClientActive, message);
+			List<LookupComboDto> lookUpList = lookupService.getLookUpTableForProject(projectDto.getClientId(), projectDto.getEorId(), projectDto.getContractTypeId());
 			
 			if(projectDto.getTrackingKeySetId()== null || projectDto.getTrackingKeySetId()==0) {
 				message = "'Tracking Key Set Id' Can not be empty/null";

@@ -178,6 +178,7 @@ public class ApplicationConstants {
 	public static final String PhoneNumber_REGEX="^[0-9]{8,15}";
 	public static final String CapsPaySource = "CapsPay";
 	public static final String ExternalUserDeletion = "Record can not be deleted for external User";
+	public static final Integer ClProject_AllowDuplicateJobNumbers = 368;
 	
 
 

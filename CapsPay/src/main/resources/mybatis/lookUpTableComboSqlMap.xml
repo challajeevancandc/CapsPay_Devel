@@ -304,7 +304,7 @@
 				t13.updated_by AS updateUser 
 		FROM capspay.cl_client_prod_job_num t13 WITH(NOLOCK) 
 		WHERE t13.Is_Deleted = 0 
-		AND t13.Client_id=8289 
+		AND t13.Client_id=#{clientId} 
 
 		union all 
 
@@ -329,7 +329,7 @@
 				t15.updated_by AS updateUser 
 		FROM capspay.cl_client_billing_contact t15 WITH(NOLOCK) 
 		WHERE t15.Is_Deleted = 0 
-		AND t15.Client_id=8289 
+		AND t15.Client_id=#{clientId} 
 
 		union all 
 
@@ -343,7 +343,7 @@
 		FROM capspay.su_work_zone t16 WITH (NOLOCK) 
 		LEFT JOIN capspay.hg_contract_type ct WITH (NOLOCK) ON t16.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0 
 		WHERE t16.is_deleted = 0 
-		AND (ct.contract_type = 'Commercial' OR 'Commercial' = '') 
+		AND (ct.contract_type_id = #{contractTypeId} OR #{contractTypeId} = null) 
 
 		union all 
 
@@ -355,7 +355,7 @@
 				t17.update_count AS updateCount, 
 				t17.updated_by AS updateUser 
 		FROM capspay.cc_cost_group t17 WITH(NOLOCK) 
-		WHERE t17.eor_id = 1 AND t17.is_deleted = 0 
+		WHERE t17.eor_id = #{eorId} AND t17.is_deleted = 0 
 
 		union all 
 
