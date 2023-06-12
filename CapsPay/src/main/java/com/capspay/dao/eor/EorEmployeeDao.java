@@ -244,4 +244,6 @@ public interface EorEmployeeDao {
 	String getIsoByCountry(String country);
 	
 	EorEmployeeDataDto getW4InfoDataDetails(Integer eorEmployeeId);
+	
+	String getEmployeeTypeByEmployeeTypeId(Integer employeeTypeId);
 }

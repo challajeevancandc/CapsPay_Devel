@@ -1357,5 +1357,11 @@
     	AND Is_Latest = 1 
     	AND Is_Deleted = 0 
     	AND Is_Current_W4_Federal=1)	
-    </select>	    
+    </select>
+    <select id="getEmployeeTypeByEmployeeTypeId" parameterType="java.lang.Integer" resultType="java.lang.String" >
+	    SELECT Employee_Type
+		FROM CapsPay.Aa_Employee_Type WITH (NOLOCK)
+		WHERE Employee_Type_Id = #{employeeTypeId}
+		AND Is_Deleted = 0;
+	</select>
 </mapper>
