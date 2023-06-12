@@ -935,4 +935,11 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		w4InfoDataDto = sessionTemplate.selectOne("eorEmployeeSqlMap.getW4InfoDataDetails", eorEmployeeId);
 		return w4InfoDataDto;
     }
+	
+	@Override
+    public String getEmployeeTypeByEmployeeTypeId(Integer employeeTypeId) {
+		String employeeType;
+		employeeType = sessionTemplate.selectOne("eorEmployeeSqlMap.getEmployeeTypeByEmployeeTypeId", employeeTypeId);
+		return employeeType;
+    }	
 }

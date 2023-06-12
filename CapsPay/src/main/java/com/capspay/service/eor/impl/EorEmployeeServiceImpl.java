@@ -2937,8 +2937,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		} 		 
 		 
 		if(CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId())==0){
-			errorMsg+= ApplicationConstants.Empty_EmployeeTypeID;
+			errorMsg += errorMsg.length()>0 ? "|" +ApplicationConstants.Empty_EmployeeTypeID : ApplicationConstants.Empty_EmployeeTypeID ;
+		}else {
+			String employeeType = eorEmployeeDao.getEmployeeTypeByEmployeeTypeId(eorEmployeeDataDto.getEmployeeTypeId());
+			if(!CommonUtil.nullCheck(employeeType).equalsIgnoreCase(eorEmployeeDataDto.getEmployeeType())) {
+				errorMsg += errorMsg.length()>0 ? " | 'employeeType' is not matching" : "'employeeType' is not matching" ;
+			}
 		}
+		
 		if(CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser()) == 0) {
 			errorMsg += errorMsg.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";
 		}
