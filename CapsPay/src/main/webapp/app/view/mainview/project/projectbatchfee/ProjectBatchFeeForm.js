@@ -116,8 +116,7 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeForm', 
 				listeners : {
 						click : 'isTechFeeChecked'
 					}
-			},
-			{
+			},{
 					xtype : 'customnumberfield',
 					fieldLabel : 'Tech Fee Rate',
 					width : '50%',
@@ -132,7 +131,6 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeForm', 
 					mouseWheelEnabled : false,
 					allowNegative : false,
 					allowDecimals : true,
-					allowBlank : false,
 					reference : 'techFeeRate',
 					name : 'techFeeRate',
 					bind : {
@@ -140,6 +138,13 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeForm', 
 					}
 				 
 			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'Default Tech Fee Rate',
+				maxWidth : 250,
+				name : 'defaultTechFeeRate',
+				renderer : Ext.util.Format.numberRenderer('0.000000'),
+				reference : 'techFeeRate'
+			},{
 				xtype : 'fieldcontainer',
 				reference : 'trackingKeysFieldSet1',
 				width : '100%',
