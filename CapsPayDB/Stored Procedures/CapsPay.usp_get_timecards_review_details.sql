@@ -138,6 +138,43 @@ AS
                         AND tch.Batch_Id = @P_Batch_Id  
                     ORDER BY  
                         1;  
+
+		DROP TABLE IF EXISTS #expenseDetails;
+		CREATE TABLE #expenseDetails
+		(
+		    timecard_header_id BIGINT,
+		    expenseName VARCHAR(45),
+		    expenseId BIGINT,
+		    expenseRate VARCHAR(10),
+		    expenseDate DATE,
+		    expenseAcct VARCHAR(20),
+		);
+		
+		INSERT INTO #expenseDetails
+		(
+		    timecard_header_id,
+		    expenseName,
+		    expenseId,
+		    expenseRate,
+		    expenseDate,
+		    expenseAcct
+		)
+		SELECT E.Timecard_Header_Id AS timecard_header_id,
+		       expdef.Expense_Name AS expenseName,
+		       E.Timecard_Expense_Id AS expenseId,
+		       E.Expense_Rate AS expenseRate,
+		       E.Expense_Date AS expenseDate,
+		       ISNULL(E.Tk1_Val, '') AS expenseAcct
+		FROM CapsPay.Tc_Timecard_Header tch
+		    JOIN CapsPay.Tc_Expense E
+		        ON E.Timecard_Header_Id = tch.Timecard_Header_Id
+		           AND E.Is_Deleted = 0
+		    JOIN CapsPay.As_Expense_Definition expdef
+		        ON expdef.Expense_Definition_Id = E.Expense_Definition_Id
+		WHERE expdef.Is_Active = 1
+		      AND tch.Is_Deleted = 0
+		      AND tch.Batch_Id = @P_Batch_Id;
+
   
         DROP TABLE IF EXISTS #expenseList;  
         CREATE TABLE #expenseList  
@@ -289,7 +326,7 @@ AS
                             expdef.Is_Active   = 1  
                             AND tch.Is_Deleted = 0  
                             AND tch.Batch_Id   = @P_Batch_Id;  
-  
+			
         DROP TABLE IF EXISTS #pd;  
         CREATE TABLE #pd  
             (  
@@ -1870,6 +1907,18 @@ FROM #timecardGrossDetails t
           WHERE tcd.timecardHeaderId = t.timecardHeaderId
           FOR JSON AUTO  
            ) AS grossDetails,
+
+		   (  
+          SELECT DISTINCT  
+          expenseName,
+          expenseId,
+          expenseRate,
+          expenseDate,
+          expenseAcct FROM #expenseDetails two
+          WHERE two.timecard_header_id = t.timecardHeaderId
+		  ORDER BY two.expenseId
+          FOR JSON AUTO  
+           ) AS expenseDetails,
                                 (  
                                     SELECT  DISTINCT  
                                             0.00 AS paidVacation,  
