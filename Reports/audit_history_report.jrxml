@@ -718,8 +718,8 @@
 	<summary>
 		<band height="30">
 			<subreport>
-				<reportElement uuid="f72f8377-4574-4e0e-b1d9-57e2e15a4861" x="-12" y="6" width="6092" height="20"/>
-				<subreportParameter name="pSSN">
+				<reportElement uuid="b7f1c959-1075-4518-b37a-1ccb47e85a2e" x="-12" y="6" width="6092" height="20"/>
+				<subreportParameter name="p_SSN">
 					<subreportParameterExpression><![CDATA[$P{p_SSN}]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="SUBREPORT_DIR"/>
