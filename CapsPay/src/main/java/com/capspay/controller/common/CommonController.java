@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import org.apache.http.entity.ByteArrayEntity;
 
+import org.apache.commons.io.FileUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -320,11 +321,10 @@ public class CommonController extends ErrorHandlingController {
 		}
 	public boolean uploadByteFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO,String jobType,String params) {
 		try {
-			 FileInputStream fl = new FileInputStream(file);
-			    byte[] arr = new byte[(int)file.length()];
-		        fl.read(arr);
-		        fl.close();
-		        ByteArrayEntity entity = new ByteArrayEntity(arr);
+			
+	        commonDao.saveScheduleJobLog(params,jobType, "size of the file : "+FileUtils.sizeOf(file));
+			 byte[] bytes = FileUtils.readFileToByteArray(file);
+			 ByteArrayEntity entity = new ByteArrayEntity(bytes);
 		        
 			if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
 				URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
