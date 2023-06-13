@@ -2656,6 +2656,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				return false;
 			}
 		}
+		if (employeeStatus.getValue() == "P" && eorEmployeeType.getValue()!=2) {
+			Helper.showMessage('Employee Data Error', "Pending status is only allowed for CORP.", null, Ext.MessageBox.INFO);
+			return false;
+		}
 		return true;
 	},
 	
