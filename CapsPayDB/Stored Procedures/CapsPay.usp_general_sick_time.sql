@@ -70,7 +70,7 @@ BEGIN
            END AS Total_Worked_Hours,
            CASE
                WHEN tcg.Pay_Type IN ('SICK', '91', '432', '328', '004','680','681','682','675','SICK1','704') THEN
-                   tcg.G_Hours
+                   tcg.Sick_Time_Hours
                ELSE
                    0
            END AS Sick_Taken_Hours,
