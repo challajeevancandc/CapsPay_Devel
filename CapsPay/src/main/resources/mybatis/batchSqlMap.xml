@@ -316,5 +316,12 @@
 		      AND pb.Batch_Id = #{batchId}
 		      AND cpinp.Child_Package_Tracking_Id IS NOT NULL;
 	</update>
+	
+	<select id="getBatchUpdateCount" parameterType="java.lang.Long" resultType="java.lang.Integer">
+		SELECT 	Update_Count 
+		FROM 	CapsPay.Pa_Batch WITH (NOLOCK) 
+		WHERE 	Is_Deleted = 0 
+		AND 	Batch_Id=#{batchId}
+    </select>
 </mapper>
 

@@ -9,6 +9,7 @@ import java.time.Period;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -432,7 +433,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public BatchDto SetBatchDefaults(BatchDto batchDto) {
 		
 		if(CommonUtil.nullCheck(batchDto.getBatchStatus()) == ApplicationConstants.EMPTY_STRING) {
-			batchDto.setBatchStatus("open"); 
+			batchDto.setBatchStatus("Open"); 
 		} 
 		if(CommonUtil.nullCheck(batchDto.getBatchType()) == ApplicationConstants.EMPTY_STRING) { 
 			batchDto.setBatchType("Crew"); 
@@ -453,7 +454,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		 if(details.getIsIgnorePremiumOT()==1) {
 			 batchDto.setIsIgnorePremiumOT(1);
 		 }
-		 
 		 batchDto.setIsAllowWalkingMeals(details.getIsAllowWalkingMeals());
 		 batchDto.setIsUseFrenchHours(details.getIsUseFrenchHours());
 		 batchDto.setProjectSpecialRuleId(details.getProjectSpecialRuleId());
@@ -462,7 +462,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		 batchDto.setSignatoryNumber(details.getSignatoryNumber());
 		 batchDto.setIsCfwtExempt(details.getIsCfwtExempt());
 		 batchDto.setLiveChecksOnly(CommonUtil.nullCheck(batchDto.getLiveChecksOnly()));
-		 
+		 batchDto.setisDoNotDisplayChecks(CommonUtil.nullCheck(batchDto.getisDoNotDisplayChecks()));
+		 batchDto.setDeleted(CommonUtil.nullCheck(batchDto.getDeleted()));
 		 if(details.getOfficeId()!=null && details.getOfficeId()>0) {
 			 batchDto.setOfficeId(details.getOfficeId());
 			 batchDto.setOfficeInvoiceId(details.getOfficeId());
@@ -472,6 +473,17 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		 }
 		 if(details.getClientId()==null && details.getClientId()>0) {
 			 batchDto.setIsInternalUse(1);
+		 }else {
+			 batchDto.setIsInternalUse(0);
+		 }
+		 if(batchDto.getBatchId() != null) {
+			 batchDto.setUpdateCount(CommonUtil.nullCheck(batchDao.getBatchUpdateCount(batchDto.getBatchId())));
+		 }
+		 if(batchDto.getCreatedUser() == null) {
+			 batchDto.setCreatedUser(batchDto.getUpdateUser());
+		 }
+		 if(CommonUtil.nullCheck(batchDto.getPayrollSourceId())==0) {
+			 batchDto.setPayrollSourceId(1);
 		 }
 		return batchDto;
 	}
@@ -486,15 +498,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		if(StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getWorkStartDate()))){
 			message += message.length()>0 ? " | 'WorkStartDate' is a required field" : "'WorkStartDate' is a required field" ;
 		}
-		Integer isLocationAvailable  = 0;
-		List<ProjectLocationComboDto> projectLocationComboDto = projectLocationService.getProjectLocationComboList(batchDto.getProjectId(),1);
-		for(ProjectLocationComboDto result :projectLocationComboDto){
-			if(result.getProjectLocationId().equals(batchDto.getProjectLocationId())) {
-				isLocationAvailable=1;
-				break;
-			}
-		}
-		if(isLocationAvailable==0){
+		List<ProjectLocationComboDto> projectLocationComboDto = projectLocationService.getProjectLocationComboList(batchDto.getProjectId(),batchDto.getIsExternalUser()).stream()
+				.filter(e -> e.getProjectLocationId().equals(batchDto.getProjectLocationId())).collect(Collectors.toList());
+		
+		if(projectLocationComboDto.isEmpty()){
 			message += message.length()>0 ? " |  Location is not avaliable for this batch" : "Location is not avaliable for this batch" ;
 		}
 		if(CommonUtil.nullCheck(batchDto.getProjectId())==0) {
@@ -504,10 +511,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			message += message.length()>0 ? " |  'ProjectLocationId' is required field" : "'ProjectLocationId' is required field" ;
 		}
 
-		if(CommonUtil.nullCheck(batchDto.getWorkStartDate().length())< 10) {
-			message += message.length()>0 ? " | You must enter a start date for the batch before adding shoot days" : "'You must enter a start date for the batch before adding shoot days" ;	
-		}
-		if(CommonUtil.nullCheck(batchDto.getWorkStartDate().length()) == 10) {
+		if(CommonUtil.nullCheck(batchDto.getWorkStartDate()).length() == 10) {
 			LocalDate currentDate = LocalDate.now();
 			LocalDate currentDateMinus6Months = currentDate.minusMonths(6);
 			LocalDate currentDateMaxus6Months = currentDate.minusMonths(-6);
@@ -517,21 +521,27 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 		}
 		List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
-		for(BatchDefaultDto defaults :batchDefaultDtoList) {
-			if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getShootDate()))) {
-				message += message.length()>0 ? " | You must select a Shoot Date for each shoot day" : "You must select a Shoot Date for each shoot day" ;
+		if(batchDefaultDtoList != null) {
+			if(batchDefaultDtoList.size()>10) {
+				message += message.length()>0 ? " | Only 10 Shoot days are allowed" : "Only 10 Shoot days are allowed" ;
 				return message;
-			}
-			if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getWorkZone()))){
-				message += message.length()>0 ? " | You must select a Work Zone for each shoot day" : "You must select a Work Zone for each shoot day" ;
-				return message;
-			}
-			if((defaults.getIsNdbFlag()==1 && (defaults.getCrewCallTime().floatValue()<=0))){
-				message += message.length()>0 ? " | You must enter a Crew Call Time if there is an NDB on a shoot day" : "You must enter a Crew Call Time if there is an NDB on a shoot day" ;
-				return message;
+			}else if(!batchDefaultDtoList.isEmpty()) {
+				for(BatchDefaultDto defaults :batchDefaultDtoList) {
+					if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getShootDate()))) {
+						message += message.length()>0 ? " | You must select a Shoot Date for each shoot day" : "You must select a Shoot Date for each shoot day" ;
+						return message;
+					}
+					if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getWorkZone()))){
+						message += message.length()>0 ? " | You must select a Work Zone for each shoot day" : "You must select a Work Zone for each shoot day" ;
+						return message;
+					}
+					if((defaults.getIsNdbFlag()==1 && (defaults.getCrewCallTime().floatValue()<=0))){
+						message += message.length()>0 ? " | You must enter a Crew Call Time if there is an NDB on a shoot day" : "You must enter a Crew Call Time if there is an NDB on a shoot day" ;
+						return message;
+					}
+				}
 			}
 		}
 		return message;
 	}
-	
 }

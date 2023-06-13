@@ -80,4 +80,6 @@ public interface BatchDao {
 	void updatingIsReviewedAndIsProcessedFlags(Long batchId);
 	
 	void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId, Integer userId);
+
+	Integer getBatchUpdateCount(Long batchId);
 }

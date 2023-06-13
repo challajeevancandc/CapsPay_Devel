@@ -407,4 +407,9 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("userId", userId);
 		sessionTemplate.update("batchSqlMap.updatingIsMasterFiledAndIsCheckKeyedFlags", params);
 	}
+	
+	@Override
+	public Integer getBatchUpdateCount(Long batchId) {
+		return sessionTemplate.selectOne("batchSqlMap.getBatchUpdateCount", batchId);
+	}
 }
