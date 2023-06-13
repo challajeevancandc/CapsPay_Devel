@@ -74,7 +74,7 @@ FROM #tmpbatches tp
               AND ISNULL(fi.Is_File_Upload_In_Progress, 0) = 0
 			  AND NOT EXISTS (SELECT 1 
 			  FROM #firstcreatedfile fc WHERE b.Batch_Id=fc.Batch_Id
-			AND fi.Created_On<=DATEADD(MINUTE,-5,GETDATE()))
+			AND fc.Created_On<=DATEADD(MINUTE,-5,GETDATE()))
 
 
         BEGIN TRAN inprogress;
