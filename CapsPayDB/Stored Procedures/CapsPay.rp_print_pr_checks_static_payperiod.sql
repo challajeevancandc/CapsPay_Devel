@@ -279,9 +279,6 @@ END;
 IF (@P_Report_Id = 4)
 BEGIN
 
-	UPDATE #tworking_pp
-	SET job_name = job_name_aeg_check_stub;
-
     UPDATE #tworking_pp
     SET pay_period_start = DATEADD(
                                       DAY,
