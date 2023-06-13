@@ -38,7 +38,8 @@ CREATE TABLE [CapsPay].[Pr_Pay_Type]
 [Is_Pt_Worked_Hours] [bit] NOT NULL CONSTRAINT [DF__Pr_Pay_Type__Is_Pt_Worked_Hours] DEFAULT ((0)),
 [Is_Pt_Non_Worked_Hours] [bit] NOT NULL CONSTRAINT [DF__Pr_Pay_Type__Is_Pt_Non_Worked_Hours] DEFAULT ((0)),
 [Is_Fica_And_Med_Exempt] [bit] NOT NULL CONSTRAINT [DF__Pr_Pay_Type__Is_Fica_And_Med_Exempt] DEFAULT ((0)),
-[Is_SDI_Exempt] [bit] NOT NULL CONSTRAINT [DF__Pr_Pay_Type__Is_SDI_Exempt] DEFAULT ((0))
+[Is_SDI_Exempt] [bit] NOT NULL CONSTRAINT [DF__Pr_Pay_Type__Is_SDI_Exempt] DEFAULT ((0)),
+[Is_Sick_Pay] [bit] NOT NULL DEFAULT ((0))
 )
 GO
 ALTER TABLE [CapsPay].[Pr_Pay_Type] ADD CONSTRAINT [PK_Pr_Pay_Type] PRIMARY KEY CLUSTERED  ([Pay_Type_Id])
