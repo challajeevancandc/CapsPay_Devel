@@ -1732,6 +1732,15 @@ public class HtgServiceImpl implements HtgService
 		int  occuredMealPenalities=0;
         totalWeeklyMPs=tch.getTotalWeeklyMPs();
 		
+		int startOfWeekIndex=0;
+		for(int i=0; i<tch.getTimecardDayList().size(); i++) {
+			HtgTimecardDayDto dto = tch.getTimecardDayList().get(i);
+			if(!"".equalsIgnoreCase(dto.getWorkStatus()) && dto.getWorkStatus().length()>0 
+					&& dto.getActaulHours().compareTo(BigDecimal.ZERO)>0) {
+				startOfWeekIndex=i;
+				break;
+			}
+		}
 		if(isWeekChanged==0 && tch.getTimecardDayList().indexOf(tcd)>0 
 				&& tcd.getGridConsecutiveDay()-tch.getTimecardDayList().get(tch.getTimecardDayList().indexOf(tcd)-1).getGridConsecutiveDay()<0) {
 			
@@ -1739,7 +1748,7 @@ public class HtgServiceImpl implements HtgService
 			tch.setTotalWeeklyMPs(totalWeeklyMPs);
 			isWeekChanged=1;
 		}else{
-			if(tch.getTimecardDayList().get(0).getGridConsecutiveDay()>1 && tch.getTimecardDayList().indexOf(tcd)==0) {
+			if(tch.getTimecardDayList().get(startOfWeekIndex).getGridConsecutiveDay()>1 ) {
 				tch.getProjectEmployeeId();
 				totalWeeklyMPs=htgCalculationDao.getWeeklyMpsforTC(tch.getTimecardHeaderId(),tch.getProjectEmployeeId());
 				tch.setTotalWeeklyMPs(totalWeeklyMPs);
