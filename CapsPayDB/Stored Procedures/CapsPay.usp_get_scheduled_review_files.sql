@@ -72,7 +72,7 @@ FROM #tmpbatches tp
               AND ISNULL(cl.Is_Enabled_For_Automation, 0) = 1
 			  AND ISNULL(pr.Is_Studio_Plus_Folder_Created, 0) = 1
               AND ISNULL(fi.Is_File_Upload_In_Progress, 0) = 0
-			  AND NOT EXISTS (SELECT 1 
+			  AND EXISTS (SELECT 1 
 			  FROM #firstcreatedfile fc WHERE b.Batch_Id=fc.Batch_Id
 			AND fc.Created_On<=DATEADD(MINUTE,-5,GETDATE()))
 
