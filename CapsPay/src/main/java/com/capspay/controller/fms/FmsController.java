@@ -167,7 +167,7 @@ public class FmsController extends ErrorHandlingController {
 	@Autowired
 	ProjectLocationDao projectLocationDao;
 	
-		
+
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -1341,6 +1341,7 @@ public class FmsController extends ErrorHandlingController {
 					projectLocationDtoList.setProjectId(projectDto.getProjectId());
 					projectLocationDtoList.setUpdateUser(projectDto.getUpdateUser());
 					projectLocationDtoList.setSource(source);
+					projectLocationDtoList.setIsExternalUser(projectDto.getIsExternalUser());
 					projectLocationDtoList.setLocationList(projectLocationList);
 					
 					List<ProjectLocationResponse> responseListVo1= this.saveOrUpdateProjectLocation(projectLocationDtoList);
@@ -2640,13 +2641,15 @@ public class FmsController extends ErrorHandlingController {
                      projLocationDto = encodeClass(LocationDto.class, projLocationDto);
 
                      ProjectLocationDto pld=new ProjectLocationDto();
+                     
+                     BeanUtils.copyProperties(projLocationDto, pld);
+                     
                      pld.setUpdateUser(projectLocationDtoList.getUpdateUser());
                      pld.setProjectId(projectLocationDtoList.getProjectId());
                      pld.setDeleted(CommonUtil.nullCheck(pld.getDeleted()));
-                     BeanUtils.copyProperties(projLocationDto, pld);
                      if(pld.getDeleted()!=1) {
                     	 String projectCoordinatorValidations =ApplicationConstants.EMPTY_STRING;
-     					 projectCoordinatorValidations= projectLocationService.projectLocationValidations(pld);
+     					 projectCoordinatorValidations= projectLocationService.projectLocationValidations(pld,CommonUtil.nullCheck(projectLocationDtoList.getIsExternalUser()));
      					 if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) { 
      						commonDao.saveAPILog(methodName,source,projectCoordinatorValidations + pld.getLocationId(),pld.getUpdateUser().toString()); 
      						  responseVo.setIsSuccess(0);

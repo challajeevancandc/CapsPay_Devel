@@ -320,7 +320,7 @@
 		WHERE proj.Project_id=#{projectId}
 				AND loc.location_id = #{locationId}
 				AND cc.is_deleted = 0 
-				AND ( 1 = 0 OR loc.is_hide_on_external = 0 ) 
+				AND ( 0 = #{isExternalUser} OR loc.is_hide_on_external = 0 ) 
 	</select>
 	
 	

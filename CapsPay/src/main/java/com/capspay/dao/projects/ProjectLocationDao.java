@@ -37,7 +37,7 @@ public interface ProjectLocationDao {
 	Map<String, String> getProjectLocationId(Integer projectId, String zip, Integer locationId);
 	
 	Integer IsProjectLocationInUse(Integer projectLocationId, Integer isExternalUser);
-	
-	Integer IsLocationAvaliable(Integer projectId, Integer locationId);
+
+	Integer IsLocationAvaliable(Integer projectId, Integer locationId, Integer isExternalUser);
 	
 }

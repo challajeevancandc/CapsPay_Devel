@@ -7,6 +7,7 @@ public class ProjectLocationDataDto
 	private Integer projectId;
 	private String source;
 	private Integer updateUser;
+	private Integer isExternalUser;
 	
 	List<LocationDto> locationList;
 	
@@ -35,6 +36,12 @@ public class ProjectLocationDataDto
 	}
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+	public Integer getIsExternalUser() {
+		return isExternalUser;
+	}
+	public void setIsExternalUser(Integer isExternalUser) {
+		this.isExternalUser = isExternalUser;
 	}
 	
 }

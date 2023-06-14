@@ -370,7 +370,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 	
 	@Override
-	 public String projectLocationValidations(ProjectLocationDto projectLocation) throws Exception {
+	 public String projectLocationValidations(ProjectLocationDto projectLocation, Integer isExternalUser) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, projectLocation.getSource(), "project Coordinator Validations ", projectLocation.getUpdateUser().toString());
 		
@@ -387,7 +387,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
    		 	return message;
    		 	}
 		}
-		Integer isLocationAvaliable = projectLocationDao.IsLocationAvaliable(projectLocation.getProjectId(), projectLocation.getLocationId());
+		Integer isLocationAvaliable = projectLocationDao.IsLocationAvaliable(projectLocation.getProjectId(), projectLocation.getLocationId(),isExternalUser);
 		if(CommonUtil.nullCheck(isLocationAvaliable)==0) {
 			message= message+"Location is not avaliable for this client.";
 			return message;
