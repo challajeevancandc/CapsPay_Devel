@@ -3,10 +3,9 @@ package com.capspay.service.projects.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.text.DateFormat;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.time.Period;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -527,6 +526,16 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				return message;
 			}else if(!batchDefaultDtoList.isEmpty()) {
 				for(BatchDefaultDto defaults :batchDefaultDtoList) {
+					Date date = null;
+					String inputDate = defaults.getShootDate();
+					try {
+					DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+					formatter.setLenient(false);
+					date = formatter.parse(inputDate);
+					} catch (ParseException e) {
+						message += message.length()>0 ? " | shoot date is invalid" : "shoot date is invalid" ;
+						return message;
+					}
 					if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getShootDate()))) {
 						message += message.length()>0 ? " | You must select a Shoot Date for each shoot day" : "You must select a Shoot Date for each shoot day" ;
 						return message;
