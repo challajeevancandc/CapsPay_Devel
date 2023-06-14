@@ -588,9 +588,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					// representation of a date with the defined format.
 					String effctiveDate = df.format(today);
 					if (eorEmployeePermanentAddress.getpEorEmployeeAddressId() != null) {
-						String eorEmployeeIdsStr="";	
-							eorEmployeeIdsStr=StringUtils.join(eorEmployeeIds, ',');
-							this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeIdsStr, "P");
+						this.eorEmployeeDao.updateEorEmployeeAddress(StringUtils.join(eorEmployeeIds, ','), "P");
 					}
 					
 					if (StringUtils.isBlank(eorEmployeePermanentAddress.getpAddressLine1())) {
@@ -1615,6 +1613,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeDataDto.setUpdateCount(Integer.valueOf(mp.get("updateCount")+""));
 				}
 			}
+			Integer employeeId = eorEmployeeDataDto.getEorEmployeeId();
+			Integer masterId=eorEmployeeDataDto.getEorEmployeeMasterId();
+			Integer eorEmployeeTypeId=eorEmployeeDataDto.getEmployeeTypeId();	
+			
+			List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdBTypeId(masterId,eorEmployeeTypeId);
+			
 			EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
 			EorEmployeeData eorEmployeeData = new EorEmployeeData();
 			
@@ -1857,8 +1861,33 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
 				eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 				eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+				for(Integer empId:eorEmployeeIds) {
+					if(employeeId.equals(empId)) {
+						eorEmployeeEmergencyContact.setEorEmployeeId(empId);
+						eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
+					BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
+				}
+					else {
+						EorEmployeeEmergencyContact eorEmployeeEmergencyContact2=new EorEmployeeEmergencyContact();
+						BeanUtils.copyProperties(eorEmployeeEmergencyContact,eorEmployeeEmergencyContact2);
+						eorEmployeeEmergencyContact2.setEorEmployeeId(empId);
+						EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto=this.eorEmployeeDao.getEmployeeEmergencyContactList(empId);
+						eorEmployeeEmergencyContact2.setUpdateDatetime(new Date());
+						eorEmployeeEmergencyContact2.setEorEmployeeEmergencyContactId(eorEmployeeEmergencyContactDto.getEorEmployeeEmergencyContactId());
+						eorEmployeeEmergencyContact2.setUpdateCount(eorEmployeeEmergencyContactDto.getUpdateCount()+1);								
+						eorEmployeeEmergencyContact2 = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact2);
+					}
+					}
+			}
+			else if(eorEmployeeIds.size()>0) {
+				EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
+				EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto=this.eorEmployeeDao.getEmployeeEmergencyContactList(eorEmployeeIds.get(0));
+				BeanUtils.copyProperties(eorEmployeeEmergencyContactDto,eorEmployeeEmergencyContact);
+				eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
+				eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+				eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContactDto.getUpdateCount()+1);	
+				eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
 				eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
-				BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
 			}
 			
 			// Permanent Address
@@ -1945,7 +1974,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					// Using DateFormat format method we can create a string
 					// representation of a date with the defined format.
 					String effctiveDate = df.format(today);
-										
+					if (eorEmployeePermanentAddress.getpEorEmployeeAddressId() != null) {
+						this.eorEmployeeDao.updateEorEmployeeAddress(StringUtils.join(eorEmployeeIds, ','), "P");
+					}			
 					if (StringUtils.isBlank(eorEmployeePermanentAddress.getpAddressLine1())) {
 						eorEmployeePermanentAddress.setpAddressLine1(null);
 					}
@@ -1970,6 +2001,22 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					
 					eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress);
 					BeanUtils.copyProperties(eorEmployeePermanentAddress, eorEmployeeDataDto);
+					if(eorEmployeeIds.size()>0) {
+						String	eorEmployeeIdsStr=StringUtils.join(eorEmployeeIds, ',');
+						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeIdsStr, "P");
+							for(Integer empId:eorEmployeeIds) {
+								if(!empId.equals(employeeId)) {
+									EorEmployeePermanentAddress eorEmployeePermanentAddress2 = new EorEmployeePermanentAddress();
+									BeanUtils.copyProperties(eorEmployeePermanentAddress, eorEmployeePermanentAddress2);
+									eorEmployeePermanentAddress2.setpEorEmployeeAddressId(null);
+									eorEmployeePermanentAddress2.setpEorEmployeeId(empId);
+									eorEmployeePermanentAddress2.setpUpdateDatetime(new Date());
+									eorEmployeePermanentAddress2.setpIsLatest(1);
+									eorEmployeePermanentAddress2 =	this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress2);
+								}
+								
+							}
+						}
 				}
 			}
 			
