@@ -954,4 +954,24 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		employeeType = sessionTemplate.selectOne("eorEmployeeSqlMap.getEmployeeTypeByEmployeeTypeId", employeeTypeId);
 		return employeeType;
     }	
+
+	@Override
+    public void updateEorEmployeeAddress(String eorEmployeeId, String addressType) {
+		logger.info("EorEmployeeDaoImpl -> updateEorEmployeePermanentAddress");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("addressType", addressType);
+		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeAddress2", params);
+    }
+	@Override
+	public List<Integer> getEorEmployeesIdBTypeId(Integer masterId, Integer eorEmplyeeTypeId){
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("masterId", masterId);
+		params.put("eorEmplyeeTypeId", eorEmplyeeTypeId);
+		List<Integer> eorEmployeeIds=sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeIdsByType", params);
+		return eorEmployeeIds;
+		
+	}
+	
+	
 }
