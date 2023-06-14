@@ -243,4 +243,7 @@ public interface EorEmployeeDao {
 	EorEmployeeDataDto getW4InfoDataDetails(Integer eorEmployeeId);
 	
 	String getEmployeeTypeByEmployeeTypeId(Integer employeeTypeId);
+
+	void updateEorEmployeeAddress(String eorEmployeeId, String addressType);	
+	List<Integer> getEorEmployeesIdBTypeId(Integer masterId, Integer eorEmplyeeTypeId);
 }
