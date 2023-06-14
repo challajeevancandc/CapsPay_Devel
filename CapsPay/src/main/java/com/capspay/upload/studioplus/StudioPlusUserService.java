@@ -53,16 +53,16 @@ public class StudioPlusUserService {
 			}
 			//Call authentication API
 			if(token == null) {
-				commonDao.saveAPILog(methodName, "Studio", "Token is null calling Auth to get token",null);
+				commonDao.saveAPILog(methodName, "Studio", "Token is null calling Auth to get token",CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 				token   = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
-				commonDao.saveAPILog(methodName, "Studio", "Token Generated" ,null);
+				commonDao.saveAPILog(methodName, "Studio", "Token Generated" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 				fileDataVO.setStudioPlusToken(token);
 			}
 			AddMemberToOrgResponse addMemberToOrgResponse = null;
 				//Prepare add user request
 				Request addUserRequest = this.prepareAddUserRequest(fileDataVO,coordinator);
 				String varString = CommonUtil.convertObjectToStr(addUserRequest);
-				commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+varString ,null);
+				commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 				//Call create organization API
 				HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_ADD_MEMBER_TO_ORG_SCHEMA"), 
 						varString, token, environment.getProperty("STUDIO_PLUS_URL"));
@@ -73,15 +73,15 @@ public class StudioPlusUserService {
 					addMemberToOrgResponse   = objectMapper.readValue(entity.getContent(), AddMemberToOrgResponse.class);
 					if(addMemberToOrgResponse.getErrors()!= null) {
 						String	errMsg = gSon.toJson(addMemberToOrgResponse.getErrors());
-						commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+errMsg ,null);
+						commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+errMsg ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 					}
 				}else {
-					commonDao.saveAPILog(methodName, "Studio", "Response from Post Api null" ,null);
+					commonDao.saveAPILog(methodName, "Studio", "Response from Post Api null" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 				}
 				
 			return addMemberToOrgResponse;
 		} catch (Exception e) {
-			commonDao.saveAPILog(methodName, "Studio", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
+			commonDao.saveAPILog(methodName, "Studio", "Exception message:" +e.getStackTrace() ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 		}
 		return null;
 	}
@@ -96,9 +96,9 @@ public class StudioPlusUserService {
 			}
 			//Call authentication API
 			if(token == null) {
-				commonDao.saveAPILog(methodName, "Studio", "Token is null calling Auth to get token",null);
+				commonDao.saveAPILog(methodName, "Studio", "Token is null calling Auth to get token",CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 				token   = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
-				commonDao.saveAPILog(methodName, "Studio", "Token Generated" ,null);
+				commonDao.saveAPILog(methodName, "Studio", "Token Generated" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 				fileDataVO.setStudioPlusToken(token);
 			}
 			RemoveMemberToOrgResponse removeMemberToOrgResponse = null;
@@ -106,7 +106,7 @@ public class StudioPlusUserService {
 				Request removeUserRequest = this.prepareRemoveUserRequest(fileDataVO,coordinator);
 
 			String varString = CommonUtil.convertObjectToStr(removeUserRequest);
-			commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+varString ,null);
+			commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			logger.info("RemoveUserRequest:"+varString);
 			//Call remove user API
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_REMOVE_MEMBER_TO_ORG_SCHEMA"), 
@@ -117,13 +117,15 @@ public class StudioPlusUserService {
 				removeMemberToOrgResponse   = objectMapper.readValue(entity.getContent(), RemoveMemberToOrgResponse.class);
 				if(removeMemberToOrgResponse.getErrors()!= null) {
 					String	errMsg = gSon.toJson(removeMemberToOrgResponse.getErrors());
-					commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+errMsg ,null);
+					commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+errMsg ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 				}
+			}else {
+				commonDao.saveAPILog(methodName, "Studio", "Response from Post Api null" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			}
 			return removeMemberToOrgResponse;
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
-			commonDao.saveAPILog(methodName, "Studio", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() ,null);
+			commonDao.saveAPILog(methodName, "Studio", "Exception message:" +e.getStackTrace() ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 		}
 		return null;
 	}
