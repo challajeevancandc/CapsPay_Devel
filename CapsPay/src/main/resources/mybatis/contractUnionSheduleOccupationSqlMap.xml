@@ -220,12 +220,4 @@
             WHERE Schedule_Occupation_Id = #{cuso.contractUnionScheduleOccupationId}
         </foreach>
     </update>
-      <select id="checkScheduleOccupationPresumedSalary" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationDto">
-	    SELECT t1.Is_Presumed_Salary AS isPresumedSalary, 
-	           t1.Presumed_Salary AS presumedSalary
-		FROM capspay.hg_schedule_occupation t1 WITH (NOLOCK)
-		WHERE   Schedule_Occupation_Id= #{contractUnionScheduleOccupationId}
-		        AND t1.is_active = 1
-		        AND t1.is_deleted = 0;          
-  	</select>
     </mapper>

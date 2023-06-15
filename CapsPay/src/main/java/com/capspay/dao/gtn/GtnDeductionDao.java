@@ -2,11 +2,9 @@ package com.capspay.dao.gtn;
 
 import java.util.List;
 
-import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
 import com.capspay.dto.timecard.EmployeeTotalsForPeriodDto;
 import com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto;
 import com.capspay.dto.timecard.HtgDeductionDto;
-import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.VacationHolidayGross;
 
 public interface GtnDeductionDao {
@@ -32,5 +30,4 @@ public interface GtnDeductionDao {
 	
 	VacationHolidayGross getVacationHolidayGross(Long timecardHeaderId);
 
-	List<ContractUnionScheduleOccupationDto> getPresumedSalary(Long timecardHeaderId);
 }

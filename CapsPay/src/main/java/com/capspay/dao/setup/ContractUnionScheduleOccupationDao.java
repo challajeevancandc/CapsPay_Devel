@@ -25,5 +25,4 @@ public interface ContractUnionScheduleOccupationDao {
 
 	void deleteContractUnionScheduleOccupation(List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDto);
 
-	ContractUnionScheduleOccupationDto checkScheduleOccupationPresumedSalary(Integer contractUnionScheduleOccupationId);
 }
