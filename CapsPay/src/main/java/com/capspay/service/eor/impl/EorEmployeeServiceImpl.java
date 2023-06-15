@@ -1998,7 +1998,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					}
 	
 					DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
-	
+					if(eorEmployeeIds.size()>0) {
+						String	eorEmployeeIdsStr=StringUtils.join(eorEmployeeIds, ',');
+						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeIdsStr, "P");
+					}
 					// Get the date today using Calendar object.
 					Date today = Calendar.getInstance().getTime();
 					// Using DateFormat format method we can create a string
@@ -2032,9 +2035,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress);
 					BeanUtils.copyProperties(eorEmployeePermanentAddress, eorEmployeeDataDto);
 					if(eorEmployeeIds.size()>0) {
-						String	eorEmployeeIdsStr=StringUtils.join(eorEmployeeIds, ',');
-						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeIdsStr, "P");
-							for(Integer empId:eorEmployeeIds) {
+						for(Integer empId:eorEmployeeIds) {
 								if(!empId.equals(employeeId)) {
 									EorEmployeePermanentAddress eorEmployeePermanentAddress2 = new EorEmployeePermanentAddress();
 									BeanUtils.copyProperties(eorEmployeePermanentAddress, eorEmployeePermanentAddress2);
