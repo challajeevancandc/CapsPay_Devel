@@ -472,12 +472,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('feldsetW4Federal').disable();
 		}
 		if (!Permission.isUserAuthorized('EorEmployee', null) && tbEorEmployeeTab) {
-			if(!Permission.isUserAuthorized('EorEmployee_RWOWNER', null)){
-				tbEorEmployeeTab.hide();
-				me.lookupReference('addEorEmployeeW4State').disable();
-				me.lookupReference('deleteEorEmployeeW4State').disable();
-				me.lookupReference('addEorEmployeeHeadTaxOptOut').disable();
-			}				
+			tbEorEmployeeTab.hide();
+			me.lookupReference('addEorEmployeeW4State').disable();
+			me.lookupReference('deleteEorEmployeeW4State').disable();
+			me.lookupReference('addEorEmployeeHeadTaxOptOut').disable();	
 		}
 		if (Permission.isUserAuthorized('EorEmployee_RO', null) && !Permission.isUserAuthorized('EorEmployeeNotePrivs_RW', null)) {
 			me.lookupReference('addEorEmployeeDataNote').disable();
