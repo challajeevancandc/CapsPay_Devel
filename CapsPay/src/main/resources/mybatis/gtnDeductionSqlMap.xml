@@ -55,17 +55,4 @@
 		EXEC CapsPay.usp_gtn_employee_totals_for_period_by_union_ded_eff_date #{invoiceGroupId}, #{timecardHeaderId}, #{eorEmployeeId}, #{contractUnionId}, #{employeeTypeId}, #{unionLocalId}, #{workPeriod}, #{effectiveDate};
 	</select>
 	
-	<select id="getPresumedSalary" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationDto">
-  
-		SELECT  so.Presumed_Salary AS presumedSalary,
-		        tg.Is_Pensionable AS isFringeable
-        FROM    CapsPay.Hg_Schedule_Occupation so WITH (NOLOCK)
-        JOIN    CapsPay.Tc_Timecard_Gross tg ON so.Schedule_Occupation_Id = tg.Schedule_Occupation_Id
-        WHERE   tg.Timecard_Header_Id = #{timecardHeaderId} 
-                AND tg.Is_Deleted=0 
-                AND so.Is_Deleted=0 
-                AND so.Is_Active=1
-				AND so.Is_Presumed_Salary=1
-  
-   </select>
 </mapper>

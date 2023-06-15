@@ -1,6 +1,5 @@
 package com.capspay.dao.gtn.impl;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,11 +14,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.gtn.GtnDeductionDao;
-import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
 import com.capspay.dto.timecard.EmployeeTotalsForPeriodDto;
 import com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto;
 import com.capspay.dto.timecard.HtgDeductionDto;
-import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.VacationHolidayGross;
 
 @Repository
@@ -156,11 +153,4 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 		return sessionTemplate.selectOne("gtnDeductionSqlMap.getVacationHolidayGross", timecardHeaderId);
 	}
 	
-	@Override
-	public List<ContractUnionScheduleOccupationDto> getPresumedSalary(Long timecardHeaderId) {
-		logger.info("GtnDeductionDaoImpl -> getPresumedSalary");
-		List<ContractUnionScheduleOccupationDto> ContractUnionScheduleOccupationDtoList = new ArrayList<ContractUnionScheduleOccupationDto>();		
-		ContractUnionScheduleOccupationDtoList = sessionTemplate.selectList("gtnDeductionSqlMap.getPresumedSalary", timecardHeaderId);
-		return ContractUnionScheduleOccupationDtoList;
-	}
 }

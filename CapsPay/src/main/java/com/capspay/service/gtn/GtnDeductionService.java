@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 
 import com.capspay.dto.gtn.GtnDeductionDto;
-import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
 
 public interface GtnDeductionService {
 	
@@ -12,5 +11,4 @@ public interface GtnDeductionService {
 
 	void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser);
 
-	List<ContractUnionScheduleOccupationDto> getPresumedSalary(Long timecardHeaderId) throws Exception;
 }
