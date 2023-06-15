@@ -1364,4 +1364,19 @@
 		WHERE Employee_Type_Id = #{employeeTypeId}
 		AND Is_Deleted = 0;
 	</select>
+	<select id="getEorEmployeeIdsByType" parameterType="java.util.Map" resultType="java.lang.Integer">
+   	SELECT ee.Eor_Employee_Id
+		FROM CapsPay.Eo_Eor_Employee ee WITH (NOLOCK)
+			 LEFT JOIN CapsPay.Eo_Eor_Employee_Master em WITH (NOLOCK) ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
+			 AND em.Is_Deleted = ee.Is_Deleted 
+			 AND ee.Is_Deleted=0
+			WHERE ee.Employee_Type_Id=#{eorEmplyeeTypeId}
+			 AND ee.Eor_Employee_Master_Id=#{masterId};
+    </select> 
+	<update id="updateEorEmployeeAddress2" parameterType="java.util.Map">
+		UPDATE capspay.eo_eor_employee_address
+		SET    is_latest = 0
+		WHERE  eor_employee_id in (${eorEmployeeId})
+		       AND addr_type = #{addressType};
+    </update>
 </mapper>
