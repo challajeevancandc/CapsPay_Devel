@@ -67,7 +67,7 @@ BEGIN
                    0
            END AS Total_Worked_Hours,
            CASE
-               WHEN tcg.Is_Sick_Pay =1 THEN
+               WHEN pt.Is_Sick_Pay =1 THEN
                    tcg.Sick_Time_Hours
                ELSE
                    0
