@@ -180,6 +180,9 @@ public class FmsController extends ErrorHandlingController {
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("FmsController -> saveEorEmployeeDraftData");
 		try {
+			if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))) {
+				throw new Exception(ApplicationConstants.EmptySource);
+			}
 			ObjectMapper mapper = new ObjectMapper();		    
 			//capture payload into payrollInput
 			 PayrollInput payrollInput = new PayrollInput();
