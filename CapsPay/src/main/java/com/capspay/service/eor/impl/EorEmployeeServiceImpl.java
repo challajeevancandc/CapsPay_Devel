@@ -1025,7 +1025,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 						eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 						for(Integer empId:eorEmployeeIds) {
-							if(employeeId.equals(empId)) {
+							if(empId.equals(employeeId)) {
 								eorEmployeeEmergencyContact.setEorEmployeeId(empId);
 								eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
 							BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
@@ -1058,7 +1058,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if(eorEmployeeEmergencyContactDto != null) {
 					BeanUtils.copyProperties(eorEmployeeEmergencyContactDto,eorEmployeeEmergencyContact);
 					for(Integer empIds:eorEmployeeIds) {
-						if(!employeeId.equals(empIds)) {
+						if(!empIds.equals(employeeId)) {
 					eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
 					eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 					eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContactDto.getUpdateCount()+1);
@@ -1869,7 +1869,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 				eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 				for(Integer empId:eorEmployeeIds) {
-					if(employeeId.equals(empId)) {
+					if(empId.equals(employeeId)) {
 						eorEmployeeEmergencyContact.setEorEmployeeId(empId);
 						eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
 					BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
@@ -1905,7 +1905,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());	
 					eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
 					for(Integer empIds:eorEmployeeIds) {
-						if(!employeeId.equals(empIds)) {
+						if(!empIds.equals(employeeId)) {
 							eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
 						}
 					}
