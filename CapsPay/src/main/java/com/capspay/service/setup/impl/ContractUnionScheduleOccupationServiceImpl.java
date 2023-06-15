@@ -147,18 +147,5 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 	public void setContractUnionScheduleOccupationDao(ContractUnionScheduleOccupationDao contractUnionScheduleOccupationDao) {
 		this.contractUnionScheduleOccupationDao = contractUnionScheduleOccupationDao;
 	}
-	
-	@Override
-	public ContractUnionScheduleOccupationDto checkScheduleOccupationPresumedSalary(Integer contractUnionScheduleOccupationId) throws Exception {
-		logger.info("ContractUnionScheduleOccupationServiceImpl -> getContractUnionScheduleOccupationListByColumns");
-		ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto = null;
-		try {
-			contractUnionScheduleOccupationDto = contractUnionScheduleOccupationDao.checkScheduleOccupationPresumedSalary(contractUnionScheduleOccupationId);
-			return contractUnionScheduleOccupationDto;
-		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			throw e;
-		}
-	}
 
 }

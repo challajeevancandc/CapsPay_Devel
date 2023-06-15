@@ -20,5 +20,4 @@ public interface ContractUnionScheduleOccupationService {
 
 	String deleteContractUnionScheduleOccupation(List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDto);
 
-	ContractUnionScheduleOccupationDto checkScheduleOccupationPresumedSalary(Integer contractUnionScheduleOccupationId) throws Exception;
 }
