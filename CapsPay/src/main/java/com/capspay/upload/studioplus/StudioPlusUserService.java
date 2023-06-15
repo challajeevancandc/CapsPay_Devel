@@ -76,7 +76,7 @@ public class StudioPlusUserService {
 						commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+errMsg ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 					}
 				}else {
-					commonDao.saveAPILog(methodName, "Studio", "Response from Post Api null" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+					commonDao.saveAPILog(methodName, "Studio", "No response received from Studio+" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 				}
 				
 			return addMemberToOrgResponse;
@@ -120,7 +120,7 @@ public class StudioPlusUserService {
 					commonDao.saveAPILog(methodName, "Studio", "Response from Post Api "+errMsg ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 				}
 			}else {
-				commonDao.saveAPILog(methodName, "Studio", "Response from Post Api null" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+				commonDao.saveAPILog(methodName, "Studio", "No response received from Studio+" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			}
 			return removeMemberToOrgResponse;
 		} catch (Exception e) {

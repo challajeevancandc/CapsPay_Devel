@@ -109,7 +109,7 @@ public class StudioPlusOrganizationService {
 
 				return createOrgResponse;
 			}else {
-				commonDao.saveAPILog(methodName, "Studio", "Response from Post Api null" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+				commonDao.saveAPILog(methodName, "Studio", "No response received from Studio+" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			}
 			
 		} catch (Exception e) {
@@ -210,7 +210,7 @@ public class StudioPlusOrganizationService {
 					}
 				}
 			}else {
-				commonDao.saveAPILog(methodName, "Studio", "Response from Post Api null" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+				commonDao.saveAPILog(methodName, "Studio", "No response received from Studio+" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			}
 		} catch (Exception e) {
 			commonDao.saveAPILog(methodName, "Studio", "Exception message:" +e.getStackTrace() ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
@@ -263,7 +263,7 @@ public class StudioPlusOrganizationService {
 				fileUploadFinishResponse.setFileReferenceId(fileKey);
 				
 			}else {
-				commonDao.saveAPILog(methodName, "Studio", "Response from Post Api null" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+				commonDao.saveAPILog(methodName, "Studio", "No response received from Studio+" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 				throw new Exception("Unable to Put file on Presigned URL Location.");
 			}
 		} catch (Exception e) {
@@ -322,7 +322,7 @@ public class StudioPlusOrganizationService {
 					}
 				}	
 			}else {
-				commonDao.saveAPILog(methodName, "Studio", "Response from Post Api null" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+				commonDao.saveAPILog(methodName, "Studio", "No response received from Studio+" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			}
 		}catch (Exception e) {
 			commonDao.saveAPILog(methodName, "Studio", "Exception message:" +e.getStackTrace() ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
