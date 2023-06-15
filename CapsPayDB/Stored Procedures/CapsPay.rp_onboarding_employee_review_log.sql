@@ -218,11 +218,11 @@ BEGIN
         SELECT @totalOnboardedEmployees = COUNT(DISTINCT ssn)
         FROM #emp_list;
 
-        SELECT @newEmployee = COUNT(*)
+        SELECT @newEmployee = COUNT(DISTINCT ssn)
         FROM #emp_list
         WHERE eorEmployeeId IS NULL;
 
-        SELECT @updatedEmployee = COUNT(*)
+        SELECT @updatedEmployee = COUNT(DISTINCT eorEmployeeId)
         FROM #emp_list
         WHERE eorEmployeeId IS NOT NULL;
 
