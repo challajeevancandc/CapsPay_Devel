@@ -540,7 +540,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						message += message.length()>0 ? " | You must select a Shoot Date for each shoot day" : "You must select a Shoot Date for each shoot day" ;
 						return message;
 					}
-					if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getWorkZone()))){
+					List<String> WorkZoneList = batchDao.validateContractType(batchDto.getProjectId()).stream()
+							.filter(e -> e.equals(defaults.getWorkZone())).collect(Collectors.toList());
+					if(WorkZoneList!=null && WorkZoneList.isEmpty()){
 						message += message.length()>0 ? " | You must select a Work Zone for each shoot day" : "You must select a Work Zone for each shoot day" ;
 						return message;
 					}
