@@ -16,17 +16,12 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.timecard.HtgDeductionDao;
-import com.capspay.dto.setup.ContractUnionDeductionDto;
-import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto;
 import com.capspay.dto.timecard.HtgDeductionDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.service.gtn.impl.DeductionHelperService;
-import com.capspay.service.setup.ContractUnionDeductionService;
-import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.utils.CommonUtil;
 
@@ -42,12 +37,6 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 	
 	@Autowired
 	private HtgDeductionDao htgDeductionDao;
-	
-	@Autowired
-	private ContractUnionDeductionService contractUnionDeductionService;
-	
-	@Autowired
-	private ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
@@ -372,7 +361,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		
 	}
 
-	private void calculateDeductions(DeductionDto deductionDto, HourTimecardDto hourTimecardDto) throws Exception {
+	private void calculateDeductions(DeductionDto deductionDto, HourTimecardDto hourTimecardDto) {
 		logger.info("HtgDeductionServiceImpl -> calculateDeductions");
 		
 		if (deductionDto.getIsActive() != 1) {
@@ -388,21 +377,6 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			}
 		}		
 		
-		List<ContractUnionDeductionDto> contractUnionDeductionList = null;
-		ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto = null;
-		contractUnionDeductionList = contractUnionDeductionService.getContractUnionDeductionList(hourTimecardDto.getContractUnionId());
-		contractUnionScheduleOccupationDto = contractUnionScheduleOccupationService.checkScheduleOccupationPresumedSalary(hourTimecardDto.getContractUnionScheduleOccupationId());
-		List<HourTimecardGrossDto> timecardGrossList = null;
-		timecardGrossList = hourTimecardDto.getHourTimecardGrossList();
-		BigDecimal amntCalculated=new BigDecimal(0.00);
-		if(timecardGrossList!=null && deductionDto.getDeductionTypes()!=null && "UNION".equalsIgnoreCase(deductionDto.getDeductionTypes()) && !contractUnionDeductionList.isEmpty() && contractUnionDeductionList!=null && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary()!=null && contractUnionDeductionList.get(0).getIsCalcOnPresumedSalary() == 1 && contractUnionScheduleOccupationDto!=null && contractUnionScheduleOccupationDto.getIsPresumedSalary()!=null && contractUnionScheduleOccupationDto.getIsPresumedSalary() == 1 && contractUnionScheduleOccupationDto.getPresumedSalary()!=null) {
-			for(HourTimecardGrossDto hourTimecardGross : timecardGrossList) {
-				if(hourTimecardGross.getIsFringeable()!=null && hourTimecardGross.getIsFringeable() == 1) {
-					amntCalculated=amntCalculated.add(contractUnionScheduleOccupationDto.getPresumedSalary());
-				}
-				deductionDto.setAmountCalculatedOn(amntCalculated);				
-			}							
-	    }else {
 		if (deductionDto.getCalcOn().equalsIgnoreCase("F") || deductionDto.getCalcOn().equalsIgnoreCase("G")) {		   
 			deductionDto.setAmountCalculatedOn(deductionDto.getPeriodGross());
 			
@@ -427,7 +401,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		} else if (deductionDto.getCalcOn().equalsIgnoreCase("D")) {   
 			deductionDto.setAmountCalculatedOn(deductionDto.getPeriodDays());
 		} 
-	  }
+	  
 		//Reduce CalculatedOnAmount by Employee Fringes vacation / Holiday
 		if (deductionDto.getIsExcludeVacation() == 1 && deductionDto.getPeriodVac().compareTo(BigDecimal.ZERO) > 0 && CommonUtil.nullCheck(deductionDto.getIsCalculatedOnPresumedSalary())==0) {
 			

@@ -199,6 +199,7 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	}
 	public void setEeo1Code(String eeo1Code) {
 		this.eeo1Code = eeo1Code;
+
 	}
 	public String getExpiryDate() {
 		return expiryDate;
@@ -211,6 +212,7 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	}
 	public void setIsFringeable(Integer isFringeable) {
 		this.isFringeable = isFringeable;
+
 
 	}	
 }
