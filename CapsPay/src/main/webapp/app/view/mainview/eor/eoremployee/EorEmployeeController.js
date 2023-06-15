@@ -1106,19 +1106,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					if (isDirectDepositCb) {
 						isDirectDepositCb.setValue(eorEmployeeDataRecord.get('isDirectDeposit'));
 					}
-					if(eorEmployeeDataRecord.data.eorEmployeeId > 0){
-                        if(Permission.isUserAuthorized('EorEmployee_RO', null)){
-                            me.lookupReference('addEorEmployeeDataNote').disable();
-                            me.lookupReference('clearEorEmployeeDataNote').disable();
-                        }
-                        if(((Permission.isUserAuthorized('EorEmployee_RO', null) && !Permission.isUserAuthorized('EorEmployeeNotePrivs_RW', null)))){
-                            if((!Permission.isUserAuthorized('EorEmployee', null))){
-                                me.lookupReference('addEorEmployeeDataNote').enable();
-                                me.lookupReference('clearEorEmployeeDataNote').enable();
-                            }
-                        }
-
-                    }
+					if(eorEmployeeDataRecord.data.eorEmployeeId > 0 && ( (Permission.isUserAuthorized('EorEmployee_RO', null) &&
+					 !Permission.isUserAuthorized('EorEmployeeNotePrivs_RW', null)) || (!Permission.isUserAuthorized('EorEmployee', null)) )  ){
+						me.lookupReference('addEorEmployeeDataNote').enable();
+						me.lookupReference('clearEorEmployeeDataNote').enable();
+					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
