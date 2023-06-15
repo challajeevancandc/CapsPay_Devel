@@ -540,10 +540,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						message += message.length()>0 ? " | You must select a Shoot Date for each shoot day" : "You must select a Shoot Date for each shoot day" ;
 						return message;
 					}
+					if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getWorkZone()))) {
+						message += message.length()>0 ? " | You must select a Work Zone for each shoot day" : "You must select a Work Zone for each shoot day" ;
+						return message;
+					}
 					List<String> WorkZoneList = batchDao.validateContractType(batchDto.getProjectId()).stream()
 							.filter(e -> e.equals(defaults.getWorkZone())).collect(Collectors.toList());
 					if(WorkZoneList!=null && WorkZoneList.isEmpty()){
-						message += message.length()>0 ? " | You must select a Work Zone for each shoot day" : "You must select a Work Zone for each shoot day" ;
+						message += message.length()>0 ? " | Valid work zone is required to add shoot days" : "Valid work zone is required to add shoot days" ;
 						return message;
 					}
 					if((defaults.getIsNdbFlag()==1 && (defaults.getCrewCallTime().floatValue()<=0))){
