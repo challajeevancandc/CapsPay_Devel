@@ -587,8 +587,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					// Using DateFormat format method we can create a string
 					// representation of a date with the defined format.
 					String effctiveDate = df.format(today);
-					if (eorEmployeePermanentAddress.getpEorEmployeeAddressId() != null) {
-						this.eorEmployeeDao.updateEorEmployeeAddress(StringUtils.join(eorEmployeeIds, ','), "P");
+					if (eorEmployeeIds.size()>0) {
+						this.eorEmployeeDao.updateEorEmployeeAddress(StringUtils.join(eorEmployeeIds, ','), "P",eorEmployeeDataDto.getUpdateUser());
 					}
 					
 					if (StringUtils.isBlank(eorEmployeePermanentAddress.getpAddressLine1())) {
@@ -628,8 +628,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 								}
 						}
 						if(eorEmployeeIds.size()>0) {
-							String	eorEmployeeIdsStr=StringUtils.join(eorEmployeeIds, ',');
-							this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeIdsStr, "P");
+
 								for(Integer empId:eorEmployeeIds) {
 									if(!empId.equals(employeeId)) {
 										EorEmployeePermanentAddress eorEmployeePermanentAddress2 = new EorEmployeePermanentAddress();
@@ -2000,16 +1999,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
 					if(eorEmployeeIds.size()>0) {
 						String	eorEmployeeIdsStr=StringUtils.join(eorEmployeeIds, ',');
-						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeIdsStr, "P");
+						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeIdsStr, "P",eorEmployeeDataDto.getUpdateUser());
 					}
 					// Get the date today using Calendar object.
 					Date today = Calendar.getInstance().getTime();
 					// Using DateFormat format method we can create a string
 					// representation of a date with the defined format.
 					String effctiveDate = df.format(today);
-					if (eorEmployeePermanentAddress.getpEorEmployeeAddressId() != null) {
-						this.eorEmployeeDao.updateEorEmployeeAddress(StringUtils.join(eorEmployeeIds, ','), "P");
-					}			
+							
 					if (StringUtils.isBlank(eorEmployeePermanentAddress.getpAddressLine1())) {
 						eorEmployeePermanentAddress.setpAddressLine1(null);
 					}
