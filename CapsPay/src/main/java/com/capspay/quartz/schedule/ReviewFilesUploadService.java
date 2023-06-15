@@ -94,17 +94,17 @@ public class ReviewFilesUploadService {
 		final String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 		final Integer updateUser = Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim());
 		
-		commonDao.saveAPILog(methodName, step,"Entry into Review file upload process  scheduleStatus : " + scheduleStatus, null);
+		commonDao.saveAPILog(methodName, step,"Entry into Review file upload process  scheduleStatus : " + scheduleStatus, updateUser.toString());
 		if (scheduleStatus != null && scheduleStatus.equals("true")) {
 			final String scheduleJob = ScheduleErrorLog.REVIEW_FILES_UPLOAD_JOB;
 			isFileUploadIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval, scheduleJob);
 			if (isFileUploadIntervalEnabled == 0) {
-				commonDao.saveAPILog(methodName, step,"Review file upload Job Schedule is not enabled for the Interval : " + interval, null);
+				commonDao.saveAPILog(methodName, step,"Review file upload Job Schedule is not enabled for the Interval : " + interval, updateUser.toString());
 			}
 		}
 
 		if (isFileUploadIntervalEnabled == 1) {
-			commonDao.saveAPILog(methodName, step,"Review file upload Job Schedule is not enabled for the Interval : " + interval, null);
+			commonDao.saveAPILog(methodName, step,"Review file upload Job Schedule is enabled for the Interval : " + interval, updateUser.toString());
 			String subject = "";
 			final List<BatchFileUploadDto> uploadBatchLst = batchDao.getFileUploadBatchDetails();
 			final StringBuilder msg = new StringBuilder();
@@ -121,7 +121,7 @@ public class ReviewFilesUploadService {
 			List<BatchFileUploadDto> batchLst=null;//uploadBatchLst.stream().distinct().collect(Collectors.toList());
 		 	int retryCount=3;
 		 	
-		 	commonDao.saveAPILog(methodName, step,uploadBatchLst.size()+" Batch(es) File started to upload to Studo+", null);
+		 	commonDao.saveAPILog(methodName, step,uploadBatchLst.size()+" Batch(es) File started to upload to Studo+", updateUser.toString());
 			for (final BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
 				try {
 					if(!batchMap.keySet().contains(batchFileUploadDto.getBatchId())) {
@@ -129,7 +129,7 @@ public class ReviewFilesUploadService {
 						automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
 						batchLst=uploadBatchLst.stream().filter(e -> batchFileUploadDto.getBatchId()==e.getBatchId()).collect(Collectors.toList());
 						for(BatchFileUploadDto uploadDto : batchLst) {
-							commonDao.saveAPILog(methodName, step,"File uploaded to Studio+ for Batch "+uploadDto.getBatchId(), null);
+							commonDao.saveAPILog(methodName, step,"File uploaded to Studio+ for Batch "+uploadDto.getBatchId(), updateUser.toString());
 							batchDao.saveFileReviewLog(uploadDto.getFileInputId(),
 									FileStatusEnum.UploadedToStudioPlus.getStatus(), uploadDto.getBatchId(),
 									FileStatusEnum.Batch.getStatus(), updateUser);
@@ -143,7 +143,7 @@ public class ReviewFilesUploadService {
 					batchLst=uploadBatchLst.stream().filter(p -> batchId==p.getBatchId()).collect(Collectors.toList());
 					logger.info(batchId+" - "+batchLst.size()+" size");
 					for(BatchFileUploadDto uploadDto : batchLst) {
-						commonDao.saveAPILog(methodName, step,"File uploaded failed for Batch "+uploadDto.getBatchId() + "Reason -"+e.getMessage(), null);
+						commonDao.saveAPILog(methodName, step,"File uploaded failed for Batch "+uploadDto.getBatchId() + "Reason -"+e.getMessage(), updateUser.toString());
 						batchDao.saveFileReviewLog(uploadDto.getFileInputId(),
 								FileStatusEnum.Errored.getStatus(), uploadDto.getBatchId(),
 								FileStatusEnum.Batch.getStatus(), updateUser);
@@ -163,9 +163,9 @@ public class ReviewFilesUploadService {
 					batchMap.put(batchFileUploadDto.getBatchId(), 0);
 				}
 			}
-			commonDao.saveAPILog(methodName, step,uploadCount+" Batch File Uploaded to Studio+ and "+failCount+" Batch File Failed to Upload out of total "+uploadBatchLst.size()+" Batch(es)", null); 
+			commonDao.saveAPILog(methodName, step,uploadCount+" Batch File Uploaded to Studio+ and "+failCount+" Batch File Failed to Upload out of total "+uploadBatchLst.size()+" Batch(es)", updateUser.toString()); 
 			
-			commonDao.saveAPILog(methodName, step,uploadCount+" Batch(es) Timecard started to Send to IPCP", null);
+			commonDao.saveAPILog(methodName, step,uploadCount+" Batch(es) Timecard started to Send to IPCP", updateUser.toString());
 			uploadCount=0;
 			failCount=0;
 			for(long batchId : batchMap.keySet()) {
@@ -178,7 +178,7 @@ public class ReviewFilesUploadService {
 						 }
 						jsonObj = objectMapper.readValue(obj, AutomationPayrollInputDto.class);
 						
-						commonDao.saveAPILog(methodName, step,"Json for Batch "+batchId+ " is - "+jsonObj, null);
+						commonDao.saveAPILog(methodName, step,"Json for Batch "+batchId+ " is - "+jsonObj, updateUser.toString());
 						auth = counter % 10 == 0 ? timecardService.authenticate() : auth;
 						response = automationTimecardService.sendBatchTimecardsToIpcp(auth, obj, retryCount, batchId, updateUser);
 
@@ -195,7 +195,7 @@ public class ReviewFilesUploadService {
 							
 							batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
 							for(BatchFileUploadDto batchFileUploadDto : batchLst) {
-								commonDao.saveAPILog(methodName, step,"Timecard uploaded to IPCP for Batch "+batchFileUploadDto.getBatchId(), null);
+								commonDao.saveAPILog(methodName, step,"Timecard uploaded to IPCP for Batch "+batchFileUploadDto.getBatchId(), updateUser.toString());
 								batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(),
 										FileStatusEnum.Submitted_to_IPCP.getStatus(), batchId,
 										FileStatusEnum.Batch.getStatus(), updateUser);
@@ -206,7 +206,7 @@ public class ReviewFilesUploadService {
 							batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), updateUser);
 							batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
 							for(BatchFileUploadDto batchFileUploadDto : batchLst) {
-								commonDao.saveAPILog(methodName, step,"Timecard upload Failed to IPCP for Batch "+batchFileUploadDto.getBatchId()+" Reason - "+response.getError(), null);
+								commonDao.saveAPILog(methodName, step,"Timecard upload Failed to IPCP for Batch "+batchFileUploadDto.getBatchId()+" Reason - "+response.getError(), updateUser.toString());
 								batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(),
 										FileStatusEnum.Errored.getStatus(), batchFileUploadDto.getBatchId(),
 										FileStatusEnum.Batch.getStatus(), updateUser);
@@ -220,7 +220,7 @@ public class ReviewFilesUploadService {
 				}catch (final Exception e) {
 					batchLst=uploadBatchLst.stream().filter(p -> batchId==p.getBatchId()).collect(Collectors.toList());
 					for(BatchFileUploadDto batchFileUploadDto : batchLst) {
-						commonDao.saveAPILog(methodName, step,"File uploaded failed for Batch "+batchFileUploadDto.getBatchId() + "Reason -"+e.getMessage(), null);
+						commonDao.saveAPILog(methodName, step,"File uploaded failed for Batch "+batchFileUploadDto.getBatchId() + "Reason -"+e.getMessage(), updateUser.toString());
 						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(),
 								FileStatusEnum.Errored.getStatus(), batchFileUploadDto.getBatchId(),
 								FileStatusEnum.Batch.getStatus(), updateUser);
