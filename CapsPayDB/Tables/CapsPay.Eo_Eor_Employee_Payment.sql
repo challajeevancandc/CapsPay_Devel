@@ -20,6 +20,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Payment]
 [Percent_Amount] [TINYINT] NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Last_Payroll_Input_Id] [bigint] NULL,
  CONSTRAINT [PK_Eo_Eor_Employee_Payment] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Employee_Payment_Id] ASC

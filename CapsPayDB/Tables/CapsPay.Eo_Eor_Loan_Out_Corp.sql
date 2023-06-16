@@ -16,10 +16,21 @@ CREATE TABLE [CapsPay].[Eo_Eor_Loan_Out_Corp]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Is_Same_As_Permanent_Address] [bit] NULL CONSTRAINT [DF_Eo_Eor_Loan_Out_Corp_Is_Same_As_Permanent_Address] DEFAULT ((0)),
-[Is_Same_As_Mailing_Address] [bit] NULL CONSTRAINT [DF_Eo_Eor_Loan_Out_Corp_Is_Same_As_Mailing_Address] DEFAULT ((0))
+[Is_Same_As_Mailing_Address] [bit] NULL CONSTRAINT [DF_Eo_Eor_Loan_Out_Corp_Is_Same_As_Mailing_Address] DEFAULT ((0)),
+[Last_Payroll_Input_Id] [bigint] NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+CONSTRAINT [PK_Eo_Eor_Loan_Out_Corp] PRIMARY KEY CLUSTERED
+(
+	[Eor_Employee_W4_State_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Eo_Eor_Loan_Out_Corp] ADD CONSTRAINT [PK_Eo_Eor_Loan_Out_Corp] PRIMARY KEY CLUSTERED  ([Eor_Loan_Out_Corp_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Loan_Out_Corp])
+)
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Loan_Out_Corp_Corp_Name] ON [CapsPay].[Eo_Eor_Loan_Out_Corp] ([Corp_Name]) INCLUDE ([Addr_Line_1], [Addr_Line_2], [City], [Country], [Eor_Id], [Eor_Loan_Out_Corp_Id], [Fed_Id], [Is_Active], [Is_Deleted], [State], [Update_Count], [Updated_By], [Updated_On], [Zip]) ON [PRIMARY]
 GO

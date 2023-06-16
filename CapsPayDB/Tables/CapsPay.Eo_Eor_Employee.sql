@@ -34,6 +34,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee]
 [Corporation_Type_Id] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Last_Payroll_Input_Id] [bigint] NULL,
  CONSTRAINT [PK_Eo_Eor_Employee] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Employee_Id] ASC
