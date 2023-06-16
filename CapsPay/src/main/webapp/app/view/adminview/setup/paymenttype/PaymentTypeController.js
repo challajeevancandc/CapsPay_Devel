@@ -17,6 +17,11 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeController', {
 		this.currentForm = this.lookupReference('paymentTypeForm');
 		this.currentGrid = this.lookupReference('paymentTypeGrid');
 		var formFieldValues = this.currentForm.getValues();
+		if(formFieldValues.isSickPay ==1 && formFieldValues.isSickTimeAccrual==1){
+			Helper.showMessage('Warning', "Sicktime Accruval and Sick Pay cannot be checked at the same time", null, Ext.MessageBox.ALERT);
+			return;
+		}
+		
 		// update the record
 		if (formFieldValues.paymentTypeId != null && formFieldValues.paymentTypeId != '') {
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);

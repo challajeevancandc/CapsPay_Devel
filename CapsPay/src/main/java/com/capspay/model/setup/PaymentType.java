@@ -141,6 +141,9 @@ public class PaymentType implements Serializable {
 
 	@Column(name = "Is_SDI_Exempt")
 	private Integer isSDIExempt;
+
+    @Column(name = "Is_Sick_Pay")
+    private Integer isSickPay;
 	
 	
 	public Integer getPaymentTypeId() {
@@ -455,4 +458,12 @@ public class PaymentType implements Serializable {
 		this.isSDIExempt = isSDIExempt;
 	}
 
+	public Integer getIsSickPay() {
+		return isSickPay;
+	}
+
+	public void setIsSickPay(Integer isSickPay) {
+		this.isSickPay = isSickPay;
+	}
+	
 }
