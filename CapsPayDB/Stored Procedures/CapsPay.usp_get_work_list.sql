@@ -220,6 +220,156 @@ AS
                                 'Invoiced'  
                             ELSE ig.Status  
                             END)  
+    IN (SELECT value FROM batchStatus WHERE value NOT IN ('SubmittedETC','Submitted')))
+	UNION ALL
+	SELECT pb.Batch_Id AS batchId,
+                   pb.Office_Id AS officeId,
+                   ofc.Office_Abrev AS officeName,
+                   coor.Coordinator_User_Id AS coordinatorUserId,
+                   cl.Client_Id AS clientId,
+                   cl.Client_Name AS clientName,
+                   proj.Project_Id AS projectId,
+                   proj.Proj_Name AS projectName,
+                   pb.Due_Date AS dueDate,
+				   CASE
+                        WHEN ofc.Office_Abrev = 'NY' THEN						
+                          format(DATEADD(HOUR, +3, IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONVERT(DATETIME,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time)))), 'yyyy-MM-dd HH:mm:ss')
+                        ELSE
+                          format(IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONVERT(DATETIME,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time))), 'yyyy-MM-dd HH:mm:ss')
+                      END AS batchArrivalDate,
+                   pb.Work_Start_Date AS workStartDate,
+                   CASE WHEN 0 = 1
+                             AND pb.Is_Rxd_From_Client = 1
+                             AND pb.Batch_Status = 'Open' THEN 'Submitted'
+					    WHEN pb.Is_Etc_Batch = 1  AND pb.Batch_Status = 'Submitted' THEN 'Submitted/ETC' 
+                        WHEN ig.Is_Finalized IS NULL THEN pb.Batch_Status
+                        WHEN ig.Is_Finalized = 0 THEN 'Pre-Invoiced'
+						WHEN ig.Is_Sent_To_Accounting=1 THEN 'Sent to GL'
+                        WHEN ig.Is_Check_Numbers_Assigned = 1 THEN 'Invoiced-cp'
+                        WHEN ig.Is_Finalized = 1 THEN 'Invoiced'
+                        ELSE ig.Status
+                   END AS batchStatus,
+                   ISNULL(pb.Is_Master_Filed, 0) AS isMasterfiled,
+                   pb.Master_Filed_Updated_By AS masterfiledUpdatedBy,
+                   ISNULL(pb.Is_Checked_Keyed, 0) AS isKeyed,
+                   pb.Checked_Keyed_Updated_By AS keyedUpdatedBy,
+                   ISNULL(pb.Is_Audit_Sent, 0) AS isAuditSent,
+                   FORMAT(pb.Audit_Sent, 'yyyy-MM-dd') AS auditSent,
+                   ISNULL(pb.Is_Followed_Up, 0) AS isFollowedUp,
+                   FORMAT(pb.Followed_Up, 'yyyy-MM-dd') AS followedUp,
+                   ISNULL(pb.Notes, '') AS notes,
+				   ISNULL(pb.Is_QC_QA, 0) AS isQCQA,
+                   pb.QC_QA_Updated_By AS qcqaUpdatedBy,
+				   FORMAT(pb.QC_QA_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS qcqaUpdatedOn,
+				   FORMAT(pb.Master_Filed_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS masterfiledUpdatedOn,
+				   FORMAT(pb.Checked_Keyed_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS keyedUpdatedOn,
+				   FORMAT(pb.Audit_Sent_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS auditSentUpdatedOn,
+				   FORMAT(pb.Followed_Up_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS followedUpUpdatedOn,
+				   FORMAT(pb.Notes_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS notesUpdatedOn,
+				   CASE WHEN pb.Master_Filed_Updated_By IS NULL THEN 0
+                        ELSE 1
+                   END AS isMasterfiledModified,
+				   CASE WHEN pb.Checked_Keyed_Updated_By IS NULL THEN 0
+                        ELSE 1
+                   END AS isKeyedModified,
+				   CASE WHEN pb.QC_QA_Updated_By IS NULL THEN 0
+                        ELSE 1
+                   END AS isQCQAModified,
+				   pb.Updated_By AS updateUser,
+				   ISNULL(pb.Is_Client_Approved, 0) AS isClientApproved,
+                   FORMAT(pb.Client_Approved_On, 'yyyy-MM-dd') AS clientApprovedOn,
+				   FORMAT(pb.Client_Approved_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS clientApprovedUpdatedOn,
+				   CASE WHEN ig.Approval_Status=1
+                        THEN 'Client Approved'
+                        WHEN ig.Approval_Status=2
+                        THEN 'No Approval Required'
+                        WHEN ig.Approval_Status=3
+                        Then 'Invoice Only'
+                        ELSE '' 
+						END as approvalStatus,
+						Format(ig.Check_Print_Date, 'yyyy-MM-dd') As checkPrintDate,
+					
+				   ISNULL(pb.Audit_Sent_Time,'') as auditSentTime,
+				   cl.Am_Customer_Num AS amCustomerNum
+            FROM   CapsPay.Pa_Batch pb
+                   INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
+                                                         AND proj.Is_Deleted = 0
+                   INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id
+                                                      AND cl.Is_Deleted = 0
+                   INNER JOIN CapsPay.Cl_Client_Coordinators coor ON coor.Client_Id = cl.Client_Id
+                                                                     AND coor.Is_Deleted = 0
+                   INNER JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Office_Id
+                                                       AND ofc.Is_Deleted = 0
+                   LEFT OUTER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
+                                                             AND inv.Is_Deleted = 0
+                   LEFT OUTER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+                                                                  AND ig.Is_Deleted = 0
+				   INNER JOIN CapsPay.Sys_Security_User usr ON usr.Security_User_Id=coor.Coordinator_User_Id
+															   AND usr.Office_Id = pb.Office_Id
+            WHERE  pb.Is_Deleted = 0
+			AND cl.Client_Name = 'TEST SCREENING THE MOVIE, LLC'
+                   AND cl.Eor_Id = @P_Eor_Id
+				   AND (@P_Updated_By IS NULL
+                        OR pb.Updated_By = @P_Updated_By )
+                   AND ((@P_Client_Parent_Id IS NULL)
+                        OR cl.Client_Id IN (SELECT * FROM clients) )
+                   AND (@P_Client_Id IS NULL 
+                        OR cl.Client_Id = @P_Client_Id )
+				   AND (@P_Proj_Id IS NULL
+                        OR proj.Project_Id = @P_Proj_Id )
+                   AND (@P_Batch_Id IS NULL
+                        OR pb.Batch_Id = @P_Batch_Id )
+                   AND pb.Batch_Type NOT IN ( 'Adjustment', 'Reissue-Checks' )
+				   AND ((CASE WHEN (pb.Is_Etc_Batch = 1 OR pb.Is_Internal_Use = 0 )
+									AND ISNULL(pb.Batch_Status, 0) NOT IN ('Open') THEN 1
+							  ELSE 0
+						 END = 1 )
+						 OR (pb.Is_Etc_Batch = 0 AND pb.Is_Internal_Use = 1 ))
+				   AND (@P_Client_Type_Id IS NULL
+                        OR cl.Client_Type_Id = @P_Client_Type_Id )
+                   AND (@P_Project_Type_Id IS NULL
+                        OR proj.Contract_Type_Id = @P_Project_Type_Id )
+				   AND ((@P_Office_Id IS NULL AND @P_Coordinator_User_Id IS NULL)
+                        OR pb.Office_Id IN (SELECT * FROM officeIds) )
+                   AND (@P_Coordinator_User_Id IS NULL
+                        OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )
+                   AND coor.Coordinator_Type = 'M'
+                   AND (@P_From_Due_Date IS NULL
+						OR (pb.Is_Internal_Use = 0 
+							AND pb.Due_Date IS NULL 
+							AND pb.created_on >=@P_From_Due_Date 
+							AND pb.Created_On<=@P_To_Due_Date)
+						OR (pb.Is_Etc_Batch = 1 
+							AND pb.Due_Date IS NULL 
+							AND pb.created_on >=@P_From_Due_Date 
+							AND pb.Created_On<=@P_To_Due_Date)
+                        OR pb.Due_Date >= @P_From_Due_Date )
+				   AND IIF(pb.is_etc_batch = 1 AND pb.batch_status = 'Rejected',1,0)=0
+                   AND (@P_To_Due_Date IS NULL  
+      OR (pb.Is_Internal_Use = 0 AND pb.Due_Date IS NULL)  
+      OR (pb.Is_Etc_Batch = 1 AND pb.Due_Date IS NULL)  
+                        OR pb.Due_Date <= @P_To_Due_Date )  
+                   AND ((@P_Batch_Status IS NULL AND (ig.Is_Sent_To_Accounting=0 OR ig.Invoice_Group_Id IS NULL))   
+       OR @P_Batch_Status='All'  
+       OR (pb.Is_Etc_Batch = 1 AND EXISTS (SELECT 1 FROM batchstatus WHERE value='SubmittedETC')  
+	   AND NOT EXISTS (SELECT 1 FROM batchstatus WHERE value='Submitted')  AND pb.Batch_Status='Submitted') 
+	    OR (pb.Is_Etc_Batch = 0 AND EXISTS (SELECT 1 FROM batchstatus WHERE value='Submitted')  
+	   AND NOT EXISTS (SELECT 1 FROM batchstatus WHERE value='SubmittedETC')  AND pb.Batch_Status='Submitted') 
+	  	 OR (EXISTS (SELECT 1 FROM batchstatus WHERE value='Submitted')  
+	   AND  EXISTS (SELECT 1 FROM batchstatus WHERE value='SubmittedETC')  AND pb.Batch_Status='Submitted') 
+                      OR  
+       (CASE WHEN ig.Is_Finalized IS NULL THEN  
+                                 pb.Batch_Status  
+                            WHEN ig.Is_Finalized = 0 THEN  
+                                'Pre-Invoiced'  
+                            WHEN ig.Is_Sent_To_Accounting=1 THEN  
+                                'Sent to GL'  
+                            WHEN ig.Is_Check_Numbers_Assigned = 1 THEN  
+                                'Invoiced-cp'  
+                            WHEN ig.Is_Finalized = 1 THEN  
+                                'Invoiced'  
+                            ELSE ig.Status  
+                            END)  
     IN (SELECT value FROM batchStatus WHERE value NOT IN ('SubmittedETC','Submitted')))),  
             worklisttimecards
         AS (SELECT wls.*,
