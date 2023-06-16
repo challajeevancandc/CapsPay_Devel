@@ -476,6 +476,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 				sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceGroupStatus", params);
 		}catch(Exception e) {
 			 commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			 throw e;
 		}
 	}
 	
@@ -530,6 +531,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		} catch (Exception e) {
 			result = "Errored";
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+result,updateUser.toString());
+			throw e;
 		}
 		return result;
 	}
@@ -556,6 +558,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		} catch (Exception e) {
 			result = "Errored";
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+result, updateUser.toString());
+			throw e;
 		}
 		return result;
 	}
@@ -676,7 +679,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		sessionTemplate.update("gtnCalculationSqlMap.processVoidAdjustments", params);
 		}catch(Exception e) {
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), updateUser.toString());
-			
+			throw e;
 		}
 	}
 	@Override
@@ -708,6 +711,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 			sessionTemplate.selectList("gtnCalculationSqlMap.updateFirstPreInvoicedDateByInvoiceGroupId", invoiceGroupId);
 		}catch(Exception e) {
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+			throw e;
 		}
 		 
 	}
@@ -888,6 +892,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 			sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceProcesStatus", params);
 		}catch(Exception e){
 			commonDao.saveAPILog(methodName, "Exception Message "+e.getStackTrace(), "Status"+status, null);
+			throw e;
 			
 		}
 		

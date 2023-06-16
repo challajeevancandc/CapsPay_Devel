@@ -1217,6 +1217,7 @@ import com.symmetry.ste.FederalFilingStatus;
 			gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupId, status);
 		}catch(Exception e) {
 			  commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			  throw e;
 		}
 	}
 	
@@ -1365,6 +1366,7 @@ import com.symmetry.ste.FederalFilingStatus;
 			gtnCalculationDao.updateInvoiceProcesStatus(invoiceGroupId, status);
 		}catch(Exception e){
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace() ,null);
+			throw e;
 			
 		}
 		

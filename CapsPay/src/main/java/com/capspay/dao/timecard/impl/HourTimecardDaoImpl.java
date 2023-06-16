@@ -252,11 +252,12 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public void saveOrUpdateTimecardNotes(Note note) {
 		//logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardNotes");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "TIMECARD", "saveOrUpdateTimecardNotes",null);
+		commonDao.saveAPILog(methodName, "TIMECARD", "saveOrUpdateTimecardNotes",note.getUpdateUser().toString());
 		try {
 		entityManager.merge(note);
 		}catch(Exception e) {
-			 commonDao.saveAPILog(methodName, "TIMECARD", "Exception Message : "+e.getStackTrace(), null);
+			 commonDao.saveAPILog(methodName, "TIMECARD", "Exception Message : "+e.getStackTrace(), note.getUpdateUser().toString());
+			 throw e;
 		}
 	}
 	
