@@ -37,6 +37,7 @@ import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
@@ -44,6 +45,7 @@ import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.common.BatchResponse;
+import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectLocationResponse;
@@ -74,6 +76,8 @@ import com.capspay.dto.projects.ProjectLocationDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.projects.PayrollInput;
@@ -90,6 +94,11 @@ import com.capspay.service.setup.ContractService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.timecard.AutomationTimecardService;
+import com.capspay.service.timecard.CrewTimecardService;
+import com.capspay.service.timecard.FringeService;
+import com.capspay.service.timecard.HourTimecardService;
+import com.capspay.service.timecard.HtgDeductionService;
+import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.BatchStatus;
 import com.capspay.utils.CommonUtil;
@@ -166,6 +175,24 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	ProjectLocationDao projectLocationDao;
+	
+	@Autowired	
+	HourTimecardService hourTimecardService;
+	
+	@Autowired
+	CrewTimecardService crewTimecardService;
+	
+	@Autowired
+	CrewTimecardDao crewTimecardDao;
+	
+	@Autowired
+	FringeService fringeService;
+	
+	@Autowired
+	TimecardIoService timecardIoService;
+	
+	@Autowired
+	HtgDeductionService htgDeductionService;
 	
 
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -2917,6 +2944,129 @@ public class FmsController extends ErrorHandlingController {
 				response.setMessage(e.getMessage());
                 commonDao.saveAPILog(methodName,source, e.getMessage() ,batchDto.getUpdateUser().toString());
                 return response;
+			}
+		}
+	 
+	 @RequestMapping(value = "/fmsController/saveOrUpdateCrewTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
+			String methodName = new Throwable().getStackTrace()[0].getMethodName(),
+					source = crewTimecardHeaderDto.getSource(),
+					updateUser = String.valueOf(crewTimecardHeaderDto.getUpdateUser());
+			commonDao.saveAPILog(methodName, source, "fmsController -> saveOrUpdateProjectLocation", updateUser);
+			if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
+				commonDao.saveAPILog(methodName, source, ApplicationConstants.EmptySource, updateUser);
+				throw new Exception(ApplicationConstants.EmptySource);
+
+			}
+
+			PayrollInput payrollInput = new PayrollInput();
+
+			Gson gson = new Gson();
+			String projectLocationPayload = gson.toJson(crewTimecardHeaderDto);
+			payrollInput.setPayrollInput(projectLocationPayload);
+			payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING);
+			payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING);
+			payrollInput.setPayrollInputSource(source);
+			payrollInput.setPayrollInputType("BatchCreation");
+			payrollInput.setIsErrored(0);
+			payrollInput.setIsProcessed(0);
+
+			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput,crewTimecardHeaderDto.getUpdateUser());
+
+			HourTimecardDto hourTimecardDto = new HourTimecardDto();
+			boolean isFirstCompute = false;
+			boolean isFringeError = false;
+			int isMinWageError = 0;
+			Map<String, Object> params = new HashMap<String, Object>();
+			try {
+				crewTimecardHeaderDto = encodeClass(CrewTimecardHeaderDto.class, crewTimecardHeaderDto);
+				if (crewTimecardHeaderDto.getTimecardHeaderId() == null	|| crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
+					isFirstCompute = true;
+				} else {
+					// Delete all error or warning message
+					params = new HashMap<String, Object>();
+					params.put("timecardHeaderId", crewTimecardHeaderDto.getTimecardHeaderId());
+					params.put("updateUser", crewTimecardHeaderDto.getUpdateUser());
+					hourTimecardService.deleteTimecardMessages(params);
+				}
+				crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
+				commonDao.saveAPILog(methodName, source, crewTimecardHeaderDto.getMessageList().get(0).getMessage(),
+						updateUser);
+				if (!crewTimecardHeaderDto.getMessageList().isEmpty()) {
+					if (crewTimecardHeaderDto.getMessageList().get(0).getMessage().equals("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES")) {
+						return crewTimecardHeaderDto;
+					}
+				}
+				isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
+				// Updating Employee Gross Value Rounding Gross
+				if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
+					commonDao.saveAPILog(methodName, source, "Updating Employee Gross Value Rounding Gross",updateUser);
+					crewTimecardDao.updateEmployeeGrossWithRoundingValue(crewTimecardHeaderDto.getTimecardHeaderId());
+				}
+				Integer result = -1;
+				// Calculating Fringes
+				if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
+					commonDao.saveAPILog(methodName, source,"Calculating Fringes for Batch type" + crewTimecardHeaderDto.getBatchType(), updateUser);
+					if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
+						result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(),
+								crewTimecardHeaderDto.getUpdateUser(), true, false);
+						if (result < 0) {
+							isFringeError = true;
+						}
+					} else {
+						result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(),
+								crewTimecardHeaderDto.getUpdateUser(), true, true);
+						if (result < 0) {
+							isFringeError = true;
+						}
+					}
+
+					if (result >= 0) {
+						commonDao.saveAPILog(methodName, source, "Updating Pay Codes", updateUser);
+						timecardIoService.updatePayCodes(crewTimecardHeaderDto.getTimecardHeaderId(),crewTimecardHeaderDto.getBatchId());
+					}
+					int isSuccess = crewTimecardHeaderDto.getIsSucces();
+
+					List<MessageDto> messages = crewTimecardHeaderDto.getMessageList();
+					if (crewTimecardHeaderDto.getIsSucces() == 1) {
+						crewTimecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(crewTimecardHeaderDto.getTimecardHeaderId(), 
+								crewTimecardHeaderDto.getTimecardType(),isFirstCompute);
+						crewTimecardHeaderDto.setIsSucces(isSuccess);
+						if (isFringeError) {
+							crewTimecardHeaderDto.setFringeStatus("fringeError");
+						}
+						if (messages != null && !messages.isEmpty()) {
+							if (crewTimecardHeaderDto.getMessageList() != null) {
+								crewTimecardHeaderDto.getMessageList().addAll(messages);
+							} else {
+								crewTimecardHeaderDto.setMessageList(messages);
+							}
+							StringBuilder msg = new StringBuilder();
+							for (MessageDto listMsg : crewTimecardHeaderDto.getMessageList()) {
+								msg.append(listMsg.getMessage() + ", ");
+							}
+
+							commonDao.saveAPILog(methodName, source, msg.toString(), updateUser);
+						}
+						commonDao.saveAPILog(methodName, source, "Setting Total List", updateUser);
+						crewTimecardHeaderDto.setTotalList(crewTimecardService.getTotalWindowData(crewTimecardHeaderDto.getTimecardHeaderId()));
+					}
+
+					if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
+						commonDao.saveAPILog(methodName, source, "Calculating HTG Deductions", updateUser);
+						BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
+						hourTimecardDto.setCalcError(crewTimecardHeaderDto.getIsCalcError());
+						hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
+						hourTimecardDto.setContractUnionScheduleOccupationId(crewTimecardHeaderDto.getContractUnionScheduleOccupationId());
+						htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+					}
+				}
+				crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
+
+				return crewTimecardHeaderDto;
+			} catch (Exception e) {
+				commonDao.saveAPILog(methodName, source, "Exception : " + e.getStackTrace()[1],updateUser);
+				throw e;
 			}
 		}
 } 
