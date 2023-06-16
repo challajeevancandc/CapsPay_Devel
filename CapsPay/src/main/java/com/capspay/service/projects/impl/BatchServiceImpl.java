@@ -509,7 +509,17 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		if(CommonUtil.nullCheck(batchDto.getProjectLocationId())==0) {
 			message += message.length()>0 ? " |  'ProjectLocationId' is required field" : "'ProjectLocationId' is required field" ;
 		}
-
+		Date workStartDate = null;
+		String inputDateWorkStartDate = batchDto.getWorkStartDate();
+		try {
+		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+		formatter.setLenient(false);
+		workStartDate = formatter.parse(inputDateWorkStartDate);
+		} catch (ParseException e) {
+			message += message.length()>0 ? " | WorkStartDate is invalid" : "WorkStartDate date is invalid" ;
+			return message;
+		}
+		
 		if(CommonUtil.nullCheck(batchDto.getWorkStartDate()).length() == 10) {
 			LocalDate currentDate = LocalDate.now();
 			LocalDate currentDateMinus6Months = currentDate.minusMonths(6);
