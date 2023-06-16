@@ -37,10 +37,21 @@ CREATE TABLE [CapsPay].[Hg_Contract]
 [Rule_Notes] [VARCHAR](250) NULL,
 [Fringe_Notes] [VARCHAR](250) NULL,
 [Contract_Expiration_Date] [date] NULL,
-[Is_At_Scale] [bit] NOT NULL DEFAULT ((0))
+[Is_At_Scale] [bit] NOT NULL DEFAULT ((0)),
+[Is_MDR_Applies] [bit] NOT NULL CONSTRAINT [DF_Hg_Contract_Is_MDR_Applies] DEFAULT ((0)),
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+ CONSTRAINT [PK_Hg_Contract] PRIMARY KEY CLUSTERED 
+(
+	[Contract_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Hg_Contract] ADD CONSTRAINT [PK_Hg_Contract] PRIMARY KEY CLUSTERED ([Contract_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Contract] )
+)
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Contract_Type_Id] ON [CapsPay].[Hg_Contract] (  Contract_Type_Id ASC  )   INCLUDE ( Is_Hire_Locations_Not_Required ) ON [PRIMARY]
 GO

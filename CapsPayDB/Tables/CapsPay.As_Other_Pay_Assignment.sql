@@ -25,10 +25,20 @@ CREATE TABLE [CapsPay].[As_Other_Pay_Assignment]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Budget_Type_Id] [tinyint] NULL
+[Budget_Type_Id] [tinyint] NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+ CONSTRAINT [PK_As_Other_Pay_Assignment] PRIMARY KEY CLUSTERED 
+(
+	[Other_Pay_Assignment_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[As_Other_Pay_Assignment] ADD CONSTRAINT [PK_As_Other_Pay_Assignment] PRIMARY KEY CLUSTERED  ([Other_Pay_Assignment_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[As_Other_Pay_Assignment] )
+)
 GO
 ALTER TABLE [CapsPay].[As_Other_Pay_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_As_Other_Pay_Assignment_Budget_Type_Id_Cl_Budget_Type] FOREIGN KEY ([Budget_Type_Id]) REFERENCES [CapsPay].[Cl_Budget_Type] ([Budget_Type_Id])
 GO

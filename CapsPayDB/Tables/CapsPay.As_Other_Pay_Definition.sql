@@ -12,8 +12,18 @@ CREATE TABLE [CapsPay].[As_Other_Pay_Definition]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Is_Supplemental_Pay] [bit] NULL,
-[is_affects_night_premium] [bit] NOT NULL CONSTRAINT [DF__As_Other___is_af__3ECC0961] DEFAULT ((0))
+[is_affects_night_premium] [bit] NOT NULL CONSTRAINT [DF__As_Other___is_af__3ECC0961] DEFAULT ((0)),
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+ CONSTRAINT [PK_As_Other_Pay_Definition] PRIMARY KEY CLUSTERED 
+(
+	[Other_Pay_Definition_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[As_Other_Pay_Definition] ADD CONSTRAINT [PK_As_Other_Pay_Definition] PRIMARY KEY CLUSTERED  ([Other_Pay_Definition_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[As_Other_Pay_Definition] )
+)
 GO

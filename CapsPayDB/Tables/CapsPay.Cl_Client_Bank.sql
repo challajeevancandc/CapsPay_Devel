@@ -20,8 +20,18 @@ CREATE TABLE [CapsPay].[Cl_Client_Bank]
 [Bank_Name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Active] [bit] NULL CONSTRAINT [DF_cl_client_bank_Is_Active] DEFAULT ((1)),
 [Sequence] [int] NULL,
-[restrict_bank_project_id] [int] NULL CONSTRAINT [DF__Cl_Client__restr__4F02712A] DEFAULT (NULL)
+[restrict_bank_project_id] [int] NULL CONSTRAINT [DF__Cl_Client__restr__4F02712A] DEFAULT (NULL),
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+ CONSTRAINT [PK_Cl_Client_Bank] PRIMARY KEY CLUSTERED 
+(
+	[Client_Name] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Cl_Client_Bank] ADD CONSTRAINT [PK_cl_client_bank] PRIMARY KEY CLUSTERED  ([Client_Bank_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Client_Bank] )
+)
 GO

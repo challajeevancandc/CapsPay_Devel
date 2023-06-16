@@ -19,10 +19,20 @@ CREATE TABLE [CapsPay].[Hg_Change_Of_Day_Rule_Assignment]
 [Updated_By] [int] NULL,
 [Project_Special_Rule_Id] [smallint] NULL,
 [Budget_Type_Id] [tinyint] NULL,
-[Project_Category_Id] [tinyint] NULL
+[Project_Category_Id] [tinyint] NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+ CONSTRAINT [PK_Hg_Change_Of_Day_Rule_Assignment] PRIMARY KEY CLUSTERED 
+(
+	[Hg_Change_Of_Day_Rule_Assignment_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Hg_Change_Of_Day_Rule_Assignment] ADD CONSTRAINT [PK_Hg_Change_Of_Day_Rule_Assignment] PRIMARY KEY CLUSTERED  ([Hg_Change_Of_Day_Rule_Assignment_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Change_Of_Day_Rule_Assignment] )
+)
 GO
 ALTER TABLE [CapsPay].[Hg_Change_Of_Day_Rule_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Change_Of_Day_Rule_Assignment_Budget_Type_Id_Cl_Budget_Type] FOREIGN KEY ([Budget_Type_Id]) REFERENCES [CapsPay].[Cl_Budget_Type] ([Budget_Type_Id])
 GO

@@ -22,10 +22,20 @@ CREATE TABLE [CapsPay].[Hg_Min_Call_Assignment]
 [Project_Special_Rule_Id] [smallint] NULL,
 [Contract_Type_Id] [smallint] NULL,
 [Budget_Type_Id] [tinyint] NULL,
-[Project_Category_Id] [tinyint] NULL
+[Project_Category_Id] [tinyint] NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+ CONSTRAINT [PK_Hg_Min_Call_Assignment] PRIMARY KEY CLUSTERED 
+(
+	[Hg_Min_Call_Assignment_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Hg_Min_Call_Assignment] ADD CONSTRAINT [PK_Hg_Min_Call_Assignment] PRIMARY KEY CLUSTERED  ([Hg_Min_Call_Assignment_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Min_Call_Assignment] )
+)
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Min_Call_Assignment_Contract_Id_Is_Deleted] ON [CapsPay].[Hg_Min_Call_Assignment] ([Contract_Id], [Is_Deleted]) INCLUDE ([Budget_Type_Id], [Day_Number], [Day_Of_Week], [Day_Type], [Is_Prod], [Min_Call_Hours], [Number_Of_Days_Worked], [Project_Category_Id], [Project_Special_Rule_Id], [Rpv_Min_Call_Hours], [Rpv_Min_Call_Mult], [Schedule_Id], [Schedule_Occupation_Id], [Union_Contract_Id], [Work_Zone]) ON [PRIMARY]
 GO

@@ -39,10 +39,20 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Mapping]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+ CONSTRAINT [PK_Fr_Fringe_Mapping] PRIMARY KEY CLUSTERED 
+(
+	[Fr_Fringe_Mapping_Id] ASC
 )
-GO
-ALTER TABLE [CapsPay].[Fr_Fringe_Mapping] ADD CONSTRAINT [PK_Fr_Fringe_Mapping] PRIMARY KEY CLUSTERED  ([Fr_Fringe_Mapping_Id])
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Fr_Fringe_Mapping] )
+)
 GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Mapping_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO

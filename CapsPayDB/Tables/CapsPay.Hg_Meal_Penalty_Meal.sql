@@ -27,10 +27,23 @@ CREATE TABLE [CapsPay].[Hg_Meal_Penalty_Meal]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Is_Weekly_Meal] [BIT] NULL,
+[MP_Elapsed_Min] [DECIMAL] (9, 2) NULL,
+[MP_Elapsed_Max] [DECIMAL] (9, 2) NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+ CONSTRAINT [PK_Hg_Meal_Penalty_Meal] PRIMARY KEY CLUSTERED 
+(
+	[Meal_Penalty_Meal_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Hg_Meal_Penalty_Meal] ADD CONSTRAINT [PK_Hg_Meal_Penalty_Meal] PRIMARY KEY CLUSTERED  ([Meal_Penalty_Meal_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Meal_Penalty_Meal] )
+)
 GO
 ALTER TABLE [CapsPay].[Hg_Meal_Penalty_Meal] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Meal_Penalty_Meal_Meal_Penalty_Detail_Id_Hg_Meal_Penalty_Detail] FOREIGN KEY ([Meal_Penalty_Detail_Id]) REFERENCES [CapsPay].[Hg_Meal_Penalty_Detail] ([Meal_Penalty_Detail_Id])
 GO
