@@ -102,7 +102,10 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 				forceSelection : true,
 				allowBlank : false,
 				reference : 'calculateOnField',
-				name : 'calculateOn'
+				name : 'calculateOn',
+				listeners : {
+					select : 'calculateOnSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -358,7 +361,8 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 				inputValue : 1,
 				uncheckedValue : 0,
 				fieldLabel : 'Calc on Presumed Salary',
-				name : 'isCalcOnPresumedSalary'
+				name : 'isCalcOnPresumedSalary',
+				reference : 'isCalcOnPresumedSalary'
 			}]
 		}]
 	}, {
