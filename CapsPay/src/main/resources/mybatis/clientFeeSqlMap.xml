@@ -35,7 +35,7 @@
           t2.description as description,
           t1.rebate_rate AS rebateRate,
           ISNULL(t1.Is_Tech_Fee, 0) AS isTechFee,
-          t2.Tech_Fee_Rate AS techFeeRate
+          t1.Tech_Fee_Rate AS techFeeRate
       FROM 
           capspay.cl_client_fee t1 
           INNER JOIN capspay.cf_fee_type t2 ON t1.fee_type_id = t2.fee_type_id AND t2.is_deleted = 0
