@@ -28,7 +28,14 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		}
 		me.setDefaultValue(record);
 	},
-
+    calculateOnSelect : function(record) {
+	var me = this;
+		if(record.getValue() != undefined && (record.getValue() == 'STH' || record.getValue() == 'H' || record.getValue() == 'D' || record.getValue() == 'F')){
+			me.lookupReference('isCalcOnPresumedSalary').disable();			
+		}else{
+			me.lookupReference('isCalcOnPresumedSalary').enable();			
+		}
+	},
 	setDefaultValue : function(record) {
 		var me = this;
 		if (record.get('calculateBy') != undefined && record.get('calculateBy').toString().length > 0) {
@@ -99,6 +106,9 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
+			if(selectedRecord.data.calculateOn == "STH" || selectedRecord.data.calculateOn == "H" || selectedRecord.data.calculateOn == "D" ||selectedRecord.data.calculateOn == "F"){
+				me.lookupReference('isCalcOnPresumedSalary').disable();
+			}
 			selectedRecord.set('effectiveDate', selectedRecord.get('effectiveDate').substring(0, 10));
 			// Getting the current form object
 			me.currentForm = me.lookupReference(me.getView().formReference);
@@ -189,7 +199,10 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		if (me.lookupReference('deductionTypeCmb').getSelectedRecord() != null) {
 			formFieldValues.description = me.lookupReference('deductionTypeCmb').getSelectedRecord().get('description');
 		}
-
+        if(me.lookupReference('calculateOnField').getValue()!=undefined && (me.lookupReference('calculateOnField').getValue()=='STH' || me.lookupReference('calculateOnField').getValue()=='H' || me.lookupReference('calculateOnField').getValue()=='D' || me.lookupReference('calculateOnField').getValue()=='F')){
+           me.lookupReference('isCalcOnPresumedSalary').setValue(0);
+           formFieldValues.isCalcOnPresumedSalary =  me.lookupReference('isCalcOnPresumedSalary').value;
+        }
 		if (me.currentForm.isValid() && me.isContractUnionDeductionValid(me.lookupReference('cbIsActive'), me.lookupReference('cmbInActiveReason'), me.lookupReference('cbZeroNetCheck'), me.lookupReference('nfNetCheckMinimum'))) {
 			if (formFieldValues.contractUnionDeductionId != null && formFieldValues.contractUnionDeductionId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);

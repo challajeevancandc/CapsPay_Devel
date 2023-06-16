@@ -25,11 +25,6 @@ AS
       IF OBJECT_ID('tempdb..#tmp_union_cont_ded') IS NOT NULL
         DROP TABLE #tmp_union_cont_ded
 
-
-			DROP TABLE IF EXISTS #tmp_gross_lines_for_crew_card
-			DROP TABLE IF EXISTS #tmp_gross_lines_for_hour_card
-			DROP TABLE IF EXISTS #tmp_gross_lines
-
       BEGIN TRY
 
           IF @P_Batch_Id IS NULL
@@ -41,7 +36,7 @@ AS
           INTO   #tmp_gross_lines_for_crew_card
           FROM   (SELECT     DISTINCT
 
-							IIF(cont_ded.Is_Calc_On_Presumed_Sal=1 AND scale_rate.Is_Presumed_Salary = 1,NULL,tcg.Timecard_Gross_Id) AS Timecard_Gross_Id,
+		                     tcg.Timecard_Gross_Id,
 							 NULL AS Timecard_Expense_Id,
 							 NULL AS Timecard_Other_Pay_Id,
                              tch.timecard_header_id,
@@ -62,8 +57,9 @@ AS
                              tcg.pay_type_code AS Pay_Type_Code,
 
                              tcg.is_deleted,
-							 scale_rate.Is_Presumed_Salary,
-							 scale_rate.Presumed_Salary
+							 schedocc.Is_Presumed_Salary,
+							 schedocc.Presumed_Salary
+
                   FROM       CapsPay.Tc_Timecard_Header tch ( NOLOCK )
                   INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
@@ -74,19 +70,20 @@ AS
                                                                   AND cont.is_deleted = 0
                   INNER JOIN Capspay.Ax_Union_Local un (NOLOCK) ON un.union_local_id = ISNULL(tcg.union_local_id, tch.union_local_id)
                                                                    AND un.is_deleted = 0
-				  INNER JOIN Capspay.Hg_Scale_Rate scale_rate ON tcg.schedule_occupation_id = Scale_rate.schedule_occupation_id  
-                                                                AND Scale_rate.is_deleted = 0
+                  JOIN CapsPay.Hg_Schedule_Occupation schedocc (NOLOCK) ON schedocc.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
                   WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
                              AND tch.is_deleted = 0
 
+							 AND tch.Timecard_Type_Id != 5
 							 AND Scale_rate.scale_rate_id = (SELECT TOP(1) T2.scale_rate_id  
                                                  FROM   Capspay.Hg_Scale_Rate t2  
                                                  WHERE  T2.schedule_occupation_id = Scale_rate.schedule_occupation_id  
                                                         AND T2.is_deleted = 0  
-                                                        AND T2.effective_date <= Isnull(Tcg.work_start_date, Tcd.g_date)  
+                                                        AND T2.effective_date <= ISNULL(Tcg.work_start_date, Tcd.g_date)  
                                                  ORDER  BY T2.effective_date DESC,  
                                                            T2.updated_on DESC,  
                                                            T2.scale_rate_id DESC)
+
                   UNION ALL
                   SELECT     DISTINCT 
 				             tcg.Timecard_Gross_Id,
@@ -108,32 +105,33 @@ AS
                              tcg.benefit_hourly_scale_rate,
                              tcg.pay_type_id,
                              tcg.pay_type_code AS Pay_Type_Code,
+
                              tcg.is_deleted,
-							 scale_rate.Is_Presumed_Salary,
-							 scale_rate.Presumed_Salary
+							 schedocc.Is_Presumed_Salary,
+							 schedocc.Presumed_Salary
+
                   FROM       CapsPay.Tc_Timecard_Header tch
-				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
-                                                                       AND tcd.is_deleted = 0
                   INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                               AND tcg.is_deleted = 0
                   INNER JOIN Capspay.Hg_Contract cont (NOLOCK) ON cont.contract_id = ISNULL(tcg.contract_id, tch.contract_id)
                                                                   AND cont.is_deleted = 0
                   INNER JOIN Capspay.Ax_Union_Local un (NOLOCK) ON un.union_local_id = ISNULL(tcg.union_local_id, tch.union_local_id)
                                                                    AND un.is_deleted = 0
-				  INNER JOIN Capspay.Hg_Scale_Rate scale_rate ON tcg.schedule_occupation_id = Scale_rate.schedule_occupation_id  
-                                                                AND Scale_rate.is_deleted = 0  
+                  JOIN CapsPay.Hg_Schedule_Occupation schedocc (NOLOCK) ON schedocc.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
                   WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
                              AND tch.is_deleted = 0
-
+							 AND tch.Timecard_Type_Id != 5
                              AND tcg.timecard_day_id IS NULL
+
 							 AND Scale_rate.scale_rate_id = (SELECT TOP(1) T2.scale_rate_id  
                                                  FROM   Capspay.Hg_Scale_Rate t2  
                                                  WHERE  T2.schedule_occupation_id = Scale_rate.schedule_occupation_id  
                                                         AND T2.is_deleted = 0  
-                                                        AND T2.effective_date <= Isnull(Tcg.work_start_date, Tcd.g_date)  
+                                                        AND T2.effective_date <= ISNULL(Tcg.work_start_date, Tcd.g_date)  
                                                  ORDER  BY T2.effective_date DESC,  
                                                            T2.updated_on DESC,  
                                                            T2.scale_rate_id DESC)
+
                   UNION ALL
                   SELECT     DISTINCT
 				             NULL,
@@ -155,14 +153,17 @@ AS
                              0 AS benefit_hourly_scale_rate,
                              tce.pay_type_id,
                              exp_def.expense_code AS Pay_Type_Code,
+
                              tce.is_deleted,
-							 scale_rate.Is_Presumed_Salary,
-							 scale_rate.Presumed_Salary
+							 schedocc.Is_Presumed_Salary,
+							 schedocc.Presumed_Salary
+
                   FROM       CapsPay.Tc_Timecard_Header tch
 				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
 				  INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                               AND tcg.is_deleted = 0
+
                   INNER JOIN CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                        AND tce.is_deleted = 0
                   INNER JOIN Capspay.Hg_Contract cont (NOLOCK) ON cont.contract_id = tch.contract_id
@@ -171,12 +172,12 @@ AS
                                                                    AND un.is_deleted = 0
                   INNER JOIN Capspay.As_Expense_Definition exp_def ( NOLOCK ) ON exp_def.expense_definition_id = tce.expense_definition_id
                                                                                  AND exp_def.is_deleted = 0
-                  INNER JOIN Capspay.Hg_Scale_Rate scale_rate ON tce.schedule_occupation_id = Scale_rate.schedule_occupation_id  
-                                                                AND Scale_rate.is_deleted = 0  
-                  WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
+                  JOIN CapsPay.Hg_Schedule_Occupation schedocc (NOLOCK) ON schedocc.Schedule_Occupation_Id = tce.Schedule_Occupation_Id
+				  WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
                              AND tch.is_deleted = 0
-							 AND tch.Timecard_Type_Id = 5
-                 AND Scale_rate.scale_rate_id = (SELECT TOP(1) T2.scale_rate_id  
+
+							 AND tch.Timecard_Type_Id != 5
+							                  AND Scale_rate.scale_rate_id = (SELECT TOP(1) T2.scale_rate_id  
                                                  FROM   Capspay.Hg_Scale_Rate t2  
                                                  WHERE  T2.schedule_occupation_id = Scale_rate.schedule_occupation_id  
                                                         AND T2.is_deleted = 0  
@@ -184,6 +185,7 @@ AS
                                                  ORDER  BY T2.effective_date DESC,  
                                                            T2.updated_on DESC,  
                                                            T2.scale_rate_id DESC)
+
                   UNION ALL
                   SELECT     DISTINCT
 				             NULL,
@@ -205,12 +207,13 @@ AS
                              0 AS benefit_hourly_scale_rate,
                              tco.pay_type_id,
                              other_pay_def.other_pay_code AS Pay_Type_Code,
+
+
                              tco.is_deleted,
-							 scale_rate.Is_Presumed_Salary,
-							 scale_rate.Presumed_Salary
+							 schedocc.Is_Presumed_Salary,
+							 schedocc.Presumed_Salary
+
                   FROM       CapsPay.Tc_Timecard_Header tch
-				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
-                                                                       AND tcd.is_deleted = 0
                   INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                          AND tco.is_deleted = 0
                   INNER JOIN Capspay.Hg_Contract cont (Nolock) ON cont.contract_id = tch.contract_id
@@ -219,21 +222,12 @@ AS
                                                                    AND un.is_deleted = 0
                   INNER JOIN Capspay.As_Other_Pay_Definition other_pay_def ( NOLOCK ) ON other_pay_def.other_pay_definition_id = tco.other_pay_definition_id
                                                                                          AND other_pay_def.is_deleted = 0
-				  INNER JOIN Capspay.Hg_Scale_Rate scale_rate ON tco.schedule_occupation_id = Scale_rate.schedule_occupation_id  
-                                                                AND Scale_rate.is_deleted = 0  
-                  WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
-                             AND tch.is_deleted = 0
-							 AND tch.Timecard_Type_Id = 5
-                 AND Scale_rate.scale_rate_id = (SELECT TOP(1) T2.scale_rate_id  
-                                                 FROM   Capspay.Hg_Scale_Rate t2  
-                                                 WHERE  T2.schedule_occupation_id = Scale_rate.schedule_occupation_id  
-                                                        AND T2.is_deleted = 0  
-                                                        AND T2.effective_date <= ISNULL(tco.Other_Pay_Date, Tcd.g_date)  
-                                                 ORDER  BY T2.effective_date DESC,  
-                                                           T2.updated_on DESC,  
-                                                           T2.scale_rate_id DESC)
 
-																		) AS tmp_tcg
+
+                  JOIN CapsPay.Hg_Schedule_Occupation schedocc (NOLOCK) ON schedocc.Schedule_Occupation_Id = tco.Schedule_Occupation_Id
+				  WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
+                             AND tch.is_deleted = 0) AS tmp_tcg
+
 
           CREATE TABLE #tmp_gross_by_work_start_date
             (
@@ -271,27 +265,23 @@ AS
                           END AS workPeriod,
                           'Taxable Gross' AS wageType,
 
-                           SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
-						   CASE WHEN tcg.pay_type_code LIKE 'FR%'  THEN 0
-						   ELSE
-						   tcg.Presumed_Salary
-						   END
-                           ELSE 
-						    tcg.pay_amount END) AS payAmount,
-							cont_ded.Is_Calc_On_Presumed_Sal AS IsCalculatedOnPresumedSalary
+                           SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND tcg.is_fringeable = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
+                          ELSE 
+						    tcg.pay_amount END) AS payAmount
 
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                   AND tcg.is_deleted = 0
-          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
-                                                               AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON ISNULL(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+                                                               AND ISNULL(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
                                                                      OR (COALESCE(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
                                                                AND (@P_Union_Contract_Id IS NULL
                                                                      OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
+		 INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded  ON cont_ded.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_ded.Is_Deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                                                        AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -379,28 +369,24 @@ AS
                           END AS workPeriod,
                           'Gross' AS wageType,
 
-						  SUM(CASE 
-						  WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
-						  CASE WHEN tcg.pay_type_code LIKE 'FR%'  THEN 0
-						  ELSE
-						  tcg.Presumed_Salary
-						  END
+						  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND tcg.is_fringeable = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
                           ELSE 
-						    tcg.pay_amount END) AS payAmount,
-							cont_ded.Is_Calc_On_Presumed_Sal AS IsCalculatedOnPresumedSalary
+						    tcg.pay_amount END) AS payAmount
 
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                   AND tcg.is_deleted = 0
-          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
-                                                               AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON ISNULL(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+                                                               AND ISNULL(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
-                                                                     OR (isnull(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
+                                                                     OR (ISNULL(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
                                                                AND (@P_Union_Contract_Id IS NULL
                                                                      OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
+		 INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded  ON cont_ded.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_ded.Is_Deleted = 0
+
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                                                        AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -487,29 +473,23 @@ AS
                           END AS workPeriod,
                           'Gross 1X' AS wageType,
 
-                          SUM(CASE WHEN ptype.Pay_Type = '10'
-						  THEN 
-						  CASE WHEN 
-						    tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN
-						  CASE WHEN tcg.pay_type_code LIKE 'FR%'  THEN 0
-						  ELSE
-						   tcg.Presumed_Salary
-						  END
-                          ELSE tcg.pay_amount END ELSE 0.00 END) AS payAmount,
-						  cont_ded.Is_Calc_On_Presumed_Sal AS IsCalculatedOnPresumedSalary
+                          SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND tcg.is_fringeable = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
+                          ELSE (IIF(ptype.Pay_Type = '10', tcg.pay_amount, 0.00)) END) AS payAmount
 
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                   AND tcg.is_deleted = 0
-          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
-                                                               AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON ISNULL(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+                                                               AND ISNULL(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
-                                                                     OR (isnull(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
+                                                                     OR (ISNULL(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
                                                                AND (@P_Union_Contract_Id IS NULL
                                                                      OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
+		 INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded  ON cont_ded.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_ded.Is_Deleted = 0
+
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                                                        AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -605,15 +585,17 @@ AS
           INNER JOIN      CapsPay.Pr_Pay_Type ppt ON tcg.pay_type_id = ppt.pay_type_id
                                                      AND ppt.is_deleted = 0
                                                      AND ppt.is_fringeable = 1
-          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
-                                                               AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON ISNULL(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+                                                               AND ISNULL(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
-                                                                     OR (isnull(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
+                                                                     OR (ISNULL(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
                                                                AND (@P_Union_Contract_Id IS NULL
                                                                      OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
+		 INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded  ON cont_ded.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_ded.Is_Deleted = 0
+
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                                                        AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -704,15 +686,17 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                   AND tcg.is_deleted = 0
-          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
-                                                               AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON ISNULL(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+                                                               AND ISNULL(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
-                                                                     OR (isnull(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
+                                                                     OR (ISNULL(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
                                                                AND (@P_Union_Contract_Id IS NULL
                                                                      OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
+		 INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded  ON cont_ded.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_ded.Is_Deleted = 0
+
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                                                        AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -805,32 +789,28 @@ AS
                           ----       ELSE tcg.pay_amount * tcg.is_fringeable
                           ----       END) AS payAmount
 
-                          SUM(CASE WHEN Tcg.is_fringeable = 1 THEN
-						  CASE
-						  WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
-						  CASE WHEN tcg.pay_type_code LIKE 'FR%'  THEN 0
-						   ELSE
-						   tcg.Presumed_Salary
-						   END
-                          ELSE
-                            Tcg.pay_amount END
-                          ELSE
-                            0.00
-                          END) AS payAmount,
-						  cont_ded.Is_Calc_On_Presumed_Sal AS IsCalculatedOnPresumedSalary
+                          SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND tcg.is_fringeable = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
+                                WHEN tcg.is_fringeable = 1 THEN
+                                  tcg.pay_amount
+                                ELSE
+                                  0
+                              END) AS payAmount
 
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                   AND tcg.is_deleted = 0
-          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
-                                                               AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON ISNULL(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+                                                               AND ISNULL(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
-                                                                     OR (isnull(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
+                                                                     OR (ISNULL(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
                                                                AND (@P_Union_Contract_Id IS NULL
                                                                      OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
+		 
+		 INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded  ON cont_ded.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_ded.Is_Deleted = 0
+
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                                                        AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -918,17 +898,14 @@ AS
                           'Scale Gross' AS wageType,
                           --  SUM(tcg.hourly_scale_rate * tcg.pay_units * tcg.scale) AS payAmount
 
-						  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
-						  CASE WHEN tcg.pay_type_code LIKE 'FR%'  THEN 0
-						   ELSE
-						   tcg.Presumed_Salary
-						   END
+						  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND tcg.is_fringeable = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
+
                             WHEN COALESCE((tcg.hourly_scale_rate), 0.00) > 0 THEN
                               CONVERT(INT, ROUND(COALESCE(tcg.hourly_scale_rate, 0.00) * tcg.pay_units * tcg.scale, 2))
                             ELSE
                               CONVERT(INT, ROUND(COALESCE(tcg.benefit_hourly_scale_rate, 0.00) * tcg.pay_units * tcg.scale, 2))
-                          END) AS payAmount,
-						  cont_ded.Is_Calc_On_Presumed_Sal AS IsCalculatedOnPresumedSalary
+
+                          END) AS payAmount
 
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
@@ -940,6 +917,8 @@ AS
                                                                AND (@P_Union_Contract_Id IS NULL
                                                                      OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
+		 INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded  ON cont_ded.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_ded.Is_Deleted = 0
+
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
@@ -1040,6 +1019,8 @@ AS
                                                                AND (@P_Union_Contract_Id IS NULL
                                                                      OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
+		 INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded  ON cont_ded.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_ded.Is_Deleted = 0
+
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
@@ -1140,6 +1121,8 @@ AS
                                                                AND (@P_Union_Contract_Id IS NULL
                                                                      OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
+		 INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded  ON cont_ded.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_ded.Is_Deleted = 0
+
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
@@ -1242,6 +1225,8 @@ AS
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
+		 INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded  ON cont_ded.Union_Contract_Id = un_cont.Union_Contract_Id AND cont_ded.Is_Deleted = 0
+
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
