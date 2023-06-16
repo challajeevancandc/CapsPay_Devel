@@ -995,7 +995,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 				EorEmployeeEmergencyContactDto eorEmployeeEmergecyContactInfo = eorEmployeeDataDto.getEorEmployeeEmergencyContactDto();
 				if (eorEmployeeEmergecyContactInfo != null) {
-					if(eorEmployeeEmergecyContactInfo.getEorEmployeeEmergencyContactId()!= null && (eorEmployeeDataDto.getIsEmergencyContactFormEmpty()==1)) {
+					if(eorEmployeeEmergecyContactInfo.getEorEmployeeEmergencyContactId()!= null && (CommonUtil.nullCheck(eorEmployeeDataDto.getIsEmergencyContactFormEmpty())==1)) {
 						EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
 						BeanUtils.copyProperties(eorEmployeeEmergecyContactInfo, eorEmployeeEmergencyContact);
 						eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
@@ -1024,6 +1024,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
 						eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 						eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+						eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
+						BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
+						if(eorEmployeeIds.size()>0) {
 						for(Integer empId:eorEmployeeIds) {
 							if(empId.equals(employeeId)) {
 								eorEmployeeEmergencyContact.setEorEmployeeId(empId);
@@ -1049,6 +1052,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 								eorEmployeeEmergencyContact2 = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact2);
 							}
 							}
+					}
 					}
 					
 				}else if(eorEmployeeIds.size()>0) {
