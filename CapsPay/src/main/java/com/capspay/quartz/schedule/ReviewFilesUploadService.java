@@ -128,6 +128,7 @@ public class ReviewFilesUploadService {
 						batchFileUploadDto.setUpdateUser(updateUser);
 						automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
 						batchLst=uploadBatchLst.stream().filter(e -> batchFileUploadDto.getBatchId()==e.getBatchId()).collect(Collectors.toList());
+						commonDao.saveAPILog(methodName, step,"Batch List Size:"+"|"+batchLst.size()+"|"+batchFileUploadDto.getBatchId(), updateUser.toString());
 						for(BatchFileUploadDto uploadDto : batchLst) {
 							commonDao.saveAPILog(methodName, step,"File uploaded to Studio+ for Batch "+uploadDto.getBatchId(), updateUser.toString());
 							batchDao.saveFileReviewLog(uploadDto.getFileInputId(),
@@ -136,6 +137,7 @@ public class ReviewFilesUploadService {
 							uploadCount += 1;
 						}
 						batchMap.put(batchFileUploadDto.getBatchId(), 1);
+						commonDao.saveAPILog(methodName, step,"Number of files uploaded for this batch:"+"|"+batchFileUploadDto.getBatchId()+"|"+uploadCount, updateUser.toString());
 					}
 				
 				}catch (final Exception e) {
