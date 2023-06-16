@@ -14,10 +14,20 @@ CREATE TABLE [CapsPay].[Hg_Ot_Rule_Detail]
 [Is_Travel_Outside_Mc_Counts_To_Gold] [bit] NULL,
 [Short_Week_Proration_Percent] [decimal] (9, 6) NULL CONSTRAINT [DF_hg_ot_rule_detail_Short_Week_Proration_Percent] DEFAULT ((0.000000)),
 [Is_Deleted] [bit] NULL,
-[Is_Multi_Gold_Time_Rule] [bit] NULL CONSTRAINT [DF_hg_ot_rule_detail_Has_Multi_Gold_Time_Rule] DEFAULT ((0))
+[Is_Multi_Gold_Time_Rule] [bit] NULL CONSTRAINT [DF_hg_ot_rule_detail_Has_Multi_Gold_Time_Rule] DEFAULT ((0)),
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+ CONSTRAINT [PK_Hg_Ot_Rule_Detail] PRIMARY KEY CLUSTERED 
+(
+	[Ot_Rule_Detail_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Hg_Ot_Rule_Detail] ADD CONSTRAINT [PK_Hg_Ot_Rule_Detail] PRIMARY KEY CLUSTERED  ([Ot_Rule_Detail_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Ot_Rule_Detail] )
+)
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Ot_Rule_Detail_Ot_Rule_Detail_Id_Is_Deleted] ON [CapsPay].[Hg_Ot_Rule_Detail] ([Ot_Rule_Detail_Id], [Is_Deleted]) ON [PRIMARY]
 GO
