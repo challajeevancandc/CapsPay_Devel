@@ -3,7 +3,6 @@ package com.capspay.service.eor.impl;
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,13 +18,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
-import com.capspay.service.eor.InvoiceUploadReportService;
-import com.capspay.dao.reports.ReportGroupDetailDao;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dao.reports.ReportGroupDetailDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dao.reports.UploadReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
@@ -40,11 +38,13 @@ import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
+import com.capspay.service.eor.InvoiceUploadReportService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.EmailService;
 import com.capspay.utils.FileUploadDestinationEnum;
 
 import net.sf.jasperreports.engine.JasperExportManager;
@@ -102,6 +102,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 	InvoiceDao invoiceDao;
 	
 	String jobType = "UploadRpt";
+	
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse,
 			Map<String, FMSDataVO> responseMap) throws Exception {
@@ -133,7 +134,11 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				}
 				fileDetailsVo.setFileExtn(reports.getFileFormat().toLowerCase());
 				if(!reports.getReportName().contains("Batch Cover Sheet")) {
-					responseMap = this.uploadToFMS(preInvoiceAuditDto, authResponse, responseMap, fileDetailsVo, reports);
+					try {
+						responseMap = this.uploadToFMS(preInvoiceAuditDto, authResponse, responseMap, fileDetailsVo, reports);
+					}catch (Exception e) {
+						commonDao.saveScheduleJobLog(paramId, jobType, "Failed Uploading "+reports.getReportName()+" Reason "+e.getMessage());
+					}
 				}else {
 					Integer CommonClientId= preInvoiceAuditDto.getClientId();
 					Integer CommonProjectId= preInvoiceAuditDto.getProjectId();
@@ -516,9 +521,8 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		Map<String, String> parameterMap = new HashMap<String, String>();
 		parameterMap.put("pInvoiceGroup_from", String.valueOf(preInvoiceAuditDto.getInvoiceGroupId()));
 		parameterMap.put("pInvoiceGroup_to", String.valueOf(preInvoiceAuditDto.getInvoiceGroupId()));
-		parameterMap.put("pAggregateBy", "Timecard");
-		parameterMap.put("pRadioButton", "Contract Type");
-		parameterMap.put("pPrintParams", "false");
+		parameterMap.put("pInvoice_Group", String.valueOf(preInvoiceAuditDto.getInvoiceGroupId()));
+		parameterMap.put("pInvoiceGroup", String.valueOf(preInvoiceAuditDto.getInvoiceGroupId()));
 		parameterMap.put("pRptFmt", uploadReportDto.getFileFormat());
 		parameterMap.put("reportId", String.valueOf(reportID));
 		parameterMap.put("isCrystal", "0");
