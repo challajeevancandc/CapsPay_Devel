@@ -21,7 +21,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Address]
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Latest] [bit] NULL CONSTRAINT [DF__eo_eor_em__Is_La__01F739F4] DEFAULT ((1))
+[Is_Latest] [bit] NULL CONSTRAINT [DF__eo_eor_em__Is_La__01F739F4] DEFAULT ((1)),
+[Last_Payroll_Input_Id] [bigint] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Address] ADD CONSTRAINT [PK_Eo_Eor_Employee_Address] PRIMARY KEY CLUSTERED  ([Eor_Employee_Address_Id]) ON [PRIMARY]
