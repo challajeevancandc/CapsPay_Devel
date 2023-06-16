@@ -207,6 +207,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		sessionTemplate.update("preInvoiceAuditSqlMap.createPaySheetsByInvoiceGroup", params);
 		}catch(Exception e){
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), updateUser.toString());
+			throw e;
 		}
 		
 	}

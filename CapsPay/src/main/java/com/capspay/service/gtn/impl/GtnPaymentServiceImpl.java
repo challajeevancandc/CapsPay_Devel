@@ -609,6 +609,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 		commonDao.saveAPILog(methodName, "GTN", "Completed", updateUser.toString());
 		}catch(Exception e){
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message"+e.getStackTrace(), updateUser.toString());
+			throw e;
 		}
 		return true;
 	}

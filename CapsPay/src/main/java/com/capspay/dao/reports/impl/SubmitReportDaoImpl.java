@@ -347,6 +347,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 			sessionTemplate.update("reportSqlMap.updateBatchInvoiceOffice", invoiceGroupId);
 		}catch(Exception e) {
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+			throw e;
 		}
 		
 	}

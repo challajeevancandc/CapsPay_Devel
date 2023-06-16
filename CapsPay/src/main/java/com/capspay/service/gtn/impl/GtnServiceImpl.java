@@ -416,6 +416,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			preInvoiceAuditDao.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 		}catch(Exception e){
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			throw e;
 			
 		}
 		
@@ -481,7 +482,8 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		}
 		preInvoiceAuditDao.saveOrUpdateInvoiceGroup(ig);
 	}catch(Exception e){
-		commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+		commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), updateUser.toString());
+		throw e;
 		
 	}
 		
@@ -631,6 +633,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			gtnCalculationDao.updateFirstPreInvoicedDateByInvoiceGroupId(invoiceGroupId);
 		}catch(Exception e) {
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+			throw e;
 		}
 		
 	}	
@@ -662,6 +665,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		}
 		}catch(Exception e) {
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), updateUser.toString());
+			throw e;
 		}
 	}
 	
@@ -816,6 +820,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		gtnCalculationDao.processVoidAdjustments(invoiceGroupId, updateUser, voidType, isNetReturned);
 		}catch(Exception e) {
 			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), updateUser.toString());
+			throw e;
 		}
 	}
 	
