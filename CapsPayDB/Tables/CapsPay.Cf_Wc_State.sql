@@ -16,10 +16,20 @@ CREATE TABLE [CapsPay].[Cf_Wc_State]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Is_Employee_Workers_Comp] [bit] NULL,
-[sub_wc_code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[sub_wc_code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+ CONSTRAINT [PK_Cf_Wc_State] PRIMARY KEY CLUSTERED 
+(
+	[Wc_State_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Cf_Wc_State] ADD CONSTRAINT [PK_Cf_Wc_State] PRIMARY KEY CLUSTERED  ([Wc_State_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cf_Wc_State] )
+)
 GO
 CREATE NONCLUSTERED INDEX [IX_Cf_Wc_State_Is_Deleted] ON [CapsPay].[Cf_Wc_State] ([Is_Deleted]) INCLUDE ([Effective_Date], [Is_Based_On_Hours], [Is_Employee_Workers_Comp], [Is_Exclude_Corp], [Limit], [Rate], [State], [sub_wc_code], [Wc_Code_Id], [Wc_Group_Id], [Wc_State_Id]) ON [PRIMARY]
 GO

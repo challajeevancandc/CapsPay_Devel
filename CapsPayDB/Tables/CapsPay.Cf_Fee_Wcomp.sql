@@ -9,10 +9,20 @@ CREATE TABLE [CapsPay].[Cf_Fee_Wcomp]
 [Update_Count] [int] NULL CONSTRAINT [DF_Cf_Fee_Wcomp_Update_Count] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+ CONSTRAINT [PK_Cf_Fee_Wcomp] PRIMARY KEY CLUSTERED 
+(
+	[Fee_Wcomp_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Cf_Fee_Wcomp] ADD CONSTRAINT [PK_Cf_Fee_Wcomp] PRIMARY KEY CLUSTERED  ([Fee_Wcomp_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cf_Fee_Wcomp] )
+)
 GO
 ALTER TABLE [CapsPay].[Cf_Fee_Wcomp] WITH NOCHECK ADD CONSTRAINT [FK_Cf_Fee_Wcomp_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO

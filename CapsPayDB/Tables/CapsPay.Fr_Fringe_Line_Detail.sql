@@ -21,9 +21,19 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Line_Detail]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Min_Amt_Daily] [decimal] (9, 2) NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+ CONSTRAINT [PK_Fr_Fringe_Line_Detail] PRIMARY KEY CLUSTERED 
+(
+	[Fr_Fringe_Line_Detail_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Fr_Fringe_Line_Detail] ADD CONSTRAINT [PK_Fr_Fringe_Line_Detail] PRIMARY KEY CLUSTERED  ([Fr_Fringe_Line_Detail_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Fr_Fringe_Line_Detail] )
+)
 GO
 CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Detail_Is_Deleted_Effective_Date_Expiry_Date] ON [CapsPay].[Fr_Fringe_Line_Detail] (  Is_Deleted ASC  , Effective_Date ASC  , Expiry_Date ASC  )   INCLUDE ( Fr_Fringe_Line_Id )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
 GO

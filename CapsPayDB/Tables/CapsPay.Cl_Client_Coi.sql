@@ -18,10 +18,20 @@ CREATE TABLE [CapsPay].[Cl_Client_Coi]
 [Is_Umbrella_Expiration] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Coi_Is_Umbrella_Expiration] DEFAULT ((0)),
 [WComp_Expiration_Start_Date] [date] NULL,
 [WComp_Expiration_End_Date] [date] NULL,
-[Is_WComp_Expiration] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Coi_Is_WComp_Expiration] DEFAULT ((0))
+[Is_WComp_Expiration] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Coi_Is_WComp_Expiration] DEFAULT ((0)),
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+ CONSTRAINT [PK_Cl_Client_Coi] PRIMARY KEY CLUSTERED 
+(
+	[Client_Coi_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Cl_Client_Coi] ADD CONSTRAINT [PK_Cl_Client_Coi] PRIMARY KEY CLUSTERED  ([Client_Coi_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Client_Coi] )
+)
 GO
 CREATE NONCLUSTERED INDEX ix_Cl_Client_Coi_Client_Id_Is_Deleted ON CapsPay.Cl_Client_Coi ( Client_Id ASC  , Is_Deleted ASC )   ON [PRIMARY] 
 GO
