@@ -2282,7 +2282,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
 			delete currentForm.unlockSSN;
 			delete currentForm.lockSSN;
-			
+			currentForm.source = "CAPSPAY";
 			// check whether LOI Fields are modified or not			
 			var currentLOIList = me.lookupReference('eorEmployeeDataLOIForm').getValues();
 			if (me.lookupReference('cmbEorDataEmployeeType').getValue() != 2){
