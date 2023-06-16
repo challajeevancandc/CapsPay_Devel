@@ -11,21 +11,10 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_W4_State]
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Current_State_W4] [bit] NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_State_Is_Current_State_W4] DEFAULT ((0)),
-[Last_Payroll_Input_Id] [bigint] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
-CONSTRAINT [PK_Eo_Eor_Employee_W4_State] PRIMARY KEY CLUSTERED
-(
-	[Eor_Employee_W4_State_Id] ASC
-)
-WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+[Is_Current_State_W4] [bit] NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_State_Is_Current_State_W4] DEFAULT ((0))
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Employee_W4_State])
-)
+GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_W4_State] ADD CONSTRAINT [PK_Eo_Eor_Employee_W4_State] PRIMARY KEY CLUSTERED  ([Eor_Employee_W4_State_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX ix_Eo_Eor_Employee_W4_State_Internal_Param_Name_Value_Is_Deleted ON CapsPay.Eo_Eor_Employee_W4_State ( Internal_Param_Name ASC  , Value ASC  , Is_Deleted ASC )   INCLUDE ( Eor_Employee_Id , State)  ON [PRIMARY] 
 GO
