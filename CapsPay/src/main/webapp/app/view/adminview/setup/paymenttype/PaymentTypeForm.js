@@ -404,6 +404,14 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			width : '25%',
 			maxWidth : 150,
 			name : 'isSDIExempt'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Sick Pay',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isSickPay'
 		}]
 	},{
 		xtype : 'container',
