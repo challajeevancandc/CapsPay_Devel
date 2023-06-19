@@ -2900,11 +2900,13 @@ public class FmsController extends ErrorHandlingController {
 		 		 payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING);
 		 		 payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING);
 		 		 payrollInput.setPayrollInputSource(source);
-		 		payrollInput.setPayrollInputType("BatchCreation");
+		 		 payrollInput.setPayrollInputType("BatchCreation");
 		 		 payrollInput.setIsErrored(0);
 		 		 payrollInput.setIsProcessed(0);
 
 		 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
+		 		 
+		 		 batchDto.setPayrollInputId(payrollInput.getPayrollInputId());
 		 		//Batch Validations
 		 		String validationMessage = batchService.batchServiceValidations(batchDto);
 				if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { 
