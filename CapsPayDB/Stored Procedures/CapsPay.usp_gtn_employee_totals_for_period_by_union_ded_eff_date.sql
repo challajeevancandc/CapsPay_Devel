@@ -213,7 +213,7 @@ AS
                                       work_period_w
                                   END AS workPeriod,
                                   'Taxable Gross' AS wageType,
-                                  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND tcg.is_fringeable = 1 AND cont_dedu.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
+                                  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_dedu.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
                                   ELSE 
 						           tcg.pay_amount END) AS payAmount
                   FROM            Capspay.Pr_Invoice_Group ig
@@ -318,7 +318,7 @@ AS
                                       work_period_w
                                   END AS workPeriod,
                                   'Gross' AS wageType,
-                                  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND tcg.is_fringeable = 1 AND cont_dedu.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
+                                  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_dedu.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
                                   ELSE 
 						            tcg.pay_amount END) AS payAmount
                   FROM            Capspay.Pr_Invoice_Group ig
@@ -419,8 +419,11 @@ AS
                                       work_period_w
                                   END AS workPeriod,
                                   'Gross 1X' AS wageType,
-                                  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND tcg.is_fringeable = 1 AND cont_dedu.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
-                                  ELSE (IIF(ptype.Pay_Type = '10', tcg.pay_amount, 0.00)) END) AS payAmount
+                                  SUM(CASE WHEN ptype.Pay_Type = '10'
+								  THEN 
+								  CASE WHEN                                   
+								  tcg.Is_Presumed_Salary = 1 AND cont_dedu.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
+                                  ELSE tcg.pay_amount END ELSE 0.00 END) AS payAmount
                   FROM            Capspay.Pr_Invoice_Group ig
                   INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                              AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -724,12 +727,14 @@ AS
                                       work_period_w
                                   END AS workPeriod,
                                   'Pensionable Gross' AS wageType,
-                                  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND tcg.is_fringeable = 1 AND cont_dedu.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
-                                  WHEN Tcg.is_fringeable = 1 THEN
-                                          Tcg.pay_amount
-                                        ELSE
-                                          0
-                                      END) AS payAmount
+                                  SUM(CASE WHEN Tcg.is_fringeable = 1 THEN
+								  CASE
+								  WHEN tcg.Is_Presumed_Salary = 1 AND cont_dedu.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
+                                  ELSE
+                                       Tcg.pay_amount END
+                                  ELSE
+                                        0.00
+                                  END) AS payAmount
                   FROM            Capspay.Pr_Invoice_Group ig
                   INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                              AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -830,7 +835,7 @@ AS
                                   END AS workPeriod,
                                   'Scale Gross' AS wageType,
                                   --  SUM(tcg.hourly_scale_rate * tcg.pay_units * tcg.scale) AS payAmount
-                                  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND tcg.is_fringeable = 1 AND cont_dedu.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
+                                  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_dedu.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
                                     WHEN COALESCE((Tcg.hourly_scale_rate), 0.00) > 0 THEN
                                       CONVERT(DECIMAL(18, 2), ROUND(COALESCE(Tcg.hourly_scale_rate, 0.00) * Tcg.pay_units * Tcg.scale, 2))
                                     ELSE
