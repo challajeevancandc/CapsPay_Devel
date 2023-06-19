@@ -412,8 +412,14 @@ public class BatchDaoImpl implements BatchDao {
 	public Integer getBatchUpdateCount(Long batchId) {
 		return sessionTemplate.selectOne("batchSqlMap.getBatchUpdateCount", batchId);
 	}
+
 	@Override
 	public List<String> validateContractType(Integer projectId){
 		return sessionTemplate.selectList("batchSqlMap.validateContractType", projectId);
+	}
+	
+	@Override
+	public List<Integer> getFileInputIds(Long batchId) {
+		return sessionTemplate.selectList("batchSqlMap.getFileInputIds", batchId);
 	}
 }

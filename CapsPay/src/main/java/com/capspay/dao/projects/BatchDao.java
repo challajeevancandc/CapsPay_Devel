@@ -82,6 +82,9 @@ public interface BatchDao {
 	void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId, Integer userId);
 
 	Integer getBatchUpdateCount(Long batchId);
-	
+
 	List<String> validateContractType(Integer projectId);
+
+	List<Integer> getFileInputIds(Long batchId);
+
 }

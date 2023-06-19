@@ -323,6 +323,7 @@
 		WHERE 	Is_Deleted = 0 
 		AND 	Batch_Id=#{batchId}
     </select>
+
 	<select id="validateContractType" parameterType="java.lang.Integer" resultType="java.lang.String">
 	SELECT DISTINCT wz.Work_Zone AS workZone
 	FROM CapsPay.Cl_Project proj WITH (NOLOCK)
@@ -337,5 +338,14 @@
 	WHERE proj.Project_Id =#{projectId}
 	AND proj.Is_Deleted = 0;
 	</select>
+    
+    <select id="getFileInputIds" parameterType="java.lang.Long" resultType="java.lang.Integer">
+		SELECT fi.File_Input_Id 
+		FROM CapsPay.File_Input fi
+		WHERE fi.File_Reference_Id IS NOT NULL AND ISNULL(fi.Is_Reviewed, 0)=0
+		AND ISNULL(fi.Is_Deleted, 0)=0 AND fi.Batch_Id=#{batchId}
+		ORDER BY 2
+    </select>
+    
 </mapper>
 

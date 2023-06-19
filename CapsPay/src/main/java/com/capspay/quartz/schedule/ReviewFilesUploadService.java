@@ -118,7 +118,7 @@ public class ReviewFilesUploadService {
 			final ObjectMapper objectMapper = CommonUtil.mapper;
 			Long payrollInputId;
 			Map<Long, Integer> batchMap=new HashMap<Long, Integer>();	
-			List<BatchFileUploadDto> batchLst=null;//uploadBatchLst.stream().distinct().collect(Collectors.toList());
+			List<Integer> batchLst=null;//uploadBatchLst.stream().distinct().collect(Collectors.toList());
 		 	int retryCount=3;
 		 	
 		 	commonDao.saveAPILog(methodName, step,uploadBatchLst.size()+" Batch(es) File started to upload to Studo+", updateUser.toString());
@@ -128,13 +128,12 @@ public class ReviewFilesUploadService {
 						batchFileUploadDto.setUpdateUser(updateUser);
 						automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
 						long batchId=batchFileUploadDto.getBatchId();
-						batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
-						logger.info(batchId+" - "+batchLst.size()+" size");
-						for(BatchFileUploadDto uploadDto : batchLst) {
-							commonDao.saveAPILog(methodName, step,"File uploaded to Studio+ for Batch "+uploadDto.getBatchId(), updateUser.toString());
-							batchDao.saveFileReviewLog(uploadDto.getFileInputId(),
-									FileStatusEnum.UploadedToStudioPlus.getStatus(), uploadDto.getBatchId(),
-									FileStatusEnum.Batch.getStatus(), updateUser);
+						//batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
+						batchLst=batchDao.getFileInputIds(batchId);
+						for(int fileInputId : batchLst) {
+							commonDao.saveAPILog(methodName, step,"File uploaded to Studio+ for Batch "+batchId, updateUser);
+							batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.UploadedToStudioPlus.getStatus(),
+									batchId, FileStatusEnum.Batch.getStatus(), updateUser);
 							uploadCount += 1;
 						}
 						batchMap.put(batchFileUploadDto.getBatchId(), 1);
@@ -142,12 +141,10 @@ public class ReviewFilesUploadService {
 				
 				}catch (final Exception e) {
 					long batchId=batchFileUploadDto.getBatchId();
-					batchLst=uploadBatchLst.stream().filter(p -> batchId==p.getBatchId()).collect(Collectors.toList());
-					logger.info(batchId+" - "+batchLst.size()+" size");
-					for(BatchFileUploadDto uploadDto : batchLst) {
-						commonDao.saveAPILog(methodName, step,"File uploaded failed for Batch "+uploadDto.getBatchId() + "Reason -"+e.getMessage(), updateUser.toString());
-						batchDao.saveFileReviewLog(uploadDto.getFileInputId(),
-								FileStatusEnum.Errored.getStatus(), uploadDto.getBatchId(),
+					batchLst=batchDao.getFileInputIds(batchId);
+					for(int fileInputId : batchLst) {
+						commonDao.saveAPILog(methodName, step,"File uploaded failed for Batch "+batchId + "Reason -"+e.getMessage(), updateUser);
+						batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Errored.getStatus(), batchId,
 								FileStatusEnum.Batch.getStatus(), updateUser);
 						failCount += 1;
 					}
@@ -195,22 +192,20 @@ public class ReviewFilesUploadService {
 							batchDao.updateReviewBatchDetails(batchId, payrollInputId,
 									BatchStatus.SubmittedING.getStatus(), updateUser);
 							
-							batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
-							for(BatchFileUploadDto batchFileUploadDto : batchLst) {
-								commonDao.saveAPILog(methodName, step,"Timecard uploaded to IPCP for Batch "+batchFileUploadDto.getBatchId(), updateUser.toString());
-								batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(),
-										FileStatusEnum.Submitted_to_IPCP.getStatus(), batchId,
+							batchLst=batchDao.getFileInputIds(batchId);
+							for(int fileInputId : batchLst) {
+								commonDao.saveAPILog(methodName, step,"Timecard uploaded to IPCP for Batch "+batchId, updateUser);
+								batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Submitted_to_IPCP.getStatus(), batchId,
 										FileStatusEnum.Batch.getStatus(), updateUser);
 								uploadCount += 1;
 							}
 							
 						} else {
 							batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), updateUser);
-							batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
-							for(BatchFileUploadDto batchFileUploadDto : batchLst) {
-								commonDao.saveAPILog(methodName, step,"Timecard upload Failed to IPCP for Batch "+batchFileUploadDto.getBatchId()+" Reason - "+response.getError(), updateUser.toString());
-								batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(),
-										FileStatusEnum.Errored.getStatus(), batchFileUploadDto.getBatchId(),
+							batchLst=batchDao.getFileInputIds(batchId);
+							for(int fileInputId : batchLst) {
+								commonDao.saveAPILog(methodName, step,"Timecard upload Failed to IPCP for Batch "+batchId+" Reason - "+response.getError(), updateUser);
+								batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Errored.getStatus(), batchId,
 										FileStatusEnum.Batch.getStatus(), updateUser);
 							}
 							timecardDao.reOpenCancelledBatch(batchId, updateUser);
@@ -220,11 +215,10 @@ public class ReviewFilesUploadService {
 					}
 					
 				}catch (final Exception e) {
-					batchLst=uploadBatchLst.stream().filter(p -> batchId==p.getBatchId()).collect(Collectors.toList());
-					for(BatchFileUploadDto batchFileUploadDto : batchLst) {
-						commonDao.saveAPILog(methodName, step,"File uploaded failed for Batch "+batchFileUploadDto.getBatchId() + "Reason -"+e.getMessage(), updateUser.toString());
-						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(),
-								FileStatusEnum.Errored.getStatus(), batchFileUploadDto.getBatchId(),
+					batchLst=batchDao.getFileInputIds(batchId);
+					for(int fileInputId : batchLst) {
+						commonDao.saveAPILog(methodName, step,"File uploaded failed for Batch "+batchId + "Reason -"+e.getMessage(), updateUser);
+						batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Errored.getStatus(), batchId,
 								FileStatusEnum.Batch.getStatus(), updateUser);
 					}
 					timecardDao.reOpenCancelledBatch(batchId, updateUser);
