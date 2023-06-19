@@ -78,7 +78,7 @@ BEGIN
                    0
            END AS Total_Worked_Hours,
            CASE
-               WHEN tcg.Pay_Type IN ('SICK', '91', '432', '328', '004','680','681','682','675','SICK1','704') 
+               WHEN tcg.Pay_Type IN ('SICK', '91', '432', '328', '004','SICK1','704') 
 			   AND pt.Is_Sick_Pay=1
 			   THEN
                    tcg.Sick_Time_Hours
@@ -131,7 +131,7 @@ BEGIN
             ON pt.Pay_Type_Id = tcg.Pay_Type_Id
                AND pt.Is_Deleted = 0
               AND (pt.Is_Sicktime_Accrual = 1 OR 
-			  (pt.Pay_Type IN ('SICK', '91', '432', '328', '004','680','681','682','675','SICK1','704')
+			  (pt.Pay_Type IN ('SICK', '91', '432', '328', '004','SICK1','704')
 			  AND pt.Is_Sick_Pay=1))
     WHERE ig.Is_Sent_To_Accounting = 1
           AND cl.Is_Sick_Time_Accrual = 1
