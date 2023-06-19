@@ -196,7 +196,7 @@ public class CommonUtil {
 	}	
 	public static BigDecimal nullCheck(BigDecimal value) { 
 		String bigDecimal=value+""; 
-		return value = bigDecimal == null ? BigDecimal.ZERO.setScale(2) :"0".equals(bigDecimal) ? BigDecimal.ZERO.setScale(2): value; 
+		return value = "null".equalsIgnoreCase(bigDecimal.trim())? BigDecimal.ZERO.setScale(2) :"0".equals(bigDecimal) ? BigDecimal.ZERO.setScale(2): value; 
 	}
 	
 	public static StringBuilder getFilterParams(String filterParam) {

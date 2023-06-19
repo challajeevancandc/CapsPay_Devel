@@ -36,6 +36,7 @@ import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
+import com.ibm.icu.math.BigDecimal;
 
 
 @Service(value = "batchService")
@@ -484,6 +485,17 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		 if(CommonUtil.nullCheck(batchDto.getPayrollSourceId())==0) {
 			 batchDto.setPayrollSourceId(1);
 		 }
+		 List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
+         if(batchDefaultDtoList != null) {
+            for(BatchDefaultDto defaults :batchDefaultDtoList) {
+                defaults.setCrewCallTime(CommonUtil.nullCheck(defaults.getCrewCallTime()));
+                defaults.setIsNdbFlag(CommonUtil.nullCheck(defaults.getIsNdbFlag()));
+                defaults.setIsWalkingMeal(CommonUtil.nullCheck(defaults.getIsWalkingMeal()));
+                defaults.setIsGraceMeal1(CommonUtil.nullCheck(defaults.getIsGraceMeal1()));
+                defaults.setIsGraceMeal2(CommonUtil.nullCheck(defaults.getIsGraceMeal2()));
+                defaults.setIsGraceWrap(CommonUtil.nullCheck(defaults.getIsGraceWrap()));
+            }
+        }
 		return batchDto;
 	}
 	@Override
@@ -509,6 +521,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		if(CommonUtil.nullCheck(batchDto.getProjectLocationId())==0) {
 			message += message.length()>0 ? " |  'ProjectLocationId' is required field" : "'ProjectLocationId' is required field" ;
 		}
+		if(batchDto.getWorkStartDate()!=null && batchDto.getWorkStartDate()!=ApplicationConstants.EMPTY_STRING) {
 		Date workStartDate = null;
 		String inputDateWorkStartDate = CommonUtil.nullCheck(batchDto.getWorkStartDate());
 		try {
@@ -518,6 +531,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		} catch (ParseException e) {
 			message += message.length()>0 ? " | WorkStartDate is invalid" : "WorkStartDate date is invalid" ;
 			return message;
+		}
 		}
 		
 		if(CommonUtil.nullCheck(batchDto.getWorkStartDate()).length() == 10) {
@@ -536,6 +550,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				return message;
 			}else if(!batchDefaultDtoList.isEmpty()) {
 				for(BatchDefaultDto defaults :batchDefaultDtoList) {
+					if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getShootDate()))) {
+						message += message.length()>0 ? " | You must select a Shoot Date for each shoot day" : "You must select a Shoot Date for each shoot day" ;
+						return message;
+					}
 					Date date = null;
 					String inputDate = CommonUtil.nullCheck(defaults.getShootDate());
 					try {
@@ -544,10 +562,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					date = formatter.parse(inputDate);
 					} catch (ParseException e) {
 						message += message.length()>0 ? " | shoot date is invalid" : "shoot date is invalid" ;
-						return message;
-					}
-					if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getShootDate()))) {
-						message += message.length()>0 ? " | You must select a Shoot Date for each shoot day" : "You must select a Shoot Date for each shoot day" ;
 						return message;
 					}
 					if(StringUtils.isBlank(CommonUtil.nullCheck(defaults.getWorkZone()))) {
@@ -560,7 +574,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						message += message.length()>0 ? " | Valid work zone is required to add shoot days" : "Valid work zone is required to add shoot days" ;
 						return message;
 					}
-					if((defaults.getIsNdbFlag()==1 && (defaults.getCrewCallTime().floatValue()<=0))){
+					if((CommonUtil.nullCheck(defaults.getIsNdbFlag())==1 && CommonUtil.nullCheck(defaults.getCrewCallTime()).floatValue() <= 0.0)){
 						message += message.length()>0 ? " | You must enter a Crew Call Time if there is an NDB on a shoot day" : "You must enter a Crew Call Time if there is an NDB on a shoot day" ;
 						return message;
 					}

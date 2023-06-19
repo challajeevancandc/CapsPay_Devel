@@ -324,13 +324,14 @@
 		AND 	Batch_Id=#{batchId}
     </select>
 	<select id="validateContractType" parameterType="java.lang.Integer" resultType="java.lang.String">
-	SELECT wz.Work_Zone AS workZone
+	SELECT DISTINCT wz.Work_Zone AS workZone
 	FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+	JOIN CapsPay.Cl_client cc WITH (NOLOCK)  on cc.client_id=proj.Client_id and cc.is_deleted=0
 	INNER JOIN CapsPay.Hg_Contract_Type ct WITH (NOLOCK)
 	ON ct.Contract_Type_Id = proj.Contract_Type_Id
 	AND ct.Is_Deleted = 0
 	JOIN CapsPay.Su_Work_Zone wz WITH (NOLOCK)
-	ON wz.Contract_Type_Id = ct.Contract_Type_Id
+	ON wz.Contract_Type_Id = cc.Client_Type_Id
 	AND wz.Is_Deleted = 0
 	AND wz.Union_Local_Id = 0
 	WHERE proj.Project_Id =#{projectId}
