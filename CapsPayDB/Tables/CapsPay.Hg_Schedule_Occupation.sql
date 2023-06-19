@@ -25,10 +25,20 @@ CREATE TABLE [CapsPay].[Hg_Schedule_Occupation]
 [EEO1_Code] [VARCHAR] (20) NULL,
 [MDR_Rate] [DECIMAL] (16, 2) NULL CONSTRAINT [DF_Hg_Union_Contract_MDR_Rate] DEFAULT ((00.00)),
 [Is_Presumed_Salary] [BIT]  NULL CONSTRAINT [DF_Hg_Schedule_Occupation_Is_Presumed_Salary] DEFAULT ((0)),
-[Presumed_Salary] [decimal] (9, 2) NULL
+[Presumed_Salary] [decimal] (9, 2) NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+CONSTRAINT [PK_Hg_Schedule_Occupation] PRIMARY KEY CLUSTERED
+(
+	[Schedule_Occupation_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Hg_Schedule_Occupation] ADD CONSTRAINT [PK_Hg_Schedule_Occupation] PRIMARY KEY CLUSTERED  ([Schedule_Occupation_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Schedule_Occupation] )
+)
 GO
 CREATE NONCLUSTERED INDEX ix_Hg_Schedule_Occupation_Schedule_Id_Occ_Code_Is_Active_Is_Deleted ON CapsPay.Hg_Schedule_Occupation ( Schedule_Id ASC  , Occ_Code ASC  , Is_Active ASC  , Is_Deleted ASC )   INCLUDE ( Description)  ON [PRIMARY] 
 GO

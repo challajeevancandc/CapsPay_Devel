@@ -39,8 +39,18 @@ CREATE TABLE [CapsPay].[Pr_Pay_Type]
 [Is_Pt_Non_Worked_Hours] [bit] NOT NULL CONSTRAINT [DF__Pr_Pay_Type__Is_Pt_Non_Worked_Hours] DEFAULT ((0)),
 [Is_Fica_And_Med_Exempt] [bit] NOT NULL CONSTRAINT [DF__Pr_Pay_Type__Is_Fica_And_Med_Exempt] DEFAULT ((0)),
 [Is_SDI_Exempt] [bit] NOT NULL CONSTRAINT [DF__Pr_Pay_Type__Is_SDI_Exempt] DEFAULT ((0)),
-[Is_Sick_Pay] [bit] NOT NULL DEFAULT ((0))
+[Is_Sick_Pay] [bit] NOT NULL DEFAULT ((0)),
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+CONSTRAINT [PK_Pr_Pay_Type] PRIMARY KEY CLUSTERED
+(
+	[Pay_Type_Id] ASC
 )
-GO
-ALTER TABLE [CapsPay].[Pr_Pay_Type] ADD CONSTRAINT [PK_Pr_Pay_Type] PRIMARY KEY CLUSTERED  ([Pay_Type_Id])
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Pay_Type])
+)
 GO
