@@ -390,4 +390,29 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("fileRefId", fileRefId);
 		sessionTemplate.update("batchSqlMap.updateFileRefIdByFileInputId", params);	
 	}
+<<<<<<< HEAD
+=======
+	
+	@Override
+	public void updatingIsReviewedAndIsProcessedFlags(Long batchId) {
+		logger.info("BatchDaoImpl -> updatingIsReviewedAndIsProcessedFlags");
+		sessionTemplate.update("batchSqlMap.updatingIsReviewedAndIsProcessedFlags", batchId);
+	}
+	
+	@Override
+	public Integer getBatchUpdateCount(Long batchId) {
+		return sessionTemplate.selectOne("batchSqlMap.getBatchUpdateCount", batchId);
+	}
+
+	@Override
+	public List<String> validateContractType(Integer projectId){
+		return sessionTemplate.selectList("batchSqlMap.validateContractType", projectId);
+	}
+	
+	@Override
+	public List<Integer> getFileInputIds(Long batchId) {
+		return sessionTemplate.selectList("batchSqlMap.getFileInputIds", batchId);
+	}
+
+>>>>>>> 895f0acd4f... Ree#16488 - new impl for logs
 }

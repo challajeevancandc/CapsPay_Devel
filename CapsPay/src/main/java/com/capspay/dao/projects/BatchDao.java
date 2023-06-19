@@ -78,4 +78,10 @@ public interface BatchDao {
 	
 	public void updateFileRefIdByFileInputId(Integer fileInputId,String fileRefId);
 
+	Integer getBatchUpdateCount(Long batchId);
+
+	List<String> validateContractType(Integer projectId);
+
+	List<Integer> getFileInputIds(Long batchId);
+
 }

@@ -117,8 +117,8 @@ public class ReviewFilesUploadService {
 			// "{\"capspayTimecards\":[{\"capspayTimecardHeader\":{\"timecardHeaderId\":0,\"tcDocumentPageNumbers\":\"string\",\"payrollCompany\":\"string\",\"employee\":{\"code\":\"string\",\"name\":\"string\",\"taxId\":0,\"loanOut\":\"string\",\"gender\":1,\"email\":\"string\"},\"weekStartDate\":\"2022-08-05\",\"productionCompany\":\"string\",\"project\":\"string\",\"union\":\"string\",\"occupation\":{\"code\":\"string\",\"name\":\"string\"},\"schedule\":\"string\",\"payRate\":0,\"contractType\":\"string\",\"contract\":{\"code\":\"string\",\"name\":\"string\"},\"dealMemo\":{\"rate\":0,\"guaranteedHours\":0,\"guaranteedDays\":0,\"guaranteedGross\":0,\"frequency\":\"string\"},\"comment\":[\"string\"],\"expectedTotal\":0,\"account\":\"string\",\"fringeAcount\":\"string\",\"location\":\"string\",\"onProd\":\"string\",\"offProd\":\"string\",\"workzone\":{\"studio\":\"string\",\"driveTo\":\"string\",\"busTo\":\"string\",\"distant\":\"string\"},\"reimbursement\":{\"timecardExpensePerNonTaxId\":0,\"acctPerdiemNonTax\":\"string\",\"payRatePerdiemNonTax\":0,\"timecardExpensePerTaxId\":0,\"acctPerdiemTax\":\"string\",\"payRatePerdiemTax\":0,\"timecardExpenseMileageNonTaxId\":0,\"acctMileageNonTax\":\"string\",\"payRateMileageNonTax\":0,\"timecardExpenseMileageTaxId\":0,\"acctMileageTax\":\"string\",\"payRateMileageTax\":0,\"timecardExpenseKitRentalId\":0,\"acctKitRental\":\"string\",\"payRateKitRental\":0,\"timecardExpenseHazardId\":0,\"acctHazard\":\"string\",\"payRateHazard\":0,\"timecardExpenseCarAllowanceId\":0,\"acctCarAllowance\":\"string\",\"payRateCarAllowance\":0,\"timecardExpenseMultiCamId\":0,\"acctMultiCam\":\"string\",\"payRateMultiCam\":0,\"timecardExpensePerdiemAdvId\":0,\"acctPerdiemAdv\":\"string\",\"payRatePerdiemAdv\":0,\"timecardExpenseMileageAdvId\":0,\"acctMileageAdv\":\"string\",\"payRateMileageAdv\":0,\"timecardExpenseMealAllowanceId\":0,\"acctMealAllowance\":\"string\",\"payRateMealAllowance\":0,\"timecardExpenseSalAdvId\":0,\"acctSalAdv\":\"string\",\"payRateSalAdv\":0,\"timecardExpenseLodNonTaxId\":0,\"acctLodgingNonTax\":\"string\",\"payRateLodgingNonTax\":0,\"timecardExpenseLodTaxId\":0,\"acctLodgingTax\":\"string\",\"payRateLodgingTax\":0,\"timecardExpenseOtherId\":0,\"acctOther\":\"string\",\"payRateOther\":0,\"covidStipend\":{\"year\":\"string\",\"covidStipend\":0,\"covidTestDate\":\"string\",\"aicp\":\"string\",\"timecardExpenseCovidStipendId\":0}},\"vacationDetails\":{\"paidVacation\":0,\"paidHoliday\":0,\"otherFringesDetails\":0,\"productionFee\":0,\"accruedFringes\":0}},\"capspayTimecardDetails\":[{\"timecardDayId\":0,\"timecardGrossId\":0,\"earnedDate\":\"string\",\"weekDay\":\"string\",\"occupation\":{\"code\":\"string\",\"name\":\"string\"},\"travel\":\"string\",\"locationType\":\"string\",\"dayType\":\"string\",\"callTime\":0,\"meal1Out\":0,\"meal1In\":0,\"meal2Out\":0,\"meal2In\":0,\"wrapTime\":0,\"rate\":0,\"accountCode\":\"string\",\"location\":\"string\",\"set\":\"string\",\"workState\":\"string\",\"workCity\":\"string\",\"ndb\":\"string\",\"grossByPayType\":{\"st\":0,\"1_5G\":0,\"1_5X\":0,\"2X\":0,\"2_5X\":0,\"3X\":0,\"4X\":0,\"5X\":0,\"6X\":0,\"mPs\":0,\"turnAround\":\"string\",\"travel\":\"string\",\"other\":\"string\"},\"summerizedTotal\":{\"account\":\"string\",\"rate\":0,\"type\":\"string\",\"hours\":0,\"total\":0}}],\"isReworkRequired\":true,\"batchId\":0,\"projectId\":0,\"clientId\":0}],\"capspayTrackingId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"fileKeys\":[\"3fa85f64-5717-4562-b3fc-2c963f66afa6\"]}";
 			final ObjectMapper objectMapper = CommonUtil.mapper;
 			Long payrollInputId;
-			Map<Long, Integer> batchMap=new HashMap<Long, Integer>();
-			List<BatchFileUploadDto> batchLst=null;//uploadBatchLst.stream().distinct().collect(Collectors.toList());
+			Map<Long, Integer> batchMap=new HashMap<Long, Integer>();	
+			List<Integer> batchLst=null;//uploadBatchLst.stream().distinct().collect(Collectors.toList());
 		 	int retryCount=3;
 		 	
 		 	commonDao.saveAPILog(methodName, step,uploadBatchLst.size()+" Batch(es) File started to upload to Studo+", updateUser.toString());
@@ -127,13 +127,13 @@ public class ReviewFilesUploadService {
 					if(!batchMap.keySet().contains(batchFileUploadDto.getBatchId())) {
 						batchFileUploadDto.setUpdateUser(updateUser);
 						automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
-						batchLst=uploadBatchLst.stream().filter(e -> batchFileUploadDto.getBatchId()==e.getBatchId()).collect(Collectors.toList());
-						commonDao.saveAPILog(methodName, step,"Batch List Size:"+"|"+batchLst.size()+"|"+batchFileUploadDto.getBatchId(), updateUser.toString());
-						for(BatchFileUploadDto uploadDto : batchLst) {
-							commonDao.saveAPILog(methodName, step,"File uploaded to Studio+ for Batch "+uploadDto.getBatchId(), updateUser.toString());
-							batchDao.saveFileReviewLog(uploadDto.getFileInputId(),
-									FileStatusEnum.UploadedToStudioPlus.getStatus(), uploadDto.getBatchId(),
-									FileStatusEnum.Batch.getStatus(), updateUser);
+						long batchId=batchFileUploadDto.getBatchId();
+						//batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
+						batchLst=batchDao.getFileInputIds(batchId);
+						for(int fileInputId : batchLst) {
+							commonDao.saveAPILog(methodName, step,"File uploaded to Studio+ for Batch "+batchId, updateUser);
+							batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.UploadedToStudioPlus.getStatus(),
+									batchId, FileStatusEnum.Batch.getStatus(), updateUser);
 							uploadCount += 1;
 						}
 						batchMap.put(batchFileUploadDto.getBatchId(), 1);
@@ -142,12 +142,10 @@ public class ReviewFilesUploadService {
 				
 				}catch (final Exception e) {
 					long batchId=batchFileUploadDto.getBatchId();
-					batchLst=uploadBatchLst.stream().filter(p -> batchId==p.getBatchId()).collect(Collectors.toList());
-					logger.info(batchId+" - "+batchLst.size()+" size");
-					for(BatchFileUploadDto uploadDto : batchLst) {
-						commonDao.saveAPILog(methodName, step,"File uploaded failed for Batch "+uploadDto.getBatchId() + "Reason -"+e.getMessage(), updateUser.toString());
-						batchDao.saveFileReviewLog(uploadDto.getFileInputId(),
-								FileStatusEnum.Errored.getStatus(), uploadDto.getBatchId(),
+					batchLst=batchDao.getFileInputIds(batchId);
+					for(int fileInputId : batchLst) {
+						commonDao.saveAPILog(methodName, step,"File uploaded failed for Batch "+batchId + "Reason -"+e.getMessage(), updateUser);
+						batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Errored.getStatus(), batchId,
 								FileStatusEnum.Batch.getStatus(), updateUser);
 						failCount += 1;
 					}
@@ -195,22 +193,20 @@ public class ReviewFilesUploadService {
 							batchDao.updateReviewBatchDetails(batchId, payrollInputId,
 									BatchStatus.SubmittedING.getStatus(), updateUser);
 							
-							batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
-							for(BatchFileUploadDto batchFileUploadDto : batchLst) {
-								commonDao.saveAPILog(methodName, step,"Timecard uploaded to IPCP for Batch "+batchFileUploadDto.getBatchId(), updateUser.toString());
-								batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(),
-										FileStatusEnum.Submitted_to_IPCP.getStatus(), batchId,
+							batchLst=batchDao.getFileInputIds(batchId);
+							for(int fileInputId : batchLst) {
+								commonDao.saveAPILog(methodName, step,"Timecard uploaded to IPCP for Batch "+batchId, updateUser);
+								batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Submitted_to_IPCP.getStatus(), batchId,
 										FileStatusEnum.Batch.getStatus(), updateUser);
 								uploadCount += 1;
 							}
 							
 						} else {
 							batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), updateUser);
-							batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
-							for(BatchFileUploadDto batchFileUploadDto : batchLst) {
-								commonDao.saveAPILog(methodName, step,"Timecard upload Failed to IPCP for Batch "+batchFileUploadDto.getBatchId()+" Reason - "+response.getError(), updateUser.toString());
-								batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(),
-										FileStatusEnum.Errored.getStatus(), batchFileUploadDto.getBatchId(),
+							batchLst=batchDao.getFileInputIds(batchId);
+							for(int fileInputId : batchLst) {
+								commonDao.saveAPILog(methodName, step,"Timecard upload Failed to IPCP for Batch "+batchId+" Reason - "+response.getError(), updateUser);
+								batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Errored.getStatus(), batchId,
 										FileStatusEnum.Batch.getStatus(), updateUser);
 							}
 							timecardDao.reOpenCancelledBatch(batchId, updateUser);
@@ -220,11 +216,10 @@ public class ReviewFilesUploadService {
 					}
 					
 				}catch (final Exception e) {
-					batchLst=uploadBatchLst.stream().filter(p -> batchId==p.getBatchId()).collect(Collectors.toList());
-					for(BatchFileUploadDto batchFileUploadDto : batchLst) {
-						commonDao.saveAPILog(methodName, step,"File uploaded failed for Batch "+batchFileUploadDto.getBatchId() + "Reason -"+e.getMessage(), updateUser.toString());
-						batchDao.saveFileReviewLog(batchFileUploadDto.getFileInputId(),
-								FileStatusEnum.Errored.getStatus(), batchFileUploadDto.getBatchId(),
+					batchLst=batchDao.getFileInputIds(batchId);
+					for(int fileInputId : batchLst) {
+						commonDao.saveAPILog(methodName, step,"File uploaded failed for Batch "+batchId + "Reason -"+e.getMessage(), updateUser);
+						batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Errored.getStatus(), batchId,
 								FileStatusEnum.Batch.getStatus(), updateUser);
 					}
 					timecardDao.reOpenCancelledBatch(batchId, updateUser);
