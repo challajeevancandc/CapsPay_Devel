@@ -510,7 +510,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			message += message.length()>0 ? " |  'ProjectLocationId' is required field" : "'ProjectLocationId' is required field" ;
 		}
 		Date workStartDate = null;
-		String inputDateWorkStartDate = batchDto.getWorkStartDate();
+		String inputDateWorkStartDate = CommonUtil.nullCheck(batchDto.getWorkStartDate());
 		try {
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		formatter.setLenient(false);
@@ -537,7 +537,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}else if(!batchDefaultDtoList.isEmpty()) {
 				for(BatchDefaultDto defaults :batchDefaultDtoList) {
 					Date date = null;
-					String inputDate = defaults.getShootDate();
+					String inputDate = CommonUtil.nullCheck(defaults.getShootDate());
 					try {
 					DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 					formatter.setLenient(false);
