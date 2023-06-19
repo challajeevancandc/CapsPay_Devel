@@ -26,6 +26,7 @@ public class EorEmployeeW4StateParamDto implements Serializable {
 	private Integer updateUser;
 	private String userId;
 	private Integer isCurrentStateW4;
+	private Long lastPayrollInputId;
 
 	public String getInternalParamName() {
 		return internalParamName;
@@ -179,4 +180,11 @@ public class EorEmployeeW4StateParamDto implements Serializable {
 		this.isCurrentStateW4 = isCurrentStateW4;
 	}
 
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
+	}
 }

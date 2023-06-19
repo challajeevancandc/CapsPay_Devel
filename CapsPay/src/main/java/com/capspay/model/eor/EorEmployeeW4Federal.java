@@ -72,6 +72,9 @@ public class EorEmployeeW4Federal implements Serializable {
 	
 	@Column(name = "Is_Latest")
 	private Integer w4FederalIsLatest;
+	
+	@Column(name = "Last_Payroll_Input_Id")
+	private Long lastPayrollInputId;
 
 	public Long getEorEmployeeW4FederalId() {
 		return eorEmployeeW4FederalId;
@@ -217,4 +220,11 @@ public class EorEmployeeW4Federal implements Serializable {
 		this.w4FederalIsLatest = w4FederalIsLatest;
 	}
 
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
+	}
 }

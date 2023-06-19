@@ -93,6 +93,9 @@ public class EorEmployeeCurrentW4Federal implements Serializable {
 	
 	@Column(name = "Job_Pension_Total")
 	private BigDecimal currentW4FederalJobPensionTotal;
+	
+	@Column(name = "Last_Payroll_Input_Id")
+	private Long lastPayrollInputId;
 
 	public Long getEorEmployeeCurrentW4FederalId() {
 		return eorEmployeeCurrentW4FederalId;
@@ -292,5 +295,13 @@ public class EorEmployeeCurrentW4Federal implements Serializable {
 
 	public void setCurrentW4FederalJobPensionTotal(BigDecimal currentW4FederalJobPensionTotal) {
 		this.currentW4FederalJobPensionTotal = currentW4FederalJobPensionTotal;
+	}
+
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
 	}
 }

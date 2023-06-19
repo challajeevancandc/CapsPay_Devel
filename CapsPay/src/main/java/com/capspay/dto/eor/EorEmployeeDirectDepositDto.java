@@ -33,7 +33,7 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	private int isFMSRequest = 0;
 	private String lastName;
 	private Integer employeeTypeId;
-	
+	private Long lastPayrollInputId;
 
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
@@ -233,5 +233,13 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 
 	public void setEmployeeTypeId(Integer employeeTypeId) {
 		this.employeeTypeId = employeeTypeId;
+	}
+
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
 	}
 }

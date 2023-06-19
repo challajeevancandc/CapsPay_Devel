@@ -72,7 +72,8 @@ public class EorEmployeeEmergencyContact implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
-
+	@Column(name = "Last_Payroll_Input_Id")
+	private Long lastPayrollInputId;
 
 	public Long getEorEmployeeEmergencyContactId() {
 		return eorEmployeeEmergencyContactId;
@@ -217,6 +218,12 @@ public class EorEmployeeEmergencyContact implements Serializable {
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
-	
 
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
+	}
 }

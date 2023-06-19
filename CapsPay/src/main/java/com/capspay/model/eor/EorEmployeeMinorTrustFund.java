@@ -90,7 +90,10 @@ public class EorEmployeeMinorTrustFund implements Serializable {
 	
 	@Column(name = "Preferred_Payment_Method")
 	private String preferredPaymentMethod;
-
+	
+	@Column(name = "Last_Payroll_Input_Id")
+	private Long lastPayrollInputId;
+	
 	public Integer getEorEmployeeMinorTrustFundId() {
 		return eorEmployeeMinorTrustFundId;
 	}
@@ -283,4 +286,11 @@ public class EorEmployeeMinorTrustFund implements Serializable {
 		this.preferredPaymentMethod = preferredPaymentMethod;
 	}
 
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
+	}
 }

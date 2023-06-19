@@ -69,6 +69,9 @@ public class EorEmployeeCorporation implements Serializable {
 	
 	@Column(name = "Is_Same_As_Mailing_Address")
 	private Integer isSameAsMailingAddress;
+	
+	@Column(name = "Last_Payroll_Input_Id")
+	private Long lastPayrollInputId;
 
 	public Integer getEorEmployeeCorporationId() {
 		return eorEmployeeCorporationId;
@@ -206,4 +209,11 @@ public class EorEmployeeCorporation implements Serializable {
 		this.isSameAsMailingAddress = isSameAsMailingAddress;
 	}
 
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
+	}
 }

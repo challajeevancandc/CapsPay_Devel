@@ -215,6 +215,7 @@ public class FmsController extends ErrorHandlingController {
 			
 			eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
 			eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
+			eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 			eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeDraftData(eorEmployeeDataDto);
 			return eorEmployeeDataDto;
@@ -367,6 +368,7 @@ public class FmsController extends ErrorHandlingController {
 									totalPercent = totalPercent + eorEmployeeDirectDeposit.getPercentAmount();
 								}
 								eorEmployeeDirectDeposit.setIsFMSRequest(1);
+								eorEmployeeDirectDeposit.setLastPayrollInputId(payrollInput.getPayrollInputId());
 								fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
 							}
 							if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {
@@ -414,10 +416,11 @@ public class FmsController extends ErrorHandlingController {
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
 			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeDataDto.getUpdateUser()));
-			 			
+			Long lastPayrollInputId = payrollInput.getPayrollInputId(); 
 			eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
 			eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
 			eorEmployeeDataDto.setIsFMSRequest(1);
+			eorEmployeeDataDto.setLastPayrollInputId(lastPayrollInputId);
 			if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))){
 				throw new Exception(ApplicationConstants.EmptySource);				
 			}
@@ -536,7 +539,8 @@ public class FmsController extends ErrorHandlingController {
 									List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
 									EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
 									eorEmployeeData.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
-									eorEmployeeData.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());						
+									eorEmployeeData.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
+									eorEmployeeData.setLastPayrollInputId(lastPayrollInputId);
 									EorEmployeeDataDto inActiveEorEmployeeDataDto = new EorEmployeeDataDto();
 //									eorEmployeeDataDto.setIsDirectDeposit(eorEmployeeData.getIsDirectDeposit());					
 									BeanUtils.copyProperties(eorEmployeeData, inActiveEorEmployeeDataDto);
@@ -905,7 +909,8 @@ public class FmsController extends ErrorHandlingController {
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
 			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeW4StateList.get(0).getUpdateUser()));
-			 
+			Long lastPayrollInputId = payrollInput.getPayrollInputId(); 
+			eorEmployeeW4StateList.forEach(lastPayrollInput->lastPayrollInput.setLastPayrollInputId(lastPayrollInputId));
 			eorEmployeeW4StateList = encodeClassList(new TypeReference<List<EorEmployeeW4StateParamDto>>() {}, eorEmployeeW4StateList);
 			eorEmployeeW4StateList = this.eorEmployeeService.saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
 	        if (eorEmployeeW4StateList != null && !eorEmployeeW4StateList.isEmpty()) {
@@ -956,6 +961,7 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeService.deleteEorEmployeeDeductionDataByEorEmployeeId(eorEmployeeDeductionDto.getEorEmployeeId(),eorEmployeeDeductionDto.getUpdateUser());
 			}
 			eorEmployeeDeductionDto.setIsFMSRequest(1);
+			eorEmployeeDeductionDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 			eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
 			errorMessage =  "Deduction Information Updated Successfully!";
 			return errorMessage;
@@ -980,7 +986,7 @@ public class FmsController extends ErrorHandlingController {
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
 			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeDirectDepositDto.get(0).getUpdateUser()));
-			
+			Long lastPayrollInputId = payrollInput.getPayrollInputId();
 			String errorMessage = "";
 			eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>(){}, eorEmployeeDirectDepositDto);
 			errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
@@ -994,7 +1000,8 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDao.updateIsDirectDepositFlag(ddFlagDto);
 						break;
 						}
-					}
+				}
+				eorEmployeeDirectDepositDto.forEach(lastPayrollInput->lastPayrollInput.setLastPayrollInputId(lastPayrollInputId));
 				eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositDto);
 				errorMessage = "Direct Deposit information updated successfully";
 			}
@@ -1052,6 +1059,7 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeService.deleteEorEmployeeMTFDataByEorEmployeeId(eorEmployeeMinorTrustFundDto.getEorEmployeeId(),eorEmployeeMinorTrustFundDto.getUpdateUser());
 				}
 				eorEmployeeMinorTrustFundDto.setIsFMSRequest(1);
+				eorEmployeeMinorTrustFundDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 				eorEmployeeMinorTrustFundDto = this.eorEmployeeService.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 				return eorEmployeeMinorTrustFundDto;
 			} catch (Exception e) {
@@ -1613,6 +1621,7 @@ public class FmsController extends ErrorHandlingController {
 			try {
 				if(i9FormData!=null) {
 					eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);
+					eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 				}				
 			}catch(Exception e) {
@@ -1634,6 +1643,7 @@ public class FmsController extends ErrorHandlingController {
 			try {
 				if(w4FormData!=null) {
 					eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto);
+					eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 				}				
 			}catch(Exception e) {
@@ -1751,7 +1761,8 @@ public class FmsController extends ErrorHandlingController {
 		 				commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9", "Employee with 'Active' status cannot be updated with 'Draft'"+eorEmployeeId,user.toString());
 		 				return eorEmpMappingDto; 
 		 			 }
-					eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);				  
+					eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);
+					eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 				}				
 			}catch(Exception e) {				
@@ -1814,6 +1825,7 @@ public class FmsController extends ErrorHandlingController {
 			try {
 				if(w4FormData!=null) {
 					eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto);
+					eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 				}
 			}catch(Exception e) {
