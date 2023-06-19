@@ -80,6 +80,9 @@ public class EorEmployeeMailingAddress implements Serializable {
 	
 	@Column(name = "Is_Latest")
 	private Integer mailingIsLatest;
+	
+	@Column(name = "Last_Payroll_Input_Id")
+	private Long lastPayrollInputId;
 
 	public Integer getMailingEorEmployeeAddressId() {
 		return mailingEorEmployeeAddressId;
@@ -249,4 +252,11 @@ public class EorEmployeeMailingAddress implements Serializable {
 		this.mailingIsLatest = mailingIsLatest;
 	}
 
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
+	}
 }

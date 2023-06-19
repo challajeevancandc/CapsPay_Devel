@@ -81,6 +81,9 @@ public class EorEmployeePermanentAddress implements Serializable {
 	@Column(name = "Is_Latest")
 	private Integer pIsLatest;
 	
+	@Column(name = "Last_Payroll_Input_Id")
+	private Long lastPayrollInputId;
+	
 	public Integer getpEorEmployeeAddressId() {
 		return pEorEmployeeAddressId;
 	}
@@ -249,4 +252,11 @@ public class EorEmployeePermanentAddress implements Serializable {
 		this.pIsLatest = pIsLatest;
 	}
 
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
+	}
 }
