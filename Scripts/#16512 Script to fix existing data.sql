@@ -1,4 +1,3 @@
-
 DROP TABLE IF EXISTS #affectedlistdetails;
 SELECT ig.Client_Id,
        ps.Eor_Employee_Id,
@@ -71,7 +70,8 @@ WHERE pay.Is_Deleted = 0
       AND YEAR(ps.Pay_Date) = '2023'
       AND YEAR(tcg.Work_Start_Date) = '2023'
       AND ig.Is_Sent_To_Accounting = 1
-	  AND ig.Pay_Date<='06/04/2023'
+	  AND ig.Pay_Date>'06/11/2023'
+	  AND ig.Pay_Date<='06/18/2023'
 	  AND tch.Is_Sick_Time_Processed=1
 	  AND EXISTS(SELECT 1
 	  FROM CapsPay.Sick_Time_Accrual_Rule sr
@@ -97,9 +97,8 @@ WHERE pay.Is_Deleted = 0
 
 
 
-
-SELECT RIGHT(empm.SSN,4) AS last4SSN,empm.First_Name,empm.Last_Name,sp.Eor_Employee_Id,cl.Am_Customer_Num,a.Work_State,a.city,SP.rule_id,sp.Total_Worked_Hours,SP.Total_Sick_Time_Availble,SP.Total_Sick_Time_Taken,SP.prev_year_sick_time_available,a.sick_taken_hours AS additionSickTaken,SP.Total_Sick_Time_Taken + a.sick_taken_hours AS updatedSickTaken,(SP.Total_Sick_Time_Availble+SP.prev_year_sick_time_available)-SP.Total_Sick_Time_Taken AS currentAvailable,
-((SP.Total_Sick_Time_Availble+SP.prev_year_sick_time_available)-SP.Total_Sick_Time_Taken)-a.sick_taken_hours AS updatedAvailable
+/*
+SELECT RIGHT(empm.SSN,4) AS last4SSN,empm.First_Name,empm.Last_Name,sp.Eor_Employee_Id,cl.Am_Customer_Num,a.Work_State,a.city,SP.rule_id,sp.Total_Worked_Hours,SP.Total_Sick_Time_Availble,SP.Total_Sick_Time_Taken,SP.prev_year_sick_time_available,a.sick_taken_hours AS additionSickTaken,SP.Total_Sick_Time_Taken + a.sick_taken_hours AS updatedSickTaken
 FROM #affectedlist a
     JOIN CapsPay.Sick_Time_Accrual_Processed_Data SP
         ON SP.Client_Id = a.Client_Id
@@ -112,7 +111,7 @@ FROM #affectedlist a
 		JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=sp.rule_id
 		AND sr.Rule_Id NOT IN (45,42,29,30,27,28);
 
-
+		*/
 
 
 UPDATE SP
@@ -132,6 +131,3 @@ INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data(Client_Id, Eor_Empl
 SELECT Client_Id, Eor_Employee_Id, Work_State, City, Total_Worked_Hours, Total_Sick_Time_Availble, Total_Sick_Time_Taken, Last_Worked_Date, Last_Paid_Date, Rehire_Date, Last_Run_Date, Num_Worked_Days, Is_Eligible, prev_year_sick_time_available, partial_hours, rule_id, is_deleted, processed_week_number, All_Years_Worked_Hours, First_Worked_Date, Am_Customer_Num, Is_Covid_Sick_Time, Pay_Type_Id, Employee_Work_Type, Verbiage
 FROM CapsPay.Sick_Time_Accrual_Processed_Data
 WHERE Last_Run_Date = CONVERT(DATE, GETDATE());
-
-
-
