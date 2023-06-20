@@ -1025,9 +1025,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 			gtnService.createPaySheetsW4StateByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 			
-			PreInvoiceAuditDto preInvoiceAuditDto = new PreInvoiceAuditDto();
-			 if (!gtnService.processBatchLevelFee(invoiceGroupId, batchInfo.getClientId(), batchInfo.getEorId(), payDate, updateUser)) {
-				 preInvoiceAuditDto.setErrorMessage(ERRORED);
+			if (!gtnService.processBatchLevelFee(invoiceGroupId, batchInfo.getClientId(), batchInfo.getEorId(), payDate, updateUser)) {
+				 result.setStatus(ERRORED);
 			}
 			// RUN PRORATION BILLING / SPLIT GTN BILLING
 			PreInvoiceAuditDto invGrpDetails = gtnService.getInvoiceGroupDetails(invoiceGroupId);
