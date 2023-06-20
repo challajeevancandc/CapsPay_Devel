@@ -8,7 +8,7 @@
 	<version>1.0.0</version>
 	<properties>
 		<java-version>1.8</java-version>
-		<org.springframework-version>5.3.26</org.springframework-version>
+		<org.springframework-version>5.3.28</org.springframework-version>
 		<org.springframework.security-version>5.8.1</org.springframework.security-version>
 		<hibernate.version>6.0.0.Alpha7</hibernate.version>
 		<hibernate-validator.version>8.0.0.Final</hibernate-validator.version>
@@ -604,7 +604,7 @@
 		<dependency>
 			<groupId>com.google.guava</groupId>
 			<artifactId>guava</artifactId>
-			<version>31.1-jre</version>
+			<version>32.0.1-jre</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.commons</groupId>
