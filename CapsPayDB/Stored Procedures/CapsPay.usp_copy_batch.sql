@@ -590,7 +590,8 @@ AS
                        prev_timecard_type_id,
                        is_calc_error,
                        eor_employee_id,
-					   Is_Auto)
+					   Is_Auto,
+					   Rounded_Gross)
           SELECT          DISTINCT
                           Tch.location_id,
                           Proj_loc_new.project_location_id,
@@ -694,7 +695,8 @@ AS
                           Tch.prev_timecard_type_id AS Prev_timecard_type_id,
                           Tch.is_calc_error Is_calc_error,
                           Cl_emp.eor_employee_id,
-						  tch.Is_Auto
+						  tch.Is_Auto,
+						  tch.Rounded_Gross
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id
           INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
