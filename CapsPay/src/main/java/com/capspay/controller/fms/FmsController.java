@@ -1254,6 +1254,7 @@ public class FmsController extends ErrorHandlingController {
 
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
 				
+				projectDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 				
 				if(CommonUtil.nullCheck(projectDto.getDeleted())==1 && projectDto.getIsExternalUser()==1){ 
 					commonDao.saveAPILog(methodName, source, ApplicationConstants.ExternalUserDeletion, projectDto.getUpdateUser().toString()); 
@@ -1264,9 +1265,7 @@ public class FmsController extends ErrorHandlingController {
 				
 				//Setting External Project Defaults
 				projectDto = this.setDefaultValues(projectDto);
-				
-				
-				
+
 				// project Validation
 				if(CommonUtil.nullCheck(projectDto.getDeleted())==0) {
 					String validationMessage = projectService.projectValidations(projectDto);
@@ -2782,10 +2781,13 @@ public class FmsController extends ErrorHandlingController {
 			 ClientHeaderComboDto defaultValues = new ClientHeaderComboDto();
 			 Boolean isCommercialsClient;
 			 List<ClientHeaderComboDto> clientDetails = clientService.getCurrentClientDetailByClientId(projectDto.getClientId(),projectDto.getUpdateUser());
+			 if(clientDetails.isEmpty()) {
+				 throw new Exception("No defaults for this User please verify User.");
+			 }
 			 defaultValues = clientDetails.get(0);
 			 Integer securableId = ApplicationConstants.ClProject_AllowDuplicateJobNumbers;
 			 projectDto.setDeleted(CommonUtil.nullCheck(projectDto.getDeleted()));
-			if("".equals(CommonUtil.nullCheck(projectDto.getIsActive()+""))) {
+			 if(CommonUtil.nullCheck(projectDto.getIsExternalUser())==1 && CommonUtil.nullCheck(projectDto.getIsActive())==0) {
 				projectDto.setIsActive(1);
 			}
 			 isCommercialsClient = defaultValues.getClientTypeId() == 1 ? true : false;

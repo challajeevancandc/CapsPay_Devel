@@ -251,6 +251,8 @@ public class Project implements Serializable {
 	@Column(name = "Is_Exclude_From_WComp_Validation")
 	private Integer isExcludeFromWCompValidation;
 	
+	@Column(name = "Last_Payroll_Input_Id")
+	private Long lastPayrollInputId;
 	/*
 	 * @Column(name = "Is_Studio_Plus_Folder_Created") private Integer
 	 * isOnboardedToStudioPlus;
@@ -880,6 +882,13 @@ public class Project implements Serializable {
 		this.isExcludeFromWCompValidation = isExcludeFromWCompValidation;
 	}
 
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
+	}
 	/*
 	 * public Integer getIsOnboardedToStudioPlus() { return isOnboardedToStudioPlus;
 	 * }

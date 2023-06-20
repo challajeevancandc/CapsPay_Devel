@@ -169,6 +169,7 @@ public class ProjectDto implements Serializable {
 	private String locationName3;
 	private String locationName4;
 	private Integer eorId;
+	private Long lastPayrollInputId;
 	
 	private List<CoordinatorDto> projectCoordinatorList;
 	private List<LocationDto> projectLocationList;
@@ -1325,6 +1326,14 @@ public class ProjectDto implements Serializable {
 
 	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
+	}
+
+	public Long getLastPayrollInputId() {
+		return lastPayrollInputId;
+	}
+
+	public void setLastPayrollInputId(Long lastPayrollInputId) {
+		this.lastPayrollInputId = lastPayrollInputId;
 	}
 	
 }
