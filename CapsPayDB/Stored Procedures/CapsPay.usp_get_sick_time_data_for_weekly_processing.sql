@@ -389,7 +389,7 @@ AS
 																				AND map.is_deleted=0
       JOIN       CapsPay.Cl_Client cl ON cl.client_id = cpl.client_id
                                          AND cl.is_deleted = 0
-      WHERE      pt.pay_type IN ('SICK', '91', '432', '328', '004','sick1','704')
+      WHERE      pt.pay_type NOT IN ('680','681','682','975')
 	  AND pt.Is_Sick_Pay=1
                  AND cl.is_sick_time_accrual = 1
                  AND YEAR(tcg.work_start_date) = (SELECT CASE
