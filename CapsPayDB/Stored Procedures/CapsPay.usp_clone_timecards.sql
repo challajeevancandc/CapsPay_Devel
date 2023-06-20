@@ -540,7 +540,8 @@ AS
                                                        Is_Calc_Error ,
                                                        Timecard_Header_Overriden_From_Id ,
                                                        Is_Sick_Time_Processed,
-													   Is_Auto
+													   Is_Auto,
+													   Rounded_Gross
                                                    )
                         SELECT DISTINCT Tch.Location_Id ,
                                Tch.Project_Location_Id ,
@@ -608,7 +609,8 @@ AS
                                Tch.Is_Calc_Error ,
                                NULL AS Timecard_Header_Overriden_From_Id ,
                                0 AS Is_Sick_Time_Processed,
-							   Tch.Is_Auto
+							   Tch.Is_Auto,
+							   Tch.Rounded_Gross
                         FROM   CapsPay.Tc_Timecard_Header Tch
                                INNER JOIN #tmp_employee_details empd ON empd.Clone_Timecard_Header_Id = Tch.Timecard_Header_Id
                                INNER JOIN (   SELECT   Clone_Timecard_Header_Id ,
