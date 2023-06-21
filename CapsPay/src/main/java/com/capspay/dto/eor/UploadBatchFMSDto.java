@@ -9,11 +9,10 @@ public class UploadBatchFMSDto {
 	private String clientName;
 	private Long projectId;
 	private Long clientId;
-	private String projectOrgId;
+	private Integer projectOrgId;
+	private Integer clientOrgId;
 
 
-	
-	
 	public String getProjectNum() {
 		return projectNum;
 	}
@@ -56,11 +55,17 @@ public class UploadBatchFMSDto {
 	public void setBatch(Integer batch) {
 		this.batch = batch;
 	}
-	public String getProjectOrgId() {
+	public Integer getProjectOrgId() {
 		return projectOrgId;
 	}
-	public void setProjectOrgId(String projectOrgId) {
+	public void setProjectOrgId(Integer projectOrgId) {
 		this.projectOrgId = projectOrgId;
+	}
+	public Integer getClientOrgId() {
+		return clientOrgId;
+	}
+	public void setClientOrgId(Integer clientOrgId) {
+		this.clientOrgId = clientOrgId;
 	}
 
 

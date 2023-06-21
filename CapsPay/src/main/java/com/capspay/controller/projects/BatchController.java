@@ -28,6 +28,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.common.CommonController;
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchComboDto;
@@ -47,6 +48,7 @@ import com.capspay.service.common.CommonService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.ReviewFileUploadUtilEnum;
@@ -78,6 +80,10 @@ public class BatchController extends ErrorHandlingController {
 	
 	@Autowired
 	CommonDao commonDao;
+	
+	@Autowired
+	ProjectDao projectDao;
+	
 	
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
@@ -233,7 +239,7 @@ public class BatchController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/batchController/uploadBatchFileToFMS", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody 
-	public JSONObject uploadBatchFileToFMS(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
+	public JSONObject uploadBatchFileToFMS(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy,AuthResponse authResponse) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "payRollBackUPUpload", "upload Batch File To FMS",null);
 		JSONObject jsonVo = new JSONObject();
@@ -247,6 +253,8 @@ public class BatchController extends ErrorHandlingController {
 		try {	
 			String params=batchId+"";
 			String jobType="PRBKP";
+			
+			
 		Integer fileInputId = timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
 					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
 					, FileStatusEnum.FileUploadInitiated.getStatus(),ApplicationConstants.EMPTY_STRING);	
@@ -262,16 +270,33 @@ public class BatchController extends ErrorHandlingController {
 				String metadataStr = this.commoncontroller.prepareMetadata(getTenantMetadata, md,jobType,params);
 				fileDataVO.setMetadata(metadataStr);
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Prepared_METADATA.getStatus(), batchId, createdBy);
+			
 			FMSUploadUtilVO fMSUploadUtilVO;
 			ResponseVO responseVO = null;
 			fileDataVO.setTemplateId(environment.getProperty("PRBKP_TEMPLATE_ID"));
 			fileDataVO.setFileName(fileName);
-			fileDataVO.setBatchId(uploadBatchFMSDto.getBatch());
-			fileDataVO.setDestinationSourceId(0);
-			fileDataVO.setDefaultOrganizationId(uploadBatchFMSDto.getProjectOrgId()+"");
 			fileDataVO.setProjectId(Integer.valueOf(uploadBatchFMSDto.getProjectId()+""));
-			fileDataVO.setClientId(Integer.valueOf(uploadBatchFMSDto.getClientId()+""));
+			fileDataVO.setBatchId(uploadBatchFMSDto.getBatch());
+			fileDataVO.setClientOrganizationId(uploadBatchFMSDto.getClientOrgId());
+			fileDataVO.setDestinationSourceId(0);
 			fileDataVO.setProjectName(uploadBatchFMSDto.getProjectName());
+			fileDataVO.setClientName(uploadBatchFMSDto.getClientName());
+			fileDataVO.setClientId(Integer.valueOf(uploadBatchFMSDto.getClientId()+""));
+			fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
+			fileDataVO.setDefaultOrganizationId(uploadBatchFMSDto.getProjectOrgId()+"");
+			
+			//Create Org structure on FMS for client
+			if(fileDataVO.getClientOrganizationId() == null) {
+				Integer clientOrgId = commoncontroller.fmsOrgCreation(fileDataVO,ar);
+				fileDataVO.setClientOrganizationId(clientOrgId);
+			}
+			//Create Org structure on FMS for project
+			if(fileDataVO.getProjectOrganizationId() == null) {
+				Integer projectOrgId  = commoncontroller.fmsOrgCreation(fileDataVO,ar);
+				fileDataVO.setProjectOrganizationId(projectOrgId);
+				fileDataVO.setDefaultOrganizationId(projectOrgId+"");
+			}
+			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Created_org.getStatus(), batchId, createdBy);
 			fileDataVO.setToken(token);
 			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, "payRollBackUPUpload",jobType,params);
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());

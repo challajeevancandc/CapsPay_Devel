@@ -13,8 +13,11 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+
 import org.apache.http.entity.ByteArrayEntity;
 
 import org.apache.commons.io.FileUtils;
@@ -23,6 +26,8 @@ import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import java.util.stream.Collectors;
 import org.apache.http.HttpResponse;
+import org.apache.http.auth.AuthenticationException;
+import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPut;
 import org.apache.http.client.utils.URIBuilder;
@@ -49,7 +54,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.amazonaws.services.s3.Headers;
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.client.ClientDao;
+import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
@@ -57,10 +65,13 @@ import com.capspay.dto.common.FileFormatTypeDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
+import com.capspay.quartz.schedule.GetOrganizationsVO;
 import com.capspay.quartz.schedule.vo.AuthResponse;
+
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
+import com.capspay.quartz.schedule.vo.CreateOrgResponse;
 import com.capspay.quartz.schedule.vo.FMSMeta;
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
@@ -72,11 +83,13 @@ import com.capspay.quartz.schedule.GetOrganizationsVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.quartz.schedule.vo.CreateOrgResponse;
 import com.capspay.service.common.CommonService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.capspay.utils.ApplicationConstants;
@@ -107,13 +120,11 @@ public class CommonController extends ErrorHandlingController {
 	
 	@Autowired
 	CommonDao commonDao;
-
 	@Autowired
 	ClientDao clientDao;
 	
 	@Autowired
 	ProjectDao projectDao;
-		
 	@RequestMapping(value = "/commonController/getCountryList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<CountryDto> getCountryList(String filterParam) {
@@ -768,6 +779,9 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			if(obj.get("ClientId") != null) {
 				map.put(obj.get("ClientId").toString(), uploadBatchFMSDto.getClientId());
 			}
+			if(obj.get("projectOrgId") != null) {
+				map.put(obj.get("projectOrgId").toString(), uploadBatchFMSDto.getProjectOrgId());
+			}
 		}
 		return map;
 		}catch(Exception e) {
@@ -794,10 +808,4 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			throw e;
 		}
 	}
-
-
-
-		
-	
-
-}
+	}
