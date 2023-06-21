@@ -6,10 +6,20 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Type]
 [Created_By] [int] NULL,
 [Updated_By] [int] NULL,
 [Created_On] [datetime] NULL,
-[Updated_On] [datetime] NULL
+[Updated_On] [datetime] NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+CONSTRAINT [PK_Tc_Timecard_Type] PRIMARY KEY CLUSTERED
+(
+	[Timecard_Type_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Tc_Timecard_Type] ADD CONSTRAINT [PK__Tc_Timec__D808A7D820B252BD] PRIMARY KEY CLUSTERED  ([Timecard_Type_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Tc_Timecard_Type])
+)
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Type_Is_Deleted] ON [CapsPay].[Tc_Timecard_Type] ([Is_Deleted]) INCLUDE ([Timecard_Type]) ON [PRIMARY]
 GO
