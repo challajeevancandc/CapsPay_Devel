@@ -19,8 +19,4 @@ WITH
 (
 SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Sag_Xml_Contract_Type])
 )
-
-) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Sag_Xml_Contract_Type] ADD CONSTRAINT [PK_Sag_Xml_Contract_Type] PRIMARY KEY CLUSTERED  ([Sag_Xml_Contract_Type_Id]) ON [PRIMARY]
 GO
