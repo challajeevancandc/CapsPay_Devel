@@ -1053,6 +1053,24 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							}
 							}
 					}
+					} else if(eorEmployeeIds.size()>0) {
+						
+						EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
+						EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto=this.eorEmployeeDao.getEmployeeEmergencyContactList(eorEmployeeIds.get(0));
+						if(eorEmployeeEmergencyContactDto != null) {
+						BeanUtils.copyProperties(eorEmployeeEmergencyContactDto,eorEmployeeEmergencyContact);
+						for(Integer empIds:eorEmployeeIds) {
+							if(!empIds.equals(employeeId)) {
+						eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
+						eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+						eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContactDto.getUpdateCount()+1);
+						eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+						eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
+						eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
+						
+							}
+							}
+						}
 					}
 					
 				}else if(eorEmployeeIds.size()>0) {
