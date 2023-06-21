@@ -659,6 +659,23 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			try {
 				if(batchType.equalsIgnoreCase(PENSION_BATCH)){
 					result.setStatus(PROCESSED);
+					if (!gtnService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser)) {
+						result.setStatus(ERRORED);
+					}
+					// RUN PRORATION BILLING / SPLIT GTN BILLING
+					PreInvoiceAuditDto invGrpDetails = gtnService.getInvoiceGroupDetails(invoiceGroupId);
+					PostGtnDto postGtnDto = new PostGtnDto();
+					postGtnDto.setInvoiceGroupId(invoiceGroupId);
+					postGtnDto.setUpdateUser(updateUser);
+					postGtnDto.setProcedureReturnCode(0);
+					postGtnDto.setErrorMessage(EMPTY_STRING);
+					postGtnDto = gtnService.runProrateBillingProcess(postGtnDto, invGrpDetails);
+
+					 if (postGtnDto.getProcedureReturnCode() < 0 ) {
+						 result.setStatus(ERRORED);				 
+					  
+					  }					
+								
 				}else {
 					result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
 				}
@@ -982,22 +999,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 			gtnService.createPaySheetsW4StateByInvoiceGroup(invoiceGroupId, updateUser, payDate);
-			
-			if (!gtnService.processBatchLevelFee(invoiceGroupId, batchInfo.getClientId(), batchInfo.getEorId(), payDate, updateUser)) {
-				 result.setStatus(ERRORED);
-			}
-			// RUN PRORATION BILLING / SPLIT GTN BILLING
-			PreInvoiceAuditDto invGrpDetails = gtnService.getInvoiceGroupDetails(invoiceGroupId);
-			PostGtnDto postGtnDto = new PostGtnDto();
-			postGtnDto.setInvoiceGroupId(invoiceGroupId);
-			postGtnDto.setUpdateUser(updateUser);
-			postGtnDto.setProcedureReturnCode(0);
-			postGtnDto.setErrorMessage(EMPTY_STRING);
-			postGtnDto = gtnService.runProrateBillingProcess(postGtnDto, invGrpDetails);
-
-			 if (postGtnDto.getProcedureReturnCode() < 0 ) {
-			  throw new Exception("Proration billing Error: " + postGtnDto.getErrorMessage());
-			  }
 			
 		} else if (batchInfo.getBatchStatus().equalsIgnoreCase(INVOICED)) {
 			result.setInvoiceGroupId(batchInfo.getInvoiceGroupId());
