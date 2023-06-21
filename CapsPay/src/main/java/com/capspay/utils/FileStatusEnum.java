@@ -15,7 +15,8 @@ public enum FileStatusEnum {
 	ApproveC("ApproveC"),
 	Completed_Auth("Auth"),
 	Prepared_METADATA("MetaData"),
-	File_uploaded_To_FMS("File upload to FMS");
+	File_uploaded_To_FMS("File upload to FMS"),
+	Created_org("Org Created");
 	
 	private String status;
 	
