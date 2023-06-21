@@ -287,12 +287,12 @@ public class BatchController extends ErrorHandlingController {
 			
 			//Create Org structure on FMS for client
 			if(fileDataVO.getClientOrganizationId() == null) {
-				Integer clientOrgId = commoncontroller.fmsOrgCreation(fileDataVO,ar);
+				Integer clientOrgId = commoncontroller.fmsOrgCreation(fileDataVO,ar,jobType,params);
 				fileDataVO.setClientOrganizationId(clientOrgId);
 			}
 			//Create Org structure on FMS for project
 			if(fileDataVO.getProjectOrganizationId() == null) {
-				Integer projectOrgId  = commoncontroller.fmsOrgCreation(fileDataVO,ar);
+				Integer projectOrgId  = commoncontroller.fmsOrgCreation(fileDataVO,ar,jobType,params);
 				fileDataVO.setProjectOrganizationId(projectOrgId);
 				fileDataVO.setDefaultOrganizationId(projectOrgId+"");
 			}
