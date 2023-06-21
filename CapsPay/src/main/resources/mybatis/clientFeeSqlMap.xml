@@ -34,7 +34,7 @@
           t2.rate as defaultRate,
           t2.description as description,
           t1.rebate_rate AS rebateRate,
-          ISNULL(t1.Is_Tech_Fee, 0) AS isTechFee,
+          iif(ISNULL(t2.Is_Tech_Fee, 0)=0,0,ISNULL(t1.Is_Tech_Fee, 0)) AS isTechFee,
           t1.Tech_Fee_Rate AS techFeeRate
       FROM 
           capspay.cl_client_fee t1 
