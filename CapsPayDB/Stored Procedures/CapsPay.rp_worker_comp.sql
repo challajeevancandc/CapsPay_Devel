@@ -25,7 +25,7 @@ CREATE PROCEDURE [CapsPay].[rp_worker_comp]
     @P_Eor BIGINT,
     @P_User_Id BIGINT
 AS
-    
+   
     
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -912,7 +912,6 @@ BEGIN
 		INTO #Distinctbatch
 	FROM #tmptimecardheader result WITH (NOLOCK);
 
-
 	   INSERT INTO #projectbatch
 	   (
 	       aggregatedBy,
@@ -921,11 +920,32 @@ BEGIN
 	   )
 	
 	( SELECT  result.aggregatedBy,
- STRING_AGG(result.job_num,',') AS projectnum,
- STRING_AGG(result.idbatch,',') AS idbatch
+	  STUFF(
+			   (
+				   SELECT DISTINCT
+						  CONCAT(',', i.job_num)
+				   FROM #Distinctbatch i
+				   WHERE result.aggregatedBy = i.aggregatedBy
+				   FOR XML PATH('')
+			   ),
+			   1,
+			   1,
+			   ''
+					) AS projectnum,
+					STUFF(
+			   (
+				   SELECT DISTINCT
+						  CONCAT(',', i.idbatch)
+				   FROM #Distinctbatch i
+				   WHERE result.aggregatedBy = i.aggregatedBy
+				   FOR XML PATH('')
+			   ),
+			   1,
+			   1,
+			   ''
+					) AS idbatch
 	FROM #Distinctbatch result WITH (NOLOCK)
 	GROUP BY result.aggregatedBy )
-	
 
 	SELECT tch.aggregatedBy,tch.idtimecard_header, tch.cli_Corp_Name,tch.cli_Corp_Code,
            tch.cli_Addr_Line_1,
