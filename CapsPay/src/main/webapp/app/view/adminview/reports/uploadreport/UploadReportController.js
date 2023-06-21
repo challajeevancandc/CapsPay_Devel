@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.reports.uploadreport.UploadReportController',
 		var i;
 		for (i = 0; i < gridReportcount; i++) {
 			if (me.currentGrid.store.data.items[i].data.reportId == formFieldValues.reportId && (formFieldValues.uploadReportsId == null || formFieldValues.uploadReportsId == '')) {
-				Helper.showMessage('Error', 'Report is already added...', null, Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', 'Report is already added.', null, Ext.MessageBox.ERROR);
 				return false;
 			}
 		}
