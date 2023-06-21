@@ -20,16 +20,16 @@ CREATE TABLE [CapsPay].[Pr_Tax_Payment]
 [Is_Send_To_Gl] [bit] NULL CONSTRAINT [DF__Pr_Tax_Pa__Is_Se__69767044] DEFAULT ((0)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
-CONSTRAINT [PK_Pr_Tax_Non_Symmetry_Location] PRIMARY KEY CLUSTERED
+CONSTRAINT [PK_Pr_Tax_Payment] PRIMARY KEY CLUSTERED
 (
-	[Tax_Non_Symmetry_Location_Id] ASC
+	[Tax_Payment_Id] ASC
 )
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
 	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
 WITH
 (
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Tax_Non_Symmetry_Location])
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Tax_Payment])
 )
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Payment_Tax_Type_Id_Eor_Id_Pmt_Year_Month_Is_Deleted] on [CapsPay].[Pr_Tax_Payment] ([Tax_Type_Id], [Eor_Id], [Pmt_Year_Month], [Is_Deleted])  include ([Amount], [Tax_year_month], [Check_number], [Check_date], [Liability_Date], [Payment_Comment]) WITH (sort_in_tempdb = on, online = off, drop_existing = off) on [PRIMARY]
