@@ -651,14 +651,14 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		}
 		return null;
 	}
-	public Integer fmsOrgCreation(FileDataVO fileDataVO, AuthResponse authResponse) throws Exception {
+	public Integer fmsOrgCreation(FileDataVO fileDataVO, AuthResponse authResponse,String jobType,String params) throws Exception {
 		Integer projectOrgId = null;
 		Integer clientOrgId  = null;
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 		if(authResponse == null) {
-			authResponse = authenticate();			
-			if(authResponse == null || authResponse.getAccessToken() == null) {
+			AuthResponse authresponse= fmsAuthentication(jobType,params);
+			if(authresponse == null || authresponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
 		}
@@ -705,27 +705,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		return null;
 		
 	}
-	private  AuthResponse authenticate() throws Exception {
-		Map<String, String> headers = new HashMap<String,String>();
-		ResponseVO responseVO = null;
-		AuthResponse authResponse = null;
-		try {
-			StringEntity input = new StringEntity("{\"userNameOrEmailAddress\":\"" + environment.getProperty("FMS_USER_NAME") + "\", \"password\":\"" + environment.getProperty("FMS_USER_PWD") + "\"}"); 
-			input.setContentType("application/json");
-			headers.put("Content-Type", "application/json");
-			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
-			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
-			HttpEntity responseEntity  = httpResponse.getEntity();
-			ObjectMapper objectMapper = new ObjectMapper(); 
-			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
-		} catch (Exception e) {
-			//System.err.println("Error occurred in API : " + e.getMessage());
-			throw e;
-		}
-		return authResponse;
-	}
+
 	private void addUserInOrganization(Integer organizationUnitId,  Integer userId, String token) throws ClientProtocolException, IOException {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
