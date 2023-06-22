@@ -39,7 +39,7 @@ BEGIN
     CREATE TABLE #pdfPageNumber
     (
         Id BIGINT IDENTITY(1, 1) NOT FOR REPLICATION NOT NULL,
-        pdfPageNumber INT
+        pdfPageNumber VARCHAR(15)
     );
 
     INSERT INTO #payroll_list
