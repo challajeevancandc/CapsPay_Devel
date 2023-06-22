@@ -16,7 +16,7 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_employee_totals_for_period_for_batch_by_unio
                                                                                                 @P_Effective_Date     DATE
 AS
   BEGIN
-      SET Nocount ON;
+      SET NOCOUNT ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       IF OBJECT_ID('tempdb..#tmp_gross_by_work_start_date') IS NOT NULL
@@ -54,8 +54,8 @@ AS
                              tcg.pay_type_id,
                              tcg.pay_type_code AS Pay_Type_Code,
                              tcg.is_deleted,
-							 schedocc.Is_Presumed_Salary,
-							 schedocc.Presumed_Salary
+							 scale_rate.Is_Presumed_Salary,
+							 scale_rate.Presumed_Salary
                   FROM       CapsPay.Tc_Timecard_Header tch ( NOLOCK )
                   INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
@@ -66,9 +66,18 @@ AS
                                                                   AND cont.is_deleted = 0
                   INNER JOIN Capspay.Ax_Union_Local un (NOLOCK) ON un.union_local_id = ISNULL(tcg.union_local_id, tch.union_local_id)
                                                                    AND un.is_deleted = 0
-                  JOIN CapsPay.Hg_Schedule_Occupation schedocc (NOLOCK) ON schedocc.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
+				  INNER JOIN Capspay.Hg_Scale_Rate scale_rate ON tcg.schedule_occupation_id = Scale_rate.schedule_occupation_id  
+                                                                AND Scale_rate.is_deleted = 0
                   WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
                              AND tch.is_deleted = 0
+							 AND Scale_rate.scale_rate_id = (SELECT TOP(1) T2.scale_rate_id  
+                                                 FROM   Capspay.Hg_Scale_Rate t2  
+                                                 WHERE  T2.schedule_occupation_id = Scale_rate.schedule_occupation_id  
+                                                        AND T2.is_deleted = 0  
+                                                        AND T2.effective_date <= Isnull(Tcg.work_start_date, Tcd.g_date)  
+                                                 ORDER  BY T2.effective_date DESC,  
+                                                           T2.updated_on DESC,  
+                                                           T2.scale_rate_id DESC)
                   UNION ALL
                   SELECT     DISTINCT 
 				             tcg.Timecard_Gross_Id,
@@ -91,19 +100,30 @@ AS
                              tcg.pay_type_id,
                              tcg.pay_type_code AS Pay_Type_Code,
                              tcg.is_deleted,
-							 schedocc.Is_Presumed_Salary,
-							 schedocc.Presumed_Salary
+							 scale_rate.Is_Presumed_Salary,
+							 scale_rate.Presumed_Salary
                   FROM       CapsPay.Tc_Timecard_Header tch
+				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
+                                                                       AND tcd.is_deleted = 0
                   INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                               AND tcg.is_deleted = 0
                   INNER JOIN Capspay.Hg_Contract cont (NOLOCK) ON cont.contract_id = ISNULL(tcg.contract_id, tch.contract_id)
                                                                   AND cont.is_deleted = 0
                   INNER JOIN Capspay.Ax_Union_Local un (NOLOCK) ON un.union_local_id = ISNULL(tcg.union_local_id, tch.union_local_id)
                                                                    AND un.is_deleted = 0
-                  JOIN CapsPay.Hg_Schedule_Occupation schedocc (NOLOCK) ON schedocc.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
+				  INNER JOIN Capspay.Hg_Scale_Rate scale_rate ON tcg.schedule_occupation_id = Scale_rate.schedule_occupation_id  
+                                                                AND Scale_rate.is_deleted = 0  
                   WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
                              AND tch.is_deleted = 0
                              AND tcg.timecard_day_id IS NULL
+							 AND Scale_rate.scale_rate_id = (SELECT TOP(1) T2.scale_rate_id  
+                                                 FROM   Capspay.Hg_Scale_Rate t2  
+                                                 WHERE  T2.schedule_occupation_id = Scale_rate.schedule_occupation_id  
+                                                        AND T2.is_deleted = 0  
+                                                        AND T2.effective_date <= Isnull(Tcg.work_start_date, Tcd.g_date)  
+                                                 ORDER  BY T2.effective_date DESC,  
+                                                           T2.updated_on DESC,  
+                                                           T2.scale_rate_id DESC)
                   UNION ALL
                   SELECT     DISTINCT
 				             NULL,
@@ -126,9 +146,11 @@ AS
                              tce.pay_type_id,
                              exp_def.expense_code AS Pay_Type_Code,
                              tce.is_deleted,
-							 schedocc.Is_Presumed_Salary,
-							 schedocc.Presumed_Salary
+							 scale_rate.Is_Presumed_Salary,
+							 scale_rate.Presumed_Salary
                   FROM       CapsPay.Tc_Timecard_Header tch
+				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
+                                                                       AND tcd.is_deleted = 0
                   INNER JOIN CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                        AND tce.is_deleted = 0
                   INNER JOIN Capspay.Hg_Contract cont (NOLOCK) ON cont.contract_id = tch.contract_id
@@ -137,9 +159,18 @@ AS
                                                                    AND un.is_deleted = 0
                   INNER JOIN Capspay.As_Expense_Definition exp_def ( NOLOCK ) ON exp_def.expense_definition_id = tce.expense_definition_id
                                                                                  AND exp_def.is_deleted = 0
-                  JOIN CapsPay.Hg_Schedule_Occupation schedocc (NOLOCK) ON schedocc.Schedule_Occupation_Id = tce.Schedule_Occupation_Id
-				  WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
+                  INNER JOIN Capspay.Hg_Scale_Rate scale_rate ON tce.schedule_occupation_id = Scale_rate.schedule_occupation_id  
+                                                                AND Scale_rate.is_deleted = 0  
+                  WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
                              AND tch.is_deleted = 0
+                 AND Scale_rate.scale_rate_id = (SELECT TOP(1) T2.scale_rate_id  
+                                                 FROM   Capspay.Hg_Scale_Rate t2  
+                                                 WHERE  T2.schedule_occupation_id = Scale_rate.schedule_occupation_id  
+                                                        AND T2.is_deleted = 0  
+                                                        AND T2.effective_date <= Isnull(tce.Expense_Date, Tcd.g_date)  
+                                                 ORDER  BY T2.effective_date DESC,  
+                                                           T2.updated_on DESC,  
+                                                           T2.scale_rate_id DESC)
                   UNION ALL
                   SELECT     DISTINCT
 				             NULL,
@@ -162,9 +193,11 @@ AS
                              tco.pay_type_id,
                              other_pay_def.other_pay_code AS Pay_Type_Code,
                              tco.is_deleted,
-							 schedocc.Is_Presumed_Salary,
-							 schedocc.Presumed_Salary
+							 scale_rate.Is_Presumed_Salary,
+							 scale_rate.Presumed_Salary
                   FROM       CapsPay.Tc_Timecard_Header tch
+				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
+                                                                       AND tcd.is_deleted = 0
                   INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                          AND tco.is_deleted = 0
                   INNER JOIN Capspay.Hg_Contract cont (Nolock) ON cont.contract_id = tch.contract_id
@@ -173,9 +206,19 @@ AS
                                                                    AND un.is_deleted = 0
                   INNER JOIN Capspay.As_Other_Pay_Definition other_pay_def ( NOLOCK ) ON other_pay_def.other_pay_definition_id = tco.other_pay_definition_id
                                                                                          AND other_pay_def.is_deleted = 0
-                  JOIN CapsPay.Hg_Schedule_Occupation schedocc (NOLOCK) ON schedocc.Schedule_Occupation_Id = tco.Schedule_Occupation_Id
-				  WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
-                             AND tch.is_deleted = 0) AS tmp_tcg
+				  INNER JOIN Capspay.Hg_Scale_Rate scale_rate ON tco.schedule_occupation_id = Scale_rate.schedule_occupation_id  
+                                                                AND Scale_rate.is_deleted = 0  
+                  WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
+                             AND tch.is_deleted = 0
+                 AND Scale_rate.scale_rate_id = (SELECT TOP(1) T2.scale_rate_id  
+                                                 FROM   Capspay.Hg_Scale_Rate t2  
+                                                 WHERE  T2.schedule_occupation_id = Scale_rate.schedule_occupation_id  
+                                                        AND T2.is_deleted = 0  
+                                                        AND T2.effective_date <= ISNULL(tco.Other_Pay_Date, Tcd.g_date)  
+                                                 ORDER  BY T2.effective_date DESC,  
+                                                           T2.updated_on DESC,  
+                                                           T2.scale_rate_id DESC)
+																		) AS tmp_tcg
 
           CREATE TABLE #tmp_gross_by_work_start_date
             (
