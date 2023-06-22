@@ -1,10 +1,10 @@
 CREATE TABLE [CapsPay].[Hg_Schedule_Occupation]
 (
-[Schedule_Occupation_Id] [int] NOT NULL IDENTITY(218435, 1) NOT FOR REPLICATION,
-[Schedule_Id] [int] NULL,
-[Occ_Code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Description] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Am_Occ_Code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Schedule_Occupation_Id] [INT] NOT NULL IDENTITY(218435, 1) NOT FOR REPLICATION,
+[Schedule_Id] [INT] NULL,
+[Occ_Code] [VARCHAR] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Description] [VARCHAR] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Am_Occ_Code] [VARCHAR] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Guarantee_Hours] [decimal] (9, 2) NULL,
 [Distant_Guarantee_Hours] [decimal] (9, 2) NULL,
 [Guarantee_Days] [int] NULL,
@@ -25,8 +25,16 @@ CREATE TABLE [CapsPay].[Hg_Schedule_Occupation]
 [Is_Nymtf] [BIT] NULL CONSTRAINT [DF_Hg_Schedule_Occupation_Is_Nymtf] DEFAULT ((0)),
 [EEO1_Code] [VARCHAR] (20) NULL,
 [MDR_Rate] [DECIMAL] (16, 2) NULL CONSTRAINT [DF_Hg_Union_Contract_MDR_Rate] DEFAULT ((00.00)),
-[Is_Presumed_Salary] [BIT]  NULL CONSTRAINT [DF_Hg_Schedule_Occupation_Is_Presumed_Salary] DEFAULT ((0)),
-[Presumed_Salary] [decimal] (9, 2) NULL
+
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+CONSTRAINT [PK_Hg_Schedule_Occupation] PRIMARY KEY CLUSTERED
+(
+	[Schedule_Occupation_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Schedule_Occupation] ADD CONSTRAINT [PK_Hg_Schedule_Occupation] PRIMARY KEY CLUSTERED  ([Schedule_Occupation_Id]) ON [PRIMARY]
