@@ -2704,6 +2704,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			if(fieldChanged == 1) {
 				crewTimecardDao.updateTrackingKeys(timecardTrackingKeys.getTimecardHeaderId());
+			}else {
+				return "Fail";
 			}
 			
 			return "Success";

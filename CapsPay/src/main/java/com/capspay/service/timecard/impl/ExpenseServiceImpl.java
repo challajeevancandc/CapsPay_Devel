@@ -228,6 +228,8 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			if(fieldChanged == 1) {
 				crewTimecardDao.updateTrackingKeys(timecardTrackingKeys.getTimecardHeaderId());
+			}else {
+				return "Fail";
 			}
 			return "Success";
 		}catch(Exception e) {

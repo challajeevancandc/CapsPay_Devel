@@ -62,6 +62,14 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			if (me.crewTimecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch", null)) {
 				me.lookupReference('deleteButton').enable();
 			}
+			if(me.lookupReference('saveButton').disabled){
+			me.lookupReference('saveCCButton').enable();
+			}
+			if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
+				if(me.lookupReference('saveButton').disabled ){ 
+					me.lookupReference('saveCCButton').enable(); 
+				} 
+			}
 		}
 	},
 
@@ -223,6 +231,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 		me.lookupReference('expenseReadOnlyCombo').hide();
 		me.lookupReference('expenseCombo').show();
+		if(me.lookupReference('saveButton').disabled){
+			me.lookupReference('saveCCButton').enable();
+		}
 	},
 
 	onSaveBtnClick : function(btn) {
@@ -754,7 +765,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		var me = this;
 		
 		me.currentForm = me.lookupReference('timecardExpenseForm');
-		me.currentGrid = me.lookupReference('timecardExpenseGrid');
 		var formFieldValues = me.currentForm.getValues();
 		var trackingKeyData = Helper.getCurrentTrackingKeyData();
 		if (trackingKeyData.tk1Allow == 1) {

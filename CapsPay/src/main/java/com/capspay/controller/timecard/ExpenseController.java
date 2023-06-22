@@ -86,6 +86,7 @@ public class ExpenseController extends ErrorHandlingController  {
 	public void setExpenseService(ExpenseService expenseService) {
 		this.expenseService = expenseService;
 	}
+	
 	@RequestMapping(value = "/expenseController/saveModifiedTkValues", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	JSONObject saveModifiedTkValues(@RequestBody String params) throws Exception {
@@ -97,6 +98,9 @@ public class ExpenseController extends ErrorHandlingController  {
 			if(result.equalsIgnoreCase("Success")) {
 				jsonVo.put("status", "Success" );
 				jsonVo.put("msg", "Cost Codes tracking keys updated Successfully");
+			}else {
+				jsonVo.put("status", "Fail" );
+				jsonVo.put("msg", "Cost Codes tracking keys failed to updated");
 			}
 			
 		}catch (Exception e) {

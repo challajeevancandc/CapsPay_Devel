@@ -1012,6 +1012,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			deductionController.lookupReference('deleteButton').disable();
 			deductionController.lookupReference('saveButton').disable();
 		}
+		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
+			deductionController.lookupReference('saveCCButton').show(); 
+		}
 	},
 
 	onReimbursementsBtnClick : function(btn) {
