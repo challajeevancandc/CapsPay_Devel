@@ -152,7 +152,15 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 		 *  // Searching the save button var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0]; if (saveBtn) { // enabling save button saveBtn.setDisabled(false); } }
 		 */
 	},
-
+	
+    onIsPresumedSalaryChange : function(field) {
+		var me = this;
+		if (field.getValue()) {
+			me.lookupReference('presumedSalary').enable();
+		} else {
+			me.lookupReference('presumedSalary').disable();
+		}
+	},
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('contractUnionScheduleOccupationScaleForm').reset();
@@ -208,6 +216,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.contractUnionScheduleOccupationId = contractUnionScheduleOccCmb.getValue();
 		if (me.currentForm.isValid() && me.isValidContent()) {
+			if(formFieldValues.presumedSalary !=null && formFieldValues.presumedSalary == 0.00){
+				Helper.showMessage('Error', "Presumed Salary should be greater than 0.00", null, Ext.MessageBox.ERROR);	
+				return false;			
+		    }
 			// update the record
 			if (formFieldValues.contractUnionScheduleOccupationScaleId != null && formFieldValues.contractUnionScheduleOccupationScaleId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);

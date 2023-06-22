@@ -227,17 +227,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			dataIndex : 'isNyMtf',
 			hidden : true,
 			minWidth : 100
-		},{
-			text : 'Is Presumed Salary',
-			dataIndex : 'isPresumedSalary',
-			hidden : true,
-			minWidth : 100
-		},{
-			text : 'Presumed Salary',
-			dataIndex : 'presumedSalary',
-			hidden : true,
-			renderer : Ext.util.Format.numberRenderer('0.00'),
-			minWidth : 100
 		}, {
 			text : 'Allowed For Corp',
 			dataIndex : 'isAllowedForCorp',

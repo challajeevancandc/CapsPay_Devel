@@ -237,6 +237,17 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 			hidden : true,
 			minWidth : 200
 		}, {
+			text : 'Is Presumed Salary',
+			dataIndex : 'isPresumedSalary',
+			hidden : true,
+			minWidth : 100
+		},{
+			text : 'Presumed Salary',
+			dataIndex : 'presumedSalary',
+			hidden : true,
+			renderer : Ext.util.Format.numberRenderer('0.00'),
+			minWidth : 100
+		},{
 			text : 'UpdateUser',
 			dataIndex : 'updateUser',
 			hidden : true,

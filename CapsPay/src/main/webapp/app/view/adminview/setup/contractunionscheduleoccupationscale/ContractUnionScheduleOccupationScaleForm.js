@@ -185,6 +185,25 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 				fieldLabel : 'Benefit Hourly Scale Rate',
 				decimalPrecision : 6,
 				name : 'benefitHourlyScaleRate'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Presumed Salary',
+				inputValue : 1,
+				uncheckedValue : 0,
+				name : 'isPresumedSalary',
+				maxWidth : 300,
+				listeners : {
+					change : 'onIsPresumedSalaryChange'
+				}
+			}, {
+				xtype : 'customnumberfield',				
+				padding : '-30 0 0 200',				
+				decimalPrecision : 2,
+				disabled : true,							
+				maxLength : 9,				
+				name : 'presumedSalary',						
+				reference : 'presumedSalary',
+				maxWidth : 100
 			}]
 		}]
 	}, {

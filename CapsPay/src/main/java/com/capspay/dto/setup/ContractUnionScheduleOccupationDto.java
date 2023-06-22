@@ -25,9 +25,9 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	private Integer isTalent;
 	private Integer isAllowedForCorp;
 	private Integer isExecutive;
-	private Integer isNyMtf;
-	private Integer isPresumedSalary;
-	private BigDecimal presumedSalary;
+
+	private Integer isNyMtf;		
+
 	private Integer updateUser;
 	private Integer updateCount;
 	private Integer deleted;
@@ -140,18 +140,6 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	}
 	public void setIsNyMtf(Integer isNyMtf) {
 		this.isNyMtf = isNyMtf;
-	}
-	public Integer getIsPresumedSalary() {
-		return isPresumedSalary;
-	}
-	public void setIsPresumedSalary(Integer isPresumedSalary) {
-		this.isPresumedSalary = isPresumedSalary;
-	}
-	public BigDecimal getPresumedSalary() {
-		return presumedSalary;
-	}
-	public void setPresumedSalary(BigDecimal presumedSalary) {
-		this.presumedSalary = presumedSalary;
 	}
 	public Integer getUpdateUser() {
 		return updateUser;

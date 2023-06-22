@@ -26,6 +26,8 @@ public class ContractUnionScheduleOccupationScaleDto implements Serializable {
 	private String effectiveDate;
 	private Date importDatetime;
 	private String importFileName;
+	private Integer isPresumedSalary;
+	private BigDecimal presumedSalary;	
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
@@ -255,6 +257,22 @@ public class ContractUnionScheduleOccupationScaleDto implements Serializable {
 
 	public void setOccCode(String occCode) {
 		this.occCode = occCode;
+	}
+
+	public Integer getIsPresumedSalary() {
+		return isPresumedSalary;
+	}
+
+	public void setIsPresumedSalary(Integer isPresumedSalary) {
+		this.isPresumedSalary = isPresumedSalary;
+	}
+
+	public BigDecimal getPresumedSalary() {
+		return presumedSalary;
+	}
+
+	public void setPresumedSalary(BigDecimal presumedSalary) {
+		this.presumedSalary = presumedSalary;
 	}
 
 }
