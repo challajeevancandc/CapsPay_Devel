@@ -337,6 +337,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			if(result.equalsIgnoreCase("Success")) {
 				jsonVo.put("status", "Success" );
 				jsonVo.put("msg", "Cost Codes tracking keys updated Successfully");
+			}else {
+				jsonVo.put("status", "Fail" );
+				jsonVo.put("msg", "Cost Codes tracking keys failed to updated");
 			}
 			
 		}catch (Exception e) {

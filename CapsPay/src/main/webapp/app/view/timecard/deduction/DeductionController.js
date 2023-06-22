@@ -158,6 +158,11 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		} else {
 			me.lookupReference('deleteButton').disable();
 		}
+		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
+			if(me.lookupReference('saveButton').disabled && selectedRecord.get('isBillableDeduction') == 1){ 
+				me.lookupReference('saveCCButton').enable(); 
+			}
+		}
 	},
 
 	onClearBtnClick : function(btn) {
@@ -493,6 +498,74 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		}
 		// pass parent controller to pop up window
 		vendorSearchViewController.parentViewController = me;
+	},
+	onSaveCCClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('timecardDeductionForm');
+		var formFieldValues = me.currentForm.getValues();
+		
+		if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0 && Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == 0) {
+			regExp1 = /^[a-zA-Z0-9]*$/;
+		} else {
+			regExp1 = /^[a-zA-Z0-9.-]*$/;
+		}
+		
+		
+		if(me.isRateValid()){
+			formFieldValues = Helper.prefixTrackingKeySet(formFieldValues);
+			if (Helper.getClientType() == 'COMMERCIAL' && me.isOneDaySag != 1) {
+				if (!regExp1.test(formFieldValues.tk1Value)) {
+					isValid = false;
+					Helper.showMessage('Error', "Please Enter Valid #AICP Number" , null, Ext.MessageBox.ERROR);
+					return;
+				}
+			}
+		}
+		
+			var paramsObject = {
+			timecardHeaderId : me.timecardHeaderId,
+			timecardExpenseId : (formFieldValues.timecardDeductionId != "" ? formFieldValues.timecardDeductionId : null),
+			
+			tk1Value : formFieldValues.tk1Value != "" ? formFieldValues.tk1Value : null,
+			tk2Value : formFieldValues.tk2Value != "" ? formFieldValues.tk2Value : null,
+    		tk3Value : formFieldValues.tk3Value != "" ? formFieldValues.tk3Value : null,
+    		tk4Value : formFieldValues.tk4Value != "" ? formFieldValues.tk4Value : null,
+    		tk5Value : formFieldValues.tk5Value != "" ? formFieldValues.tk5Value : null,
+    		tk6Value : formFieldValues.tk6Value != "" ? formFieldValues.tk6Value : null,
+    		tk7Value : formFieldValues.tk7Value != "" ? formFieldValues.tk7Value : null,
+    		tk8Value : formFieldValues.tk8Value != "" ? formFieldValues.tk8Value : null,
+    		tk9Value : formFieldValues.tk9Value != "" ? formFieldValues.tk9Value : null,
+    		tk10Value : formFieldValues.tk10Value != "" ? formFieldValues.tk10Value : null,
+    		
+    		userId : Helper.getLoginUserId()
+    		
+		};
+		
+		Ext.Ajax.request({
+				url : "deductionController/saveModifiedTkValues",
+				timeout : 360000,
+				method : 'POST',
+				jsonData : paramsObject,
+				success : function(response) {
+					try {
+						var obj = Ext.decode(response.responseText);
+						if(obj.msg!=null){
+							Ext.Msg.alert(obj.status, obj.msg);
+					   }
+					} catch (ex) {
+						// Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						}
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					}
+				}			
+			});
 	}
-
+	
 });

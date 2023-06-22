@@ -20,5 +20,7 @@ public interface DeductionService {
 	public TimecardDeductionDto saveOrUpdateTimecardDeduction(TimecardDeductionDto timecardDeductionDto, boolean skipConcurrencyCheck) throws Exception;
 
 	public List<W2CodeTypeDto> getW2CodeTypeDtoList();
+
+	String saveModifiedTkValues(String params);
 	
 }

@@ -947,6 +947,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						text : 'Delete',
 						reference : 'deleteButton',
 						handler : 'onDeleteBtnClick'						
+					}, {
+						xtype : 'button',
+						margin : '0 0 0 5',
+						text : 'Update CC',
+						reference : 'updateCCButton',
+						handler : 'onUpdateCCBtnClick'						
 					}]
 				}]
 			}]
@@ -1187,6 +1193,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				reference : 'revertButton',
 				handler : 'revertTimecardType'
 
+			}, {
+				xtype : 'button',
+				reference : 'saveCCButton',
+				text : 'Save CC',
+				handler : 'onSaveCCBtnClick'
 			}, '->', {
 				xtype : 'button',
                 iconCls: 'hourAddsmall',

@@ -5856,13 +5856,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				expenseViewController.lookupReference('saveButton').disable();
 			}
 			if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
-				if(!expenseViewController.lookupReference('saveButton').disabled){
-					expenseViewController.lookupReference('saveCCButton').disable();
-				}else{
-					expenseViewController.lookupReference('saveCCButton').enable();
-				}
-			}else{
-				expenseViewController.lookupReference('saveCCButton').hide();
+				expenseViewController.lookupReference('saveCCButton').show();
 			}
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
@@ -6188,6 +6182,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (me.isNegativeTimeCard == true) {
 			deductionController.lookupReference('deleteButton').disable();
 			deductionController.lookupReference('saveButton').disable();
+		}
+		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
+			deductionController.lookupReference('saveCCButton').show(); 
 		}
 	},
 	onAllocationsBtnClick : function(btn) {

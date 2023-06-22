@@ -3,6 +3,7 @@ package com.capspay.controller.timecard;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,7 +68,30 @@ public class DeductionController extends ErrorHandlingController  {
 		logger.info("DeductionController -> getW2CodeTypeDtoList");
 		return this.deductionService.getW2CodeTypeDtoList();
 	}
-
+	
+	@RequestMapping(value = "/deductionController/saveModifiedTkValues", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	JSONObject saveModifiedTkValues(@RequestBody String params) throws Exception {
+		logger.info("DeductionController -> saveModifiedTkValues");
+		JSONObject jsonVo = new JSONObject();
+		String result = "";
+		try {
+			result = deductionService.saveModifiedTkValues(params);
+			if(result.equalsIgnoreCase("Success")) {
+				jsonVo.put("status", "Success" );
+				jsonVo.put("msg", "Cost Codes tracking keys updated Successfully");
+			}else {
+				jsonVo.put("status", "Fail" );
+				jsonVo.put("msg", "Cost Codes tracking keys failed to updated");
+			}
+			
+		}catch (Exception e) {
+			jsonVo.put("status", "Fail" );
+			jsonVo.put("msg", "Failed to update Cost codes tracking keys");
+		}
+		
+		return jsonVo;
+	}
 	
 	public void setDeductionService(DeductionService deductionService) {
 		this.deductionService = deductionService;

@@ -24,6 +24,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	isOverride : false,
 	isForeignTitle : null,
 	isForeignLocation : null,
+	modifiedHourscardTk : [],
 
 	renderColor : function() {
 		var me = this;
@@ -1796,6 +1797,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			deductionView.getController().lookupReference('deleteButton').disable();
 			deductionView.getController().lookupReference('saveButton').disable();
 		}
+		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
+			deductionView.getController().lookupReference('saveCCButton').show();
+		}
 	},
 	getLastWorkedDate : function() {
 		var me = this;
@@ -2965,5 +2969,43 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('grossAddButton').enable();
 			if(countValue == -0.25)me.lookupReference('grossSubButton').disable();
 		}	
+	},
+	
+	onUpdateCCBtnClick : function(btn){
+		var me = this;
+		var formValue = me.lookupReference('hourcardForm').getValues();
+		if(me.modifiedHourscardTk.length>0){
+			for(var i = 0; i< me.modifiedHourscardTk.length; i++){
+			if(me.modifiedHourscardTk[i].timecardGrossId==formValue.timecardGrossId){
+				me.modifiedHourscardTk[i].flush();
+			}
+		}
+		}
+		var modifiedTk={
+			
+			timecardGrossId : formValue.timecardGrossId,
+			tk1Value : formValue.tk1Value,
+			tk2Value : formValue.tk2Value,
+			tk3Value : formValue.tk3Value,
+			tk4Value : formValue.tk4Value,
+			tk5Value : formValue.tk5Value,
+			tk6Value : formValue.tk6Value,
+			tk7Value : formValue.tk7Value,
+			tk8Value : formValue.tk8Value,
+			tk9Value : formValue.tk9Value,
+			tk10Value : formValue.tk10Value
+
+			
+		
+		};
+		
+		me.modifiedHourscardTk.push(modifiedTk)
+	
+			
+	},
+	
+	onSaveCCBtnClick : function(btn){
+		var me = this;
+			
 	}
 });

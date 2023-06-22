@@ -12,14 +12,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.DeductionDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.dto.combo.W2CodeTypeDto;
+import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
+import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.batch.TimecardDeduction;
 import com.capspay.model.eor.BillingDeduction;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.DeductionService;
+import com.google.gson.Gson;
 
 @Service(value = "deductionService")
 @Transactional
@@ -29,6 +33,8 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 
 	@Autowired
 	private DeductionDao deductionDao;
+	
+	private CrewTimecardDao crewTimecardDao;
 
 	@Override
 	public List<TimecardDeductionDto> getTimecardDeductionList(Long timecardHeaderId) throws Exception {
@@ -149,5 +155,36 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 	public List<W2CodeTypeDto> getW2CodeTypeDtoList() {
 		logger.info("DeductionServiceImpl -> getW2CodeTypeDtoList");
 		return deductionDao.getW2CodeTypeDtoList();
+	}
+	
+	@Override
+	public String saveModifiedTkValues(String params) {
+		String currentTkJson = params;
+		Gson gson = new Gson();
+		String previousTkJson = null;
+		Integer fieldChanged  = null;
+		try {
+			TimecardExpenseTrackingKeysDto timecardTrackingKeys = gson.fromJson(params , TimecardExpenseTrackingKeysDto.class);
+	
+			List<TimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(),"Deduction");
+			if(trackingKeys != null) {
+				previousTkJson = gson.toJson(trackingKeys);
+			}
+
+			if(crewTimecardDao.getTimecardModifiedTkId(timecardTrackingKeys.getTimecardHeaderId(),"Deduction") != null){
+				fieldChanged = crewTimecardDao.updateTimecardModifiedTk(timecardTrackingKeys.getTimecardHeaderId(), currentTkJson, previousTkJson, timecardTrackingKeys.getUserId(), "Deduction");
+			} else {
+				fieldChanged = crewTimecardDao.insertTimecardModifiedTk(timecardTrackingKeys.getTimecardHeaderId(), currentTkJson, previousTkJson, timecardTrackingKeys.getUserId(), "Deduction");
+			}
+			if(fieldChanged == 1) {
+				crewTimecardDao.updateTrackingKeys(timecardTrackingKeys.getTimecardHeaderId());
+			}else {
+				return "Fail";
+			}
+			return "Success";
+		}catch(Exception e) {
+			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			return "Fail";
+		}
 	}
 }
