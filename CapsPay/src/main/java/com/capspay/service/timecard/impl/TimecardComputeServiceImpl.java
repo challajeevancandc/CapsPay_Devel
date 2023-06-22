@@ -2893,7 +2893,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}else {
 						List<CrewTimecardDayDto> prevWeekDetails=htgCalculationDao.getPrevWeekTcDetials(tcd.getTimecardHeaderId());
 						Calendar cal = Calendar.getInstance();
-						cal.setTime(new Date(tcd.getStartOfWeek()));
+						try {
+							cal.setTime(sdf.parse(tcd.getStartOfWeek()));
+						}catch (ParseException e) {
+							logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+						}
 						cal.add(cal.DAY_OF_MONTH, -1);
 						String prevWeekLastDay=sdf.format(cal.getTime());
 						for(CrewTimecardDayDto crewTimecardDayDto : prevWeekDetails) {
@@ -2901,7 +2905,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								prevDayTcd=crewTimecardDayDto;
 							}
 						}
-						weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, prevDayTcd.getGridConsecutiveDay(), restTime, tch, tcd);
+						if(prevDayTcd!=null)
+							weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, prevDayTcd.getGridConsecutiveDay(), restTime, tch, tcd);
 					}
 				}else {
 					//weekly 6 day
