@@ -9,7 +9,7 @@ CREATE TABLE [CapsPay].[Su_Holiday_Date]
 [Updated_By] [int] NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
-CONSTRAINT [PK_Su_Hire_Location] PRIMARY KEY CLUSTERED
+CONSTRAINT [PK_Su_Holiday_Date] PRIMARY KEY CLUSTERED
 (
 	[Holiday_Date_Id] ASC
 )
