@@ -88,6 +88,7 @@ import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.EorEmployeeService;
+import com.capspay.service.eor.impl.EmployeeType;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.setup.ContractService;
@@ -441,6 +442,10 @@ public class FmsController extends ErrorHandlingController {
 			
 			if(StringUtils.isBlank(eorEmployeeDataDto.getSource())) {
 				throw new Exception("Source can not be null");
+			}
+			Integer employeeTypeId = EmployeeType.getEmployeeTypeId(eorEmployeeDataDto.getEmployeeType());
+			if(!(CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId()) == CommonUtil.nullCheck(employeeTypeId))) {
+				throw new Exception("'EmployeeType' is not matching");
 			}
 			if(eorEmployeeDataDto.getSource().equals("MYCNC")){
 				eorEmployeeDataDto.setPermanentAddressIsLatest(1);
