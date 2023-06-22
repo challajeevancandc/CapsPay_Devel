@@ -222,25 +222,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				uncheckedValue : 0,
 				name : 'isNyMtf',
 				maxWidth : 300
-			}, {
-				xtype : 'checkbox',
-				fieldLabel : 'Presumed Salary',
-				inputValue : 1,
-				uncheckedValue : 0,
-				name : 'isPresumedSalary',
-				maxWidth : 300,
-				listeners : {
-					change : 'onIsPresumedSalaryChange'
-				}
-			}, {
-				xtype : 'customnumberfield',				
-				padding : '-30 0 0 175',				
-				decimalPrecision : 2,
-				disabled : true,							
-				maxLength : 9,				
-				name : 'presumedSalary',						
-				reference : 'presumedSalary',
-				maxWidth : 75
 			}]
 		}]
 	}, {

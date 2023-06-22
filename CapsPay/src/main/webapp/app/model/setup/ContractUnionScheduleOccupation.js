@@ -46,12 +46,6 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupation', {
 	}, {
 		name : 'isNyMtf',
 		type : 'int'
-	},{
-		name : 'isPresumedSalary',
-		type : 'int'
-	},{
-		name : 'presumedSalary',
-		type : 'float'
 	}, {
 		name : 'workersCompensationTypeCode',
 		type : 'string'

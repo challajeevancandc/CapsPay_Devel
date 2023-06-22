@@ -57,6 +57,12 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupationScale', {
 		type : 'string'/*
 						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
 						 */
+	},{
+		name : 'isPresumedSalary',
+		type : 'int'
+	},{
+		name : 'presumedSalary',
+		type : 'float'
 	}, {
 		name : 'importDatetime',
 		type : 'date'

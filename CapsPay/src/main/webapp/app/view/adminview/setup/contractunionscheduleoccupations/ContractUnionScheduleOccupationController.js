@@ -192,16 +192,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		} else {
 			me.lookupReference('calcProdFeeField').disable();
 		}
-	},
-	
-	onIsPresumedSalaryChange : function(field, newValue, oldValue) {
-		var me = this;
-		if (field.getValue()) {
-			me.lookupReference('presumedSalary').enable();
-		} else {
-			me.lookupReference('presumedSalary').disable();
-		}
-	},
+	},	
 
 	loadContractUnionScheduleOccupationList : function() {
 		var me = this;
@@ -227,10 +218,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		formFieldValues.contractUnionScheduleId = me.lookupReference('contractUnionScheduleCombo').getValue();
 		// Mixin - function to save the form
 		if (me.currentForm.isValid() && me.isValidContent()) {			
-		    if(formFieldValues.presumedSalary !=null && formFieldValues.presumedSalary == 0.00){
-				Helper.showMessage('Error', "Presumed Salary should be greater than 0.00", null, Ext.MessageBox.ERROR);	
-				return false;			
-		    }
 			if (formFieldValues.contractUnionId != null && formFieldValues.contractUnionId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving

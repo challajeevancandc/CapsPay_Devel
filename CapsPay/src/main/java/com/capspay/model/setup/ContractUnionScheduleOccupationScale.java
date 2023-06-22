@@ -83,7 +83,13 @@ public class ContractUnionScheduleOccupationScale implements Serializable {
 
 	@Column(name = "Import_File_Name")
 	private String importFileName;
+    
+	@Column(name = "Is_Presumed_Salary")
+	private Integer isPresumedSalary; 
 
+	@Column(name ="Presumed_Salary")
+	private BigDecimal presumedSalary; 
+	
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
@@ -240,6 +246,22 @@ public class ContractUnionScheduleOccupationScale implements Serializable {
 		this.importFileName = importFileName;
 	}
 
+	public Integer getIsPresumedSalary() {
+		return isPresumedSalary;
+	}
+
+	public void setIsPresumedSalary(Integer isPresumedSalary) {
+		this.isPresumedSalary = isPresumedSalary;
+	}
+
+	public BigDecimal getPresumedSalary() {
+		return presumedSalary;
+	}
+
+	public void setPresumedSalary(BigDecimal presumedSalary) {
+		this.presumedSalary = presumedSalary;
+	} 
+	
 	public Integer getDeleted() {
 		return deleted;
 	}
