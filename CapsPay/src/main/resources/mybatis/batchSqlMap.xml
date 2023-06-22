@@ -236,5 +236,12 @@
 		FROM CapsPay.File_Input finp
 		WHERE File_Input_Id=#{fileInputId}
 	</update>
+	<select id="getReviewLogIdForFile" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT DISTINCT fi.File_Input_Id FROM 
+		CapsPay.File_Input fi WITH (NOLOCK) 
+		WHERE fi.Upload_File_Name=#{fileName} AND fi.Batch_Id=#{batchId}
+		AND ISNULL(fi.Is_Reviewed, 0)=0 AND ISNULL(fi.Is_Deleted, 0)=0
+	</select>
+	
 </mapper>
 
