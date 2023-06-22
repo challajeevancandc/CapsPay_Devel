@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.ReportsComboDto;
 import com.capspay.dto.reports.UploadReportDto;
 import com.capspay.service.reports.UploadReportService;
 
@@ -38,6 +39,13 @@ public class UploadReportController extends ErrorHandlingController {
 		List<UploadReportDto> resultList = new ArrayList<UploadReportDto>();
 		 resultList = uploadreportService.getUploadReportList();
 		 return resultList;
+	}
+	
+	@RequestMapping(value = "/uploadReportController/getReportComboList", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<ReportsComboDto> getReportComboList() throws Exception {
+		logger.info("UploadReportController -> getReportComboList");
+		return this.uploadreportService.getReportComboList();
 	}
 
 	public void setUploadreportService(UploadReportService uploadreportService) {

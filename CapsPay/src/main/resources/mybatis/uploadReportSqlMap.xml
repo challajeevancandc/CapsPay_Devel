@@ -19,6 +19,30 @@
 		rr.Is_Deleted=0 
 		WHERE ur.Is_Deleted=0 order by uploadOrder
 	</select>
+	 <select id="getReportsComboList" resultType="com.capspay.dto.combo.ReportsComboDto">
+		SELECT  t1.report_id AS reportId,
+		        t1.report_name AS reportName,
+		        t1.report_code AS reportCode,
+		        t1.is_kodak_report AS isKodakReport,
+		        t1.is_usercol AS isUsercol,
+		        t1.is_exportpdf AS isExportpdf,
+		        COALESCE(t1.export_dir, '') AS exportDir,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser
+		FROM    capspay.rp_param p
+		        INNER JOIN capspay.rp_report_param rp ON p.param_id = rp.param_id
+		                                                 AND rp.is_deleted = 0
+		        INNER JOIN capspay.rp_report t1 ON t1.report_id = rp.report_id
+		                                           AND t1.is_deleted = 0
+		WHERE   p.param_name in ('pInvoiceGroup','pInvoice_Group')
+		        AND p.is_deleted = 0
+		        AND t1.sproc is null
+		        AND ISNULL(t1.Is_Crystal,0)=0 
+ 				AND t1.Report_Name NOT LIKE 'Batch Entry Audit%' 
+				AND t1.Report_Code !='TJ_INVPACKET'
+		ORDER BY t1.report_name; 
+	 </select>
 
 </mapper>
 

@@ -1,5 +1,6 @@
 package com.capspay.service.reports.impl;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.reports.UploadReportDao;
+import com.capspay.dto.combo.ReportsComboDto;
 import com.capspay.dto.reports.ReportGroupDetailDto;
 import com.capspay.dto.reports.UploadReportDto;
 import com.capspay.model.reports.ReportGroupDetail;
@@ -28,7 +30,7 @@ public class UploadReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Override
 	public UploadReportDto saveOrUpateUploadReport(UploadReportDto uploadReportDto) throws Exception {
-		logger.info("ReportGroupDetailServiceImpl -> saveOrUpateReportGroupDetail");
+		logger.info("UploadReportServiceImpl -> saveOrUpateReportGroupDetail");
 		try {
 			UploadReport uploadReport = new UploadReport();
 
@@ -57,6 +59,19 @@ public class UploadReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public List<UploadReportDto> getUploadReportList() throws Exception {
 		return uploadReportDao.getUploadReportList();
+	}
+	
+	@Override
+	public List<ReportsComboDto> getReportComboList() throws Exception {
+		logger.info("UploadReportServiceImpl -> getReportComboList");
+		try {
+			List<ReportsComboDto> resultList = new ArrayList<ReportsComboDto>();
+			resultList = uploadReportDao.getReportComboList();
+            return resultList;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
 	}
 
 	public void setUploadReportDao(UploadReportDao uploadReportDao) {

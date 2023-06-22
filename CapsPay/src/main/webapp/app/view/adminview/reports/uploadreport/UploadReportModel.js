@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.adminview.reports.uploadreport.UploadReportModel', {
 			autoDestroy: true,
 			proxy: {
 				type: 'ajax',
-				url: 'reportGroupDetailController/getReportComboList',
+				url: 'uploadReportController/getReportComboList',
 				reader: {
 					type: 'json',
 					rootProperty: ''

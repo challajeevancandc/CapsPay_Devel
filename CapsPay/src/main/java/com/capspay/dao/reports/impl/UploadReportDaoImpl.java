@@ -43,6 +43,14 @@ public class UploadReportDaoImpl implements UploadReportDao {
 		return resultList;
 	}
 	
+	@Override
+	public List<ReportsComboDto> getReportComboList() {
+		logger.info("UploadReportDaoImpl -> getReportComboList");
+		List<ReportsComboDto> resultList = new ArrayList<ReportsComboDto>();
+		resultList = sessionTemplate.selectList("uploadReportSqlMap.getReportsComboList");
+		return resultList;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
