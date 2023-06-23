@@ -7,10 +7,20 @@ CREATE TABLE [CapsPay].[Ax_Work_Comp_Mapping]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+CONSTRAINT [PK_Ax_Work_Comp_Mapping] PRIMARY KEY CLUSTERED
+(
+	[Ax_Work_Comp_Mapping_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Ax_Work_Comp_Mapping] ADD CONSTRAINT [PK_Ax_Work_Comp_Mapping] PRIMARY KEY CLUSTERED  ([Ax_Work_Comp_Mapping_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Ax_Work_Comp_Mapping])
+)
 GO
 CREATE NONCLUSTERED INDEX [IX_Ax_Work_Comp_Mapping_Ax_Work_Comp_Def_Id_Is_Deleted] ON [CapsPay].[Ax_Work_Comp_Mapping] ([Ax_Work_Comp_Def_Id], [Is_Deleted]) INCLUDE ([Am_Wcomp_Code], [State]) ON [PRIMARY]
 GO
