@@ -107,12 +107,12 @@ public class AutomateUploadPrintedCheckService {
 			fileDataVO.setToken(token);
 			//Create Org structure on FMS for client
 			if(fileDataVO.getClientOrganizationId() == null) {
-				Integer clientOrgId = commonController.fmsOrgCreation(fileDataVO,ar,"PCHK",params);
+				Integer clientOrgId = commonController.fmsOrgCreation(fileDataVO,ar);
 				fileDataVO.setClientOrganizationId(clientOrgId);
 			}
 			//Create Org structure on FMS for project
 			if(fileDataVO.getProjectOrganizationId() == null) {
-				Integer projectOrgId  = commonController.fmsOrgCreation(fileDataVO,ar,"PCHK",params);
+				Integer projectOrgId  = commonController.fmsOrgCreation(fileDataVO,ar);
 				fileDataVO.setProjectOrganizationId(projectOrgId);
 				fileDataVO.setDefaultOrganizationId(projectOrgId+"");
 			}
