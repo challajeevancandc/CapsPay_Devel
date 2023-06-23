@@ -3633,7 +3633,22 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		if(rvRule.getWeekly5DayBand1Duration() != null && !rvRule.getWeekly5DayBand1Duration().isEmpty()) {
 			weekly5Duration1 =   new BigDecimal(rvRule.getWeekly5DayBand1Duration());
 		}
-		Integer consecDaycnt=htgCalculationDao.getConsecutiveDaysCount(tch.getTimecardHeaderId(), tch.getProjectEmployeeId(), tch.getTimecardDayList().get(0).getGridConsecutiveDay()-1);
+		int limit=0;
+		if(consecutiveDay==5) {
+			for(CrewTimecardDayDto dto : tch.getTimecardDayList()) {
+				if(!"".equalsIgnoreCase(dto.getWorkStatus()) && dto.getWorkStatus().length()>0 
+						&& dto.getActaulHours().compareTo(BigDecimal.ZERO)>0) {
+					if(dto.getGridConsecutiveDay()==1) {
+						limit=consecutiveDay;
+					}else {
+						limit=tch.getTimecardDayList().get(0).getGridConsecutiveDay()-1;
+					}
+					break;
+				}
+			}
+		}
+				
+		Integer consecDaycnt=htgCalculationDao.getConsecutiveDaysCount(tch.getTimecardHeaderId(), tch.getProjectEmployeeId(), limit);
 		consecDaycnt=CommonUtil.nullCheck(consecDaycnt);
 		SimpleDateFormat sdf = new SimpleDateFormat(DATE_FORMAT);
 		Date currentDate;
