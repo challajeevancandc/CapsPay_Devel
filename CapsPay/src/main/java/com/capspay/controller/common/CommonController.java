@@ -319,7 +319,9 @@ public class CommonController extends ErrorHandlingController {
 			
 	        commonDao.saveScheduleJobLog(params,jobType, "size of the file : "+FileUtils.sizeOf(file));
 			 byte[] bytes = FileUtils.readFileToByteArray(file);
+			commonDao.saveScheduleJobLog(params,jobType, "length of the file in bytes : "+bytes.length);
 			 ByteArrayEntity entity = new ByteArrayEntity(bytes);
+			commonDao.saveScheduleJobLog(params,jobType, "length of the file in ByteArrayEntity  : "+entity.getContentLength());
 		        
 			if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
 				URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
