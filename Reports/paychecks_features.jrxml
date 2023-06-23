@@ -1364,9 +1364,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<imageExpression><![CDATA["caps_check_signature.gif"]]></imageExpression>
 			</image>
 		</band>
-		<band height="9">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
-		</band>
 		<band height="23">
 			<textField>
 				<reportElement uuid="b7bcb9e8-a299-4d3d-bf1d-21366092e422" key="Default(L0,T0,W419,H13)" x="0" y="10" width="419" height="13"/>
@@ -1376,6 +1373,5 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{micr_line}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="10"/>
 	</detail>
 </jasperReport>
