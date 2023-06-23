@@ -13,8 +13,10 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.io.FileUtils;
+import java.util.LinkedHashMap;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
+import java.util.stream.Collectors;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPut;
@@ -23,6 +25,8 @@ import org.apache.http.entity.ByteArrayEntity;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.FileEntity;
 import org.apache.http.entity.StringEntity;
+import org.apache.http.auth.AuthenticationException;
+import org.apache.http.client.ClientProtocolException;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.message.BasicHeader;
@@ -47,6 +51,9 @@ import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.dao.client.ClientDao;
+import com.capspay.dao.client.ProjectDao;
+import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.quartz.schedule.vo.FMSMeta;
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
@@ -54,14 +61,18 @@ import com.capspay.quartz.schedule.vo.FmsMetaVo;
 import com.capspay.quartz.schedule.vo.GeneratePreSignedURLResponseVO;
 import com.capspay.quartz.schedule.vo.Metadata;
 import com.capspay.quartz.schedule.vo.MetadataResponseVO;
+import com.capspay.quartz.schedule.GetOrganizationsVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.capspay.quartz.schedule.vo.CreateOrgResponse;
 import com.capspay.service.common.CommonService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * common controller is used to pupulate the combos
@@ -89,6 +100,12 @@ public class CommonController extends ErrorHandlingController {
 	
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	ClientDao clientDao;
+	
+	@Autowired
+	ProjectDao projectDao;
 		
 	@RequestMapping(value = "/commonController/getCountryList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -512,6 +529,203 @@ public class CommonController extends ErrorHandlingController {
 		
 	}
 	
+	public  Integer createOrganization(Integer parentId,  String displayName, String token, Integer externalId, Boolean isClient) throws ClientProtocolException, IOException {
+		Map<String, String> headers = new HashMap<String,String>();
+		StringEntity input = null;
+		ResponseVO responseVO = null;
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+		if(displayName != null && displayName.contains("\"")){
+			displayName = displayName.replaceAll("\"", " ");
+		}
+		if(displayName != null &&  displayName.contains("\\")) {
+			displayName = displayName.replaceAll("\\\\", "\\\\\\\\");
+			displayName = displayName.replaceAll("\\\\\\\\", " ");
+		}
+		if(parentId != null && parentId > 0) { //Client org should not happen fist ?
+			commonDao.saveAPILog(methodName,"fmsOrgCreation", "creating project org : " , null);
+			input = new StringEntity("{\"parentId\":" + parentId + " , \"displayName\" : \"" + displayName + "\", \"externalId\":" + externalId  + "}"); 
+		} else {
+			logger.debug("creating client org");
+			commonDao.saveAPILog(methodName,"fmsOrgCreation", "creating client org : " , null);
+			input = new StringEntity("{\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
+		}
+		input.setContentType("application/json");
+		headers.put("Content-Type", "application/json");
+		headers.put("Authorization", "Bearer " + token);
+		commonDao.saveScheduleJobLog("", "invp", "createOrganization : Create org call to FMS");
+		commonDao.saveAPILog(methodName,"fmsOrgCreation", "createOrganization : Create org call to FMS" , null);
+		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_ORG_URL, input, headers);
+		HttpEntity responseEntity  = httpResponse.getEntity();
+		ObjectMapper objectMapper = new ObjectMapper(); 
+		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+		commonDao.saveScheduleJobLog("", "invp", "createOrganization Status from FMS & Status code :"+httpResponse.getStatusLine().getStatusCode());
+		commonDao.saveAPILog(methodName,"fmsOrgCreation", "createOrganization Status from FMS & Status code :"+httpResponse.getStatusLine().getStatusCode() , null);
+		if(httpResponse.getStatusLine().getStatusCode() == 200) {
+			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			CreateOrgResponse createOrgResponse = objectMapper.convertValue(responseVO.getResult(), CreateOrgResponse.class);
+			commonDao.saveScheduleJobLog("", "invp", "OrgId created Successfully by FMS :"+createOrgResponse.getId());
+			commonDao.saveAPILog(methodName,"fmsOrgCreation", "OrgId created Successfully by FMS :"+createOrgResponse.getId() , null);
+			return createOrgResponse.getId();
+		} else {
+			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			commonDao.saveAPILog(methodName,"fmsOrgCreation", "error in OrgId creation  by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode() , null);
+			commonDao.saveScheduleJobLog("", "invp", "error in OrgId creation  by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode() );
+			logger.error(responseVO.getError().getMessage());
+			if(responseVO != null && responseVO.getError() != null && responseVO.getError().getMessage() != null 
+					&& responseVO.getError().getMessage().contains(ApplicationConstants.FMS_DUPLICATE_OR_ERROR)) {
+				commonDao.saveScheduleJobLog("", "invp", "Updating Missing orgid on CapsPay  by FMS :"+responseVO.getError().getMessage());
+				//Updating Missing orgid on CapsPay
+				return this.updateMissingOrganizationdebugInCapsPay(externalId, isClient, token, displayName); // -1 implementation ?
+			}
+			
+		}
+		}catch(Exception e) {
+			commonDao.saveScheduleJobLog("", "invp", "Exception in createOrg call to FMS"+e.getStackTrace());
+			commonDao.saveAPILog(methodName,"fmsOrgCreation", "Exception in createOrg call to FMS:" +e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
+			
+		}
+		return null;
+	}
+	public Integer fmsOrgCreation(FileDataVO fileDataVO, AuthResponse authResponse) throws Exception {
+		Integer projectOrgId = null;
+		Integer clientOrgId  = null;
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+		if(authResponse == null) {
+			authResponse = authenticate();			
+			if(authResponse == null || authResponse.getAccessToken() == null) {
+				throw new AuthenticationException();
+			}
+		}
+		Integer userId =authResponse.getUserId();
+		String token = authResponse.getAccessToken();
+		fileDataVO.setToken(token);
+		if(fileDataVO.getClientOrganizationId() == null || fileDataVO.getClientOrganizationId() == 0) {
+			//Logger.debug("Creating Org for client");
+			
+			commonDao.saveAPILog(methodName,"fmsOrgCreation", "Creating Org for client", null);
+			
+			
+			//Create Client Organization
+			clientOrgId = createOrganization(null, fileDataVO.getClientName(), token, fileDataVO.getClientId(), true);
+			
+			if(clientOrgId != null) {
+				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, null);
+				addUserInOrganization(clientOrgId, userId, token);//Duplicate user check not required ?
+				fileDataVO.setClientOrganizationId(clientOrgId);
+				//LOGGER.debug("Client org created successfully : " + clientOrgId);
+				commonDao.saveAPILog(methodName,"fmsOrgCreation", "Client org created successfully : " + clientOrgId, null);
+				
+				return clientOrgId;
+			}
+		}
+
+		if(fileDataVO.getProjectOrganizationId() == null || fileDataVO.getProjectOrganizationId() == 0) {
+			if( fileDataVO.getClientOrganizationId() != null) {
+				//Create Project Organization
+				projectOrgId = createOrganization(fileDataVO.getClientOrganizationId(),  fileDataVO.getProjectName(), token, fileDataVO.getProjectId(), false);
+				commonDao.saveAPILog(methodName,"fmsOrgCreation", "Creating Org for projectt", null);
+				if(projectOrgId != null) {
+					projectDao.updateProjectOrgDetails(fileDataVO.getProjectId(), projectOrgId);
+					commonDao.saveAPILog(methodName,"fmsOrgCreation", "Project org created successfully : " + clientOrgId, null);
+					return projectOrgId;
+				}
+			}	
+		}
+		}catch(Exception e) {
+			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName,"fmsOrgCreation", "Exception :" +e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
+			throw e;
+		}
+		return null;
+		
+	}
+	private  AuthResponse authenticate() throws Exception {
+		Map<String, String> headers = new HashMap<String,String>();
+		ResponseVO responseVO = null;
+		AuthResponse authResponse = null;
+		try {
+			StringEntity input = new StringEntity("{\"userNameOrEmailAddress\":\"" + environment.getProperty("FMS_USER_NAME") + "\", \"password\":\"" + environment.getProperty("FMS_USER_PWD") + "\"}"); 
+			input.setContentType("application/json");
+			headers.put("Content-Type", "application/json");
+			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
+			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
+			HttpEntity responseEntity  = httpResponse.getEntity();
+			ObjectMapper objectMapper = new ObjectMapper(); 
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+		} catch (Exception e) {
+			//System.err.println("Error occurred in API : " + e.getMessage());
+			throw e;
+		}
+		return authResponse;
+	}
+	private void addUserInOrganization(Integer organizationUnitId,  Integer userId, String token) throws ClientProtocolException, IOException {
+		Map<String, String> headers = new HashMap<String,String>();
+		StringEntity input = null;
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName,"fmsOrgCreation", "adding user to project org :", null);
+		logger.debug("adding user to project org");
+		input = new StringEntity("{\"userIds\":[" + userId + "] , \"organizationUnitId\" : " + organizationUnitId + "}"); 
+
+		input.setContentType("application/json");
+		headers.put("Content-Type", "application/json");
+		headers.put("Authorization", "Bearer " + token);
+		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.ADD_USER_TO_ORG, input, headers);
+		if(httpResponse.getStatusLine().getStatusCode() == 200) {
+			//logger.debug(organizationUnitId + " user  " +userId +" added Successfully ");
+			commonDao.saveAPILog(methodName,"fmsOrgCreation", organizationUnitId + " user  " +userId +" added Successfully ", null);
+		} 
+	}
+	public Integer updateMissingOrganizationdebugInCapsPay(Integer externalId, Boolean isClient, String token, String displayName)throws IOException {
+		List<GetOrganizationsVO> responseVO = this.getOrganizationsByExternalId(token, externalId);
+		List<GetOrganizationsVO> matchingResponseVO = responseVO.stream()
+				.filter(c -> c.getExternalId() != null && c.getExternalId().equals(String.valueOf(externalId)) && c.getDisplayName().equals(displayName))
+				.collect(Collectors.toList());
+		
+		if(matchingResponseVO != null && !matchingResponseVO.isEmpty()) {
+			GetOrganizationsVO vo = matchingResponseVO.get(0);
+			
+			if(isClient != null) {
+				if(isClient) {
+					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), null);
+				} else {
+					projectDao.updateProjectOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId());
+				}
+			}
+			return vo.getId();
+		}
+		return null;
+	}
+	private  List<GetOrganizationsVO> getOrganizationsByExternalId(String token, Integer externalId) throws IOException {
+		Map<String, String> headers = new HashMap<String,String>();
+		List<GetOrganizationsVO> getOrganizationsVOs = null;
+		ResponseVO responseVO = null;
+		try {
+			headers.put("Authorization", "Bearer " + token);
+			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_ORG_LIST_BY_EXTERNAL_ID + "?ExternalId="+externalId, headers);
+			HttpEntity responseEntity  = httpResponse.getEntity();
+
+
+			ObjectMapper objectMapper = new ObjectMapper(); 
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			
+			if(httpResponse.getStatusLine().getStatusCode() ==200 ) {
+				LinkedHashMap<String, List<GetOrganizationsVO>> dataMap = (LinkedHashMap<String, List<GetOrganizationsVO>>)responseVO.getResult();
+				getOrganizationsVOs = objectMapper.convertValue(
+						dataMap.get("items"),
+						new TypeReference<List<GetOrganizationsVO>>() { });
+			} 
+			
+		} catch (Exception e) {
+			System.err.println("Error occurred in API : " + e.getMessage());
+			throw e;
+		}
+		return getOrganizationsVOs;
+	}
 	
 
 }
