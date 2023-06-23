@@ -77,16 +77,37 @@ public class CreateOrgServiceV2 {
 			fileDataVO.setClientOrganizationId(clientDetails.get(0).getClientOrgId());
 			fileDataVO.setClientName(clientDetails.get(0).getClientName());
 		}
+		List<ClientHeaderComboDto> parentclientDetails = clientDao.getClientDetailByClientId(fileDataVO.getClientParentId());
+		fileDataVO.setClientParentId(parentclientDetails.get(0).getClientId());
+		fileDataVO.setClientParentName(parentclientDetails.get(0).getClientName());
+		if(fileDataVO.getClientParentOrgId() == null || fileDataVO.getClientParentOrgId() == 0) {
+			LOGGER.info("Creating Org for client parent");
+			Integer clientParentOrgId  = null;
+			
+			//Create Client Organization
+			clientParentOrgId = createOrganization(null, fileDataVO.getClientParentName(), token, fileDataVO.getClientParentId(), true);
+		 
+			
+			  if(clientParentOrgId != null) { // public void updateClientOrgDetails(Integer			  clientId, Integer clientOrgId, Integer parentClientOrgId) {
+			  clientDao.updateClientOrgDetails(fileDataVO.getClientParentId(), clientParentOrgId, clientParentOrgId);
+			  addUserInOrganization(clientParentOrgId, userId, token);//Duplicate usercheck not required ?
+			  fileDataVO.setClientParentOrgId(clientParentOrgId);
+			  LOGGER.info("Client parent org created successfully : " + clientParentOrgId);
+			  }
+			 
+
+			fileDataVO.setClientParentOrgId(clientParentOrgId);
+		}
 
 		if(fileDataVO.getClientOrganizationId() == null || fileDataVO.getClientOrganizationId() == 0) {
 			LOGGER.info("Creating Org for client");
 			Integer clientOrgId  = null;
 			
 			//Create Client Organization
-			clientOrgId = createOrganization(null, fileDataVO.getClientName(), token, fileDataVO.getClientId(), true);
+			clientOrgId = createOrganization(fileDataVO.getClientParentId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true);
 			
 			if(clientOrgId != null) {
-				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, null);
+				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, fileDataVO.getClientParentOrgId());
 				addUserInOrganization(clientOrgId, userId, token);//Duplicate user check not required ?
 				fileDataVO.setClientOrganizationId(clientOrgId);
 				LOGGER.info("Client org created successfully : " + clientOrgId);
@@ -240,7 +261,7 @@ public class CreateOrgServiceV2 {
 			
 			if(isClient != null) {
 				if(isClient) {
-					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), null);
+					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), vo.getParentId());
 				} else {
 					projectDao.updateProjectOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId());
 				}
