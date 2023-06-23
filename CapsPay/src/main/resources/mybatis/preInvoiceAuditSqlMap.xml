@@ -18,7 +18,7 @@
 	</update>
 	
 	<select id ="getMessagesOrWarnings" parameterType = "java.lang.Long" resultType = "com.capspay.dto.eor.TimeCardMessageDto">
-		SELECT DISTINCT concat('(', inv_msgs.severity, ') ', inv_msgs.message) AS computeMessage
+		SELECT concat('(', inv_msgs.severity, ') ', inv_msgs.message) AS computeMessage
 		FROM   Capspay.Pr_Invoice_Messages inv_msgs
 		WHERE  inv_msgs.invoice_group_id = #{invoiceGroupId}
 	           AND inv_msgs.message_type != 'HTG'

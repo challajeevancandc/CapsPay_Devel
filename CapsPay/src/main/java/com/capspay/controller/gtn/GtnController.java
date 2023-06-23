@@ -805,6 +805,7 @@ public class GtnController  extends ErrorHandlingController {
 						preInvoice.setErrorList(returnErrorList);
 						preInvoice.setBatchId(batchId);
 						preInvoice.setUpdateUser(userId);
+						gtnService.deleteInvoiceMessage(preInvoice.getInvoiceGroupId());
 						this.doInvoicingForPensionBatch(preInvoice);
 						return preInvoice;
 					}
