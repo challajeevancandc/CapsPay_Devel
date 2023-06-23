@@ -89,6 +89,7 @@ import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.impl.EmployeeType;
+import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.setup.ContractService;
@@ -3090,4 +3091,15 @@ public class FmsController extends ErrorHandlingController {
 				throw e;
 			}
 		}
+	 
+		/*
+		 * @Autowired GtnEorTaxService eorTaxService;
+		 * 
+		 * @RequestMapping(value = "/fmsController/symmetryTestAPI", method =
+		 * RequestMethod.POST, headers = "Accept=application/json")
+		 * 
+		 * @ResponseBody public void uploadBatchFilesToStudioPlus() throws Exception {
+		 * 
+		 * Boolean vlaue = eorTaxService.symmetryMockTest(); }
+		 */
 } 

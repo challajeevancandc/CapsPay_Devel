@@ -1,6 +1,7 @@
 package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -639,9 +640,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 		this.symmetryTaxCalculationService = symmetryTaxCalculationService;
 	}
 	
-	public boolean symmetryMockTest(Integer eorId, Long invoiceGroupId, String payDate,
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData,
-			Integer updateUser, int isCalcOnHF) throws Exception {
+	public boolean symmetryMockTest() throws Exception {
 		// Do not call this method 
 		// this is for symmetry testing purpose
 		STEPayrollCalculator ste1 = null;
@@ -732,5 +731,13 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 		Hours hours = new Hours(ten);
 		return hours;
 	}
+
+	/*
+	 * @Override public boolean symmetryMockTest(Integer eorId, Long invoiceGroupId,
+	 * String payDate, Map<Integer, List<GtnDeductionDto>> deductionList,
+	 * Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser,
+	 * int isCalcOnHF) throws ParseException, Exception { // TODO Auto-generated
+	 * method stub return false; }
+	 */
 	
 }
