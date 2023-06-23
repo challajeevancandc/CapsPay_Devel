@@ -1317,7 +1317,10 @@
     	Deductions AS currentW4FederalDeductions, 
     	Num_Allowances AS w4FederalNumAllowances, 
     	Is_Current_W4_Federal AS isCurrentW4Federal, 
-    	CASE 
+    	CASE
+    	WHEN Is_Fwt_Exempt = 1
+                AND Exempt_Expiry >= CONVERT(DATE, GETDATE()) THEN
+               'Exempt'
     	WHEN Filing_Status=1 THEN 'Single' 
     	WHEN Filing_Status=2 THEN 'Married' 
     	WHEN Filing_Status=3 THEN 'Married Use Single Rate' 
@@ -1339,7 +1342,10 @@
     	Deductions AS currentW4FederalDeductions, 
     	Num_Allowances AS w4FederalNumAllowances, 
     	Is_Current_W4_Federal AS isCurrentW4Federal, 
-    	CASE 
+    	CASE
+    	WHEN Is_Fwt_Exempt = 1
+                AND Exempt_Expiry >= CONVERT(DATE, GETDATE()) THEN
+               'Exempt'
     	WHEN Filing_Status=1 THEN 'Single' 
     	WHEN Filing_Status=2 THEN 'Married' 
     	WHEN Filing_Status=3 THEN 'Married Use Single Rate' 
