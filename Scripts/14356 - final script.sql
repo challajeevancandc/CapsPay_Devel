@@ -1,5 +1,5 @@
 
-DROP TABLE CapsPay.Tc_Timecard_Gross_PT_Old
+DROP TABLE CapsPay.Tc_Timecard_Gross_Old
 GO
 
 sp_rename @objname='CapsPay.Tc_Timecard_Gross',@newname='Tc_Timecard_Gross_PT';
