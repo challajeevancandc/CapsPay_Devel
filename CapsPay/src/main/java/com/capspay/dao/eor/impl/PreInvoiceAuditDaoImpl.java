@@ -178,8 +178,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	}
 	
 	@Override
-	public void deleteInvoiceMessage(final Long invoiceGroupId) {
-		logger.info("PreInvoiceAuditDaoImpl -> deleteInvoiceMessage");
+	public void deleteInvoiceMessage(final Long invoiceGroupId) {		
 		sessionTemplate.delete("preInvoiceAuditSqlMap.deleteInvoiceMessage", invoiceGroupId);
 	}
 
