@@ -2811,11 +2811,17 @@ public class FmsController extends ErrorHandlingController {
 			}
 			 projectDto.setClientName(defaultValues.getClientName());
 			 projectDto.setUserIdPrefix(defaultValues.getUserIdPrefix());
-			 if(projectDto.getIsExternalUser()==1) {
+			 if(CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
 				 projectDto.setIsSickTimeAccrual(defaultValues.getIsSickTimeAccrual());
 				 projectDto.setIsIgnorePremiumOT(defaultValues.getIgnorePremiumOt());
 				 projectDto.setIsNoBillingCutOffs(defaultValues.getIsNoBillingCutoffs());
-				 projectDto.setIsUseCostCodeMapping(defaultValues.getUseCostcodeMapping());
+				 projectDto.setIsUseCostCodeMapping(projectDto.getIsUseCostCodeMapping());
+				 
+			 }else {
+				 Integer  costcode =CommonUtil.nullCheck(defaultValues.getUseCostcodeMapping()) ==0 ? 1 :defaultValues.getUseCostcodeMapping();
+				 projectDto.setIsUseCostCodeMapping(costcode);
+				 Integer  noBillingCutOff =CommonUtil.nullCheck(defaultValues.getIsNoBillingCutoffs()) ==0 ? 1 :defaultValues.getIsNoBillingCutoffs();
+				 projectDto.setIsUseCostCodeMapping(noBillingCutOff);
 			 }
 			 if(projectDto.getTrackingKeySetId()==null) {
 				 projectDto.setTrackingKeySetId(defaultValues.getTrackingKeySetId()); 
