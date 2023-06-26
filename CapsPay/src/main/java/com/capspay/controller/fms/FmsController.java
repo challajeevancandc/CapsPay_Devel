@@ -3102,4 +3102,23 @@ public class FmsController extends ErrorHandlingController {
 		 * 
 		 * Boolean vlaue = eorTaxService.symmetryMockTest(); }
 		 */
+	 
+	 
+	 @RequestMapping(value = "/fmsController/getProjectLocationList", method = RequestMethod.POST,headers = "Accept=application/json")
+		public @ResponseBody
+		List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser,String source) throws Exception {
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
+				throw new Exception(ApplicationConstants.EmptySource);
+			}
+			if("CapsPayOne".equalsIgnoreCase(source)) {
+				isExternalUser = 1;
+	         }else {
+	        	 isExternalUser = CommonUtil.nullCheck(isExternalUser)==0 ? 0 : 1;
+	         }
+			commonDao.saveAPILog(methodName, source, "fmsController -> getProjectLocationList"+projectId, null);
+			List<ProjectLocationDto> projectLocationDtoList = new ArrayList<ProjectLocationDto>();
+			projectLocationDtoList = this.projectLocationDao.getProjectLocationList(projectId, isExternalUser);
+			return projectLocationDtoList;
+		}
 } 
