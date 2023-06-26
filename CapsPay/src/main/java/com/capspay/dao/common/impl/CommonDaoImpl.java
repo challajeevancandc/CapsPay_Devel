@@ -197,6 +197,6 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		List<String> fileTypeComboList = new ArrayList<String>();
 		fileTypeComboList = sessionTemplate.selectList("batchSqlMap.getFileFormatTypeList",category);
 		return fileTypeComboList;
-	}	
-	
+	}
+
 }
