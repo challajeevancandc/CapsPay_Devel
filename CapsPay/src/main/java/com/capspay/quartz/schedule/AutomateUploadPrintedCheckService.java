@@ -95,11 +95,24 @@ public class AutomateUploadPrintedCheckService {
 			fileDataVO.setFileName(fileName);
 			fileDataVO.setInvoiceGroupId(invcDtls.getInvoiceGroupId());
 			fileDataVO.setDestinationSourceId(0);
-			fileDataVO.setDefaultOrganizationId(invcDtls.getProjecOrgId());
+			fileDataVO.setProjectOrganizationId(invcDtls.getProjectOrgId());
+			fileDataVO.setDefaultOrganizationId(invcDtls.getProjectOrgId()+"");
+			fileDataVO.setClientOrganizationId(invcDtls.getClientOrgId());			
 			fileDataVO.setProjectId(Integer.valueOf(invcDtls.getProjectId()+""));
 			fileDataVO.setClientId(Integer.valueOf(invcDtls.getClientId()+""));
 			fileDataVO.setProjectName(invcDtls.getProjectName());
 			fileDataVO.setToken(token);
+			//Create Org structure on FMS for client
+			if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId()) == 0) {
+				Integer clientOrgId = commonController.fmsOrgCreation(fileDataVO,ar);
+				fileDataVO.setClientOrganizationId(clientOrgId);
+			}
+			//Create Org structure on FMS for project
+			if(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()) == 0) {
+				Integer projectOrgId  = commonController.fmsOrgCreation(fileDataVO,ar);
+				fileDataVO.setProjectOrganizationId(projectOrgId);
+				fileDataVO.setDefaultOrganizationId(projectOrgId+"");
+			}
 			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = commonController.uploadStep1API(token, "printedCheckUpload","PCHK",params);
 			
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());

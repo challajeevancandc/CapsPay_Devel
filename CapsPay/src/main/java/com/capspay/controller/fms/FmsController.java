@@ -16,6 +16,8 @@ import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.regex.Pattern;
 
+import javax.annotation.Nullable;
+
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,6 +42,7 @@ import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
@@ -3102,4 +3105,60 @@ public class FmsController extends ErrorHandlingController {
 		 * 
 		 * Boolean vlaue = eorTaxService.symmetryMockTest(); }
 		 */
+	 
+	 
+	 @RequestMapping(value = "/fmsController/getProjectLocationList", method = RequestMethod.POST,headers = "Accept=application/json")
+		public @ResponseBody
+		List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser,String source) throws Exception {
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
+				throw new Exception(ApplicationConstants.EmptySource);
+			}
+			if("CapsPayOne".equalsIgnoreCase(source)) {
+				isExternalUser = 1;
+	         }else {
+	        	 isExternalUser = CommonUtil.nullCheck(isExternalUser)==0 ? 0 : 1;
+	         }
+			commonDao.saveAPILog(methodName, source, "fmsController -> getProjectLocationList"+projectId, null);
+			List<ProjectLocationDto> projectLocationDtoList = new ArrayList<ProjectLocationDto>();
+			projectLocationDtoList = this.projectLocationDao.getProjectLocationList(projectId, isExternalUser);
+			return projectLocationDtoList;
+		}
+
+	 
+	 
+	 
+	 @RequestMapping(value = "/fmsController/getProjectList", method = RequestMethod.POST,headers = "Accept=application/json")
+		public @ResponseBody
+		List<ProjectsSubDto> getProjectList(@RequestParam Integer clientId, @RequestParam @Nullable  Integer projectId, @RequestParam Integer isExternalUser,String source) throws Exception {
+			if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
+				throw new Exception(ApplicationConstants.EmptySource);
+			}
+			if("CapsPayOne".equalsIgnoreCase(source)) {
+				isExternalUser = 1;
+	         }else {
+	        	 isExternalUser = CommonUtil.nullCheck(isExternalUser)==0 ? 0 : 1;
+	         }
+			List<ProjectDto> projectDtoList = new ArrayList<ProjectDto>();
+			Integer totalRecords = 0;
+			try {
+				projectDtoList = projectService.getProjectList(clientId, projectId, isExternalUser, 1, 0, "projectName", "ASC", null);
+				ProjectDto projectDto = projectDtoList.get(projectDtoList.size() - 1);
+				projectDtoList.remove(projectDtoList.size() - 1);
+				totalRecords = projectDto.getOffsetRecordCount();
+				List<ProjectsSubDto> projectsSubDto =new ArrayList<ProjectsSubDto>();
+				
+				for(ProjectDto mainProjectDto:projectDtoList) {
+					ProjectsSubDto subProjectDto=new ProjectsSubDto();
+					BeanUtils.copyProperties(mainProjectDto, subProjectDto);	
+					projectsSubDto.add(subProjectDto);
+				}
+
+				return projectsSubDto;
+			} catch (Exception e) {
+				throw e;
+			}
+		}
+	 
+	 
 } 
