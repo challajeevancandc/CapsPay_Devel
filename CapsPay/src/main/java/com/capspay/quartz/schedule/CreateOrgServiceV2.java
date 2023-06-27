@@ -99,10 +99,10 @@ public class CreateOrgServiceV2 {
 			Integer clientOrgId  = null;
 			
 			//Create Client Organization
-			clientOrgId = createOrganization(null, fileDataVO.getClientName(), token, fileDataVO.getClientId(), true);
-			
+			clientOrgId = createOrganization(fileDataVO.getClientParentId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true);
+
 			if(clientOrgId != null) {
-				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, null);
+				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, fileDataVO.getClientParentOrgId());
 				addUserInOrganization(clientOrgId, userId, token);//Duplicate user check not required ?
 				fileDataVO.setClientOrganizationId(clientOrgId);
 				LOGGER.debug("Client org created successfully : " + clientOrgId);
