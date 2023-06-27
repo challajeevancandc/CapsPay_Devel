@@ -220,6 +220,4 @@ public interface GtnCalculationDao {
 	int updatetFlagsForSkipAutoChecksPrint(Long invoiceGroupId);
 
 	List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds);
-	
-	void insertNewYorkMCTMTDataIntoEorTax(Long invoiceGroupId);
 }
