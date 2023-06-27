@@ -922,7 +922,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					message = "Only 2 Project Coordinators are allowed.";
 					return message;
 				}
-			}else if(projectDto.getProjectCoordinatorList() == null){
+			}else if(CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && projectDto.getProjectCoordinatorList() == null){
 				message = "'Project Coordinator' Can not be empty/null";
 				return message;
 			}
