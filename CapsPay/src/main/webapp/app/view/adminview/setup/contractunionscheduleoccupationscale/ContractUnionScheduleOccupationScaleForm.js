@@ -185,9 +185,15 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 				fieldLabel : 'Benefit Hourly Scale Rate',
 				decimalPrecision : 6,
 				name : 'benefitHourlyScaleRate'
-			}, {
+			},{		
+			maxWidth : 300,
+			margin : '-172 0 0 320',
+		    xtype : 'container',
+		    layout : 'hbox',
+		    items : [{
 				xtype : 'checkbox',
 				fieldLabel : 'Presumed Salary',
+				padding : '1 20 1 0',
 				inputValue : 1,
 				uncheckedValue : 0,
 				name : 'isPresumedSalary',
@@ -196,8 +202,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					change : 'onIsPresumedSalaryChange'
 				}
 			}, {
-				xtype : 'customnumberfield',				
-				padding : '-30 0 0 200',				
+				xtype : 'customnumberfield',			
+				padding : '1 20 1 0',			
 				decimalPrecision : 2,
 				disabled : true,							
 				maxLength : 9,				
@@ -205,8 +211,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 				reference : 'presumedSalary',
 				maxWidth : 100
 			}]
+	}]
 		}]
-	}, {
+	},{
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
