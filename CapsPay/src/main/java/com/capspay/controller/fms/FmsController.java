@@ -2060,42 +2060,6 @@ public class FmsController extends ErrorHandlingController {
 						noteDto.setDeleted(0);
 						saveOrUpdateNote(noteDto);
 					}
-				 
-					// Comparing Existing With Payload Values For W4Federal
-					if(CommonUtil.nullCheck(eorEmployeeDataDto.getCurrentW4FederalFilingStatus()).equals(CommonUtil.nullCheck(w4FormData.getFilingStatus()))					   
-					   && CommonUtil.nullCheck(eorEmployeeDataDto.getCurrentW4FederalExtraWithholding()).equals(CommonUtil.nullCheck(w4FormData.getExtraWithholding()))
-					   && CommonUtil.nullCheck(eorEmployeeDataDto.getCurrentW4FederalIsMultipleJobs()).equals(CommonUtil.nullCheck(w4FormData.getIsMultipleJobs()))
-					   && CommonUtil.nullCheck(eorEmployeeDataDto.getCurrentW4FederalDependentAmounts()).equals(CommonUtil.nullCheck(w4FormData.getDependentAmounts()))
-					   && CommonUtil.nullCheck(eorEmployeeDataDto.getCurrentW4FederalOtherIncome()).equals(CommonUtil.nullCheck(w4FormData.getOtherIncome()))
-					   && CommonUtil.nullCheck(eorEmployeeDataDto.getCurrentW4FederalDeductions()).equals(CommonUtil.nullCheck(w4FormData.getDeductions()))
-					   && CommonUtil.nullCheck(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt()).equals(CommonUtil.nullCheck(w4FormData.getIsFwtExempt()))
-					   && CommonUtil.nullCheck(eorEmployeeDataDto.getCurrentW4FederalExemptExpiry()).equals(CommonUtil.nullCheck(w4FormData.getExemptExpiry()))) {
-						  eorEmployeeDataDto.setCurrentW4FederalIsLatest(0);
-					}else {
-						eorEmployeeDataDto.setCurrentW4FederalFilingStatus(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getFilingStatus())) ? eorEmployeeDataDto.getCurrentW4FederalFilingStatus() : w4FormData.getFilingStatus());
-					    if(w4FormData.getEmployeeTypeId().equals(3)) {
-							 eorEmployeeDataDto.setCurrentW4FederalFilingStatus("4");
-						 }
-						eorEmployeeDataDto.setCurrentW4FederalExtraWithholding(CommonUtil.nullCheck(w4FormData.getExtraWithholding()) == BigDecimal.ZERO ? BigDecimal.ZERO : w4FormData.getExtraWithholding());
-						eorEmployeeDataDto.setCurrentW4FederalIsMultipleJobs(CommonUtil.nullCheck(w4FormData.getIsMultipleJobs()) == 0 ? 0 :w4FormData.getIsMultipleJobs());
-						eorEmployeeDataDto.setCurrentW4FederalDependentAmounts(CommonUtil.nullCheck(w4FormData.getDependentAmounts()) == BigDecimal.ZERO ? BigDecimal.ZERO : w4FormData.getDependentAmounts());
-						eorEmployeeDataDto.setCurrentW4FederalOtherIncome(CommonUtil.nullCheck(w4FormData.getOtherIncome()) == BigDecimal.ZERO ? BigDecimal.ZERO : w4FormData.getOtherIncome());
-						eorEmployeeDataDto.setCurrentW4FederalDeductions(CommonUtil.nullCheck(w4FormData.getDeductions()) == BigDecimal.ZERO ? BigDecimal.ZERO : w4FormData.getDeductions());
-						eorEmployeeDataDto.setCurrentW4FederalIsFwtExempt(CommonUtil.nullCheck(w4FormData.getIsFwtExempt()) == 0 ? 0 : w4FormData.getIsFwtExempt());
-						eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getExemptExpiry())) ? "" : w4FormData.getExemptExpiry());
-						eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
-						eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(effectiveDate);
-						if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1 && eorEmployeeDataDto.getCurrentW4FederalExemptExpiry().isEmpty()) {
-							Calendar cal = Calendar.getInstance();
-							 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-							 cal.add(Calendar.YEAR, +1); // to get previous year add -1
-							 cal.set(Calendar.MONTH, 1);	
-							 cal.set(Calendar.DATE, 15);	
-							 Date nextYearDate = cal.getTime();
-							 String strDate = sdf.format(nextYearDate);
-							 eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(strDate);
-						}
-					}
 					
 					eorEmployeeDataDto.setSource(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getSource())) ? eorEmployeeDataDto.getSource() : w4FormData.getSource());
 					eorEmployeeDataDto.setUpdateUser(CommonUtil.nullCheck(w4FormData.getUpdateUser()));					
