@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.eor.VoidAdjustmentDao;
+import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
@@ -107,6 +108,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	@Autowired
 	InvoiceDao invoiceDao;
 	
+	@Autowired
+	GtnCalculationDao gtnCalculationDao;
 
 
 	@Override
@@ -865,7 +868,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if (postGtnDto.getProcedureReturnCode() < 0 ) {
 				throw new Exception("Proration billing Error: " + postGtnDto.getErrorMessage());
 			}
-			
+			gtnCalculationDao.insertNewYorkMCTMTDataIntoEorTax(invoiceGroupId);
 			// Run  POST GTN validation
 			postGtnDto = new PostGtnDto();
 			postGtnDto.setInvoiceGroupId(invoiceGroupId);

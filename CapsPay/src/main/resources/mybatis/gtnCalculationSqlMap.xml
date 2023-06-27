@@ -844,4 +844,8 @@
   		  AND Is_Deleted=0
   		  AND Invoice_Group_Id in (${invoiceGroupIds});
     </select>
-    </mapper>
+    <select id="insertNewYorkMCTMTDataIntoEorTax" parameterType="java.lang.Long">
+		EXEC CapsPay.usp_insert_data_eor_tax #{invoiceGroupId};
+	</select>
+    
+</mapper>
