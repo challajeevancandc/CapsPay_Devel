@@ -18,6 +18,10 @@ BEGIN
            proj.Proj_Name AS projName,
            cl.Client_Name AS clientName,
            cl.Am_Customer_Num AS customerNum,
+		   ISNULL(cl.Client_Org_Id,0)                AS clientOrgId,
+           ISNULL(pcl.Client_Org_Id,0)               AS parentClientOrgId,
+           ISNULL(pcl.Client_Id,0)                   AS parentClientId,
+           ISNULL(pcl.Client_Name,'')                AS parentClientName,
 		   proj.Project_Org_Id as projecOrgId
     FROM CapsPay.Pr_Invoice_Group ig
         JOIN CapsPay.Cl_Project proj
@@ -26,6 +30,7 @@ BEGIN
         JOIN CapsPay.Cl_Client cl
             ON cl.Client_Id = ig.Client_Id
                AND cl.Is_Deleted = 0
+		LEFT JOIN CapsPay.Cl_Client pcl ON pcl.Client_Id = cl.Client_Parent_Id AND pcl.Is_Deleted=0
     WHERE ig.Printed_Checks_File_Reference_Id IS NULL
           AND ig.Is_Sent_To_Accounting = 1
           AND ig.Is_Deleted = 0
