@@ -97,16 +97,16 @@ public class AutomateUploadPrintedCheckService {
 			fileDataVO.setDestinationSourceId(0);
 			fileDataVO.setProjectOrganizationId(invcDtls.getProjectOrgId());
 			fileDataVO.setDefaultOrganizationId(invcDtls.getProjectOrgId()+"");
-			fileDataVO.setClientOrganizationId(invcDtls.getClientOrgId());			
+			//fileDataVO.setClientOrganizationId(invcDtls.getClientOrgId());			
 			fileDataVO.setProjectId(Integer.valueOf(invcDtls.getProjectId()+""));
 			fileDataVO.setClientId(Integer.valueOf(invcDtls.getClientId()+""));
 			fileDataVO.setProjectName(invcDtls.getProjectName());
 			fileDataVO.setToken(token);
-			//Create Org structure on FMS for client
+			/*//Create Org structure on FMS for client
 			if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId()) == 0) {
 				Integer clientOrgId = commonController.fmsOrgCreation(fileDataVO,ar,"PCHK","");
 				fileDataVO.setClientOrganizationId(clientOrgId);
-			}
+			}*/
 			//Create Org structure on FMS for project
 			if(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()) == 0) {
 				Integer projectOrgId  = commonController.fmsOrgCreation(fileDataVO,ar,"PCHK","");
