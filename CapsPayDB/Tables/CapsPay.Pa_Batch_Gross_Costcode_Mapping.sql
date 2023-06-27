@@ -24,10 +24,20 @@ CREATE TABLE [CapsPay].[Pa_Batch_Gross_Costcode_Mapping]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Not_Null_Count] [int] NULL
+[Not_Null_Count] [int] NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+CONSTRAINT [PK_Pa_Batch_Gross_Costcode_Mapping] PRIMARY KEY CLUSTERED
+(
+	[Batch_Gross_Costcode_Mapping_Id] ASC
+)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Pa_Batch_Gross_Costcode_Mapping] ADD CONSTRAINT [PK_Pa_Batch_Gross_Costcode_Mapping] PRIMARY KEY CLUSTERED  ([Batch_Gross_Costcode_Mapping_Id]) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pa_Batch_Gross_Costcode_Mapping])
+)
 GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Gross_Costcode_Mapping_Batch_Id_Is_Deleted_Contract_Id_Union_Contract_Id_Schedule_Id_Schedule_Occupation_Id_G_Mult] ON [CapsPay].[Pa_Batch_Gross_Costcode_Mapping] ([Batch_Id], [Is_Deleted], [Contract_Id], [Union_Contract_Id], [Schedule_Id], [Schedule_Occupation_Id], [G_Mult]) ON [PRIMARY]
 GO
