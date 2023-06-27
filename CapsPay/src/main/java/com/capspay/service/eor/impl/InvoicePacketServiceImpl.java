@@ -150,13 +150,17 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			String projectName = projectInfoVO.getProjectName();
 			fileDetailsVo.setProjectName(projectName);			
 			fileDetailsVo.setClientId(preInvoiceAuditDto.getClientId());
+			fileDetailsVo.setClientParentId(preInvoiceAuditDto.getClientParentId());
 			fileDetailsVo.setClientName(projectInfoVO.getClientName());
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
 			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
 			fileDetailsVo.setDestinationSourceId(null);
 			fileDetailsVo.setStudioPlusRequest(true);
-			fileDetailsVo.setToken(authResponse.getAccessToken());
-			
+
+			fileDetailsVo.setClientOrganizationId(projectInfoVO.getClientOrgId());
+			fileDetailsVo.setClientParentOrgId(projectInfoVO.getClientParentOrgId());
+			fileDetailsVo.setClientParentName(projectInfoVO.getClientParentName());
+
 			String FmsUrl = environment.getProperty("FMS_BASE_URL");
 			String userName = environment.getProperty("FMS_USER_NAME");
 			String pasword = environment.getProperty("FMS_USER_PWD");
@@ -192,7 +196,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			if(StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName) && StringUtils.isNotEmpty(pasword)) {
 				//Create Org structure on FMS
-				if(fileDetailsVo.getProjectOrganizationId() == null) {
+				if(fileDetailsVo.getProjectOrganizationId() == null || fileDetailsVo.getProjectOrganizationId() == 0) {
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "FMS Org Started");
 					fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "FMS Org Completed");

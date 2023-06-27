@@ -73,10 +73,25 @@ public class CreateOrgServiceV2 {
 		Integer userId =authResponse.getUserId();
 		String token = authResponse.getAccessToken();
 		fileDataVO.setToken(token);
-		List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(fileDataVO.getClientId());
-		if(clientDetails != null && !clientDetails.isEmpty()) {
-			fileDataVO.setClientOrganizationId(clientDetails.get(0).getClientOrgId());
-			fileDataVO.setClientName(clientDetails.get(0).getClientName());
+
+		
+		if(fileDataVO.getClientParentOrgId() == null || fileDataVO.getClientParentOrgId() == 0) {
+			LOGGER.info("Creating Org for client parent");
+			Integer clientParentOrgId  = null;
+			
+			//Create Client Organization
+			clientParentOrgId = createOrganization(null, fileDataVO.getClientParentName(), token, fileDataVO.getClientParentId(), true);
+		 
+			
+			  if(clientParentOrgId != null) { // public void updateClientOrgDetails(Integer			  clientId, Integer clientOrgId, Integer parentClientOrgId) {
+			  clientDao.updateClientOrgDetails(fileDataVO.getClientParentId(), clientParentOrgId, clientParentOrgId);
+			  addUserInOrganization(clientParentOrgId, userId, token);//Duplicate usercheck not required ?
+			  fileDataVO.setClientParentOrgId(clientParentOrgId);
+			  LOGGER.info("Client parent org created successfully : " + clientParentOrgId);
+			  }
+			 
+
+			fileDataVO.setClientParentOrgId(clientParentOrgId);
 		}
 
 		if(fileDataVO.getClientOrganizationId() == null || fileDataVO.getClientOrganizationId() == 0) {
@@ -238,10 +253,13 @@ public class CreateOrgServiceV2 {
 		
 		if(matchingResponseVO != null && !matchingResponseVO.isEmpty()) {
 			GetOrganizationsVO vo = matchingResponseVO.get(0);
+			List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(externalId);
 			
 			if(isClient != null) {
 				if(isClient) {
-					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), null);
+
+					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), clientDetails.get(0).getParentClientOrgId());
+
 				} else {
 					projectDao.updateProjectOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId());
 				}
