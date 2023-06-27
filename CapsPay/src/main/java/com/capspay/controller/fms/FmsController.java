@@ -1272,9 +1272,10 @@ public class FmsController extends ErrorHandlingController {
 			 		return responseListVo; 
 				 }
 				
-				//Setting External Project Defaults
-				projectDto = this.setDefaultValues(projectDto);
-
+				//Setting External Project Defaults when creating a new project
+				if(CommonUtil.nullCheck(projectDto.getProjectId())==0) {
+					projectDto = this.setDefaultValues(projectDto);
+					}
 				// project Validation
 				if(CommonUtil.nullCheck(projectDto.getDeleted())==0) {
 					String validationMessage = projectService.projectValidations(projectDto);
