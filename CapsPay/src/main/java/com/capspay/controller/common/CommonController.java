@@ -622,6 +622,21 @@ public class CommonController extends ErrorHandlingController {
 		Integer userId =authResponse.getUserId();
 		String token = authResponse.getAccessToken();
 		fileDataVO.setToken(token);
+		if(fileDataVO.getClientParentOrgId() == null || fileDataVO.getClientParentOrgId() == 0) {			
+			Integer clientParentOrgId  = null;
+			
+			//Create Client Organization
+			clientParentOrgId = createOrganization(null, fileDataVO.getClientParentName(), token, fileDataVO.getClientParentId(), true);
+		 
+			
+			  if(clientParentOrgId != null) { // public void updateClientOrgDetails(Integer			  clientId, Integer clientOrgId, Integer parentClientOrgId) {
+			  clientDao.updateClientOrgDetails(fileDataVO.getClientParentId(), clientParentOrgId, clientParentOrgId);
+			  addUserInOrganization(clientParentOrgId, userId, token);//Duplicate usercheck not required ?
+			  fileDataVO.setClientParentOrgId(clientParentOrgId);			  
+			  }
+			 
+			fileDataVO.setClientParentOrgId(clientParentOrgId);
+		}
 		if(fileDataVO.getClientOrganizationId() == null || fileDataVO.getClientOrganizationId() == 0) {
 			//Logger.debug("Creating Org for client");
 			
@@ -629,10 +644,11 @@ public class CommonController extends ErrorHandlingController {
 			
 			
 			//Create Client Organization
-			clientOrgId = createOrganization(null, fileDataVO.getClientName(), token, fileDataVO.getClientId(), true);
+			clientOrgId = createOrganization(fileDataVO.getClientParentId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true);
 			
 			if(clientOrgId != null) {
-				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, null);
+				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, fileDataVO.getClientParentOrgId());
+				
 				addUserInOrganization(clientOrgId, userId, token);//Duplicate user check not required ?
 				fileDataVO.setClientOrganizationId(clientOrgId);
 				//LOGGER.debug("Client org created successfully : " + clientOrgId);
@@ -688,10 +704,10 @@ public class CommonController extends ErrorHandlingController {
 		
 		if(matchingResponseVO != null && !matchingResponseVO.isEmpty()) {
 			GetOrganizationsVO vo = matchingResponseVO.get(0);
-			
+			List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(externalId);
 			if(isClient != null) {
 				if(isClient) {
-					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), null);
+					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), clientDetails.get(0).getParentClientOrgId());
 				} else {
 					projectDao.updateProjectOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId());
 				}
