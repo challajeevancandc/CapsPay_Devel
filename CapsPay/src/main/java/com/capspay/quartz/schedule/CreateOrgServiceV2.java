@@ -72,14 +72,7 @@ public class CreateOrgServiceV2 {
 		Integer userId =authResponse.getUserId();
 		String token = authResponse.getAccessToken();
 		fileDataVO.setToken(token);
-		List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(fileDataVO.getClientId());
-		if(clientDetails != null && !clientDetails.isEmpty()) {
-			fileDataVO.setClientOrganizationId(clientDetails.get(0).getClientOrgId());
-			fileDataVO.setClientName(clientDetails.get(0).getClientName());
-		}
-		List<ClientHeaderComboDto> parentclientDetails = clientDao.getClientDetailByClientId(fileDataVO.getClientParentId());
-		fileDataVO.setClientParentId(parentclientDetails.get(0).getClientId());
-		fileDataVO.setClientParentName(parentclientDetails.get(0).getClientName());
+		
 		if(fileDataVO.getClientParentOrgId() == null || fileDataVO.getClientParentOrgId() == 0) {
 			LOGGER.info("Creating Org for client parent");
 			Integer clientParentOrgId  = null;
@@ -258,10 +251,11 @@ public class CreateOrgServiceV2 {
 		
 		if(matchingResponseVO != null && !matchingResponseVO.isEmpty()) {
 			GetOrganizationsVO vo = matchingResponseVO.get(0);
+			List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(externalId);
 			
 			if(isClient != null) {
 				if(isClient) {
-					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), vo.getParentId());
+					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), clientDetails.get(0).getParentClientOrgId());
 				} else {
 					projectDao.updateProjectOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId());
 				}

@@ -70,19 +70,23 @@
 				AND is_deleted = 0;
 	</update>
 	<select id="getProjectNameByIdFromXml" parameterType="java.util.Map" resultType="com.capspay.quartz.schedule.vo.ProjectInfoVO">
-     	SELECT proj.proj_name                     AS projectName,
-		       proj.Project_Org_Id                AS projectOrgId,
-		       ISNULL(proj.Is_Studio_Plus_Folder_Created, 0) AS isStudioPlusFolderCreated,
-		       ISNULL(proj.Is_White_Listed_In_IPCP, 0) 		 AS isIpcpFolderCreated,
-		       ISNULL(cl.Is_Studio_Plus_Folder_Created, 0)   AS IsStudioPlusClientFolderCreated,
-		       ISNULL(cl.Is_Enabled_For_Automation, 0)   	 AS isEnabledForAutomation,
-		       Concat(COALESCE(cl.client_name, ''), ' - ', COALESCE(cl.am_customer_num, '')) AS clientName,
-		       cl.Client_Org_Id                AS clientOrgId
-		FROM   CapsPay.Cl_Project proj
-		       JOIN CapsPay.Cl_Client cl
-		         ON cl.Client_Id = proj.Client_Id
-		WHERE  proj.is_deleted = 0
-		       AND proj.project_id = #{projectId};			
+     	SELECT ISNULL(proj.proj_name,'')                     AS projectName,
+               ISNULL(proj.Project_Org_Id,0)                AS projectOrgId,
+               ISNULL(proj.Is_Studio_Plus_Folder_Created, 0) AS isStudioPlusFolderCreated,
+               ISNULL(proj.Is_White_Listed_In_IPCP, 0)          AS isIpcpFolderCreated,
+               ISNULL(cl.Is_Studio_Plus_Folder_Created, 0)   AS IsStudioPlusClientFolderCreated,
+               ISNULL(cl.Is_Enabled_For_Automation, 0)        AS isEnabledForAutomation,
+               Concat(COALESCE(cl.client_name, ''), ' - ', COALESCE(cl.am_customer_num, '')) AS clientName,
+               ISNULL(cl.Client_Org_Id,0)                AS clientOrgId,
+               ISNULL(pcl.Client_Org_Id,0)               AS parentClientOrgId,
+               ISNULL(pcl.Client_Id,0)                   AS parentClientId,
+               ISNULL(pcl.Client_Name,'')                AS clientParentName
+        FROM   CapsPay.Cl_Project proj
+               JOIN CapsPay.Cl_Client cl
+                 ON cl.Client_Id = proj.Client_Id
+                LEFT JOIN CapsPay.Cl_Client pcl ON pcl.Client_Id = cl.Client_Parent_Id AND pcl.Is_Deleted=0
+        WHERE  proj.is_deleted = 0
+               AND proj.project_id = #{projectId};	
     </select>
     
      <select id="getProjectOrgIdById" parameterType="java.util.Map" resultType="java.lang.Integer">
