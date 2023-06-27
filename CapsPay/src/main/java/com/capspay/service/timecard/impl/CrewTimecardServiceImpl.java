@@ -8,7 +8,6 @@ import static com.capspay.utils.HtgConstants.HTG;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -24,9 +23,6 @@ import java.util.stream.Collectors;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
-import org.apache.commons.beanutils.ConvertUtils;
-import org.apache.commons.beanutils.converters.DateConverter;
-import org.apache.commons.beanutils.converters.DateTimeConverter;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.time.DateUtils;
 import org.slf4j.Logger;
@@ -75,6 +71,7 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
+
 
 @Service(value = "crewTimecardService")
 @Transactional
@@ -2174,12 +2171,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		Set<String> trackingIds = new HashSet<String>();
 		List<AutomateIngestionTimecardDto> timecardList = null;
 		CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();
-		DateTimeConverter dtConverter = new DateConverter();
-		dtConverter.setPattern("yyyy-MM-dd");
-		ConvertUtils.register(dtConverter, Date.class);
-		Date date = Calendar.getInstance().getTime();  
-		DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");  
-		String strDate = dateFormat.format(date).toString();
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		String strDate = sdf.format(Calendar.getInstance().getTime()).toString();
+		
 		
 		try {
 			automateTimecards = crewTimecardDao.getAutomateTimecards(payrollInputId, batchId, userId);
@@ -2247,7 +2241,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","updatePayrollInputProcessed : "+payrollInputId,null);
 		crewTimecardDao.updatePayrollInputProcessed(payrollInputId, 1);
-		ConvertUtils.deregister();
 	}
 	
 	public void saveAutomateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
