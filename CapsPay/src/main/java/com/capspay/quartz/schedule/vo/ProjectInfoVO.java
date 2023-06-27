@@ -26,6 +26,10 @@ public class ProjectInfoVO implements Serializable {
 	private Integer isEnabledForAutomation;
 	
 	private Integer isIpcpFolderCreated;
+	
+	private String parentClientName;
+	
+	private Integer parentClientOrgId;
 
 	public String getProjectName() {
 		return projectName;
@@ -97,6 +101,22 @@ public class ProjectInfoVO implements Serializable {
 
 	public void setIsIpcpFolderCreated(Integer isIpcpFolderCreated) {
 		this.isIpcpFolderCreated = isIpcpFolderCreated;
+	}
+
+	public String getParentClientName() {
+		return parentClientName;
+	}
+
+	public void setParentClientName(String parentClientName) {
+		this.parentClientName = parentClientName;
+	}
+
+	public Integer getParentClientOrgId() {
+		return parentClientOrgId;
+	}
+
+	public void setParentClientOrgId(Integer parentClientOrgId) {
+		this.parentClientOrgId = parentClientOrgId;
 	}
 
 }
