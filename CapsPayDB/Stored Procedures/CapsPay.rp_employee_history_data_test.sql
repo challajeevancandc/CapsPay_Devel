@@ -1309,7 +1309,7 @@ BEGIN
         ) AS jsonarray
     WHERE pb.Is_Deleted = 0
           AND cpinp.Payroll_Input_Type = 'UPDATE_EMPLOYEE'
-          AND pb.Batch_Id = 1470186;
+          AND pb.Batch_Id = @P_Batch_Id;
 
 
     DROP TABLE IF EXISTS #effectivedate_address;
