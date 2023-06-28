@@ -95,7 +95,7 @@ AND ps.Is_Deleted=0
 	AND csr.Sick_Time_Rule_Id = sr.Rule_Id AND csr.Is_Deleted=0 AND csr.Is_Active=1
 	LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.Client_Id = cl.Client_Id
 	AND cesr.Sick_Time_Rule_Id = sr.Rule_Id AND cesr.Is_Deleted=0 AND cesr.Is_Apply_Sick_Time=1
-	LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
+	JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
         ON zip.State = tcg.Work_State
            AND projloc.Zip
            BETWEEN zip.zip_from AND zip.zip_to
@@ -238,23 +238,22 @@ AND sp.rule_id = t.Rule_Id
 JOIN #test_sick_data ts ON ts.Employee_Accrual_Id=sp.Employee_Accrual_Id
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
 --WHERE sp.Eor_Employee_Id=1868110
-WHERE sp.Client_Id IN (15281,13099) AND
+WHERE --sp.Client_Id IN (15281,13099) AND
 --((t.PYC!=sp.prev_year_sick_time_available
 --AND (t.PYC-sp.prev_year_sick_time_available)>0.1) or
 --(t.totalAccruedHours!=sp.Total_Sick_Time_Availble AND (t.totalAccruedHours-sp.Total_Sick_Time_Availble)>0.1) or
 
 --T.totalWorkedHours!=SP.Total_Worked_Hours)
-t.totalSickTakenHours!=sp.Total_Sick_Time_Taken
+--t.totalSickTakenHours!=sp.Total_Sick_Time_Taken
 
 
 
-
-(((t.totalAccruedHours!=sp.totalAccruedHours or
+(((t.totalAccruedHours!=sp.Total_Sick_Time_Availble or
 t.modifiedAccruedHours!=sp.Total_Sick_Time_Availble) AND (t.totalAccruedHours-sp.Total_Sick_Time_Availble)>0.1) or
 T.totalWorkedHours!=SP.Total_Worked_Hours or
 (t.PYC!=sp.prev_year_sick_time_available
 AND (t.PYC-sp.prev_year_sick_time_available)>0.1))
-AND sp.Eor_Employee_Id=1868110
+--AND sp.Eor_Employee_Id=1868110
 --ORDER BY t.PYC
 --AND sp.Eor_Employee_Id=800710
 AND NOT EXISTS(SELECT 1
