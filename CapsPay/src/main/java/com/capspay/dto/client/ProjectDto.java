@@ -170,6 +170,7 @@ public class ProjectDto implements Serializable {
 	private String locationName4;
 	private Integer eorId;
 	private Long lastPayrollInputId;
+	private Integer isFMSRequest=0;
 	
 	private List<CoordinatorDto> projectCoordinatorList;
 	private List<LocationDto> projectLocationList;
@@ -1334,6 +1335,14 @@ public class ProjectDto implements Serializable {
 
 	public void setLastPayrollInputId(Long lastPayrollInputId) {
 		this.lastPayrollInputId = lastPayrollInputId;
+	}
+
+	public Integer getIsFMSRequest() {
+		return isFMSRequest;
+	}
+
+	public void setIsFMSRequest(Integer isFMSRequest) {
+		this.isFMSRequest = isFMSRequest;
 	}
 	
 }

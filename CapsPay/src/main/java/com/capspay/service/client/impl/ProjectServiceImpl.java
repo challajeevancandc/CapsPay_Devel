@@ -223,13 +223,16 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			Project project = new Project();
 			boolean projectNameUpdated  = false;
 			// check for Concurrency Control
+			if(projectDto.getIsFMSRequest()!=1) {
 			if (projectDto.getProjectId() != null && projectDto.getProjectId() > 0) {
 				project = getEntityById(Project.class, projectDto.getProjectId());
 				if(project != null && project.getProjectName() != null && projectDto.getProjectName() != null 
 						&& !project.getProjectName().equals(projectDto.getProjectName())) {
 					projectNameUpdated = true;
 				}
+				
 				checkConcurrencyControl(project.getUpdateCount(), projectDto.getUpdateCount());
+				}
 			}
 			if (projectDto.getStartOfProducersWeek() == null || projectDto.getStartOfProducersWeek().equals(ApplicationConstants.EMPTY_STRING)) {
 				projectDto.setStartOfProducersWeek(null);
