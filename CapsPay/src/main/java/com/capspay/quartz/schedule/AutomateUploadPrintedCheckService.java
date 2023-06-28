@@ -105,6 +105,10 @@ public class AutomateUploadPrintedCheckService {
 			//fileDataVO.setClientOrganizationId(invcDtls.getClientOrgId());			
 			fileDataVO.setProjectId(Integer.valueOf(invcDtls.getProjectId()+""));
 			fileDataVO.setClientId(Integer.valueOf(invcDtls.getClientId()+""));
+			fileDataVO.setClientOrganizationId(Integer.valueOf(invcDtls.getClientOrgId()+""));
+			fileDataVO.setClientParentId(Integer.valueOf(invcDtls.getParentClientId()+""));
+			fileDataVO.setClientParentOrgId(Integer.valueOf(invcDtls.getParentClientOrgId()+""));
+			fileDataVO.setClientParentName(invcDtls.getParentClientName());
 			fileDataVO.setProjectName(invcDtls.getProjectName());
 			fileDataVO.setToken(token);
 			/*//Create Org structure on FMS for client

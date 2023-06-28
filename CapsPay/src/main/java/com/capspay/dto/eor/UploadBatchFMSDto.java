@@ -11,6 +11,9 @@ public class UploadBatchFMSDto {
 	private Long clientId;
 	private Integer projectOrgId;
 	private Integer clientOrgId;
+	private Integer parentClientId;	
+	private Integer parentClientOrgId;	
+	private String parentClientName;
 
 
 	public String getProjectNum() {
@@ -66,6 +69,24 @@ public class UploadBatchFMSDto {
 	}
 	public void setClientOrgId(Integer clientOrgId) {
 		this.clientOrgId = clientOrgId;
+	}
+	public Integer getParentClientId() {
+		return parentClientId;
+	}
+	public void setParentClientId(Integer parentClientId) {
+		this.parentClientId = parentClientId;
+	}
+	public Integer getParentClientOrgId() {
+		return parentClientOrgId;
+	}
+	public void setParentClientOrgId(Integer parentClientOrgId) {
+		this.parentClientOrgId = parentClientOrgId;
+	}
+	public String getParentClientName() {
+		return parentClientName;
+	}
+	public void setParentClientName(String parentClientName) {
+		this.parentClientName = parentClientName;
 	}
 
 
