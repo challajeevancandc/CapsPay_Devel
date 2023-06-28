@@ -391,6 +391,7 @@ public class CommonController extends ErrorHandlingController {
 						ByteArrayEntity entity = new ByteArrayEntity(byteArr);
 						if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
 						URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
+						commonDao.saveScheduleJobLog(params,jobType,url+"" );
 						HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
 						putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq,jobType,params);
 						putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
@@ -749,8 +750,9 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		
 		Map<String,Object> map=new HashMap<String, Object>();
 		JSONParser parser = new JSONParser();
-		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("PRBKP_META_DATA"));
+		org.json.simple.JSONArray json = null;
 		try {
+			 json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("PRBKP_META_DATA"));
 		for (int i = 0; i < json.size(); i++) {
 			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
 			logger.info("started preparing meta data ");

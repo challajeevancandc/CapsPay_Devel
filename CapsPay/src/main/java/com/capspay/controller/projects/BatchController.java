@@ -260,12 +260,12 @@ public class BatchController extends ErrorHandlingController {
 					, FileStatusEnum.FileUploadInitiated.getStatus(),ApplicationConstants.EMPTY_STRING);	
 			UploadBatchFMSDto uploadBatchFMSDto= commonService.getBatchFileMetaData(batchId);
 			AuthResponse ar= commoncontroller.fmsAuthentication(jobType,params);
-			commonDao.saveScheduleJobLog(params,jobType,"Fms Auth"+ar);
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Completed_Auth.getStatus(), batchId, createdBy);
 			String token=ar.getAccessToken();
 			FileDataVO fileDataVO = new FileDataVO();
 			MetadataResponseVO getTenantMetadata=null;
 				getTenantMetadata=commoncontroller.getTenantMetadata(token,environment.getProperty("PRBKP_TEMPLATE_ID"),jobType,params);
+				commonDao.saveScheduleJobLog(params,jobType,getTenantMetadata+"");
 				commonDao.saveScheduleJobLog(params,jobType,token);
 			Map<String,Object> md=new HashMap<String, Object>();
 				md=commoncontroller.prepareMetaDataForuploadBatchFileToFMS(uploadBatchFMSDto,jobType,params);
