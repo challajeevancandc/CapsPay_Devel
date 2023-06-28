@@ -3,7 +3,7 @@ GO
 
 SET QUOTED_IDENTIFIER ON;
 GO
-ALTER PROCEDURE [CapsPay].[usp_Insert_Data_Eor_Tax] @P_Invoice_Group_Id BIGINT
+Create PROCEDURE [CapsPay].[usp_Insert_Data_Eor_Tax] @P_Invoice_Group_Id BIGINT
 AS
 BEGIN
     SET NOCOUNT ON;
