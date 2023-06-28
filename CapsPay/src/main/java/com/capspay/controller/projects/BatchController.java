@@ -260,14 +260,18 @@ public class BatchController extends ErrorHandlingController {
 					, FileStatusEnum.FileUploadInitiated.getStatus(),ApplicationConstants.EMPTY_STRING);	
 			UploadBatchFMSDto uploadBatchFMSDto= commonService.getBatchFileMetaData(batchId);
 			AuthResponse ar= commoncontroller.fmsAuthentication(jobType,params);
+			commonDao.saveScheduleJobLog(params,jobType,"Fms Auth"+ar);
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Completed_Auth.getStatus(), batchId, createdBy);
 			String token=ar.getAccessToken();
 			FileDataVO fileDataVO = new FileDataVO();
 			MetadataResponseVO getTenantMetadata=null;
 				getTenantMetadata=commoncontroller.getTenantMetadata(token,environment.getProperty("PRBKP_TEMPLATE_ID"),jobType,params);
+				commonDao.saveScheduleJobLog(params,jobType,token);
 			Map<String,Object> md=new HashMap<String, Object>();
 				md=commoncontroller.prepareMetaDataForuploadBatchFileToFMS(uploadBatchFMSDto,jobType,params);
+				commonDao.saveScheduleJobLog(params,jobType,"prepareding meta data"+uploadBatchFMSDto);
 				String metadataStr = this.commoncontroller.prepareMetadata(getTenantMetadata, md,jobType,params);
+				commonDao.saveScheduleJobLog(params,jobType,"prepared meta data"+uploadBatchFMSDto);
 				fileDataVO.setMetadata(metadataStr);
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Prepared_METADATA.getStatus(), batchId, createdBy);
 			
@@ -310,6 +314,7 @@ public class BatchController extends ErrorHandlingController {
 				automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Started.getStatus(), batchId, createdBy);
 				fMSUploadUtilVO= this.commoncontroller.saveFileDetailsToFMS(fileDataVO,jobType,params);
 				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
+				commonDao.saveScheduleJobLog(params,jobType,fMSUploadUtilVO.getURL()+"     ::::    " +"Status"+httpResponse.getStatusLine().getStatusCode());
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 				automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Completed.getStatus(), batchId, createdBy);
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
@@ -323,15 +328,15 @@ public class BatchController extends ErrorHandlingController {
 				}
 			}
 			//file.delete();
-		} catch (Exception e) {
-			jsonVo.put("status", "Error");
-			jsonVo.put("msg", e.getMessage());
-			timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
-					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
-					, FileStatusEnum.FileUploadInitiated.getStatus(),e.getMessage());
-			//file.delete();
-			throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
-	  }
+		}catch (Exception e) {
+		jsonVo.put("status", "Error");
+		jsonVo.put("msg", e.getMessage());
+		timecardDao.uploadReviewTimecardFile(fileName ,batchId ,createdBy
+				, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
+				, FileStatusEnum.FileUploadInitiated.getStatus(),e.getMessage());
+		//file.delete();
+		throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
+		}
 		return jsonVo;
 	}	
 	
