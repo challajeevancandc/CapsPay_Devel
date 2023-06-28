@@ -399,6 +399,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						BeanUtils.copyProperties(projectDto, project);
 						project.setUpdateCount(projectDto.getUpdateCount() + 1);
 						project.setUpdateDatetime(new Date());
+						project.setGarnishmentWorkWeek(CommonUtil.nullCheck(project.getGarnishmentWorkWeek()));
+						project.setIsAllowSpecialCharacterTKValues(CommonUtil.nullCheck(project.getIsAllowSpecialCharacterTKValues()));
+						project.setIsExcludeFromWCompValidation(CommonUtil.nullCheck(project.getIsExcludeFromWCompValidation()));
 						project = this.projectDao.saveOrUpdateProject(project);
 						BeanUtils.copyProperties(project, projectDto);
 						if (projectDto.getDeleted() == 1) {
@@ -914,16 +917,16 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 		
 		if(CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
-			if(projectDto.getProjectCoordinatorList() != null){
-				if(projectDto.getProjectCoordinatorList().size()<=0) {
+			if(CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && (projectDto.getProjectCoordinatorList() == null || projectDto.getProjectCoordinatorList().isEmpty())){
 					message = "Project Coordinator' Can not be empty/null";
 					return message;
-				}else if(projectDto.getProjectCoordinatorList().size()>2){
+			}
+			else if(CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && ((projectDto.getProjectCoordinatorList() != null || !projectDto.getProjectCoordinatorList().isEmpty())  && projectDto.getProjectCoordinatorList().size()>2)){
 					message = "Only 2 Project Coordinators are allowed.";
 					return message;
 				}
-			}else if(CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && projectDto.getProjectCoordinatorList() == null){
-				message = "'Project Coordinator' Can not be empty/null";
+			else if(CommonUtil.nullCheck(projectDto.getProjectId()) != 0  &&((projectDto.getProjectCoordinatorList() != null || !projectDto.getProjectCoordinatorList().isEmpty()) && projectDto.getProjectCoordinatorList().size()>2)) {
+				message = "Only 2 Project Coordinators are allowed.";
 				return message;
 			}
 		}else {

@@ -1320,6 +1320,7 @@ public class FmsController extends ErrorHandlingController {
 				}
 				
 				if(projectDto.getProjectCoordinatorList()!= null && CommonUtil.nullCheck(projectDto.getIsExternalUser())==1){
+					if(!projectDto.getProjectCoordinatorList().isEmpty()) {
 					 for(CoordinatorDto list : projectDto.getProjectCoordinatorList() ) {
 						 SecurityUserDto user = new SecurityUserDto();
 						 BeanUtils.copyProperties(list, user);
@@ -1351,7 +1352,7 @@ public class FmsController extends ErrorHandlingController {
 					contactName = CommonUtil.nullCheck(projectUser.get(0).getFirstName())+ " "+ CommonUtil.nullCheck(projectUser.get(0).getLastName());
 					contactPhone = CommonUtil.nullCheck(projectUser.get(0).getPhone());		
 				}
-				
+			}
 				// Saving project
 				projectDto = projectService.saveOrUpdateProject(projectDto);
 				
@@ -1370,6 +1371,7 @@ public class FmsController extends ErrorHandlingController {
 				
 				// Saving Project User
 				if(projectUser != null && CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
+					if(!projectUser.isEmpty()) {
 					for(SecurityUserDto user : projectUser) {
 						user.setProjectId(projectDto.getProjectId());
 						user.setClientId(projectDto.getClientId());
@@ -1380,7 +1382,7 @@ public class FmsController extends ErrorHandlingController {
 					responseListVo.setProjectCoordinatorResponseList(responseListVo1);
 					//Updating Contact Info for UI
  					projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(),projectDto.getProjectId());
-					
+				}
 				}
 				// Saving Project location
 				if(projectLocationList != null && projectLocationList.size()>0) {
