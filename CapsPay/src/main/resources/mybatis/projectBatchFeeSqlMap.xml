@@ -42,8 +42,8 @@
 		        axul.union_id AS unionId,
 		        cfft.fee_type AS feeType,
 		        hgc.contract_name AS contractName,
-		        iif(ISNULL(t1.Tech_Fee_Rate, 0)>0,ISNULL(t1.Is_Tech_Fee, 0),0) AS isTechFee,
-		        t1.Tech_Fee_Rate AS techFeeRate
+		        CASE WHEN ISNULL(t1.Tech_Fee_Rate, 0)>0 THEN 1 ELSE CASE WHEN ISNULL(cfft.Tech_Fee_Rate,0)>0 THEN 1 ELSE 0 END END AS isTechFee,
+		        ISNULL(t1.Tech_Fee_Rate,0) AS techFeeRate
 		FROM    capspay.cl_project_batch_fee t1
 		        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
 		        LEFT JOIN capspay.ax_union_local axul ON axul.union_local_id = t1.union_local_id
