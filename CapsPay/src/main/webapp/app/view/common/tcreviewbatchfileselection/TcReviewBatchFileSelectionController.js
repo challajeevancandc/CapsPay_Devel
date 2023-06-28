@@ -67,6 +67,7 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 			success : function(response) {
 				try {
 					if(!Ext.isEmpty(response.responseText)) {
+						Ext.MessageBox.hide();
 						view.destroy();
 						window.open("gtnController/downloadReportToDrive" + "?fileName=" + response.responseText);
 					} else {
