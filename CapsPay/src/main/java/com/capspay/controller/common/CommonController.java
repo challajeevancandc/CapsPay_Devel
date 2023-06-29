@@ -636,8 +636,11 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			commonDao.saveAPILog(methodName,"fmsOrgCreation", "error in OrgId creation  by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode() , null);
 			commonDao.saveScheduleJobLog("", "invp", "error in OrgId creation  by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode() );
 			logger.error(responseVO.getError().getMessage());
-			if(responseVO != null && responseVO.getError() != null && responseVO.getError().getMessage() != null 
-					&& responseVO.getError().getMessage().contains(ApplicationConstants.FMS_DUPLICATE_OR_ERROR)) {
+			if (responseVO != null && responseVO.getError() != null
+					&& responseVO.getError().getMessage() != null/*
+																	 * && responseVO.getError().getMessage().contains(
+																	 * ApplicationConstants.FMS_DUPLICATE_OR_ERROR)
+																	 */) {
 				commonDao.saveScheduleJobLog("", "invp", "Updating Missing orgid on CapsPay  by FMS :"+responseVO.getError().getMessage());
 				//Updating Missing orgid on CapsPay
 				return this.updateMissingOrganizationdebugInCapsPay(externalId, isClient, token, displayName); // -1 implementation ?

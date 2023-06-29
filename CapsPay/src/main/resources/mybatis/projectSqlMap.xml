@@ -59,6 +59,8 @@
 	<select id="getProjectNameByIdFromXml" parameterType="java.util.Map" resultType="com.capspay.quartz.schedule.vo.ProjectInfoVO">
      	SELECT ISNULL(proj.proj_name,'')                     AS projectName,
                ISNULL(proj.Project_Org_Id,0)                AS projectOrgId,
+               ISNULL(proj.Project_Id,0)                AS projectId,
+			   ISNULL(cl.Client_Id,0)                AS clientId,
                ISNULL(proj.Is_Studio_Plus_Folder_Created, 0) AS isStudioPlusFolderCreated,
                ISNULL(proj.Is_White_Listed_In_IPCP, 0)          AS isIpcpFolderCreated,
                ISNULL(cl.Is_Studio_Plus_Folder_Created, 0)   AS IsStudioPlusClientFolderCreated,
@@ -67,7 +69,7 @@
                ISNULL(cl.Client_Org_Id,0)                AS clientOrgId,
                ISNULL(pcl.Client_Org_Id,0)               AS parentClientOrgId,
                ISNULL(pcl.Client_Id,0)                   AS parentClientId,
-               ISNULL(pcl.Client_Name,'')                AS clientParentName
+               Concat(COALESCE(pcl.Client_Name, ''), ' - ', COALESCE(pcl.am_customer_num, '')) AS parentClientName               
         FROM   CapsPay.Cl_Project proj
                JOIN CapsPay.Cl_Client cl
                  ON cl.Client_Id = proj.Client_Id

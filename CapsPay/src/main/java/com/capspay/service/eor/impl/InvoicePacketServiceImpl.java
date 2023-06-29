@@ -149,11 +149,11 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			String projectName = projectInfoVO.getProjectName();
 			fileDetailsVo.setProjectName(projectName);			
-			fileDetailsVo.setClientId(preInvoiceAuditDto.getClientId());
-			fileDetailsVo.setClientParentId(preInvoiceAuditDto.getClientParentId());
+			fileDetailsVo.setClientId(projectInfoVO.getClientId());
+			fileDetailsVo.setClientParentId(projectInfoVO.getParentClientId());
 			fileDetailsVo.setClientName(projectInfoVO.getClientName());
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
-			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
+			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectId());
 			fileDetailsVo.setDestinationSourceId(null);
 			fileDetailsVo.setStudioPlusRequest(true);
 
@@ -202,7 +202,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "FMS Org Completed");
 				}
-				if(projectInfoVO.getClientOrgId() != null) {
+				if(CommonUtil.nullCheck( projectInfoVO.getClientOrgId()) != 0) {
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Update Client Org in FMS");
 					createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
 				}
