@@ -178,7 +178,10 @@ public class CreateOrgServiceV2 {
 			commonDao.saveScheduleJobLog("", "invp", "error in OrgId creation  by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode() );
 			LOGGER.error(responseVO.getError().getMessage());
 			if(responseVO != null && responseVO.getError() != null && responseVO.getError().getMessage() != null 
-					&& responseVO.getError().getMessage().contains(ApplicationConstants.FMS_DUPLICATE_OR_ERROR)) {
+			/*
+			 * && responseVO.getError().getMessage().contains(ApplicationConstants.
+			 * FMS_DUPLICATE_OR_ERROR)
+			 */) {
 				commonDao.saveScheduleJobLog("", "invp", "Updating Missing orgid on CapsPay  by FMS :"+responseVO.getError().getMessage());
 				//Updating Missing orgid on CapsPay
 				return this.updateMissingOrganizationInfoInCapsPay(externalId, isClient, token, displayName); // -1 implementation ?

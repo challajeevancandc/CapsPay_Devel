@@ -11,6 +11,8 @@ public class ProjectInfoVO implements Serializable {
 
 	private String projectName;
 	
+	private Integer projectId;
+	
 	private Integer isStudioPlusFolderCreated;
 	
 	private Integer projectOrgId;
@@ -18,6 +20,8 @@ public class ProjectInfoVO implements Serializable {
 	private Integer IsStudioPlusClientFolderCreated;
 	
 	private String clientName;
+	
+	private Integer clientId;
 	
 	private Integer clientOrgId;
 	
@@ -28,6 +32,8 @@ public class ProjectInfoVO implements Serializable {
 	private Integer isIpcpFolderCreated;
 	
 	private String parentClientName;
+	
+	private Integer parentClientId;
 	
 	private Integer parentClientOrgId;
 
@@ -117,6 +123,30 @@ public class ProjectInfoVO implements Serializable {
 
 	public void setParentClientOrgId(Integer parentClientOrgId) {
 		this.parentClientOrgId = parentClientOrgId;
+	}
+
+	public Integer getProjectId() {
+		return projectId;
+	}
+
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
+	}
+
+	public Integer getClientId() {
+		return clientId;
+	}
+
+	public void setClientId(Integer clientId) {
+		this.clientId = clientId;
+	}
+
+	public Integer getParentClientId() {
+		return parentClientId;
+	}
+
+	public void setParentClientId(Integer parentClientId) {
+		this.parentClientId = parentClientId;
 	}
 
 }

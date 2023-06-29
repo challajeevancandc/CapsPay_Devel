@@ -50,9 +50,9 @@ public class AutomateUploadPrintedCheckService {
 	@Autowired
 	Environment environment;
 	
-	@Autowired
-	
+	@Autowired	
 	EorDao eorDao;
+	
 	public void uploadOriginalChecksToFMS() {
 		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
@@ -100,16 +100,16 @@ public class AutomateUploadPrintedCheckService {
 			fileDataVO.setFileName(fileName);
 			fileDataVO.setInvoiceGroupId(invcDtls.getInvoiceGroupId());
 			fileDataVO.setDestinationSourceId(0);
-			fileDataVO.setProjectOrganizationId(invcDtls.getProjectOrgId());
-			fileDataVO.setDefaultOrganizationId(invcDtls.getProjectOrgId()+"");
-			//fileDataVO.setClientOrganizationId(invcDtls.getClientOrgId());			
+			fileDataVO.setProjectName(invcDtls.getProjectName());
 			fileDataVO.setProjectId(Integer.valueOf(invcDtls.getProjectId()+""));
+			fileDataVO.setProjectOrganizationId(invcDtls.getProjectOrgId());
+			fileDataVO.setDefaultOrganizationId(invcDtls.getProjectOrgId()+"");	
+			fileDataVO.setClientName(invcDtls.getClientName());
 			fileDataVO.setClientId(Integer.valueOf(invcDtls.getClientId()+""));
 			fileDataVO.setClientOrganizationId(Integer.valueOf(invcDtls.getClientOrgId()+""));
 			fileDataVO.setClientParentId(Integer.valueOf(invcDtls.getParentClientId()+""));
 			fileDataVO.setClientParentOrgId(Integer.valueOf(invcDtls.getParentClientOrgId()+""));
-			fileDataVO.setClientParentName(invcDtls.getParentClientName());
-			fileDataVO.setProjectName(invcDtls.getProjectName());
+			fileDataVO.setClientParentName(invcDtls.getParentClientName());			
 			fileDataVO.setToken(token);
 			/*//Create Org structure on FMS for client
 			if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId()) == 0) {
