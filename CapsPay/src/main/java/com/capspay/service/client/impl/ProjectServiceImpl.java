@@ -858,6 +858,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		commonDao.saveAPILog(methodName,projectDto.getSource(), "Project Validations ", projectDto.getUpdateUser().toString());
 		try {
 		String message = ApplicationConstants.EMPTY_STRING;
+		
 		if(projectDto.getProjectId()== null && projectDto.getIsActive()==0) {
 			message += message.length()>0 ? " | Can not Create inactive Project" : "Can not Create inactive Project" ;
 		}
@@ -866,6 +867,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectDto.getProjectName()))){
 			message += message.length()>0 ? " | 'ProjectName'project name cannot be null/empty." : "'ProjectName' project name cannot be null/empty" ;
+		}
+		if(StringUtils.isBlank(CommonUtil.nullCheck(projectDto.getJobNumber()))){
+			message += message.length()>0 ? " | 'JobNumber' is a required field" : "'JobNumber' is a required field" ;
+		}else if(!StringUtils.isBlank(projectDto.getJobNumber()) && !Pattern.matches("^[a-zA-Z0-9]{0,20}$",projectDto.getJobNumber().trim())) {
+			message += message.length()>0 ? " | 'JobNumber 'can accept up to 20." : "'JobNumber 'can accept up to 20." ;
 		}
 		if(projectDto.getIsTaxIncentiveProject()==null){
 			message += message.length()>0 ? " | 'Tax Incentive Project' field cannot be null/empty." : "'Tax Incentive Project' field cannot be null/empty." ;
