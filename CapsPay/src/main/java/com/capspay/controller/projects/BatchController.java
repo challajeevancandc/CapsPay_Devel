@@ -265,13 +265,10 @@ public class BatchController extends ErrorHandlingController {
 			FileDataVO fileDataVO = new FileDataVO();
 			MetadataResponseVO getTenantMetadata=null;
 				getTenantMetadata=commoncontroller.getTenantMetadata(token,environment.getProperty("PRBKP_TEMPLATE_ID"),jobType,params);
-				commonDao.saveScheduleJobLog(params,jobType,getTenantMetadata+"");
-				commonDao.saveScheduleJobLog(params,jobType,token);
+				
 			Map<String,Object> md=new HashMap<String, Object>();
 				md=commoncontroller.prepareMetaDataForuploadBatchFileToFMS(uploadBatchFMSDto,jobType,params);
-				commonDao.saveScheduleJobLog(params,jobType,"prepareding meta data"+uploadBatchFMSDto);
 				String metadataStr = this.commoncontroller.prepareMetadata(getTenantMetadata, md,jobType,params);
-				commonDao.saveScheduleJobLog(params,jobType,"prepared meta data"+uploadBatchFMSDto);
 				fileDataVO.setMetadata(metadataStr);
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Prepared_METADATA.getStatus(), batchId, createdBy);
 			
@@ -314,7 +311,7 @@ public class BatchController extends ErrorHandlingController {
 				automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Started.getStatus(), batchId, createdBy);
 				fMSUploadUtilVO= this.commoncontroller.saveFileDetailsToFMS(fileDataVO,jobType,params);
 				HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
-				commonDao.saveScheduleJobLog(params,jobType,fMSUploadUtilVO.getURL()+"     ::::    " +"Status"+httpResponse.getStatusLine().getStatusCode());
+					commonDao.saveScheduleJobLog(params,jobType,"Batch upload to FMS Status :"+httpResponse.getStatusLine().getStatusCode());
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 				automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Completed.getStatus(), batchId, createdBy);
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
@@ -322,9 +319,12 @@ public class BatchController extends ErrorHandlingController {
 					automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.File_uploaded_To_FMS.getStatus(), batchId, createdBy);
 					batchService.updateFileRefIdByFileInputId(Integer.valueOf(fileInputId),refId);
 					//logger.info(uploadBatchFMSDto.getBatch()+" payrollBackUp uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
-					commonDao.saveAPILog(methodName, "File upload to FMS", "payrollBackUp uploaded to S3 and details updated to FMS successfully with the reference Id: "+ refId ,null);
+					commonDao.saveScheduleJobLog(params,jobType, "Batch uploaded to S3 and details updated to FMS successfully with the reference Id: "+ refId);
 			jsonVo.put("status", "Success" );
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
+				}
+				else {
+					commonDao.saveScheduleJobLog(params,jobType,"Batch upload to FMS failed   :"+httpResponse.getStatusLine().getReasonPhrase());
 				}
 			}
 			//file.delete();
