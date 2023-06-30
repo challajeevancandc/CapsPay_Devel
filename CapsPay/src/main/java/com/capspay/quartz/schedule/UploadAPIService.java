@@ -540,6 +540,8 @@ public class UploadAPIService {
 				if(fileRefId != null) {					
 					commonDao.saveScheduleJobLog(paramId, jobType, "BatchEntry Audit file uploaded - "+fileDataVO.getInvoiceGroupId());
 					return fileRefId;
+				}else {
+					commonDao.saveScheduleJobLog(paramId, jobType, "fileRefId null for BatchEntry Audit file - "+fileDataVO.getInvoiceGroupId());
 				}
 			}
 		} catch (Exception e) {
@@ -637,7 +639,6 @@ public class UploadAPIService {
 	}
 	
 	public  String uploadCostCodeAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
-		LOGGER.debug("Inside uploadCostCodeAuditFile method "+fileDataVO.getFileRefId());
 		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
 		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		
@@ -654,18 +655,20 @@ public class UploadAPIService {
 				fileDataVO.setDefaultOrganizationId(invOrgID);
 				fileDataVO.setFileName(fileDataVO.getCostCodeAuditFileName());
 				fileDataVO.setCostCodeUpload(true);
-				LOGGER.info("Uploading cost code file - "+fileDataVO.getInvoiceGroupId());
 				commonDao.saveScheduleJobLog(paramId, jobType, "Uploading cost code file:"+fileDataVO.getFileName());
-				commonDao.saveScheduleJobLog(paramId, jobType, "CostCodeFilepath:"+fileDataVO.getCostCodeExportPath().substring(0,fileDataVO.getCostCodeExportPath().length()>99?99:fileDataVO.getCostCodeExportPath().length()));
 				String fileRefId = uploadFileToS3Service.upload(token, fileDataVO, map);				
 				if(!StringUtils.isNullOrEmpty(fileRefId)) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "Cost code export file uploaded -"+fileDataVO.getInvoiceGroupId());
+				}else {
+					commonDao.saveScheduleJobLog(paramId, jobType, "fileRefId null for Cost code export  -"+fileDataVO.getInvoiceGroupId());
 				}				
 				fileDataVO.setCostCodeUpload(false);
 				if(fileRefId != null) {
 					return fileRefId;
 				}
 
+			}else {
+				commonDao.saveScheduleJobLog(paramId, jobType, "CostCodeAuditFileName is null");
 			}
 		} catch (Exception e) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Cost code export file upload failed -"+e.getMessage());
