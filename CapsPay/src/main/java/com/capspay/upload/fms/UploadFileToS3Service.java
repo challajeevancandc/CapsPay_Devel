@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.commons.io.FileUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -111,6 +112,7 @@ public class UploadFileToS3Service {
 	
 	private boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO) {
 		try {
+			commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId().toString(), "uploadFileToS3","uploading File To S3 "+fileDataVO.getFileName()+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file));
 			if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
 				URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
 				// Create the connection and use it to upload the new object using the pre-signed URL.
@@ -123,6 +125,7 @@ public class UploadFileToS3Service {
 				CloseableHttpResponse response = httpclient.execute(putreq);
 				
 				int status  = response.getStatusLine().getStatusCode();
+				commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId().toString(), "uploadFileToS3","uploading File To S3 - Status: "+status);
 				if(status == 200 ) {
 					return true;
 				} else {
@@ -133,6 +136,7 @@ public class UploadFileToS3Service {
 		} catch (Exception e) {
 			// The call was transmitted successfully, but Amazon S3 couldn't process 
 			// it, so it returned an error response.
+			commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId().toString(), "Exception during uploadFileToS3","Failed Uploading to s3 "+fileDataVO.getFileName()+" , Error Message: "+e.getMessage());
 			LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return false;
 		} 
