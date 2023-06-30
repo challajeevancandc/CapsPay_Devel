@@ -112,7 +112,7 @@ public class UploadFileToS3Service {
 	
 	private boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO) {
 		try {
-			commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId().toString(), "uploadFileToS3","uploading File To S3 "+fileDataVO.getFileName()+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file));
+			commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId().toString(), "uploadFileToS3","uploading File To S3 "+fileDataVO.getFileName()+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file).length);
 			if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
 				URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
 				// Create the connection and use it to upload the new object using the pre-signed URL.
@@ -207,17 +207,18 @@ public class UploadFileToS3Service {
 				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
 				}
 			}
+			if(!file.exists()) {
+				commonDao.saveScheduleJobLog(paramId, jobType, "File Does not Exists in Server ");
+			}
 			//Uploading file to S3 bucket
-			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket");
-			//LOGGER.info("Uploading file to S3 bucket - "+fileDataVO.getInvoiceGroupId());
+			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket:"+fileDataVO.getFileName());			
 			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, file, fileDataVO);
 			
 			if(!status) {
-				commonDao.saveScheduleJobLog(paramId, jobType, "File upload to S3 failed");
-				//LOGGER.error("File upload failed from S3 - "+fileDataVO.getInvoiceGroupId());
+				commonDao.saveScheduleJobLog(paramId, jobType, "File upload to S3 failed"+fileDataVO.getFileName());				
 				return null;
 			}	
-			commonDao.saveScheduleJobLog(paramId, jobType, "File upload to S3 success");
+			commonDao.saveScheduleJobLog(paramId, jobType, "File upload to S3 success"+fileDataVO.getFileName());
 			fileDataVO.setFileName(file.getName());
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			fileDataVO.setToken(token);
@@ -225,12 +226,12 @@ public class UploadFileToS3Service {
 				LOGGER.info("Calling FMS invoice upload fn with fileRefId - "+fileDataVO.getInvoiceGroupId());
 				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Report Upload Request Started");
 				fMSUploadUtilVO = fmsapiRequestUtil.prepareReportUploadRequest(file, fileDataVO);
-				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Report Upload Request Completed");
+				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Report Upload Request Completed"+fMSUploadUtilVO.getURL());
 			}else {
 				LOGGER.info("Calling FMS Check upload fn with fileRefId - "+fileDataVO.getInvoiceGroupId());
 				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Check Upload Request Started");
 				fMSUploadUtilVO = fmsapiRequestUtil.prepareCheckUploadRequest(file, fileDataVO);
-				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Check Upload Request Completed");
+				commonDao.saveScheduleJobLog(paramId, jobType, "Prepare Check Upload Request Completed"+fMSUploadUtilVO.getURL());
 			}
 				
 			//Step 3 : Initiating Simple file upload

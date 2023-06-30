@@ -30,6 +30,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.amazonaws.util.StringUtils;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.UploadAPIDao;
@@ -417,9 +418,13 @@ public class UploadAPIService {
 				fileDataVO.setCostCodeMetadata(meta);
 				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Started");
 				costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);
-				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Completed");
+				if(!StringUtils.isNullOrEmpty(costCodeAuditFileId)) {
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Completed");					
+				}else {
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Failed");
+				}				
 			}catch (Exception e) {
-				LOGGER.error("Error occurred while uploading Cost Code report");
+				commonDao.saveScheduleJobLog(paramId, jobType, "Error occurred while uploading Cost Code report"+e.getMessage());				
 			}
 
 			// Uploading Batch entry audit file
@@ -428,9 +433,13 @@ public class UploadAPIService {
 			 fileDataVO.setBatchEntryAuditMetadata(meta);
 			 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Started");
 			 batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, map);
-			 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Completed");
+			 if(!StringUtils.isNullOrEmpty(batchEntryAuditFileId)) {
+				 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Completed");
+			 }else {
+			     commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Failed");
+			 }
 			 }catch (Exception e){
-				 LOGGER.error("Error occurred while uploading Batch entry audit report");
+				 commonDao.saveScheduleJobLog(paramId, jobType, "Error occurred while uploading Batch entry audit report"+e.getMessage());
 			 }			
 			 
 			if(fileRefId != null) {
@@ -504,8 +513,9 @@ public class UploadAPIService {
         return convFile;
     }
 
-	public  String uploadBatchEntryAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
-		LOGGER.info("Inside uploadBatchEntryAuditFile method ");
+	public  String uploadBatchEntryAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {		
+		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		String fileRefId = null;
 		try {
 			if(fileDataVO.getBatchEntryAuditFileName() != null) {
@@ -516,8 +526,8 @@ public class UploadAPIService {
 					return null;
 				}
 				fileDataVO.setDefaultOrganizationId(invOrgID);
-				fileDataVO.setFileName(fileDataVO.getBatchEntryAuditFileName());
-				LOGGER.info("Uploading BatchEntry Audit file - "+fileDataVO.getInvoiceGroupId());
+				fileDataVO.setFileName(fileDataVO.getBatchEntryAuditFileName());				
+				commonDao.saveScheduleJobLog(paramId, jobType, "Uploading BatchEntry Audit file - "+fileDataVO.getFileName());
 				if(fileDataVO.getDestinationSourceId()!= null) {
 					int temp = fileDataVO.getDestinationSourceId();
 					fileDataVO.setDestinationSourceId(null);
@@ -527,13 +537,13 @@ public class UploadAPIService {
 					fileRefId = uploadFileToS3Service.upload(token, fileDataVO, map);
 				}
 				
-				if(fileRefId != null) {
-					LOGGER.info("BatchEntry Audit file uploaded - "+fileDataVO.getInvoiceGroupId());
+				if(fileRefId != null) {					
+					commonDao.saveScheduleJobLog(paramId, jobType, "BatchEntry Audit file uploaded - "+fileDataVO.getInvoiceGroupId());
 					return fileRefId;
 				}
 			}
 		} catch (Exception e) {
-			LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveScheduleJobLog(paramId, jobType, "BatchEntry Audit file upload failed -"+e.getMessage());
 			return null;
 		}
 
@@ -632,7 +642,6 @@ public class UploadAPIService {
 		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		
 		
-		commonDao.saveScheduleJobLog(paramId, jobType, "CC Filename:"+fileDataVO.getCostCodeAuditFileName());
 		try {
 			if(fileDataVO.getCostCodeAuditFileName() != null) {
 
@@ -646,10 +655,12 @@ public class UploadAPIService {
 				fileDataVO.setFileName(fileDataVO.getCostCodeAuditFileName());
 				fileDataVO.setCostCodeUpload(true);
 				LOGGER.info("Uploading cost code file - "+fileDataVO.getInvoiceGroupId());
-				commonDao.saveScheduleJobLog(paramId, jobType, "CCFilename:"+fileDataVO.getFileName());
-				commonDao.saveScheduleJobLog(paramId, jobType, "CCFilepath:"+fileDataVO.getCostCodeExportPath().substring(0,fileDataVO.getCostCodeExportPath().length()>99?99:fileDataVO.getCostCodeExportPath().length()));
-				String fileRefId = uploadFileToS3Service.upload(token, fileDataVO, map);
-				LOGGER.info("Cost code file uploaded - "+fileDataVO.getInvoiceGroupId());
+				commonDao.saveScheduleJobLog(paramId, jobType, "Uploading cost code file:"+fileDataVO.getFileName());
+				commonDao.saveScheduleJobLog(paramId, jobType, "CostCodeFilepath:"+fileDataVO.getCostCodeExportPath().substring(0,fileDataVO.getCostCodeExportPath().length()>99?99:fileDataVO.getCostCodeExportPath().length()));
+				String fileRefId = uploadFileToS3Service.upload(token, fileDataVO, map);				
+				if(!StringUtils.isNullOrEmpty(fileRefId)) {
+					commonDao.saveScheduleJobLog(paramId, jobType, "Cost code export file uploaded -"+fileDataVO.getInvoiceGroupId());
+				}				
 				fileDataVO.setCostCodeUpload(false);
 				if(fileRefId != null) {
 					return fileRefId;
@@ -657,7 +668,7 @@ public class UploadAPIService {
 
 			}
 		} catch (Exception e) {
-			LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveScheduleJobLog(paramId, jobType, "Cost code export file upload failed -"+e.getMessage());
 			return null;
 		}
 
