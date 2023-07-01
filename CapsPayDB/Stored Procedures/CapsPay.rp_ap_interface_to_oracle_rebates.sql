@@ -17,8 +17,8 @@ CREATE PROCEDURE [CapsPay].[rp_ap_interface_to_oracle_rebates] (
                                                        @P_Invoice_Number_To     BIGINT,
                                                        @P_Batch_Id_From         INT,
                                                        @P_Batch_Id_To           INT,
-                                                       @P_Invoice_Date_From     DATE='2021-04-01',
-                                                       @P_Invoice_Date_To       DATE='2021-06-30',
+                                                       @P_Invoice_Date_From     DATE='2023-04-01',
+                                                       @P_Invoice_Date_To       DATE='2023-06-30',
                                                        @P_Check_Date_From       DATE,
                                                        @P_Check_Date_To         DATE,
                                                        @P_Invoice_State         SMALLINT,--  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = Any State (default)
@@ -60,8 +60,8 @@ DECLARE @P_Invoice_Number_From bigint -- =1001003539
 DECLARE @P_Invoice_Number_To bigint -- =1001003539
 DECLARE @P_Batch_Id_From int
 DECLARE @P_Batch_Id_To int
-DECLARE @P_Invoice_Date_From date ='2021-04-01'
-DECLARE @P_Invoice_Date_To date ='2021-06-30'
+DECLARE @P_Invoice_Date_From date ='2022-10-01'
+DECLARE @P_Invoice_Date_To date ='2022-12-31'
 DECLARE @P_Check_Date_From date
 DECLARE @P_Check_Date_To date
 DECLARE @P_Invoice_State smallint
@@ -69,7 +69,7 @@ DECLARE @P_Order_By varchar(100)
 DECLARE @P_Eor_Id tinyint
 DECLARE @P_User_Id int=707
 
-EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle_rebates] 
+EXECUTE @RC = #rp_ap_interface_to_oracle_rebates
    @P_Office_Id_From
   ,@P_Client_Name_From
   ,@P_Client_Name_To
@@ -298,11 +298,11 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle_rebates]
 		   [Pay_Code_Type] --                    [VARCHAR](20) NULL,
 		) 
 		
-		/*
-		declare @P_Invoice_Date_From date='2021-06-30', @P_Invoice_Date_To date = '2021-06-30'
-		declare @P_Work_Start_Date_From date = '2021-04-01',  @P_Work_Start_Date_to date = '2021-06-30'
-		SELECT TOP 25 * FROM DBO.ar_invoice where type = 'REBATE'
-*/
+	
+																						
+																								 
+														   
+  
 	   select
 		accountmate_db AS accountmate_db,
 		invoice_id as invoice_num,
@@ -339,7 +339,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle_rebates]
 		t.item_type as item_type,
 		SUBSTRING(item_description, PATINDEX('%[0-9]%', item_description), PATINDEX('%[%]%', item_description)- PATINDEX('%[0-9]%', item_description)) as rebate,
 		type as pay_code_type
-	   from dbo.ar_invoice t
+	   from [CapsPay].[Pr_AR_Invoice] t
 	   where pay_date between @P_Invoice_Date_From AND @P_Invoice_Date_To
 	   AND pay_code like '%rebate%'
 	   and gl_account like '2%'
@@ -421,7 +421,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle_rebates]
                                                               AND ps.is_deleted = 0
                    JOIN   Capspay.Tc_Timecard_Header tch (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                      AND tch.is_deleted = 0
-                   JOIN   CapsPay.vw_tc_timecard_gross tcg (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+                   JOIN   Capspay.Tc_Timecard_Gross tcg (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
                                                                     AND tcg.is_deleted = 0
                    GROUP  BY
                     ps.pay_sheet_id) agg ON agg.pay_sheet_id = #rp_Invoice.pay_sheet_id;
@@ -655,8 +655,8 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle_rebates]
 	 FROM #rp_invoice_rebates r
 	 join
 	 (
-     SELECT eor_id, cc_prodco, invoice_num, r.Pay_Code,
-	 ROW_NUMBER() OVER (PARTITION BY CONCAT(DATEPART(year, ar_date), '-', DATEPART(quarter, ar_date)) ORDER BY eor_id, cc_prodco, invoice_num, pay_code) AS AP_Invoice_Detail_Line_Id
+     SELECT eor_id, cc_prodco, invoice_num, r.Pay_Code, client_id,
+	 ROW_NUMBER() OVER (PARTITION BY CONCAT(DATEPART(year, ar_date), '-', DATEPART(quarter, ar_date), client_id) ORDER BY eor_id, cc_prodco, invoice_num, pay_code) AS AP_Invoice_Detail_Line_Id
 	 FROM #rp_invoice_rebates r
 	 --order by eor_id, cc_prodco, invoice_num, pay_code
 	 ) agg
@@ -664,6 +664,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle_rebates]
 	 and r.eor_id = agg.eor_id
 	 and r.cc_prodco = agg.cc_prodco
 	 and r.Pay_Code = agg.Pay_Code
+	 and r.client_id = agg.client_id;
 
 
 	 /*
@@ -686,14 +687,14 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle_rebates]
 	 FROM #rp_invoice_rebates r
 	 join
 	 (
-     SELECT eor_id, cc_prodco, invoice_num, pay_code, ar_period,
-	 ROW_NUMBER() OVER (PARTITION BY ar_period, eor_id, cc_prodco ORDER BY ar_period, eor_id, cc_prodco, invoice_num) AS AP_Invoice_Row_Number
+     SELECT eor_id, cc_prodco, invoice_num, pay_code, ar_period, client_id,
+	 ROW_NUMBER() OVER (PARTITION BY ar_period, eor_id, cc_prodco, client_id ORDER BY ar_period, eor_id, cc_prodco, invoice_num) AS AP_Invoice_Row_Number
 	 from
 	 (
-	 select cc_prodco, eor_id, invoice_num, pay_code, CONCAT(DATEPART(year, ar_date), '-', DATEPART(quarter, ar_date)) as ar_period
+	 select cc_prodco, eor_id, invoice_num, pay_code, CONCAT(DATEPART(year, ar_date), '-', DATEPART(quarter, ar_date)) as ar_period, client_id
 	 FROM #rp_invoice_rebates r
 --	 where r.cc_prodco=8038
-	 group by cc_prodco, eor_id, invoice_num, pay_code, CONCAT(DATEPART(year, ar_date), '-', DATEPART(quarter, ar_date))
+	 group by cc_prodco, eor_id, invoice_num, pay_code, CONCAT(DATEPART(year, ar_date), '-', DATEPART(quarter, ar_date)), client_id
 	 ) agg1
 	-- order by eor_id, cc_prodco, invoice_num, pay_code
 	 ) agg
@@ -701,7 +702,8 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle_rebates]
 	 and r.cc_prodco = agg.cc_prodco
 	 and r.Pay_Code = agg.Pay_Code
      and r.invoice_num = agg.invoice_num
-	 and CONCAT(DATEPART(year, ar_date), '-', DATEPART(quarter, ar_date)) = agg.ar_period;
+	 and CONCAT(DATEPART(year, ar_date), '-', DATEPART(quarter, ar_date)) = agg.ar_period
+	 AND r.client_id = agg.client_id;
 
 
 -- select distinct ap_invoice_id from #rp_invoice
@@ -710,13 +712,13 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle_rebates]
 	 FROM #rp_invoice_rebates r
 	 join
 	 (
-     SELECT eor_id, cc_prodco, ar_period, pay_code,
-	 ROW_NUMBER() OVER (PARTITION BY ar_period ORDER BY eor_id, cc_prodco) AS AP_Invoice_Id
+     SELECT eor_id, cc_prodco, ar_period, pay_code, client_id,
+	 ROW_NUMBER() OVER (PARTITION BY ar_period ORDER BY eor_id, cc_prodco, client_id) AS AP_Invoice_Id
 	 from
 	 (
-	 select cc_prodco, eor_id, CONCAT(DATEPART(year, ar_date), '-', DATEPART(quarter, ar_date)) as ar_period, pay_code
+	 select cc_prodco, eor_id, CONCAT(DATEPART(year, ar_date), '-', DATEPART(quarter, ar_date)) as ar_period, pay_code, client_id
 	 FROM #rp_invoice_rebates r
-	 group by cc_prodco, eor_id, CONCAT(DATEPART(year, ar_date), '-', DATEPART(quarter, ar_date)), pay_code
+	 group by cc_prodco, eor_id, CONCAT(DATEPART(year, ar_date), '-', DATEPART(quarter, ar_date)), pay_code, client_id
 --	 order by cc_prodco, pay_code
 	 ) agg1
 -- order by cc_prodco, pay_code
@@ -725,6 +727,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle_rebates]
 	 and r.eor_id = agg.eor_id
 	 and r.pay_code = agg.pay_code
 	 and CONCAT(DATEPART(year, ar_date), '-', DATEPART(quarter, ar_date)) = agg.ar_period
+	 and r.client_id = agg.client_id
 
 
 	 UPDATE #rp_invoice_rebates
@@ -743,39 +746,45 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle_rebates]
 		@CC_ProdCo [VARCHAR] (10),
 		@Client_Id [int],
 		@AR_Date [date],
-		@Pay_Code [VARCHAR] (50);
+		@Pay_Code [VARCHAR] (50),
+		@am_customer_num [VARCHAR] (20);
 	  
 	  --DECLARE @P_User_Id int = 707
 
 
+
+/* DO I EVEN NEED THIS? YES */
 	 DECLARE C1 CURSOR FOR 
 	 SELECT DISTINCT AP_Invoice_Id, -- [bigint] NULL,
 		Eor_Id,
 		CC_ProdCo, -- [VARCHAR] (10) NULL,
-		MAX(Client_Id) AS client_id, -- [int] NOT NULL,
+		-- MAX(Client_Id) AS client_id, -- [int] NOT NULL,
+		Client_Id AS client_id, -- [int] NOT NULL,
 		AR_Date, -- [date] NULL,
-		pay_code
+		pay_code,
+		am_customer_num
 		--Is_Deleted, -- [bit] NULL,
 		--Created_By, -- [int] NULL,
 		--Created_On, -- [datetime] NULL,
 		--Updated_By, -- [int] NULL,
 		--Updated_On -- [datetime] NULL
 	FROM #rp_invoice_rebates
-	GROUP BY ap_invoice_id, eor_id, cc_prodco, ar_date, pay_code
+--	GROUP BY ap_invoice_id, eor_id, cc_prodco, ar_date, pay_code, client_id, am_customer_num
 	ORDER BY AP_Invoice_Id;
 
 	OPEN C1;
-	FETCH NEXT FROM C1 INTO @ap_invoice_id, @eor_id, @cc_prodco, @client_id, @ar_date, @pay_code;
+	FETCH NEXT FROM C1 INTO @ap_invoice_id, @eor_id, @cc_prodco, @client_id, @ar_date, @pay_code, @am_customer_num;
 	WHILE @@FETCH_STATUS = 0
 	BEGIN
-	      INSERT INTO Capspay.Ap_Rebate_Invoice
+	      INSERT INTO [CapsPay].[Pr_Ap_Rebate_Invoice_Detail]
 		  (
 			AP_Invoice_Id, -- [bigint] NULL,
 			Eor_Id,
 			CC_ProdCo, -- [VARCHAR] (10) NULL,
-			Client_Id, -- [int] NOT NULL,
+			-- client, -- [int] NOT NULL,
 			AR_Date, -- [date] NULL,
 		   [Pay_Code],
+		   [am_customer_num],
 			Is_Deleted, -- [bit] NULL,
 			Created_By, -- [int] NULL,
 			Created_On, -- [datetime] NULL,
@@ -785,9 +794,10 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle_rebates]
 		SELECT	@AP_Invoice_Id, -- [bigint] NULL,
 			@Eor_Id,
 			@CC_ProdCo, -- [VARCHAR] (10) NULL,
-			@Client_Id, -- [int] NOT NULL,
+			-- @Client_Id, -- [int] NOT NULL,
 			@AR_Date, -- [date] NULL,
 			@Pay_code,
+			@am_customer_num,
 			0, -- [bit] NULL,
 			@P_User_Id, -- [int] NULL,
 			GETDATE() AS Created_On, -- [datetime] NULL,
@@ -795,7 +805,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle_rebates]
 			GETDATE() AS Updated_On -- [datetime] NULL
 	    SET @ap_rebate_invoice_id = SCOPE_IDENTITY();
 		UPDATE #rp_invoice_rebates SET Ap_Rebate_Invoice_Id = @ap_rebate_invoice_id WHERE ap_invoice_id = @ap_invoice_id;
-		FETCH NEXT FROM C1 INTO @ap_invoice_id, @eor_id, @cc_prodco, @client_id, @ar_date, @pay_code;
+		FETCH NEXT FROM C1 INTO @ap_invoice_id, @eor_id, @cc_prodco, @client_id, @ar_date, @pay_code, @am_customer_num;
 	END
 	CLOSE C1;
 	DEALLOCATE C1;
@@ -810,7 +820,7 @@ select * from #rp_invoice order by ap_invoice_detail_line_id
 order by cc_prodco, invoice_num, Pay_Code
 */
 
-	   INSERT INTO CapsPay.Ap_Rebate_Invoice_Detail
+	   INSERT INTO [CapsPay].[Pr_Ap_Rebate_Invoice_Detail]
 	   (
            [accountmate_db], --                   [VARCHAR](45) NULL,
            [invoice_num], --                      [CHAR](10) NULL,
@@ -963,7 +973,8 @@ COMMIT
              MAX(max_work_date) AS max_work_date,
              '0000' AS ProdCo,
              MAX(cc_project) as Project,
-             MAX(am_customer_num) AS am_custmer_num,
+             -- MAX(am_customer_num) AS am_custmer_num,
+			 am_customer_num AS am_custmer_num,
              MAX(invoice_group) AS invoice_group,
              MAX(batch) AS batch,
              MAX(proj_name) AS proj_name,
@@ -1020,10 +1031,11 @@ COMMIT
 --			 project_id,
 --			 idproduct_line,
 --			 acct_mask,
-			 Pay_Code
+			 Pay_Code,
 --			 item_type,
 --			 Rebate,
---			 Pay_Code_Type
+--			 Pay_Code_Type,
+				client_id
       ORDER  BY
 		ap_rebate_invoice_id,
 --		am_customer_num,
@@ -1040,14 +1052,14 @@ COMMIT
 
 
 		/*
-		IS BAD 'ar_CAPS_210527_2105272316.csv'
-		select * from dbo.ar_invoice where invoice_num = 1000999875  and type = 'REBATE'
-		select * from dbo.ar_invoice where invoice_num = 1000999918  and type = 'REBATE'
-		select * from dbo.ar_invoice where invoice_num = 1000999817  and type = 'REBATE'
-		DELETE FROM dbo.ar_invoice where file_name = 'ar_CAPS_210527_2105272316.csv'
-		1000999875
-		1000999918
-		1000999817
+										
+																				  
+																				  
+																				  
+																			  
+			
+			
+			
 
 
 		select * from Capspay.Ap_Rebate_Invoice where ap_rebate_invoice_id = 2014
