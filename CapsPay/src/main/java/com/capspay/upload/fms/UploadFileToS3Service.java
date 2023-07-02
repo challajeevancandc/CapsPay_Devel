@@ -60,13 +60,16 @@ public class UploadFileToS3Service {
 	@Autowired
 	CommonDao commonDao;
 
-	private  GeneratePreSignedURLResponseVO uploadStep1API(String token, Boolean isInvoice) throws Exception {
+	private  GeneratePreSignedURLResponseVO uploadStep1API(String token, FileDataVO fileDataVO) throws Exception {
 		Map<String, String> headers = new HashMap<String,String>();
 		String appName=CommonUtil.appName();
 		ResponseVO responseVO = null;
 		GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO = null;
 		String url="";
-		if(isInvoice!=null && isInvoice) {
+		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
+		Boolean isInvoice=fileDataVO.isStudioPlusRequest();
+		if(isInvoice !=null && isInvoice) {
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_INVOICE+"?sourceAppName="+appName;
 		}else {
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_CHECK+"?sourceAppName="+appName;
@@ -81,13 +84,15 @@ public class UploadFileToS3Service {
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			LOGGER.info(objectMapper.writeValueAsString(responseVO));
+			commonDao.saveScheduleJobLog(paramId, jobType, "uploadStep1API : "+objectMapper.writeValueAsString(responseVO));	
+			//LOGGER.info(objectMapper.writeValueAsString(responseVO));
 			generatePreSignedURLResponseVO = objectMapper.convertValue(responseVO.getResult(), GeneratePreSignedURLResponseVO.class);
 			Map<String, String> headersFromFms = this.getFMSHeaders(httpResponse.getAllHeaders());
 			generatePreSignedURLResponseVO.setHeaders(headersFromFms);
 			
 		} catch (Exception e) {
-			System.err.println("Error occurred in API : " + e.getMessage());
+			commonDao.saveScheduleJobLog(paramId, jobType, "Error occurred in uploadStep1API : "+e.getMessage());
+			//System.err.println("Error occurred in API : " + e.getMessage());
 			throw e;
 		}
 		return generatePreSignedURLResponseVO;
@@ -129,6 +134,7 @@ public class UploadFileToS3Service {
 				if(status == 200 ) {
 					return true;
 				} else {
+					commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId().toString(), "uploadFileToS3","Failed uploading File To S3 - Status: "+status);
 					return false;
 				}
 			} 
@@ -192,7 +198,7 @@ public class UploadFileToS3Service {
 		//LOGGER.info("generating presigned URL - "+fileDataVO.getInvoiceGroupId());
 		commonDao.saveScheduleJobLog(paramId, jobType, "Generating Presigned URL");
 		//LOGGER.info(fileDataVO.getInvoiceGroupId()+" - Token used for generating presigned URL  - "+token+" - "+new Timestamp(System.currentTimeMillis()));
-		GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.uploadStep1API(token, fileDataVO.isStudioPlusRequest());
+		GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.uploadStep1API(token, fileDataVO);
 		
 		if(getPreSignedURLResponseVO != null) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Upload API Request Success");
