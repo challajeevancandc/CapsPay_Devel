@@ -138,7 +138,11 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetailsVo.setFileName(fileName);
 			fileDetailsVo.setBatchEntryAuditFileName(batchEntryAuditFileName);
 			List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId());
-			
+			if(automationDetail == null) {
+				commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Reports list is empty(automationDetail for project id "+preInvoiceAuditDto.getProjectId()+" and report group id "+preInvoiceAuditDto.getReportGroupId());
+			}else {
+				commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", automationDetail.size()+"");
+			}
 			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
 			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());			
 			
@@ -147,7 +151,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			String costCodeExportPath = eorDao.getExportDirectoryForEor(preInvoiceAuditDto.getEorId());
 			fileDetailsVo.setCostCodeExportPath(costCodeExportPath);
-			
+			commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "updating fileDetailsVo");
 			String projectName = projectInfoVO.getProjectName();
 			fileDetailsVo.setProjectName(projectName);			
 			fileDetailsVo.setClientId(projectInfoVO.getClientId());
@@ -279,11 +283,11 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 						
 		} catch (Exception e) {
-			errorMsg = errorMsg+" | "+"Error while Processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id";
+			errorMsg = errorMsg+" | "+"Error while Processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id ";
 			//logger.error("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			//throw new Exception("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
-			commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Error while processing " + errorMsg +" - "+ e.getMessage());
+			commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Error while processing " + errorMsg +" - "+ e.getMessage()+" "+e.getStackTrace().toString());
 		}
 		return responseMap;
 	}
