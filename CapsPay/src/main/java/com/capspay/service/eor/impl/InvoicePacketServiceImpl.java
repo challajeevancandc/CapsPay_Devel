@@ -152,7 +152,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetailsVo.setClientParentId(projectInfoVO.getParentClientId());
 			fileDetailsVo.setClientName(projectInfoVO.getClientName());
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
-			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectId());
+			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
 			fileDetailsVo.setDestinationSourceId(null);
 			fileDetailsVo.setStudioPlusRequest(true);
 			fileDetailsVo.setClientOrganizationId(projectInfoVO.getClientOrgId());
