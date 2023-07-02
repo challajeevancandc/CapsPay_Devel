@@ -64,7 +64,7 @@ import net.sf.jasperreports.engine.JasperExportManager;
 @Service(value = "invoicePacketService")
 public class InvoicePacketServiceImpl implements InvoicePacketService {
 
-	private static final Logger logger = LoggerFactory.getLogger(InvoicePacketServiceImpl.class);
+	//private static final Logger logger = LoggerFactory.getLogger(InvoicePacketServiceImpl.class);
 
 
 	@Autowired
@@ -120,7 +120,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
 			AuthResponse authResponse, Map<String, FMSDataVO> responseMap) throws Exception{
-		logger.info("Process invoice packet start - :"+preInvoiceAuditDto.getInvoiceGroupId());
+		//logger.info("Process invoice packet start - :"+preInvoiceAuditDto.getInvoiceGroupId());
+		commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Process invoice packet start");
+		
 		
 		String errorMsg="";
 		try {
@@ -173,11 +175,12 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 						projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
 						fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 					}else {
-						commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Org Response Errored");
+						//commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Org Response Errored");
 						errorMsg = errorMsg+"Error contacting Studio+";
-						logger.error(errorMsg);
+						commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Org Response Errored "+errorMsg);
 						for(int i=0;i<createOrgResponse.getErrors().length;i++) {
-							logger.error(createOrgResponse.getErrors()[i].getMessage());
+							//logger.error(createOrgResponse.getErrors()[i].getMessage());
+							commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Org Response Errored "+createOrgResponse.getErrors()[i].getMessage());
 						}
 						throw new Exception(errorMsg);
 					}
@@ -186,7 +189,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					errorMsg = errorMsg+"Client not onboarded on studio Plus. Reports upload not initiated";
 				}
 			}else {
-					logger.debug("Studio Plus Properties are not configured");
+					//logger.debug("Studio Plus Properties are not configured");
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Studio Plus Properties are not configured");
 			}
 			
 			if(StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName) && StringUtils.isNotEmpty(pasword)) {
@@ -217,7 +221,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					submitReportService.generateReports(preAuditDtoForReports, true);
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "INVP generated");
 				} else {
-					logger.debug("File exist in remote server - "+fileName);
+					//logger.debug("File exist in remote server - "+fileName);
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "File exist in remote server - "+fileName);
 				}
 				
 				preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
@@ -263,18 +268,22 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 						}
 					}
 				} catch (Exception e) {
-					logger.error("Error while delete files");
+					//logger.error("Error while delete files");
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Error while delete files "+e.getMessage());
+					
 				}
 
 			}else {
-				logger.debug("FMS Configuration is not available in this environment");
+				//logger.debug("FMS Configuration is not available in this environment");
+				commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "FMS Configuration is not available in this environment");
 			}
 						
 		} catch (Exception e) {
 			errorMsg = errorMsg+" | "+"Error while Processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id";
-			logger.error("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			//logger.error("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
+			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			//throw new Exception("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
+			commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Error while processing " + errorMsg +" - "+ e.getMessage());
 		}
 		return responseMap;
 	}
@@ -314,7 +323,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					jprintFile.delete();
 				}
 			} catch (Exception e) {
-				logger.error("File delete failed");
+				//logger.error("File delete failed");
+				commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "File delete failed "+e.getMessage());
 			}
 		}
 	}
@@ -443,7 +453,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				try {
 					cal.setTime(ft.parse(preInvoiceAuditDto.getPayDate()));
 				} catch (java.text.ParseException e) {
-					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+					//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 				//Calculate weekending date, cal.add(current date, No of days till weekend)
 				cal.add(Calendar.DATE, cal.get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY  ?  Calendar.FRIDAY - cal.get(Calendar.DAY_OF_WEEK) : 6 );
@@ -505,7 +516,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		if (automationDetail.size() == 0) {
 			// If not reports set up under report group
 			String errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
-			logger.error(errorMessage);
+			//logger.error(errorMessage);
+			commonDao.saveScheduleJobLog(invoiceGroupId+"", "invp", errorMessage);
 		} else {
 			List<Object[]> consolidatedReports = submitReportDao.adjestmentConsolidatedReportInfo(invoiceGroupId);
 			if(consolidatedReports == null || consolidatedReports.isEmpty()) {
