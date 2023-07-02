@@ -154,7 +154,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetailsVo.setClientParentId(projectInfoVO.getParentClientId());
 			fileDetailsVo.setClientName(projectInfoVO.getClientName());
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
-			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectId());
+			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
 			fileDetailsVo.setDestinationSourceId(null);
 			fileDetailsVo.setStudioPlusRequest(true);
 			fileDetailsVo.setClientOrganizationId(projectInfoVO.getClientOrgId());
@@ -202,11 +202,11 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				}
 				if(CommonUtil.nullCheck( projectInfoVO.getClientOrgId()) != 0) {
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Update Client Org in FMS");
-					createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), fileDetailsVo.getClientOrganizationId());
+					createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), fileDetailsVo.getClientOrganizationId(),fileDetailsVo.getInvoiceGroupId());
 				}
 				if(CommonUtil.nullCheck( projectInfoVO.getProjectOrgId()) != 0 && CommonUtil.nullCheck( fileDetailsVo.getProjectOrganizationId()) != 0) {
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Update Project Org in FMS");
-					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), fileDetailsVo.getProjectOrganizationId());
+					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), fileDetailsVo.getProjectOrganizationId(),fileDetailsVo.getInvoiceGroupId());
 				}
 				
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),

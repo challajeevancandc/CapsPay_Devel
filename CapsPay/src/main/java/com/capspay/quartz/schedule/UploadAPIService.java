@@ -270,7 +270,8 @@ public class UploadAPIService {
 			LOGGER.info( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
 			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
 		} catch (Exception e) {
-			System.err.println("Error occurred in API : " + e.getMessage());
+			commonDao.saveScheduleJobLog("", "invp", "Error occurred in FMS Authentication API : " + e.getMessage());
+			//System.err.println("Error occurred in API : " + e.getMessage());
 			throw e;
 		}
 		return authResponse;
