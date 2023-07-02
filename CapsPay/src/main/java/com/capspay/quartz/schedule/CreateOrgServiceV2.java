@@ -64,7 +64,7 @@ public class CreateOrgServiceV2 {
 		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		if(authResponse == null) {
 			commonDao.saveScheduleJobLog(paramId, jobType, "createOrg: Auth Response is null");
-			authResponse = authenticate();			
+			authResponse = authenticate(Long.parseLong(paramId),jobType);			
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
@@ -223,7 +223,7 @@ public class CreateOrgServiceV2 {
 	 * @return
 	 * @throws Exception
 	 */
-	private  AuthResponse authenticate() throws Exception {
+	private  AuthResponse authenticate(Long paramId,String jobType) throws Exception {
 		Map<String, String> headers = new HashMap<String,String>();
 		ResponseVO responseVO = null;
 		AuthResponse authResponse = null;
@@ -239,7 +239,8 @@ public class CreateOrgServiceV2 {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
 		} catch (Exception e) {
-			System.err.println("Error occurred in API : " + e.getMessage());
+			//System.err.println("Error occurred in API : " + e.getMessage());
+			commonDao.saveScheduleJobLog(paramId+"", jobType, "Error occurred in authenticate API : " + e.getMessage());
 			throw e;
 		}
 		return authResponse;
@@ -306,15 +307,21 @@ public class CreateOrgServiceV2 {
 	 * @return
 	 * @throws Exception 
 	 */
-	public  Integer updateOrganization(String displayName, String token, Integer externalId, Integer organizationId) throws Exception {
+	public  Integer updateOrganization(String displayName, String token, Integer externalId, Integer organizationId,Long invceGrpId) throws Exception {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		ResponseVO responseVO = null;
-		
+		String paramId=invceGrpId+"";
 		if(token == null) {
-			commonDao.saveScheduleJobLog("", "invp", "Regenerating for create org - "+organizationId);
-			AuthResponse authResponse = authenticate();
+			commonDao.saveScheduleJobLog(paramId, "invp", "Regenerating for create org - "+organizationId);
+			AuthResponse authResponse = authenticate(invceGrpId,"invp");
+			if(authResponse == null || authResponse.getAccessToken() == null) {
+				throw new AuthenticationException();
+			}
+			else {
 			token = authResponse.getAccessToken();
+			}
+	
 		}
 		if(displayName != null && displayName.contains("\"")){
 			displayName = displayName.replaceAll("\"", " ");
@@ -325,7 +332,7 @@ public class CreateOrgServiceV2 {
 		}
 		
 		//LOGGER.debug("updating client org");
-		commonDao.saveScheduleJobLog("", "invp", "Create org call for FMS - "+organizationId);
+		commonDao.saveScheduleJobLog(paramId,"invp", "Create org call for FMS - "+organizationId);
 		//LOGGER.info("Token for update org call to FMS - "+token +" - "+organizationId+" - "+new Timestamp(System.currentTimeMillis()));
 		input = new StringEntity("{\"id\" : \""+organizationId+"\",\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
 		input.setContentType("application/json");
@@ -340,8 +347,12 @@ public class CreateOrgServiceV2 {
 		if(httpResponse.getStatusLine().getStatusCode() == 200) {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			CreateOrgResponse createOrgResponse = objectMapper.convertValue(responseVO.getResult(), CreateOrgResponse.class);
+			commonDao.saveScheduleJobLog(paramId, "invp", "Created org successfully in FMS for - "+organizationId);
 			return createOrgResponse.getId();
-		} //else condition is not required ? updateMissingOrganizationInfoInCapsPay()
+		} 
+		else{
+			commonDao.saveScheduleJobLog(paramId, "invp", "Failed to create Org in FMS for - "+organizationId);
+		}//else condition is not required ? updateMissingOrganizationInfoInCapsPay()
 		return null;
 	}
 	
