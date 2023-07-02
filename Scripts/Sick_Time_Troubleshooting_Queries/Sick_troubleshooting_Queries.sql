@@ -12,18 +12,19 @@ FROM CapsPay.Sick_Time_Accrual_Processed_History_Data sp
 WHERE sp.Total_Sick_Time_Availble IS NULL) AS a
 ON a.Client_Id = sp.Client_Id AND a.Eor_Employee_Id = sp.Eor_Employee_Id
 AND a.rule_id = sp.rule_id
---WHERE sp.Client_Id IN (15281,13099)
---WHERE sp.Eor_Employee_Id=1866949
+--WHERE sp.Client_Id IN (7834)
+--AND  sp.Eor_Employee_Id=1754692
+
 
 DROP TABLE IF EXISTS #tempsickhourdetails
-SELECT ROW_NUMBER()OVER(PARTITION BY ig.Hold_Release_On,cl.Client_Id,ps.Eor_Employee_Id,sr.Rule_Id ORDER BY tcg.Work_End_Date) AS rowNum,
+SELECT ROW_NUMBER()OVER(PARTITION BY ps.pay_date,cl.Client_Id,ps.Eor_Employee_Id,sr.Rule_Id ORDER BY tcg.Work_End_Date) AS rowNum,
 ps.Eor_Employee_Id,
        cl.Client_Id,
 	   sr.rule_id,
 	   tcg.Timecard_Gross_Id,
-	   ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
-                                                                                ps.Eor_Employee_Id
-                                                                   ORDER BY tcg.Timecard_Gross_Id
+ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
+                                                                                ps.Eor_Employee_Id,sr.Rule_Id,ps.Pay_Date
+                                                                   ORDER BY tcg.work_end_date
                                                                   ),
                                    tcg.Work_Start_Date
                                ) AS Previous_Work_End_Date,
@@ -33,12 +34,12 @@ ps.Eor_Employee_Id,
                        DAY,
                       
                        ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
-                                                                                ps.Eor_Employee_Id
-                                                                   ORDER BY tcg.Timecard_Gross_Id
+                                                                                ps.Eor_Employee_Id,sr.Rule_Id,ps.Pay_Date
+                                                                   ORDER BY tcg.Work_End_Date
                                                                   ),
                                    tcg.Work_Start_Date
                                ),
-							    tcg.Work_Start_Date
+									    tcg.Work_Start_Date
                    ) AS Days_Gap,
 				   CONVERT(DECIMAL(18,6),CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE()) AND pay.Is_Sicktime_Accrual=1  THEN tcg.Sick_Time_Hours ELSE 0 END) AS totalWorkedHours,
 				   CONVERT(DECIMAL(18,6),CASE WHEN YEAR(tcg.Work_Start_Date)=YEAR(GETDATE()) AND pay.Is_Sicktime_Accrual=1 THEN IIF((tcg.Sick_Time_Hours*sr.Accrual_Rate)=0,0,(tcg.Sick_Time_Hours*sr.Accrual_Rate))/sr.Accrual_Min_Hours ELSE 0 END) AS totalAccruedHours,
