@@ -28,7 +28,7 @@ DECLARE	@TableTail NVARCHAR(1000);
 DECLARE @Hour INT = DATEPART(HOUR,GETDATE());
 DECLARE @Minutes INT = DATEPART(MINUTE,GETDATE());
 DECLARE @PendingDDs TABLE(Check_Number BIGINT,Pay_Date DATE);
-DECLARE @recipients VARCHAR(100) = CASE WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_Dev_Redesign' OR DB_NAME(DB_ID()) ='Caps_Pay_Payroll_Test' THEN 'capspayprojectdevteam@capspayroll.com'
+DECLARE @recipients VARCHAR(1000) = CASE WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_Dev_Redesign' OR DB_NAME(DB_ID()) ='Caps_Pay_Payroll_Test' THEN 'capspayprojectdevteam@capspayroll.com'
 										WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_UAT' OR DB_NAME(DB_ID()) ='Caps_Pay_Payroll_STAGE' THEN 'capspayprojectdevteam@capspayroll.com;SystemTesters@capspayroll.com'
 										ELSE '' END ;
 DECLARE @environment VARCHAR(10) = CASE WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_Dev_Redesign' THEN 'DEV'
@@ -37,7 +37,7 @@ DECLARE @environment VARCHAR(10) = CASE WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payro
 										WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_STAGE' THEN 'STAGE'
 										ELSE '' END ; 
 DECLARE @subject VARCHAR(100) = CASE WHEN ISNULL(@environment,'')!='' THEN concat(@environment+ ' : Pending DD Info ', CONVERT(varchar(50), FORMAT (getdate(), 'MM/dd/yyyy hh:mm:ss tt')))
-									ELSE concat('Pending DD Info ', CONVERT(varchar(50), FORMAT (getdate(), 'MM/dd/yyyy hh:mm:ss tt'))) END ;
+									ELSE 'DPerera@capspayroll.com;systemsupport@capspayroll.com;AppSupport@capspayroll.com;svilasagaram@capspayroll.com' END ;
 
 IF (@Hour IN (10,16,18,19,20) AND @Minutes >= 30) 
 BEGIN
