@@ -60,7 +60,8 @@ JOIN capspay.cl_client cli  (NOLOCK) ON proj.client_id = cli.client_id
 JOIN capspay.pr_invoice_payment_batch arb  (NOLOCK) ON inv.Invoice_Payment_Batch_Id = arb.Invoice_Payment_Batch_Id 
         AND arb.Is_Deleted = 0 
         AND (@P_Invoice_Payment_Batch_Id IS NULL OR arb.Invoice_Payment_Batch_Id = @P_Invoice_Payment_Batch_Id) 
-WHERE (@P_Start_Date IS NULL OR arb.Batch_Processed_On BETWEEN @P_Start_Date AND @P_End_Date) 
+-- WHERE (@P_Start_Date IS NULL OR arb.Batch_Processed_On BETWEEN @P_Start_Date AND @P_End_Date) 
+WHERE (@P_Start_Date IS NULL OR CONVERT(DATE, arb.Created_On) BETWEEN @P_Start_Date AND @P_End_Date) 
 group by inv.Invoice_Num 
         ,invoice_date 
         ,inv.Payment_Due_On 
