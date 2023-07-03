@@ -3372,7 +3372,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			
 			if(Helper.isClientUser() && (batchStatus == "Submitted" || batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus == "Error-ING")){
 				me.lookupReference('tbReOpenBatchBtn').hide();
-			}else if(!Helper.isClientUser() && (batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus == "Error-ING")){
+			}else if(!Helper.isClientUser() && (batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus == "Error-ING" || batchStatus =="Completed-ING")){
 				me.lookupReference('tbReOpenBatchBtn').show();
 			}
 		}
