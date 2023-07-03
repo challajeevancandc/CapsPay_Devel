@@ -345,4 +345,13 @@
 		EXEC CapsPay.usp_invoice_group_bank_validation #{invoiceGroupId}
 	</select>
 	
+	<update id="updatingReportIdAndReportGroupId" parameterType="java.util.Map">
+		UPDATE ps
+		SET ps.Report_Id = #{reportId},
+		    ps.Report_Group_Id = #{reportGroupId}
+		FROM CapsPay.Ps_Pay_Sheet ps
+		WHERE ps.Invoice_Group_Id = #{invoiceGroupId}
+		      AND ps.Is_Deleted = 0;
+	</update>
+	
 </mapper>

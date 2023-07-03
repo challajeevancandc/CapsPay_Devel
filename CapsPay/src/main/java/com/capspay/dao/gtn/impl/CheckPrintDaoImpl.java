@@ -194,4 +194,13 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		
 		return  sessionTemplate.selectOne("checkPrintSqlMap.isBankMappingValid", invoiceGroupId);
 	}
+	
+	@Override
+	public void updatingReportIdAndReportGroupId(Long invoiceGroupId, Long reportId, Long reportGroupId) {		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("reportId", reportId);
+		params.put("reportGroupId", reportGroupId);
+		sessionTemplate.update("checkPrintSqlMap.updatingReportIdAndReportGroupId", params);
+	}
 }
