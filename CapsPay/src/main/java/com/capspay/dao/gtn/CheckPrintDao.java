@@ -60,4 +60,6 @@ public interface CheckPrintDao {
 	String getLockNotificationEmail(int bankId);
 	
 	Integer isBankMappingValid(Long invoiceGroupId);
+	
+	void updatingReportIdAndReportGroupId(Long invoiceGroupId, Long reportId, Long reportGroupId);
 }

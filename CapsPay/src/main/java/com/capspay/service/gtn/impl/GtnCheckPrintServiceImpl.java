@@ -444,6 +444,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					}
 					
 					checkPrintParams.put("isReprint", job.getIsReprintChecks()+"");
+					//Updating reportId & reportGroupId into Ps_Pay_Sheet table 
+					checkPrintDao.updatingReportIdAndReportGroupId(job.getInvoiceGroupId(), report.getReportId(), report.getReportGroupId());
 					File reportFile = buildJasperCheckPdf(report, checkPrintParams, fileServerReportPath, fileServerOutPath, job.getInvoiceGroupId()+"");
 					logger.debug("after buildJasperCheckPdf" + job.getInvoiceGroupId());
 					if(reportFile.exists()) {
