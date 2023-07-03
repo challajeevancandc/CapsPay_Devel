@@ -73,7 +73,10 @@ BEGIN
             INNER JOIN CapsPay.Tc_Timecard_Billing_Tax tbt WITH (NOLOCK)
                 ON tch.Timecard_Header_Id = tbt.Timecard_Header_Id
                    AND tbt.Is_Deleted = 0
+            LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+			AND tcha.Is_Deleted=0
         WHERE tbt.Tax_Type = '36-000-0000-ER_POP-008'
+		AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
               AND ps.Invoice_Group_Id = @P_Invoice_Group_Id;
         COMMIT TRANSACTION;
     END TRY
