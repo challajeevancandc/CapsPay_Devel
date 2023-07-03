@@ -401,7 +401,7 @@ AS
             EXEC CapsPay.usp_consolidate_billing_fee_payment_line_by_Invoice_group @P_Invoice_Group_Id;
 
 			EXEC CapsPay.usp_update_invoice_net @P_Invoice_Group_Id;
-			EXEC CapsPay.usp_Insert_Data_Eor_Tax  @P_Invoice_Group_Id -- bigint
+
         END TRY
 
         BEGIN CATCH
