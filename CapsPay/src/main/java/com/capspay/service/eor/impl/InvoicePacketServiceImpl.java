@@ -137,6 +137,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			FileDataVO fileDetailsVo = new FileDataVO();
 			fileDetailsVo.setFileName(fileName);
 			fileDetailsVo.setBatchEntryAuditFileName(batchEntryAuditFileName);
+			fileDetailsVo.setBatchEntryFileRefId(preInvoiceAuditDto.getBatchEntryFileRefId());
 			List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId());
 			if(automationDetail == null) {
 				commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Reports list is empty(automationDetail for project id "+preInvoiceAuditDto.getProjectId()+" and report group id "+preInvoiceAuditDto.getReportGroupId());
@@ -148,7 +149,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			String costCodeFileName = this.getCostCodeExportReportName(automationDetail, preInvoiceAuditDto.getInvoiceNumber(), preInvoiceAuditDto.getIsSentToAccounting());
 			fileDetailsVo.setCostCodeAuditFileName(costCodeFileName);
-			
+			fileDetailsVo.setCostCodeFileRefId(preInvoiceAuditDto.getCostCodeFileRefId());
 			String costCodeExportPath = eorDao.getExportDirectoryForEor(preInvoiceAuditDto.getEorId());
 			fileDetailsVo.setCostCodeExportPath(costCodeExportPath);
 			commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "updating fileDetailsVo");
@@ -215,9 +216,11 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 						fileName + ".pdf");
+				File costCodeResultFile = new File(fileDetailsVo.getCostCodeExportPath(),
+						fileDetailsVo.getCostCodeAuditFileName());
 
 				// If report not found in directory generating again
-				if (!resultFile.exists()) {
+				if (!resultFile.exists() || !costCodeResultFile.exists()) {
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "File not exist");
 					//logger.info("File not exist in remote server, generating file manually - "+fileName);
 					PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);

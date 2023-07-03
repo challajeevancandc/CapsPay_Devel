@@ -411,14 +411,20 @@ public class UploadAPIService {
 			fileDataVO.setDefaultOrganizationId(invOrgID);
 			fileDataVO.setMetadata(meta);
 			commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3 Service Started");
-			String fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
+			String fileRefId = null;
+			if(fileDataVO.getFileRefId() == null) {
+				fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
+			}			
 			commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3 Service Completed");
+			
 			// Uploading Cost Code Audit file
 			String costCodeAuditFileId = null;
 			try {
 				fileDataVO.setCostCodeMetadata(meta);
 				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Started");
-				costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);
+				if(fileDataVO.getCostCodeFileRefId() == null) {
+					costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);
+				}				
 				if(!StringUtils.isNullOrEmpty(costCodeAuditFileId)) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Completed");					
 				}else {
@@ -433,7 +439,9 @@ public class UploadAPIService {
 			 try {
 			 fileDataVO.setBatchEntryAuditMetadata(meta);
 			 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Started");
-			 batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, map);
+			 if(fileDataVO.getBatchEntryFileRefId() == null) {
+				 batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, map);
+			 }			 
 			 if(!StringUtils.isNullOrEmpty(batchEntryAuditFileId)) {
 				 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Completed");
 			 }else {

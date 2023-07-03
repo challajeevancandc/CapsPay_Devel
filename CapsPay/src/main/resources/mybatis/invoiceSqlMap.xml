@@ -512,9 +512,13 @@
 		UPDATE ing 
 		SET ing.Is_Ready_To_Push_Fms=1
 		FROM CapsPay.pr_Invoice_Group ing
-		WHERE ing.Is_deleted=0 AND ing.Is_Sent_To_Accounting = 1
-		AND ing.Is_Ready_To_Push_Fms=0 AND DATEDIFF(HOUR,ing.Hold_Release_On,GETDATE())>=2
-		AND ing.File_Reference_Id IS NULL AND DATEDIFF(DAY,ing.Hold_Release_On,GETDATE())<=2
+		WHERE ing.Is_deleted=0 
+		AND ing.Is_Sent_To_Accounting = 1
+		AND ing.Is_Ready_To_Push_Fms=0 
+		AND DATEDIFF(HOUR,ing.Hold_Release_On,GETDATE())>=2
+		AND (ing.File_Reference_Id IS NULL OR ing.Batch_Entry_File_Reference_Id IS NULL OR ing.Cost_Code_File_Reference_Id IS NULL)
+		AND DATEDIFF(DAY,ing.Hold_Release_On,GETDATE())<=2
+		AND ing.Hold_Release_On >= DATEADD(DAY,-7,GETDATE())
 		]]>
 	</update>
 

@@ -91,6 +91,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String amcustomerNumber;
 	private Integer projectOrgId;
 	private String fileRefId;
+	private String batchEntryFileRefId;
+	private String costCodeFileRefId;
 	private Integer clientOrgId;
 	private Integer clientParentOrgId;
 	private Integer clientParentId;
@@ -877,5 +879,21 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setType(UploadTypeEnum type) {
 		this.type = type;
+	}
+
+	public String getBatchEntryFileRefId() {
+		return batchEntryFileRefId;
+	}
+
+	public void setBatchEntryFileRefId(String batchEntryFileRefId) {
+		this.batchEntryFileRefId = batchEntryFileRefId;
+	}
+
+	public String getCostCodeFileRefId() {
+		return costCodeFileRefId;
+	}
+
+	public void setCostCodeFileRefId(String costCodeFileRefId) {
+		this.costCodeFileRefId = costCodeFileRefId;
 	}
 }

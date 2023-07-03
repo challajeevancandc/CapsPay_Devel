@@ -19,6 +19,8 @@ public class FileDataVO {
 	private Integer invoiceGroupNumber;
 	private String invoiceDate;
 	private String fileRefId;
+	private String batchEntryFileRefId;
+	private String costCodeFileRefId;
 	private Integer batchId;
 	private Long reportAuditId;
 	private Integer projectOrganizationEditsId;
@@ -447,6 +449,18 @@ public class FileDataVO {
 	}
 	public void setFileExtn(String fileExtn) {
 		this.fileExtn = fileExtn;
+	}
+	public String getBatchEntryFileRefId() {
+		return batchEntryFileRefId;
+	}
+	public void setBatchEntryFileRefId(String batchEntryFileRefId) {
+		this.batchEntryFileRefId = batchEntryFileRefId;
+	}
+	public String getCostCodeFileRefId() {
+		return costCodeFileRefId;
+	}
+	public void setCostCodeFileRefId(String costCodeFileRefId) {
+		this.costCodeFileRefId = costCodeFileRefId;
 	}
 	
 }
