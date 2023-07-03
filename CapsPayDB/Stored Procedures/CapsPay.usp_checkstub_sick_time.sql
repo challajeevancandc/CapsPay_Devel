@@ -116,10 +116,11 @@ BEGIN
         pay_sheet_id INT,
         Verbiage VARCHAR(100) NULL,
 		[Is_Display_YTD_Sick_Time_Used] [bit] NULL,
-		Pay_Type_Id INT
-
+		Pay_Type_Id INT,
+		client_id INT,
+		Client_Sick_Time_Pool_Id int
     );
-
+	
     INSERT INTO #tworking1
     (
         pay_sheet_id,
@@ -378,22 +379,6 @@ BEGIN
         ) AS c
             ON c.Pool_Processeed_History_Id = psph.Pool_Processeed_History_Id;
 
- DECLARE @adjustment BIT =0
-		 SELECT @adjustment=IIF(tch.Timecard_Header_Adjusted_From_Id IS NOT NULL,1,0) FROM 
-		 (SELECT psa.Pay_Sheet_Id,
-		ROW_NUMBER() OVER (PARTITION BY a.Eor_Employee_Id ORDER BY psa.Pay_Sheet_Id desc ) AS previous_paysheet
-		 FROM CapsPay.Ps_Pay_Sheet psa
-		JOIN  ( SELECT ps.Eor_Employee_Id
-    FROM CapsPay.Ps_Pay_Sheet ps
-        INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK)
-            ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-               AND tch.Is_Deleted = 0        
-    WHERE ps.Is_Deleted = 0
-          AND ps.Pay_Sheet_Id =@V_Pay_Sheet_Id)a
-		  ON a.Eor_Employee_Id = psa.Eor_Employee_Id)a
-		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = a.Pay_Sheet_Id AND tch.Is_Deleted=0
-		  WHERE   a.previous_paysheet=2
-
 INSERT INTO #taccrual2
     (
         employee_accrual_id,
@@ -409,7 +394,9 @@ INSERT INTO #taccrual2
         pay_sheet_id,
         Verbiage,
 		Is_Display_YTD_Sick_Time_Used,
-		Pay_Type_Id
+		Pay_Type_Id,
+		client_id,
+		Client_Sick_Time_Pool_Id
     )
     SELECT MAX(stapd.Processeed_History_Id) AS Employee_accrual_id,
            stapd.Work_State,
@@ -424,7 +411,9 @@ INSERT INTO #taccrual2
            t1.Pay_Sheet_Id,
            stapd.Verbiage,
 		   0 AS Is_Display_YTD_Sick_Time_Used,
-		   stapd.Pay_Type_Id
+		   stapd.Pay_Type_Id,
+		   stapd.Client_Id,
+		   NULL AS Client_Sick_Time_Pool_Id
     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd
         INNER JOIN
         (
@@ -497,7 +486,8 @@ INSERT INTO #taccrual2
              stapd.rule_id,
              t1.Pay_Sheet_Id,
              stapd.Verbiage,
-			 stapd.Pay_Type_Id;
+			 stapd.Pay_Type_Id,
+			 stapd.Client_Id;
 
     INSERT INTO #taccrual2
     (
@@ -512,7 +502,9 @@ INSERT INTO #taccrual2
         Is_Show_Last_Pay_Period_Balance,
         Is_Covid_Sick_Time,
         pay_sheet_id,
-		Is_Display_YTD_Sick_Time_Used
+		Is_Display_YTD_Sick_Time_Used,
+		client_id,
+		Client_Sick_Time_Pool_Id
     )
     SELECT MAX(stapd.Processeed_History_Id) AS Employee_accrual_id,
            stapd.Work_State,
@@ -586,7 +578,9 @@ INSERT INTO #taccrual2
                      ISNULL(sick.Is_Display_YTD_Sick_Time_Used, 0)
                          END
                     )
-              ) AS Is_Display_YTD_Sick_Time_Used
+              ) AS Is_Display_YTD_Sick_Time_Used,
+			  stapd.Client_Id,
+			  NULL AS Client_Sick_Time_Pool_Id
     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd
         INNER JOIN
         (
@@ -689,7 +683,8 @@ INSERT INTO #taccrual2
     GROUP BY stapd.Work_State,
              stapd.City,
              stapd.rule_id,
-             t1.Pay_Sheet_Id;
+             t1.Pay_Sheet_Id,
+			 stapd.Client_Id;
 
     INSERT INTO #taccrual2
     (
@@ -704,7 +699,9 @@ INSERT INTO #taccrual2
         Is_Show_Last_Pay_Period_Balance,
         Is_Covid_Sick_Time,
         pay_sheet_id,
-		Is_Display_YTD_Sick_Time_Used
+		Is_Display_YTD_Sick_Time_Used,
+		client_id,
+		Client_Sick_Time_Pool_Id
     )
     SELECT MAX(stapd.Pool_Processeed_History_Id) AS Pool_Processeed_History_Id,
            stapd.Work_State,
@@ -753,10 +750,10 @@ INSERT INTO #taccrual2
                    stapd.Total_Sick_Time_Availble - acc_hours.total_sick_time_availble,
                    stapd.Total_Sick_Time_Availble)
               ) AS accrued_hours,
-           SUM(IIF(@adjustment=1 ,stapd.Total_Sick_Time_Taken ,IIF(acc_hours.total_sick_time_taken IS NOT NULL,
+           SUM(IIF(acc_hours.total_sick_time_taken IS NOT NULL,
                    stapd.Total_Sick_Time_Taken - acc_hours.total_sick_time_taken,
                    stapd.Total_Sick_Time_Taken)
-              )) AS taken_hours,
+              ) AS taken_hours,
            stapd.rule_id,
            SUM(stapd.prev_year_sick_time_available + stapd.Total_Sick_Time_Availble) AS total_accrued_hours,
            MAX(CONVERT(   TINYINT,
@@ -778,7 +775,9 @@ INSERT INTO #taccrual2
                                   ISNULL(sick.Is_Display_YTD_Sick_Time_Used, 0)
                           END
                       )
-              ) AS Is_Display_YTD_Sick_Time_Used
+              ) AS Is_Display_YTD_Sick_Time_Used,
+			  NULL AS client_id,
+			  stapd.Client_Sick_Time_Pool_Id
     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data stapd
         INNER JOIN
         (
@@ -874,11 +873,12 @@ INSERT INTO #taccrual2
                   AND sick.is_show_on_check_stub = 1
               )
               OR ISNULL(poolclrule.Is_Show_On_Check_Stub, 0) = 1
-          )
+          ) 
     GROUP BY stapd.Work_State,
              stapd.City,
              stapd.rule_id,
-             t1.Pay_Sheet_Id;
+             t1.Pay_Sheet_Id,
+			 stapd.Client_Sick_Time_Pool_Id;
 
 			 DROP TABLE IF EXISTS #sick_hours
 			 SELECT std.Eor_Employee_Id,
@@ -919,7 +919,8 @@ FROM #taccrual2 ah
         Is_Covid_Sick_Time,
         pay_sheet_id,
         Verbiage,
-		Is_Display_YTD_Sick_Time_Used
+		Is_Display_YTD_Sick_Time_Used,
+		client_id,Client_Sick_Time_Pool_Id
     )
     SELECT MAX(stapd.Processeed_History_Id) AS Employee_accrual_id,
            stapd.Work_State,
@@ -933,7 +934,9 @@ FROM #taccrual2 ah
            1,
            t1.Pay_Sheet_Id,
            stapd.Verbiage,
-		   0 AS Is_Display_YTD_Sick_Time_Used
+		   0 AS Is_Display_YTD_Sick_Time_Used,
+		   stapd.Client_Id,
+		   NULL AS Client_Sick_Time_Pool_Id
     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd
         INNER JOIN
         (
@@ -1006,8 +1009,28 @@ FROM #taccrual2 ah
              stapd.City,
              stapd.rule_id,
              t1.Pay_Sheet_Id,
-             stapd.Verbiage;
+             stapd.Verbiage,
+			 stapd.Client_Id;
 
+			 DECLARE @is_general_sick_time_exist BIT=0
+              
+			 SELECT 
+			 @is_general_sick_time_exist=1
+			 FROM #taccrual2 t1
+			 JOIN CapsPay.Sick_Time_Accrual_Rule sr
+			  ON sr.Rule_Id = t1.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
+			  WHERE sr.Rule_Name ='GENERAL SICK TIME' AND t1.Client_Sick_Time_Pool_Id IS null
+
+
+			   SELECT 
+			 @is_general_sick_time_exist=1
+			 FROM #taccrual2 t1
+			 JOIN CapsPay.Pool_Sick_Time_Accrual_Rule psr 
+			 ON psr.Client_Sick_Time_Pool_Id = t1.Client_Sick_Time_Pool_Id AND psr.Is_Deleted=0 AND psr.Is_Active=1
+			 JOIN CapsPay.Sick_Time_Accrual_Rule sr
+			  ON sr.Rule_Id = psr.Sick_Time_Rule_Id AND sr.Is_Deleted=0  AND sr.Is_Active=1
+			  WHERE sr.Rule_Name ='GENERAL SICK TIME' AND t1.Client_Sick_Time_Pool_Id IS  NOT NULL
+             
     INSERT INTO #taccrual
     (
         employee_accrual_id,
@@ -1024,20 +1047,24 @@ FROM #taccrual2 ah
 		Is_Display_YTD_Sick_Time_Used,
 		Pay_Type_Id
     )
-    SELECT employee_accrual_id,
-           work_state,
-           city,
-           hours,
-           accrued_hours,
-           taken_hours,
-           Is_Show_Last_Pay_Period_Balance,
-           Is_Covid_Sick_Time,
-           pay_sheet_id,
-           Verbiage,
-		   rule_id,
-		   Is_Display_YTD_Sick_Time_Used,
-		   Pay_Type_Id
-    FROM #taccrual2
+    SELECT t.employee_accrual_id,
+           t.work_state,
+           t.city,
+           t.hours,
+           t.accrued_hours,
+           t.taken_hours,
+           t.Is_Show_Last_Pay_Period_Balance,
+           t.Is_Covid_Sick_Time,
+           t.pay_sheet_id,
+           t.Verbiage,
+		   t.rule_id,
+		   t.Is_Display_YTD_Sick_Time_Used,
+		   t.Pay_Type_Id
+    FROM #taccrual2 t
+	JOIN CapsPay.Sick_Time_Accrual_Rule st
+	ON st.Rule_Id = t.rule_id 
+	AND(@is_general_sick_time_exist=0 OR st.Rule_Name='GENERAL SICK TIME') 
+	AND st.Is_Deleted=0
 	WHERE ISNULL(Is_Covid_Sick_Time,0)=0
 	AND Pay_Type_Id IS NULL
     ORDER BY work_state,
