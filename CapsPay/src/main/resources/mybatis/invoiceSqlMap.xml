@@ -516,7 +516,7 @@
 		AND ing.Is_Sent_To_Accounting = 1
 		AND ing.Is_Ready_To_Push_Fms=0 
 		AND DATEDIFF(HOUR,ing.Hold_Release_On,GETDATE())>=2
-		AND (ing.File_Reference_Id IS NULL OR ing.Batch_Entry_File_Reference_Id IS NULL OR ing.Cost_Code_File_Reference_Id IS NULL)
+		AND ing.File_Reference_Id IS NULL
 		AND DATEDIFF(DAY,ing.Hold_Release_On,GETDATE())<=2
 		AND ing.Hold_Release_On >= DATEADD(DAY,-7,GETDATE())
 		]]>
