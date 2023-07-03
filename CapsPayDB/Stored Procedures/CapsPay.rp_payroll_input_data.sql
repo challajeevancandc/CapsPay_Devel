@@ -17,6 +17,7 @@ BEGIN
                     FROM CapsPay.Pa_Batch pa WITH (NOLOCK)
                         JOIN CapsPay.Payroll_Input inp WITH (NOLOCK)
                             ON inp.Payroll_Input_Id = pa.Payroll_Input_Id
+							AND inp.Is_Deleted = 0
                     WHERE pa.Batch_Id = @Batch_Id
                           AND pa.Is_Deleted = 0
                           AND inp.Payroll_Input_Id IS NOT NULL
@@ -264,16 +265,13 @@ BEGIN
         FROM #payroll_timecardDetail ptd WITH (NOLOCK)
             INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
                 ON ptd.timecardTrackingId = tch.Tc_Automation_Tracking_Id
+					AND ptd.batchId = tch.Batch_Id
                    AND tch.Is_Deleted = 0
             INNER JOIN CapsPay.Pa_Batch pb WITH (NOLOCK)
                 ON pb.Batch_Id = tch.Batch_Id
                    AND pb.Is_Deleted = 0
         ORDER BY tch.Timecard_Header_Id,
                  ptd.earnedDate;
-
-
-
-
     END TRY
     BEGIN CATCH
         THROW;
