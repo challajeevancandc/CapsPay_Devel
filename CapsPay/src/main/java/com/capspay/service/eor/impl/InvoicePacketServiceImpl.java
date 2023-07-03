@@ -300,7 +300,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 		}
 		}catch(Exception e) {
-			throw new Exception("Exception while generating Cost Code Export");
+			commonDao.saveScheduleJobLog(invoiceNumber+"", "invp", "Exception while retrieving Cost Code Filename");
+			throw new Exception("Exception while retrieving Cost Code Filename");
 		}
 		return fileName;
 	}
