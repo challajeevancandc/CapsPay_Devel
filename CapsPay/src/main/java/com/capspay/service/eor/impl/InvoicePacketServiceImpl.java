@@ -180,8 +180,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					if(createOrgResponse.getErrors() == null) {
 						projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
 						fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
-					}else {
-						commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Org Response Errored");
+					}else {						
 						Gson gSon = new Gson();
 						String	errMsg = gSon.toJson(createOrgResponse.getErrors());
 						errorMsg = errorMsg+"Error contacting Studio+ because "+errMsg;
@@ -289,7 +288,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 						
 		} catch (Exception e) {
 			errorMsg = errorMsg+" | "+"Error while Processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id ";
-			commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Error while processing " + errorMsg +" - "+ e.getMessage()+" "+e.getStackTrace().toString());
+			commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp",  errorMsg );
 			throw new Exception("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id due to "+e.getMessage());
 		}
 		return responseMap;
