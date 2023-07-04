@@ -12,7 +12,8 @@ CREATE TABLE [CapsPay].[Cl_Client_Not_Allowed_Title]
 [Updated_By] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Valid_From] [DATETIME2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [DATETIME2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [DATETIME2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Update_Count] [int] NULL
 CONSTRAINT [PK_Cl_Client_Not_Allowed_Title] PRIMARY KEY CLUSTERED
 (
 	[Client_Not_Allowed_Title_Id] ASC
