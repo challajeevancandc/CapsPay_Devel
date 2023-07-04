@@ -1,0 +1,761 @@
+CREATE PROCEDURE [dbo].[usp_ssn_data_scrubbing_Dev_Redesign]  
+with recompile  
+AS  
+  
+BEGIN  
+  
+  
+SET NOCOUNT ON;  
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;  
+/**********************************************Queries*************************************************************/  
+--SELECT DISTINCT FLOOR(RAND()*(999999999-RAND())+empm.SSN),RIGHT(empm.SSN,4),empm.SSN--,emp.Eor_Employee_Id  
+--FROM CapsPay.Eo_Eor_Employee_Master empm  
+--JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id AND emp.Is_Deleted=0  
+--WHERE empm.Is_Deleted=0  
+--AND RIGHT(empm.SSN,4) IN ('6515','6510','6547','6569','6500','6111','6888')  
+--AND empm.Last_Name IN ('TESTONE','TESTONEPAI','TESTTHREE','TESTFOUR','TESTFIVE','TESTSIX','TESTSEVEN')  
+  
+--SELECT SCHEMA_NAME(t.schema_id),t.name,c.name  
+--FROM sys.tables t  
+--JOIN sys.columns c ON c.object_id = t.object_id  
+--WHERE c.name='SSN'  
+--ORDER BY 1  
+  
+/**********************************************Queries*************************************************************/  
+  
+  
+BEGIN TRY  
+  
+--BEGIN TRAN  
+  
+  
+Drop table if exists #EmployeeDetails;  
+CREATE TABLE #EmployeeDetails  
+(  
+ [SSN] VARCHAR(20),  
+ [First_Name] VARCHAR(500),  
+ [Last_Name] VARCHAR(500),  
+ [Random_SSN] VARCHAR(20),  
+ [Random_First_Name] VARCHAR(500),  
+ [Random_Last_Name] VARCHAR(500),  
+ [Created_On] DATETIME)  
+  
+Create index ix_ssn_#EmployeeDetails on #EmployeeDetails(ssn) include(first_name,last_name,random_ssn,random_first_name,random_last_name);  
+  
+INSERT INTO #EmployeeDetails  
+(SSN,First_Name,Last_Name,Random_SSN,Random_First_Name,Random_Last_Name,Created_On)  
+SELECT DISTINCT empm.SSN,empm.First_Name,empm.Last_Name,CONVERT(varchar(10),convert(bigint,RAND()*(IIF(emp.Employee_Type_Id=1,899999999,999999999)-IIF(ISNUMERIC(empm.ssn)=0,123456789,empm.SSN))+IIF(ISNUMERIC(empm.ssn)=0,123456789,empm.SSN))) AS RandomSSN,
+LAG(empm.First_Name) OVER(ORDER BY empm.First_Name) AS Random_First_Name,LAG(empm.Last_Name) OVER(ORDER BY empm.First_Name) AS Random_Last_Name,GETDATE()  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Master empm  
+JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id  
+WHERE ISNULL(empm.ssn,'')!=''  
+AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN)  
+AND ISNULL(empm.ssn,'') not in('987654321','123121234')  
+AND ISNULL(empm.last_name,'') !='test';  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.First_Name,empm.Last_Name,CONVERT(varchar(10),convert(bigint,RAND()*(IIF(empm.Employee_Type_Id=1,899999999,999999999)-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.First_Name) OVER(ORDER BY empm.First_Name) AS Random_First_Name,
+LAG(empm.Last_Name) OVER(ORDER BY empm.First_Name) AS Random_Last_Name,GETDATE()  
+  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.First_Name,empm.Last_Name,CONVERT(varchar(10),convert(bigint,RAND()*(IIF(empm.is_corp_ind=0,899999999,999999999)-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.First_Name) OVER(ORDER BY empm.First_Name) AS Random_First_Name,LAG(empm.Last_Name) OVER(ORDER BY empm.First_Name) AS Random_Last_Name,GETDATE()  
+  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Em_Employee_History empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.First_Name,empm.Last_Name,CONVERT(varchar(10),convert(bigint,RAND()*(IIF(empm.is_corp_ind=0,899999999,999999999)-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.First_Name) OVER(ORDER BY empm.First_Name) AS Random_First_Name,LAG(empm.Last_Name) OVER(ORDER BY empm.First_Name) AS Random_Last_Name,GETDATE()  
+  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Em_Employee empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.First_Name,empm.Last_Name,CONVERT(varchar(10),convert(bigint,FLOOR(RAND()*(899999999-CONVERT(BIGINT,empm.SSN))+CONVERT(BIGINT,empm.SSN)))) AS RandomSSN,LAG(empm.First_Name) OVER(ORDER BY empm.First_Name) AS Random_First_Name,
+LAG(empm.Last_Name) OVER(ORDER BY empm.First_Name) AS Random_Last_Name,GETDATE()  
+  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.First_Name,empm.Last_Name,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.First_Name) OVER(ORDER BY empm.First_Name) AS Random_First_Name,LAG(empm.Last_Name) OVER(ORDER BY empm.
+First_Name) AS Random_Last_Name,GETDATE()  
+  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.w2_static_2016 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,'Caps' AS First_Name,'Test' AS Last_Name,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,'Caps' AS Random_First_Name,'Test' AS Random_Last_Name,GETDATE()  
+  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard_Deduction empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.First_Name,empm.Last_Name,CONVERT(varchar(10),convert(bigint,RAND()*(IIF(empm.Employee_Type='W2',899999999,999999999)-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.First_Name) OVER(ORDER BY empm.First_Name) AS Random_First_Name,
+LAG(empm.Last_Name) OVER(ORDER BY empm.First_Name) AS Random_Last_Name,GETDATE()  
+  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Employee empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+  
+SELECT DISTINCT empm.SSN,'Caps' AS First_Name,'Test' AS Last_Name,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,'Caps' AS Random_First_Name,'Test' AS Random_Last_Name,GETDATE()  
+  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Msgs empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.First_Name,empm.Last_Name,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.First_Name) OVER(ORDER BY empm.First_Name) AS Random_First_Name,LAG(empm.Last_Name) OVER(ORDER BY empm.
+First_Name) AS Random_Last_Name,GETDATE()  
+  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Rp_Acaquery empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FirstName,empm.LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FirstName) OVER(ORDER BY empm.FirstName) AS Random_First_Name,LAG(empm.LastName) OVER(ORDER BY empm.FirstName) AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.EmployeeMaineW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FullName,'ETC' AS LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FullName) OVER(ORDER BY empm.FullName) AS Random_First_Name,'ETC' AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.EmployeeMarylandW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FirstName,empm.LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FirstName) OVER(ORDER BY empm.FirstName) AS Random_First_Name,LAG(empm.LastName) OVER(ORDER BY empm.FirstName) AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.EmployeeMichiganW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FullName,'ETC' AS LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FullName) OVER(ORDER BY empm.FullName) AS Random_First_Name,'ETC' AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.EmployeeMississippiW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FullName,'ETC' AS LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FullName) OVER(ORDER BY empm.FullName) AS Random_First_Name,'ETC' AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.EmployeeMissouriW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FirstName,empm.LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FirstName) OVER(ORDER BY empm.FirstName) AS Random_First_Name,LAG(empm.LastName) OVER(ORDER BY empm.FirstName) AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.EmployeeNorthCarolinaW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FullName,'ETC' AS LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FullName) OVER(ORDER BY empm.FullName) AS Random_First_Name,'ETC' AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.EmployeeOhioW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.EmployeeName,'ETC' AS LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.EmployeeName) OVER(ORDER BY empm.EmployeeName) AS Random_First_Name,'ETC' AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.EmployeePuertoRicoW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+-------------------------------------------------------  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.Name,'ETC' AS LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.Name) OVER(ORDER BY empm.Name) AS Random_First_Name,'ETC' AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.EmployeeVirginiaW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.Name,'ETC' AS LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.Name) OVER(ORDER BY empm.Name) AS Random_First_Name,'ETC' AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.IndemnificationLetter empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FullName,'ETC' AS LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FullName) OVER(ORDER BY empm.FullName) AS Random_First_Name,'ETC' AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.EmployeeAlabamaW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FullName,'ETC' AS LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FullName) OVER(ORDER BY empm.FullName) AS Random_First_Name,'ETC' AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.EmployeeArizonaW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FirstName,empm.LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FirstName) OVER(ORDER BY empm.FirstName) AS Random_First_Name,LAG(empm.LastName) OVER(ORDER BY empm.FirstName) AS Random_Last_Name,GETDATE()  
+  
+FROM ETC.dbo.EmployeeConnecticutW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FirstName,empm.LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FirstName) OVER(ORDER BY empm.FirstName) AS Random_First_Name,LAG(empm.LastName) OVER(ORDER BY empm.FirstName) AS Random_Last_Name,GETDATE()  
+  
+FROM ETC.dbo.EmployeeConnecticutW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.EmployeeName,'ETC' AS LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.EmployeeName) OVER(ORDER BY empm.EmployeeName) AS Random_First_Name,'ETC' AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.KrusEmployeeAcknowledgment empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FirstName,empm.LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FirstName) OVER(ORDER BY empm.FirstName) AS Random_First_Name,LAG(empm.LastName) OVER(ORDER BY empm.FirstName) AS Random_Last_Name,GETDATE()  
+  
+FROM ETC.dbo.EmployeeFederalW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FullName,'ETC' AS LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FullName) OVER(ORDER BY empm.FullName) AS Random_First_Name,'ETC' AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.EmployeeHawaiiW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FirstName,empm.LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FirstName) OVER(ORDER BY empm.FirstName) AS Random_First_Name,LAG(empm.LastName) OVER(ORDER BY empm.FirstName) AS Random_Last_Name,GETDATE()  
+  
+FROM ETC.dbo.EmployeeI9 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,'Test','ETC' AS LastName,CONVERT(varchar(10),convert(bigint,FLOOR(RAND()*(899999999-CONVERT(BIGINT,empm.SSN))+CONVERT(BIGINT,empm.SSN)))) AS RandomSSN,'Test' AS Random_First_Name,'ETC' AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.AttemptedRegistrationLog empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FullName,'ETC' AS LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FullName) OVER(ORDER BY empm.FullName) AS Random_First_Name,'ETC' AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.EmployeeIndianaW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FullName,'ETC' AS LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FullName) OVER(ORDER BY empm.FullName) AS Random_First_Name,'ETC' AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.EmployeeIowaW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(   [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FirstName,empm.LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FirstName) OVER(ORDER BY empm.FirstName) AS Random_First_Name,LAG(empm.LastName) OVER(ORDER BY empm.FirstName) AS Random_Last_Name,GETDATE()  
+  
+FROM ETC.dbo.EmployeeKansasW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FullName,'ETC' AS LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FullName) OVER(ORDER BY empm.FullName) AS Random_First_Name,'ETC' AS Random_Last_Name,getdate()  
+  
+FROM ETC.dbo.EmployeeKentuckyW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+SELECT DISTINCT empm.SSN,empm.FirstName,empm.LastName,CONVERT(varchar(10),convert(bigint,RAND()*(899999999-empm.SSN)+empm.SSN)) AS RandomSSN,LAG(empm.FirstName) OVER(ORDER BY empm.FirstName) AS Random_First_Name,LAG(empm.LastName) OVER(ORDER BY empm.FirstName) AS Random_Last_Name,GETDATE()  
+  
+FROM ETC.dbo.EmployeeLouisianaW4 empm  
+WHERE ISNUMERIC(empm.ssn)=1  
+--AND NOT EXISTS(SELECT 1 FROM #EmployeeDetails empd WHERE empm.Ssn=empd.SSN);  
+  
+DROP TABLE IF EXISTS #EmployeeDetails2;  
+  
+Select *  
+into #EmployeeDetails2  
+From #EmployeeDetails;  
+  
+Truncate table #EmployeeDetails;  
+  
+INSERT INTO #EmployeeDetails(  
+ [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On])  
+Select DISTINCT [SSN],  
+ [First_Name],  
+ [Last_Name],  
+ [Random_SSN],  
+ [Random_First_Name],  
+ [Random_Last_Name],  
+ [Created_On]  
+From #EmployeeDetails2  
+  
+-----------------------------------------------------------------------------------------------------------------------  
+UPDATE tmp SET tmp.Random_SSN=coalesce(tmp.Random_SSN,''),  
+tmp.Random_First_Name=coalesce(Random_First_Name,''),  
+tmp.Random_Last_Name=coalesce(Random_Last_Name,'')  
+FROM #EmployeeDetails tmp;  
+  
+--Eo_Eor_Employee_Master  
+UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Master ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+
+UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
+FROM Caps_Pay_Payroll_Dev_Redesign.HIST.Eo_Eor_Employee_Master ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+  
+--Ps_Pay_Sheet  
+UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+  
+--Em_Employee_History  
+UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Em_Employee_History ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+  
+--Em_Employee  
+UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Em_Employee ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+
+IF OBJECT_ID(N'Caps_Pay_Payroll_Dev_Redesign.HIST.Em_Employe') IS NOT NULL
+BEGIN	
+UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Em_Employee ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+END
+  
+--Vi_Interface_Timecard  
+UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+  
+--w2_static_2016  
+UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.w2_static_2016 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+  
+--Vi_Interface_Timecard_Deduction  
+UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN)--,ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard_Deduction ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+  
+--Vi_Interface_Employee  
+UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=ISNULL(LEFT(empm.Random_First_Name,20),''),ps.Last_Name=ISNULL(LEFT(empm.Random_Last_Name,20),'')  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Employee ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+  
+--Tc_Timecard_Msgs  
+UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN)--,ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Msgs ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+  
+--Rp_Acaquery  
+UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Rp_Acaquery ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+  
+truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.zz_adjustment_tax_pay_year_month  
+truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.zzz_treport  
+truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.bmp_payroll_deductions_2017  
+truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.bmp_payroll_deductions_2017_2  
+--truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.vi_incoming_interface_alternate_scale_rates  
+truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.zzz_ssnvs_results  
+truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.zzz_rp_deduction_liability  
+truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.zzz_adjustment_employee_w2  
+truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.Zzz_Treport0  
+--truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.etc_temp_employee_all_eor  
+--truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.etc_temp_employee  
+--truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.etc_temp_project_employee  
+truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.w2_static_data  
+truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.zz_eor_employee_gender  
+truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.w2_external_reporting_item  
+truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.zz_adjustment_tax_pay_year_month_004a  
+--truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.vi_interface_employee  
+--truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.vi_interface_timecard_deduction  
+--truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.vi_interface_timecard  
+truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.zzz_rp_state_deposit  
+truncate table Caps_Pay_Payroll_Dev_Redesign.dbo.zzz_rp_federal_tax_deposit  
+  
+truncate table Caps_Pay_Payroll_Dev_Redesign.zz_tables.sui_stats  
+truncate table Caps_Pay_Payroll_Dev_Redesign.zz_tables.local_stats  
+truncate table Caps_Pay_Payroll_Dev_Redesign.zz_tables.fui_stats  
+truncate table Caps_Pay_Payroll_Dev_Redesign.zz_tables.sui_wages  
+truncate table Caps_Pay_Payroll_Dev_Redesign.zz_tables.ny_sui_wages_ytd  
+truncate table Caps_Pay_Payroll_Dev_Redesign.zz_tables.sui_601  
+truncate table Caps_Pay_Payroll_Dev_Redesign.zz_tables.sui_600  
+truncate table Caps_Pay_Payroll_Dev_Redesign.zz_tables.sui_wages_ytd  
+  
+----------------------------------------------------------------------------------------------------  
+-------------------------------------ETC Tables-----------------------------------------------------  
+----------------------------------------------------------------------------------------------------  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FirstName=empm.Random_First_Name,ps.LastName=empm.Random_Last_Name  
+FROM ETC.dbo.EmployeeMaineW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FullName=LEFT(CONCAT(empm.Random_First_Name,', ',empm.Random_Last_Name),45)  
+FROM ETC.dbo.EmployeeMarylandW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FirstName=empm.Random_First_Name,ps.LastName=empm.Random_Last_Name  
+FROM ETC.dbo.EmployeeMichiganW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FullName=LEFT(CONCAT(empm.Random_First_Name,', ',empm.Random_Last_Name),45)  
+FROM ETC.dbo.EmployeeMississippiW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FullName=LEFT(CONCAT(empm.Random_First_Name,', ',empm.Random_Last_Name),45)  
+FROM ETC.dbo.EmployeeMissouriW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FirstName=empm.Random_First_Name,ps.LastName=empm.Random_Last_Name  
+FROM ETC.dbo.EmployeeNorthCarolinaW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FullName=LEFT(CONCAT(empm.Random_First_Name,', ',empm.Random_Last_Name),45)  
+FROM ETC.dbo.EmployeeOhioW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.EmployeeName=LEFT(CONCAT(empm.Random_First_Name,', ',empm.Random_Last_Name),45)  
+FROM ETC.dbo.EmployeePuertoRicoW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.Name=LEFT(CONCAT(empm.Random_First_Name,', ',empm.Random_Last_Name),45)  
+FROM ETC.dbo.EmployeeVirginiaW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.Name=LEFT(CONCAT(empm.Random_First_Name,', ',empm.Random_Last_Name),45)  
+FROM ETC.dbo.IndemnificationLetter ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FullName=LEFT(CONCAT(empm.Random_First_Name,', ',empm.Random_Last_Name),45)  
+FROM ETC.dbo.EmployeeAlabamaW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FullName=LEFT(CONCAT(empm.Random_First_Name,', ',empm.Random_Last_Name),45)  
+FROM ETC.dbo.EmployeeArizonaW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FirstName=empm.Random_First_Name,ps.LastName=empm.Random_Last_Name  
+FROM ETC.dbo.EmployeeConnecticutW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FirstName=empm.Random_First_Name,ps.LastName=empm.Random_Last_Name  
+FROM ETC.dbo.EmployeeDcW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.EmployeeName=LEFT(CONCAT(empm.Random_First_Name,', ',empm.Random_Last_Name),45)  
+FROM ETC.dbo.KrusEmployeeAcknowledgment ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FirstName=ISNULL(empm.Random_First_Name,''),ps.LastName=ISNULL(empm.Random_Last_Name,'')  
+FROM ETC.dbo.EmployeeFederalW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FullName=LEFT(CONCAT(empm.Random_First_Name,', ',empm.Random_Last_Name),45)  
+FROM ETC.dbo.EmployeeHawaiiW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FirstName=ISNULL(empm.Random_First_Name,''),ps.LastName=ISNULL(empm.Random_Last_Name,'')  
+FROM ETC.dbo.EmployeeI9 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.Name=LEFT(CONCAT(empm.Random_First_Name,', ',empm.Random_Last_Name),45)  
+FROM ETC.dbo.EmployeeIllinoisW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN)  
+FROM ETC.dbo.AttemptedRegistrationLog ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FullName=ISNULL(LEFT(CONCAT(empm.Random_First_Name,', ',empm.Random_Last_Name),45),'')  
+FROM ETC.dbo.EmployeeIndianaW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FullName=ISNULL(LEFT(CONCAT(empm.Random_First_Name,', ',empm.Random_Last_Name),45),'')  
+FROM ETC.dbo.EmployeeIowaW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FirstName=ISNULL(empm.Random_First_Name,''),ps.LastName=ISNULL(empm.Random_Last_Name,'')  
+FROM ETC.dbo.EmployeeKansasW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FullName=ISNULL(LEFT(CONCAT(empm.Random_First_Name,', ',empm.Random_Last_Name),45),'')  
+FROM ETC.dbo.EmployeeKentuckyW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN;  
+  
+UPDATE ps SET ps.SSN=CONVERT(VARCHAR(10),empm.Random_SSN),ps.FirstName=ISNULL(empm.Random_First_Name,''),ps.LastName=ISNULL(empm.Random_Last_Name,'')  
+FROM ETC.dbo.EmployeeLouisianaW4 ps  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.SSN  
+----------------------------------------------------------------------------------------------------  
+-------------------------------------ETC Tables-----------------------------------------------------  
+----------------------------------------------------------------------------------------------------  
+truncate table #EmployeeDetails;  
+drop table if exists #EmployeeDetails;  
+--COMMIT TRAN;  
+  
+END TRY  
+BEGIN CATCH  
+truncate table #EmployeeDetails;  
+drop table if exists #EmployeeDetails;  
+--ROLLBACK TRAN;  
+END CATCH;  
+  
+END  
