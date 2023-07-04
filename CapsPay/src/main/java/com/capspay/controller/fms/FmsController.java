@@ -1339,16 +1339,36 @@ public class FmsController extends ErrorHandlingController {
 					}
 				}
 				List<SecurityUserDto> projectUser2 = new ArrayList<SecurityUserDto>();
+				List<CoordinatorDto> projectCoordinatorList=projectDto.getProjectCoordinatorList();
 				List<ProjectCoordinatorResponse>  responseList = new ArrayList<ProjectCoordinatorResponse>();	
 				if(projectDto.getProjectCoordinatorList()!= null && CommonUtil.nullCheck(projectDto.getIsExternalUser())==1){
 					if(!projectDto.getProjectCoordinatorList().isEmpty()) {
+						if(projectCoordinatorList.size()==2) {
+                            if(projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
+                                ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
+                                responseVo.setIsSuccess(0);
+                                responseVo.setMessage("EmailId cannot be duplicated.");
+                                responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
+                                responseList.add(responseVo);
+                                return responseListVo;
+                                }
+                        }
+                        if(projectCoordinatorList.size()>2) {
+                            if(projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
+                                ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
+                                responseVo.setIsSuccess(0);
+                                responseVo.setMessage("Only 2 Project Coordinators are allowed.");
+                                responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
+                                responseList.add(responseVo);
+                                return responseListVo;
+                                }
+                        }
 					 for(CoordinatorDto list : projectDto.getProjectCoordinatorList() ) {
 						 SecurityUserDto user = new SecurityUserDto();
 						 BeanUtils.copyProperties(list, user);
 						 projectUser.add(user);
 					 }
 					//  project Coordinator validation 
-					
 					for( SecurityUserDto user : projectUser) {
 						user.setDeleted(CommonUtil.nullCheck(user.getDeleted()));
 						if("".equals(CommonUtil.nullCheck(user.getIsActive()+""))) {
@@ -1394,24 +1414,8 @@ public class FmsController extends ErrorHandlingController {
 				}
 				
 				// Saving Project User
-				List<CoordinatorDto> projectCoordinatorList=projectDto.getProjectCoordinatorList();
 				if(projectUser2 != null && CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
 					if(!projectUser2.isEmpty()) {
-						if(projectCoordinatorList.size()==2) { 
-							if(projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) 
-							{ 
-							ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse(); 
-							responseVo.setIsSuccess(0); responseVo.setMessage("EmailId cannot be duplicated."); 
-							responseVo.setEmail(projectCoordinatorList.get(0).getEmail()); 
-							responseList.add(responseVo); return responseListVo; 
-							} 
-							} if(projectCoordinatorList.size()>2) { 
-								if(projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
-								ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse(); 
-								responseVo.setIsSuccess(0); 
-								responseVo.setMessage("Only 2 Project Coordinators are allowed."); 
-								responseVo.setEmail(projectCoordinatorList.get(0).getEmail()); 
-								responseList.add(responseVo); return responseListVo; } }
 					for(SecurityUserDto user : projectUser2) {
 						user.setProjectId(projectDto.getProjectId());
 						user.setClientId(projectDto.getClientId());
