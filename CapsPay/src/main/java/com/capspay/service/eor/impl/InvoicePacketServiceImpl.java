@@ -217,7 +217,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 						fileName + ".pdf");
-				File costCodeResultFile = new File(fileDetailsVo.getCostCodeExportPath(),
+				File costCodeResultFile = new File(fileDetailsVo.getCostCodeExportPath()+"CLIENTDISK",
 						fileDetailsVo.getCostCodeAuditFileName());
 
 				// If report not found in directory generating again
