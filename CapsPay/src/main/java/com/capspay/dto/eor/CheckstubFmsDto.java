@@ -41,7 +41,10 @@ public class CheckstubFmsDto {
 	private Boolean isSentToGL;
 	private Integer projectOrgId;
 	private Integer clientOrgId;
-	private String clientName;
+	private String clientName;   	
+	private Integer parentClientId;	
+	private String parentClientName;
+	private Integer parentClientOrgId;
 	
 	
 	public Long getCheckNumber() {
@@ -225,6 +228,24 @@ public class CheckstubFmsDto {
 	}
 	public void setClientName(String clientName) {
 		this.clientName = clientName;
+	}
+	public Integer getParentClientId() {
+		return parentClientId;
+	}
+	public void setParentClientId(Integer parentClientId) {
+		this.parentClientId = parentClientId;
+	}
+	public String getParentClientName() {
+		return parentClientName;
+	}
+	public void setParentClientName(String parentClientName) {
+		this.parentClientName = parentClientName;
+	}
+	public Integer getParentClientOrgId() {
+		return parentClientOrgId;
+	}
+	public void setParentClientOrgId(Integer parentClientOrgId) {
+		this.parentClientOrgId = parentClientOrgId;
 	}
 	
 	
