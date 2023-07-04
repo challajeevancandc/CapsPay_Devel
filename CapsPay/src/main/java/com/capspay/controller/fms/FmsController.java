@@ -1394,8 +1394,24 @@ public class FmsController extends ErrorHandlingController {
 				}
 				
 				// Saving Project User
+				List<CoordinatorDto> projectCoordinatorList=projectDto.getProjectCoordinatorList();
 				if(projectUser2 != null && CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
 					if(!projectUser2.isEmpty()) {
+						if(projectCoordinatorList.size()==2) { 
+							if(projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) 
+							{ 
+							ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse(); 
+							responseVo.setIsSuccess(0); responseVo.setMessage("EmailId cannot be duplicated."); 
+							responseVo.setEmail(projectCoordinatorList.get(0).getEmail()); 
+							responseList.add(responseVo); return responseListVo; 
+							} 
+							} if(projectCoordinatorList.size()>2) { 
+								if(projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
+								ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse(); 
+								responseVo.setIsSuccess(0); 
+								responseVo.setMessage("Only 2 Project Coordinators are allowed."); 
+								responseVo.setEmail(projectCoordinatorList.get(0).getEmail()); 
+								responseList.add(responseVo); return responseListVo; } }
 					for(SecurityUserDto user : projectUser2) {
 						user.setProjectId(projectDto.getProjectId());
 						user.setClientId(projectDto.getClientId());
@@ -2843,9 +2859,9 @@ public class FmsController extends ErrorHandlingController {
 				 projectDto.setUserIdPrefix(defaultValues.getUserIdPrefix());
 				 if(CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
 					 projectDto.setIsSickTimeAccrual(defaultValues.getIsSickTimeAccrual());
-					 projectDto.setIsIgnorePremiumOT(defaultValues.getIgnorePremiumOt());
+					 //projectDto.setIsIgnorePremiumOT(defaultValues.getIgnorePremiumOt());
 					 projectDto.setIsNoBillingCutOffs(defaultValues.getIsNoBillingCutoffs());
-					 projectDto.setIsUseCostCodeMapping(projectDto.getIsUseCostCodeMapping());
+					 projectDto.setIsUseCostCodeMapping(defaultValues.getUseCostcodeMapping());
 					 
 				 }else {
 					 Integer  costcode =CommonUtil.nullCheck(defaultValues.getUseCostcodeMapping()) ==0 ? 1 :defaultValues.getUseCostcodeMapping();
