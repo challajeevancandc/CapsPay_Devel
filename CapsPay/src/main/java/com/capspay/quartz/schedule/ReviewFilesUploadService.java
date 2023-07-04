@@ -141,7 +141,7 @@ public class ReviewFilesUploadService {
 				
 				}catch (final Exception e) {
 					long batchId=batchFileUploadDto.getBatchId();
-					batchLst=batchDao.getFileInputIds(batchId);
+					batchLst=batchDao.getStudioFileInputIds(batchId);
 					for(int fileInputId : batchLst) {
 						commonDao.saveAPILog(methodName, step,"File uploaded failed for Batch "+batchId + "Reason -"+e.getMessage(), updateUser+"");
 						batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.Errored.getStatus(), batchId,

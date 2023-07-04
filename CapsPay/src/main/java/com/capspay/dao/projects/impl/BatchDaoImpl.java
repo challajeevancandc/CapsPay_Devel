@@ -422,4 +422,9 @@ public class BatchDaoImpl implements BatchDao {
 	public List<Integer> getFileInputIds(Long batchId) {
 		return sessionTemplate.selectList("batchSqlMap.getFileInputIds", batchId);
 	}
+	
+	@Override
+	public List<Integer> getStudioFileInputIds(Long batchId) {
+		return sessionTemplate.selectList("batchSqlMap.getStudioFileInputIds", batchId);
+	}
 }
