@@ -14,6 +14,7 @@ ON a.Client_Id = sp.Client_Id AND a.Eor_Employee_Id = sp.Eor_Employee_Id
 AND a.rule_id = sp.rule_id
 --WHERE sp.Client_Id IN (7834)
 --AND  sp.Eor_Employee_Id=1754692
+WHERE sp.Eor_Employee_Id NOT IN (1818866,1337433)
 
 
 DROP TABLE IF EXISTS #tempsickhourdetails
