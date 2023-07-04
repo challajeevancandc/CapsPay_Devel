@@ -1338,7 +1338,8 @@ public class FmsController extends ErrorHandlingController {
 						}
 					}
 				}
-				
+				List<SecurityUserDto> projectUser2 = new ArrayList<SecurityUserDto>();
+				List<ProjectCoordinatorResponse>  responseList = new ArrayList<ProjectCoordinatorResponse>();	
 				if(projectDto.getProjectCoordinatorList()!= null && CommonUtil.nullCheck(projectDto.getIsExternalUser())==1){
 					if(!projectDto.getProjectCoordinatorList().isEmpty()) {
 					 for(CoordinatorDto list : projectDto.getProjectCoordinatorList() ) {
@@ -1347,7 +1348,7 @@ public class FmsController extends ErrorHandlingController {
 						 projectUser.add(user);
 					 }
 					//  project Coordinator validation 
-					List<ProjectCoordinatorResponse>  responseList = new ArrayList<ProjectCoordinatorResponse>();	
+					
 					for( SecurityUserDto user : projectUser) {
 						user.setDeleted(CommonUtil.nullCheck(user.getDeleted()));
 						if("".equals(CommonUtil.nullCheck(user.getIsActive()+""))) {
@@ -1366,6 +1367,9 @@ public class FmsController extends ErrorHandlingController {
 							responseListVo.setMessage("An error occurred. Please see details.");
 							responseListVo.setProjectCoordinatorResponseList(responseList);
 							return responseListVo;
+						}
+						else{
+							projectUser2.add(user);
 						}
 					}
 					contactEmail = projectUser.get(0).getEmail();
@@ -1390,18 +1394,21 @@ public class FmsController extends ErrorHandlingController {
 				}
 				
 				// Saving Project User
-				if(projectUser != null && CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
-					if(!projectUser.isEmpty()) {
-					for(SecurityUserDto user : projectUser) {
+				if(projectUser2 != null && CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
+					if(!projectUser2.isEmpty()) {
+					for(SecurityUserDto user : projectUser2) {
 						user.setProjectId(projectDto.getProjectId());
 						user.setClientId(projectDto.getClientId());
 						user.setUpdateUser(projectDto.getUpdateUser());
 					}
-					List<ProjectCoordinatorResponse> responseListVo1= projectService.saveOrUpdateProjectUser(projectUser);
+					List<ProjectCoordinatorResponse> responseListVo1= projectService.saveOrUpdateProjectUser(projectUser2);
+					
 					commonDao.saveAPILog(methodName, source,"Project coordinator created - " + responseListVo1, projectDto.getUpdateUser().toString());
 					responseListVo.setProjectCoordinatorResponseList(responseListVo1);
+					if(!ApplicationConstants.EMPTY_STRING.equals(responseListVo1.get(0).getMessage())){
 					//Updating Contact Info for UI
  					projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(),projectDto.getProjectId());
+					}
 				}
 				}
 				// Saving Project location
