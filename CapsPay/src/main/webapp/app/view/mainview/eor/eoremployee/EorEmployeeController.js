@@ -6287,18 +6287,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				name : 'paramValue',
 				value : record.get('paramValue'),
 				listeners : {
-					select ( field, newValue, eOpts ){
+					select: function (field, newValue, eOpts){
 						var date = Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat());
 						var changedDate = Ext.util.Format.date(new Date(newValue), Helper.getDefaultDateFormat());	
 						var exemptExpiryRadioBtn = view.down('#exemptExpiryRadio');  
 						if(changedDate >= date && exemptExpiryRadioBtn){							
-						exemptExpiryRadioBtn.setValue({
+							exemptExpiryRadioBtn.setValue({
 							paramValue : true
-						});
+						  });
 						}else{
 							exemptExpiryRadioBtn.setValue({
 							paramValue : false
-						});
+						  });
 						}						
 					}
 				}
