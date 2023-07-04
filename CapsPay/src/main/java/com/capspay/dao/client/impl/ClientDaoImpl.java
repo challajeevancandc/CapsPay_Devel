@@ -269,5 +269,7 @@ public class ClientDaoImpl implements ClientDao {
 		params.put("userId", userId);
 		return sessionTemplate.selectList("clientSqlMap.getOnboardedToStudioPlusProjectsRemaningForClient", params);
 	}
-
+	public <T>  T getEntityById(Class<T> entityName, final Integer id) throws Exception {        
+        return entityManager.find(entityName, id);        
+    }
 }

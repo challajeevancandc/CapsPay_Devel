@@ -405,6 +405,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						project.setGarnishmentWorkWeek(CommonUtil.nullCheck(project.getGarnishmentWorkWeek()));
 						project.setIsAllowSpecialCharacterTKValues(CommonUtil.nullCheck(project.getIsAllowSpecialCharacterTKValues()));
 						project.setIsExcludeFromWCompValidation(CommonUtil.nullCheck(project.getIsExcludeFromWCompValidation()));
+						//project.setUpdateCount(CommonUtil.nullCheck(project.getUpdateCount()));
 						project = this.projectDao.saveOrUpdateProject(project);
 						BeanUtils.copyProperties(project, projectDto);
 						if (projectDto.getDeleted() == 1) {
@@ -862,7 +863,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if(projectDto.getProjectId()== null && projectDto.getIsActive()==0) {
 			message += message.length()>0 ? " | Can not Create inactive Project" : "Can not Create inactive Project" ;
 		}
-		if(CommonUtil.nullCheck(projectDto.getClientId())==0){
+		if(CommonUtil.nullCheck(projectDto.getClientId())==0 && CommonUtil.nullCheck(projectDto.getProjectId())!=0){
 			message += message.length()>0 ? " | 'Client Id' is a required field" : "'Client Id' is a required field" ;
 		}
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectDto.getProjectName()))){
@@ -900,7 +901,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 		
 		Integer isClientAvaliable= projectDao.checkClientId(projectDto.getClientId());
-		if(CommonUtil.nullCheck(isClientAvaliable)!=1) {
+		if(CommonUtil.nullCheck(isClientAvaliable)!=1 && CommonUtil.nullCheck(projectDto.getProjectId())==0) {
 			message = "Provide Valid ClientId.";
 			return message;
 		}

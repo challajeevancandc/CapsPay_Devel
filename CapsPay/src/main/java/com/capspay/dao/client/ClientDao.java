@@ -65,5 +65,8 @@ public interface ClientDao {
 	Integer getEorIdByClientId(Integer clientId);
 	
 	List<ProjectDto> getOnboardedToStudioPlusProjectsRemaningForClient(Integer clientId, Integer userId) throws Exception;
-
+	
+	public <T>  T getEntityById(Class<T> entityName, final Integer id)throws Exception;
+  
+	
 }
