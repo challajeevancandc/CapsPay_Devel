@@ -117,6 +117,13 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 
+import com.capspay.dto.htgmediaweb.BankDTO;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.context.annotation.Bean;
 
 @RestController
 public class FmsController extends ErrorHandlingController {
@@ -203,6 +210,15 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	ClientDao clientDao;
+	
+	@Autowired
+	RestTemplate restTemplate; 
+	
+	@Bean
+	public RestTemplate restTemplate() {
+	    RestTemplate restTemplate = new RestTemplate();
+	    return restTemplate;
+	}
 
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -3214,5 +3230,66 @@ public class FmsController extends ErrorHandlingController {
 			}
 		}
 	 
-	 
+	
+	 @SuppressWarnings("unchecked")
+		@RequestMapping(value = "/fmsController/testMediaweb", method = RequestMethod.GET, headers = "Accept=application/json")
+			@ResponseBody
+			public List<BankDTO> getMediawebBankList() throws Exception {
+			 logger.info("/fmsController/testMediaweb -> getMediaweb");
+
+
+			 //	 List<String> bankdatalist=null;
+			 List<BankDTO> bandetails=null;
+			 HttpHeaders headers = new HttpHeaders();
+			 
+			 try {
+				 //call mediplus authentication
+				 String cookievalue=mwsAuthentication();
+
+				 //call mediplus url by adding cookie 
+				 headers.set("Accept", "*/*");
+				 headers.set("Cookie",cookievalue);
+				 HttpEntity<String> entity1 = new HttpEntity<> (headers);
+			//   ResponseEntity<List<BankDTO>> response2 = restTemplate.exchange(environment.getProperty("MW_BASE_URL")+URLConstants.MW_Bank_URL,HttpMethod.GET,entity1,new ParameterizedTypeReference<List<BankDTO>>(){});
+			//	 bandetails = response2.getBody();	  
+				 
+			 }catch (Exception e) {
+				 e.printStackTrace();
+			 }
+			 //get result into mediplus dto and return
+			 return bandetails;
+		 }
+
+		 private String mwsAuthentication() {
+			 // TODO Auto-generated method stub
+
+			
+			 ResponseEntity <String> response1=null;
+			 String element2=null;
+			 HttpHeaders headers = new HttpHeaders();
+			 try {
+	             headers.set("Content-Type", MediaType.APPLICATION_JSON_VALUE);
+				 headers.set("Accept", MediaType.APPLICATION_JSON_VALUE);
+	             String input = "{\"username\":\"" + environment.getProperty("MW_USER_NAME") + "\", \"password\":\"" + environment.getProperty("MW_USER_PWD") + "\"}";
+			     HttpEntity <String> entity = new HttpEntity <> (input, headers);
+			    // ResponseEntity <String> response1 = restTemplate.exchange(environment.getProperty("MW_BASE_URL")+URLConstants.MW_LOGIN_URL, HttpMethod.POST, entity, String.class);
+			     Map<String,List<String>> headers1 = response1.getHeaders();
+				 String cookieheader="Set-Cookie";
+				 String cookieheader1=".MW_ASPXAUTH";
+				 List<String> value=null;
+	             if (headers1.containsKey(cookieheader)) {
+					 value = headers1.get(cookieheader);
+				 }
+	             for ( String element : value){
+					 if (element.contains(cookieheader1)){
+						 element2=element;
+						 System.out.println(element);
+					 }
+				 }
+	            } catch (Exception e) {
+				 e.printStackTrace();
+			 }
+	           return element2;
+		 }
+		 
 } 

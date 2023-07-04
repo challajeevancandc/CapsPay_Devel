@@ -53,5 +53,7 @@ public interface URLConstants {
 	String UPLOAD_PAYROLLBACKUP_FILES_URL ="/api/services/app/FileAppServices/UploadSimpleFileForCapsPayrollBackup";
 	
 	String GET_PRE_SIGNED_URL_FOR_PAYROLLBACKUP = "/api/services/app/FileAppServices/GetPresignedUrlForCapsPayrollBackup";
+	String MW_LOGIN_URL = "/MediaWeb/api/Login";
+	String MW_Bank_URL = "/MediaWeb/api/Bank/Lookup?showNumber=PRESI&companyId=1&currencyId=1";
 	
 }
