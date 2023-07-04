@@ -83,5 +83,7 @@ public interface BatchDao {
 	List<String> validateContractType(Integer projectId);
 
 	List<Integer> getFileInputIds(Long batchId);
+	
+	List<Integer> getStudioFileInputIds(Long batchId);
 
 }
