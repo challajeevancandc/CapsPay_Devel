@@ -298,7 +298,7 @@ BEGIN
 
 
     INSERT INTO #accrued_hours
-    SELECT c.Client_Id,
+    SELECT psph.Client_Sick_Time_Pool_Id,
            psph.Eor_Employee_Id,
            psph.rule_id,
            psph.Work_State,
@@ -314,7 +314,7 @@ BEGIN
     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data psph
         JOIN
         (
-            SELECT b.Client_Id,
+            SELECT isph.Client_Sick_Time_Pool_Id,
                    isph.Eor_Employee_Id,
                    isph.rule_id,
                    MAX(isph.Pool_Processeed_History_Id) AS Pool_Processeed_History_Id,
@@ -322,8 +322,7 @@ BEGIN
             FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data isph
                 JOIN
                 (
-                    SELECT a.Client_Id,
-							a.Client_Sick_Time_Pool_Id,
+                    SELECT sph.Client_Sick_Time_Pool_Id,
                            sph.Eor_Employee_Id,
                            sph.rule_id,
                            sph.Last_Paid_Date AS Last_Paid_Date,
@@ -332,8 +331,7 @@ BEGIN
                     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data sph
                         JOIN
                         (
-                            SELECT cl.Client_Id,
-								   cl.Client_Sick_Time_Pool_Id,
+                            SELECT sp.Client_Sick_Time_Pool_Id,
                                    ps.Eor_Employee_Id,
                                    sp.rule_id,
                                    MAX(sp.Last_Run_Date) AS Last_Run_Date,
@@ -362,8 +360,7 @@ BEGIN
                                   AND cl.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
                                   AND sp.Last_Paid_Date < ps.Pay_Date
 								  AND sp.is_deleted=0
-                            GROUP BY cl.Client_Id,
-									cl.Client_Sick_Time_Pool_Id,
+                            GROUP BY sp.Client_Sick_Time_Pool_Id,
                                      ps.Eor_Employee_Id,
                                      sp.rule_id,
                                      ps.Pay_Sheet_Id
@@ -374,7 +371,7 @@ BEGIN
                        AND b.Eor_Employee_Id = isph.Eor_Employee_Id
                        AND b.rule_id = isph.rule_id
                        AND b.Last_Paid_Date > isph.Last_Paid_Date
-            GROUP BY b.Client_Id,
+            GROUP BY isph.Client_Sick_Time_Pool_Id,
                      isph.Eor_Employee_Id,
                      isph.rule_id,
                      b.pay_sheet_id
@@ -874,15 +871,15 @@ INSERT INTO #taccrual2
          ah.work_state,
 		 ah.pay_sheet_id,
 		std.Total_Sick_Time_Taken AS Total_Sick_Time_Taken
-		INTO #sick_hours
+		 INTO #sick_hours
 			 FROM #accrued_hours ah
     JOIN CapsPay.Sick_Time_Accrual_Processed_Data std
         ON std.Eor_Employee_Id = ah.eor_employee_id
-          AND std.Client_Id = ah.client_id
+           AND std.Client_Id = ah.client_id
            AND std.rule_id = ah.rule_id
          --  AND std.Work_State = ah.work_state
 
-		 
+
 UPDATE ah SET ah.taken_hours=std.Total_Sick_Time_Taken
 FROM #taccrual2 ah
     JOIN #sick_hours std
@@ -890,7 +887,7 @@ FROM #taccrual2 ah
 	
       --  AND   std.work_state = ah.work_state
 		 AND std.rule_id = ah.rule_id
-		
+
     /*---- Covid Sick Time balances---------------------*/
     INSERT INTO #taccrual2
     (
