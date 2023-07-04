@@ -116,8 +116,9 @@ public class UploadFileToS3Service {
 	
 	
 	private boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO) {
-		try {
-			commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId().toString(), "uploadFileToS3","uploading File To S3 "+fileDataVO.getFileName()+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file).length);
+		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		try {			
+			commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","uploading File To S3 "+fileDataVO.getFileName()+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file).length);
 			if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
 				URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
 				// Create the connection and use it to upload the new object using the pre-signed URL.
@@ -130,11 +131,11 @@ public class UploadFileToS3Service {
 				CloseableHttpResponse response = httpclient.execute(putreq);
 				
 				int status  = response.getStatusLine().getStatusCode();
-				commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId().toString(), "uploadFileToS3","uploading File To S3 - Status: "+status);
+				commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","uploading File To S3 - Status: "+status);
 				if(status == 200 ) {
 					return true;
 				} else {
-					commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId().toString(), "uploadFileToS3","Failed uploading File To S3 - Status: "+status);
+					commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","Failed uploading File To S3 - Status: "+status);
 					return false;
 				}
 			} 
@@ -142,8 +143,7 @@ public class UploadFileToS3Service {
 		} catch (Exception e) {
 			// The call was transmitted successfully, but Amazon S3 couldn't process 
 			// it, so it returned an error response.
-			commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId().toString(), "Exception during uploadFileToS3","Failed Uploading to s3 "+fileDataVO.getFileName()+" , Error Message: "+e.getMessage());
-			LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveScheduleJobLog(paramId, "Exception during uploadFileToS3","Failed Uploading to s3 "+fileDataVO.getFileName()+" , Error Message: "+e.getMessage());
 			return false;
 		} 
 		return false;
