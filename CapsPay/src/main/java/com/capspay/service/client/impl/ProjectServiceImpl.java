@@ -73,6 +73,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.LookupComboDto;
+import com.capspay.model.security.User;
+import com.capspay.service.common.*;
 
 @Service(value = "projectService")
 @Transactional
@@ -1133,6 +1135,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
 				try {
 					String projectCoordinatorValidations =ApplicationConstants.EMPTY_STRING;
+					
+					
+					if(projectUser.getIsActive()==1) {		
 					projectCoordinatorValidations= projectService.projectCoordinatorValidations(projectUser);
 					 if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) { 
 						  throw new Exception(projectCoordinatorValidations);
@@ -1200,6 +1205,27 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 					responseListVo.add(responseVo);
 					projectUserCount += 1;
+					}
+					else if(projectUser.getIsActive()==0) {
+						User	user= getEntityById(User.class, projectUser.getSecurityUserId());
+						if(user!=null) {
+						user.setIsActive(projectUser.getIsActive());
+					User user2 = userDao.saveOrUpdateUser(user);
+					if(user2.getIsActive()==0) {
+						responseVo.setIsSuccess(0);
+						responseVo.setMessage("Project Coordinator deactivated successfully");
+						responseVo.setEmail(user2.getEmail());
+						responseListVo.add(responseVo);
+						//projectUserCount += 1;
+						//userDao.deleteUserRoles(projectUser.getSecurityUserId().getSecurityUserId());
+					}
+					}else {
+						responseVo.setIsSuccess(0);
+						responseVo.setMessage("User doesn't exist");
+						responseVo.setEmail(projectUser.getEmail());
+						responseListVo.add(responseVo);
+					}
+					}
 				}catch(Exception e) {
 					responseVo.setIsSuccess(0);
 					responseVo.setMessage(e.getMessage());
