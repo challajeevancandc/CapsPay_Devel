@@ -1207,7 +1207,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectUserCount += 1;
 					}
 					else if(projectUser.getIsActive()==0) {
-						User	user= getEntityById(User.class, projectUser.getSecurityUserId());
+						User user= userDao.getSysSecurityUserDetails(projectUser.getFirstName(),projectUser.getLastName(),projectUser.getEmail(),projectUser.getProjectId());
+								//getEntityById(User.class, projectUser.getSecurityUserId());
 						if(user!=null) {
 						user.setIsActive(projectUser.getIsActive());
 					User user2 = userDao.saveOrUpdateUser(user);
