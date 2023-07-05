@@ -9,6 +9,11 @@
 	<queryString>
 		<![CDATA[EXEC capsPay.rp_employee_history_data_test  $P{batchId}, 1]]>
 	</queryString>
+	<field name="ssn" class="java.lang.String"/>
+	<field name="lastName" class="java.lang.String"/>
+	<field name="firstName" class="java.lang.String"/>
+	<field name="employeeName" class="java.lang.String"/>
+	<field name="eorEmployeeId" class="java.lang.Integer"/>
 	<field name="currentRecordTimeStamp" class="java.sql.Timestamp"/>
 	<field name="previousRecordTimeStamp" class="java.sql.Timestamp"/>
 	<field name="tableName" class="java.lang.String"/>
@@ -22,43 +27,70 @@
 		<band splitType="Stretch"/>
 	</title>
 	<pageHeader>
-		<band height="22" splitType="Stretch">
+		<band height="25" splitType="Stretch">
 			<textField>
-				<reportElement uuid="e9ea383e-efd3-4497-abe3-82bd45c83c86" x="581" y="0" width="149" height="20"/>
+				<reportElement uuid="e9ea383e-efd3-4497-abe3-82bd45c83c86" x="577" y="2" width="149" height="20"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="10"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{tableName}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="dbb78ccb-53ed-453a-802f-5dd16892911a" x="514" y="0" width="67" height="20"/>
+				<reportElement uuid="dbb78ccb-53ed-453a-802f-5dd16892911a" x="510" y="2" width="67" height="20"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Table Name  :]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="15d75353-00ca-4a99-bdf7-9b0b141bc38e" x="0" y="0" width="514" height="20"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+				<reportElement uuid="c6576bf4-b7aa-4eba-b903-f5e4b2e09ecb" x="17" y="2" width="65" height="20"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="10" isBold="true"/>
+					<paragraph rightIndent="2"/>
 				</textElement>
-				<text><![CDATA[Modified Fields]]></text>
+				<text><![CDATA[SSN :]]></text>
 			</staticText>
+			<staticText>
+				<reportElement uuid="d9511b8e-cd91-48e9-8248-07ee3e95c3a1" x="246" y="2" width="97" height="20"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[Employee Name :]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="7a1f7fd5-6662-4f19-9da5-39a426564e82" x="82" y="2" width="100" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="214eda9d-9d1f-4743-bdbc-3c2fdc12e12f" x="342" y="2" width="158" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{employeeName}]]></textFieldExpression>
+			</textField>
 		</band>
 	</pageHeader>
 	<columnHeader>
 		<band height="15" splitType="Stretch">
 			<staticText>
 				<reportElement uuid="efe4a9d4-41f0-4124-b0f5-12aac5de76bd" x="0" y="0" width="97" height="12"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
+					<paragraph leftIndent="3"/>
 				</textElement>
 				<text><![CDATA[Field Name]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="df468e75-9605-4f1c-86a3-29a95a49534b" x="97" y="0" width="135" height="12"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
+					<paragraph leftIndent="3"/>
 				</textElement>
 				<text><![CDATA[Current Field Value]]></text>
 			</staticText>
@@ -81,8 +113,9 @@
 			</staticText>
 			<staticText>
 				<reportElement uuid="5acbc4d5-caaa-418e-875b-f4495ca266f8" x="232" y="0" width="165" height="12"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
+					<paragraph leftIndent="3"/>
 				</textElement>
 				<text><![CDATA[Previous Field Value]]></text>
 			</staticText>
@@ -90,39 +123,39 @@
 	</columnHeader>
 	<detail>
 		<band height="16" splitType="Stretch">
-			<textField>
-				<reportElement uuid="67c8a4a8-96cd-4af4-b828-7415137fc005" x="10" y="2" width="97" height="12"/>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="67c8a4a8-96cd-4af4-b828-7415137fc005" x="0" y="2" width="97" height="12" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="3"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{modifiedFieldName}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="79f85cfa-f838-46e7-80d5-224213a3196c" x="249" y="2" width="148" height="12"/>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="79f85cfa-f838-46e7-80d5-224213a3196c" x="232" y="2" width="165" height="12" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{previousfieldValue}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yyyy h.mm a">
-				<reportElement uuid="65e5ffb6-ec8e-4c0f-8ce1-039d368cd311" x="555" y="2" width="169" height="12"/>
+			<textField pattern="dd/MM/yyyy h.mm a" isBlankWhenNull="true">
+				<reportElement uuid="65e5ffb6-ec8e-4c0f-8ce1-039d368cd311" x="555" y="2" width="169" height="12" isRemoveLineWhenBlank="true"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="3"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{previousRecordTimeStamp}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yyyy h.mm a">
-				<reportElement uuid="978ad623-9794-44c8-9944-4b1699ee733b" x="397" y="2" width="144" height="12"/>
+			<textField pattern="dd/MM/yyyy h.mm a" isBlankWhenNull="true">
+				<reportElement uuid="978ad623-9794-44c8-9944-4b1699ee733b" x="397" y="2" width="144" height="12" isRemoveLineWhenBlank="true"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="3"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{currentRecordTimeStamp}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="ce8b7146-b8cd-497f-8a47-1fd38afe0bcf" x="107" y="2" width="135" height="12"/>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="ce8b7146-b8cd-497f-8a47-1fd38afe0bcf" x="97" y="2" width="135" height="12" isRemoveLineWhenBlank="true"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
