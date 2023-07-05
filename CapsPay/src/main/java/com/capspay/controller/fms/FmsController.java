@@ -1349,10 +1349,10 @@ public class FmsController extends ErrorHandlingController {
                                 responseVo.setIsSuccess(0);
                                 responseVo.setMessage("EmailId cannot be duplicated.");
                                 responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
-                                responseList.add(responseVo);
+                                //responseList.add(responseVo);
     							responseListVo.setIsSuccess(0);
     							responseListVo.setMessage(responseVo.getMessage());
-    							responseListVo.setProjectCoordinatorResponseList(responseList);
+    							//responseListVo.setProjectCoordinatorResponseList(responseList);
     							return responseListVo;
                                 }
                         }
@@ -1362,10 +1362,10 @@ public class FmsController extends ErrorHandlingController {
                                 responseListVo.setIsSuccess(0);
                                 responseVo.setMessage("Only 2 Project Coordinators are allowed.");
                                 responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
-                                responseList.add(responseVo);
+                                //responseList.add(responseVo);
                                 responseListVo.setIsSuccess(0);
     							responseListVo.setMessage(responseVo.getMessage());
-    							responseListVo.setProjectCoordinatorResponseList(responseList);
+    							//responseListVo.setProjectCoordinatorResponseList(responseList);
     							return responseListVo;
                                 }
                         }
