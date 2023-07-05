@@ -398,7 +398,12 @@ import com.symmetry.ste.FederalFilingStatus;
 							&& "TRUE".equalsIgnoreCase(gtnStateW4Dto.getParmValue())) {
 						gtnData.getStateNonResCertificate().put(gtnStateW4Dto.getStateNum(), true);
 					}
-					gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
+				//	gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
+					if(gtnStateW4Dto.getState().equalsIgnoreCase("CA") && gtnStateW4Dto.getW4Source().equalsIgnoreCase("EOR STATE")) {
+	                      gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
+				    	 }else if(!(gtnStateW4Dto.getState().equalsIgnoreCase("CA"))){
+				    	        gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
+				    	    }
 				} else if ("LOCALEX".equalsIgnoreCase(gtnStateW4Dto.getInternalParmName())
 						&& "TRUE".equalsIgnoreCase(gtnStateW4Dto.getParmValue())) {
 					gtnData.getExemptW4Local().put(gtnStateW4Dto.getStateNum(), true);
