@@ -1350,17 +1350,23 @@ public class FmsController extends ErrorHandlingController {
                                 responseVo.setMessage("EmailId cannot be duplicated.");
                                 responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
                                 responseList.add(responseVo);
-                                return responseListVo;
+    							responseListVo.setIsSuccess(0);
+    							responseListVo.setMessage(responseVo.getMessage());
+    							responseListVo.setProjectCoordinatorResponseList(responseList);
+    							return responseListVo;
                                 }
                         }
                         if(projectCoordinatorList.size()>2) {
                             if(projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
                                 ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
-                                responseVo.setIsSuccess(0);
+                                responseListVo.setIsSuccess(0);
                                 responseVo.setMessage("Only 2 Project Coordinators are allowed.");
                                 responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
                                 responseList.add(responseVo);
-                                return responseListVo;
+                                responseListVo.setIsSuccess(0);
+    							responseListVo.setMessage(responseVo.getMessage());
+    							responseListVo.setProjectCoordinatorResponseList(responseList);
+    							return responseListVo;
                                 }
                         }
 					 for(CoordinatorDto list : projectDto.getProjectCoordinatorList() ) {
