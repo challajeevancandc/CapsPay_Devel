@@ -42,7 +42,11 @@ AS
 		   Check_Effective_Date DATETIME NULL,
 		   isSentToGL BIT	NULL,
 		   projectOrgId VARCHAR(50),
-	       clientOrgId VARCHAR(50)
+	       clientOrgId VARCHAR(50),
+		   parentClientId INT NULL,
+		   clientName VARCHAR(500) null,
+		   parentClientOrgId INT NULL,
+		   parentClientName VARCHAR(500) null
         );
       IF (@P_Check_Number IS NOT NULL)
         BEGIN
@@ -76,12 +80,17 @@ AS
 					   ps.ECAD AS Check_Effective_Date,
 					   ig.Is_Sent_To_Accounting AS isSentToGL,
 					   proj.project_org_id AS projectOrgId,
-					   cl.client_org_id AS clientOrgId
+					   cl.client_org_id AS clientOrgId,
+					   cl.client_parent_id as parentClientId,
+					   cl.client_name as clientName,
+					   cl.parent_client_org_id as parentClientOrgId,
+					   pcl.client_name as parentClientName
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
             INNER JOIN CapsPay.Cl_Project AS proj ON ig.project_id = proj.project_id
             INNER JOIN CapsPay.Cl_Client AS cl ON cl.client_id = proj.client_id
+			left join capspay.cl_client as pcl on cl.client_parent_id=pcl.client_id and pcl.is_deleted=0
             LEFT JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
 			INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
 			INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
@@ -130,13 +139,18 @@ AS
 					        WHEN pb.Batch_Type=''Adjustment'' AND ps.Net_Amount=0 THEN 0 ELSE 1 END Is_Display_Check,
 					   ps.ECAD AS Check_Effective_Date,
 					   ig.Is_Sent_To_Accounting AS isSentToGL,
-					   proj.project_org_id AS projectOrgId,
-					   cl.client_org_id AS clientOrgId
+					   ISNULL(proj.project_org_id,0) AS projectOrgId,
+					   ISNULL(cl.client_org_id,0) AS clientOrgId,
+					   ISNULL(cl.client_parent_id,0) as parentClientId,
+					   CONCAT(COALESCE(cl.client_name, ''''),IIF(cl.Client_Name IS NULL,'''','' - ''), COALESCE(cl.am_customer_num, '''')) AS clientName,
+					   ISNULL(cl.parent_client_org_id,0) as parentClientOrgId,
+					   CONCAT(COALESCE(pcl.Client_Name, ''''), IIF(pcl.Client_Name IS NULL,'''','' - ''), COALESCE(pcl.am_customer_num, '''')) AS parentClientName
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
             INNER JOIN CapsPay.Cl_Project AS proj ON ig.project_id = proj.project_id
             INNER JOIN CapsPay.Cl_Client AS cl ON cl.client_id = proj.client_id
+			left join capspay.cl_client as pcl on cl.client_parent_id=pcl.client_id and pcl.is_deleted=0
             LEFT JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
 			INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
 			INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0

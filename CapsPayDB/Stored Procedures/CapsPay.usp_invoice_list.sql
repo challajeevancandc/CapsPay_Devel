@@ -522,7 +522,9 @@ AS
 						Else '' END as approvalStatus,
 					 Format(ig.Check_Print_Date, 'yyyy-MM-dd') As checkPrintDate,
 					 IIF(ISNULL(Is_Auto_Mode,0)=1,'Y','N') as isAutoMode,
-					 ISNULL(coo.clientCoordinatorName,'') as clientCoordinatorName
+					 ISNULL(coo.clientCoordinatorName,'') as clientCoordinatorName,
+					 ig.Batch_Entry_File_Reference_Id AS batchEntryFileRefId,
+					 ig.Cost_Code_File_Reference_Id AS costCodeFileRefId
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id
                                                               AND Ig.Is_deleted = 0

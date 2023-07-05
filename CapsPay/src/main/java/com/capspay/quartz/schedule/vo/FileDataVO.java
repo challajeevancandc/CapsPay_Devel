@@ -75,6 +75,8 @@ public class FileDataVO {
 	private String uploadFileName;
 	private Boolean isReviewFile;
 	private String fileExtn;
+	private String batchEntryFileRefId;
+	private String costCodeFileRefId;
 	
 	public String getFileName() {
 		return fileName;
@@ -448,5 +450,16 @@ public class FileDataVO {
 	public void setFileExtn(String fileExtn) {
 		this.fileExtn = fileExtn;
 	}
-	
+	public String getBatchEntryFileRefId() {
+		return batchEntryFileRefId;
+	}
+	public void setBatchEntryFileRefId(String batchEntryFileRefId) {
+		this.batchEntryFileRefId = batchEntryFileRefId;
+	}
+	public String getCostCodeFileRefId() {
+		return costCodeFileRefId;
+	}
+	public void setCostCodeFileRefId(String costCodeFileRefId) {
+		this.costCodeFileRefId = costCodeFileRefId;
+	}
 }

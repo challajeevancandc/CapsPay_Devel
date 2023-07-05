@@ -119,6 +119,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String batchListType;
 	private String rpName;
 	private Long reportId;
+	private String batchEntryFileRefId;
+	private String costCodeFileRefId;
 	
 	public String getBatchListType() {
 		return batchListType;
@@ -895,4 +897,20 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.reportId = reportId;
 	}
 
+}
+	public String getBatchEntryFileRefId() {
+		return batchEntryFileRefId;
+	}
+
+	public void setBatchEntryFileRefId(String batchEntryFileRefId) {
+		this.batchEntryFileRefId = batchEntryFileRefId;
+	}
+
+	public String getCostCodeFileRefId() {
+		return costCodeFileRefId;
+	}
+
+	public void setCostCodeFileRefId(String costCodeFileRefId) {
+		this.costCodeFileRefId = costCodeFileRefId;
+	}
 }

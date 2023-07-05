@@ -1307,11 +1307,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 
 	public  Map<String,String> buildStoredProcedureReport(Map<String, String> paramsCopy, ReportComboDto report, File baseDir, String eorExportDir, boolean usingOutPath) throws Exception {
-		logger.info("SubmitReportServiceImpl -> buildStoredProcedureReport");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Map<String, String> results = new HashMap<String, String>();
 
 		String rptName = report.getReportName().replaceAll("[^\\d|^\\w]", "_");
-
+		commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Generating Reports : "+rptName , report.getUserId());
+		
 		String invGrp = paramsCopy.get("pInvoiceGroup_from");
 		if ("TJ_COST_CODE_EXPORT".equals(report.getReportCode()) && invGrp != null && !invGrp.isEmpty()) {
 			rptName += "_IG" + invGrp;
@@ -1352,7 +1353,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String fileExt = reportFormat.toLowerCase();
 
 		paramsCopy.put("fileExt", fileExt);
-
+		commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Print uniqueFilename with format: "+uniqueFilename+"."+fileExt , report.getUserId());
+		
 		// Insert initial row in the database
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(paramsCopy);
 		if (usingOutPath && auditRow != null) {
@@ -1475,7 +1477,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 			System.err.println(callParms);
-			logger.info("The query params for telemax3: "+callParms);
+			commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "The query params  : "+callParms , report.getUserId());
 			ResultSet rs = cs.executeQuery();
 			callSproc.setEndTime();
 
@@ -1484,11 +1486,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			if ((fileExt != null) && (!fileExt.isEmpty())) {
 				printFile = uniqueFilename + "." + fileExt; // params.get("fileExt");
 			}
-			logger.info("The base directory path is: " +baseDir);
-			logger.info("Print results file is : " +printFile);
+			commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Print result file : "+printFile , report.getUserId());
 			bfw = new BufferedWriter(new FileWriter(new File(baseDir, printFile)));
 			ReportEvent fileWrite = new ReportEvent("Writing to File " + printFile);
 			reportEvents.add(fileWrite);
+			commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Check report format : "+reportFormat , report.getUserId());
 			try {
 				if("XLSX".equalsIgnoreCase(reportFormat) && rs != null){
 					XSSFWorkbook workbook = new XSSFWorkbook();
@@ -1509,22 +1511,25 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					logger.info("Row count in metadata : " +rowCount);
 					FileOutputStream out = new FileOutputStream(
 							new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+printFile));
+					commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+" Report placed in the path : "+out , report.getUserId());
 					if(report.getReportCode()!=null && report.getReportCode().contains("TELEMAX")) {
 						FileOutputStream outDir = new FileOutputStream(
 								new File(baseDir+"/"+printFile));
 						workbook.write(outDir);
+						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+"Telemax report placed in the path : "+outDir , report.getUserId());
 					}
 					workbook.write(out);
 					workbook.close();
 				}
 				else {
+					commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Check report format : "+reportFormat , report.getUserId());
 					while (rs.next()) {
 						bfw.write("CSV".equalsIgnoreCase(reportFormat) ? removeTrailingSpaces(rs.getString(1)) : rs.getString(1));
 						bfw.write("\r\n");
 					}
 				}
 			} catch (Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				commonDao.saveAPILog(methodName,"Exception", "Exception Occured because : "+e.getMessage(),report.getUserId());
 			}
 			fileWrite.setEndTime();
 			buildStart.setEndTime();
@@ -1545,7 +1550,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		  catch (Exception e) {
 			buildStart.setEndTime();
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName,"Exception", "Exception Occured due to : "+e.getMessage(),report.getUserId());
+			
 			ReportEvent reportError = new ReportEvent("'" + rptName + "' BUILD ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
 			String msg = e.getMessage() == null ? "Error caused by " + e.toString() : e.getMessage();
@@ -1869,7 +1875,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
 	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {		
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();		
+		commonDao.saveAPILog(methodName,"GeneratingReports", "Generating Reports : " , preInvoiceAudit.getUserId());	
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
 		if (invoiceGroupId == null && preInvoiceAudit.getInvoiceNumber() != null) {
 			invoiceGroupId = invoiceDao.getInvoiceGroupIdByInvoiceNum(preInvoiceAudit.getInvoiceNumber());
@@ -2015,13 +2022,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						List<ReportGroupAutomationDetailDto> batchEntryAuditReports  = new LinkedList<ReportGroupAutomationDetailDto>();
 						
 						int groupCopies = automationDetail.get(0).getIsGroupInvoiceCopies();
-						
+						String diskFormat="";
 						String clientDiskFromat= null;
 
 						// Iterate through all reports
 						for (ReportGroupAutomationDetailDto report : automationDetail) {
 							if (StringUtils.isNotBlank(report.getDiskFormat())) {
 								clientDiskFromat = report.getDiskFormat();
+								diskFormat=diskFormat+" , "+clientDiskFromat;
 							}
 							
 							if (invoiceGroup.getIsFinalized() == 0  && report.getReportName().contains("Batch Entry")) {
@@ -2038,7 +2046,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							} 						
 							
 						}
-						
+						commonDao.saveAPILog(methodName,"GeneratingReports", "Client Disk Format : "+diskFormat , preInvoiceAudit.getUserId());
 						if (batchEntryAuditReports.size() > 0) {
 							ReportGroupAutomationDetailDto report = batchEntryAuditReports.get(0);
 							String clientBatchEntryAuditName = "Client Batch Entry Audit";
@@ -2107,9 +2115,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										}
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
-										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-										logger.info(e.getLocalizedMessage());
-										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed",null);
+										commonDao.saveAPILog(methodName,"GeneratingReports", "Failed to generate report : "+e.getMessage(), null);
 										continue;
 									}
 							
@@ -2132,9 +2138,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										preInvoiceAudit.setBatchEntryRpName(rpName);
 									}
 								} catch (Exception e) {
-									logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-									logger.info(e.getLocalizedMessage());
-									commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"BatchEntryAuditReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed",null);
+									commonDao.saveAPILog(methodName,"GeneratingReports", "Failed to generate batchEntryAuditReport : "+e.getMessage(), null);
 									continue;
 								}
 							}
@@ -2315,6 +2319,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							if (StringUtils.isNotBlank(clientDiskFromat) && invoiceGroup.getIsFinalized() == 1 && invoiceGroup.getIsCheckNumbersAssigned() == 1) {
 								List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(invoiceGroup.getInvoiceGroupId());
 								ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
+								commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report with Format : "+clientDiskReport.getReportFormats() , clientDiskReport.getUserId());	
 								File eorExportDir = new File(exportDirectory);
 								File baseDir;
 								baseDir = new File(eorExportDir,clientDiskReport.getExportDirectory());
@@ -2324,12 +2329,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									parameters.put("pInvoice_to", invoiceNumber);
 									parameters.put("reportFormat", clientDiskReport.getReportFormats());
 									parameters.put("pRptFmt", clientDiskReport.getReportFormats());
-									logger.info("Entered into buildStoredProcedureReport: " +invoiceGroupId);
+									commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Entered into buildStoredProcedureReport : "+invoiceGroupId , preInvoiceAudit.getUserId());
 									buildStoredProcedureReport(parameters, clientDiskReport, baseDir, exportDirectory, true);
 								}
 							}
 						} catch (Exception e) {
-							logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+							commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Exception Occurred : "+e.getMessage() , preInvoiceAudit.getUserId());
 						}
 					}
 				}

@@ -173,13 +173,17 @@ public class ApplicationConstants {
 	public static final String EorId_validation = "Please provide either eorId or projectId";
 	public static final String EorId_NULL_BY_ProjectId = "eorId is not found by projectId";
 	public static final String LOI_Recieved_NULL = "Please provide isLOIReceivedDate when isLOIReceived checked";
-	public static final String ProjectORGID_Null="Unbale to find Project Organization Id";
+	public static final String ProjectORGID_Null="Unable to find Project Organization Id";
 	public static final String Us_Email_REGEX="^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$";
 	public static final String PhoneNumber_REGEX="^[0-9]{8,15}";
 	public static final String CapsPaySource = "CapsPay";
 	public static final String ExternalUserDeletion = "Record can not be deleted for external User";
 	public static final Integer ClProject_AllowDuplicateJobNumbers = 368;
 	public static final String job_Num_REGEX="^[a-z\\\\sA-Z0-9_&;.:'\\\\\\\\-]*$";
+
+	public static final String Invalid_Project_Name = "Project Name should only contain Aphabates and Numbers along with Hyphen(-),Underscore( _ ) & SPACE";
+	public static final String Empty_Name= " Name can not be empty or null";
+	public static final String Project_Name_Pattern="[^a-zA-Z0-9_\\-\\s]";
 	
 
 

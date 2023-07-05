@@ -49,7 +49,7 @@ import com.jcraft.jsch.Session;
  */
 @Component("automateInvoicePacketsService")
 public class AutomateInvoicePacketsService {
-	private static final Logger logger = LoggerFactory.getLogger(AutomateInvoicePacketsService.class);
+	//private static final Logger logger = LoggerFactory.getLogger(AutomateInvoicePacketsService.class);
 
 	
 	@Autowired
@@ -76,7 +76,7 @@ public class AutomateInvoicePacketsService {
 	
 
 	public String processInvoiceReporstsAutomation() {
-		logger.info("Entry into processInvoiceReporstsAutomation , Process Started At : " + new Date().toString());
+		//logger.info("Entry into processInvoiceReporstsAutomation , Process Started At : " + new Date().toString());
 
 		StringBuilder errorMessagesList = new StringBuilder();
 		try {
@@ -125,6 +125,7 @@ public class AutomateInvoicePacketsService {
 					}
 
 				} catch (Exception e) {
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Exception Occured for "+preInvoiceAuditDto.getInvoiceGroupId()+", Exception Message :"+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					if (e.getMessage() != null && !e.getMessage().isEmpty()) {
 						errorMessagesList.append(e.getMessage()).append(" \n");
 						ScheduleErrorLog fmsErrorLog = new ScheduleErrorLog();
@@ -139,13 +140,11 @@ public class AutomateInvoicePacketsService {
 				}
 			}
 			
-			logger.debug("FMS Invoice Schedule Ended  at "+new Date()+" interval: "+interval);
 			if (errorMessagesList.length() > 0) {
 				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 				environmentName = resource.getString("serverEnvironment");
 				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 				Date date = new Date();
-				logger.debug("environmentName : " + environmentName);
 				String subject = "Errored: Upload Invoice to FMS - " + environmentName + " "
 						+ format.format(date);
 				emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null,
@@ -153,7 +152,7 @@ public class AutomateInvoicePacketsService {
 			}
 
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveScheduleJobLog(""+"invp", "invp", "Exception Occured , Exception Message :"+e.getMessage());
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 			Date date = new Date();
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
@@ -162,7 +161,6 @@ public class AutomateInvoicePacketsService {
 			if (!"PROD".equals(serverEnvironment)) {
 				environmentName = serverEnvironment;
 			}
-			logger.debug("environmentName : " + environmentName);
 			String subject = "Errored: Upload Invoice to FMS - " + environmentName + "" + format.format(date);
 			emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null, subject,
 					"Schedule job failed due to Error : " + e.getLocalizedMessage());
@@ -191,7 +189,7 @@ public class AutomateInvoicePacketsService {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
 		} catch (Exception e) {
-			System.err.println("Error occurred in API : " + e.getMessage());
+			commonDao.saveScheduleJobLog("", "invp", "Exception Occured for , Exception Message :"+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return authResponse;

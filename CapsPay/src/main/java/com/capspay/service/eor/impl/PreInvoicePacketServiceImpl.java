@@ -211,21 +211,18 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					
 					if(StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName) && StringUtils.isNotEmpty(pasword)) {
 
-						//Create Org structure on FMS
-						if(fileDetailsVo.getProjectOrganizationId() == null) {
-							logger.debug("Creating Org structure on FMS");
-							fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
-						}
-						if(projectInfoVO.getClientOrgId() != null) {
-							logger.debug("Update FMS client org - "+preInvoiceAuditDto.getClientId());
-							createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
-						}
-						if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
-							logger.debug("Update FMS project org - "+preInvoiceAuditDto.getProjectId());
-							createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
-						}
-					}else {
-						logger.debug("FMS Configuration is not available in this environment");
+					//Create Org structure on FMS
+					if(fileDetailsVo.getProjectOrganizationId() == null) {
+		//				logger.info("Creating Org structure on FMS");
+						fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
+					}
+					if(projectInfoVO.getClientOrgId() != null) {
+		//				logger.info("Update FMS client org - "+preInvoiceAuditDto.getClientId());
+						createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId(),fileDetailsVo.getInvoiceGroupId());
+					}
+					if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
+		//				logger.info("Update FMS project org - "+preInvoiceAuditDto.getProjectId());
+						createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId(),fileDetailsVo.getInvoiceGroupId());
 					}
 
 					//If files not available on Capspay-directory then below process will re-generate them
