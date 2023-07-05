@@ -868,6 +868,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectDto.getProjectName()))){
 			message += message.length()>0 ? " | 'ProjectName'project name cannot be null/empty." : "'ProjectName' project name cannot be null/empty" ;
+		}else if(projectDto.getProjectName().length()>=46) {
+			message += message.length()>0 ? " | 'ProjectName' can not exceed 45 characters." : "'ProjectName' can not exceed 45 characters." ;
 		}
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectDto.getJobNumber()))){
 			message += message.length()>0 ? " | 'JobNumber' is a required field" : "'JobNumber' is a required field" ;
