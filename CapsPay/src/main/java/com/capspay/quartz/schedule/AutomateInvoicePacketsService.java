@@ -124,7 +124,7 @@ public class AutomateInvoicePacketsService {
 					}
 
 				} catch (Exception e) {
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Exception Occured for "+preInvoiceAuditDto.getInvoiceGroupId()+", Exception Message :"+e.getMessage());
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Exception Occured for "+preInvoiceAuditDto.getInvoiceGroupId()+", Exception Message :"+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					if (e.getMessage() != null && !e.getMessage().isEmpty()) {
 						errorMessagesList.append(e.getMessage()).append(" \n");
 						ScheduleErrorLog fmsErrorLog = new ScheduleErrorLog();
@@ -210,7 +210,7 @@ public class AutomateInvoicePacketsService {
 			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
 		} catch (Exception e) {
 			//System.err.println("Error occurred in API : " + e.getMessage());
-			commonDao.saveScheduleJobLog("", "invp", "Exception Occured for , Exception Message :"+e.getMessage());
+			commonDao.saveScheduleJobLog("", "invp", "Exception Occured for , Exception Message :"+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 		return authResponse;

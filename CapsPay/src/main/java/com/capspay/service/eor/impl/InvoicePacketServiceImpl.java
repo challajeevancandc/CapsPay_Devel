@@ -192,7 +192,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					}
 				}else {
 			//		logger.error("Client not onboarded on studio Plus. Reports upload not initiated");
-					errorMsg = errorMsg+"Client not onboarded on studio Plus. Reports upload not initiated";
+					//errorMsg = errorMsg+"Client not onboarded on studio Plus. Reports upload not initiated";
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Client not onboarded on studio Plus. Reports upload not initiated");
 				}
 			}else {
 					//logger.debug("Studio Plus Properties are not configured");
@@ -217,20 +218,32 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 						fileName + ".pdf");
-				File costCodeResultFile = new File(fileDetailsVo.getCostCodeExportPath()+"CLIENTDISK",
-						fileDetailsVo.getCostCodeAuditFileName());
-
+				File costCodeResultFile = null;
+				if(!"".equalsIgnoreCase(CommonUtil.nullCheck(fileDetailsVo.getCostCodeAuditFileName()+""))) {
+					costCodeResultFile = new File(fileDetailsVo.getCostCodeExportPath()+"CLIENTDISK",
+							fileDetailsVo.getCostCodeAuditFileName());
+				}
+				if(!resultFile.exists()) {
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Invoice File not exist in remote server");
+				}else {
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Invoice File exist in remote server");
+				}
+				if(costCodeResultFile !=null) {
+					if(!costCodeResultFile.exists()) {
+						commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Cost Code File not exist in remote server");
+					}else {
+						commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Cost Code File exist in remote server");
+					}
+					
+				}
 				// If report not found in directory generating again
-				if (!resultFile.exists() || !costCodeResultFile.exists()) {
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "File not exist");
+				if ((!resultFile.exists() || (costCodeResultFile !=null && !costCodeResultFile.exists()))) {
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "File not exist, regenerating report");
 					//logger.info("File not exist in remote server, generating file manually - "+fileName);
 					PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
 					submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
 					submitReportService.generateReports(preAuditDtoForReports, true);
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "INVP generated");
-				} else {
-					//logger.debug("File exist in remote server - "+fileName);
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "File exist in remote server - "+fileName);
 				}
 				
 				preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
@@ -245,6 +258,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					//logger.info(preInvoiceAuditDto.getBatchEntryRpName()+" - File dont exist, its regenerating.");
 					this.generateBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "BEA Generated");
+				 }else {
+					 commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "BEA exist in remote server");
 				 }
 				
 				fileDetailsVo.setIsInvoiceReport(true);			
@@ -277,7 +292,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					}
 				} catch (Exception e) {
 					//logger.error("Error while delete files");
-					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Error while delete files "+e.getMessage());
+					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Error while delete files "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					
 				}
 
@@ -287,9 +302,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 						
 		} catch (Exception e) {
-			errorMsg = errorMsg+" | "+"Error while Processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id ";
-			commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp",  errorMsg );
-			throw new Exception("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id due to "+e.getMessage());
+		//	errorMsg = errorMsg+" | "+"Error while Processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id ";
+			commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Error while Processing"+preInvoiceAuditDto.getInvoiceGroupId() +"due to"+ e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() );
+			throw new Exception("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id due to "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		return responseMap;
 	}

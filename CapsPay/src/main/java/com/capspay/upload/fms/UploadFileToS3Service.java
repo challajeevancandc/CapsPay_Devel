@@ -91,7 +91,7 @@ public class UploadFileToS3Service {
 			generatePreSignedURLResponseVO.setHeaders(headersFromFms);
 			
 		} catch (Exception e) {
-			commonDao.saveScheduleJobLog(paramId, jobType, "Error occurred in uploadStep1API : "+e.getMessage());
+			commonDao.saveScheduleJobLog(paramId, jobType, "Error occurred in uploadStep1API : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			//System.err.println("Error occurred in API : " + e.getMessage());
 			throw e;
 		}
@@ -143,7 +143,7 @@ public class UploadFileToS3Service {
 		} catch (Exception e) {
 			// The call was transmitted successfully, but Amazon S3 couldn't process 
 			// it, so it returned an error response.
-			commonDao.saveScheduleJobLog(paramId, "Exception during uploadFileToS3","Failed Uploading to s3 "+fileDataVO.getFileName()+" , Error Message: "+e.getMessage());
+			commonDao.saveScheduleJobLog(paramId, "Exception during uploadFileToS3","Failed Uploading to s3 "+fileDataVO.getFileName()+" , Error Message: "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return false;
 		} 
 		return false;
@@ -214,7 +214,7 @@ public class UploadFileToS3Service {
 				}
 			}
 			if(!file.exists()) {
-				commonDao.saveScheduleJobLog(paramId, jobType, "File does not exists in Server ");
+				commonDao.saveScheduleJobLog(paramId, jobType, "File does not exists in Server "+file.getName());
 			}
 			//Uploading file to S3 bucket
 			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file to S3 bucket:"+fileDataVO.getFileName());			
