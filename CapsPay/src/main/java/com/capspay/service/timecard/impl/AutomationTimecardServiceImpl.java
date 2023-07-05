@@ -492,6 +492,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		}
 				
 		if(errorMsg.length()>0) {
+			commonDao.saveAPILog(methodName, "BatchRF", "before throwing ex"+errorMsg.length(), null);
 			throw new Exception(errorMsg);
 		}
 	}
