@@ -404,10 +404,10 @@ import com.symmetry.ste.FederalFilingStatus;
 							&& "TRUE".equalsIgnoreCase(gtnStateW4Dto.getParmValue())) {
 						gtnData.getStateNonResCertificate().put(gtnStateW4Dto.getStateNum(), true);
 					}
-				//	gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
-					if(gtnStateW4Dto.getState().equalsIgnoreCase("CA") && gtnStateW4Dto.getW4Source().equalsIgnoreCase("EOR STATE")) {
+				// gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
+					if("CA".equalsIgnoreCase(gtnStateW4Dto.getState()) && "EOR STATE".equalsIgnoreCase(gtnStateW4Dto.getState())) {
 	                      gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
-				    	 }else if(!(gtnStateW4Dto.getState().equalsIgnoreCase("CA"))){
+				    	 }else if(!("CA".equalsIgnoreCase(gtnStateW4Dto.getState()))){
 				    	        gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
 				    	    }
 				} else if ("LOCALEX".equalsIgnoreCase(gtnStateW4Dto.getInternalParmName())
