@@ -1,4 +1,3 @@
-  
 CREATE PROCEDURE [dbo].[usp_ssn_data_scrubbing_uat]  
 with recompile  
 AS  
@@ -558,10 +557,14 @@ FROM Caps_Pay_Payroll_UAT.CapsPay.Eo_Eor_Employee_Master ps
 JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
 
 --Eo_Eor_Employee_Master_History
+BEGIN	
+ALTER TABLE Caps_Pay_Payroll_UAT.HIST.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = OFF); 
 UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
 FROM Caps_Pay_Payroll_UAT.HIST.Eo_Eor_Employee_Master ps  
 JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn 
-  
+ALTER TABLE Caps_Pay_Payroll_UAT.HIST.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE = HIST.Eo_Eor_Employee_Master,DATA_CONSISTENCY_CHECK = ON));
+END
+
 --Ps_Pay_Sheet  
 UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
 FROM Caps_Pay_Payroll_UAT.CapsPay.Ps_Pay_Sheet ps  
@@ -580,9 +583,11 @@ JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn
 --Em_Employee_Temporal_History 
 IF OBJECT_ID(N'Caps_Pay_Payroll_UAT.HIST.Em_Employee') IS NOT NULL
 BEGIN	
+ALTER TABLE Caps_Pay_Payroll_UAT.HIST.Em_Employee SET (SYSTEM_VERSIONING = OFF);      
 UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
 FROM Caps_Pay_Payroll_UAT.HIST.Em_Employee ps  
-JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn 
+ALTER TABLE Caps_Pay_Payroll_UAT.HIST.Em_Employee SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE = HIST.Em_Employee,DATA_CONSISTENCY_CHECK = ON));
 END
   
 --Vi_Interface_Timecard  

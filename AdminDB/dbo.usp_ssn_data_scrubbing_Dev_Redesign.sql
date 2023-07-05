@@ -1,3 +1,5 @@
+USE ADMINDB
+GO
 CREATE PROCEDURE [dbo].[usp_ssn_data_scrubbing_Dev_Redesign]  
 with recompile  
 AS  
@@ -555,9 +557,17 @@ UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Ran
 FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Master ps  
 JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
 
-UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
-FROM Caps_Pay_Payroll_Dev_Redesign.HIST.Eo_Eor_Employee_Master ps  
-JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+--Eo_Eor_Employee_Master_History
+BEGIN	
+    ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.HIST.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = OFF);      
+
+		UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
+		FROM Caps_Pay_Payroll_Dev_Redesign.HIST.Eo_Eor_Employee_Master ps  
+		JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+
+   ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.HIST.Eo_Eor_Employee_Master SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE = HIST.Eo_Eor_Employee_Master,DATA_CONSISTENCY_CHECK = ON));
+  END
+
   
 --Ps_Pay_Sheet  
 UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
@@ -574,13 +584,18 @@ UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Ran
 FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Em_Employee ps  
 JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
 
+--Em_Employee_Temporal_History
 IF OBJECT_ID(N'Caps_Pay_Payroll_Dev_Redesign.HIST.Em_Employe') IS NOT NULL
 BEGIN	
-UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Em_Employee ps  
-JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
-END
-  
+    ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.HIST.Em_Employee SET (SYSTEM_VERSIONING = OFF);      
+
+    UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
+	FROM Caps_Pay_Payroll_Dev_Redesign.HIST.Em_Employee ps  
+	JOIN #EmployeeDetails empm ON empm.SSN = ps.Ssn  
+
+    ALTER TABLE Caps_Pay_Payroll_Dev_Redesign.HIST.Em_Employee SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE = HIST.Em_Employee,DATA_CONSISTENCY_CHECK = ON));
+  END
+
 --Vi_Interface_Timecard  
 UPDATE ps SET ps.Ssn=CONVERT(VARCHAR(10),empm.Random_SSN),ps.First_Name=empm.Random_First_Name,ps.Last_Name=empm.Random_Last_Name  
 FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard ps  
