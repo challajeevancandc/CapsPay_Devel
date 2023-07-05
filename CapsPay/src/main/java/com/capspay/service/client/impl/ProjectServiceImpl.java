@@ -863,7 +863,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		String message = ApplicationConstants.EMPTY_STRING;
 		
 		if(projectDto.getProjectId()== null && projectDto.getIsActive()==0) {
-			message += message.length()>0 ? " | Can not Create inactive Project" : "Can not Create inactive Project" ;
+			message += message.length()>0 ? " | 'isActive' can not be '0' while creating a new project" : "'isActive' can not be '0' while creating a new project" ;
+			
 		}
 		if(CommonUtil.nullCheck(projectDto.getClientId())==0 && CommonUtil.nullCheck(projectDto.getProjectId())!=0){
 			message += message.length()>0 ? " | 'Client Id' is a required field" : "'Client Id' is a required field" ;
@@ -1259,7 +1260,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			message = "Coordinator Already exists";
 			return message;
 		}else if(projectUser.getIsActive()==0) {
-			message += message.length()>0 ? " | Can not Create Inactive Coordinator" : "Can not Create Inactive Coordinator" ;
+			message += message.length()>0 ? " | 'isActive' can not be '0' while creating a new project Coordinator" : "'isActive' can not be '0' while creating a new project Coordinator" ;
 		}
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getEmail()))){
 			message += message.length()>0 ? " | 'Email' is a required field" : "'Email' is a required field" ;

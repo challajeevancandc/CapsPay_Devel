@@ -2851,7 +2851,7 @@ public class FmsController extends ErrorHandlingController {
 			 if(CommonUtil.nullCheck(projectDto.getProjectId())==0) {
 			 clientDetails = clientService.getCurrentClientDetailByClientId(projectDto.getClientId(),projectDto.getUpdateUser());
 			 if(clientDetails.isEmpty()) {
-				 throw new Exception("No defaults for this User please verify User.");
+				 throw new Exception("Either 'clientId' is invalid or 'clientId' is not mapped with the external user.");
 			 }
 			 else {
 				 defaultValues = clientDetails.get(0);
