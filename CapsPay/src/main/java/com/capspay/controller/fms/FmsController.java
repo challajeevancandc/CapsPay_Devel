@@ -1381,6 +1381,7 @@ public class FmsController extends ErrorHandlingController {
 							user.setIsActive(1);
 						}
 						user.setUpdateUser(projectDto.getUpdateUser());
+						user.setProjectId(projectDto.getProjectId());
 						ProjectCoordinatorResponse response = new ProjectCoordinatorResponse();
 						String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
 						projectCoordinatorValidations =  projectService.projectCoordinatorValidations(user);

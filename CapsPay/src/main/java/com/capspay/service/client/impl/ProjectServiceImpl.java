@@ -1256,10 +1256,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 		
 		Integer duplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId());
-		if(CommonUtil.nullCheck(duplicateEmail)>0) {
+		if(CommonUtil.nullCheck(duplicateEmail)>0 && projectUser.getIsActive()==1) {
 			message = "Coordinator Already exists";
 			return message;
-		}else if(projectUser.getIsActive()==0) {
+		}else if(projectUser.getIsActive()==0 &&CommonUtil.nullCheck(duplicateEmail)==0) {
 			message += message.length()>0 ? " | 'isActive' can not be '0' while creating a new project Coordinator" : "'isActive' can not be '0' while creating a new project Coordinator" ;
 		}
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getEmail()))){
