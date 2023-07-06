@@ -1208,11 +1208,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectUserCount += 1;
 					}
 					else if(projectUser.getIsActive()==0) {
-						User user= userDao.getSysSecurityUserDetails(projectUser.getFirstName(),projectUser.getLastName(),projectUser.getEmail(),projectUser.getProjectId());
+						List<User> user= userDao.getSysSecurityUserDetails(projectUser.getFirstName(),projectUser.getLastName(),projectUser.getEmail(),projectUser.getProjectId());
 								//getEntityById(User.class, projectUser.getSecurityUserId());
-						if(user!=null) {
-						user.setIsActive(projectUser.getIsActive());
-					User user2 = userDao.saveOrUpdateUser(user);
+						if(user!=null && !user.isEmpty()) {
+							for(User usr:user) {
+						usr.setIsActive(projectUser.getIsActive());
+					User user2 = userDao.saveOrUpdateUser(usr);
 					if(user2.getIsActive()==0) {
 						responseVo.setIsSuccess(0);
 						responseVo.setMessage("Project Coordinator deactivated successfully");
@@ -1221,6 +1222,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						//projectUserCount += 1;
 						//userDao.deleteUserRoles(projectUser.getSecurityUserId().getSecurityUserId());
 					}
+							}
 					}else {
 						responseVo.setIsSuccess(0);
 						responseVo.setMessage("User doesn't exist");

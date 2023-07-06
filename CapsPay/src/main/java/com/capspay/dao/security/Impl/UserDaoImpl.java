@@ -203,12 +203,12 @@ public class UserDaoImpl implements UserDao {
 	}
 	
 	@Override
-	public User getSysSecurityUserDetails(String firstName, String lastName,String email,Integer projectId) {
+	public List<User> getSysSecurityUserDetails(String firstName, String lastName,String email,Integer projectId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("firstName", firstName);
 		params.put("lastName", lastName);
 		params.put("email", email);
 		params.put("projectId", projectId);
-		return sessionTemplate.selectOne("userSqlMap.getSysSecurityUserDetails", params);
+		return sessionTemplate.selectList("userSqlMap.getSysSecurityUserDetails", params);
 	}
 }

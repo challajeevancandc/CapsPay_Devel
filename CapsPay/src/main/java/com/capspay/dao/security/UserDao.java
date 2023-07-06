@@ -59,6 +59,6 @@ public interface UserDao {
 
 	BatchDto getExternalUserDetails(Integer updateUser, Integer projectId);
 
-	User getSysSecurityUserDetails(String firstName, String lastName, String email,Integer projectId);
+	List<User> getSysSecurityUserDetails(String firstName, String lastName, String email,Integer projectId);
 
 }

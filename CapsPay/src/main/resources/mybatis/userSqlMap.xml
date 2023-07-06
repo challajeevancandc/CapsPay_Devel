@@ -528,10 +528,9 @@
 			usr.Is_Forgot_Pwd_Link_Expired as isForgotPwdLinkExpired
 			from capspay.sys_security_user usr with (nolock) where 
 			usr.Project_Id=#{projectId}
-			AND usr.First_Name=#{firstName}
-			AND usr.Last_Name=#{lastName}
 			AND usr.Email=#{email}
 			AND usr.Is_Active=1;
+			AND is_deleted=0 
 	</select>
 </mapper>
 
