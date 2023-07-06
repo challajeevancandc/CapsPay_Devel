@@ -1459,11 +1459,6 @@ public class FmsController extends ErrorHandlingController {
 					responseListVo.setProjectLocationResponseList(responseListVo1);
 				}
 				
-				if(projectDto.getDeleted() != 1) {
-					commonDao.saveAPILog(methodName, source,"onboard Project To Studio+" , projectDto.getUpdateUser().toString());
-					projectDto = projectService.onboardProjectToStudioPlus(projectDto, isNewProject);
-				}
-				
 				return responseListVo;
 				
 			} catch (Exception e) {
