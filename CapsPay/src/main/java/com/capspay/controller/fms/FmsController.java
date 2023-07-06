@@ -1406,13 +1406,20 @@ public class FmsController extends ErrorHandlingController {
 			}
 				// Saving project
 				projectDto = projectService.saveOrUpdateProject(projectDto);
-				
+				if(projectDto.getIsActive()==0) {
+					String msg = projectDto.getUpdateCount() > 0 ?"Project Deactivted Successfully" : "Project Deactivted Successfully";
+					commonDao.saveAPILog(methodName, source, msg+" with project Id - " + projectDto.getProjectId(), projectDto.getUpdateUser().toString());
+					responseListVo.setIsSuccess(1);
+					responseListVo.setMessage(msg);
+					responseListVo.setProjectId(projectDto.getProjectId());
+				}
 				if(projectDto.getMessage() != null && !projectDto.getMessage().isEmpty()) {
 					commonDao.saveAPILog(methodName, source, projectDto.getMessage(), projectDto.getUpdateUser().toString());
 					responseListVo.setIsSuccess(0);
 					responseListVo.setMessage(projectDto.getMessage());
 					return responseListVo;
-				}else {	
+				}
+				else {	
 					String msg = projectDto.getUpdateCount() > 0 ?"Project Updated Successfully" : "Project Created Successfully";
 					commonDao.saveAPILog(methodName, source, msg+" with project Id - " + projectDto.getProjectId(), projectDto.getUpdateUser().toString());
 					responseListVo.setIsSuccess(1);
