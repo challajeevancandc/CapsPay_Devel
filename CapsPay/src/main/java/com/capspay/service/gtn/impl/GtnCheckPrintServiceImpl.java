@@ -342,6 +342,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 
 	public void printCheckJob(PrintJobDto job, BankCheckNumberDto checkNumberDto) throws Exception{
 		logger.info("printCheckJob - Started"+"-"+job.getInvoiceGroupId());
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String skipUpdatePaydate = environment.getProperty("SKIP_UPDATE_PAY_DATE");
 		
 		if (job.getIsReprintChecks() != 1 && (skipUpdatePaydate == null || !skipUpdatePaydate.equals("Y"))) {
@@ -366,6 +367,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			checkNumberDto.setChecksCount(job.getCountOfChecks());
 			checkNumberDto.setCheckSortOrder(job.getCheckSortOrder());
 			
+			String printerName = job.getPrinter()!=null ? job.getPrinter().getPrinterName() : null;
+			commonDao.saveAPILog(methodName, "printCheckJob Invgrp:"+job.getInvoiceGroupId(),"Checks printing for Printer:|"+printerName+ "| and BankId:"+job.getBankId(),String.valueOf(job.getUserId()));
 			// Assign check numbers to paysheets, ps_payments and pr_invoice_group
 			checkNumberDto = gtnService.assignCheckNumbers(checkNumberDto);
 			
@@ -412,6 +415,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				//fileServerOutPath = "/var/tmp/";
 				fileServerOutPath = "/var/chk/";
 			}
+			commonDao.saveAPILog(methodName,"invoiceGrpId : "+job.getInvoiceGroupId()+" , printerName : "+job.getPrinter().getPrinterName(), "TO check the printer used to print the checks ",String.valueOf(job.getUserId()));
 			try {
 				if (job.getIsAutoMode().equalsIgnoreCase("Y") || (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch()) && !"NULLPRINTER".equalsIgnoreCase(job.getPrinter().getPrinterName().toString()))) {
 	//				logger.info("build check report started");
