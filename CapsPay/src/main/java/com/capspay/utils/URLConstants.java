@@ -54,4 +54,5 @@ public interface URLConstants {
 	
 	String GET_PRE_SIGNED_URL_FOR_PAYROLLBACKUP = "/api/services/app/FileAppServices/GetPresignedUrlForCapsPayrollBackup";
 	
+	String INVOICE_PACKET_EMAIL_PATH = "\\share\\capswin\\ClientAutoSendInvoiceReports";
 }
