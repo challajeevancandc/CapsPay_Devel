@@ -12,10 +12,12 @@ FROM CapsPay.Sick_Time_Accrual_Processed_History_Data sp
 WHERE sp.Total_Sick_Time_Availble IS NULL) AS a
 ON a.Client_Id = sp.Client_Id AND a.Eor_Employee_Id = sp.Eor_Employee_Id
 AND a.rule_id = sp.rule_id
---WHERE sp.Client_Id IN (7834)
---AND  sp.Eor_Employee_Id=1754692
-WHERE sp.Eor_Employee_Id NOT IN (1818866,1337433)
-
+WHERE sp.Client_Id IN (5991) 
+AND  sp.Eor_Employee_Id=1041021
+--AND sp.rule_id=8
+--WHERE sp.Eor_Employee_Id  IN (1818866,1337433,1907089,1861062,1459094,1869141,1835150,1459094,1802706
+--,1893455,1866728,1858297,1672655,1483754,1041021)
+--AND sp.Client_Id NOT IN (12551)
 
 DROP TABLE IF EXISTS #tempsickhourdetails
 SELECT ROW_NUMBER()OVER(PARTITION BY ps.pay_date,cl.Client_Id,ps.Eor_Employee_Id,sr.Rule_Id ORDER BY tcg.Work_End_Date) AS rowNum,
@@ -23,7 +25,7 @@ ps.Eor_Employee_Id,
        cl.Client_Id,
 	   sr.rule_id,
 	   tcg.Timecard_Gross_Id,
-ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
+ISNULL(LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                                                                                 ps.Eor_Employee_Id,sr.Rule_Id,ps.Pay_Date
                                                                    ORDER BY tcg.work_end_date
                                                                   ),
@@ -110,8 +112,7 @@ AND csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
 AND cesr.Client_Employee_Sick_Time_Accrual_Id IS NULL
 AND tch.Is_Sick_Time_Processed=1
       AND ig.Is_Sent_To_Accounting = 1
-
-      AND
+	 AND
       (
           pay.Is_Sicktime_Accrual = 1
           OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004' )
@@ -241,11 +242,11 @@ JOIN #test_sick_data ts ON ts.Employee_Accrual_Id=sp.Employee_Accrual_Id
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
 --WHERE sp.Eor_Employee_Id=1868110
 WHERE --sp.Client_Id IN (15281,13099) AND
---((t.PYC!=sp.prev_year_sick_time_available
---AND (t.PYC-sp.prev_year_sick_time_available)>0.1) or
---(t.totalAccruedHours!=sp.Total_Sick_Time_Availble AND (t.totalAccruedHours-sp.Total_Sick_Time_Availble)>0.1) or
+((t.PYC!=sp.prev_year_sick_time_available
+AND (t.PYC-sp.prev_year_sick_time_available)>0.1) or
+(t.totalAccruedHours!=sp.Total_Sick_Time_Availble AND (t.totalAccruedHours-sp.Total_Sick_Time_Availble)>0.1) or
 
---T.totalWorkedHours!=SP.Total_Worked_Hours)
+T.totalWorkedHours!=SP.Total_Worked_Hours)
 --t.totalSickTakenHours!=sp.Total_Sick_Time_Taken
 
 
