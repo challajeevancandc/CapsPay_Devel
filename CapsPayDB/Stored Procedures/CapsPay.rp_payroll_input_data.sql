@@ -232,10 +232,11 @@ BEGIN
                 dayJobTitle VARCHAR(1000)
             );
 
-        SELECT ptd.projectName,
+        SELECT DISTINCT
+			   ptd.projectName,
                ptd.clientName,
                tch.Timecard_Header_Id,
-               ptd.ssn,
+			   CONCAT('xxx-xx-', SUBSTRING(ptd.ssn, 6, 4)) AS ssn,
                ptd.employeeName,
                ptd.batchId,
                ptd.clientId,
@@ -272,6 +273,9 @@ BEGIN
                    AND pb.Is_Deleted = 0
         ORDER BY tch.Timecard_Header_Id,
                  ptd.earnedDate;
+
+        DROP TABLE IF EXISTS #payroll_timecardDetail;
+
     END TRY
     BEGIN CATCH
         THROW;
