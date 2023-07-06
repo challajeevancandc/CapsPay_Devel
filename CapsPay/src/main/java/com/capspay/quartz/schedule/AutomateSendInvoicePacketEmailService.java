@@ -3,6 +3,8 @@ package com.capspay.quartz.schedule;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -33,6 +35,7 @@ import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.EmailService;
+import com.capspay.utils.URLConstants;
 import com.capspay.utils.reports.ReportEvent;
 
 import net.sf.jasperreports.engine.JasperExportManager;
@@ -41,6 +44,8 @@ import net.sf.jasperreports.engine.JasperExportManager;
 public class AutomateSendInvoicePacketEmailService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(AutomateSendInvoicePacketEmailService.class);
+
+	
 	
 	@Autowired
 	Environment environment;
@@ -63,29 +68,30 @@ public class AutomateSendInvoicePacketEmailService {
 	@Autowired
 	CommonDao commonDao;
 	
+	String jobType = "invpEmail";
+	
 	public void sendInvoicePacketEmails() {	
 		int isCheckIntervalEnabled = 0;
 		String scheduleStatus = environment.getProperty("AUTO_SEND_INVOICE_REPORTS_MAIL");
 		Integer updateUser = Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim());
 		String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());		
-		commonDao.saveScheduleJobLog("", "sendInvoicePacketEmails", "Entry into Auto Send Invoice reports scheduleStatus : "+scheduleStatus);
+		commonDao.saveScheduleJobLog("", jobType, "Entry into Auto Send Invoice reports scheduleStatus : "+scheduleStatus);
 		if(scheduleStatus != null && scheduleStatus.equals("true")) {
 			String scheduleJob = ScheduleErrorLog.AUTO_SEND_INVOICE_REPORTS_MAIL_JOB;
 			isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
 			if (isCheckIntervalEnabled == 0) {				
-				commonDao.saveScheduleJobLog("", "sendInvoicePacketEmails", "Auto Invoice reports Job Schedule is not enabled for the Interval: "+interval);
+				commonDao.saveScheduleJobLog("", jobType, "Auto Invoice reports Job Schedule is not enabled for the Interval: "+interval);
 			}
 		}
 		if(isCheckIntervalEnabled == 1) {
 			List<AutoInvoiceReportDto> invoiceReports = invoiceDao.getInvoiceReportDto();
 			if(invoiceReports.isEmpty()) {
-				commonDao.saveScheduleJobLog("", "InvoiceReportsList", "Invoice Reports List is empty");	
+				commonDao.saveScheduleJobLog("", jobType, "Invoice Reports List is empty");	
 			}
 			for(AutoInvoiceReportDto reportDto : invoiceReports) {
-				commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "CheckOtherInvoiceDelivery", "OtherInvoiceDelivery for client is- "+reportDto.getOtherInvoiceDelivery());	
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportDto.getReportName());
 				if(StringUtils.isNotEmpty(reportDto.getOtherInvoiceDelivery())) {
-					commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "OtherInvoiceDeliveryIsEmpty", "OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is not empty");
+					commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "OtherInvoiceDelivery for client is - "+reportDto.getOtherInvoiceDelivery());
 					String reportName ="Invoice Report";
 					Map<String, Object> result = null;
 					
@@ -115,19 +121,22 @@ public class AutomateSendInvoicePacketEmailService {
 						File report = null;
 						reportName = result.get("REPORT_NAME").toString();
 						report = displayReportNew(null, updateUser, reportName);
+						
+						Files.copy(report.toPath(), (new File(URLConstants.INVOICE_PACKET_EMAIL_PATH,reportName+".pdf")).toPath()
+								,StandardCopyOption.REPLACE_EXISTING);
 						//File finalRep = new File(environment.getProperty("FILESERVER_OUTPATH"), "Auto_"+reportName);
 						sendMail(report, reportDto);
 						invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
-						commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "UpdatedAutoInvoiceReportSent", "Auto Invoice Report Sent Flag updated");
+						commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "Auto Invoice Report Sent Flag updated");
 						
 					} catch (Exception e) {
-						commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "SendInvoicePacketEmail", "sendInvoicePacketEmails Failed"+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage());						
+						commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "sendInvoicePacketEmails Failed"+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage());						
 					}
 				}else {
-					commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "OtherInvoiceDeliveryIsEmpty", "OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is empty");	
+					commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is empty");	
 					
 					invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
-					commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), "UpdatedAutoInvoiceReportSent", "Auto Invoice Report Sent Flag updated has been updated");	
+					commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "Auto Invoice Report Sent Flag updated but mail is not sent");	
 					}
 				resultFile.delete();
 			}
@@ -138,7 +147,7 @@ public class AutomateSendInvoicePacketEmailService {
 	public File displayReportNew(String tcReportName, Integer userId, String reportName) {
 
 		reportName = StringEscapeUtils.escapeHtml(reportName);
-		commonDao.saveScheduleJobLog("", "DisplayReportNew", "Entry into displayReportNew"+reportName);		
+		commonDao.saveScheduleJobLog("", jobType, "Entry into displayReportNew"+reportName);		
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
 		File resultFile = null;
@@ -151,7 +160,7 @@ public class AutomateSendInvoicePacketEmailService {
 				inputFilename = reportName;
 				auditRow.setFileExt("pdf");
 			}	
-			commonDao.saveScheduleJobLog("", "DisplayReportNew", "inputFilename ::  " + inputFilename);			
+			commonDao.saveScheduleJobLog("", jobType, "inputFilename ::  " + inputFilename);			
 			// Export all .jprint files to PDF if they don't already exist
 			if (auditRow.getFileExt().equals("jprint")) {
 				File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), inputFilename);
@@ -185,18 +194,19 @@ public class AutomateSendInvoicePacketEmailService {
 				}
 			}
 		} catch (Exception e) {
-			commonDao.saveScheduleJobLog("", "ExceptionAtDisplayReportNew", "Exception Message ::  " + e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage());				
+			commonDao.saveScheduleJobLog("", jobType, "Exception Message ::  " + e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage());				
 			ReportEvent reportError = new ReportEvent("'" + inputFilename + "' CLIENT OUTPUT ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
 			try {
 				resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
 			} catch (Exception ex) {
-				commonDao.saveScheduleJobLog("", "ExceptionAtDisplayReportNew", "Exception Message for errorfile::  " + ex.getStackTrace()[1].getClassName()+" and Method :"+ex.getStackTrace()[1].getMethodName()+":"+ex.getMessage());					
+				commonDao.saveScheduleJobLog("", jobType, "Exception Message for errorfile::  " + ex.getStackTrace()[1].getClassName()+" and Method :"+ex.getStackTrace()[1].getMethodName()+":"+ex.getMessage());					
 			}
 		} finally {
 			if (logger.isDebugEnabled()) {				
 				for (ReportEvent event : reportEvents) {
-					logger.debug(event.getEventDescription() + " elapsed time = " + event.elapsed());
+					commonDao.saveScheduleJobLog("", jobType, event.getEventDescription() + " elapsed time = " + event.elapsed());
+					//logger.debug(event.getEventDescription() + " elapsed time = " + event.elapsed());
 				}				
 			}
 		}

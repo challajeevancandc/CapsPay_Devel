@@ -2344,11 +2344,18 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 @Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
-public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {		
+public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {
+		
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String updateUser = preInvoiceAudit.getUpdateUser()+"";
+		String step = "invpEmail";
+		
+		commonDao.saveAPILog(methodName,step,"SubmitReportImpl --> generateInvoicePacketReports  *Starts*",updateUser);
 		
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
 		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
 		if (invoiceGroup == null) {
+			commonDao.saveAPILog(methodName,step,"Invoice Group is null",updateUser);
 			preInvoiceAudit.setErrorMessage("You must input valid Invoice Group");
 			return preInvoiceAudit;
 		}
@@ -2372,17 +2379,20 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 				
 				if (reportGroupId == null) {
 					// No report group
+					commonDao.saveAPILog(methodName,step,"Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!",updateUser);
 					preInvoiceAudit.setErrorMessage("Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!");
 				} else {
 					// Invoice has report group set up. Execute reports based on order.
-					logger.debug("reportGroupId :: " + reportGroupId + " projectId : " +  projectId);
+					commonDao.saveAPILog(methodName,step,"reportGroupId :: " + reportGroupId + " projectId : " +  projectId,updateUser);
+					//logger.debug("reportGroupId :: " + reportGroupId + " projectId : " +  projectId);
 					List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
 					
 					if (automationDetail.size() == 0) {
 						// If not reports set up under report group
 						String errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
 						preInvoiceAudit.setErrorMessage(errorMessage);
-						logger.error(errorMessage);
+						commonDao.saveAPILog(methodName,step,errorMessage,updateUser);
+						//logger.error(errorMessage);
 					} else {
 						
 						parameters = new HashMap<String, String>();
@@ -2465,6 +2475,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 						// Sanity check
 						if (invoiceGroupReports.size() == 0) {
 							String msg = "No Edit copies are configured for idProject " + projectId + " - reportGroupId " + reportGroupId;
+							commonDao.saveAPILog(methodName,step,"No Edit copies are configured for idProject " + projectId + " - reportGroupId " + reportGroupId,updateUser);
 							throw new RuntimeException(msg);
 						}
 						ReportEvent buildReportsEvent = new ReportEvent("'" + collatedName + "' Building Individual Reports");
@@ -2496,9 +2507,9 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 										}
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
-										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-										logger.info(e.getLocalizedMessage());
-										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed",null);
+										//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+										//logger.info(e.getLocalizedMessage());
+										commonDao.saveAPILog(methodName,step,preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed because of reason "+e.getMessage(),updateUser);
 										continue;
 									}
 									
@@ -2523,9 +2534,9 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 												fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated, false);
 												finalReports.put(reportOrder + fileName, invoiceGroupReport);
 											} catch (Exception e) {
-												logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-												logger.info(e.getLocalizedMessage());
-												commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed",null);
+												//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+												//logger.info(e.getLocalizedMessage());
+												commonDao.saveAPILog(methodName,step,preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed because of reason "+e.getMessage(),updateUser);
 												continue;
 											}
 											reportOrder++;
@@ -2568,7 +2579,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 									} catch (Exception e) {
 										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										logger.info(e.getLocalizedMessage());
-										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed",null);
+										commonDao.saveAPILog(methodName,step,preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed because of reason "+e.getMessage(),updateUser);
 										continue;
 									}
 									reportOrder++;
@@ -2577,7 +2588,8 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 						} catch (Exception e) {
 							String msg = e.getMessage().isEmpty() ? e.toString() : e.getMessage();
 							// All or nothing successful completion of all reports
-							logger.error(msg, e);
+							//logger.error(msg, e);
+							commonDao.saveAPILog(methodName,step,msg,updateUser);
 							throw new RuntimeException(msg);
 						} finally {
 							buildReportsEvent.setEndTime();
@@ -2585,6 +2597,8 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 
 						// Build the collated PDF document.
 						ReportEvent buildCollated = new ReportEvent("'" + collatedName + "' Building Collated Report");
+						
+						commonDao.saveAPILog(methodName,step,"Building Collated Report",updateUser);
 						
 						//logger.info(collatedName+ "    *************** " + environment.getProperty("FILESERVER_OUTPATH"));
 						File collatedFile = new File(environment.getProperty("FILESERVER_OUTPATH"), collatedName + ".pdf");
@@ -2621,24 +2635,26 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 							collatedPDF.close();
 						} catch (IOException ioe) {
 							preInvoiceAudit.setErrorMessage(ioe.getLocalizedMessage());
-							commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"PreInvoiceAudit-REPORT",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed ",null);
-							logger.error(ioe.toString(), ioe);
+							commonDao.saveAPILog(methodName,step,preInvoiceAudit.getErrorMessage(),updateUser);
+							//logger.error(ioe.toString(), ioe);
 							return preInvoiceAudit;
 						} catch (DocumentException e) {
 							preInvoiceAudit.setErrorMessage(e.getLocalizedMessage());
-							logger.error(e.toString(), e);
+							commonDao.saveAPILog(methodName,step,preInvoiceAudit.getErrorMessage(),updateUser);
+							//logger.error(e.toString(), e);
 							return preInvoiceAudit;
 						} catch (Exception e) {
 							preInvoiceAudit.setErrorMessage(e.getLocalizedMessage());
-							logger.error(e.toString(), e);
+							commonDao.saveAPILog(methodName,step,preInvoiceAudit.getErrorMessage(),updateUser);
+							//logger.error(e.toString(), e);
 							return preInvoiceAudit;
 						} finally {
 							IOUtils.closeQuietly(fos);
 							IOUtils.closeQuietly(fis);
 							buildCollated.setEndTime();
 						}
-						
-						logger.debug("invoiceGroupId : " + invoiceGroupId);
+						commonDao.saveAPILog(methodName,step,"SubmitReportImpl --> generateInvoicePacketReports  *Ends*",updateUser);
+						//logger.debug("invoiceGroupId : " + invoiceGroupId);
 					}
 				}
 			}

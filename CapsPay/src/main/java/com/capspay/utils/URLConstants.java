@@ -56,4 +56,5 @@ public interface URLConstants {
 	String MW_LOGIN_URL = "/MediaWeb/api/Login";
 	String MW_Bank_URL = "/MediaWeb/api/Bank/Lookup?showNumber=PRESI&companyId=1&currencyId=1";
 	
+	String INVOICE_PACKET_EMAIL_PATH = "\\share\\capswin\\ClientAutoSendInvoiceReports";
 }
