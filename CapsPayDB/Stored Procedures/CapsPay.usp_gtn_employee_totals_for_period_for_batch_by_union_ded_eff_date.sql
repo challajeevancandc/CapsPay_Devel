@@ -241,6 +241,7 @@ AS
                                                         AND T2.effective_date <= ISNULL(tco.Other_Pay_Date, Tcd.g_date)  
                                                  ORDER  BY T2.effective_date DESC,  
                                                            T2.updated_on DESC,  
+
                                                            T2.scale_rate_id DESC)
 																		) AS tmp_tcg
 
@@ -282,7 +283,12 @@ AS
                           END AS workPeriod,
                           'Taxable Gross' AS wageType,
 
-                           SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
+                           SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
+                           CASE WHEN tcg.pay_type_code LIKE 'FR%' THEN 0
+						   ELSE
+						   tcg.Presumed_Salary
+						   END
+
                            ELSE 
 
 						    tcg.pay_amount END) AS payAmount
@@ -387,7 +393,12 @@ AS
                           END AS workPeriod,
                           'Gross' AS wageType,
 
-						  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
+						  SUM(CASE 
+						  WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
+						  CASE WHEN tcg.pay_type_code LIKE 'FR%' THEN 0
+						  ELSE
+						  tcg.Presumed_Salary
+						  END
 
                           ELSE 
 						    tcg.pay_amount END) AS payAmount
@@ -495,7 +506,11 @@ AS
                           SUM(CASE WHEN ptype.Pay_Type = '10'
 						  THEN 
 						  CASE WHEN 
-						    tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
+						    tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN
+						  CASE WHEN tcg.pay_type_code LIKE 'FR%' THEN 0
+						  ELSE
+						   tcg.Presumed_Salary
+						  END
                           ELSE tcg.pay_amount END ELSE 0.00 END) AS payAmount
 
           FROM            Capspay.Tc_Timecard_Header tch
@@ -813,7 +828,11 @@ AS
 
                           SUM(CASE WHEN Tcg.is_fringeable = 1 THEN
 						  CASE
-						  WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
+						  WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
+						  CASE WHEN tcg.pay_type_code LIKE 'FR%' THEN 0
+						   ELSE
+						   tcg.Presumed_Salary
+						   END
                           ELSE
                             Tcg.pay_amount END
                           ELSE
@@ -922,7 +941,11 @@ AS
                           'Scale Gross' AS wageType,
                           --  SUM(tcg.hourly_scale_rate * tcg.pay_units * tcg.scale) AS payAmount
 
-						  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN tcg.Presumed_Salary
+						  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
+						  CASE WHEN tcg.pay_type_code LIKE 'FR%' THEN 0
+						   ELSE
+						   tcg.Presumed_Salary
+						   END
 
                             WHEN COALESCE((tcg.hourly_scale_rate), 0.00) > 0 THEN
                               CONVERT(INT, ROUND(COALESCE(tcg.hourly_scale_rate, 0.00) * tcg.pay_units * tcg.scale, 2))
@@ -934,8 +957,8 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                   AND tcg.is_deleted = 0
-          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
-                                                               AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON ISNULL(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+                                                               AND ISNULL(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
                                                                      OR (isnull(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
                                                                AND (@P_Union_Contract_Id IS NULL
