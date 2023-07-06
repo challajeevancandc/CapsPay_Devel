@@ -179,6 +179,7 @@ public class ApplicationConstants {
 	public static final String CapsPaySource = "CapsPay";
 	public static final String ExternalUserDeletion = "Record can not be deleted for external User";
 	public static final Integer ClProject_AllowDuplicateJobNumbers = 368;
+	public static final String job_Num_REGEX="^[a-z\\\\sA-Z0-9_&;.:'\\\\\\\\-]*$";
 	
 
 

@@ -529,8 +529,8 @@
 			from capspay.sys_security_user usr with (nolock) where 
 			usr.Project_Id=#{projectId}
 			AND usr.Email=#{email}
-			AND usr.Is_Active=1;
-			AND usr.is_deleted=0 
+			AND usr.Is_Active=1
+			AND usr.is_deleted=0; 
 	</select>
 </mapper>
 

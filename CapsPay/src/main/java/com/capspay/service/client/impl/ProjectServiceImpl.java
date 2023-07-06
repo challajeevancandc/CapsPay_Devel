@@ -876,8 +876,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectDto.getJobNumber()))){
 			message += message.length()>0 ? " | 'JobNumber' is a required field" : "'JobNumber' is a required field" ;
-		}else if(!StringUtils.isBlank(projectDto.getJobNumber()) && !Pattern.matches("^[a-zA-Z0-9]{0,20}$",projectDto.getJobNumber().trim())) {
+		}else if(projectDto.getJobNumber().length()>=21) {
 			message += message.length()>0 ? " | 'JobNumber 'can accept up to 20." : "'JobNumber 'can accept up to 20." ;
+		}else if (!Pattern.matches(ApplicationConstants.job_Num_REGEX, CommonUtil.nullCheck(projectDto.getJobNumber().trim()))) {
+			message += message.length()>0 ? " | 'JobNumber'can not accept these special characters ,[]{}+=@$*!#%^*()?/|><~`'" : "'JobNumber'can not accept these special characters ,[]{}+=@$*!#%^*()?/|><~`'" ;
 		}
 		if(projectDto.getIsTaxIncentiveProject()==null){
 			message += message.length()>0 ? " | 'Tax Incentive Project' field cannot be null/empty." : "'Tax Incentive Project' field cannot be null/empty." ;
