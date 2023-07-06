@@ -17,7 +17,7 @@ BEGIN
                     SELECT inp.Payroll_Input
                     FROM CapsPay.Pa_Batch pa WITH (NOLOCK)
                         JOIN CapsPay.Payroll_Input inp WITH (NOLOCK)
-                            ON inp.Payroll_Input_Id = pa.Payroll_Input_Id
+                            ON inp.Payroll_Input_Id = pa.Payroll_Input_Id AND inp.Is_Deleted = 0
                     WHERE pa.Batch_Id = @Batch_Id
                           AND pa.Is_Deleted = 0
                           AND inp.Payroll_Input_Id IS NOT NULL
@@ -234,7 +234,8 @@ BEGIN
                 PayRateOther DECIMAL(32, 6) '$.PayRateOther'
             );
 
-        SELECT ex.projectName,
+        SELECT DISTINCT
+		       ex.projectName,
                ex.clientName,
                tch.Timecard_Header_Id,
                ex.ssn,
@@ -277,12 +278,14 @@ BEGIN
         FROM #Expenses ex WITH (NOLOCK)
             INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
                 ON ex.timecardTrackingId = tch.Tc_Automation_Tracking_Id
+				AND ex.batchId = tch.Batch_Id
                    AND tch.Is_Deleted = 0
             INNER JOIN CapsPay.Pa_Batch pb WITH (NOLOCK)
                 ON pb.Batch_Id = tch.Batch_Id
                    AND pb.Is_Deleted = 0
         ORDER BY tch.Timecard_Header_Id;
-
+       
+	   DROP TABLE IF EXISTS #Expenses;
 
     END TRY
     BEGIN CATCH
