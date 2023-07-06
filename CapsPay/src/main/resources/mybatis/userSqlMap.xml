@@ -530,7 +530,7 @@
 			usr.Project_Id=#{projectId}
 			AND usr.Email=#{email}
 			AND usr.Is_Active=1;
-			AND is_deleted=0 
+			AND usr.is_deleted=0 
 	</select>
 </mapper>
 
