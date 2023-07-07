@@ -28,6 +28,5 @@ public interface ContractDao {
 	List<ContractTypeComboDto> getContractTypeComboList(Integer clientId, Integer projectId);
 
 	Boolean isSOHAppliesForContract(Integer contractId);
-
-	Integer validateContractTypeId(Integer clientId,Integer contractTypeId);
+	Integer validateContractTypeId(Integer clientId, Integer contractTypeId, Integer projectId);
 }

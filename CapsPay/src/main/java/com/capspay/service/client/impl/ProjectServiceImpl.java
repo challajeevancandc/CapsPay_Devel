@@ -867,26 +867,20 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 		//project deactivation
 				if(CommonUtil.nullCheck(projectDto.getProjectId())!=0 && projectDto.getIsActive()==0 ) {
-					if(CommonUtil.nullCheck(projectDto.getUpdateUser())==0) {
-						return message = " 'updateUser' must be provided";
-					}
 					activeProjectAvaliable=projectDao.checkProjectId(projectDto.getProjectId(),1);
 					if(CommonUtil.nullCheck(activeProjectAvaliable)>0) {	
 						projectDao.updateProject(projectDto.getProjectId(), projectDto.getIsActive(),projectDto.getUpdateUser());
-						return message="Project Deactivated Successfully";
+						return message="Deactivated";
 					}
 					else {return message = "Project not Avaliable";}
 									}
 				
 		//project reactivation
 				if(CommonUtil.nullCheck(projectDto.getProjectId())!=0 &&  projectDto.getIsActive()==1 ) {
-					if(CommonUtil.nullCheck(projectDto.getUpdateUser())==0) {
-						return message = " 'updateUser' must be provided";
-					}
 					activeProjectAvaliable=projectDao.checkProjectId(projectDto.getProjectId(),0);
 					if(CommonUtil.nullCheck(inactiveProjectAvaliable)>0) {
 						projectDao.updateProject(projectDto.getProjectId(), projectDto.getIsActive(),projectDto.getUpdateUser());
-						return message="Project Reactivated Successfully";
+						return message="Reactivated";
 					}
 					//else {return message = "Project not Avaliable";}
 				}
@@ -904,17 +898,15 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}else if(projectDto.getProjectName().length()>=46) {
 			message += message.length()>0 ? " | 'ProjectName' can not exceed 45 characters." : "'ProjectName' can not exceed 45 characters." ;
 		}
-		if(StringUtils.isBlank(CommonUtil.nullCheck(projectDto.getJobNumber()))){
-			message += message.length()>0 ? " | 'JobNumber' is a required field" : "'JobNumber' is a required field" ;
-		}else if(projectDto.getJobNumber().length()>=21) {
+		if(projectDto.getJobNumber().length()>=21) {
 			message += message.length()>0 ? " | 'JobNumber 'can accept up to 20." : "'JobNumber 'can accept up to 20." ;
 		}else if (!Pattern.matches(ApplicationConstants.job_Num_REGEX, CommonUtil.nullCheck(projectDto.getJobNumber().trim()))) {
-			message += message.length()>0 ? " | 'JobNumber'can not accept these special characters ,[]{}+=@$*!#%^*()?/|><~`'" : "'JobNumber'can not accept these special characters ,[]{}+=@$*!#%^*()?/|><~`'" ;
+			message += message.length()>0 ? " | 'JobNumber'can not accept these special characters ,[]{}+=@$*!#%^*()?/|><~`" : "'JobNumber'can not accept these special characters ,[]{}+=@$*!#%^*()?/|><~`'" ;
 		}
 		if(projectDto.getIsTaxIncentiveProject()==null){
 			message += message.length()>0 ? " | 'Tax Incentive Project' field cannot be null/empty." : "'Tax Incentive Project' field cannot be null/empty." ;
 		}
-		Integer contractTypeExist = contractDao.validateContractTypeId(projectDto.getClientId(),projectDto.getContractTypeId());
+		Integer contractTypeExist = contractDao.validateContractTypeId(projectDto.getClientId(),projectDto.getContractTypeId(),projectDto.getProjectId());
 		if(CommonUtil.nullCheck(projectDto.getContractTypeId())==0 || CommonUtil.nullCheck(contractTypeExist)==0){
 			message += message.length()>0 ? " | Provide valid Contract Type Id." : "Provide valid Contract Type Id." ;
 		}
@@ -1252,11 +1244,21 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					}
 					
 					else if(projectUser.getIsActive()==0) {
+						
+						if(CommonUtil.nullCheck(projectUser.getUpdateUser())==0) {
+							responseVo.setIsSuccess(0);
+							responseVo.setMessage("updateUser must be provided");
+							responseVo.setEmail(projectUser.getEmail());
+							responseListVo.add(responseVo);
+							return responseListVo;
+						}
+						
 						List<User> user= userDao.getSysSecurityUserDetails(projectUser.getFirstName(),projectUser.getLastName(),projectUser.getEmail(),projectUser.getProjectId());
 								//getEntityById(User.class, projectUser.getSecurityUserId());
 						if(user!=null && !user.isEmpty()) {
 							for(User usr:user) {
 						usr.setIsActive(projectUser.getIsActive());
+						usr.setUpdateUser(projectUser.getUpdateUser());
 					User user2 = userDao.saveOrUpdateUser(usr);
 					if(user2.getIsActive()==0) {
 						responseVo.setIsSuccess(1);
@@ -1308,12 +1310,15 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			return message += message.length()>0 ? " | 'Email' is a required field" : "'Email' is a required field" ;
 		}else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
 			return message += message.length()>0 ? " | 'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" : "'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
+		}else if(projectUser.getEmail().length()>100) {
+			return message += message.length()>0 ? " | 'Email' should not exceed 100 characters" : "'Email' should not exceed 100 characters" ;
 		}
-		if(!StringUtils.isBlank(projectUser.getFirstName()) && !Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", projectUser.getFirstName().trim())) {
-			return message += message.length()>0 ? " | 'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
+		if(!StringUtils.isBlank(projectUser.getFirstName()) && projectUser.getFirstName().length()>50) {
+			return message += message.length()>0 ? " | 'FirstName' should not exceed 50 characters" : "'firstName' should not exceed 50 characters" ;
+
 		}
-		if(!StringUtils.isBlank(projectUser.getLastName()) && !Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", projectUser.getLastName().trim())){
-			return message += message.length()>0 ? " | 'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
+		if(!StringUtils.isBlank(projectUser.getLastName()) && projectUser.getLastName().length()>200){
+			return message += message.length()>0 ? " | 'LastName' should not exceed 200 characters" : "'LastName' should not exceed 200 characters" ;
 		}
 		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUser.getPhone()))){
 			projectUser.setPhone(null);
@@ -1325,9 +1330,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					inactiveDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),0);
 					if(CommonUtil.nullCheck(inactiveDuplicateEmail)>0)
 					{
-						if(CommonUtil.nullCheck(projectUser.getUpdateUser())==0) {
-							return message=" 'updateUser' must be provided.";
-						}
 						userDao.reActivateUser(projectUser);
 						message="reActivated";
 						return message;

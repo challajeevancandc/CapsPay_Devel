@@ -1275,6 +1275,12 @@ public class FmsController extends ErrorHandlingController {
 		 		responseListVo.setMessage(ApplicationConstants.EmptySource); 
 		 		return responseListVo; 
 			}
+		 	if(CommonUtil.nullCheck(projectDto.getUpdateUser())==0) {
+		 		commonDao.saveAPILog(methodName, source, " 'UpdateUser ' must be provided", projectDto.getUpdateUser().toString()); 
+		 		responseListVo.setIsSuccess(0); 
+		 		responseListVo.setMessage(ApplicationConstants.EmptySource); 
+		 		return responseListVo; 
+		 	}
 		 	if("CapsPayOne".equalsIgnoreCase(projectDto.getSource()) || "".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser()+""))) {
 				 projectDto.setIsExternalUser(1); 
 			 }
@@ -1315,6 +1321,18 @@ public class FmsController extends ErrorHandlingController {
 				// project Validation
 				if(CommonUtil.nullCheck(projectDto.getDeleted())==0) {
 					String validationMessage = projectService.projectValidations(projectDto);
+					if("Deactivated".equalsIgnoreCase(validationMessage)) {
+						commonDao.saveAPILog(methodName, source, validationMessage, projectDto.getUpdateUser().toString());
+						responseListVo.setIsSuccess(1);
+						responseListVo.setMessage("Project Deactivated Successfully");
+						return responseListVo;
+					}
+					if("Reactivated".equalsIgnoreCase(validationMessage)) {
+						commonDao.saveAPILog(methodName, source, validationMessage, projectDto.getUpdateUser().toString());
+						responseListVo.setIsSuccess(1);
+						responseListVo.setMessage("Project Reactivated Successfully");
+						return responseListVo;
+					}
 					if(!ApplicationConstants.EMPTY_STRING.equals(validationMessage)) { 
 						commonDao.saveAPILog(methodName, source, validationMessage, projectDto.getUpdateUser().toString());
 						responseListVo.setIsSuccess(0);
@@ -1422,13 +1440,6 @@ public class FmsController extends ErrorHandlingController {
 			}
 				// Saving project
 				projectDto = projectService.saveOrUpdateProject(projectDto);
-				if(projectDto.getIsActive()==0) {
-					String msg = projectDto.getUpdateCount() > 0 ?"Project Deactivted Successfully" : "Project Deactivted Successfully";
-					commonDao.saveAPILog(methodName, source, msg+" with project Id - " + projectDto.getProjectId(), projectDto.getUpdateUser().toString());
-					responseListVo.setIsSuccess(1);
-					responseListVo.setMessage(msg);
-					responseListVo.setProjectId(projectDto.getProjectId());
-				}
 				if(projectDto.getMessage() != null && !projectDto.getMessage().isEmpty()) {
 					commonDao.saveAPILog(methodName, source, projectDto.getMessage(), projectDto.getUpdateUser().toString());
 					responseListVo.setIsSuccess(0);
