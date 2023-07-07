@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="timecard_payload_creation" pageWidth="2850" pageHeight="842" columnWidth="2810" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="039453f9-9478-4280-9b48-75b1ef661b1a">
-	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<style name="table">
@@ -135,7 +135,7 @@ $P{p_Batch}]]>
 				<text><![CDATA[Batch Id]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="a722fc6d-1336-4e99-83f6-54dfcfd71eef" x="1" y="2" width="70" height="20"/>
+				<reportElement uuid="a722fc6d-1336-4e99-83f6-54dfcfd71eef" x="0" y="2" width="71" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
@@ -332,7 +332,7 @@ $P{p_Batch}]]>
 				<textFieldExpression><![CDATA[$F{batchId}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="7ab94284-81e6-444d-af46-e5b255b22661" x="1" y="2" width="70" height="20"/>
+				<reportElement uuid="7ab94284-81e6-444d-af46-e5b255b22661" x="0" y="2" width="71" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{clientId}]]></textFieldExpression>
 			</textField>
