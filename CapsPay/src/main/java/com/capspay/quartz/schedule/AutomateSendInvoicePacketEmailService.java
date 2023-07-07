@@ -90,56 +90,60 @@ public class AutomateSendInvoicePacketEmailService {
 				commonDao.saveScheduleJobLog("", jobType, "Invoice Reports List is empty");	
 			}
 			for(AutoInvoiceReportDto reportDto : invoiceReports) {
-				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportDto.getReportName());
+				try {
+					File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportDto.getReportName());
+					if(StringUtils.isNotEmpty(reportDto.getOtherInvoiceDelivery())) {
+						commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "OtherInvoiceDelivery for client is - "+reportDto.getOtherInvoiceDelivery());
+						String reportName ="Invoice Report";
+						Map<String, Object> result = null;
 
-				if(StringUtils.isNotEmpty(reportDto.getOtherInvoiceDelivery())) {
-					commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "OtherInvoiceDelivery for client is - "+reportDto.getOtherInvoiceDelivery());
-					String reportName ="Invoice Report";
-					Map<String, Object> result = null;
-					if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
-						result = new HashMap<String, Object>();
-						result.put("REPORT_NAME", reportDto.getReportName());
-					}
-					
-					PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
-					preInvoiceAudit.setInvoiceGroupId(reportDto.getInvoiceGroupId().longValue());
-					preInvoiceAudit.setClientId(reportDto.getClientId());
-					preInvoiceAudit.setUserId(reportDto.getUpdatedBy()+"");
-					preInvoiceAudit.setEorId(reportDto.getEorId());
-					preInvoiceAudit.setReportGroupId(reportDto.getAutoInvoiceReportGroupId());
-					preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
-					preInvoiceAudit.setStatus(PROCESSED);
-					
-					try {
+						if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
+							result = new HashMap<String, Object>();
+							result.put("REPORT_NAME", reportDto.getReportName());
+							resultFile.delete();
+						}
+
+						PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
+						preInvoiceAudit.setInvoiceGroupId(reportDto.getInvoiceGroupId().longValue());
+						preInvoiceAudit.setClientId(reportDto.getClientId());
+						preInvoiceAudit.setUserId(reportDto.getUpdatedBy()+"");
+						preInvoiceAudit.setEorId(reportDto.getEorId());
+						preInvoiceAudit.setReportGroupId(reportDto.getAutoInvoiceReportGroupId());
+						preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
+						preInvoiceAudit.setStatus(PROCESSED);
+
+
 						preInvoiceAudit = submitReportService.generateInvoicePacketReports(preInvoiceAudit, true);	
-						
+
 						if(result == null) {
 							result = new HashMap<String, Object>();
 							result.put("REPORT_NAME", preInvoiceAudit.getInvoiceRpName());
 						}
-						
+
 						File report = null;
 						reportName = result.get("REPORT_NAME").toString();
 						report = displayReportNew(null, updateUser, reportName);
-						
-						Files.copy(report.toPath(), (new File(URLConstants.INVOICE_PACKET_EMAIL_PATH,reportName+".pdf")).toPath()
-								,StandardCopyOption.REPLACE_EXISTING);
-						//File finalRep = new File(environment.getProperty("FILESERVER_OUTPATH"), "Auto_"+reportName);
-						sendMail(report, reportDto);
-						invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
-						commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "Auto Invoice Report Sent Flag updated");
-						
-					} catch (Exception e) {
-						commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "sendInvoicePacketEmails Failed"+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage());						
-					}
-				}else {
-					commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is empty");	
-					
-					invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
-					commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "Auto Invoice Report Sent Flag updated but mail is not sent");	
-					}
-				resultFile.delete();
+						if (report.exists() && report.canRead() && report.length() != 0) {
+							Files.copy(report.toPath(), (new File(URLConstants.INVOICE_PACKET_EMAIL_PATH,reportName+".pdf")).toPath()
+									,StandardCopyOption.REPLACE_EXISTING);
 
+							sendMail(report, reportDto);
+
+							invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
+							commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "Auto Invoice Report Sent Flag updated");
+						}	
+
+					}else {
+						commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is empty");	
+
+						invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 0);
+						commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "Auto Invoice Report Sent Flag updated but mail is not sent");	
+					}
+					resultFile.delete();
+
+				} catch (Exception e) {
+					commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "sendInvoicePacketEmails Failed"+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage());						
+				}
 			}
 		}	
 	}
@@ -216,6 +220,7 @@ public class AutomateSendInvoicePacketEmailService {
 	}
 	
 	public void sendMail (File report, AutoInvoiceReportDto reportDto) {
+		commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "Mail sending process **STARTS**");
 		String subject = reportDto.getAmCustNum()+" - "+reportDto.getInvoiceNumber(); 
 		String message = "If there is an issue opening or reading the attachment or if this invoice has been routed in error and should be sent to another address please reach out to LiveEvents@capspayroll.com for assistance";
 		String toAddresses = reportDto.getOtherInvoiceDelivery();
@@ -233,6 +238,7 @@ public class AutomateSendInvoicePacketEmailService {
 		}
 		subject = subject+environmentName;
 		emailService.sendEmailWithAttachments(toAddresses, ccAddresses, subject, message, fileList);
+		commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "Mail sent sucessfully and mail sending process **ENDS**");
 	}
 
 }
