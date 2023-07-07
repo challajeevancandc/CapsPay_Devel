@@ -1166,11 +1166,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						//check if user is already existing in inactive status						
 					projectCoordinatorValidations= projectService.projectCoordinatorValidations(projectUser);
 					 if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
-						 if("reActivated".equalsIgnoreCase(projectCoordinatorValidations)) {
-							 	responseVo.setIsSuccess(1);
+					Integer	 inactiveDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),0);
+							if(CommonUtil.nullCheck(inactiveDuplicateEmail)>0)
+							{
+								userDao.reActivateUser(projectUser);
+								responseVo.setIsSuccess(1);
 								responseVo.setMessage("Project Coordinator Reactivated successfully");
 								responseVo.setEmail(projectUser.getEmail());
-						 }
+							}
 						 else if("newUser".equalsIgnoreCase(projectCoordinatorValidations)){
 					 
 					SecurityUserDto securityUserDto = new SecurityUserDto();
@@ -1325,16 +1328,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
 			return message += message.length()>0 ? " | 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits" : " 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits " ;
 		}
-			//re-activate user 
-				if(projectUser.getIsActive()==1) {
-					inactiveDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),0);
-					if(CommonUtil.nullCheck(inactiveDuplicateEmail)>0)
-					{
-						userDao.reActivateUser(projectUser);
-						message="reActivated";
-						return message;
-					}
-				}
 			//duplicate user 
 				if(projectUser.getIsActive()==1) {
 					activeDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),projectUser.getIsActive());

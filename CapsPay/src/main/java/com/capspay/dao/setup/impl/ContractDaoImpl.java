@@ -126,11 +126,14 @@ public class ContractDaoImpl implements ContractDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 	@Override
-	public Integer validateContractTypeId(Integer clientId,Integer contractTypeId) {
+	public Integer validateContractTypeId(Integer clientId,Integer contractTypeId,Integer projectId) {
 		logger.info("ContractDaoImpl -> getContractComboList");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("clientId", clientId);
 		parameterMap.put("contractTypeId", contractTypeId);
+		parameterMap.put("projectId", projectId);
+		
+		
 		return sessionTemplate.selectOne("contractSqlMap.validateContractTypeId",parameterMap);
 	}
 }

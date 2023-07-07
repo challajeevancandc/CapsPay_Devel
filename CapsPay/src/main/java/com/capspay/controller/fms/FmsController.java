@@ -1276,7 +1276,7 @@ public class FmsController extends ErrorHandlingController {
 		 		return responseListVo; 
 			}
 		 	if(CommonUtil.nullCheck(projectDto.getUpdateUser())==0) {
-		 		commonDao.saveAPILog(methodName, source, " 'UpdateUser ' must be provided", projectDto.getUpdateUser().toString()); 
+		 		commonDao.saveAPILog(methodName, source, " 'UpdateUser' must be provided", projectDto.getUpdateUser().toString()); 
 		 		responseListVo.setIsSuccess(0); 
 		 		responseListVo.setMessage(ApplicationConstants.EmptySource); 
 		 		return responseListVo; 
@@ -1419,7 +1419,7 @@ public class FmsController extends ErrorHandlingController {
 						ProjectCoordinatorResponse response = new ProjectCoordinatorResponse();
 						String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
 						projectCoordinatorValidations =  projectService.projectCoordinatorValidations(user);
-						if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)){ 
+						if(!"newUser".equalsIgnoreCase(projectCoordinatorValidations) && !ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)){ 
 							response.setIsSuccess(0);
 							response.setMessage(projectCoordinatorValidations);
 							response.setEmail(user.getEmail());
