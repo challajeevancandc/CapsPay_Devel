@@ -930,7 +930,7 @@ public class FmsController extends ErrorHandlingController {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		if(CommonUtil.nullCheck(eorEmployeeW4StateList.get(0).getUpdateUser())==0)
 		{
-			throw new Exception("UpdateUser is a required Filed");
+			throw new Exception("UpdateUser is a required Field");
 		}
 		try {
 			ObjectMapper mapper = new ObjectMapper();		    
@@ -978,7 +978,7 @@ public class FmsController extends ErrorHandlingController {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		if(CommonUtil.nullCheck(eorEmployeeDeductionDto.getUpdateUser())==0)
         {
-            throw new Exception("UpdateUser is a required Filed");
+            throw new Exception("UpdateUser is a required Field");
         }
 		try {
 			ObjectMapper mapper = new ObjectMapper();		    
@@ -1015,7 +1015,7 @@ public class FmsController extends ErrorHandlingController {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		if(CommonUtil.nullCheck(eorEmployeeDirectDepositDto.get(0).getUpdateUser())==0)
         {
-            throw new Exception("UpdateUser is a required Filed");
+            throw new Exception("UpdateUser is a required Field");
         }
 		try {
 			ObjectMapper mapper = new ObjectMapper();		    
@@ -1085,7 +1085,7 @@ public class FmsController extends ErrorHandlingController {
 		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		 if(CommonUtil.nullCheck(eorEmployeeMinorTrustFundDto.getUpdateUser())==0)
 	        {
-	            throw new Exception("UpdateUser is a required Filed");
+	            throw new Exception("UpdateUser is a required Field");
 	        }
 			try {
 				ObjectMapper mapper = new ObjectMapper();		    
