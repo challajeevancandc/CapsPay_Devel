@@ -1175,6 +1175,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 								responseVo.setIsSuccess(1);
 								responseVo.setMessage("Project Coordinator Reactivated successfully");
 								responseVo.setEmail(projectUser.getEmail());
+								responseListVo.add(responseVo);
 							}
 						 else if("newUser".equalsIgnoreCase(projectCoordinatorValidations)){
 					 
