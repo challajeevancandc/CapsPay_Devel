@@ -877,7 +877,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				
 		//project reactivation
 				if(CommonUtil.nullCheck(projectDto.getProjectId())!=0 &&  projectDto.getIsActive()==1 ) {
-					activeProjectAvaliable=projectDao.checkProjectId(projectDto.getProjectId(),0);
+					inactiveProjectAvaliable=projectDao.checkProjectId(projectDto.getProjectId(),0);
 					if(CommonUtil.nullCheck(inactiveProjectAvaliable)>0) {
 						projectDao.updateProject(projectDto.getProjectId(), projectDto.getIsActive(),projectDto.getUpdateUser());
 						return message="Reactivated";
@@ -1337,7 +1337,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				if(CommonUtil.nullCheck(activeDuplicateEmail)>0 && projectUser.getIsActive()==1) {
 					return	message = "Coordinator Already exists";
 					
-				} if(projectUser.getIsActive()==0 &&CommonUtil.nullCheck(activeDuplicateEmail)==0) {
+				} if(projectUser.getIsActive()==0 && CommonUtil.nullCheck(activeDuplicateEmail)==0 && CommonUtil.nullCheck(projectUser.getProjectId())==0) {
 					return message += message.length()>0 ? " | 'isActive' can not be '0' while creating a new project Coordinator" : "'isActive' can not be '0' while creating a new project Coordinator" ;
 				}else {
 					return message ="newUser";
