@@ -867,23 +867,28 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 		//project deactivation
 				if(CommonUtil.nullCheck(projectDto.getProjectId())!=0 && projectDto.getIsActive()==0 ) {
+					if(CommonUtil.nullCheck(projectDto.getUpdateUser())==0) {
+						return message = " 'updateUser' must be provided";
+					}
 					activeProjectAvaliable=projectDao.checkProjectId(projectDto.getProjectId(),1);
-					if(CommonUtil.nullCheck(activeProjectAvaliable)>0) {						
-						projectDao.updateProject(projectDto.getProjectId(), projectDto.getIsActive());
+					if(CommonUtil.nullCheck(activeProjectAvaliable)>0) {	
+						projectDao.updateProject(projectDto.getProjectId(), projectDto.getIsActive(),projectDto.getUpdateUser());
 						return message="Project Deactivated Successfully";
 					}
 					else {return message = "Project not Avaliable";}
-					
-				}
+									}
 				
 		//project reactivation
 				if(CommonUtil.nullCheck(projectDto.getProjectId())!=0 &&  projectDto.getIsActive()==1 ) {
+					if(CommonUtil.nullCheck(projectDto.getUpdateUser())==0) {
+						return message = " 'updateUser' must be provided";
+					}
 					activeProjectAvaliable=projectDao.checkProjectId(projectDto.getProjectId(),0);
 					if(CommonUtil.nullCheck(inactiveProjectAvaliable)>0) {
-						projectDao.updateProject(projectDto.getProjectId(), projectDto.getIsActive());
+						projectDao.updateProject(projectDto.getProjectId(), projectDto.getIsActive(),projectDto.getUpdateUser());
 						return message="Project Reactivated Successfully";
 					}
-					else {return message = "Project not Avaliable";}
+					//else {return message = "Project not Avaliable";}
 				}
 				
 		
@@ -1320,6 +1325,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					inactiveDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),0);
 					if(CommonUtil.nullCheck(inactiveDuplicateEmail)>0)
 					{
+						if(CommonUtil.nullCheck(projectUser.getUpdateUser())==0) {
+							return message=" 'updateUser' must be provided.";
+						}
 						userDao.reActivateUser(projectUser);
 						message="reActivated";
 						return message;

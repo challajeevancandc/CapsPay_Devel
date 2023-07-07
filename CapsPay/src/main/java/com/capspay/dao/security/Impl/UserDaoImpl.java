@@ -222,7 +222,9 @@ public class UserDaoImpl implements UserDao {
 		params.put("email", projectUser.getEmail());
 		params.put("phone", projectUser.getPhone());
 		params.put("firstName", projectUser.getFirstName());
-		params.put("lastName", projectUser.getLastName());		
+		params.put("lastName", projectUser.getLastName());
+		params.put("updateUser", projectUser.getUpdateUser());
+		
 		sessionTemplate.update("userSqlMap.reActivateUser",params);
 	}
 }

@@ -377,10 +377,13 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectOne("projectSqlMap.getProjectUpdateCount", projectId);
 	}
 	
-	public void updateProject(Integer projectId,Integer isActive){
+	
+	@Override
+	public void updateProject(Integer projectId,Integer isActive,Integer updateUser){
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
 		param.put("isActive", isActive);
+		param.put("updateUser",updateUser);
 		sessionTemplate.update("projectSqlMap.updateProject",param);
 	}
 	

@@ -83,5 +83,5 @@ public interface ProjectDao {
 	Integer getIsLatestContractType(Integer projectId);
 	
 	Integer getProjectUpdateCount(Integer projectId);
-	void updateProject(Integer projectId,Integer isActive) throws Exception;
+	void updateProject(Integer projectId,Integer isActive,Integer updateUser) throws Exception;
 }
