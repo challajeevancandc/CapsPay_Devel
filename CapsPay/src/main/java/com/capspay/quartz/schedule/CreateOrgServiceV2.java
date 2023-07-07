@@ -167,6 +167,7 @@ public class CreateOrgServiceV2 {
 			commonDao.saveScheduleJobLog(paramId, jobType, "creating org for displayName: "+displayName+" and externalId: "+externalId+" when parent is null");
 			input = new StringEntity("{\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
 		}
+		commonDao.saveScheduleJobLog(paramId, jobType, "creating org with input: "+input.getContent()+"");
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + token);
@@ -214,7 +215,7 @@ public class CreateOrgServiceV2 {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		//LOGGER.info("adding user to project org");
-		commonDao.saveScheduleJobLog(paramId, jobType, "Adding user to project org"+organizationUnitId);
+		commonDao.saveScheduleJobLog(paramId, jobType, "Adding user "+userId+" to org"+organizationUnitId);
 		input = new StringEntity("{\"userIds\":[" + userId + "] , \"organizationUnitId\" : " + organizationUnitId + "}"); 
 
 		input.setContentType("application/json");
@@ -222,10 +223,13 @@ public class CreateOrgServiceV2 {
 		headers.put("Authorization", "Bearer " + token);
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.ADD_USER_TO_ORG, input, headers);
 		//LOGGER.info(httpResponse.getStatusLine().getStatusCode());
-
+		if(httpResponse.getStatusLine().getStatusCode() != 200) {
+			//	LOGGER.info(organizationUnitId + " user  " +userId +" added Successfully ");
+				commonDao.saveScheduleJobLog(paramId, jobType, "User "+userId+" failed to add in FMS "+organizationUnitId);
+			}
 		if(httpResponse.getStatusLine().getStatusCode() == 200) {
 		//	LOGGER.info(organizationUnitId + " user  " +userId +" added Successfully ");
-			commonDao.saveScheduleJobLog(paramId, jobType, "Added Successfully "+organizationUnitId);
+			commonDao.saveScheduleJobLog(paramId, jobType, "Added User "+userId+" Successfully in FMS "+organizationUnitId);
 		} 
 	}	
 	/**
