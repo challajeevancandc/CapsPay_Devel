@@ -856,11 +856,36 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 	@Override
 	public String projectValidations(ProjectDto projectDto) throws Exception {
-		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName,projectDto.getSource(), "Project Validations ", projectDto.getUpdateUser().toString());
 		try {
 		String message = ApplicationConstants.EMPTY_STRING;
+		Integer activeProjectAvaliable = 0;
+		Integer inactiveProjectAvaliable = 0;
+		if("".equals(CommonUtil.nullCheck(projectDto.getIsActive()+""))){
+		projectDto.setIsActive(1);
+		}
+		//project deactivation
+				if(CommonUtil.nullCheck(projectDto.getProjectId())!=0 && projectDto.getIsActive()==0 ) {
+					activeProjectAvaliable=projectDao.checkProjectId(projectDto.getProjectId(),1);
+					if(CommonUtil.nullCheck(activeProjectAvaliable)>0) {						
+						projectDao.updateProject(projectDto.getProjectId(), projectDto.getIsActive());
+						return message="Project Deactivated Successfully";
+					}
+					else {return message = "Project not Avaliable";}
+					
+				}
+				
+		//project reactivation
+				if(CommonUtil.nullCheck(projectDto.getProjectId())!=0 &&  projectDto.getIsActive()==1 ) {
+					activeProjectAvaliable=projectDao.checkProjectId(projectDto.getProjectId(),0);
+					if(CommonUtil.nullCheck(inactiveProjectAvaliable)>0) {
+						projectDao.updateProject(projectDto.getProjectId(), projectDto.getIsActive());
+						return message="Project Reactivated Successfully";
+					}
+					else {return message = "Project not Avaliable";}
+				}
+				
 		
 		if(projectDto.getProjectId()== null && projectDto.getIsActive()==0) {
 			message += message.length()>0 ? " | 'isActive' can not be '0' while creating a new project" : "'isActive' can not be '0' while creating a new project" ;
@@ -1264,8 +1289,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		
 		String message = ApplicationConstants.EMPTY_STRING;
 		if(CommonUtil.nullCheck(projectUser.getProjectId())>0) {
-			Integer isProjectAvaliable = projectDao.checkProjectId(projectUser.getProjectId());
-			if(isProjectAvaliable==0) {
+			Integer isProjectAvaliable = projectDao.checkProjectId(projectUser.getProjectId(),1);
+			if(CommonUtil.nullCheck(isProjectAvaliable)==0) {
 				message = "Project not Avaliable";
 				return message;
 			}

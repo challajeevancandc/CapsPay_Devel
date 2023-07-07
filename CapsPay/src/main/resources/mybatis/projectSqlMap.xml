@@ -261,11 +261,11 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 		WHERE Is_Deleted=0 AND Client_Id = #{clientId} 
 	</select>
 	
-	<select id="checkProjectId" parameterType="java.lang.Integer" resultType="java.lang.Integer"> 
+	<select id="checkProjectId" parameterType="java.util.Map" resultType="java.lang.Integer"> 
 		SELECT 1 AS isProjectAvaliable 
 			WHERE EXISTS 
 			(SELECT 1 FROM CapsPay.Cl_Project WITH (NOLOCK)
-				WHERE Is_Active = 1 
+				WHERE Is_Active = #{isActive}
 				AND Is_Deleted = 0 
 				AND Project_Id = #{projectId}) 
  	   UNION ALL 
@@ -287,5 +287,10 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 	<select id="getProjectUpdateCount" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 	    SELECT Update_Count FROM CapsPay.Cl_Project WITH (NOLOCK) WHERE Project_Id=#{projectId}
 	</select>
+	<update id="updateProject" parameterType="java.util.Map">
+	UPDATE CapsPay.Cl_Project
+	SET  Is_Active = #{isACtive} 
+	WHERE AND Project_Id = #{projectId};
+	</update>
 </mapper>
 
