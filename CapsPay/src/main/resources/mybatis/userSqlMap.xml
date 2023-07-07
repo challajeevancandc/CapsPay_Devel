@@ -462,7 +462,7 @@
 		WHERE email=#{email}
 		AND project_id=#{projectId}
 		AND is_deleted=0 
-		AND is_active=1
+		AND is_active=#{isActive}
 		ORDER BY 1 OFFSET 0 ROWS FETCH NEXT 1 ROW Only
 	</select>
 	
@@ -532,5 +532,14 @@
 			AND usr.Is_Active=1
 			AND usr.is_deleted=0; 
 	</select>
+	
+	
+	<update id="reActivateUser" parameterType="java.util.Map">
+	 UPADTE CapsPay.Sys_Security_User
+	 SET   isActive=1,firstName=#{firstName},lastName=#{lastName},phone=#{phone}
+	 WHERE Project_Id=#{projectId}
+	       AND Email=#{email}
+	
+	</update>
 </mapper>
 

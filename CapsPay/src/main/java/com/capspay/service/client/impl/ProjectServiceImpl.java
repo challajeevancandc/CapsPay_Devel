@@ -1140,11 +1140,16 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					String projectCoordinatorValidations =ApplicationConstants.EMPTY_STRING;
 					
 					
-					if(projectUser.getIsActive()==1) {		
+					if(projectUser.getIsActive()==1) {	
+						//check if user is already existing in inactive status						
 					projectCoordinatorValidations= projectService.projectCoordinatorValidations(projectUser);
-					 if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) { 
-						  throw new Exception(projectCoordinatorValidations);
-					 }
+					 if(!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
+						 if("reActivated".equalsIgnoreCase(projectCoordinatorValidations)) {
+							 	responseVo.setIsSuccess(1);
+								responseVo.setMessage("Project Coordinator Reactivated successfully");
+								responseVo.setEmail(projectUser.getEmail());
+						 }
+						 else if("newUser".equalsIgnoreCase(projectCoordinatorValidations)){
 					 
 					SecurityUserDto securityUserDto = new SecurityUserDto();
 					Map<String,String> result = projectDao.getUserIdPrefix(projectUser.getProjectId());
@@ -1208,7 +1213,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 					responseListVo.add(responseVo);
 					projectUserCount += 1;
+					}else
+					{
+						  throw new Exception(projectCoordinatorValidations);
+						 
+					 }
+						}
 					}
+					
 					else if(projectUser.getIsActive()==0) {
 						List<User> user= userDao.getSysSecurityUserDetails(projectUser.getFirstName(),projectUser.getLastName(),projectUser.getEmail(),projectUser.getProjectId());
 								//getEntityById(User.class, projectUser.getSecurityUserId());
@@ -1217,7 +1229,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						usr.setIsActive(projectUser.getIsActive());
 					User user2 = userDao.saveOrUpdateUser(usr);
 					if(user2.getIsActive()==0) {
-						responseVo.setIsSuccess(0);
+						responseVo.setIsSuccess(1);
 						responseVo.setMessage("Project Coordinator deactivated successfully");
 						responseVo.setEmail(user2.getEmail());
 						responseListVo.add(responseVo);
@@ -1259,30 +1271,49 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 		}
 		
-		Integer duplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId());
-		if(CommonUtil.nullCheck(duplicateEmail)>0 && projectUser.getIsActive()==1) {
-			message = "Coordinator Already exists";
-			return message;
-		}else if(projectUser.getIsActive()==0 &&CommonUtil.nullCheck(duplicateEmail)==0) {
-			message += message.length()>0 ? " | 'isActive' can not be '0' while creating a new project Coordinator" : "'isActive' can not be '0' while creating a new project Coordinator" ;
-		}
+		Integer activeDuplicateEmail=0;
+		Integer inactiveDuplicateEmail=0;
+		
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getEmail()))){
-			message += message.length()>0 ? " | 'Email' is a required field" : "'Email' is a required field" ;
+			return message += message.length()>0 ? " | 'Email' is a required field" : "'Email' is a required field" ;
 		}else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
-			message += message.length()>0 ? " | 'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" : "'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
+			return message += message.length()>0 ? " | 'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" : "'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
 		}
 		if(!StringUtils.isBlank(projectUser.getFirstName()) && !Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", projectUser.getFirstName().trim())) {
-			message += message.length()>0 ? " | 'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
+			return message += message.length()>0 ? " | 'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
 		}
 		if(!StringUtils.isBlank(projectUser.getLastName()) && !Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", projectUser.getLastName().trim())){
-			message += message.length()>0 ? " | 'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
+			return message += message.length()>0 ? " | 'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
 		}
 		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUser.getPhone()))){
 			projectUser.setPhone(null);
 		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
-			message += message.length()>0 ? " | 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits" : " 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits " ;
+			return message += message.length()>0 ? " | 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits" : " 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits " ;
 		}
-		return message;
+			//re-activate user 
+				if(projectUser.getIsActive()==1) {
+					inactiveDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),0);
+					if(CommonUtil.nullCheck(inactiveDuplicateEmail)>0)
+					{
+						userDao.reActivateUser(projectUser);
+						message="reActivated";
+						return message;
+					}
+				}
+			//duplicate user 
+				if(projectUser.getIsActive()==1) {
+					activeDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),projectUser.getIsActive());
+				}
+				if(CommonUtil.nullCheck(activeDuplicateEmail)>0 && projectUser.getIsActive()==1) {
+					return	message = "Coordinator Already exists";
+					
+				} if(projectUser.getIsActive()==0 &&CommonUtil.nullCheck(activeDuplicateEmail)==0) {
+					return message += message.length()>0 ? " | 'isActive' can not be '0' while creating a new project Coordinator" : "'isActive' can not be '0' while creating a new project Coordinator" ;
+				}else {
+					return message ="newUser";
+				}
+				
+		//return message;
 	}
 	
 }

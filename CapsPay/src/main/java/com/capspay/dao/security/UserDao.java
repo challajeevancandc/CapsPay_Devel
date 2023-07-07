@@ -7,6 +7,7 @@ import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.security.CryptoAESDetailsVO;
 import com.capspay.dto.security.RoleMappingDto;
+import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.model.security.SecurityUserHistory;
 import com.capspay.model.security.User;
@@ -55,10 +56,11 @@ public interface UserDao {
 	void deleteSysUserCryptoDetils(Integer userId);
 
 
-	Integer isDuplicateProjectCoordinator(String email, Integer ProjectId);
+	Integer isDuplicateProjectCoordinator(String email, Integer ProjectId,Integer isActive);
 
 	BatchDto getExternalUserDetails(Integer updateUser, Integer projectId);
 
 	List<User> getSysSecurityUserDetails(String firstName, String lastName, String email,Integer projectId);
+	void reActivateUser(SecurityUserDto projectUser) throws Exception;
 
 }

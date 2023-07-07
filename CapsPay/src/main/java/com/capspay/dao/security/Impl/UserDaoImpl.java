@@ -19,6 +19,7 @@ import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.security.CryptoAESDetailsVO;
 import com.capspay.dto.security.RoleMappingDto;
+import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.model.security.SecurityUserHistory;
 import com.capspay.model.security.User;
@@ -186,10 +187,12 @@ public class UserDaoImpl implements UserDao {
 	}
 	
 	@Override
-	public Integer isDuplicateProjectCoordinator(String email, Integer projectId) {
+	public Integer isDuplicateProjectCoordinator(String email, Integer projectId,Integer isActive) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("email", email);
 		params.put("projectId", projectId);
+		params.put("isActive", isActive);
+		
 		Integer result = sessionTemplate.selectOne("userSqlMap.isDuplicateProjectCoordinator", params);
 		return result;
 	}
@@ -210,5 +213,16 @@ public class UserDaoImpl implements UserDao {
 		params.put("email", email);
 		params.put("projectId", projectId);
 		return sessionTemplate.selectList("userSqlMap.getSysSecurityUserDetails", params);
+	}
+
+	@Override
+	public void reActivateUser(SecurityUserDto projectUser) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectUser.getProjectId());
+		params.put("email", projectUser.getEmail());
+		params.put("phone", projectUser.getPhone());
+		params.put("firstName", projectUser.getFirstName());
+		params.put("lastName", projectUser.getLastName());		
+		sessionTemplate.update("userSqlMap.reActivateUser",params);
 	}
 }
