@@ -928,6 +928,10 @@ public class FmsController extends ErrorHandlingController {
 	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
 		logger.info("FMSController -> saveOrUpdateEorEmployeeW4State");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		if(CommonUtil.nullCheck(eorEmployeeW4StateList.get(0).getUpdateUser())==0)
+		{
+			throw new Exception("UpdateUser is a required Filed");
+		}
 		try {
 			ObjectMapper mapper = new ObjectMapper();		    
 			//capture payload into payrollInput
@@ -972,12 +976,16 @@ public class FmsController extends ErrorHandlingController {
 	String saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
 		logger.info("FMSController -> saveOrUpdateEorEmployeeDeduction");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		if(CommonUtil.nullCheck(eorEmployeeDeductionDto.getUpdateUser())==0)
+        {
+            throw new Exception("UpdateUser is a required Filed");
+        }
 		try {
 			ObjectMapper mapper = new ObjectMapper();		    
 			//capture payload into payrollInput
 			 PayrollInput payrollInput = new PayrollInput();
 			 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDeductionDto));	
-			 payrollInput.setPayrollInputSource(eorEmployeeDeductionDto.getUserId());
+			 payrollInput.setPayrollInputSource(eorEmployeeDeductionDto.getUpdateUser()+"");
 			 payrollInput.setPayrollInputType("EorEmployeeDeduction");
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
@@ -1005,12 +1013,16 @@ public class FmsController extends ErrorHandlingController {
     String saveOrUpdateEorEmployeeDD(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
 		logger.info("FmsController -> saveOrUpdateEorEmployeeDD");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		if(CommonUtil.nullCheck(eorEmployeeDirectDepositDto.get(0).getUpdateUser())==0)
+        {
+            throw new Exception("UpdateUser is a required Filed");
+        }
 		try {
 			ObjectMapper mapper = new ObjectMapper();		    
 			//capture payload into payrollInput
 			 PayrollInput payrollInput = new PayrollInput();
 			 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDirectDepositDto));	
-			 payrollInput.setPayrollInputSource(eorEmployeeDirectDepositDto.get(0).getUserId());
+			 payrollInput.setPayrollInputSource(eorEmployeeDirectDepositDto.get(0).getUpdateUser()+"");
 			 payrollInput.setPayrollInputType("EorEmployeeDD");
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
@@ -1071,12 +1083,16 @@ public class FmsController extends ErrorHandlingController {
 				throws Exception {
 		 logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund");
 		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		 if(CommonUtil.nullCheck(eorEmployeeMinorTrustFundDto.getUpdateUser())==0)
+	        {
+	            throw new Exception("UpdateUser is a required Filed");
+	        }
 			try {
 				ObjectMapper mapper = new ObjectMapper();		    
 				//capture payload into payrollInput
 				 PayrollInput payrollInput = new PayrollInput();
 				 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeMinorTrustFundDto));	
-				 payrollInput.setPayrollInputSource(eorEmployeeMinorTrustFundDto.getUserId());
+				 payrollInput.setPayrollInputSource(eorEmployeeMinorTrustFundDto.getUpdateUser()+"");
 				 payrollInput.setPayrollInputType("EorEmployeeMinorTrustFund");
 				 payrollInput.setIsErrored(0);
 				 payrollInput.setIsProcessed(0);
