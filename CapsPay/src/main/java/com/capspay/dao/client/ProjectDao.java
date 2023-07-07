@@ -78,10 +78,10 @@ public interface ProjectDao {
 	
 	Integer checkClientId(Integer ClientId);
 
-	Integer checkProjectId(Integer projectId);
+	Integer checkProjectId(Integer projectId,Integer isActive);
 
 	Integer getIsLatestContractType(Integer projectId);
 	
 	Integer getProjectUpdateCount(Integer projectId);
-
+	void updateProject(Integer projectId,Integer isActive) throws Exception;
 }

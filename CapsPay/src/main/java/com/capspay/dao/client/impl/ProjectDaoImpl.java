@@ -358,8 +358,11 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectOne("projectSqlMap.checkClientId", clientId);
 	}
 	@Override   
-	public Integer checkProjectId(Integer projectId) {
-		return sessionTemplate.selectOne("projectSqlMap.checkProjectId", projectId);
+	public Integer checkProjectId(Integer projectId,Integer isActive) {
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		param.put("isActive", isActive);
+		return sessionTemplate.selectOne("projectSqlMap.checkProjectId", param);
 	}
 	
 	@Override
@@ -373,5 +376,13 @@ public class ProjectDaoImpl implements ProjectDao {
 		logger.info("projectDaoImpl -> getProjectUpdateCount");
 		return sessionTemplate.selectOne("projectSqlMap.getProjectUpdateCount", projectId);
 	}
+	
+	public void updateProject(Integer projectId,Integer isActive){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		param.put("isActive", isActive);
+		sessionTemplate.update("projectSqlMap.updateProject",param);
+	}
+	
 
 }
