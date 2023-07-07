@@ -535,10 +535,13 @@
 	
 	
 	<update id="reActivateUser" parameterType="java.util.Map">
-	 UPADTE CapsPay.Sys_Security_User
-	 SET   isActive=1,firstName=#{firstName},lastName=#{lastName},phone=#{phone},Updated_By=#{updateUser}
-	 WHERE Project_Id=#{projectId}
-	       AND Email=#{email}
+	 UPDATE CapsPay.Sys_Security_User SET is_Active=1,
+	 first_Name=#{firstName},
+	 last_Name=#{lastName},
+	 phone=#{phone},
+	 Updated_By=#{updateUser}
+	 WHERE Project_Id=#{projectId} 
+	 AND Email=#{email}
 	
 	</update>
 </mapper>
