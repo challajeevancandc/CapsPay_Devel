@@ -956,15 +956,17 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 		
 		if(CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
-			if(CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && (projectDto.getProjectCoordinatorList() == null || projectDto.getProjectCoordinatorList().isEmpty())){
+			if(CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && projectDto.getProjectCoordinatorList() == null ){
 					message = "Project Coordinator' Can not be empty/null";
 					return message;
 			}
-			else if(CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && ((projectDto.getProjectCoordinatorList() != null || !projectDto.getProjectCoordinatorList().isEmpty())  && projectDto.getProjectCoordinatorList().size()>2)){
+			else if(CommonUtil.nullCheck(projectDto.getProjectId()) == 0  && ((projectDto.getProjectCoordinatorList() != null 
+					&& !projectDto.getProjectCoordinatorList().isEmpty()) && projectDto.getProjectCoordinatorList().size()>2)){
 					message = "Only 2 Project Coordinators are allowed.";
 					return message;
 				}
-			else if(CommonUtil.nullCheck(projectDto.getProjectId()) != 0  &&((projectDto.getProjectCoordinatorList() != null || !projectDto.getProjectCoordinatorList().isEmpty()) && projectDto.getProjectCoordinatorList().size()>2)) {
+			else if(CommonUtil.nullCheck(projectDto.getProjectId()) != 0  &&((projectDto.getProjectCoordinatorList() != null 
+					&& !projectDto.getProjectCoordinatorList().isEmpty()) && projectDto.getProjectCoordinatorList().size()>2)) {
 				message = "Only 2 Project Coordinators are allowed.";
 				return message;
 			}

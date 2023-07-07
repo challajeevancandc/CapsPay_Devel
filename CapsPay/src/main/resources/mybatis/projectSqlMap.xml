@@ -272,7 +272,7 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
  	   SELECT 0 AS isProjectAvaliable 
  			WHERE NOT EXISTS 
  			(SELECT 1 FROM CapsPay.Cl_Project WITH (NOLOCK) 
-				WHERE Is_Active = 1 
+				WHERE Is_Active = #{isActive}
 				AND Is_Deleted = 0 
 				AND Project_Id = #{projectId}); 
 	</select>
@@ -289,7 +289,7 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 	</select>
 	<update id="updateProject" parameterType="java.util.Map">
 	UPDATE CapsPay.Cl_Project
-	SET  Is_Active = #{isActive} ,Upated_By=#{updateUser}
+	SET  Is_Active = #{isActive} ,Updated_By=#{updateUser}
 	WHERE  Project_Id = #{projectId};
 	</update>
 </mapper>
