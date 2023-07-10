@@ -11,14 +11,14 @@
 	
 	<select id="getClientListOfEmployee" parameterType="java.lang.Integer" resultType="com.capspay.dto.inquiry.ClientInquiryDto">
 	
-		SELECT  DISTINCT
-		        cl.client_id AS clientId,
-		        cl.client_name AS clientName
-		FROM    Capspay.vw_tch_to_client_keys tch_keys
-		        INNER JOIN Capspay.vw_employee_keys emp_keys ON tch_keys.project_employee_id = emp_keys.project_employee_id
-		                                                        AND emp_keys.eor_employee_id = #{eorEmployeeId}
-		        INNER JOIN Capspay.cl_client cl ON cl.client_id = tch_keys.client_id AND cl.is_deleted = 0
-		        ORDER BY cl.client_name
+		SELECT DISTINCT 
+		cl.client_id AS clientId,
+	    CONCAT(cl.client_name,' - ',cl.am_customer_num) AS clientName 
+	    FROM Capspay.vw_tch_to_client_keys tch_keys 
+	    INNER JOIN Capspay.vw_employee_keys emp_keys 
+	    ON tch_keys.project_employee_id = emp_keys.project_employee_id 
+	    AND emp_keys.eor_employee_id =  #{eorEmployeeId}
+	    INNER JOIN Capspay.cl_client cl ON cl.client_id = tch_keys.client_id AND cl.is_deleted = 0
 	</select>
 	<select id="getProjectListOfEmployee" parameterType="java.util.Map" resultType="com.capspay.dto.inquiry.ProjectInquiryDto">
 	
