@@ -1485,7 +1485,14 @@ public class FmsController extends ErrorHandlingController {
 					commonDao.saveAPILog(methodName, source,"Project coordinator created - " + responseListVo1, projectDto.getUpdateUser().toString());
 					responseListVo.setProjectLocationResponseList(responseListVo1);
 				}
-				
+				try {
+					if(projectDto.getDeleted() != 1) {
+						projectDto = projectService.onboardProjectToStudioPlus(projectDto, isNewProject);
+					}
+				}catch (Exception e) {
+					commonDao.saveAPILog(methodName, source, "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), projectDto.getUpdateUser().toString());
+				}
+
 				return responseListVo;
 				
 			} catch (Exception e) {
