@@ -10,7 +10,7 @@ CREATE TABLE [CapsPay].[Em_Employee_History](
 	[Client_Id] [INT] NULL,
 	[Last_Name] [VARCHAR](50) NULL,
 	[First_Name] [VARCHAR](50) NULL,
-	[Ssn] [VARCHAR](9) NULL,
+	[Ssn] [VARCHAR](20) NULL,
 	[Wcomp_Type_Code] [VARCHAR](15) NULL,
 	[Am_Employee_Num] [VARCHAR](15) NULL,
 	[Email] [VARCHAR](100) NULL,
