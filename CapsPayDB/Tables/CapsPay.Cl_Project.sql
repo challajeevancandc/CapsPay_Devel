@@ -11,7 +11,7 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [Proj_Name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Job_Number] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Signatory_Number] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Contact_Name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Contact_Name] [varchar] (260) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Description] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Contact_Phone] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Contact_Email] [varchar] (90) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
