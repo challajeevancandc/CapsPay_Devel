@@ -2,25 +2,19 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-
-CREATE PROCEDURE [CapsPay].[usp_mastertax_rts_sui_wages] 
-(
-														  @P_Quarter_Start_Date DATETIME,
+CREATE PROCEDURE [CapsPay].[usp_mastertax_rts_sui_wages] (@P_Quarter_Start_Date DATETIME,
                                                           @P_Quarter_End_Date   DATETIME,
                                                           @P_E_Mail_List        VARCHAR(Max),
-                                                          @P_User_Id            BIGINT
-)
+                                                          @P_User_Id            BIGINT)
 AS
   BEGIN
   /* step #5 
-  exec [CapsPay].[usp_mastertax_rts_sui_wages] '2023-01-01', '2023-03-31 23:59:59', 'dwayne.bilka@castandcrew.com', 707
-  exec #usp_mastertax_rts_sui_wages '2023-01-01', '2023-03-31 23:59:59', 'dwayne.bilka@castandcrew.com', 707
+  
+  select * from zz_tables.sui_wages
+  exec [CapsPay].[usp_mastertax_rts_sui_wages] '2017-10-01', '2017-12-31 23:59:59', 'dwayne.bilka@castandcrew.com', 707
   */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-
-      IF OBJECT_ID('tempdb..#tmpig') IS NOT NULL
-        DROP TABLE #tmpig
 
       IF OBJECT_ID('tempdb..#allemps') IS NOT NULL
         DROP TABLE #allemps
@@ -92,9 +86,7 @@ AS
 
       PRINT concat('140 month 3 end    : ', format(@Month3_End, 'yyyy-MM-dd HH:mm:ss'));
 
-	  print concat('part #1 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
       SELECT     inv_grp.eor_id,
-				 inv_grp.Invoice_Group_Id,
                  Aa_Eor.mastertax_code AS mastertax_eor,
                  eor_tax.state AS state,
                  concat(SUBSTRING(taxType.mastertax_code, 1, 2), 'SUTA') AS mastertax_code,
@@ -132,29 +124,17 @@ AS
         AND emp_type.employee_type != 'CORP'
       GROUP      BY
         inv_grp.eor_id,
-		inv_grp.Invoice_Group_Id,
         Aa_Eor.mastertax_code,
         eor_tax.state,
         taxType.mastertax_code,
         taxType.tax_type_id,
         COALESCE(taxType.mastertax_code, taxType.tax_type),
         eemast.ssn;
-		
-		CREATE INDEX #tmp_allemps ON #allemps (eor_employee_id, tax_type_id);
-		print concat('part #1 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
-		print concat('part #2 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
 
       SELECT DISTINCT
              eor_employee_id
       INTO   #tmpkeys
       FROM   #allemps;
-
-      SELECT DISTINCT
-			 eor_id,
-             invoice_group_id
-      INTO   #tmpig
-      FROM   #allemps;
-
 
       SELECT     inv_grp.eor_id,
                  Aa_Eor.mastertax_code AS mastertax_eor,
@@ -169,10 +149,10 @@ AS
                  SUM(eor_tax.amount_calculated_on) AS suta_Amount_Calculated_On,
                  SUM(eor_tax.amount) AS suta_tax
       INTO       #suta_data
-      FROM       #tmpig inv_grp (Nolock)
+      FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON inv_grp.invoice_group_id = sheet.invoice_group_id
                                                           AND sheet.is_deleted = 0
-                                                          -- AND inv_grp.is_deleted = 0
+                                                          AND inv_grp.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                               AND tch.is_deleted = 0
                                                               AND sheet.is_deleted = 0
@@ -194,6 +174,8 @@ AS
                                               AND allemps.tax_type_id = eor_tax.tax_type_id
                                               AND (taxtype.tax_type LIKE '%SUTA-0%')
       WHERE      eor_tax.is_deleted = 0
+                 AND inv_grp.is_sent_to_accounting = 1
+                 AND inv_grp.pay_date BETWEEN @Month1_Start AND @Month3_End
                  AND emp_type.employee_type != 'CORP'
       GROUP      BY
         inv_grp.eor_id,
@@ -204,10 +186,6 @@ AS
         taxType.mastertax_code,
         eemast.ssn
 
-		
-		CREATE INDEX #tmp_sui_data ON #suta_data (eor_employee_id, tax_type_id);
-		print concat('part #2 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
-		print concat('part #3 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
       SELECT     inv_grp.eor_id,
                  Aa_Eor.mastertax_code AS mastertax_eor,
                  taxType.tax_type,
@@ -220,8 +198,9 @@ AS
                  SUM(eor_tax.amount_calculated_on) AS SIT_Amount_Calculated_On,
                  SUM(eor_tax.amount) AS SIT_tax
       INTO       #sit_data
-      FROM       #tmpig inv_grp (Nolock)
+      FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON sheet.invoice_group_id = inv_grp.invoice_group_id
+                                                          AND inv_grp.is_deleted = 0
                                                           AND sheet.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.pay_sheet_id = sheet.pay_sheet_id
                                                               AND tch.is_deleted = 0
@@ -243,6 +222,8 @@ AS
                                               AND allemps.tax_type_id = eor_tax.tax_type_id
                                               AND taxtype.mastertax_code LIKE '%SIT%'
       WHERE      eor_tax.is_deleted = 0
+                 AND inv_grp.is_sent_to_accounting = 1
+                 AND inv_grp.pay_date BETWEEN @Month1_Start AND @Month3_End
                  AND emp_type.employee_type != 'CORP'
       GROUP      BY
         inv_grp.eor_id,
@@ -252,10 +233,7 @@ AS
         taxType.mastertax_code,
         eor_tax.state,
         eemast.ssn
-		
-		CREATE INDEX #tmp_sit_data ON #sit_data (eor_employee_id, tax_type_id);
-		print concat('part #3 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
-		print concat('part #4 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
+
       SELECT     inv_grp.eor_id,
                  Aa_Eor.mastertax_code AS mastertax_eor,
                  taxType.tax_type,
@@ -268,8 +246,9 @@ AS
                  SUM(eor_tax.amount_calculated_on) AS wc_Amount_Calculated_On,
                  SUM(eor_tax.amount) AS wc_tax
       INTO       #wc_data
-      FROM       #tmpig inv_grp (Nolock)
+      FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON sheet.invoice_group_id = inv_grp.invoice_group_id
+                                                          AND inv_grp.is_deleted = 0
                                                           AND sheet.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.pay_sheet_id = sheet.pay_sheet_id
                                                               AND tch.is_deleted = 0
@@ -289,7 +268,9 @@ AS
                                                                  AND emp_type.is_deleted = 0
       JOIN       #tmpkeys (Nolock) ON #tmpkeys.eor_employee_id = sheet.eor_employee_id
       WHERE      eor_tax.is_deleted = 0
+                 AND inv_grp.is_sent_to_accounting = 1
                  AND taxType.tax_type = '35-000-0000-WC-000'
+                 AND inv_grp.pay_date BETWEEN @Month1_Start AND @Month3_End
                  AND emp_type.employee_type != 'CORP'
       GROUP      BY
         inv_grp.eor_id,
@@ -301,9 +282,6 @@ AS
         eor_tax.state,
         eemast.ssn
 
-		CREATE INDEX #tmp_wc_data ON #wc_data (eor_employee_id, tax_type_id);
-		print concat('part #4 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
-		print concat('part #5 begin	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
       IF @Which_Quarter = 1
         BEGIN
             INSERT INTO Zz_tables.Sui_Wages
@@ -594,10 +572,6 @@ AS
               state,
               ssn
         END
-		print concat('part #5 end	: ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
-
-      IF OBJECT_ID('tempdb..#tmpig') IS NOT NULL
-        DROP TABLE #tmpig
 
       IF OBJECT_ID('tempdb..#allemps') IS NOT NULL
         DROP TABLE #allemps
@@ -614,4 +588,5 @@ AS
       IF OBJECT_ID('tempdb..#sit_data') IS NOT NULL
         DROP TABLE #sit_data
   END 
+
 GO
