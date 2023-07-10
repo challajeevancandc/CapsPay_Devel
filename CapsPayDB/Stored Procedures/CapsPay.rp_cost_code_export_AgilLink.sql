@@ -4,12 +4,11 @@ SET QUOTED_IDENTIFIER OFF
 GO
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_AgilLink]
 (
-
-                                                        @P_Invoice_Number_From BIGINT=1500122151,
-                                                        @P_Invoice_Number_To   BIGINT=1500122151,
+                                                        @P_Invoice_Number_From BIGINT,
+                                                        @P_Invoice_Number_To   BIGINT,
                                                         @P_Rpt_Format          VARCHAR(50)='CSV',
-                                                        @P_User_Id             INT=707,
-                                                        @P_Eor_Id              TINYINT=3
+                                                        @P_User_Id             INT,
+                                                        @P_Eor_Id              TINYINT
 )
 AS SPROC:
       BEGIN
@@ -56,6 +55,19 @@ ORDER BY ig.pay_date
 1001149951
 
 1480169, 1500122421
+
+select * from capspay.pr_invoice where invoice_num = 1500122151
+select * from capspay.pr_invoice_group where invoice_group_id = 1046528
+select * from capspay.pa_batch where invoice_id = 1045219
+select * from capspay.cl_project where project_id = 18686
+select * from capspay.cl_client where client_id = 9274
+select * from capspay.cc_cost_group where cost_group_id = 2435 -- 'MAGUS'
+SELECT * from capspay.cc_cost_group_detail where cost_group_id = 2435
+SELECT * from capspay.cc_cost_group_overhead where cost_group_id = 2435 and Cat_Type_Id = 1754
+select * from capspay.Cc_Cat_Type where Cat_Type_Id in (SELECT Cat_Type_Id from capspay.cc_cost_group_overhead where cost_group_id = 2435)
+SELECT B.Cat_Type, A.* from capspay.cc_cost_group_overhead A
+inner join capspay.Cc_Cat_Type B on B.Cat_Type_Id = A.Cat_Type_Id
+where cost_group_id = 2435
 
 DECLARE @RC int
 DECLARE @P_Invoice_Number_From bigint=1500122151
@@ -299,6 +311,9 @@ GO
         NULL,
         @P_Eor_Id
 
+	--TESTING
+	--SELECT '#tWorking', * FROM #tWorking where idEor_Employee = 1868100
+
 	  UPDATE #tworking SET overhead_type = 'EARNINGS', fringe_code='EARNINGS' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ((ISNULL(earnings_amount,0) != 0) OR (ISNULL(vacation_paid,0) != 0) OR (ISNULL(holiday_paid,0) != 0) OR record_type = 'EARNINGS')
 	  UPDATE #tworking SET overhead_type = 'TAX' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ( (ISNULL(fica,0) + ISNULL(medicare,0) + ISNULL(fui,0) + ISNULL(sui,0) + ISNULL(other_tax,0) != 0) OR fringe_code in ('FICA', 'FUI', 'SUI', 'MED'))
 	  UPDATE #tworking SET overhead_type = 'WC' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ((ISNULL(wc,0) != 0) OR fringe_code in ('WC'))
@@ -318,7 +333,8 @@ GO
 	  UPDATE #tWorking SET payment_type_description = CONCAT('', check_number, '') where record_type IN ('EARNINGS');
 	  UPDATE #tWorking SET payment_type_description = CONCAT('', check_number, '') where record_type IN ('FRINGE', 'BILLING') AND overhead_type in ('HAND', 'WC', 'PHW');
 
-      --SELECT * FROM #tWorking;
+	  --TESTING
+      --SELECT '#tWorking', * FROM #tWorking where idEor_Employee = 1868100
 
 	  SELECT DISTINCT ideor, idpay_sheet, idEor_employee AS Eor_Employee_Id,  employee_name, employee_last_name, employee_first_name, employee_middle_initial, 
 	  employee_address1, employee_address2, employee_city, employee_state, employee_zip, masked_social_security, social_security, check_number, check_date,
@@ -351,6 +367,9 @@ GO
 	  UPDATE #t_net_pay
 	  SET payment_type_description = 'PayChex DirDep/RCX'
 	  WHERE Payment_Type = 'D';
+
+	  --TESTING
+	  --select '#t_net_pay', * FROM #t_net_pay
 
 
 	  drop table if exists #t_ee_taxes
@@ -442,6 +461,9 @@ GO
 	  join capspay.ps_payment chk
 	  on ps.pay_sheet_id = chk.pay_sheet_id
 	  and chk.is_deleted = 0
+
+	  --TESTING
+	  --SELECT '#t_ee_deductions', * FROM #t_ee_deductions WHERE eor_employee_id = 1868100
 
 	  UPDATE #t_ee_deductions
 	  SET payment_type_description = 'PayChex Taxpay'
@@ -917,16 +939,26 @@ GO
 
 		) agg
 		order by sequence
+
+--TESTING
 --select * from #tWorking
 --select * from #tResult
 --select * from #tResultFinal
+--select '#tout', * from #tout where Eor_Employee_Id = 1868100
+
+	  --misc. updates
+	  update #tout set payment_type_description = check_number where [Debit Amount] is not null and payment_type_description = 'Paychex Taxpay'
+	  update #tout set gl_code = '1000' where ([description] like '%(HFMU)' or [description] like '%(WC)') and [Credit Amount] is not null  -- HF/WC credit records should code to cash account
+
+	  --generate unique random 'check number' for HF and WC records
+	  declare @rand int =  ABS(CHECKSUM(NEWID()))
+	  update #tout set employee_name = 'CAPS Invoice', check_number = @rand, payment_type_description = @rand where ([description] like '%(HFMU)' or [description] like '%(WC)') 
 		
+
+	  --final result
 	  INSERT INTO #texport (data_record, record_order)
 	  -- SELECT 'Account,Project/Contract,Project Task,Cost Code,Ref. Number,Debit Amount,Credit Amount,Transaction Description' AS data_out, 0 as record_order;
 	  SELECT '"Journal Number","Date","Description","Account Number","Name","Debit Amount","Credit Amount","Check Number","Branch Number","Client Number","Amount","Emp Nbr"' AS data_out, 0 as record_order;
-
-	  
-
 
 	  INSERT INTO #texport (data_record, record_order)
       SELECT 
@@ -947,6 +979,7 @@ GO
 			 sequence
       FROM  #tout ORDER BY sequence, [Transaction Description], [Cost Code], CASE WHEN [Account] = '74010' THEN '99999' ELSE [Account] END
 
+--TESTING
 --	  select fringe_code, sum([debit amount]) debit_amount, sum([credit amount]) credit_amount from #tout group by fringe_code
 
       SELECT data_record
