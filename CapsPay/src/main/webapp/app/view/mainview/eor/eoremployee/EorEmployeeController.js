@@ -6484,6 +6484,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				if (state == 'MD' && me.lookupReference("stateCombo").getValue() != 'PA' && eorEmployeeW4StateForm.internalParamName == 'PA_RESIDENT_EXEMPTION') {
 					eorEmployeeW4StateForm.paramValue = false;
 				}
+				if(state=='CA' && !(Ext.ComponentQuery.query('#stateExemptExpiryDate')[0].isValid())){
+				Helper.showMessage('Error', 'Date format should be in "Y-m-d" ', null, Ext.MessageBox.ERROR);
+									return;
+				}
 				eorEmployeeW4StateForm.state = state;
 				eorEmployeeW4StateForm.eorEmployeeId = eorEmployeeId;
 				eorEmployeeW4StateForm.deleted = deleted;
