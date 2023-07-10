@@ -27,4 +27,6 @@ public interface HourTimecardService {
 	public void deleteTimecardMessages(Map<String, Object> params) throws Exception;
 	
 	public void updateTimecardDayOccupation(Long timecardHeaderId) throws Exception;
+	
+	public String saveModifiedTkValues(String timecardTK) throws Exception;
 }
