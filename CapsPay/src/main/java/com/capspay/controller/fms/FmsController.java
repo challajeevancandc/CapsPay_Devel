@@ -928,12 +928,7 @@ public class FmsController extends ErrorHandlingController {
 	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
 		logger.info("FMSController -> saveOrUpdateEorEmployeeW4State");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		
 		try {
-			if(CommonUtil.nullCheck(eorEmployeeW4StateList.get(0).getUpdateUser())==0)
-			{
-				throw new Exception("UpdateUser is a required Field");
-			}
 			ObjectMapper mapper = new ObjectMapper();		    
 			//capture payload into payrollInput
 			 PayrollInput payrollInput = new PayrollInput();
@@ -977,12 +972,7 @@ public class FmsController extends ErrorHandlingController {
 	String saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
 		logger.info("FMSController -> saveOrUpdateEorEmployeeDeduction");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		
 		try {
-			if(CommonUtil.nullCheck(eorEmployeeDeductionDto.getUpdateUser())==0)
-	        {
-	            throw new Exception("UpdateUser is a required Field");
-	        }
 			ObjectMapper mapper = new ObjectMapper();		    
 			//capture payload into payrollInput
 			 PayrollInput payrollInput = new PayrollInput();
@@ -1016,10 +1006,6 @@ public class FmsController extends ErrorHandlingController {
 		logger.info("FmsController -> saveOrUpdateEorEmployeeDD");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
-			if(CommonUtil.nullCheck(eorEmployeeDirectDepositDto.get(0).getUpdateUser())==0)
-	        {
-	            throw new Exception("UpdateUser is a required Field");
-	        }
 			ObjectMapper mapper = new ObjectMapper();		    
 			//capture payload into payrollInput
 			 PayrollInput payrollInput = new PayrollInput();
@@ -1085,12 +1071,7 @@ public class FmsController extends ErrorHandlingController {
 				throws Exception {
 		 logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund");
 		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		
-			try {
-				if(CommonUtil.nullCheck(eorEmployeeMinorTrustFundDto.getUpdateUser())==0)
-		        {
-		            throw new Exception("UpdateUser is a required Field");
-		        }
+		     try {
 				ObjectMapper mapper = new ObjectMapper();		    
 				//capture payload into payrollInput
 				 PayrollInput payrollInput = new PayrollInput();
