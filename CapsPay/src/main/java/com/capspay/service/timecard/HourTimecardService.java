@@ -29,6 +29,8 @@ public interface HourTimecardService {
 	
 	public void updateTimecardDayOccupation(Long timecardHeaderId) throws Exception;
 	
+	public String saveModifiedTkValues(String timecardTK) throws Exception;
+
 	public List<TaxOverrideDto> getTaxTypeList(Long timecardHeaderId) throws Exception;
 	
 	public List<TaxOverrideDto> saveOrUpdateTaxOverrideAmount(List<TaxOverrideDto> taxOverrideDto ) throws Exception;

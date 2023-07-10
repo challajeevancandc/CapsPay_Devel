@@ -2965,16 +2965,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	onUpdateCCBtnClick : function(btn){
 		var me = this;
 		var formValue = me.lookupReference('hourcardForm').getValues();
+		if(me.lookupReference('hourcardGrid').getSelection()[0] == undefined){
+			Helper.showMessage('Warning', "Please Select a record to update", null, Ext.MessageBox.WARNING);
+			return;
+		} 
+		var tcDayId = me.lookupReference('hourcardGrid').getSelection()[0].data.timecardDayId;
 		if(me.modifiedHourscardTk.length>0){
 			for(var i = 0; i< me.modifiedHourscardTk.length; i++){
-			if(me.modifiedHourscardTk[i].timecardGrossId==formValue.timecardGrossId){
-				me.modifiedHourscardTk[i].flush();
+				if(me.modifiedHourscardTk[i].timecardDayId==tcDayId){
+					me.modifiedHourscardTk[i].flush();
+				}
 			}
-		}
-		}
+		}		
+		
 		var modifiedTk={
 			
-			timecardGrossId : formValue.timecardGrossId,
+			timecardDayId : tcDayId,
 			tk1Value : formValue.tk1Value,
 			tk2Value : formValue.tk2Value,
 			tk3Value : formValue.tk3Value,
@@ -2984,20 +2990,72 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			tk7Value : formValue.tk7Value,
 			tk8Value : formValue.tk8Value,
 			tk9Value : formValue.tk9Value,
-			tk10Value : formValue.tk10Value
-
-			
-		
+			tk10Value : formValue.tk10Value,
+			userId : Helper.getLoginUserId()
+					
 		};
 		
 		me.modifiedHourscardTk.push(modifiedTk)
-	
-			
+		
 	},
 	
 	onSaveCCBtnClick : function(btn){
 		var me = this;
+		var tcHeaderId;
+		if(me.modifiedHourscardTk.length==0){
+			Helper.showMessage('Warning', "Please Update any record to Save", null, Ext.MessageBox.WARNING);
+			return;
+		}
+		var hourcardHeaderDetail = Ext.create('CapsPay.model.timecard.HourTimecard');
+		if (hourcardHeaderDetail.get('timecardHeaderOverridenFromId')) {
+			tcHeaderId = me.hourcardHeaderDetail.get('timecardHeaderOverridenFromId');
+			me.unDeleteTimecardWhenRevertToCrew(timecardHeaderId);
+		} else {
+			tcHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
+		}
+		var paramsObject = {
+			timecardHeaderId : tcHeaderId,	
+			tk1Value : null,
+			tk2Value : null,
+	    	tk3Value : null,
+	    	tk4Value : null,
+	    	tk5Value : null,
+	    	tk6Value : null,
+	    	tk7Value : null,
+	    	tk8Value : null,
+	    	tk9Value : null,
+	    	tk10Value : null,	
+			timecardDayTrackingKeysList : me.modifiedHourscardTk
 			
+			};
+		
+		Ext.Ajax.request({
+				url : "hourTimecardController/saveModifiedTkValues",
+				timeout : 360000,
+				method : 'POST',
+				jsonData : paramsObject,
+				success : function(response) {
+					try {
+						var obj = Ext.decode(response.responseText);
+						if(obj.msg!=null){
+							Ext.Msg.alert(obj.status, obj.msg);
+					    }
+					    
+					} catch (ex) {
+						// Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						}
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					}
+				}			
+			});	
+		me.modifiedHourscardTk=[];
 	},
 
 	onTaxOverrideBtnClick : function(){

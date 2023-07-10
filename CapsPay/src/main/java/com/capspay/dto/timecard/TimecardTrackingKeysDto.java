@@ -14,8 +14,9 @@ public class TimecardTrackingKeysDto {
     private String tk8Value;
     private String tk9Value;
     private String tk10Value;
-    private String recordType;
     private Integer userId;
+    
+    private String recordType;
     
     List<TimecardDayTrackingKeysDto> timecardDayTrackingKeysList;
     List<TimecardExpenseTrackingKeysDto> timecardExpenseTrackingKeysList;
