@@ -8,6 +8,7 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.TimecardMessageDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.BatchDefaultsDto;
@@ -29,8 +31,10 @@ import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardDayDto;
+import com.capspay.dto.timecard.TimecardDayTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
@@ -44,6 +48,8 @@ import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.ApplicationConstants;
 //import com.capspay.utils.DateUtil;
 import com.capspay.utils.DateUtil;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
 
 @Service(value = "hourTimecardService")
 @Transactional
@@ -59,6 +65,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	HtgService htgService;
+	
+	@Autowired
+	CrewTimecardDao crewTimecardDao;
 	
 
 	@Override
@@ -989,6 +998,48 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public void updateTimecardDayOccupation(Long timecardHeaderId) throws Exception {
 		logger.info("HourTimecardServiceImpl -> updateTimecardDayOccupation");
 		this.hourTimecardDao.updateTimecardDayOccupation(timecardHeaderId);
+	}
+	
+	@Override
+	public String saveModifiedTkValues(String timecardTK) throws Exception{
+		logger.info("CrewTimecardService -> saveModifiedTkValues");
+		String currentTkJson = timecardTK;
+		Gson gson = new Gson();
+		String previousTkJson = null;
+		Integer fieldChanged  = null;
+		ObjectMapper mapper = new ObjectMapper();
+		try {
+			TimecardTrackingKeysDto timecardTrackingKeys = gson.fromJson(timecardTK , TimecardTrackingKeysDto.class);
+			if(timecardTrackingKeys.getTimecardDayTrackingKeysList().size()<7) {
+				int limit= 7-timecardTrackingKeys.getTimecardDayTrackingKeysList().size();
+				for(int i =0; i<limit; i++) {
+					timecardTrackingKeys.getTimecardDayTrackingKeysList().add(new TimecardDayTrackingKeysDto());
+				}
+			}
+			currentTkJson=mapper.writeValueAsString(timecardTrackingKeys);
+			
+			List<TimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(), "Timecard");
+			if(trackingKeys != null) {
+				previousTkJson = gson.toJson(trackingKeys);
+			}
+
+			if(crewTimecardDao.getTimecardModifiedTkId(timecardTrackingKeys.getTimecardHeaderId(),"Timecard") != null){
+				fieldChanged = crewTimecardDao.updateTimecardModifiedTk(timecardTrackingKeys.getTimecardHeaderId(), currentTkJson, previousTkJson, timecardTrackingKeys.getUserId(), "Timecard");
+			} else {
+				fieldChanged = crewTimecardDao.insertTimecardModifiedTk(timecardTrackingKeys.getTimecardHeaderId(), currentTkJson, previousTkJson, timecardTrackingKeys.getUserId(), "Timecard");
+			}
+			if(fieldChanged == 1) {
+				crewTimecardDao.updateTrackingKeys(timecardTrackingKeys.getTimecardHeaderId());
+			}else {
+				return "Fail";
+			}
+			
+			return "Success";
+		}catch(Exception e) {
+			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			return "Fail";
+		}
+		
 	}
 
 }

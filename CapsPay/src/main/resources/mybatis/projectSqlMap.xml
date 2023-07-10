@@ -290,8 +290,7 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 	<update id="updateProject" parameterType="java.util.Map">
 	UPDATE CapsPay.Cl_Project
 	SET  Is_Active = #{isActive} ,Updated_By=#{updateUser}
-	WHERE  Project_Id = #{projectId} AND
-	Email=#{email}
+	WHERE  Project_Id = #{projectId};
 	</update>
 </mapper>
 

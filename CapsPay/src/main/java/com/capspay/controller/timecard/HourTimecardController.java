@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -247,6 +248,30 @@ public class HourTimecardController extends ErrorHandlingController {
 
 	public void setHourTimecardService(HourTimecardService hourTimecardService) {
 		this.hourTimecardService = hourTimecardService;
+	}
+	
+	@RequestMapping(value = "/hourTimecardController/saveModifiedTkValues", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	JSONObject saveModifiedTkValues(@RequestBody String params) throws Exception {
+		logger.info("hourTimecardController -> saveModifiedTkValues");
+		JSONObject jsonVo = new JSONObject();
+		String result = "";
+		try {
+			result = hourTimecardService.saveModifiedTkValues(params);
+			if(result.equalsIgnoreCase("Success")) {
+				jsonVo.put("status", "Success" );
+				jsonVo.put("msg", "Cost Codes tracking keys updated Successfully");
+			}else {
+				jsonVo.put("status", "Fail" );
+				jsonVo.put("msg", "Cost Codes tracking keys failed to updated");
+			}
+			
+		}catch (Exception e) {
+			jsonVo.put("status", "Fail" );
+			jsonVo.put("msg", "Failed to update Cost codes tracking keys");
+		}
+		
+		return jsonVo;
 	}
 
 }
