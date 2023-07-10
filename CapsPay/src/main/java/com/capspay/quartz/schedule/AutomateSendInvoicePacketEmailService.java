@@ -124,9 +124,14 @@ public class AutomateSendInvoicePacketEmailService {
 						reportName = result.get("REPORT_NAME").toString();
 						report = displayReportNew(null, updateUser, reportName);
 						if (report.exists() && report.canRead() && report.length() != 0) {
-							Files.copy(report.toPath(), (new File(URLConstants.INVOICE_PACKET_EMAIL_PATH,reportName+".pdf")).toPath()
-									,StandardCopyOption.REPLACE_EXISTING);
-
+							commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "Ready to copy file");
+							File copyFile = new File(URLConstants.INVOICE_PACKET_EMAIL_PATH,reportName+".pdf");
+							Files.copy(report.toPath(), copyFile.toPath(),StandardCopyOption.REPLACE_EXISTING);
+							if(report.exists() && report.canRead()) {
+								commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "File Copied to destination path");
+							}else {
+								commonDao.saveScheduleJobLog(reportDto.getInvoiceNumber(), jobType, "Unable to Copy file to destination path");
+							}
 							sendMail(report, reportDto);
 
 							invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
