@@ -1733,7 +1733,8 @@ public class HtgServiceImpl implements HtgService
 			isWeekChanged=1;
 		}else{
 			if(tch.getTimecardDayList().get(startOfWeekIndex).getGridConsecutiveDay()>1 ) {
-				totalWeeklyMPs=htgCalculationDao.getWeeklyMpsforTC(tch.getTimecardHeaderId(),tch.getProjectEmployeeId());
+				Integer weeklyMps = htgCalculationDao.getWeeklyMpsforTC(tch.getTimecardHeaderId(),tch.getProjectEmployeeId());
+				totalWeeklyMPs= weeklyMps == null ? 0 : weeklyMps;
 				tch.setTotalWeeklyMPs(totalWeeklyMPs);
 			}else {
 				totalWeeklyMPs=tch.getTotalWeeklyMPs();
