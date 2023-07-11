@@ -1,5 +1,3 @@
-USE Caps_Pay_Payroll_Prod
-GO
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -13,7 +11,7 @@ WHERE sp.Total_Sick_Time_Availble IS NULL) AS a
 ON a.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id AND a.Eor_Employee_Id = sp.Eor_Employee_Id
 AND a.rule_id = sp.rule_id
 --WHERE sp.Client_Id IN (5991) 
---AND  sp.Eor_Employee_Id=1041021
+AND  sp.Eor_Employee_Id=1900274
 --AND sp.rule_id=8
 --WHERE sp.Eor_Employee_Id  IN (1818866,1337433,1907089,1861062,1459094,1869141,1835150,1459094,1802706
 --,1893455,1866728,1858297,1672655,1483754,1041021,635288,1793636,1672655,1652798,1487726,841145,1233536,607567,1002502,1429677,1041021,1251880)
@@ -60,7 +58,8 @@ ISNULL(LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
 	   CONVERT(BIT,0) AS isDeleted,
 	   IIF( YEAR(tcg.Work_Start_Date)<YEAR(GETDATE()),0,1) AS isCurrentYear
 	   INTO #tempsickhourdetails	   
-	   
+	
+
 FROM #test_sick_data t
 JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Eor_Employee_Id = t.Eor_Employee_Id
 AND ps.Is_Deleted=0
@@ -96,27 +95,27 @@ AND ps.Is_Deleted=0
 	AND sr.Effective_Date<=tcg.Work_End_Date
 	AND sr.Is_Deleted=0 AND sr.Is_Active=1
 	AND sr.Rule_Id=t.rule_id
-	JOIN CapsPay.Pool_Sick_Time_Accrual_Rule psr ON psr.Sick_Time_Rule_Id=sr.Rule_Id
-	AND psr.Client_Sick_Time_Pool_Id=cl.Client_Sick_Time_Pool_Id
-	AND psr.Is_Deleted=0 AND psr.Is_Active=1
-	JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
-        ON zip.State = tcg.Work_State
-           AND projloc.Zip
-           BETWEEN zip.zip_from AND zip.zip_to
-		   AND zip.is_deleted=0
-		   AND tcg.Work_Start_Date>=zip.effective_date
-		   AND tcg.Work_End_Date>=zip.effective_date
-		   AND sr.Rule_Id=zip.sick_rule_id           
+	--JOIN CapsPay.Pool_Sick_Time_Accrual_Rule psr --ON psr.Sick_Time_Rule_Id=t.Rule_Id
+	--ON  psr.Client_Sick_Time_Pool_Id=cl.Client_Sick_Time_Pool_Id
+	--AND psr.Is_Deleted=0 AND psr.Is_Active=1
+	--JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
+ --       ON zip.State = tcg.Work_State
+ --          AND projloc.Zip
+ --          BETWEEN zip.zip_from AND zip.zip_to
+	--	   AND zip.is_deleted=0
+	--	   AND tcg.Work_Start_Date>=zip.effective_date
+	--	   AND tcg.Work_End_Date>=zip.effective_date
+	--	   AND sr.Rule_Id=zip.sick_rule_id           
 WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL 
-AND tch.Is_Sick_Time_Processed=1
+--AND tch.Is_Sick_Time_Processed=1
       AND ig.Is_Sent_To_Accounting = 1
-	  AND sr.Rule_Id=1
+	  --AND sr.Rule_Id=1
 	 AND
       (
           pay.Is_Sicktime_Accrual = 1
           OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004' )
       )
-	  AND (zip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL OR ISNULL(sr.City,'')=zip.City)
+	  --AND (zip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL OR ISNULL(sr.City,'')=zip.City)
 	  AND sr.Rule_Id!=45
 
 
@@ -228,12 +227,17 @@ ON sp.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
 AND sp.Eor_Employee_Id = t.Eor_Employee_Id
 AND sp.rule_id = t.Rule_Id
 JOIN #test_sick_data ts ON ts.Pool_Accrual_Id=sp.Pool_Accrual_Id
-JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr ON sr.Sick_Time_Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
+JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr ON sr.Sick_Time_Rule_Id = t.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
 --WHERE sp.Eor_Employee_Id=1868110
 WHERE --sp.Client_Id IN (15281,13099) AND
 ((t.PYC!=sp.prev_year_sick_time_available
-AND (t.PYC-sp.prev_year_sick_time_available)>0.1) or
-(t.totalAccruedHours!=sp.Total_Sick_Time_Availble AND (t.totalAccruedHours-sp.Total_Sick_Time_Availble)>0.1) or
+AND (t.PYC-sp.prev_year_sick_time_available)>0.1) OR
+(t.totalAccruedHours!=sp.Total_Sick_Time_Availble AND (t.totalAccruedHours-sp.Total_Sick_Time_Availble)>0.1) OR
 
 T.totalWorkedHours!=SP.Total_Worked_Hours)
+
+
+
+
+
 
