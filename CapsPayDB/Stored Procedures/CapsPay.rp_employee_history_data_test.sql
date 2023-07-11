@@ -3,15 +3,14 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 CREATE PROCEDURE [CapsPay].[rp_employee_history_data_test]
-    @P_Batch_Id INT,
-    @P_Output_Id TINYINT
+    @P_Batch_Id INT
 AS
 BEGIN
+
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+	
 
-    IF (@P_Output_Id = 1)
-    BEGIN
         DROP TABLE IF EXISTS #tmp;
         SELECT pb.Batch_Id,
                ISNULL(jsonarray.i9eorEmployeeId, jsonarray.w4eorEmployeeId) AS eor_employee_id,
@@ -778,24 +777,7 @@ BEGIN
                    AND e.Updated_On = hcemp.Updated_On
         WHERE ISNULL(hemp.Corporation_Type_Id, '') != COALESCE(cemp.Corporation_Type_Id, hcemp.Corporation_Type_Id, '');
 
-        SELECT DISTINCT
-               CONCAT('x-', SUBSTRING(ssn, 6, 4)) AS ssn,
-		       lastName,
-			   firstName,
-			   CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,
-			   eorEmployeeId,
-               currentRecordTimeStamp,
-               PreviousRecordTimeStamp AS previousRecordTimeStamp,
-               TableName AS tableName,
-               modifiedFieldName,
-               CurrentfieldValue AS currentfieldValue,
-               PreviousfieldValue AS previousfieldValue
-        FROM #modifications
-        ORDER BY modifiedFieldName;
-    END;
-	
-    IF (@P_Output_Id = 2)
-    BEGIN
+        
         DROP TABLE IF EXISTS #tmp_master;
         SELECT pb.Batch_Id,
                ISNULL(jsonarray.i9eorEmployeeMasterId, jsonarray.w4eorEmployeeMasterId) AS Eor_Employee_Master_Id,
@@ -1464,26 +1446,7 @@ BEGIN
                                                                          ''
                                                                      );
 
-
-        SELECT DISTINCT
-			   CONCAT('x-', SUBSTRING(ssn, 6, 4)) AS ssn,
-		       lastName,
-			   firstName,
-			   CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,
-               eorEmployeeMasterId,
-               currentRecordTimeStamp,
-               PreviousRecordTimeStamp AS previousRecordTimeStamp,
-               TableName AS tableName,
-               modifiedFieldName,
-               CurrentfieldValue AS currentfieldValue,
-               PreviousfieldValue AS previousfieldValue
-        FROM #modifications_master
-        ORDER BY modifiedFieldName;
-
-    END;
 	
-IF (@P_Output_Id = 3)
-BEGIN
     DROP TABLE IF EXISTS #tmp_address;
     SELECT pb.Batch_Id,
            ISNULL(jsonarray.i9eorEmployeeId, jsonarray.w4eorEmployeeId) AS eor_employee_id,
@@ -1902,8 +1865,36 @@ BEGIN
             ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
                AND e.Updated_On = cemp.Updated_On
     WHERE (ISNULL(hemp.Is_Latest, '') != COALESCE(cemp.Is_Latest, hemp.Is_Latest, ''));
-
-    SELECT DISTINCT
+	
+	SELECT * FROM (SELECT DISTINCT
+               CONCAT('x-', SUBSTRING(ssn, 6, 4)) AS ssn,
+		       lastName,
+			   firstName,
+			   CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,
+			   eorEmployeeId,
+               currentRecordTimeStamp,
+               PreviousRecordTimeStamp AS previousRecordTimeStamp,
+               TableName AS tableName,
+               modifiedFieldName,
+               CurrentfieldValue AS currentfieldValue,
+               PreviousfieldValue AS previousfieldValue
+        FROM #modifications
+		UNION ALL
+        SELECT DISTINCT
+			   CONCAT('x-', SUBSTRING(ssn, 6, 4)) AS ssn,
+		       lastName,
+			   firstName,
+			   CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,
+               eorEmployeeMasterId,
+               currentRecordTimeStamp,
+               PreviousRecordTimeStamp AS previousRecordTimeStamp,
+               TableName AS tableName,
+               modifiedFieldName,
+               CurrentfieldValue AS currentfieldValue,
+               PreviousfieldValue AS previousfieldValue
+        FROM #modifications_master
+		UNION all
+	SELECT DISTINCT
 		   CONCAT('x-', SUBSTRING(ssn, 6, 4)) AS ssn,
 		   lastName,
 		   firstName,
@@ -1916,9 +1907,11 @@ BEGIN
            CurrentfieldValue AS currentFieldValue,
            PreviousfieldValue AS previousFieldValue
     FROM #modifications_address
-    ORDER BY modifiedFieldName;
+    ) AS a
+	ORDER BY a.tableName
+
 	
-END;
+	
 
     DROP TABLE IF EXISTS #tmp;
     DROP TABLE IF EXISTS #effectivedate;
