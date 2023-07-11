@@ -76,7 +76,7 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [FR_First_Followed_Up_On] [DATETIME] NULL,
 [FR_Followed_Up_Count] [SMALLINT] NULL,
 [Printed_Checks_File_Reference_Id] VARCHAR(200)  CONSTRAINT [DF_Pr_Invoice_Group_Printed_Checks_File_Reference_Id] DEFAULT(NULL),
-[Printed_Checks_FMS_Uploaded_On] DATE DEFAULT NULL,
+[Printed_Checks_FMS_Uploaded_On] DATETIME DEFAULT NULL,
 [Auto_Invoice_Report_Sent_On] DATETIME NULL  
 ) ON [PRIMARY]
 GO
