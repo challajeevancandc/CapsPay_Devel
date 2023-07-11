@@ -30,6 +30,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.batch.TimecardDao;
@@ -468,6 +469,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	
 	@Override
+	@Transactional(propagation = Propagation.SUPPORTS)
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard");
 		crewTimecardDto.setIsSucces(1);

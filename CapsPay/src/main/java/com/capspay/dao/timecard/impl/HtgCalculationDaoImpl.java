@@ -13,6 +13,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.htg.HtgCdRule;
@@ -262,6 +264,7 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	}
 	
 	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public Integer getWeeklyMpsforTC(Long timecardHeaderId, Integer projectEmpId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectEmpId", projectEmpId);
@@ -270,6 +273,8 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	}
 	
 	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public Integer getConsecutiveDaysCount(Long timecardHeaderId, Integer projectEmpId, Integer limit) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectEmpId", projectEmpId);
@@ -279,6 +284,7 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	}
 	
 	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public List<CrewTimecardDayDto> getPrevWeekTcDetials(Long timecardHeaderId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
