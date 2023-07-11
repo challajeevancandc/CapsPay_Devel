@@ -173,7 +173,7 @@ BEGIN
 
     IF (@P_Output_Id = 1)
     BEGIN
-        SELECT ssn,
+        SELECT CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
                lastName,
                firstName,
                middleInitial,

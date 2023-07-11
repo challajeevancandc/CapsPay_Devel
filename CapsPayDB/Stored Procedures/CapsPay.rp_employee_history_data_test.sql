@@ -1,6 +1,5 @@
-SET ANSI_NULLS ON;
-GO
-SET QUOTED_IDENTIFIER ON;
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[rp_employee_history_data_test]
     @P_Batch_Id INT
@@ -104,8 +103,8 @@ BEGIN
 		       p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Eor_Id' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Eor Id' AS modifiedFieldName,
                CONVERT(VARCHAR, ISNULL(cemp.Eor_Id, hcemp.Eor_Id)) AS CurrentfieldValue,
                CONVERT(VARCHAR, hemp.Eor_Id) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -129,8 +128,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Employee_Type_Id' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Employee Type Id' AS modifiedFieldName,
                CONVERT(VARCHAR, ISNULL(cemp.Employee_Type_Id, hcemp.Employee_Type_Id)) AS CurrentfieldValue,
                CONVERT(VARCHAR, hemp.Employee_Type_Id) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -154,8 +153,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Eor_Loan_Out_Corp_Id' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Eor Loan Out Corp Id' AS modifiedFieldName,
                CONVERT(VARCHAR, ISNULL(cemp.Eor_Loan_Out_Corp_Id, hcemp.Eor_Loan_Out_Corp_Id)) AS CurrentfieldValue,
                CONVERT(VARCHAR, hemp.Eor_Loan_Out_Corp_Id) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -179,7 +178,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
+               'Employee' AS TableName,
                'STATUS' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Status, hcemp.Status, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Status, '')) AS PreviousfieldValue
@@ -204,8 +203,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Pay_Frequency' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Pay Frequency' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Pay_Frequency, hcemp.Pay_Frequency, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Pay_Frequency, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -229,8 +228,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Eor_Hire_Date' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Eor Hire Date' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Eor_Hire_Date, hcemp.Eor_Hire_Date, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Eor_Hire_Date, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -254,8 +253,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Is_Pay_To_Agent' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Is Pay To Agent' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Is_Pay_To_Agent, hcemp.Is_Pay_To_Agent, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Is_Pay_To_Agent, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -279,8 +278,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Is_Direct_Deposit' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Is Direct Deposit' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Is_Direct_Deposit, hcemp.Is_Direct_Deposit, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Is_Direct_Deposit, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -304,8 +303,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Is_Expense_On_Sep_Check' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Is Expense On Sep Check' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Is_Expense_On_Sep_Check, hcemp.Is_Expense_On_Sep_Check, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Is_Expense_On_Sep_Check, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -333,8 +332,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Agent_Id' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Agent Id' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Agent_Id, hcemp.Agent_Id, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Agent_Id, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -358,8 +357,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Agent_Commission' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Agent Commission' AS modifiedFieldName,
                ISNULL(CONVERT(VARCHAR, ISNULL(cemp.Agent_Commission, hcemp.Agent_Commission)), '') AS CurrentfieldValue,
                ISNULL(CONVERT(VARCHAR, hemp.Agent_Commission), '') AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -392,8 +391,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Term_Date' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Term Date' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Term_Date, hcemp.Term_Date, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Term_Date, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -417,8 +416,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Warning_Message' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Warning Message' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Warning_Message, hcemp.Warning_Message, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Warning_Message, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -442,8 +441,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Check_Memo' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Check Memo' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Check_Memo, hcemp.Check_Memo, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Check_Memo, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -467,8 +466,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Is_Deleted' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Is Deleted' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Is_Deleted, hcemp.Is_Deleted, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Is_Deleted, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -492,8 +491,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Nra_Expiry_Date' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Nra Expiry Date' AS modifiedFieldName,
                ISNULL(CONVERT(VARCHAR, ISNULL(cemp.Nra_Expiry_Date, hcemp.Nra_Expiry_Date)), '') AS CurrentfieldValue,
                CONVERT(VARCHAR, ISNULL(hemp.Nra_Expiry_Date, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -526,8 +525,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Eor_Employee_Master_Id' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Eor Employee Master Id' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Eor_Employee_Master_Id, hcemp.Eor_Employee_Master_Id, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Eor_Employee_Master_Id, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -555,7 +554,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
+               'Employee' AS TableName,
                'SOURCE' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Source, hcemp.Source, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Source, '')) AS PreviousfieldValue
@@ -580,8 +579,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Is_W9_Received' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Is W9 Received' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Is_W9_Received, hcemp.Is_W9_Received, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Is_W9_Received, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -605,8 +604,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Last_W9_Verified_Date' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Last W9 Verified Date' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Last_W9_Verified_Date, hcemp.Last_W9_Verified_Date, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Last_W9_Verified_Date, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -634,8 +633,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Is_LOI_Received' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Is LOI Received' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Is_LOI_Received, hcemp.Is_LOI_Received, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Is_LOI_Received, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -659,8 +658,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'LOI_Received_Date' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'LOI Received Date' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.LOI_Received_Date, hcemp.LOI_Received_Date, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.LOI_Received_Date, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -684,8 +683,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'LOI_Expiry_Date' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'LOI Expiry Date' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.LOI_Expiry_Date, hcemp.LOI_Expiry_Date, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.LOI_Expiry_Date, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -709,8 +708,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'LOI_Updated_By' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'LOI Updated By' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.LOI_Updated_By, hcemp.LOI_Updated_By, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.LOI_Updated_By, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -734,8 +733,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'LOI_Updated_On' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'LOI Updated On' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.LOI_Updated_On, hcemp.LOI_Updated_On, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.LOI_Updated_On, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -759,8 +758,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employee' AS TableName,
-               'Corporation_Type_Id' AS modifiedFieldName,
+               'Employee' AS TableName,
+               'Corporation Type Id' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Corporation_Type_Id, hcemp.Corporation_Type_Id, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Corporation_Type_Id, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate p
@@ -873,8 +872,8 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
-               'Last_Name' AS modifiedFieldName,
+               'Employee Master' AS TableName,
+               'Last Name' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Last_Name, hcemp.Last_Name, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Last_Name, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate_master p
@@ -906,8 +905,8 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
-               'First_Name' AS modifiedFieldName,
+               'Employee Master' AS TableName,
+               'First Name' AS modifiedFieldName,
                CONVERT(VARCHAR, ISNULL(cemp.First_Name, hcemp.First_Name)) AS CurrentfieldValue,
                CONVERT(VARCHAR, hemp.First_Name) AS PreviousfieldValue
         FROM #previousEffectiveDate_master p
@@ -939,8 +938,8 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
-               'Middle_Initial' AS modifiedFieldName,
+               'Employee Master' AS TableName,
+               'Middle Initial' AS modifiedFieldName,
                CONVERT(VARCHAR, ISNULL(cemp.Middle_Initial, hcemp.Middle_Initial)) AS CurrentfieldValue,
                CONVERT(VARCHAR, hemp.Middle_Initial) AS PreviousfieldValue
         FROM #previousEffectiveDate_master p
@@ -972,7 +971,7 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
+               'Employee Master' AS TableName,
                'SSN' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.SSN, hcemp.SSN, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.SSN, '')) AS PreviousfieldValue
@@ -998,7 +997,7 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
+               'Employee Master' AS TableName,
                'Gender' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Gender, hcemp.Gender, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Gender, '')) AS PreviousfieldValue
@@ -1024,7 +1023,7 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
+               'Employee Master' AS TableName,
                'Ethnicity' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Ethnicity, hcemp.Ethnicity, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Ethnicity, '')) AS PreviousfieldValue
@@ -1050,8 +1049,8 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
-               'Citizen_Status' AS modifiedFieldName,
+               'Employee Master' AS TableName,
+               'Citizen Status' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Citizen_Status, hcemp.Citizen_Status, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hcemp.Citizen_Status, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate_master p
@@ -1076,8 +1075,8 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
-               'Birth_Date' AS modifiedFieldName,
+               'Employee Master' AS TableName,
+               'Birth Date' AS modifiedFieldName,
                --cemp.Birth_Date, hcemp.Birth_Date
                CONVERT(VARCHAR, COALESCE(cemp.Birth_Date, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Birth_Date, '')) AS PreviousfieldValue
@@ -1103,7 +1102,7 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
+               'Employee Master' AS TableName,
                'Email' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Email, hcemp.Email, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Email, '')) AS PreviousfieldValue
@@ -1129,7 +1128,7 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
+               'Employee Master' AS TableName,
                'Phone1' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Phone1, hcemp.Phone1, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Phone1, '')) AS PreviousfieldValue
@@ -1155,7 +1154,7 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
+               'Employee Master' AS TableName,
                'Phone2' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Phone2, hcemp.Phone2, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Phone2, '')) AS PreviousfieldValue
@@ -1181,8 +1180,8 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
-               'Home_Venue' AS modifiedFieldName,
+               'Employee Master' AS TableName,
+               'Home Venue' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Home_Venue, hcemp.Home_Venue, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Home_Venue, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate_master p
@@ -1207,8 +1206,8 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
-               'Home_Division' AS modifiedFieldName,
+               'Employee Master' AS TableName,
+               'Home Division' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Home_Division, hcemp.Home_Division, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Home_Division, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate_master p
@@ -1233,8 +1232,8 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
-               'Home_Department' AS modifiedFieldName,
+               'Employee Master' AS TableName,
+               'Home Department' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Home_Department, hcemp.Home_Department, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Home_Department, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate_master p
@@ -1259,8 +1258,8 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
-               'Is_Ssn_Verified' AS modifiedFieldName,
+               'Employee Master' AS TableName,
+               'Is Ssn Verified' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Is_Ssn_Verified, hcemp.Is_Ssn_Verified, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Is_Ssn_Verified, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate_master p
@@ -1285,8 +1284,8 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
-               'Is_Deleted' AS modifiedFieldName,
+               'Employee Master' AS TableName,
+               'Is Deleted' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Is_Deleted, hcemp.Is_Deleted, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Is_Deleted, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate_master p
@@ -1311,8 +1310,8 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
-               'Created_On' AS modifiedFieldName,
+               'Employee Master' AS TableName,
+               'Created On' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Created_On, hcemp.Created_On, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Created_On, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate_master p
@@ -1337,8 +1336,8 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
-               'Updated_By' AS modifiedFieldName,
+               'Employee Master' AS TableName,
+               'Updated By' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Updated_By, hcemp.Updated_By, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Updated_By, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate_master p
@@ -1363,8 +1362,8 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
-               'alternate_employee_id' AS modifiedFieldName,
+               'Employee Master' AS TableName,
+               'Alternate Employee Id' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.alternate_employee_id, hcemp.alternate_employee_id, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.alternate_employee_id, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate_master p
@@ -1393,8 +1392,8 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
-               'Paystub_Notification_Opt_In' AS modifiedFieldName,
+               'Employee Master' AS TableName,
+               'Paystub Notification Opt In' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Paystub_Notification_Opt_In, hcemp.Paystub_Notification_Opt_In, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Paystub_Notification_Opt_In, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate_master p
@@ -1423,8 +1422,8 @@ BEGIN
 			   p.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                ISNULL(cemp.Updated_On, hcemp.Updated_On) AS currentRecordTimeStamp,
                p.Updated_On AS PreviousRecordTimeStamp,
-               'employeeMaster' AS TableName,
-               'Is_Paperless_W2_Opt_In' AS modifiedFieldName,
+               'Employee Master' AS TableName,
+               'Is Paperless W2 Opt In' AS modifiedFieldName,
                CONVERT(VARCHAR, COALESCE(cemp.Is_Paperless_W2_Opt_In, hcemp.Is_Paperless_W2_Opt_In, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Is_Paperless_W2_Opt_In, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate_master p
@@ -1538,8 +1537,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'employeeaddress' AS TableName,
-           'Addr_Type' AS modifiedFieldName,
+           'Employee Address' AS TableName,
+           'Address Type' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Addr_Type, hemp.Addr_Type)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Addr_Type) AS PreviousfieldValue
     FROM #previousEffectiveDate_address p
@@ -1560,8 +1559,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'employeeaddress' AS TableName,
-           'Addr_Line_1' AS modifiedFieldName,
+           'Employee Address' AS TableName,
+           'Addr Line1' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Addr_Line_1, hemp.Addr_Line_1)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Addr_Line_1) AS PreviousfieldValue
     FROM #previousEffectiveDate_address p
@@ -1582,8 +1581,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'employeeaddress' AS TableName,
-           'Addr_Line_2' AS modifiedFieldName,
+           'Employee Address' AS TableName,
+           'AddrLine2' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Addr_Line_2, hemp.Addr_Line_2)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Addr_Line_2) AS PreviousfieldValue
     FROM #previousEffectiveDate_address p
@@ -1604,7 +1603,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'employeeaddress' AS TableName,
+           'Employee Address' AS TableName,
            'City' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.City, hemp.City)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.City) AS PreviousfieldValue
@@ -1626,7 +1625,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'employeeaddress' AS TableName,
+           'Employee Address' AS TableName,
            'STATE' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.State, hemp.State)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.State) AS PreviousfieldValue
@@ -1648,7 +1647,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'employeeaddress' AS TableName,
+           'Employee Address' AS TableName,
            'Zip' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Zip, hemp.Zip)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Zip) AS PreviousfieldValue
@@ -1670,7 +1669,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'employeeaddress' AS TableName,
+           'Employee Address' AS TableName,
            'Country' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Country, hemp.Country)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Country) AS PreviousfieldValue
@@ -1692,7 +1691,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'employeeaddress' AS TableName,
+           'Employee Address' AS TableName,
            'Phone' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Phone, hemp.Phone)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Phone) AS PreviousfieldValue
@@ -1714,8 +1713,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'employeeaddress' AS TableName,
-           'Addr_Geocode' AS modifiedFieldName,
+           'Employee Address' AS TableName,
+           'Address Geocode' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Addr_Geocode, hemp.Addr_Geocode)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Addr_Geocode) AS PreviousfieldValue
     FROM #previousEffectiveDate_address p
@@ -1736,8 +1735,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'employeeaddress' AS TableName,
-           'Municipality_Code' AS modifiedFieldName,
+           'Employee Address' AS TableName,
+           'Municipality Code' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Municipality_Code, hemp.Municipality_Code)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Municipality_Code) AS PreviousfieldValue
     FROM #previousEffectiveDate_address p
@@ -1758,8 +1757,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'employeeaddress' AS TableName,
-           'School_District_Code' AS modifiedFieldName,
+           'Employee Address' AS TableName,
+           'School District Code' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.School_District_Code, hemp.School_District_Code)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.School_District_Code) AS PreviousfieldValue
     FROM #previousEffectiveDate_address p
@@ -1780,8 +1779,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'employeeaddress' AS TableName,
-           'Transit_District_Code' AS modifiedFieldName,
+           'Employee Address' AS TableName,
+           'Transit District Code' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Transit_District_Code, hemp.Transit_District_Code)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Transit_District_Code) AS PreviousfieldValue
     FROM #previousEffectiveDate_address p
@@ -1807,8 +1806,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'employeeaddress' AS TableName,
-           'Is_Mailing_Active' AS modifiedFieldName,
+           'Employee Address' AS TableName,
+           'Is Mailing Active' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Is_Mailing_Active, hemp.Is_Mailing_Active)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Is_Mailing_Active) AS PreviousfieldValue
     FROM #previousEffectiveDate_address p
@@ -1829,8 +1828,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'employeeaddress' AS TableName,
-           'Is_Deleted' AS modifiedFieldName,
+           'Employee Address' AS TableName,
+           'Is Deleted' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Is_Deleted, hemp.Is_Deleted)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Is_Deleted) AS PreviousfieldValue
     FROM #previousEffectiveDate_address p
@@ -1851,8 +1850,8 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'employeeaddress' AS TableName,
-           'Is_Latest' AS modifiedFieldName,
+           'Employee Address' AS TableName,
+           'Is Latest' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Is_Latest, hemp.Is_Latest)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Is_Latest) AS PreviousfieldValue
     FROM #previousEffectiveDate_address p
@@ -1867,7 +1866,7 @@ BEGIN
     WHERE (ISNULL(hemp.Is_Latest, '') != COALESCE(cemp.Is_Latest, hemp.Is_Latest, ''));
 	
 	SELECT * FROM (SELECT DISTINCT
-               CONCAT('x-', SUBSTRING(ssn, 6, 4)) AS ssn,
+               CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
 		       lastName,
 			   firstName,
 			   CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,
@@ -1881,7 +1880,7 @@ BEGIN
         FROM #modifications
 		UNION ALL
         SELECT DISTINCT
-			   CONCAT('x-', SUBSTRING(ssn, 6, 4)) AS ssn,
+			   CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
 		       lastName,
 			   firstName,
 			   CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,
@@ -1895,7 +1894,7 @@ BEGIN
         FROM #modifications_master
 		UNION all
 	SELECT DISTINCT
-		   CONCAT('x-', SUBSTRING(ssn, 6, 4)) AS ssn,
+		   CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
 		   lastName,
 		   firstName,
 		   CONCAT(isnull((firstName), ''), ' ', isnull((lastName), '')) AS employeeName,
@@ -1927,3 +1926,4 @@ BEGIN
     DROP TABLE IF EXISTS #modifications_address;
 
 END;
+GO

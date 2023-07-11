@@ -126,8 +126,8 @@
 	<pageHeader>
 		<band height="22" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="5c11b3e2-088f-42e9-8fef-43b2709ebbc3" x="23" y="2" width="557" height="20"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+				<reportElement uuid="5c11b3e2-088f-42e9-8fef-43b2709ebbc3" x="220" y="2" width="497" height="20"/>
+				<textElement verticalAlignment="Middle">
 					<font size="12" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Modified Fields]]></text>

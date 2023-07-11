@@ -26,8 +26,8 @@
 				<text><![CDATA[Total No Of Updated Employees]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="7fe1dc1c-d4b8-40fc-9625-df88d1d695a0" x="50" y="13" width="470" height="20"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+				<reportElement uuid="7fe1dc1c-d4b8-40fc-9625-df88d1d695a0" x="220" y="13" width="334" height="20"/>
+				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Total Count of Employees]]></text>

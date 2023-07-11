@@ -31,8 +31,8 @@
 	<pageHeader>
 		<band height="22" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="f3636a0d-36cc-41c1-bef0-0e89fc418ec3" x="57" y="0" width="497" height="20"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+				<reportElement uuid="f3636a0d-36cc-41c1-bef0-0e89fc418ec3" x="220" y="0" width="303" height="20"/>
+				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Onboarded List of Employees]]></text>
