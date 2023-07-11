@@ -85,7 +85,7 @@ public class ProjectDto implements Serializable {
 	private int isEmailReportsToClient;
 	private int isZipReports;
 	private int isCalculateFlatPercent;
-	private Integer isActive;
+	private int isActive;
 	private int isInternalUse;
 	private int isSession;
 	private int isCFWTExempt;
@@ -697,11 +697,11 @@ public class ProjectDto implements Serializable {
 		this.isCalculateFlatPercent = isCalculateFlatPercent;
 	}
 
-	public Integer getIsActive() {
+	public int getIsActive() {
 		return isActive;
 	}
 
-	public void setIsActive(Integer isActive) {
+	public void setIsActive(int isActive) {
 		this.isActive = isActive;
 	}
 
