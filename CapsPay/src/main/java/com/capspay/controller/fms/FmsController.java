@@ -29,7 +29,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.controller.common.CommonController;
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
@@ -53,6 +55,7 @@ import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.I9FormDto;
 import com.capspay.dto.eor.PackageTrackingDetailsDto;
 import com.capspay.dto.eor.PaperlessW2Dto;
+import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
@@ -61,14 +64,22 @@ import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.projects.PayrollInput;
+import com.capspay.quartz.schedule.AutomateCheckStubService;
+import com.capspay.quartz.schedule.AutomateInvoicePacketsService;
+import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.quartz.schedule.vo.ProjectInfoVO;
+import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.impl.EmployeeType;
+import com.capspay.service.eor.impl.InvoiceServiceImpl;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
@@ -131,6 +142,27 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	SymmetryAddressVerificationService addressVerificationService;
+	
+	@Autowired
+	AutomateInvoicePacketsService automateInvoicePacketsService;
+	
+	@Autowired
+	AutomateCheckStubService automateCheckStubService;
+	
+	@Autowired
+	ConsumerProcessService consumerProcessService;
+	
+	@Autowired
+	CreateOrgServiceV2 createOrgServiceV2;
+	
+	@Autowired
+	CommonController commonController;
+	
+	@Autowired
+	InvoiceServiceImpl invoiceService;
+	
+	@Autowired
+	ProjectDao projectDao; 
 		
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -2186,5 +2218,58 @@ public class FmsController extends ErrorHandlingController {
 				}
 			return  eorEmployeeDataDtos;
 		}
+	 @RequestMapping(value = "/fmsController/createOrganizationInvoicePacketTest", method = RequestMethod.GET, headers = "Accept=application/json" )
+	 public FileDataVO createOrganization(@RequestParam Integer parentId,  @RequestParam String displayName, @RequestParam String token, @RequestParam Integer externalId, @RequestParam Boolean isClient) throws Exception {
+		 AuthResponse ar =commonController.fmsAuthentication("CREATEORG","");
+		 List<PreInvoiceAuditDto> preInvoiceAuditDtos = null;
+		 preInvoiceAuditDtos = invoiceService.getInvoiceList(1, (long) 1063735, 
+					null, null,null, null, null, null, null, 0, 0, null, null, null, 0, 400, 1);
+		 
+	//	 invoicePacketService.processInvoicePacket(preInvoiceAuditDtos, ar, null);
+	//Integer clientId = createOrgServiceV2.createOrganization(null, displayName, ar.getAccessToken(), externalId, isClient);
+		 FileDataVO fileDetailsVo = new FileDataVO();
+		 ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDtos.get(0).getProjectId());	
+			fileDetailsVo.setFileName("AEG PRESENTS FESTIVALS_COACHELLA_INVOICE_1001184156_1507526");
+			fileDetailsVo.setProjectId(projectInfoVO.getProjectId());
+			fileDetailsVo.setProjectName(projectInfoVO.getProjectName());
+			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
+			fileDetailsVo.setClientId(projectInfoVO.getClientId());
+			fileDetailsVo.setClientName(projectInfoVO.getClientName());
+			fileDetailsVo.setClientOrganizationId(projectInfoVO.getClientOrgId());
+			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDtos.get(0).getInvoiceGroupId());
+			fileDetailsVo.setType(preInvoiceAuditDtos.get(0).getType());
+			fileDetailsVo.setStudioPlusRequest(false);
+			fileDetailsVo.setStudioPlusUserRequest(false);
+			fileDetailsVo.setClientParentId(projectInfoVO.getParentClientId());
+		//	List<ClientHeaderComboDto> parentclientDetails = clientDao.getClientDetailByClientId(fileDetailsVo.getClientParentId());
+			fileDetailsVo.setClientParentOrgId(projectInfoVO.getParentClientOrgId());
+			fileDetailsVo.setClientParentName(projectInfoVO.getParentClientName());
+			fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo, ar);
+		// List<GetOrganizationsVO> getOrganizationVO = null;
+		// getOrganizationVO = createOrgServiceV2.getOrganizationsByExternalId(token, externalId);
+			
+			
+			
+		 return fileDetailsVo;
+		 
+		 
+		 
+				
+	 }   
+	 @RequestMapping(value = "/fmsController/checkStubProcessTest", method = RequestMethod.GET, headers = "Accept=application/json" )
+	 public void processCheckstubGenerateAutomation() {
+		 automateCheckStubService.processCheckstubGenerateAutomation();
+	 }
+	 
+	 @RequestMapping(value = "/fmsController/invoicePacketProcessTest", method = RequestMethod.GET, headers = "Accept=application/json" )
+	 public void processinvoiceReportGenerateAutomation() {
+		 automateInvoicePacketsService.processInvoiceReporstsAutomation();
+	 }
+	 
+	/* @RequestMapping(value = "/fmsController/createOrgInFMSTest", method = RequestMethod.GET, headers = "Accept=application/json" )
+	 private  void createOrganization(Integer parentId,  String displayName, String token, Integer externalId, Boolean isClient, String paramId, String jobType) throws NumberFormatException, Exception {
+		 AuthResponse authResponse =  createOrgServiceV2.authenticate(Long.parseLong(paramId),jobType);		
+	 	 createOrgServiceV2.createOrganization(parentId, displayName, authResponse.getAccessToken(), externalId, isClient, paramId, jobType);
+	 }*/
 
 } 

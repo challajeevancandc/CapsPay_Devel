@@ -28,6 +28,7 @@ import com.capspay.quartz.schedule.vo.CreateOrgResponse;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -73,7 +74,7 @@ public class CreateOrgServiceV2 {
 		String token = authResponse.getAccessToken();
 		fileDataVO.setToken(token);
 		
-		if(fileDataVO.getClientParentOrgId() == null || fileDataVO.getClientParentOrgId() == 0) {
+		if(CommonUtil.nullCheck(fileDataVO.getClientParentId())!=0 && (fileDataVO.getClientParentOrgId() == null || fileDataVO.getClientParentOrgId() == 0)) {
 		//	LOGGER.info("Creating Org for client parent");
 			commonDao.saveScheduleJobLog(paramId, jobType, "Creating Org for client parent");
 			Integer clientParentOrgId  = null;
@@ -161,11 +162,11 @@ public class CreateOrgServiceV2 {
 		if(parentId != null && parentId > 0) { //Client org should not happen fist ?
 		//	LOGGER.info("creating project org");
 			commonDao.saveScheduleJobLog(paramId, jobType, "creating org for displayName: "+displayName+" and externalId: "+externalId+" and parent is: "+parentId);
-			input = new StringEntity("{\"parentId\":" + parentId + " , \"displayName\" : \"" + displayName + "\", \"externalId\":" + externalId  + "}"); 
+			input = new StringEntity("{\"parentId\":" + parentId + " , \"displayName\" : \"" + displayName + "\", \"externalId\":" + externalId  + "}", "UTF-8"); 
 		} else {
 		//	LOGGER.info("creating client org");
 			commonDao.saveScheduleJobLog(paramId, jobType, "creating org for displayName: "+displayName+" and externalId: "+externalId+" when parent is null");
-			input = new StringEntity("{\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
+			input = new StringEntity("{\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}", "UTF-8"); 
 		}
 		commonDao.saveScheduleJobLog(paramId, jobType, "creating org with input: "+input.getContent()+"");
 		input.setContentType("application/json");
