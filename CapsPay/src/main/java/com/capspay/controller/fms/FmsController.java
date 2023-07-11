@@ -2773,6 +2773,7 @@ public class FmsController extends ErrorHandlingController {
                      
                      pld.setUpdateUser(projectLocationDtoList.getUpdateUser());
                      pld.setProjectId(projectLocationDtoList.getProjectId());
+                     pld.setProjectLocationId(CommonUtil.nullCheck(pld.getProjectLocationId()));
                      pld.setDeleted(CommonUtil.nullCheck(pld.getDeleted()));
                      if(pld.getDeleted()!=1) {
                     	 String projectCoordinatorValidations =ApplicationConstants.EMPTY_STRING;
