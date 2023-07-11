@@ -39,7 +39,9 @@ CREATE TABLE [CapsPay].[Cl_Client_Fee]
 [Is_Tech_Fee] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Fee_Is_Tech_Fee] DEFAULT ((0)),
 [Tech_Fee_Rate] [decimal] (16,4) NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Effective_Date] [date] NULL,
+[Expiry_Date] [date] NULL
  CONSTRAINT [PK_Cl_Client_Fee] PRIMARY KEY CLUSTERED 
 (
 	[Client_Fee_Id] ASC

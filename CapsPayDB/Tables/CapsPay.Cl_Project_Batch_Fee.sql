@@ -35,7 +35,9 @@ CREATE TABLE [CapsPay].[Cl_Project_Batch_Fee]
 [Tech_Fee_Rate] [decimal] (16, 4) NULL,
 [Is_Tech_Fee] [bit] NOT NULL CONSTRAINT [DF_Cl_Project_Batch_Fee_Is_Tech_Fee] DEFAULT ((0)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Effective_Date] [date] NULL,
+[Expiry_Date] [date] NULL
 CONSTRAINT [PK_Cl_Project_Batch_Fee] PRIMARY KEY CLUSTERED
 (
 	[Project_Batch_Fee_Id] ASC
