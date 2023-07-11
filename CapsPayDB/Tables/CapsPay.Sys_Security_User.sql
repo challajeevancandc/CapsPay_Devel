@@ -5,7 +5,7 @@ CREATE TABLE [CapsPay].[Sys_Security_User]
 [Client_Id] [int] NULL,
 [Project_Id] [int] NULL,
 [User_Id] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[First_Name] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[First_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Last_Name] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Email] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Supervisor_Flag] [bit] NULL,
