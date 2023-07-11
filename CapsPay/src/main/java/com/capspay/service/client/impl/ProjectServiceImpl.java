@@ -901,7 +901,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if(projectDto.getJobNumber().length()>=21) {
 			message += message.length()>0 ? " | 'JobNumber 'can accept up to 20." : "'JobNumber 'can accept up to 20." ;
 		}else if (!Pattern.matches(ApplicationConstants.job_Num_REGEX, CommonUtil.nullCheck(projectDto.getJobNumber().trim()))) {
-			message += message.length()>0 ? " | 'JobNumber'can not accept these special characters ,[]{}+=@$*!#%^*()?/|><~`" : "'JobNumber'can not accept these special characters ,[]{}+=@$*!#%^*()?/|><~`'" ;
+			message += message.length()>0 ? " | 'JobNumber'can not accept these special characters ,[]{}+=@$*!#%^*()?/|><~`" : "'JobNumber'can not accept these special characters ,[]{}+=@$*!#%^*()?/|><~`" ;
 		}
 		if(projectDto.getIsTaxIncentiveProject()==null){
 			message += message.length()>0 ? " | 'Tax Incentive Project' field cannot be null/empty." : "'Tax Incentive Project' field cannot be null/empty." ;
@@ -1319,8 +1319,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}else if(projectUser.getEmail().length()>100) {
 			return message += message.length()>0 ? " | 'Email' should not exceed 100 characters" : "'Email' should not exceed 100 characters" ;
 		}
-		if(!StringUtils.isBlank(projectUser.getFirstName()) && projectUser.getFirstName().length()>50) {
-			return message += message.length()>0 ? " | 'FirstName' should not exceed 50 characters" : "'firstName' should not exceed 50 characters" ;
+		if(!StringUtils.isBlank(projectUser.getFirstName()) && projectUser.getFirstName().length()>100) {
+			return message += message.length()>0 ? " | 'FirstName' should not exceed 100 characters" : "'firstName' should not exceed 100 characters" ;
 
 		}
 		if(!StringUtils.isBlank(projectUser.getLastName()) && projectUser.getLastName().length()>200){

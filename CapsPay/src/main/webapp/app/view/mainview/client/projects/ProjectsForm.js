@@ -332,7 +332,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			fieldLabel : 'Project Coordinator Name',
 			width : '50%',
 			maxWidth : 470,
-			maxLength : 45,
+			maxLength : 310,
 			name : 'contactName'
 		}, {
 			xtype : 'fieldcontainer',
