@@ -2943,7 +2943,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		boolean isStLouisPayrollExpenseTax = false; 
 		boolean isNvMbtGeneralBusinessTax = false; 
 		boolean isNewarkPayrollTax = false; 
-		boolean isPittsBurghPayrollExpenseTax = false; 
+		boolean isPittsBurghPayrollExpenseTax = false;
+		boolean isScrantonPayrollPreparationTax = false;
 		boolean isNyMcmt = false; 
 		boolean isNjWaterFrontPayrollTax = false;
 		int year = 0;
@@ -3201,6 +3202,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							if (!isPittsBurghPayrollExpenseTax) {
 								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.PITTSBURGH_PAYROLL_TAX, new Money(popWages), false, Money.zero());
 								isPittsBurghPayrollExpenseTax = true;
+							}
+							if (!isScrantonPayrollPreparationTax) {
+								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.SCRANTON_PAYROLL_PREPARATION_TAX, new Money(popWages), false, Money.zero());
+								isScrantonPayrollPreparationTax = true;
 							}
 						}
 						
