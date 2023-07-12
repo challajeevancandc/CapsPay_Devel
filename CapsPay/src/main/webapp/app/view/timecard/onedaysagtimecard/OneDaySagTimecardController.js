@@ -379,17 +379,18 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	 * returns true if the passed status is 'Open'
 	 */
 
-	isOpen : function() {		
+	isOpen : function() {	
+	
 		var me = this, 
 		batchInformation = Helper.getCurrentBatchData(), 
 		batchType = batchInformation.batchType, 
 		batchStatus = batchInformation.batchStatus, 
 		batchType = batchInformation.batchType;
 		if (me.sagTimecardData.isNegativeAdjustment == 0 
-				&& batchType != "Reissue-Checks"
-				&& (batchStatus.toLowerCase() == 'open' 
-						|| (!Helper.isClientUser() 
-								&& (batchStatus.toLowerCase() == 'submitted' || batchStatus.toLowerCase() == 'inreview')))) {
+			&& batchType != "Reissue-Checks"
+			&& (batchStatus.toLowerCase() == 'open' 
+			|| (!Helper.isClientUser() 
+			&& (batchStatus.toLowerCase() == 'submitted' || batchStatus.toLowerCase() == 'inreview' || batchStatus.toLowerCase() == 'completed-ing')))) {
 			return true;
 		}		
 		return false;
@@ -476,6 +477,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	},
 
 	loadDetail : function(sagTimecardData, request) {
+	
 		var me = this;
 		Ext.MessageBox.hide();
 		// to clear expense list
