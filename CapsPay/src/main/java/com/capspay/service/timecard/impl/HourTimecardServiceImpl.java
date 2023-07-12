@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
@@ -69,6 +70,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Autowired
 	CrewTimecardDao crewTimecardDao;
 	
+	@Autowired
+	CommonDao commonDao;
+		
 
 	@Override
 	public HourTimecardDto getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
@@ -1008,8 +1012,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		String previousTkJson = null;
 		Integer fieldChanged  = null;
 		ObjectMapper mapper = new ObjectMapper();
+		Long tcHeader=0L;
+		String updateUser="";
 		try {
 			TimecardTrackingKeysDto timecardTrackingKeys = gson.fromJson(timecardTK , TimecardTrackingKeysDto.class);
+			tcHeader=timecardTrackingKeys.getTimecardHeaderId();
+			updateUser=timecardTrackingKeys.getUserId()+"";
 			if(timecardTrackingKeys.getTimecardDayTrackingKeysList().size()<7) {
 				int limit= 7-timecardTrackingKeys.getTimecardDayTrackingKeysList().size();
 				for(int i =0; i<limit; i++) {
@@ -1029,6 +1037,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				fieldChanged = crewTimecardDao.insertTimecardModifiedTk(timecardTrackingKeys.getTimecardHeaderId(), currentTkJson, previousTkJson, timecardTrackingKeys.getUserId(), "Timecard");
 			}
 			if(fieldChanged == 1) {
+				commonDao.saveAPILog("saveModifiedTkValues", "Invoking DB to update keys", "prev - "+previousTkJson+"|"+"current - "+currentTkJson, updateUser);
 				crewTimecardDao.updateTrackingKeys(timecardTrackingKeys.getTimecardHeaderId());
 			}else {
 				return "Fail";
@@ -1036,6 +1045,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			
 			return "Success";
 		}catch(Exception e) {
+			commonDao.saveAPILog("saveModifiedTkValues", "Modifing traking keys", "Errored updating tracking keys for "+tcHeader, updateUser);
 			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return "Fail";
 		}

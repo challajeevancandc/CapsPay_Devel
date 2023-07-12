@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.projects.BatchDefaultDto;
@@ -41,6 +42,9 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@Autowired
+	private CommonDao commonDao;
 	
 	@Override
 	public List<CrewTimecardHeaderDto> getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sscn, Integer eorEmployeeId, Long timecardHeaderId) {
@@ -241,7 +245,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 
 	@Override
 	public List<TimecardTrackingKeysDto> getTimecardTrackingKeys(Long timecardHeaderId, String changeType) {
-		logger.info("TimecardDaoImpl -> getTimecardTrackingKeys");
+		commonDao.saveAPILog("getTimecardTrackingKeys", "retrieving tracking keys", "TimecardDaoImpl -> getTimecardTrackingKeys|"+timecardHeaderId, null);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("changeType",changeType);
@@ -259,8 +263,8 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	
 	@Override
 	public Integer insertTimecardModifiedTk(Long timecardHeaderId, String currentTkJson, String previousTkJson, Integer createdBy, String changeType) {
-		logger.info("TimecardDaoImpl -> getTimecardTrackingKeys");
-		
+		logger.info("TimecardDaoImpl -> getTimecardTrackingKeys|"+timecardHeaderId);
+		commonDao.saveAPILog("updateTimecardModifiedTk", "Inserting modfiedTk table", "TimecardDaoImpl -> getTimecardTrackingKeys|"+timecardHeaderId, null);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("currentTkJson",currentTkJson);
@@ -273,8 +277,8 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	
 	@Override
 	public Integer updateTimecardModifiedTk(Long timecardHeaderId, String currentTkJson, String previousTkJson, Integer updatedBy, String changeType) {
-		logger.info("TimecardDaoImpl -> getTimecardTrackingKeys");
-		
+		logger.info("TimecardDaoImpl -> getTimecardTrackingKeys|"+timecardHeaderId);
+		commonDao.saveAPILog("updateTimecardModifiedTk", "Updating modfiedTk table", "TimecardDaoImpl -> getTimecardTrackingKeys|"+timecardHeaderId, null);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("currentTkJson",currentTkJson);
@@ -287,7 +291,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	
 	@Override
 	public Integer updateTrackingKeys(Long timecardHeaderId) {
-		
+		commonDao.saveAPILog("updateTrackingKeys", "Invoking DB to update keys", timecardHeaderId+"", null);
 		return sessionTemplate.update("crewTimecardSqlMap.updateTrackingKeys", timecardHeaderId); 
 		
 		
