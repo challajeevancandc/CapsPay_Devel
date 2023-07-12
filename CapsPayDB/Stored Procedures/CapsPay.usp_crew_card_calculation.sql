@@ -9,8 +9,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-    BEGIN TRY
-        BEGIN TRAN ins;
+   
 
 		---calculating presumed Salary and Actual gross for comparison---
         
@@ -53,7 +52,6 @@ GROUP BY tch.Timecard_Header_Id,
          tcd.Timecard_Day_Id,
          tcd.Work_Status,
          tcg.Work_Start_Date;
-
 
 		 --IF gross Is less then presumed Salary---
 
@@ -160,12 +158,21 @@ FROM #tmppresumedSalary t
 WHERE   t.presumedSalary >= t.gross
       AND t.workStatus = 'shoot';
 
+
 	  ---Updating Timecard Gross Table----
+BEGIN TRY
+BEGIN TRAN tcglesser;
 UPDATE tcg
 SET tcg.Is_Deleted = 1
 FROM #tcglesser t
     INNER JOIN CapsPay.Tc_Timecard_Gross tcg
         ON t.Timecard_Gross_Id = tcg.Timecard_Gross_Id;
+COMMIT TRAN tcglesser;
+END TRY
+BEGIN CATCH
+ROLLBACK TRAN tcglesser;
+  THROW;
+END CATCH;
 
 
 DROP TABLE IF EXISTS #mingrossrecordlesser;
@@ -292,11 +299,19 @@ FROM #tmppresumedSalary t
 WHERE t.presumedSalary < t.gross
       AND t.workStatus = 'shoot';
 
+BEGIN TRY
+BEGIN TRAN tcggreater;
 UPDATE tcg
 SET tcg.Is_Deleted = 1
 FROM #tcggreater t
     INNER JOIN CapsPay.Tc_Timecard_Gross tcg
         ON t.Timecard_Gross_Id = tcg.Timecard_Gross_Id;
+COMMIT TRAN tcggreater;
+END TRY
+BEGIN CATCH
+ROLLBACK TRAN tcggreater;
+   THROW;
+ END CATCH;
 
 
 DROP TABLE IF EXISTS #mingrossrecordgreater;
@@ -338,17 +353,17 @@ SELECT t.Timecard_Header_Id,
        0 AS G_Mp1units,
        0 AS G_Mp2units,
        0 AS G_Is_Force,
-       (m.gross - m.presumedSalary) AS G_Calc_Pay_Rate,
-       (pay.Scale * 100) AS G_Mult,
+       (CONVERT(DECIMAL(13,6),m.gross) - CONVERT(DECIMAL(13,6),m.presumedSalary)) AS G_Calc_Pay_Rate,
+       (CONVERT(DECIMAL(9,4),t.Scale) * 100) AS G_Mult,
        1 AS G_Hours,
-       (m.gross - m.presumedSalary) AS G_Gross,
-       pay.is_worked_hours AS Is_Actual_Work,
-       pay.Is_Fringeable AS Is_Pensionable,
-       pay.Is_Compable,
+       (CONVERT(DECIMAL(13,6),m.gross) - CONVERT(DECIMAL(13,6),m.presumedSalary)) AS G_Gross,
+       t.Is_Actual_Work AS Is_Actual_Work,
+       t.Is_Pensionable AS Is_Pensionable,
+       t.Is_Compable,
        0 AS Is_Billable,
-       pay.Is_Holiday AS Is_Holidayable,
-       pay.Is_Vacation AS Is_Vacationable,
-       pay.Is_Taxable,
+       t.Is_Holidayable AS Is_Holidayable,
+       t.Is_Vacationable AS Is_Vacationable,
+       t.Is_Taxable,
        t.G_Pension_Hours,
        t.Is_From_Calc,
        t.Schedule_Occupation_Id,
@@ -413,58 +428,15 @@ SELECT t.Timecard_Header_Id,
        t.G_Pension_Units,
        t.Is_Cfwt_Exempt,
        GETDATE() AS Created_On,
-       pay.Is_Sick_Pay
+	   t.Is_Sick_Pay
 INTO #greatertimecardgross
 FROM #tmppresumedSalary tmp
     INNER JOIN #tcggreater t
         ON t.Timecard_Day_Id = tmp.timecardDayId
     INNER JOIN #mingrossrecordgreater m
         ON m.Timecard_Gross_Id = t.Timecard_Gross_Id
-    INNER JOIN CapsPay.Pr_Pay_Type pay
-        ON pay.Pay_Type = '38'
-           AND pay.Is_Deleted = 0;
 
 		   		 --NON-SHOOT day logic---
-DROP TABLE IF EXISTS #tmppresumedSalary;
-
-SELECT tch.Timecard_Header_Id AS timecardHeaderId,
-       tcd.Timecard_Day_Id AS timecardDayId,
-       tcd.Work_Status AS workStatus,
-       SUM(tcg.G_Gross) AS gross,
-       tcg.Work_Start_Date AS workStartDate,
-       MAX(scale_rate.Presumed_Salary) AS presumedSalary
-INTO #tmppresumedSalary
-FROM CapsPay.Tc_Timecard_Header tch
-    JOIN CapsPay.Tc_Timecard_Day tcd
-        ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcd.Is_Deleted = 0
-    JOIN CapsPay.Tc_Timecard_Gross tcg
-        ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
-           AND tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-           AND tcg.Is_Deleted = 0
-    INNER JOIN CapsPay.Hg_Scale_Rate scale_rate
-        ON tcg.Schedule_Occupation_Id = scale_rate.Schedule_Occupation_Id
-           AND scale_rate.Is_Deleted = 0
-WHERE tch.Timecard_Header_Id = 9632070
-      AND tch.Is_Deleted = 0
-      AND tcg.Pay_Type_Code NOT LIKE 'fr-%'
-      AND scale_rate.Scale_Rate_Id =
-      (
-          SELECT TOP (1)
-                 t2.Scale_Rate_Id
-          FROM CapsPay.Hg_Scale_Rate t2
-          WHERE t2.Schedule_Occupation_Id = scale_rate.Schedule_Occupation_Id
-                AND t2.Is_Deleted = 0
-                AND t2.Effective_Date <= ISNULL(tcg.Work_Start_Date, tcd.G_Date)
-          ORDER BY t2.Effective_Date DESC,
-                   t2.Updated_On DESC,
-                   t2.Scale_Rate_Id DESC
-      )
-GROUP BY tch.Timecard_Header_Id,
-         tcd.Timecard_Day_Id,
-         tcd.Work_Status,
-         tcg.Work_Start_Date;
-
 
 DROP TABLE IF EXISTS #tmpnonshootday;
 SELECT tcg.Timecard_Gross_Id,
@@ -570,11 +542,19 @@ WHERE t.workStatus <> 'shoot';
 
 
 	  ---Updating Timecard Gross Table for non shoot day ----
+BEGIN TRY
+BEGIN TRAN tmpnonshootday;
 UPDATE tcg
 SET tcg.Is_Deleted = 1
 FROM #tmpnonshootday t
     INNER JOIN CapsPay.Tc_Timecard_Gross tcg
         ON t.Timecard_Gross_Id = tcg.Timecard_Gross_Id;
+COMMIT TRAN tmpnonshootday;
+END TRY
+BEGIN CATCH
+ROLLBACK TRAN tmpnonshootday;
+  THROW;
+END CATCH;
 
 
 		
@@ -615,17 +595,17 @@ SELECT t.Timecard_Header_Id,
        0 AS G_Mp1units,
        0 AS G_Mp2units,
        0 AS G_Is_Force,
-       m.gross  AS G_Calc_Pay_Rate,
-       (pay.Scale * 100) AS G_Mult,
+       CONVERT(DECIMAL(13,6),m.gross)  AS G_Calc_Pay_Rate,
+       (CONVERT(DECIMAL(9,4),t.Scale) * 100) AS G_Mult,
        1 AS G_Hours,
-       m.gross AS G_Gross,
-       pay.is_worked_hours AS Is_Actual_Work,
-       pay.Is_Fringeable AS Is_Pensionable,
-       pay.Is_Compable,
+       CONVERT(DECIMAL(13,6),m.gross) AS G_Gross,
+       t.Is_Actual_Work AS Is_Actual_Work,
+       t.Is_Pensionable AS Is_Pensionable,
+       t.Is_Compable,
        0 AS Is_Billable,
-       pay.Is_Holiday AS Is_Holidayable,
-       pay.Is_Vacation AS Is_Vacationable,
-       pay.Is_Taxable,
+       t.Is_Holidayable AS Is_Holidayable,
+       t.Is_Vacationable AS Is_Vacationable,
+       t.Is_Taxable,
        t.G_Pension_Hours,
        t.Is_From_Calc,
        t.Schedule_Occupation_Id,
@@ -690,16 +670,14 @@ SELECT t.Timecard_Header_Id,
        t.G_Pension_Units,
        t.Is_Cfwt_Exempt,
        GETDATE() AS Created_On,
-       pay.Is_Sick_Pay
+       t.Is_Sick_Pay
 INTO #nonshootdaygross
 FROM #tmppresumedSalary tmp
     INNER JOIN #tmpnonshootday t
         ON t.Timecard_Day_Id = tmp.timecardDayId
     INNER JOIN #mingrossrecordnonshootday m
         ON m.Timecard_Gross_Id = t.Timecard_Gross_Id
-    INNER JOIN CapsPay.Pr_Pay_Type pay
-        ON pay.Pay_Type = '38'
-           AND pay.Is_Deleted = 0;
+   
 
 		
 
@@ -814,21 +792,21 @@ SELECT t.Timecard_Header_Id,
        t.Tk9_Val,
        t.Tk10_Val,
        'REG' AS Pay_Type_Code,
-       pay.Pay_Type,
+	   t.Pay_Type,
        0 AS G_Mp1units,
        0 AS G_Mp2units,
        0 AS G_Is_Force,
-       t.G_Calc_Pay_Rate,
-       (pay.Scale * 100) AS G_Mult,
+       CONVERT(DECIMAL(9,6),t.G_Calc_Pay_Rate) AS G_Calc_Pay_Rate,
+       (CONVERT(DECIMAL(16,4),t.Scale) * 100) AS G_Mult,
        12 AS G_Hours,
-       (pay.Scale * 12 * t.G_Calc_Pay_Rate) AS G_Gross,
-       pay.is_worked_hours AS Is_Actual_Work,
-       pay.Is_Fringeable AS Is_Pensionable,
-       pay.Is_Compable,
+       (CONVERT(DECIMAL(16,4),t.Scale) * 12 * CONVERT(DECIMAL(9,6),t.G_Calc_Pay_Rate)) AS G_Gross,
+       t.Is_Actual_Work AS Is_Actual_Work,
+       t.Is_Pensionable AS Is_Pensionable,
+       t.Is_Compable,
        0 AS Is_Billable,
-       pay.Is_Holiday AS Is_Holidayable,
-       pay.Is_Vacation AS Is_Vacationable,
-       pay.Is_Taxable,
+       t.Is_Holidayable AS Is_Holidayable,
+       t.Is_Vacationable AS Is_Vacationable,
+       t.Is_Taxable,
        t.G_Pension_Hours,
        t.Is_From_Calc,
        t.Schedule_Occupation_Id,
@@ -893,15 +871,13 @@ SELECT t.Timecard_Header_Id,
        t.G_Pension_Units,
        t.Is_Cfwt_Exempt,
        GETDATE() AS Created_On,
-       pay.Is_Sick_Pay
+	   t.Is_Sick_Pay
 FROM #tmppresumedSalary tmp
     INNER JOIN #tcglesser t
         ON t.Timecard_Day_Id = tmp.timecardDayId
-    INNER JOIN #mingrossrecord m
+    INNER JOIN #mingrossrecordlesser m
         ON m.Timecard_Gross_Id = t.Timecard_Gross_Id
-    INNER JOIN CapsPay.Pr_Pay_Type pay
-        ON pay.Pay_Type = '10'
-           AND pay.Is_Deleted = 0
+
 UNION ALL
 SELECT Timecard_Header_Id,
        Timecard_Day_Id,
@@ -1015,17 +991,17 @@ SELECT t.Timecard_Header_Id,
        0 AS G_Mp1units,
        0 AS G_Mp2units,
        0 AS G_Is_Force,
-       (m.gross - t.G_Gross) / 12 AS G_Calc_Pay_Rate,
-       (pay.Scale * 100) AS G_Mult,
+       NULLIF(CONVERT(DECIMAL(13,6),(m.gross - t.G_Gross)),0) / CONVERT(decimal(13,6),12) AS G_Calc_Pay_Rate,
+       CONVERT(DECIMAL(9,4),(t.Scale* 100)) AS G_Mult,
        12 AS G_Hours,
-       (m.gross - t.G_Gross) AS G_Gross,
-       pay.is_worked_hours AS Is_Actual_Work,
-       pay.Is_Fringeable AS Is_Pensionable,
-       pay.Is_Compable,
+       CONVERT(DECIMAL(13,6),(m.gross - t.G_Gross)) AS G_Gross,
+       t.Actual_Work_Hours AS Is_Actual_Work,
+	   t.Is_Pensionable AS Is_Pensionable,
+	   t.Is_Compable,
        0 AS Is_Billable,
-       pay.Is_Holiday AS Is_Holidayable,
-       pay.Is_Vacation AS Is_Vacationable,
-       pay.Is_Taxable,
+	   t.Is_Holidayable AS Is_Holidayable,
+	   t.Is_Vacationable AS Is_Vacationable,
+	   t.Is_Taxable,
        t.G_Pension_Hours,
        t.Is_From_Calc,
        t.Schedule_Occupation_Id,
@@ -1090,15 +1066,13 @@ SELECT t.Timecard_Header_Id,
        t.G_Pension_Units,
        t.Is_Cfwt_Exempt,
        GETDATE() AS Created_On,
-       pay.Is_Sick_Pay
+	   t.Is_Sick_Pay
 FROM #tmppresumedSalary tmp
     INNER JOIN #greatertimecardgross t
         ON t.Timecard_Day_Id = tmp.timecardDayId
     INNER JOIN #mingrossrecordgreater m
         ON m.timecardDayId = t.Timecard_Day_Id
-    INNER JOIN CapsPay.Pr_Pay_Type pay
-        ON pay.Pay_Type = '10'
-           AND pay.Is_Deleted = 0;
+
 UNION ALL	
 SELECT 
       Timecard_Header_Id, 
@@ -1194,17 +1168,10 @@ SELECT
 	  Created_On, 
 	  Is_Sick_Pay 
 FROM #nonshootdaygross
+
 		    
-
-
-        COMMIT TRAN ins;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRAN ins;
-        THROW;
-    END CATCH;
-
 	--DROP Temp TABLE
+
 	DROP TABLE IF EXISTS #tmppresumedSalary;
 	DROP TABLE IF EXISTS #mingrossrecord;
 	DROP TABLE IF EXISTS #tcglesser;
