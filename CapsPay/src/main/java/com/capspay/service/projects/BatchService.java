@@ -43,7 +43,7 @@ public interface BatchService {
 	
 	void updatingIsMasterFiledAndIsCheckKeyedFlags(Long batchId,Integer userId);
 
-	BatchDto SetBatchDefaults(BatchDto batchDto);
+	BatchDto SetBatchDefaults(BatchDto batchDto) throws Exception;
 	
 	String batchServiceValidations(BatchDto batchDto) throws Exception;
 }

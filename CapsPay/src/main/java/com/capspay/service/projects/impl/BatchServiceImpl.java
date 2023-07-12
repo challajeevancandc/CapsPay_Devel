@@ -430,7 +430,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 	
 	@Override
-	public BatchDto SetBatchDefaults(BatchDto batchDto) {
+	public BatchDto SetBatchDefaults(BatchDto batchDto) throws Exception {
 		
 		if(CommonUtil.nullCheck(batchDto.getBatchStatus()) == ApplicationConstants.EMPTY_STRING) {
 			batchDto.setBatchStatus("Open"); 
@@ -441,7 +441,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	
 		BatchDto details = new BatchDto();
 		details = userDao.getExternalUserDetails(batchDto.getUpdateUser(), batchDto.getProjectId());
-		 if(details.getClientId()>0 && (!"COMMERCIAL".equalsIgnoreCase(details.getClientType())&& details.getDefaultWorkZone()!=null)) {
+		 if(details==null) {
+			 throw new Exception("'clientId' is not mapped with the external user.");
+		 }
+		 if(CommonUtil.nullCheck(details.getClientId())>0 && (!"COMMERCIAL".equalsIgnoreCase(details.getClientType())&& CommonUtil.nullCheck(details.getDefaultWorkZone())!=null)) {
 			 batchDto.setDefaultWorkZone(details.getDefaultWorkZone());
 		 }
 		 if("COMMERCIAL".equalsIgnoreCase(details.getClientType())){
@@ -569,7 +572,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						return message;
 					}
 					List<String> WorkZoneList = batchDao.validateContractType(batchDto.getProjectId()).stream()
-							.filter(e -> e.equals(defaults.getWorkZone())).collect(Collectors.toList());
+							.filter(e -> e.equalsIgnoreCase(defaults.getWorkZone())).collect(Collectors.toList());
 					if(WorkZoneList!=null && WorkZoneList.isEmpty()){
 						message += message.length()>0 ? " | Valid work zone is required to add shoot days" : "Valid work zone is required to add shoot days" ;
 						return message;
