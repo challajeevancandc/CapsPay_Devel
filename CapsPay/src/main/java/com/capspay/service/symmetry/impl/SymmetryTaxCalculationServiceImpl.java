@@ -3199,14 +3199,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								isNvMbtGeneralBusinessTax = true;
 							}
 						} else if (stateCode.equals("42")) {
-							if (!isPittsBurghPayrollExpenseTax) {
-								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.PITTSBURGH_PAYROLL_TAX, new Money(popWages), false, Money.zero());
-								isPittsBurghPayrollExpenseTax = true;
-							}
-							if (!isScrantonPayrollPreparationTax) {
+							if (!isScrantonPayrollPreparationTax && tax.getUniqueTaxID().equals("42-000-1213652-ER_POP-011")) {
 								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.SCRANTON_PAYROLL_PREPARATION_TAX, new Money(popWages), false, Money.zero());
 								isScrantonPayrollPreparationTax = true;
 							}
+							if(!isPittsBurghPayrollExpenseTax) {
+								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.PITTSBURGH_PAYROLL_TAX, new Money(popWages), false, Money.zero());
+								isPittsBurghPayrollExpenseTax = true;
+							}
+							
 						}
 						
 					} else if (localTaxCode.contains("CITY")) {
