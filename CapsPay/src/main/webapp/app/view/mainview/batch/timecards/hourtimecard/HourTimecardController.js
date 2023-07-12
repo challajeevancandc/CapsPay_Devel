@@ -1420,7 +1420,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			Helper.showMessage('Warning', "No changes have been made to the HourCard.", null, Ext.MessageBox.WARNING);
 			return;
 		}
-		
+		var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
+		if (hourcardGrossStore.getCount() > 0) {
+				for (var i = 0; i < hourcardGrossStore.getCount(); i++ ) {
+					for(var j = i+1; j  < hourcardGrossStore.getCount(); j++ ){
+						if(!hourcardGrossStore.getAt(i).get('payTypeCode').startsWith('FR') && !hourcardGrossStore.getAt(j).get('payTypeCode').startsWith('FR') && (hourcardGrossStore.getAt(i).get('contractId') == hourcardGrossStore.data.getAt(j).get('contractId'))){
+							Ext.Msg.show({
+				            title : 'Error',
+				            msg : 'There is more than one contract within this hourcard. Please key only one contract per hourcard.',
+				            icon : Ext.Msg.INFO,
+				            buttons : Ext.Msg.OK
+			                });
+			                return;
+						}
+					}
+									
+				}
+			}
 		if (me.isOverride) {
 			var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
 			me.modifiedRecords = [];
