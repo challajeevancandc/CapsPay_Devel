@@ -1450,10 +1450,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			return;
 		}
 		var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
-		if (hourcardGrossStore.getCount() > 0) {
+		if (hourcardGrossStore.getCount() > 1) {
 				for (var i = 0; i < hourcardGrossStore.getCount(); i++ ) {
 					for(var j = i+1; j  < hourcardGrossStore.getCount(); j++ ){
-						if(!hourcardGrossStore.getAt(i).get('payTypeCode').startsWith('FR') && !hourcardGrossStore.getAt(j).get('payTypeCode').startsWith('FR') && (hourcardGrossStore.getAt(i).get('contractId') == hourcardGrossStore.data.getAt(j).get('contractId'))){
+						if(!hourcardGrossStore.getAt(i).get('payTypeCode').startsWith('FR') && !hourcardGrossStore.getAt(j).get('payTypeCode').startsWith('FR') && (hourcardGrossStore.getAt(i).get('contractId') != hourcardGrossStore.data.getAt(j).get('contractId'))){
 							Ext.Msg.show({
 				            title : 'Error',
 				            msg : 'There is more than one contract within this hourcard. Please key only one contract per hourcard.',
