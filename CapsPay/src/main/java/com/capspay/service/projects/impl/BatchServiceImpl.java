@@ -509,6 +509,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		if(StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getBatchDescription()))){
 			message += message.length()>0 ? " | 'BatchDescription' is a required field" : "'BatchDescription' is a required field" ;
 		}
+		if(batchDto.getBatchDescription().length()>255){
+			message += message.length()>0 ? " | 'BatchDescription' can accept up to 255" : "'BatchDescription' can accept up to 255" ;
+		}
 		if(StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getWorkStartDate()))){
 			message += message.length()>0 ? " | 'WorkStartDate' is a required field" : "'WorkStartDate' is a required field" ;
 		}
