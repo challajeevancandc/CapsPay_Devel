@@ -3250,13 +3250,11 @@ public class FmsController extends ErrorHandlingController {
 			return projectLocationDtoList;
 		}
 
-	 
-	 
-	 
 	 @RequestMapping(value = "/fmsController/getProjectList", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
-		List<ProjectsSubDto> getProjectList(@RequestParam Integer clientId, @RequestParam @Nullable  Integer projectId, @RequestParam Integer isExternalUser,String source) throws Exception {
-			if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
+		List<ProjectsSubDto> getProjectDtoList(@RequestParam Integer clientId, @RequestParam @Nullable  Integer projectId, @RequestParam Integer isExternalUser,String source) throws Exception {
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		 if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
 				throw new Exception(ApplicationConstants.EmptySource);
 			}
 			if("CapsPayOne".equalsIgnoreCase(source)) {
@@ -3264,27 +3262,16 @@ public class FmsController extends ErrorHandlingController {
 	         }else {
 	        	 isExternalUser = CommonUtil.nullCheck(isExternalUser)==0 ? 0 : 1;
 	         }
-			List<ProjectDto> projectDtoList = new ArrayList<ProjectDto>();
-			Integer totalRecords = 0;
+			List<ProjectsSubDto> projectDtoList =null;
 			try {
-				projectDtoList = projectService.getProjectList(clientId, projectId, isExternalUser, 1, 0, "projectName", "ASC", null);
-				ProjectDto projectDto = projectDtoList.get(projectDtoList.size() - 1);
-				projectDtoList.remove(projectDtoList.size() - 1);
-				totalRecords = projectDto.getOffsetRecordCount();
-				List<ProjectsSubDto> projectsSubDto =new ArrayList<ProjectsSubDto>();
-				
-				for(ProjectDto mainProjectDto:projectDtoList) {
-					ProjectsSubDto subProjectDto=new ProjectsSubDto();
-					BeanUtils.copyProperties(mainProjectDto, subProjectDto);	
-					projectsSubDto.add(subProjectDto);
-				}
-
-				return projectsSubDto;
+				commonDao.saveAPILog(methodName, source, "fmsController -> getProjectList"+projectId, null);
+				projectDtoList= this.projectDao.projectDtoList(clientId, projectId, isExternalUser);
 			} catch (Exception e) {
+				commonDao.saveAPILog(methodName, source,  "Exception : " + e.getStackTrace()[1], null);
 				throw e;
 			}
-		}
-	 
+			return projectDtoList;
+		}	 
 	
 	 @SuppressWarnings("unchecked")
 		@RequestMapping(value = "/fmsController/testMediaweb", method = RequestMethod.GET, headers = "Accept=application/json")

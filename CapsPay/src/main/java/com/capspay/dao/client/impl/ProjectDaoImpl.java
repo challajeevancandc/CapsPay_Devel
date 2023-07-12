@@ -19,6 +19,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dto.client.IpcpProjectDto;
 import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.model.client.Project;
@@ -385,6 +386,15 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("isActive", isActive);
 		param.put("updateUser",updateUser);
 		sessionTemplate.update("projectSqlMap.updateProject",param);
+	}
+	
+	@Override
+	public List<ProjectsSubDto> projectDtoList(Integer clientId,Integer projectId,Integer isExternalUser){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("clientId", clientId);
+		param.put("projectId", projectId);
+		param.put("isExternalUser",isExternalUser);
+		return sessionTemplate.selectList("projectSqlMap.projectDtoList",param);
 	}
 	
 

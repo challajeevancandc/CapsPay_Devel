@@ -292,5 +292,21 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 	SET  Is_Active = #{isActive} ,Updated_By=#{updateUser}
 	WHERE  Project_Id = #{projectId};
 	</update>
+	    <select id="projectDtoList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ProjectsSubDto">
+	    SELECT Proj.Project_Id AS projectId, 
+	    Proj.Client_Id AS clientId,
+	    Proj.Proj_Name AS projectName,
+	    Proj.Job_Number AS jobNumber,
+	    Contact_Name AS contactName,
+	    Description AS description,
+	    Contact_Phone AS contactPhone,
+	    Contact_Email AS contactEmail,
+	    ct.Contract_Type AS contractType,
+	    Proj.Is_Active AS isActive FROM CapsPay.Cl_Project Proj WITH (NOLOCK)
+	    LEFT JOIN CapsPay.Hg_Contract_Type ct WITH (NOLOCK)
+	    ON Proj.Contract_Type_Id = ct.Contract_Type_Id AND ct.Is_Deleted = 0 
+	    WHERE Proj.Client_Id = #{clientId} AND Proj.Is_Deleted = 0 AND 
+	    #{projectId} IS NULL OR Proj.Project_Id = #{projectId};
+    </select>
 </mapper>
 

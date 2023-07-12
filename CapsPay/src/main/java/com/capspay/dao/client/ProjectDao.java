@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.capspay.dto.client.IpcpProjectDto;
 import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.model.client.Project;
@@ -84,4 +85,7 @@ public interface ProjectDao {
 	
 	Integer getProjectUpdateCount(Integer projectId);
 	void updateProject(Integer projectId,Integer isActive,Integer updateUser) throws Exception;
+
+	List<ProjectsSubDto> projectDtoList(Integer clientId, Integer projectId, Integer isExternalUser);
+
 }
