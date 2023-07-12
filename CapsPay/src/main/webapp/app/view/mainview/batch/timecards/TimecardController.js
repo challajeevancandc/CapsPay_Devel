@@ -1280,7 +1280,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				icon : Ext.MessageBox.WARNING,
 				fn : function(btn) {
 					if (btn === 'yes') {
-						process = "Cancelled";
+						process = "ReOpen";
 						var uploadBtn = me.lookupReference('uploadTimecardBtn');
 						uploadBtn.enable();
 						me.enableOrDisableAllButtons(true);
