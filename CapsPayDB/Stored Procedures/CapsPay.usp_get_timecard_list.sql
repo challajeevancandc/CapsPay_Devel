@@ -573,9 +573,9 @@ AS
                                 IIF(@payroll_source != 10, 1, 0))         = 1;
         INSERT INTO #tc_list
                     SELECT  DISTINCT
-                            ISNULL(cl_emp.Last_Name, '')                                                               AS lastName,
-                            ISNULL(cl_emp.First_Name, '')                                                              AS firstName,
-                            ISNULL(cl_emp.Ssn, '')                                                                     AS ssn,
+                            COALESCE(cl_emp.Last_Name,tch.Last_Name,'')                                                               AS lastName,
+                            COALESCE(cl_emp.First_Name,tch.First_Name, '')                                                              AS firstName,
+                            COALESCE(cl_emp.Ssn,tch.ssn, '')                                                                     AS ssn,
                             ISNULL(tch.Start_Of_Week, pb.Work_Start_Date)                                              AS startOfWeek,
                             ISNULL(Tc_occ_code.occ_code, '***')                                                        AS occupationCode,
                             ISNULL(Tc_occ_desc.occ_desc, '***')                                                        AS jobTitle,

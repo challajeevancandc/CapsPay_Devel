@@ -2206,7 +2206,10 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
      Created_On,  
      Is_Auto,  
      Tc_Automation_Tracking_Id,  
-     Tc_Doc_Page_Num  
+     Tc_Doc_Page_Num,
+	 ssn,
+	 First_Name,
+	 Last_Name
     )  
     SELECT MAX(locationId) AS Location_Id,  
         MAX(projectLocationID) AS Project_Location_Id,  
@@ -2276,7 +2279,10 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
         MAX(updatedOn) AS Created_On,  
         0 AS Is_Auto,  
         timecardTrackingId AS Tc_Automation_Tracking_Id,  
-        MAX(tcDocumentPageNumbers) AS Tc_Doc_Page_Num  
+        MAX(tcDocumentPageNumbers) AS Tc_Doc_Page_Num,
+		tc.ssn AS ssn,
+		tc.firstName AS First_Name,
+		tc.lastName AS Last_Name
     FROM #timecard_details tc  
    LEFT JOIN CapsPay.Em_Occupation OCC ON OCC.Project_Employee_Id = TC.projectEmployeeId  
    AND OCC.Schedule_Occupation_Id=TC.contractUnionScheduleOccupationId  
