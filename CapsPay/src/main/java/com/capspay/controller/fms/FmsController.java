@@ -236,7 +236,7 @@ public class FmsController extends ErrorHandlingController {
 			 payrollInput.setPayrollInputType("DraftData");
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
-			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeDataDto.getUpdateUser()));
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
 			
 			eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
 			eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
@@ -440,7 +440,7 @@ public class FmsController extends ErrorHandlingController {
 			 payrollInput.setPayrollInputType("EorEmployeeData");
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
-			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeDataDto.getUpdateUser()));
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
 			Long lastPayrollInputId = payrollInput.getPayrollInputId(); 
 			eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
 			eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
@@ -937,7 +937,7 @@ public class FmsController extends ErrorHandlingController {
 			 payrollInput.setPayrollInputType("EorEmployeeW4State");
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
-			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeW4StateList.get(0).getUpdateUser()));
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
 			Long lastPayrollInputId = payrollInput.getPayrollInputId(); 
 			eorEmployeeW4StateList.forEach(lastPayrollInput->lastPayrollInput.setLastPayrollInputId(lastPayrollInputId));
 			eorEmployeeW4StateList = encodeClassList(new TypeReference<List<EorEmployeeW4StateParamDto>>() {}, eorEmployeeW4StateList);
