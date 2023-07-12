@@ -6228,6 +6228,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				labelWidth : 160,
 				labelSeparator : '',
 				width : 260,
+				maxLength: 10,
+                enforceMaxLength : true,
 				margin : '5 0 0 0',
 				format : Helper.getDefaultDateFormat(),
 				reference : 'stateExemptExpiry',
@@ -6235,18 +6237,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				name : 'paramValue',
 				value : record.get('paramValue'),
 				listeners : {
-					change : function(cmpObj, newValue, oldValue, eOpts){
+					select: function (field, newValue, eOpts){
 						var date = Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat());
 						var changedDate = Ext.util.Format.date(new Date(newValue), Helper.getDefaultDateFormat());	
 						var exemptExpiryRadioBtn = view.down('#exemptExpiryRadio');  
 						if(changedDate >= date && exemptExpiryRadioBtn){							
-						exemptExpiryRadioBtn.setValue({
+							exemptExpiryRadioBtn.setValue({
 							paramValue : true
-						});
+						  });
 						}else{
 							exemptExpiryRadioBtn.setValue({
 							paramValue : false
-						});
+						  });
 						}						
 					}
 				}
@@ -6431,6 +6433,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				var eorEmployeeW4StateForm = me.lookupReference('eorEmployeeW4StateForm' + i).getValues();
 				if (state == 'MD' && me.lookupReference("stateCombo").getValue() != 'PA' && eorEmployeeW4StateForm.internalParamName == 'PA_RESIDENT_EXEMPTION') {
 					eorEmployeeW4StateForm.paramValue = false;
+				}
+				if(state == 'CA' && !(Ext.ComponentQuery.query('#stateExemptExpiryDate')[0].isValid())){
+					Helper.showMessage('Error', Ext.ComponentQuery.query('#stateExemptExpiryDate')[0].getErrors()[0], null, Ext.MessageBox.ERROR);
+					return;
 				}
 				eorEmployeeW4StateForm.state = state;
 				eorEmployeeW4StateForm.eorEmployeeId = eorEmployeeId;
