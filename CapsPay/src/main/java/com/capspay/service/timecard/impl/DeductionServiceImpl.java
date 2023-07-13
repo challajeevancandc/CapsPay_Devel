@@ -17,6 +17,7 @@ import com.capspay.dao.timecard.DeductionDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.dto.combo.W2CodeTypeDto;
+import com.capspay.dto.timecard.TimecardDeductionTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.batch.TimecardDeduction;
@@ -34,6 +35,7 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 	@Autowired
 	private DeductionDao deductionDao;
 	
+	@Autowired
 	private CrewTimecardDao crewTimecardDao;
 
 	@Override
@@ -164,9 +166,9 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		String previousTkJson = null;
 		Integer fieldChanged  = null;
 		try {
-			TimecardExpenseTrackingKeysDto timecardTrackingKeys = gson.fromJson(params , TimecardExpenseTrackingKeysDto.class);
-	
-			List<TimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(),"Deduction");
+			TimecardDeductionTrackingKeysDto timecardTrackingKeys = gson.fromJson(params , TimecardDeductionTrackingKeysDto.class);
+			Long timecardHeaderId = timecardTrackingKeys.getTimecardHeaderId();
+			List<TimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardHeaderId,"Deduction");
 			if(trackingKeys != null) {
 				previousTkJson = gson.toJson(trackingKeys);
 			}
@@ -184,6 +186,7 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 			return "Success";
 		}catch(Exception e) {
 			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.info("Exception in Class : "+e.getStackTrace()[0].getClassName()+" and Method : "+e.getStackTrace()[0].getMethodName()+" : "+e.getMessage());
 			return "Fail";
 		}
 	}
