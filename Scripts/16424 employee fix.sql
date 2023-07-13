@@ -12,7 +12,7 @@ WHERE sp.Eor_Employee_Id = 1918306
 
 UPDATE sp
 SET sp.Total_Worked_Hours = 551.500000,
-    sp.Total_Sick_Time_Availble = 21.216667,
+    sp.Total_Sick_Time_Availble = 18.383336,
     sp.Total_Sick_Time_Taken = 19.310000,
     sp.prev_year_sick_time_available = 0.683333,
 	sp.Last_Run_Date=GETDATE()
