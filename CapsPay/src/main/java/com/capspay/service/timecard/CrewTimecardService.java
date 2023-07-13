@@ -53,4 +53,6 @@ public interface CrewTimecardService {
 	void automateSaveOrUpdateTimecard(Long pyrollInputId, Long batchId, Integer userId) throws Exception;
 	
 	String saveModifiedTkValues(String timecardTrackingKeys);
+
+	void crewcardCalculationWithPresumedSalary(Long timecardHeaderId);
 }

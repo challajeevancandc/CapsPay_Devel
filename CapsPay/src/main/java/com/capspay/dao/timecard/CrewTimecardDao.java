@@ -72,6 +72,8 @@ public interface CrewTimecardDao {
 
 	Integer updateTrackingKeys(Long timecardHeaderId);
 
+	void crewcardCalculationWithPresumedSalary(Long timecardHeaderId);
+
 	
 	
 }
