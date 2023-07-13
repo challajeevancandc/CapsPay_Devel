@@ -1569,7 +1569,12 @@ public class FmsController extends ErrorHandlingController {
 		 PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
 		 EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
 		 EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
-		 PayrollInput payrollInput = new PayrollInput();
+		 NoteDto noteDto = new NoteDto();
+		 PayrollInput payrollInput = new PayrollInput();		 
+		 DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+		 // Get the date today using Calendar object.
+		 Date today = Calendar.getInstance().getTime();
+		 String effectiveDate = df.format(today);
 		 String source = "", ssnCheck = "", employeeType = "", exceptionMessage = "", firstName = "", lastName = "";
 		 Integer user = 0, eorId = 0, employeeTypeId = 0;
 		 if(i9FormData != null || w4FormData!=null) {
@@ -1705,15 +1710,58 @@ public class FmsController extends ErrorHandlingController {
 		}else {
 			try {
 				if(i9FormData!=null) {
+					EorEmployeeDataDto eorEmployeeDataDto1 = new EorEmployeeDataDto();
 					eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);
 					eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
-					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+					eorEmployeeDataDto1 = eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+					if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
+						String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
+						this.insertingMessageIntoNotes(eorEmployeeDataDto1.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto1.getUpdateUser(), msg);
+					}else {
+						boolean valid = CommonUtil.dateCheck(i9FormData.getBirthDate());
+				        if(!valid) {
+				        	String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
+							this.insertingMessageIntoNotes(eorEmployeeDataDto1.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto1.getUpdateUser(), msg);		        
+						}			        
+					}
+					if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
+						String msg = "I9 employer signature not provided in Batch:"+capspayTrackingId;
+						this.insertingMessageIntoNotes(eorEmployeeDataDto1.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto1.getUpdateUser(), msg);
+					}
 				}				
 			}catch(Exception e) {
 				String addMsg = eorEmployeeDataDto.getMessage();
 				if(eorEmployeeDataDto.getAddressMessage().contains("Error in Permanent Address")){
+					if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
+						String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
+					}else {
+						boolean valid = CommonUtil.dateCheck(i9FormData.getBirthDate());
+				        if(!valid) {
+				        	String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
+							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);		        
+						}			        
+					}
+					if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
+						String msg = "I9 employer signature not provided in Batch:"+capspayTrackingId;
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
+					}
 					eorEmployeeService.insertPermanentAddress(eorEmployeeDataDto);
 				}else if(eorEmployeeDataDto.getAddressMessage().contains("Error in Mailing Address")) {
+					if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
+						String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
+					}else {
+						boolean valid = CommonUtil.dateCheck(i9FormData.getBirthDate());
+				        if(!valid) {
+				        	String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
+							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);		        
+						}			        
+					}
+					if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
+						String msg = "I9 employer signature not provided in Batch:"+capspayTrackingId;
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
+					}
 					eorEmployeeService.insertMailingAddress(eorEmployeeDataDto);
 				}
 				if(e.getMessage().contains("Symmetry")) {
@@ -2182,8 +2230,16 @@ public class FmsController extends ErrorHandlingController {
 				}
 				
 				if(ApplicationConstants.EMPTY_STRING.equals(eorEmployeeDataDto.getBirthDate())) {
-					eorEmployeeDataDto.setEmployeeStatus("D");
-					eorEmployeeDataDto.setIsCompletedI9Received(0);
+					eorEmployeeDataDto.setEmployeeStatus("A");
+				}else {
+					boolean valid = CommonUtil.dateCheck(eorEmployeeDataDto.getBirthDate());
+					if(!valid) {
+			        	eorEmployeeDataDto.setEmployeeStatus("A");
+						eorEmployeeDataDto.setBirthDate(ApplicationConstants.EMPTY_STRING);
+			        }
+				}
+				if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
+					eorEmployeeDataDto.setEmployeeStatus("A");
 				}
 				if(eorEmployeeDataDto.getIsCompletedI9Received() == 0) {
 					eorEmployeeDataDto.setEmployeeStatus("D");
@@ -2250,13 +2306,7 @@ public class FmsController extends ErrorHandlingController {
 						errorMessage += errorMessage.length()>0 ? " | 'Birth Date' field is not matching" : "From I9 in Batch " + capspayTrackingId + " | 'Birth Date' field is not matching" ;
 					}
 					if(!errorMessage.isEmpty()) {
-						noteDto.setParentTable("EOREM");
-						noteDto.setParentKey(eorEmployeeDataDto.getEorEmployeeId().longValue());
-						noteDto.setNote(errorMessage);
-						noteDto.setUpdateDatetime(effectiveDate);
-						noteDto.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
-						noteDto.setDeleted(0);
-						saveOrUpdateNote(noteDto);
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), errorMessage);
 					}
 				}
 				// Validating Citizen Status
@@ -2286,13 +2336,7 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setpZip(emptyString.equals(CommonUtil.nullCheck(i9FormData.getZip())) ? "" : i9FormData.getZip());
 					eorEmployeeDataDto.setPermanentAddressIsLatest(1);
 					String noteMsg = "The Address has been modified in the batch : " + capspayTrackingId;
-					noteDto.setParentTable("EOREM");
-					noteDto.setParentKey(eorEmployeeDataDto.getEorEmployeeId().longValue());
-					noteDto.setNote(noteMsg);
-					noteDto.setUpdateDatetime(effectiveDate);
-					noteDto.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
-					noteDto.setDeleted(0);
-					saveOrUpdateNote(noteDto);
+					this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
 				}
 				// I9 Validation
 				if(i9FormData != null) {
@@ -2389,13 +2433,7 @@ public class FmsController extends ErrorHandlingController {
 						w4FormData.setZip(avd.getNormalizedZip());
 					} else {
 						String noteMsg = "Not able to geocode address. While W4 mailing address |" + w4FormData.getAddressLine1() + "|" + w4FormData.getCity() + "|" + w4FormData.getState() + "|" + eorEmployeeDataDto.getMailingCountry() + "|" + w4FormData.getZip() + "|";
-						noteDto.setParentTable("EOREM");
-						noteDto.setParentKey(eorEmployeeDataDto.getEorEmployeeId().longValue());
-						noteDto.setNote(noteMsg);
-						noteDto.setUpdateDatetime(effectiveDate);
-						noteDto.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
-						noteDto.setDeleted(0);
-						saveOrUpdateNote(noteDto);
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
 						throw new Exception("Not able to geocode address for W4. Please verify");
 					}
 				// Comparing Existing With Payload Values For Mailing Address
@@ -2495,13 +2533,7 @@ public class FmsController extends ErrorHandlingController {
 						}
 					}else {
 						String noteMsg = "Received Fed W4 update through onboarding automation batch : |'"+ capspayTrackingId +"'|- Not updated due to Locked IRS status.";
-						noteDto.setParentTable("EOREM");
-						noteDto.setParentKey(eorEmployeeDataDto.getEorEmployeeId().longValue());
-						noteDto.setNote(noteMsg);
-						noteDto.setUpdateDatetime(effectiveDate);
-						noteDto.setUpdateUser(w4FormData.getUpdateUser());
-						noteDto.setDeleted(0);
-						saveOrUpdateNote(noteDto);
+						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, w4FormData.getUpdateUser(), noteMsg);
 					}					
 					
 					eorEmployeeDataDto.setSource(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getSource())) ? eorEmployeeDataDto.getSource() : w4FormData.getSource());
@@ -3336,4 +3368,14 @@ public class FmsController extends ErrorHandlingController {
 	           return element2;
 		 }
 		 
+	 public void insertingMessageIntoNotes (Long eorEmployeeId, String effectiveDate, Integer updateUser, String message) throws Exception {
+		 NoteDto noteDto = new NoteDto();
+		 noteDto.setParentTable("EOREM");
+		 noteDto.setParentKey(eorEmployeeId);
+		 noteDto.setNote(message);
+		 noteDto.setUpdateDatetime(effectiveDate);
+		 noteDto.setUpdateUser(updateUser);
+		 noteDto.setDeleted(0);
+		 saveOrUpdateNote(noteDto);
+	 }		 
 } 
