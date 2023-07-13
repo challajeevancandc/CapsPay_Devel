@@ -524,7 +524,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		
 			var paramsObject = {
 			timecardHeaderId : me.timecardHeaderId,
-			timecardExpenseId : (formFieldValues.timecardDeductionId != "" ? formFieldValues.timecardDeductionId : null),
+			timecardDeductionId : (formFieldValues.timecardDeductionId != "" ? formFieldValues.timecardDeductionId : null),
 			
 			tk1Value : formFieldValues.tk1Value != "" ? formFieldValues.tk1Value : null,
 			tk2Value : formFieldValues.tk2Value != "" ? formFieldValues.tk2Value : null,

@@ -127,6 +127,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			if(crewTimecardHeaderDto.getTimecardHeaderId() != null) {
 			   crewTimecardDao.updateEmployeeGrossWithRoundingValue(crewTimecardHeaderDto.getTimecardHeaderId());
 			}
+			crewTimecardService.crewcardCalculationWithPresumedSalary(crewTimecardHeaderDto.getTimecardHeaderId());
 			Integer result = -1;
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
