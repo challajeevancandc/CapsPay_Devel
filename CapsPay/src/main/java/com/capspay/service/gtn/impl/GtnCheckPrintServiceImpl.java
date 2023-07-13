@@ -415,7 +415,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				//fileServerOutPath = "/var/tmp/";
 				fileServerOutPath = "/var/chk/";
 			}
-			commonDao.saveAPILog(methodName,"invoiceGrpId : "+job.getInvoiceGroupId()+" , printerName : "+job.getPrinter().getPrinterName(), "TO check the printer used to print the checks ",String.valueOf(job.getUserId()));
+	//		commonDao.saveAPILog(methodName,"invoiceGrpId : "+job.getInvoiceGroupId()+" , printerName : "+job.getPrinter().getPrinterName(), "TO check the printer used to print the checks ",String.valueOf(job.getUserId()));
 			try {
 				if (job.getIsAutoMode().equalsIgnoreCase("Y") || (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch()) && !"NULLPRINTER".equalsIgnoreCase(job.getPrinter().getPrinterName().toString()))) {
 	//				logger.info("build check report started");
