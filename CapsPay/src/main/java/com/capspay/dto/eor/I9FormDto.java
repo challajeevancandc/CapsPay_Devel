@@ -41,6 +41,7 @@ public class I9FormDto implements Serializable {
 	private String zip;
 	private Integer isReviewRequired = 0;
 	private Integer isSkipped = 0;
+	private Integer isValidSignature;
 	
 	
 	public Integer getEorEmployeeId() {
@@ -234,5 +235,11 @@ public class I9FormDto implements Serializable {
 	}
 	public void setIsSkipped(Integer isSkipped) {
 		this.isSkipped = isSkipped;
+	}
+	public Integer getIsValidSignature() {
+		return isValidSignature;
+	}
+	public void setIsValidSignature(Integer isValidSignature) {
+		this.isValidSignature = isValidSignature;
 	}
 }

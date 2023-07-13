@@ -6,6 +6,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.zip.ZipEntry;
@@ -246,4 +247,13 @@ public class CommonUtil {
 		fis.close();
 	}
 	
+	public static Boolean dateCheck (String dateCheck) {
+		boolean valid = true;        
+		try {
+			LocalDate.parse(dateCheck);
+		}catch (Exception e) {
+            valid = false;
+        }        
+        return valid;        
+	}	
 }
