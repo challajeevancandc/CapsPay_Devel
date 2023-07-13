@@ -60,5 +60,11 @@ public interface CrewTimecardDao {
 	void updateCOIExpireMailSentOn(Long timecardHeaderId);
 
 	String getMainCoordinator(Long batchId);
+
+	Integer updateTrackingKeys(Long timecardHeaderId);
+
+	void crewcardCalculationWithPresumedSalary(Long timecardHeaderId);
+
+	
 	
 }

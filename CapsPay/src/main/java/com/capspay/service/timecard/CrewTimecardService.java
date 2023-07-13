@@ -50,4 +50,9 @@ public interface CrewTimecardService {
 
 	String sendCOIErrorEmail(Integer clientId, Long batchId,String amCustomerNumber);
 
+	
+	String saveModifiedTkValues(String timecardTrackingKeys);
+
+	void crewcardCalculationWithPresumedSalary(Long timecardHeaderId);
+
 }

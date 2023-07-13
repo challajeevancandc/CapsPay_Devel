@@ -239,5 +239,10 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		commonDao.saveAPILog("getMainCoordinator", "Client COI Warning"," For BatchId - " +batchId, null);
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getMainCoordinator", batchId);
 	}
+	@Override
+	public void crewcardCalculationWithPresumedSalary(Long timecardHeaderId) {
+		commonDao.saveAPILog("crewcardCalculationWithPresumedSalary", "Invoking DB to insert gross,units and paytype", timecardHeaderId+"", null);
+		sessionTemplate.update("crewTimecardSqlMap.crewcardCalculationWithPresumedSalary", timecardHeaderId); 			
+	}
 
 }

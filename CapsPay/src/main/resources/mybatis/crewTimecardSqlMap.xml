@@ -520,4 +520,12 @@
 	</select>
 
 
+     <update id="updateTrackingKeys" parameterType = "java.lang.Long">     
+	        EXEC CapsPay.usp_update_tracking_keys #{timecardHeaderId}
+    </update>
+    
+      <insert id="crewcardCalculationWithPresumedSalary" parameterType = "java.lang.Long">     
+	        EXEC CapsPay.usp_crew_card_calculation_with_presumed_salary #{timecardHeaderId}
+    </insert>
+
 </mapper>

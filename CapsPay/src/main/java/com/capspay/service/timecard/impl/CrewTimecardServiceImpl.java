@@ -2675,6 +2675,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			return emailStatus;
 		}
 	}
-	
-	
+
+	@Override
+	public void crewcardCalculationWithPresumedSalary(Long timecardHeaderId) {
+		crewTimecardDao.crewcardCalculationWithPresumedSalary(timecardHeaderId); 			
+	}
+
 }
