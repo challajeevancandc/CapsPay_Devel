@@ -40,4 +40,5 @@ public interface ProjectLocationDao {
 
 	Integer IsLocationAvaliable(Integer projectId, Integer locationId, Integer isExternalUser);
 	
+	List<ProjectLocationDto> getProjectLocationList(Integer projectId,Integer projectLocationId, Integer isExternalUser);	
 }

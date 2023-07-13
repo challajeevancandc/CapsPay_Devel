@@ -2837,6 +2837,8 @@ public class FmsController extends ErrorHandlingController {
                     	 commonDao.saveAPILog(methodName,source,responseVo.getMessage(), projectLocationDtoList.getUpdateUser().toString()); 
                          responseVo.setIsSuccess(1);
     					  responseVo.setLocationId(pld.getLocationId());
+    					  responseVo.setProjectLocationId(pld.getProjectLocationId());
+    					  responseVo.setBatchUse(pld.getBatchUse());
     					  responseVo.setZip(pld.getZip());
     					  responseListVo.add(responseVo);
                      }
@@ -3234,7 +3236,7 @@ public class FmsController extends ErrorHandlingController {
 	 
 	 @RequestMapping(value = "/fmsController/getProjectLocationList", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
-		List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser,String source) throws Exception {
+		List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser,String source,Integer projectLocationId) throws Exception {
 			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 			if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
 				throw new Exception(ApplicationConstants.EmptySource);
@@ -3246,7 +3248,7 @@ public class FmsController extends ErrorHandlingController {
 	         }
 			commonDao.saveAPILog(methodName, source, "fmsController -> getProjectLocationList"+projectId, null);
 			List<ProjectLocationDto> projectLocationDtoList = new ArrayList<ProjectLocationDto>();
-			projectLocationDtoList = this.projectLocationDao.getProjectLocationList(projectId, isExternalUser);
+			projectLocationDtoList = this.projectLocationDao.getProjectLocationList(projectId, projectLocationId,isExternalUser);
 			return projectLocationDtoList;
 		}
 

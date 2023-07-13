@@ -5,6 +5,8 @@ public class ProjectLocationResponse {
 	private Integer isSuccess;
 	private String message;
 	private Integer locationId;
+	private Integer projectLocationId;
+	private String batchUse;
 	private String zip;
 	public Integer getIsSuccess() {
 		return isSuccess;
@@ -29,6 +31,18 @@ public class ProjectLocationResponse {
 	}
 	public void setZip(String zip) {
 		this.zip = zip;
+	}
+	public Integer getProjectLocationId() {
+		return projectLocationId;
+	}
+	public void setProjectLocationId(Integer projectLocationId) {
+		this.projectLocationId = projectLocationId;
+	}
+	public String getBatchUse() {
+		return batchUse;
+	}
+	public void setBatchUse(String batchUse) {
+		this.batchUse = batchUse;
 	}
 
 }
