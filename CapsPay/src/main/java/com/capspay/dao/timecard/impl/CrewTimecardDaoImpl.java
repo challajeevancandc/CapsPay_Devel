@@ -296,4 +296,10 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		
 		
 	}
+	
+	@Override
+	public void crewcardCalculationWithPresumedSalary(Long timecardHeaderId) {
+		commonDao.saveAPILog("crewcardCalculationWithPresumedSalary", "Invoking DB to insert gross,units and paytype", timecardHeaderId+"", null);
+		sessionTemplate.update("crewTimecardSqlMap.crewcardCalculationWithPresumedSalary", timecardHeaderId); 			
+	}
 }
