@@ -1,0 +1,22 @@
+07/15/22 16:17:42 WARN Logger: changing loglevel from OFF to DEBUG
+07/15/22 16:17:42 INFO STE Version: "2022-R7".
+07/15/22 16:17:42 INFO Platform: "Win64".
+07/15/22 16:17:42 INFO Compiler Version: "1600 (MSC)".
+07/15/22 16:17:42 INFO Interface Language: "Java 1.8.0_311".
+07/15/22 16:17:42 INFO The file "/Symmetry/ste/ste-root/lua/libs/checks.dll" is version "1.1.1".
+07/15/22 16:17:42 INFO The file "/Symmetry/ste/ste-root/lua/libs/lbase64.dll" is version "1.0.1".
+07/15/22 16:17:42 INFO The file "/Symmetry/ste/ste-root/lua/libs/lfs.dll" is version "1.0.2".
+07/15/22 16:17:42 INFO The file "/Symmetry/ste/ste-root/lua/libs/lmd5.dll" is version "1.0.1".
+07/15/22 16:17:42 INFO The file "/Symmetry/ste/ste-root/lua/libs/lrex.dll" is version "2.9.1+1".
+07/15/22 16:17:42 INFO The file "/Symmetry/ste/ste-root/lua/libs/cjson.dll" is version "2.1.1".
+07/15/22 16:17:42 INFO The file "/Symmetry/ste/ste-root/lua/libs/openssl.dll" is version "1.1.0".
+07/15/22 16:17:42 INFO The file "/Symmetry/ste/ste-root/lua/libs/rapidjson.dll" is version "0.5.4".
+07/15/22 16:17:42 INFO The file "lua.dll" is version "5.3.5+2".
+07/15/22 16:17:42 INFO The file "/Symmetry/ste/ste-root/lua/libs/curl.dll" is version "1.0.0".
+07/15/22 16:17:42 INFO The file "/Symmetry/ste/ste-root/lua/libs/lxp.dll" is version "1.0.2".
+07/15/22 16:17:42 INFO The file "/Symmetry/ste/ste-root/lua/libs/ssl.dll" is version "1.2.1".
+07/15/22 16:17:42 INFO The file "/Symmetry/ste/ste-root/lua/socket/core.dll" is version "1.0.1".
+07/15/22 16:17:42 INFO The file "/Symmetry/ste/ste-root/lua/luasql/sqlite.dll" is version "3.32.2+3".
+07/15/22 16:17:42 INFO The file "/Symmetry/ste/ste-root/location.db" is version "2022-R6".
+07/15/22 16:17:42 INFO The file "ste.dll" is version "1.20.0".
+07/15/22 16:17:42 DEBUG ste_set_option: optionNo = 7, optionValue = "C:\\SymmetryLogs"
