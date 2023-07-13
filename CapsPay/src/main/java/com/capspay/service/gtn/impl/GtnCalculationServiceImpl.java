@@ -405,7 +405,7 @@ import com.symmetry.ste.FederalFilingStatus;
 						gtnData.getStateNonResCertificate().put(gtnStateW4Dto.getStateNum(), true);
 					}
 				// gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
-					if("CA".equalsIgnoreCase(gtnStateW4Dto.getState()) && "EOR STATE".equalsIgnoreCase(gtnStateW4Dto.getState())) {
+					if("CA".equalsIgnoreCase(gtnStateW4Dto.getState()) && "EOR STATE".equalsIgnoreCase(gtnStateW4Dto.getW4Source())) {
 	                      gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
 				    	 }else if(!("CA".equalsIgnoreCase(gtnStateW4Dto.getState()))){
 				    	        gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
