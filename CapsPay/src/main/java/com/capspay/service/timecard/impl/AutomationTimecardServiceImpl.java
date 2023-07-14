@@ -642,7 +642,11 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			if(retryCount>0) {
 				
 				if(auth == null || auth.getAccessToken() == null) {
-					auth = timecardService.authenticate();
+					try {
+						auth = timecardService.authenticate();
+					} catch (Exception e) {
+						new ConnectionFailureException(e.getMessage());
+					}
 				}
 				//auth.setAccessToken("1234rf");
 				CloseableHttpClient client = HttpClients.createDefault();
