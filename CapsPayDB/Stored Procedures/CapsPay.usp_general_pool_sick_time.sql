@@ -15,7 +15,7 @@ BEGIN
 	
 	      --Audit
 	  BEGIN TRY 
-	BEGIN TRANSACTION Sick_Time_Audit;
+	  BEGIN TRANSACTION Sick_Time_Audit;
       INSERT INTO CapsPay.Sick_Time_Audit
                   (invoice_groups,
                    rerun_start_date,
@@ -28,12 +28,12 @@ BEGIN
                     GETDATE(), -- Run_On - datetime
 					'3' --1 for regular, 2 for hollywood, 3 for general
       );
-	COMMIT TRANSACTION Sick_Time_Audit;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION Sick_Time_Audit;
-        THROW;
-    END CATCH;
+	  COMMIT TRANSACTION Sick_Time_Audit;
+      END TRY
+      BEGIN CATCH
+          ROLLBACK TRANSACTION Sick_Time_Audit;
+          THROW;
+      END CATCH;
     DROP TABLE IF EXISTS #tmp_main_sick_accrual_rule;
     SELECT sr.*
     INTO #tmp_main_sick_accrual_rule
