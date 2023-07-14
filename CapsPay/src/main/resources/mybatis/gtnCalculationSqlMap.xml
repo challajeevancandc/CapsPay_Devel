@@ -855,4 +855,34 @@
   		  AND Is_Deleted=0
   		  AND Invoice_Group_Id in (${invoiceGroupIds});
     </select>
+    <select id="getDetailsToConsumer" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.TestConsumerInputDto">
+	 	SELECT DISTINCT
+       ig.Invoice_Group_Id AS invoicegroupid,
+       ig.Pay_Date AS paydate,
+       ig.Updated_By AS updateduser,
+       pb.Batch_Id AS BatchId,
+       pb.Batch_Type AS BatchType,
+       tcac.Adjustment_Type AS AdjustmentType,
+       ig.Client_Id AS ClientId,
+       ig.Eor_Id AS EorId,
+       tcac.Void_Type AS VoidType,
+       tcac.Is_Net_Returned AS IsNetReturned,
+       ig.Status AS Status
+       FROM CapsPay.Pa_Batch pb
+       JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Batch_Id = pb.Batch_Id
+           AND tch.Is_Deleted = 0
+       JOIN CapsPay.Pr_Invoice inv
+        ON inv.Invoice_Id = pb.Invoice_Id
+           AND inv.Is_Deleted = 0
+       JOIN CapsPay.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+           AND ig.Is_Deleted = 0
+       LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcac
+        ON tcac.Timecard_Header_Id = tch.Timecard_Header_Id
+           AND tcac.Is_Deleted = 0
+       WHERE ig.Invoice_Group_Id=#{invoiceGroupId}
+      AND ig.Is_Sent_To_Accounting = 0
+      AND ig.Is_Deleted = 0;
+	 </select>
     </mapper>

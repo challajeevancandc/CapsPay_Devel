@@ -69,9 +69,13 @@ import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.I9FormDto;
 import com.capspay.dto.eor.PackageTrackingDetailsDto;
 import com.capspay.dto.eor.PaperlessW2Dto;
+import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
+import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.TestConsumerInputDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.CoordinatorDto;
 import com.capspay.dto.projects.LocationDto;
@@ -88,13 +92,17 @@ import com.capspay.model.common.Country;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
+import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.EorEmployeeService;
+import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.eor.impl.EmployeeType;
+import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
+import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.setup.ContractService;
@@ -112,6 +120,7 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
+import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -213,6 +222,18 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	RestTemplate restTemplate; 
+	
+	@Autowired
+	GtnCalculationService gtnCalculationService;
+	
+    @Autowired
+	PreInvoiceAuditService preInvoiceAuditService;
+	
+    @Autowired
+	ConsumerProcessService consumerProcessService;
+	
+    @Autowired
+    GtnService gtnService;
 	
 	@Bean
 	public RestTemplate restTemplate() {
@@ -3384,5 +3405,39 @@ public class FmsController extends ErrorHandlingController {
 		 noteDto.setUpdateUser(updateUser);
 		 noteDto.setDeleted(0);
 		 saveOrUpdateNote(noteDto);
-	 }		 
+	 }		
+	 
+	 @RequestMapping(value = "/fmsController/testConsumerService", method = RequestMethod.POST, headers = "Accept=application/json")
+	 public void processConsumerByType(@RequestBody TestConsumerInputDto testConsumerInputDto)throws Exception {			
+			Long invoiceGroupId = null;				
+			GtnBatchInfoDto batchInfo = new GtnBatchInfoDto();
+			PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
+			PreInvoiceBatchDataVO preInvoiceBatchDataVO = new PreInvoiceBatchDataVO();				
+		//	testConsumerInputDto = gtnService.getDetailsToConsumer(1045355L);
+			batchInfo.setInvoiceGroupId(testConsumerInputDto.getInvoiceGroupId());
+			batchInfo.setBatchId(testConsumerInputDto.getBatchId());
+			batchInfo.setBatchType(testConsumerInputDto.getBatchType());				
+			batchInfo.setAdjustmentType(testConsumerInputDto.getAdjustmentType());
+			batchInfo.setClientId(testConsumerInputDto.getClientId());
+			batchInfo.setVoidType(testConsumerInputDto.getVoidType());
+			batchInfo.setIsNetReturned(0);
+			batchInfo.setEorId(testConsumerInputDto.getEorId());
+			preInvoiceAudit.setPensionAdjustment(false);
+			preInvoiceAudit.setInvoiceGroupId(testConsumerInputDto.getInvoiceGroupId());
+			preInvoiceAudit.setPayDate(testConsumerInputDto.getPayDate());
+			preInvoiceAudit.setUpdateUser(0);
+			preInvoiceAudit.setStatus(testConsumerInputDto.getStatus());				
+			preInvoiceBatchDataVO.setBatchInfo(batchInfo);
+			preInvoiceBatchDataVO.setIsPensionAdjustment(0);
+			preInvoiceBatchDataVO.setUpdatedUser(0);
+			preInvoiceBatchDataVO.setResult(preInvoiceAudit);
+			String type=testConsumerInputDto.getQueueType();
+		 if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {   					
+				invoiceGroupId = preInvoiceBatchDataVO.getResult().getInvoiceGroupId();
+				gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_GTN));
+				int isPensionAdjustment = preInvoiceBatchDataVO.getIsPensionAdjustment();
+				preInvoiceAuditService.runAfterGtnProcessFromConsumer(preInvoiceBatchDataVO.getBatchInfo(), preInvoiceBatchDataVO.getResult(), preInvoiceBatchDataVO.getUpdatedUser());
+				consumerProcessService.runInvoice(preInvoiceBatchDataVO.getBatchInfo().getBatchId(), preInvoiceBatchDataVO.getResult(), isPensionAdjustment);
+			}
+	 }
 } 
