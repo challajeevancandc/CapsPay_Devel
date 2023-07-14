@@ -338,7 +338,6 @@
 	JOIN CapsPay.Su_Work_Zone wz WITH (NOLOCK)
 	ON wz.Contract_Type_Id = ct.Contract_Type_Id
 	AND wz.Is_Deleted = 0
-	AND wz.Union_Local_Id = 0
 	WHERE proj.Project_Id =#{projectId}
 	AND proj.Is_Deleted = 0;
 	</select>
