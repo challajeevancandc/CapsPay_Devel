@@ -2290,7 +2290,10 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
     GROUP BY startOfWeek,  
        batchId,  
        timecardTypeId,  
-       timecardTrackingId  
+       timecardTrackingId,
+	   tc.ssn,
+	   tc.firstName,
+	   tc.lastName
     ORDER BY Eor_Employee_Id,  
        Project_Employee_Id,  
        Start_Of_Week,  
