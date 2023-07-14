@@ -417,20 +417,13 @@ BEGIN
                    AND STD.Eor_Employee_Id = cerle.Eor_Employee_Id
     ) AS a;
 
-	BEGIN TRY
-	BEGIN TRANSACTION update_Rule_Id;
     UPDATE sp
     SET sp.Rule_Id = sr.Rule_Id
     FROM #Sick_Time_Data_details sp
         JOIN #tmp_sick_accrual_rule sr
             ON 1 = 1
                AND sr.Record_type = 'Standard';
-	COMMIT TRANSACTION update_Rule_Id;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION update_Rule_Id;
-        THROW;
-    END CATCH;
+
     UPDATE sp
     SET sp.Pool_Employee_Sick_Time_Accrual_Id = sr.Pool_Employee_Sick_Time_Accrual_Id
     FROM #Sick_Time_Data_details sp
