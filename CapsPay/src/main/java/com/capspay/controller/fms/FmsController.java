@@ -2871,6 +2871,13 @@ public class FmsController extends ErrorHandlingController {
     					  responseVo.setLocationId(pld.getLocationId());
     					  responseVo.setProjectLocationId(pld.getProjectLocationId());
     					  responseVo.setBatchUse(pld.getBatchUse());
+    					  responseVo.getIsInUse();
+    					  responseVo.setAddress1(pld.getAddress1());
+    					  responseVo.setCity(pld.getCity());
+    					  responseVo.setCountry(pld.getCountry());
+    					  responseVo.setLocationName(pld.getLocationName());
+    					  responseVo.setLocationCode(pld.getLocationCode());
+    					  responseVo.setState(pld.getState());
     					  responseVo.setZip(pld.getZip());
     					  responseListVo.add(responseVo);
                      }

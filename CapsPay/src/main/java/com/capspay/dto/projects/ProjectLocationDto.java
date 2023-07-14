@@ -3,6 +3,8 @@ package com.capspay.dto.projects;
 import java.io.Serializable;
 import java.util.Date;
 
+import com.capspay.utils.CommonUtil;
+
 public class ProjectLocationDto implements Serializable {
 
 	private static final long serialVersionUID = 8444814685514730852L;
@@ -32,6 +34,7 @@ public class ProjectLocationDto implements Serializable {
 	private String message;
 	private String batchUse;
 	private int isProjectForm = 0;
+	Integer isInUse;
 	
 	private String source;
 
@@ -235,5 +238,14 @@ public class ProjectLocationDto implements Serializable {
 		this.source = source;
 	}
 
-	
+	public Integer getIsInUse() 
+    {
+        if((!"".equals(CommonUtil.nullCheck(this.batchUse)))|| CommonUtil.nullCheck(this.isInUse)==1)
+            return 1;
+        else
+            return 0;
+    }
+    public void setIsInUse(Integer isInUse) {
+        this.isInUse = isInUse;
+    }
 }
