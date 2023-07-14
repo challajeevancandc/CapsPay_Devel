@@ -1,6 +1,5 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE CapsPay.usp_general_pool_sick_time
@@ -13,7 +12,9 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+	   BEGIN TRY
 	      --Audit
+		   BEGIN TRANSACTION;
       INSERT INTO CapsPay.Sick_Time_Audit
                   (invoice_groups,
                    rerun_start_date,
@@ -34,6 +35,8 @@ BEGIN
           AND sr.Is_Deleted = 0
           AND sr.Is_Active = 1;
 
+		  BEGIN TRY 
+		  BEGIN TRANSACTION Sick_Time_Data;
     INSERT INTO CapsPay.Sick_Time_Data
     (
         Client_Id,
@@ -141,6 +144,13 @@ BEGIN
               AND std.Timecard_Gross_Id = tcg.Timecard_Gross_Id
 			  AND STD.Is_Deleted=0
     );
+	COMMIT TRANSACTION Sick_Time_Data;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION;
+
+        THROW;
+    END CATCH;
 
     DROP TABLE IF EXISTS #Dayworkstart;
     SELECT sp.Client_Sick_Time_Pool_Id,
@@ -182,6 +192,8 @@ BEGIN
     GROUP BY sp.Client_Sick_Time_Pool_Id,
              sp.Eor_Employee_Id;
 
+			 BEGIN TRY 
+			 BEGIN TRANSACTION Day_Work_Start;
     UPDATE sp
     SET sp.Day_Work_Start = dws.Day_Work_start
     FROM CapsPay.Sick_Time_Data sp
@@ -189,6 +201,13 @@ BEGIN
             ON dws.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
                AND dws.Eor_Employee_Id = sp.Eor_Employee_Id
     WHERE sp.Day_Work_Start IS NULL;
+	COMMIT TRANSACTION Day_Work_Start;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION;
+
+        THROW;
+    END CATCH;
 
     DROP TABLE IF EXISTS #Sick_Time_Data_details;
     SELECT std.*,
@@ -393,12 +412,21 @@ BEGIN
                    AND STD.Eor_Employee_Id = cerle.Eor_Employee_Id
     ) AS a;
 
+	BEGIN TRY
+	BEGIN TRANSACTION Rule_Id;
     UPDATE sp
     SET sp.Rule_Id = sr.Rule_Id
     FROM #Sick_Time_Data_details sp
         JOIN #tmp_sick_accrual_rule sr
             ON 1 = 1
                AND sr.Record_type = 'Standard';
+			    COMMIT TRANSACTION Rule_Id;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION;
+
+        THROW;
+    END CATCH;
     UPDATE sp
     SET sp.Pool_Employee_Sick_Time_Accrual_Id = sr.Pool_Employee_Sick_Time_Accrual_Id
     FROM #Sick_Time_Data_details sp
@@ -437,6 +465,8 @@ BEGIN
           AND st.Is_Expired = 0
 		  ORDER BY st.Timecard_Gross_Id desc;
 
+		  BEGIN TRY
+          BEGIN TRANSACTION Days_Gap;
     UPDATE sp
     SET sp.Days_Gap = rdg.Days_Gap
     FROM CapsPay.Sick_Time_Data sp
@@ -444,6 +474,13 @@ BEGIN
             ON rdg.Timecard_Gross_Id = sp.Timecard_Gross_Id
     WHERE sp.Days_Gap = 0
           AND sp.Is_Expired = 0;
+		  COMMIT TRANSACTION Days_Gap;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION;
+
+        THROW;
+    END CATCH;
 
     UPDATE sp
     SET sp.Days_Gap = rdg.Days_Gap
@@ -475,17 +512,11 @@ BEGIN
              sp.Eor_Employee_Id,
              sp.Rule_Id;
 
+			 BEGIN TRY
+             BEGIN TRANSACTION Is_Expired;
     UPDATE sp
     SET sp.Is_Expired = 1
     FROM CapsPay.Sick_Time_Data sp
-        JOIN #tmprehiredgrossline rcg
-            ON rcg.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
-               AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
-               AND rcg.Timecard_Gross_Id > sp.Timecard_Gross_Id;
-
-    UPDATE sp
-    SET sp.Is_Expired = 1
-    FROM #Sick_Time_Data_details sp
         JOIN #tmprehiredgrossline rcg
             ON rcg.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
                AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
@@ -502,6 +533,21 @@ BEGIN
             ON rcg.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
                AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
                AND rcg.Rule_Id = sp.rule_id;
+			   COMMIT TRANSACTION Is_Expired;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION;
+
+        THROW;
+    END CATCH;
+
+	UPDATE sp
+    SET sp.Is_Expired = 1
+    FROM #Sick_Time_Data_details sp
+        JOIN #tmprehiredgrossline rcg
+            ON rcg.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
+               AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
+               AND rcg.Timecard_Gross_Id > sp.Timecard_Gross_Id;
 
     DROP TABLE IF EXISTS #Sick_Time_Data;
     SELECT std.*
@@ -769,6 +815,8 @@ BEGIN
             ON cesr.Record_type = 'Pool_Employee'
                AND cesr.Pool_Employee_Sick_Time_Accrual_Id = sh.Pool_Employee_Sick_Time_Accrual_Id;
 
+			   BEGIN try
+			   BEGIN TRANSACTION Update _SP;
 
     UPDATE sp
     SET sp.Total_Worked_Hours = sp.Total_Worked_Hours + sh.Total_Worked_Hours,
@@ -1003,7 +1051,13 @@ BEGIN
     FROM CapsPay.Sick_Time_Data sp
         JOIN #Sick_Time_Data tsp
             ON tsp.Timecard_Gross_Id = sp.Timecard_Gross_Id;
+			 COMMIT TRANSACTION Update _SP;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION;
+
+        THROW;
+    END CATCH;
 
 END;
 GO
-
