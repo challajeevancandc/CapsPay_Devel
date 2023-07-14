@@ -89,16 +89,16 @@ AS
 
 		 CREATE TABLE #tmpresult
 		 (
-		 batch_Id BIGINT,
-		 Timecard_Header_Id BIGINT,
+		 batchId BIGINT,
+		 timecardHeaderId BIGINT,
 		 coiWarningMsg VARCHAR(8000),
 		 coiExpireMailSent TINYINT
 		 )
 		   
 		   INSERT INTO #tmpresult
 		   (
-		       batch_Id,
-		       Timecard_Header_Id,
+		       batchId,
+		       timecardHeaderId,
 		       coiWarningMsg,
 		       coiExpireMailSent
 		   )
