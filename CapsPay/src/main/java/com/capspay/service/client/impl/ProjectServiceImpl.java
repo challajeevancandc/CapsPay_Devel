@@ -226,9 +226,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			Project project = new Project();
 			boolean projectNameUpdated  = false;
 			// check for Concurrency Control
+			if (projectDto.getProjectId() != null && projectDto.getProjectId() > 0) {
+			project = getEntityById(Project.class,projectDto.getProjectId());
+			}
 			if(projectDto.getIsFMSRequest()!=1) {
 			if (projectDto.getProjectId() != null && projectDto.getProjectId() > 0) {
-				project = getEntityById(Project.class, projectDto.getProjectId());
+				
 				if(project != null && project.getProjectName() != null && projectDto.getProjectName() != null 
 						&& !project.getProjectName().equals(projectDto.getProjectName())) {
 					projectNameUpdated = true;
@@ -403,7 +406,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						return projectDto;
 					} else {
 						if(CollectionUtils.isEmpty(projectDto.getProjectCoordinatorList())) {
-							BeanUtils.copyProperties(projectDto, project,projectDto.getContactEmail(),projectDto.getContactName(),projectDto.getContactPhone());
+							BeanUtils.copyProperties(projectDto, project,"contactEmail","contactName","contactPhone");
 							}else {
 							BeanUtils.copyProperties(projectDto, project);								
 							}
