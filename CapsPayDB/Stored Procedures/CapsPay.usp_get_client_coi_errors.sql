@@ -3,7 +3,7 @@ SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[usp_get_client_coi_errors]
 (@P_Timecard_Header_Id BIGINT,
-@User_Id INT,
+@P_User_Id INT,
 @P_Batch_Id BIGINT)
 AS
   BEGIN
