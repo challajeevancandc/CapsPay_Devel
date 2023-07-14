@@ -2995,6 +2995,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			return;
 		} 
 		var tcDayId = me.lookupReference('hourcardGrid').getSelection()[0].data.timecardDayId;
+		var tcGrossId = me.lookupReference('hourcardGrid').getSelection()[0].data.timecardGrossId;
 		if(me.modifiedHourscardTk.length>0){
 			for(var i = 0; i< me.modifiedHourscardTk.length; i++){
 				if(me.modifiedHourscardTk[i].timecardDayId==tcDayId){
@@ -3006,6 +3007,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var modifiedTk={
 			
 			timecardDayId : tcDayId,
+			timecardGrossId : tcGrossId,
 			tk1Value : formValue.tk1Value,
 			tk2Value : formValue.tk2Value,
 			tk3Value : formValue.tk3Value,
