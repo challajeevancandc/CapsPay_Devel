@@ -146,7 +146,7 @@ AS
 		    timecard_header_id BIGINT,
 		    expenseName VARCHAR(45),
 		    expenseId BIGINT,
-		    expenseRate VARCHAR(10),
+		    expenseRate VARCHAR(15),
 		    expenseDate DATE,
 		    expenseAcct VARCHAR(20),
 		);
@@ -163,7 +163,7 @@ AS
 		SELECT E.Timecard_Header_Id AS timecard_header_id,
 		       expdef.Expense_Name AS expenseName,
 		       E.Timecard_Expense_Id AS expenseId,
-		       E.Expense_Rate AS expenseRate,
+			   E.Expense_Amount AS expenseRate,
 		       E.Expense_Date AS expenseDate,
 		       ISNULL(E.Tk1_Val, '') AS expenseAcct
 		FROM CapsPay.Tc_Timecard_Header tch
@@ -211,7 +211,7 @@ AS
                 tch.Rate_Units													AS dealMemoFrequency,  
                 ''																AS comment,  
                 tch.Estimated_Gross												AS expectedTotal,
-                tch.Total_Gross													AS actualTotal,  
+				ISNULL(tch.Total_Gross,0)+ISNULL(tch.Total_Expenses,0)          AS actualTotal,
                 tchtk.Tk1_Val													AS account,  
                 0.00															AS fringeAccount,  
                 ''																AS location,  
