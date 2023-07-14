@@ -13,7 +13,9 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+	
 	      --Audit
+		 
       INSERT INTO CapsPay.Sick_Time_Audit
                   (invoice_groups,
                    rerun_start_date,
@@ -765,6 +767,8 @@ BEGIN
             ON cesr.Record_type = 'Pool_Employee'
                AND cesr.Pool_Employee_Sick_Time_Accrual_Id = sh.Pool_Employee_Sick_Time_Accrual_Id;
 
+			   BEGIN try
+			   BEGIN TRANSACTION Update_SP;
 
     UPDATE sp
     SET sp.Total_Worked_Hours = sp.Total_Worked_Hours + sh.Total_Worked_Hours,
@@ -936,8 +940,7 @@ BEGIN
     (
         SELECT 1
         FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
-            JOIN #sick_hours sh
-                ON sh.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
+		WHERE sh.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
                    AND sh.Eor_Employee_Id = sp.Eor_Employee_Id
                    AND sp.rule_id = sr.Rule_Id
 				   AND sp.is_deleted=0
@@ -999,6 +1002,13 @@ BEGIN
     FROM CapsPay.Sick_Time_Data sp
         JOIN #Sick_Time_Data tsp
             ON tsp.Timecard_Gross_Id = sp.Timecard_Gross_Id;
+			 COMMIT TRANSACTION Update_SP;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION;
+
+        THROW;
+    END CATCH;
 
 END;
 GO
