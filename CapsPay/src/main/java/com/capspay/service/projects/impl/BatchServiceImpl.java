@@ -385,14 +385,22 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		Calendar cal = Calendar.getInstance();
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		int arraivalTime = Integer.parseInt(batchDto.getArrivalTime().split(":")[0]);
-
+		try {
+			cal.setTime(sdf.parse(batchDto.getArrivalDate()));
+		} catch (java.text.ParseException e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}
+		int days;
 		if(arraivalTime>=16) {
-			try {
-				cal.setTime(sdf.parse(batchDto.getArrivalDate()));
-			} catch (java.text.ParseException e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			if(cal.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY){
+				days=4;
+			}else if (cal.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY) {
+				days=3;
+			}else {
+				days=2;
 			}
-			int days;
+			cal.add(Calendar.DATE, days);
+		}else {
 			if(cal.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY){
 				days=3;
 			}else if (cal.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY) {
@@ -400,10 +408,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}else {
 				days=1;
 			}
-			cal.add(Calendar.DATE, days);
-			batchDto.setDueDate(sdf.format(cal.getTime()));
 		}
-		
+		batchDto.setDueDate(sdf.format(cal.getTime()));
 		commonDao.saveAPILog(methodName, "Save/Update Batch", "getAutomateBatchDetails : "+batchDto.getBatchId() ,userId.toString());
 		if(StringUtils.isEmpty(batchDto.getErrorMessage())) {
 			batchDto.setLiveChecksOnly(0);
