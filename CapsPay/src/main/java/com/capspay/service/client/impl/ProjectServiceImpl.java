@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
@@ -401,7 +402,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						projectDto.setMessage("Job number cannot be duplicated.");
 						return projectDto;
 					} else {
-						BeanUtils.copyProperties(projectDto, project);
+						if(CollectionUtils.isEmpty(projectDto.getProjectCoordinatorList())) {
+							BeanUtils.copyProperties(projectDto, project,projectDto.getContactEmail(),projectDto.getContactName(),projectDto.getContactPhone());
+							}else {
+							BeanUtils.copyProperties(projectDto, project);								
+							}
+
 						project.setUpdateCount(projectDto.getUpdateCount() + 1);
 						project.setUpdateDatetime(new Date());
 						project.setGarnishmentWorkWeek(CommonUtil.nullCheck(project.getGarnishmentWorkWeek()));
