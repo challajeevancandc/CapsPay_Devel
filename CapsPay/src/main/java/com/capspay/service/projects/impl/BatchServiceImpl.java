@@ -4,6 +4,8 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -380,6 +382,28 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "Save/Update Batch", "BatchServiceImpl -> automateSaveOrUpdateBatch "+payrollId ,userId.toString());
 		BatchDto batchDto = batchDao.getAutomateBatchDetails(payrollId, userId);
+		Calendar cal = Calendar.getInstance();
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		int arraivalTime = Integer.parseInt(batchDto.getArrivalTime().split(":")[0]);
+
+		if(arraivalTime>=16) {
+			try {
+				cal.setTime(sdf.parse(batchDto.getArrivalDate()));
+			} catch (java.text.ParseException e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			}
+			int days;
+			if(cal.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY){
+				days=3;
+			}else if (cal.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY) {
+				days=2;
+			}else {
+				days=1;
+			}
+			cal.add(Calendar.DATE, days);
+			batchDto.setDueDate(sdf.format(cal.getTime()));
+		}
+		
 		commonDao.saveAPILog(methodName, "Save/Update Batch", "getAutomateBatchDetails : "+batchDto.getBatchId() ,userId.toString());
 		if(StringUtils.isEmpty(batchDto.getErrorMessage())) {
 			batchDto.setLiveChecksOnly(0);
