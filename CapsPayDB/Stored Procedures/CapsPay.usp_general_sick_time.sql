@@ -990,8 +990,7 @@ BEGIN TRY
     (
         SELECT 1
         FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
-            JOIN #sick_hours sh
-                ON sh.Client_Id = sp.Client_Id
+		WHERE sh.Client_Id = sp.Client_Id
                    AND sh.Eor_Employee_Id = sp.Eor_Employee_Id
                    AND sp.rule_id = sr.Rule_Id
 				   AND sp.is_deleted=0
