@@ -612,7 +612,7 @@ AS
                   Ig.invoice_group_id,
                   ps.pay_sheet_id
                 HAVING
-                  SUM(COALESCE(Tcg.pay_amount, 0.00)) > 0
+                  SUM(COALESCE(Tcg.pay_amount, 0.00)) > 0.25
                   AND SUM(COALESCE(Bill.amount, 0.00)) = 0;
 
                 SELECT @V_Missing_Handling_Fee_Tc_Count = @@ROWCOUNT;
@@ -685,7 +685,7 @@ AS
                   SUM(COALESCE(Tax.amount, 0.00)) = 0.00
                   AND (SUM(COALESCE(Tax.taxable_amount, 0.00)) > 0.00
                         OR SUM(Tax.taxable_amount) IS NULL)
-                  AND SUM(Tcg.pay_amount) > 0.00;
+                  AND SUM(Tcg.pay_amount) > 0.25;
 
                 SET @V_Missing_Medicare_Tc_Count = CASE
                                                      WHEN @@ROWCOUNT < 0 THEN
