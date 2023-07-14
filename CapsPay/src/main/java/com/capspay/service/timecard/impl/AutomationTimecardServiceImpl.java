@@ -645,7 +645,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 					try {
 						auth = timecardService.authenticate();
 					} catch (Exception e) {
-						new ConnectionFailureException(e.getMessage());
+						throw new ConnectionFailureException(e.getMessage());
 					}
 				}
 				//auth.setAccessToken("1234rf");
