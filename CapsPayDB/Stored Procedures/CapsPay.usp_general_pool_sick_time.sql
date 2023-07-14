@@ -14,7 +14,8 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	
 	      --Audit
-		 
+	  BEGIN TRY 
+	BEGIN TRANSACTION Sick_Time_Audit;
       INSERT INTO CapsPay.Sick_Time_Audit
                   (invoice_groups,
                    rerun_start_date,
@@ -27,6 +28,12 @@ BEGIN
                     GETDATE(), -- Run_On - datetime
 					'3' --1 for regular, 2 for hollywood, 3 for general
       );
+	COMMIT TRANSACTION Sick_Time_Audit;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION Sick_Time_Audit;
+        THROW;
+    END CATCH;
     DROP TABLE IF EXISTS #tmp_main_sick_accrual_rule;
     SELECT sr.*
     INTO #tmp_main_sick_accrual_rule
@@ -35,8 +42,8 @@ BEGIN
           AND sr.Is_Deleted = 0
           AND sr.Is_Active = 1;
 
-		  BEGIN TRY 
-		  BEGIN TRANSACTION Sick_Time_Data;
+	BEGIN TRY 
+	BEGIN TRANSACTION Sick_Time_Data;
     INSERT INTO CapsPay.Sick_Time_Data
     (
         Client_Id,
@@ -147,8 +154,7 @@ BEGIN
 	COMMIT TRANSACTION Sick_Time_Data;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION;
-
+        ROLLBACK TRANSACTION Sick_Time_Data;
         THROW;
     END CATCH;
 
@@ -192,8 +198,8 @@ BEGIN
     GROUP BY sp.Client_Sick_Time_Pool_Id,
              sp.Eor_Employee_Id;
 
-			 BEGIN TRY 
-			 BEGIN TRANSACTION Day_Work_Start;
+	BEGIN TRY 
+	BEGIN TRANSACTION Day_Work_Start;
     UPDATE sp
     SET sp.Day_Work_Start = dws.Day_Work_start
     FROM CapsPay.Sick_Time_Data sp
@@ -204,8 +210,7 @@ BEGIN
 	COMMIT TRANSACTION Day_Work_Start;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION;
-
+        ROLLBACK TRANSACTION Day_Work_Start;
         THROW;
     END CATCH;
 
@@ -413,18 +418,17 @@ BEGIN
     ) AS a;
 
 	BEGIN TRY
-	BEGIN TRANSACTION Rule_Id;
+	BEGIN TRANSACTION update_Rule_Id;
     UPDATE sp
     SET sp.Rule_Id = sr.Rule_Id
     FROM #Sick_Time_Data_details sp
         JOIN #tmp_sick_accrual_rule sr
             ON 1 = 1
                AND sr.Record_type = 'Standard';
-			    COMMIT TRANSACTION Rule_Id;
+	COMMIT TRANSACTION update_Rule_Id;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION;
-
+        ROLLBACK TRANSACTION update_Rule_Id;
         THROW;
     END CATCH;
     UPDATE sp
@@ -465,8 +469,8 @@ BEGIN
           AND st.Is_Expired = 0
 		  ORDER BY st.Timecard_Gross_Id desc;
 
-		  BEGIN TRY
-          BEGIN TRANSACTION Days_Gap;
+	BEGIN TRY
+    BEGIN TRANSACTION UPDATE_Days_Gap;
     UPDATE sp
     SET sp.Days_Gap = rdg.Days_Gap
     FROM CapsPay.Sick_Time_Data sp
@@ -474,11 +478,10 @@ BEGIN
             ON rdg.Timecard_Gross_Id = sp.Timecard_Gross_Id
     WHERE sp.Days_Gap = 0
           AND sp.Is_Expired = 0;
-		  COMMIT TRANSACTION Days_Gap;
+	COMMIT TRANSACTION UPDATE_Days_Gap;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION;
-
+        ROLLBACK TRANSACTION UPDATE_Days_Gap;
         THROW;
     END CATCH;
 
@@ -512,8 +515,8 @@ BEGIN
              sp.Eor_Employee_Id,
              sp.Rule_Id;
 
-			 BEGIN TRY
-             BEGIN TRANSACTION Is_Expired;
+	BEGIN TRY
+    BEGIN TRANSACTION Is_Expired;
     UPDATE sp
     SET sp.Is_Expired = 1
     FROM CapsPay.Sick_Time_Data sp
@@ -533,11 +536,10 @@ BEGIN
             ON rcg.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
                AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
                AND rcg.Rule_Id = sp.rule_id;
-			   COMMIT TRANSACTION Is_Expired;
+	COMMIT TRANSACTION Is_Expired;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION;
-
+        ROLLBACK TRANSACTION Is_Expired;
         THROW;
     END CATCH;
 
@@ -815,8 +817,8 @@ BEGIN
             ON cesr.Record_type = 'Pool_Employee'
                AND cesr.Pool_Employee_Sick_Time_Accrual_Id = sh.Pool_Employee_Sick_Time_Accrual_Id;
 
-			   BEGIN try
-			   BEGIN TRANSACTION Update_SP;
+	BEGIN try
+	BEGIN TRANSACTION Update_sick_tables;
 
     UPDATE sp
     SET sp.Total_Worked_Hours = sp.Total_Worked_Hours + sh.Total_Worked_Hours,
@@ -1050,11 +1052,10 @@ BEGIN
     FROM CapsPay.Sick_Time_Data sp
         JOIN #Sick_Time_Data tsp
             ON tsp.Timecard_Gross_Id = sp.Timecard_Gross_Id;
-			 COMMIT TRANSACTION Update_SP;
+	COMMIT TRANSACTION Update_sick_tables;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION;
-
+        ROLLBACK TRANSACTION Update_sick_tables;
         THROW;
     END CATCH;
 
