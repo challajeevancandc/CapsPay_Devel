@@ -38,6 +38,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.batch.ComputeBatchDto;
 import com.capspay.dto.batch.LookupEmployeeData;
@@ -65,6 +66,7 @@ import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -116,6 +118,9 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	CommonDao commonDao;
+	
+	@Autowired
+	CrewTimecardDao crewTimecardDao;
 	
 	@RequestMapping(value = "/timecardController/getTimecardsList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -450,6 +455,8 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "/timecardController/computeBatch", method = RequestMethod.POST, headers = "Accept=application/json")
 	public ComputeBatchDto computeBatch(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, Integer userId, Boolean onlyFlaggedTc) throws Exception {
 		logger.info("TimecardController -> computeBatch");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String updatedUser = userId+"";
 		
 		ComputeBatchDto computeBatchDto = new ComputeBatchDto();
 		CrewTimecardHeaderDto resultCrewTimecardDto;
@@ -513,6 +520,9 @@ public class TimecardController extends ErrorHandlingController {
 								htgMessageList = resultCrewTimecardDto.getMessageList();
 								TimeCardMessageDto htgDto;
 								for (MessageDto htgMessage : htgMessageList) {
+									if(htgMessage.getMessage().contains("Client COI is expired")) {
+										continue;
+									}	
 									htgDto = new TimeCardMessageDto();
 									htgDto.setBatchId(batchId);
 									htgDto.setTimecardHeaderId(timecardHeaderId);
@@ -529,8 +539,40 @@ public class TimecardController extends ErrorHandlingController {
 									htgDto.setDeleted(0);
 									htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
 									if(!(htgMessage.getMessage().equalsIgnoreCase(ApplicationConstants.HOME_PLAN_CONTRACT))) {
-									messageList.add(htgDto);
+										messageList.add(htgDto);
 									}
+								}
+							}
+						}else {
+							commonDao.saveAPILog(methodName, "Compute Batch", "Computing Hour Timecard Only for COI Warning Message, TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+							Map<String,String> result = new HashMap<String,String>();
+							result = crewTimecardDao.getClientCOIErrorMessage(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser(),crewTimecardDto.getBatchId());
+							if(result != null) {
+								String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
+								Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
+								if(!"".equalsIgnoreCase(coiWarningMsg)) {
+									commonDao.saveAPILog(methodName, "Compute Batch", "Client COI expired for TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+									if(1==coiEmailSentOn){
+										commonDao.saveAPILog(methodName, "Computing Batch", "Sending COI expire email will sent on TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+										String emailStatus = crewTimecardService.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId());
+										if(emailStatus.contains("successfully")) {
+											crewTimecardDao.updateCOIExpireMailSentOn(crewTimecardDto.getTimecardHeaderId());
+											commonDao.saveAPILog(methodName, "Computing Batch", "mail sent and TCHeader table updated fro TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+										}
+										
+									}
+									
+									TimeCardMessageDto htgDto = new TimeCardMessageDto();
+									htgDto.setBatchId(crewTimecardDto.getBatchId());
+									htgDto.setComputeMessage(coiWarningMsg);
+									htgDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+									htgDto.setSeverity("W");
+									htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
+									htgDto.setDeleted(0);
+									htgDto.setCreatedOn(DateUtil.getFullDate());
+									htgDto.setProcessType("HTG");
+									messageList.add(htgDto);
+									
 								}
 							}
 						}
@@ -576,6 +618,7 @@ public class TimecardController extends ErrorHandlingController {
 			
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Compute Batch", "Exception "+e.getMessage(),updatedUser);
 			throw e;
 		}
 		if (isErrored) {

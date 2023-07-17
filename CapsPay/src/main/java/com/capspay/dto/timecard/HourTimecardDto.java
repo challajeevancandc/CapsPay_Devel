@@ -167,9 +167,11 @@ public class HourTimecardDto implements Serializable {
 	private String homeStateWorkLocation;
 	private String locationCode;
 	private BigDecimal roundedGross = BigDecimal.ZERO;
-
+	
 	// list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
+	
+	private String coiExpireWarningMsg = "";
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1266,5 +1268,13 @@ public class HourTimecardDto implements Serializable {
 
 	public void setRoundedGross(BigDecimal roundedGross) {
 		this.roundedGross = roundedGross;
+	}
+
+	public String getCoiExpireWarningMsg() {
+		return coiExpireWarningMsg;
+	}
+
+	public void setCoiExpireWarningMsg(String coiExpireWarningMsg) {
+		this.coiExpireWarningMsg = coiExpireWarningMsg;
 	}
 }

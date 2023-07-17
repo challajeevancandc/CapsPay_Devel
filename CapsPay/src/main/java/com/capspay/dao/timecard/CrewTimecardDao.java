@@ -1,6 +1,7 @@
 package com.capspay.dao.timecard;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.projects.BatchDefaultDto;
@@ -10,9 +11,7 @@ import com.capspay.dto.timecard.AutomationProjectEmployeeDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
-import com.capspay.dto.timecard.TimecardDayTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
-import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 
@@ -74,6 +73,10 @@ public interface CrewTimecardDao {
 
 	void crewcardCalculationWithPresumedSalary(Long timecardHeaderId);
 
-	
+	Map<String, String> getClientCOIErrorMessage(Long timecardHeaderId, Integer updateUser, Long batchId);
+
+	void updateCOIExpireMailSentOn(Long timecardHeaderId);
+
+	String getMainCoordinator(Long batchId);
 	
 }

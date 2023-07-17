@@ -26,9 +26,7 @@ import com.capspay.dto.timecard.AutomationProjectEmployeeDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
-import com.capspay.dto.timecard.TimecardDayTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
-import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 
@@ -296,10 +294,33 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		
 		
 	}
-	
+
 	@Override
 	public void crewcardCalculationWithPresumedSalary(Long timecardHeaderId) {
 		commonDao.saveAPILog("crewcardCalculationWithPresumedSalary", "Invoking DB to insert gross,units and paytype", timecardHeaderId+"", null);
 		sessionTemplate.update("crewTimecardSqlMap.crewcardCalculationWithPresumedSalary", timecardHeaderId); 			
+	}
+
+	@Override
+	public Map<String, String> getClientCOIErrorMessage(Long timecardHeaderId, Integer updateUser,Long batchId) {
+		commonDao.saveAPILog("getClientCOIErrorMessage", "Client COI Warning","Getting COI warning Message for TCHeaderId - " +timecardHeaderId, updateUser+"");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("updateUser",updateUser);
+		params.put("batchId",batchId);
+				
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getClientCOIErrorMessage", params);
+	}
+	
+	@Override
+	public void updateCOIExpireMailSentOn(Long timecardHeaderId) {
+		commonDao.saveAPILog("updateCOIExpireMailSentOn", "Client COI Warning","Updating TimeStamp for TCHeaderId - " +timecardHeaderId, null);
+		 sessionTemplate.update("crewTimecardSqlMap.updateCOIExpireMailSentOn", timecardHeaderId);
+	}
+
+	@Override
+	public String getMainCoordinator(Long batchId) {
+		commonDao.saveAPILog("getMainCoordinator", "Client COI Warning"," For BatchId - " +batchId, null);
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getMainCoordinator", batchId);
 	}
 }
