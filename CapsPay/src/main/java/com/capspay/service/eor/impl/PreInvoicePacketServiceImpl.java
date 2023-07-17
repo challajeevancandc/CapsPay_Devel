@@ -286,7 +286,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			}else {
 				logger.debug("Studio Plus Properties are not configured");
 			}
-			
+		  }
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			errorMsg = errorMsg.isEmpty() ? "Error Processing Invoice group id " + preInvoiceAuditDto.getInvoiceGroupId() +"\n" : errorMsg;

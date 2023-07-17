@@ -897,7 +897,6 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.reportId = reportId;
 	}
 
-}
 	public String getBatchEntryFileRefId() {
 		return batchEntryFileRefId;
 	}

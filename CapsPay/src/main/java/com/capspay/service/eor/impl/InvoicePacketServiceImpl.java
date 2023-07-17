@@ -256,16 +256,13 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "No Token");
 					authResponse = uploadAPIService.authenticate();
 				}
-				logger.info("upload file start - "+preInvoiceAuditDto.getInvoiceGroupId());
 				//Start file Upload to FMS
 				commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Upload File Started");
 				responseMap = uploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap, authResponse);
 				commonDao.saveScheduleJobLog(preInvoiceAuditDto.getInvoiceGroupId()+"", "invp", "Upload File Completed");
 				try {
 					String status = environment.getProperty("PROD_JOB_SERVER");
-					logger.debug("Status " + status);
 					if(status != null && status.equals("Y")) {
-						logger.debug("before deleting all files");
 						if(batchEntryResultFile.exists()) {
 							batchEntryResultFile.delete();
 						}
