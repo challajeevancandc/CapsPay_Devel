@@ -236,7 +236,7 @@ BEGIN
 			   ptd.projectName,
                ptd.clientName,
                tch.Timecard_Header_Id,
-			   CONCAT('xxx-xx-', SUBSTRING(ptd.ssn, 6, 4)) AS ssn,
+			   ptd.ssn AS ssn,
                ptd.employeeName,
                ptd.batchId,
                ptd.clientId,
