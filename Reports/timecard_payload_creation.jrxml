@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="timecard_payload_creation" pageWidth="2850" pageHeight="842" columnWidth="2810" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="039453f9-9478-4280-9b48-75b1ef661b1a">
-	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="1042"/>
 	<property name="ireport.y" value="0"/>
 	<style name="table">
 		<box>
@@ -100,35 +100,35 @@ $P{p_Batch}]]>
 	<columnHeader>
 		<band height="22">
 			<staticText>
-				<reportElement uuid="edca4c11-1752-4840-ad47-6bb84ab6dd6f" x="770" y="2" width="109" height="20" forecolor="#3333FF"/>
+				<reportElement uuid="edca4c11-1752-4840-ad47-6bb84ab6dd6f" x="768" y="2" width="111" height="20" forecolor="#3333FF"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Timecard Header Id]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="14eef199-a4a4-404b-9610-3c534b039fe9" x="546" y="2" width="100" height="20"/>
+				<reportElement uuid="14eef199-a4a4-404b-9610-3c534b039fe9" x="544" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[SSN]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="6c7d0593-c090-496f-9414-01bc49146fa6" x="646" y="2" width="124" height="20"/>
+				<reportElement uuid="6c7d0593-c090-496f-9414-01bc49146fa6" x="644" y="2" width="124" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Employee Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="2b3e338f-2333-47e8-ad08-09d5df8158ad" x="1589" y="2" width="104" height="20"/>
+				<reportElement uuid="2b3e338f-2333-47e8-ad08-09d5df8158ad" x="1598" y="2" width="104" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Week Ending Date]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="c959f30c-6406-41c7-bc1a-9258c3ffbc0d" x="458" y="2" width="88" height="20" forecolor="#3333FF"/>
+				<reportElement uuid="c959f30c-6406-41c7-bc1a-9258c3ffbc0d" x="458" y="2" width="86" height="20" forecolor="#3333FF"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
@@ -156,77 +156,77 @@ $P{p_Batch}]]>
 				<text><![CDATA[Union Id]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="96855c8d-9c29-407c-9731-fe98948d19d4" x="989" y="2" width="119" height="20"/>
+				<reportElement uuid="96855c8d-9c29-407c-9731-fe98948d19d4" x="989" y="2" width="133" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Occupation Code]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="2b6603ec-9094-48b7-91ac-fe967a66662d" x="1219" y="2" width="100" height="20"/>
+				<reportElement uuid="2b6603ec-9094-48b7-91ac-fe967a66662d" x="1228" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Negotiation Rate]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="886fd627-9b4d-4d9f-8246-d50c9f43562c" x="1319" y="2" width="70" height="20"/>
+				<reportElement uuid="886fd627-9b4d-4d9f-8246-d50c9f43562c" x="1328" y="2" width="70" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Rate Unit]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="3729ec9e-096b-4bc8-a916-6bf93d0921a4" x="1389" y="2" width="100" height="20"/>
+				<reportElement uuid="3729ec9e-096b-4bc8-a916-6bf93d0921a4" x="1398" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Guarantee Hours]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="3dbd1975-5a27-404c-b4df-6bcf4b9ba179" x="1489" y="2" width="100" height="20"/>
+				<reportElement uuid="3dbd1975-5a27-404c-b4df-6bcf4b9ba179" x="1498" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Guarantee Days]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="71e39b40-57b4-438c-9e64-ca8a519d847e" x="1849" y="2" width="70" height="20"/>
+				<reportElement uuid="71e39b40-57b4-438c-9e64-ca8a519d847e" x="1858" y="2" width="70" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Time In]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="7743016f-47b7-4f06-8b6d-9d87ef13afb4" x="2319" y="2" width="70" height="20"/>
+				<reportElement uuid="7743016f-47b7-4f06-8b6d-9d87ef13afb4" x="2328" y="2" width="70" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Time Out]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="3dd20db3-cee6-4f5b-96aa-1256a67a7bbe" x="1779" y="2" width="70" height="20"/>
+				<reportElement uuid="3dd20db3-cee6-4f5b-96aa-1256a67a7bbe" x="1788" y="2" width="70" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[AICPCode]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="99eec29d-9842-4458-9bdf-e00ee0bef511" x="1919" y="2" width="100" height="20"/>
+				<reportElement uuid="99eec29d-9842-4458-9bdf-e00ee0bef511" x="1928" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Meal1 TimeOut]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="4c9974e0-3747-422e-a8cd-404d607f8933" x="2019" y="2" width="100" height="20"/>
+				<reportElement uuid="4c9974e0-3747-422e-a8cd-404d607f8933" x="2028" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Meal1 TimeIn]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="4f9c699a-34b8-4dd1-aeb7-6d43fc49a3c8" x="2119" y="2" width="100" height="20"/>
+				<reportElement uuid="4f9c699a-34b8-4dd1-aeb7-6d43fc49a3c8" x="2128" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
@@ -240,42 +240,42 @@ $P{p_Batch}]]>
 				<text><![CDATA[Zip Code]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="b773b167-4f2f-4feb-8620-de2a45604468" x="2459" y="2" width="140" height="20"/>
+				<reportElement uuid="b773b167-4f2f-4feb-8620-de2a45604468" x="2468" y="2" width="140" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Document PageNumbers]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="c2d228f2-017c-4d31-b679-a82088a0dc7a" x="1108" y="2" width="111" height="20"/>
+				<reportElement uuid="c2d228f2-017c-4d31-b679-a82088a0dc7a" x="1122" y="2" width="106" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Job Title]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="3bd02364-86c5-4c65-8b32-d7e7b457ff56" x="2389" y="2" width="70" height="20"/>
+				<reportElement uuid="3bd02364-86c5-4c65-8b32-d7e7b457ff56" x="2398" y="2" width="70" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Day Rate]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="78d7f082-556a-4f01-a374-019d62122685" x="2599" y="2" width="70" height="20"/>
+				<reportElement uuid="78d7f082-556a-4f01-a374-019d62122685" x="2608" y="2" width="70" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[Tax Id]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="62803a1b-e575-43ce-ad10-d81d7b4109e3" x="2669" y="2" width="140" height="20"/>
+				<reportElement uuid="62803a1b-e575-43ce-ad10-d81d7b4109e3" x="2678" y="2" width="132" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[LoanOut Corporation]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="dba21f0c-1d9e-424c-9745-3007ceade0de" x="2219" y="2" width="100" height="20"/>
+				<reportElement uuid="dba21f0c-1d9e-424c-9745-3007ceade0de" x="2228" y="2" width="100" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
@@ -296,7 +296,7 @@ $P{p_Batch}]]>
 				<text><![CDATA[Project Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="37b9122e-4061-40fc-be8b-f340da4e40c1" x="1693" y="2" width="86" height="20"/>
+				<reportElement uuid="37b9122e-4061-40fc-be8b-f340da4e40c1" x="1702" y="2" width="86" height="20"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
@@ -307,27 +307,27 @@ $P{p_Batch}]]>
 	<detail>
 		<band height="22">
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="14989f38-8dac-4450-8642-10b325685983" x="770" y="2" width="109" height="20"/>
+				<reportElement uuid="14989f38-8dac-4450-8642-10b325685983" x="768" y="2" width="111" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{Timecard_Header_Id}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="a8363737-e0cb-4cda-94d7-2051d0556b39" x="546" y="2" width="100" height="20"/>
+				<reportElement uuid="a8363737-e0cb-4cda-94d7-2051d0556b39" x="544" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="cd3e4825-d158-49cd-b4b8-f0c237296063" x="646" y="2" width="124" height="20"/>
+				<reportElement uuid="cd3e4825-d158-49cd-b4b8-f0c237296063" x="644" y="2" width="124" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{employeeName}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="3c1ebfab-c0bb-4265-a2a5-2c19ed03e490" x="1589" y="2" width="104" height="20"/>
+				<reportElement uuid="3c1ebfab-c0bb-4265-a2a5-2c19ed03e490" x="1598" y="2" width="104" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{weekEndingDate}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="65bd7bc2-4a0a-41e6-839a-00a436adf931" x="458" y="2" width="88" height="20"/>
+				<reportElement uuid="65bd7bc2-4a0a-41e6-839a-00a436adf931" x="458" y="2" width="86" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{batchId}]]></textFieldExpression>
 			</textField>
@@ -347,57 +347,57 @@ $P{p_Batch}]]>
 				<textFieldExpression><![CDATA[$F{unionId}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="8d2bd9dd-7379-441e-a41d-ec605cbb0424" x="989" y="2" width="119" height="20"/>
+				<reportElement uuid="8d2bd9dd-7379-441e-a41d-ec605cbb0424" x="989" y="2" width="133" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{occupationCode}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="455c0ccd-2d25-4657-adb7-b29d1adc8cc9" x="1219" y="2" width="100" height="20"/>
+				<reportElement uuid="455c0ccd-2d25-4657-adb7-b29d1adc8cc9" x="1228" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{negotiationRate}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="e4a5ad91-815c-45bb-871f-629d3f961042" x="1319" y="2" width="70" height="20"/>
+				<reportElement uuid="e4a5ad91-815c-45bb-871f-629d3f961042" x="1328" y="2" width="70" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{rateUnit}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="555fb343-7db6-4c87-944c-b5401618b371" x="1389" y="2" width="100" height="20"/>
+				<reportElement uuid="555fb343-7db6-4c87-944c-b5401618b371" x="1398" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{guaranteeHours}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="336ab547-c951-4a63-8d94-d415b3d71f94" x="1489" y="2" width="100" height="20"/>
+				<reportElement uuid="336ab547-c951-4a63-8d94-d415b3d71f94" x="1498" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{guaranteeDays}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="8d1c1c23-eb58-4af4-ba0f-39477cb48306" x="1849" y="2" width="70" height="20"/>
+				<reportElement uuid="8d1c1c23-eb58-4af4-ba0f-39477cb48306" x="1858" y="2" width="70" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{timeIn}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="f75977ce-5ae4-49fa-91e4-f106d5103379" x="2319" y="2" width="70" height="20"/>
+				<reportElement uuid="f75977ce-5ae4-49fa-91e4-f106d5103379" x="2328" y="2" width="70" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{timeOut}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="86fc5d11-c818-43b4-9168-d2f742a0b852" x="1779" y="2" width="70" height="20"/>
+				<reportElement uuid="86fc5d11-c818-43b4-9168-d2f742a0b852" x="1788" y="2" width="70" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{AICPCode}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="0df373a3-8fce-49c4-b805-2025ba024b58" x="1919" y="2" width="100" height="20"/>
+				<reportElement uuid="0df373a3-8fce-49c4-b805-2025ba024b58" x="1928" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{meal1TimeOut}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="913ed108-e185-48b8-a64a-8d8334a882db" x="2019" y="2" width="100" height="20"/>
+				<reportElement uuid="913ed108-e185-48b8-a64a-8d8334a882db" x="2028" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{meal1TimeIn}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="f4a221d1-7576-49e8-89dc-1f074e19085f" x="2119" y="2" width="100" height="20"/>
+				<reportElement uuid="f4a221d1-7576-49e8-89dc-1f074e19085f" x="2128" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{meal2TimeOut}]]></textFieldExpression>
 			</textField>
@@ -407,32 +407,32 @@ $P{p_Batch}]]>
 				<textFieldExpression><![CDATA[$F{zipCode}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="6ffed853-e6e9-417d-91af-b2a0fa116c06" x="2459" y="2" width="140" height="20"/>
+				<reportElement uuid="6ffed853-e6e9-417d-91af-b2a0fa116c06" x="2468" y="2" width="140" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{tcDocumentPageNumbers}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="5e513bc6-4b0c-4a18-8279-f3d50f8c2969" x="1108" y="2" width="111" height="20"/>
+				<reportElement uuid="5e513bc6-4b0c-4a18-8279-f3d50f8c2969" x="1122" y="2" width="106" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{jobTitle}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="298c6df9-7237-423e-af15-c8fa2bb433a0" x="2389" y="2" width="70" height="20"/>
+				<reportElement uuid="298c6df9-7237-423e-af15-c8fa2bb433a0" x="2398" y="2" width="70" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{Dayrate}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="9297bee9-81bf-4c1c-a3b4-c9d9b27793c2" x="2599" y="2" width="70" height="20"/>
+				<reportElement uuid="9297bee9-81bf-4c1c-a3b4-c9d9b27793c2" x="2608" y="2" width="70" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{taxId}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="693b809c-1ea3-41b9-afd8-b52a7f61b15d" x="2669" y="2" width="140" height="20"/>
+				<reportElement uuid="693b809c-1ea3-41b9-afd8-b52a7f61b15d" x="2678" y="2" width="132" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{loanOutCorporation}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="ba931c13-776e-40b7-b3b3-edeeb52636b9" x="2219" y="2" width="100" height="20"/>
+				<reportElement uuid="ba931c13-776e-40b7-b3b3-edeeb52636b9" x="2228" y="2" width="100" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{meal2TimeIn}]]></textFieldExpression>
 			</textField>
@@ -447,7 +447,7 @@ $P{p_Batch}]]>
 				<textFieldExpression><![CDATA[$F{projectName}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="203549a7-2996-4225-961f-188b5fd5fe3f" x="1693" y="2" width="86" height="20"/>
+				<reportElement uuid="203549a7-2996-4225-961f-188b5fd5fe3f" x="1702" y="2" width="86" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{earnedDate}]]></textFieldExpression>
 			</textField>
