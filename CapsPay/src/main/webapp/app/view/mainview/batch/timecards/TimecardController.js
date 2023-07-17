@@ -1272,6 +1272,24 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					}
 				}
 			});
+			}else if(batchStatus == "Completed-ING") {
+				Ext.Msg.show({
+				title : 'Warning',
+				msg : 'This batch has already completed verification/onboarding. Are you sure you want to continue?',
+				buttons : Ext.Msg.YESNO,
+				icon : Ext.MessageBox.WARNING,
+				fn : function(btn) {
+					if (btn === 'yes') {
+						process = "ReOpen";
+						var uploadBtn = me.lookupReference('uploadTimecardBtn');
+						uploadBtn.enable();
+						me.enableOrDisableAllButtons(true);
+						me.batchStatusUpdate(process, null);
+					} else {
+						return;
+					}
+				}
+			});
 			}else {
 				Ext.Msg.show({
 				title : 'Confirm',
@@ -3365,7 +3383,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			
 			if(Helper.isClientUser() && (batchStatus == "Submitted" || batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus == "Error-ING")){
 				me.lookupReference('tbReOpenBatchBtn').hide();
-			}else if(!Helper.isClientUser() && (batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus == "Error-ING")){
+			}else if(!Helper.isClientUser() && (batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus == "Error-ING" || batchStatus =="Completed-ING")){
 				me.lookupReference('tbReOpenBatchBtn').show();
 			}
 		}
