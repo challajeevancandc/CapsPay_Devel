@@ -1069,17 +1069,6 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		gtnCalculationDao.taxReliefInsert(invoiceGroupId, updateUser);
 	}
 
-
-	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public boolean calculatedEorNonSymmetryTaxes(Integer eorId, Long invoiceGroupId, String payDate,
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData,
-			Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
-		logger.info("GtnServiceImpl -> calculatedEorNonSymmetryTaxes");
-		saveInvoiceLog(invoiceGroupId, updateUser, "calculatedEorNonSymmetryTaxes", invGrpDetails);
-		return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, 0);
-	}
-
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public Integer updateInvoiceTotalByInvoiceGroup(Long invoiceGroupId, Integer updateUser,PreInvoiceAuditDto invGrpDetails) throws Exception {
