@@ -57,14 +57,15 @@
 		<band height="15" splitType="Stretch">
 			<staticText>
 				<reportElement uuid="51fecfe1-f870-4edf-89a1-f068d8332ebd" x="5" y="2" width="86" height="12"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
+					<paragraph leftIndent="3"/>
 				</textElement>
 				<text><![CDATA[SSN]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="cd240219-886f-4b69-8d61-5eab86f5aad8" x="91" y="2" width="160" height="12"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Employee Name]]></text>
@@ -120,6 +121,7 @@
 				<reportElement uuid="3f17cb5b-caca-4d00-934f-d8da5b739816" x="5" y="2" width="86" height="12"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
+					<paragraph leftIndent="3"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
 			</textField>

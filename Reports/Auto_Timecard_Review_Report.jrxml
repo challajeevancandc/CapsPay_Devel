@@ -192,7 +192,7 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 		</band>
 		<band height="67">
 			<break>
-				<reportElement uuid="1701bc6d-038a-41cb-b769-77e5becde581" x="0" y="1" width="802" height="1"/>
+				<reportElement uuid="1701bc6d-038a-41cb-b769-77e5becde581" x="0" y="0" width="802" height="1"/>
 			</break>
 			<subreport>
 				<reportElement uuid="c94f833f-e118-48f7-9b04-3f5729beebcf" x="0" y="2" width="554" height="65"/>
