@@ -8,14 +8,15 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +38,7 @@ import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardDay;
@@ -45,10 +47,13 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.htg.HtgService;
+import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 //import com.capspay.utils.DateUtil;
 import com.capspay.utils.DateUtil;
+import com.capspay.utils.EmailService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 
@@ -72,7 +77,21 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	CommonDao commonDao;
-		
+	
+	@Autowired
+	CrewTimecardService crewTimecardService;   
+	
+	@Autowired
+	TimecardService timecardService;
+	
+	@Autowired
+	Environment environment;
+
+	@Autowired
+	EmailService emailService;
+	
+	@Autowired
+	TimecardMessageDao timecardMsgeDao;
 
 	@Override
 	public HourTimecardDto getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
@@ -151,6 +170,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public HourTimecardDto saveOrUpdateHourTimecard(HourTimecardDto hourTimecardDto) throws Exception {
 		logger.info("HourTimecardServiceImpl -> saveOrUpdateHourTimecard");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String updatedUser =hourTimecardDto.getUpdateUser()+"";
 		
 		if (hourTimecardDto.getTimecardTypeId() == null) {
 			hourTimecardDto.setTimecardTypeId(5); // Hour card
@@ -832,9 +853,44 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				//BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
 			}
+			
+			Map<String,String> result = new HashMap<String,String>();
+			result = crewTimecardDao.getClientCOIErrorMessage(hourTimecardDto.getTimecardHeaderId(),hourTimecardDto.getUpdateUser(),hourTimecardDto.getBatchId());
+			if(result != null) {
+				String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
+				Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
+				if(!"".equalsIgnoreCase(coiWarningMsg)) {
+					commonDao.saveAPILog(methodName, "Computing HourTimecard", "Client COI expired for TCHeaderId : -" +hourTimecardDto.getTimecardHeaderId(),updatedUser);
+					hourTimecardDto.setCoiExpireWarningMsg(coiWarningMsg);
+					if(1==coiEmailSentOn){
+						commonDao.saveAPILog(methodName, "Computing HourTimecard", "Sending COI expire email will sent on TCHeaderId" +hourTimecardDto.getTimecardHeaderId(),updatedUser);
+						String emailStatus = crewTimecardService.sendCOIErrorEmail(hourTimecardDto.getClientId(), hourTimecardDto.getBatchId());
+						if(emailStatus.contains("successfully")) {
+							crewTimecardDao.updateCOIExpireMailSentOn(hourTimecardDto.getTimecardHeaderId());
+							commonDao.saveAPILog(methodName, "Computing HourTimecard", "mail sent and TCHeader table updated fro TCHeaderId" +hourTimecardDto.getTimecardHeaderId(),updatedUser);
+						}
+					}
+					
+					TimecardMessage timecardMessage = new TimecardMessage();
+					timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+					timecardMessage.setComputeMessage(coiWarningMsg);
+					timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+					timecardMessage.setSeverity("W");
+					timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
+					timecardMessage.setIsDeleted(0);
+					timecardMessage.setCreatedOn(DateUtil.getFullDate());
+					timecardMessage.setProcessType("HTG");
+					
+					timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+					
+				}
+			}
+		
+
 			return hourTimecardDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Computing HourTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +hourTimecardDto.getTimecardHeaderId(),updatedUser);
 			throw e;
 		}
 	}
@@ -1051,5 +1107,4 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 	}
-
 }

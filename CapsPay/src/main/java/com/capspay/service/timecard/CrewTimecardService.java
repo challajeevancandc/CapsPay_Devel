@@ -3,8 +3,6 @@ package com.capspay.service.timecard;
 import java.text.ParseException;
 import java.util.List;
 
-import org.springframework.web.bind.annotation.RequestBody;
-
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
@@ -12,9 +10,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
-import com.capspay.dto.timecard.TimecardHeaderTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
-import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 
 public interface CrewTimecardService {
 
@@ -55,4 +51,6 @@ public interface CrewTimecardService {
 	String saveModifiedTkValues(String timecardTrackingKeys);
 
 	void crewcardCalculationWithPresumedSalary(Long timecardHeaderId);
+	
+	String sendCOIErrorEmail(Integer clientId, Long batchId);
 }
