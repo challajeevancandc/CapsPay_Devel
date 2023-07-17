@@ -207,7 +207,8 @@ AS
                              tcg.work_status,
                              tcg.work_zone,
                              tcg.is_on_prod,
-                             tcg.work_day_num
+                             tcg.work_day_num,
+							 sched_occ.Schedule_Id
              FROM            Capspay.Tc_Timecard_Header tch
              INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                             AND tcd.is_deleted = 0
@@ -258,7 +259,8 @@ AS
                              tcg.work_status,
                              tcg.work_zone,
                              tcg.is_on_prod,
-                             tcg.work_day_num
+                             tcg.work_day_num,
+							 sched_occ.Schedule_Id
              FROM            Capspay.Tc_Timecard_Header tch
              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                               AND tcg.is_deleted = 0
@@ -307,7 +309,8 @@ AS
                              NULL AS work_status,
                              NULL AS work_zone,
                              NULL AS is_on_prod,
-                             NULL AS work_day_num
+                             NULL AS work_day_num,
+							 sched_occ.Schedule_Id
              FROM            Capspay.Tc_Timecard_Header tch
              INNER JOIN      CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                        AND tce.is_deleted = 0
@@ -357,7 +360,8 @@ AS
                               NULL AS work_status,
                               NULL AS work_zone,
                               NULL AS is_on_prod,
-                              NULL AS work_day_num
+                              NULL AS work_day_num,
+							 sched_occ.Schedule_Id
               FROM            Capspay.Tc_Timecard_Header tch
               INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                           AND tco.is_deleted = 0
@@ -878,6 +882,43 @@ AS
       INNER JOIN Capspay.Aa_Employee_Type etype ON emp.employee_type_id = etype.employee_type_id
                                                    AND etype.employee_type = 'CORP'
                                                    AND occ.is_allowed_for_corp = 0
+                                                   AND etype.is_deleted = 0
+      INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                                                         AND emp_m.is_deleted = 0;
+
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
+        BEGIN
+            SELECT error_message
+            FROM   @V_Error_Msg;
+
+            RETURN;
+        END;
+
+            INSERT INTO @V_Error_Msg
+      SELECT     DISTINCT
+                 CONCAT('SSN # ', emp_m.ssn, ' being paid as a Corp with an incompatible occupation ', occ.occ_code) AS Compute_Msg,
+                 0
+      FROM       #tmp_gross_lines tcg
+	  INNER JOIN CapsPay.Hg_Contract hg ON hg.Contract_Id = tcg.Contract_Id
+	  AND hg.Is_Deleted=0
+	  INNER JOIN CapsPay.Hg_Union_Contract hguc ON hguc.Contract_Id = hg.Contract_Id
+	  AND hguc.Union_Local_Id = tcg.Union_Local_Id AND hguc.is_deleted=0 	  
+	  INNER JOIN CapsPay.Cl_Client_Not_Allowed_Title clnoall 
+	  ON  clnoall.Union_Contract_Id = hguc.Union_Contract_Id
+	  AND clnoall.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id 
+	  AND clnoall.Schedule_Id=tcg.Schedule_Id
+	  AND clnoall.Is_Deleted=0 AND clnoall.Is_Not_Allowed_For_Corp=1
+	  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = tcg.Project_Id
+	  AND proj.Client_Id = clnoall.Client_Id AND proj.Is_Deleted=0 
+      INNER JOIN Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
+                                                       AND occ.is_deleted = 0
+      INNER JOIN Capspay.Eo_Eor_Employee emp ON tcg.eor_employee_id = emp.eor_employee_id
+                                                AND emp.is_deleted = 0
+      INNER JOIN Capspay.Aa_Employee_Type etype ON emp.employee_type_id = etype.employee_type_id
+                                                   AND etype.employee_type = 'CORP'
+                                                   --AND occ.is_allowed_for_corp = 0
                                                    AND etype.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                          AND emp_m.is_deleted = 0;
