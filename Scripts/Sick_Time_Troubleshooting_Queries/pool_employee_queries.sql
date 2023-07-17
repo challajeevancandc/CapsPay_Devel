@@ -395,4 +395,5 @@ JOIN #maxpaidyear mp ON mp.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
 AND mp.Eor_Employee_Id = t.Eor_Employee_Id AND mp.Rule_Id = t.Rule_Id AND mp.paidYear = t.paidYear
 WHERE
 (sp.Total_Worked_Hours!=t.totalWorkedHours
-OR sp.Total_Sick_Time_Availble!=t.modifiedAccruedHours)
+OR sp.Total_Sick_Time_Availble!=t.modifiedAccruedHours
+OR sp.Total_Sick_Time_Taken!=t.totalSickTakenHours)
