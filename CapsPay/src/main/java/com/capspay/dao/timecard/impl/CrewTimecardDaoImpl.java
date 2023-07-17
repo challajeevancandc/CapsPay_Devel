@@ -213,4 +213,27 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		logger.info("TimecardDaoImpl -> updateEmployeeGrossWithRoundingValue");
 		sessionTemplate.update("crewTimecardSqlMap.updateEmployeeGrossWithRoundingValue", timecardHeaderId);
 	}
+	@Override
+	public Map<String, String> getClientCOIErrorMessage(Long timecardHeaderId, Integer updateUser,Long batchId) {
+		commonDao.saveAPILog("getClientCOIErrorMessage", "Client COI Warning","Getting COI warning Message for TCHeaderId - " +timecardHeaderId, updateUser+"");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("updateUser",updateUser);
+		params.put("batchId",batchId);
+				
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getClientCOIErrorMessage", params);
+	}
+	
+	@Override
+	public void updateCOIExpireMailSentOn(Long timecardHeaderId) {
+		commonDao.saveAPILog("updateCOIExpireMailSentOn", "Client COI Warning","Updating TimeStamp for TCHeaderId - " +timecardHeaderId, null);
+		 sessionTemplate.update("crewTimecardSqlMap.updateCOIExpireMailSentOn", timecardHeaderId);
+	}
+
+	@Override
+	public String getMainCoordinator(Long batchId) {
+		commonDao.saveAPILog("getMainCoordinator", "Client COI Warning"," For BatchId - " +batchId, null);
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getMainCoordinator", batchId);
+	}
+
 }

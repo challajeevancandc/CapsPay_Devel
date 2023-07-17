@@ -1,6 +1,7 @@
 package com.capspay.dao.timecard;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.projects.BatchDefaultDto;
@@ -53,5 +54,11 @@ public interface CrewTimecardDao {
 	void updatePayrollInputErrored(Long payrollInputId, Integer status);
 	
 	void updateEmployeeGrossWithRoundingValue(Long timecardHeaderId);
+
+	Map<String, String> getClientCOIErrorMessage(Long timecardHeaderId, Integer updateUser, Long batchId);
+
+	void updateCOIExpireMailSentOn(Long timecardHeaderId);
+
+	String getMainCoordinator(Long batchId);
 	
 }

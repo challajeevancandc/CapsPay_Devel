@@ -789,7 +789,7 @@
      </select>
      
      <select id="getWarningListForBatch" parameterType = "java.lang.Long" resultType = "com.capspay.dto.eor.TimeCardMessageDto">
-		SELECT  CASE WHEN tcm.Process_Type = 'Fringe'
+		SELECT DISTINCT CASE WHEN tcm.Process_Type = 'Fringe'
 		             THEN emp_master.First_Name + ' ' + emp_master.Last_Name
 		                  + ' FOR W/C ' + CONVERT(VARCHAR(19), tch.Start_Of_Week, 103)
 		                  + ' - ' + tcm.Compute_Msg

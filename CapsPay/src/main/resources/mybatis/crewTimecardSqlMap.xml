@@ -495,5 +495,29 @@
 		UPDATE tcg SET tcg.G_Gross=ISNULL(tcg.G_Gross,0.00)+ISNULL(mg.Rounded_Gross,0.00)
 		FROM CapsPay.Tc_Timecard_Gross tcg
 		JOIN maxGrossId mg ON mg.maxGrossId=tcg.Timecard_Gross_Id	     
+
     </update> 
+    <select id="getClientCOIErrorMessage" parameterType="java.util.Map" resultType="java.util.Map">
+		 EXEC CapsPay.usp_get_client_coi_errors #{timecardHeaderId}, #{updateUser}, #{batchId} ;
+	</select>
+	
+	 <update id="updateCOIExpireMailSentOn" parameterType = "java.lang.Long">     
+	        Update CapsPay.Tc_Timecard_Header 
+	        Set COI_Expire_Email_Sent_On = GETDATE()
+	        WHERE Timecard_Header_Id = #{timecardHeaderId}
+	        AND Is_Deleted=0
+    </update>  
+    
+    <select id="getMainCoordinator" parameterType="java.util.Map" resultType="java.lang.String">
+			SELECT usr.Email AS coordinatorEmail 
+			FROM CapsPay.Pa_Batch pb WITH (NOLOCK)
+			JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0 
+			JOIN CapsPay.Cl_Client_Coordinators coord WITH (NOLOCK) ON coord.Client_Id = proj.Client_Id AND coord.Is_Deleted=0 
+			JOIN CapsPay.Sys_Security_User usr WITH (NOLOCK) ON usr.Security_User_Id = coord.Coordinator_User_Id AND usr.Is_Deleted=0 
+			AND usr.Is_Active=1 AND pb.Office_Id=usr.Office_Id 
+			WHERE pb.Batch_Id=#{batchId} 
+			AND coord.Coordinator_Type='M'
+	</select>
+
+
 </mapper>

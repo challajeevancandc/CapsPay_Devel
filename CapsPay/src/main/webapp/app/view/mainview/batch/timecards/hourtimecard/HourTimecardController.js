@@ -1578,18 +1578,26 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								me.isForeignTitle = null;
 							}
 							me.showErrors(errorList, false);
-						} else if (me.keepHourcardGrossList == true && Helper.getEorId() == 1) {
-							if (me.isForeignLocation != null || me.isForeignTitle != null) {
-								if (me.isForeignLocation != null) {
-									errorList.push(me.isForeignLocation);
-									me.isForeignLocation = null;
+						} else {
+							if (me.keepHourcardGrossList == true && Helper.getEorId() == 1) {
+								if (me.isForeignLocation != null || me.isForeignTitle != null) {
+									if (me.isForeignLocation != null) {
+										errorList.push(me.isForeignLocation);
+										me.isForeignLocation = null;
+									}
+									if (me.isForeignTitle != null) {
+										errorList.push(me.isForeignTitle);
+										me.isForeignTitle = null;
+									}
 								}
-								if (me.isForeignTitle != null) {
-									errorList.push(me.isForeignTitle);
-									me.isForeignTitle = null;
-								}
+							}
+							if(hourcardDetail.coiExpireWarningMsg != undefined && hourcardDetail.coiExpireWarningMsg != null ){
+								errorList.push(hourcardDetail.coiExpireWarningMsg);
+							}
+							if(errorList.length >0){
 								me.showErrors(errorList, true);
 							}
+							
 						}
 						if (hourcardDetail.fringeStatus == 'fringeError' || hourcardDetail.fringeStatus == 'fringeWarnings') {
 							Ext.MessageBox.hide();
