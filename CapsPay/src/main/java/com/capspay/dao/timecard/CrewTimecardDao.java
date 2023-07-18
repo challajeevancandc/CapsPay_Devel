@@ -73,7 +73,7 @@ public interface CrewTimecardDao {
 
 	void crewcardCalculationWithPresumedSalary(Long timecardHeaderId);
 
-	Map<String, String> getClientCOIErrorMessage(Long timecardHeaderId, Integer updateUser, Long batchId);
+	Map<String, String> getClientCOIErrorMessage(Long timecardHeaderId, Long batchId);
 
 	void updateCOIExpireMailSentOn(Long timecardHeaderId);
 
