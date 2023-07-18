@@ -170,5 +170,23 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 			params.put("isExternalUser", isExternalUser);
 			return sessionTemplate.selectList("projectLocationSqlMap.getProjectLocationDataList", params);
 		}
+	  
+	  @Override
+	public ProjectLocationDto getProjectLocationMapping(Integer projectId,Integer locationId,Integer isExternalUser)
+	  {
+		  logger.info("ProjectLocationDaoImpl -> getProjectLocationList");
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("projectId", projectId);
+			params.put("locationId", locationId);
+			params.put("isExternalUser", isExternalUser);
+			return sessionTemplate.selectOne("projectLocationSqlMap.getProjectLocationMapping", params);
+	  }
+	  @Override
+		public void updateProjectLocationDetails(Integer projectLocationId,Integer deleted) {
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("projectLocationId", projectLocationId);
+			params.put("deleted", deleted);
+			sessionTemplate.update("projectLocationSqlMap.updateProjectLocationDetails", params);
+		}
 
 }

@@ -2821,6 +2821,7 @@ public class FmsController extends ErrorHandlingController {
                      projLocationDto = encodeClass(LocationDto.class, projLocationDto);
 
                      ProjectLocationDto pld=new ProjectLocationDto();
+                     pld.setIsFMSRequest(1);
                      
                      BeanUtils.copyProperties(projLocationDto, pld);
                      
@@ -2841,7 +2842,7 @@ public class FmsController extends ErrorHandlingController {
     						  continue;
      					 }
                      }
-                     
+                     if(CommonUtil.nullCheck(pld.getProjectLocationId())==0) {
                      Map<String, String> result =  projectLocationDao.getProjectLocationId(pld.getProjectId(), pld.getZip(), pld.getLocationId());
                      if(result != null) {
                     	 projectLocationId = Integer.parseInt(String.valueOf(result.get("projectLocationId")));
@@ -2849,6 +2850,8 @@ public class FmsController extends ErrorHandlingController {
                          pld.setProjectLocationId(projectLocationId);
                          pld.setUpdateCount(updateCount);
                      }
+                     }
+                     Integer projectLocationId2=CommonUtil.nullCheck(pld.getProjectLocationId());
                      if(CommonUtil.nullCheck(projectLocationId) > 0 && pld.getDeleted()!=1) {
                     	 commonDao.saveAPILog(methodName,source,"Duplicate Zip found" + pld.getLocationId(),pld.getUpdateUser().toString()); 
                     	 responseVo.setIsSuccess(0);
@@ -2858,7 +2861,7 @@ public class FmsController extends ErrorHandlingController {
 						  responseListVo.add(responseVo); 
 						  continue;
                      }else if( pld.getDeleted()==1 ) {
-                    	 if(CommonUtil.nullCheck(projectLocationId) > 0 ) {
+                    	 if(CommonUtil.nullCheck(pld.getProjectLocationId()) > 0 ) {
                     		 Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(),1);
                     		 if(CommonUtil.nullCheck(isProjectLocationInUse)== 1) {
                         		  responseVo.setIsSuccess(0);
@@ -2867,6 +2870,14 @@ public class FmsController extends ErrorHandlingController {
           						  responseVo.setZip(pld.getZip());
           						  responseListVo.add(responseVo); 
           						  continue; 
+                        	 }else {
+                        		 projectLocationDao.updateProjectLocationDetails(pld.getProjectLocationId(),pld.getDeleted());
+                        		 responseVo.setIsSuccess(1);
+          						  responseVo.setMessage("Project Location Deleted Succesfully");
+          						  responseVo.setLocationId(pld.getLocationId());
+          						  responseVo.setZip(pld.getZip());
+          						  responseListVo.add(responseVo); 
+          						  continue;
                         	 }
                     	 }else {
                           responseVo.setIsSuccess(0);
@@ -2886,7 +2897,7 @@ public class FmsController extends ErrorHandlingController {
 						  responseVo.setZip(pld.getZip());
 						  responseListVo.add(responseVo);
                      }else {
-                    	 responseVo.setMessage(pld.getDeleted()==1 ? "Project location deleted successfully." : "Project location added successfully.");
+                    	 responseVo.setMessage(projectLocationId2>0 ? "Project Location Updated Successfully." : "Project Location Added Successfully.");
                     	 commonDao.saveAPILog(methodName,source,responseVo.getMessage(), projectLocationDtoList.getUpdateUser().toString()); 
                          responseVo.setIsSuccess(1);
     					  responseVo.setLocationId(pld.getLocationId());
@@ -3022,7 +3033,7 @@ public class FmsController extends ErrorHandlingController {
 			 //set default values for existing projet
 				 projectDto.setIsAllowWalkingMeals(existingProjectDto.getIsAllowWalkingMeals());
 				 projectDto.setIsWaiveMP(existingProjectDto.getIsWaiveMP());
-				 projectDto.setJobNumber(existingProjectDto.getJobNumber());
+				 projectDto.setJobNumber(projectDto.getJobNumber());
 				// projectDto.setClientName(existingProjectDto.getClientName());
 				// projectDto.setUserIdPrefix(existingProjectDto.getUserIdPrefix());
 				 projectDto.setIsSickTimeAccrual(existingProjectDto.getIsSickTimeAccrual());

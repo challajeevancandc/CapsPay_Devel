@@ -186,6 +186,8 @@
      <select id="getClientWorkLocationList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
      	SELECT  DISTINCT
 		        loc.loc_name AS locationName,
+		        loc.Addr_Line_1 AS address1,
+		        loc.City AS city,
 		        loc.loc_code AS locationCode,
 		        loc.location_id AS locationId,
 		        loc.zip AS zip,
@@ -375,6 +377,24 @@
  	OR ( proj_loc.Project_Id = #{projectId} AND  #{projectLocationId} IS NULL ) AND ( #{isExternalUser} = 0 OR loc.Is_Hide_On_External = 0 ) 
  	ORDER BY loc.Loc_Code, loc.Loc_Name;
      </select>
- 
+ 	 <select id="getProjectLocationMapping" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto"> 
+		 SELECT DISTINCT loc.loc_name AS locationName,
+		 loc.loc_code AS locationCode, 
+		 loc.location_id AS locationId, 
+		 loc.zip AS zip, 
+		 loc.geocode AS geocode, 
+		 loc.loc_state AS state, 
+		 loc.country AS country FROM capspay.cl_client_contract cc WITH (NOLOCK) 
+		 INNER JOIN capspay.hg_contract_work_location cwl WITH (NOLOCK) ON cc.contract_id = cwl.contract_id 
+		 AND cwl.is_deleted = 0 INNER JOIN capspay.su_location loc WITH (NOLOCK) ON cwl.location_id = loc.location_id AND loc.is_deleted = 0
+		 INNER JOIN CapsPay.Cl_Project proj ON proj.Client_Id = cc.Client_Id AND proj.Is_Deleted=0 WHERE proj.Project_id=#{projectId}
+		 AND loc.location_id = #{locationId} 
+		 AND cc.is_deleted = 0 AND ( 0 = #{isExternalUser} OR loc.is_hide_on_external = 0 )
+	</select>
+		 <update id="updateProjectLocationDetails" parameterType="java.util.Map" >
+		update CapsPay.Cl_Project_Location 
+		set Is_Deleted=#{deleted}
+		where Project_Location_Id=#{projectLocationId}
+    </update>
 	
 </mapper>

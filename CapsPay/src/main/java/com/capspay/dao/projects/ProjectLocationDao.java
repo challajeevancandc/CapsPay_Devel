@@ -40,5 +40,9 @@ public interface ProjectLocationDao {
 
 	Integer IsLocationAvaliable(Integer projectId, Integer locationId, Integer isExternalUser);
 	
-	List<ProjectLocationDto> getProjectLocationList(Integer projectId,Integer projectLocationId, Integer isExternalUser);	
+	List<ProjectLocationDto> getProjectLocationList(Integer projectId,Integer projectLocationId, Integer isExternalUser);
+	
+	ProjectLocationDto getProjectLocationMapping(Integer projectId,Integer locationId,Integer isExternalUser);
+	
+	void updateProjectLocationDetails(Integer projectLocationId,Integer deleted);
 }

@@ -35,6 +35,7 @@ public class ProjectLocationDto implements Serializable {
 	private String batchUse;
 	private int isProjectForm = 0;
 	Integer isInUse;
+	private Integer isFMSRequest=0;
 	
 	private String source;
 
@@ -248,4 +249,12 @@ public class ProjectLocationDto implements Serializable {
     public void setIsInUse(Integer isInUse) {
         this.isInUse = isInUse;
     }
+
+	public Integer getIsFMSRequest() {
+		return isFMSRequest;
+	}
+
+	public void setIsFMSRequest(Integer isFMSRequest) {
+		this.isFMSRequest = isFMSRequest;
+	}
 }

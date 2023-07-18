@@ -171,12 +171,12 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 				projectLocationDto.setUpdateCount(-1);
 			} else {
 				// Concurrency Control
-				if (projectLocationDto.getProjectLocationId() != null && projectLocationDto.getProjectLocationId() > 0) {
+				if (projectLocationDto.getProjectLocationId() != null && projectLocationDto.getProjectLocationId() > 0 && projectLocationDto.getIsFMSRequest()!=1 ) {
 					projectLocation = getEntityById(ProjectLocation.class, projectLocationDto.getProjectLocationId());
 					checkConcurrencyControl(projectLocation.getUpdateCount(), projectLocationDto.getUpdateCount());
 				}
 
-				if (projectLocationDto.getCountry().equalsIgnoreCase("US") && projectLocationDto.getDeleted() == 0) {
+				if (projectLocationDto.getDeleted() == 0&&  projectLocationDto.getCountry().equalsIgnoreCase("US")  ) {
 					
 					if (StringUtils.isBlank(projectLocationDto.getCity())) {
 						String zipCode = projectLocationDto.getZip();
@@ -247,12 +247,20 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 					projectLocation.setProjectLocationId(null);
 					projectLocation.setUpdateCount(0);
 				} else {
-					projectLocation.setUpdateCount(projectLocationDto.getUpdateCount() + 1);
+					projectLocation.setUpdateCount(CommonUtil.nullCheck(projectLocationDto.getUpdateCount()) + 1);
 				}
 				projectLocation.setUpdateDatetime(new Date());
 
 				projectLocation = this.projectLocationDao.saveOrUpdateProjectLocation(projectLocation);
 				BeanUtils.copyProperties(projectLocation, projectLocationDto);
+				//location name Mapping
+				if(CommonUtil.nullCheck(projectLocationDto.getProjectId())!=0) {
+					Integer isExternal="CapsPayOne".equalsIgnoreCase(projectLocationDto.getSource())?1:0;
+				ProjectLocationDto locationMapping = new ProjectLocationDto();
+				locationMapping = this.projectLocationDao.getProjectLocationMapping(projectLocationDto.getProjectId(),projectLocationDto.getLocationId(),1);
+				projectLocationDto.setLocationName(locationMapping.getLocationName());
+				projectLocationDto.setLocationCode(locationMapping.getLocationCode());
+				}
 				
 				//mail code for Louisiana, Georgia locations
 				if (projectLocationDto.getState() != null && (projectLocationDto.getState().equals("GA") || projectLocationDto.getState().equals("LA")) && projectLocationDto.getDeleted() == 0) {
