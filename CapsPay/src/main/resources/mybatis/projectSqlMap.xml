@@ -306,7 +306,8 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 	    LEFT JOIN CapsPay.Hg_Contract_Type ct WITH (NOLOCK)
 	    ON Proj.Contract_Type_Id = ct.Contract_Type_Id AND ct.Is_Deleted = 0 
 	    WHERE Proj.Client_Id = #{clientId} AND Proj.Is_Deleted = 0 AND 
-	    #{projectId} IS NULL OR Proj.Project_Id = #{projectId};
+	    #{projectId} IS NULL OR Proj.Project_Id = #{projectId}
+	    AND Proj.is_active=1;
     </select>
 </mapper>
 
