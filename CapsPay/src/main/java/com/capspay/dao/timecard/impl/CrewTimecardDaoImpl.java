@@ -302,11 +302,10 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
 	@Override
-	public Map<String, String> getClientCOIErrorMessage(Long timecardHeaderId, Integer updateUser,Long batchId) {
-		commonDao.saveAPILog("getClientCOIErrorMessage", "Client COI Warning","Getting COI warning Message for TCHeaderId - " +timecardHeaderId, updateUser+"");
+	public Map<String, String> getClientCOIErrorMessage(Long timecardHeaderId,Long batchId) {
+		commonDao.saveAPILog("getClientCOIErrorMessage", "Client COI Warning","Getting COI warning Message for TCHeaderId - " +timecardHeaderId, null);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
-		params.put("updateUser",updateUser);
 		params.put("batchId",batchId);
 				
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getClientCOIErrorMessage", params);

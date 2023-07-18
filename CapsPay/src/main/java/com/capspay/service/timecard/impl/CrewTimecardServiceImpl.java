@@ -637,14 +637,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		try {
 			Map<String,String> result = new HashMap<String,String>();
-			result = crewTimecardDao.getClientCOIErrorMessage(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser(),crewTimecardDto.getBatchId());
+			result = crewTimecardDao.getClientCOIErrorMessage(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getBatchId());
 			if(result != null) {
 				String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
 				Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
 				if(!"".equalsIgnoreCase(coiWarningMsg)) {
 					commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Client COI expired for TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 					crewTimecardDto.getMessageList().add(new MessageDto(0, coiWarningMsg));
-					if(1==coiEmailSentOn){
+					if(0==coiEmailSentOn){
 						commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Sending COI expire email will sent on TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 						String emailStatus = this.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId());
 						if(emailStatus.contains("successfully")) {

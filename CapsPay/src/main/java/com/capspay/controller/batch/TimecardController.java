@@ -546,13 +546,13 @@ public class TimecardController extends ErrorHandlingController {
 						}else {
 							commonDao.saveAPILog(methodName, "Compute Batch", "Computing Hour Timecard Only for COI Warning Message, TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 							Map<String,String> result = new HashMap<String,String>();
-							result = crewTimecardDao.getClientCOIErrorMessage(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser(),crewTimecardDto.getBatchId());
+							result = crewTimecardDao.getClientCOIErrorMessage(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getBatchId());
 							if(result != null) {
 								String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
 								Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
 								if(!"".equalsIgnoreCase(coiWarningMsg)) {
 									commonDao.saveAPILog(methodName, "Compute Batch", "Client COI expired for TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-									if(1==coiEmailSentOn){
+									if(0==coiEmailSentOn){
 										commonDao.saveAPILog(methodName, "Computing Batch", "Sending COI expire email will sent on TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 										String emailStatus = crewTimecardService.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId());
 										if(emailStatus.contains("successfully")) {
@@ -617,7 +617,7 @@ public class TimecardController extends ErrorHandlingController {
 			}
 			
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			commonDao.saveAPILog(methodName, "Compute Batch", "Exception "+e.getMessage(),updatedUser);
 			throw e;
 		}
