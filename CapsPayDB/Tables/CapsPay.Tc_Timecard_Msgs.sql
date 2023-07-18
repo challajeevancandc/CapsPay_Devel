@@ -3,7 +3,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Msgs]
 [Message_Id] [bigint] NOT NULL IDENTITY(2083251, 1) NOT FOR REPLICATION,
 [Batch_Id] [bigint] NULL,
 [Timecard_Header_Id] [bigint] NULL,
-[SSN] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[SSN] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Created_On] [datetime] NULL,
 [Process_Type] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Severity] [varchar] (3) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
