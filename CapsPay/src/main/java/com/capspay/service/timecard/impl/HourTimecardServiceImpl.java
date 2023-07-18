@@ -849,14 +849,14 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			
 			Map<String,String> result = new HashMap<String,String>();
-			result = crewTimecardDao.getClientCOIErrorMessage(hourTimecardDto.getTimecardHeaderId(),hourTimecardDto.getUpdateUser(),hourTimecardDto.getBatchId());
+			result = crewTimecardDao.getClientCOIErrorMessage(hourTimecardDto.getTimecardHeaderId(),hourTimecardDto.getBatchId());
 			if(result != null) {
 				String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
 				Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
 				if(!"".equalsIgnoreCase(coiWarningMsg)) {
 					commonDao.saveAPILog(methodName, "Computing HourTimecard", "Client COI expired for TCHeaderId : -" +hourTimecardDto.getTimecardHeaderId(),updatedUser);
 					hourTimecardDto.setCoiExpireWarningMsg(coiWarningMsg);
-					if(1==coiEmailSentOn){
+					if(0==coiEmailSentOn){
 						commonDao.saveAPILog(methodName, "Computing HourTimecard", "Sending COI expire email will sent on TCHeaderId" +hourTimecardDto.getTimecardHeaderId(),updatedUser);
 						String emailStatus = crewTimecardService.sendCOIErrorEmail(hourTimecardDto.getClientId(), hourTimecardDto.getBatchId());
 						if(emailStatus.contains("successfully")) {
@@ -883,7 +883,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 			return hourTimecardDto;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			commonDao.saveAPILog(methodName, "Computing HourTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +hourTimecardDto.getTimecardHeaderId(),updatedUser);
 			throw e;
 		}
