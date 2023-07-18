@@ -54,7 +54,8 @@ AS
                              tcg.pay_type_code AS Pay_Type_Code,
                              tcg.is_deleted,
 							 scale_rate.Is_Presumed_Salary,
-							 scale_rate.Presumed_Salary
+							 scale_rate.Presumed_Salary,
+							 ROW_NUMBER() OVER (PARTITION BY (isnull(tcg.work_start_date, tcd.g_date)) ORDER BY tcg.Timecard_Gross_Id) AS Row_num
                   FROM       CapsPay.Tc_Timecard_Header tch ( NOLOCK )
                   INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
@@ -103,7 +104,8 @@ AS
                              tcg.pay_type_code AS Pay_Type_Code,
                              tcg.is_deleted,
 							 scale_rate.Is_Presumed_Salary,
-							 scale_rate.Presumed_Salary
+							 scale_rate.Presumed_Salary,
+							 ROW_NUMBER() OVER (PARTITION BY (tcg.work_start_date) ORDER BY tcg.Timecard_Gross_Id) AS Row_num
                   FROM       CapsPay.Tc_Timecard_Header tch
 				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
@@ -156,7 +158,8 @@ AS
                              exp_def.expense_code AS Pay_Type_Code,
                              tce.is_deleted,
 							 scale_rate.Is_Presumed_Salary,
-							 scale_rate.Presumed_Salary
+							 scale_rate.Presumed_Salary,
+							 ROW_NUMBER() OVER (PARTITION BY (tce.expense_date) ORDER BY tce.Timecard_Expense_Id) AS Row_num
                   FROM       CapsPay.Tc_Timecard_Header tch
 				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
@@ -206,7 +209,8 @@ AS
                              other_pay_def.other_pay_code AS Pay_Type_Code,
                              tco.is_deleted,
 							 scale_rate.Is_Presumed_Salary,
-							 scale_rate.Presumed_Salary
+							 scale_rate.Presumed_Salary,
+							 ROW_NUMBER() OVER (PARTITION BY (tco.other_pay_date) ORDER BY tco.Timecard_Other_Pay_Id) AS Row_num
                   FROM       CapsPay.Tc_Timecard_Header tch
 				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
@@ -232,6 +236,64 @@ AS
                                                            T2.updated_on DESC,  
                                                            T2.scale_rate_id DESC)
 																		) AS tcg
+																		
+				DROP TABLE IF EXISTS #tmp_gross_lines2;
+				
+				SELECT *
+				INTO #tmp_gross_lines2
+				FROM #tmp_gross_lines;
+				TRUNCATE TABLE #tmp_gross_lines;
+				
+				INSERT INTO #tmp_gross_lines
+				(
+				    Timecard_Gross_Id,
+				    Timecard_Expense_Id,
+				    Timecard_Other_Pay_Id,
+				    Timecard_Header_Id,
+				    Timecard_Day_Id,
+				    Contract_Id,
+				    Union_Local_Id,
+				    Work_Start_Date,
+				    pay_amount,
+				    multiplier,
+				    Actual_Work_Hours,
+				    Scale,
+				    Is_Taxable,
+				    is_fringeable,
+				    pay_units,
+				    Hourly_Scale_Rate,
+				    Benefit_Hourly_Scale_Rate,
+				    Pay_Type_Id,
+				    Pay_Type_Code,
+				    Is_Deleted,
+				    Is_Presumed_Salary,
+				    Presumed_Salary
+				)
+				SELECT DISTINCT
+				       Timecard_Gross_Id,
+				       Timecard_Expense_Id,
+				       Timecard_Other_Pay_Id,
+				       Timecard_Header_Id,
+				       Timecard_Day_Id,
+				       Contract_Id,
+				       Union_Local_Id,
+				       Work_Start_Date,
+				       pay_amount,
+				       multiplier,
+				       Actual_Work_Hours,
+				       Scale,
+				       Is_Taxable,
+				       is_fringeable,
+				       pay_units,
+				       Hourly_Scale_Rate,
+				       Benefit_Hourly_Scale_Rate,
+				       Pay_Type_Id,
+				       Pay_Type_Code,
+				       Is_Deleted,
+				       Is_Presumed_Salary,
+				       Presumed_Salary
+				FROM #tmp_gross_lines2
+				WHERE Row_num = 1;
 
           CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
             ON #tmp_gross_lines(timecard_header_id)
