@@ -48,7 +48,9 @@
     </bean>
 
     <bean id="rptDataSource" class="org.springframework.jndi.JndiObjectFactoryBean">
-        <property name="jndiName" value="java:comp/env/jdbc/capspayReport"/>
+        <!-- <property name="jndiName" value="java:comp/env/jdbc/capspayReport"/> -->
+        <property name="jndiName" value="java:comp/env/jdbc/capspaySubmitReport"/>
+        
     </bean>
     <bean id="multipartResolver" class="org.springframework.web.multipart.commons.CommonsMultipartResolver">
         <property name="maxUploadSize" value="1073741824" />

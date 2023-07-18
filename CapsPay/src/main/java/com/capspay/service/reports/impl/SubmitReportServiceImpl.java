@@ -1415,7 +1415,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			int dbConnectorNum = report.getIsDatabaseConnection();
 			Object contextConn = null;
 			
-			if (usingOutPath) {
+			/*if (usingOutPath) {
 				if (dbConnectorNum > 0) {
 					try {
 						contextConn = context.lookup("java:/comp/env/jdbc/capspayReport" + dbConnectorNum);
@@ -1426,7 +1426,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				if ((dbConnectorNum == 0) || (contextConn == null)) {
 					contextConn = context.lookup("java:/comp/env/jdbc/capspayReport");
 				}
-			} else {
+			} else {*/
 				if (dbConnectorNum > 0) {
 					try {
 						contextConn = context.lookup("java:/comp/env/jdbc/capspaySubmitReport" + dbConnectorNum);
@@ -1437,7 +1437,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				if ((dbConnectorNum == 0) || (contextConn == null)) {
 					contextConn = context.lookup("java:/comp/env/jdbc/capspaySubmitReport");
 				}
-			}
+			//}
 			
 			DataSource dataSource = (DataSource) contextConn;
 			con = dataSource.getConnection();
@@ -3556,7 +3556,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 			int dbConnectorNum = report.getIsDatabaseConnection();
 			Object contextConn = null;
 			
-			if (useOutPath) {
+			/*if (useOutPath) {
 				if (dbConnectorNum > 0) {
 					try {
 						contextConn = context.lookup("java:/comp/env/jdbc/capspayReport" + dbConnectorNum);
@@ -3567,7 +3567,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 				if ((dbConnectorNum == 0) || (contextConn == null)) {
 					contextConn = context.lookup("java:/comp/env/jdbc/capspayReport");
 				}
-			} else {
+			} else {*/
 				if (dbConnectorNum > 0) {
 					try {
 						contextConn = context.lookup("java:/comp/env/jdbc/capspaySubmitReport" + dbConnectorNum);
@@ -3578,7 +3578,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 				if ((dbConnectorNum == 0) || (contextConn == null)) {
 					contextConn = context.lookup("java:/comp/env/jdbc/capspaySubmitReport");
 				}
-			}
+			//}
 			
 			DataSource dataSource = (DataSource) contextConn;
 			con = dataSource.getConnection();
