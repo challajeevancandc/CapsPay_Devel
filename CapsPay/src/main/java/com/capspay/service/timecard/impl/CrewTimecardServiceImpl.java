@@ -2621,7 +2621,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		String emailStatus = "";
 			
 		try {
-			String toAddress = environment.getProperty("COI_EXPIRE_EMAIL");
+			String toAddress = "capspayprojectdevteam@capspayroll.com";
 			String ccAddress=crewTimecardDao.getMainCoordinator(batchId); //MAIN COORDINATOR (based on the office)
 			String subject = "";
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
