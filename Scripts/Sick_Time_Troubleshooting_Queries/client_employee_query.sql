@@ -440,10 +440,12 @@ SELECT t.paidYear,t.totalAccruedHours-sp.Total_Sick_Time_Availble,sp.Employee_Ac
 t.totalSickTakenHours,
 sp.Total_Sick_Time_Taken,t.PYC,sp.prev_year_sick_time_available,sr.Max_Accrual_Per_Year,sr.Balance_Carry_Over_Cap,sr.Is_Balance_Carry_Over,sp.Rehire_Date,
 csr.Front_Load_Hours,
-'UPDATE sp SET sp.Total_Worked_Hours='+CONVERT(VARCHAR(100),t.totalWorkedHours)+', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='+CONVERT(VARCHAR(100),sp.Client_Id)+' AND Eor_Employee_Id='+CONVERT(VARCHAR(100),t.Eor_Employee_Id)+' AND rule_id=1'+CHAR(10)+'GO'
+'UPDATE sp SET sp.Total_Worked_Hours='+CONVERT(VARCHAR(100),t.totalWorkedHours)+', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='+CONVERT(VARCHAR(100),sp.Client_Id)+' AND Eor_Employee_Id='+CONVERT(VARCHAR(100),t.Eor_Employee_Id)+' AND rule_id='+t.rule_id+CHAR(10)+'GO'
 AS workedhoursdiff,
-'UPDATE sp SET sp.Total_Sick_Time_Taken='+CONVERT(VARCHAR(100),t.totalSickTakenHours)+', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='+CONVERT(VARCHAR(100),sp.Client_Id)+' AND Eor_Employee_Id='+CONVERT(VARCHAR(100),t.Eor_Employee_Id)+' AND rule_id=1'+CHAR(10)+'GO'
-AS takenhoursdiff
+'UPDATE sp SET sp.Total_Sick_Time_Taken='+CONVERT(VARCHAR(100),t.totalSickTakenHours)+', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='+CONVERT(VARCHAR(100),sp.Client_Id)+' AND Eor_Employee_Id='+CONVERT(VARCHAR(100),t.Eor_Employee_Id)+' AND rule_id='+t.rule_id+CHAR(10)+'GO'
+AS takenhoursdiff,
+'UPDATE sp SET sp.prev_year_sick_time_available='+CONVERT(VARCHAR(100),t.PYC)+', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='+CONVERT(VARCHAR(100),sp.Client_Id)+' AND Eor_Employee_Id='+CONVERT(VARCHAR(100),t.Eor_Employee_Id)+' AND rule_id='+t.rule_id+CHAR(10)+'GO'
+AS pychoursdiff
 FROM #tempsickhours t
 JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp
 ON sp.Client_Id = t.Client_Id
