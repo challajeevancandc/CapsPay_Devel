@@ -73,7 +73,7 @@ UPDATE sp SET sp.prev_year_sick_time_available=32.404333, last_run_date=getdate(
 GO
 UPDATE sp SET sp.prev_year_sick_time_available=48.000000, last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id=10194 AND Eor_Employee_Id=1499970 AND rule_id=1 
 GO
-UPDATE sp SET sp.prev_year_sick_time_available=72.000000, last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id=10194 AND Eor_Employee_Id=1499970 AND rule_id=1 
+UPDATE sp SET sp.prev_year_sick_time_available=72.000000, last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id=10194 AND Eor_Employee_Id=1499970 AND rule_id=8 
 GO
 
 
