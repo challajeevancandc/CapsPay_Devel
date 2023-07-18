@@ -1002,7 +1002,7 @@ public class FmsController extends ErrorHandlingController {
 			 payrollInput.setPayrollInputType("EorEmployeeDeduction");
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
-			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeDeductionDto.getUpdateUser()));
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDeductionDto.getUpdateUser());
 			 
 			String errorMessage = null;
 			this.eorEmployeeService.validateEorEmployeeDeductions(eorEmployeeDeductionDto); 
@@ -1035,7 +1035,7 @@ public class FmsController extends ErrorHandlingController {
 			 payrollInput.setPayrollInputType("EorEmployeeDD");
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
-			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeDirectDepositDto.get(0).getUpdateUser()));
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 			Long lastPayrollInputId = payrollInput.getPayrollInputId();
 			String errorMessage = "";
 			eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>(){}, eorEmployeeDirectDepositDto);
@@ -1101,7 +1101,7 @@ public class FmsController extends ErrorHandlingController {
 				 payrollInput.setPayrollInputType("EorEmployeeMinorTrustFund");
 				 payrollInput.setIsErrored(0);
 				 payrollInput.setIsProcessed(0);
-				 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, Integer.valueOf(eorEmployeeMinorTrustFundDto.getUpdateUser()));
+				 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeMinorTrustFundDto.getUpdateUser());
 				
 				eorEmployeeMinorTrustFundDto = encodeClass(EorEmployeeMinorTrustFundDto.class, eorEmployeeMinorTrustFundDto);
 				eorEmployeeService.validateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
