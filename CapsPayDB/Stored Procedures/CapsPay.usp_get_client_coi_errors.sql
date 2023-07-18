@@ -3,7 +3,6 @@ SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[usp_get_client_coi_errors]
 (@P_Timecard_Header_Id BIGINT,
-@P_User_Id INT,
 @P_Batch_Id BIGINT)
 AS
   BEGIN
@@ -205,7 +204,11 @@ AS
                                                         AND tcg.work_end_date BETWEEN COALESCE(icoi.wcomp_expiration_start_date, '1900-01-01') AND COALESCE(icoi.wcomp_expiration_end_date, '2099-12-31'))
                                                  ))) AS a
      
-		  SELECT * FROM #tmpresult
+	SELECT DISTINCT batchId,
+		  timecardHeaderId,
+		  coiWarningMsg,
+		  coiExpireMailSent
+	FROM #tmpresult
 								
 	  END TRY
 
