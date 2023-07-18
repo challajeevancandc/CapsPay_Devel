@@ -45,7 +45,9 @@
     </bean>
 
     <bean id="rptDataSource" class="org.springframework.jndi.JndiObjectFactoryBean">
-        <property name="jndiName" value="java:comp/env/jdbc/capspayReport"/>
+        <!-- <property name="jndiName" value="java:comp/env/jdbc/capspayReport"/> -->
+        <property name="jndiName" value="java:comp/env/jdbc/capspaySubmitReport"/>
+        
     </bean>
     
     <bean id="externalReadDataSource" class="org.springframework.jndi.JndiObjectFactoryBean">
