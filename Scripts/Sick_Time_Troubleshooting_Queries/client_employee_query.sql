@@ -12,7 +12,6 @@ AND pser.Eor_Employee_Id = sp.Eor_Employee_Id AND pser.Is_Deleted=0
 AND sp.rule_id=pser.Sick_Time_Rule_Id AND pser.Is_Apply_Sick_Time=1
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=pser.Sick_Time_Rule_Id AND sr.Is_Deleted=0
 WHERE pser.Is_Apply_Sick_Time=1 AND sr.Is_Active=1
- --AND sp.Eor_Employee_Id=1633808
 
 
 
@@ -307,7 +306,7 @@ SELECT t.Eor_Employee_Id,
 	   CONVERT(DECIMAL(18,6),SUM(t.totalSickTakenHours)) AS totalSickTakenHours,
 	   CONVERT(DECIMAL(18,6),SUM(t.totalPrevAccruedHours)) AS totalPrevAccruedHours,
 	   CONVERT(DECIMAL(18,6),SUM(t.totalPrevSickTakenHours)) AS totalPrevSickTakenHours,
-	   CONVERT(DECIMAL(18,6),SUM(t.totalPrevAccruedHours-t.totalPrevSickTakenHours)) AS PYC,
+	   CONVERT(DECIMAL(18,6),0) AS PYC,
        CONVERT(DECIMAL(18,6),0) AS modifiedAccruedHours,
 	   SUM(t.workedhours) AS workedhours
 	   INTO #tempsickhours
@@ -336,6 +335,7 @@ DECLARE @i INT =1;
 WHILE (@i<=(SELECT COUNT(*) FROM #paidYears))
 BEGIN
 
+
 UPDATE t SET t.PYC =  tp.PYC
 FROM #tempsickhours t
 JOIN #paidYears p ON p.paidyear = t.paidYear
@@ -343,9 +343,9 @@ JOIN #tempsickhours tp ON tp.Client_Id = t.Client_Id
 AND tp.Eor_Employee_Id = t.Eor_Employee_Id
 AND tp.Rule_Id = t.Rule_Id
 WHERE p.Id=@i
-AND tp.paidYear=YEAR(p.paidyear)-1;
+AND tp.paidYear=p.paidyear-1;
 
-UPDATE t SET t.PYC = CONVERT(DECIMAL(18,6),t.totalPrevAccruedHours-t.totalPrevSickTakenHours)
+UPDATE t SET t.PYC = t.PYC+CONVERT(DECIMAL(18,6),(t.totalPrevAccruedHours-t.totalPrevSickTakenHours))
 FROM #tempsickhours t
 JOIN #paidYears p ON p.paidyear = t.paidYear
 WHERE p.Id=@i;
@@ -385,12 +385,9 @@ AND p.Id=@i;
 
 SET @i=@i+1;
 END
---SELECT * FROM #test_sick_data
---SELECT * FROM #tempsickhours
 
 UPDATE t
 SET t.PYC =sr.Balance_Carry_Over_Cap
---SELECT sp.prev_year_sick_time_available,Balance_Carry_Over_Cap,t.*
 FROM #tempsickhours t
 JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp
 ON sp.Client_Id = t.Client_Id
@@ -460,6 +457,8 @@ JOIN CapsPay.Client_Employee_Sick_Time_Accrual csr ON csr.Client_Id = t.Client_I
 AND csr.Eor_Employee_Id = t.Eor_Employee_Id AND csr.Sick_Time_Rule_Id=t.Rule_Id AND csr.Is_Apply_Sick_Time=1
 WHERE ((t.PYC!=sp.prev_year_sick_time_available
 AND (t.PYC-sp.prev_year_sick_time_available)>0.1) )
+
+
 --(sp.Total_Worked_Hours!=t.totalWorkedHours
 --OR sp.Total_Sick_Time_Availble!=t.modifiedAccruedHours
 --OR sp.Total_Sick_Time_Taken!=t.totalSickTakenHours
@@ -467,5 +466,3 @@ AND (t.PYC-sp.prev_year_sick_time_available)>0.1) )
 --AND (t.PYC-sp.prev_year_sick_time_available)>0.1) OR (t.totalWorkedHours!=sp.Total_Worked_Hours)  ))
 --AND csr.Front_Load_Hours IS NULL OR csr.Front_Load_Hours<0
 ORDER BY csr.Client_Id,sp.Eor_Employee_Id,sp.rule_id
-
-
