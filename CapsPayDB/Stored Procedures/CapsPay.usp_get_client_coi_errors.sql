@@ -18,7 +18,7 @@ AS
 		 [timecard_header_id] bigint,
 		 [Work_Start_Date] date NULL,
 		 [Work_End_Date] date NULL,
-		 coiExpireMailSent TINYINT 
+		 coiExpireEmailSent TINYINT 
      )
 	  
 	 INSERT INTO #tmp_gross_lines
@@ -26,12 +26,12 @@ AS
 	     timecard_header_id,
 	     Work_Start_Date,
 	     Work_End_Date,
-	     coiExpireMailSent
+	     coiExpireEmailSent
 	 )
 	 SELECT tch.Timecard_Header_Id,
 	        tcg.Work_Start_Date,
 	        tcg.Work_End_Date,
-	        0 AS coiExpireMailSent
+	        0 AS coiExpireEmailSent
      FROM Capspay.Tc_Timecard_Header tch 
      INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                      AND tcg.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -46,12 +46,12 @@ AS
 	      timecard_header_id,
 	      Work_Start_Date,
 	      Work_End_Date,
-	      coiExpireMailSent
+	      coiExpireEmailSent
 	  )
         SELECT tch.Timecard_Header_Id,
 		       tce.Expense_Date AS Work_Start_Date,
 		       tce.Expense_Date AS Work_End_Date,
-		       0 AS coiExpireMailSent
+		       0 AS coiExpireEmailSent
         FROM Capspay.Tc_Timecard_Header tch
         INNER JOIN CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                      AND tce.is_deleted = 0
@@ -63,12 +63,12 @@ AS
 	    timecard_header_id,
 	    Work_Start_Date,
 	    Work_End_Date,
-	    coiExpireMailSent
+	    coiExpireEmailSent
 	)
 	SELECT tch.Timecard_Header_Id,
 			tco.Other_Pay_Date AS Work_Start_Date,
 			tco.Other_Pay_Date AS  Work_End_Date,
-			0 AS coiExpireMailSent
+			0 AS coiExpireEmailSent
          FROM     Capspay.Tc_Timecard_Header tch 
        INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                   AND tco.is_deleted = 0
@@ -76,7 +76,7 @@ AS
 			AND tch.Timecard_Header_Id=@P_Timecard_Header_Id 
 		  
 	UPDATE tcg
-		  SET tcg.coiExpireMailSent=1
+		  SET tcg.coiExpireEmailSent=1
 	FROM #tmp_gross_lines tcg
 		   WHERE EXISTS(
 		           SELECT 1
@@ -90,7 +90,7 @@ AS
 		 batchId BIGINT,
 		 timecardHeaderId BIGINT,
 		 coiWarningMsg VARCHAR(8000),
-		 coiExpireMailSent TINYINT
+		 coiExpireEmailSent TINYINT
 		 )
 		   
 		   INSERT INTO #tmpresult
@@ -98,13 +98,13 @@ AS
 		       batchId,
 		       timecardHeaderId,
 		       coiWarningMsg,
-		       coiExpireMailSent
+		       coiExpireEmailSent
 		   )
 		   SELECT * FROM 
 		   (SELECT  DISTINCT   tch.Batch_Id,
 				   tch.Timecard_Header_Id,
                    'Client COI is expired and an email was sent to client services' AS coiWarningMsg,
-                   tcg.coiExpireMailSent  AS coiExpireMailSent  
+                   tcg.coiExpireEmailSent  AS coiExpireEmailSent  
            FROM Capspay.Tc_Timecard_Header tch 
            INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                              AND pb.is_deleted = 0
@@ -129,7 +129,7 @@ AS
            SELECT DISTINCT tch.Batch_Id,
 					tch.Timecard_Header_Id, 
                     'Client COI is expired and an email was sent to client services' AS coiWarningMsg,
-                    TCG.coiExpireMailSent AS coiExpireMailSent
+                    TCG.coiExpireEmailSent AS coiExpireEmailSent
            FROM     Capspay.Tc_Timecard_Header tch 
            INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                              AND pb.is_deleted = 0
@@ -155,7 +155,7 @@ AS
                              tch.Batch_Id,
 							 tch.Timecard_Header_Id,
                              'Client COI is expired and an email was sent to client services' AS coiWarningMsg,
-                            tcg.coiExpireMailSent AS coiExpireMailSent
+                            tcg.coiExpireEmailSent AS coiExpireEmailSent
           FROM    Capspay.Tc_Timecard_Header tch
           INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                             AND pb.is_deleted = 0
@@ -181,7 +181,7 @@ AS
                     tch.Batch_Id,
 					tch.Timecard_Header_Id,
                     'Client COI is expired and an email was sent to client services' AS coiWarningMsg,
-                    tcg.coiExpireMailSent AS  coiExpireMailSent
+                    tcg.coiExpireEmailSent AS  coiExpireEmailSent
            FROM      Capspay.Tc_Timecard_Header tch
            INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                              AND pb.is_deleted = 0
@@ -207,7 +207,7 @@ AS
 	SELECT DISTINCT batchId,
 		  timecardHeaderId,
 		  coiWarningMsg,
-		  coiExpireMailSent
+		  coiExpireEmailSent
 	FROM #tmpresult
 								
 	  END TRY
