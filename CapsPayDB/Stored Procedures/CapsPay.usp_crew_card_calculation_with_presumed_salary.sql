@@ -539,7 +539,7 @@ FROM #tmppresumedSalary t
     INNER JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Day_Id = t.timecardDayId
            AND tcg.Is_Deleted = 0
-WHERE t.workStatus <> 'shoot';
+WHERE t.workStatus <> 'shoot' AND t.presumedSalary IS NOT NULL;
 
 
 	  ---Updating Timecard Gross Table for non shoot day ----
