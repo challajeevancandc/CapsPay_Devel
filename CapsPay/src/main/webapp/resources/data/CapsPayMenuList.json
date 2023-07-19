@@ -27,6 +27,7 @@
 	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientexpensecostcodedetail',securableName : "AsExpenseAssignment", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true, isHelpFile : true},
 	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotherpaycostcodedetail',securableName : "AsOtherPayAssignment", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true, isHelpFile : false},
 	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientgrosscostcodedetail',securableName : "ClClientGrossCCMapping", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true, isHelpFile : false},
+	{'text':"Client Not Allowed Titles",'leaf':true,'iconCls':"table-icon",'xtype':'setup-clientnotallowedtitles',securableName : "",isClientHeaderDependent : true, categoryName : 'setup-category', isHelpFile : true},
 	{'text':"Client Fringe Mapping",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientfringemappingdetail',securableName : "FrFringeMapping", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true, isHelpFile : true},
 	{'text':"Projects",'leaf':true,'iconCls':"projects-icon","xtype":'client-projects',securableName : "ClProject", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : true},
 	{'text':"Client Employees",'leaf':true,'iconCls':"table-icon","xtype":'client-clientemployee',securableName : "EmEmployee", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : true},
@@ -125,6 +126,7 @@
 	{'text':"Contract-Union-Benefits",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionbenefit',securableName : "HgUnionContractBenefitGroup", categoryName : 'setup-category', isHelpFile : false},
 	{'text':"Contract-Union-Schedules",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionschedule',securableName : "HgSchedule", categoryName : 'setup-category', isHelpFile : true},
 	{'text':"Contract-Union-Schedule-Occs",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduleoccupation',securableName : "HgScheduleOccupation", categoryName : 'setup-category', isHelpFile : true},
+	
 	{'text':"Contract-Union-Schedule-Occ-Scale",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduleoccupationscale',securableName : "HgScaleRate", categoryName : 'setup-category', isHelpFile : true},
 	{'text':"Min Call Setup",'leaf':true,'iconCls':"table-icon",'xtype':'setup-mincallsetup',securableName : "HgMinCallAssignment", categoryName : 'setup-category', isHelpFile : false},
 	{'text':"Union Holidays",'leaf':true,'iconCls':"table-icon",'xtype':'setup-unionholidays',securableName : "AxUnionHoliday", categoryName : 'setup-category', isHelpFile : true},

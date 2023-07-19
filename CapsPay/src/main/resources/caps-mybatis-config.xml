@@ -117,6 +117,7 @@
         <mapper resource="mybatis/contractWorkLocationSqlMap.xml"/>
         <mapper resource="mybatis/contractHireLocationSqlMap.xml"/>
         <mapper resource="mybatis/eorSuiSqlMap.xml"/>
+        <mapper resource="mybatis/ClientNotAllowedTitlesSqlMap.xml"/>
 		
 					<!-- 	Main   -->
 		<mapper resource="mybatis/agentMaintenanceSqlMap.xml"/>

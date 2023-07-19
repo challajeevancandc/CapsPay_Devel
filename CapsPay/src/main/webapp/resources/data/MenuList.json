@@ -10,6 +10,7 @@
 	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientexpensecostcodedetail'},
 	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotherpaycostcodedetail'},
 	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientgrosscostcodedetail'},
+	{'text':"Client Not Allowed Titles",'leaf':true,'iconCls':"table-icon",'xtype':'setup-clientnotallowedtitles',securableName : "",isClientHeaderDependent : true, categoryName : 'setup-category', isHelpFile : true},
 	{'text':"Client Fringe Mapping",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientfringemappingdetail'},
 	{'text':"Client Truck-loading Dates",'leaf':true,'iconCls':"table-icon",'xtype':'client-clienttruckloadingdatedetail'},
 	{'text':"Client OT Premium Multipliers",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotpremiummultiplierdetail'},
@@ -60,6 +61,7 @@
 	{'text':"Contract-Union-Benefits",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionbenefitdetail'},
 	{'text':"Contract-Union-Schedules",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduledetail'},
 	{'text':"Contract-Union-Schedule-Occs",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduleoccupationdetail'},
+	
 	{'text':"Contract-Union-Schedule-Occ-Scale",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduleoccupationscaledetail'},
 	{'text':"Min Call Setup",'leaf':true,'iconCls':"table-icon",'xtype':'setup-mincallsetupdetail'},
 	{'text':"Union Holidays",'leaf':true,'iconCls':"table-icon",'xtype':'setup-unionholidaysdetail'},
