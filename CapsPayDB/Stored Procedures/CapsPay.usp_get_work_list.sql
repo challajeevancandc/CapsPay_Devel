@@ -137,9 +137,8 @@ AS
                         Then 'Invoice Only'
                         ELSE '' 
 						END as approvalStatus,
-						Format(ig.Check_Print_Date, 'yyyy-MM-dd') As checkPrintDate,
-					
-				   ISNULL(pb.Audit_Sent_Time,'') as auditSentTime,
+						ISNULL(Format(ig.Check_Print_Date, 'yyyy-MM-dd'),Format(ig.Checks_Printed_On, 'yyyy-MM-dd')) As checkPrintDate,
+	   				    ISNULL(pb.Audit_Sent_Time,'') as auditSentTime,
 				   cl.Am_Customer_Num AS amCustomerNum
             FROM   CapsPay.Pa_Batch pb
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
