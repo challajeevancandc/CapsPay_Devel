@@ -92,6 +92,7 @@ import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.model.client.Project;
 import com.capspay.model.common.Country;
 import com.capspay.model.projects.PayrollInput;
+import com.capspay.model.projects.ProjectLocation;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
 import com.capspay.queue.rabbit.ConsumerProcessService;
@@ -2801,7 +2802,9 @@ public class FmsController extends ErrorHandlingController {
  			 responseListVo.add(responseVo);
  			 return responseListVo;
  		 }
-		
+		if("CapsPayOne".equalsIgnoreCase(CommonUtil.nullCheck(source))) {
+			projectLocationDtoList.setIsExternalUser(1);
+		}
 		 PayrollInput payrollInput = new PayrollInput();
 
  		 Gson gson = new Gson();
@@ -2860,6 +2863,7 @@ public class FmsController extends ErrorHandlingController {
                      }
                      }
                      Integer projectLocationId2=CommonUtil.nullCheck(pld.getProjectLocationId());
+                     
                      if(CommonUtil.nullCheck(projectLocationId) > 0 && pld.getDeleted()!=1) {
                     	 commonDao.saveAPILog(methodName,source,"Duplicate Zip found" + pld.getLocationId(),pld.getUpdateUser().toString()); 
                     	 responseVo.setIsSuccess(0);
@@ -2870,7 +2874,7 @@ public class FmsController extends ErrorHandlingController {
 						  continue;
                      }else if( pld.getDeleted()==1 ) {
                     	 if(CommonUtil.nullCheck(pld.getProjectLocationId()) > 0 ) {
-                    		 Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(),1);
+                    		 Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(),projectLocationDtoList.getIsExternalUser());
                     		 if(CommonUtil.nullCheck(isProjectLocationInUse)== 1) {
                         		  responseVo.setIsSuccess(0);
           						  responseVo.setMessage("Location is used in batch");
@@ -2895,6 +2899,23 @@ public class FmsController extends ErrorHandlingController {
    						  responseListVo.add(responseVo); 
    						  continue;
                     	 } 
+                     }else if( CommonUtil.nullCheck(pld.getProjectLocationId()) > 0 && pld.getDeleted()==0 ){
+                    	 Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(),projectLocationDtoList.getIsExternalUser());
+                    	 ProjectLocation existingProjectLocation=commonDao.getEntityById(ProjectLocation.class, pld.getProjectLocationId());
+                    	 if(CommonUtil.nullCheck(isProjectLocationInUse) !=1 && ((!existingProjectLocation.getCountry().equalsIgnoreCase(pld.getCountry()))
+                    			 						|| (!CommonUtil.nullCheck(existingProjectLocation.getState()).equalsIgnoreCase(CommonUtil.nullCheck(pld.getState())))
+                    			 						|| (!CommonUtil.nullCheck(existingProjectLocation.getZip()).equalsIgnoreCase(CommonUtil.nullCheck(pld.getZip())))
+                    			 						|| (!CommonUtil.nullCheck((existingProjectLocation.getLocationId()+"")).equalsIgnoreCase(CommonUtil.nullCheck(pld.getLocationId()+"")))
+                    			 						|| (!CommonUtil.nullCheck(existingProjectLocation.getZip()).equalsIgnoreCase(CommonUtil.nullCheck(pld.getZip())))
+                    			 )) {
+                    		  responseVo.setIsSuccess(0);
+     						  responseVo.setMessage("Location is used in batch");
+     						  responseVo.setLocationId(pld.getLocationId());
+     						  responseVo.setZip(pld.getZip());
+     						  responseListVo.add(responseVo); 
+     						  continue; 
+                    		 
+                    	 }
                      }
                      pld = this.projectLocationService.saveOrUpdateProjectLocation(pld);
                      if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(pld.getMessage()))) {
@@ -2905,13 +2926,14 @@ public class FmsController extends ErrorHandlingController {
 						  responseVo.setZip(pld.getZip());
 						  responseListVo.add(responseVo);
                      }else {
+                    	 Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(),projectLocationDtoList.getIsExternalUser());
                     	 responseVo.setMessage(projectLocationId2>0 ? "Project Location Updated Successfully." : "Project Location Added Successfully.");
                     	 commonDao.saveAPILog(methodName,source,responseVo.getMessage(), projectLocationDtoList.getUpdateUser().toString()); 
                          responseVo.setIsSuccess(1);
     					  responseVo.setLocationId(pld.getLocationId());
     					  responseVo.setProjectLocationId(pld.getProjectLocationId());
-    					  responseVo.setBatchUse(pld.getBatchUse());
-    					  responseVo.getIsInUse();
+    					  //responseVo.setBatchUse(isProjectLocationInUse+"");
+    					  responseVo.setIsInUse(CommonUtil.nullCheck(isProjectLocationInUse));
     					  responseVo.setAddress1(pld.getAddress1());
     					  responseVo.setCity(pld.getCity());
     					  responseVo.setCountry(pld.getCountry());
