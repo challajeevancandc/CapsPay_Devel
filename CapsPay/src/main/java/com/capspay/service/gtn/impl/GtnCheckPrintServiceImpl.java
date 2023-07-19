@@ -750,7 +750,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			fillParameters.put("pIsGTN", true);
 
 			Context context = new InitialContext();
-			DataSource dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspayReport");
+			DataSource dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspaySubmitReport");
 			connection = dataSource.getConnection();
 
 			fillFile = new File(fileServerTmpPath, outputFilename + ".jprint");
