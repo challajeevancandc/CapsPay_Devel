@@ -847,7 +847,8 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
    tc.isMaskSSN=0,  
    tc.employeeId=cl_emp.Employee_Id  
    FROM #timecard_details tc  
-   JOIN CapsPay.Em_Employee cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)  
+   JOIN CapsPay.Em_Employee cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)
+   AND ISNULL(tc.ssn,'')!=''
    AND cl_emp.Client_Id=tc.clientId  
    WHERE tc.isMaskSSN=1   
      AND tc.taxId IS NOT NULL  
@@ -869,6 +870,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
    FROM #timecard_details tc  
    JOIN CapsPay.Em_Employee cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)  
    AND cl_emp.Client_Id=tc.clientId  
+   AND ISNULL(tc.ssn,'')!=''
    WHERE tc.isMaskSSN=1   
      AND (tc.taxId IS NULL  
       OR ISNULL(tc.taxId, '') = 'N/A')  
@@ -887,7 +889,8 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
    tc.isMaskSSN=0  
    FROM #timecard_details tc  
    JOIN CapsPay.Eo_Eor_Employee_Master cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)  
-   WHERE tc.isMaskSSN=1  
+   WHERE tc.isMaskSSN=1
+   AND ISNULL(tc.ssn,'')!=''
    AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.Last_Name,cl_emp.First_Name),',',''),' ',''),'''','')  
      
    UPDATE tc   
@@ -895,6 +898,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
    tc.isMaskSSN=0  
    FROM #timecard_details tc  
    JOIN CapsPay.Eo_Eor_Employee_Master cl_emp ON RIGHT(tc.ssn,4)=RIGHT(cl_emp.ssn,4)  
+   AND ISNULL(tc.ssn,'')!=''
    WHERE tc.isMaskSSN=1  
    AND REPLACE(REPLACE(REPLACE(tc.employeeName,',',''),' ',''),'''','')=REPLACE(REPLACE(REPLACE(CONCAT(cl_emp.First_Name,cl_emp.Last_Name),',',''),' ',''),'''','')  
      
@@ -1383,8 +1387,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
     tc.employeeId = cl_emp.Employee_Id  
    FROM #timecard_details tc  
     JOIN CapsPay.Em_Employee cl_emp  
-     ON tc.ssn = cl_emp.Ssn  
-     AND tc.taxId IS NOT NULL  
+     ON tc.ssn = cl_emp.Ssn 
+	 AND ISNULL(tc.ssn,'')!=''
+     AND tc.taxId IS NOT NULL
      AND ISNULL(tc.taxId, '') != 'N/A'  
      AND (( cl_emp.Is_Corp_Ind = 1 AND cl_emp.Eor_Employee_Id IS NULL)  
      OR (cl_emp.Eor_Employee_Id IS NOT NULL  
@@ -1403,7 +1408,8 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
     tc.employeeId = cl_emp.Employee_Id  
    FROM #timecard_details tc  
     JOIN CapsPay.Em_Employee cl_emp  
-     ON tc.ssn = cl_emp.Ssn  
+     ON tc.ssn = cl_emp.Ssn 
+	 AND ISNULL(tc.ssn,'')!=''
      AND (tc.taxId IS NULL  
       OR ISNULL(tc.taxId, '') = 'N/A')  
      AND ((cl_emp.Is_Corp_Ind = 0 AND cl_emp.Eor_Employee_Id IS NULL)   
@@ -1425,7 +1431,8 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
      AND cl_emp.Is_Deleted=0  
         AND tc.ssn = cl_emp.Ssn  
         AND tc.employeeId=cl_emp.Employee_Id         
-        AND cl_emp.Is_Deleted = 0  
+        AND cl_emp.Is_Deleted = 0 
+		AND ISNULL(tc.ssn,'')!=''
     JOIN CapsPay.Em_Project_Employee projemp  
      ON cl_emp.Employee_Id = projemp.Employee_Id  
         AND projemp.Project_Id = tc.projectId  
@@ -1438,7 +1445,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
    FROM #timecard_details tc  
     JOIN CapsPay.Eo_Eor_Employee_Master empm  
      ON tc.ssn = empm.SSN  
-        AND empm.Is_Deleted = 0;  
+        AND empm.Is_Deleted = 0
+		AND ISNULL(tc.ssn,'')!='';
+		
    UPDATE tc  
    SET tc.isErrored = 1,  
     tc.defaultMsgs = CONCAT(defaultMsgs, 'Employee SSN is masked;'),  
@@ -1451,9 +1460,10 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
    FROM #timecard_details tc     
             JOIN CapsPay.Em_Employee cl_emp  
                 ON tc.clientId = cl_emp.Client_Id  
-    AND cl_emp.Is_Deleted=0  
+				   AND cl_emp.Is_Deleted=0  
                    AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
                    AND tc.clientId = cl_emp.Client_Id  
+				   AND ISNULL(tc.ssn,'')!=''
                    AND  
                    (  
                        (tc.employeeName = CONCAT(cl_emp.First_Name, ' ', cl_emp.Last_Name))  
@@ -1516,7 +1526,8 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
                 ON tc.clientId = cl_emp.Client_Id  
     AND cl_emp.Is_Deleted=0  
                    AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
-                   AND tc.clientId = cl_emp.Client_Id  
+                   AND tc.clientId = cl_emp.Client_Id 
+				   AND ISNULL(tc.ssn,'')!=''
                    AND  
                    (  
                        (tc.employeeName = CONCAT(cl_emp.First_Name, ' ', cl_emp.Last_Name))  
@@ -1578,6 +1589,7 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
     AND cl_emp.Is_Deleted=0  
                    AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
                    AND tc.clientId = cl_emp.Client_Id  
+				   AND ISNULL(tc.ssn,'')!=''
                    AND  
                    (  
                        (tc.employeeName = CONCAT(cl_emp.First_Name, ' ', cl_emp.Last_Name))  
@@ -1633,7 +1645,8 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
                 ON tc.clientId = cl_emp.Client_Id  
     AND cl_emp.Is_Deleted=0  
                    AND RIGHT(tc.ssn, 4) = RIGHT(cl_emp.Ssn, 4)  
-                   AND tc.clientId = cl_emp.Client_Id  
+                   AND tc.clientId = cl_emp.Client_Id
+				   AND ISNULL(tc.ssn,'')!=''
                    AND  
                    (  
                        (tc.employeeName = CONCAT(cl_emp.First_Name, ' ', cl_emp.Last_Name))  
