@@ -38,6 +38,9 @@ public class ScheduleErrorLog implements Serializable {
 	//Auto Send Cod Client Email
 		public static final String FR_FOLLOW_UP_JOB = "FR_Follow_Up";
 		public static final String FMS_PRINTED_CHECKS_UPLOAD = "FMS_Printed_Checks_Upload";
+		
+	//Auto positive pay
+	public static final String AUTO_POSITIVE_PAY_JOB = "Automate_Positive_Pay";
 	/**
 	 * 
 	 */
