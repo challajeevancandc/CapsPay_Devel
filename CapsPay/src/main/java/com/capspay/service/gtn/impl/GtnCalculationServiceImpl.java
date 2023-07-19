@@ -82,6 +82,7 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.FederalFilingStatus;
+import com.capspay.dao.common.CommonDao;
 
 @Transactional(readOnly = true, propagation = Propagation.REQUIRED)
 @Service class GtnCalculationServiceImpl extends ConcurrencyControllServiceUtility implements GtnCalculationService {
@@ -112,6 +113,9 @@ import com.symmetry.ste.FederalFilingStatus;
 	@Autowired
 	PreInvoiceAuditDao preInvoiceAuditDao;
 	
+	@Autowired
+	CommonDao commonDao;
+
 	@Override
 	public GtnBatchInfoDto getBatchInfo(Long batchId) {
 		logger.info("GtnCalculationServiceImpl -> getBatchInfo");
