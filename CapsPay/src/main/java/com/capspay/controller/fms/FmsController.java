@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -18,6 +19,7 @@ import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
 
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -1347,7 +1349,7 @@ public class FmsController extends ErrorHandlingController {
 				}
 				
 				Integer isNewProject = 0;
-				if(projectDto.getProjectId() == null) {
+				if(CommonUtil.nullCheck(projectDto.getProjectId()) == 0) {
 					isNewProject = 1;
 				}
 
@@ -1379,7 +1381,17 @@ public class FmsController extends ErrorHandlingController {
 				}
 				List<SecurityUserDto> projectUser2 = new ArrayList<SecurityUserDto>();
 				List<CoordinatorDto> projectCoordinatorList=projectDto.getProjectCoordinatorList();
-				List<ProjectCoordinatorResponse>  responseList = new ArrayList<ProjectCoordinatorResponse>();	
+				List<ProjectCoordinatorResponse>  responseList = new ArrayList<ProjectCoordinatorResponse>();
+				if(isNewProject==1 && CollectionUtils.isEmpty(projectDto.getProjectCoordinatorList()) )
+				{
+					ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
+                    responseVo.setIsSuccess(0);
+                    responseVo.setMessage("'ProjectCoordinatorList' should have atleast 1 coordinator.");
+                   // responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
+                   	responseListVo.setIsSuccess(0);
+					responseListVo.setMessage(responseVo.getMessage());
+					return responseListVo;
+				}
 				if(projectDto.getProjectCoordinatorList()!= null && CommonUtil.nullCheck(projectDto.getIsExternalUser())==1){
 					if(!projectDto.getProjectCoordinatorList().isEmpty()) {
 						if(projectCoordinatorList.size()==2) {
@@ -1388,10 +1400,8 @@ public class FmsController extends ErrorHandlingController {
                                 responseVo.setIsSuccess(0);
                                 responseVo.setMessage("EmailId cannot be duplicated.");
                                 responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
-                                //responseList.add(responseVo);
-    							responseListVo.setIsSuccess(0);
+                                responseListVo.setIsSuccess(0);
     							responseListVo.setMessage(responseVo.getMessage());
-    							//responseListVo.setProjectCoordinatorResponseList(responseList);
     							return responseListVo;
                                 }
                         }
@@ -1401,10 +1411,8 @@ public class FmsController extends ErrorHandlingController {
                                 responseListVo.setIsSuccess(0);
                                 responseVo.setMessage("Only 2 Project Coordinators are allowed.");
                                 responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
-                                //responseList.add(responseVo);
                                 responseListVo.setIsSuccess(0);
     							responseListVo.setMessage(responseVo.getMessage());
-    							//responseListVo.setProjectCoordinatorResponseList(responseList);
     							return responseListVo;
                                 }
                         }
