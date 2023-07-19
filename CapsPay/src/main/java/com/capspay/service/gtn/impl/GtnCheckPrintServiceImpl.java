@@ -875,7 +875,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				invoiceData.setIsSubmitReport(0);
 				try {
 					submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
-					submitReportService.generateReports(invoiceData, true);
+					submitReportService.generateReports(invoiceData, false);
 					submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
 				} catch (Exception e) {
 					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

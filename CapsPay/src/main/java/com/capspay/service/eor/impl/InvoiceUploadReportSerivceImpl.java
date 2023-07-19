@@ -332,7 +332,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 						commonDao.saveScheduleJobLog(paramId, jobType,"Invoice Packet File not exist");
 						PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
 						submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
-						submitReportService.generateReports(preAuditDtoForReports, true);
+						submitReportService.generateReports(preAuditDtoForReports, false);
 						commonDao.saveScheduleJobLog(paramId, jobType,"Invoice Packet File generated");
 					} else {
 						commonDao.saveScheduleJobLog(paramId, jobType,"Report not exist");

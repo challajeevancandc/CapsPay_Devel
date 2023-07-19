@@ -430,7 +430,7 @@ public class ConsumerProcessService {
 				gtnService.updateInvoiceGroupStatus(preInvoice.getInvoiceGroupId(), updateUser, preInvoice.getPayDate(), preInvoice.getStatus(), 1);
 				
 				// generate reports 
-				preInvoice = submitReportService.generateReports(preInvoice, true);
+				preInvoice = submitReportService.generateReports(preInvoice, false);
 				preInvoice.setStatus(PROCESSED);
 				if (preInvoice.getStatus().equals(PROCESSED)) {
 					gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(preInvoice.getInvoiceGroupId());
@@ -505,7 +505,7 @@ public class ConsumerProcessService {
 					invoiceData.setEorId((int) job.getEorId());
 					try {
 						submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
-						submitReportService.generateReports(invoiceData, true);
+						submitReportService.generateReports(invoiceData, false);
 						//submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
 					} catch (Exception e) {
 						  commonDao.saveAPILog(methodName, "PensionOnly", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
