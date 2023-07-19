@@ -38,7 +38,7 @@ ISNULL(LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
                        DAY,
                       
                        ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Id,
-                                                                                ps.Eor_Employee_Id,sr.Rule_Id
+                                                                                ps.Eor_Employee_Id,sr.Rule_Id,YEAR(ps.Pay_Date)
                                                                    ORDER BY tcg.Work_End_Date
                                                                   ),
                                    tcg.Work_Start_Date
@@ -115,7 +115,7 @@ AND tch.Is_Sick_Time_Processed=1
 	 AND
       (
           pay.Is_Sicktime_Accrual = 1
-          OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004' )
+          OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004','sick1','704'  )
       )
 	  AND (zip.Sick_Time_City_Zip_Code_Mapping_Id IS NOT NULL and ISNULL(sr.City,'')=zip.City)
 	  AND sr.Rule_Id!=45
@@ -224,30 +224,19 @@ AND tch.Is_Sick_Time_Processed=1
 	 AND
       (
           pay.Is_Sicktime_Accrual = 1
-          OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004' )
+          OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004','sick1','704' )
       )
 	AND  ISNULL(sr.City,'')=''
 	  AND sr.Rule_Id!=45
 
 
 
---SELECT * FROM #tempsickhourdetails WHERE YEAR(Work_Start_Date)='2023'
-
---SELECT * FROM #tempsickhourdetails  WHERE Rule_Id=8 ORDER BY Work_Start_Date,Work_End_Date
 UPDATE t SET t.rehireDate=Work_Start_Date,t.rehire=1
 FROM #tempsickhourdetails t
 JOIN CapsPay.Sick_Time_Accrual_Rule sr
 ON sr.Rule_Id = t.Rule_Id
 AND sr.Is_Carry_On_Rehire=1 AND sr.Rehired_Days>0
 AND Days_Gap>sr.Rehired_Days
-
-
-
-
---SELECT * FROM #tempsickhourdetails WHERE Rule_Id=8 ORDER BY Days_Gap DESC 
-
---SELECT * FROM CapsPay.Sick_Time_Accrual_Rule WHERE Rule_Id=8
---SELECT * FROM #tempsickhourdetails  WHERE Rule_Id=8 ORDER BY Work_Start_Date,Work_End_Date
 
 
 DROP TABLE IF EXISTS #rehiredate
@@ -263,8 +252,6 @@ JOIN #rehiredate r ON r.Client_Id = t.Client_Id AND r.Eor_Employee_Id = t.Eor_Em
 AND r.Rule_Id = t.Rule_Id
 AND t.Work_End_Date<r.rehireDate
 
-
---SELECT MAX(Work_End_Date) FROM #tempsickhourdetails WHERE Rule_Id=8 
 DROP TABLE IF EXISTS #rehiredList2
 SELECT t.Client_Id,t.Eor_Employee_Id,t.Rule_Id,MAX(t.Work_End_Date) AS lastWorkedDate
 INTO #rehiredList2
@@ -300,7 +287,7 @@ DROP TABLE IF EXISTS #tempsickhours
 SELECT t.Eor_Employee_Id,
        t.Client_Id,
 	   t.rule_id,	 
-	   YEAR(t.Pay_Date) AS paidYear,
+	   YEAR(t.Work_Start_Date) AS paidYear,
        CONVERT(DECIMAL(18,6),SUM(t.totalWorkedHours)) AS totalWorkedHours,
 	   CONVERT(DECIMAL(18,6),SUM(t.totalAccruedHours)) AS totalAccruedHours,
 	   CONVERT(DECIMAL(18,6),SUM(t.totalSickTakenHours)) AS totalSickTakenHours,
@@ -316,7 +303,7 @@ WHERE t.isDeleted=0
 GROUP BY t.Eor_Employee_Id,
        t.Client_Id,
 	   t.rule_id,
-	   YEAR(t.Pay_Date)
+	   YEAR(t.Work_Start_Date)
 
 DROP TABLE IF EXISTS #paidYears
 CREATE TABLE #paidYears

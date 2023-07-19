@@ -99,7 +99,7 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
 	 AND
       (
           pay.Is_Sicktime_Accrual = 1
-          OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004' )
+          OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004','sick1','704'  )
       )
 	  AND (zip.Sick_Time_City_Zip_Code_Mapping_Id IS NOT NULL AND ISNULL(sr.City,'')=zip.City)
 	  AND sr.Rule_Id!=45
@@ -186,7 +186,7 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
 	 AND
       (
           pay.Is_Sicktime_Accrual = 1
-          OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004' )
+          OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004','sick1','704'  )
       )
 	  AND ISNULL(sr.City,'')=''
 	  AND sr.Rule_Id!=45
@@ -244,13 +244,13 @@ DROP TABLE IF EXISTS #tempsickhours
 SELECT t.Eor_Employee_Id,
        t.Client_Sick_Time_Pool_Id,
 	   t.rule_id,	 
-	   YEAR(t.Pay_Date) AS paidYear,
+	   YEAR(t.Work_Start_Date) AS paidYear,
        CONVERT(DECIMAL(18,6),SUM(t.totalWorkedHours)) AS totalWorkedHours,
 	   CONVERT(DECIMAL(18,6),SUM(t.totalAccruedHours)) AS totalAccruedHours,
 	   CONVERT(DECIMAL(18,6),SUM(t.totalSickTakenHours)) AS totalSickTakenHours,
 	   CONVERT(DECIMAL(18,6),SUM(t.totalPrevAccruedHours)) AS totalPrevAccruedHours,
 	   CONVERT(DECIMAL(18,6),SUM(t.totalPrevSickTakenHours)) AS totalPrevSickTakenHours,
-	   CONVERT(DECIMAL(18,6),SUM(t.totalPrevAccruedHours-t.totalPrevSickTakenHours)) AS PYC,
+	   CONVERT(DECIMAL(18,6),0) AS PYC,
        CONVERT(DECIMAL(18,6),0) AS modifiedAccruedHours,
 	   SUM(t.workedhours) AS workedhours
 	   INTO #tempsickhours
@@ -286,7 +286,7 @@ JOIN #tempsickhours tp ON tp.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_
 AND tp.Eor_Employee_Id = t.Eor_Employee_Id
 AND tp.Rule_Id = t.Rule_Id
 WHERE p.Id=@i
-AND tp.paidYear=YEAR(p.paidyear)-1;
+AND tp.paidYear=p.paidyear-1;
 
 UPDATE t SET t.PYC = CONVERT(DECIMAL(18,6),t.totalPrevAccruedHours-t.totalPrevSickTakenHours)
 FROM #tempsickhours t
