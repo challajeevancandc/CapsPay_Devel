@@ -236,7 +236,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 								}else{
 									PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
 									submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
-									submitReportService.generateReports(preAuditDtoForReports, false);
+									submitReportService.generateReports(preAuditDtoForReports, true);
 								}
 
 							}

@@ -237,11 +237,11 @@ public class GtnController  extends ErrorHandlingController {
 			boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoice), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW, String.valueOf(preInvoice.getInvoiceGroupId()));
 			if (!status) {
 				// generate reports 
-				preInvoice = submitReportService.generateReports(preInvoice, true);
+				preInvoice = submitReportService.generateReports(preInvoice, false);
 			}
 		} else {
 			// generate reports 
-			preInvoice = submitReportService.generateReports(preInvoice, true);
+			preInvoice = submitReportService.generateReports(preInvoice, false);
 		}
 		preInvoice.setStatus(PROCESSED);
 		if (preInvoice.getStatus().equals(PROCESSED)) {
@@ -274,11 +274,11 @@ public class GtnController  extends ErrorHandlingController {
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoice), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW, String.valueOf(preInvoice.getInvoiceGroupId()));
 				if (!status) {
 					// generate reports 
-					preInvoice = submitReportService.generateReports(preInvoice, true);
+					preInvoice = submitReportService.generateReports(preInvoice, false);
 				}
 			} else {
 				// generate reports 
-				preInvoice = submitReportService.generateReports(preInvoice, true);
+				preInvoice = submitReportService.generateReports(preInvoice, false);
 			}
 			preInvoice.setStatus(PROCESSED);
 			if (preInvoice.getStatus().equals(PROCESSED)) {
@@ -637,10 +637,10 @@ public class GtnController  extends ErrorHandlingController {
 					if (queueStatus != null && queueStatus.equals("true")) {
 						boolean status=	gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(invoiceData), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW, String.valueOf(invoiceData.getInvoiceGroupId()));
 						if (!status)  {
-							submitReportService.generateReports(invoiceData, true);
+							submitReportService.generateReports(invoiceData, false);
 						}
 					} else {
-						submitReportService.generateReports(invoiceData, true);
+						submitReportService.generateReports(invoiceData, false);
 					}
 				} catch (Exception e) {
 					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

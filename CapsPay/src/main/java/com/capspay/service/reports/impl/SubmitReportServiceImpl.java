@@ -308,6 +308,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	@Transactional (propagation = Propagation.REQUIRED, timeout = 3600)
 	public Map<String, String> buildReport(Map<String, String> parameters) throws Exception {
+		boolean isAutomated = false;
+		if(parameters.get("isAutomated")!=null && "true".equalsIgnoreCase(parameters.get("isAutomated"))) {
+			isAutomated = true;
+		}
 		
 		logger.debug("*********\n\t Received request for report '" + parameters.get("reportName") + "'");
 
@@ -331,7 +335,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				auditDto.setReportGroupId(Integer.parseInt(parameters.get("pReport_Group")));
 			}
 			auditDto.setUserId(parameters.get("pUserId"));
-			auditDto = this.generateReports(auditDto, false);
+			auditDto = this.generateReports(auditDto, isAutomated);
 			if (auditDto.getErrorMessage() != null && !auditDto.getErrorMessage().isEmpty()) {
 				results.put("ERROR", auditDto.getErrorMessage());
 				return results;
@@ -2870,12 +2874,11 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 
 			Context context = new InitialContext();
 			DataSource dataSource = null;
-	      /*		if (isAutomated) {
+	      	if (isAutomated) {
 				dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspaySubmitReport");
 			} else {
-				dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspaySubmitReport");
-			}*/
-			dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspaySubmitReport");
+				dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspayReport");
+			}			
 			con = dataSource.getConnection();
 
 			con.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
