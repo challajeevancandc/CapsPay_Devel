@@ -10,7 +10,7 @@ FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data sp
 WHERE sp.Total_Sick_Time_Availble IS NULL) AS a
 ON a.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id AND a.Eor_Employee_Id = sp.Eor_Employee_Id
 AND a.rule_id = sp.rule_id
---AND  sp.Eor_Employee_Id=1900274
+AND  sp.Eor_Employee_Id=1471775
 
 DROP TABLE IF EXISTS #tempsickhourdetails
 SELECT ROW_NUMBER()OVER(PARTITION BY cl.Client_Sick_Time_Pool_Id,ps.Eor_Employee_Id,sr.Rule_Id,YEAR(ps.Pay_Date) ORDER BY tcg.Work_End_Date) AS rowNum,
@@ -109,9 +109,9 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
 	 AND
       (
           pay.Is_Sicktime_Accrual = 1
-          OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004' )
+          OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004','sick1','704' )
       )
-	  AND (zip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL OR ISNULL(sr.City,'')=zip.City)
+	  AND (zip.Sick_Time_City_Zip_Code_Mapping_Id IS NOT NULL AND ISNULL(sr.City,'')=zip.City) 
 	  AND sr.Rule_Id!=45
 
 	  INSERT INTO #tempsickhourdetails
@@ -211,8 +211,8 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
           pay.Is_Sicktime_Accrual = 1
           OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004' )
       )
-	  --AND (zip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL OR ISNULL(sr.City,'')=zip.City)
 	  AND sr.Rule_Id!=45
+	  AND ISNULL(sr.City,'')=''
 
 
 
@@ -279,7 +279,7 @@ SELECT t.Eor_Employee_Id,
 	   CONVERT(DECIMAL(18,6),SUM(t.totalSickTakenHours)) AS totalSickTakenHours,
 	   CONVERT(DECIMAL(18,6),SUM(t.totalPrevAccruedHours)) AS totalPrevAccruedHours,
 	   CONVERT(DECIMAL(18,6),SUM(t.totalPrevSickTakenHours)) AS totalPrevSickTakenHours,
-	   CONVERT(DECIMAL(18,6),SUM(t.totalPrevAccruedHours-t.totalPrevSickTakenHours)) AS PYC,
+	   CONVERT(DECIMAL(18,6),0) AS PYC,
        CONVERT(DECIMAL(18,6),0) AS modifiedAccruedHours,
 	   SUM(t.workedhours) AS workedhours
 	   INTO #tempsickhours
@@ -333,11 +333,12 @@ WHERE p.Id=@i;
 UPDATE t
 SET t.PYC=0
 FROM #tempsickhours t
-JOIN CapsPay.Pool_Employee_Sick_Time_Accrual sr ON sr.Sick_Time_Rule_Id = t.Rule_Id AND sr.Is_Deleted=0 AND sr.Is_Apply_Sick_Time=1
-AND sr.Eor_Employee_Id=t.Eor_Employee_Id 
+JOIN CapsPay.Pool_Sick_Time_Accrual_Rule
+sr ON sr.Sick_Time_Rule_Id = t.Rule_Id AND sr.Is_Deleted=0 AND sr.Is_Active=1
+--AND sr.Eor_Employee_Id=t.Eor_Employee_Id 
 AND sr.Client_Sick_Time_Pool_Id=t.Client_Sick_Time_Pool_Id
 JOIN #paidYears p ON p.paidyear = t.paidYear
-WHERE T.PYC!=0 AND sr.Front_Load_Hours!=0
+WHERE T.PYC!=0 AND sr.Front_Load_All_Employees!=0
 AND p.Id=@i;
 
 
@@ -359,10 +360,11 @@ AND p.Id=@i;
 SET @i=@i+1;
 END  
 
+
 	   
 UPDATE t
 SET t.PYC =sr.Balance_Carry_Over_Cap
---SELECT sp.prev_year_sick_time_available,Balance_Carry_Over_Cap,t.*
+--SELECT sp.prev_year_sick_time_available,Balance_Carry_Over_Cap,sr.*
 FROM #tempsickhours t
 JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
 ON sp.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
@@ -372,7 +374,9 @@ JOIN #test_sick_data ts ON ts.Pool_Accrual_Id=sp.Pool_Accrual_Id
 JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr ON sr.Sick_Time_Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
 WHERE 
 T.PYC!=SP.prev_year_sick_time_available 
-AND sr.Is_Balance_Carry_Over=1 AND sr.Balance_Carry_Over_Cap>0 AND sr.Balance_Carry_Over_Cap<t.PYC
+AND sr.Is_Balance_Carry_Over=1 AND sr.Balance_Carry_Over_Cap>0 
+AND sr.Balance_Carry_Over_Cap<t.PYC
+
 
 UPDATE t SET t.modifiedAccruedHours=t.totalAccruedHours
 FROM #tempsickhours t
@@ -389,16 +393,41 @@ JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr ON sr.Sick_Time_Rule_Id = sp.rule_id
 WHERE T.totalAccruedHours!=SP.Total_Sick_Time_Availble
 AND sr.Max_Accrual_Per_Year>0 AND sr.Max_Accrual_Per_Year<(sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available)
 
-
-SELECT t.totalAccruedHours-sp.Total_Sick_Time_Availble,sp.Pool_Accrual_Id,sp.Client_Sick_Time_Pool_Id,sp.Eor_Employee_Id,sp.rule_id,t.totalWorkedHours,sp.Total_Worked_Hours,t.totalAccruedHours,t.modifiedAccruedHours,sp.Total_Sick_Time_Availble,
-t.totalSickTakenHours,
-sp.Total_Sick_Time_Taken,t.PYC,sp.prev_year_sick_time_available,sr.Max_Accrual_Per_Year,sr.Balance_Carry_Over_Cap,sr.Is_Balance_Carry_Over,sp.Rehire_Date
+UPDATE t
+SET t.PYC =0
+--SELECT sp.prev_year_sick_time_available,Balance_Carry_Over_Cap,sr.*
 FROM #tempsickhours t
 JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
 ON sp.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
 AND sp.Eor_Employee_Id = t.Eor_Employee_Id
 AND sp.rule_id = t.Rule_Id
 JOIN #test_sick_data ts ON ts.Pool_Accrual_Id=sp.Pool_Accrual_Id
+JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr ON sr.Sick_Time_Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
+WHERE 
+T.PYC!=SP.prev_year_sick_time_available 
+AND sr.Is_Balance_Carry_Over=0-- AND sr.Balance_Carry_Over_Cap>0 
+AND sr.Balance_Carry_Over_Cap<t.PYC
+
+DROP TABLE IF EXISTS #maxpaidyear
+SELECT Client_Sick_Time_Pool_Id,Eor_Employee_Id,Rule_Id,MAX(paidYear) AS paidYear
+INTO #maxpaidyear
+FROM #tempsickhours
+GROUP BY Client_Sick_Time_Pool_Id,Eor_Employee_Id,Rule_Id
+
+
+
+SELECT t.totalAccruedHours-sp.Total_Sick_Time_Availble,sp.Pool_Accrual_Id,sp.Client_Sick_Time_Pool_Id,sp.Eor_Employee_Id,sp.rule_id,t.totalWorkedHours,sp.Total_Worked_Hours,t.totalAccruedHours,t.modifiedAccruedHours,sp.Total_Sick_Time_Availble,
+t.totalSickTakenHours,
+sp.Total_Sick_Time_Taken,t.PYC,sp.prev_year_sick_time_available,sr.Max_Accrual_Per_Year,sr.Balance_Carry_Over_Cap,sr.Is_Balance_Carry_Over,sp.Rehire_Date
+
+FROM #tempsickhours t
+JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
+ON sp.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
+AND sp.Eor_Employee_Id = t.Eor_Employee_Id
+AND sp.rule_id = t.Rule_Id
+JOIN #test_sick_data ts ON ts.Pool_Accrual_Id=sp.Pool_Accrual_Id
+JOIN #maxpaidyear mp ON mp.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
+AND mp.Eor_Employee_Id=t.Eor_Employee_Id AND mp.Rule_Id=t.Rule_Id AND mp.paidYear=t.paidYear
 JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr ON sr.Sick_Time_Rule_Id = t.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
 --WHERE sp.Eor_Employee_Id=1868110
 WHERE --sp.Client_Id IN (15281,13099) AND
