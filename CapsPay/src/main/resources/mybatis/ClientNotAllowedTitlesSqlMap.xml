@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ClientNotAllowedTitlesSqlMap">
+
+<select id ="getClientNotAllowedTitlesList" parameterType = "java.util.Map" resultType ="com.capspay.dto.setup.ClientNotAllowedTitlesDto">
+
+SELECT DISTINCT clt.Client_Not_Allowed_Title_Id AS clientNotAllowedTitleId,
+       clt.Client_Id AS clientId,
+       clt.Union_Contract_Id AS clientUnionContractId,
+       clt.Schedule_Id AS clientScheduleId,
+       clt.Schedule_Occupation_Id AS clientScheduleOccupationId,
+       clt.Is_Not_Allowed_For_Corp AS isNotAllowedForCorp,
+       clt.Is_Deleted AS deleted,
+       clt.Created_By AS createdBy,
+       clt.Created_On AS createdOn,
+       clt.Updated_By AS updatedBy,
+       clt.Updated_On AS updateTime,
+       clt.Update_Count AS updateCount,
+	   sched_occ.description As description,
+	   sched_occ.Occ_code As occCode
+FROM CapsPay.Cl_Client_Not_Allowed_Title clt
+    JOIN CapsPay.Hg_Union_Contract unc
+        ON unc.Union_Contract_Id = clt.Union_Contract_Id
+           AND unc.Is_Deleted = 0
+    JOIN CapsPay.Hg_Schedule sched
+        ON sched.Union_Contract_Id = unc.Union_Contract_Id
+           AND sched.Is_Deleted = 0
+    JOIN CapsPay.Hg_Schedule_Occupation sched_occ
+        ON sched_occ.Schedule_Id = sched.Schedule_Id
+           AND sched_occ.Schedule_Occupation_Id = clt.Schedule_Occupation_Id
+           AND sched_occ.Is_Deleted = 0
+WHERE sched.Schedule_Id = #{clientScheduleId}
+      AND clt.Client_Id = #{clientId}
+UNION ALL
+SELECT DISTINCT 0 AS clientNotAllowedTitleId,
+       cl.Client_Id AS clientId,
+       unc.Union_Contract_Id AS clientUnionContractId,
+       sched.Schedule_Id AS clientScheduleId,
+       sched_occ.Schedule_Occupation_Id AS clientScheduleOccupationId,
+       1 AS isNotAllowedForCorp,
+       0 AS deleted,
+       NULL AS createdBy,
+       NULL AS createdOn,
+       NULL AS updatedBy,
+       NULL AS updateTime,
+       0 AS updateCount,
+	   sched_occ.description As description,
+	   sched_occ.Occ_code As occCode
+FROM CapsPay.Hg_Union_Contract unc
+    JOIN CapsPay.Hg_Schedule sched
+        ON sched.Union_Contract_Id = unc.Union_Contract_Id
+           AND sched.Is_Deleted = 0
+    JOIN CapsPay.Hg_Schedule_Occupation sched_occ
+        ON sched_occ.Schedule_Id = sched.Schedule_Id
+           AND sched_occ.Is_Deleted = 0
+    LEFT JOIN CapsPay.Cl_Client_Contract cl_con
+        ON cl_con.Contract_Id = unc.Contract_Id
+           AND cl_con.Is_Deleted = 0
+    LEFT JOIN CapsPay.Cl_Project_Contract proj_cont
+        ON proj_cont.Contract_Id = unc.Contract_Id
+           AND proj_cont.Is_Deleted = 0
+    LEFT JOIN CapsPay.Cl_Project proj
+        ON proj.Project_Id = proj_cont.Project_Id
+           AND proj.Is_Deleted = 0
+    LEFT JOIN CapsPay.Cl_Client cl
+        ON cl.Client_Id = ISNULL(proj.Client_Id, cl_con.Client_Id)
+           AND cl.Is_Deleted = 0
+WHERE sched.Schedule_Id = #{clientScheduleId}
+      AND cl.Client_Id = #{clientId}
+      AND NOT EXISTS
+(
+    SELECT 1
+    FROM CapsPay.Cl_Client_Not_Allowed_Title clt
+    WHERE clt.Union_Contract_Id = unc.Union_Contract_Id
+          AND clt.Schedule_Id = sched.Schedule_Id
+          AND clt.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id
+          AND clt.Client_Id = cl.Client_Id
+          AND clt.Is_Deleted = 0
+);
+</select>
+ 
+<select id = "getContractComboList" parameterType = "java.lang.Integer"   resultType = "com.capspay.dto.combo.ContractComboDto">	
+SELECT  cont.contract_id AS contractId,
+		cont.contract_name AS contractName
+FROM    capspay.hg_contract cont
+join capspay.Cl_Client_Contract clcont on cont.contract_id=clcont.contract_id
+and clcont.is_deleted=0 and clcont.Client_Id=#{clientId}
+WHERE   cont.is_deleted = 0
+		AND cont.is_active = 1
+		union
+SELECT  cont.contract_id AS contractId,
+		cont.contract_name AS contractName
+FROM    capspay.hg_contract cont
+join capspay.cl_project_contract clcont on cont.contract_id=clcont.contract_id
+and clcont.is_deleted=0
+join capspay.cl_project proj on clcont.project_id=proj.project_id and proj.is_deleted=0
+WHERE   proj.Client_Id=#{clientId}
+and cont.is_deleted = 0
+		AND cont.is_active = 1
+ORDER BY cont.contract_name
+</select>
+
+</mapper>

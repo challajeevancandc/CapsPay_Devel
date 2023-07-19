@@ -60,7 +60,7 @@ AS
                              tcg.is_deleted,
 							 scale_rate.Is_Presumed_Salary,
 							 scale_rate.Presumed_Salary,
-							 ROW_NUMBER() OVER (PARTITION BY (isnull(tcg.work_start_date, tcd.g_date)) ORDER BY tcg.Timecard_Gross_Id) AS Row_num
+							 ROW_NUMBER() OVER (PARTITION BY (isnull(tcg.work_start_date, tcd.g_date)) ORDER BY tcg.Pay_Type,tcg.Timecard_Gross_Id) AS Row_num
                   FROM       CapsPay.Tc_Timecard_Header tch ( NOLOCK )
                   INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
@@ -80,7 +80,7 @@ AS
                                                  FROM   Capspay.Hg_Scale_Rate t2  
                                                  WHERE  T2.schedule_occupation_id = Scale_rate.schedule_occupation_id  
                                                         AND T2.is_deleted = 0  
-                                                        AND T2.effective_date <= Isnull(Tcg.work_start_date, Tcd.g_date)  
+                                                        AND T2.effective_date <= ISNULL(Tcg.work_start_date, Tcd.g_date)  
                                                  ORDER  BY T2.effective_date DESC,  
                                                            T2.updated_on DESC,  
                                                            T2.scale_rate_id DESC)
@@ -108,7 +108,7 @@ AS
                              tcg.is_deleted,
 							 scale_rate.Is_Presumed_Salary,
 							 scale_rate.Presumed_Salary,
-							 ROW_NUMBER() OVER (PARTITION BY (tcg.work_start_date) ORDER BY tcg.Timecard_Gross_Id) AS Row_num
+							 ROW_NUMBER() OVER (PARTITION BY (tcg.work_start_date) ORDER BY tcg.Pay_Type,tcg.Timecard_Gross_Id) AS Row_num
                   FROM       CapsPay.Tc_Timecard_Header tch
 				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
@@ -128,7 +128,7 @@ AS
                                                  FROM   Capspay.Hg_Scale_Rate t2  
                                                  WHERE  T2.schedule_occupation_id = Scale_rate.schedule_occupation_id  
                                                         AND T2.is_deleted = 0  
-                                                        AND T2.effective_date <= Isnull(Tcg.work_start_date, Tcd.g_date)  
+                                                        AND T2.effective_date <= ISNULL(Tcg.work_start_date, Tcd.g_date)  
                                                  ORDER  BY T2.effective_date DESC,  
                                                            T2.updated_on DESC,  
                                                            T2.scale_rate_id DESC)
@@ -156,10 +156,12 @@ AS
                              tce.is_deleted,
 							 scale_rate.Is_Presumed_Salary,
 							 scale_rate.Presumed_Salary,
-							 ROW_NUMBER() OVER (PARTITION BY (tce.expense_date) ORDER BY tce.Timecard_Expense_Id) AS Row_num
+							 ROW_NUMBER() OVER (PARTITION BY (tce.expense_date) ORDER BY tcg.Pay_Type,tce.Timecard_Expense_Id) AS Row_num
                   FROM       CapsPay.Tc_Timecard_Header tch
 				  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
+				  INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                              AND tcg.is_deleted = 0
                   INNER JOIN CapsPay.vw_tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                        AND tce.is_deleted = 0
                   INNER JOIN Capspay.Hg_Contract cont (NOLOCK) ON cont.contract_id = tch.contract_id
@@ -429,7 +431,9 @@ AS
 																		) AS tmp_tcg_hour_card
 																		
 
-				SELECT DISTINCT
+				 SELECT *
+          INTO   #tmp_gross_lines
+          FROM   (SELECT DISTINCT
 				       Timecard_Gross_Id,
 				       Timecard_Expense_Id,
 				       Timecard_Other_Pay_Id,
@@ -452,7 +456,6 @@ AS
 				       Is_Deleted,
 				       Is_Presumed_Salary,
 				       Presumed_Salary
-					into   #tmp_gross_lines
 				FROM #tmp_gross_lines_for_crew_card
 				WHERE Row_num = 1
 				UNION ALL
@@ -478,7 +481,7 @@ AS
                                 Is_Deleted,
                                 Is_Presumed_Salary,
                                 Presumed_Salary 
-								FROM #tmp_gross_lines_for_hourcard
+								FROM #tmp_gross_lines_for_hourcard) AS tmp_gross
 
           CREATE TABLE #tmp_gross_by_work_start_date
             (
