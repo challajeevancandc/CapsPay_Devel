@@ -171,6 +171,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBenefit',
               'CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSchedule',
               'CapsPay.view.adminview.setup.contractunionscheduleoccupations.ContractUnionScheduleOccupation',
+              'CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowedTitles',
               'CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.ContractUnionScheduleOccupationScale',
               'CapsPay.view.adminview.setup.unionholidays.UnionHoliday',
               'CapsPay.view.adminview.setup.holidaydates.HolidayDate',

@@ -10,6 +10,7 @@
 	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientexpensecostcodedetail',securableName : "AsExpenseAssignment", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
 	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotherpaycostcodedetail',securableName : "AsOtherPayAssignment", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
 	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientgrosscostcodedetail',securableName : "ClClientGrossCCMapping", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Not Allowed Titles",'leaf':true,'iconCls':"table-icon",'xtype':'setup-clientnotallowedtitles',securableName : "",isClientHeaderDependent : true, categoryName : 'setup-category'},
 	{'text':"Client Fringe Mapping",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientfringemappingdetail',securableName : "FrFringeMapping", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
 	{'text':"Client Truck-loading Dates",'leaf':true,'iconCls':"table-icon",'xtype':'client-clienttruckloadingdate',securableName : "VenueLoadDate", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
 	{'text':"Client OT Premium Multipliers",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotpremiummultiplier',securableName : "ClClientOtPremMult", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
@@ -60,10 +61,12 @@
 	{'text':"Contract-Union-Benefits",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionbenefit',securableName : "HgUnionContractBenefitGroup", categoryName : 'setup-category'},
 	{'text':"Contract-Union-Schedules",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionschedule',securableName : "HgSchedule", categoryName : 'setup-category'},
 	{'text':"Contract-Union-Schedule-Occs",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduleoccupation',securableName : "HgScheduleOccupation", categoryName : 'setup-category'},
+	
 	{'text':"Contract-Union-Schedule-Occ-Scale",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduleoccupationscale',securableName : "HgScaleRate", categoryName : 'setup-category'},
 	{'text':"Min Call Setup",'leaf':true,'iconCls':"table-icon",'xtype':'setup-mincallsetup',securableName : "HgMinCallAssignment", categoryName : 'setup-category'},
 	{'text':"Union Holidays",'leaf':true,'iconCls':"table-icon",'xtype':'setup-unionholidays',securableName : "AxUnionHoliday", categoryName : 'setup-category'},
 	{'text':"Holiday Dates",'leaf':true,'iconCls':"table-icon",'xtype':'setup-holidaydates',securableName : "SuHolidayDate", categoryName : 'setup-category'},
+	
 	{'text':"Client Billing Pool",'leaf':true,'iconCls':"table-icon", 'xtype':'setup-clientbillingpool',securableName : "ClClientBillingPool", categoryName : 'setup-category'},
 	{'text':"Product Line",'leaf':true,'iconCls':"table-icon",'xtype':'setup-productline',securableName : "AxProductLine", categoryName : 'setup-category'},
 	{'text':"Disk Format",'leaf':true,'iconCls':"table-icon",'xtype':'setup-diskformat',securableName : "AxDiskFormat", categoryName : 'setup-category'},
