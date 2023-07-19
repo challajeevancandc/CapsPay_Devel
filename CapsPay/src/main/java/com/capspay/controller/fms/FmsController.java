@@ -2880,6 +2880,7 @@ public class FmsController extends ErrorHandlingController {
           						  responseVo.setMessage("Location is used in batch");
           						  responseVo.setLocationId(pld.getLocationId());
           						  responseVo.setZip(pld.getZip());
+         						  responseVo.setIsInUse(CommonUtil.nullCheck(isProjectLocationInUse));
           						  responseListVo.add(responseVo); 
           						  continue; 
                         	 }else {
@@ -2902,16 +2903,17 @@ public class FmsController extends ErrorHandlingController {
                      }else if( CommonUtil.nullCheck(pld.getProjectLocationId()) > 0 && pld.getDeleted()==0 ){
                     	 Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(),projectLocationDtoList.getIsExternalUser());
                     	 ProjectLocation existingProjectLocation=commonDao.getEntityById(ProjectLocation.class, pld.getProjectLocationId());
-                    	 if(CommonUtil.nullCheck(isProjectLocationInUse) !=1 && ((!existingProjectLocation.getCountry().equalsIgnoreCase(pld.getCountry()))
+                    	 if(CommonUtil.nullCheck(isProjectLocationInUse) ==1 && ((!existingProjectLocation.getCountry().equalsIgnoreCase(pld.getCountry()))
                     			 						|| (!CommonUtil.nullCheck(existingProjectLocation.getState()).equalsIgnoreCase(CommonUtil.nullCheck(pld.getState())))
                     			 						|| (!CommonUtil.nullCheck(existingProjectLocation.getZip()).equalsIgnoreCase(CommonUtil.nullCheck(pld.getZip())))
                     			 						|| (!CommonUtil.nullCheck((existingProjectLocation.getLocationId()+"")).equalsIgnoreCase(CommonUtil.nullCheck(pld.getLocationId()+"")))
-                    			 						|| (!CommonUtil.nullCheck(existingProjectLocation.getZip()).equalsIgnoreCase(CommonUtil.nullCheck(pld.getZip())))
+                    			 						
                     			 )) {
                     		  responseVo.setIsSuccess(0);
      						  responseVo.setMessage("Location is used in batch");
      						  responseVo.setLocationId(pld.getLocationId());
      						  responseVo.setZip(pld.getZip());
+     						  responseVo.setIsInUse(CommonUtil.nullCheck(isProjectLocationInUse));
      						  responseListVo.add(responseVo); 
      						  continue; 
                     		 
