@@ -1907,7 +1907,7 @@ BEGIN
            PreviousfieldValue AS previousFieldValue
     FROM #modifications_address
     ) AS a
-	ORDER BY a.tableName
+	ORDER BY a.ssn,a.tableName
 
 	
 	
