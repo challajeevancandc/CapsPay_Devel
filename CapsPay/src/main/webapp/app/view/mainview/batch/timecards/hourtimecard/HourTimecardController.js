@@ -1591,7 +1591,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 									}
 								}
 							}
-							if(hourcardDetail.coiExpireWarningMsg != undefined && hourcardDetail.coiExpireWarningMsg != null ){
+							if(hourcardDetail.coiExpireWarningMsg != undefined && hourcardDetail.coiExpireWarningMsg != null && hourcardDetail.coiExpireWarningMsg != ''){
 								errorList.push(hourcardDetail.coiExpireWarningMsg);
 							}
 							if(errorList.length >0){
