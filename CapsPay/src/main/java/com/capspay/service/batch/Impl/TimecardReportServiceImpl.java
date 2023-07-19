@@ -57,13 +57,13 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			Context context = new InitialContext();
 			if (dbConnectionNumber > 0) {
 				try {
-					contextConnection = context.lookup("java:comp/env/jdbc/capspayReport" + dbConnectionNumber);
+					contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport" + dbConnectionNumber);
 				} catch (Exception e) {
 					dbConnectionNumber = 0;
 				}
 			}
 			if ((dbConnectionNumber == 0) || (contextConnection == null)) {
-				contextConnection = context.lookup("java:comp/env/jdbc/capspayReport");
+				contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport");
 			}
 
 			File reportFile = new File(reportFileName);
@@ -142,7 +142,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			Context context = new InitialContext();
 			if ((dbConnectionNumber == 0) || (contextConnection == null)) {
-				contextConnection = context.lookup("java:comp/env/jdbc/capspayReport");
+				contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport");
 			}
 			File reportFile = new File(reportFileName);
 			if (!reportFile.exists()) {
@@ -192,13 +192,13 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			Context context = new InitialContext();
 			if (dbConnectionNumber > 0) {
 				try {
-					contextConnection = context.lookup("java:comp/env/jdbc/capspayReport" + dbConnectionNumber);
+					contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport" + dbConnectionNumber);
 				} catch (Exception e) {
 					dbConnectionNumber = 0;
 				}
 			}
 			if ((dbConnectionNumber == 0) || (contextConnection == null)) {
-				contextConnection = context.lookup("java:comp/env/jdbc/capspayReport");
+				contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport");
 			}
 
 			File reportFile = new File(reportFileName);

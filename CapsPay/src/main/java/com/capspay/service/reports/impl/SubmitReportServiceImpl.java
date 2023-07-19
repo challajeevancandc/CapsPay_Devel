@@ -2820,11 +2820,12 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 
 			Context context = new InitialContext();
 			DataSource dataSource = null;
-			if (isAutomated) {
-				dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspayReport");
+	      /*		if (isAutomated) {
+				dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspaySubmitReport");
 			} else {
 				dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspaySubmitReport");
-			}
+			}*/
+			dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspaySubmitReport");
 			con = dataSource.getConnection();
 
 			con.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
