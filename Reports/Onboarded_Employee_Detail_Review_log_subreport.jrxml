@@ -112,11 +112,11 @@
 	</columnHeader>
 	<detail>
 		<band height="16" splitType="Stretch">
-			<rectangle>
-				<reportElement uuid="d13527b8-65a4-4775-b957-b7816adac2f5" x="5" y="2" width="764" height="14" isPrintInFirstWholeBand="true" backcolor="#E0E0E0">
+			<frame>
+				<reportElement uuid="eca7373e-826e-4537-8d10-abfad4f5e241" mode="Opaque" x="2" y="2" width="767" height="14" isRemoveLineWhenBlank="true" backcolor="#E0E0E0">
 					<printWhenExpression><![CDATA[Boolean.valueOf(!(($V{REPORT_COUNT} % 2) > 0))]]></printWhenExpression>
 				</reportElement>
-			</rectangle>
+			</frame>
 			<textField>
 				<reportElement uuid="3f17cb5b-caca-4d00-934f-d8da5b739816" x="5" y="2" width="86" height="12"/>
 				<textElement verticalAlignment="Middle">
