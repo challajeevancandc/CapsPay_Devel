@@ -10,7 +10,7 @@
 	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientexpensecostcodedetail'},
 	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotherpaycostcodedetail'},
 	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientgrosscostcodedetail'},
-	{'text':"Client Not Allowed Titles",'leaf':true,'iconCls':"table-icon",'xtype':'setup-clientnotallowedtitles',securableName : "",isClientHeaderDependent : true, categoryName : 'setup-category', isHelpFile : true},
+	{'text':"Client Not Allowed Titles",'leaf':true,'iconCls':"table-icon",'xtype':'setup-clientnotallowedtitles'},
 	{'text':"Client Fringe Mapping",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientfringemappingdetail'},
 	{'text':"Client Truck-loading Dates",'leaf':true,'iconCls':"table-icon",'xtype':'client-clienttruckloadingdatedetail'},
 	{'text':"Client OT Premium Multipliers",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotpremiummultiplierdetail'},

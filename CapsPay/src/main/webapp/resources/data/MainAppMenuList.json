@@ -18,6 +18,7 @@
 	'children':[
 	{'text':"Clients",'leaf':true,'iconCls':"clients-icon","xtype":"client-clients",securableName : "ClientMaint", categoryName : 'client-category',isEorHeaderDependent : true, isClientHeaderDependent : false},
 	{'text':"Client Billing Contact",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbillingcontactdetail',securableName : "ClClientBillingContact", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Not Allowed Titles",'leaf':true,'iconCls':"table-icon",'xtype':'setup-clientnotallowedtitles',securableName : "ClNtAlwdTtls", categoryName : 'setup-category', isEorHeaderDependent : true,isClientHeaderDependent : true},
 	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientexpensecostcodedetail',securableName : "AsExpenseAssignment", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
 	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotherpaycostcodedetail',securableName : "AsOtherPayAssignment", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
 	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientgrosscostcodedetail',securableName : "ClClientGrossCCMapping", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
