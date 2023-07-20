@@ -117,7 +117,7 @@ AND tch.Is_Sick_Time_Processed=1
           pay.Is_Sicktime_Accrual = 1
           OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004','sick1','704'  )
       )
-	  AND (zip.Sick_Time_City_Zip_Code_Mapping_Id IS NOT NULL and ISNULL(sr.City,'')=zip.City)
+	  AND (zip.Sick_Time_City_Zip_Code_Mapping_Id IS NOT NULL AND ISNULL(sr.City,'')=zip.City)
 	  AND sr.Rule_Id!=45
 
 
@@ -368,6 +368,22 @@ JOIN #paidYears p ON p.paidyear = t.paidYear
 WHERE 
 T.PYC!=SP.prev_year_sick_time_available 
 AND sr.Is_Balance_Carry_Over=1 AND sr.Balance_Carry_Over_Cap>0 AND sr.Balance_Carry_Over_Cap<t.PYC
+AND p.Id=@i;
+
+UPDATE t
+SET t.totalAccruedHours = IIF((sr.Balance_Carry_Over_Cap-t.PYC)<0,0,(sr.Balance_Carry_Over_Cap-t.PYC))
+--SELECT sp.prev_year_sick_time_available,Balance_Carry_Over_Cap,t.*
+FROM #tempsickhours t
+JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp
+ON sp.Client_Id = t.Client_Id
+AND sp.Eor_Employee_Id = t.Eor_Employee_Id
+AND sp.rule_id = t.Rule_Id
+JOIN #test_sick_data ts ON ts.Employee_Accrual_Id=sp.Employee_Accrual_Id
+JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
+JOIN #paidYears p ON p.paidyear = t.paidYear
+WHERE 
+--T.PYC!=SP.prev_year_sick_time_available 
+sr.Is_Balance_Carry_Over=1 AND sr.Balance_Carry_Over_Cap>0 AND sr.Balance_Carry_Over_Cap<t.totalAccruedHours+t.PYC
 AND p.Id=@i;
 
 SET @i=@i+1;
