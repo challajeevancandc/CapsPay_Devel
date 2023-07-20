@@ -103,38 +103,6 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 				name : 'isDefault',
 				reference : 'defaultCheckBoxField'
 			},{
-				xtype : 'checkbox',
-				fieldLabel : 'Tech Fee',
-				width : '90%',
-				labelWidth : 120,
-				checked : false,
-				inputValue : 1,
-				uncheckedValue : 0,
-				name : 'isTechFee',
-				reference : 'isTechFee'
-			},{
-					xtype : 'customnumberfield',
-					fieldLabel : 'Tech Fee Rate',
-					width : '50%',
-					labelWidth : 90,
-					inputValue : 1,
-					uncheckedValue : 0,
-					decimalPrecision : 6,
-					maxValue : 99999999,
-					value : '',
-					hideTrigger : true,
-					keyNavEnabled : false,
-					mouseWheelEnabled : false,
-					allowNegative : false,
-					allowDecimals : true,
-					allowBlank : false,
-					reference : 'techFeeRate',
-					name : 'techFeeRate',
-					bind : {
-					disabled : '{!isTechFee.checked}'
-					}
-				 
-			},{
 				xtype : 'fieldcontainer',
 				reference : 'trackingKeysFieldSet1',
 				width : '100%',

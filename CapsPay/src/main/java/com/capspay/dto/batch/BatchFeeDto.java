@@ -82,8 +82,7 @@ public class BatchFeeDto implements Serializable {
 	private Integer tk9Required;
 	private Integer tk10Required;
 	private String batchStatus;
-	private Integer isTechFee;
-	private BigDecimal techFeeRate;
+
 	public Integer getBatchFeeId() {
 		return batchFeeId;
 	}
@@ -614,20 +613,5 @@ public class BatchFeeDto implements Serializable {
 		this.batchStatus = batchStatus;
 	}
 
-	public Integer getIsTechFee() {
-		return isTechFee;
-	}
-
-	public void setIsTechFee(Integer isTechFee) {
-		this.isTechFee = isTechFee;
-	}
-
-	public BigDecimal getTechFeeRate() {
-		return techFeeRate;
-	}
-
-	public void setTechFeeRate(BigDecimal techFeeRate) {
-		this.techFeeRate = techFeeRate;
-	}
 	
 }
