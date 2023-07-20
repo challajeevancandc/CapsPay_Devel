@@ -174,7 +174,7 @@ public class ApplicationConstants {
 	public static final String EorId_NULL_BY_ProjectId = "eorId is not found by projectId";
 	public static final String LOI_Recieved_NULL = "Please provide isLOIReceivedDate when isLOIReceived checked";
 	public static final String ProjectORGID_Null="Unable to find Project Organization Id";
-	public static final String Us_Email_REGEX="^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$";
+	public static final String Us_Email_REGEX="^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,20}([,]([a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,20}))*$";
 	public static final String PhoneNumber_REGEX="^[0-9]{8,15}";
 	public static final String CapsPaySource = "CapsPay";
 	public static final String ExternalUserDeletion = "Record can not be deleted for external User";
