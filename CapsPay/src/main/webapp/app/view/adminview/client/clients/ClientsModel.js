@@ -267,6 +267,9 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 			}, {
 				"checkStubId" : "feature",
 				"checkStubType" : "Feature"
+			}, {
+				"checkStubId" : "dailycpjn",
+				"checkStubType" : "Daily with CPJN"
 			}
 			// ...
 			]
