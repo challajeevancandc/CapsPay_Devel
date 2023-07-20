@@ -28,6 +28,15 @@ BEGIN
                       AND Is_Deleted = 0
             );
 
+	DECLARE @deduction_current_tk_json VARCHAR(MAX) =
+            (
+                SELECT Current_Tk_Json
+                FROM CapsPay.Tc_Timecard_Modified_Tk WITH (NOLOCK)
+                WHERE Timecard_Header_Id = @P_Timecard_Header_Id
+                      AND Change_Type = 'Deduction'
+                      AND Is_Deleted = 0
+            );
+
     DECLARE @userId INT =
             (
                 SELECT Created_By
@@ -43,6 +52,15 @@ BEGIN
                 FROM CapsPay.Tc_Timecard_Modified_Tk WITH (NOLOCK)
                 WHERE Timecard_Header_Id = @P_Timecard_Header_Id
                       AND Change_Type = 'Expense'
+                      AND Is_Deleted = 0
+            );
+
+			DECLARE @deductionuserId INT =
+            (
+                SELECT Created_By
+                FROM CapsPay.Tc_Timecard_Modified_Tk WITH (NOLOCK)
+                WHERE Timecard_Header_Id = @P_Timecard_Header_Id
+                      AND Change_Type = 'Deduction'
                       AND Is_Deleted = 0
             );
 
@@ -94,6 +112,22 @@ BEGIN
         tce_tk8_Value VARCHAR(20),
         tce_tk9_Value VARCHAR(20),
         tce_tk10_Value VARCHAR(20),
+        Created_by INT
+    );
+	 DROP TABLE IF EXISTS #timecard_deduction_tracking_keys;
+    CREATE TABLE #timecard_deduction_tracking_keys
+    (
+        Timecard_Deduction_Id BIGINT,
+        tcded_tk1_Value VARCHAR(20),
+        tcded_tk2_Value VARCHAR(20),
+        tcded_tk3_Value VARCHAR(20),
+        tcded_tk4_Value VARCHAR(20),
+        tcded_tk5_Value VARCHAR(20),
+        tcded_tk6_Value VARCHAR(20),
+        tcded_tk7_Value VARCHAR(20),
+        tcded_tk8_Value VARCHAR(20),
+        tcded_tk9_Value VARCHAR(20),
+        tcded_tk10_Value VARCHAR(20),
         Created_by INT
     );
 
@@ -244,6 +278,58 @@ BEGIN
             tce_tk10_Value BIGINT '$.tk10Value'
         );
 
+		INSERT INTO #timecard_deduction_tracking_keys
+    (
+        Timecard_Deduction_Id BIGINT,
+        tcded_tk1_Value VARCHAR(20),
+        tcded_tk2_Value VARCHAR(20),
+        tcded_tk3_Value VARCHAR(20),
+        tcded_tk4_Value VARCHAR(20),
+        tcded_tk5_Value VARCHAR(20),
+        tcded_tk6_Value VARCHAR(20),
+        tcded_tk7_Value VARCHAR(20),
+        tcded_tk8_Value VARCHAR(20),
+        tcded_tk9_Value VARCHAR(20),
+        tcded_tk10_Value VARCHAR(20),
+        Created_by INT
+    )
+    SELECT DISTINCT
+           Timecard_Deduction_Id,
+		   tcded_tk1_Value,
+		   tcded_tk2_Value,
+		   tcded_tk3_Value,
+		   tcded_tk4_Value,
+		   tcded_tk5_Value,
+		   tcded_tk6_Value,
+		   tcded_tk7_Value,
+		   tcded_tk8_Value,
+		   tcded_tk9_Value,
+		   tcded_tk10_Value,
+           @deductionuserId
+    FROM
+        OPENJSON(@deduction_current_tk_json)
+        WITH
+        (
+            timecardDeductionTrackingKeysList NVARCHAR(MAX) '$.timecardDeductionTrackingKeysList' AS JSON
+        )
+        CROSS APPLY
+        OPENJSON(timecardDeductionTrackingKeysList)
+        WITH
+        (
+            Timecard_Header_Id VARCHAR(200) '$.timecardHeaderId',
+            Timecard_Deduction_Id BIGINT '$.timecardDeductionId',
+            tcded_tk1_Value BIGINT '$.tk1Value',
+            tcded_tk2_Value BIGINT '$.tk2Value',
+            tcded_tk3_Value BIGINT '$.tk3Value',
+            tcded_tk4_Value BIGINT '$.tk4Value',
+            tcded_tk5_Value BIGINT '$.tk5Value',
+            tcded_tk6_Value BIGINT '$.tk6Value',
+            tcded_tk7_Value BIGINT '$.tk7Value',
+            tcded_tk8_Value BIGINT '$.tk8Value',
+            tcded_tk9_Value BIGINT '$.tk9Value',
+            tcded_tk10_Value BIGINT '$.tk10Value'
+        );
+
     
 
     --Updating Header Table  
@@ -375,22 +461,28 @@ BEGIN
 
 	---Updating Timecard Deduction Table  
 
-    UPDATE tcd
-    SET tcd.Tk1_Val = tk.tch_tk1_Value,
-        tcd.Tk2_Val = tk.tch_tk2_Value,
-        tcd.Tk3_Val = tk.tch_tk3_Value,
-        tcd.Tk4_Val = tk.tch_tk4_Value,
-        tcd.Tk5_Val = tk.tch_tk5_Value,
-        tcd.Tk6_Val = tk.tch_tk6_Value,
-        tcd.Tk7_Val = tk.tch_tk7_Value,
-        tcd.Tk8_Val = tk.tch_tk8_Value,
-        tcd.Tk9_Val = tk.tch_tk9_Value,
-        tcd.Tk10_Val = tk.tch_tk10_Value,
-        tcd.Updated_By = tk.Created_by,
-        tcd.Updated_On = GETDATE()
-    FROM CapsPay.Tc_Timecard_Deduction tcd
-        INNER JOIN #timecard_header_tracking_keys tk
-            ON tk.Timecard_Header_Id = tcd.Timecard_Header_Id
-               AND tcd.Is_Deleted = 0;
+	UPDATE tcded
+    SET tcded.Tk1_Val = tk.tcded_tk1_Value,
+        tcded.Tk2_Val = tk.tcded_tk2_Value,
+        tcded.Tk3_Val = tk.tcded_tk3_Value,
+        tcded.Tk4_Val = tk.tcded_tk4_Value,
+        tcded.Tk5_Val = tk.tcded_tk5_Value,
+        tcded.Tk6_Val = tk.tcded_tk6_Value,
+        tcded.Tk7_Val = tk.tcded_tk7_Value,
+        tcded.Tk8_Val = tk.tcded_tk8_Value,
+        tcded.Tk9_Val = tk.tcded_tk9_Value,
+        tcded.Tk10_Val = tk.tcded_tk10_Value,
+        tcded.Updated_By = tk.Created_by,
+        tcded.Updated_On = GETDATE()
+    FROM CapsPay.Tc_Timecard_Deduction tcded
+        INNER JOIN #timecard_Deduction_tracking_keys tk
+            ON tk.Timecard_Deduction_Id = tcded.Timecard_Deduction_Id
+               AND tcded.Is_Deleted = 0;
+
+    DROP TABLE IF EXISTS #timecard_header_tracking_keys;
+    DROP TABLE IF EXISTS #timecard_day_tracking_keys;
+    DROP TABLE IF EXISTS #timecard_expense_tracking_keys;
+	DROP TABLE IF EXISTS #timecard_deduction_tracking_keys;
+
 END;
 

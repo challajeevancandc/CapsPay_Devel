@@ -102,7 +102,27 @@ BEGIN
                AND tch_tk.Is_Deleted = 0
     WHERE tch.Is_Deleted = 0
           AND tch.Timecard_Header_Id = @P_Timecard_Header_Id
-          AND @P_Change_Type = 'Expense';
+          AND @P_Change_Type = 'Expense'
+	UNION ALL
+    SELECT tch_tk.Timecard_Header_Id,
+           tch_tk.Tk1_Val,
+           tch_tk.Tk2_Val,
+           tch_tk.Tk3_Val,
+           tch_tk.Tk4_Val,
+           tch_tk.Tk5_Val,
+           tch_tk.Tk6_Val,
+           tch_tk.Tk7_Val,
+           tch_tk.Tk8_Val,
+           tch_tk.Tk9_Val,
+           tch_tk.Tk10_Val,
+           'deduction' AS recordType
+    FROM CapsPay.Tc_Timecard_Header tch
+        JOIN CapsPay.Tc_Timecard_Gross tch_tk
+            ON tch_tk.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tch_tk.Is_Deleted = 0
+    WHERE tch.Is_Deleted = 0
+          AND tch.Timecard_Header_Id = @P_Timecard_Header_Id
+          AND @P_Change_Type = 'Deduction';
 
 
     SELECT timecardHeaderId,
