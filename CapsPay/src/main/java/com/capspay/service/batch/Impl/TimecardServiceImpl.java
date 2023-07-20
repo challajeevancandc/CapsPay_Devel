@@ -260,7 +260,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Override
 	public TimecardDto updateBatch(Long batchId, Integer updateUser, String batchStatus, Integer isFlagged, Integer isErrored, Integer isContainTimecards, Integer isZeroGross, String action, String text) throws Exception {
-		logger.info("TimecardServiceImpl -> updateBatch");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Update Batch Process :"+action, "Update Batch :"+batchStatus+"|"+batchId,updateUser.toString());
 		TimecardDto timecardDto = new TimecardDto();
 		Note note = new Note();
 		try {
@@ -295,15 +296,18 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecardDao.reviewBatch(batchId, updateUser);
 			} else if (action.equalsIgnoreCase("ReOpen") || action.equalsIgnoreCase("reopenApp")) {
 				// Reopen Approved Batch
+				commonDao.saveAPILog(methodName, "Reopen Batch", "ReOpen Batch :"+batchId,updateUser.toString());
 				timecardDao.reOpenBatch(batchId, updateUser);
 			} else if ((FileStatusEnum.Cancelled+EMPTY_STRING).equalsIgnoreCase(action)|| (FileStatusEnum.ApproveC+EMPTY_STRING).equalsIgnoreCase(action)) {
 				// Reopen Cancelled Batch
+				commonDao.saveAPILog(methodName, "Reopen Cancelled Batch", "Cancelled Batch :"+batchId,updateUser.toString());
 				timecardDao.reOpenBatch(batchId, updateUser);
 				automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.Cancelled.getStatus(), updateUser);
 				timecardDao.reOpenCancelledBatch(batchId, updateUser);
-				logger.info("Entering into cancelledTimecardReview");
+				commonDao.saveAPILog(methodName, "Reopen Cancelled Batch", "getPayrollSourcePackageId :"+batchId,updateUser.toString());
 				String packageTrackingId = getPayrollSourcePackageId(batchId);
-	            cancelledTimecardReview(packageTrackingId);
+				commonDao.saveAPILog(methodName, "Reopen Cancelled Batch", "cancelledTimecardReview :"+packageTrackingId,updateUser.toString());
+	            cancelledTimecardReview(packageTrackingId, updateUser);
 			} else if (action.equalsIgnoreCase("reject")) {
 				if (batch.getIsEtcBatch() == 1) {
 					String subject = EMPTY_STRING;
@@ -1036,8 +1040,9 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 	}
 	
 	@Override
-	public String cancelledTimecardReview(String packageTrackingId) throws Exception {
-		logger.info("TimecardServiceImpl -> cancelledTimecardReview");
+	public String cancelledTimecardReview(String packageTrackingId, Integer updateUser) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Cancelled TimecardReview", "Package TrackingID :"+packageTrackingId,updateUser.toString());
 		AuthResponse authResponse = authenticate();
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
@@ -1057,24 +1062,24 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 			jsonObj.put("packageTrackingId", packageTrackingId);
 			
 	        httpPost.setEntity(new StringEntity(jsonObj.toString()));
-			//System.out.println(jsonObj.toString());
+	        commonDao.saveAPILog(methodName, "Cancelled TimecardReview", "Cancellation Call To IPCP  :"+packageTrackingId,updateUser.toString());
 	        CloseableHttpResponse response = client.execute(httpPost);
-			logger.info("status - "+response.getStatusLine().getStatusCode()); 
+	        commonDao.saveAPILog(methodName, "Cancelled TimecardReview", "Response Status :"+response.getStatusLine().getStatusCode(),updateUser.toString());
 			if(response.getStatusLine().getStatusCode() == 200) {
 				if(response.getEntity()!=null) {
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 					responseDetails=objectMapper.readValue(EntityUtils.toString(response.getEntity()), IpcpResponseDto.class);	
 				}
-				logger.info("Response Message "+responseDetails.getResult().getResponseMessage());
+				commonDao.saveAPILog(methodName, "Cancelled TimecardReview", "Response Message "+responseDetails.getResult().getResponseMessage(),updateUser.toString());
 				return responseDetails.getResult().getResponseMessage();
 				
 			} else {
+				commonDao.saveAPILog(methodName, "Cancelled TimecardReview","IPCP Cancellation Process Failed, with status code "+ response.getStatusLine().getStatusCode(),updateUser.toString());
 				return ("IPCP Cancellation Process Failed, with status code "+ response.getStatusLine().getStatusCode());				
 				//throw new Exception(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
 			}
 		} catch (Exception e) {
-			logger.info("Error occurred in API : cancelledTimecardReview\n" + e.getMessage());
-			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			commonDao.saveAPILog(methodName, "Cancelled TimecardReview","Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(),updateUser.toString());
 			throw e;
 		}	
 	}
