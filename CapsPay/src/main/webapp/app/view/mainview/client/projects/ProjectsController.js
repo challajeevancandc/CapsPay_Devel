@@ -158,7 +158,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var me = this;
 		var cmbLocationId1 = me.lookupReference('cmbLocationId1');
 		var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
-		if (cmbLocationId1.getRawValue().length > 0 && (cmbLocationId1.getRawValue() == 'Georgia' || cmbLocationId1.getRawValue() == 'Louisiana')) {
+		if (cmbLocationId1.getRawValue().length > 0 && (cmbLocationId1.getRawValue() == 'Georgia' || cmbLocationId1.getRawValue().toUpperCase() == 'Louisiana'.toUpperCase() || cmbLocationId1.getRawValue().toUpperCase().startsWith('New Jersey'.toUpperCase()) || cmbLocationId1.getRawValue().toUpperCase() == 'Massachusetts'.toUpperCase())) {
 			Helper.showMessage('Warning', msg, null, Ext.MessageBox.ALERT);
 		}
 	},
@@ -167,7 +167,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var me = this;
 		var cmbLocationId2 = me.lookupReference('cmbLocationId2');
 		var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
-		if (cmbLocationId2.getRawValue().length > 0 && (cmbLocationId2.getRawValue() == 'Georgia' || cmbLocationId2.getRawValue() == 'Louisiana')) {
+		if (cmbLocationId2.getRawValue().length > 0 && (cmbLocationId2.getRawValue() == 'Georgia' || cmbLocationId2.getRawValue().toUpperCase() == 'Louisiana'.toUpperCase() || cmbLocationId2.getRawValue().toUpperCase().startsWith('New Jersey'.toUpperCase()) || cmbLocationId2.getRawValue().toUpperCase() == 'Massachusetts'.toUpperCase())) {
 			Helper.showMessage('Warning', msg, null, Ext.MessageBox.ALERT);
 		}
 	},
@@ -176,7 +176,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var me = this;
 		var cmbLocationId3 = me.lookupReference('cmbLocationId3');
 		var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
-		if (cmbLocationId3.getRawValue().length > 0 && (cmbLocationId3.getRawValue() == 'Georgia' || cmbLocationId3.getRawValue() == 'Louisiana')) {
+		if (cmbLocationId3.getRawValue().length > 0 && (cmbLocationId3.getRawValue() == 'Georgia' || cmbLocationId3.getRawValue().toUpperCase() == 'Louisiana'.toUpperCase() || cmbLocationId3.getRawValue().toUpperCase().startsWith('New Jersey'.toUpperCase()) || cmbLocationId3.getRawValue().toUpperCase() == 'Massachusetts'.toUpperCase())) {
 			Helper.showMessage('Warning', msg, null, Ext.MessageBox.ALERT);
 		}
 	},
@@ -185,7 +185,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var me = this;
 		var cmbLocationId4 = me.lookupReference('cmbLocationId4');
 		var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
-		if (cmbLocationId4.getRawValue().length > 0 && (cmbLocationId4.getRawValue() == 'Georgia' || cmbLocationId4.getRawValue() == 'Louisiana')) {
+		if (cmbLocationId4.getRawValue().length > 0 && (cmbLocationId4.getRawValue() == 'Georgia' || cmbLocationId4.getRawValue().toUpperCase() == 'Louisiana'.toUpperCase() || cmbLocationId4.getRawValue().toUpperCase().startsWith('New Jersey'.toUpperCase()) || cmbLocationId4.getRawValue().toUpperCase() == 'Massachusetts'.toUpperCase())) {
 			Helper.showMessage('Warning', msg, null, Ext.MessageBox.ALERT);
 		}
 	},

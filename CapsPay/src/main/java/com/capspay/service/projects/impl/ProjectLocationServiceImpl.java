@@ -263,7 +263,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 				
 				//mail code for Louisiana, Georgia locations
-				if (projectLocationDto.getState() != null && (projectLocationDto.getState().equals("GA") || projectLocationDto.getState().equals("LA")) && projectLocationDto.getDeleted() == 0) {
+				if (projectLocationDto.getState() != null && (projectLocationDto.getState().equals("GA") || projectLocationDto.getState().equals("LA")|| projectLocationDto.getState().equals("NJ")|| projectLocationDto.getState().equals("MA")) && projectLocationDto.getDeleted() == 0) {
 					sendMails(projectLocationDto);
 				}
 				
@@ -300,7 +300,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		if (coordinatorDataDto != null && !coordinatorDataDto.isEmpty()) {
 			String subject = "Client:" + coordinatorDataDto.get(0).getCustomerNumber() + " & Project: " + coordinatorDataDto.get(0).getProjectName() + "";
-			String message = "The project noted above has been set up with a work location of Georgia or Louisiana. Following tax incentive protocols, contact client to determine if they are filing for the incentive.";
+			String message = "The project noted above has been set up with a work location of Georgia, Louisiana, Massachusetts, or New Jersey. Following tax incentive protocols, contact client to determine if they are filing for the incentive.";
 			for (CoordinatorDataDto coordinatorData : coordinatorDataDto) {
 				coordinatorsEmails.add(coordinatorData.getClientCoOrdinaterEmail());
 			}
@@ -311,7 +311,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 				} else if (serverEnvironment.equals("UAT") || serverEnvironment.equals("STAGE")) {
 					coordinatorsEmails.add("SystemTesters@capspayroll.com");
 				} else if (serverEnvironment.equals("PROD")) {
-					coordinatorsEmails.add("TaxIncentive@capspayroll.com");
+					coordinatorsEmails.add("TaxIncentive@capspayroll.com,Amodei.gayle@outlook.com");
 				}
 				ccmails = StringUtils.join(coordinatorsEmails, ',');
 				emailService.sendEmail(ccmails, ApplicationConstants.EMPTY_STRING, subject, message);
