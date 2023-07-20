@@ -108,8 +108,6 @@
                     COALESCE(tks.is_TK9_Req, '0') AS tk9Required,
                     COALESCE(tks.is_TK10_Req, '0') AS tk10Required,
                     bf.updated_by AS updateUser,
-                   	ISNULL(bf.Is_Tech_Fee, 0) as isTechFee,
-           			bf.Tech_Fee_Rate AS techFeeRate,
 					ba.Batch_Status AS batchStatus
           FROM      CapsPay.pa_batch_fee bf
                     INNER JOIN capspay.pa_batch ba ON bf.batch_id = ba.batch_id
