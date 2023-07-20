@@ -257,9 +257,12 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 				if(CommonUtil.nullCheck(projectLocationDto.getProjectId())!=0) {
 					Integer isExternal="CapsPayOne".equalsIgnoreCase(projectLocationDto.getSource())?1:0;
 				ProjectLocationDto locationMapping = new ProjectLocationDto();
-				locationMapping = this.projectLocationDao.getProjectLocationMapping(projectLocationDto.getProjectId(),projectLocationDto.getLocationId(),1);
+				locationMapping = this.projectLocationDao.getProjectLocationMapping(projectLocationDto.getProjectId(),projectLocationDto.getLocationId(),isExternal);
+				if(locationMapping!=null) {
 				projectLocationDto.setLocationName(locationMapping.getLocationName());
 				projectLocationDto.setLocationCode(locationMapping.getLocationCode());
+				}
+				
 				}
 				
 				//mail code for Louisiana, Georgia locations
