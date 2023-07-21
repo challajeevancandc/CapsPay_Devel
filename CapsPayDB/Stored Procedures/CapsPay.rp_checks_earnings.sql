@@ -9,7 +9,6 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings]  ( @P_Invoice_Group_ID BIGINT,
                                                          @P_Return_Rows               BIGINT,
                                                          @P_Check_Page                BIGINT)
 AS
-    SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
@@ -469,6 +468,7 @@ AS
         (
            pay_sheet_id             BIGINT,
            timecard_gross_id        BIGINT,
+		   prod_job_Description              VARCHAR (60),				
            work_start_date          DATE,
            work_end_date            DATE,
            union_number             VARCHAR(50),
@@ -536,6 +536,7 @@ AS
       INSERT INTO #tworking1
                   (pay_sheet_id,
                    timecard_gross_id,
+				   prod_job_Description,
                    work_start_date,
                    work_end_date,
                    union_number,
@@ -560,6 +561,7 @@ AS
 				   )
       SELECT     Tcg.pay_sheet_id,
                  Tcg.timecard_gross_id,
+				 clb.Description AS prod_job_Description,
                  Tcg.work_start_date,
                  Tcg.work_end_date,
                  Tcg.union_id AS Union_number,
@@ -609,6 +611,10 @@ AS
                                                                  AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
 																 AND szip.is_deleted=0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
+	  LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num clb
+										ON clb.Client_Prod_Job_Num_Id = ISNULL(Pa_Batch.Client_Prod_Job_Num_Id,'')
+											AND clb.Client_Id = cl.Client_Id
+											AND clb.Is_Deleted=0
       WHERE      (@V_Void_Status IS NULL
                        OR @V_Void_Status = ISNULL(Tcha.is_void_check, 0))
                  AND (@V_Is_Separate_Expense_Check IS NULL
@@ -642,6 +648,16 @@ AS
                                                                             AND Cost_group_detail.is_deleted = 0
 				END;
 
+      IF EXISTS(SELECT 1
+                FROM   #tworking1
+                WHERE  client_check_stub_detail= 'dailycpjn')
+		BEGIN 
+        UPDATE #tworking1
+        SET    tk1_name = 'Venue',
+               tk1_val = prod_job_Description
+        FROM   #tworking1 
+				
+				END;
       SET @V_Check_Page = CASE
                             WHEN @V_Check_Page IS NULL
                                   OR @V_Check_Page < 1 THEN
@@ -755,14 +771,14 @@ AS
 
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables    
-      IF OBJECT_ID('tempdb..#tworking1') IS NOT NULL
-        DROP TABLE #tworking1
+      --IF OBJECT_ID('tempdb..#tworking1') IS NOT NULL
+      --  DROP TABLE #tworking1
 
-      IF OBJECT_ID('tempdb..#tAccrual') IS NOT NULL
-        DROP TABLE #taccrual
+      --IF OBJECT_ID('tempdb..#tAccrual') IS NOT NULL
+      --  DROP TABLE #taccrual
 
-      IF OBJECT_ID('tempdb..#tmp_gross_lines1') IS NOT NULL
-        DROP TABLE #tmp_gross_lines1
+      --IF OBJECT_ID('tempdb..#tmp_gross_lines1') IS NOT NULL
+      --  DROP TABLE #tmp_gross_lines1
   ----------------------------------------------------------------------------------------------------
   END
 
