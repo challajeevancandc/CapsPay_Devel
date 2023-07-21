@@ -280,18 +280,18 @@ BEGIN
 
 		INSERT INTO #timecard_deduction_tracking_keys
     (
-        Timecard_Deduction_Id BIGINT,
-        tcded_tk1_Value VARCHAR(20),
-        tcded_tk2_Value VARCHAR(20),
-        tcded_tk3_Value VARCHAR(20),
-        tcded_tk4_Value VARCHAR(20),
-        tcded_tk5_Value VARCHAR(20),
-        tcded_tk6_Value VARCHAR(20),
-        tcded_tk7_Value VARCHAR(20),
-        tcded_tk8_Value VARCHAR(20),
-        tcded_tk9_Value VARCHAR(20),
-        tcded_tk10_Value VARCHAR(20),
-        Created_by INT
+		   Timecard_Deduction_Id,
+		   tcded_tk1_Value,
+		   tcded_tk2_Value,
+		   tcded_tk3_Value,
+		   tcded_tk4_Value,
+		   tcded_tk5_Value,
+		   tcded_tk6_Value,
+		   tcded_tk7_Value,
+		   tcded_tk8_Value,
+		   tcded_tk9_Value,
+		   tcded_tk10_Value,
+		   Created_by
     )
     SELECT DISTINCT
            Timecard_Deduction_Id,
