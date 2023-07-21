@@ -61,10 +61,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					valueField : 'feeTypeId',
 					displayField : 'description',
 					queryMode : 'local',
-					name : 'feeTypeId',
-					listeners : {
-						change : 'onBatchFeeTypeComboSelect'
-					},
+					name : 'feeTypeId'
 				}, {
 					xtype : 'numberfield',
 					fieldLabel : 'Rate',
