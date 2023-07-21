@@ -241,6 +241,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					}
 					
 					if (StringUtils.isBlank(batchInfo.getAdjustmentType()) || !batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
+						//*********************************GTN RUNS HERE***********************************************
 						result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
 					} else {
 						if (batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
@@ -376,7 +377,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 		
 			if (StringUtils.isBlank(batchInfo.getAdjustmentType()) || !batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
-					result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));		//main job
+					
+				//*********************************GTN RUNS HERE***********************************************
+				result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));		//main job
 				}else {
 				if (batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
 					// Create offsetting deduction and recoup
@@ -464,6 +467,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 		}
 		
+		//*********************************GTN RUNS HERE***********************************************
 		result.setStatus(runGtn(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, invoiceDate, 0));
 		
 		if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
@@ -510,6 +514,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, RUNNING, 0);
 			
 			if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
+				
+				//*********************************GTN RUNS HERE***********************************************
 				result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 0));
 			} else {
 				result.setStatus(PROCESSED);
@@ -558,6 +564,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, RUNNING, 0);
 			
 			if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
+				
+				//*********************************GTN RUNS HERE***********************************************
 				result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 0));
 			} else {
 				result.setStatus(PROCESSED);
@@ -659,11 +667,19 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			try {
 				if(batchType.equalsIgnoreCase(PENSION_BATCH)){
 					result.setStatus(PROCESSED);
+					PreInvoiceAuditDto invGrpDetails = gtnService.getInvoiceGroupDetails(invoiceGroupId);
+					gtnService.updateTimecardsWithPaySheetId(invoiceGroupId, updateUser, invGrpDetails);        //sp
+
+		            // Delete Fees, EOR/Billing Taxes, Workers Comp, Billable Deductions
+		            gtnService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser, invGrpDetails);            //sp
+
+		            // delete GTN deductions
+		            gtnService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser); 
 					if (!gtnService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser)) {
 						result.setStatus(ERRORED);
 					}
 					// RUN PRORATION BILLING / SPLIT GTN BILLING
-					PreInvoiceAuditDto invGrpDetails = gtnService.getInvoiceGroupDetails(invoiceGroupId);
+					
 					PostGtnDto postGtnDto = new PostGtnDto();
 					postGtnDto.setInvoiceGroupId(invoiceGroupId);
 					postGtnDto.setUpdateUser(updateUser);
@@ -677,6 +693,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					  }					
 								
 				}else {
+					//*********************************GTN RUNS HERE***********************************************
 					result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
 				}
 			logger.debug("Finalize: Run gtn completed with status "+ result.getStatus() +" for invoice group id "+ invoiceGroupId);
