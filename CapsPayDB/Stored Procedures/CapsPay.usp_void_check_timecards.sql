@@ -1195,8 +1195,8 @@ AS
                                                           AND tch.is_deleted = 0
       WHERE  tch.batch_id = @P_Void_Batch_Id
 
-      UPDATE Capspay.Tc_Timecard_Gross
-      SET    temp_id = NULL
+      UPDATE tcg
+      SET    tcg.temp_id = NULL
       FROM   CapsPay.tc_timecard_gross tcg
              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                           AND tch.is_deleted = 0
@@ -1209,15 +1209,15 @@ AS
                                                           AND tch.is_deleted = 0
       WHERE  tch.batch_id = @P_Void_Batch_Id
 
-      UPDATE CapsPay.tc_expense
-      SET    temp_id = NULL
+      UPDATE tce
+      SET    tce.temp_id = NULL
       FROM   CapsPay.tc_expense tce
              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                           AND tch.is_deleted = 0
       WHERE  tch.batch_id = @P_Void_Batch_Id
 
-      UPDATE CapsPay.Tc_Oter_Pay
-      SET    temp_id = NULL
+      UPDATE tco
+      SET    tco.temp_id = NULL
       FROM   CapsPay.Tc_Other_Pay tco
              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
                                                           AND tch.is_deleted = 0
