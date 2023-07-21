@@ -2,13 +2,13 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_checks_earnings]  ( @P_Invoice_Group_ID BIGINT,
+CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 														 @P_Pay_Sheet_Id              BIGINT,
                                                          @P_Is_Separate_Expense_Check BIT,
                                                          @P_Void_Status               INT,
                                                          @P_Return_Rows               BIGINT,
                                                          @P_Check_Page                BIGINT)
-AS
+ As
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -562,7 +562,7 @@ AS
 				   )
       SELECT     Tcg.pay_sheet_id,
                  Tcg.timecard_gross_id,
-				 clb.Description AS prod_job_Description,
+				 ISNULL(clb.Description,'') AS prod_job_Description,
                  Tcg.work_start_date,
                  Tcg.work_end_date,
                  Tcg.union_id AS Union_number,
@@ -613,7 +613,7 @@ AS
 																 AND szip.is_deleted=0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
 	  LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num clb
-										ON clb.Client_Prod_Job_Num_Id = ISNULL(Pa_Batch.Client_Prod_Job_Num_Id,'')
+										ON clb.Client_Prod_Job_Num_Id = Pa_Batch.Client_Prod_Job_Num_Id
 											AND clb.Client_Id = cl.Client_Id
 											AND clb.Is_Deleted=0
       WHERE      (@V_Void_Status IS NULL
@@ -772,14 +772,14 @@ AS
 
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables    
-      --IF OBJECT_ID('tempdb..#tworking1') IS NOT NULL
-      --  DROP TABLE #tworking1
+      IF OBJECT_ID('tempdb..#tworking1') IS NOT NULL
+        DROP TABLE #tworking1
 
-      --IF OBJECT_ID('tempdb..#tAccrual') IS NOT NULL
-      --  DROP TABLE #taccrual
+      IF OBJECT_ID('tempdb..#tAccrual') IS NOT NULL
+        DROP TABLE #taccrual
 
-      --IF OBJECT_ID('tempdb..#tmp_gross_lines1') IS NOT NULL
-      --  DROP TABLE #tmp_gross_lines1
+      IF OBJECT_ID('tempdb..#tmp_gross_lines1') IS NOT NULL
+        DROP TABLE #tmp_gross_lines1
   ----------------------------------------------------------------------------------------------------
   END
 
