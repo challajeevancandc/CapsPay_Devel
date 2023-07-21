@@ -279,6 +279,6 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 			}
 
 		}
-	},
+	}
 	
 });
