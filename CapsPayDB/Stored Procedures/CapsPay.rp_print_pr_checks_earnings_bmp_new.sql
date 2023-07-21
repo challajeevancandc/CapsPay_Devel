@@ -670,7 +670,7 @@ AS
       SELECT     DISTINCT
                  tcg.pay_sheet_id,
                  tcg.timecard_gross_id,
-				 clb.Description AS prod_job_description,
+				 ISNULL(clb.Description,'') AS prod_job_description,
                  tcg.work_start_date,
                  tcg.work_end_date,
                  union_id AS Union_number,
@@ -716,7 +716,7 @@ AS
                                                           AND tcg.timecard_expense_id IS NOT NULL
       LEFT JOIN  CapsPay.Su_Location loc ON tcg.location_id = loc.location_id
       LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tcg.timecard_header_id
-	  LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num clb ON clb.Client_Prod_Job_Num_Id = ISNULL(Pa_Batch.Client_Prod_Job_Num_Id,'')
+	  LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num clb ON clb.Client_Prod_Job_Num_Id = Pa_Batch.Client_Prod_Job_Num_Id
 														AND clb.Is_Deleted=0
       WHERE      (@P_Pay_Sheet_Id = tcg.pay_sheet_id)
                  AND (@P_Void_Status IS NULL
