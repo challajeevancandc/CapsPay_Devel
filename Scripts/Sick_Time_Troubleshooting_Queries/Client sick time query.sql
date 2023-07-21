@@ -592,6 +592,17 @@ WHERE sr.Max_Accrual_Per_Year > 0
       AND sr.Max_Accrual_Per_Year < (t.totalAccruedHours + t.PYC)
       AND p.paidyear = YEAR(GETDATE());
 
+UPDATE t
+SET t.totalAccruedHours = sr.Front_Load_All_Employees
+FROM #tempsickhours t
+ JOIN CapsPay.Client_Sick_Time_Accrual_Rule sr
+        ON sr.Sick_Time_Rule_Id = t.rule_id
+           AND sr.Is_Deleted = 0
+           AND sr.Is_Active = 1
+    JOIN #paidYears p
+        ON p.paidyear = t.paidYear
+WHERE sr.Front_Load_All_Employees>0
+      AND p.paidyear = YEAR(GETDATE());
 
 
 DROP TABLE IF EXISTS #maxpaidyear;
@@ -662,11 +673,11 @@ FROM #tempsickhours t
            AND csr.Is_Active = 1
 WHERE
 (sp.Total_Worked_Hours!=t.totalWorkedHours
-OR sp.Total_Sick_Time_Availble!=t.modifiedAccruedHours
 OR sp.Total_Sick_Time_Taken!=t.totalSickTakenHours
+OR t.totalAccruedHours != sp.Total_Sick_Time_Availble
 OR ((t.PYC!=sp.prev_year_sick_time_available
-AND (t.PYC-sp.prev_year_sick_time_available)>0.1) OR (t.totalWorkedHours!=sp.Total_Worked_Hours)  ))
-
+AND (t.PYC-sp.prev_year_sick_time_available)>0.1) 
+))
 ORDER BY csr.Client_Id,
          sp.Eor_Employee_Id,
          sp.rule_id;
