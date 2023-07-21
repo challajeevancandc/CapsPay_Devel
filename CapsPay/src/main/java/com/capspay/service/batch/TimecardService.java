@@ -89,7 +89,7 @@ public interface TimecardService {
 	
 	public List<FileInputDto> getTcReviewBatchFileReferenceId(Long batchId);
 	
-	public String cancelledTimecardReview(String fileId, Integer updateUser) throws Exception;
+	public String cancelledTimecardReview(String fileId, Long batchId, Integer updateUser) throws Exception;
 	
 	public List<TimeCardMessageDto> getWarningListForBatch(Long batchId) throws Exception;
 	
