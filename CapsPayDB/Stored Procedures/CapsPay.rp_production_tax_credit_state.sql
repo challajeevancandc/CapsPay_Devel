@@ -1,31 +1,29 @@
+SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-SET QUOTED_IDENTIFIER ON
-GO
-
-CREATE PROCEDURE [CapsPay].[rp_production_tax_credit_state] @P_Res_State          VARCHAR(50),    
-                                                           @P_Work_State         VARCHAR(50),    
-                                                           @P_Office             TINYINT,    
-                                                           @P_Client_Ids         VARCHAR(MAX),    
-                                                           @P_Project_Ids        VARCHAR(MAX),    
-                                                           @P_Job_Numbers        VARCHAR(MAX),    
-                                                           @P_Invoice_Group_From BIGINT,    
-                                                           @P_Invoice_Group_To   BIGINT,    
-                                                           @P_Invoice_From       BIGINT,    
-                                                           @P_Invoice_To         BIGINT,    
-                                                           @P_Batch_From         BIGINT,    
-                                                           @P_Batch_To           BIGINT,    
-                                                           @P_Invoice_Date_From  DATE,    
-                                                           @P_Invoice_Date_To    DATE,    
-                                                           @P_Check_Date_From    DATE,    
-                                                           @P_Check_Date_To      DATE,    
-                                                           @P_Work_Date_From     DATE,    
-                                                           @P_Work_Date_To       DATE,    
-                                                           @P_Eor                TINYINT,    
-                                                           @P_User_Id            INT    
-AS    
-  BEGIN   
-      SET NOCOUNT ON;
+CREATE PROCEDURE [CapsPay].[rp_production_tax_credit_state] @P_Res_State          VARCHAR(50),
+                                                           @P_Work_State         VARCHAR(50),
+                                                           @P_Office             TINYINT,
+                                                           @P_Client_Ids         VARCHAR(MAX),
+                                                           @P_Project_Ids        VARCHAR(MAX),
+                                                           @P_Job_Numbers        VARCHAR(MAX),
+                                                           @P_Invoice_Group_From BIGINT,
+                                                           @P_Invoice_Group_To   BIGINT,
+                                                           @P_Invoice_From       BIGINT,
+                                                           @P_Invoice_To         BIGINT,
+                                                           @P_Batch_From         BIGINT,
+                                                           @P_Batch_To           BIGINT,
+                                                           @P_Invoice_Date_From  DATE,
+                                                           @P_Invoice_Date_To    DATE,
+                                                           @P_Check_Date_From    DATE,
+                                                           @P_Check_Date_To      DATE,
+                                                           @P_Work_Date_From     DATE,
+                                                           @P_Work_Date_To       DATE,
+                                                           @P_Eor                TINYINT,
+                                                           @P_User_Id            INT
+AS
+  BEGIN
+      SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       -- Development
@@ -95,6 +93,7 @@ AS
                           FROM   Capspay.Ax_Office
                           WHERE  office_id = @P_Office
                                  AND is_deleted = 0)
+		DROP TABLE IF EXISTS #tmptax
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
@@ -132,9 +131,6 @@ AS
 
       IF OBJECT_ID('tempdb..#tmpWorkedStates') IS NOT NULL
         DROP TABLE #tmpworkedstates
-
-		IF OBJECT_ID('tempdb..#tmptax') IS NOT NULL
-        DROP TABLE #tmptax
 
       ----------------------------------------------------------------------------------------------------
       CREATE TABLE #tmpkeys
@@ -254,7 +250,7 @@ AS
                                                  AND cl.is_deleted = 0
                                                  AND (@P_Client_Ids IS NULL
                                                        OR cl.client_id IN (@P_Client_Ids))
-              INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = Tch.timecard_header_id
+              INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = Tch.timecard_header_id
                                                           AND tcg.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0
@@ -349,7 +345,7 @@ AS
                                                  AND cl.is_deleted = 0
                                                  AND (@P_Client_Ids IS NULL
                                                        OR cl.client_id IN (@P_Client_Ids))
-              INNER JOIN CapsPay.tc_expense tcg ON tcg.timecard_header_id = Tch.timecard_header_id
+              INNER JOIN Capspay.Tc_Expense tcg ON tcg.timecard_header_id = Tch.timecard_header_id
                                                    AND tcg.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0
@@ -446,7 +442,7 @@ AS
                                                  AND cl.is_deleted = 0
                                                  AND (@P_Client_Ids IS NULL
                                                        OR cl.client_id IN (@P_Client_Ids))
-              INNER JOIN CapsPay.Tc_Other_Pay tcg ON tcg.timecard_header_id = Tch.timecard_header_id
+              INNER JOIN Capspay.Tc_Other_Pay tcg ON tcg.timecard_header_id = Tch.timecard_header_id
                                                      AND tcg.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0
@@ -574,7 +570,7 @@ AS
               INNER JOIN Capspay.Aa_Employee_Type emp_type ON Emp_type.employee_type_id = Emp.employee_type_id
               LEFT JOIN  Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tmpkeys.idtimecard_header
                                                            AND tch.is_deleted = 0
-              LEFT JOIN  CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header
+              LEFT JOIN  Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header
                                                           AND tcg.is_deleted = 0
               LEFT JOIN  Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
               LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tcg.schedule_occupation_id
@@ -621,7 +617,7 @@ AS
                           FROM   #tmpkeys) AS #tmpkeys
               INNER JOIN Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = #tmpkeys.ideor_employee
               INNER JOIN Capspay.Aa_Employee_Type emp_type ON Emp_type.employee_type_id = Emp.employee_type_id
-              LEFT JOIN  CapsPay.tc_expense tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header
+              LEFT JOIN  Capspay.Tc_Expense tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header
                                                    AND tcg.is_deleted = 0
               LEFT JOIN  Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
               WHERE      (@P_Work_State IS NULL
@@ -666,7 +662,7 @@ AS
                           FROM   #tmpkeys) AS #tmpkeys
               INNER JOIN Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = #tmpkeys.ideor_employee
               INNER JOIN Capspay.Aa_Employee_Type emp_type ON Emp_type.employee_type_id = Emp.employee_type_id
-              LEFT JOIN  CapsPay.Tc_Other_Pay tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header
+              LEFT JOIN  Capspay.Tc_Other_Pay tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header
                                                      AND tcg.is_deleted = 0
               LEFT JOIN  Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
               WHERE      (@P_Work_State IS NULL
@@ -691,8 +687,7 @@ AS
              JOIN #tmpkeys keys ON tcg.idtimecard_header = keys.idtimecard_header
                                    AND tcg.idscheduleoccupation = keys.idscheduleoccupation
       WHERE  isnull(Tcg.idunionlocal, 0) = 0
-	
-	DROP TABLE IF EXISTS #tmp_work_states_1
+	  DROP TABLE IF EXISTS #tmp_work_states_1
       SELECT DISTINCT
              proj_name,
              work_state
@@ -700,7 +695,7 @@ AS
       FROM   (SELECT     proj.proj_name,
                          tcg.work_state
               FROM       #tmpkeys
-              INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header
+              INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header
                                                           AND tcg.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch batch ON #tmpkeys.idbatch = Batch.batch_id
                                                    AND Batch.is_deleted = 0
@@ -709,7 +704,7 @@ AS
               SELECT     proj.proj_name,
                          tcg.work_state
               FROM       #tmpkeys
-              INNER JOIN CapsPay.tc_expense tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header
+              INNER JOIN Capspay.Tc_Expense tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header
                                                    AND tcg.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch batch ON #tmpkeys.idbatch = Batch.batch_id
                                                    AND Batch.is_deleted = 0
@@ -718,7 +713,7 @@ AS
               SELECT     proj.proj_name,
                          tcg.work_state
               FROM       #tmpkeys
-              INNER JOIN CapsPay.Tc_Other_Pay tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header
+              INNER JOIN Capspay.Tc_Other_Pay tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header
                                                      AND tcg.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch batch ON #tmpkeys.idbatch = Batch.batch_id
                                                    AND Batch.is_deleted = 0
@@ -736,39 +731,48 @@ AS
              o.proj_name
       INTO   #tmpworkedstates
       FROM   #tmp_work_states_1 AS o
-	  	  
-	
 
-      --  ----------------------------
-	  --State_Tax
-      --  ----------------------------
-
-	
-
-		SELECT	#tmpkeys.idscheduleoccupation,
-				#tmpkeys.idtimecard_header AS idtimecard_header,
+	  DROP TABLE IF EXISTS #taxkeys
+	   SELECT #tmpkeys.idscheduleoccupation,
+				MAX(#tmpkeys.idtimecard_header) AS idtimecard_header,
 				#tmpkeys.ideor_employee,
-				#tmpkeys.job_desc,
-				emp_tax.Amount
-		INTO #tmptax
-		FROM #tmpkeys #tmpkeys
-		    JOIN CapsPay.Ps_Eor_Tax emp_tax
-		        ON emp_tax.Timecard_Header_Id = #tmpkeys.idtimecard_header
-		           AND emp_tax.Is_Deleted = 0
-		           AND emp_tax.Is_Employee_Tax = 1
-		WHERE emp_tax.Tax_Type LIKE '%-SIT-%'
-		      AND emp_tax.State IN
-		          (
-		              SELECT Work_state FROM #tmpworkedstates
-		          )
-		      AND emp_tax.State IS NOT NULL
-		GROUP BY #tmpkeys.idscheduleoccupation,
-				 #tmpkeys.idtimecard_header,
-				 #tmpkeys.ideor_employee,
-				 #tmpkeys.job_desc,
-				 emp_tax.Amount;
+				#tmpkeys.idunionlocal,
+				#tmpkeys.state,
+                 emp_tax.Ps_Eor_Tax_Id
+	  INTO #taxkeys
+	  FROM #tmpkeys 
+	  JOIN CapsPay.Tc_Timecard_Header tch ON #tmpkeys.idbatch=tch.Batch_Id AND tch.Is_Deleted=0
+	  AND #tmpkeys.ideor_employee=tch.Eor_Employee_Id
+	  JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.timecard_header_id = tch.Timecard_Header_Id
+                                               AND emp_tax.is_deleted = 0 AND EMP_TAX.Is_Employee_Tax=1
+      WHERE  emp_tax.Tax_Type LIKE '%-SIT-%' AND 
+	emp_tax.state IN (SELECT work_state FROM   #tmpworkedstates)
+				 AND
+				 emp_tax.State IS NOT NULL
+	GROUP BY #tmpkeys.idscheduleoccupation,
+				#tmpkeys.ideor_employee,
+				#tmpkeys.idunionlocal,
+				#tmpkeys.state,
+                 emp_tax.Ps_Eor_Tax_Id
 
-		
+	 
+	   SELECT t.idscheduleoccupation,
+				t.idtimecard_header,
+				t.ideor_employee,
+				t.idunionlocal,
+				t.state,
+                 SUM(ISNULL(emp_tax.amount, 0)) AS state_tax
+	  INTO #tmptax
+	  FROM #taxkeys t
+	  JOIN Capspay.Ps_Eor_Tax emp_tax ON emp_tax.Ps_Eor_Tax_Id = t.Ps_Eor_Tax_Id
+
+	 GROUP BY t.idscheduleoccupation,
+				t.idtimecard_header,
+				t.ideor_employee,
+				t.idunionlocal,
+				t.state
+				 --emp_tax.state
+
 				 
       --  ----------------------------
       --  billed taxes
@@ -1421,10 +1425,7 @@ AS
                  isnull(CONVERT(VARCHAR, Eor.logo_path), '') AS Logo_path,
                  #fragg.aggregate_by_value AS Order_by_1,
                  #tmpkeys.payee AS Order_by_2,
-				 --SUM(ISNULL(tax.state_tax,0))*IIF(SUM(isnull(Pcgross.total_gross, 0))=0,1,SUM(isnull(Pcgross.total_gross, 0)))/
-				 --IIF((isnull(sumGross.total_gross, 0))=0,1,(isnull(sumGross.total_gross, 0))) AS state_tax
-				 --MAX(ISNULL(tax.state_tax,0)) AS state_tax
-				 ISNULL(tax.Amount,0) AS state_tax
+				 SUM(ISNULL(tax.state_tax,0)) AS state_tax
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpkeys.idtimecard_header = Tch.timecard_header_id
                                                    AND Tch.is_deleted = 0
@@ -1494,9 +1495,9 @@ AS
       INNER JOIN #tmpinvoice ON Inv.invoice_id = #tmpinvoice.idinvoice
       LEFT JOIN  #fragg ON Inv_grp.client_id = #fragg.idclient
                            AND Proj.proj_name = #fragg.aggregate_by_value
-	  LEFT JOIN #tmptax tax ON tax.idscheduleoccupation = #tmpkeys.idscheduleoccupation 
-								AND tax.idtimecard_header = #tmpkeys.idtimecard_header 
-								AND tax.ideor_employee = #tmpkeys.ideor_employee
+	  LEFT JOIN #tmptax tax ON tax.idscheduleoccupation = #tmpkeys.idscheduleoccupation AND tax.idtimecard_header = #tmpkeys.idtimecard_header
+	  AND tax.ideor_employee = #tmpkeys.ideor_employee AND #tmpkeys.idunionlocal=tax.idunionlocal
+	  AND #tmpkeys.state=tax.state
       GROUP      BY
         Cli.client_id,
         #fragg.aggregate_by_value,
@@ -1518,9 +1519,7 @@ AS
         #tmpkeys.job_desc,
         IIF(Ps.Eor_loan_out_corp_id IS NOT NULL,IIF(CHARINDEX('/',Ps.Payee)>0,SUBSTRING(Ps.Payee,1,Charindex('/',Ps.Payee)-1),Loan_out.corp_name), NULL),
         Loan_out.fed_id,
-        isnull(CONVERT(VARCHAR, Eor.logo_path), ''),
-		--sumgross.Total_gross
-		ISNULL(tax.Amount,0)
+        isnull(CONVERT(VARCHAR, Eor.logo_path), '')
       UNION
       SELECT     Billing.aggregate_by AS Aggregate_by,
                  Billing.aggregate_by_value,
@@ -1653,9 +1652,6 @@ AS
 
       IF OBJECT_ID('tempdb..#tmpWorkedStates') IS NOT NULL
         DROP TABLE #tmpworkedstates
-	 
-	 IF OBJECT_ID('tempdb..#tmptax') IS NOT NULL
-        DROP TABLE #tmptax
   ----------------------------------------------------------------------------------------------------
   END
 
