@@ -6,12 +6,12 @@ SET QUOTED_IDENTIFIER ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_checks_features_earnings] @P_Invoice_Group_ID	       BIGINT,
+CREATE PROCEDURE [CapsPay].[rp_checks_features_earnings] (@P_Invoice_Group_ID	       BIGINT,
 															@P_Pay_Sheet_Id              BIGINT,
                                                             @P_Is_Separate_Expense_Check BIT,
                                                             @P_Void_Status               INT,
                                                             @P_Return_Rows               BIGINT,
-                                                            @P_Check_Page                BIGINT
+                                                            @P_Check_Page                BIGINT)
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -452,7 +452,7 @@ AS
 				   
       SELECT     tcg.pay_sheet_id,
                  tcg.timecard_gross_id,
-				 clb.Description AS prod_job_description,
+				 ISNULL(clb.Description) AS prod_job_description,
                  tcg.work_start_date,
                  tcg.work_end_date,
                  tcg.union_id AS Union_number,
@@ -504,7 +504,7 @@ AS
                                                                  AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
 																 AND szip.is_deleted=0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
-	  LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num clb ON clb.Client_Prod_Job_Num_Id = ISNULL(Pa_Batch.Client_Prod_Job_Num_Id,'')
+	  LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num clb ON clb.Client_Prod_Job_Num_Id = Pa_Batch.Client_Prod_Job_Num_Id
 														AND clb.Is_Deleted=0
       WHERE      (@V_Void_Status IS NULL
                        OR @V_Void_Status = ISNULL(tcha.is_void_check, 0))
