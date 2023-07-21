@@ -1360,6 +1360,7 @@ public class FmsController extends ErrorHandlingController {
 						for(LocationDto location : projectLocationList) {
 							ProjectLocationResponse response = new ProjectLocationResponse();
 							String msg ="";
+							if(CommonUtil.nullCheck(location.getDeleted())!=1) {
 							if(CommonUtil.nullCheck(location.getLocationId())==0 || "".equals(CommonUtil.nullCheck(location.getZip()))) {
 								if(CommonUtil.nullCheck(location.getLocationId())==0) {
 									msg=" Location Id is required field";
@@ -1377,6 +1378,7 @@ public class FmsController extends ErrorHandlingController {
 								responseListVo.setProjectLocationResponseList(responseList);
 								return responseListVo;
 							}
+						}
 						}
 					}
 				}

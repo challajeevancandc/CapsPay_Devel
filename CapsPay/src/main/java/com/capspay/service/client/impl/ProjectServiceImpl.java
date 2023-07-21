@@ -874,6 +874,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if("".equals(CommonUtil.nullCheck(projectDto.getIsActive()+""))){
 		projectDto.setIsActive(1);
 		}
+		projectDto.setJobNumber(CommonUtil.nullCheck(projectDto.getJobNumber()));
 		//project deactivation
 				if(CommonUtil.nullCheck(projectDto.getProjectId())!=0 && projectDto.getIsActive()==0 ) {
 					activeProjectAvaliable=projectDao.checkProjectId(projectDto.getProjectId(),1);
