@@ -370,7 +370,7 @@ FROM #test_sick_data t
 --	   AND tcg.Work_Start_Date>=zip.effective_date
 --	   AND tcg.Work_End_Date>=zip.effective_date
 --	   AND sr.Rule_Id=zip.sick_rule_id           
-WHERE cl.Client_Sick_Time_Pool_Id IS NULL
+WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
       --AND csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
       --AND cesr.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
       AND tch.Is_Sick_Time_Processed = 1
