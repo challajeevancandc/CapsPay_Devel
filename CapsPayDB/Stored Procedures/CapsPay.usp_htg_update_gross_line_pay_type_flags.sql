@@ -153,7 +153,8 @@ AS
                  sick_time_hours = IIF(pt.is_sicktime_accrual = 0, 0, IIF(pt.is_sicktime_accrual = 1
                                                                           AND tch.is_sick_time_accrual = 1, tcgross.sick_time_hours, 0)),
                  is_pay_type_sick_time_accrual = pt.is_sicktime_accrual,
-                 scale = IIF(tcg.g_mult BETWEEN 100 AND 8000, ROUND(tcg.g_mult / 100, 4), pt.scale)
+                 scale = IIF(tcg.g_mult BETWEEN 100 AND 8000, ROUND(tcg.g_mult / 100, 4), pt.scale),
+				 tcgross.Is_Sick_Pay=pt.Is_Sick_Pay
           FROM   CapsPay.vw_tc_timecard_gross tcg
 		  JOIN CapsPay.Tc_Timecard_Gross tcgross ON tcg.Timecard_Gross_Id=tcgross.Timecard_Gross_Id
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
