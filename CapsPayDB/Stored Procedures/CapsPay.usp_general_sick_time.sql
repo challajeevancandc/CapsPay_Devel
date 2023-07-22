@@ -64,7 +64,8 @@ BEGIN
         Last_Run_Date,
         Is_Deleted,
         Is_Processed,
-        Client_Sick_Time_Pool_Id
+        Client_Sick_Time_Pool_Id,
+		Created_On
     )
     SELECT DISTINCT
            cl.Client_Id,
@@ -104,7 +105,8 @@ BEGIN
            GETDATE() AS Last_Run_Date,
            0 AS Is_deleted,
            0 AS Is_Processed,
-           cl.Client_Sick_Time_Pool_Id AS Client_Sick_Time_Pool_Id
+           cl.Client_Sick_Time_Pool_Id AS Client_Sick_Time_Pool_Id,
+		   GETDATE() AS Created_On
     FROM CapsPay.Pr_Invoice_Group ig
         JOIN CapsPay.Ps_Pay_Sheet ps
             ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
