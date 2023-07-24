@@ -1,8 +1,8 @@
-IF NOT EXISTS(SELECT 1 FROM CapsPay.Rp_Report WHERE Report_Name IN ('Timecard Creation Payload') AND Is_Deleted=0)
+IF NOT EXISTS(SELECT 1 FROM CapsPay.Rp_Report WHERE Report_Name IN ('Automation Ingestion Payload') AND Is_Deleted=0)
 
 BEGIN
-DECLARE @Report_Name VARCHAR(50)='Timecard Creation Payload',
-        @Report_Code VARCHAR(50)='TJ_TIMECARD_CREATION_PAYLOAD'
+DECLARE @Report_Name VARCHAR(50)='Automation Ingestion Payload',
+        @Report_Code VARCHAR(50)='AUTOMATION_INGESTION_PAYLOAD'
 INSERT INTO CapsPay.Rp_Report
 (
     Report_Code,
