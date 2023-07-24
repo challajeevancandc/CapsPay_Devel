@@ -409,11 +409,6 @@ public class BatchDaoImpl implements BatchDao {
 	@Override
 	public List<Integer> getStudioFileInputIds(Long batchId) {
 		return sessionTemplate.selectList("batchSqlMap.getStudioFileInputIds", batchId);
-
-	public void updatingIsReviewedAndIsProcessedFlags(Long batchId) {
-		logger.info("BatchDaoImpl -> updatingIsReviewedAndIsProcessedFlags");
-		sessionTemplate.update("batchSqlMap.updatingIsReviewedAndIsProcessedFlags", batchId);
-
 	}
 
 	public void updatingIsReviewedAndIsProcessedFlags(Long batchId) {
