@@ -491,7 +491,7 @@ AS
 				   Is_Show_MP_Table)	   
       SELECT     tcg.pay_sheet_id,
                  tcg.timecard_gross_id,
-				 ISNULL(clb.Description,'') AS prod_job_description,
+				 clb.Description AS prod_job_description,
                  tcg.work_start_date,
                  tcg.work_end_date,
                  tcg.union_id AS Union_number,
@@ -547,7 +547,7 @@ AS
                                                                  AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
 																 AND szip.is_deleted=0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
-	  LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num clb ON clb.Client_Prod_Job_Num_Id = Pa_Batch.Client_Prod_Job_Num_Id
+	  LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num clb ON clb.Client_Prod_Job_Num_Id = ISNULL(Pa_Batch.Client_Prod_Job_Num_Id,'')
 														AND clb.Is_Deleted=0
       WHERE      (@V_Void_Status IS NULL
                        OR @V_Void_Status = ISNULL(tcha.is_void_check, 0))
