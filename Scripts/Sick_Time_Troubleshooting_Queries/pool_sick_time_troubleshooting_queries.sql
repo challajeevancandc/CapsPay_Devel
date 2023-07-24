@@ -6,7 +6,10 @@ SELECT DISTINCT
        sp.*
 INTO #test_sick_data
 FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
-WHERE NOT EXISTS
+
+WHERE 
+--sp.Eor_Employee_Id=1493026 AND 
+NOT EXISTS
 (
     SELECT 1
     FROM CapsPay.Pool_Employee_Sick_Time_Accrual pesr
@@ -438,7 +441,7 @@ DROP TABLE IF EXISTS #tempsickhours;
 SELECT t.Eor_Employee_Id,
        t.Client_Sick_Time_Pool_Id,
        t.Rule_Id,
-       YEAR(t.Pay_Date) AS paidYear,
+       YEAR(t.Work_Start_Date) AS paidYear,
        CONVERT(DECIMAL(18, 6), SUM(t.totalWorkedHours)) AS totalWorkedHours,
        CONVERT(DECIMAL(18, 6), SUM(t.totalAccruedHours)) AS totalAccruedHours,
        CONVERT(DECIMAL(18, 6), SUM(t.totalSickTakenHours)) AS totalSickTakenHours,
@@ -453,7 +456,7 @@ WHERE t.isDeleted = 0
 GROUP BY t.Eor_Employee_Id,
          t.Client_Sick_Time_Pool_Id,
          t.Rule_Id,
-         YEAR(t.Pay_Date);
+         YEAR(t.Work_Start_Date);
 
 
 
@@ -563,7 +566,9 @@ SELECT
        sr.Max_Accrual_Per_Year,
        sr.Balance_Carry_Over_Cap,
        sr.Is_Balance_Carry_Over,
-       sp.Rehire_Date
+       sp.Rehire_Date,
+	   'UPDATE sp SET sp.Total_Worked_Hours='+CONVERT(VARCHAR(100),t.totalWorkedHours)+', last_run_date=getdate() FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp WHERE Client_Sick_Time_Pool_Id='+CONVERT(VARCHAR(100),sp.Client_Sick_Time_Pool_Id)+' AND Eor_Employee_Id='+CONVERT(VARCHAR(100),t.Eor_Employee_Id)+' AND rule_id='+CONVERT(VARCHAR(100),t.rule_id)+CHAR(10)+'GO'
+AS workedhoursdiff
 FROM #tempsickhours t
 
     JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
