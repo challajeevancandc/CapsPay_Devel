@@ -72,14 +72,14 @@ BEGIN
            tcg.Work_Start_Date,
            tcg.Work_End_Date,
            CASE
-               WHEN  pt.Is_Sicktime_Accrual=1 THEN
+               WHEN  tcg.Is_Pay_Type_Sick_Time_Accrual=1 THEN
                    tcg.Sick_Time_Hours
                ELSE
                    0
            END AS Total_Worked_Hours,
            CASE
                WHEN tcg.Pay_Type NOT IN ('680','681','682','675') 
-			   AND pt.Is_Sick_Pay=1
+			   AND tcg.Is_Sick_Pay=1
 			   THEN
                    tcg.Sick_Time_Hours
                ELSE
@@ -122,18 +122,15 @@ BEGIN
         JOIN CapsPay.Cl_Client cl
             ON cl.Client_Id = proj.Client_Id
                AND cl.Is_Deleted = 0
-        JOIN CapsPay.vw_tc_timecard_gross tcg
+        JOIN CapsPay.vw_Tc_Timecard_Gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
+			  AND (tcg.Is_Pay_Type_Sick_Time_Accrual = 1 OR 
+			  (tcg.Pay_Type NOT IN ('680','681','682','675')
+			  AND tcg.Is_Sick_Pay=1))
         LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
             ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcha.Is_Deleted = 0
-        JOIN CapsPay.Pr_Pay_Type pt
-            ON pt.Pay_Type_Id = tcg.Pay_Type_Id
-               AND pt.Is_Deleted = 0
-              AND (pt.Is_Sicktime_Accrual = 1 OR 
-			  (pt.Pay_Type NOT IN ('680','681','682','675')
-			  AND pt.Is_Sick_Pay=1))
     WHERE ig.Is_Sent_To_Accounting = 1
           AND cl.Is_Sick_Time_Accrual = 1
           AND ps.Pay_Date >= @P_Start_Date
@@ -771,27 +768,27 @@ BEGIN
            sh.Client_Sick_Time_Pool_Id,
            sh.Eor_Employee_Id,
            sr.Rule_Id,
-           IIF(((sh.Total_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate))
+           IIF((IIF(COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)=0,0,(sh.Total_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate)))
                 / COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)
                )  <= COALESCE(
                                  cesr.Max_Accrual_Per_Year,
                                  csr.Max_Accrual_Per_Year,
                                  sr.Max_Accrual_Per_Year
                              ),
-               ((sh.Total_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate))
+               (IIF(COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)=0,0,(sh.Total_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate)))
                 / COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)
                ),
                COALESCE(cesr.Max_Accrual_Per_Year, csr.Max_Accrual_Per_Year, sr.Max_Accrual_Per_Year)) AS totalsicktimeavailable,
           ISNULL( CASE
                WHEN COALESCE(csr.Is_Balance_Carry_Over, sr.Is_Balance_Carry_Over) = 1
                     AND COALESCE(csr.Balance_Carry_Over_Cap, sr.Balance_Carry_Over_Cap) > 0 THEN
-                   IIF(((sh.previous_year_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate))
+                   IIF((IIF(COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)=0,0,(sh.previous_year_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate)))
                         / COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)
                        )  <= COALESCE(
                                          csr.Balance_Carry_Over_Cap,
                                          sr.Balance_Carry_Over_Cap
                                      ),
-                       ((sh.previous_year_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate))
+                       (IIF(COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)=0,0,(sh.previous_year_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate)))
                         / COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)
                        ),
                        ISNULL(csr.Balance_Carry_Over_Cap, sr.Balance_Carry_Over_Cap))
