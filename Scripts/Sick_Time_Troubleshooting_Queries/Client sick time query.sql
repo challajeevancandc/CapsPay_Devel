@@ -599,6 +599,7 @@ SET t.totalAccruedHours = sr.Front_Load_All_Employees
 FROM #tempsickhours t
  JOIN CapsPay.Client_Sick_Time_Accrual_Rule sr
         ON sr.Sick_Time_Rule_Id = t.rule_id
+		AND sr.Client_Id = t.Client_Id
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
     JOIN #paidYears p
