@@ -48,6 +48,6 @@ public interface CrewTimecardService {
 	
 	void automateSaveOrUpdateTimecard(Long pyrollInputId, Long batchId, Integer userId) throws Exception;
 
-	String sendCOIErrorEmail(Integer clientId, Long batchId);
+	String sendCOIErrorEmail(Integer clientId, Long batchId,String amCustomerNumber);
 
 }
