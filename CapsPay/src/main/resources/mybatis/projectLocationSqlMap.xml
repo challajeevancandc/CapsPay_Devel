@@ -373,8 +373,8 @@
  	ON proj_loc.Project_Location_Id = tch.Project_Location_Id AND tch.Is_Deleted = 0 
  	WHERE proj_loc.Is_Deleted = 0 AND proj_loc.Project_Id = #{projectId} GROUP BY proj_loc.Project_Location_Id ) 
  	AS max_tc_in_use ON max_tc_in_use.Project_Location_Id = proj_loc.Project_Location_Id WHERE proj_loc.Is_Deleted = 0 
- 	AND ( proj_loc.Project_Id = #{projectId} AND proj_loc.Project_Location_Id = #{projectLocationId} ) 
- 	OR ( proj_loc.Project_Id = #{projectId} AND  #{projectLocationId} IS NULL ) AND ( #{isExternalUser} = 0 OR loc.Is_Hide_On_External = 0 ) 
+ 	AND ( proj_loc.Project_Id = #{projectId} AND proj_loc.Project_Location_Id = #{projectLocationId} AND proj_loc.Is_Deleted=0 ) 
+ 	OR ( proj_loc.Project_Id = #{projectId} AND  #{projectLocationId} IS NULL AND  proj_loc.Is_Deleted=0 ) AND ( #{isExternalUser} = 0 OR loc.Is_Hide_On_External = 0 ) 
  	ORDER BY loc.Loc_Code, loc.Loc_Name;
      </select>
  	 <select id="getProjectLocationMapping" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto"> 
