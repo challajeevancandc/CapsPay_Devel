@@ -238,7 +238,7 @@ BEGIN
 		       ex.projectName,
                ex.clientName,
                tch.Timecard_Header_Id,
-			   ex.ssn AS ssn,
+			   'xxx-xx-' + SUBSTRING(ex.ssn,6, 4) AS ssn,
                ex.employeeName,
                ex.batchId,
                ex.clientId,
