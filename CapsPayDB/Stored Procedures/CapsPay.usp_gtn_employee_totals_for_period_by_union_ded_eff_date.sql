@@ -462,27 +462,30 @@ AS
           FROM   (														
 					SELECT DISTINCT
 				       Timecard_Gross_Id,
-				       Timecard_Expense_Id,
-				       Timecard_Other_Pay_Id,
-				       Timecard_Header_Id,
-				       Timecard_Day_Id,
-				       Contract_Id,
-				       Union_Local_Id,
-				       Work_Start_Date,
-				       pay_amount,
-				       multiplier,
-				       Actual_Work_Hours,
-				       Scale,
-				       Is_Taxable,
-				       is_fringeable,
-				       pay_units,
-				       Hourly_Scale_Rate,
-				       Benefit_Hourly_Scale_Rate,
-				       Pay_Type_Id,
-				       Pay_Type_Code,
-				       Is_Deleted,
-				       Is_Presumed_Salary,
-				       Presumed_Salary
+                       Timecard_Expense_Id,
+                       Timecard_Other_Pay_Id,
+                       Timecard_Header_Id,
+                       Timecard_Day_Id,
+                       Contract_Id,
+                       Union_Local_Id,
+                       Work_Start_Date,
+                       pay_amount,
+                       multiplier,
+                       Actual_Work_Hours,
+                       Scale,
+                       Is_Taxable,
+                       is_fringeable,
+                       is_vacation,
+                       is_holiday,
+                       Is_Feesable,
+                       pay_units,
+                       Hourly_Scale_Rate,
+                       Benefit_Hourly_Scale_Rate,
+                       Pay_Type_Id,
+                       Pay_Type_Code,
+                       Is_Deleted,
+                       Is_Presumed_Salary,
+                       Presumed_Salary
 				FROM #tmp_gross_lines_for_crew_card
 				WHERE Row_num = 1
 				UNION ALL
@@ -500,6 +503,9 @@ AS
                                 Scale,
                                 Is_Taxable,
                                 is_fringeable,
+                                is_vacation,
+                                is_holiday,
+                                Is_Feesable,
                                 pay_units,
                                 Hourly_Scale_Rate,
                                 Benefit_Hourly_Scale_Rate,
@@ -507,7 +513,7 @@ AS
                                 Pay_Type_Code,
                                 Is_Deleted,
                                 Is_Presumed_Salary,
-                                Presumed_Salary 
+                                Presumed_Salary
 								FROM #tmp_gross_lines_for_hourcard) AS tmp_gross
 
 
