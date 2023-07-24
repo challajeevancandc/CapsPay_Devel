@@ -859,12 +859,13 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			if(result != null) {
 				String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
 				Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
+				String amCustomerNumb = CommonUtil.nullCheck(result.get("amCustomerNum").toString());
 				if(!"".equalsIgnoreCase(coiWarningMsg)) {
 					commonDao.saveAPILog(methodName, "Computing HourTimecard", "Client COI expired for TCHeaderId : -" +hourTimecardDto.getTimecardHeaderId(),updatedUser);
 					hourTimecardDto.setCoiExpireWarningMsg(coiWarningMsg);
 					if(0==coiEmailSentOn){
 						commonDao.saveAPILog(methodName, "Computing HourTimecard", "Sending COI expire email will sent on TCHeaderId" +hourTimecardDto.getTimecardHeaderId(),updatedUser);
-						String emailStatus = crewTimecardService.sendCOIErrorEmail(hourTimecardDto.getClientId(), hourTimecardDto.getBatchId());
+						String emailStatus = crewTimecardService.sendCOIErrorEmail(hourTimecardDto.getClientId(), hourTimecardDto.getBatchId(),amCustomerNumb);
 						if(emailStatus.contains("successfully")) {
 							crewTimecardDao.updateCOIExpireMailSentOn(hourTimecardDto.getTimecardHeaderId());
 							commonDao.saveAPILog(methodName, "Computing HourTimecard", "mail sent and TCHeader table updated fro TCHeaderId" +hourTimecardDto.getTimecardHeaderId(),updatedUser);

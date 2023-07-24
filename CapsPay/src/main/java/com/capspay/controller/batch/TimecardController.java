@@ -550,11 +550,12 @@ public class TimecardController extends ErrorHandlingController {
 							if(result != null) {
 								String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
 								Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
+								String amCustomerNumb = CommonUtil.nullCheck(result.get("amCustomerNum").toString());
 								if(!"".equalsIgnoreCase(coiWarningMsg)) {
 									commonDao.saveAPILog(methodName, "Compute Batch", "Client COI expired for TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 									if(0==coiEmailSentOn){
 										commonDao.saveAPILog(methodName, "Computing Batch", "Sending COI expire email will sent on TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-										String emailStatus = crewTimecardService.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId());
+										String emailStatus = crewTimecardService.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId(),amCustomerNumb);
 										if(emailStatus.contains("successfully")) {
 											crewTimecardDao.updateCOIExpireMailSentOn(crewTimecardDto.getTimecardHeaderId());
 											commonDao.saveAPILog(methodName, "Computing Batch", "mail sent and TCHeader table updated fro TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);

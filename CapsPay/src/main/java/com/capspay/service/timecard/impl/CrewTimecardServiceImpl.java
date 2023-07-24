@@ -641,12 +641,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			if(result != null) {
 				String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
 				Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
+				String amCustomerNumb = CommonUtil.nullCheck(result.get("amCustomerNum").toString());
 				if(!"".equalsIgnoreCase(coiWarningMsg)) {
 					commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Client COI expired for TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 					crewTimecardDto.getMessageList().add(new MessageDto(0, coiWarningMsg));
 					if(0==coiEmailSentOn){
 						commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Sending COI expire email will sent on TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-						String emailStatus = this.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId());
+						String emailStatus = this.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId(),amCustomerNumb);
 						if(emailStatus.contains("successfully")) {
 							crewTimecardDao.updateCOIExpireMailSentOn(crewTimecardDto.getTimecardHeaderId());
 							commonDao.saveAPILog(methodName, "Computing CrewTimecard", "mail sent and TCHeader table updated fro TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
@@ -2649,9 +2650,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public String sendCOIErrorEmail(Integer clientId, Long batchId) {
+	public String sendCOIErrorEmail(Integer clientId, Long batchId, String amCustomerNumber) {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "COI Warning Email", "Sending Mails **STARTS**",null);
+		commonDao.saveAPILog(methodName, "COI Warning Email", "Sending Mails STARTS",null);
 		String emailStatus = "";
 			
 		try {
@@ -2666,13 +2667,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			if (!"PROD".equals(serverEnvironment)) {
 				environmentName = serverEnvironment + " - ";
 			}
-			subject = environmentName+"COI EXPIRED for "+clientId+" and batch "+batchId;
+			subject = environmentName+"COI EXPIRED for "+amCustomerNumber+" and batch "+batchId;
 
 			message.append("Please see the subj line.");
 			
 			emailService.sendEmail(toAddress, ccAddress, subject, message.toString());
 			emailStatus = " Email sent successfully";
-			commonDao.saveAPILog(methodName, "COI Warning Email", emailStatus +" & Sending Mails **ENDS**",null);
+			commonDao.saveAPILog(methodName, "COI Warning Email", emailStatus +" & Sending Mails ENDS",null);
 			return emailStatus;
 		} catch(Exception e){
 			emailStatus =" Failed sending Email";
