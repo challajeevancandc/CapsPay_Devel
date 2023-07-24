@@ -285,6 +285,7 @@ AS
         (
            pay_sheet_id             BIGINT,
            timecard_gross_id        BIGINT,
+		   prod_job_description		VARCHAR(60),
            work_start_date          DATE,
            work_end_date            DATE,
            union_number             VARCHAR(50),
@@ -315,6 +316,7 @@ AS
            prev_work_end_date       DATE,
            pay_sheet_id             BIGINT,
            timecard_gross_id        BIGINT,
+		   prod_job_description		VARCHAR(60),
            work_start_date          DATE,
            work_end_date            DATE,
            union_number             VARCHAR(50),
@@ -424,6 +426,7 @@ AS
       INSERT INTO #tWorkinger
                   (pay_sheet_id,
                    timecard_gross_id,
+				   prod_job_description,
                    work_start_date,
                    work_end_date,
                    union_number,
@@ -445,6 +448,7 @@ AS
       SELECT     DISTINCT
                  tcg.pay_sheet_id,
                  tcg.timecard_gross_id,
+				  ISNULL(clb.Description,'') AS prod_job_description,
                  tcg.work_start_date,
                  tcg.work_end_date,
                  union_id AS Union_number,
@@ -490,6 +494,8 @@ AS
                                                           AND tcg.timecard_expense_id IS NOT NULL
       LEFT JOIN  CapsPay.Su_Location loc ON tcg.location_id = loc.location_id
       LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tcg.timecard_header_id
+	  LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num clb ON clb.Client_Prod_Job_Num_Id = Pa_Batch.Client_Prod_Job_Num_Id 
+												AND clb.Is_Deleted=0
       WHERE      (@V_Void_Status IS NULL
                        OR @V_Void_Status = isnull(tcha.is_void_check, 0))
                  AND (@V_Is_Separate_Expense_Check IS NULL
@@ -524,6 +530,16 @@ AS
                                                                    AND ccgd.cat_type_id = cct.cat_type_id
                                                                    AND ccgd.is_deleted = 0;
         END;
+		IF EXISTS (SELECT 1
+                 FROM   #tWorkinger
+                 WHERE  client_check_stub_detail = 'dailycpjn')
+        BEGIN
+            UPDATE #tWorkinger
+            SET    tk1_name = 'Venue',
+                   tk1_val = prod_job_description
+            FROM   #tWorkinger                   
+        END;
+
 
       INSERT INTO #tWorkingert
       SELECT NULL,
