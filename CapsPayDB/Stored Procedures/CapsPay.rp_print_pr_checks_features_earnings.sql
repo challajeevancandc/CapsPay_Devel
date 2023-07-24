@@ -314,7 +314,6 @@ AS
         (
            pay_sheet_id             BIGINT,
            timecard_gross_id        BIGINT,
-		   prod_job_description     VARCHAR(60),
            work_start_date          DATE,
            work_end_date            DATE,
            union_number             VARCHAR(50),
@@ -346,7 +345,6 @@ AS
            prev_work_end_date       DATE,
            pay_sheet_id             BIGINT,
            timecard_gross_id        BIGINT,
-		   prod_job_description     VARCHAR(60),
            work_start_date          DATE,
            work_end_date            DATE,
            union_number             VARCHAR(50),
@@ -454,7 +452,6 @@ AS
       INSERT INTO #tWorkingerf
                   (pay_sheet_id,
                    timecard_gross_id,
-				   prod_job_description,
                    work_start_date,
                    work_end_date,
                    union_number,
@@ -477,7 +474,6 @@ AS
       SELECT     DISTINCT
                  tcg.pay_sheet_id,
                  tcg.timecard_gross_id,
-				 ISNULL(clb.Description,'') AS prod_job_description,
                  tcg.work_start_date,
                  tcg.work_end_date,
                  union_id AS Union_number,
@@ -532,9 +528,7 @@ AS
                                                                  AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
 																 AND szip.is_deleted=0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
-	  LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num clb ON clb.Client_Prod_Job_Num_Id = Pa_Batch.Client_Prod_Job_Num_Id
-														AND clb.Is_Deleted=0
-      WHERE      (@V_Void_Status IS NULL
+	  WHERE      (@V_Void_Status IS NULL
                        OR @V_Void_Status = ISNULL(tcha.is_void_check, 0))
                  AND (@V_Is_Separate_Expense_Check IS NULL
                        OR (@V_Is_Separate_Expense_Check = 1
@@ -568,15 +562,7 @@ AS
                                                                    AND ccgd.cat_type_id = cct.cat_type_id
                                                                    AND ccgd.is_deleted = 0;
         END;
-		IF EXISTS (SELECT 1
-                 FROM   #tWorkingerf
-                 WHERE  client_check_stub_detail = 'dailycpjn')
-        BEGIN
-            UPDATE #tWorkingerf
-            SET    tk1_name = 'Venue',
-                   tk1_val = prod_job_description
-            FROM   #tWorkingerf
-        END;
+		
       INSERT INTO #tWorkingerft
       SELECT NULL,
              LAG(work_end_date)
