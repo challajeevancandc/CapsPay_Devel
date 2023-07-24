@@ -1826,7 +1826,6 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
      ON tc.clientId = cl_emp.Client_Id  
         AND tc.ssn = cl_emp.Ssn  
         AND cl_emp.Is_Deleted = 0 
-		AND ISNULL(tc.ssn,'')!=''
     JOIN CapsPay.Em_Project_Employee projemp  
      ON cl_emp.Employee_Id = projemp.Employee_Id  
         AND projemp.Project_Id = tc.projectId  
@@ -1958,7 +1957,9 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
        'Automation_Ingestion' AS Source,  
        1 AS Is_Draft  
    FROM #timecard_details tc  
-   WHERE tc.employeeId IS NULL   
+   WHERE tc.employeeId IS NULL
+   AND ISNULL(tc.ssn,'')!=''
+   
   
    UPDATE tc  
    SET tc.employeeId=cl_emp.Employee_Id  
@@ -2028,7 +2029,9 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
        1 AS Is_Draft  
    FROM   
    #timecard_details tc   
-   WHERE tc.projectEmployeeId IS NULL   
+   WHERE tc.projectEmployeeId IS NULL
+   AND ISNULL(tc.ssn,'')!=''
+   
   
    UPDATE tc  
    SET tc.projectEmployeeId=proj_emp.Project_Employee_Id  
@@ -2036,7 +2039,9 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
    JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Employee_Id=tc.employeeId  
    AND proj_emp.Project_Id=tc.projectId AND proj_emp.Is_Deleted=0  
    WHERE proj_emp.Is_Draft=1  
-   AND tc.projectEmployeeId IS NULL  
+   AND tc.projectEmployeeId IS NULL
+   AND ISNULL(tc.ssn,'')!=''
+   
   
    INSERT INTO CapsPay.Em_Occupation  
    (  
@@ -2141,13 +2146,17 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
    AND proj_emp.Project_Id=tc.projectId AND proj_emp.Is_Deleted=0  
    WHERE proj_emp.Is_Draft=1  
    AND tc.projectEmployeeId IS NOT NULL   
-   AND tc.contractUnionScheduleOccupationId IS NOT NULL  
+   AND tc.contractUnionScheduleOccupationId IS NOT NULL
+   AND ISNULL(tc.ssn,'')!=''
+   
   
    UPDATE tc SET tc.occupationId=OCC.Occupation_Id  
    FROM #timecard_details tc  
    JOIN CapsPay.Em_Occupation OCC ON OCC.Project_Employee_Id = TC.projectEmployeeId  
    AND OCC.Schedule_Occupation_Id=TC.contractUnionScheduleOccupationId  
-   AND OCC.Is_Deleted=0  
+   AND OCC.Is_Deleted=0
+   AND ISNULL(tc.ssn,'')!=''
+   
   
    BEGIN TRY  
     BEGIN TRANSACTION timecard;  
