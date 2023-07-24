@@ -2393,6 +2393,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		preInvoiceAudit.setIsFinalized(isFinalize);
 		this.updateInvoiceReportName(preInvoiceAudit);
+		if (!isAutomated) {
+			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.PROCESSED);
+		}
 		return preInvoiceAudit;
 	}
 	
