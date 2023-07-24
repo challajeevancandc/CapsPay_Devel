@@ -513,7 +513,6 @@ SELECT
 		JOIN CapsPay.Cl_Project pr WITH (NOLOCK) ON pr.Client_Id=cl.Client_Id AND pr.Is_Deleted=0 AND pr.Is_Active=1 
 		JOIN CapsPay.Cl_Client_Type ct WITH (NOLOCK) ON ct.Client_Type_Id=cl.Client_Type_Id 
 		WHERE usr.Security_User_Id=#{updateUser} 
-		AND usr.Is_External_For_All_Clients=0
 		AND pr.Project_Id=#{projectId}
 		AND usr.Is_Deleted=0 
 		AND usr.Is_Active=1;
