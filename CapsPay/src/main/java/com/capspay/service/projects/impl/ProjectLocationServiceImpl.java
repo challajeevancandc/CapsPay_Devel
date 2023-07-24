@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,7 +20,6 @@ import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.ProjectLocationComboDto;
 import com.capspay.dto.projects.CoordinatorDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
-import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.model.projects.ProjectLocation;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.impl.GtnServiceHelper;
@@ -46,6 +46,9 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	CommonDao commonDao;
+	
+	@Autowired
+	Environment environment;
 
 	@Override
 	public List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser, boolean isCopyLocations, Integer updateUser) throws Exception {
@@ -309,19 +312,11 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			
 			if (coordinatorsEmails.size() > 0) {
-				if (serverEnvironment.equals("DEV") || serverEnvironment.equals("TEST")) {
-					coordinatorsEmails.add("Capspay.tech@CastandCrew.com");
-				} else if (serverEnvironment.equals("UAT") || serverEnvironment.equals("STAGE")) {
-					coordinatorsEmails.add("SystemTesters@capspayroll.com");
-				} else if (serverEnvironment.equals("PROD")) {
-					coordinatorsEmails.add("TaxIncentive@capspayroll.com,Amodei.gayle@outlook.com");
-				}
+				coordinatorsEmails.add(environment.getProperty("TAX_INCENTIVE_EMAIL"));
 				ccmails = StringUtils.join(coordinatorsEmails, ',');
 				emailService.sendEmail(ccmails, ApplicationConstants.EMPTY_STRING, subject, message);
 			}
-
 		}
-		
 	}
 	
 	@Override
