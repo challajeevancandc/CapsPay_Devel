@@ -1221,6 +1221,40 @@ AS
             RETURN;
         END;
 		
+		
+	-- Invalid pay-frequencies
+		INSERT INTO @V_Error_Msg
+		SELECT CONCAT(
+                 'Can not approve the batch. SSN - ',
+                 empm.SSN + ' ' + empm.First_Name + ', ' + empm.Last_Name + ' has invalid pay-frequency.'
+             ) AS error_message,
+       0
+		FROM CapsPay.Pa_Batch pb
+		    INNER JOIN CapsPay.Tc_Timecard_Header tch
+		        ON tch.Batch_Id = pb.Batch_Id
+		           AND tch.Is_Deleted = 0
+		    INNER JOIN CapsPay.Cl_Project proj
+		        ON proj.Project_Id = pb.Project_Id
+		           AND proj.Is_Deleted = 0
+		    INNER JOIN CapsPay.Eo_Eor_Employee emp
+		        ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
+		           AND emp.Is_Deleted = 0
+		    INNER JOIN CapsPay.Eo_Eor_Employee_Master empm
+		        ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+		           AND empm.Is_Deleted = 0
+		WHERE pb.Batch_Id = @P_Batch_Id
+		      AND pb.Is_Deleted = 0
+		      AND ISNULL(tch.Pay_Freq, '') != ''
+		      AND ISNULL(tch.Pay_Freq, '') NOT IN ( 'BW', 'SM', 'SA', 'M', 'D', 'Q', 'A', 'W' );
+		
+		IF EXISTS (SELECT 1 FROM @V_Error_Msg WHERE iswarning = 0)
+		BEGIN
+		    SELECT error_message
+		    FROM @V_Error_Msg;
+		
+		    RETURN;
+		END;
+		
 		-- Inactive expense error 
 			INSERT INTO @V_Error_Msg
 			  SELECT 'Expenses ' + exd.Expense_Name + ' is inactive.' AS error_message,
