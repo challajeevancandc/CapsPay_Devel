@@ -1825,7 +1825,8 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
     JOIN CapsPay.Em_Employee cl_emp  
      ON tc.clientId = cl_emp.Client_Id  
         AND tc.ssn = cl_emp.Ssn  
-        AND cl_emp.Is_Deleted = 0  
+        AND cl_emp.Is_Deleted = 0 
+		AND ISNULL(tc.ssn,'')!=''
     JOIN CapsPay.Em_Project_Employee projemp  
      ON cl_emp.Employee_Id = projemp.Employee_Id  
         AND projemp.Project_Id = tc.projectId  
@@ -1965,7 +1966,9 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
    JOIN CapsPay.Em_Employee cl_emp  
    ON cl_emp.Ssn = tc.ssn   
    AND cl_emp.Is_Draft=1  
-   AND cl_emp.Is_Deleted=0  
+   AND cl_emp.Is_Deleted=0 
+   AND ISNULL(tc.ssn,'')!=''
+
   
    INSERT INTO CapsPay.Em_Project_Employee  
    (  
