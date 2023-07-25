@@ -71,7 +71,7 @@ AS
               pay_sheet_reprint_id,
               is_negative,
 			  Is_Paper_Less)
-      SELECT   TOP 10  
+      SELECT   DISTINCT  
                  Ig.invoice_group_id,
                  Ps.pay_sheet_id,
                  Pp.ps_payment_id,
