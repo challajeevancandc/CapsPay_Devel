@@ -1397,6 +1397,15 @@ public class FmsController extends ErrorHandlingController {
 				}
 				if(projectDto.getProjectCoordinatorList()!= null && CommonUtil.nullCheck(projectDto.getIsExternalUser())==1){
 					if(!projectDto.getProjectCoordinatorList().isEmpty()) {
+						if("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(0).getEmail()))) {
+                            ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
+                            responseVo.setIsSuccess(0);
+                            responseVo.setMessage("'Email' is a required field.");
+                            responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
+                            responseListVo.setIsSuccess(0);
+							responseListVo.setMessage(responseVo.getMessage());
+							return responseListVo;
+                            }
 						if(projectCoordinatorList.size()==2) {
                             if(projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
                                 ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
