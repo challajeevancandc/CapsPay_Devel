@@ -15,6 +15,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceDao;
@@ -308,6 +310,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public int updateInvoiceReportName(Long invoiceGroupId, String reportName,
 			String type, String batchEntryRptName, String clientBatchEntryRptName, String updatedBy) {
 		Map<String, Object> params = new HashMap<String, Object>();
