@@ -6436,7 +6436,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					eorEmployeeW4StateForm.paramValue = false;
 				}
 				if(state == 'CA' && !(Ext.ComponentQuery.query('#stateExemptExpiryDate')[0].isValid())){
-					Helper.showMessage('Error', Ext.ComponentQuery.query('#stateExemptExpiryDate')[0].getErrors()[0], null, Ext.MessageBox.ERROR);
+					if (Ext.ComponentQuery.query('#stateExemptExpiryDate')[0].getValue() == null) {
+						Helper.showMessage('Error', "Cannot save as exempt without expiry date", null, Ext.MessageBox.ERROR);
+					}else{
+						Helper.showMessage('Error', Ext.ComponentQuery.query('#stateExemptExpiryDate')[0].getErrors()[0], null, Ext.MessageBox.ERROR);
+					}					
 					return;
 				}
 				eorEmployeeW4StateForm.state = state;
