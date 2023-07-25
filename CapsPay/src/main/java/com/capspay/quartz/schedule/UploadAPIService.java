@@ -64,7 +64,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 @Service
 public class UploadAPIService {
-	private static final Logger LOGGER = LoggerFactory.getLogger(UploadAPIService.class);
+	//private static final Logger LOGGER = LoggerFactory.getLogger(UploadAPIService.class);
 
 
 	@Autowired
@@ -94,7 +94,7 @@ public class UploadAPIService {
 			Map<String, FMSDataVO> responseMap, AuthResponse authResponse)throws Exception {
 		MetadataResponseVO metadataResponseVO = null;
 		String paramId = fileDetails.getCheckNumber()== null ? fileDetails.getInvoiceGroupId().toString() : fileDetails.getCheckNumber();
-		String jobType = fileDetails.getCheckNumber()== null ? "UploadRpt" : "chkStub";
+		String jobType = fileDetails.getCheckNumber()== null ? "invp" : "chkStub";
 		FMSDataVO fmsDataVo = null;
 		if(!responseMap.containsKey("FMS-DATA")) {
 			ResponseVO responseVO = checkTenantExist();
@@ -151,12 +151,15 @@ public class UploadAPIService {
 	}
 	
 	public  String uploadCall(FileDataVO fileDetails, Map<String, Object> map)throws Exception {
-		
+		String paramId = fileDetails.getCheckNumber()== null ? fileDetails.getInvoiceGroupId().toString() : fileDetails.getCheckNumber();
+		String jobType = fileDetails.getCheckNumber()== null ? "invp" : "chkStub";
 		ResponseVO responseVO = checkTenantExist();
 		if(responseVO == null) {
 			throw new AuthenticationException();
 		}
-		LOGGER.debug("Tenant exist in FMS ");
+		commonDao.saveScheduleJobLog(paramId, jobType, "UploadAPIService --> UploadCall function STARTS");
+		
+		//LOGGER.debug("Tenant exist in FMS ");
 		AuthResponse authResponse = authenticate();
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
@@ -178,6 +181,7 @@ public class UploadAPIService {
 
 
 	private String prepareMetadata(MetadataResponseVO metadataResponseVO, Map<String, Object> map) {
+		commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  prepareMetadata method STARTS");
 		String result = null;
 		try {
 			List<FMSMeta> FMSMetaList = new ArrayList<>(); 
@@ -202,8 +206,10 @@ public class UploadAPIService {
 			result = mapper.writeValueAsString(FmsMetaVo);
 			//LOGGER.debug(result);
 		} catch (JsonProcessingException e) {
-			LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveScheduleJobLog(null, null, e.getMessage());
+			//LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
+		commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  prepareMetadata method ENDS");
 		return result;
 	}
 
@@ -214,6 +220,7 @@ public class UploadAPIService {
 	 * @throws Exception
 	 */
 	private  ResponseVO checkTenantExist() throws Exception {
+		commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  checkTenantExist method STARTS");
 		Map<String, String> headers = new HashMap<String,String>();
 		ResponseVO responseVO = null;
 		try {
@@ -230,10 +237,12 @@ public class UploadAPIService {
 			System.err.println("Error occurred in API : " + e.getMessage());
 			throw e;
 		}
+		commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  checkTenantExist method ENDS");
 		return responseVO;
 	}
 
 	private  MetadataResponseVO getTenantMetadata(String token, String templateId) throws Exception {
+		commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  getTenantMetadata method STARTS");
 		Map<String, String> headers = new HashMap<String,String>();
 		MetadataResponseVO responseVO = null;
 		try {
@@ -248,11 +257,12 @@ public class UploadAPIService {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
 			//LOGGER.info(objectMapper.writeValueAsString(responseVO));
 			//MetadataItems metadataItems = (MetadataItems) responseVO.getResult();
-			LOGGER.debug(responseVO.getSuccess());
+			//LOGGER.debug(responseVO.getSuccess());
 		} catch (Exception e) {
 			System.err.println("Error occurred in API : " + e.getMessage());
 			throw e;
 		}
+		commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  getTenantMetadata method ENDS");
 		return responseVO;
 	}
 
@@ -275,11 +285,11 @@ public class UploadAPIService {
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			LOGGER.debug( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
+			//LOGGER.debug( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
 			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
 		} catch (Exception e) {
 			//System.err.println("Error occurred in API : " + e.getMessage());
-			commonDao.saveScheduleJobLog("", "invp", "Error occurred in FMS Authentication API : " + e.getMessage());
+			commonDao.saveScheduleJobLog("", "invp/chkstub", "Error occurred in FMS Authentication API : " + e.getMessage());
 			throw e;
 		}
 		return authResponse;
@@ -292,10 +302,12 @@ public class UploadAPIService {
 	 * @throws Exception
 	 */
 	public  String upload(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws Exception {
-		LOGGER.debug("Inside uplod method ");
+		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
+		commonDao.saveScheduleJobLog(paramId, jobType, "UploadAPIService -->  uplod method STARTS");
+		//LOGGER.debug("Inside uplod method ");
 		if(fileDataVO.getFileName() != null) {
-			String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
-			String jobType = fileDataVO.getCheckNumber()== null ? "UploadRpt" : "chkStub";
+			
 			String orgId = fileDataVO.getProjectOrganizationId()+"";
 			if("".equals(CommonUtil.nullCheck(orgId))) {
 				commonDao.saveScheduleJobLog(paramId, jobType, ApplicationConstants.ProjectORGID_Null);
@@ -316,13 +328,18 @@ public class UploadAPIService {
 			}
 		} else {
 			if(fileDataVO.getFileRefId() != null) 
-				LOGGER.debug("File saved already");
+				commonDao.saveScheduleJobLog(paramId, jobType, "UploadAPIService --> File saved already ");
+				//LOGGER.debug("File saved already");
 		}
+		commonDao.saveScheduleJobLog(paramId, jobType, "UploadAPIService -->  uplod method ENDS");
 		return null;
 	}
 
 	
 	private String replaceFileInFMS(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws ClientProtocolException, IOException, URISyntaxException {
+		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
+		commonDao.saveScheduleJobLog(paramId, jobType, "UploadAPIService -->  replaceFileInFMS method STARTS");
 		ResponseVO responseVO = null;
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -331,7 +348,7 @@ public class UploadAPIService {
 		file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
 		HttpResponse httpResponse = null;
 		Map<String, String> headers = new HashMap<String,String>();
-		LOGGER.debug(file.getName());
+		//LOGGER.debug(file.getName());
 		ContentType contentType = ContentType.create("application/pdf");
 
 		MultipartEntityBuilder builder = MultipartEntityBuilder.create();
@@ -345,19 +362,22 @@ public class UploadAPIService {
 		.addParameter("fileKey", fileDataVO.getFileRefId());
 		headers.put("Authorization", "Bearer " + token);
 		httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
-
-		LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+		
+		//LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
 		if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 			responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 			// Call save IS_OVERRIDE flag to 0
 			gtnCalculationDao.updatePaySheetForFMSIsOverride(fileDataVO.getPaySheetId());
-			LOGGER.debug(httpResponse.getStatusLine().getStatusCode() + " ");
+			commonDao.saveScheduleJobLog(paramId, jobType, "UploadAPIService -->  replaceFileInFMS method ENDS");
+			//LOGGER.debug(httpResponse.getStatusLine().getStatusCode() + " ");
 			return null;
 		}
+		commonDao.saveScheduleJobLog(paramId, jobType, "UploadAPIService -->  replaceFileInFMS method ENDS");
 		return null;
 	}
 
 	public String getPreSignedURLByReferenceID(String referenceId) throws Exception {
+		commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  getPreSignedURLByReferenceID method STARTS");
 		ResponseVO responseVO = checkTenantExist();
 		if(responseVO == null) {
 			throw new AuthenticationException();
@@ -367,7 +387,7 @@ public class UploadAPIService {
 		} catch (UnsupportedEncodingException e1) {
 			e1.printStackTrace();
 		}
-		LOGGER.debug("Tenant exist in FMS ");
+		//LOGGER.debug("Tenant exist in FMS ");
 		AuthResponse authResponse = authenticate();
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
@@ -382,9 +402,11 @@ public class UploadAPIService {
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			FileReferenceVO FileReferenceVO = objectMapper.readValue(responseEntity.getContent(), FileReferenceVO.class);
-			LOGGER.debug(FileReferenceVO.getSuccess() + "");
+			//LOGGER.debug(FileReferenceVO.getSuccess() + "");
+			commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  getPreSignedURLByReferenceID method STARTS");
 			return FileReferenceVO.getResult();
 		} catch (Exception e) {
+			commonDao.saveScheduleJobLog(null, "invp/chkstub", e.getMessage());
 			System.err.println("Error occurred in API : " + e.getMessage());
 			throw e;
 		}
@@ -398,10 +420,10 @@ public class UploadAPIService {
 	 * @throws Exception
 	 */
 	public  String uploadInvoicePacket(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws Exception {
-			if(fileDataVO.getFileName() != null) {
+		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";	
+		if(fileDataVO.getFileName() != null) {
 			// Uploading Invoice packet file
-			String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
-			String jobType = fileDataVO.getCheckNumber()== null ? "UploadRpt" : "chkStub";
 			fileDataVO.setTemplateId(environment.getProperty("INVOICE_TEMPLATE_ID"));
 			String invOrgID = fileDataVO.getProjectOrganizationId()+"";
 			if("".equals(CommonUtil.nullCheck(invOrgID))) {
@@ -410,40 +432,81 @@ public class UploadAPIService {
 			}
 			fileDataVO.setDefaultOrganizationId(invOrgID);
 			fileDataVO.setMetadata(meta);
-			commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3 Service Started");
+			
+			// Upload Batch Cover Sheet
+			if(fileDataVO.getFileName().contains("Batch Cover Sheet")){
+				String batchCoverSheetRefId = null;
+				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Cover Sheet Started");
+				batchCoverSheetRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
+				if(batchCoverSheetRefId != null) {
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Cover Sheet Completed");
+					return batchCoverSheetRefId;
+				}else {
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Cover Sheet File refrenceId is null");
+					return batchCoverSheetRefId;
+				}
+				
+			}
+			
 			String fileRefId = null;
 			if(fileDataVO.getFileRefId() == null) {
+				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Invoice Packet Started");
 				fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
+				if(fileRefId!=null) {
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Invoice Packet Completed");
+				}else {
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Invoice Packet File refrenceId is null");
+				}
+				
+			}else {
+				fileRefId=fileDataVO.getFileRefId();
 			}
-			commonDao.saveScheduleJobLog(paramId, jobType, "Upload File To S3 Service Completed");
+			
 			// Uploading Cost Code Audit file
 			String costCodeAuditFileId = null;
 			try {
 				fileDataVO.setCostCodeMetadata(meta);
-				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Started");
 				if(fileDataVO.getCostCodeFileRefId() == null) {
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Started");
 					costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);
+					if(costCodeAuditFileId!=null) {
+						commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Completed");
+					}else {
+						commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File refrenceId is null");
+					}
+					
+				}else {
+					costCodeAuditFileId=fileDataVO.getCostCodeFileRefId();
 				}
-				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Completed");
 			}catch (Exception e) {
-				LOGGER.error("Error occurred while uploading Cost Code report");
+				commonDao.saveScheduleJobLog(paramId, jobType, "Error occurred while uploading Cost Code report reason "+e.getMessage());
+				//LOGGER.error("Error occurred while uploading Cost Code report");
 			}
 			// Uploading Batch entry audit file
 			 String batchEntryAuditFileId = null; 
 			 try {
-			 fileDataVO.setBatchEntryAuditMetadata(meta);
-			 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Started");
-			 if(fileDataVO.getBatchEntryFileRefId() == null) {
-				 batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, map);
-			 }
-			 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Completed");
+				 fileDataVO.setBatchEntryAuditMetadata(meta);
+
+				 if(fileDataVO.getBatchEntryFileRefId() == null) {
+					 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Started");
+					 batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, map);
+					 if(batchEntryAuditFileId!=null) {
+						 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Completed");
+					 }else {
+						 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File refrenceId is null"); 
+					 }
+					 
+				 }else {
+					 batchEntryAuditFileId=fileDataVO.getBatchEntryFileRefId();
+				 }
 			 }catch (Exception e){
-				 LOGGER.error("Error occurred while uploading Batch entry audit report");
+				 commonDao.saveScheduleJobLog(paramId, jobType, "Error occurred while uploading Batch Entry Audit reason "+e.getMessage());
+				 //LOGGER.error("Error occurred while uploading Batch entry audit report");
 			 }			
 			 
 			if(fileRefId != null) {
 				// Call save file reference id in invoiceGroup table table
-				//invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), fileRefId, batchEntryAuditFileId, costCodeAuditFileId);
+				invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), fileRefId, batchEntryAuditFileId, costCodeAuditFileId);
 				commonDao.saveScheduleJobLog(paramId, jobType, "fileRefId-"+fileRefId);
 				return fileRefId;
 			}else {
@@ -452,13 +515,17 @@ public class UploadAPIService {
 			}
 		} else {
 			if(fileDataVO.getFileRefId() != null) 
-				LOGGER.debug("File saved already ");
+				commonDao.saveScheduleJobLog(paramId, jobType, "File saved already");
+				//LOGGER.debug("File saved already ");
 		}
 		return null;
 	}
 
 	public  String uploadInvoiceTabfile(String token, FileDataVO fileDataVO, String meta) throws Exception {
-		LOGGER.debug("Inside uplod method ");
+		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";	
+		commonDao.saveScheduleJobLog(paramId, jobType, "uploadAPIService -> uploadInvoiceTabfile STARTS");
+		//LOGGER.debug("Inside uplod method ");
 		ResponseVO responseVO = null;
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -477,7 +544,7 @@ public class UploadAPIService {
 			file = this.convertMultiPartToFile(fileDataVO.getFile());//new File(, fileDataVO.getFileName() + ".pdf");
 			HttpResponse httpResponse = null;
 			Map<String, String> headers = new HashMap<String,String>();
-			LOGGER.debug(file.getName());
+			//LOGGER.debug(file.getName());
 			ContentType contentType = ContentType.create(contentTypeStr);
 
 			MultipartEntityBuilder builder = MultipartEntityBuilder.create();
@@ -490,19 +557,21 @@ public class UploadAPIService {
 			.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));
 			headers.put("Authorization", "Bearer " + token);
 			httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
-
-			LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+			commonDao.saveScheduleJobLog(paramId, jobType, "uploadInvoiceTabfile -> upload status" + httpResponse.getStatusLine().getStatusCode());
+			//LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
 			if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 				responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 				String refId = String.valueOf(responseVO.getResult());
-				LOGGER.debug("File Ref Id: " + refId);
-				LOGGER.debug(httpResponse.getStatusLine().getStatusCode() + " ");
+				//LOGGER.debug("File Ref Id: " + refId);
+				//LOGGER.debug(httpResponse.getStatusLine().getStatusCode() + " ");
+				commonDao.saveScheduleJobLog(paramId, jobType, "uploadAPIService -> uploadInvoiceTabfile ENDS");
 				return refId;
 			} else {
 				throw new Exception("Upload failed from FMS");
 			}
 
 		}
+		commonDao.saveScheduleJobLog(paramId, jobType, "uploadAPIService -> uploadInvoiceTabfile ENDS");
 		return null;
 	}
 
@@ -516,7 +585,10 @@ public class UploadAPIService {
     }
 
 	public  String uploadBatchEntryAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
-		LOGGER.debug("Inside uploadBatchEntryAuditFile method ");
+		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
+		commonDao.saveScheduleJobLog(paramId, jobType, "uploadAPIService -> uploadBatchEntryAuditFile STARTS");
+		//LOGGER.debug("Inside uploadBatchEntryAuditFile method ");
 		String fileRefId = null;
 		try {
 			if(fileDataVO.getBatchEntryAuditFileName() != null) {
@@ -528,7 +600,7 @@ public class UploadAPIService {
 				}
 				fileDataVO.setDefaultOrganizationId(invOrgID);
 				fileDataVO.setFileName(fileDataVO.getBatchEntryAuditFileName());
-				LOGGER.info("Uploading BatchEntry Audit file - "+fileDataVO.getInvoiceGroupId());
+				//LOGGER.info("Uploading BatchEntry Audit file - "+fileDataVO.getInvoiceGroupId());
 				if(fileDataVO.getDestinationSourceId()!= null) {
 					int temp = fileDataVO.getDestinationSourceId();
 					fileDataVO.setDestinationSourceId(null);
@@ -539,15 +611,16 @@ public class UploadAPIService {
 				}
 				
 				if(fileRefId != null) {
-					LOGGER.info("BatchEntry Audit file uploaded - "+fileDataVO.getInvoiceGroupId());
+					//LOGGER.info("BatchEntry Audit file uploaded - "+fileDataVO.getInvoiceGroupId());
 					return fileRefId;
 				}
 			}
 		} catch (Exception e) {
-			LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveScheduleJobLog(paramId, jobType, e.getMessage());
+			//LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return null;
 		}
-
+		commonDao.saveScheduleJobLog(paramId, jobType, "uploadAPIService -> uploadBatchEntryAuditFile ENDS");
 		return null;
 	}
 	
@@ -558,6 +631,11 @@ public class UploadAPIService {
 	
 	
 	public  Map<String , FMSDataVO> uploadPreInvoiceCall(FileDataVO fileDetails, Map<String, Object> map, Map<String , FMSDataVO> responseMap)throws Exception {
+		String paramId = fileDetails.getCheckNumber()== null ? fileDetails.getInvoiceGroupId().toString() : fileDetails.getCheckNumber();
+		String jobType = fileDetails.getCheckNumber()== null ? "invp" : "chkStub";
+		
+		commonDao.saveScheduleJobLog(paramId, jobType, "uploadAPIService -> uploadPreInvoiceCall STARTS");
+		
 		MetadataResponseVO metadataResponseVO = null;
 		FMSDataVO fmsDataVo = null;
 		boolean status = false;
@@ -568,7 +646,9 @@ public class UploadAPIService {
 			if(responseVO == null) {
 				throw new AuthenticationException();
 			}
-			LOGGER.debug("Tenant exist in FMS ");
+			
+			commonDao.saveScheduleJobLog(paramId, jobType, "uploadPreInvoiceCall --> Tenant exist in FMS");
+			//LOGGER.debug("Tenant exist in FMS ");
 			AuthResponse authResponse = authenticate();
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
@@ -597,11 +677,18 @@ public class UploadAPIService {
 			status = this.uploadPreInvoiceAuditFile(fmsDataVo.getToken(), fileDetails, metadataStr, map);
 		}
 		responseMap.get("FMS-DATA").setUploadedtoFMS(status);
+		commonDao.saveScheduleJobLog(paramId, jobType, "uploadAPIService -> uploadPreInvoiceCall ENDS");
 		return responseMap;
 	}
 	
 	public  boolean uploadPreInvoiceAuditFile(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws Exception {
-		LOGGER.debug("Inside uploadPreInvoiceAuditFile method ");
+		
+		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
+		
+		commonDao.saveScheduleJobLog(paramId, jobType, "uploadAPIService -> uploadPreInvoiceAuditFile STARTS");
+		
+		//LOGGER.debug("Inside uploadPreInvoiceAuditFile method ");
 		ResponseVO responseVO = null;
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -615,7 +702,7 @@ public class UploadAPIService {
 				result = res.split("#");
 				fileRefId = result[0];
 				versionId = result[1];
-				LOGGER.debug("File Ref Id: " + fileRefId + "/t Version ID" + versionId);
+				//LOGGER.debug("File Ref Id: " + fileRefId + "/t Version ID" + versionId);
 				
 				if (fileDataVO.getType() == UploadTypeEnum.PREINVOICE) {
 					invoiceDao.updatePreInvoiceUploadRefId(fileDataVO.getInvoiceGroupId(), fileRefId, versionId);
@@ -632,31 +719,33 @@ public class UploadAPIService {
 			}
 					
 		} catch (Exception e) {
-			LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveScheduleJobLog(paramId, jobType, e.getMessage());
+			//LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return false;
 		}
 	}
 	
 	public  String uploadCostCodeAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
 		String paramId = fileDataVO.getInvoiceGroupId().toString();
-		String jobType = "UploadRpt";
+		String jobType = "invp";
+		commonDao.saveScheduleJobLog(paramId, jobType, "uploadAPIService -> uploadCostCodeAuditFile STARTS");
 		try {
 			if(fileDataVO.getCostCodeAuditFileName() != null) {
 
 				fileDataVO.setTemplateId(environment.getProperty("INVOICE_TEMPLATE_ID"));
 				String invOrgID = fileDataVO.getProjectOrganizationId()+"";
 				if("".equals(CommonUtil.nullCheck(invOrgID))) {
-					commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", "UploadRpt", ApplicationConstants.ProjectORGID_Null);
+					commonDao.saveScheduleJobLog(paramId, jobType, ApplicationConstants.ProjectORGID_Null);
 					return null;
 				}
 				fileDataVO.setDefaultOrganizationId(invOrgID);
 				fileDataVO.setFileName(fileDataVO.getCostCodeAuditFileName());
 				fileDataVO.setCostCodeUpload(true);
-				LOGGER.info("Uploading cost code file - "+fileDataVO.getInvoiceGroupId());
+				//LOGGER.info("Uploading cost code file - "+fileDataVO.getInvoiceGroupId());
 				commonDao.saveScheduleJobLog(paramId, jobType, "CCFilename:"+fileDataVO.getFileName());
 				commonDao.saveScheduleJobLog(paramId, jobType, "CCFilepath:"+fileDataVO.getCostCodeExportPath().substring(0,fileDataVO.getCostCodeExportPath().length()>99?99:fileDataVO.getCostCodeExportPath().length()));
 				String fileRefId = uploadFileToS3Service.upload(token, fileDataVO, map);
-				LOGGER.info("Cost code file uploaded - "+fileDataVO.getInvoiceGroupId());
+				//LOGGER.info("Cost code file uploaded - "+fileDataVO.getInvoiceGroupId());
 				fileDataVO.setCostCodeUpload(false);
 				if(fileRefId != null) {
 					return fileRefId;
@@ -666,7 +755,8 @@ public class UploadAPIService {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Cost Code Export Report not avaliabe in server");
 			}
 		} catch (Exception e) {
-			LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveScheduleJobLog(paramId, jobType,e.getMessage());
+			//LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return null;
 		}
 
@@ -674,6 +764,9 @@ public class UploadAPIService {
 	}
 
 	private boolean replaceFileInFMSForCBEAPreInvoice(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws ClientProtocolException, IOException, URISyntaxException {
+		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
+		
 		ResponseVO responseVO = null;
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -682,10 +775,10 @@ public class UploadAPIService {
 		file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
 		HttpResponse httpResponse = null;
 		Map<String, String> headers = new HashMap<String,String>();
-		LOGGER.debug(file.getName());
+		//LOGGER.debug(file.getName());
 		ContentType contentType = ContentType.create("application/pdf");
 		if("".equals(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()+""))) {
-			commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", "UploadRpt", ApplicationConstants.ProjectORGID_Null);
+			commonDao.saveScheduleJobLog(paramId,jobType, ApplicationConstants.ProjectORGID_Null);
 			return false;
 		}
 		MultipartEntityBuilder builder = MultipartEntityBuilder.create();
@@ -702,7 +795,7 @@ public class UploadAPIService {
 		
 		httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
 
-		LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+		//LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
 		if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 			responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 			String versionId = String.valueOf(responseVO.getResult());

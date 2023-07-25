@@ -145,7 +145,7 @@ public class UploadFileToS3Service {
 		} catch (Exception e) {
 			// The call was transmitted successfully, but Amazon S3 couldn't process 
 			// it, so it returned an error response.
-			commonDao.saveScheduleJobLog(paramId, "Exception during uploadFileToS3","Failed Uploading to s3 "+fileDataVO.getFileName()+" , Error Message: "+e.getMessage());
+			commonDao.saveScheduleJobLog(paramId, "uploadFileToS3","Failed Uploading to s3 "+fileDataVO.getFileName()+" , Error Message: "+e.getMessage());
 			return false;
 		} 
 		return false;
