@@ -3,7 +3,12 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 CREATE PROCEDURE CapsPay.rp_payroll_input_data
-(@Batch_Id BIGINT)
+(
+    @P_Batch_Id BIGINT,
+    @P_Rptformat VARCHAR(10),
+    @P_UserId INT,
+    @P_Eor INT
+)
 AS
 BEGIN
 
@@ -17,8 +22,8 @@ BEGIN
                     FROM CapsPay.Pa_Batch pa WITH (NOLOCK)
                         JOIN CapsPay.Payroll_Input inp WITH (NOLOCK)
                             ON inp.Payroll_Input_Id = pa.Payroll_Input_Id
-							AND inp.Is_Deleted = 0
-                    WHERE pa.Batch_Id = @Batch_Id
+                               AND inp.Is_Deleted = 0
+                    WHERE pa.Batch_Id = @P_Batch_Id
                           AND pa.Is_Deleted = 0
                           AND inp.Payroll_Input_Id IS NOT NULL
                 );
@@ -81,7 +86,39 @@ BEGIN
             taxId VARCHAR(50),
             loanOutCorporation VARCHAR(200),
             projectName VARCHAR(100),
-            clientName VARCHAR(100)
+            clientName VARCHAR(100),
+            AcctBoxRentalAICP VARCHAR(20) NULL,
+            PayRateBoxRental DECIMAL(32, 6),
+            AcctPerdiemNonTaxAICP VARCHAR(20) NULL,
+            PayRatePerdiemNonTax DECIMAL(32, 6),
+            AcctPerdiemTaxAICP VARCHAR(20) NULL,
+            PayRatePerdiemTax DECIMAL(32, 6),
+            AcctMileageNonTaxAICP VARCHAR(20) NULL,
+            PayRateMileageNonTax DECIMAL(32, 6),
+            AcctMileageTaxAICP VARCHAR(20) NULL,
+            PayRateMileageTax DECIMAL(32, 6),
+            AcctKitRentalAICP VARCHAR(20) NULL,
+            PayRateKitRental DECIMAL(32, 6),
+            AcctHazardAICP VARCHAR(20) NULL,
+            PayRateHazard DECIMAL(32, 6),
+            AcctCarAllowanceAICP VARCHAR(20) NULL,
+            PayRateCarAllowance DECIMAL(32, 6),
+            AcctMultiCamAICP VARCHAR(20) NULL,
+            PayRateMultiCam DECIMAL(32, 6),
+            AcctPerdiemAdvAICP VARCHAR(20) NULL,
+            PayRatePerdiemAdv DECIMAL(32, 6),
+            AcctMileageAdvAICP VARCHAR(20) NULL,
+            PayRateMileageAdv DECIMAL(32, 6),
+            AcctMealAllowanceAICP VARCHAR(20) NULL,
+            PayRateMealAllowance DECIMAL(32, 6),
+            AcctSalAdvAICP VARCHAR(20) NULL,
+            PayRateSalAdv DECIMAL(32, 6),
+            AcctLodgingNonTaxAICP VARCHAR(20) NULL,
+            PayRateLodgingNonTax DECIMAL(32, 6),
+            AcctLodgingTaxAICP VARCHAR(20) NULL,
+            PayRateLodgingTax DECIMAL(32, 6),
+            AcctOtherAICP VARCHAR(20) NULL,
+            PayRateOther DECIMAL(32, 6),
         );
 
         INSERT INTO #payroll_timecardDetail
@@ -114,12 +151,44 @@ BEGIN
             taxId,
             loanOutCorporation,
             projectName,
-            clientName
+            clientName,
+            AcctBoxRentalAICP,
+            PayRateBoxRental,
+            AcctPerdiemNonTaxAICP,
+            PayRatePerdiemNonTax,
+            AcctPerdiemTaxAICP,
+            PayRatePerdiemTax,
+            AcctMileageNonTaxAICP,
+            PayRateMileageNonTax,
+            AcctMileageTaxAICP,
+            PayRateMileageTax,
+            AcctKitRentalAICP,
+            PayRateKitRental,
+            AcctHazardAICP,
+            PayRateHazard,
+            AcctCarAllowanceAICP,
+            PayRateCarAllowance,
+            AcctMultiCamAICP,
+            PayRateMultiCam,
+            AcctPerdiemAdvAICP,
+            PayRatePerdiemAdv,
+            AcctMileageAdvAICP,
+            PayRateMileageAdv,
+            AcctMealAllowanceAICP,
+            PayRateMealAllowance,
+            AcctSalAdvAICP,
+            PayRateSalAdv,
+            AcctLodgingNonTaxAICP,
+            PayRateLodgingNonTax,
+            AcctLodgingTaxAICP,
+            PayRateLodgingTax,
+            AcctOtherAICP,
+            PayRateOther
         )
         SELECT DISTINCT
                weekEndingDate,
                ssn,
-               @Batch_Id AS batchId,
+               @P_Batch_Id AS batchId,
                @clientId AS clientId,
                @projectId AS projectId,
                unionId,
@@ -145,7 +214,39 @@ BEGIN
                taxId,
                loanOutCorporation,
                Project AS projectName,
-               ProductionCompany AS clientName
+               ProductionCompany AS clientName,
+               AcctBoxRentalAICP,
+               PayRateBoxRental,
+               AcctPerdiemNonTaxAICP,
+               PayRatePerdiemNonTax,
+               AcctPerdiemTaxAICP,
+               PayRatePerdiemTax,
+               AcctMileageNonTaxAICP,
+               PayRateMileageNonTax,
+               AcctMileageTaxAICP,
+               PayRateMileageTax,
+               AcctKitRentalAICP,
+               PayRateKitRental,
+               AcctHazardAICP,
+               PayRateHazard,
+               AcctCarAllowanceAICP,
+               PayRateCarAllowance,
+               AcctMultiCamAICP,
+               PayRateMultiCam,
+               AcctPerdiemAdvAICP,
+               PayRatePerdiemAdv,
+               AcctMileageAdvAICP,
+               PayRateMileageAdv,
+               AcctMealAllowanceAICP,
+               PayRateMealAllowance,
+               AcctSalAdvAICP,
+               PayRateSalAdv,
+               AcctLodgingNonTaxAICP,
+               PayRateLodgingNonTax,
+               AcctLodgingTaxAICP,
+               PayRateLodgingTax,
+               AcctOtherAICP,
+               PayRateOther
         FROM
             OPENJSON(@json, '$.Timecards')
             WITH
@@ -167,7 +268,8 @@ BEGIN
                 expectedTotal DECIMAL(32, 6) '$.ExpectedTotal',
                 timecardDetails NVARCHAR(MAX) '$.TimecardDetails' AS JSON,
                 Project VARCHAR(100) '$.Project',
-                ProductionCompany VARCHAR(100) '$.ProductionCompany'
+                ProductionCompany VARCHAR(100) '$.ProductionCompany',
+                expenses NVARCHAR(MAX) '$.Reimbursement' AS JSON
             )
             CROSS APPLY
             OPENJSON(employee)
@@ -230,13 +332,50 @@ BEGIN
             (
                 dayOccCode VARCHAR(500),
                 dayJobTitle VARCHAR(1000)
+            )
+            CROSS APPLY
+            OPENJSON(expenses)
+            WITH
+            (
+                AcctBoxRentalAICP VARCHAR(20) '$.AcctBoxRental',
+                PayRateBoxRental DECIMAL(32, 6) '$.PayRateBoxRental',
+                AcctPerdiemNonTaxAICP VARCHAR(20) '$.AcctPerdiemNonTax',
+                PayRatePerdiemNonTax DECIMAL(32, 6) '$.PayRatePerdiemNonTax',
+                AcctPerdiemTaxAICP VARCHAR(20) '$.AcctPerdiemTax',
+                PayRatePerdiemTax DECIMAL(32, 6) '$.PayRatePerdiemTax',
+                AcctMileageNonTaxAICP VARCHAR(20) '$.AcctMileageNonTax',
+                PayRateMileageNonTax DECIMAL(20, 6) '$.PayRateMileageNonTax',
+                AcctMileageTaxAICP VARCHAR(20) '$.AcctMileageTax',
+                PayRateMileageTax DECIMAL(32, 6) '$.PayRateMileageTax',
+                AcctKitRentalAICP VARCHAR(20) '$.AcctKitRental',
+                PayRateKitRental DECIMAL(32, 6) '$.PayRateKitRental',
+                AcctHazardAICP VARCHAR(20) '$.AcctHazard',
+                PayRateHazard DECIMAL(32, 6) '$.PayRateHazard',
+                AcctCarAllowanceAICP VARCHAR(20) '$.AcctCarAllowance',
+                PayRateCarAllowance DECIMAL(32, 6) '$.PayRateCarAllowance',
+                AcctMultiCamAICP VARCHAR(20) '$.AcctMultiCam',
+                PayRateMultiCam DECIMAL(32, 6) '$.PayRateMultiCam',
+                AcctPerdiemAdvAICP VARCHAR(20) '$.AcctPerdiemAdv',
+                PayRatePerdiemAdv DECIMAL(32, 6) '$.PayRatePerdiemAdv',
+                AcctMileageAdvAICP VARCHAR(20) '$.AcctMileageAdv',
+                PayRateMileageAdv DECIMAL(32, 6) '$.PayRateMileageAdv',
+                AcctMealAllowanceAICP VARCHAR(20) '$.AcctMealAllowance',
+                PayRateMealAllowance DECIMAL(32, 6) '$.PayRateMealAllowance',
+                AcctSalAdvAICP VARCHAR(20) '$.AcctSalAdv',
+                PayRateSalAdv DECIMAL(32, 6) '$.PayRateSalAdv',
+                AcctLodgingNonTaxAICP VARCHAR(20) '$.AcctLodgingNonTax',
+                PayRateLodgingNonTax DECIMAL(32, 6) '$.PayRateLodgingNonTax',
+                AcctLodgingTaxAICP VARCHAR(20) '$.AcctLodgingTax',
+                PayRateLodgingTax DECIMAL(20, 6) '$.PayRateLodgingTax',
+                AcctOtherAICP VARCHAR(20) '$.AcctOther',
+                PayRateOther DECIMAL(32, 6) '$.PayRateOther'
             );
 
         SELECT DISTINCT
-			   ptd.projectName,
+               ptd.projectName,
                ptd.clientName,
-               tch.Timecard_Header_Id,
-			   'xxx-xx-' + SUBSTRING(ptd.ssn, 6, 4)  AS ssn,
+               tch.Timecard_Header_Id AS timecardHeaderId,
+               'xxx-xx-' + SUBSTRING(ptd.ssn, 6, 4) AS ssn,
                ptd.employeeName,
                ptd.batchId,
                ptd.clientId,
@@ -258,15 +397,47 @@ BEGIN
                ptd.meal2TimeOut,
                ptd.meal2TimeIn,
                ptd.timeOut,
-               ptd.Dayrate,
+               ptd.Dayrate AS dayRate,
                ptd.tcDocumentPageNumbers,
                ptd.taxId,
                ptd.loanOutCorporation,
-               ptd.timecardTrackingId
+               ptd.timecardTrackingId,
+               ptd.AcctBoxRentalAICP AS acctBoxRentalAICP,
+               ptd.PayRateBoxRental AS payRateBoxRental,
+               ptd.AcctPerdiemNonTaxAICP AS acctPerdiemNonTaxAICP,
+               ptd.PayRatePerdiemNonTax AS payRatePerdiemNonTax,
+               ptd.AcctPerdiemTaxAICP AS acctPerdiemTaxAICP,
+               ptd.PayRatePerdiemTax AS payRatePerdiemTax,
+               ptd.AcctMileageNonTaxAICP AS acctMileageNonTaxAICP,
+               ptd.PayRateMileageNonTax AS payRateMileageNonTax,
+               ptd.AcctMileageTaxAICP AS acctMileageTaxAICP,
+               ptd.PayRateMileageTax AS payRateMileageTax,
+               ptd.AcctKitRentalAICP AS acctKitRentalAICP,
+               ptd.PayRateKitRental AS payRateKitRental,
+               ptd.AcctHazardAICP AS acctHazardAICP,
+               ptd.PayRateHazard AS payRateHazard,
+               ptd.AcctCarAllowanceAICP AS acctCarAllowanceAICP,
+               ptd.PayRateCarAllowance AS payRateCarAllowance,
+               ptd.AcctMultiCamAICP AS acctMultiCamAICP,
+               ptd.PayRateMultiCam AS payRateMultiCam,
+               ptd.AcctPerdiemAdvAICP AS acctPerdiemAdvAICP,
+               ptd.PayRatePerdiemAdv AS payRatePerdiemAdv,
+               ptd.AcctMileageAdvAICP AS acctMileageAdvAICP,
+               ptd.PayRateMileageAdv AS payRateMileageAdv,
+               ptd.AcctMealAllowanceAICP AS acctMealAllowanceAICP,
+               ptd.PayRateMealAllowance AS payRateMealAllowance,
+               ptd.AcctSalAdvAICP AS acctSalAdvAICP,
+               ptd.PayRateSalAdv AS payRateSalAdv,
+               ptd.AcctLodgingNonTaxAICP AS acctLodgingNonTaxAICP,
+               ptd.PayRateLodgingNonTax AS payRateLodgingNonTax,
+               ptd.AcctLodgingTaxAICP AS acctLodgingTaxAICP,
+               ptd.PayRateLodgingTax AS payRateLodgingTax,
+               ptd.AcctOtherAICP AS acctOtherAICP,
+               ptd.PayRateOther AS payRateOther
         FROM #payroll_timecardDetail ptd WITH (NOLOCK)
             INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
                 ON ptd.timecardTrackingId = tch.Tc_Automation_Tracking_Id
-					AND ptd.batchId = tch.Batch_Id
+                   AND ptd.batchId = tch.Batch_Id
                    AND tch.Is_Deleted = 0
             INNER JOIN CapsPay.Pa_Batch pb WITH (NOLOCK)
                 ON pb.Batch_Id = tch.Batch_Id
