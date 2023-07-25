@@ -313,6 +313,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public int updateInvoiceReportName(Long invoiceGroupId, String reportName,
 			String type, String batchEntryRptName, String clientBatchEntryRptName, String updatedBy) {
 		Map<String, Object> params = new HashMap<String, Object>();
