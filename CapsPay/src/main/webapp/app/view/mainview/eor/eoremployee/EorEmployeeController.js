@@ -6491,6 +6491,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}else{
 						Helper.showMessage('Error', Ext.ComponentQuery.query('#stateExemptExpiryDate')[0].getErrors()[0], null, Ext.MessageBox.ERROR);
 					}
+					return;
 				}
 				eorEmployeeW4StateForm.state = state;
 				eorEmployeeW4StateForm.eorEmployeeId = eorEmployeeId;
