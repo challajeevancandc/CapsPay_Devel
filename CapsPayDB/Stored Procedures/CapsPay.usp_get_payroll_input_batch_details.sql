@@ -203,7 +203,7 @@ AS
                 @Week_Start_Date                                                                                           AS workStartDate,
                 --, null as dueDate
                 CONVERT(DATE, GETDATE())                                                                                   AS arrivalDate,
-                FORMAT(GETDATE(), 'hh:mm')                                                                                 AS arrivalTime,
+                FORMAT(GETDATE(), 'HH:mm')                                                                                 AS arrivalTime,
                 @Project_Loc_Id                                                                                            AS projectLocationId,
                 1                                                                                                          AS processingOffice,
                 1                                                                                                          AS officeId,
