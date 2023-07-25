@@ -540,6 +540,7 @@ BEGIN
             ON p.paidyear = t.paidYear
         JOIN CapsPay.Client_Sick_Time_Accrual_Rule sr
             ON sr.Sick_Time_Rule_Id = t.Rule_Id
+			AND sr.Client_Id=t.Client_Id
     WHERE p.Id = @i;
 
     UPDATE t
@@ -548,6 +549,7 @@ BEGIN
         --JOIN #test_sick_data ts ON ts.Pool_Accrual_Id=sp.Pool_Accrual_Id
         JOIN CapsPay.Client_Sick_Time_Accrual_Rule sr
             ON sr.Sick_Time_Rule_Id = IIF(t.Rule_Id = 8, 1, t.Rule_Id)
+			AND sr.Client_Id = t.Client_Id
                AND sr.Is_Deleted = 0
                AND sr.Is_Active = 1
         --AND sr.Eor_Employee_Id=t.Eor_Employee_Id --AND sr.Client_Sick_Time_Pool_Id=t.Client_Sick_Time_Pool_Id
