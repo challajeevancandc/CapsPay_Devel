@@ -58,7 +58,13 @@ AS
 		  SELECT     DISTINCT W4_state.[state] AS [state],
                      Tax_states.state_num AS Statenum,
                      W4_state.internal_param_name AS Internalparmname,
-                     W4_state.value AS Parmvalue,
+                     CASE WHEN W4_state.internal_param_name='Exempt'
+					  AND W4_state.Value='true'
+					 AND ISNULL(exemptexpiry.Value,'')='' THEN 'true'
+					 WHEN W4_state.internal_param_name='Exempt'
+					 AND W4_state.Value='true'
+					 AND TRY_CONVERT(DATE,exemptexpiry.Value)<CONVERT(DATE,GETDATE()) THEN 'false'
+					 ELSE W4_state.Value END AS Parmvalue,
                      W4_state.effective_date AS Statew4effectivedate,
                      'EOR STATE' AS W4source,
 					 sym.uTaxID AS uTaxId,
