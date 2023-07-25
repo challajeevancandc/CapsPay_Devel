@@ -68,6 +68,10 @@ AS
                      Tax_states.state_num AS Statenum,
                      W4_state.internal_param_name AS Internalparmname,
                      CASE WHEN W4_state.internal_param_name='Exempt'
+					  AND W4_state.Value='true'
+					 AND ISNULL(exemptexpiry.Value,'')='' THEN 'true'
+					 WHEN W4_state.internal_param_name='Exempt'
+					 AND W4_state.Value='true'
 					 AND TRY_CONVERT(DATE,exemptexpiry.Value)<CONVERT(DATE,GETDATE()) THEN 'false'
 					 ELSE W4_state.Value END AS Parmvalue,
                      W4_state.effective_date AS Statew4effectivedate,
