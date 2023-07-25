@@ -546,7 +546,7 @@ AS
                     FROM
                         #userrolsecurables
                     WHERE
-                        Securable_Name = 'EorEmployeePayment_RW'
+                        (Securable_Name = 'EorEmployeePayment_RW' OR Securable_Name = 'EorEmployeePayment_RWOWNER')
                 );
         IF @Is_Valid = 0
             BEGIN
