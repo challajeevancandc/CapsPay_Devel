@@ -107,7 +107,7 @@ AS
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
-      INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+      INNER JOIN      CapsPay.Tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
                                                        AND tcg.timecard_header_id = tch.timecard_header_id
                                                        AND tcg.is_deleted = 0
       LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
