@@ -3396,6 +3396,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}else if(!Helper.isClientUser() && (batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus == "Error-ING" || batchStatus =="Completed-ING")){
 				me.lookupReference('tbReOpenBatchBtn').show();
 			}
+			if(Helper.isClientUser() && (batchStatus == "Open" ||batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING"  || batchStatus =="Completed-ING")){
+				me.lookupReference('moveCardsBtn').show();
+				}
 		}
 	},
 
