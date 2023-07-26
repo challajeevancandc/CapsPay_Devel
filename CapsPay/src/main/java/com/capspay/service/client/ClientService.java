@@ -54,7 +54,7 @@ public interface ClientService {
 	public Integer updateClientStudioPlusOnboarededFlag(Integer clientId, Integer Status) throws Exception;
 
 	Integer getEorIdByClientId(Integer clientId)throws Exception;
-	
 	List<ProjectDto> getOnboardedToStudioPlusProjectsRemaningForClient(Integer clientId, Integer userId) throws Exception;
-	
+	List<ClientHeaderComboDto> getCurrentClientDetailByClientIdAndISExternalForALL(Integer clientId, Integer userId)
+			throws Exception;
 }

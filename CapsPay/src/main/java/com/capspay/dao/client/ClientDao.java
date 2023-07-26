@@ -67,6 +67,7 @@ public interface ClientDao {
 	List<ProjectDto> getOnboardedToStudioPlusProjectsRemaningForClient(Integer clientId, Integer userId) throws Exception;
 	
 	public <T>  T getEntityById(Class<T> entityName, final Integer id)throws Exception;
+	List<ClientHeaderComboDto> getCurrentClientDetailByClientIdAndIsExternalForAll(Integer clientId, Integer userId);
   
 	
 }

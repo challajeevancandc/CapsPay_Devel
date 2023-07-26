@@ -272,4 +272,14 @@ public class ClientDaoImpl implements ClientDao {
 	public <T>  T getEntityById(Class<T> entityName, final Integer id) throws Exception {        
         return entityManager.find(entityName, id);        
     }
+	
+	@Override
+	public List<ClientHeaderComboDto> getCurrentClientDetailByClientIdAndIsExternalForAll(final Integer clientId,final Integer userId) {
+		logger.info("ClientDaoImpl -> getCurrentClientDetailByClientId");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("userId", userId);
+		return sessionTemplate.selectList("clientHeaderComboSqlMap.getCurrentClientDetailByClientIdAndIsExternalForAll", params);
+	}
+	
 }

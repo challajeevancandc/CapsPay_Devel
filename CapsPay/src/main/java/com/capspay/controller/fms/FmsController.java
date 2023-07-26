@@ -2987,8 +2987,8 @@ public class FmsController extends ErrorHandlingController {
 			 Project existingProjectDto = new Project();
 			 List<ClientHeaderComboDto> clientDetails = null;
 			 if(CommonUtil.nullCheck(projectDto.getProjectId())==0) {
-			 clientDetails = clientService.getCurrentClientDetailByClientId(projectDto.getClientId(),projectDto.getUpdateUser());
-			 if(clientDetails.isEmpty()) {
+			 clientDetails = clientService.getCurrentClientDetailByClientIdAndISExternalForALL(projectDto.getClientId(),projectDto.getUpdateUser());
+			 if(CollectionUtils.isEmpty(clientDetails)) {
 				 throw new Exception("Either 'clientId' is invalid or 'clientId' is not mapped with the external user.");
 			 }
 			 else {
