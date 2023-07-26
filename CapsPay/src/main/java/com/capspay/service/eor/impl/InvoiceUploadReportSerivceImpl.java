@@ -360,9 +360,11 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				commonDao.saveScheduleJobLog(paramId, jobType,"Upload File Started");
 				responseMap = uploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(),responseMap, authResponse);
 				
-				if(reportName.equalsIgnoreCase("Invoice Packet")) {
-					invoiceDao.updateInvoiceGroupForFMS(preInvoiceAuditDto.getInvoiceGroupId(), responseMap.get("FileRefId").getFileRefId());
-				}
+				/*
+				 * if(reportName.equalsIgnoreCase("Invoice Packet")) {
+				 * invoiceDao.updateInvoiceGroupForFMS(preInvoiceAuditDto.getInvoiceGroupId(),
+				 * responseMap.get("FileRefId").getFileRefId()); }
+				 */
 				commonDao.uploadReportFileReference(fileDetailsVo.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportId,fileName,Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim()));
 				commonDao.saveScheduleJobLog(paramId, jobType,"Upload File Completed");
 				try {
