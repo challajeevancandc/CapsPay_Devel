@@ -6278,7 +6278,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				labelWidth : 160,
 				labelSeparator : '',
 				width : 260,
-				allowBlank : false,
 				maxLength: 10,
                 enforceMaxLength : true,
 				margin : '5 0 0 0',
@@ -6478,20 +6477,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var state = me.lookupReference('stateW4Cmb').getValue();
 		var eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
 		var eorEmployeeW4StateList = [];
-
 		for (var i = 0; i < formCount; i++ ) {
 			if (!Ext.isEmpty(me.lookupReference('eorEmployeeW4StateForm' + i))) {
 				var eorEmployeeW4StateForm = me.lookupReference('eorEmployeeW4StateForm' + i).getValues();
 				if (state == 'MD' && me.lookupReference("stateCombo").getValue() != 'PA' && eorEmployeeW4StateForm.internalParamName == 'PA_RESIDENT_EXEMPTION') {
 					eorEmployeeW4StateForm.paramValue = false;
 				}
-				if(state=='CA' && !(Ext.ComponentQuery.query('#stateExemptExpiryDate')[0].isValid())){
-				  	if (Ext.ComponentQuery.query('#stateExemptExpiryDate')[0].getValue() == null) {
+				if(state == 'CA'&& Ext.ComponentQuery.query('#exemptExpiryRadio')[0].getValue().paramValue == true){
+					if (Ext.ComponentQuery.query('#stateExemptExpiryDate')[0].getValue() == null) {
 						Helper.showMessage('Error', "Cannot save as exempt without expiry date", null, Ext.MessageBox.ERROR);
-					}else{
+						return;
+					}else if(!Ext.ComponentQuery.query('#stateExemptExpiryDate')[0].isValid()){
 						Helper.showMessage('Error', Ext.ComponentQuery.query('#stateExemptExpiryDate')[0].getErrors()[0], null, Ext.MessageBox.ERROR);
-					}
-					return;
+						return;
+					}				
 				}
 				eorEmployeeW4StateForm.state = state;
 				eorEmployeeW4StateForm.eorEmployeeId = eorEmployeeId;
