@@ -40,8 +40,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.clonetimecard.EorEmployeeClone
 			me.tempList.splice(0,1);
 			me.lookupReference('cloningSSNRef').setDisabled(true);
 		} else {
-			me.parentViewController.sendAjaxRequestForCloneTimecard('timecardController/cloneTimecards', me.parentViewController.cloneSSNTimecardList, me.timecardHeaderId, me.timecardType);
-			me.getView().destroy();
+			if( me.timecardHeaderId != null && me.timecardType != null){
+				me.parentViewController.sendAjaxRequestForCloneTimecard('timecardController/cloneTimecards', me.parentViewController.cloneSSNTimecardList, me.timecardHeaderId, me.timecardType);
+			}me.getView().destroy();
+			
 		}
 	}
 });
