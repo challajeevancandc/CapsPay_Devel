@@ -58,7 +58,7 @@ public interface UserDao {
 
 	Integer isDuplicateProjectCoordinator(String email, Integer ProjectId,Integer isActive);
 
-	BatchDto getExternalUserDetails(Integer updateUser, Integer projectId);
+	List<BatchDto> getExternalUserDetails(Integer updateUser, Integer projectId);
 
 	List<User> getSysSecurityUserDetails(String firstName, String lastName, String email,Integer projectId);
 	void reActivateUser(SecurityUserDto projectUser) throws Exception;

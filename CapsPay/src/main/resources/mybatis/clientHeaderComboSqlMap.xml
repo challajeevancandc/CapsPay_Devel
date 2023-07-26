@@ -96,7 +96,7 @@
             dpt.department_id AS departmentId,
             dpt.department_name AS amDepartment,
 	        t1.update_count AS updateCount,
-	        t2.user_id AS updateUserId,
+	        <!--t2.user_id AS updateUserId,-->
 	        COALESCE(t1.updated_on, '') AS updateDatetime,
 	        ( SELECT    COUNT(*)
 	          FROM      capspay.cl_project p
@@ -123,14 +123,14 @@
 	FROM    capspay.cl_client t1 WITH ( NOLOCK )
 			LEFT JOIN capspay.cl_client_type clt WITH ( NOLOCK ) ON clt.client_type_id = t1.client_type_id AND clt.is_deleted = 0 
 			LEFT JOIN capspay.cl_project_special_rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
-	        LEFT OUTER JOIN capspay.sys_security_user t2 WITH ( NOLOCK ) ON t1.updated_by = t2.security_user_id
-			LEFT OUTER JOIN CapsPay.sys_security_user t3 WITH (NOLOCK) ON t3.Security_User_Id=#{userId}
+	       <!-- LEFT OUTER JOIN capspay.sys_security_user t2 WITH ( NOLOCK ) ON t1.updated_by = t2.security_user_id
+			LEFT OUTER JOIN CapsPay.sys_security_user t3 WITH (NOLOCK) ON t3.Security_User_Id=#{userId}-->
 	        LEFT OUTER JOIN capspay.cl_department dpt WITH ( NOLOCK ) ON dpt.department_id = t1.department_id AND dpt.is_deleted=0
 	WHERE   t1.is_deleted = 0
 	        AND t1.client_id = #{clientId}
-			AND (t3.Client_Id IS NULL OR t3.Client_Id=t1.Client_Id)
+			<!--AND (t3.Client_Id IS NULL OR t3.Client_Id=t1.Client_Id)-->
 			AND EXISTS (SELECT 1 FROM CapsPay.Sys_Security_User WHERE Security_User_Id=#{userId}
-						AND Is_Deleted=0 AND Is_Active=1);
+						AND Is_Deleted=0 AND Is_Active=1 AND Is_External_For_All_Clients=1);
 	        
     </select>
     

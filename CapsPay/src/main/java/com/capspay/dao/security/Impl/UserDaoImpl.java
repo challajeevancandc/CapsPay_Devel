@@ -198,11 +198,11 @@ public class UserDaoImpl implements UserDao {
 	}
 	
 	@Override
-	public BatchDto getExternalUserDetails(Integer updateUser, Integer projectId) {
+	public List<BatchDto> getExternalUserDetails(Integer updateUser, Integer projectId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("updateUser", updateUser);
 		params.put("projectId", projectId);
-		return sessionTemplate.selectOne("userSqlMap.getExternalUserDetails", params);
+		return sessionTemplate.selectList("userSqlMap.getExternalUserDetails", params);
 	}
 	
 	@Override

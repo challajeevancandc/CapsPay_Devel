@@ -11,6 +11,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -460,11 +461,15 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			batchDto.setBatchType("Crew"); 
 		}
 	
-		BatchDto details = new BatchDto();
-		details = userDao.getExternalUserDetails(batchDto.getUpdateUser(), batchDto.getProjectId());
-		 if(details==null) {
+		List<BatchDto> detailsList = userDao.getExternalUserDetails(batchDto.getUpdateUser(), batchDto.getProjectId());
+		BatchDto details=null;
+		 if(CollectionUtils.isEmpty(detailsList)){
 			 throw new Exception("'clientId' is not mapped with the external user.");
 		 }
+		 else {
+			 details=detailsList.get(0);
+		 }
+		 
 		 if(CommonUtil.nullCheck(details.getClientId())>0 && (!"COMMERCIAL".equalsIgnoreCase(details.getClientType())&& CommonUtil.nullCheck(details.getDefaultWorkZone())!=null)) {
 			 batchDto.setDefaultWorkZone(details.getDefaultWorkZone());
 		 }
