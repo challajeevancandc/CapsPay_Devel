@@ -127,7 +127,7 @@ AS
                         INNER JOIN Capspay.Tc_Timecard_Day tcd (NOLOCK) ON tcd.timecard_header_id = tch.timecard_header_id
                                                                            AND tcd.is_deleted = 0
                                                                            AND tch.Timecard_Header_Id = @P_Timecard_Header_Id
-                        INNER JOIN CapsPay.Tc_timecard_gross tcg (NOLOCK) ON tcg.timecard_header_id = tch.timecard_header_id
+                        INNER JOIN CapsPay.vw_tc_timecard_gross tcg (NOLOCK) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                              AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                              AND tcg.is_deleted = 0
                         INNER JOIN Capspay.Pa_Batch pb (NOLOCK) ON pb.batch_id = tch.batch_id
@@ -510,8 +510,8 @@ AS
                           Sum(Tcg.pay_amount) AS Pay_amount,
                           Sum(Tot.tot_taxable) AS Tot_taxable,
                           Tcg.hourly_pay_rate AS Hourly_pay_rate,
-                          Round(Sum(Tcg.pay_amount) / Sum(Tot.tot_taxable), 8) AS [percent],
-                          Round(Sum(Tcg.pension_hours) * Sum(Tcg.pay_amount) / Sum(Tot.tot_taxable), 2) AS Pension_hours,
+                          Round(NULLIF(SUM(Tcg.pay_amount),0) / Sum(Tot.tot_taxable), 8) AS [percent],
+                          Round(NULLIF(SUM(Tcg.pension_hours) * Sum(Tcg.pay_amount),0) / Sum(Tot.tot_taxable), 2) AS Pension_hours,
                           Proj.client_id AS Client_id,
                           Row_number()
                             OVER (
