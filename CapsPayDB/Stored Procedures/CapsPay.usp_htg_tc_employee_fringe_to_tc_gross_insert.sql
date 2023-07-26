@@ -127,7 +127,7 @@ AS
                         INNER JOIN Capspay.Tc_Timecard_Day tcd (NOLOCK) ON tcd.timecard_header_id = tch.timecard_header_id
                                                                            AND tcd.is_deleted = 0
                                                                            AND tch.Timecard_Header_Id = @P_Timecard_Header_Id
-                        INNER JOIN CapsPay.vw_tc_timecard_gross tcg (NOLOCK) ON tcg.timecard_header_id = tch.timecard_header_id
+                        INNER JOIN CapsPay.Tc_timecard_gross tcg (NOLOCK) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                              AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                              AND tcg.is_deleted = 0
                         INNER JOIN Capspay.Pa_Batch pb (NOLOCK) ON pb.batch_id = tch.batch_id
