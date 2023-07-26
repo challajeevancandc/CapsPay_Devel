@@ -14,7 +14,7 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [Contact_Name] [varchar] (310) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Description] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Contact_Phone] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Contact_Email] [varchar] (90) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Contact_Email] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Start_Of_Producers_Week] [date] NULL,
 [Principal_Photo_Start_Date] [date] NULL,
 [Is_Use_French_Hours] [bit] NULL,
