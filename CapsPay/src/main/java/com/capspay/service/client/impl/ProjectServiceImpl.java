@@ -1324,10 +1324,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		
 		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getEmail()))){
 			return message += message.length()>0 ? " | 'Email' is a required field" : "'Email' is a required field" ;
-		}else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
-			return message += message.length()>0 ? " | 'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" : "'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
 		}else if(projectUser.getEmail().length()>100) {
 			return message += message.length()>0 ? " | 'Email' should not exceed 100 characters" : "'Email' should not exceed 100 characters" ;
+		}else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
+			return message += message.length()>0 ? " | 'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" : "'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
 		}
 		if(!StringUtils.isBlank(projectUser.getFirstName()) && projectUser.getFirstName().length()>100) {
 			return message += message.length()>0 ? " | 'FirstName' should not exceed 100 characters" : "'firstName' should not exceed 100 characters" ;
