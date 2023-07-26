@@ -2989,7 +2989,7 @@ public class FmsController extends ErrorHandlingController {
 			 if(CommonUtil.nullCheck(projectDto.getProjectId())==0) {
 			 clientDetails = clientService.getCurrentClientDetailByClientIdAndISExternalForALL(projectDto.getClientId(),projectDto.getUpdateUser());
 			 if(CollectionUtils.isEmpty(clientDetails)) {
-				 throw new Exception("Either 'clientId' is invalid or 'clientId' is not mapped with the external user.");
+				 throw new Exception("User is not authorised to create Project");
 			 }
 			 else {
 				 defaultValues = clientDetails.get(0);

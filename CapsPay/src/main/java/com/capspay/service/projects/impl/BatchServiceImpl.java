@@ -464,7 +464,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		List<BatchDto> detailsList = userDao.getExternalUserDetails(batchDto.getUpdateUser(), batchDto.getProjectId());
 		BatchDto details=null;
 		 if(CollectionUtils.isEmpty(detailsList)){
-			 throw new Exception("'clientId' is not mapped with the external user.");
+			 throw new Exception("User is not authorised to create Batch");
 		 }
 		 else {
 			 details=detailsList.get(0);
