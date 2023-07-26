@@ -1184,11 +1184,11 @@ AS
 
 		-- Multiple pay-frequencies
 		INSERT INTO @V_Error_Msg
-		SELECT   CONCAT(
-				'Can not approve the batch. SSN - ' ,
-				empm.Ssn + ' ' + empm.First_Name + ', ' + empm.Last_Name
-				+ ' has multiple pay-frequencies.') AS  error_message,
-				0
+				SELECT CONCAT(
+                 'Can not approve the batch. SSN - ',
+                 empm.SSN + ' ' + empm.First_Name + ', ' + empm.Last_Name + ' has invalid pay-frequency - ' + COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
+             ) AS error_message,
+       0
 		FROM     CapsPay.Pa_Batch pb
 					INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
 																AND tch.Is_Deleted = 0
@@ -1204,7 +1204,8 @@ AS
 		GROUP BY empm.SSN ,
 					empm.First_Name ,
 					empm.Last_Name ,
-					emp.Eor_Employee_Id
+					emp.Eor_Employee_Id,
+					COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
 		HAVING   COUNT(DISTINCT
 							COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '' ,
 										NULL ,
