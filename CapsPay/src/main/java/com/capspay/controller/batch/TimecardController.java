@@ -506,8 +506,8 @@ public class TimecardController extends ErrorHandlingController {
 			}
 			return results;
 		} catch (Exception e) {
-			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			commonDao.saveAPILog(methodName, "Compute Batch", "Exception "+e.getMessage(),updatedUser);
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			//commonDao.saveAPILog(methodName, "Compute Batch", "Exception "+e.getMessage(),updatedUser);
 			throw e;
 		}
 	}

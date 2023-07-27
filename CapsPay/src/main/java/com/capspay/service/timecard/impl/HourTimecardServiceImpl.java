@@ -21,7 +21,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.TimecardMessageDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.BatchDefaultsDto;
@@ -49,12 +51,10 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 //import com.capspay.utils.DateUtil;
 import com.capspay.utils.DateUtil;
-<<<<<<< HEAD
-=======
 import com.capspay.utils.EmailService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
->>>>>>> 4b326c14d0... #16288 - Check for COI expiration during batch entry
+
 
 @Service(value = "hourTimecardService")
 @Transactional
