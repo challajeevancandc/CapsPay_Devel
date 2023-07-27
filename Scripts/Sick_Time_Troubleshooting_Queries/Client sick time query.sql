@@ -358,22 +358,8 @@ FROM #test_sick_data t
         ON cesr.Client_Id = cl.Client_Id
            AND cesr.Sick_Time_Rule_Id = sr.Rule_Id
            AND cesr.Is_Deleted = 0
-           AND cesr.Is_Active = 1
---INNER JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.Client_Id = cl.Client_Id
---AND cesr.Sick_Time_Rule_Id = sr.Rule_Id AND cesr.Is_Deleted=0 AND cesr.Is_Apply_Sick_Time=1
---LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip
---       ON zip.State = tcg.Work_State
---          AND projloc.Zip
---          BETWEEN zip.zip_from AND zip.zip_to
---	   AND zip.is_deleted=0
---	   AND tcg.Work_Start_Date>=zip.effective_date
---	   AND tcg.Work_End_Date>=zip.effective_date
---	   AND sr.Rule_Id=zip.sick_rule_id           
-WHERE --cl.Client_Sick_Time_Pool_Id IS NOT NULL
-      --AND csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
-      --AND cesr.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
-      --AND
-	  tch.Is_Sick_Time_Processed = 1
+           AND cesr.Is_Active = 1  
+WHERE tch.Is_Sick_Time_Processed = 1
       --AND ps.Eor_Employee_Id=1635902
       AND ig.Is_Sent_To_Accounting = 1
       AND
@@ -546,6 +532,8 @@ BEGIN
         JOIN CapsPay.Client_Sick_Time_Accrual_Rule sr
             ON sr.Sick_Time_Rule_Id = t.Rule_Id
 			AND sr.Client_Id=t.Client_Id
+			AND sr.Is_Deleted=0
+			AND sr.Is_Active=1
     WHERE p.Id = @i;
 
 	UPDATE t
@@ -558,6 +546,8 @@ BEGIN
         JOIN CapsPay.Client_Sick_Time_Accrual_Rule sr
             ON sr.Sick_Time_Rule_Id = t.Rule_Id
 			AND sr.Client_Id=t.Client_Id
+				AND sr.Is_Deleted=0
+			    AND sr.Is_Active=1
     WHERE p.Id = @i;
 
     UPDATE t
