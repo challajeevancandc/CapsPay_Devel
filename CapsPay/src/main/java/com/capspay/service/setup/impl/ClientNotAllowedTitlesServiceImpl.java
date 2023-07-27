@@ -68,10 +68,4 @@ public class ClientNotAllowedTitlesServiceImpl extends ConcurrencyControllServic
 	public void setClientNotAllowedTitlesDao(ClientNotAllowedTitlesDao clientNotAllowedTitlesDao) {
 		this.clientNotAllowedTitlesDao = clientNotAllowedTitlesDao;
 	}
-
-	
-
-	
-	
-	
 }

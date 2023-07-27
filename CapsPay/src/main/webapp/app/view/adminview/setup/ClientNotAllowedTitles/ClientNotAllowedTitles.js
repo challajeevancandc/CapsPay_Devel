@@ -120,9 +120,9 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 				filterField: true
 			},
 			{
-			text : 'Allowed For Corp',
+			text : 'Allowed For Corp ?',
 			dataIndex : 'isNotAllowedForCorp',
-			minWidth : 120,
+			minWidth : 150,
 			filterField: true
 		},{
 			text : 'ClientNotAllowedTitleId',
@@ -147,7 +147,7 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 		collapsible: true,
 		hideCollapseTool: true,
 		header: false,
-		permissionType: 'HgScheduleOccupation',
+		permissionType: 'ClNtAlwdTtls',
 		reference: 'clientNotAllowedTitlesForm'
 	}]
 });
