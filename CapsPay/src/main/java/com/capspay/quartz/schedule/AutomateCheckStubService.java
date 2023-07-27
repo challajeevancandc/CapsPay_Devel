@@ -43,7 +43,7 @@ import net.sf.jasperreports.engine.JasperExportManager;
  */
 @Component("automateCheckStubService")
 public class AutomateCheckStubService {
-	private static final Logger logger = LoggerFactory.getLogger(AutomateCheckStubService.class);
+	//private static final Logger logger = LoggerFactory.getLogger(AutomateCheckStubService.class);
 
 	@Autowired
 	EorEmployeeService eorEmployeeService;
@@ -70,7 +70,9 @@ public class AutomateCheckStubService {
 	CommonDao commonDao;	
 
 	public String processCheckstubGenerateAutomation() {
-		logger.info("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString());
+		commonDao.saveScheduleJobLog(null, "invp/chkStub", ("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString()));
+		
+		//logger.info("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString());
 
 		StringBuilder errorMessagesList = new StringBuilder();
 		try {
@@ -96,6 +98,8 @@ public class AutomateCheckStubService {
 					AuthResponse authResponse = uploadAPIService.authenticate();
 					
 					for (CheckstubFmsDto checkstubFmsDto : checkstubList) {
+						String paramId = checkstubFmsDto.getCheckNumber()+"";
+						String jobType = checkstubFmsDto.getCheckNumber()== null ? "invp" : "chkStub";
 						try {
 							if(checkstubFmsDto.getCheckNumber() != null) {
 								if(duplicateChecks.contains(checkstubFmsDto.getCheckNumber().intValue())) {
@@ -110,6 +114,7 @@ public class AutomateCheckStubService {
 							if(!AdhocCheckFile.exists()) {
 							Map reportMap = this.checkStubReport(1, "SCHEDULE_USER", checkstubFmsDto);
 							if (reportMap.containsKey("ERROR")) {
+								commonDao.saveScheduleJobLog(paramId, jobType, "checkStub Report error "+reportMap.get("ERROR").toString());
 								throw new Exception(reportMap.get("ERROR").toString());
 							}
 							if (reportMap.isEmpty()) {
@@ -142,28 +147,31 @@ public class AutomateCheckStubService {
 							} else {
 								map = prepareUploadMetaDataProd(checkstubFmsDto);
 							}
-							String paramId = fileDetailsVo.getCheckNumber()== null ? checkstubFmsDto.getCheckNumber().toString() : fileDetailsVo.getCheckNumber();
-							String jobType = fileDetailsVo.getCheckNumber()== null ? "invp" : "chkStub";
 							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Started, Interval "+interval+"Iteration :"+iterationCount); 
 							responseMap = uploadAPIService.uploadCall(fileDetailsVo, map, responseMap, authResponse);
 							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Completed, Interval "+interval+"Iteration :"+iterationCount);
 							
-							if(!AdhocCheckFile.exists()) {
-							File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
-									checkstubFmsDto.getCheckNumber() + ".pdf");
-								if (resultFile.exists()) {
-									resultFile.delete();
-								}
-							File jprintFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
-									checkstubFmsDto.getCheckNumber() + ".jprint");
-								if (jprintFile .exists()) {
-									jprintFile.delete();
-								}
+							if(responseMap.get("fmsDataVO").isUploadedtoFMS()) {
+								if(!AdhocCheckFile.exists()) {
+									File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
+											checkstubFmsDto.getCheckNumber() + ".pdf");
+										if (resultFile.exists()) {
+											resultFile.delete();
+										}
+									File jprintFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
+											checkstubFmsDto.getCheckNumber() + ".jprint");
+										if (jprintFile .exists()) {
+											jprintFile.delete();
+										}
+									}else {
+										AdhocCheckFile.delete();
+									}
 							}else {
-								//AdhocCheckFile.delete();
+								commonDao.saveScheduleJobLog(paramId, jobType, "fail to to upload");
 							}
 						} catch (Exception e) {
-							logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+							commonDao.saveScheduleJobLog(paramId, jobType, "Exception in Upload Call reason " +e.getMessage());
+							//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 							if (e.getMessage() != null && !e.getMessage().isEmpty()) {
 								errorMessagesList.append(e.getMessage()).append(" \n");
 								ScheduleErrorLog fmsErrorLog = new ScheduleErrorLog();
@@ -178,7 +186,8 @@ public class AutomateCheckStubService {
 						}
 					}
 					if(!checkstubList.isEmpty()) {
-						System.out.println("FMS Checkstub Schedule Ended  at "+new Date()+" interval: "+interval);
+						commonDao.saveScheduleJobLog(null, "invp/chkStub", "FMS Checkstub Schedule Ended  at "+new Date()+" interval: "+interval);
+						//System.out.println("FMS Checkstub Schedule Ended  at "+new Date()+" interval: "+interval);
 					}
 					if (errorMessagesList.length() > 0) {
 						environmentName = resource.getString("serverEnvironment");
@@ -195,7 +204,7 @@ public class AutomateCheckStubService {
 				return null;
 			}
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 			Date date = new Date();
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
@@ -231,7 +240,9 @@ public class AutomateCheckStubService {
 	}
 
 	public String processCheckstubGenerateAutomation(String checkNumber, Integer eorEmployeeId)  {
-		logger.info("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString());
+		commonDao.saveScheduleJobLog(checkNumber, "chkStub", "Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString());
+		
+		//logger.info("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString());
 		try {
 			Calendar cal = Calendar.getInstance(Locale.getDefault());
 
@@ -277,13 +288,14 @@ public class AutomateCheckStubService {
 			}
 			//}
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveScheduleJobLog(checkNumber, "chkStub", "Exception during processCheckstubGenerateAutomation  " + e.getMessage());
+			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		return null;
 	}
 
 	private Map<String, String> checkStubReport(Integer isCheckStub, String userName, CheckstubFmsDto checkstubFmsDto) throws Exception {
-		logger.info("SubmitReportController -> generateReports");
+		//logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
 		reportId = submitReportService.getCheckStubReportId(checkstubFmsDto.getProjectId().intValue());
 		Map<String, String> params = new HashMap<String, String>();

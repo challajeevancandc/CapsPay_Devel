@@ -42,7 +42,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @Service
 @Transactional
 public class UploadFileToS3Service {
-	private static final Logger LOGGER = LoggerFactory.getLogger(UploadFileToS3Service.class);
+	//private static final Logger LOGGER = LoggerFactory.getLogger(UploadFileToS3Service.class);
 
 
 	@Autowired
@@ -61,13 +61,15 @@ public class UploadFileToS3Service {
 	CommonDao commonDao;
 
 	private  GeneratePreSignedURLResponseVO uploadStep1API(String token, FileDataVO fileDataVO) throws Exception {
+		
+		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
+		commonDao.saveScheduleJobLog(paramId, jobType, "UploadFileToS3Service - > uploadStep1API STARTS");	
 		Map<String, String> headers = new HashMap<String,String>();
 		String appName=CommonUtil.appName();
 		ResponseVO responseVO = null;
 		GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO = null;
 		String url="";
-		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
-		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		Boolean isInvoice=fileDataVO.isStudioPlusRequest();
 		if(isInvoice !=null && isInvoice) {
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_INVOICE+"?sourceAppName="+appName;
@@ -95,6 +97,7 @@ public class UploadFileToS3Service {
 			//System.err.println("Error occurred in API : " + e.getMessage());
 			throw e;
 		}
+		commonDao.saveScheduleJobLog(paramId, jobType, "UploadFileToS3Service - > uploadStep1API ENDS");	
 		return generatePreSignedURLResponseVO;
 	}
 
@@ -143,7 +146,7 @@ public class UploadFileToS3Service {
 		} catch (Exception e) {
 			// The call was transmitted successfully, but Amazon S3 couldn't process 
 			// it, so it returned an error response.
-			commonDao.saveScheduleJobLog(paramId, "Exception during uploadFileToS3","Failed Uploading to s3 "+fileDataVO.getFileName()+" , Error Message: "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveScheduleJobLog(paramId, "Exception during uploadToS3","Failed Uploading to s3 "+fileDataVO.getFileName()+" , Error Message: "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return false;
 		} 
 		return false;
@@ -185,14 +188,17 @@ public class UploadFileToS3Service {
 	 * @throws Exception
 	 */
 	public  String upload(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
-		LOGGER.info("Inside uplod method ");
+		
+		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
+		
+		//LOGGER.info("Inside uplod method ");
+		commonDao.saveScheduleJobLog(paramId, jobType, "UploadFileToS3Service -> upload STARTS");
 		ResponseVO responseVO = null;
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 		File file =  null;
 		FMSUploadUtilVO fMSUploadUtilVO;
-		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
-		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";
 		
 		//Step 1 : Getting PreSigned URL from FMS 
 		//LOGGER.info("generating presigned URL - "+fileDataVO.getInvoiceGroupId());
