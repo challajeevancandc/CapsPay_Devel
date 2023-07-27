@@ -290,4 +290,14 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		params.put("timecardHeaderId", timecardHeaderId);
 		return sessionTemplate.selectList("htgCalculationSqlMap.getPrevWeekTcDetials", params);
 	}
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public int getPrevWeekMaxConsecDay(Long batchId, Integer projEmpId, String startOfWeek) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("projEmpId", projEmpId);
+		params.put("startOfWeek", startOfWeek);
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getPrevWeekMaxConsecDay", params);
+	}
 }

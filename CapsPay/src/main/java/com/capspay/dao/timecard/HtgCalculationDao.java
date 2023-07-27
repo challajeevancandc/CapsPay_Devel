@@ -105,4 +105,6 @@ public interface HtgCalculationDao {
 	Integer getConsecutiveDaysCount(Long timecardHeaderId, Integer projectEmpId, Integer limit);
 	
 	List<CrewTimecardDayDto> getPrevWeekTcDetials(Long timecardHeaderId);
+	
+	int getPrevWeekMaxConsecDay(Long batchId, Integer projEmpId, String startOfWeek);
 }

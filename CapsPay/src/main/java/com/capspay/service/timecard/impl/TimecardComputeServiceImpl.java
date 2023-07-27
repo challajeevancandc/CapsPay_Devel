@@ -2874,6 +2874,24 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				} 
 			}
 		}
+		CrewTimecardDayDto dto = null;
+		int dayCnt=0;
+		if(currentDayDto.getGridConsecutiveDay()==1 && prevTcd.getGridConsecutiveDay()==0) {
+			for(int j=0; j<tch.getTimecardDayList().size(); j++) {
+				dto=tch.getTimecardDayList().get(j);
+				if(!"".equalsIgnoreCase(dto.getWorkStatus()) && dto.getWorkStatus().length()>0
+						&& dto.getActaulHours().compareTo(BigDecimal.ZERO)>0) {
+					if(dayCnt>0 && dto.getGridConsecutiveDay()==1) {
+						previousConsecutiveDay = htgCalculationDao.getPrevWeekMaxConsecDay(tch.getBatchId(), tch.getProjectEmployeeId(), tch.getStartOfWeek());
+						break;
+					}
+					break;
+				}else {
+					dayCnt++;
+				}
+			}
+			
+		}
 		if(currentDayDto.getGridDate() != null && ( tcd.getGridConsecutiveDay() == 1 
 				|| (tcd.getGridConsecutiveDay()==6 && tcd.getGridDayNumber()==7))) {
 			

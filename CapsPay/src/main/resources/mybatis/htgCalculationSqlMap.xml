@@ -1474,6 +1474,11 @@
 		JOIN CapsPay.Tc_Timecard_Header th ON th.Timecard_Header_Id = td.Timecard_Header_Id AND th.Is_Deleted=0
 		WHERE th.Timecard_Header_Id = #{timecardHeaderId} AND td.Is_Deleted = 0 ORDER BY G_Date
     </select>
+    
+    <select id="getPrevWeekMaxConsecDay" parameterType="java.util.Map" resultType="java.lang.Integer">
+    	EXEC [CapsPay].[usp_get_previous_week_max_consecutive_day] #{batchId}, #{projEmpId}, #{startOfWeek}
+    </select>
+    
 	<!-- <select id="getScaleRateDetails" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto">
 	
 	   EXECUTE CapsPay.usp_htg_get_union_id_list #{contractId}, #{unionLocalId}, #{contractUnionScheduleOccupationId}, #{contractTypeId}, #{effectiveDate};
