@@ -26,6 +26,7 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.dao.common.CommonDao;
 
 @Repository
 public class CrewTimecardDaoImpl implements CrewTimecardDao {
@@ -37,6 +38,10 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+	@Autowired
+	CommonDao commonDao;
+	
 	
 	@Override
 	public List<CrewTimecardHeaderDto> getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sscn, Integer eorEmployeeId, Long timecardHeaderId) {
