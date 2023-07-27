@@ -160,7 +160,7 @@ public class AutomateCheckStubService {
 									jprintFile.delete();
 								}
 							}else {
-								AdhocCheckFile.delete();
+								//AdhocCheckFile.delete();
 							}
 						} catch (Exception e) {
 							logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
