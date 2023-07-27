@@ -1161,7 +1161,23 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		Integer projectUserCount = projectDao.getProjectUserCount(projectCoordinatorList.get(0).getProjectId());
 		projectUserCount += 1;
 		
+		if(!CollectionUtils.isEmpty(projectCoordinatorList)){			
+				if("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(0).getEmail()))) {
+                    ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
+                    responseVo.setIsSuccess(0);
+                    responseVo.setMessage("'Email' is a required field.");
+                    responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
+                   	return responseListVo;
+				}
+		}
 		if(projectCoordinatorList.size()==2) {
+			if("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(1).getEmail()))) {
+                ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
+                responseVo.setIsSuccess(0);
+                responseVo.setMessage("'Email' is a required field.");
+                responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
+               	return responseListVo;
+			}
 			if(projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
 				ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
 				responseVo.setIsSuccess(0);
