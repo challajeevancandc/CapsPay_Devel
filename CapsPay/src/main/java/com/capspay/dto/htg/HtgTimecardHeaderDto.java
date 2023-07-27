@@ -67,6 +67,7 @@ public class HtgTimecardHeaderDto implements Serializable {
 	private Integer isClientUser = 0;
 	
 	private Integer totalWeeklyMPs=0;
+	private Integer isWeekChanged=0;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -290,6 +291,14 @@ public class HtgTimecardHeaderDto implements Serializable {
 
 	public void setTotalWeeklyMPs(Integer totalWeeklyMPs) {
 		this.totalWeeklyMPs = totalWeeklyMPs;
+	}
+
+	public Integer getIsWeekChanged() {
+		return isWeekChanged;
+	}
+
+	public void setIsWeekChanged(Integer isWeekChanged) {
+		this.isWeekChanged = isWeekChanged;
 	}
 	
 
