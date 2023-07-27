@@ -2,7 +2,7 @@ package com.capspay.dto.eor;
 
 import java.util.List;
 
-public class FMSDirectDepositDto {
+public class ExternalDirectDepositDto {
 	
 	private Integer isDirectDepositActive;
 	private List<EorEmployeeDirectDepositDto> directDeposits;
@@ -21,6 +21,5 @@ public class FMSDirectDepositDto {
 
 	public void setDirectDeposits(List<EorEmployeeDirectDepositDto> directDeposits) {
 		this.directDeposits = directDeposits;
-	}
-	
+	}	
 }

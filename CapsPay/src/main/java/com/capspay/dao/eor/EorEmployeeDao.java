@@ -247,6 +247,9 @@ public interface EorEmployeeDao {
 	
 	String getEmployeeTypeByEmployeeTypeId(Integer employeeTypeId);
 
-	void updateEorEmployeeAddress(String eorEmployeeId, String addressType,Integer updatedUserId);	
+	void updateEorEmployeeAddress(String eorEmployeeId, String addressType,Integer updatedUserId);
+	
 	List<Integer> getEorEmployeesIdBTypeId(Integer masterId, Integer eorEmplyeeTypeId);
+	
+	String getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId);
 }

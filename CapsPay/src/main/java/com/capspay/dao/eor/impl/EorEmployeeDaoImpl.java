@@ -974,5 +974,14 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		
 	}
 	
-	
+	@Override
+	public String getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("last4SSN", last4SSN);
+		params.put("firstName", firstName);
+		params.put("lastName", lastName);
+		params.put("employeeTypeId", employeeTypeId);		
+		String ssn = sessionTemplate.selectOne("eorEmployeeSqlMap.getEmployeeSSNByDetails", params);
+		return ssn;
+	}
 }

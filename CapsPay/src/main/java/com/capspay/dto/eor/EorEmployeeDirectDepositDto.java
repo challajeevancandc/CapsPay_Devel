@@ -34,6 +34,9 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	private String lastName;
 	private Integer employeeTypeId;
 	private Long lastPayrollInputId;
+	// Extra fields for IPCP DD Automation
+	private Integer isDDSkipped;
+	private Integer isDDReviewRequired;
 
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
@@ -241,5 +244,21 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 
 	public void setLastPayrollInputId(Long lastPayrollInputId) {
 		this.lastPayrollInputId = lastPayrollInputId;
+	}
+
+	public Integer getIsDDSkipped() {
+		return isDDSkipped;
+	}
+
+	public void setIsDDSkipped(Integer isDDSkipped) {
+		this.isDDSkipped = isDDSkipped;
+	}
+
+	public Integer getIsDDReviewRequired() {
+		return isDDReviewRequired;
+	}
+
+	public void setIsDDReviewRequired(Integer isDDReviewRequired) {
+		this.isDDReviewRequired = isDDReviewRequired;
 	}
 }

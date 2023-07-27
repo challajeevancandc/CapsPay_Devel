@@ -157,4 +157,6 @@ public interface EorEmployeeService {
 	void insertMailingAddress(EorEmployeeDataDto eorEmployeeDataDto);
 	
 	void insertW4Fed(EorEmployeeDataDto eorEmployeeDataDto);
+	
+	String getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId);
 }

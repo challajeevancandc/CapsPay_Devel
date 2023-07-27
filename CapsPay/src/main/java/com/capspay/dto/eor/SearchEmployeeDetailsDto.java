@@ -5,7 +5,9 @@ public class SearchEmployeeDetailsDto {
 	private String ssn;
 	private Integer eorId ;
 	private Integer employeeTypeId ;
-	
+	private String firstName;
+	private String lastName;
+	private String last4SSN;	
 	
 	public String getSsn() {
 		return ssn;
@@ -25,8 +27,22 @@ public class SearchEmployeeDetailsDto {
 	public void setEmployeeTypeId(Integer employeeTypeId) {
 		this.employeeTypeId = employeeTypeId;
 	}
-	
-	
-	
-
+	public String getFirstName() {
+		return firstName;
+	}
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+	public String getLastName() {
+		return lastName;
+	}
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+	public String getLast4SSN() {
+		return last4SSN;
+	}
+	public void setLast4SSN(String last4ssn) {
+		last4SSN = last4ssn;
+	}
 }
