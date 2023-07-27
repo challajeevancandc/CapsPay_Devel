@@ -16,7 +16,7 @@ public class ClientNotAllowedTitlesDto implements Serializable {
 	private Integer clientUnionContractId;
 	private Integer clientScheduleId;
 	private Integer clientScheduleOccupationId;
-	private Integer isNotAllowedForCorp;
+	private String isNotAllowedForCorp;
 	private Integer deleted;
 	private Date createdOn;
 	private Integer updatedBy;
@@ -51,10 +51,10 @@ public class ClientNotAllowedTitlesDto implements Serializable {
 	public void setClientScheduleOccupationId(Integer clientScheduleOccupationId) {
 		this.clientScheduleOccupationId = clientScheduleOccupationId;
 	}
-	public Integer getIsNotAllowedForCorp() {
+	public String getIsNotAllowedForCorp() {
 		return isNotAllowedForCorp;
 	}
-	public void setIsNotAllowedForCorp(Integer isNotAllowedForCorp) {
+	public void setIsNotAllowedForCorp(String isNotAllowedForCorp) {
 		this.isNotAllowedForCorp = isNotAllowedForCorp;
 	}
 	public Integer getDeleted() {

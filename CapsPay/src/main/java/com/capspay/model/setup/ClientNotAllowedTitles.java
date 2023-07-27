@@ -35,7 +35,7 @@ public class ClientNotAllowedTitles implements Serializable {
 	private Integer clientScheduleOccupationId;
 	
 	@Column(name="Is_Not_Allowed_For_Corp")
-    private Integer isNotAllowedForCorp;
+    private String isNotAllowedForCorp;
   
     @Column(name ="Is_Deleted")
     private Integer deleted;
@@ -86,12 +86,12 @@ public class ClientNotAllowedTitles implements Serializable {
 	public void setClientScheduleOccupationId(Integer clientScheduleOccupationId) {
 		this.clientScheduleOccupationId = clientScheduleOccupationId;
 	}
-
-	public Integer getIsNotAllowedForCorp() {
+	
+	public String getIsNotAllowedForCorp() {
 		return isNotAllowedForCorp;
 	}
 
-	public void setIsNotAllowedForCorp(Integer isNotAllowedForCorp) {
+	public void setIsNotAllowedForCorp(String isNotAllowedForCorp) {
 		this.isNotAllowedForCorp = isNotAllowedForCorp;
 	}
 
