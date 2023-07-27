@@ -2,13 +2,12 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (
- @P_Invoice_Group_ID BIGINT,
+CREATE PROCEDURE [CapsPay].[rp_checks_earnings]  (@P_Invoice_Group_ID BIGINT,
 														 @P_Pay_Sheet_Id              BIGINT,
                                                          @P_Is_Separate_Expense_Check BIT,
                                                          @P_Void_Status               INT,
                                                          @P_Return_Rows               BIGINT,
-                                                         @P_Check_Page                BIGINT
+                                                         @P_Check_Page                BIGINT)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -66,14 +65,15 @@ AS
 		 [work_state] varchar(20) NULL,
 		 [tk1_val] varchar(20) NULL,
 		 [calc_rate] decimal(16, 6) NULL,
-		 [pay_units] VARCHAR(50) NULL ,--decimal(9, 2) NULL,
+		 [pay_units] decimal(9, 2) NULL,
 		 [pay_amount] decimal(20, 6) NULL,
 		 [pension_hours] decimal(9, 2) NULL,
 		 [scale] decimal(16, 4) NULL,
 		 [pay_sheet_id] bigint NULL,
-		 [is_hide_rate] bit--,
-		 --[workState] varchar(20) NULL,
-		 --[city] varchar(100)
+		 [is_hide_rate] bit,
+		 mp1_units INT,
+		 mp2_units INT,
+		 Pay_Type_Code VARCHAR(50)
 		 );
 
       if (@V_Invoice_Group_Id is not null)
@@ -96,13 +96,15 @@ AS
                              Tcg.work_state,
                              COALESCE(Tcg.tk1_val, Tcd.tk1_val, Tch_tk.tk1_val) AS Tk1_val,
                              Tcg.g_calc_pay_rate AS Calc_rate,
-                            IIF(pt.Pay_Type_Id=1643 AND tcg.Union_Id=399,CONVERT(VARCHAR(30),tcg.G_Mp1units)+'/'+CONVERT(VARCHAR(30),tcg.G_Mp2units) , 
-							 CONVERT(VARCHAR(30),Tcg.g_hours)) AS Pay_units,
+                             Tcg.g_hours AS Pay_units,
                              Tcg.g_gross AS Pay_amount,
                              Tcg.g_pension_hours AS Pension_hours,
                              Tcg.scale,
                              Tch.pay_sheet_id,
-                             Tcg.is_hide_rate
+                             Tcg.is_hide_rate,
+							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp1units,0) AS mp1_units,
+							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp2units,0) AS mp2_units,
+							 tcg.Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
@@ -118,8 +120,6 @@ AS
              INNER JOIN      Capspay.Cl_Project_Location proj_loc (NOLOCK) ON Proj_loc.project_location_id = Tcg.project_location_id
              INNER JOIN      Capspay.Su_Location loc (NOLOCK) ON Loc.location_id = Proj_loc.location_id
                                                                  AND Loc.is_deleted = 0
-			INNER JOIN		 CapsPay.Pr_Pay_Type pt (NOLOCK) ON pt.Pay_Type = tcg.Pay_Type
-																	AND pt.Is_Deleted=0
              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON Tch_tk.timecard_header_id = Tch.timecard_header_id
                                                                                 AND Tch_tk.is_deleted = 0
              WHERE           ps.is_deleted = 0
@@ -141,13 +141,15 @@ AS
                              Tcg.work_state,
                              COALESCE(Tcg.tk1_val, Tch_tk.tk1_val) AS Tk1_val,
                              Tcg.g_calc_pay_rate AS Calc_rate,
-                             IIF(pt.Pay_Type_Id=1643 AND tcg.Union_Id=399,CONVERT(VARCHAR(30),tcg.G_Mp1units)+'/'+CONVERT(VARCHAR(30),tcg.G_Mp2units) , 
-							 CONVERT(VARCHAR(30),Tcg.g_hours)) AS Pay_units,
+                             Tcg.g_hours AS Pay_units,
                              Tcg.g_gross AS Pay_amount,
                              Tcg.g_pension_hours AS Pension_hours,
                              Tcg.scale,
                              Tch.pay_sheet_id,
-                             Tcg.is_hide_rate
+                             Tcg.is_hide_rate,
+							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp1units,0) AS mp1_units,
+							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp2units,0) AS mp2_units,
+							 tcg.Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Timecard_Gross tcg ( NOLOCK ) ON Tcg.timecard_header_id = Tch.timecard_header_id
@@ -161,8 +163,6 @@ AS
              INNER JOIN      Capspay.Cl_Project_Location proj_loc (NOLOCK) ON Proj_loc.project_location_id = Tcg.project_location_id
              INNER JOIN      Capspay.Su_Location loc (NOLOCK) ON Loc.location_id = Proj_loc.location_id
                                                                  AND Loc.is_deleted = 0
-			 INNER JOIN		 CapsPay.Pr_Pay_Type pt (NOLOCK) ON pt.Pay_Type = tcg.Pay_Type 
-																 AND pt.Is_Deleted=0
              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON Tch_tk.timecard_header_id = Tch.timecard_header_id
                                                                                 AND Tch_tk.is_deleted = 0
              WHERE           ps.is_deleted = 0
@@ -185,12 +185,15 @@ AS
                              Loc.loc_state AS Work_state,
                              COALESCE(Tce.tk1_val, Tch_tk.tk1_val) AS Tk1_val,
                              Tce.expense_rate AS Calc_rate,
-                             CONVERT(VARCHAR(50),Tce.expense_quantity) AS Pay_units,
+                             Tce.expense_quantity AS Pay_units,
                              Tce.expense_amount AS Pay_amount,
                              IIF(Tce.is_fringeable = 1, IIF(Tce.expense_quantity = 0, 1.0, Tce.expense_quantity), 0) AS Pension_hours,
                              scale AS Scale,
                              Tch.pay_sheet_id,
-                             0 AS Is_hide_rate
+                             0 AS Is_hide_rate,
+							 0 AS mp1_units,
+							 0 AS mp2_units,
+							 0 AS Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Expense tce ( NOLOCK ) ON Tce.timecard_header_id = Tch.timecard_header_id
@@ -225,12 +228,15 @@ AS
                               Loc.loc_state AS Work_state,
                               COALESCE(Tco.tk1_val, Tch_tk.tk1_val) AS Tk1_val,
                               Tco.other_pay_rate AS Calc_rate,
-                              CONVERT(VARCHAR(50),Tco.other_pay_quantity) AS Pay_units,
+                              Tco.other_pay_quantity AS Pay_units,
                               Tco.other_pay_total_gross AS Pay_amount,
                               IIF(Tco.is_fringeable = 1, IIF(Tco.other_pay_quantity = 0, 1.0, Tco.other_pay_quantity), 0) AS Pension_hours,
                               scale AS Scale,
                               Tch.pay_sheet_id,
-                              0 AS Is_hide_rate
+                              0 AS Is_hide_rate,
+							 0 AS mp1_units,
+							 0 AS mp2_units,
+							 0 AS Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id AND tch.is_deleted=0
               INNER JOIN      Capspay.Tc_Other_Pay tco ( NOLOCK ) ON Tco.timecard_header_id = Tch.timecard_header_id
@@ -270,13 +276,15 @@ AS
                              Tcg.work_state,
                              COALESCE(Tcg.tk1_val, Tcd.tk1_val, Tch_tk.tk1_val) AS Tk1_val,
                              Tcg.g_calc_pay_rate AS Calc_rate,
-                             IIF(pt.Pay_Type_Id=1643 AND tcg.Union_Id=399,CONVERT(VARCHAR(30),tcg.G_Mp1units)+'/'+CONVERT(VARCHAR(30),tcg.G_Mp2units) , 
-							 CONVERT(VARCHAR(30),Tcg.g_hours)) AS Pay_units,
+                             Tcg.g_hours AS Pay_units,
                              Tcg.g_gross AS Pay_amount,
                              Tcg.g_pension_hours AS Pension_hours,
                              Tcg.scale,
                              Tch.pay_sheet_id,
-                             Tcg.is_hide_rate
+                             Tcg.is_hide_rate,
+							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp1units,0) AS mp1_units,
+							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp2units,0) AS mp2_units, 
+							 tcg.Pay_Type_Code AS Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
@@ -292,8 +300,6 @@ AS
              INNER JOIN      Capspay.Cl_Project_Location proj_loc (NOLOCK) ON Proj_loc.project_location_id = COALESCE(Tcg.project_location_id, Tcd.project_location_id, Tch.project_location_id)
              INNER JOIN      Capspay.Su_Location loc (NOLOCK) ON Loc.location_id = COALESCE(Proj_loc.location_id, Tcd.location_id)
                                                                  AND Loc.is_deleted = 0
-			 INNER JOIN		 CapsPay.Pr_Pay_Type pt (NOLOCK) ON pt.Pay_Type = tcg.Pay_Type 
-																AND pt.Is_Deleted=0
              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON Tch_tk.timecard_header_id = Tch.timecard_header_id
                                                                                 AND Tch_tk.is_deleted = 0
              WHERE           ps.is_deleted = 0
@@ -315,13 +321,15 @@ AS
                              Tcg.work_state,
                              COALESCE(Tcg.tk1_val, Tch_tk.tk1_val) AS Tk1_val,
                              Tcg.g_calc_pay_rate AS Calc_rate,
-                             IIF(pt.Pay_Type_Id=1643 AND tcg.Union_Id=399,CONVERT(VARCHAR(30),tcg.G_Mp1units)+'/'+CONVERT(VARCHAR(30),tcg.G_Mp2units) , 
-							 CONVERT(VARCHAR(30),Tcg.g_hours)) AS Pay_units,
+                             Tcg.g_hours AS Pay_units,
                              Tcg.g_gross AS Pay_amount,
                              Tcg.g_pension_hours AS Pension_hours,
                              Tcg.scale,
                              Tch.pay_sheet_id,
-                             Tcg.is_hide_rate
+                             Tcg.is_hide_rate,
+							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp1units,0) AS mp1_units,
+							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp2units,0) AS mp2_units,
+							 tcg.Pay_Type_Code AS Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Timecard_Gross tcg ( NOLOCK ) ON Tcg.timecard_header_id = Tch.timecard_header_id
@@ -335,8 +343,6 @@ AS
              INNER JOIN      Capspay.Cl_Project_Location proj_loc (NOLOCK) ON Proj_loc.project_location_id = ISNULL(Tcg.project_location_id, Tch.project_location_id)
              INNER JOIN      Capspay.Su_Location loc (NOLOCK) ON Loc.location_id = Proj_loc.location_id
                                                                  AND Loc.is_deleted = 0
-			 INNER JOIN		 CapsPay.Pr_Pay_Type pt (NOLOCK) ON pt.Pay_Type = tcg.Pay_Type	
-																AND pt.Is_Deleted=0
              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON Tch_tk.timecard_header_id = Tch.timecard_header_id
                                                                                 AND Tch_tk.is_deleted = 0
              WHERE           ps.is_deleted = 0
@@ -359,12 +365,15 @@ AS
                              Loc.loc_state AS Work_state,
                              COALESCE(Tce.tk1_val, Tch_tk.tk1_val) AS Tk1_val,
                              Tce.expense_rate AS Calc_rate,
-                             CONVERT(VARCHAR(30),Tce.expense_quantity) AS Pay_units,
+                             Tce.expense_quantity AS Pay_units,
                              Tce.expense_amount AS Pay_amount,
                              IIF(Tce.is_fringeable = 1, IIF(Tce.expense_quantity = 0, 1.0, Tce.expense_quantity), 0) AS Pension_hours,
                              scale AS Scale,
                              Tch.pay_sheet_id,
-                             0 AS Is_hide_rate
+                             0 AS Is_hide_rate,
+							 0 AS mp1_units,
+							 0 AS mp2_units,
+							 0 AS Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Expense tce ( NOLOCK ) ON Tce.timecard_header_id = Tch.timecard_header_id
@@ -399,12 +408,15 @@ AS
                               Loc.loc_state AS Work_state,
                               COALESCE(Tco.tk1_val, Tch_tk.tk1_val) AS Tk1_val,
                               Tco.other_pay_rate AS Calc_rate,
-                              CONVERT(VARCHAR(50),Tco.other_pay_quantity) AS Pay_units,
+                              Tco.other_pay_quantity AS Pay_units,
                               Tco.other_pay_total_gross AS Pay_amount,
                               IIF(Tco.is_fringeable = 1, IIF(Tco.other_pay_quantity = 0, 1.0, Tco.other_pay_quantity), 0) AS Pension_hours,
                               scale AS Scale,
                               Tch.pay_sheet_id,
-                              0 AS Is_hide_rate
+                              0 AS Is_hide_rate,
+							 0 AS mp1_units,
+							 0 AS mp2_units,
+							 0 AS Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id AND tch.is_deleted=0
               INNER JOIN      Capspay.Tc_Other_Pay tco ( NOLOCK ) ON Tco.timecard_header_id = Tch.timecard_header_id
@@ -453,7 +465,7 @@ AS
            earnings_description     VARCHAR(100),
            tk1_name                 VARCHAR(50),
            tk1_val                  VARCHAR(250),
-           units                    VARCHAR(50),--DECIMAL(18, 2),
+           units                    DECIMAL(18, 2),
            pen_units                DECIMAL(18, 2),
            rate                     DECIMAL(18, 6),
            earnings_amount          DECIMAL(18, 2),
@@ -481,7 +493,10 @@ AS
 		   Is_Show_Last_Pay_Period_Balance3 BIT NULL DEFAULT ((0)),
 		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0)),
 		   Verbiage1 VARCHAR(100) NULL,
-		   Verbiage2 VARCHAR(100) NULL
+		   Verbiage2 VARCHAR(100) NULL,
+		   mp1_units INT,
+		   mp2_units INT,
+		   Pay_Type_Code VARCHAR(50)
         )
 
       -- We need this here because when running report, crystal does a database verify
@@ -524,7 +539,11 @@ AS
                    eor_id,
                    cost_group_id,
                    pay_card_gross_tk1_val,
-                   is_hide_rate)
+                   is_hide_rate,
+				   mp1_units,
+				   mp2_units,
+				   Pay_Type_Code
+				   )
       SELECT     Tcg.pay_sheet_id,
                  Tcg.timecard_gross_id,
                  Tcg.work_start_date,
@@ -548,7 +567,10 @@ AS
                  Ig.eor_id,
                  Cl.cost_group_id,
                  Tcg.tk1_val AS Pay_card_gross_tk1_val,
-                 Tcg.is_hide_rate
+                 Tcg.is_hide_rate,
+				 tcg.mp1_units,
+				 tcg.mp2_units,
+				 tcg.Pay_Type_Code
       FROM       #tmp_gross_lines1 tcg
       INNER JOIN Capspay.Pa_Batch ON Pa_Batch.batch_id = Tcg.batch_id
                                      AND Pa_Batch.is_deleted = 0
@@ -629,7 +651,7 @@ AS
            earnings_description VARCHAR(128),
            tk1_name             VARCHAR(50),
            tk1_val              VARCHAR(250),
-           units                VARCHAR(50),--DECIMAL(18, 2),
+           units                DECIMAL(18, 2),
            pen_units            DECIMAL(18, 2),
            rate                 DECIMAL(20, 6),
            earnings_amount      DECIMAL(20, 6),
@@ -654,7 +676,10 @@ AS
 		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0)),
 		   pay_sheet_id int,
 		   Verbiage1 VARCHAR(100) NULL,
-		   Verbiage2 VARCHAR(100) NULL
+		   Verbiage2 VARCHAR(100) NULL,
+		   mp1_units INT,
+		   mp2_units INT,
+		   Pay_Type_Code VARCHAR(50)
         );
 
       INSERT INTO #tresultser
@@ -690,7 +715,10 @@ AS
 			 ISNULL(Is_Covid_Sick_Time,0) AS Is_Covid_Sick_Time,
 			 pay_sheet_id,
 			 verbiage1,
-			 Verbiage2
+			 Verbiage2,
+			 mp1_units,
+			 mp2_units,
+			 Pay_Type_Code
       FROM   #tworking1
       WHERE  is_accrual = 0
               OR (is_accrual = 1
