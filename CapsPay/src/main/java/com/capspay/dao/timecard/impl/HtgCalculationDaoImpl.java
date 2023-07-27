@@ -293,7 +293,7 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public int getPrevWeekMaxConsecDay(Long batchId, Integer projEmpId, String startOfWeek) {
+	public Integer getPrevWeekMaxConsecDay(Long batchId, Integer projEmpId, String startOfWeek) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("projEmpId", projEmpId);

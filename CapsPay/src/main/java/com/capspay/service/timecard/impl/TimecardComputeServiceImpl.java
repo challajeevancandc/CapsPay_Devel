@@ -2882,7 +2882,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				if(!"".equalsIgnoreCase(dto.getWorkStatus()) && dto.getWorkStatus().length()>0
 						&& dto.getActaulHours().compareTo(BigDecimal.ZERO)>0) {
 					if(dayCnt>0 && dto.getGridConsecutiveDay()==1) {
-						previousConsecutiveDay = htgCalculationDao.getPrevWeekMaxConsecDay(tch.getBatchId(), tch.getProjectEmployeeId(), tch.getStartOfWeek());
+						Integer day = htgCalculationDao.getPrevWeekMaxConsecDay(tch.getBatchId(), tch.getProjectEmployeeId(), tch.getStartOfWeek());
+						previousConsecutiveDay = day==null ? 0 : day;
 						break;
 					}
 					break;
