@@ -322,7 +322,7 @@ AS
                           'Taxable Gross' AS wageType,
 
                            SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
-						   CASE WHEN tcg.pay_type_code LIKE 'FR%' AND tcg.Pay_Type_Code != 'fr-vac' AND tcg.Pay_Type_Code != 'fr-hol'  THEN 0
+						   CASE WHEN tcg.pay_type_code LIKE 'FR%' AND ISNULL(tcg.Pay_Type_Code,'') != 'fr-vac' AND tcg.Pay_Type_Code != 'fr-hol'  THEN 0
 						   ELSE
 						   tcg.Presumed_Salary
 						   END
@@ -433,7 +433,7 @@ AS
 
 						  SUM(CASE 
 						  WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
-						  CASE WHEN tcg.pay_type_code LIKE 'FR%' AND tcg.Pay_Type_Code != 'fr-vac' AND tcg.Pay_Type_Code != 'fr-hol'  THEN 0
+						  CASE WHEN tcg.pay_type_code LIKE 'FR%' AND ISNULL(tcg.Pay_Type_Code,'') != 'fr-vac' AND tcg.Pay_Type_Code != 'fr-hol'  THEN 0
 						  ELSE
 						  tcg.Presumed_Salary
 						  END
@@ -545,7 +545,7 @@ AS
 						  THEN 
 						  CASE WHEN 
 						    tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN
-						  CASE WHEN tcg.pay_type_code LIKE 'FR%' AND tcg.Pay_Type_Code != 'fr-vac' AND tcg.Pay_Type_Code != 'fr-hol'  THEN 0
+						  CASE WHEN tcg.pay_type_code LIKE 'FR%' AND ISNULL(tcg.Pay_Type_Code,'') != 'fr-vac' AND tcg.Pay_Type_Code != 'fr-hol'  THEN 0
 						  ELSE
 						   tcg.Presumed_Salary
 						  END
@@ -867,7 +867,7 @@ AS
                           SUM(CASE WHEN Tcg.is_fringeable = 1 THEN
 						  CASE
 						  WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
-						  CASE WHEN tcg.pay_type_code LIKE 'FR%' AND tcg.Pay_Type_Code != 'fr-vac' AND tcg.Pay_Type_Code != 'fr-hol'  THEN 0
+						  CASE WHEN tcg.pay_type_code LIKE 'FR%' AND ISNULL(tcg.Pay_Type_Code,'') != 'fr-vac' AND tcg.Pay_Type_Code != 'fr-hol'  THEN 0
 						   ELSE
 						   tcg.Presumed_Salary
 						   END
@@ -980,7 +980,7 @@ AS
                           --  SUM(tcg.hourly_scale_rate * tcg.pay_units * tcg.scale) AS payAmount
 
 						  SUM(CASE WHEN tcg.Is_Presumed_Salary = 1 AND cont_ded.Is_Calc_On_Presumed_Sal = 1 THEN 
-						  CASE WHEN tcg.pay_type_code LIKE 'FR%' AND tcg.Pay_Type_Code != 'fr-vac' AND tcg.Pay_Type_Code != 'fr-hol'  THEN 0
+						  CASE WHEN tcg.pay_type_code LIKE 'FR%' AND ISNULL(tcg.Pay_Type_Code,'') != 'fr-vac' AND tcg.Pay_Type_Code != 'fr-hol'  THEN 0
 						   ELSE
 						   tcg.Presumed_Salary
 						   END
