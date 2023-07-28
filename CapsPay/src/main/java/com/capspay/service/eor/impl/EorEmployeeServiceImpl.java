@@ -2619,7 +2619,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if(StringUtils.isBlank(ddSortDto.getBankAccount())) {
 					errorMessage += errorMessage.length() > 0 ? " | 'Bank Account' is a required field" : " 'Bank Account' is a required field";
 				}
-				else if(ddSortDto.getBankAccount().length() > 18) {
+				else if(ddSortDto.getBankAccount().length() > 17) {
 					errorMessage += errorMessage.length() > 0 ? " | 'Bank Account' should not exceed 17 digits " : "'Bank Account' should not exceed 17 digits";					
 				}
 				else if(!ddSortDto.getBankAccount().matches("[0-9]+")){
