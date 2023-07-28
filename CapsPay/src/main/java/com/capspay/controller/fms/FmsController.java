@@ -3512,30 +3512,42 @@ public class FmsController extends ErrorHandlingController {
 	 
 	 @RequestMapping(value = "/fmsController/saveOrUpdateDDByForm", method = RequestMethod.POST, headers = "Accept=application/json")
 	    public @ResponseBody
-		String saveOrUpdateDDByForm(@RequestBody ExternalDirectDepositDto externalDirectDepositDto) throws Exception {
-			try {
-				ObjectMapper mapper = new ObjectMapper();		    
-				//logger.info("FMS DD Payload   FMS DD Payload  FMS DD Payload \n"+mapper.writeValueAsString(externalDirectDepositDto));
-				List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto=externalDirectDepositDto.getDirectDeposits();
-				//Saving payload into Payroll_Input Table
-				 PayrollInput payrollInput = new PayrollInput();
-				 payrollInput.setPayrollInput(mapper.writeValueAsString(externalDirectDepositDto));	
-				 payrollInput.setPayrollInputSource(externalDirectDepositDto.getDirectDeposits().get(0).getUserId());
-				 payrollInput.setPayrollInputType("saveOrUpdateDDByForm");
-				 payrollInput.setIsErrored(0);
-				 payrollInput.setIsProcessed(0);
-				 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
-				String errorMessage = "";
+		void saveOrUpdateDDByForm(@RequestBody ExternalDirectDepositDto externalDirectDepositDto) throws Exception {
+			
+			ObjectMapper mapper = new ObjectMapper();		    
+			//logger.info("FMS DD Payload   FMS DD Payload  FMS DD Payload \n"+mapper.writeValueAsString(externalDirectDepositDto));
+			Long batchId = externalDirectDepositDto.getBatchId();				
+			List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto=externalDirectDepositDto.getDirectDeposits();
+			//Updating into File Review Log table
+			automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Started.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+			//Saving payload into Payroll_Input Table
+			 PayrollInput payrollInput = new PayrollInput();
+			 payrollInput.setPayrollInput(mapper.writeValueAsString(externalDirectDepositDto));	
+			 payrollInput.setPayrollInputSource(externalDirectDepositDto.getDirectDeposits().get(0).getUserId());
+			 payrollInput.setPayrollInputType("saveOrUpdateDDByForm");
+			 payrollInput.setIsErrored(0);
+			 payrollInput.setIsProcessed(0);
+			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+			 String errorMessage = "";
+			try {				
 				String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
 				if(CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) == 0) {
 					//logger.info("Entering updateIsDirectDepositFlag");
 					eorEmployeeDirectDepositDto.get(0).setIsDirectDeposit(0);
 					eorEmployeeDirectDepositDto.get(0).setUpdateUser(externalDirectDepositDto.getDirectDeposits().get(0).getUpdateUser());
 					eorEmployeeDao.updateIsDirectDepositFlag(eorEmployeeDirectDepositDto.get(0));
-					return errorMessage = ApplicationConstants.Inactivating_DD;
+					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.Inactivating_DD.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Completed.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+					// errorMessage = ApplicationConstants.Inactivating_DD;
+					return;
 				}
 				errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
-				if(StringUtils.isEmpty(errorMessage)) {					
+				if(!ApplicationConstants.EMPTY_STRING.equals(errorMessage)) {
+					payrollInput.setException(errorMessage);
+					payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Errored.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+					return;
+				}else {
 					List<EorEmployeeDirectDepositDto> sortEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
 					for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
 						if (ddSortDto.getDeleted() == 0) {
@@ -3544,82 +3556,83 @@ public class FmsController extends ErrorHandlingController {
 					}					
 					//deleting all the DD records
 					eorEmployeeService.deleteEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto.get(0));					
-					if (!sortEorEmployeeDirectDepositList.isEmpty()) {
-						List<EorEmployeeDirectDepositDto> eorEmployeeDDDetails = eorEmployeeService.getEorEmployeeDDDetailsBySSN(eorEmployeeDirectDepositDto.get(0));
-						if (!eorEmployeeDDDetails.isEmpty()) {
-							Map<Integer, List<Integer>> eorEmployeePaymentMap = new HashMap<Integer, List<Integer>>();
-							List<Integer> payId = null;
-							for (EorEmployeeDirectDepositDto directDepositDto : eorEmployeeDDDetails) {
-								if (eorEmployeePaymentMap.containsKey(directDepositDto.getEorEmployeeId())) {
-									payId = eorEmployeePaymentMap.get(directDepositDto.getEorEmployeeId());
-								} else {
-									payId = new ArrayList<Integer>();
-								}
-								payId.add(directDepositDto.getEorEmployeePaymentId());
-								eorEmployeePaymentMap.put(directDepositDto.getEorEmployeeId(), payId);
-							}							
-							List<EorEmployeeDirectDepositDto> fmsEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();							
-					        Iterator<Map.Entry<Integer, List<Integer>>> itr = eorEmployeePaymentMap.entrySet().iterator();
-							while (itr.hasNext()) {
-					            Map.Entry<Integer, List<Integer>> entry = itr.next();
-								List<Integer> eorEmployeePaymentIds = entry.getValue();
-								Integer totalPercent = 0;
-								String splitBy = null;
-								for (int i = 0; i < sortEorEmployeeDirectDepositList.size(); i++) {
-									EorEmployeeDirectDepositDto eorEmployeeDirectDeposit = new EorEmployeeDirectDepositDto();
-									BeanUtils.copyProperties(sortEorEmployeeDirectDepositList.get(i), eorEmployeeDirectDeposit);
-									if (sortEorEmployeeDirectDepositList.size() == 1 && eorEmployeeDirectDeposit.getSplitBy().equals("P") && eorEmployeeDirectDeposit.getPercentAmount() == 0) {
-										eorEmployeeDirectDeposit.setPercentAmount(100);
-									}
-									eorEmployeeDirectDeposit.setEorEmployeeId(entry.getKey());
-									if (eorEmployeePaymentIds.size() == 3) {
-										eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
-									} else if (eorEmployeePaymentIds.size() == 2) {
-										if (i >= 2) {
-											eorEmployeeDirectDeposit.setEorEmployeePaymentId(null);
-										} else {
-											eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
-										}
-									} else if (eorEmployeePaymentIds.size() == 1) {
-										if (i >= 1) {
-											eorEmployeeDirectDeposit.setEorEmployeePaymentId(null);
-										} else {
-											eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
-										}
-									}
-									if (eorEmployeeDirectDeposit.getSplitBy().equals("P")) {
-										splitBy = eorEmployeeDirectDeposit.getSplitBy();
-										totalPercent = totalPercent + eorEmployeeDirectDeposit.getPercentAmount();
-									}
-									eorEmployeeDirectDeposit.setIsFMSRequest(1);
-									eorEmployeeDirectDeposit.setLastPayrollInputId(payrollInput.getPayrollInputId());
-									fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
-								}
-								if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {
-									throw new Exception("Fail, Check your percentages. Please make sure the percentage amounts add up to 100%");
-								}
+					
+					List<EorEmployeeDirectDepositDto> eorEmployeeDDDetails = eorEmployeeService.getEorEmployeeDDDetailsBySSN(eorEmployeeDirectDepositDto.get(0));
+					if (!eorEmployeeDDDetails.isEmpty()) {
+						Map<Integer, List<Integer>> eorEmployeePaymentMap = new HashMap<Integer, List<Integer>>();
+						List<Integer> payId = null;
+						for (EorEmployeeDirectDepositDto directDepositDto : eorEmployeeDDDetails) {
+							if (eorEmployeePaymentMap.containsKey(directDepositDto.getEorEmployeeId())) {
+								payId = eorEmployeePaymentMap.get(directDepositDto.getEorEmployeeId());
+							} else {
+								payId = new ArrayList<Integer>();
 							}
-							eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
-							for(EorEmployeeDirectDepositDto fmsEorDirectDepositList:fmsEorEmployeeDirectDepositList)
-							{
-							  if(fmsEorDirectDepositList.getIsDirectDeposit() == 1 
-							  && CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) !=0
-							  && CommonUtil.nullCheck(fmsEorDirectDepositList.getDeleted())==0){
-								  eorEmployeeDao.updateIsDirectDepositFlag(fmsEorDirectDepositList);									
-								  break;
-							   }
-							}							
-							errorMessage = "Direct Deposit information updated successfully";
-						} else {
-							throw new Exception("Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found");
+							payId.add(directDepositDto.getEorEmployeePaymentId());
+							eorEmployeePaymentMap.put(directDepositDto.getEorEmployeeId(), payId);
+						}							
+						List<EorEmployeeDirectDepositDto> fmsEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();							
+				        Iterator<Map.Entry<Integer, List<Integer>>> itr = eorEmployeePaymentMap.entrySet().iterator();
+						while (itr.hasNext()) {
+				            Map.Entry<Integer, List<Integer>> entry = itr.next();
+							List<Integer> eorEmployeePaymentIds = entry.getValue();
+							Integer totalPercent = 0;
+							String splitBy = null;
+							for (int i = 0; i < sortEorEmployeeDirectDepositList.size(); i++) {
+								EorEmployeeDirectDepositDto eorEmployeeDirectDeposit = new EorEmployeeDirectDepositDto();
+								BeanUtils.copyProperties(sortEorEmployeeDirectDepositList.get(i), eorEmployeeDirectDeposit);
+								if (sortEorEmployeeDirectDepositList.size() == 1 && eorEmployeeDirectDeposit.getSplitBy().equals("P") && eorEmployeeDirectDeposit.getPercentAmount() == 0) {
+									eorEmployeeDirectDeposit.setPercentAmount(100);
+								}
+								eorEmployeeDirectDeposit.setEorEmployeeId(entry.getKey());
+								if (eorEmployeePaymentIds.size() == 3) {
+									eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
+								} else if (eorEmployeePaymentIds.size() == 2) {
+									if (i >= 2) {
+										eorEmployeeDirectDeposit.setEorEmployeePaymentId(null);
+									} else {
+										eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
+									}
+								} else if (eorEmployeePaymentIds.size() == 1) {
+									if (i >= 1) {
+										eorEmployeeDirectDeposit.setEorEmployeePaymentId(null);
+									} else {
+										eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
+									}
+								}
+								if (eorEmployeeDirectDeposit.getSplitBy().equals("P")) {
+									splitBy = eorEmployeeDirectDeposit.getSplitBy();
+									totalPercent = totalPercent + eorEmployeeDirectDeposit.getPercentAmount();
+								}
+								eorEmployeeDirectDeposit.setIsFMSRequest(1);
+								eorEmployeeDirectDeposit.setLastPayrollInputId(payrollInput.getPayrollInputId());
+								fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
+							}
+							if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {
+								throw new Exception("Fail, Check your percentages. Please make sure the percentage amounts add up to 100%");
+							}
 						}
+						eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
+						for(EorEmployeeDirectDepositDto fmsEorDirectDepositList:fmsEorEmployeeDirectDepositList)
+						{
+						  if(fmsEorDirectDepositList.getIsDirectDeposit() == 1 
+						  && CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) !=0
+						  && CommonUtil.nullCheck(fmsEorDirectDepositList.getDeleted())==0){
+							  eorEmployeeDao.updateIsDirectDepositFlag(fmsEorDirectDepositList);									
+							  break;
+						   }
+						}							
+						//errorMessage = "Direct Deposit information updated successfully";
+						automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Completed.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 					} else {
-						errorMessage = "Direct Deposit information updated successfully";
+						throw new Exception("Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found");
 					}
-				}
-				return errorMessage;
+				}	
 			} catch (Exception e) {
-				throw e;
+				errorMessage = "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage();
+				automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Errored.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+				payrollInput.setException(errorMessage);
+				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+				//return "Direct Deposit information is unsuccessful";
 			}
 		}
 } 

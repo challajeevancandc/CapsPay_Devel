@@ -2579,14 +2579,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		if(eorEmployeeDirectDepositDto.isEmpty()|| eorEmployeeDirectDepositDto.size() == 0) {
 			errorMessage="At Least one order of payment must be added to save Direct Deposit ";
 			return errorMessage;
-		} 
-		if (!eorEmployeeDirectDepositDto.isEmpty()) {
-			if (eorEmployeeDirectDepositDto.size() > 3) {
-				throw new Exception(ApplicationConstants.DD_ORDER_OF_PAYMENTS);
-			}
-			ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
-			eorEmployeeDDDetails  = this.getAllEorEmployeeDDDetailsBySSN(ssn);
+		}		
+		if (eorEmployeeDirectDepositDto.size() > 3) {
+			errorMessage = ApplicationConstants.DD_ORDER_OF_PAYMENTS;
+			return errorMessage;
 		}
+		ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
+		eorEmployeeDDDetails  = this.getAllEorEmployeeDDDetailsBySSN(ssn);		
 		
 		String splitBy = eorEmployeeDirectDepositDto.get(0).getSplitBy();
 		String bankName = eorEmployeeDirectDepositDto.get(0).getBankName();
@@ -2601,7 +2600,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					return errorMessage;
 				}
 				if(!(splitBy.equalsIgnoreCase(ddSortDto.getSplitBy()))) {
-					throw new Exception("Only one method can be used to divide payments. Please select all Flat or all Percentage splits");
+					errorMessage = "Only one method can be used to divide payments. Please select all Flat or all Percentage splits";
+					return errorMessage;
 				}
 				if (eorEmployeeDirectDepositDto.size() == 1 && ddSortDto.getSplitBy().equals("P") && ddSortDto.getPercentAmount() == 0) {
 					ddSortDto.setPercentAmount(100);
@@ -2654,26 +2654,29 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						errorMessage += errorMessage.length() > 0 ? " | Percentage Amount should be greater than 0":"Percentage Amount should be greater than 0";
 					}
 				}
+				if(!errorMessage.isEmpty()) {
+					return errorMessage;
+				}
 			}
-			if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {
-				throw new Exception("Fail, Check your percentages. Please make sure the percentage amounts add up to 100%");
+			if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {				
+				errorMessage = "Fail, Check your percentages. Please make sure the percentage amounts add up to 100%";
+				return errorMessage;
 			}
 			if((eorEmployeeDirectDepositDto.size() == 2 && (bankName.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(1).getBankName()) && bankRouteNum.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(1).getBankRoute()) && bankAccount.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(1).getBankAccount())))
 				||(eorEmployeeDirectDepositDto.size() == 3 && (bankName.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(2).getBankName()) && bankRouteNum.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(2).getBankRoute()) && bankAccount.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(2).getBankAccount())))){
-				throw new Exception("Payment with same Bank Name, Bank Route and Bank Account cannot be duplicated");
+				errorMessage = "Payment with same Bank Name, Bank Route and Bank Account cannot be duplicated";
+				return errorMessage;
 			}
 			if(splitBy.equals("F")) {
 				if ((eorEmployeeDirectDepositDto.size() == 1 && eorEmployeeDirectDepositDto.get(0).getLimitAmount().compareTo(BigDecimal.ZERO) != 0)
 						||(eorEmployeeDirectDepositDto.size() == 2 && eorEmployeeDirectDepositDto.get(1).getLimitAmount().compareTo(BigDecimal.ZERO) != 0)
 						||(eorEmployeeDirectDepositDto.size() == 3 && eorEmployeeDirectDepositDto.get(2).getLimitAmount().compareTo(BigDecimal.ZERO) != 0)) {
-					throw new Exception("Payment Error, The last payment must accept the available balance. Please indicate $0.00 amount for the last payment.");
+					errorMessage = "Payment Error, The last payment must accept the available balance. Please indicate $0.00 amount for the last payment.";
+					return errorMessage;
 				}
 			}
 		} else {
 			throw new Exception("Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found");
-		}
-		if(errorMessage.length()>0) {
-			throw new Exception(errorMessage);
 		}
 		return errorMessage;
 	}
