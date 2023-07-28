@@ -46,7 +46,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Deduction]
 [Updated_By] [int] NULL,
 [Is_Restrict_To_Client_Parent] [bit] NOT NULL CONSTRAINT [DF__Eo_Eor_Em__Is_Re__114F5774] DEFAULT ((0)),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Last_Payroll_Input_Id] [bigint] NULL
 CONSTRAINT [PK_Eo_Eor_Employee_Deduction] PRIMARY KEY CLUSTERED
 (
 	[Eor_Employee_Deduction_Id] ASC
