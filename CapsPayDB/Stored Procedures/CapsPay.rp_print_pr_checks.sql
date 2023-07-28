@@ -3783,7 +3783,10 @@ AS
         Is_Covid_Sick_Time BIT NOT NULL
             DEFAULT ((0)),
         Verbiage1 VARCHAR(100) NULL,
-        Verbiage2 VARCHAR(100) NULL
+        Verbiage2 VARCHAR(100) NULL,
+		mp1_units INT,
+		mp2_units INT,
+		Pay_Type_Code VARCHAR(50)
     );
 
     CREATE TABLE #nonbmpearnings
@@ -3880,6 +3883,9 @@ AS
                 paysheetid,
                 Verbiage1,
                 Verbiage2,
+				mp1_units,
+				mp2_units,
+				Pay_Type_Code,
                 Pay_Year
             )
             EXEC CapsPay.rp_checks_earnings_bmp @P_Invoice_Group_ID = @P_Invoice_Group_Id_From, --bigint  
@@ -3927,7 +3933,10 @@ AS
                 Is_Covid_Sick_Time,
                 paysheetid,
                 Verbiage1,
-                Verbiage2
+                Verbiage2,
+				mp1_units,
+				mp2_units,
+				Pay_Type_Code
             )
             EXEC CapsPay.rp_checks_features_earnings @P_Invoice_Group_ID = @P_Invoice_Group_Id_From,        --bigint  
                                                      @P_Pay_Sheet_Id = NULL,                                -- bigint  
@@ -4037,6 +4046,9 @@ AS
                     paysheetid,
                     Verbiage1,
                     Verbiage2,
+					mp1_units,
+					mp2_units,
+					Pay_Type_Code,
                     Pay_Year
                 )
                 EXEC CapsPay.rp_checks_earnings_bmp @P_Invoice_Group_ID = NULL,                            --bigint  

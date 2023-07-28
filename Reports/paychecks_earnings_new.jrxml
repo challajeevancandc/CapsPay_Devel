@@ -174,7 +174,7 @@
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{rate}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{Pay_Type_Code}.equals( "MP" )? " " : $F{rate}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="3b8d91c4-d485-4421-a406-44b86c9423f4" x="527" y="0" width="42" height="9"/>

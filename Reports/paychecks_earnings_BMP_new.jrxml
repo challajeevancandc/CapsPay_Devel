@@ -31,6 +31,9 @@
 	<field name="rate" class="java.math.BigDecimal"/>
 	<field name="earnings_amount" class="java.math.BigDecimal"/>
 	<field name="is_hide_rate" class="java.lang.Boolean"/>
+	<field name="mp1_units" class="java.lang.String"/>
+	<field name="mp2_units" class="java.lang.String"/>
+	<field name="Pay_Type_Code" class="java.lang.String"/>
 	<variable name="shading" class="java.lang.Long" resetType="None" calculation="Count">
 		<variableExpression><![CDATA[$V{shading}]]></variableExpression>
 		<initialValueExpression><![CDATA[new java.lang.Integer(0)]]></initialValueExpression>
@@ -141,14 +144,14 @@
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{units}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{Pay_Type_Code}.equals( "MP" ) ? $F{mp1_units} +" / "+ $F{mp2_units} : $F{units}]]></textFieldExpression>
 			</textField>
 			<textField pattern="###0.000000" isBlankWhenNull="true">
 				<reportElement uuid="585ec6b0-5291-4463-9831-68c5fec7101c" x="438" y="0" width="45" height="9"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{rate}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{Pay_Type_Code}.equals( "MP" ) ? " " : $F{rate}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="816f4a85-9850-43cc-81dd-bd63d99c8241" x="527" y="0" width="42" height="9"/>
