@@ -35,6 +35,7 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ETCProjectAdminDataDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.utils.ApplicationConstants;
@@ -574,5 +575,24 @@ public class TimecardDaoImpl implements TimecardDao {
 	public List<FileInputDto> getTcReviewBatchFileReferenceId(Long batchId) {
 		logger.info("TimecardDaoImpl -> getTcReviewBatchFileReferenceId");
 		return sessionTemplate.selectList("timecardSqlMap.getTcReviewBatchFileReferenceId", batchId);
+	}
+
+	public void updatingIsCalcError(String ssn, Long batchId, Integer updateUser) {
+		logger.info("TimecardDaoImpl -> updatingIsCalcError");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("ssn", ssn);
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.selectOne("timecardSqlMap.updatingIsCalcError", params);
+	}
+	
+	@Override
+	public List<CrewTimecardHeaderDto> checkJobTitleExpiry(Long timecardHeaderId) {
+		return sessionTemplate.selectList("timecardSqlMap.checkJobTitleExpiry", timecardHeaderId);
+	}
+	
+	@Override
+	public void updateIsCalcError(Long timecardHeaderId) {
+		sessionTemplate.selectList("timecardSqlMap.updateIsCalcError", timecardHeaderId);
 	}
 }

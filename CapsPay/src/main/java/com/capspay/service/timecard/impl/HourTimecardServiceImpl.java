@@ -21,13 +21,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
+import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
@@ -91,6 +94,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	TimecardMessageDao timecardMsgeDao;
+	
+	@Autowired
+	TimecardDao timecardDao;
 
 	@Override
 	public HourTimecardDto getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
@@ -880,7 +886,16 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					
 				}
 			}
-		
+			/*expiry date warning*/
+			List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardDao.checkJobTitleExpiry(hourTimecardDto.getTimecardHeaderId());
+			if(crewTimecardDtoList!=null && !crewTimecardDtoList.isEmpty()) {			
+			for(HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
+			if(hourTimecardGross.getOccupationDescription()!=null && hourTimecardGross.getWorkStartDate()!=null) {
+			hourTimecardDto.getMessageList().add(new MessageDto(1, "Job title "+ hourTimecardGross.getOccupationDescription()+" on "+hourTimecardGross.getWorkStartDate()+" is expired. Please select another job title."));
+			}
+			}
+			timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
+			}
 
 			return hourTimecardDto;
 		} catch (Exception e) {

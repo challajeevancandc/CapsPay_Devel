@@ -58,6 +58,7 @@ import com.capspay.dto.timecard.OverlapingDaysDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.common.Note;
+import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.setup.Contract;
 import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardHeader;
@@ -677,7 +678,16 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}catch (Exception e) {
 			commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 		}
-		
+		/*expiry date warning*/
+		List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardDao.checkJobTitleExpiry(crewTimecardDto.getTimecardHeaderId());
+		if(crewTimecardDtoList!=null && !crewTimecardDtoList.isEmpty()) {
+		for(CrewTimecardHeaderDto crewTimecardHeaderDto: crewTimecardDtoList) {
+		if(crewTimecardHeaderDto.getJobTitle()!=null && crewTimecardHeaderDto.getWorkStartDate()!=null) {
+		    crewTimecardDto.getMessageList().add(new MessageDto(1, "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" is expired. Please select another job title."));
+			timecardDao.updateIsCalcError(crewTimecardDto.getTimecardHeaderId());
+		}
+		}
+		}
 		return crewTimecardDto;
 	}
 	

@@ -107,6 +107,9 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 				if (contractUnionScheduleOccupation.getIsCalcProdFee() == null) {
 					contractUnionScheduleOccupation.setIsCalcProdFee(0);
 				}
+				if(contractUnionScheduleOccupation.getExpiryDate().isBlank() || contractUnionScheduleOccupation.getExpiryDate().isEmpty()) {
+					contractUnionScheduleOccupation.setExpiryDate(null);
+				}
 				contractUnionScheduleOccupation = contractUnionScheduleOccupationDao.saveOrUpdateContractUnionScheduleOccupation(contractUnionScheduleOccupation);
 				BeanUtils.copyProperties(contractUnionScheduleOccupation, contractUnionScheduleOccupationDto);
 			}

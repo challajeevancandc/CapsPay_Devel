@@ -15,6 +15,7 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ETCProjectAdminDataDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.model.timecard.TimecardHeader;
 
@@ -103,4 +104,10 @@ public interface TimecardDao {
 	public List<TimeCardMessageDto> getWarningListForBatch(Long batchId);
 
 	Integer submitInternalBatch(Long batchId, Integer updateUser);
+	
+	void updatingIsCalcError(String ssn, Long batchId, Integer updateUser);
+
+	List<CrewTimecardHeaderDto> checkJobTitleExpiry(Long timecardHeaderId);
+
+	void updateIsCalcError(Long timecardHeaderId);
 }

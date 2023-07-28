@@ -68,6 +68,9 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupation', {
 		name : 'updateCount',
 		type : 'int'
 	}, {
+		name : 'expiryDate',
+		type : 'string'
+	},{
 		name : 'deleted',
 		type : 'int'
 	}, {

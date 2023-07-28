@@ -89,6 +89,9 @@ public class ContractUnionScheduleOccupation implements Serializable {
 	@Column(name = "EEO1_Code")
 	private String eeo1Code;
 	
+	@Column(name = "Expiry_Date")
+	private String expiryDate;
+	
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
@@ -273,5 +276,13 @@ public class ContractUnionScheduleOccupation implements Serializable {
 
 	public void setEeo1Code(String eeo1Code) {
 		this.eeo1Code = eeo1Code;
+	}
+	
+	public String getExpiryDate() {
+		return expiryDate;
+	}
+
+	public void setExpiryDate(String expiryDate) {
+		this.expiryDate = expiryDate;
 	}
 }

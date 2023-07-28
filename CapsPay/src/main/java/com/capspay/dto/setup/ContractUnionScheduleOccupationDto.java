@@ -36,6 +36,7 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	private String unionId;
 	private String message = "";
 	private String eeo1Code;
+	private String expiryDate;
 	
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
@@ -195,5 +196,11 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	}
 	public void setEeo1Code(String eeo1Code) {
 		this.eeo1Code = eeo1Code;
+	}
+	public String getExpiryDate() {
+		return expiryDate;
+	}
+	public void setExpiryDate(String expiryDate) {
+		this.expiryDate = expiryDate;
 	}	
 }
