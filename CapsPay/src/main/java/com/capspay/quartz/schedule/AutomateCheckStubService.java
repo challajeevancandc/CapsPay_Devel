@@ -151,7 +151,7 @@ public class AutomateCheckStubService {
 							responseMap = uploadAPIService.uploadCall(fileDetailsVo, map, responseMap, authResponse);
 							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Completed, Interval "+interval+"Iteration :"+iterationCount);
 							
-							if(responseMap.get("fmsDataVO").isUploadedtoFMS()) {
+							if(responseMap.get("FMS-DATA").isUploadedtoFMS()) {
 								if(!AdhocCheckFile.exists()) {
 									File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 											checkstubFmsDto.getCheckNumber() + ".pdf");
