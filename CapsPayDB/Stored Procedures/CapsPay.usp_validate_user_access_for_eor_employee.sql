@@ -42,7 +42,7 @@ AS
 		    Created_By
 		)
 		Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
-		    Starting, -- Step - varchar(1000)
+		    'Starting', -- Step - varchar(1000)
 		    @P_Eor_Employee_Data, -- Msg - varchar(max)
 		    GETDATE(), -- Created_On - datetime
 		    updateUser  -- Created_By - int
