@@ -3,13 +3,13 @@ SET ANSI_NULLS ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] (@P_Invoice_Group_ID	       BIGINT,
+CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	       BIGINT,
 															  @P_Pay_Sheet_Id              BIGINT,
                                                               @P_Is_Separate_Expense_Check BIT,
                                                               @P_Void_Status               INT,
                                                               @P_Return_Rows               BIGINT,
                                                               @P_Check_Page                BIGINT)
-AS
+ AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -82,7 +82,10 @@ AS
 		 [pay_sheet_id] bigint NULL,
 		 [is_hide_rate] bit,
 		 [workState] varchar(20) NULL,
-		 [city] varchar(100)
+		 [city] varchar(100),
+		 [mp1_units] INT,
+		 [mp2_units] INT,
+		 [Pay_Type_Code] VARCHAR(50)
 		 );
 
 			 INSERT INTO   #tmp_gross_lineser
@@ -110,7 +113,10 @@ AS
                              tch.pay_sheet_id,
                              tcg.is_hide_rate,
 							 tcg.Work_State AS workState,
-							 ISNULL(Szip.City,'') AS city
+							 ISNULL(Szip.City,'') AS city,
+							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp1units,0) AS mp1_units,
+							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp2units,0) AS mp2_units,
+							 tcg.Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 			 INNER JOIN CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
@@ -159,7 +165,10 @@ AS
                              tch.pay_sheet_id,
                              tcg.is_hide_rate,
 							 tcg.Work_State AS workState,
-							 ISNULL(Szip.City,'') AS city
+							 ISNULL(Szip.City,'') AS city,
+							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp1units,0) AS mp1_units,
+							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp2units,0) AS mp2_units,
+							 tcg.Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 			 INNER JOIN CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
@@ -206,7 +215,10 @@ AS
                              tch.pay_sheet_id,
                              0 AS is_hide_rate,
 							 tce.Work_State AS workState,
-							 ISNULL(Szip.City,'') AS city
+							 ISNULL(Szip.City,'') AS city,
+							 0 AS mp1_units,
+							 0 AS mp2_units,
+							 0 AS Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 			 INNER JOIN CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.Tc_Expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
@@ -254,7 +266,10 @@ AS
                               tch.pay_sheet_id,
                               0 AS is_hide_rate,
 							 tco.Work_State AS workState,
-							 ISNULL(Szip.City,'') AS city
+							 ISNULL(Szip.City,'') AS city,
+							 0 AS mp1_units,
+							 0 AS mp2_units,
+							 0 AS Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 			 INNER JOIN CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
               INNER JOIN      CapsPay.Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
@@ -302,7 +317,10 @@ AS
            eor_id                   BIGINT,
            cost_group_id            BIGINT,
            pay_card_gross_tk1_val   VARCHAR(20),
-           is_negative_adjustment   SMALLINT
+           is_negative_adjustment   SMALLINT,
+		   mp1_units INT,
+		   mp2_units INT,
+		   Pay_Type_Code VARCHAR(50)
         );
 
       CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_tworking
@@ -332,7 +350,10 @@ AS
            eor_id                   BIGINT,
            cost_group_id            BIGINT,
            pay_card_gross_tk1_val   VARCHAR(20),
-           is_negative_adjustment   SMALLINT
+           is_negative_adjustment   SMALLINT,
+		   mp1_units INT,
+		   mp2_units INT,
+		   Pay_Type_Code VARCHAR(50)
         );
 
       CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_tworkingt
@@ -394,8 +415,10 @@ AS
 		   Is_Show_Last_Pay_Period_Balance3 BIT NULL DEFAULT ((0)),
 		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0)),
 		   Verbiage1 VARCHAR(100) NULL,
-		   Verbiage2 VARCHAR(100) NULL
-
+		   Verbiage2 VARCHAR(100) NULL,
+		   mp1_units INT ,
+		   mp2_units INT ,
+		   Pay_Type_Code VARCHAR(50)
         );
 
       CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_tworkingcons
@@ -441,7 +464,10 @@ AS
                    eor_id,
                    cost_group_id,
                    pay_card_gross_tk1_val,
-                   is_negative_adjustment)
+                   is_negative_adjustment,
+				   mp1_units,
+				   mp2_units,
+				   Pay_Type_Code)
       SELECT     DISTINCT
                  tcg.pay_sheet_id,
                  tcg.timecard_gross_id,
@@ -467,7 +493,10 @@ AS
                  ig.eor_id,
                  cl.cost_group_id,
                  tcg.tk1_val AS Pay_card_gross_tk1_val,
-                 tcha.is_negative_adjustment
+                 tcha.is_negative_adjustment,
+				 tcg.mp1_units,
+				 tcg.mp2_units,
+				 tcg.Pay_Type_Code
       FROM       #tmp_gross_lineser tcg
       INNER JOIN CapsPay.Pa_Batch ON Pa_Batch.batch_id = tcg.batch_id
                                      AND Pa_Batch.is_deleted = 0
@@ -675,7 +704,10 @@ AS
                    client_check_stub_detail,
                    eor_id,
                    cost_group_id,
-                   pay_card_gross_tk1_val)
+                   pay_card_gross_tk1_val,
+				   mp1_units,
+				   mp2_units,
+				   Pay_Type_Code)
       SELECT consecutive_group_id,
              pay_sheet_id,
              timecard_gross_id,
@@ -695,7 +727,10 @@ AS
              client_check_stub_detail,
              eor_id,
              cost_group_id,
-             pay_card_gross_tk1_val
+             pay_card_gross_tk1_val,
+			 mp1_units,
+			 mp2_units,
+			 Pay_Type_Code
       FROM   #tWorkingert --, (SELECT @SWGV_n=0) r*/
       ORDER  BY
         work_start_date,
@@ -744,7 +779,10 @@ AS
 		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0)),
 		   pay_sheet_id int,
 		   Verbiage1 VARCHAR (100),
-		   Verbiage2 VARCHAR (100)
+		   Verbiage2 VARCHAR (100),
+		   mp1_units INT,
+		   mp2_units INT ,
+		   Pay_Type_Code VARCHAR(50)
         );
 
       INSERT INTO #tresultser
@@ -781,7 +819,10 @@ AS
 			 Is_Covid_Sick_Time,
 			 pay_sheet_id,
 			 Verbiage1,
-			 Verbiage2
+			 Verbiage2,
+		     mp1_units,
+		     mp2_units,
+		     Pay_Type_Code
 
       FROM   #tWorkingercons
       WHERE  is_accrual = 0
@@ -816,7 +857,10 @@ AS
 			 Is_Covid_Sick_Time,
 			 pay_sheet_id,
 			 Verbiage1,
-			 Verbiage2
+			 Verbiage2,
+		     mp1_units,
+		     mp2_units,
+		     Pay_Type_Code
       ORDER  BY pay_sheet_id,
         IIF(Is_Covid_Sick_Time=1,99, is_accrual),
         work_start_date,
