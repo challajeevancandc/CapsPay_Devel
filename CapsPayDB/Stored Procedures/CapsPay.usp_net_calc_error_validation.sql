@@ -6,7 +6,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
  CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]
- (@P_Invoice_Group_Id BIGINT,
+(@P_Invoice_Group_Id BIGINT,
         @P_User_Id INT)
 AS
     SET NOCOUNT ON;
@@ -590,8 +590,15 @@ AS
              AND #tmp_Scr.check_amount = 0
 		     -- AND Payment_type='C'
 		   DROP TABLE IF EXISTS #tmp_calc_net
-  
-	  SELECT Idinvoice_group,batch_id, CASE when(payment_status ='V')
+
+SELECT Idinvoice_group AS invoiceGroupId,
+	  batch_id AS batchId,
+	  Payment_status AS paymentStatus,
+	  Payment_type AS paymentType,
+	  Check_amount AS checkAmount,
+	  Deposit_amount AS depositAmount,
+	  (tax_MEDI+tax_FIT+tax_SIT+tax_local+tax_other+deduction_amount+tax_FICA) AS deductions,
+	  CASE when(payment_status ='V')
 	then iif ((check_amount< 0 or  deposit_amount< 0), 0,
 			CASE WHEN ( payment_type='C') 
 			THEN check_amount  
@@ -599,7 +606,7 @@ AS
 ELSE (check_amount+deposit_amount )-
 (ISNULL(total_gross,0)-
          (tax_MEDI+tax_FIT+tax_SIT+tax_local+tax_other+deduction_amount+tax_FICA )
-)END  AS check_net,
+)END  AS netCheck,
 IIF (((check_amount = null and  deposit_amount= null) or 
         (payment_status='v' and ( check_amount< 0  or  deposit_amount< 0))) ,0,
 		case when  (payment_status='v')
@@ -608,11 +615,20 @@ IIF (((check_amount = null and  deposit_amount= null) or
 			 , deposit_amount-( isnull(total_gross,0)- (tax_FICA+tax_MEDI+tax_FIT+tax_SIT+tax_local+tax_other+deduction_amount ))
 			)
 		  else (check_amount+deposit_amount)-(isnull(total_gross,0)- (tax_FICA+tax_MEDI+tax_FIT+tax_SIT+tax_local+tax_other+deduction_amount ))
-    END ) AS ps_calc_net
+    END ) AS netPsCalc
 	INTO #tmp_calc_net  
  FROM #tmp_scr
  
- SELECT * FROM #tmp_calc_net
+ SELECT invoiceGroupId,
+ batchId,
+ paymentStatus,
+ paymentType,
+ checkAmount,
+ depositAmount,
+ depositAmount,
+ netCheck,
+ netPsCalc
+ FROM #tmp_calc_net
  --INSERT INTO CapsPay.Pr_Invoice_Messages
  --(
  --    Invoice_Id,
