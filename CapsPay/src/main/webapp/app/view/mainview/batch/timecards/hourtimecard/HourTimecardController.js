@@ -1596,6 +1596,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.rateUnits = '';
 						
 						Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
+						if (hourcardDetail.messageList != "" && hourcardDetail.messageList != null) {
+						Ext.MessageBox.hide();
+						isMsgBoxHidden = true;
+						for (var i = 0; i < hourcardDetail.messageList.length; i++ ) {
+							errorList.push(hourcardDetail.messageList[i].message);
+						}
+						}
 						if (hourcardDetail.message != undefined && hourcardDetail.message != '') {
 							errorList.push(hourcardDetail.message);
 							if (me.isForeignLocation != null) {

@@ -811,4 +811,19 @@
     <select id="updatingIsCalcError" parameterType = "java.util.Map">
     	EXEC CapsPay.usp_update_onboarding_review_flags #{ssn}, #{batchId}, #{updateUser};
     </select>
+      <select id="checkJobTitleExpiry" parameterType = "java.lang.Long" resultType = "com.capspay.dto.timecard.CrewTimecardHeaderDto">
+    	SELECT  DISTINCT 
+    	tcg.Timecard_Header_Id AS timecardHeaderId,
+    	tcg.Work_Start_Date AS workStartDate,
+    	occ.Description AS jobTitle
+        FROM CapsPay.Tc_Timecard_Gross tcg WITH (NOLOCK) 
+        JOIN CapsPay.Hg_Schedule_Occupation occ WITH (NOLOCK)  ON occ.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
+        WHERE tcg.Timecard_Header_Id=#{timecardHeaderId}
+        <![CDATA[AND occ.Expiry_Date <= tcg.Work_Start_Date]]>;
+    </select>
+    <update id="updateIsCalcError" parameterType = "java.lang.Long">
+    	UPDATE tch SET tch.Is_Calc_Error=1
+        FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) 
+        WHERE Timecard_Header_Id=#{timecardHeaderId}
+	</update>
 </mapper>

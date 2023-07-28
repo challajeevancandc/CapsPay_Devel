@@ -36,6 +36,7 @@ import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.htg.HtgDayPunchData;
 import com.capspay.dto.htg.HtgNpRuleDetail;
 import com.capspay.dto.htg.HtgOtRule;
@@ -1231,6 +1232,16 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			}
 		}catch (Exception e) {
 			commonDao.saveAPILog(methodName, "Computing OneDaySag", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+		}
+		/*expiry date warning*/
+		List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardsDao.checkJobTitleExpiry(crewTimecardDto.getTimecardHeaderId());
+		if(crewTimecardDtoList!=null && !crewTimecardDtoList.isEmpty()) {
+		for(CrewTimecardHeaderDto crewTimecardHeaderDto: crewTimecardDtoList) {
+		if(crewTimecardHeaderDto.getJobTitle()!=null && crewTimecardHeaderDto.getWorkStartDate()!=null) {
+			oneDaySagHeaderDto.getMessageList().add(new MessageDto(1, "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" is expired. Please select another job title."));
+			timecardsDao.updateIsCalcError(crewTimecardDto.getTimecardHeaderId());
+		}
+		}
 		}
 		return oneDaySagHeaderDto;
 	}

@@ -2,8 +2,10 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
+import com.capspay.dto.common.MessageDto;
 
 
 public class HourTimecardDto implements Serializable {
@@ -172,6 +174,7 @@ public class HourTimecardDto implements Serializable {
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
 	
 	private String coiExpireWarningMsg = "";
+	private List<MessageDto> messageList = new ArrayList<MessageDto>();
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1276,5 +1279,13 @@ public class HourTimecardDto implements Serializable {
 
 	public void setCoiExpireWarningMsg(String coiExpireWarningMsg) {
 		this.coiExpireWarningMsg = coiExpireWarningMsg;
+	}
+
+	public List<MessageDto> getMessageList() {
+		return messageList;
+	}
+
+	public void setMessageList(List<MessageDto> messageList) {
+		this.messageList = messageList;
 	}
 }

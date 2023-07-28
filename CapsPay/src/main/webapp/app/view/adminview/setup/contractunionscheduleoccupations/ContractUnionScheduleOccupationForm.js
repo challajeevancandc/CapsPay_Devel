@@ -74,7 +74,18 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			maxWidth : 250,
 			margin : '0 0 0 20',
 			name : 'unionOccupationCode'
-		}]
+		}, {
+				xtype : 'datefield',
+				fieldLabel : 'Expiry Date',					
+				labelSeparator : '',
+                labelWidth : 90,        
+                maxWidth : 200,
+                margin : '0 15 0 15',
+                format : Helper.getDefaultDateFormat(),
+				reference : 'expiryDate',
+				name : 'expiryDate'
+			}
+		]
 	}, {
 		xtype : 'customtextarea',
 		anchor : '100%',
