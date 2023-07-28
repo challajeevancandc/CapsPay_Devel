@@ -14,6 +14,7 @@ AS
             @Is_Valid        BIT         = 1,
             @json_user       VARCHAR(MAX);
         SET @json_user = @P_Eor_Employee_Data;
+
         DROP TABLE IF EXISTS #user;
         CREATE TABLE #user
             (
@@ -32,6 +33,20 @@ AS
                                     updateUser INT '$.updateUser'
                                 );
 
+		INSERT INTO CapsPay.API_Log
+		(
+		    Method_Name,
+		    Step,
+		    Msg,
+		    Created_On,
+		    Created_By
+		)
+		Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+		    'Starting', -- Step - varchar(1000)
+		    @P_Eor_Employee_Data, -- Msg - varchar(max)
+		    GETDATE(), -- Created_On - datetime
+		    updateUser  -- Created_By - int
+		FROM #user
 								
         DROP TABLE IF EXISTS #userrolsecurables;
         SELECT  DISTINCT
@@ -217,6 +232,22 @@ AS
                                 Securable_Name = 'EorEmployee'
                         )
                         BEGIN
+
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'EOR_TAB', -- Step - varchar(1000)
+							'EorEmployee', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user;
+
                             SELECT
                                 0 AS isValid;
                             RETURN;
@@ -253,6 +284,21 @@ AS
                                 );
                             IF @Is_Valid = 0
                                 BEGIN
+
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'EOR_TAB', -- Step - varchar(1000)
+							'EorEmployeeAllowFirstLastNameSSNLock', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user;
                                     SELECT
                                         @Is_Valid AS isValid;
                                     RETURN;
@@ -282,6 +328,20 @@ AS
                                 );
                             IF @Is_Valid = 0
                                 BEGIN
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'EOR_TAB', -- Step - varchar(1000)
+							'EorEmployeeStatus_RW', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user;
                                     SELECT
                                         @Is_Valid AS isValid;
                                     RETURN;
@@ -311,6 +371,20 @@ AS
                                 );
                             IF @Is_Valid = 0
                                 BEGIN
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'EOR_TAB', -- Step - varchar(1000)
+							'EorEmployeeIRS_Status_LOCK', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user;
                                     SELECT
                                         @Is_Valid AS isValid;
                                     RETURN;
@@ -340,6 +414,20 @@ AS
                                 );
                             IF @Is_Valid = 0
                                 BEGIN
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'EOR_TAB', -- Step - varchar(1000)
+							'EorEmployeeIRS_Status_UNLOCK', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user;
                                     SELECT
                                         @Is_Valid AS isValid;
                                     RETURN;
@@ -369,6 +457,20 @@ AS
                                 );
                             IF @Is_Valid = 0
                                 BEGIN
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'EOR_TAB', -- Step - varchar(1000)
+							'EorEmployeeHireDate_RW', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user;
                                     SELECT
                                         @Is_Valid AS isValid;
                                     RETURN;
@@ -403,6 +505,20 @@ AS
                                 );
                             IF @Is_Valid = 0
                                 BEGIN
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'EOR_TAB', -- Step - varchar(1000)
+							'EorEmployeeLOI', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user;
                                     SELECT
                                         @Is_Valid AS isValid;
                                     RETURN;
@@ -436,6 +552,20 @@ AS
                                 );
                             IF @Is_Valid = 0
                                 BEGIN
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'EOR_TAB', -- Step - varchar(1000)
+							'EorEmployeeW4SUI_Access', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user;
                                     SELECT
                                         @Is_Valid AS isValid;
                                     RETURN;
@@ -465,6 +595,20 @@ AS
                                 );
                             IF @Is_Valid = 0
                                 BEGIN
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'EOR_TAB', -- Step - varchar(1000)
+							'EorEmployeePaperlessW2OptIn_RW', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user;
                                     SELECT
                                         @Is_Valid AS isValid;
                                     RETURN;
@@ -474,6 +618,21 @@ AS
             END;
         IF (@P_Tab = 'sw4')
             BEGIN
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'sw4', -- Step - varchar(1000)
+							'sw4', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user
+						WHERE @Is_Valid=0;
                 SELECT
                     @Is_Valid AS vaild;
                 RETURN;
@@ -493,6 +652,20 @@ AS
                 );
         IF @Is_Valid = 0
             BEGIN
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'GRNT', -- Step - varchar(1000)
+							'EorEmployeeGarnishment_RW', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user
                 SELECT
                     0 AS isValid;
                 RETURN;
@@ -512,6 +685,20 @@ AS
                 );
         IF @Is_Valid = 0
             BEGIN
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'TF', -- Step - varchar(1000)
+							'EorEmployeeMinorTrustFund_RW', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user
                 SELECT
                     0 AS isValid;
                 RETURN;
@@ -531,6 +718,20 @@ AS
                 );
         IF @Is_Valid = 0
             BEGIN
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'DED', -- Step - varchar(1000)
+							'EorEmployeeDeduction_RW', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user
                 SELECT
                     @Is_Valid AS isValid;
                 RETURN;
@@ -550,6 +751,20 @@ AS
                 );
         IF @Is_Valid = 0
             BEGIN
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'DD', -- Step - varchar(1000)
+							'EorEmployeePayment_RW or EorEmployeePayment_RWOWNER', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user
                 SELECT
                     @Is_Valid AS isValid;
                 RETURN;
@@ -562,12 +777,41 @@ AS
             END;
         IF @Is_Valid = 0
             BEGIN
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'note', -- Step - varchar(1000)
+							'note', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user
                 SELECT
                     @Is_Valid AS isValid;
                 RETURN;
             END;
         IF (@P_Tab = 'EMRCNT')
             BEGIN
+					INSERT INTO CapsPay.API_Log
+						(
+							Method_Name,
+							Step,
+							Msg,
+							Created_On,
+							Created_By
+						)
+						Select  'usp_validate_user_access_for_eor_employee', -- Method_Name - varchar(1000)
+							'EMRCNT', -- Step - varchar(1000)
+							'EMRCNT', -- Msg - varchar(max)
+							GETDATE(), -- Created_On - datetime
+							updateUser  -- Created_By - int
+						FROM #user
+						WHERE @Is_Valid=0;
                 SELECT
                     @Is_Valid AS vaild;
                 RETURN;
