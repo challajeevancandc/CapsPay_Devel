@@ -317,12 +317,12 @@ public class FmsController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDirectDeposit", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-	String saveOrUpdateEorEmployeeDirectDeposit(@RequestBody ExternalDirectDepositDto fmsDirectDepositDto) throws Exception {
+	String saveOrUpdateEorEmployeeDirectDeposit(@RequestBody ExternalDirectDepositDto externalDirectDepositDto) throws Exception {
 		logger.info("FmsController -> saveOrUpdateEorEmployeeDirectDeposit");
 		try {
 			ObjectMapper mapper = new ObjectMapper();		    
-			logger.info("FMS DD Payload   FMS DD Payload  FMS DD Payload \n"+mapper.writeValueAsString(fmsDirectDepositDto));
-			List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto=fmsDirectDepositDto.getDirectDeposits();
+			logger.info("FMS DD Payload   FMS DD Payload  FMS DD Payload \n"+mapper.writeValueAsString(externalDirectDepositDto));
+			List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto=externalDirectDepositDto.getDirectDeposits();
 			for(EorEmployeeDirectDepositDto eorEmpdd:eorEmployeeDirectDepositDto) {
 				if(!eorEmpdd.getBankAccount().matches("[0-9]+")) {
 					throw new Exception(ApplicationConstants.Invalid_Bank_Account_Number);
@@ -330,18 +330,18 @@ public class FmsController extends ErrorHandlingController {
 			}
 			//capture payload into payrollInput
 			 PayrollInput payrollInput = new PayrollInput();
-			 payrollInput.setPayrollInput(mapper.writeValueAsString(fmsDirectDepositDto));	
-			 payrollInput.setPayrollInputSource(fmsDirectDepositDto.getDirectDeposits().get(0).getUserId());
+			 payrollInput.setPayrollInput(mapper.writeValueAsString(externalDirectDepositDto));	
+			 payrollInput.setPayrollInputSource(externalDirectDepositDto.getDirectDeposits().get(0).getUserId());
 			 payrollInput.setPayrollInputType("DD");
 			 payrollInput.setIsErrored(0);
 			 payrollInput.setIsProcessed(0);
 			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 			String errorMessage = "";
 			String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
-			if(CommonUtil.nullCheck(fmsDirectDepositDto.getIsDirectDepositActive()) == 0) {
+			if(CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) == 0) {
 				logger.info("Entering updateIsDirectDepositFlag");
 				eorEmployeeDirectDepositDto.get(0).setIsDirectDeposit(0);
-				eorEmployeeDirectDepositDto.get(0).setUpdateUser(fmsDirectDepositDto.getDirectDeposits().get(0).getUpdateUser());
+				eorEmployeeDirectDepositDto.get(0).setUpdateUser(externalDirectDepositDto.getDirectDeposits().get(0).getUpdateUser());
 				eorEmployeeDao.updateIsDirectDepositFlag(eorEmployeeDirectDepositDto.get(0));
 				return errorMessage = ApplicationConstants.Inactivating_DD;
 			}
@@ -354,7 +354,7 @@ public class FmsController extends ErrorHandlingController {
 					if (ddSortDto.getDeleted() == 0) {
 						sortEorEmployeeDirectDepositList.add(ddSortDto);
 					}
-					if(ddSortDto.getBankName() != null && ddSortDto.getBankName().length() > 50){
+					if(ddSortDto.getBankName() != null && ddSortDto.getBankName().length() > 78){
 						throw new Exception(ApplicationConstants.DD_BANK_NAME_RANGE);
 					}
 				}
@@ -428,7 +428,7 @@ public class FmsController extends ErrorHandlingController {
 						for(EorEmployeeDirectDepositDto fmsEorDirectDepositList:fmsEorEmployeeDirectDepositList)
 						{
 									if(fmsEorDirectDepositList.getIsDirectDeposit() == 1 
-									&& CommonUtil.nullCheck(fmsDirectDepositDto.getIsDirectDepositActive()) !=0
+									&& CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) !=0
 									&& CommonUtil.nullCheck(fmsEorDirectDepositList.getDeleted())==0)
 							{
 								eorEmployeeDao.updateIsDirectDepositFlag(fmsEorDirectDepositList);
@@ -2686,23 +2686,25 @@ public class FmsController extends ErrorHandlingController {
 			String ssn=searchEmployeeDetailsDto.getSsn();
 			String firstName=searchEmployeeDetailsDto.getFirstName();
 			String lastName=searchEmployeeDetailsDto.getLastName();
+			String last4SSN =searchEmployeeDetailsDto.getLast4SSN();
 			ssn = escapeHtml(ssn);
 			ssn = unescapeHtml(ssn);
 			firstName = escapeHtml(firstName);
 			lastName = escapeHtml(lastName);
-			if(ssn == null) {
+			last4SSN = escapeHtml(last4SSN);
+			if(ApplicationConstants.EMPTY_STRING.equals(ssn)) {
 				if(CommonUtil.nullCheck(searchEmployeeDetailsDto.getEmployeeTypeId()) == 0 ) {
 					throw new Exception("Employee Type Id is a mandatory parameter");
-				}else if(ApplicationConstants.EMPTY_STRING.equals(searchEmployeeDetailsDto.getLast4SSN()) || ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(firstName)) || ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(lastName))){
+				}else if(ApplicationConstants.EMPTY_STRING.equals(last4SSN) || ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(firstName)) || ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(lastName))){
 					throw new Exception("If SSN is not available, last4SSn, FirstName and LastName are mandatory parameters");
 				}else {
-					ssn = eorEmployeeService.getEmployeeSSNByDetails(searchEmployeeDetailsDto.getLast4SSN(), firstName, lastName, searchEmployeeDetailsDto.getEmployeeTypeId());
+					ssn = eorEmployeeService.getEmployeeSSNByDetails(last4SSN, firstName, lastName, searchEmployeeDetailsDto.getEmployeeTypeId());
 				}				
 			}
 			int eorEmployeeId=0;
 			List<EorEmployeeDataDto> eorEmployeeDataDtos =null;
 			EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
-			if(ssn != null && !ssn.isEmpty()) {
+			if(ApplicationConstants.EMPTY_STRING.equals(ssn)) {
 				eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn,searchEmployeeDetailsDto.getEorId(),searchEmployeeDetailsDto.getEmployeeTypeId());
 				if(eorEmpMappingDto != null ){
 					eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
@@ -3515,11 +3517,6 @@ public class FmsController extends ErrorHandlingController {
 				ObjectMapper mapper = new ObjectMapper();		    
 				//logger.info("FMS DD Payload   FMS DD Payload  FMS DD Payload \n"+mapper.writeValueAsString(externalDirectDepositDto));
 				List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto=externalDirectDepositDto.getDirectDeposits();
-				for(EorEmployeeDirectDepositDto eorEmpdd:eorEmployeeDirectDepositDto) {
-					if(!eorEmpdd.getBankAccount().matches("[0-9]+")) {
-						throw new Exception(ApplicationConstants.Invalid_Bank_Account_Number);
-					}
-				}
 				//Saving payload into Payroll_Input Table
 				 PayrollInput payrollInput = new PayrollInput();
 				 payrollInput.setPayrollInput(mapper.writeValueAsString(externalDirectDepositDto));	
@@ -3527,7 +3524,7 @@ public class FmsController extends ErrorHandlingController {
 				 payrollInput.setPayrollInputType("saveOrUpdateDDByForm");
 				 payrollInput.setIsErrored(0);
 				 payrollInput.setIsProcessed(0);
-				// payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+				 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 				String errorMessage = "";
 				String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
 				if(CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) == 0) {
@@ -3538,26 +3535,17 @@ public class FmsController extends ErrorHandlingController {
 					return errorMessage = ApplicationConstants.Inactivating_DD;
 				}
 				errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
-					
 				if(StringUtils.isEmpty(errorMessage)) {					
 					List<EorEmployeeDirectDepositDto> sortEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
 					for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
 						if (ddSortDto.getDeleted() == 0) {
 							sortEorEmployeeDirectDepositList.add(ddSortDto);
 						}
-						if(ddSortDto.getBankName() != null && ddSortDto.getBankName().length() > 50){
-							throw new Exception(ApplicationConstants.DD_BANK_NAME_RANGE);
-						}
 					}					
 					//deleting all the DD records
 					eorEmployeeService.deleteEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto.get(0));					
 					if (!sortEorEmployeeDirectDepositList.isEmpty()) {
-						if (sortEorEmployeeDirectDepositList.size() > 3) {
-							throw new Exception(ApplicationConstants.DD_ORDER_OF_PAYMENTS);
-						}
-						
 						List<EorEmployeeDirectDepositDto> eorEmployeeDDDetails = eorEmployeeService.getEorEmployeeDDDetailsBySSN(eorEmployeeDirectDepositDto.get(0));
-						
 						if (!eorEmployeeDDDetails.isEmpty()) {
 							Map<Integer, List<Integer>> eorEmployeePaymentMap = new HashMap<Integer, List<Integer>>();
 							List<Integer> payId = null;
@@ -3604,7 +3592,7 @@ public class FmsController extends ErrorHandlingController {
 										totalPercent = totalPercent + eorEmployeeDirectDeposit.getPercentAmount();
 									}
 									eorEmployeeDirectDeposit.setIsFMSRequest(1);
-									//eorEmployeeDirectDeposit.setLastPayrollInputId(payrollInput.getPayrollInputId());
+									eorEmployeeDirectDeposit.setLastPayrollInputId(payrollInput.getPayrollInputId());
 									fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
 								}
 								if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {

@@ -2582,7 +2582,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		} 
 		if (!eorEmployeeDirectDepositDto.isEmpty()) {
 			if (eorEmployeeDirectDepositDto.size() > 3) {
-				throw new Exception("Fail, CapsPay cannot allowed to save more than 3 order of payments");
+				throw new Exception(ApplicationConstants.DD_ORDER_OF_PAYMENTS);
 			}
 			ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
 			eorEmployeeDDDetails  = this.getAllEorEmployeeDDDetailsBySSN(ssn);
@@ -2597,7 +2597,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
 				String sscn = this.checkDirectDepositBankAccountExistOrNot(ddSortDto.getEorEmployeePaymentId(), ddSortDto.getBankAccount(), ddSortDto.getSsn());
 				if (!StringUtils.isEmpty(sscn)) {
-					errorMessage="Bank Account is already used with another SSN"+sscn.replace(sscn.substring(0, 5), "XXX-XX-");
+					errorMessage="Bank Account is already used with another SSN"+sscn.replace(sscn.substring(0, 51), "XXX-XX-");
 					return errorMessage;
 				}
 				if(!(splitBy.equalsIgnoreCase(ddSortDto.getSplitBy()))) {
@@ -2613,11 +2613,19 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if(StringUtils.isBlank(ddSortDto.getBankName())) {
 					errorMessage = "'Bank Name' is a required field";
 				}else if(ddSortDto.getBankName().length() > 78) {
-					errorMessage = "'Bank Name' should not exceed 78 characters";
+					errorMessage = ApplicationConstants.DD_BANK_NAME_RANGE;
 				}
+				
 				if(StringUtils.isBlank(ddSortDto.getBankAccount())) {
 					errorMessage += errorMessage.length() > 0 ? " | 'Bank Account' is a required field" : " 'Bank Account' is a required field";
 				}
+				else if(ddSortDto.getBankAccount().length() > 18) {
+					errorMessage += errorMessage.length() > 0 ? " | 'Bank Account' should not exceed 17 digits " : "'Bank Account' should not exceed 17 digits";					
+				}
+				else if(!ddSortDto.getBankAccount().matches("[0-9]+")){
+					errorMessage += errorMessage.length() > 0 ? " | "+ ApplicationConstants.Invalid_Bank_Account_Number : ApplicationConstants.Invalid_Bank_Account_Number;
+				}
+				
 				if(StringUtils.isBlank(ddSortDto.getBankRoute())) {
 					errorMessage += errorMessage.length() > 0 ? " | 'Bank Route' is a required field" : " 'Bank Route' is a required field" ;
 				}else {

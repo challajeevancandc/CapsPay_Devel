@@ -128,7 +128,7 @@ public class ApplicationConstants {
 	public static final String AUTOMATION = "Automation Ingestion";
 	public static final String QUEUE_MESSAGE_ATTRIBUTE_PROJECT="project";
 	public static final String QUEUE_MESSAGE_ATTRIBUTE_PACKAGE_ID="package_tracking_id";
-	public static final String DD_BANK_NAME_RANGE="Fail,'Bank Name' should not exceed 50 characters";
+	public static final String DD_BANK_NAME_RANGE="Fail,'Bank Name' should not exceed 78 characters";
 	public static final String DD_ORDER_OF_PAYMENTS="Fail, CapsPay can not allow to save more than 3 order of payments";
 	public static final String BatchING_Status_Error="Status Entered is not either valid or existing";
 	public static final String BatchING_Params_NULL="Either BatchId or UserId or Status is null or empty";
