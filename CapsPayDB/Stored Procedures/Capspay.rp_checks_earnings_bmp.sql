@@ -114,8 +114,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
                              tcg.is_hide_rate,
 							 tcg.Work_State AS workState,
 							 ISNULL(Szip.City,'') AS city,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp1units,0) AS mp1_units,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp2units,0) AS mp2_units,
+							 ISNULL(tcg.G_Mp1units,0) AS mp1_units,
+							 ISNULL(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 			 INNER JOIN CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
@@ -166,8 +166,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
                              tcg.is_hide_rate,
 							 tcg.Work_State AS workState,
 							 ISNULL(Szip.City,'') AS city,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp1units,0) AS mp1_units,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp2units,0) AS mp2_units,
+							 ISNULL(tcg.G_Mp1units,0) AS mp1_units,
+							 ISNULL(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 			 INNER JOIN CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
