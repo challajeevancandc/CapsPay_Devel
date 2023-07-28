@@ -2876,7 +2876,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 		CrewTimecardDayDto dto = null;
 		int dayCnt=0;
-		if(currentDayDto.getGridConsecutiveDay()==1 && prevTcd.getGridConsecutiveDay()==0) {
+		if(currentDayDto.getGridConsecutiveDay()==1 && prevTcd!=null && prevTcd.getGridConsecutiveDay()==0) {
 			for(int j=0; j<tch.getTimecardDayList().size(); j++) {
 				dto=tch.getTimecardDayList().get(j);
 				if(!"".equalsIgnoreCase(dto.getWorkStatus()) && dto.getWorkStatus().length()>0
