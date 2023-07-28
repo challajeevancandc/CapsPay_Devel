@@ -235,5 +235,9 @@
 	<update id="updateInvoiceTotalByInvoiceGroupId" parameterType="java.lang.Long">
 		EXEC CapsPay.usp_update_invoice_total #{invoiceGroupId}
 	</update>
+	
+	<select id="getNetCalcDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.NetCalcDetailsDto">
+		EXEC Capspay.usp_net_calc_error_validation #{invoiceGroupId}, #{userId}
+	</select>
 
 </mapper>

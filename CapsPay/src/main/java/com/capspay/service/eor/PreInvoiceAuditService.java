@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.eor.NetCalcDetailsDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
@@ -52,5 +53,7 @@ public interface PreInvoiceAuditService {
 	void updateInvoiceGroupAutoSave(List<PreInvoiceAuditDto> invoiceGroups) throws Exception;
 
 	PreInvoiceAuditDto ProcressPensionBatch(Long batchId, Integer updateUser) throws Exception;
+	
+	PreInvoiceAuditDto checkNetCalcError(PreInvoiceAuditDto preInvoiceAuditDto);
 
 	}

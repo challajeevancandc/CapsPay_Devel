@@ -125,6 +125,9 @@ public class PreInvoiceAuditDto implements Serializable {
 	
 	private String clientCoordinatorName;
 	private String batchListType;
+	private String batchEntryFileRefId;
+	private String costCodeFileRefId;
+	private Integer isNetCalcError;
 	
 	public String getBatchListType() {
 		return batchListType;
@@ -896,4 +899,13 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setCostCodeFileRefId(String costCodeFileRefId) {
 		this.costCodeFileRefId = costCodeFileRefId;
 	}
+
+	public Integer getIsNetCalcError() {
+		return isNetCalcError;
+	}
+
+	public void setIsNetCalcError(Integer isNetCalcError) {
+		this.isNetCalcError = isNetCalcError;
+	}
+	
 }
