@@ -34,11 +34,15 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 				if (record.get('isAchDebitApproved') === 1) {
 					return 'bw-grid-adjustment-cpg';
 				}
+				if (record.get('isNetCalcError')===1) {
+                    return 'bw-grid-adjustment-cp';
+                }
 				if (record.get('isAdjustment') === 1) {
 					return 'bw-grid-adjustment';
 				} else {
 					return 'bw-grid-open';
 				}
+				
 			}
 		},
 		reference : 'preInvoiceAuditListGrid',

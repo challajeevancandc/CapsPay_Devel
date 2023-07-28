@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.eor.NetCalcDetailsDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.gtn.PostGtnDto;
@@ -72,4 +73,6 @@ public interface PreInvoiceAuditDao {
 	Integer getBankIdForOfficeLoc(Integer officeId, Integer eorId, Long invoiceGroupId);
 	
 	Integer updateInvoiceTotalByInvoiceGroup(Long invoiceGroupId) throws Exception;
+	
+	NetCalcDetailsDto getNetCalcDetails(Long invoiceGroupId, Integer userId);
 }

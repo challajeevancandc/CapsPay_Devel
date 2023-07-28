@@ -4,11 +4,12 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.ERROR;
 import static com.capspay.utils.GtnConstants.ERRORED;
 import static com.capspay.utils.GtnConstants.INVOICED;
+import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
-import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 
 import java.io.File;
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -36,6 +37,7 @@ import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
+import com.capspay.dto.eor.NetCalcDetailsDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.eor.TimeCardMessageDto;
@@ -48,6 +50,7 @@ import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnCalculationService;
@@ -61,7 +64,6 @@ import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.GtnConstants;
 import com.capspay.utils.ProcessTypeEnum;
-import com.capspay.service.batch.TimecardService;
 
 
 @Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
@@ -1070,5 +1072,17 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			result.setStatus("Open");
 		}
 		return result;
+	}
+	
+	
+	@Override
+	public PreInvoiceAuditDto checkNetCalcError(PreInvoiceAuditDto preInvoiceAuditDto) {
+		NetCalcDetailsDto calcDetailsDto = preInvoiceAuditDao.getNetCalcDetails(preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getUpdateUser());
+		if(calcDetailsDto.getNetCheck().compareTo(BigDecimal.ZERO)!=0 
+				&& calcDetailsDto.getNetPsCalc().compareTo(BigDecimal.ZERO)!=0) {
+			preInvoiceAuditDto.setStatus("Errored");
+			preInvoiceAuditDto.setIsNetCalcError(1);
+		}
+		return preInvoiceAuditDto;
 	}
 }

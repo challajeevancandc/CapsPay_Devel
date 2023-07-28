@@ -21,6 +21,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.eor.NetCalcDetailsDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.gtn.PostGtnDto;
@@ -417,5 +418,13 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		}catch(Exception e){
 			throw new Exception("error occurred in PreInvoiceAuditDaoImpl"+e.getMessage());
 		}
+	}
+
+	@Override
+	public NetCalcDetailsDto getNetCalcDetails(Long invoiceGroupId, Integer userId) {
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("invoiceGroupId", invoiceGroupId);
+		parameters.put("userId", userId);		
+		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.getNetCalcDetails", parameters);
 	}
 }
