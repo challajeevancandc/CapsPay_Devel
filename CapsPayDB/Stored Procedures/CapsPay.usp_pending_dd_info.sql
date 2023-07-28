@@ -30,7 +30,7 @@ DECLARE @Minutes INT = DATEPART(MINUTE,GETDATE());
 DECLARE @PendingDDs TABLE(Check_Number BIGINT,Pay_Date DATE);
 DECLARE @recipients VARCHAR(100) = CASE WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_Dev_Redesign' OR DB_NAME(DB_ID()) ='Caps_Pay_Payroll_Test' THEN 'capspayprojectdevteam@capspayroll.com'
 										WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_UAT' OR DB_NAME(DB_ID()) ='Caps_Pay_Payroll_STAGE' THEN 'capspayprojectdevteam@capspayroll.com;SystemTesters@capspayroll.com'
-										ELSE '' END ;
+										ELSE 'DPerera@capspayroll.com;systemsupport@capspayroll.com;AppSupport@capspayroll.com;svilasagaram@capspayroll.com' END ;
 DECLARE @environment VARCHAR(10) = CASE WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_Dev_Redesign' THEN 'DEV'
 										WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_Test' THEN 'TEST'
 										WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_UAT' THEN 'UAT'
