@@ -117,8 +117,8 @@ AS
                              tch.pay_sheet_id,
                              tcg.is_hide_rate,
 							 NULL AS expense_definition_id,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp1units,0) AS mp1_units,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp2units,0) AS mp2_units,
+							 Isnull(tcg.G_Mp1units,0) AS mp1_units,
+							 Isnull(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
@@ -165,8 +165,8 @@ AS
                              tch.pay_sheet_id,
                              tcg.is_hide_rate,
 							 NULL AS expense_definition_id,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp1units,0) AS mp1_units,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp2units,0) AS mp2_units,
+							 Isnull(tcg.G_Mp1units,0) AS mp1_units,
+							 Isnull(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
@@ -738,7 +738,7 @@ AS
                    client_check_stub_detail,
                    eor_id,
                    cost_group_id,
-                   --pay_card_gross_tk1_val,
+                   pay_card_gross_tk1_val,
 		           mp1_units,
 		           mp2_units,
 		           Pay_Type_Code)
@@ -761,6 +761,7 @@ AS
                  client_check_stub_detail,
                  eor_id,
                  cost_group_id,
+				 pay_card_gross_tk1_val,
 		         mp1_units,
 		         mp2_units,
 		         Pay_Type_Code
@@ -932,26 +933,26 @@ AS
 		
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
-      --IF OBJECT_ID('tempdb..#tAccrual') IS NOT NULL
-      --  DROP TABLE #taccrual;
+      IF OBJECT_ID('tempdb..#tAccrual') IS NOT NULL
+        DROP TABLE #taccrual;
 
-      --IF OBJECT_ID('tempdb..#tAccrual2') IS NOT NULL
-      --  DROP TABLE #taccrual2;
+      IF OBJECT_ID('tempdb..#tAccrual2') IS NOT NULL
+        DROP TABLE #taccrual2;
 
-      --IF OBJECT_ID('tempdb..#tAccrual3') IS NOT NULL
-      --  DROP TABLE #taccrual3
+      IF OBJECT_ID('tempdb..#tAccrual3') IS NOT NULL
+        DROP TABLE #taccrual3
 
-      --IF OBJECT_ID('tempdb..#tWorkingerf') IS NOT NULL
-      --  DROP TABLE #tWorkingerf;
+      IF OBJECT_ID('tempdb..#tWorkingerf') IS NOT NULL
+        DROP TABLE #tWorkingerf;
 
-      --IF OBJECT_ID('tempdb..#tWorkingerft') IS NOT NULL
-      --  DROP TABLE #tWorkingerft;
+      IF OBJECT_ID('tempdb..#tWorkingerft') IS NOT NULL
+        DROP TABLE #tWorkingerft;
 
-      --IF OBJECT_ID('tempdb..#working_table') IS NOT NULL
-      --  DROP TABLE #working_table;
+      IF OBJECT_ID('tempdb..#working_table') IS NOT NULL
+        DROP TABLE #working_table;
 
-      --IF OBJECT_ID('tempdb..#tWorkingerfCons') IS NOT NULL
-      --  DROP TABLE #tWorkingerfcons;
+      IF OBJECT_ID('tempdb..#tWorkingerfCons') IS NOT NULL
+        DROP TABLE #tWorkingerfcons;
   ----------------------------------------------------------------------------------------------------
   END;
 

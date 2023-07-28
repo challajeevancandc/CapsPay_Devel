@@ -102,8 +102,8 @@ AS
                              Tcg.scale,
                              Tch.pay_sheet_id,
                              Tcg.is_hide_rate,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp1units,0) AS mp1_units,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp2units,0) AS mp2_units,
+							 Isnull(tcg.G_Mp1units,0) AS mp1_units,
+							 Isnull(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
@@ -147,8 +147,8 @@ AS
                              Tcg.scale,
                              Tch.pay_sheet_id,
                              Tcg.is_hide_rate,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp1units,0) AS mp1_units,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp2units,0) AS mp2_units,
+							 Isnull(tcg.G_Mp1units,0) AS mp1_units,
+							 Isnull(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
@@ -282,8 +282,8 @@ AS
                              Tcg.scale,
                              Tch.pay_sheet_id,
                              Tcg.is_hide_rate,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp1units,0) AS mp1_units,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp2units,0) AS mp2_units, 
+							 Isnull(tcg.G_Mp1units,0) AS mp1_units,
+							 Isnull(tcg.G_Mp2units,0) AS mp2_units, 
 							 tcg.Pay_Type_Code AS Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
@@ -327,8 +327,8 @@ AS
                              Tcg.scale,
                              Tch.pay_sheet_id,
                              Tcg.is_hide_rate,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp1units,0) AS mp1_units,
-							 IIF(un.Union_Id='399' AND tcg.Pay_Type_Code='MP', tcg.G_Mp2units,0) AS mp2_units,
+							 Isnull(tcg.G_Mp1units,0) AS mp1_units,
+							 Isnull(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code AS Pay_Type_Code
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
