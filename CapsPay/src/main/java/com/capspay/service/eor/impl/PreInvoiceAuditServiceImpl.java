@@ -1045,17 +1045,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		NetCalcDetailsDto calcDetailsDto = preInvoiceAuditDao.getNetCalcDetails(preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getUpdateUser());
 		if(calcDetailsDto.getNetCheck().compareTo(BigDecimal.ZERO)!=0 
 				&& calcDetailsDto.getNetPsCalc().compareTo(BigDecimal.ZERO)!=0) {
-			if(preInvoiceAuditDto.getIsNetCalcError()==0) {
-				preInvoiceAuditDao.updateNetCalcError(preInvoiceAuditDto.getInvoiceGroupId(), 1);
-				preInvoiceAuditDto.setIsNetCalcError(1);
-			}
-		}else {
-			if(preInvoiceAuditDto.getIsNetCalcError()==1) {
-				preInvoiceAuditDao.updateNetCalcError(preInvoiceAuditDto.getInvoiceGroupId(), 0);
-				preInvoiceAuditDto.setIsNetCalcError(0);
-			}
+			preInvoiceAuditDto.setStatus("Errored");
+			preInvoiceAuditDto.setIsNetCalcError(1);
 		}
-		
 		return preInvoiceAuditDto;
 	}
 }

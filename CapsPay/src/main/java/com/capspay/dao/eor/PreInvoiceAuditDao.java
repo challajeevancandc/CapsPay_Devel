@@ -75,6 +75,4 @@ public interface PreInvoiceAuditDao {
 	Integer updateInvoiceTotalByInvoiceGroup(Long invoiceGroupId) throws Exception;
 	
 	NetCalcDetailsDto getNetCalcDetails(Long invoiceGroupId, Integer userId);
-	
-	void updateNetCalcError(Long invoiceGrpId, int flag);
 }

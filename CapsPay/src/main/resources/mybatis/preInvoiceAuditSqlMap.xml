@@ -239,9 +239,5 @@
 	<select id="getNetCalcDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.NetCalcDetailsDto">
 		EXEC Capspay.usp_net_calc_error_validation #{invoiceGroupId}, #{userId}
 	</select>
-	
-	<update id="updateNetCalcError" parameterType="java.util.Map">
-		UPDATE CapsPay.Pr_Invoice_Group SET is_net_calc_error=#{flag} WHERE Invoice_Group_Id=#{invoiceGrpId}
-	</update>
 
 </mapper>
