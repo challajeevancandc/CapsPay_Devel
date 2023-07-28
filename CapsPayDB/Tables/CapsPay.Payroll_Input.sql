@@ -13,7 +13,7 @@ CREATE TABLE [CapsPay].[Payroll_Input](
 	[Is_Processed] [bit] NOT NULL CONSTRAINT DF_Payroll_Input_Is_Processed DEFAULT ((0)),
 	[Payroll_Input_Sent]  [varchar](MAX) NULL,
 	[Child_Package_Tracking_Id] [varchar](200) NULL,
-	Exception varchar(max)
+	Exception varchar(max) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Payroll_Input] ADD CONSTRAINT [PK_Payroll_Input] PRIMARY KEY CLUSTERED  ([Payroll_Input_Id]) ON [PRIMARY]
