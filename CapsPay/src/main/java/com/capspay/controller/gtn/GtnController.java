@@ -278,11 +278,16 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("GtnController -> finalizeInvoiceGroup");
 		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
-		if (queueStatus != null && queueStatus.equals("true")) {
-			submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
+		invoiceGroupDto=preInvoiceAuditService.checkNetCalcError(invoiceGroupDto);
+		if(invoiceGroupDto.getIsNetCalcError()==1) {
+			return invoiceGroupDto;
+		}else {
+			if (queueStatus != null && queueStatus.equals("true")) {
+				submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
+			}
+			invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
+			return invoiceGroupDto;
 		}
-		invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
-		return invoiceGroupDto;
 	}
 	
 	@RequestMapping(value = "/gtnController/generateReports", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -1067,6 +1072,7 @@ public class GtnController  extends ErrorHandlingController {
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		LocalDate date = LocalDate.now();
 		String invGroups = "";
+		List<PreInvoiceAuditDto> calcErrorLst = new ArrayList<PreInvoiceAuditDto>();
 		
 		for(PreInvoiceAuditDto invoiceGroupDto : invoiceGroupList) {
 			invGroups += invoiceGroupDto.getInvoiceGroupId()+",";
@@ -1079,6 +1085,12 @@ public class GtnController  extends ErrorHandlingController {
 		
 		
 		for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
+			
+			preInvoiceAuditDto=preInvoiceAuditService.checkNetCalcError(preInvoiceAuditDto);
+			if(preInvoiceAuditDto.getIsNetCalcError()==1) {
+				calcErrorLst.add(preInvoiceAuditDto);
+				continue;
+			}
 			
 			if(preInvoiceAuditDto.getIsAutoMode().equalsIgnoreCase("Y")) {
 				
@@ -1141,6 +1153,13 @@ public class GtnController  extends ErrorHandlingController {
 					}
 				}
 			}	
+		if(calcErrorLst.size()>0) {
+			String msg="";
+			for(PreInvoiceAuditDto obj : calcErrorLst) {
+				msg.concat("Batch "+obj.getBatchId()+" has net calc error(s) and cannot be finalized.");
+			}
+			throw new Exception(msg);
+		}
 		
 		return "Success";
 	}

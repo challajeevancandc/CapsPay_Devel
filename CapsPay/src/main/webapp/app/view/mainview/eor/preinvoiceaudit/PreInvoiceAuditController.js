@@ -1396,7 +1396,11 @@ onSaveAutoClick : function() {
 						} else if (result.status == "Unconsolidate") {
 							msg = "Batch " + batchId + " is not in Pre-Invoice state, Cannot be Finalize";
 						} else {
-							msg = "Batch " + batchId + " is in Running state, Cannot be Finalize";
+							if(result.isNetCalcError==1){
+								msg = "Batch " + batchId + " has net calc error(s) and cannot be finalized.";
+							}else {
+								msg = "Batch " + batchId + " is in Running state, Cannot be Finalize";	
+							}
 						}
 						Ext.Msg.show({
 							title : 'Warning',
