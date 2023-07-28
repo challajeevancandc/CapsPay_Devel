@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
- CREATE PROCEDURE [CapsPay].[usp_preinv_net_calc_error]
+ CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]
  (@P_Invoice_Group_Id BIGINT,
         @P_User_Id INT)
 AS
