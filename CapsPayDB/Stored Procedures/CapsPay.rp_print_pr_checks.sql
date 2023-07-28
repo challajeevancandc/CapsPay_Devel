@@ -4097,7 +4097,10 @@ AS
                     Is_Covid_Sick_Time,
                     paysheetid,
                     Verbiage1,
-                    Verbiage2
+                    Verbiage2,
+					mp1_units,
+					mp2_units,
+					Pay_Type_Code
                 )
                 EXEC CapsPay.rp_checks_features_earnings @P_Invoice_Group_ID = NULL,                            --bigint  
                                                          @P_Pay_Sheet_Id = @earn_pay_sheet_id,                  -- bigint  
