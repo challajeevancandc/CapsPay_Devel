@@ -2389,6 +2389,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('updateButton').disable();
 		me.lookupReference('deleteButton').disable();
 		me.createDynamicTabIndexes(true); // loadHourcardDetail
+		
+		if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
+			if(!me.lookupReference('saveHourcardButton').disabled){
+				me.lookupReference('saveCCButton').disable();
+			}else{
+					me.lookupReference('saveCCButton').enable();
+			}
+			
+			if(me.lookupReference('saveAsNewButton').disabled && me.lookupReference('saveAsNewButton').disabled){
+				me.lookupReference('updateCCButton').enable()
+			}else{
+				me.lookupReference('updateCCButton').disable()
+			}
+		}else{
+			me.lookupReference('saveCCButton').hide();
+			me.lookupReference('updateCCButton').hide()
+		}
 	},
 
 	createDynamicTabIndexes : function(isDomReady, setFocusOnFirstField) {
