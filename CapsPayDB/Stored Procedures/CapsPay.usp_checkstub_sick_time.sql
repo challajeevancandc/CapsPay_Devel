@@ -561,7 +561,9 @@ INSERT INTO #taccrual2
                    stapd.Total_Sick_Time_Availble - acc_hours.total_sick_time_availble,
                    stapd.Total_Sick_Time_Availble)
               ) AS accrued_hours,
-           SUM(stapd.Total_Sick_Time_Taken
+           SUM(IIF(acc_hours.total_sick_time_taken IS NOT NULL,
+                   stapd.Total_Sick_Time_Taken - acc_hours.total_sick_time_taken,
+                   stapd.Total_Sick_Time_Taken)
               ) AS taken_hours,
            stapd.rule_id,
            SUM(stapd.prev_year_sick_time_available + stapd.Total_Sick_Time_Availble) AS total_accrued_hours,
@@ -751,8 +753,10 @@ INSERT INTO #taccrual2
                    stapd.Total_Sick_Time_Availble - acc_hours.total_sick_time_availble,
                    stapd.Total_Sick_Time_Availble)
               ) AS accrued_hours,
-            SUM(stapd.Total_Sick_Time_Taken
-              ) AS taken_hours,
+           SUM(IIF(@adjustment=1 ,stapd.Total_Sick_Time_Taken ,IIF(acc_hours.total_sick_time_taken IS NOT NULL,
+                   stapd.Total_Sick_Time_Taken - acc_hours.total_sick_time_taken,
+                   stapd.Total_Sick_Time_Taken)
+              )) AS taken_hours,
            stapd.rule_id,
            SUM(stapd.prev_year_sick_time_available + stapd.Total_Sick_Time_Availble) AS total_accrued_hours,
            MAX(CONVERT(   TINYINT,
@@ -876,7 +880,30 @@ INSERT INTO #taccrual2
              stapd.rule_id,
              t1.Pay_Sheet_Id;
 
-			
+			 DROP TABLE IF EXISTS #sick_hours
+			 SELECT std.Eor_Employee_Id,
+         std.Client_Id,
+         ah.rule_id,
+         ah.work_state,
+		 ah.pay_sheet_id,
+		std.Total_Sick_Time_Taken AS Total_Sick_Time_Taken
+		 INTO #sick_hours
+			 FROM #accrued_hours ah
+    JOIN CapsPay.Sick_Time_Accrual_Processed_Data std
+        ON std.Eor_Employee_Id = ah.eor_employee_id
+           AND std.Client_Id = ah.client_id
+           AND std.rule_id = ah.rule_id
+         --  AND std.Work_State = ah.work_state
+
+
+UPDATE ah SET ah.taken_hours=std.Total_Sick_Time_Taken
+FROM #taccrual2 ah
+    JOIN #sick_hours std
+        ON std.pay_sheet_id = ah.pay_sheet_id
+	
+      --  AND   std.work_state = ah.work_state
+		 AND std.rule_id = ah.rule_id
+
     /*---- Covid Sick Time balances---------------------*/
     INSERT INTO #taccrual2
     (
