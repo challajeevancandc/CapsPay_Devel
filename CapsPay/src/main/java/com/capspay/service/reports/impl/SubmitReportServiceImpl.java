@@ -1522,7 +1522,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					while (rs.next()) {
 						Row dataRow = sheet.createRow(++rowCount);
 						for(int j=0;j<colCount;j++) {
-							dataRow.createCell(j).setCellValue(rs.getString(j+1));
+							String rsVal=rs.getString(j+1)+"";
+							if((StringUtils.isEmpty(rsVal) || "null".equals(rsVal) || "".equals(CommonUtil.nullCheck(rsVal)))&& uniqueFilename.contains("Automation_Ingestion_Payload")) {
+								rsVal="null";
+							}
+							dataRow.createCell(j).setCellValue(rsVal);							
 						}
 					}
 					logger.info("Row count in metadata : " +rowCount);
