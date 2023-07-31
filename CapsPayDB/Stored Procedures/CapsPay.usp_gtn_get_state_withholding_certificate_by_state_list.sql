@@ -32,8 +32,8 @@ AS
 		INSERT INTO #emp_fed_id(Eor_Employee_W4_Fed_Id,Eor_Employee_Id,Effective_Date)
 		EXEC CapsPay.usp_eor_employee_w4_fed_details @P_Invoice_Group_Id,NULL,NULL,@P_Effective_Date;
 		
-		drop table if exists #empList;
-		 Select distinct ps.eor_employee_id
+		DROP TABLE IF EXISTS #empList;
+		 SELECT DISTINCT ps.eor_employee_id
 		 Into #empList
 		 From CapsPay.Ps_Pay_Sheet ps
 		 Where ps.Invoice_Group_Id = @P_Invoice_Group_Id
@@ -50,11 +50,20 @@ AS
 		 FROM   #emplist empList
 		 INNER JOIN Capspay.Eo_Eor_Employee_W4_State w4_state2
 		 ON empList.Eor_Employee_Id=w4_state2.Eor_Employee_Id
+		 LEFT JOIN CapsPay.Eo_Eor_Employee_W4_State exemptexpiry
+			ON exemptexpiry.Eor_Employee_Id = w4_state2.Eor_Employee_Id
+			AND exemptexpiry.State=w4_state2.State
+			AND exemptexpiry.Internal_Param_Name='EXEMPTEXPIRY'
+			AND exemptexpiry.Is_Deleted=0
 		 WHERE  (@P_State is null or W4_state2.[state] = @P_State)
 		         AND CAST(W4_state2.effective_date AS DATE) <= @P_Effective_Date
 		         AND W4_state2.is_deleted = 0
+				 AND CASE WHEN w4_state2.Internal_Param_Name='EXEMPT' AND w4_state2.Value='true'
+				 AND exemptexpiry.Eor_Employee_W4_State_Id IS NOT NULL
+						THEN CONVERT(DATE,ISNULL(exemptexpiry.Value,''))
+						ELSE DATEADD(DAY,1,@P_Effective_Date) END >@P_Effective_Date
 		 Group By empList.Eor_Employee_Id, w4_state2.[State])
-
+		 
 		  SELECT     DISTINCT W4_state.[state] AS [state],
                      Tax_states.state_num AS Statenum,
                      W4_state.internal_param_name AS Internalparmname,
@@ -76,13 +85,22 @@ AS
                                                                   AND (@P_State is null or W4_state.[state] = @P_State)
                                                                   AND CAST(W4_state.effective_date AS DATE) <= @P_Effective_Date
                                                                   AND W4_state.is_deleted = 0
+		 LEFT JOIN CapsPay.Eo_Eor_Employee_W4_State exemptexpiry ON exemptexpiry.Eor_Employee_Id = w4_state.Eor_Employee_Id
+																  AND exemptexpiry.State=w4_state.State
+																  AND exemptexpiry.Internal_Param_Name='EXEMPTEXPIRY'
+																  AND exemptexpiry.Effective_Date = w4_state.Effective_Date
+																  AND exemptexpiry.Is_Deleted=0
+																  --AND CASE WHEN w4_state.Internal_Param_Name='EXEMPT' AND w4_state.Value='true'
+																  --AND exemptexpiry.Eor_Employee_W4_State_Id IS NOT NULL
+																		--THEN CONVERT(DATE,ISNULL(exemptexpiry.Value,''))
+																		--ELSE DATEADD(DAY,1,@P_Effective_Date) END >@P_Effective_Date
           INNER JOIN Capspay.Pr_Tax_States tax_states ON W4_state.[state] = Tax_states.state_code
 		  INNER JOIN CapsPay.Symmetry_Taxes_State_Parms sym ON sym.internalparmname = w4_state.Internal_Param_Name
 																and w4_state.[state]=sym.stateabbrev
 																AND (@P_State is null or sym.stateabbrev = @P_State)
-          Left JOIN maxStateW4List on maxStateW4List.eorEmployeeId=empList.Eor_Employee_Id
+          JOIN maxStateW4List on maxStateW4List.eorEmployeeId=empList.Eor_Employee_Id
 		  and maxStateW4List.[state]=w4_state.[State] and maxStateW4List.effective_date=w4_state.Effective_Date
-		  Where (w4_state.Eor_Employee_W4_State_Id is null or (maxStateW4List.eorEmployeeId is not null and w4_state.Eor_Employee_W4_State_Id is not null))
+		  --Where (w4_state.Eor_Employee_W4_State_Id is null or (maxStateW4List.eorEmployeeId is not null and w4_state.Eor_Employee_W4_State_Id is not null))
 
           SET @V_Parm_Rows = @@ROWCOUNT;
 		  
