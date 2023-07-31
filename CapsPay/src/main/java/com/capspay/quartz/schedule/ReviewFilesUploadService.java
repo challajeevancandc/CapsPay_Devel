@@ -179,7 +179,7 @@ public class ReviewFilesUploadService {
 						jsonObj = objectMapper.readValue(obj, AutomationPayrollInputDto.class);
 						
 						commonDao.saveAPILog(methodName, step,"Json for Batch "+batchId+ " is - "+jsonObj, updateUser.toString());
-						auth = counter % 10 == 0 ? timecardService.authenticate() : auth;
+						auth = counter % 10 == 0 ? null : auth;
 						response = automationTimecardService.sendBatchTimecardsToIpcp(auth, obj, retryCount, batchId, updateUser);
 
 						if (response != null & response.getResult().length() > 0 && response.getIsSuccess()) {
