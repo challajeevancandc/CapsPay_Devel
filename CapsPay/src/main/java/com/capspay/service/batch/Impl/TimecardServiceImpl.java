@@ -1005,9 +1005,6 @@ logger.info("TimecardServiceImpl -> getPreSignedURLByFileID");
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			logger.debug( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
 			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
-			if(1==1) {
-			         throw new Exception();
-			}
 			
 		} catch (Exception e) {
 			logger.debug( "Error occurred in IPCP authenticate : " + e.getMessage());
