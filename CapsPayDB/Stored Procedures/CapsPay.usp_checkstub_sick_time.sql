@@ -378,6 +378,22 @@ BEGIN
         ) AS c
             ON c.Pool_Processeed_History_Id = psph.Pool_Processeed_History_Id;
 
+ DECLARE @adjustment BIT =0
+		 SELECT @adjustment=IIF(tch.Timecard_Header_Adjusted_From_Id IS NOT NULL,1,0) FROM 
+		 (SELECT psa.Pay_Sheet_Id,
+		ROW_NUMBER() OVER (PARTITION BY a.Eor_Employee_Id ORDER BY psa.Pay_Sheet_Id desc ) AS previous_paysheet
+		 FROM CapsPay.Ps_Pay_Sheet psa
+		JOIN  ( SELECT ps.Eor_Employee_Id
+    FROM CapsPay.Ps_Pay_Sheet ps
+        INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK)
+            ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+               AND tch.Is_Deleted = 0        
+    WHERE ps.Is_Deleted = 0
+          AND ps.Pay_Sheet_Id =@V_Pay_Sheet_Id)a
+		  ON a.Eor_Employee_Id = psa.Eor_Employee_Id)a
+		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = a.Pay_Sheet_Id AND tch.Is_Deleted=0
+		  WHERE   a.previous_paysheet=2
+
 INSERT INTO #taccrual2
     (
         employee_accrual_id,
@@ -735,7 +751,7 @@ INSERT INTO #taccrual2
                    stapd.Total_Sick_Time_Availble - acc_hours.total_sick_time_availble,
                    stapd.Total_Sick_Time_Availble)
               ) AS accrued_hours,
-           SUM(stapd.Total_Sick_Time_Taken
+            SUM(stapd.Total_Sick_Time_Taken
               ) AS taken_hours,
            stapd.rule_id,
            SUM(stapd.prev_year_sick_time_available + stapd.Total_Sick_Time_Availble) AS total_accrued_hours,
