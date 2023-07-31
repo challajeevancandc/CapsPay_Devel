@@ -1167,7 +1167,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
                     responseVo.setIsSuccess(0);
                     responseVo.setMessage("'Email' is a required field.");
                     responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
-                   	return responseListVo;
+                    responseListVo.add(responseVo);
+    				return responseListVo;
 				}
 		}
 		if(projectCoordinatorList.size()==2) {
@@ -1176,7 +1177,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
                 responseVo.setIsSuccess(0);
                 responseVo.setMessage("'Email' is a required field.");
                 responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
-               	return responseListVo;
+                responseListVo.add(responseVo);
+				return responseListVo;
 			}
 			if(projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
 				ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
