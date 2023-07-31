@@ -1970,6 +1970,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					me.lookupReference('cloneTimecardBtn').setDisabled(true);
 				}
 			}
+		        if(Helper.isClientUser() && (batchStatus == "Submitted" || batchStatus == "Open" ||batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING"  || batchStatus =="Completed-ING")){
+			        me.lookupReference('moveCardsBtn').show();
+			}	
 		} catch (e) {
 			console.log(e);
 		}
@@ -3395,11 +3398,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				me.lookupReference('tbReOpenBatchBtn').hide();
 			}else if(!Helper.isClientUser() && (batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus == "Error-ING" || batchStatus =="Completed-ING")){
 				me.lookupReference('tbReOpenBatchBtn').show();
-			}
-			if(Helper.isClientUser() && (batchStatus == "Open" ||batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING"  || batchStatus =="Completed-ING")){
-				me.lookupReference('moveCardsBtn').show();
-				}
-		}
+			} 
+	  }
 	},
 
 	setClientTypeButtons : function() {
@@ -3437,7 +3437,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 			if (Helper.isClientUser()) {
 				me.lookupReference('newHourcardBtn').hide();
-				me.lookupReference('moveCardsBtn').hide();
+		//		me.lookupReference('moveCardsBtn').hide();
 				me.lookupReference('changeLocationBtn').hide();
 			} else {
 				me.lookupReference('newHourcardBtn').show();
