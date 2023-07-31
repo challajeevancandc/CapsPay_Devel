@@ -921,4 +921,9 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getInvoiceGroupIdsByProcessStatus", params);
 		
 	}
+	
+	@Override
+	public void getHandlingFeeByTimecard(Long invoiceGroupId) {
+		sessionTemplate.selectOne("gtnCalculationSqlMap.getHandlingFeeByTimecard", invoiceGroupId);		
+	}
 }

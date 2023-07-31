@@ -1182,4 +1182,10 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			throw new Exception("Error occured while updating Invoice total in GTN service" + e.getClass()+e.getMessage());
 		}
 	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void getHandlingFeeByTimecard(Long invoiceGroupId) throws Exception {
+		gtnCalculationDao.getHandlingFeeByTimecard(invoiceGroupId);
+	}
 }

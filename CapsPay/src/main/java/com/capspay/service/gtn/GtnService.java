@@ -132,4 +132,6 @@ public interface GtnService {
 	PreInvoiceAuditDto getInvoiceGroupDetails(Long invoiceGroupId);
 	
 	Integer updateInvoiceTotalByInvoiceGroup(Long invoiceGroupId, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
+	
+	void getHandlingFeeByTimecard(Long invoiceGroupId) throws Exception;
 }
