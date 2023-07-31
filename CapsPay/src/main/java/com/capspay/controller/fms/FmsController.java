@@ -2692,7 +2692,7 @@ public class FmsController extends ErrorHandlingController {
 			firstName = escapeHtml(firstName);
 			lastName = escapeHtml(lastName);
 			last4SSN = escapeHtml(last4SSN);
-			if(ApplicationConstants.EMPTY_STRING.equals(ssn)) {
+			if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssn))) {
 				if(CommonUtil.nullCheck(searchEmployeeDetailsDto.getEmployeeTypeId()) == 0 ) {
 					throw new Exception("Employee Type Id is a mandatory parameter");
 				}else if(ApplicationConstants.EMPTY_STRING.equals(last4SSN) || ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(firstName)) || ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(lastName))){
@@ -2704,7 +2704,7 @@ public class FmsController extends ErrorHandlingController {
 			int eorEmployeeId=0;
 			List<EorEmployeeDataDto> eorEmployeeDataDtos =null;
 			EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
-			if(ApplicationConstants.EMPTY_STRING.equals(ssn)) {
+			if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(ssn))) {
 				eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn,searchEmployeeDetailsDto.getEorId(),searchEmployeeDetailsDto.getEmployeeTypeId());
 				if(eorEmpMappingDto != null ){
 					eorEmployeeId = eorEmpMappingDto.getEorEmployeeId();
