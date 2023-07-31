@@ -18,6 +18,7 @@ import com.capspay.model.setup.ContractUnionScheduleOccupation;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 
 /**
  * @author svangara
@@ -107,7 +108,7 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 				if (contractUnionScheduleOccupation.getIsCalcProdFee() == null) {
 					contractUnionScheduleOccupation.setIsCalcProdFee(0);
 				}
-				if(contractUnionScheduleOccupation.getExpiryDate().isBlank() || contractUnionScheduleOccupation.getExpiryDate().isEmpty()) {
+				if(CommonUtil.nullCheck(contractUnionScheduleOccupation.getExpiryDate()).isEmpty()) {
 					contractUnionScheduleOccupation.setExpiryDate(null);
 				}
 				contractUnionScheduleOccupation = contractUnionScheduleOccupationDao.saveOrUpdateContractUnionScheduleOccupation(contractUnionScheduleOccupation);
