@@ -70,7 +70,7 @@ public class AutomateCheckStubService {
 	CommonDao commonDao;	
 
 	public String processCheckstubGenerateAutomation() {
-		commonDao.saveScheduleJobLog(null, "invp/chkStub", ("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString()));
+		commonDao.saveScheduleJobLog(null, "chkStub", ("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString()));
 		
 		//logger.info("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString());
 
@@ -133,7 +133,7 @@ public class AutomateCheckStubService {
 							fileDetailsVo.setProjectOrganizationId(
 									Integer.parseInt(environment.getProperty("ORGANIZATION_ID")));
 							fileDetailsVo.setPaySheetId(checkstubFmsDto.getPaySheetId());
-							if(checkstubFmsDto.getIsOverride()==true){
+							if(checkstubFmsDto.getIsOverride()==true && checkstubFmsDto.getFileRefId()!=null){
 								fileDetailsVo.setFileRefId(checkstubFmsDto.getFileRefId());
 							}
 							fileDetailsVo.setIsOverride(checkstubFmsDto.getIsOverride());
@@ -188,7 +188,7 @@ public class AutomateCheckStubService {
 						}
 					}
 					if(!checkstubList.isEmpty()) {
-						commonDao.saveScheduleJobLog(null, "invp/chkStub", "FMS Checkstub Schedule Ended  at "+new Date()+" interval: "+interval);
+						commonDao.saveScheduleJobLog(null, "chkStub", "FMS Checkstub Schedule Ended  at "+new Date()+" interval: "+interval);
 						//System.out.println("FMS Checkstub Schedule Ended  at "+new Date()+" interval: "+interval);
 					}
 					if (errorMessagesList.length() > 0) {
@@ -206,7 +206,7 @@ public class AutomateCheckStubService {
 				return null;
 			}
 		} catch (Exception e) {
-			commonDao.saveScheduleJobLog(null, "invp/chkStub", "Exception in Upload Call reason " +e.getMessage());
+			commonDao.saveScheduleJobLog(null, "chkStub", "Exception in Upload Call reason " +e.getMessage());
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 			Date date = new Date();
