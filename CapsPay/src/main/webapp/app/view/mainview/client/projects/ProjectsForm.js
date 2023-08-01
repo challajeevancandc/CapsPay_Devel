@@ -373,7 +373,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			fieldLabel : 'Project Coordinator Email',
 			width : '50%',
 			maxWidth : 470,
-			maxLength : 90,
+			maxLength : 100,
 			vtype : 'multipleMails',
 			reference : 'txtContactEmail',
 			name : 'contactEmail'
