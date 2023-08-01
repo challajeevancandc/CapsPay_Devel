@@ -282,6 +282,16 @@ AS
         NULL,
         @P_Eor_Id
 
+	  --#16767: update work date if null for fringes, fix here instead of Capspay.rp_stt_cost_code_export so not to impact other formats
+	  UPDATE #tworking
+      SET    work_date = ttd.G_Date
+	  --select ttd.*
+      FROM   #tworking
+             JOIN CapsPay.Tc_Fringe tf ON tf.Tc_Fringe_Id = #tworking.idtc_fringe
+			 JOIN CapsPay.Tc_Timecard_Day ttd ON ttd.Timecard_Day_Id = tf.Timecard_Day_Id
+	  WHERE #tworking.record_type IN ('Fringe')
+	  AND #tworking.work_date is NULL
+
       INSERT INTO #tresult
                   (record_type,
                    invoice_number,
@@ -528,7 +538,7 @@ AS
              (record_order,
               data_record)
       SELECT 2 AS record_order,
-             concat([CapsPay].rpad(isnull((#tresult.invoice_number), ''), 10, ' '), @Swgv_Field_Delimiter, MAX(isnull(format(#tresult.work_date, 'MMddyyyy'), SPACE(10))), @Swgv_Field_Delimiter,
+             concat([CapsPay].rpad(isnull((#tresult.invoice_number), ''), 10, ' '), @Swgv_Field_Delimiter, MAX(isnull(format(#tresult.work_date, 'MMddyyyy'), SPACE(8))), @Swgv_Field_Delimiter,	--#16767
              [CapsPay].rpad(isnull(
              (#tresult.pono), ''), 10, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull((#tresult.cattype), ''), 10, ' '), @Swgv_Field_Delimiter,
              [CapsPay].rpad(isnull((#tresult.tk1_val_fringe), ''), 6, ' '), @Swgv_Field_Delimiter,
@@ -579,7 +589,7 @@ AS
              (record_order,
               data_record)
       SELECT 2 AS record_order,
-             concat([CapsPay].rpad(isnull((#tresult.invoice_number), ''), 10, ' '), @Swgv_Field_Delimiter, MAX(isnull(format(#tresult.work_date, 'MMddyyyy'), SPACE(10))), @Swgv_Field_Delimiter,
+             concat([CapsPay].rpad(isnull((#tresult.invoice_number), ''), 10, ' '), @Swgv_Field_Delimiter, MAX(isnull(format(#tresult.work_date, 'MMddyyyy'), SPACE(8))), @Swgv_Field_Delimiter,	--#16767
              [CapsPay].rpad(isnull(
              (#tresult.pono), ''), 10, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull((#tresult.cattype), ''), 10, ' '), @Swgv_Field_Delimiter,
              [CapsPay].rpad(isnull((#tresult.tk1_val_fringe), ''), 6, ' '), @Swgv_Field_Delimiter,
