@@ -455,8 +455,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			dataIndex : 'batchListType'
 		}, {
 			text : 'Net Calc Error',
-			width : 40,
-			hidden : true,
+			width : 70,
+			hidden : false,
 			dataIndex : 'isNetCalcError'
 		}],
 		bind : {

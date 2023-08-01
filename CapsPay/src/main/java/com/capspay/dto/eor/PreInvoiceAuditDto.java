@@ -127,7 +127,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String batchListType;
 	private String batchEntryFileRefId;
 	private String costCodeFileRefId;
-	private Integer isNetCalcError;
+	private Integer isNetCalcError=0;
 	
 	public String getBatchListType() {
 		return batchListType;
