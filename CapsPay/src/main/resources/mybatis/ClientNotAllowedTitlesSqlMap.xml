@@ -37,7 +37,7 @@ SELECT DISTINCT 0 AS clientNotAllowedTitleId,
        unc.Union_Contract_Id AS clientUnionContractId,
        sched.Schedule_Id AS clientScheduleId,
        sched_occ.Schedule_Occupation_Id AS clientScheduleOccupationId,
-        IIF(sched_occ.Is_Allowed_For_Corp = 1 ,'yes','No') AS isNotAllowedForCorp,
+        IIF(sched_occ.Is_Allowed_For_Corp = 1 ,'Yes','No') AS isNotAllowedForCorp,
        0 AS deleted,
        NULL AS createdBy,
        NULL AS createdOn,
@@ -79,7 +79,7 @@ WHERE sched.Schedule_Id = #{clientScheduleId}
 );
 </select>
  
-<select id = "getContractComboList" parameterType = "java.lang.Integer"   resultType = "com.capspay.dto.combo.ContractComboDto">	
+<select id = "getContractComboList" parameterType = "com.capspay.dto.setup.ClientNotAllowedTitlesDto"   resultType = "com.capspay.dto.combo.ContractComboDto">	
 SELECT  cont.contract_id AS contractId,
 		cont.contract_name AS contractName
 FROM    capspay.hg_contract cont
