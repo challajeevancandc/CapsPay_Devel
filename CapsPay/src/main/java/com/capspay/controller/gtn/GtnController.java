@@ -1156,7 +1156,7 @@ public class GtnController  extends ErrorHandlingController {
 		if(calcErrorLst.size()>0) {
 			String msg="";
 			for(PreInvoiceAuditDto obj : calcErrorLst) {
-				msg.concat("Batch "+obj.getBatchId()+" has net calc error(s) and cannot be finalized.");
+				msg=msg.concat("Batch "+obj.getBatchId()+" has net calc error(s) and cannot be finalized.");
 			}
 			throw new Exception(msg);
 		}

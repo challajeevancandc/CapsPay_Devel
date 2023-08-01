@@ -819,6 +819,7 @@ onSaveAutoClick : function() {
 	    	    jobs.creditTerms = creditTerms;
 	    	    jobs.isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
 	    	    jobs.isAchDebit = selectedRecord[i].get('isAchDebit');
+	    	    jobs.batchId = selectedRecord[i].get('batchList');
 	    	    invoiceGroupList.push(jobs);
 			}
 		 
