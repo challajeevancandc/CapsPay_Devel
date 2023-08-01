@@ -1971,7 +1971,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					me.lookupReference('cloneTimecardBtn').setDisabled(true);
 				}
 			}
-		        if(Helper.isClientUser() && (batchStatus == "Submitted" || batchStatus == "Open" ||batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING"  || batchStatus =="Completed-ING")){
+		        if(Helper.isClientUser() && (batchStatus == "Open" )){
 			        me.lookupReference('moveCardsBtn').show();
 			}	
 		} catch (e) {
