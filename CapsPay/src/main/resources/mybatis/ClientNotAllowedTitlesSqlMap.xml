@@ -79,7 +79,7 @@ WHERE sched.Schedule_Id = #{clientScheduleId}
 );
 </select>
  
-<select id = "getContractComboList" parameterType = "com.capspay.dto.setup.ClientNotAllowedTitlesDto"   resultType = "com.capspay.dto.combo.ContractComboDto">	
+<select id = "getContractComboList" parameterType = "java.lang.Integer"   resultType = "com.capspay.dto.combo.ContractComboDto">	
 SELECT  cont.contract_id AS contractId,
 		cont.contract_name AS contractName
 FROM    capspay.hg_contract cont
