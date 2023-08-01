@@ -7,7 +7,6 @@ CREATE TABLE [CapsPay].[Sick_Time_Data]
         [Work_Start_Date]                  [DATE]          NULL,
         [Work_End_Date]                    [DATE]          NULL,
         [Total_Worked_Hours]               [DECIMAL](9, 2) NULL,
-		[Sick_Time_Hours]				   [DECIMAL](8, 2) NOT NULL,
         [Sick_Taken_Hours]                 [DECIMAL](9, 2) NULL,
         [Is_Negative_Adjustment]           BIT             NULL,
         [Days_Gap]                         INT             NULL,
