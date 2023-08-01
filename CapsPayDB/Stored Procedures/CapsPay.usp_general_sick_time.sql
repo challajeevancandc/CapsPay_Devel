@@ -762,28 +762,28 @@ BEGIN
            sh.Client_Id,
            sh.Eor_Employee_Id,
            sr.Rule_Id,
-           IIF((IIF(COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)=0,0,(sh.Total_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate)))
-                / COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)
+           IIF((IIF(COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)=0,0,(sh.Total_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate))
+                / COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours))
                )  <= COALESCE(
                                  cesr.Max_Accrual_Per_Year,
                                  csr.Max_Accrual_Per_Year,
                                  sr.Max_Accrual_Per_Year
                              ),
-               (IIF(COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)=0,0,(sh.Total_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate)))
-                / COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)
+               (IIF(COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)=0,0,(sh.Total_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate))
+                / COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours))
                ),
                COALESCE(cesr.Max_Accrual_Per_Year, csr.Max_Accrual_Per_Year, sr.Max_Accrual_Per_Year)) AS totalsicktimeavailable,
            ISNULL(CASE
                WHEN COALESCE(csr.Is_Balance_Carry_Over, sr.Is_Balance_Carry_Over) = 1
                     AND COALESCE(csr.Balance_Carry_Over_Cap, sr.Balance_Carry_Over_Cap) > 0 THEN
-                   IIF((IIF(COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)=0,0,(sh.previous_year_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate)))
-                        / COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)
+                   IIF((IIF(COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)=0,0,(sh.previous_year_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate))
+                        / COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours))
                        )  <= COALESCE(
                                          csr.Balance_Carry_Over_Cap,
                                          sr.Balance_Carry_Over_Cap
                                      ),
-                       (IIF(COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)=0,0,(sh.previous_year_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate)))
-                        / COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)
+                       (IIF(COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours)=0,0,(sh.previous_year_Worked_Hours * COALESCE(csr.Accrual_Rate, sr.Accrual_Rate))
+                        / COALESCE(csr.Accrual_Min_Hours, sr.Accrual_Min_Hours))
                        ),
                        ISNULL(csr.Balance_Carry_Over_Cap, sr.Balance_Carry_Over_Cap))
                ELSE
