@@ -21,6 +21,7 @@ import javax.annotation.Nullable;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
+import org.json.simple.JSONArray;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -125,9 +126,13 @@ import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.ResponseList;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.jsonFormatVisitors.JsonArrayFormatVisitor;
 import com.google.gson.Gson;
+
+import springfox.documentation.spring.web.json.Json;
 
 import com.capspay.dto.htgmediaweb.BankDTO;
 import org.springframework.http.HttpEntity;
@@ -1295,11 +1300,11 @@ public class FmsController extends ErrorHandlingController {
 		 	List<SecurityUserDto> projectUser = new ArrayList<SecurityUserDto>();
 		 	List<LocationDto> projectLocationList = projectDto.getProjectLocationList();
 			commonDao.saveAPILog(methodName, source, "Project Save or Update", projectDto.getUpdateUser().toString());
-			
+			PayrollInput payrollInput = new PayrollInput();
 			try {
 				projectDto = encodeClass(ProjectDto.class, projectDto);
 				
-				PayrollInput payrollInput = new PayrollInput();
+				
 				Gson gson = new Gson();
 
 				String projectPayload = gson.toJson(projectDto);		 
@@ -1465,6 +1470,8 @@ public class FmsController extends ErrorHandlingController {
 			}
 				// Saving project
 				projectDto = projectService.saveOrUpdateProject(projectDto);
+				payrollInput.setPayrollInputSent(new Gson().toJson(projectDto));
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
 				if(projectDto.getMessage() != null && !projectDto.getMessage().isEmpty()) {
 					commonDao.saveAPILog(methodName, source, projectDto.getMessage(), projectDto.getUpdateUser().toString());
 					responseListVo.setIsSuccess(0);
@@ -1521,7 +1528,9 @@ public class FmsController extends ErrorHandlingController {
 				return responseListVo;
 				
 			} catch (Exception e) {
-				 commonDao.saveAPILog(methodName, source, "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), projectDto.getUpdateUser().toString());
+				payrollInput.setException(e.getLocalizedMessage());
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
+				// commonDao.saveAPILog(methodName, source, "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), projectDto.getUpdateUser().toString());
 				 if(!e.getMessage().contains("Studio") && !e.getMessage().contains("Error while adding coordinator to folders of the project ")) {
 					 responseListVo.setIsSuccess(0);
 					 responseListVo.setMessage(e.getMessage()); 
@@ -2765,7 +2774,7 @@ public class FmsController extends ErrorHandlingController {
 		 }
 
 		 PayrollInput payrollInput = new PayrollInput();	
-
+try {
 		Gson gson = new Gson();
 
 		String projectUserPayload = gson.toJson(projectUser);		 
@@ -2790,6 +2799,8 @@ public class FmsController extends ErrorHandlingController {
 			 }
 			 commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Starts", projectUser.get(0).getUpdateUser().toString());
 			 responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
+			 payrollInput.setPayrollInputSent(new Gson().toJson(projectUserList));
+             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUserList.getUpdateUser());
 			 commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Completed with response - "+responseListVo, projectUser.get(0).getUpdateUser().toString());
 		 }else {
 			 commonDao.saveAPILog(methodName, source,"Found empty Project User request.", projectUser.get(0).getUpdateUser().toString());
@@ -2797,7 +2808,11 @@ public class FmsController extends ErrorHandlingController {
 			 responseVo.setMessage("Found empty Project User request.");
 			 responseListVo.add(responseVo);
 		 }
-				
+	}catch(Exception e) {
+		payrollInput.setException(e.getLocalizedMessage());
+		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUserList.getUpdateUser());
+		throw e;
+	}
 		return  responseListVo;
 	}
 	 
@@ -2946,6 +2961,8 @@ public class FmsController extends ErrorHandlingController {
                     	 }
                      }
                      pld = this.projectLocationService.saveOrUpdateProjectLocation(pld);
+                     payrollInput.setPayrollInputSent(new Gson().toJson(projectLocationDtoList));
+                     payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.getUpdateUser());
                      if(!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(pld.getMessage()))) {
                     	 commonDao.saveAPILog(methodName,source,"Not able to save for Project Location" + pld.getLocationName()+" " +pld.getMessage(),projectLocationDtoList.getUpdateUser().toString()); 
                     	 responseVo.setIsSuccess(0);
@@ -2973,7 +2990,9 @@ public class FmsController extends ErrorHandlingController {
                      }
                      
                  } catch (Exception e) {
-                	 commonDao.saveAPILog(methodName,source,"Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), projectLocationDtoList.getUpdateUser().toString()); 
+                	 payrollInput.setException(e.getLocalizedMessage());
+                	 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.getUpdateUser());
+                	 //commonDao.saveAPILog(methodName,source,"Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), projectLocationDtoList.getUpdateUser().toString()); 
                 	 responseVo.setIsSuccess(0);
 					  responseVo.setMessage(e.getMessage());
 					  responseVo.setLocationId(projLocationDto.getLocationId());
