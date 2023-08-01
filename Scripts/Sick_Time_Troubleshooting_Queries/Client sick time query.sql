@@ -507,6 +507,21 @@ BEGIN
 	FROM #tempsickhours t
 	WHERE t.PYC IS NULL
 
+
+
+	UPDATE t
+		SET t.totalPrevAccruedHours=IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
+									IIF(sr.Max_Accrual_Per_Year<=(t.totalPrevAccruedHours+t.PYC),(sr.Max_Accrual_Per_Year-t.PYC),t.totalPrevAccruedHours))
+    FROM #tempsickhours t
+        JOIN #paidYears p
+            ON p.paidyear = t.paidYear
+        JOIN CapsPay.Client_Sick_Time_Accrual_Rule sr
+            ON sr.Sick_Time_Rule_Id = t.Rule_Id
+			AND sr.Client_Id=t.Client_Id
+				AND sr.Is_Deleted=0
+			    AND sr.Is_Active=1
+    WHERE p.Id = @i;
+
     UPDATE t
     SET t.PYC = IIF(sr.Balance_Carry_Over_Cap > 0,
                     IIF(
@@ -538,8 +553,7 @@ BEGIN
 
 	UPDATE t
 		SET t.totalPrevAccruedHours=IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
-													   IIF(sr.Max_Accrual_Per_Year<=t.totalPrevAccruedHours,sr.Max_Accrual_Per_Year,																  
-													   IIF(sr.Max_Accrual_Per_Year<=(t.totalPrevAccruedHours+t.PYC),sr.Max_Accrual_Per_Year-t.PYC,t.totalPrevAccruedHours)))
+									IIF(sr.Max_Accrual_Per_Year<=(t.totalPrevAccruedHours+t.PYC),(sr.Max_Accrual_Per_Year-t.PYC),t.totalPrevAccruedHours))
     FROM #tempsickhours t
         JOIN #paidYears p
             ON p.paidyear = t.paidYear
