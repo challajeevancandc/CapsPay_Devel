@@ -41,14 +41,9 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 					}
 				}
 			});
-			//me.populateWcType(cmb.getSelectedRecord().get('contractType'));
 		}
 	},
-	/*
-	 * clearComboStore : function() { var me = this; var contractUnionScheduleOccupationStore = me.getStore('setupContractUnionScheduleOccupationList'); contractUnionScheduleOccupationStore.removeAll(); var unionLocalStore = me.getStore('contractUnionComboListByContractId');
-	 * unionLocalStore.removeAll(); me.lookupReference('gridContractUnoinLocalCmb').clearValue(); //me.lookupReference('contractUnoinLocalCmb').setValue(''); var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId'); contractUnionScheduleStore.removeAll();
-	 * me.lookupReference('contractUnionScheduleCombo').clearValue(); var wcTypeStore = me.getStore('wcTypeComboList'); wcTypeStore.removeAll(); me.lookupReference('workersCompensationTypeCombo').clearValue(); },
-	 */
+	
 	clearComboStore: function(isUnion, isSchedule, isGridListReload) {
 		var me = this;
 		me.lookupReference('clientNotAllowedTitlesForm').reset();
@@ -93,9 +88,6 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 	onContractUnionLocalScheduleSelect: function(cmb, record, eOpts) {
 		var me = this;
 		me.clearComboStore(false, false, true);
-		// set default value in form
-		//	me.setDefaultValue(record);
-		// populate contract union schedule occupation list
 		me.loadContractUnionScheduleOccupationList();
 		// Searching the save button
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
@@ -155,11 +147,6 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 			// load record in form
 			var value = selectedRecord.data.isNotAllowedForCorp;
 			me.lookupReference('isNotAllowedForCorp').setValue(value);
-			//var currentRecord = Ext.create('CapsPay.model.setup.ClientNotAllowedTitles', selectedRecord);
-			//me.currentForm.loadRecord(currentRecord);
-			// calling this mixin function to enable the toolbar
-			// buttons like save/delete/duplicate
-			//this.enableButtonsOnRecordSelection(this.currentForm);
 		}
 	},
 	// overriding save functionality refresh
@@ -259,18 +246,12 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 				}
 			}
 		});
-	},onRefreshBtnClick : function(btn) {
+	},
+	
+	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.loadContractUnionScheduleOccupationList();
 	},
-	/*	onRefreshBtnClick : function(btn) {
-			
-		var me = this;
-		me.lookupReference('clientNotAllowedTitlesForm').reset();
-		me.refreshCombosInView();
-		me.lookupReference('clientNotAllowedTitlesGrid').getStore().removeAll();
-		me.lookupReference('clientNotAllowedTitlesGrid').getStore().clearFilter();
-	},*/
 
 	initViewModel: function(viewModel) {
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
