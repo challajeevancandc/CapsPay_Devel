@@ -593,6 +593,6 @@ public class TimecardDaoImpl implements TimecardDao {
 	
 	@Override
 	public void updateIsCalcError(Long timecardHeaderId) {
-		sessionTemplate.selectList("timecardSqlMap.updateIsCalcError", timecardHeaderId);
+		sessionTemplate.update("timecardSqlMap.updateIsCalcError", timecardHeaderId);
 	}
 }
