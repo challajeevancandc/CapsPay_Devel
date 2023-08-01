@@ -130,5 +130,8 @@ Ext.define('CapsPay.model.eor.PreInvoice', {
 	}, {
 		name : 'batchListType',
 		type : 'string'
+	}, {
+		name : 'isNetCalcError',
+		type : 'int'
 	}]
 });
