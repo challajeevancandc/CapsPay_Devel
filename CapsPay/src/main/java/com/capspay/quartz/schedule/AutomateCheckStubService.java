@@ -133,7 +133,9 @@ public class AutomateCheckStubService {
 							fileDetailsVo.setProjectOrganizationId(
 									Integer.parseInt(environment.getProperty("ORGANIZATION_ID")));
 							fileDetailsVo.setPaySheetId(checkstubFmsDto.getPaySheetId());
-							fileDetailsVo.setFileRefId(checkstubFmsDto.getFileRefId());
+							if(checkstubFmsDto.getIsOverride()==true){
+								fileDetailsVo.setFileRefId(checkstubFmsDto.getFileRefId());
+							}
 							fileDetailsVo.setIsOverride(checkstubFmsDto.getIsOverride());
 							fileDetailsVo.setCheckNumber(checkstubFmsDto.getCheckNumber().toString());
 							this.createCheckStubOrg(checkstubFmsDto, fileDetailsVo);
@@ -204,6 +206,7 @@ public class AutomateCheckStubService {
 				return null;
 			}
 		} catch (Exception e) {
+			commonDao.saveScheduleJobLog(null, "invp/chkStub", "Exception in Upload Call reason " +e.getMessage());
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 			Date date = new Date();

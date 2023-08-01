@@ -128,7 +128,7 @@ public class UploadAPIService {
 			if(fileDetails.getIsOverride() != null && fileDetails.getIsOverride() == true) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "replace File In FMS Started");
 				String result = this.replaceFileInFMS(fmsDataVo.getToken(), fileDetails, metadataStr, map);
-				fmsDataVo = new FMSDataVO();
+				
 				if(("success").equalsIgnoreCase(result)){
 					fmsDataVo.setUploadedtoFMS(true);
 				}else {
@@ -139,7 +139,7 @@ public class UploadAPIService {
 			} else {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Check Upload Started");
 				String result = this.upload(fmsDataVo.getToken(), fileDetails, metadataStr, map);
-				fmsDataVo = new FMSDataVO();
+				
 				if(("success").equalsIgnoreCase(result)){
 					fmsDataVo.setUploadedtoFMS(true);
 				}else {
@@ -208,8 +208,10 @@ public class UploadAPIService {
 			result = mapper.writeValueAsString(FmsMetaVo);
 			//LOGGER.debug(result);
 		} catch (JsonProcessingException e) {
-			commonDao.saveScheduleJobLog(null, null, e.getMessage());
+			commonDao.saveScheduleJobLog(null, "invp/chkstub", e.getMessage());
 			//LOGGER.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		}catch(Exception e) {
+			commonDao.saveScheduleJobLog(null, "invp/chkstub", e.getMessage());
 		}
 		commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  prepareMetadata method ENDS");
 		return result;
