@@ -336,9 +336,11 @@ public class TimecardController extends ErrorHandlingController {
 									} else {
 										htgDto.setSeverity("W");
 									}
-									htgDto.setComputeMessage(crewTimecardDto.getFirstName() + " "
-											+ crewTimecardDto.getLastName() + " FOR " + crewTimecardDto.getStartOfWeek()
-											+ " - " + htgMessage.getMessage());
+									if(htgMessage.getMessage().contains("is expired. Please select another job title")) {
+										htgDto.setComputeMessage(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " - " + htgMessage.getMessage());
+									}else {
+									  htgDto.setComputeMessage(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " FOR " + crewTimecardDto.getStartOfWeek() + " - " + htgMessage.getMessage());
+									}
 									htgDto.setDeleted(0);
 									htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
 									if(!(htgMessage.getMessage().equalsIgnoreCase(ApplicationConstants.HOME_PLAN_CONTRACT))) {
