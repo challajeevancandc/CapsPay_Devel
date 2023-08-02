@@ -819,7 +819,7 @@ onSaveAutoClick : function() {
 	    	    jobs.creditTerms = creditTerms;
 	    	    jobs.isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
 	    	    jobs.isAchDebit = selectedRecord[i].get('isAchDebit');
-	    	    jobs.batchId = selectedRecord[i].get('batchList');
+	    	    jobs.batchList = selectedRecord[i].get('batchList');
 	    	    invoiceGroupList.push(jobs);
 			}
 		 
@@ -1358,7 +1358,9 @@ onSaveAutoClick : function() {
 			isAdjustment : selectedInvoiceGrp.isAdjustment,
 			eorId : eorId,
 			updateUser : Helper.getLoginUserId(),
-			date : payDate
+			date : payDate,
+			isNetCalcError : selectedInvoiceGrp.isNetCalcError,
+			batchList : selectedInvoiceGrp.batchList
 		};
 		var rec = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0];
 		me.lookupReference('preInvoiceAuditListGrid').getStore().remove(rec);
@@ -1414,7 +1416,7 @@ onSaveAutoClick : function() {
 							}
 						});
 					}else if(result.isNetCalcError==1){
-								msg = "Batch " + batchId + " has net calc error(s) and cannot be finalized.";
+								msg = "Batch " + result.batchList + " has net calc error(s) and cannot be finalized.";
 								Ext.Msg.show({
 							title : 'Warning',
 							msg : msg,

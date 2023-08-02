@@ -142,6 +142,7 @@ public class GtnController  extends ErrorHandlingController {
 	public PreInvoiceAuditDto rerunInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
 		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
+		preInvoiceAuditDao.updateNetCalcError(invoiceGroupDto.getInvoiceGroupId(), 0);
 		if (queueStatus != null && queueStatus.equals("true")) {
 				invoiceGroupDto.setStatus("QUEUE");
 				submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.RERUNGTN);
@@ -1156,7 +1157,7 @@ public class GtnController  extends ErrorHandlingController {
 		if(calcErrorLst.size()>0) {
 			String msg="";
 			for(PreInvoiceAuditDto obj : calcErrorLst) {
-				msg=msg.concat("Batch "+obj.getBatchList()+" has net calc error(s) and cannot be finalized.");
+				msg=msg.concat("Batch "+obj.getBatchList()+" has net calc error(s) and cannot be finalized."+"\n");
 			}
 			throw new Exception(msg);
 		}
