@@ -1728,6 +1728,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.employeeType = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeType');
 			currentForm.corpType = me.lookupReference('corpType').getValue();
 			currentForm.clientEmployeeAlternateID = me.lookupReference('tfClientEmployeeAlternateID').getValue();
+			currentForm.isW9Received = me.lookupReference('w9Received').getValue()==true ? 1 : 0;
+			currentForm.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getRawValue();
+			currentForm.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getRawValue();
+			currentForm.loiUserId = me.lookupReference('loiUpdatedBy').getValue();
+			currentForm.loiUpdateDatetime = me.lookupReference('loiUpdateDate').getRawValue();
+			currentForm.isPaperlessW2OptIn = me.lookupReference('isPaperlessW2').getValue()==true ? 1 : 0;
+			currentForm.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue()==true ? 1 : 0;
 			
 			//w4 federal
 			currentForm.w4FederalFilingStatus = me.lookupReference('cmbFilingStatus').getValue();
