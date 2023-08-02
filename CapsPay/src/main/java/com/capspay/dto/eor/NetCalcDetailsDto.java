@@ -5,8 +5,6 @@ import java.math.BigDecimal;
 public class NetCalcDetailsDto {
 	
 	private Long invoiceGroupId;
-	private Long batchId;
-	private String paymentStatus;
 	private String paymentType;
 	private BigDecimal checkAmount;
 	private BigDecimal depositAmount;
@@ -20,18 +18,6 @@ public class NetCalcDetailsDto {
 	}
 	public void setInvoiceGroupId(Long invoiceGroupId) {
 		this.invoiceGroupId = invoiceGroupId;
-	}
-	public Long getBatchId() {
-		return batchId;
-	}
-	public void setBatchId(Long batchId) {
-		this.batchId = batchId;
-	}
-	public String getPaymentStatus() {
-		return paymentStatus;
-	}
-	public void setPaymentStatus(String paymentStatus) {
-		this.paymentStatus = paymentStatus;
 	}
 	public String getPaymentType() {
 		return paymentType;
@@ -69,7 +55,5 @@ public class NetCalcDetailsDto {
 	public void setNetPsCalc(BigDecimal netPsCalc) {
 		this.netPsCalc = netPsCalc;
 	}
-	
-		
 
 }
