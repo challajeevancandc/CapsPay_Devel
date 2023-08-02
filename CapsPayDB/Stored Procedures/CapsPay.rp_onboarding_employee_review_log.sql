@@ -105,8 +105,8 @@ BEGIN
                 firstName VARCHAR(50) '$.firstName',
                 middleInitial VARCHAR(50) '$.middleInitial',
                 eorEmployeeId INT '$.eorEmployeeId',
-                isReviewRequired INT '$.eorEmployeeId',
-                isSkipped INT '$.eorEmployeeId'
+                isReviewRequired INT '$.isReviewRequired',
+                isSkipped INT '$.isSkipped'
             )
         UNION ALL
         SELECT ssn,
@@ -127,8 +127,8 @@ BEGIN
                 firstName VARCHAR(50) '$.firstName',
                 middleInitial VARCHAR(50) '$.middleInitial',
                 eorEmployeeId INT '$.eorEmployeeId',
-                isReviewRequired INT '$.eorEmployeeId',
-                isSkipped INT '$.eorEmployeeId'
+                isReviewRequired INT '$.isReviewRequired',
+                isSkipped INT '$.isSkipped'
             );
 
         SET @j = @j + 1;
@@ -173,19 +173,28 @@ BEGIN
 
     IF (@P_Output_Id = 1)
     BEGIN
-        SELECT CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
+        SELECT DISTINCT
+               CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)) AS ssn,
                lastName,
                firstName,
                middleInitial,
                CONCAT(ISNULL(CONCAT(lastName, ', '), ''), ISNULL(firstName, ''), ISNULL(CONCAT(' ', middleInitial), '')) AS Employee_Name,
                CASE
-                   WHEN isReviewRequired IS NULL THEN
+                   WHEN
+                   (
+                       isReviewRequired IS NULL
+                       OR isReviewRequired = 0
+                   ) THEN
                        'N'
                    ELSE
                        'Y'
                END AS needReview,
                CASE
-                   WHEN isSkipped IS NULL THEN
+                   WHEN
+                   (
+                       isSkipped IS NULL
+                       OR isSkipped = 0
+                   ) THEN
                        'N'
                    ELSE
                        'Y'
