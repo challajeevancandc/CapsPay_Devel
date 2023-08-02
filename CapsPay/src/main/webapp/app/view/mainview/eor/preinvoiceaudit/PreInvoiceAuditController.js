@@ -819,7 +819,7 @@ onSaveAutoClick : function() {
 	    	    jobs.creditTerms = creditTerms;
 	    	    jobs.isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
 	    	    jobs.isAchDebit = selectedRecord[i].get('isAchDebit');
-	    	    jobs.batchId = selectedRecord[i].get('batchList');
+	    	    jobs.batchList = selectedRecord[i].get('batchList');
 	    	    invoiceGroupList.push(jobs);
 			}
 		 
@@ -1416,7 +1416,7 @@ onSaveAutoClick : function() {
 							}
 						});
 					}else if(result.isNetCalcError==1){
-								msg = "Batch " + batchId + " has net calc error(s) and cannot be finalized.";
+								msg = "Batch " + result.batchList + " has net calc error(s) and cannot be finalized.";
 								Ext.Msg.show({
 							title : 'Warning',
 							msg : msg,
