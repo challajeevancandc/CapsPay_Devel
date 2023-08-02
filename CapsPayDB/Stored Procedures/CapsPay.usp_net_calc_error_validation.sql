@@ -618,16 +618,17 @@ IIF (((check_amount = null and  deposit_amount= null) or
     END ) AS netPsCalc
 	INTO #tmp_calc_net  
  FROM #tmp_scr
- 
- SELECT invoiceGroupId,
- batchId,
- paymentStatus,
- paymentType,
- checkAmount,
- depositAmount,
- depositAmount,
- netCheck,
- netPsCalc
+
+ SELECT 
+        invoiceGroupId,
+        batchId,
+        paymentStatus,
+        paymentType,
+        checkAmount,
+        depositAmount,
+        deductions,
+        netCheck,
+        netPsCalc
  FROM #tmp_calc_net
  --INSERT INTO CapsPay.Pr_Invoice_Messages
  --(
