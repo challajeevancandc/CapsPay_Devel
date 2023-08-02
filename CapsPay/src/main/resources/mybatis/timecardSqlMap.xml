@@ -819,6 +819,7 @@
         FROM CapsPay.Tc_Timecard_Gross tcg WITH (NOLOCK) 
         JOIN CapsPay.Hg_Schedule_Occupation occ WITH (NOLOCK)  ON occ.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
         WHERE tcg.Timecard_Header_Id=#{timecardHeaderId}
+        AND tcg.Is_Deleted=0
         <![CDATA[AND occ.Expiry_Date <= tcg.Work_Start_Date]]>;
     </select>
     <update id="updateIsCalcError" parameterType = "java.lang.Long">
