@@ -389,7 +389,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				&& batchType != "Reissue-Checks"
 				&& (batchStatus.toLowerCase() == 'open' 
 						|| (!Helper.isClientUser() 
-								&& (batchStatus.toLowerCase() == 'submitted' || batchStatus.toLowerCase() == 'inreview')))) {
+								&& (batchStatus.toLowerCase() == 'submitted' || batchStatus.toLowerCase() == 'inreview' || batchStatus.toLowerCase() == 'completed-ing')))) {
 			return true;
 		}		
 		return false;

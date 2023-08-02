@@ -1961,7 +1961,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				} else {
 					matchBtn.hide();
 				}
-				if ((me.lookupReference('timecardGrid').getSelection().length == 1 && batchStatus == "Open")
+				if ((me.lookupReference('timecardGrid').getSelection().length == 1 && (batchStatus == "Open" || batchStatus == "Submitted-ING" || batchStatus == "In Progress-ING" || batchStatus =="Completed-ING"))
 						&& (selectedRecord.get('timecardType') == '1DSAG' || selectedRecord.get('timecardType') == 'HRC')) {
 					me.lookupReference('cloneTimecardBtn').setDisabled(false);
 				} else {
@@ -2239,6 +2239,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (selectedIds != null && selectedIds != "") {
 				moveTimecardViewController.timecardHeaderIds = selectedIds;
 			}
+			var lockedClientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 			var selectedCardMsg = 'You Have selected ' + count + ' cards to move to another batch';
 			var batchTypeMsg = 'The drop-down list shows open batches in this project with batch-type = ' + batchType;
 			moveTimecardViewController.lookupReference('dspNoOfSelectedTimecard').setText(selectedCardMsg);
@@ -2249,7 +2250,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				'projectId' : Helper.getProjectId(),
 				'batchId' : batchId,
 				'batchType' : batchType,
-				'lockedClientId' : 0
+				'lockedClientId' : lockedClientId
 			});
 			targetBatchStore.load();
 
