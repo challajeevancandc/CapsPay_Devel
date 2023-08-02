@@ -118,7 +118,7 @@ BEGIN
             AcctLodgingTaxAICP VARCHAR(20) NULL,
             PayRateLodgingTax DECIMAL(32, 6),
             AcctOtherAICP VARCHAR(20) NULL,
-            PayRateOther DECIMAL(32, 6),
+            PayRateOther DECIMAL(32, 6)
         );
 
         INSERT INTO #payroll_timecardDetail
@@ -435,11 +435,11 @@ BEGIN
                ptd.AcctOtherAICP AS acctOtherAICP,
                ptd.PayRateOther AS payRateOther
         FROM #payroll_timecardDetail ptd WITH (NOLOCK)
-            INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+            LEFT JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
                 ON ptd.timecardTrackingId = tch.Tc_Automation_Tracking_Id
                    AND ptd.batchId = tch.Batch_Id
                    AND tch.Is_Deleted = 0
-            INNER JOIN CapsPay.Pa_Batch pb WITH (NOLOCK)
+            LEFT JOIN CapsPay.Pa_Batch pb WITH (NOLOCK)
                 ON pb.Batch_Id = tch.Batch_Id
                    AND pb.Is_Deleted = 0
         ORDER BY tch.Timecard_Header_Id,
