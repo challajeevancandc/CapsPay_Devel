@@ -683,7 +683,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if(crewTimecardDtoList!=null && !crewTimecardDtoList.isEmpty()) {
 		for(CrewTimecardHeaderDto crewTimecardHeaderDto: crewTimecardDtoList) {
 		if(crewTimecardHeaderDto.getJobTitle()!=null && crewTimecardHeaderDto.getWorkStartDate()!=null) {
-		    crewTimecardDto.getMessageList().add(new MessageDto(1, "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" is expired. Please select another job title."));
+		    crewTimecardDto.getMessageList().add(new MessageDto(1, "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" is expired. Please select another job title"));
 			timecardDao.updateIsCalcError(crewTimecardDto.getTimecardHeaderId());
 		}
 		}
