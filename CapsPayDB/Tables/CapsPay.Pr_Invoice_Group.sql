@@ -78,7 +78,7 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [Printed_Checks_File_Reference_Id] VARCHAR(200)  CONSTRAINT [DF_Pr_Invoice_Group_Printed_Checks_File_Reference_Id] DEFAULT(NULL),
 [Printed_Checks_FMS_Uploaded_On] DATETIME DEFAULT NULL,
 [Auto_Invoice_Report_Sent_On] DATETIME NULL ,
-[Is_net_Calc_Error] BIT NULL
+[Is_Net_Calc_Error] BIT NULL
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON
