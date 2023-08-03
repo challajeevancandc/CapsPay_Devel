@@ -120,8 +120,8 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 				filterField: true
 			},
 			{
-			text : 'Not Allowed For Corp ?',
-			dataIndex : 'isNotAllowedForCorp',
+			text : 'Allowed For Corp',
+			dataIndex : 'isAllowedForCorp',
 			minWidth : 150,
 			filterField: true
 		},{

@@ -12,6 +12,11 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 			proxy : {
 				type : 'ajax',
 				url : 'clientNotAllowedTitlesController/getClientNotAllowedTitlesList',
+				actionMethods: { create: 'POST', read: 'POST', update: 'POST', destroy: 'POST' },
+				extraParams :{
+				filterByParam : 'clientId',
+				filterByParam : 'clientScheduleId'
+				},
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -24,6 +29,7 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 			proxy : {
 				type : 'ajax',
 				url : 'clientNotAllowedTitlesController/getContractComboList',
+				actionMethods: { create: 'POST', read: 'POST',update: 'POST', destroy: 'POST'},
 				extraParams : {
 					filterByParam : 'deleted',
 					orderByParam1 : 'contractName',

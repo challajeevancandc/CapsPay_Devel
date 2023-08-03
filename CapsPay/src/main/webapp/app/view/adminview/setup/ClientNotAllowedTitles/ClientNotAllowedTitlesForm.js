@@ -21,11 +21,11 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 	},
 	items : [{
 				xtype : 'checkbox',
-				fieldLabel : 'Not Allowed For Corp ?',
+				fieldLabel : 'Allowed For Corp',
 				inputValue : 'Yes',
 				uncheckedValue : 'No',
-				name : 'isNotAllowedForCorp',
-				reference:'isNotAllowedForCorp',
+				name : 'isAllowedForCorp',
+				reference:'isAllowedForCorp',
 				maxWidth : 300
 	}]
 });
