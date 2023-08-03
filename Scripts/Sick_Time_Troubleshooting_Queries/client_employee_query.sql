@@ -332,16 +332,65 @@ AND tp.Rule_Id = t.Rule_Id
 WHERE p.Id=@i
 AND tp.paidYear=p.paidyear-1;
 
-UPDATE t SET t.PYC = t.PYC+CONVERT(DECIMAL(18,6),(t.totalPrevAccruedHours-t.totalPrevSickTakenHours))
-FROM #tempsickhours t
-JOIN #paidYears p ON p.paidyear = t.paidYear
-WHERE p.Id=@i;
 
-UPDATE t SET t.PYC = IIF(csr.Is_Balance_Carry_Over=1 AND csr.Balance_Carry_Over_Cap>0,IIF(csr.Balance_Carry_Over_Cap<t.PYC,csr.Balance_Carry_Over_Cap,t.PYC),t.PYC)
-FROM #tempsickhours t
-JOIN #paidYears p ON p.paidyear = t.paidYear
-JOIN CapsPay.Sick_Time_Accrual_Rule csr ON csr.Rule_Id=t.Rule_Id
-WHERE p.Id=@i;
+	UPDATE t SET t.PYC=0
+	FROM #tempsickhours t
+	WHERE t.PYC IS NULL
+
+
+
+	UPDATE t
+		SET t.totalPrevAccruedHours=IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
+									IIF(sr.Max_Accrual_Per_Year<=(t.totalPrevAccruedHours+t.PYC),(sr.Max_Accrual_Per_Year-t.PYC),t.totalPrevAccruedHours))
+    FROM #tempsickhours t
+        JOIN #paidYears p
+            ON p.paidyear = t.paidYear
+        JOIN CapsPay.Sick_Time_Accrual_Rule sr
+            ON sr.Rule_Id = t.Rule_Id
+				AND sr.Is_Deleted=0
+			    AND sr.Is_Active=1
+    WHERE p.Id = @i;
+
+    UPDATE t
+    SET t.PYC = IIF(sr.Balance_Carry_Over_Cap > 0,
+                    IIF(
+                        sr.Balance_Carry_Over_Cap > (t.PYC
+                                                     + IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
+													   IIF(sr.Max_Accrual_Per_Year<=t.totalPrevAccruedHours,sr.Max_Accrual_Per_Year,																  
+													   IIF(sr.Max_Accrual_Per_Year<=(t.totalPrevAccruedHours+t.PYC),sr.Max_Accrual_Per_Year-t.PYC,t.totalPrevAccruedHours)))
+													   - t.totalPrevSickTakenHours
+                                                    ),
+                        (t.PYC + CONVERT(DECIMAL(18, 6), IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
+													   IIF(sr.Max_Accrual_Per_Year<=t.totalPrevAccruedHours,sr.Max_Accrual_Per_Year,																  
+													   IIF(sr.Max_Accrual_Per_Year<=(t.totalPrevAccruedHours+t.PYC),sr.Max_Accrual_Per_Year-t.PYC,t.totalPrevAccruedHours))) - t.totalPrevSickTakenHours)),
+                        sr.Balance_Carry_Over_Cap),
+                    (t.PYC + CONVERT(DECIMAL(18, 6), IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
+													   IIF(sr.Max_Accrual_Per_Year<=t.totalPrevAccruedHours,sr.Max_Accrual_Per_Year,																  
+													   IIF(sr.Max_Accrual_Per_Year<=(t.totalPrevAccruedHours+t.PYC),sr.Max_Accrual_Per_Year-t.PYC,t.totalPrevAccruedHours))) - t.totalPrevSickTakenHours))),
+		t.totalPrevAccruedHours=IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
+													   IIF(sr.Max_Accrual_Per_Year<=t.totalPrevAccruedHours,sr.Max_Accrual_Per_Year,																  
+													   IIF(sr.Max_Accrual_Per_Year<=(t.totalPrevAccruedHours+t.PYC),sr.Max_Accrual_Per_Year-t.PYC,t.totalPrevAccruedHours)))
+    FROM #tempsickhours t
+        JOIN #paidYears p
+            ON p.paidyear = t.paidYear
+        JOIN CapsPay.Sick_Time_Accrual_Rule sr
+            ON sr.Rule_Id = t.Rule_Id
+			AND sr.Is_Deleted=0
+			AND sr.Is_Active=1
+    WHERE p.Id = @i;
+
+	UPDATE t
+		SET t.totalPrevAccruedHours=IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
+									IIF(sr.Max_Accrual_Per_Year<=(t.totalPrevAccruedHours+t.PYC),(sr.Max_Accrual_Per_Year-t.PYC),t.totalPrevAccruedHours))
+    FROM #tempsickhours t
+        JOIN #paidYears p
+            ON p.paidyear = t.paidYear
+        JOIN CapsPay.Sick_Time_Accrual_Rule sr
+            ON sr.Rule_Id = t.Rule_Id
+				AND sr.Is_Deleted=0
+			    AND sr.Is_Active=1
+    WHERE p.Id = @i;
+
 
 UPDATE t
 SET t.PYC=0
@@ -354,37 +403,6 @@ WHERE T.PYC!=0 AND sr.Front_Load_Hours!=0
 AND p.Id=@i;
 
 
-UPDATE t
-SET t.PYC =sr.Balance_Carry_Over_Cap
---SELECT sp.prev_year_sick_time_available,Balance_Carry_Over_Cap,t.*
-FROM #tempsickhours t
-JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp
-ON sp.Client_Id = t.Client_Id
-AND sp.Eor_Employee_Id = t.Eor_Employee_Id
-AND sp.rule_id = t.Rule_Id
-JOIN #test_sick_data ts ON ts.Employee_Accrual_Id=sp.Employee_Accrual_Id
-JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
-JOIN #paidYears p ON p.paidyear = t.paidYear
-WHERE 
-T.PYC!=SP.prev_year_sick_time_available 
-AND sr.Is_Balance_Carry_Over=1 AND sr.Balance_Carry_Over_Cap>0 AND sr.Balance_Carry_Over_Cap<t.PYC
-AND p.Id=@i;
-
-UPDATE t
-SET t.totalAccruedHours = IIF((sr.Balance_Carry_Over_Cap-t.PYC)<0,0,(sr.Balance_Carry_Over_Cap-t.PYC))
---SELECT sp.prev_year_sick_time_available,Balance_Carry_Over_Cap,t.*
-FROM #tempsickhours t
-JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp
-ON sp.Client_Id = t.Client_Id
-AND sp.Eor_Employee_Id = t.Eor_Employee_Id
-AND sp.rule_id = t.Rule_Id
-JOIN #test_sick_data ts ON ts.Employee_Accrual_Id=sp.Employee_Accrual_Id
-JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
-JOIN #paidYears p ON p.paidyear = t.paidYear
-WHERE 
---T.PYC!=SP.prev_year_sick_time_available 
-sr.Is_Balance_Carry_Over=1 AND sr.Balance_Carry_Over_Cap>0 AND sr.Balance_Carry_Over_Cap<t.totalAccruedHours+t.PYC
-AND p.Id=@i;
 
 SET @i=@i+1;
 END

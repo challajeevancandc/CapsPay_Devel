@@ -441,7 +441,7 @@ DROP TABLE IF EXISTS #tempsickhours;
 SELECT t.Eor_Employee_Id,
        t.Client_Sick_Time_Pool_Id,
        t.Rule_Id,
-       YEAR(t.Work_Start_Date) AS paidYear,
+       YEAR(t.Pay_Date) AS paidYear,
        CONVERT(DECIMAL(18, 6), SUM(t.totalWorkedHours)) AS totalWorkedHours,
        CONVERT(DECIMAL(18, 6), SUM(t.totalAccruedHours)) AS totalAccruedHours,
        CONVERT(DECIMAL(18, 6), SUM(t.totalSickTakenHours)) AS totalSickTakenHours,
@@ -456,7 +456,7 @@ WHERE t.isDeleted = 0
 GROUP BY t.Eor_Employee_Id,
          t.Client_Sick_Time_Pool_Id,
          t.Rule_Id,
-         YEAR(t.Work_Start_Date);
+         YEAR(t.Pay_Date);
 
 
 
