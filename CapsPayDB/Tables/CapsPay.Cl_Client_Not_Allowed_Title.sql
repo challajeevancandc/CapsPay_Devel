@@ -5,7 +5,7 @@ CREATE TABLE [CapsPay].[Cl_Client_Not_Allowed_Title]
 [Union_Contract_Id] [int] NOT NULL,
 [Schedule_Id] [int] NOT NULL,
 [Schedule_Occupation_Id] [int] NOT NULL,
-[Is_Not_Allowed_For_Corp] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Not_Allowed_Title_Is_Not_Allowed_For_Corp] DEFAULT ((0)),
+[Is_Allowed_For_Corp] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Not_Allowed_Title_Is_Allowed_For_Corp] DEFAULT ((0)),
 [Is_Deleted] [int] NOT NULL CONSTRAINT [DF_Cl_Client_Not_Allowed_Title_Is_Deleted] DEFAULT ((0)),
 [Created_By] [int] NOT NULL,
 [Created_On] [datetime] NOT NULL,
