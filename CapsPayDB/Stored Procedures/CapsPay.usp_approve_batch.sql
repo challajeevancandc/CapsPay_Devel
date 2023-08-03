@@ -909,7 +909,7 @@ AS
 	  ON  clnoall.Union_Contract_Id = hguc.Union_Contract_Id
 	  AND clnoall.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id 
 	  AND clnoall.Schedule_Id=tcg.Schedule_Id
-	  AND clnoall.Is_Deleted=0 AND clnoall.Is_Not_Allowed_For_Corp=1
+	  AND clnoall.Is_Deleted=0 AND clnoall.Is_Allowed_For_Corp=1
 	  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = tcg.Project_Id
 	  AND proj.Client_Id = clnoall.Client_Id AND proj.Is_Deleted=0 
       INNER JOIN Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
