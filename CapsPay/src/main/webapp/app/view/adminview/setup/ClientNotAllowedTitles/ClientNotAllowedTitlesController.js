@@ -1,8 +1,6 @@
 /**
  * 
  */
-
-
 Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowedTitlesController', {
 	extend: 'Ext.app.ViewController',
 	/*
@@ -43,7 +41,7 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 			});
 		}
 	},
-	
+
 	clearComboStore: function(isUnion, isSchedule, isGridListReload) {
 		var me = this;
 		me.lookupReference('clientNotAllowedTitlesForm').reset();
@@ -94,59 +92,30 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
-			me.lookupReference('isNotAllowedForCorp').setDisabled(true);
+			me.lookupReference('isAllowedForCorp').setDisabled(true);
 		}
 	},
-	loadContractUnionScheduleOccupationList: function(result) {
+	
+	loadContractUnionScheduleOccupationList: function() {
 		var me = this;
-		var clientNotAllowedTitlesStore = me.getStore('setupClientNotAllowedTitlesList');
-
-		if (clientNotAllowedTitlesStore != undefined) {
-			clientNotAllowedTitlesStore.removeAll();
-			var paramsObject = {
+		me.clearComboStore(false, false, true);
+		var gridStore = me.getStore('setupClientNotAllowedTitlesList');
+		gridStore.getProxy().setExtraParams({
 				clientId: me.clientId,
 				clientScheduleId: me.lookupReference('contractUnionScheduleCombo').getValue()
-			};
-				var me = this;
-		Ext.Ajax.request({
-			url: 'clientNotAllowedTitlesController/getClientNotAllowedTitlesList',
-			timeout: 360000,
-			method: 'GET',
-			params: paramsObject,
-			success: function(response) {
-				try {
-				me.clearComboStore(false, false, true);
-					var result = Ext.decode(response.responseText);
-					var clientNotAllowedTitlesStore = me.getStore('setupClientNotAllowedTitlesList');
-					clientNotAllowedTitlesStore.loadData(result);
-					
-				}
-				catch (ex) {
-					// Hide the progress bar upon success of operation
-					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-				}
-			},
-			failure: function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
-				} else {
-					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
-				}
-			}
-		});
-			
-		}
+			});
+			gridStore.load();
 	},
+	
 	onGridRecordSelect: function(view, selectedRecord, item, index, event) {
 		var me = this;
-		me.lookupReference('isNotAllowedForCorp').setDisabled(false);
+		me.lookupReference('isAllowedForCorp').setDisabled(false);
 		if (selectedRecord != undefined) {
 			// Getting the current form object
 			me.currentForm = me.getView().formReference;
 			// load record in form
-			var value = selectedRecord.data.isNotAllowedForCorp;
-			me.lookupReference('isNotAllowedForCorp').setValue(value);
+			var value = selectedRecord.data.isAllowedForCorp;
+			me.lookupReference('isAllowedForCorp').setValue(value);
 		}
 	},
 	// overriding save functionality refresh
@@ -159,26 +128,26 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 		formFieldValues.contractId = contractCombo.getSelection().data.contractId;
 		formFieldValues.clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 		//me.currentForm.getValues();
-		formFieldValues.isNotAllowedForCorp = me.lookupReference('isNotAllowedForCorp').getValue() == true ? 1 : 0;
+		formFieldValues.isAllowedForCorp = me.lookupReference('isAllowedForCorp').getValue() == true ? 1 : 0;
 		// Mixin - function to save the form
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.clientNotAllowedTitleId != null && formFieldValues.clientNotAllowedTitleId != '') { // update the record
 				me.showProgressWindow('Updating, please wait...', 'Updating...');
 				me.submitFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-				
+
 			} else {
-				 // new record saving
+				// new record saving
 				me.showProgressWindow('Saving, please wait...', 'Saving...');
 				me.submitFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-			
+
 			}
-		}else{
+		} else {
 			return;
 		}
-		me.lookupReference('isNotAllowedForCorp').setDisabled(true);
+		me.lookupReference('isAllowedForCorp').setDisabled(true);
 		me.onRefreshBtnClick();
 	},
-	
+
 	isValidContent: function() {
 		if (this.lookupReference('contractUnionScheduleCombo').getValue() == null) {
 			Helper.showMessage('Error', 'You must select schedule before saving.', null, Ext.MessageBox.ERROR);
@@ -186,7 +155,7 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 		}
 		return true;
 	},
-		submitFormDetails : function(currentGrid, currentForm, formValues, isGridListRefresh) {
+	submitFormDetails: function(currentGrid, currentForm, formValues, isGridListRefresh) {
 		// add login user id
 		var operation=Helper.CREATE_OPERATION;
 		formValues.updatedBy = Helper.getLoginUserId();
@@ -194,11 +163,11 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 		// Validating form data
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
-			url :'clientNotAllowedTitlesController/saveOrUpdateClientNotAllowedTitles',
-			timeout : 6000000, // 120 seconds
-			method : 'POST',
-			jsonData : formValues,
-			success : function(response) {
+			url: 'clientNotAllowedTitlesController/saveOrUpdateClientNotAllowedTitles',
+			timeout: 6000000, // 120 seconds
+			method: 'POST',
+			jsonData: formValues,
+			success: function(response) {
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
@@ -214,7 +183,7 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 									if (record.updateCount != undefined && record.updateCount >= 0) {
 										me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
 										me.clearComboStore(false, false, true);
-									    me.loadContractUnionScheduleOccupationList();
+										me.loadContractUnionScheduleOccupationList();
 									}
 								} else {
 									// reload grid data if isGridListRefresh = true
@@ -238,7 +207,7 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 
 				}
 			},
-			failure : function(response) {
+			failure: function(response) {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
@@ -247,8 +216,8 @@ Ext.define('CapsPay.view.adminview.setup.ClientNotAllowedTitles.ClientNotAllowed
 			}
 		});
 	},
-	
-	onRefreshBtnClick : function(btn) {
+
+	onRefreshBtnClick: function(btn) {
 		var me = this;
 		me.loadContractUnionScheduleOccupationList();
 	},

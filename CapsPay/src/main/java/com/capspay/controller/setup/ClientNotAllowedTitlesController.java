@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
@@ -16,15 +17,15 @@ public class ClientNotAllowedTitlesController extends ErrorHandlingController {
 	@Autowired
 	ClientNotAllowedTitlesService clientNotAllowedTitlesService;
 	// To get the grid&form  data
-	@RequestMapping(value = "clientNotAllowedTitlesController/getClientNotAllowedTitlesList",  method = RequestMethod.GET,headers = "Accept=application/json")
+	@RequestMapping(value = "clientNotAllowedTitlesController/getClientNotAllowedTitlesList",  method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
-	List<ClientNotAllowedTitlesDto> getClientNotAllowedTitlesList(Integer clientScheduleId,Integer clientId)throws Exception{
+	List<ClientNotAllowedTitlesDto> getClientNotAllowedTitlesList(@RequestParam Integer clientScheduleId,@RequestParam Integer clientId)throws Exception{
 		return clientNotAllowedTitlesService.getClientNotAllowedTitlesList(clientScheduleId,clientId);
 	}
 	// To get contract name list for gridContractNameCmb combo
-	@RequestMapping(value = "clientNotAllowedTitlesController/getContractComboList",  method = RequestMethod.GET,headers = "Accept=application/json")
+	@RequestMapping(value = "clientNotAllowedTitlesController/getContractComboList",  method = RequestMethod.POST,headers = "Accept=application/json")
 	public@ResponseBody
-	List<ContractComboDto> getContractComboList(Integer clientId) throws Exception{
+	List<ContractComboDto> getContractComboList(@RequestParam Integer clientId) throws Exception{
 		return clientNotAllowedTitlesService.getContractComboList(clientId);
 	} 
 	// To save or Update isNotAllowedNotAllowedForCorp
