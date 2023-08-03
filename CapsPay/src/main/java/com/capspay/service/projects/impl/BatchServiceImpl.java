@@ -533,10 +533,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		commonDao.saveAPILog(methodName, batchDto.getSource(), "Batch Screen Validations ", batchDto.getUpdateUser().toString());
 		String message = ApplicationConstants.EMPTY_STRING;
 		if(StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getBatchDescription()))){
-			message += message.length()>0 ? " | 'BatchDescription' is a required field" : "'BatchDescription' is a required field" ;
+			message += message.length()>0 ? " | 'BatchDescription' is a required field and can not null/empty" : "'BatchDescription' is a required field and can not null/empty" ;
 		}
-		if(batchDto.getBatchDescription().length()>255){
-			message += message.length()>0 ? " | 'BatchDescription' can accept up to 255" : "'BatchDescription' can accept up to 255" ;
+		if(CommonUtil.nullCheck(batchDto.getBatchDescription()).length() >255){
+			message += message.length()>0 ? " | 'BatchDescription' can accept up to 255 characters" : "'BatchDescription' can accept up to 255 characters" ;
 		}
 		if(StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getWorkStartDate()))){
 			message += message.length()>0 ? " | 'WorkStartDate' is a required field" : "'WorkStartDate' is a required field" ;
