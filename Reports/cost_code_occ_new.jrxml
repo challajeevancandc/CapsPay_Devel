@@ -97,8 +97,9 @@
 		<defaultValueExpression><![CDATA[new String("0")]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pIsGtnProcess" class="java.lang.Boolean"/>
+	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_cost_code_occ_new $P{pOffice}, $P{pClient_from},  $P{pProject_from},  $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pInvoice_from}, $P{pInvoice_to}, $P{pCPJob_from}, $P{pBatch_from}, $P{pBatch_to}, $P{pWorkState}, $P{pResState}, $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pWorkDate_from}, $P{pWorkDate_to}, $P{pAggregateBy}, $P{pPrintParams}, $P{peor}, $P{pUserId}, 0,$P{pIsGtnProcess}]]>
+		<![CDATA[EXEC capspay.rp_cost_code_occ_new $P{pOffice}, $P{pClient_from},  $P{pProject_from},  $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pInvoice_from}, $P{pInvoice_to}, $P{pCPJob_from}, $P{pBatch_from}, $P{pBatch_to}, $P{pWorkState}, $P{pResState}, $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pWorkDate_from}, $P{pWorkDate_to}, $P{pAggregateBy}, $P{pPrintParams}, $P{peor}, $P{pUserId}, 0,$P{pIsGtnProcess},$P{pIsGTN}]]>
 	</queryString>
 	<field name="caggregate" class="java.lang.String"/>
 	<field name="batch_number" class="java.lang.String"/>
@@ -1695,9 +1696,7 @@ Total]]></text>
 					<font fontName="Arial" size="7" isBold="true" isItalic="false"/>
 					<paragraph leftIndent="2" rightIndent="2"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{project_name} != null ? $F{project_name} : ""
-
-    ]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{project_name} != null ? $F{project_name} : ""]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
 				<reportElement uuid="3dfb2675-7c96-4d19-b865-9cdbc4ecc5fb" x="3" y="0" width="83" height="36">

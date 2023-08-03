@@ -72,6 +72,7 @@
 	<parameter name="pIsGTNProcess" class="java.lang.Boolean">
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_transaction_audit_fees
 $P{pClient_from},
@@ -90,7 +91,8 @@ $P{pInvoiceDate_to},
 $P{pAggregateBy},
 $P{peor},
 $P{pUserId},
-$P{pIsGTNProcess}
+$P{pIsGTNProcess},
+$P{pIsGTN}
 ;]]>
 	</queryString>
 	<field name="category" class="java.lang.String"/>

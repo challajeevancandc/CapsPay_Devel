@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.8627639691774662"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="48"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -101,6 +101,7 @@
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pBreakByCPJN" class="java.lang.Long"/>
+	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[exec capspay.rp_fringe_recap
 $P{pOffice},
@@ -124,7 +125,7 @@ $P{pResState},
 $P{pAggregateBy},
 $P{peor},
 $P{pUserId},
-0]]>
+0,$P{pIsGTN}]]>
 	</queryString>
 	<field name="aggregate_by" class="java.lang.String"/>
 	<field name="aggregate_by_value" class="java.lang.String"/>

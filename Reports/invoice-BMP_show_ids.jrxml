@@ -72,6 +72,7 @@
 		<parameterDescription><![CDATA[Print list of parameters at bottom of report?]]></parameterDescription>
 		<defaultValueExpression><![CDATA[new Boolean(false)]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_invoice_details_by_show_ids
 $P{pOffice},
@@ -90,7 +91,9 @@ $P{pWorkDate_to},
 $P{pInvoiceState},
 $P{pOrderBy},
 $P{peor},
-$P{pUserId};]]>
+$P{pUserId},
+$P{pIsGTN}
+;]]>
 	</queryString>
 	<field name="invoiceNum" class="java.lang.String"/>
 	<field name="tk2_val" class="java.lang.String"/>

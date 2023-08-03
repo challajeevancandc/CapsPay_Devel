@@ -7,7 +7,8 @@ GO
 
 CREATE  PROCEDURE [CapsPay].[rp_invoice_details] @P_Invoice_Id   BIGINT,
                                                 @P_Is_Feedetail SMALLINT,
-                                                @P_Is_Bmp       SMALLINT
+                                                @P_Is_Bmp       SMALLINT,
+												@P_Is_Gtn		BIT
 AS
   BEGIN
       SET Nocount ON;

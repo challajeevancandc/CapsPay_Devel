@@ -21,7 +21,8 @@ CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id             
                                                        @P_Aggregate_By           VARCHAR(50),
                                                        @P_Eor_Id                 TINYINT,
                                                        @P_User_Id                INT,
-													   @P_Is_Gtn_Process         BIT
+													   @P_Is_Gtn_Process         BIT,
+													   @P_Is_Gtn				 BIT
 AS
   BEGIN
       SET Nocount ON;

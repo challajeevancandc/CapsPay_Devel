@@ -101,6 +101,7 @@
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pBreakByCPJN" class="java.lang.Long"/>
+	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC Capspay.rp_fringe_recap
 $P{pOffice},
@@ -124,7 +125,7 @@ $P{pResState},
 $P{pAggregateBy},
 $P{peor},
 $P{pUserId},
-1]]>
+1,$P{pIsGTN}]]>
 	</queryString>
 	<field name="aggregate_by" class="java.lang.String"/>
 	<field name="aggregate_by_value" class="java.lang.String"/>
