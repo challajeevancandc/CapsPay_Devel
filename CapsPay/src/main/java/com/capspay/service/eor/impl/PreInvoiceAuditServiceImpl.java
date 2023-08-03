@@ -145,7 +145,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		logger.info("PreInvoiceAuditServiceImpl -> unconsolidateInvoiceGroup");
 		PreInvoiceAuditDto preInvoiceAuditDto = new PreInvoiceAuditDto();
 		try {
-			preInvoiceAuditDao.updateNetCalcError(invoiceGroupId, 0);
 			int isFinalized;
 			int isLocked = 0;
 			if (!isAdmin) {
