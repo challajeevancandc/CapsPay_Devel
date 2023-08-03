@@ -12,8 +12,9 @@
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="mainReportTotal" class="java.math.BigDecimal" isForPrompting="false"/>
+	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_invoice_details $P{pidInvoice},0,1;]]>
+		<![CDATA[EXEC capspay.rp_invoice_details $P{pidInvoice},0,1,$P{pIsGTN};]]>
 	</queryString>
 	<field name="idInvoice" class="java.lang.Long"/>
 	<field name="category_name" class="java.lang.String"/>

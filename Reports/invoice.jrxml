@@ -86,6 +86,7 @@
 		<parameterDescription><![CDATA[Print list of parameters at bottom of report?]]></parameterDescription>
 		<defaultValueExpression><![CDATA[new Boolean(false)]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_invoice
 $P{pOffice},
@@ -105,7 +106,8 @@ $P{pInvoiceState},
 $P{pRadioButton},
 $P{pOrderBy},
 $P{peor},
-$P{pUserId}
+$P{pUserId},
+$P{pIsGTN}
 ;]]>
 	</queryString>
 	<field name="is_virtual_office" class="java.lang.Long"/>

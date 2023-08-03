@@ -108,6 +108,7 @@
 		<parameterDescription><![CDATA[Print list of parameters at bottom of report?]]></parameterDescription>
 		<defaultValueExpression><![CDATA[new Boolean(true)]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_invoice_fee_summary_BMP
 $P{pOffice},
@@ -126,7 +127,8 @@ $P{pWorkDate_to},
 $P{pAggregateBy},
 $P{pOrderBy},
 $P{peor},
-$P{pUserId}
+$P{pUserId},
+$P{pIsGTN}
 ;]]>
 	</queryString>
 	<field name="Process_Center_Name" class="java.lang.String"/>
@@ -661,6 +663,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<reportElement uuid="311f92b6-6713-497d-b801-980815490742" x="28" y="1" width="511" height="13"/>
 				<subreportParameter name="pidInvoice">
 					<subreportParameterExpression><![CDATA[$F{idInvoice}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pIsGTN">
+					<subreportParameterExpression><![CDATA[$P{pIsGTN}]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="subReportTotal">
 					<subreportParameterExpression><![CDATA[$V{subTotal3}]]></subreportParameterExpression>

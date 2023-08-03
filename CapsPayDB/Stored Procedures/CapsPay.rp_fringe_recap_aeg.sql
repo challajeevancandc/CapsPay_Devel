@@ -21,7 +21,8 @@ CREATE PROCEDURE [CapsPay].[rp_fringe_recap_aeg] @P_Office             VARCHAR(5
                                                  @P_Aggregate_By       VARCHAR(50),
                                                  @P_Print_Params       SMALLINT,
                                                  @P_Eor                BIGINT,
-                                                 @P_User_Id            BIGINT
+                                                 @P_User_Id            BIGINT,
+												 @P_Id_Gtn			   BIT
 AS
   BEGIN
       SET NOCOUNT ON;

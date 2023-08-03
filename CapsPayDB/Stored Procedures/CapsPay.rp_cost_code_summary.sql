@@ -15,7 +15,8 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_summary] @P_Office             VARCHAR(
                                                   @P_Aggregate_By       VARCHAR(50),
                                                   @P_Print_Params       VARCHAR(1),
                                                   @P_Eor                BIGINT,
-                                                  @P_User_Id            BIGINT
+                                                  @P_User_Id            BIGINT,
+												  @P_Is_Gtn				BIT
 AS
   BEGIN
       SET Nocount ON;

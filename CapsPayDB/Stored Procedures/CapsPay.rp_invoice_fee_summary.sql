@@ -19,7 +19,8 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_fee_summary] @P_Office             TINYIN
                                                     @P_Aggregate_By       VARCHAR(50),
                                                     @P_Order_By           VARCHAR(50),
                                                     @P_Eor                TINYINT,
-                                                    @P_User_Id            INT
+                                                    @P_User_Id            INT,
+													@P_Is_Gtn			  BIT
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;

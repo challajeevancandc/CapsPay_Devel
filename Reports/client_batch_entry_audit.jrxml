@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.818181818181823"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="181"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -91,6 +91,7 @@
 	<parameter name="pIsGtnProcess" class="java.lang.Boolean">
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_client_batch_entry_audit
 $P{pClient_from},
@@ -110,7 +111,8 @@ $P{pAggregateBy},
 $P{peor},
 $P{pUserId},
 $P{pReportId},
-$P{pIsGtnProcess}
+$P{pIsGtnProcess},
+$P{pIsGTN}
 ;]]>
 	</queryString>
 	<field name="eor_name" class="java.lang.String"/>
@@ -756,6 +758,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<subreportParameter name="pAggregateBy">
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy}]]></subreportParameterExpression>
 					</subreportParameter>
+					<subreportParameter name="pIsGTN">
+						<subreportParameterExpression><![CDATA[$P{pIsGTN}]]></subreportParameterExpression>
+					</subreportParameter>
 					<subreportParameter name="pInvoiceGroup_from">
 						<subreportParameterExpression><![CDATA[$P{pInvoiceGroup_from}]]></subreportParameterExpression>
 					</subreportParameter>
@@ -912,9 +917,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$F{fed_id}.equals("_") ? "" : "XXXXXX"+$F{fed_id}.substring(5,9)
-
-]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$F{fed_id}.equals("_") ? "" : "XXXXXX"+$F{fed_id}.substring(5,9)]]></textFieldExpression>
 				</textField>
 			</band>
 			<band height="13">

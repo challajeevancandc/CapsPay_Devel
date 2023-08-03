@@ -23,7 +23,8 @@ CREATE PROCEDURE CapsPay.rp_cost_code_MS (  @P_Office_Id        INT,
                                            @P_Eor_Id                TINYINT,    
                                            @P_User_Id               INT,    
                                            @P_Report_Id             TINYINT,    
-                                           @P_Is_Gtn_Process          BIT)    
+                                           @P_Is_Gtn_Process          BIT,
+										   @P_Is_Gtn				 BIT)    
                  
 AS   
   

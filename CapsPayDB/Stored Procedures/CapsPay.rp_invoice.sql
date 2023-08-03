@@ -20,7 +20,8 @@ CREATE PROCEDURE [CapsPay].[rp_invoice] @P_Office              TINYINT,
                                         @P_Show_Batch_Comments SMALLINT,-- show batch comments (0 = default)
                                         @P_Order_By            VARCHAR(50),
                                         @P_Eor                 TINYINT,
-                                        @P_User_Id             INT
+                                        @P_User_Id             INT,
+										@P_Is_Gtn			   BIT
 AS
   BEGIN
       SET Nocount ON;

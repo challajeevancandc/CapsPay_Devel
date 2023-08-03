@@ -83,6 +83,7 @@
 	<parameter name="pUserId" class="java.lang.Long" isForPrompting="false">
 		<defaultValueExpression><![CDATA[new Long(8)]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pIsGTN" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_fringe_recap_aeg
 $P{pOffice},
@@ -104,7 +105,8 @@ $P{pSSN_to},
 $P{pAggregateBy},
 $P{pPrintParams},
 $P{peor},
-$P{pUserId}]]>
+$P{pUserId},
+$P{pIsGTN}]]>
 	</queryString>
 	<field name="caggregate" class="java.lang.String"/>
 	<field name="ccompany" class="java.lang.String"/>

@@ -21,7 +21,8 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_details_by_show_ids] @P_Office           
                                                             @P_Invoice_State         TINYINT,--  0 = sent to A/C; 1 = finalized only (default), but not sent to A/C; 2 = unfinalized; 3 = Any State 
                                                             @P_Order_By              VARCHAR(50),
                                                             @P_Eor_Id                TINYINT,
-                                                            @P_User_Id               INT
+                                                            @P_User_Id               INT,
+															@P_Is_Gtn				 BIT
 AS
   BEGIN
       SET Nocount ON;
