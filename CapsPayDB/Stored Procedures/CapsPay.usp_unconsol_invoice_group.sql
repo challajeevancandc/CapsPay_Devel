@@ -216,7 +216,8 @@ AS
 				 Is_Ready_To_Print=0,
 				 FR_First_Followed_Up_On=NULL,
 				 FR_Followed_Up_Count=NULL,
-				 Invoice_Amount=0
+				 Invoice_Amount=0,
+				 is_net_calc_error=0
           WHERE  invoice_group_id = @P_Invoice_Group_Id
 
           SET @V_Ing_Rows = @@ROWCOUNT
