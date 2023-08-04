@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subReport 1" pageWidth="612" pageHeight="792" columnWidth="612" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="e5379e7f-6457-4104-9691-879050ab85d7">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.zoom" value="3.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
@@ -13,8 +13,9 @@
 	</parameter>
 	<parameter name="mainReportTotal" class="java.math.BigDecimal" isForPrompting="false"/>
 	<parameter name="pIsGTN" class="java.lang.Boolean"/>
+	<parameter name="ReportId" class="java.lang.Integer" isForPrompting="false"/>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_invoice_details $P{pidInvoice},0,0,$P{pIsGTN};]]>
+		<![CDATA[EXEC capspay.rp_invoice_details $P{pidInvoice},0,0,$P{pIsGTN},716;]]>
 	</queryString>
 	<field name="idInvoice" class="java.lang.Long"/>
 	<field name="category_name" class="java.lang.String"/>
