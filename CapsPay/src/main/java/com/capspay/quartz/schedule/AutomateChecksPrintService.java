@@ -62,7 +62,7 @@ public class AutomateChecksPrintService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(AutomateChecksPrintService.class);
 	
-	public void processAutoChecksPrint() {		
+	public void processAutoChecksPrint(Long invoiceGroupId) {		
 		try {
 			String queueStatus = environment.getProperty("QUEUE_ENABLED");
 			int isCheckIntervalEnabled = 0;
@@ -78,9 +78,9 @@ public class AutomateChecksPrintService {
 				}
 			}
 
-			if(isCheckIntervalEnabled == 1) {
+			if(isCheckIntervalEnabled == 1 || invoiceGroupId != null) {
 				logger.debug("Retrieving Auto Check list schecduled for the run");
-				List<PreInvoiceAuditDto> autoChecksLsit = preInvoiceAuditDao.getAutoChecksList();
+				List<PreInvoiceAuditDto> autoChecksLsit = preInvoiceAuditDao.getAutoChecksList(invoiceGroupId);
 				List<Long> finalizeGrpIds = new ArrayList<Long>();
 				List<Long> chkPrintGrpIds = new ArrayList<Long>();
 				String chkPrintInvGrpIds = "";

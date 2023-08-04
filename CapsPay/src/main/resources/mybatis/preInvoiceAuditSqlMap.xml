@@ -219,7 +219,7 @@
 	</select>
 	
 	<select id="getAutoChecksList" resultType="com.capspay.dto.eor.PreInvoiceAuditDto">
-			EXEC CapsPay.usp_auto_checks_print_schedule_invoice_List;
+			EXEC CapsPay.usp_auto_checks_print_schedule_invoice_List #{invoiceGroupId};
 	</select>
 	
 	<select id="getInvoiceGroupDetails" resultType="com.capspay.dto.eor.PreInvoiceAuditDto">

@@ -64,7 +64,7 @@ public interface PreInvoiceAuditDao {
 	
 	public int updateInvoiceGroup(String invoiceGroupIds, Date checkPrintDate, String approvalStatus, Integer userId, Boolean isAutoMode) throws Exception;
 	
-	List<PreInvoiceAuditDto> getAutoChecksList();
+	List<PreInvoiceAuditDto> getAutoChecksList(Long invoiceGroupId);
 
 	PreInvoiceAuditDto getInvoiceGroupDetails(Long invoiceGroupId);
 	

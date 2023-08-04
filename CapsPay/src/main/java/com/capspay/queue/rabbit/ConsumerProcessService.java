@@ -37,6 +37,7 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.quartz.schedule.AutomateChecksPrintService;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
@@ -146,8 +147,9 @@ public class ConsumerProcessService {
 	
 	@Autowired
 	CommonDao commonDao;
-
 	
+	@Autowired
+	AutomateChecksPrintService automateChecksPrintService;
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
 		try {
@@ -491,9 +493,7 @@ public class ConsumerProcessService {
 						count = job.getCountOfChecks();
 						copies = job.getCopies();
 					}
-					
 				}
-	
 				if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
 					PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
 					invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
@@ -521,12 +521,12 @@ public class ConsumerProcessService {
 						}
 					}
 				}
+				automateChecksPrintService.processAutoChecksPrint(job.getInvoiceGroupId());
 			} catch (Exception e) {
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 				 commonDao.saveAPILog(methodName, "Errored", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 			}
 		}
-
 		if(duplicateCheckNumberErrorMessage.length() > 0) {
 			throw new Exception(duplicateCheckNumberErrorMessage.toString());
 		}

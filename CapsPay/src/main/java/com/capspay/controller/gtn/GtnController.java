@@ -54,6 +54,7 @@ import com.capspay.dao.security.UserDao;
 import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
+import com.capspay.quartz.schedule.AutomateChecksPrintService;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.StudioPlusFileUploadVO;
@@ -135,6 +136,9 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@Autowired
 	PreInvoiceAuditDao preInvoiceAuditDao;
+	
+	@Autowired
+	AutomateChecksPrintService automateChecksPrintService;
 	
 	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -513,6 +517,7 @@ public class GtnController  extends ErrorHandlingController {
 						printJob.setPrintType(PrintType.CHECK);
 						logger.info("Entering Into ptintAutochecks" + printJob.getInvoiceGroupId());
 						printJob = gtnCheckPrintService.printAutochecks(printJob);
+						automateChecksPrintService.processAutoChecksPrint(printJob.getInvoiceGroupId());
 					}else {
 						logger.error("Bank Account Mapping is incorrectly done for record - " + printJob.getInvoiceGroupId());
 					}
