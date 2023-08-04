@@ -120,8 +120,8 @@ AS
                         INSERT INTO #invoice_details
                         EXEC [CapsPay].[rp_invoice_details] @invoice_id , --@P_Invoice_Id   BIGINT,
                                                             0 ,           --@P_Is_Feedetail SMALLINT,
-                                                            0;            --@P_Is_Bmp       SMALLINT
-
+                                                            0,            --@P_Is_Bmp       SMALLINT
+															0;			  --@P_Is_Gtn		INT
                         SET @increment = @increment + 1;
 
                     END;
@@ -137,8 +137,8 @@ AS
                 INSERT INTO #invoice_details
                 EXEC [CapsPay].[rp_invoice_details] @invoice_id , --@P_Invoice_Id   BIGINT,
                                                     0 ,           --@P_Is_Feedetail SMALLINT,
-                                                    0;            --@P_Is_Bmp       SMALLINT
-
+                                                    0,            --@P_Is_Bmp       SMALLINT
+													0;			  --@P_Is_Gtn	
             END;
 
         -- Update Invoice Amount

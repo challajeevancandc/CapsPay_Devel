@@ -137,6 +137,13 @@ AS
                                                                AND pb_billing.is_deleted = 0
       WHERE  inv.invoice_group_id = @P_Invoice_Group_Id
              AND inv.is_deleted = 0
+		
+
+	   UPDATE invt
+       SET    is_deleted = 1
+	   FROM   Capspay.Invoice_Group_Totals invt
+       WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
+		  AND Is_Deleted=0
 
       ---- Delete Errors and Warnings From pr_Invoice message for this Invoice Group
       --UPDATE inv_msgs

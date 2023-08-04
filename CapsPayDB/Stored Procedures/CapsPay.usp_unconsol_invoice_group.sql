@@ -26,6 +26,7 @@ AS
       DECLARE @V_P_Iduser INT
       DECLARE @V_Tot_Rows INT
 	  DECLARE @V_Is_Finalized BIT
+	  DECLARE @V_inv_total INT
 	  DECLARE @V_Pay_Date DATE = (SELECT Pay_Date FROM CapsPay.Pr_Invoice_Group WHERE Invoice_Group_Id=@P_Invoice_Group_Id)
 
       BEGIN TRY
@@ -222,6 +223,14 @@ AS
 
           SET @V_Ing_Rows = @@ROWCOUNT
 
+
+		  UPDATE invt
+       SET    is_deleted = 1
+	   FROM   Capspay.Invoice_Group_Totals invt
+       WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
+		  AND Is_Deleted=0
+
+		  SET @V_inv_total =@@ROWCOUNT
           --
           UPDATE Capspay.Rp_Report_Audit
           SET    remove_datetime = GETDATE(),
