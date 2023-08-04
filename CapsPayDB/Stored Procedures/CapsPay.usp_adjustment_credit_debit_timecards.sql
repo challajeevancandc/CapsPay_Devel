@@ -721,7 +721,8 @@ AS
                    location_id,
 				   g_pension_gross,
 				   g_pension_units,
-				   is_cfwt_exempt)
+				   is_cfwt_exempt,
+				   Is_Sick_Pay)
       SELECT     DISTINCT
                  tch_new.timecard_header_id,
                  tcd_new.timecard_day_id,
@@ -812,7 +813,8 @@ AS
                  tcg.location_id,
 				 tcg.g_pension_gross,
 				 tcg.g_pension_units,
-				 tcg.is_cfwt_exempt AS is_cfwt_exempt
+				 tcg.is_cfwt_exempt AS is_cfwt_exempt,
+				 tcg.Is_Sick_Pay
       FROM       CapsPay.tc_timecard_gross tcg
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -1869,7 +1871,8 @@ AS
                    location_id,
 				   g_pension_gross,
 				   g_pension_units,
-				   is_cfwt_exempt)
+				   is_cfwt_exempt,
+				   Is_Sick_Pay)
       SELECT     DISTINCT
                  tch_new.timecard_header_id,
                  tcd_new.timecard_day_id,
@@ -1960,7 +1963,8 @@ AS
                  tcg.location_id,
 				 tcg.g_pension_gross,
 				 tcg.g_pension_units,
-				 tcg.is_cfwt_exempt AS is_cfwt_exempt
+				 tcg.is_cfwt_exempt AS is_cfwt_exempt,
+				 tcg.Is_Sick_Pay
       FROM       CapsPay.tc_timecard_gross tcg
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                    AND tch.is_deleted = 0

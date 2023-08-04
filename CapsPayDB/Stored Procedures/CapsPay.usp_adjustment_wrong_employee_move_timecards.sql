@@ -1378,7 +1378,8 @@ AS
                        is_split,
 					   g_pension_gross,
 					   g_pension_units,
-					   is_cfwt_exempt)
+					   is_cfwt_exempt,
+					   Is_Sick_Pay)
           SELECT     DISTINCT
                      Tch_new.timecard_header_id,
                      Tcd_new.timecard_day_id,
@@ -1468,7 +1469,8 @@ AS
                      0 AS is_split,
 					 tcg.g_pension_gross,
 					 tcg.g_pension_units,
-					 tcg.is_cfwt_exempt AS is_cfwt_exempt
+					 tcg.is_cfwt_exempt AS is_cfwt_exempt,
+					 tcg.Is_Sick_Pay
           FROM       CapsPay.tc_timecard_gross tcg
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                        AND Tch.is_deleted = 0
