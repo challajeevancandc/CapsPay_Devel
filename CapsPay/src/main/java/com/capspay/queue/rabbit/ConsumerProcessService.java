@@ -37,6 +37,7 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.quartz.schedule.AutomateChecksPrintService;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
@@ -146,6 +147,9 @@ public class ConsumerProcessService {
 
 	@Autowired
 	CommonDao commonDao;
+	
+	@Autowired
+	AutomateChecksPrintService automateChecksPrintService;
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
 		logger.info("ConsumerProcessService -> processConsumer");
@@ -496,6 +500,7 @@ public class ConsumerProcessService {
 						}
 					}
 				}
+				automateChecksPrintService.processAutoChecksPrint(job.getInvoiceGroupId());
 			} catch (Exception e) {
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 			}
