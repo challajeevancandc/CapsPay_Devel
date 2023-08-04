@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="432"/>
+	<property name="ireport.y" value="0"/>
 	<property name="ireport.callouts" value="##Fri Dec 23 14:25:11 PST 2011"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -1036,14 +1036,8 @@ $F{remit_Country} + "<br>" +
 		<band height="55">
 			<subreport>
 				<reportElement uuid="922ef41d-254e-4b9a-bc23-a457a4154328" x="28" y="1" width="511" height="13"/>
-				<subreportParameter name="ReportId">
-					<subreportParameterExpression><![CDATA[716]]></subreportParameterExpression>
-				</subreportParameter>
 				<subreportParameter name="pidInvoice">
 					<subreportParameterExpression><![CDATA[$F{idInvoice}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="pIsGTN">
-					<subreportParameterExpression><![CDATA[$P{pIsGTN}]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="mainReportTotal">
 					<subreportParameterExpression><![CDATA[$V{subTotal3}]]></subreportParameterExpression>
