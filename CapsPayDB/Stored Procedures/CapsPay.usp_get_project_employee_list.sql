@@ -35,12 +35,12 @@ BEGIN
 
 
         SELECT DISTINCT
-               clemp.Eor_Employee_Id,
-               cl.Eor_Id,
-               RIGHT(clemp.Ssn, 4),
-               clemp.First_Name,
-               clemp.Last_Name,
-               emp.Employee_Type_Id
+               clemp.Eor_Employee_Id AS eoremployeeId,
+               cl.Eor_Id AS eorId,
+               RIGHT(clemp.Ssn, 4) AS ssn,
+               clemp.First_Name AS firstName,
+               clemp.Last_Name AS lastName,
+               emp.Employee_Type_Id AS employeeTypeId
         FROM CapsPay.Em_Project_Employee projemp
             JOIN CapsPay.Em_Employee clemp
                 ON clemp.Employee_Id = projemp.Employee_Id
