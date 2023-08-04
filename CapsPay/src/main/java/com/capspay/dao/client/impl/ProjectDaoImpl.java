@@ -22,6 +22,7 @@ import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.combo.ProjectTrackingkeysDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 
@@ -395,6 +396,12 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("projectId", projectId);
 		param.put("isExternalUser",isExternalUser);
 		return sessionTemplate.selectList("projectSqlMap.projectDtoList",param);
+	}
+	@Override
+	public List<ProjectTrackingkeysDto> getProjectTrackingKeyDetailsByProjectId(Integer projectId){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		return sessionTemplate.selectList("projectSqlMap.getProjectTrackingKeyDetailsByProjectId",param);
 	}
 	
 

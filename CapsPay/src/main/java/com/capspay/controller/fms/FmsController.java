@@ -51,6 +51,8 @@ import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.LocationComboDto;
+import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.combo.ProjectTrackingkeysDto;
 import com.capspay.dto.common.BatchResponse;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
@@ -3679,4 +3681,19 @@ try {
 				//return "Direct Deposit information is unsuccessful";
 			}
 		}
+	 
+	 @RequestMapping(value = "/fmsController/getProjectTrackingKeyDetailsByProjectId", method = RequestMethod.POST,headers = "Accept=application/json")
+		public @ResponseBody
+		List<ProjectTrackingkeysDto> getProjectTrackingKeyDetailsByProjectId(Integer projectId) throws Exception {
+			List<ProjectTrackingkeysDto> ProjectTrackingKeyDetailsByProjectId = new ArrayList<ProjectTrackingkeysDto>();
+			try {
+				ProjectTrackingKeyDetailsByProjectId = projectDao.getProjectTrackingKeyDetailsByProjectId(projectId);
+			} catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				throw e;
+			}
+			return ProjectTrackingKeyDetailsByProjectId;
+		}
+	 
+	 
 } 
