@@ -9,6 +9,8 @@ import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.combo.ProjectTrackingkeysDto;
+import com.capspay.dto.eor.EorEmployeeDto;
+import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 
@@ -90,6 +92,8 @@ public interface ProjectDao {
 	List<ProjectsSubDto> projectDtoList(Integer clientId, Integer projectId, Integer isExternalUser);
 	
 	List<ProjectTrackingkeysDto> getProjectTrackingKeyDetailsByProjectId(Integer projectId);
+	
+	List<EorEmployeeDto> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto);
 	
 	
 

@@ -65,6 +65,7 @@ import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
+import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeMappingDataDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
@@ -77,6 +78,7 @@ import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
+import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
@@ -3695,5 +3697,18 @@ try {
 			return ProjectTrackingKeyDetailsByProjectId;
 		}
 	 
+	 @RequestMapping(value = "/fmsController/getProjectEmpolyeeList", method = RequestMethod.POST,headers = "Accept=application/json")
+	    @ResponseBody
+		public List<EorEmployeeDto> getProjectEmpolyeeList(@RequestBody SearchProjectEmployeeDto searchProjectEmployeeDto) throws Exception {
+			try {
+				if(CommonUtil.nullCheck(searchProjectEmployeeDto.getProjectId())==0){
+					throw new Exception("projectId is a required field");
+				}
+				List<EorEmployeeDto> ProjectEmpolyeeSerach = projectDao.getProjectEmpolyeeList(searchProjectEmployeeDto);
+				return ProjectEmpolyeeSerach;
+			} catch (Exception e) {
+				throw e;
+			}
+		}
 	 
 } 
