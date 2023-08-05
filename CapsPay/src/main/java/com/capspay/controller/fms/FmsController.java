@@ -40,6 +40,7 @@ import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
+import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.EmployeeFormDataDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
@@ -76,6 +77,9 @@ import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.impl.EmployeeType;
 import com.capspay.service.gtn.GtnService;
+import com.capspay.service.projects.BatchService;
+import com.capspay.service.projects.ProjectLocationService;
+
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.timecard.AutomationTimecardService;
@@ -149,7 +153,11 @@ public class FmsController extends ErrorHandlingController {
 	AutomateCheckStubService automateCheckStubService;
 	
 	@Autowired
-	ConsumerProcessService consumerProcessService; 
+	ConsumerProcessService consumerProcessService;
+	
+	@Autowired
+	ProjectLocationService projectLocationService;
+
 		
 	@Autowired
 	ProjectDao projectDao;
@@ -2268,6 +2276,7 @@ public class FmsController extends ErrorHandlingController {
 		 noteDto.setDeleted(0);
 		 saveOrUpdateNote(noteDto);
 	 }
+
 	 @RequestMapping(value = "/fmsController/getProjectList", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
 		List<ProjectsSubDto> getProjectDtoList(@RequestParam Integer clientId, @RequestParam @Nullable  Integer projectId, @RequestParam Integer isExternalUser,String source) throws Exception {
@@ -2308,4 +2317,20 @@ public class FmsController extends ErrorHandlingController {
 			 }		
 		 return results;
 	 }	 
+	 
+	 @RequestMapping(value = "/fmsController/getProjectWorkLocationList", method = RequestMethod.POST,headers = "Accept=application/json")
+		public @ResponseBody
+			List<LocationComboDto> getProjectWorkLocationList(@RequestParam Integer clientId,@RequestParam Integer isExternalUser) throws Exception {
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		   commonDao.saveAPILog(methodName, "ProjectWorkLocation", "Get Project Location List"+clientId,null);
+		   try {
+				List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
+				isExternalUser = CommonUtil.nullCheck(isExternalUser)==0 ? 0 : 1;
+				locationComboDtoList = this.projectLocationService.getClientWorkLocationList(clientId, isExternalUser);
+				return locationComboDtoList;
+		   }catch(Exception e) {
+			   commonDao.saveAPILog(methodName, "ProjectWorkLocation", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			   throw e;
+		   }
+		 }
 } 
