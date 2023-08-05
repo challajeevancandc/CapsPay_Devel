@@ -146,4 +146,11 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 		this.lookupDao = lookupDao;
 	}
 
+	@Override
+	public List<LookupComboDto> getLookUpTableForProject(Integer clientId,Integer eorId,Integer contractTypeId) {
+		logger.info("LookupServiceImpl -> getLookUpTableForProject");
+		List<LookupComboDto> lookupComboList = new ArrayList<LookupComboDto>();
+		lookupComboList = lookupDao.getLookUpTableListForProject(clientId, eorId, contractTypeId);
+		return lookupComboList;
+	}
 }

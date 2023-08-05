@@ -27,4 +27,6 @@ public interface ProjectService {
 	ProjectDto addUserProvisionToFolders(ProjectDto projectDto) throws Exception;
 	
 	ProjectDto onboardProjectToStudioPlus(ProjectDto projectDto, int isNewProject) throws Exception;
+	
+	public String projectValidations(ProjectDto projectDto) throws Exception;
 }

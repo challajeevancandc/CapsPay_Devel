@@ -232,5 +232,26 @@
 				AND Is_Deleted = 0 
 				AND Project_Id = #{projectId}); 
 	</select>
+		<update id="updateProject" parameterType="java.util.Map">
+	UPDATE CapsPay.Cl_Project
+	SET  Is_Active = #{isActive} ,Updated_By=#{updateUser}
+	WHERE  Project_Id = #{projectId};
+	</update>
+	
+	<select id="getIsLatestContractType" parameterType="java.util.Map" resultType="java.lang.Integer"> 
+		SELECT Contract_Type_Id FROM CapsPay.Cl_Project WITH (NOLOCK)
+ 			 WHERE Is_Active = 1 
+ 			 AND Is_Deleted = 0 
+ 			 AND Project_Id = #{projectId}
+	</select>
+		<select id="checkClientId" parameterType="java.lang.Integer" resultType="java.lang.Integer"> 
+		SELECT 1 
+		FROM CapsPay.Cl_Client
+		WHERE Is_Deleted=0 AND Client_Id = #{clientId} 
+	</select>
+	<update id="updateContactInfo" parameterType="java.util.Map" >
+		UPDATE CapsPay.Cl_Project SET Contact_Email=#{contactEmail},Contact_Name=#{contactName},Contact_Phone=#{contactPhone} 
+		WHERE Project_Id=#{projectId}
+	</update>
 </mapper>
 

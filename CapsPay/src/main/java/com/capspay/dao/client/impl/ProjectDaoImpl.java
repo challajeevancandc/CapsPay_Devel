@@ -336,4 +336,44 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("isActive", isActive);
 		return sessionTemplate.selectOne("projectSqlMap.checkProjectId", param);
 	}
+	@Override
+	public void updateProject(Integer projectId,Integer isActive,Integer updateUser){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		param.put("isActive", isActive);
+		param.put("updateUser",updateUser);
+		sessionTemplate.update("projectSqlMap.updateProject",param);
+	}
+	
+	@Override
+	public Integer validateContractTypeId(Integer clientId,Integer contractTypeId,Integer projectId) {
+		logger.info("ContractDaoImpl -> getContractComboList");
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("clientId", clientId);
+		parameterMap.put("contractTypeId", contractTypeId);
+		parameterMap.put("projectId", projectId);
+		return sessionTemplate.selectOne("contractSqlMap.validateContractTypeId",parameterMap);
+	}
+
+	@Override
+	public Integer getIsLatestContractType(Integer projectId) {
+		logger.info("projectDaoImpl -> getIsLatestContractType");
+		return sessionTemplate.selectOne("projectSqlMap.getIsLatestContractType", projectId);
+	}
+
+	@Override   
+	public Integer checkClientId(Integer clientId) {
+		return sessionTemplate.selectOne("projectSqlMap.checkClientId", clientId);
+	}
+	@Override
+	public void updateContactInfo(String contactName, String contactEmail, String contactPhone, Integer projectId){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("contactName", contactName);
+		param.put("contactEmail", contactEmail);
+		param.put("contactPhone", contactPhone);
+		param.put("projectId", projectId);
+		
+		sessionTemplate.update("projectSqlMap.updateContactInfo", param);
+	}
+>>>>>>> c7e19f9750... #14550 - Provide end point for Save or Update Project
 }

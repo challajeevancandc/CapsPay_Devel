@@ -68,4 +68,14 @@ public interface ProjectDao {
 
 	List<ProjectsSubDto> projectDtoList(Integer clientId, Integer projectId, Integer isExternalUser);
 	Integer checkProjectId(Integer projectId,Integer isActive);
+	
+	void updateProject(Integer projectId,Integer isActive,Integer updateUser) throws Exception;
+	
+	Integer validateContractTypeId(Integer clientId, Integer contractTypeId, Integer projectId);
+	
+	Integer getIsLatestContractType(Integer projectId);
+	
+	Integer checkClientId(Integer ClientId);
+	
+	void updateContactInfo(String contactName, String contactEmail, String contactPhone, Integer projectId);
 }

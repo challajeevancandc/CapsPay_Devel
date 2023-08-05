@@ -2,6 +2,10 @@ package com.capspay.dto.client;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.List;
+
+import com.capspay.dto.projects.CoordinatorDto;
+import com.capspay.dto.projects.LocationDto;
 
 public class ProjectDto implements Serializable {
 
@@ -157,6 +161,11 @@ public class ProjectDto implements Serializable {
 	private Integer isOnboardedToStudioPlus;
 	private Integer isWhiteListedInIPCP;
 	private Integer ipcpAssessmentType;
+	private Integer isFMSRequest=0;
+	private String source;
+	
+	private List<CoordinatorDto> projectCoordinatorList;
+	private List<LocationDto> projectLocationList;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -1244,6 +1253,38 @@ public class ProjectDto implements Serializable {
 
 	public void setIpcpAssessmentType(Integer ipcpAssessmentType) {
 		this.ipcpAssessmentType = ipcpAssessmentType;
+	}
+
+	public Integer getIsFMSRequest() {
+		return isFMSRequest;
+	}
+
+	public void setIsFMSRequest(Integer isFMSRequest) {
+		this.isFMSRequest = isFMSRequest;
+	}
+
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
+	}
+
+	public List<CoordinatorDto> getProjectCoordinatorList() {
+		return projectCoordinatorList;
+	}
+
+	public void setProjectCoordinatorList(List<CoordinatorDto> projectCoordinatorList) {
+		this.projectCoordinatorList = projectCoordinatorList;
+	}
+
+	public List<LocationDto> getProjectLocationList() {
+		return projectLocationList;
+	}
+
+	public void setProjectLocationList(List<LocationDto> projectLocationList) {
+		this.projectLocationList = projectLocationList;
 	}
 	
 }

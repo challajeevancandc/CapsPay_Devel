@@ -181,4 +181,6 @@ public class ApplicationConstants {
 	public static final String Project_Name_Pattern="[^a-zA-Z0-9_\\-\\s]";
 	public static final String ProjectORGID_Null="Unable to find Project Organization Id";
 	
+	public static final String ExternalUserDeletion = "Record can not be deleted for external User";
+	public static final String job_Num_REGEX="^[a-z\\\\sA-Z0-9_&;.:'\\\\\\\\-]*$";
 }
