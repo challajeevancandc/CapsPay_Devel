@@ -217,6 +217,20 @@
 	    (#{projectId} IS NULL OR Proj.Project_Id = #{projectId})
 	    AND Proj.is_active=1;
     </select>
-	
+	<select id="checkProjectId" parameterType="java.util.Map" resultType="java.lang.Integer"> 
+		SELECT 1 AS isProjectAvaliable 
+			WHERE EXISTS 
+			(SELECT 1 FROM CapsPay.Cl_Project WITH (NOLOCK)
+				WHERE Is_Active = #{isActive}
+				AND Is_Deleted = 0 
+				AND Project_Id = #{projectId}) 
+ 	   UNION ALL 
+ 	   SELECT 0 AS isProjectAvaliable 
+ 			WHERE NOT EXISTS 
+ 			(SELECT 1 FROM CapsPay.Cl_Project WITH (NOLOCK) 
+				WHERE Is_Active = #{isActive}
+				AND Is_Deleted = 0 
+				AND Project_Id = #{projectId}); 
+	</select>
 </mapper>
 

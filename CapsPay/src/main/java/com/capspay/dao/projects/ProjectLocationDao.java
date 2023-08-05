@@ -1,6 +1,7 @@
 package com.capspay.dao.projects;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.ProjectLocationComboDto;
@@ -32,5 +33,14 @@ public interface ProjectLocationDao {
 	List<ProjectLocationDto> getProjectLocationData(String state);
 
 	ProjectLocation saveOrUpdateProjectLocationApi(ProjectLocation projectLocation);
+	
 	List<ProjectLocationDto> getProjectLocationList(Integer projectId,Integer projectLocationId, Integer isExternalUser);		
+	
+	Integer IsLocationAvaliable(Integer projectId, Integer locationId, Integer isExternalUser);
+	
+	Map<String, String> getProjectLocationId(Integer projectId, String zip, Integer locationId);
+	
+	Integer IsProjectLocationInUse(Integer projectLocationId, Integer isExternalUser);
+
+	void updateProjectLocationDetails(Integer projectLocationId,Integer deleted);
 }

@@ -67,4 +67,5 @@ public interface ProjectDao {
 	public Integer getIsOnboardedToStudioPlusByClientId(Integer clientId);
 
 	List<ProjectsSubDto> projectDtoList(Integer clientId, Integer projectId, Integer isExternalUser);
+	Integer checkProjectId(Integer projectId,Integer isActive);
 }

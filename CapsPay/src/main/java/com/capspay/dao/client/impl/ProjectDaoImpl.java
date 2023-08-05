@@ -328,4 +328,12 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("isExternalUser",isExternalUser);
 		return sessionTemplate.selectList("projectSqlMap.projectDtoList",param);
 	}
+	
+	@Override   
+	public Integer checkProjectId(Integer projectId,Integer isActive) {
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		param.put("isActive", isActive);
+		return sessionTemplate.selectOne("projectSqlMap.checkProjectId", param);
+	}
 }

@@ -27,6 +27,7 @@ import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.symmetry.ste.STEException;
 
@@ -363,5 +364,37 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		this.projectLocationDao = projectLocationDao;
 	}
 	
+	 public String projectLocationValidations(ProjectLocationDto projectLocation, Integer isExternalUser) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, projectLocation.getSource(), "project Coordinator Validations ", projectLocation.getUpdateUser().toString());
+		
+		String message = ApplicationConstants.EMPTY_STRING;
+		
+		if( CommonUtil.nullCheck(projectLocation.getLocationId())==0 || ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip()))){
+  		 
+			if(CommonUtil.nullCheck(projectLocation.getLocationId())==0) {
+				message= message+"Location Id cannot be null/empty";
+				return message;
+  		 	}
+  		 	if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip()))) {
+  		 		message= message+"Zip cannot be null/empty";
+  		 	return message;
+  		 	}
+		}
+		Integer isLocationAvaliable = projectLocationDao.IsLocationAvaliable(projectLocation.getProjectId(), projectLocation.getLocationId(),isExternalUser);
+		if(CommonUtil.nullCheck(isLocationAvaliable)==0) {
+			message= message+"Location is not avaliable for this client.";
+			return message;
+		}
+		
+		if(StringUtils.isBlank(CommonUtil.nullCheck(projectLocation.getState())))  {
+			message= message+(message.length()>0? " | ": "" )+"State cannot be null/empty";
+		}
+		if(StringUtils.isBlank(CommonUtil.nullCheck(projectLocation.getCountry()))) {
+			message= message+(message.length()>0? " | ": "" )+"Country cannot be null/empty";
+		}
+
+		return message;
+	}
 	
 }

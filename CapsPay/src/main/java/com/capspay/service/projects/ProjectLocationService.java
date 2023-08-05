@@ -27,4 +27,6 @@ public interface ProjectLocationService {
 	List<ProjectLocationDto> getProjectLocationData(String state) throws Exception;
 
 	ProjectLocationDto saveOrUpdateProjectLocationApi(ProjectLocationDto projectLocationListDto) throws Exception;
+	
+	String projectLocationValidations(ProjectLocationDto projectLocation, Integer isExternalUser) throws Exception;
 }
