@@ -53,4 +53,5 @@ public interface UserDao {
 
 	void deleteSysUserCryptoDetils(Integer userId);
 
+	Integer isDuplicateProjectCoordinator(String email, Integer ProjectId,Integer isActive);
 }

@@ -184,5 +184,15 @@ public class UserDaoImpl implements UserDao {
 		sessionTemplate.update("userSqlMap.deleteSysUserCryptoDetils", userId);
 	}
 	
+	@Override
+	public Integer isDuplicateProjectCoordinator(String email, Integer projectId,Integer isActive) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("email", email);
+		params.put("projectId", projectId);
+		params.put("isActive", isActive);
+		
+		Integer result = sessionTemplate.selectOne("userSqlMap.isDuplicateProjectCoordinator", params);
+		return result;
+	}
 	
 }

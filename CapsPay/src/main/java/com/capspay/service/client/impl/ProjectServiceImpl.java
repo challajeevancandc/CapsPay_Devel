@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
+import java.util.regex.Pattern;
 import org.apache.commons.lang.StringUtils;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
@@ -29,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.setup.ContractDao;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.security.UserDao;
 import com.capspay.dto.client.IpcpProjectDto;
 import com.capspay.dto.client.IpcpResponseDto;
 import com.capspay.dto.client.ProjectDto;
@@ -110,6 +112,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Autowired
 	LookupService lookupService;
+	CommonDao commonDao;
+	
+	@Autowired
+	UserDao userDao;
 
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, Integer isClientUser, String projectName) throws Exception {
@@ -836,6 +842,61 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			throw e;
 		}
 	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	 public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception {
+		
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, projectUser.getSource(), "project Coordinator Validations ", projectUser.getUpdateUser().toString());
+		
+		String message = ApplicationConstants.EMPTY_STRING;
+		if(CommonUtil.nullCheck(projectUser.getProjectId())>0) {
+			Integer isProjectAvaliable = projectDao.checkProjectId(projectUser.getProjectId(),1);
+			if(CommonUtil.nullCheck(isProjectAvaliable)==0) {
+				message = "Project not Avaliable";
+				return message;
+			}
+		}
+		
+		Integer activeDuplicateEmail=0;
+		Integer inactiveDuplicateEmail=0;
+		
+		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getEmail()))){
+			return message += message.length()>0 ? " | 'Email' is a required field" : "'Email' is a required field" ;
+		}else if(projectUser.getEmail().length()>100) {
+			return message += message.length()>0 ? " | 'Email' should not exceed 100 characters" : "'Email' should not exceed 100 characters" ;
+		}else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
+			return message += message.length()>0 ? " | 'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" : "'Email' can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
+		}
+		if(!StringUtils.isBlank(projectUser.getFirstName()) && projectUser.getFirstName().length()>100) {
+			return message += message.length()>0 ? " | 'FirstName' should not exceed 100 characters" : "'firstName' should not exceed 100 characters" ;
+
+		}
+		if(!StringUtils.isBlank(projectUser.getLastName()) && projectUser.getLastName().length()>200){
+			return message += message.length()>0 ? " | 'LastName' should not exceed 200 characters" : "'LastName' should not exceed 200 characters" ;
+		}
+		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUser.getPhone()))){
+			projectUser.setPhone(null);
+		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
+			return message += message.length()>0 ? " | 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits" : " 'PhoneNumber' can accept Minimum of 8 Maximum of 15 Digits " ;
+		}
+			//duplicate user 
+				if(projectUser.getIsActive()==1) {
+					activeDuplicateEmail = userDao.isDuplicateProjectCoordinator(projectUser.getEmail(), projectUser.getProjectId(),projectUser.getIsActive());
+				}
+				if(CommonUtil.nullCheck(activeDuplicateEmail)>0 && projectUser.getIsActive()==1) {
+					return	message = "Coordinator Already exists";
+					
+				} if(projectUser.getIsActive()==0 && CommonUtil.nullCheck(activeDuplicateEmail)==0 && CommonUtil.nullCheck(projectUser.getProjectId())==0) {
+					return message += message.length()>0 ? " | 'isActive' can not be '0' while creating a new project Coordinator" : "'isActive' can not be '0' while creating a new project Coordinator" ;
+				}else {
+					return message ="newUser";
+				}
+				
+		//return message;
+	}
+
 
 	@Override
 	public String projectValidations(ProjectDto projectDto) throws Exception {

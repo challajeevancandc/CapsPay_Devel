@@ -74,7 +74,8 @@ public class SecurityUserDto implements Serializable {
 	private Integer isForgotPwdLinkExpired;
 	private boolean isInvPushToFMS;
 	private boolean isQueueEnabled;
-
+	private String source;
+	
 	public Integer getSecurityUserId() {
 		return securityUserId;
 	}
@@ -537,6 +538,14 @@ public class SecurityUserDto implements Serializable {
 
 	public void setQueueEnabled(boolean isQueueEnabled) {
 		this.isQueueEnabled = isQueueEnabled;
+	}
+
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
 	}
 
 }

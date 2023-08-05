@@ -455,5 +455,16 @@
 		WHERE  Security_User_Id =#{userId}
 		       AND is_deleted = 0 
 	</update>
+	
+	<select id="isDuplicateProjectCoordinator" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT 1 
+		FROM CapsPay.Sys_Security_User with (nolock)
+		WHERE email=#{email}
+		AND project_id=#{projectId}
+		AND is_deleted=0 
+		AND is_active=#{isActive}
+		ORDER BY 1 OFFSET 0 ROWS FETCH NEXT 1 ROW Only
+	</select>
+	
 </mapper>
 
