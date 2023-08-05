@@ -32,5 +32,5 @@ public interface ProjectLocationDao {
 	List<ProjectLocationDto> getProjectLocationData(String state);
 
 	ProjectLocation saveOrUpdateProjectLocationApi(ProjectLocation projectLocation);
-	
+	List<ProjectLocationDto> getProjectLocationList(Integer projectId,Integer projectLocationId, Integer isExternalUser);		
 }

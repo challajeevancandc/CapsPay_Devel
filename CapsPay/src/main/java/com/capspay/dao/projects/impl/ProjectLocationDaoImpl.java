@@ -132,4 +132,14 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+	
+	@Override
+	public List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer projectLocationId,Integer isExternalUser) {
+		logger.info("ProjectLocationDaoImpl -> getProjectLocationList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("projectLocationId", projectLocationId);
+		params.put("isExternalUser", isExternalUser);
+		return sessionTemplate.selectList("projectLocationSqlMap.getProjectLocationDataList", params);
+	}
 }

@@ -37,6 +37,7 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
@@ -62,6 +63,7 @@ import com.capspay.dto.eor.SearchEmployeeDetailsDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
+import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.model.common.Country;
@@ -166,6 +168,9 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	GtnService gtnService;
+	
+	@Autowired
+	ProjectLocationDao projectLocationDao;
 		
 	@Autowired
 	ContractService contractService;
@@ -2338,7 +2343,6 @@ public class FmsController extends ErrorHandlingController {
 			   throw e;
 		   }
 		 }
-
 	 @RequestMapping(value = "/fmsController/getContractTypeList", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
 		 List<ContractTypeComboDto>  getContractTypeList(@RequestParam Integer clientId) throws Exception {
@@ -2351,6 +2355,23 @@ public class FmsController extends ErrorHandlingController {
 				throw e;
 			}
 			return getContractTypeComboList;
+
+	 @RequestMapping(value = "/fmsController/getProjectLocationList", method = RequestMethod.POST,headers = "Accept=application/json")
+		public @ResponseBody
+		List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser,String source,Integer projectLocationId) throws Exception {
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
+				throw new Exception(ApplicationConstants.EmptySource);
+			}
+			if("CapsPayOne".equalsIgnoreCase(source)) {
+				isExternalUser = 1;
+	         }else {
+	        	 isExternalUser = CommonUtil.nullCheck(isExternalUser)==0 ? 0 : 1;
+	         }
+			commonDao.saveAPILog(methodName, source, "fmsController -> getProjectLocationList"+projectId, null);
+			List<ProjectLocationDto> projectLocationDtoList = new ArrayList<ProjectLocationDto>();
+			projectLocationDtoList = this.projectLocationDao.getProjectLocationList(projectId, projectLocationId,isExternalUser);
+			return projectLocationDtoList;
 		}
 
 } 
