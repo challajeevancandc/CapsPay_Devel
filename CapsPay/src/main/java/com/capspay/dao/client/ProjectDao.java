@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.client.IpcpProjectDto;
 import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.model.client.Project;
@@ -64,4 +65,6 @@ public interface ProjectDao {
 	void saveIpcpOnboardingDetails(IpcpProjectDto projectDto);
 	
 	public Integer getIsOnboardedToStudioPlusByClientId(Integer clientId);
+
+	List<ProjectsSubDto> projectDtoList(Integer clientId, Integer projectId, Integer isExternalUser);
 }

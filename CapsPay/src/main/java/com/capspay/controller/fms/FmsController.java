@@ -17,6 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.regex.Pattern;
+import javax.annotation.Nullable;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,11 +32,13 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.batch.UpdateBatchDto;
+import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.EmployeeFormDataDto;
@@ -144,6 +147,9 @@ public class FmsController extends ErrorHandlingController {
 	@Autowired
 	ConsumerProcessService consumerProcessService; 
 		
+	@Autowired
+	ProjectDao projectDao;
+	
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -2245,7 +2251,6 @@ public class FmsController extends ErrorHandlingController {
 	 public void processinvoiceReportGenerateAutomation() {
 		 automateInvoicePacketsService.processInvoiceReporstsAutomation();
 	 } 
-
 	 public void insertingMessageIntoNotes (Long eorEmployeeId, String effectiveDate, Integer updateUser, String message) throws Exception {
 		 NoteDto noteDto = new NoteDto();
 		 noteDto.setParentTable("EOREM");
@@ -2256,4 +2261,27 @@ public class FmsController extends ErrorHandlingController {
 		 noteDto.setDeleted(0);
 		 saveOrUpdateNote(noteDto);
 	 }
+	 @RequestMapping(value = "/fmsController/getProjectList", method = RequestMethod.POST,headers = "Accept=application/json")
+		public @ResponseBody
+		List<ProjectsSubDto> getProjectDtoList(@RequestParam Integer clientId, @RequestParam @Nullable  Integer projectId, @RequestParam Integer isExternalUser,String source) throws Exception {
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		 if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
+				throw new Exception(ApplicationConstants.EmptySource);
+			}
+			if("CapsPayOne".equalsIgnoreCase(source)) {
+				isExternalUser = 1;
+	         }else {
+	        	 isExternalUser = CommonUtil.nullCheck(isExternalUser)==0 ? 0 : 1;
+	         }
+			List<ProjectsSubDto> projectDtoList =null;
+			try {
+				commonDao.saveAPILog(methodName, source, "fmsController -> getProjectList"+projectId, null);
+				projectDtoList= this.projectDao.projectDtoList(clientId, projectId, isExternalUser);
+			} catch (Exception e) {
+				commonDao.saveAPILog(methodName, source,  "Exception : " + e.getStackTrace()[1], null);
+				throw e;
+			}
+			return projectDtoList;
+		}
+
 } 
