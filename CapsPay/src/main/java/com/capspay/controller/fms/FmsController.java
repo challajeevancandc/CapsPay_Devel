@@ -40,6 +40,7 @@ import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
+import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.EmployeeFormDataDto;
@@ -80,6 +81,7 @@ import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
 
+import com.capspay.service.setup.ContractService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.timecard.AutomationTimecardService;
@@ -164,6 +166,9 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	GtnService gtnService;
+		
+	@Autowired
+	ContractService contractService;
 	
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -2333,4 +2338,19 @@ public class FmsController extends ErrorHandlingController {
 			   throw e;
 		   }
 		 }
+
+	 @RequestMapping(value = "/fmsController/getContractTypeList", method = RequestMethod.POST,headers = "Accept=application/json")
+		public @ResponseBody
+		 List<ContractTypeComboDto>  getContractTypeList(@RequestParam Integer clientId) throws Exception {
+		 
+		 List<ContractTypeComboDto> getContractTypeComboList = null;
+			try {
+				getContractTypeComboList = this.contractService.getContractTypeComboList(clientId, null);
+			} catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				throw e;
+			}
+			return getContractTypeComboList;
+		}
+
 } 
