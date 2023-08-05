@@ -526,4 +526,15 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		return clientDao.getOnboardedToStudioPlusProjectsRemaningForClient(clientId, userId);
 	}
 
+	@Override
+	public List<ClientHeaderComboDto> getCurrentClientDetailByClientIdAndISExternalForALL(final Integer clientId,final Integer userId) throws Exception {
+		logger.info("ClientServiceImpl -> getCurrentClientDetailByClientId");
+		try {
+			return clientDao.getCurrentClientDetailByClientIdAndIsExternalForAll(clientId,userId);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+
 }

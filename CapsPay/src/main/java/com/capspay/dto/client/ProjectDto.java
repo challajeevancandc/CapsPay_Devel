@@ -166,6 +166,7 @@ public class ProjectDto implements Serializable {
 	
 	private List<CoordinatorDto> projectCoordinatorList;
 	private List<LocationDto> projectLocationList;
+	private Integer eorId;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -1255,6 +1256,7 @@ public class ProjectDto implements Serializable {
 		this.ipcpAssessmentType = ipcpAssessmentType;
 	}
 
+<<<<<<< HEAD
 	public Integer getIsFMSRequest() {
 		return isFMSRequest;
 	}
@@ -1285,6 +1287,14 @@ public class ProjectDto implements Serializable {
 
 	public void setProjectLocationList(List<LocationDto> projectLocationList) {
 		this.projectLocationList = projectLocationList;
+=======
+	public Integer getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
+>>>>>>> 2d3669a6d0... #16122 - Enhance project maintenance API
 	}
 	
 }

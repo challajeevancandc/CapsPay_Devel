@@ -21,6 +21,7 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,6 +36,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.NoteDao;
@@ -44,8 +46,10 @@ import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.batch.UpdateBatchDto;
+import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
+import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.common.NoteDto;
@@ -83,6 +87,7 @@ import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.PayrollInputDto;
+import com.capspay.model.client.Project;
 import com.capspay.model.common.Country;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
@@ -2715,6 +2720,148 @@ public class FmsController extends ErrorHandlingController {
          }                        
          return responseListVo;
      }
+	 private ProjectDto setDefaultValues(ProjectDto projectDto) throws Exception {
+		 logger.info("fmsController -> setDefaultValues");		 
+		 try {
+			 Integer securableId = ApplicationConstants.ClProject_AllowDuplicateJobNumbers;
+			 ClientHeaderComboDto defaultValues = new ClientHeaderComboDto();
+			 Boolean isCommercialsClient;
+			 Project existingProjectDto = new Project();
+			 List<ClientHeaderComboDto> clientDetails = null;
+			 if(CommonUtil.nullCheck(projectDto.getProjectId())==0) {
+			 clientDetails = clientService.getCurrentClientDetailByClientIdAndISExternalForALL(projectDto.getClientId(),projectDto.getUpdateUser());
+			 if(CollectionUtils.isEmpty(clientDetails)) {
+				 throw new Exception("User is not authorised to create Project");
+			 }
+			 else {
+				 defaultValues = clientDetails.get(0);
+				 isCommercialsClient = defaultValues.getClientTypeId() == 1 ? true : false;
+				 if(!isCommercialsClient) {
+					 projectDto.setIsWaiveMP(defaultValues.getWaiveMp());
+				 }else {
+					 projectDto.setIsAllowWalkingMeals(1);
+					 projectDto.setIsWaiveMP(0);
+				 }
+				 if (projectDto.getJobNumber() == null) {
+						projectDto.setJobNumber("");
+				}
+				 projectDto.setClientName(defaultValues.getClientName());
+				 projectDto.setUserIdPrefix(defaultValues.getUserIdPrefix());
+				 if(CommonUtil.nullCheck(projectDto.getIsExternalUser())==1) {
+					 projectDto.setIsSickTimeAccrual(defaultValues.getIsSickTimeAccrual());
+					 //projectDto.setIsIgnorePremiumOT(defaultValues.getIgnorePremiumOt());
+					 projectDto.setIsNoBillingCutOffs(defaultValues.getIsNoBillingCutoffs());
+					 projectDto.setIsUseCostCodeMapping(defaultValues.getUseCostcodeMapping());
+					 
+				 }else {
+					 Integer  costcode =CommonUtil.nullCheck(defaultValues.getUseCostcodeMapping()) ==0 ? 1 :defaultValues.getUseCostcodeMapping();
+					 projectDto.setIsUseCostCodeMapping(costcode);
+					 Integer  noBillingCutOff =CommonUtil.nullCheck(defaultValues.getIsNoBillingCutoffs()) ==0 ? 1 :defaultValues.getIsNoBillingCutoffs();
+					 projectDto.setIsUseCostCodeMapping(noBillingCutOff);
+				 }
+				 if(projectDto.getTrackingKeySetId()==null) {
+					 projectDto.setTrackingKeySetId(defaultValues.getTrackingKeySetId()); 
+				 }
+				 if(projectDto.getProjectSpecialRuleId()==null) {
+					 projectDto.setProjectSpecialRuleId(defaultValues.getProjectSpecialRuleId()); 
+				 }
+				 if(projectDto.getDepartmentId()==null) {
+					 projectDto.setDepartmentId(defaultValues.getDepartmentId());
+				 }
+				 if(projectDto.getProjectCategoryId() == null) {
+					 projectDto.setProjectCategoryId(defaultValues.getProjectCategoryId());
+				 } 
+				 
+				 if(projectDto.getReportGroupId()==null) {
+					 projectDto.setReportGroupId(defaultValues.getReportGroupId());
+				 }
+				if(projectDto.getDiskFormatId()==null) {
+					 projectDto.setDiskFormatId(defaultValues.getDiskFormatId());
+				}
+				if(projectDto.getStartOfProducersWeek()==null) {
+					projectDto.setStartOfProducersWeek(defaultValues.getStartOfProducersWeek());
+				}
+				 
+				 if(projectDto.getGarnishmentWorkWeek() == null) {
+					 projectDto.setGarnishmentWorkWeek(0);
+				 }
+				 if(projectDto.getIsExcludeFromWCompValidation() == null) {
+					 projectDto.setIsExcludeFromWCompValidation(0);
+				 }
+				 if(projectDto.getIsAllowSpecialCharacterTKValues() == null) {
+					 projectDto.setIsAllowSpecialCharacterTKValues(0);
+				 }
+				 if(defaultValues.getIsOnboardedToStudioPlus() == 1 || defaultValues.getIsEnabledForAutomation() == 1) {
+					 projectDto.setIsOnboardedToStudioPlus(1);
+				 }else {
+					 projectDto.setIsOnboardedToStudioPlus(0); 
+				 }
+				 if(projectDto.getIsWaiveMP() == 1) {
+					 projectDto.setIsOptionToWaiveMP(1);
+				 }
+				 if(projectDao.getAllowDuplicateJobPermission(projectDto.getUpdateUser(), securableId) == 1) {
+					 projectDto.setDuplicateJobNumber(true);
+				 }else {
+					 projectDto.setDuplicateJobNumber(false);
+				 }
+				 if(CommonUtil.nullCheck(projectDto.getEorId())!=1 && CommonUtil.nullCheck(projectDto.getEorId())!=3) {
+					 projectDto.setEorId(1);
+				 }
+				 projectDto.setIsAllowClientUse(CommonUtil.nullCheck(projectDto.getIsAllowClientUse()));
+				 projectDto.setIsDefaultOnProd(CommonUtil.nullCheck(projectDto.getIsDefaultOnProd()));
+				 projectDto.setIsDefaultSUIOnResident(CommonUtil.nullCheck(projectDto.getIsDefaultSUIOnResident()));
+				 projectDto.setIsDefaultWCOnResident(CommonUtil.nullCheck(projectDto.getIsDefaultWCOnResident()));
+				 
+			 }
+			 }else {
+				 existingProjectDto = clientDao.getEntityById(Project.class,projectDto.getProjectId());
+			 //set default values for existing projet
+				 projectDto.setIsAllowWalkingMeals(existingProjectDto.getIsAllowWalkingMeals());
+				 projectDto.setIsWaiveMP(existingProjectDto.getIsWaiveMP());
+				 projectDto.setJobNumber(projectDto.getJobNumber());
+				// projectDto.setClientName(existingProjectDto.getClientName());
+				// projectDto.setUserIdPrefix(existingProjectDto.getUserIdPrefix());
+				 projectDto.setIsSickTimeAccrual(existingProjectDto.getIsSickTimeAccrual());
+				 projectDto.setIsIgnorePremiumOT(existingProjectDto.getIsIgnorePremiumOT());
+				 projectDto.setIsNoBillingCutOffs(existingProjectDto.getIsNoBillingCutOffs());
+				 projectDto.setIsUseCostCodeMapping(existingProjectDto.getIsUseCostCodeMapping());
+				 projectDto.setTrackingKeySetId(existingProjectDto.getTrackingKeySetId());
+				 projectDto.setProjectSpecialRuleId(existingProjectDto.getProjectSpecialRuleId());
+				 projectDto.setDepartmentId(existingProjectDto.getDepartmentId());
+				 projectDto.setProjectCategoryId(existingProjectDto.getProjectCategoryId());
+				 projectDto.setReportGroupId(existingProjectDto.getReportGroupId());
+				 projectDto.setDiskFormatId(existingProjectDto.getDiskFormatId());
+				 projectDto.setStartOfProducersWeek(existingProjectDto.getStartOfProducersWeek());
+				 projectDto.setGarnishmentWorkWeek(existingProjectDto.getGarnishmentWorkWeek());
+				 projectDto.setIsExcludeFromWCompValidation(existingProjectDto.getIsExcludeFromWCompValidation());
+				 projectDto.setIsAllowSpecialCharacterTKValues(existingProjectDto.getIsAllowSpecialCharacterTKValues());
+				 //projectDto.setIsOnboardedToStudioPlus();
+				 projectDto.setIsOptionToWaiveMP(existingProjectDto.getIsOptionToWaiveMP());
+				 //projectDto.setDuplicateJobNumber(existingProjectDto.getDuplicateJobNumber);
+				 //projectDto.setEorId();
+				 //projectDto.setIsAllowClientUse(CommonUtil.nullCheck(existingProjectDto.getIsAllowClientUse()));
+				 projectDto.setIsDefaultOnProd(CommonUtil.nullCheck(existingProjectDto.getIsDefaultOnProd()));
+				 //projectDto.setIsDefaultSUIOnResident(CommonUtil.nullCheck(existingProjectDto.getsDefaultSUIOnResident()));
+				 //projectDto.setIsDefaultWCOnResident(CommonUtil.nullCheck(existingProjectDto.getIsDefaultWCOnResident()));
+				 projectDto.setClientId(existingProjectDto.getClientId());
+				 projectDto.setIsForceZeroScale(existingProjectDto.getIsForceZeroScale());
+				 projectDto.setIsAllowPayBelowScale(existingProjectDto.getIsAllowPayBelowScale());
+				 
+			 }
+			
+			 if(CommonUtil.nullCheck(projectDto.getIsExternalUser())==1 && 
+			(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getIsActive()+"")) || "null".equals(CommonUtil.nullCheck(projectDto.getIsActive()+""))))
+			 {
+				 projectDto.setDeleted(0);
+				 projectDto.setIsActive(1);
+			}
+			 		 }catch(Exception e) {
+			 throw e;
+		 }
+		 
+
+		 return projectDto;
+	 }
 
 	 public void insertingMessageIntoNotes (Long eorEmployeeId, String parentTable, String effectiveDate, Integer updateUser, String message) throws Exception {
 		 NoteDto noteDto = new NoteDto();

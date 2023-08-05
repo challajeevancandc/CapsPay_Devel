@@ -385,4 +385,14 @@ public class ProjectDaoImpl implements ProjectDao {
 	public Map<String,String> getUserIdPrefix(Integer projetId) {
 		return  sessionTemplate.selectOne("projectSqlMap.getUserIdPrefix", projetId);
 	}
+	
+	@Override
+	public Integer getAllowDuplicateJobPermission (Integer updateUser, Integer secId) {
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("updateUser", updateUser);
+		param.put("secId", secId);
+		Integer result = sessionTemplate.selectOne("projectSqlMap.getAllowDuplicateJobPermission", param);
+		return  result;
+	}
+	
 }

@@ -57,4 +57,6 @@ public interface ClientService {
 	
 	List<ProjectDto> getOnboardedToStudioPlusProjectsRemaningForClient(Integer clientId, Integer userId) throws Exception;
 	
+	List<ClientHeaderComboDto> getCurrentClientDetailByClientIdAndISExternalForALL(Integer clientId, Integer userId)
+			throws Exception;
 }

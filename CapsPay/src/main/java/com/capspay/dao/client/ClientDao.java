@@ -11,6 +11,7 @@ import com.capspay.dto.combo.ClientProdCoHierarchyDto;
 import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientTrainingTrustLimitMet;
+import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.upload.studioplus.StudioPlusPermisionEnum;
 
@@ -67,4 +68,7 @@ public interface ClientDao {
 	
 	List<ProjectDto> getOnboardedToStudioPlusProjectsRemaningForClient(Integer clientId, Integer userId) throws Exception;
 
+	List<ClientHeaderComboDto> getCurrentClientDetailByClientIdAndIsExternalForAll(Integer clientId, Integer userId);
+
+	public <T>  T getEntityById(Class<T> entityName, final Integer id)throws Exception;
 }
