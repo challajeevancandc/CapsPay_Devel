@@ -253,5 +253,21 @@
 		UPDATE CapsPay.Cl_Project SET Contact_Email=#{contactEmail},Contact_Name=#{contactName},Contact_Phone=#{contactPhone} 
 		WHERE Project_Id=#{projectId}
 	</update>
+	
+	<select id="getProjectUserCount" parameterType="java.lang.Integer" resultType="java.lang.Integer"> 
+		SELECT count(ssu.User_Id) 
+		FROM CapsPay.Sys_Security_User ssu 
+		WHERE Project_Id = #{projectId} 
+	</select>
+	<select id="getUserIdPrefix" parameterType="java.lang.Integer" resultType="java.util.Map">
+		SELECT
+		cl.Client_Name AS clientName,
+		cl.Client_Id AS clientId,
+		cl.User_Id_Prefix AS userIdPrefix,
+		proj.Proj_Name AS projectName
+		FROM CapsPay.Cl_Project proj join CapsPay.Cl_Client cl ON proj.Client_Id = cl.Client_Id and cl.Is_Deleted=0
+		where proj.Is_Deleted=0 and proj.Project_Id=#{projectId}
+	</select>
+	
 </mapper>
 

@@ -1,6 +1,7 @@
 package com.capspay.dao.client;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.client.IpcpProjectDto;
 import com.capspay.dto.client.ProjectDto;
@@ -78,4 +79,8 @@ public interface ProjectDao {
 	Integer checkClientId(Integer ClientId);
 	
 	void updateContactInfo(String contactName, String contactEmail, String contactPhone, Integer projectId);
+	
+	Integer getProjectUserCount(Integer projetId);
+	
+	Map<String, String> getUserIdPrefix(Integer clientId);
 }

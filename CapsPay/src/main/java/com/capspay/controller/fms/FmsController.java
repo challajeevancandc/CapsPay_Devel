@@ -49,6 +49,7 @@ import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectLocationResponse;
 import com.capspay.dto.common.ProjectResponse;
 import com.capspay.dto.eor.EmployeeFormDataDto;
@@ -76,8 +77,10 @@ import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.projects.LocationDto;
+import com.capspay.dto.projects.ProjectCoordinatorDataDto;
 import com.capspay.dto.projects.ProjectLocationDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
+import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.PayrollInputDto;
 import com.capspay.model.common.Country;
@@ -91,6 +94,7 @@ import com.capspay.quartz.schedule.UploadFileDetailsDto;
 import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.client.ClientService;
+import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.NoteService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.PreInvoiceAuditService;
@@ -113,6 +117,7 @@ import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.util.BeanUtil;
+import com.capspay.dto.projects.CoordinatorDto;
 import com.google.gson.Gson;
 import com.capspay.service.projects.BatchService;
 
@@ -196,6 +201,12 @@ public class FmsController extends ErrorHandlingController {
 	@Autowired
 	PreInvoiceAuditService preInvoiceAuditService;
 
+	@Autowired
+	ClientDao clientDao;
+	
+	@Autowired
+	ProjectService projectService;
+	
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -3126,5 +3137,74 @@ public class FmsController extends ErrorHandlingController {
 			}
 		}
 
+
+	 @RequestMapping(value = "/fmsController/saveOrUpdateProjectCoordinator", method = RequestMethod.POST, headers = "Accept=application/json" )
+	 public @ResponseBody
+	 List<ProjectCoordinatorResponse> saveOrUpdateProjectCoordinator(@RequestBody ProjectCoordinatorDataDto projectUserList) throws Exception {
+		
+		 List<ProjectCoordinatorResponse> responseListVo = new ArrayList<ProjectCoordinatorResponse>();
+		 ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName(),  source= projectUserList.getSource(); 
+		 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))){ 
+			 commonDao.saveAPILog(methodName, source,ApplicationConstants.EmptySource, CommonUtil.nullCheck(projectUserList.getUpdateUser())+"");
+			 responseVo.setIsSuccess(0);
+			 responseVo.setMessage(ApplicationConstants.EmptySource);
+			 responseListVo.add(responseVo);
+			 return responseListVo;
+		 }
+		 List<SecurityUserDto> projectUser = new ArrayList<SecurityUserDto>();
+		 for( CoordinatorDto list: projectUserList.getCoordinatorList() ) {
+			 SecurityUserDto user = new SecurityUserDto();
+			 user.setUpdateUser(projectUserList.getUpdateUser());
+			 user.setProjectId(projectUserList.getProjectId());
+			 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(list.getIsActive()+""))) {
+				 user.setIsActive(1);
+			}
+			 BeanUtils.copyProperties(list, user);
+			 projectUser.add(user);
+		 }
+
+		 PayrollInput payrollInput = new PayrollInput();	
+try {
+		Gson gson = new Gson();
+
+		String projectUserPayload = gson.toJson(projectUser);		 
+		payrollInput.setPayrollInput(projectUserPayload);								
+		payrollInput.setPackageTrackingId(null);
+		payrollInput.setChildPackageTrackingId(null);
+		payrollInput.setPayrollInputSource(source);
+		payrollInput.setPayrollInputType("ProjectUser");
+		payrollInput.setIsErrored(0);
+		payrollInput.setIsProcessed(0);
+	
+		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUser.get(0).getUpdateUser());
+			
+
+		 if(projectUser != null && projectUser.size()>0) {
+			 if(projectUser.size()>2) {
+				 commonDao.saveAPILog(methodName, source,projectUser.size()+" project User request to add", projectUser.get(0).getUpdateUser().toString());
+				 responseVo.setIsSuccess(0);
+				 responseVo.setMessage("Only 2 Project Users are allowed.");
+				 responseListVo.add(responseVo);
+				 return responseListVo;
+			 }
+			 commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Starts", projectUser.get(0).getUpdateUser().toString());
+			 responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
+			 payrollInput.setPayrollInputSent(new Gson().toJson(projectUserList));
+             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUserList.getUpdateUser());
+			 commonDao.saveAPILog(methodName, source, "Project Coordinator Creation Completed with response - "+responseListVo, projectUser.get(0).getUpdateUser().toString());
+		 }else {
+			 commonDao.saveAPILog(methodName, source,"Found empty Project User request.", projectUser.get(0).getUpdateUser().toString());
+			 responseVo.setIsSuccess(0);
+			 responseVo.setMessage("Found empty Project User request.");
+			 responseListVo.add(responseVo);
+		 }
+	}catch(Exception e) {
+		//payrollInput.setException(e.getLocalizedMessage());
+		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUserList.getUpdateUser());
+		throw e;
+	}
+		return  responseListVo;
+	}
 
 } 

@@ -466,5 +466,55 @@
 		ORDER BY 1 OFFSET 0 ROWS FETCH NEXT 1 ROW Only
 	</select>
 	
+	<update id="reActivateUser" parameterType="java.util.Map">
+	 UPDATE CapsPay.Sys_Security_User SET is_Active=1,
+	 first_Name=#{firstName},
+	 last_Name=#{lastName},
+	 phone=#{phone},
+	 Updated_By=#{updateUser}
+	 WHERE Project_Id=#{projectId} 
+	 AND Email=#{email}
+	
+	</update>
+	<select id="getSysSecurityUserDetails" parameterType="java.util.Map" resultType="com.capspay.model.security.User">
+			select 
+			usr.Security_User_Id as securityUserId,
+			usr.Office_Id as officeId,
+			usr.Client_Id as clientId,
+			usr.Project_Id as projectId,
+			usr.User_Id as userId,
+			usr.First_Name as firstName,
+			usr.Last_Name as lastName,
+			usr.Email as email,
+			usr.Is_Supervisor_Flag as isSupervisorFlag,
+			usr.Is_Client_Coordinator as isClientCoordinator,
+			usr.Supervisor_User_Key as supervisorUserKey,
+			usr.Is_Active as isActive,
+			usr.Is_Enforce_Password_Expire as isEnforcePasswordExpire,
+			usr.Is_Internal_Ops as isInternalOps,
+			usr.Is_Locked as isLocked,
+			usr.Last_Pwd_Updated_Date as lastPasswordUpdatedDate,
+			usr.Num_Of_Failed_Attempts as numOfFailedAttempts,
+			usr.Password_Expiry_Date as passwordExpiryDate,
+			usr.Salt as salt,
+			usr.Password_Hash as pwrdHash,
+			usr.Security_Question_1_Id as securityQuestionId1,
+			usr.Security_Question_2_Id as securityQuestionId2,
+			usr.Security_Question_3_Id as securityQuestionId3,
+			usr.Security_Answer_Salt as securityAnswerSalt,
+			usr.Security_Answer_1_Hash as securityAnswer1,
+			usr.Security_Answer_1_Hash as securityAnswer2,
+			usr.Security_Answer_1_Hash as securityAnswer3,
+			usr.Is_Deleted as deleted,
+			usr.Update_Count as updateCount,
+			usr.Updated_On as updateDatetime,
+			usr.Updated_By as updateUser,
+			usr.Is_Forgot_Pwd_Link_Expired as isForgotPwdLinkExpired
+			from capspay.sys_security_user usr with (nolock) where 
+			usr.Project_Id=#{projectId}
+			AND usr.Email=#{email}
+			AND usr.Is_Active=1
+			AND usr.is_deleted=0; 
+	</select>
 </mapper>
 

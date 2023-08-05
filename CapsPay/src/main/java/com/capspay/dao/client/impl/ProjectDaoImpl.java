@@ -375,5 +375,14 @@ public class ProjectDaoImpl implements ProjectDao {
 		
 		sessionTemplate.update("projectSqlMap.updateContactInfo", param);
 	}
->>>>>>> c7e19f9750... #14550 - Provide end point for Save or Update Project
+
+	@Override   
+	public Integer getProjectUserCount(Integer projetId) {
+		return sessionTemplate.selectOne("projectSqlMap.getProjectUserCount", projetId);
+	}
+
+	@Override
+	public Map<String,String> getUserIdPrefix(Integer projetId) {
+		return  sessionTemplate.selectOne("projectSqlMap.getUserIdPrefix", projetId);
+	}
 }
