@@ -1735,6 +1735,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.loiUpdateDatetime = me.lookupReference('loiUpdateDate').getRawValue();
 			currentForm.isPaperlessW2OptIn = me.lookupReference('isPaperlessW2').getValue()==true ? 1 : 0;
 			currentForm.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue()==true ? 1 : 0;
+			if(currentForm.lastW9VerifiedDate == ""){
+				currentForm.lastW9VerifiedDate=null;
+			}
+			if(currentForm.isLOIExpiryDate == ""){
+				currentForm.isLOIExpiryDate=null;
+			}
+			if(currentForm.loiUpdateDatetime == ""){
+				currentForm.loiUpdateDatetime=null;
+			}
 			
 			//w4 federal
 			currentForm.w4FederalFilingStatus = me.lookupReference('cmbFilingStatus').getValue();
