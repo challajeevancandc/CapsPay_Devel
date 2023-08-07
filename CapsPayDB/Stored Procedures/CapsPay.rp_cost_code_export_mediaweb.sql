@@ -1208,28 +1208,28 @@ where LEN(ISNULL(w.job_number, ''))=0
 						WHEN tREsult.record_type = 'EARNINGS' THEN tResult.tk1_val 
 						WHEN LEN(ISNULL(tResult.tk1_val_fringe, '')) = 0 THEN tResult.tk1_val ELSE tResult.tk1_val_fringe END
 					, ''))))
-				, 5), -- g/l acccount number
+				, 5),
 			'   ', -- set number
 			CASE WHEN record_type = 'EARNINGS' THEN
 				SUBSTRING(CONCAT(ISNULL(tResult.employee_name, ''), SPACE(35)), 1, 31)
 			ELSE
 				SUBSTRING(CONCAT('FRINGE-', ISNULL(tResult.employee_name, ''), SPACE(35)), 1, 31)
-			END, -- employee's name
-			ISNULL(FORMAT(tResult.check_date, 'MMddyy'), SPACE(6)), -- check date
-			REPLACE(FORMAT(ISNULL(tResult.transaction_amount, 0), '0#######.#0;-0######.#0'), '.', ''),  -- amount
-			'D', -- (D)ebit or (C)redit
+			END,
+			ISNULL(FORMAT(tResult.check_date, 'MMddyy'), SPACE(6)),
+			REPLACE(FORMAT(ISNULL(tResult.transaction_amount, 0), '0#######.#0;-0######.#0'), '.', ''),
+			'D',
 			--SUBSTRING(CONCAT('0', FORMAT(ISNULL(tResult.invoice_number, 0), '0#########')), 4, 10),
 			-- SUBSTRING(ISNULL(tresult.invoice_number, SPACE(10)), 4, 10),
-			SPACE(7), -- invoice number
-			'00000', -- vendor number 
-			SPACE(4), -- show number
-			SUBSTRING(CONCAT(ISNULL(tresult.work_state, SPACE(4)), SPACE(4)), 1,2), -- state abbreviation
+			SPACE(7),
+			'00000', -- SPACE(3), 'P/R_OFFSET MPF      W/E', FORMAT(tResult.check_week_ending_date, 'MM/dd/yy'), -- '11/23/19',
+			SPACE(4),
+			SUBSTRING(CONCAT(ISNULL(tresult.work_state, SPACE(4)), SPACE(4)), 1,2),
 			CASE WHEN LEFT(ISNULL(tResult.product_line_description, ''), 4) = 'COMM' THEN 'C' 
 				WHEN LEFT(ISNULL(tResult.product_line_description, ''), 3) = 'RES' THEN 'R' 
 				ELSE ' ' 
-			END, -- type (C=COMMERCIAL, R = RESIDUAL, BLANK)
-			SUBSTRING(CONCAT(ISNULL(REPLACE(tResult.masked_social_security,'-', ''), ''), SPACE(10)), 1, 9), -- social security number/corp id
-			ISNULL(SUBSTRING(CONCAT(FORMAT(tResult.check_week_ending_date, 'MMddyy'), SPACE(6)), 1, 6), SPACE(6)), -- week ending date
+			END, -- C=COMMERCIAL, R = RESIDUAL, BLANK
+			SUBSTRING(CONCAT(ISNULL(REPLACE(tResult.masked_social_security,'-', ''), ''), SPACE(10)), 1, 9),
+			ISNULL(SUBSTRING(CONCAT(FORMAT(tResult.check_week_ending_date, 'MMddyy'), SPACE(6)), 1, 6), SPACE(6)),
 			REPLACE(FORMAT(ISNULL(tResult.total_hours, 0), '0#######.#0;-0######.#0'), '.', ''), -- total hours
 			REPLACE(FORMAT(ISNULL(tResult.overtime_hours, 0), '0#######.#0;-0######.#0'), '.', ''), -- OT hours
 			REPLACE(FORMAT(ISNULL(tResult.regular_hours, 0), '0#######.#0;-0######.#0'), '.', ''), -- regular hours
@@ -1248,13 +1248,13 @@ where LEN(ISNULL(w.job_number, ''))=0
 			REPLACE(FORMAT(ISNULL(tResult.holiday, 0), '0#######.#0;-0######.#0'), '.', ''), -- holiday pay
 			REPLACE(FORMAT(ISNULL(tResult.phw, 0), '0#######.#0;-0######.#0'), '.', ''), -- phw
 			RIGHT(REPLACE(FORMAT(ISNULL(tResult.check_number, 0), '0#######.#0;-0######.#0'), '.', ''),6), --
-			' ', -- canada residence flag
-			SPACE(6), -- sub detail field
-			SUBSTRING(CONCAT(ISNULL(tResult.corp_code, ''), SPACE(30)), 1, 3), -- company initials
-			'0000000000', -- unused
-			SUBSTRING(CONCAT(ISNULL(tResult.tk2_val, SPACE(4)), SPACE(10)), 1, 3), -- free field
+			' ',
+			SPACE(6),
+			SUBSTRING(CONCAT(ISNULL(tResult.corp_code, ''), SPACE(30)), 1, 3),
+			'0000000000',
+			SUBSTRING(CONCAT(ISNULL(tResult.tk2_val, SPACE(4)), SPACE(10)), 1, 3),
 			SPACE(1),
-			SUBSTRING(CONCAT(ISNULL(tResult.invoice_number, ''), SPACE(10)), 1, 10) -- new invoice number
+			SUBSTRING(CONCAT(ISNULL(tResult.invoice_number, ''), SPACE(10)), 1, 10)
 			)
       FROM   #tresultfinal tResult
 	  WHERE isnull(tresult.transaction_amount, 0) != 0
