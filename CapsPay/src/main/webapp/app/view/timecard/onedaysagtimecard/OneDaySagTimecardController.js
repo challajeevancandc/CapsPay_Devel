@@ -248,6 +248,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				if (Ext.isEmpty(oneDaySagHeaderDto.miles)) {
 					oneDaySagHeaderDto.mileage = '';
 				}
+				oneDaySagHeaderDto.isClientUser = Helper.isClientUser() == true ? 1 : 0;
 				me.saveOneDaySagTimecard(oneDaySagHeaderDto, 'oneDaySagTimecardController/saveOrUpdateOneDaySagTimecard');
 			}
 		} catch (e) {

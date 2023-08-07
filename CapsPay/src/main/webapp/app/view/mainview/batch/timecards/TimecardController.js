@@ -530,7 +530,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var listToDisplay = [];
 					 for (var i = 0; i < record.length; i++ ){
 						if(record[i].computeMessage.includes(' This contract has conditions for employees being paid at scale.')
-							|| record[i].computeMessage.includes('Client COI is expired and an email was sent to client services')){
+							|| (!Helper.isClientUser() && record[i].computeMessage.includes('Client COI is expired and an email was sent to client services'))){
 							listToDisplay.push(record[i]);
 						}
 						

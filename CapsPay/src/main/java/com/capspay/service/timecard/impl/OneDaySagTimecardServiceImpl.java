@@ -1208,7 +1208,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				String amCustomerNumb = CommonUtil.nullCheck(result.get("amCustomerNum").toString());
 				if(!"".equalsIgnoreCase(coiWarningMsg)) {
 					commonDao.saveAPILog(methodName, "Computing OneDaySag", "Client COI expired for TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-					crewTimecardDto.getMessageList().add(new MessageDto(0, coiWarningMsg));
+					if(CommonUtil.nullCheck(crewTimecardDto.getIsClientUser())!=1) {
+						crewTimecardDto.getMessageList().add(new MessageDto(0, coiWarningMsg));
+					}
 					if(0==coiEmailSentOn){
 						commonDao.saveAPILog(methodName, "Computing OneDaySag", "Sending COI expire email will sent on TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 						String emailStatus=crewTimecardService.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId(),amCustomerNumb);

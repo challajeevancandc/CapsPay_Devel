@@ -389,6 +389,8 @@ public class OneDaySagHeaderDto implements Serializable {
     private int isMinWageError = 0;
     
     private BigDecimal roundedGross = BigDecimal.ZERO;
+    
+    private Integer isClientUser = 0; 
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1694,4 +1696,13 @@ public class OneDaySagHeaderDto implements Serializable {
 	public void setRoundedGross(BigDecimal roundedGross) {
 		this.roundedGross = roundedGross;
 	}
+
+	public Integer getIsClientUser() {
+		return isClientUser;
+	}
+
+	public void setIsClientUser(Integer isClientUser) {
+		this.isClientUser = isClientUser;
+	}
+	
 }
