@@ -98,11 +98,6 @@ AS
 		 Contract_Name VARCHAR(128)
 		 )
 
-		 INSERT INTO #tmp_MP_Contract
-		 (
-		     Contract_Id,
-		     Contract_Name
-		 )
           INSERT INTO #tmp_MP_Contract ([Contract_Id], [Contract_Name])
           VALUES
           ( 422, '399 AICP LM' ), 
