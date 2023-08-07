@@ -439,9 +439,6 @@ BEGIN
                 ON ptd.timecardTrackingId = tch.Tc_Automation_Tracking_Id
                    AND ptd.batchId = tch.Batch_Id
                    AND tch.Is_Deleted = 0
-            LEFT JOIN CapsPay.Pa_Batch pb WITH (NOLOCK)
-                ON pb.Batch_Id = tch.Batch_Id
-                   AND pb.Is_Deleted = 0
         ORDER BY tch.Timecard_Header_Id,
                  ptd.earnedDate;
 
