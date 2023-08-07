@@ -921,9 +921,11 @@ public class TimecardController extends ErrorHandlingController {
 	public @ResponseBody JSONObject uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file,
 			HttpServletResponse response, @RequestParam("batchId") Long batchId,
 			@RequestParam("createdBy") Integer createdBy) throws Exception {
-		logger.info("timecardController -> uploadReviewTimecardFile" + batchId);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "URTF","UploadReviewTimecardFile : " +batchId , createdBy.toString());
 		final JSONObject jsonVo = new JSONObject();
-		final String fileName = file.getOriginalFilename();
+		String fileName = file.getOriginalFilename();
+		fileName = escapeHtml(fileName);
 		String newFileName = null;
 		final String rndchars = RandomStringUtils.randomAlphanumeric(8);
 		if (fileName.indexOf(".") > 0) {
@@ -931,6 +933,7 @@ public class TimecardController extends ErrorHandlingController {
 			newFileName += "_" + batchId + "_" + rndchars;
 		}
 		try {
+			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , createdBy.toString());
 			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
 			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
 			resultFile.createNewFile();
@@ -939,6 +942,7 @@ public class TimecardController extends ErrorHandlingController {
 			fos.close();
 			automationTimecardService.updatedReviewLogByFileName(newFileName,
 					FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
+			commonDao.saveAPILog(methodName, "URTF","File uploaded to CapsPay : " +newFileName , createdBy.toString());
 			jsonVo.put("status", "Success");
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
 

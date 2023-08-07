@@ -164,9 +164,8 @@ public class ReviewFilesUploadService {
 					msg.setLength(0);
 					batchMap.put(batchFileUploadDto.getBatchId(), 0);
 				}
-			}
-			commonDao.saveAPILog(methodName, step,uploadCount+" Batch File Uploaded to Studio+ and "+failCount+" Batch File Failed to Upload out of total "+uploadBatchLst.size()+" Batch(es)", updateUser.toString()); 
-			
+				commonDao.saveAPILog(methodName, step,uploadCount+" Batch File Uploaded to Studio+ and "+failCount+" Batch File Failed to Upload out of total "+uploadBatchLst.size()+" Batch(es)", updateUser.toString());
+			}			
 			commonDao.saveAPILog(methodName, step,uploadCount+" Batch(es) Timecard started to Send to IPCP", updateUser.toString());
 			uploadCount=0;
 			failCount=0;
