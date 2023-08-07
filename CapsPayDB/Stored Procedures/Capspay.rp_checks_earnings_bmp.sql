@@ -2,12 +2,12 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 
 GO
-CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] (@P_Invoice_Group_ID	       BIGINT ,
-															  @P_Pay_Sheet_Id              BIGINT,
-                                                              @P_Is_Separate_Expense_Check BIT,
-                                                              @P_Void_Status               INT,
-                                                              @P_Return_Rows               BIGINT,
-                                                              @P_Check_Page                BIGINT)
+CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp]  ( @P_Invoice_Group_ID	       BIGINT ,
+													   @P_Pay_Sheet_Id              BIGINT,
+                                                       @P_Is_Separate_Expense_Check BIT,
+                                                       @P_Void_Status               INT,
+                                                       @P_Return_Rows               BIGINT,
+                                                       @P_Check_Page                BIGINT)
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -85,13 +85,13 @@ AS
 		 [mp1_units] INT,
 		 [mp2_units] INT,
 		 [Pay_Type_Code] VARCHAR(50),
-		 [Is_MP_Contr] BIT
+		 [Is_Show_MP_Table] BIT
 		 );
 		 DROP TABLE IF EXISTS #tmp_MP_Contract
 
 		 CREATE TABLE #tmp_MP_Contract
 		 (Contract_Id INT,
-		 Contract_Name varchar(128)
+		 Contract_Name VARCHAR(128)
 		 )
 
 		 INSERT INTO #tmp_MP_Contract
@@ -99,34 +99,34 @@ AS
 		     Contract_Id,
 		     Contract_Name
 		 )
-		 SELECT cont.Contract_Id,cont.Contract_Name
-		 FROM CapsPay.Hg_Contract cont
-		 WHERE cont.Contract_Name IN ('399 AICP AT',
-         '399 AICP ATD',
-         '399 AICP ATD - W AREA STANDARDS',
-         '399 AICP LM',
-         '399 AICP LM W/ AREA STANDARDS SUPP.',
-         '399 AICP TEAMSTERS',
-         '399 AICP TEAMSTERS - HYPHENATE',
-         '399 AICP TEAMSTERS W/ AREA STANDARDS SUPP.',
-         '399 AICP TEAMSTERS W/ ASA - HYPHENATE',
-         '399 LOW AT',
-         '399 LOW ATD',
-         '399 LOW LM',
-         '399 LOW LM W/ AREA STANDARDS SUPP. - LOW',
-         '399 LOW TEAMSTERS',
-         '399 LOW TEAMSTERS - HYPHENATE',
-         '399 LOW TEAMSTERS W/ AREA STANDARDS SUPP.',
-         '399 LOW TEAMSTERS W/ ASA- HYPHENATE',
-         '399 PSA-AICP AT',
-         '399 PSA-AICP ATD',
-         '399 PSA-AICP LM',
-         '399 PSA-AICP LM W/ AREA STANDARDS SUPP. - PSA',
-         '399 PSA-AICP TEAMSTERS',
-         '399 PSA-AICP TEAMSTERS - HYPHENATE',
-         '399 PSA-AICP TEAMSTERS W/ AREA STANDARDS SUPP.',
-         '399 PSA-AICP TEAMSTERS W/ ASA- HYPHENATE'        
-         ) AND cont.Is_Deleted=0
+          INSERT INTO #tmp_MP_Contract ([Contract_Id], [Contract_Name])
+          VALUES
+          ( 422, '399 AICP LM' ), 
+          ( 426, '399 AICP TEAMSTERS' ), 
+          ( 449, '399 AICP AT' ), 
+          ( 486, '399 PSA-AICP LM' ), 
+          ( 488, '399 PSA-AICP TEAMSTERS' ), 
+          ( 489, '399 PSA-AICP AT' ), 
+          ( 522, '399 LOW LM' ), 
+          ( 523, '399 LOW TEAMSTERS' ), 
+          ( 524, '399 LOW AT' ), 
+          ( 1443, '399 AICP LM W/ AREA STANDARDS SUPP.' ), 
+          ( 1445, '399 AICP TEAMSTERS W/ AREA STANDARDS SUPP.' ), 
+          ( 1447, '399 LOW LM W/ AREA STANDARDS SUPP. - LOW' ), 
+          ( 1448, '399 PSA-AICP LM W/ AREA STANDARDS SUPP. - PSA' ), 
+          ( 1451, '399 LOW TEAMSTERS W/ AREA STANDARDS SUPP.' ), 
+          ( 1452, '399 PSA-AICP TEAMSTERS W/ AREA STANDARDS SUPP.' ), 
+          ( 1975, '399 AICP ATD' ), 
+          ( 1976, '399 LOW ATD' ), 
+          ( 1977, '399 PSA-AICP ATD' ), 
+          ( 2179, '399 AICP TEAMSTERS - HYPHENATE' ), 
+          ( 2180, '399 LOW TEAMSTERS - HYPHENATE' ), 
+          ( 2182, '399 PSA-AICP TEAMSTERS - HYPHENATE' ), 
+          ( 2227, '399 AICP TEAMSTERS W/ ASA - HYPHENATE' ), 
+          ( 2231, '399 LOW TEAMSTERS W/ ASA- HYPHENATE' ), 
+          ( 2233, '399 PSA-AICP TEAMSTERS W/ ASA- HYPHENATE' ), 
+          ( 3717, '399 AICP ATD - W AREA STANDARDS' )
+
 
 			 INSERT INTO   #tmp_gross_lineser
              --Gross
@@ -157,7 +157,7 @@ AS
 							 ISNULL(tcg.G_Mp1units,0) AS mp1_units,
 							 ISNULL(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND tmc.Contract_Id IS NOT NULL ,1,0) AS Is_MP_Contr
+							 IIF(un.Union_Id='399' AND tmc.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
           FROM            CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 			 INNER JOIN CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
@@ -211,7 +211,7 @@ AS
 							 ISNULL(tcg.G_Mp1units,0) AS mp1_units,
 							 ISNULL(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND tmc.Contract_Id IS NOT NULL,1,0 ) AS Is_MP_Contr
+							 IIF(un.Union_Id='399' AND tmc.Contract_Id IS NOT NULL,1,0 ) AS Is_Show_MP_Table
              FROM            CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 			 INNER JOIN CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
@@ -263,7 +263,7 @@ AS
 							 0 AS mp1_units,
 							 0 AS mp2_units,
 							 0 AS Pay_Type_Code,
-							 0 AS Is_MP_Contr
+							 0 AS Is_Show_MP_Table
              FROM            CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 			 INNER JOIN CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
@@ -315,7 +315,7 @@ AS
 							 0 AS mp1_units,
 							 0 AS mp2_units,
 							 0 AS Pay_Type_Code,
-							 0 AS Is_MP_Contr
+							 0 AS Is_Show_MP_Table
              FROM            CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 			 INNER JOIN CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
               INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
@@ -368,7 +368,7 @@ AS
 		   mp1_units INT,
 		   mp2_units INT,
 		   Pay_Type_Code VARCHAR(50),
-		   Is_MP_Contr BIT
+		   Is_Show_MP_Table BIT
         );
 
       CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_tworking
@@ -403,7 +403,7 @@ AS
 		   mp1_units INT,
 		   mp2_units INT,
 		   Pay_Type_Code VARCHAR(50),
-		   Is_MP_Contr BIT
+		   Is_Show_MP_Table BIT
         );
 
       CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_tworkingt
@@ -469,7 +469,7 @@ AS
 		   mp1_units INT ,
 		   mp2_units INT ,
 		   Pay_Type_Code VARCHAR(50),
-		   Is_MP_Contr BIT
+		   Is_Show_MP_Table BIT
         );
 
       CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_tworkingcons
@@ -520,7 +520,7 @@ AS
 				   mp1_units,
 				   mp2_units,
 				   Pay_Type_Code,
-				   Is_MP_Contr)
+				   Is_Show_MP_Table)
       SELECT     DISTINCT
                  tcg.pay_sheet_id,
                  tcg.timecard_gross_id,
@@ -551,7 +551,7 @@ AS
 				 tcg.mp1_units,
 				 tcg.mp2_units,
 				 tcg.Pay_Type_Code,
-				 tcg.Is_MP_Contr
+				 tcg.Is_Show_MP_Table
       FROM       #tmp_gross_lineser tcg
       INNER JOIN CapsPay.Pa_Batch ON Pa_Batch.batch_id = tcg.batch_id
                                      AND Pa_Batch.is_deleted = 0
@@ -775,7 +775,7 @@ AS
 				   mp1_units,
 				   mp2_units,
 				   Pay_Type_Code,
-				   Is_MP_Contr)
+				   Is_Show_MP_Table)
       SELECT consecutive_group_id,
              pay_sheet_id,
              timecard_gross_id,
@@ -799,7 +799,7 @@ AS
 			 mp1_units,
 			 mp2_units,
 			 Pay_Type_Code,
-			 Is_MP_Contr
+			 Is_Show_MP_Table
       FROM   #tWorkingert --, (SELECT @SWGV_n=0) r*/
       ORDER  BY
         work_start_date,
@@ -852,7 +852,7 @@ AS
 		   mp1_units INT,
 		   mp2_units INT ,
 		   Pay_Type_Code VARCHAR(50),
-		   Is_MP_Contr BIT
+		   Is_Show_MP_Table BIT
         );
 
       INSERT INTO #tresultser
@@ -893,7 +893,7 @@ AS
 		     mp1_units,
 		     mp2_units,
 		     Pay_Type_Code,
-			 Is_MP_Contr
+			 Is_Show_MP_Table
       FROM   #tWorkingercons
       WHERE  is_accrual = 0
               OR (is_accrual = 1
@@ -931,7 +931,7 @@ AS
 		     mp1_units,
 		     mp2_units,
 		     Pay_Type_Code,
-			 Is_MP_Contr
+			 Is_Show_MP_Table
       ORDER  BY pay_sheet_id,
         IIF(Is_Covid_Sick_Time=1,99, is_accrual),
         work_start_date,
