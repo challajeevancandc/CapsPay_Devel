@@ -651,9 +651,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			sagType = timecardDao.checkHavingSagTimecards(targetBatchId, sourceBatchId);
 
 			if (sagType.getIsSourceSag() != sagType.getIsTargetSag()) {
-				String cards = (sagType.getIsSourceSag() == 1) ? "SAG" : "CREW";
-				String batch = (sagType.getIsTargetSag() == 1) ? "SAG" : "CREW";
-				message = "You cannot move " + cards + " cards to a " + batch + " batch.";
+//				String cards = (sagType.getIsSourceSag() == 1) ? "SAG" : "CREW";
+//				String batch = (sagType.getIsTargetSag() == 1) ? "SAG" : "CREW";
+//				message = "You cannot move " + cards + " cards to a " + batch + " batch.";
+				message = "You cannot copy other than crew type timecard ";
 			} else {
 				timecardDao.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
 			}
