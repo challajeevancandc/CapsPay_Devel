@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_production_tax_credit_state] @P_Res_State          VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_production_tax_credit_state]  @P_Res_State          VARCHAR(50),
                                                            @P_Work_State         VARCHAR(50),
                                                            @P_Office             TINYINT,
                                                            @P_Client_Ids         VARCHAR(MAX),
@@ -1040,49 +1040,57 @@ AS
                          Billing.state
                      END)
                 END AS Billing_state,
-                SUM(CASE
-                      WHEN isnull(Ohtype.overhead_type, 'OTHER') = 'FICA' THEN
-                        isnull(Billing.amount, 0)
-                      ELSE
-                        0
-                    END) AS Tax_fica,
-                SUM(CASE
-                      WHEN isnull(Ohtype.overhead_type, 'OTHER') = 'MED' THEN
-                        isnull(Billing.amount, 0)
-                      ELSE
-                        0
-                    END) AS Tax_medi,
-                SUM(CASE
-                      WHEN isnull(Ohtype.overhead_type, 'OTHER') = 'FUI' THEN
-                        isnull(Billing.amount, 0)
-                      ELSE
-                        0
-                    END) AS Tax_fui,
-                SUM(CASE
-                      WHEN isnull(Ohtype.overhead_type, 'OTHER') = 'SUI' THEN
-                        isnull(Billing.amount, 0)
-                      ELSE
-                        0
-                    END) AS Tax_sui,
+				0 AS Tax_fica,
+				0 AS Tax_medi,
+				0 AS Tax_fui,
+				0 AS Tax_sui,
+                --SUM(CASE
+                --      WHEN isnull(Ohtype.overhead_type, 'OTHER') = 'FICA' THEN
+                --        isnull(Billing.amount, 0)
+                --      ELSE
+                --        0
+                --    END) AS Tax_fica,
+                --SUM(CASE
+                --      WHEN isnull(Ohtype.overhead_type, 'OTHER') = 'MED' THEN
+                --        isnull(Billing.amount, 0)
+                --      ELSE
+                --        0
+                --    END) AS Tax_medi,
+                --SUM(CASE
+                --      WHEN isnull(Ohtype.overhead_type, 'OTHER') = 'FUI' THEN
+                --        isnull(Billing.amount, 0)
+                --      ELSE
+                --        0
+                --    END) AS Tax_fui,
+                --SUM(CASE
+                --      WHEN isnull(Ohtype.overhead_type, 'OTHER') = 'SUI' THEN
+                --        isnull(Billing.amount, 0)
+                --      ELSE
+                --        0
+                --    END) AS Tax_sui,
                 0 AS Tax_other,
-                SUM(CASE
-                      WHEN isnull(Ohtype.overhead_type, 'OTHER') = 'WC' THEN
-                        isnull(Billing.amount, 0)
-                      ELSE
-                        0
-                    END) AS Fee_wcomp,
-                SUM(CASE
-                      WHEN isnull(Ohtype.overhead_type, 'OTHER') = 'PW' THEN
-                        isnull(Billing.amount, 0)
-                      ELSE
-                        0
-                    END) AS Fee_phw,
-                SUM(CASE
-                      WHEN isnull(Ohtype.overhead_type, 'OTHER') = 'VAC' THEN
-                        isnull(Billing.amount, 0)
-                      ELSE
-                        0
-                    END) AS Fee_vac,
+				0  AS Fee_wcomp,
+				0  AS Fee_phw,
+				0 AS Fee_vac,
+      --          SUM(CASE
+      --                WHEN isnull(Ohtype.overhead_type, 'OTHER') = 'WC' THEN
+      --                  isnull(Billing.amount, 0)
+      --                ELSE
+      --                  0
+      --              END) AS Fee_wcomp,
+      --          SUM(CASE
+      --                WHEN isnull(Ohtype.overhead_type, 'OTHER') = 'PW' THEN
+      --                  isnull(Billing.amount, 0)
+      --                ELSE
+      --                  0
+      --              END)
+					 --AS Fee_phw,
+      --          SUM(CASE
+      --                WHEN isnull(Ohtype.overhead_type, 'OTHER') = 'VAC' THEN
+      --                  isnull(Billing.amount, 0)
+      --                ELSE
+      --                  0
+      --              END) AS Fee_vac,
                 SUM(CASE
                       WHEN isnull(Ohtype.overhead_type, 'OTHER') = 'HAND' THEN
                         isnull(Billing.amount, 0)
