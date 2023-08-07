@@ -205,15 +205,19 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			Project project = new Project();
 			boolean projectNameUpdated  = false;
-			// check for Concurrency Control
 			if (projectDto.getProjectId() != null && projectDto.getProjectId() > 0) {
-				project = getEntityById(Project.class, projectDto.getProjectId());
+				project = getEntityById(Project.class,projectDto.getProjectId());
+				}
+			// check for Concurrency Control
+			  if(projectDto.getIsFMSRequest()!=1) {
+			if (projectDto.getProjectId() != null && projectDto.getProjectId() > 0) {
 				if(project != null && project.getProjectName() != null && projectDto.getProjectName() != null 
 						&& !project.getProjectName().equals(projectDto.getProjectName())) {
 					projectNameUpdated = true;
 				}
 				checkConcurrencyControl(project.getUpdateCount(), projectDto.getUpdateCount());
 			}
+			  }
 			if (projectDto.getStartOfProducersWeek() == null || projectDto.getStartOfProducersWeek().equals(ApplicationConstants.EMPTY_STRING)) {
 				projectDto.setStartOfProducersWeek(null);
 			}
@@ -308,7 +312,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					
 					project = this.projectDao.saveOrUpdateProject(project);
 					if (projectDto.getIsExternalUser().equals(1)) {
-						if ((project.getProjectId() != null) && project.getProjectId() > 0) {
+						if ((project.getProjectId() != null) && project.getProjectId() > 0 && project.getContactEmail() != null && !project.getContactEmail().isEmpty()) {
 							SecurityUserDto securityUserDto = new SecurityUserDto();
 							String prefix = projectDto.getUserIdPrefix();
 							prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
@@ -379,7 +383,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						projectDto.setMessage("Job number cannot be duplicated.");
 						return projectDto;
 					} else {
-						BeanUtils.copyProperties(projectDto, project);
+						if(CollectionUtils.isEmpty(projectDto.getProjectCoordinatorList())) {
+							BeanUtils.copyProperties(projectDto, project,"contactEmail","contactName","contactPhone");
+							}else {
+							BeanUtils.copyProperties(projectDto, project);								
+							}
 						project.setUpdateCount(projectDto.getUpdateCount() + 1);
 						project.setUpdateDatetime(new Date());
 						project = this.projectDao.saveOrUpdateProject(project);
