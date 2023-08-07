@@ -3786,7 +3786,8 @@ AS
         Verbiage2 VARCHAR(100) NULL,
 		mp1_units INT,
 		mp2_units INT,
-		Pay_Type_Code VARCHAR(50)
+		Pay_Type_Code VARCHAR(50),
+		Is_Show_MP_Table BIT 
     );
 
     CREATE TABLE #nonbmpearnings
@@ -3832,7 +3833,8 @@ AS
         Verbiage2 VARCHAR(100) NULL,
 		mp1_units INT,
 		mp2_units INT,
-		Pay_Type_Code VARCHAR(50)
+		Pay_Type_Code VARCHAR(50),
+		Is_Show_MP_Table BIT 
     );
 
     DECLARE @elist INT = 1;
@@ -3886,7 +3888,8 @@ AS
 				mp1_units,
 				mp2_units,
 				Pay_Type_Code,
-                Pay_Year
+                Pay_Year,
+				Is_Show_MP_Table
             )
             EXEC CapsPay.rp_checks_earnings_bmp @P_Invoice_Group_ID = @P_Invoice_Group_Id_From, --bigint  
                                                 @P_Pay_Sheet_Id = NULL,                         -- bigint  
@@ -3936,7 +3939,8 @@ AS
                 Verbiage2,
 				mp1_units,
 				mp2_units,
-				Pay_Type_Code
+				Pay_Type_Code,
+				Is_Show_MP_Table
             )
             EXEC CapsPay.rp_checks_features_earnings @P_Invoice_Group_ID = @P_Invoice_Group_Id_From,        --bigint  
                                                      @P_Pay_Sheet_Id = NULL,                                -- bigint  
@@ -3985,7 +3989,8 @@ AS
                 Verbiage2,
 				mp1_units,
 				mp2_units,
-				Pay_Type_Code
+				Pay_Type_Code,
+				Is_Show_MP_Table
             )
             EXEC CapsPay.rp_checks_earnings @P_Invoice_Group_ID = @P_Invoice_Group_Id_From,        --bigint  
                                             @P_Pay_Sheet_Id = NULL,                                -- bigint  
@@ -4049,7 +4054,8 @@ AS
 					mp1_units,
 					mp2_units,
 					Pay_Type_Code,
-                    Pay_Year
+                    Pay_Year,
+					Is_Show_MP_Table
                 )
                 EXEC CapsPay.rp_checks_earnings_bmp @P_Invoice_Group_ID = NULL,                            --bigint  
                                                     @P_Pay_Sheet_Id = @earn_pay_sheet_id,                  -- bigint  
@@ -4100,7 +4106,8 @@ AS
                     Verbiage2,
 					mp1_units,
 					mp2_units,
-					Pay_Type_Code
+					Pay_Type_Code,
+					Is_Show_MP_Table
                 )
                 EXEC CapsPay.rp_checks_features_earnings @P_Invoice_Group_ID = NULL,                            --bigint  
                                                          @P_Pay_Sheet_Id = @earn_pay_sheet_id,                  -- bigint  
@@ -4150,7 +4157,8 @@ AS
                     Verbiage2,
 					mp1_units,
 					mp2_units,
-					Pay_Type_Code
+					Pay_Type_Code,
+					Is_Show_MP_Table
                 )
                 EXEC CapsPay.rp_checks_earnings @P_Invoice_Group_ID = NULL,                            --bigint  
                                                 @P_Pay_Sheet_Id = @earn_pay_sheet_id,                  -- bigint  
