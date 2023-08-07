@@ -103,5 +103,11 @@ Ext.define('CapsPay.model.client.ClientFee', {
 	},{
 		name : 'techFeeRate',
 		type : 'float'
+	}, {
+		name : 'effectiveDate',
+		type : 'string'
+	}, {
+		name : 'expiryDate',
+		type : 'string' 
 	}]
 });

@@ -46,6 +46,8 @@ public class ProjectBatchFeeDto implements Serializable {
 	private String contractName;
 	private Integer isTechFee;
 	private BigDecimal techFeeRate;
+	private String effectiveDate;
+	private String expiryDate;
 
 	public Integer getProjectBatchFeeId() {
 		return projectBatchFeeId;
@@ -350,6 +352,22 @@ public class ProjectBatchFeeDto implements Serializable {
 
 	public void setTechFeeRate(BigDecimal techFeeRate) {
 		this.techFeeRate = techFeeRate;
+	}
+
+	public String getEffectiveDate() {
+		return effectiveDate;
+	}
+
+	public void setEffectiveDate(String effectiveDate) {
+		this.effectiveDate = effectiveDate;
+	}
+
+	public String getExpiryDate() {
+		return expiryDate;
+	}
+
+	public void setExpiryDate(String expiryDate) {
+		this.expiryDate = expiryDate;
 	}
 
 }

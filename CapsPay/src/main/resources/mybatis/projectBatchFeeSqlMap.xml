@@ -43,7 +43,9 @@
 		        cfft.fee_type AS feeType,
 		        hgc.contract_name AS contractName,
 		        CASE WHEN ISNULL(t1.Tech_Fee_Rate, 0)>0 THEN 1 ELSE CASE WHEN ISNULL(cfft.Tech_Fee_Rate,0)>0 THEN 1 ELSE 0 END END AS isTechFee,
-		        ISNULL(t1.Tech_Fee_Rate,0) AS techFeeRate
+		        ISNULL(t1.Tech_Fee_Rate,0) AS techFeeRate,
+		        t1.Effective_Date AS effectiveDate,
+		        t1.Expiry_Date AS expiryDate
 		FROM    capspay.cl_project_batch_fee t1
 		        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
 		        LEFT JOIN capspay.ax_union_local axul ON axul.union_local_id = t1.union_local_id
@@ -54,9 +56,103 @@
 		                                      AND cfft.is_deleted = 0
 		WHERE   t1.is_deleted = 0
 		        AND t1.project_id = #{projectId}
+		        AND t1.Effective_Date=(SELECT MAX(fee.Effective_Date) FROM CapsPay.Cl_Project_Batch_Fee fee 
+                WHERE  fee.Fee_Type_Id=cfft.Fee_Type_Id
+                AND fee.Is_Deleted=0)
 		ORDER BY cfft.fee_type;	
 		
     </select>
+    
+   <select id="getProjBatchEffectiveDateList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
+    	SELECT 
+    		row_number() OVER (ORDER BY effective_date DESC) AS id,
+    		fee_type_id AS feeTypeId,
+       		effective_date AS effectiveDate
+		FROM   capspay.Cl_Project_Batch_Fee
+		WHERE  is_deleted = 0
+		       AND fee_type_id = #{feeTypeId}
+		       AND is_deleted=0
+		       AND Effective_Date IS NOT NULL
+		ORDER  BY
+		  effective_date DESC 
+
+    </select> 
+    
+    <select id="getProjectBatchFeeListeffectivedate" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectBatchFeeDto">
+		
+		SELECT  t1.project_batch_fee_id AS projectBatchFeeId,
+		        t1.project_id AS projectId,
+		        t1.fee_type_id AS feeTypeId,
+		        t1.contract_id AS contractId,
+		        t1.union_local_id AS unionLocalId,
+		        t1.is_flat_fee_for_batch AS isFlatFeeForBatch,
+		        t1.is_default AS isDefault,
+		        t1.rate AS rate,
+		        t1.amount AS amount,
+		        t1.min_invoice_amt AS minimumInvoiceAmount,
+		        t1.min_person_invoice_amt AS minimumPersonInvoiceAmount,
+		        t1.cap_person_invoice_amt AS capPersonInvoiceAmount,
+		        t1.min_person_day_invoice_amt AS minimumPersonDayInvoiceAmount,
+		        t1.cap_person_day_invoice_amt AS capPersonDayInvoiceAmount,
+		        t1.min_person_period_invoice_amt AS minimumPersonPeriodInvoiceAmount,
+		        t1.cap_person_period_invoice_amt AS capPersonPeriodInvoiceAmount,
+		        t1.cap_total_invoice_amt AS capTotalInvoiceAmount,
+		        t1.tk1_val AS tk1Value,
+		        t1.tk2_val AS tk2Value,
+		        t1.tk3_val AS tk3Value,
+		        t1.tk4_val AS tk4Value,
+		        t1.tk5_val AS tk5Value,
+		        t1.tk6_val AS tk6Value,
+		        t1.tk7_val AS tk7Value,
+		        t1.tk8_val AS tk8Value,
+		        t1.tk9_val AS tk9Value,
+		        t1.tk10_val AS tk10Value,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.created_on AS createDatetime,
+		        t1.updated_on AS updateDatetime,
+		        t1.updated_by AS updateUser,
+		        t2.user_id AS userId,
+		        axul.union_id AS unionId,
+		        cfft.fee_type AS feeType,
+		        hgc.contract_name AS contractName,
+		        CASE WHEN ISNULL(t1.Tech_Fee_Rate, 0)>0 THEN 1 ELSE CASE WHEN ISNULL(cfft.Tech_Fee_Rate,0)>0 THEN 1 ELSE 0 END END AS isTechFee,
+		        ISNULL(t1.Tech_Fee_Rate,0) AS techFeeRate,
+		        t1.Effective_Date AS effectiveDate,
+		        t1.Expiry_Date AS expiryDate
+		FROM    capspay.cl_project_batch_fee t1
+		        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+		        LEFT JOIN capspay.ax_union_local axul ON axul.union_local_id = t1.union_local_id
+		                                         AND axul.is_deleted = 0
+		        LEFT JOIN capspay.hg_contract hgc ON hgc.contract_id = t1.contract_id 
+		                                     AND hgc.is_deleted = 0
+		        LEFT JOIN capspay.cf_fee_type cfft ON cfft.fee_type_id = t1.fee_type_id
+		                                      AND cfft.is_deleted = 0
+		WHERE   t1.is_deleted = 0
+		        AND t1.fee_type_id = #{feeTypeId}
+		        AND t1.Effective_Date = #{effectiveDate}
+			
+		
+    </select>
+    
+    
+    
+      <select id="getProjBatchExistingEffectiveDate" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectBatchFeeDto">
+    	SELECT top 1  
+    	Effective_Date AS effectiveDate, Expiry_Date AS expiryDate FROM CapsPay.Cl_Project_Batch_Fee with (NOLOCK)
+    	 where fee_type_id  = #{feeTypeId}
+    	 AND Effective_Date <![CDATA[<]]>#{effectiveDate}
+    	 AND is_deleted=0 order by Effective_Date DESC;
+    </select>
+    <update id="updateExistingExpDate" parameterType="java.util.Map">
+    	UPDATE pbf SET pbf.Expiry_Date=#{expiryDate}
+        FROM CapsPay.Cl_Project_Batch_Fee pbf WITH (NOLOCK) 
+        WHERE pbf.fee_type_id  = #{feeTypeId}
+        AND pbf.Effective_Date = #{effectiveDate}
+        AND pbf.is_deleted=0
+	</update>
+    
+    
     
 </mapper>
 

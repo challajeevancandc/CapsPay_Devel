@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.projects.ProjectBatchFeeDto;
 import com.capspay.service.projects.ProjectBatchFeeService;
 
@@ -42,6 +43,21 @@ public class ProjectBatchFeeController extends ErrorHandlingController {
 
 	public void setProjectBatchFeeService(ProjectBatchFeeService projectBatchFeeService) {
 		this.projectBatchFeeService = projectBatchFeeService;
+	}
+	
+	@RequestMapping(value = "/projectBatchFeeController/getclientDetails", method = RequestMethod.GET, headers = "Accept=application/json")
+	public @ResponseBody
+	ProjectBatchFeeDto getProjBatchDetails(final Integer feeTypeId, String effectiveDate) throws Exception {
+		logger.info("ProjectBatchFeeController -> getProjBatchDetails");
+		effectiveDate = escapeHtml(effectiveDate);
+		return projectBatchFeeService.getProjBatchDetails(feeTypeId, effectiveDate);
+	} 
+	
+	@RequestMapping(value = "/projectBatchFeeController/getOtRuleEffectiveDateList", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Integer feeTypeId) throws Exception {
+		logger.info("ProjectBatchFeeController -> getOtRuleEffectiveDateList");
+		return projectBatchFeeService.getOtRuleEffectiveDateList(feeTypeId);
 	}
 
 }

@@ -21,6 +21,24 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeModel', {
 				}
 			}
 		},
+		clientEfectiveDateComboList : {
+			fields : [{
+				name : 'id',
+				type : 'int'
+			}, {
+				name : 'effectiveDate',
+				type : 'string'
+			}],
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'clientFeesController/getOtRuleEffectiveDateList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		feeTypeComboList : {
 			model : 'CapsPay.model.setup.FeeType',
 			autoLoad : true,

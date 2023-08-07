@@ -11,7 +11,19 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.project-projectbatchfee-viewctrl',
+	
+	 projectBatchFeeId: null,
+	currentEffectiveDate : null,
 	// On Grid Data selection populate detail form
+	
+	onEffectiveSelectDate : function(combo, record, eOpts) {
+		var me = this;
+		// Helper.showProgressWin('Loading...','Please wait...');
+		me.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
+		me.fetchProjBatchRuleLineDetail(me.feeTypeId, record.get('effectiveDate').toString());
+	   me.currentEffectiveDate = record.get('effectiveDate');// Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
+	},
+	
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
@@ -23,8 +35,82 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 			// calling me mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			//me.enableButtonsOnRecordSelection(me.currentForm);
+			
+			// store fringeLineId
+          me.feeTypeId = selectedRecord.get('feeTypeId');
+		//	me.clientFeeId=selectedRecord.get('clientFeeId');
+			var effectiveDate = selectedRecord.get('effectiveDate');
+			// Load effective dated rows combo store
+			var projBatchRuleLineEfectiveDateComboStore = me.getStore('ProjectBatchFeeEfectiveDateComboList');
+			projBatchRuleLineEfectiveDateComboStore.getProxy().setExtraParams({
+				feeTypeId : selectedRecord.get('feeTypeId')
+			}); 
+			projBatchRuleLineEfectiveDateComboStore.load(function(records, operation, success) {
+				if (success) {
+					if (records.length > 0) {
+						// load change of day rule detail
+						me.fetchProjBatchRuleLineDetail(selectedRecord.get('feeTypeId'), effectiveDate);
+					}else{
+						me.lookupReference('effectiveDateList').select();
+					}
+				}
+			}); 
+			
 		}
 	},
+	
+	fetchProjBatchRuleLineDetail : function(feeTypeId, effectiveDate) {
+		var me = this;
+		var paramsObject = '';
+		if (effectiveDate == null) {
+			paramsObject = {
+				'feeTypeId' : feeTypeId
+			};
+		} else {
+			paramsObject = {
+				'feeTypeId' : feeTypeId,
+				'effectiveDate' : effectiveDate
+			};
+		}
+	  var projBatchRuleLineDetailStore = Helper.getStoreObject('projectBatchFeeController/getclientDetails', 'CapsPay.model.project.ProjectBatchFee', paramsObject, false);
+	   projBatchRuleLineDetailStore.load(function(records, operation, success) {
+			if (success) { 
+				Ext.MessageBox.hide();
+				
+				if (operation._response.responseText != "" && operation._response.responseText != undefined) { 
+					// change of day detail data
+					var projBatchDetailData = records;
+					if (projBatchDetailData) {
+						var effectiveDate = new Date();
+						// populate the change of day detail
+						for (var i = 0; i < projBatchDetailData.length; i++ ) {
+							var projBatchDetailModel = Ext.create('CapsPay.model.project.ProjectBatchFee');
+							Ext.apply(projBatchDetailModel.data, projBatchDetailData[i].data);
+							if (projBatchDetailModel.get('effectiveDate')) {
+								effectiveDate = projBatchDetailModel.get('effectiveDate');// Ext.util.Format.date(new Date(projBatchDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());
+								me.currentEffectiveDate = effectiveDate;
+							}
+							me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
+							if (me.lookupReference('effectiveDateList').getStore().getCount() > 0) {
+								var effectiveDateListStore = me.lookupReference('effectiveDateList').getStore();
+								var index = effectiveDateListStore.findExact('effectiveDate', effectiveDate);
+								if (index > -1) {
+									me.lookupReference('effectiveDateList').select(effectiveDateListStore.getAt(index));
+								}
+							}
+							me.lookupReference('projectBatchFeeForm').loadRecord(projBatchDetailModel);
+					//	me.lookupReference('clientfeeEffectiveForm').loadRecord(projBatchDetailModel);
+						}
+					}
+				} 
+			} 
+		});
+	},
+	
+	
+	
+	
+	
 	populateProjectFeeListBasedOnProjectId : function() {
 		var me = this;
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -43,19 +129,97 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
 		me.currentGrid = me.lookupReference('projectBatchFeeGrid');
 		var projectHeaderCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var formFieldValues = me.currentForm.getValues();
+		me.formFieldValues = formFieldValues;
 		formFieldValues.projectId = projectHeaderCmb.getValue();
+		
+		var effeticeDateListStore = me.lookupReference('effectiveDateList').getStore();
 		if (me.lookupReference('feeTypeCombo').getSelectedRecord()) {
 			formFieldValues.feeType = me.lookupReference('feeTypeCombo').getSelectedRecord().get('feeType');
 		}
+		
 		if (me.currentForm.isValid() && me.isProjectBatchFeeValid()) {
+			
+			if (me.formFieldValues.projectBatchFeeId != '' && me.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0 ) {
+				if (me.currentEffectiveDate != me.lookupReference('effectiveDate').getRawValue()) {
+					var recordIndex = effeticeDateListStore.findExact('effectiveDate', me.lookupReference('effectiveDate').getRawValue());
+					if (recordIndex > -1) {
+						Helper.showMessage('Information', 'That effective date already exist - select it from the drop-down before making changes', null, Ext.MessageBox.INFO);
+					} else { // create new effective date
+						// me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
+						me.getConfirmation('Do you want to create a new effective-dated row?', 'Confirm',formFieldValues.projectId);
+					}
+				} else { // update record
+					me.save(me);
+				}
+			} else { // new record
+				me.getConfirmation('Do you want to create a new effective-dated row?', 'Confirm',formFieldValues.projectId);
+			}
+		  }
+		
+		/*if (me.currentForm.isValid() && me.isProjectBatchFeeValid()) {
 			// update the record
 			if (formFieldValues.projectBatchFeeId != null && formFieldValues.projectBatchFeeId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
+		}*/
+	},
+	
+	// Common code to display the confirmation message before submision of form
+	getConfirmation : function(confirmationMsg, title, projectId) {
+		var me = this;
+		Ext.Msg.show({
+			title : (title != "") ? title : 'Confirm',
+			msg : confirmationMsg,
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					// submiting the record
+					if (projectId != '' && projectId != undefined) {
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
+					}
+					me.save(me);
+				} else {
+					if (projectId != '' && projectId != undefined) {
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, false);
+						me.save(me);
+					} else {
+						return;
+					}
+				}
+			}
+
+		});
+	},
+	
+	save : function(controller) {
+		var me = controller;
+		if (me.currentForm.isValid()) {
+			
+			// update the record
+			if (me.formFieldValues.projectBatchFeeId != null && me.formFieldValues.projectBatchFeeId != '') {
+				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, true,true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, false,true);
+			}
+			// clear the effective combo
+			me.lookupReference('effectiveDateList').getStore().removeAll();
 		}
 	},
+	
+	updateDetailId : function(formValues, isNewRecordUnderSameprojectBatchFeeId) {
+		if (isNewRecordUnderSameprojectBatchFeeId) {
+			
+			formValues.projectBatchFeeId=null;
+		}
+		return formValues;
+	},
+	
+	
+	
+	
 	isProjectBatchFeeValid : function() {
 		var me = this;
 		if (me.lookupReference('txtRate').getValue() == null) {

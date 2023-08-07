@@ -42,6 +42,8 @@ public class ClientFeesDto implements Serializable {
 	private BigDecimal rebateRate;
 	private int isTechFee;
 	private BigDecimal techFeeRate;
+	private String effectiveDate;
+	private String expiryDate;
 	public Integer getClientFeeId() {
 		return clientFeeId;
 	}
@@ -280,6 +282,22 @@ public class ClientFeesDto implements Serializable {
 
 	public void setTechFeeRate(BigDecimal techFeeRate) {
 		this.techFeeRate = techFeeRate;
+	}
+
+	public String getEffectiveDate() {
+		return effectiveDate;
+	}
+
+	public void setEffectiveDate(String effectiveDate) {
+		this.effectiveDate = effectiveDate;
+	}
+
+	public String getExpiryDate() {
+		return expiryDate;
+	}
+
+	public void setExpiryDate(String expiryDate) {
+		this.expiryDate = expiryDate;
 	}
 
 }
