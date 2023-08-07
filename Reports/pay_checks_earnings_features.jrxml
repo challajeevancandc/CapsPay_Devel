@@ -53,6 +53,7 @@
 	<field name="mp1_units" class="java.lang.String"/>
 	<field name="mp2_units" class="java.lang.String"/>
 	<field name="Pay_Type_Code" class="java.lang.String"/>
+	<field name="Is_Show_MP_Table" class="java.lang.Integer"/>
 	<variable name="total_amount" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{earnings_amount}]]></variableExpression>
 	</variable>
@@ -166,14 +167,14 @@
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[( $F{union_number}.equals( "399" ) && $F{Pay_Type_Code}.equals( "MP" )) ? $F{mp1_units} +" / "+$F{mp2_units} : $F{units}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[( $F{union_number}.equals( "399" ) && $F{Pay_Type_Code}.equals( "MP" ) && $F{Is_Show_MP_Table} == 1 ) ? $F{mp1_units} +" / "+$F{mp2_units} : $F{units}]]></textFieldExpression>
 			</textField>
 			<textField pattern="###0.0000" isBlankWhenNull="true">
 				<reportElement uuid="10ebb41b-0219-40b4-9154-73da01c35504" x="438" y="0" width="45" height="9"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[($F{union_number}.equals( "399" ) && $F{Pay_Type_Code}.equals( "MP" ))? " " : $F{rate}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[($F{union_number}.equals( "399" ) && $F{Pay_Type_Code}.equals( "MP" ) &&$F{Is_Show_MP_Table} == 1 )? " " : $F{rate}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="ccbb50fb-416c-49a0-986a-9946a9e0c19b" x="527" y="0" width="42" height="9"/>

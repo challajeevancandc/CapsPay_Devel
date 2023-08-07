@@ -2,14 +2,13 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 
 GO
-
-CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	       BIGINT,
-															  @P_Pay_Sheet_Id              BIGINT,
-                                                              @P_Is_Separate_Expense_Check BIT,
-                                                              @P_Void_Status               INT,
-                                                              @P_Return_Rows               BIGINT,
-                                                              @P_Check_Page                BIGINT)
- AS
+CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp]  ( @P_Invoice_Group_ID	       BIGINT ,
+													   @P_Pay_Sheet_Id              BIGINT,
+                                                       @P_Is_Separate_Expense_Check BIT,
+                                                       @P_Void_Status               INT,
+                                                       @P_Return_Rows               BIGINT,
+                                                       @P_Check_Page                BIGINT)
+AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -59,23 +58,23 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
       ----------------------------------------------------------------------------------------------------
 		CREATE TABLE #tmp_gross_lineser
 		 (
-		 [timecard_gross_id] bigint,
-		 [pay_type] varchar(20) NULL,
-		 [Timecard_Expense_Id] int NULL,
-		 [batch_id] bigint NULL,
-		 [pay_type_id] int NULL,
-		 [location_id] smallint,
-		 [timecard_header_id] bigint,
-		 [is_expense] bit NULL,
-		 [is_taxable] bit NULL,
-		 [union_id] varchar(20) NULL,
-		 [occ_desc] varchar(255) NULL,
-		 [Work_Start_Date] date NULL,
-		 [Work_End_Date] date NULL,
-		 [work_state] varchar(20) NULL,
-		 [tk1_val] varchar(20) NULL,
-		 [calc_rate] decimal(16, 6) NULL,
-		 [pay_units] decimal(9, 2) NULL,
+		 [timecard_gross_id] BIGINT,
+		 [pay_type] VARCHAR(20) NULL,
+		 [Timecard_Expense_Id] INT NULL,
+		 [batch_id] BIGINT NULL,
+		 [pay_type_id] INT NULL,
+		 [location_id] SMALLINT,
+		 [timecard_header_id] BIGINT,
+		 [is_expense] BIT NULL,
+		 [is_taxable] BIT NULL,
+		 [union_id] VARCHAR(20) NULL,
+		 [occ_desc] VARCHAR(255) NULL,
+		 [Work_Start_Date] DATE NULL,
+		 [Work_End_Date] DATE NULL,
+		 [work_state] VARCHAR(20) NULL,
+		 [tk1_val] VARCHAR(20) NULL,
+		 [calc_rate] DECIMAL(16, 6) NULL,
+		 [pay_units] DECIMAL(9, 2) NULL,
 		 [pay_amount] decimal(20, 6) NULL,
 		 [pension_hours] decimal(9, 2) NULL,
 		 [scale] decimal(16, 4) NULL,
@@ -85,8 +84,49 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
 		 [city] varchar(100),
 		 [mp1_units] INT,
 		 [mp2_units] INT,
-		 [Pay_Type_Code] VARCHAR(50)
+		 [Pay_Type_Code] VARCHAR(50),
+		 [Is_Show_MP_Table] BIT
 		 );
+		 DROP TABLE IF EXISTS #tmp_MP_Contract
+
+		 CREATE TABLE #tmp_MP_Contract
+		 (Contract_Id INT,
+		 Contract_Name VARCHAR(128)
+		 )
+
+		 INSERT INTO #tmp_MP_Contract
+		 (
+		     Contract_Id,
+		     Contract_Name
+		 )
+          INSERT INTO #tmp_MP_Contract ([Contract_Id], [Contract_Name])
+          VALUES
+          ( 422, '399 AICP LM' ), 
+          ( 426, '399 AICP TEAMSTERS' ), 
+          ( 449, '399 AICP AT' ), 
+          ( 486, '399 PSA-AICP LM' ), 
+          ( 488, '399 PSA-AICP TEAMSTERS' ), 
+          ( 489, '399 PSA-AICP AT' ), 
+          ( 522, '399 LOW LM' ), 
+          ( 523, '399 LOW TEAMSTERS' ), 
+          ( 524, '399 LOW AT' ), 
+          ( 1443, '399 AICP LM W/ AREA STANDARDS SUPP.' ), 
+          ( 1445, '399 AICP TEAMSTERS W/ AREA STANDARDS SUPP.' ), 
+          ( 1447, '399 LOW LM W/ AREA STANDARDS SUPP. - LOW' ), 
+          ( 1448, '399 PSA-AICP LM W/ AREA STANDARDS SUPP. - PSA' ), 
+          ( 1451, '399 LOW TEAMSTERS W/ AREA STANDARDS SUPP.' ), 
+          ( 1452, '399 PSA-AICP TEAMSTERS W/ AREA STANDARDS SUPP.' ), 
+          ( 1975, '399 AICP ATD' ), 
+          ( 1976, '399 LOW ATD' ), 
+          ( 1977, '399 PSA-AICP ATD' ), 
+          ( 2179, '399 AICP TEAMSTERS - HYPHENATE' ), 
+          ( 2180, '399 LOW TEAMSTERS - HYPHENATE' ), 
+          ( 2182, '399 PSA-AICP TEAMSTERS - HYPHENATE' ), 
+          ( 2227, '399 AICP TEAMSTERS W/ ASA - HYPHENATE' ), 
+          ( 2231, '399 LOW TEAMSTERS W/ ASA- HYPHENATE' ), 
+          ( 2233, '399 PSA-AICP TEAMSTERS W/ ASA- HYPHENATE' ), 
+          ( 3717, '399 AICP ATD - W AREA STANDARDS' )
+
 
 			 INSERT INTO   #tmp_gross_lineser
              --Gross
@@ -116,14 +156,16 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
 							 ISNULL(Szip.City,'') AS city,
 							 ISNULL(tcg.G_Mp1units,0) AS mp1_units,
 							 ISNULL(tcg.G_Mp2units,0) AS mp2_units,
-							 tcg.Pay_Type_Code
-             FROM            CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+							 tcg.Pay_Type_Code,
+							 IIF(un.Union_Id='399' AND tmc.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
+          FROM            CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 			 INNER JOIN CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                             AND tcd.is_deleted = 0
              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                          AND tcd.timecard_day_id = tcg.timecard_day_id
                                                                          AND tcg.is_deleted = 0
+			 LEFT JOIN #tmp_MP_Contract tmc ON tmc.Contract_Id = tcg.Contract_Id 
              INNER JOIN      CapsPay.Em_Occupation occ ( NOLOCK ) ON occ.occupation_id = COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id)
              -- AND occ.Is_Deleted = 0
              INNER JOIN      CapsPay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
@@ -168,11 +210,13 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
 							 ISNULL(Szip.City,'') AS city,
 							 ISNULL(tcg.G_Mp1units,0) AS mp1_units,
 							 ISNULL(tcg.G_Mp2units,0) AS mp2_units,
-							 tcg.Pay_Type_Code
+							 tcg.Pay_Type_Code,
+							 IIF(un.Union_Id='399' AND tmc.Contract_Id IS NOT NULL,1,0 ) AS Is_Show_MP_Table
              FROM            CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 			 INNER JOIN CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                          AND tcg.is_deleted = 0
+			 LEFT JOIN #tmp_MP_Contract tmc ON tmc.Contract_Id = tch.Contract_Id
              INNER JOIN      CapsPay.Em_Occupation occ ( NOLOCK ) ON occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
              -- AND occ.Is_Deleted = 0
              INNER JOIN      CapsPay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
@@ -218,7 +262,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
 							 ISNULL(Szip.City,'') AS city,
 							 0 AS mp1_units,
 							 0 AS mp2_units,
-							 0 AS Pay_Type_Code
+							 0 AS Pay_Type_Code,
+							 0 AS Is_Show_MP_Table
              FROM            CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 			 INNER JOIN CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
@@ -269,7 +314,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
 							 ISNULL(Szip.City,'') AS city,
 							 0 AS mp1_units,
 							 0 AS mp2_units,
-							 0 AS Pay_Type_Code
+							 0 AS Pay_Type_Code,
+							 0 AS Is_Show_MP_Table
              FROM            CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 			 INNER JOIN CapsPay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
               INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
@@ -321,7 +367,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
            is_negative_adjustment   SMALLINT,
 		   mp1_units INT,
 		   mp2_units INT,
-		   Pay_Type_Code VARCHAR(50)
+		   Pay_Type_Code VARCHAR(50),
+		   Is_Show_MP_Table BIT
         );
 
       CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_tworking
@@ -355,7 +402,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
            is_negative_adjustment   SMALLINT,
 		   mp1_units INT,
 		   mp2_units INT,
-		   Pay_Type_Code VARCHAR(50)
+		   Pay_Type_Code VARCHAR(50),
+		   Is_Show_MP_Table BIT
         );
 
       CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_tworkingt
@@ -420,7 +468,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
 		   Verbiage2 VARCHAR(100) NULL,
 		   mp1_units INT ,
 		   mp2_units INT ,
-		   Pay_Type_Code VARCHAR(50)
+		   Pay_Type_Code VARCHAR(50),
+		   Is_Show_MP_Table BIT
         );
 
       CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_tworkingcons
@@ -470,7 +519,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
                    is_negative_adjustment,
 				   mp1_units,
 				   mp2_units,
-				   Pay_Type_Code)
+				   Pay_Type_Code,
+				   Is_Show_MP_Table)
       SELECT     DISTINCT
                  tcg.pay_sheet_id,
                  tcg.timecard_gross_id,
@@ -500,7 +550,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
                  tcha.is_negative_adjustment,
 				 tcg.mp1_units,
 				 tcg.mp2_units,
-				 tcg.Pay_Type_Code
+				 tcg.Pay_Type_Code,
+				 tcg.Is_Show_MP_Table
       FROM       #tmp_gross_lineser tcg
       INNER JOIN CapsPay.Pa_Batch ON Pa_Batch.batch_id = tcg.batch_id
                                      AND Pa_Batch.is_deleted = 0
@@ -723,7 +774,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
                    pay_card_gross_tk1_val,
 				   mp1_units,
 				   mp2_units,
-				   Pay_Type_Code)
+				   Pay_Type_Code,
+				   Is_Show_MP_Table)
       SELECT consecutive_group_id,
              pay_sheet_id,
              timecard_gross_id,
@@ -746,7 +798,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
              pay_card_gross_tk1_val,
 			 mp1_units,
 			 mp2_units,
-			 Pay_Type_Code
+			 Pay_Type_Code,
+			 Is_Show_MP_Table
       FROM   #tWorkingert --, (SELECT @SWGV_n=0) r*/
       ORDER  BY
         work_start_date,
@@ -798,7 +851,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
 		   Verbiage2 VARCHAR (100),
 		   mp1_units INT,
 		   mp2_units INT ,
-		   Pay_Type_Code VARCHAR(50)
+		   Pay_Type_Code VARCHAR(50),
+		   Is_Show_MP_Table BIT
         );
 
       INSERT INTO #tresultser
@@ -838,8 +892,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
 			 Verbiage2,
 		     mp1_units,
 		     mp2_units,
-		     Pay_Type_Code
-
+		     Pay_Type_Code,
+			 Is_Show_MP_Table
       FROM   #tWorkingercons
       WHERE  is_accrual = 0
               OR (is_accrual = 1
@@ -876,7 +930,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
 			 Verbiage2,
 		     mp1_units,
 		     mp2_units,
-		     Pay_Type_Code
+		     Pay_Type_Code,
+			 Is_Show_MP_Table
       ORDER  BY pay_sheet_id,
         IIF(Is_Covid_Sick_Time=1,99, is_accrual),
         work_start_date,
@@ -923,7 +978,7 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings_bmp] ( @P_Invoice_Group_ID	      
 
       IF OBJECT_ID('tempdb..#tWorkingerCons') IS NOT NULL
         DROP TABLE #tWorkingercons;
-  ----------------------------------------------------------------------------------------------------
+ -- ----------------------------------------------------------------------------------------------------
   END;
 
 GO 

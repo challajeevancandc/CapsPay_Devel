@@ -112,5 +112,18 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+	@Override
+	public List<TimecardOccupationComboDto> getJobTitlesForProject(Integer clientId, Integer projectId, String unionId, Integer locationId) {
+		logger.info("ContractUnionScheduleOccupationDaoImpl -> getJobTitlesForProject");
+		List<TimecardOccupationComboDto> contractUnionScheduleOccupationComboList = new ArrayList<TimecardOccupationComboDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		params.put("unionId", unionId);
+		params.put("locationId", locationId);
+	
+		contractUnionScheduleOccupationComboList = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getJobTitlesForProject", params);
+		return contractUnionScheduleOccupationComboList;
+	}
 
 }

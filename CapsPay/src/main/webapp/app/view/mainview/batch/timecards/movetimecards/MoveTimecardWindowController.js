@@ -55,7 +55,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWind
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					Ext.Msg.alert('Status', 'Exception: ' + response.responseText);
 
 				}
 			},
