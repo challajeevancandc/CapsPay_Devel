@@ -503,6 +503,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
 		String day = null;
 		String month = null;
+		String metaAttributes = "{\"batchId\" : \"" + Long.toString(batchFileUploadDto.getBatchId()) + "\"}";
 		Map<String, String> studioPlusMap = new HashMap<>();
 		String[]filename=fileDataVO.getFileName().split("_");
 		StringBuffer name = new StringBuffer();
@@ -522,6 +523,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		studioPlusMap.put("CategoryName", ApplicationConstants.STUDIO_PLUS_CATEGORY_REVIEW);
 		studioPlusMap.put("InvoiceType", ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_CLIENT_UPLOAD);
 		studioPlusMap.put("WeekEnding", month+day);
+		studioPlusMap.put("MetaAttributes", metaAttributes);
 		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
 		return fileDataVO;
 	}

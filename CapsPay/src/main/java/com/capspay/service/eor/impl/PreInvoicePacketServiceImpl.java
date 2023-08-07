@@ -335,7 +335,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 		String day = null;
 		String month = null;
 		Map<String, String> studioPlusMap = new HashMap<>();
-		
+		String metaAttributes = "{\"batchId\" : \"" + preInvoiceAuditDto.getBatchList() + "\"}";
 		
 		if(fileDataVO.getClientParentName() == null && preInvoiceAuditDto.getClientParentId() != null) {
 			List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(preInvoiceAuditDto.getClientParentId()); //filedatavo do not have it ?
@@ -372,6 +372,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			}
 			if(obj.get("BATCH_ID") != null) {
 				map.put(obj.get("BATCH_ID").toString(), preInvoiceAuditDto.getBatchList());
+				studioPlusMap.put("MetaAttributes", metaAttributes);
 			}
 
 			if(obj.get("OFC_ID") != null) {

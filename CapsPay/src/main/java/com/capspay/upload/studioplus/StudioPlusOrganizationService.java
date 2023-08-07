@@ -227,7 +227,7 @@ public class StudioPlusOrganizationService {
 		input.setCategoryName(fileDataVO.getStudioPlusMetadataMap().get("CategoryName"));
 		input.setWeekEnding(fileDataVO.getStudioPlusMetadataMap().get("WeekEnding"));
 		input.setInvoiceType(fileDataVO.getStudioPlusMetadataMap().get("InvoiceType"));
-		
+		input.setMetaAttributes(fileDataVO.getStudioPlusMetadataMap().get("MetaAttributes"));
 		return input;
 	}
 	
@@ -398,6 +398,8 @@ public class StudioPlusOrganizationService {
 		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
 		String day = null;
 		String month = null;
+		String metaAttributes = "{\"batchId\" : \"" + fileUploadDto.getSourceId().toString() + "\"}";  
+		
 		Map<String, String> studioPlusMap = new HashMap<>();
 		String[]filename=fileDataVO.getFileName().split("_");
 		StringBuffer name = new StringBuffer();
@@ -420,6 +422,7 @@ public class StudioPlusOrganizationService {
 		studioPlusMap.put("InvoiceType", UploadTypeEnum.INVOICE.toString().equals(fileUploadDto.getUploadType()) ? ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_NORMAL 
 				: ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_AUDIT);
 		studioPlusMap.put("WeekEnding", month+day);
+		studioPlusMap.put("MetaAttributes", metaAttributes);
 		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
 		return fileDataVO;
 	}
