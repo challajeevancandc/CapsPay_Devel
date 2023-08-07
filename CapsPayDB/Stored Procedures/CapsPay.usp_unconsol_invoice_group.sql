@@ -384,7 +384,7 @@ IIF(tcb.update_count = 0 and ucr.is_negative_adjustment=1 and ucr.batch_type = '
 
           SET @V_Tot_Rows = @V_Msg_Rows + @V_Ing_Rows + @V_Inv_Rows
                             + @V_Ps_Rows + @V_Ins_Rows + @V_Bat_Rows
-                            + @V_Tcd_Rows + @V_Pcg_Rows + @V_Ded_Rows
+                            + @V_Tcd_Rows + @V_Pcg_Rows + @V_Ded_Rows+ @V_inv_total
           SET @P_Row_Count_Op = @V_Tot_Rows
 
           --EXECUTE Capspay.usp_gtn_delete_1_time_deductions
