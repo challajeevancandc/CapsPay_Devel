@@ -12,6 +12,8 @@
 	<field name="Fringe_Sub_Type" class="java.lang.String"/>
 	<field name="cur_amount" class="java.math.BigDecimal"/>
 	<field name="ytd_fringe_amount" class="java.math.BigDecimal"/>
+	<field name="IAS_display" class="java.lang.String"/>
+	<field name="Description" class="java.lang.String"/>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
@@ -25,46 +27,50 @@
 				<text><![CDATA[Employer Paid Benefits]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="eaafabfe-e3f6-4626-8c55-74eca7a8719f" x="4" y="12" width="70" height="12"/>
-				<textElement>
+				<reportElement uuid="eaafabfe-e3f6-4626-8c55-74eca7a8719f" x="4" y="12" width="110" height="12"/>
+				<textElement textAlignment="Left">
 					<font size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Description]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="6c57d7d6-7a54-4d2c-bc0c-24c14b769783" x="74" y="12" width="40" height="12"/>
-				<textElement textAlignment="Right">
-					<font size="8" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Cur Amt]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="722bf4e3-659d-4930-9053-8454f4ea6b33" x="115" y="13" width="53" height="12"/>
+				<reportElement uuid="722bf4e3-659d-4930-9053-8454f4ea6b33" x="154" y="13" width="53" height="12">
+					<printWhenExpression><![CDATA[$F{IAS_display}.equals(0)]]></printWhenExpression>
+				</reportElement>
 				<textElement textAlignment="Right">
 					<font size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[YTD Amt]]></text>
 			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="21ddd6fb-3bac-4c06-a4f4-699f91b88881" x="114" y="13" width="40" height="11"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{IAS_display} == null||$F{IAS_display}.equals(0)? "Cur Amt":"Amt"]]></textFieldExpression>
+			</textField>
 		</band>
 	</columnHeader>
 	<detail>
 		<band height="11" splitType="Stretch">
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="5cda7ac9-75a4-4908-a7d0-490a7fc5c4d8" x="4" y="0" width="70" height="11"/>
+				<reportElement uuid="5cda7ac9-75a4-4908-a7d0-490a7fc5c4d8" x="4" y="0" width="110" height="11"/>
 				<textElement>
 					<font fontName="SansSerif" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{Fringe_Sub_Type}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{IAS_display} == null ||$F{IAS_display}.equals(0)? $F{Fringe_Sub_Type}:$F{Description}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="4ea98f26-bb41-471a-8189-b1018efebc9f" x="74" y="0" width="40" height="11"/>
+				<reportElement uuid="4ea98f26-bb41-471a-8189-b1018efebc9f" x="114" y="0" width="40" height="11"/>
 				<textElement textAlignment="Right">
 					<font fontName="SansSerif" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cur_amount}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="d4dce15d-3495-43c6-a637-d1c00b44fa29" x="115" y="0" width="52" height="11"/>
+				<reportElement uuid="d4dce15d-3495-43c6-a637-d1c00b44fa29" x="154" y="0" width="52" height="11">
+					<printWhenExpression><![CDATA[$F{IAS_display}.equals(0)]]></printWhenExpression>
+				</reportElement>
 				<textElement textAlignment="Right">
 					<font fontName="SansSerif" size="8"/>
 				</textElement>
