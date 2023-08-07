@@ -95,6 +95,6 @@ public interface ProjectDao {
 	
 	List<EorEmployeeDto> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto);
 	
-	
+	<T> T getEntityById(Class<T> entity, Integer id);
 
 }

@@ -415,5 +415,8 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("last4ssn", searchProjectEmployeeDto.getLast4ssn());
 		return sessionTemplate.selectList("projectSqlMap.getProjectEmpolyeeList",param);
 	}
-
+	@Override
+	public <T> T  getEntityById(Class<T> entity, Integer id) {
+		return entityManager.find(entity, id);
+	}
 }

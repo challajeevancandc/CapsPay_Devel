@@ -53,6 +53,7 @@ import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.combo.ProjectTrackingkeysDto;
+import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.BatchResponse;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
@@ -114,6 +115,7 @@ import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.setup.ContractService;
+import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.timecard.AutomationTimecardService;
@@ -246,6 +248,9 @@ public class FmsController extends ErrorHandlingController {
 	
     @Autowired
     GtnService gtnService;
+    
+    @Autowired
+    UnionService unionService;
 	
 	@Bean
 	public RestTemplate restTemplate() {
@@ -3709,6 +3714,32 @@ try {
 			} catch (Exception e) {
 				throw e;
 			}
+			
+		} 
+	 @RequestMapping(value = "/fmsController/getUnionLocalComboList", method = RequestMethod.POST,headers = "Accept=application/json")
+		List<UnionComboDto> getUnionLocalComboList( final Integer projectId, final Integer locationId) throws Exception {
+			logger.info("UnionController -> getUnionLocalComboList");
+			if(CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(locationId)==0) {
+				throw new Exception("projectId and locationId are required fields "); 
+			}
+			Integer clientId = 0;
+			try {
+			Project project = projectDao.getEntityById(Project.class, projectId);
+			
+			if(project != null) {
+				clientId = project.getClientId();
+			}
+			else {
+				throw new Exception("Project details not fround by projectId: " + projectId); 
+			}
+			List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
+			
+				unionComboDtoList = this.unionService.getUnionLocalComboList(clientId, projectId, locationId);
+				return unionComboDtoList;
+			} catch (Exception e) {
+				throw e;
+			}
+
 		}
 	 
 } 

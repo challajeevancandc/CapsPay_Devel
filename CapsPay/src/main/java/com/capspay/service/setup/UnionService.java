@@ -18,4 +18,7 @@ public interface UnionService {
 	List<UnionComboDto> getUnionComboListByContractType(String contractType) throws Exception;
 	
 	List<UnionComboDto> getUnionLocalComboListForTimecard(Integer clientId, Integer projectId, Integer locationId, String contractType, Integer isHRCSchedules) throws Exception;
+
+	List<UnionComboDto> getUnionLocalComboList(Integer clientId, Integer projectId, Integer locationId) throws Exception ;
+	
 }
