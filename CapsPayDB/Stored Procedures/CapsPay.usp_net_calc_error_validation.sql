@@ -5,8 +5,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
- CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]
-(@P_Invoice_Group_Id BIGINT,
+ create PROCEDURE [CapsPay].[usp_net_calc_error_validation]( @P_Invoice_Group_Id BIGINT,
         @P_User_Id INT)
 AS
     SET NOCOUNT ON;
@@ -149,7 +148,7 @@ AS
       INTO   #tmp_gross_lines
       FROM   (
              --Gross
-             SELECT     Tch.pay_sheet_id,--tch.Batch_Id,
+             SELECT     Tch.pay_sheet_id,tch.Batch_Id,
                         NULL AS union_id,
                         isnull(Tcg.work_start_date, Tcd.g_date) AS Work_start_date,
                         isnull(Tcg.work_end_date, Tcd.g_date) AS Work_end_date,
@@ -169,7 +168,7 @@ AS
              WHERE      Tch.is_deleted = 0
              UNION ALL
              --Hour card expenses with no timecard day
-             SELECT     Tch.pay_sheet_id,--tch.Batch_Id,
+             SELECT     Tch.pay_sheet_id,tch.Batch_Id,
                         NULL AS union_id,
                         Tcg.work_start_date AS Work_start_date,
                         Tcg.work_end_date AS Work_end_date,
@@ -187,7 +186,7 @@ AS
                         AND Tcg.timecard_day_id IS NULL
              --Expenses
              UNION ALL
-             SELECT     Tch.pay_sheet_id,--tch.Batch_Id,
+             SELECT     Tch.pay_sheet_id,tch.Batch_Id,
                         NULL AS union_id,
                         Tce.expense_date AS Work_start_date,
                         Tce.expense_date AS Work_end_date,
@@ -205,7 +204,7 @@ AS
                         AND isnull(Tch.timecard_type_id, 0) != 5
               --Other Pay
               UNION ALL
-              SELECT     Tch.pay_sheet_id,--tch.Batch_Id,
+              SELECT     Tch.pay_sheet_id,tch.Batch_Id,
                          NULL AS union_id,
                          Tco.other_pay_date AS Work_start_date,
                          Tco.other_pay_date AS Work_end_date,
@@ -223,7 +222,7 @@ AS
                          AND isnull(Tch.timecard_type_id, 0) != 5) AS A
 
       --  Gross Pay by pay_sheet
-      SELECT     Tcg.pay_sheet_id,--tcg.Batch_Id,
+      SELECT     Tcg.pay_sheet_id,tcg.Batch_Id,
                  isnull(iif(Tcg.is_void_check > Tcg.is_negative_adjustment, Tcg.is_void_check, Tcg.is_negative_adjustment), 0) AS Is_negative,
                  null AS Union_id,
                  MIN(CASE
@@ -268,7 +267,7 @@ AS
       INNER JOIN Capspay.Aa_Employee_Type emp_type ON Emp_type.employee_type_id = Emp.employee_type_id
                                                       AND Emp_type.is_deleted = 0
       GROUP      BY
-        Tcg.pay_sheet_id,--tcg.Batch_Id,
+        Tcg.pay_sheet_id,tcg.Batch_Id,
         isnull(iif(Tcg.is_void_check > Tcg.is_negative_adjustment, Tcg.is_void_check, Tcg.is_negative_adjustment), 0)
 
       --	pay sheet default work dates
@@ -459,7 +458,7 @@ AS
       --  Final resultset
       --  aggregate keys based on level of detail
       SELECT     DISTINCT
-                 Ps.pay_sheet_id AS Idpay_sheet,--Batch_Id  AS batch_id,
+                 Ps.pay_sheet_id AS Idpay_sheet,Batch_Id  AS batch_id,
                  iif(#tmp_Scr_Keys.is_negative = 1, 1, 0) AS Is_negative,
                  Ig.invoice_group_id AS Idinvoice_group,
                  'xxx-xx-' + SUBSTRING(Ps.ssn, 6, 4) AS Ssn_masked,
@@ -592,7 +591,7 @@ AS
 		   DROP TABLE IF EXISTS #tmp_calc_net
 
 SELECT Idinvoice_group AS invoiceGroupId,
-	  --batch_id AS batchId,
+	  batch_id AS batchId,
 	  Payment_status AS paymentStatus,
 	  Payment_type AS paymentType,
 	  Check_amount AS checkAmount,
@@ -618,17 +617,16 @@ IIF (((check_amount = null and  deposit_amount= null) or
     END ) AS netPsCalc
 	INTO #tmp_calc_net  
  FROM #tmp_scr
-
- SELECT 
-        invoiceGroupId,
-        --batchId,
-        --paymentStatus,
-        paymentType,
-        checkAmount,
-        depositAmount,
-        deductions,
-        netCheck,
-        netPsCalc
+ 
+ SELECT TOP 1 invoiceGroupId,
+ batchId,
+ paymentStatus,
+ paymentType,
+ checkAmount,
+ depositAmount,
+ depositAmount,
+ 1 AS netCheck,
+1 AS  netPsCalc
  FROM #tmp_calc_net
  --INSERT INTO CapsPay.Pr_Invoice_Messages
  --(
