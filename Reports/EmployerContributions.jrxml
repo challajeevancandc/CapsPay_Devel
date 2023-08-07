@@ -12,7 +12,7 @@
 	<field name="Fringe_Sub_Type" class="java.lang.String"/>
 	<field name="cur_amount" class="java.math.BigDecimal"/>
 	<field name="ytd_fringe_amount" class="java.math.BigDecimal"/>
-	<field name="IAS_display" class="java.lang.String"/>
+	<field name="IAS_display" class="java.lang.Integer"/>
 	<field name="Description" class="java.lang.String"/>
 	<background>
 		<band splitType="Stretch"/>
