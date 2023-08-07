@@ -95,6 +95,7 @@ import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.PayrollInputDto;
+import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.client.Project;
 import com.capspay.model.common.Country;
 import com.capspay.model.projects.PayrollInput;
@@ -115,6 +116,7 @@ import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.setup.ContractService;
+import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
@@ -251,6 +253,9 @@ public class FmsController extends ErrorHandlingController {
     
     @Autowired
     UnionService unionService;
+    
+    @Autowired
+    ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
 	
 	@Bean
 	public RestTemplate restTemplate() {
@@ -3741,5 +3746,29 @@ try {
 			}
 
 		}
-	 
+	 @RequestMapping(value = "/fmsController/getJobTitlesForProject", method = RequestMethod.POST,headers = "Accept=application/json")
+		public @ResponseBody
+		List<TimecardOccupationComboDto> getJobTitlesForProject(Integer projectId, Integer unionId, Integer locationId) throws Exception {
+			logger.info("ContractUnionScheduleOccupationController -> getOccupationComboListForTimecard");
+			if(CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(locationId)==0 || CommonUtil.nullCheck(unionId)==0 ) {
+				throw new Exception("projectId , locationId and unionId are required fields "); 
+			}
+			Integer clientId = 0;
+			try {
+			Project project = projectDao.getEntityById(Project.class, projectId);
+			
+			if(project != null) {
+				clientId = project.getClientId();
+			}
+			else {
+				throw new Exception("Project details not fround by projectId: " + projectId); 
+			}
+			
+			List<TimecardOccupationComboDto>  timecardOccupationComboDto =  new ArrayList<TimecardOccupationComboDto>();
+			timecardOccupationComboDto  = this.contractUnionScheduleOccupationService.getJobTitlesForProject(clientId, projectId, unionId+"", locationId);
+			return timecardOccupationComboDto;}
+			catch (Exception e) {
+				throw e;
+			}
+		}
 } 
