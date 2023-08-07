@@ -120,8 +120,13 @@ public class ProjectBatchFee implements Serializable {
 	
 	@Column(name = "Tech_Fee_Rate")
 	private BigDecimal techFeeRate;
-
 	
+	@Column(name = "Effective_Date")
+	private String effectiveDate;
+
+	@Column(name = "Expiry_Date")
+	private String expiryDate;
+
 	public Integer getProjectBatchFeeId() {
 		return projectBatchFeeId;
 	}
@@ -395,6 +400,22 @@ public class ProjectBatchFee implements Serializable {
 
 	public void setTechFeeRate(BigDecimal techFeeRate) {
 		this.techFeeRate = techFeeRate;
+	}
+
+	public String getExpiryDate() {
+		return expiryDate;
+	}
+
+	public void setExpiryDate(String expiryDate) {
+		this.expiryDate = expiryDate;
+	}
+
+	public String getEffectiveDate() {
+		return effectiveDate;
+	}
+
+	public void setEffectiveDate(String effectiveDate) {
+		this.effectiveDate = effectiveDate;
 	}
 	
 }

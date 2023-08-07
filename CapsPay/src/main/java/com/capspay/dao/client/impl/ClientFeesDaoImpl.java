@@ -1,7 +1,10 @@
 package com.capspay.dao.client.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -14,6 +17,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientFeesDao;
 import com.capspay.dto.client.ClientFeesDto;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.model.client.ClientFees;
 
 @Repository
@@ -56,5 +60,38 @@ public class ClientFeesDaoImpl implements ClientFeesDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+	
+	@Override
+	public ClientFeesDto getclientDetails(Integer feeTypeId, String effectiveDate) {
+		logger.info("ClientFeesDaoImpl -> getclientDetails");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("feeTypeId", feeTypeId);
+		params.put("effectiveDate", effectiveDate);
+		ClientFeesDto obj = sessionTemplate.selectOne("clientFeeSqlMap.getclientFeeListeffectivedate", params);
+		return obj;
+	} 
 
+	@Override
+	public List<RulesEffectiveDateComboDto> getClientEffectiveDateList(Integer feeTypeId) {
+		return sessionTemplate.selectList("clientFeeSqlMap.getClientEffectiveDateList", feeTypeId);
+	}	
+    
+	@Override
+	public ClientFeesDto getclientExistingEffectiveDate(Integer feeTypeId, String effectiveDate) {		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("feeTypeId", feeTypeId);
+		params.put("effectiveDate", effectiveDate);
+		ClientFeesDto obj = sessionTemplate.selectOne("clientFeeSqlMap.getClientExistingEffectiveDate", params);
+		return obj;
+	}
+	
+	@Override
+	public void updateExistingExpDate(Integer feeTypeId, String effectiveDate, String expiryDate) {		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("feeTypeId", feeTypeId);
+		params.put("effectiveDate", effectiveDate);
+		params.put("expiryDate", expiryDate);
+		sessionTemplate.update("clientFeeSqlMap.updateExistingExpDate", params);
+		
+	}
 }

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientFeesDto;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.service.client.ClientFeesService;
 
 
@@ -67,6 +68,22 @@ public class ClientFeesController extends ErrorHandlingController {
 
 	public void setClientFeesService(ClientFeesService clientFeesService) {
 		this.clientFeesService = clientFeesService;
+	}
+	
+	
+	@RequestMapping(value = "/clientFeesController/getclientDetails", method = RequestMethod.GET, headers = "Accept=application/json")
+	public @ResponseBody
+	ClientFeesDto getclientDetails(final Integer feeTypeId, String effectiveDate) throws Exception {
+		logger.info("ClientFeesController -> getclientDetails");
+		effectiveDate = escapeHtml(effectiveDate);
+		return clientFeesService.getclientDetails(feeTypeId, effectiveDate);
+	} 
+	
+	@RequestMapping(value = "/clientFeesController/getOtRuleEffectiveDateList", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Integer feeTypeId) throws Exception {
+		logger.info("ClientFeesController -> getOtRuleEffectiveDateList");
+		return clientFeesService.getOtRuleEffectiveDateList(feeTypeId);
 	}
 	
 }

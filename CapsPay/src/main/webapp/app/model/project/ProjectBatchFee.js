@@ -107,6 +107,12 @@ Ext.define('CapsPay.model.project.ProjectBatchFee', {
 		name : 'techFeeRate',
 		type : 'float'
 	},{
+		name : 'effectiveDate',
+		type : 'string'
+	},{
+		name : 'expiryDate',
+		type : 'string' 
+	},{
 		name : 'updateDatetime',
 		type : 'date',
 		convert : function(v, record) {

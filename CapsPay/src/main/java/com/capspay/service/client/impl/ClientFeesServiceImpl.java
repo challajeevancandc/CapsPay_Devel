@@ -1,7 +1,9 @@
 package com.capspay.service.client.impl;
 
-import java.math.BigDecimal;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -11,13 +13,17 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import com.capspay.dao.client.ClientFeesDao;
 import com.capspay.dto.client.ClientFeesDto;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.model.client.ClientFees;
 import com.capspay.service.client.ClientFeesService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
+import com.capspay.utils.DateUtil;
 
 @Service(value = "clientFeesService")
 @Transactional
@@ -68,7 +74,23 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 			if (clientFees.getNotBeforePayDate() == null || clientFees.getNotBeforePayDate().toString().equals(ApplicationConstants.EMPTY_STRING)) {
 				clientFees.setNotBeforePayDate("1900-01-01");
 			}
+			
+			if(CommonUtil.nullCheck(clientFees.getExpiryDate()).isEmpty()) {
+				clientFees.setExpiryDate(null);
+			}
+			ClientFeesDto clientFeeDto = clientFeesDao.getclientExistingEffectiveDate(clientFees.getFeeTypeId(), clientFees.getEffectiveDate());
+			if(clientFeeDto!=null && (!CommonUtil.nullCheck(clientFeeDto.getEffectiveDate()).isEmpty())&& (CommonUtil.nullCheck(clientFeeDto.getExpiryDate()).isEmpty())) {
+				Date date1=new SimpleDateFormat("yyyy-MM-dd").parse(clientFees.getEffectiveDate());
+				Calendar calendar = Calendar.getInstance();
+				calendar.setTime(date1);
+				calendar.add(Calendar.DATE, -1);
+				Date expDate = calendar.getTime();
+				SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+				String expiryDate = formatter.format(expDate);
+				clientFeesDao.updateExistingExpDate(clientFees.getFeeTypeId(), clientFeeDto.getEffectiveDate(), expiryDate);
+			}			
 			clientFees.setUpdateDatetime(new Date());
+			
 			clientFees = clientFeesDao.saveOrUpdateClientFees(clientFees);
 			BeanUtils.copyProperties(clientFees, clientFeesDto);
 			return clientFeesDto;
@@ -81,5 +103,33 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 	public void setClientFeesDao(ClientFeesDao clientFeesDao) {
 		this.clientFeesDao = clientFeesDao;
 	}
+	
+	@Override
+	public ClientFeesDto getclientDetails(final Integer feeTypeId, String effectiveDate) throws Exception {
+		logger.info("ClientFeesServiceImpl -> getclientDetails");
+		try {
+			Date dbEffectiveDate = null;
+			if (!StringUtils.isEmpty(effectiveDate)) {
+				dbEffectiveDate = DateUtil.parseDate(effectiveDate);
+			} else {
+				dbEffectiveDate = new Date();
+			}
+			return clientFeesDao.getclientDetails(feeTypeId, effectiveDate);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	} 
+	
+	@Override
+	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(final Integer feeTypeId) throws Exception {
+		try {
+			logger.info("ClientFeesServiceImpl -> getOtRuleEffectiveDateList");
+			return clientFeesDao.getClientEffectiveDateList(feeTypeId);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}	
 
 }

@@ -32,6 +32,67 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeForm', 
 		name : 'updateCount'
 	},
 	/* eof the hidden field */
+	
+	 {
+		xtype : 'form',
+		reference : 'ProjectBatchFee',
+		border : false,
+		autoHeight : true,
+		// layout : 'column', 
+		items : [
+		/* 1st row */
+		{
+			xtype : 'fieldcontainer',
+			layout : 'hbox',
+			items : [{
+				xtype : 'datefield',
+				labelAlign : 'top',
+				fieldLabel : 'Effective Date',
+				width : '25%',
+				maxWidth : 120,
+				format : Helper.getDefaultDateFormat(),
+				reference : 'effectiveDate',
+				allowBlank : false,
+				name : 'effectiveDate'
+			}, {
+				xtype : 'datefield',
+				labelAlign : 'top',
+				fieldLabel : 'Expiry Date',
+				width : '25%',
+				maxWidth : 120,
+				format : Helper.getDefaultDateFormat(),
+				margin : '0 0 0 10',
+				reference : 'expiryDate',
+				name : 'expiryDate'
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'Blank',
+				width : '25%',
+				maxWidth : 100,
+				labelStyle : 'visibility:hidden'
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				labelAlign : 'top',
+				fieldLabel : 'Effective-Dated rows',
+				width : '25%',
+				maxWidth : 120,
+				margin : '0 0 0 10',
+				valueField : 'effectiveDate',
+				displayField : 'effectiveDate',
+				reference : 'effectiveDateList',
+				queryMode : 'local',
+				bind : {
+					store : '{ProjectBatchFeeEfectiveDateComboList}'
+				},
+				submitValue : false,
+				name : 'effectiveDate',
+				listeners : {
+					select : 'onEffectiveSelectDate'
+				}
+			}]
+		}]
+	},
 	{
 		xtype : 'container',
 		layout : 'column',

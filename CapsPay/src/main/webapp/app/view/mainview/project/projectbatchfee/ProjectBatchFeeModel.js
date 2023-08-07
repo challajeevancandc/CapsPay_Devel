@@ -21,6 +21,25 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeModel',
 				}
 			}
 		},
+		
+		ProjectBatchFeeEfectiveDateComboList : {
+			fields : [{
+				name : 'id',
+				type : 'int'
+			}, {
+				name : 'effectiveDate',
+				type : 'string'
+			}],
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'projectBatchFeeController/getOtRuleEffectiveDateList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		feeTypeComboList : {
 			model : 'CapsPay.model.setup.FeeType',
 			autoLoad : true,
