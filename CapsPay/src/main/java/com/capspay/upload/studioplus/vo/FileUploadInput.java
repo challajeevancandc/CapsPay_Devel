@@ -11,6 +11,7 @@ public class FileUploadInput {
 	private String categoryName;
 	private String weekEnding;
 	private String invoiceType;
+	private String metaAttributes;
 	
 	
 	@JsonProperty("APICode")
@@ -50,5 +51,10 @@ public class FileUploadInput {
 	public void setInvoiceType(String invoiceType) {
 		this.invoiceType = invoiceType;
 	}
-	
+	public String getMetaAttributes() {
+		return metaAttributes;
+	}
+	public void setMetaAttributes(String metaAttributes) {
+		this.metaAttributes = metaAttributes;
+	}	
 }
