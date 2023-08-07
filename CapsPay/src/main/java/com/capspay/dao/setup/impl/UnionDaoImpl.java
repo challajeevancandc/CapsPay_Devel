@@ -107,7 +107,7 @@ public class UnionDaoImpl implements UnionDao {
 		parameterMap.put("projectId", projectId);
 		parameterMap.put("locationId", locationId);
 		
-		unionLocalComboList = sessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboListabc", parameterMap);
+		unionLocalComboList = sessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboIdList", parameterMap);
 		return unionLocalComboList;
 	}
 }
