@@ -3763,5 +3763,27 @@ try {
 				throw e;
 			}
 		}
+	 @RequestMapping(value = "/fmsController/getJobTitlesForProject", method = RequestMethod.POST,headers = "Accept=application/json")
+		public @ResponseBody
+		List<TimecardOccupationComboDto> getJobTitlesForProject(Integer projectId,Integer projectLocationId, Integer unionLocalId) throws Exception {
+			logger.info("ContractUnionScheduleOccupationController -> getOccupationComboListForTimecard");
+         try {
+			if(CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(projectLocationId)==0|| CommonUtil.nullCheck(unionLocalId)==0) {
+				throw new Exception("projectId , locationId and unionLocalId are required fields "); 
+			}
+			Map<String,Integer> mp= this.projectdao.getProjectInput(projectId, projectLocationId,unionLocalId);
+			Integer clientId = mp.get("clientId");
+			Integer locationId=mp.get("locationId");
+			String contractType= mp.get("contractType")+"";
+			String unionId = mp.get("unionId")+"";
+		
+			List<TimecardOccupationComboDto>  timecardOccupationComboDto =  new ArrayList<TimecardOccupationComboDto>();
+			timecardOccupationComboDto  = this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(clientId, projectId,unionId, locationId,contractType,0);
+			return timecardOccupationComboDto;}
+			catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				throw e;
+			}
+		}
 	
 } 
