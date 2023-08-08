@@ -3779,7 +3779,7 @@ AS
             DEFAULT ((0)),
         isShowLastPPBalance3 BIT
             DEFAULT ((0)),
-        Pay_Year INT NULL,
+       
         paysheetid INT,
         Is_Covid_Sick_Time BIT NOT NULL
             DEFAULT ((0)),
@@ -3788,7 +3788,8 @@ AS
 		mp1_units INT,
 		mp2_units INT,
 		Pay_Type_Code VARCHAR(50),
-		Is_Show_MP_Table BIT
+		Is_Show_MP_Table BIT,
+        Pay_Year INT NULL
     );
 
     CREATE TABLE #nonbmpearnings
