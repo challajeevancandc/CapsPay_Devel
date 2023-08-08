@@ -68,7 +68,7 @@ WHERE cl.Am_Customer_Num IN ('PRET01','TOOL01','VENT02')
 AND CONVERT(DATE,ig.Hold_Release_On)>'04/01/2022'
 AND ps.Check_Number IS NOT NULL
 --AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)<'03/06/2023'
-AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)<'01/12/2023'
+AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)<'01/11/2023'
 
 
 
@@ -84,12 +84,12 @@ JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps
 WHERE cl.Am_Customer_Num IN ('BISC01','BISC02','BISC03','CMSP17','GRAF01')
 AND CONVERT(DATE,ig.Hold_Release_On)>'05/13/2022'
 AND ps.Check_Number IS NOT NULL
-AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)<'01/12/2023'
+AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)<'01/11/2023'
 
 
 
 INSERT INTO #tmp
-SELECT DISTINCT ps.Check_Number,'list4s' AS folder
+SELECT DISTINCT ps.Check_Number,'list4static' AS folder
 
 FROM CapsPay.Cl_Client cl
 JOIN CapsPay.Cl_Project proj ON proj.Client_Id = cl.Client_Id AND proj.Is_Deleted=0
@@ -108,7 +108,6 @@ AND tch.Pay_Sheet_Id=ps.Pay_Sheet_Id
 --JOIN CapsPay.Pr_Invoice_Group ig ON 
 WHERE CONVERT(DATE,ig.Hold_Release_On)>'12/30/2022'
 AND (tcg.Work_Start_Date <'01/01/2023' OR tcg.Work_End_Date <'01/01/2023'))
-
 
 
 INSERT INTO #tmp
@@ -175,7 +174,7 @@ JOIN #tmp_pre_results t ON t.Check_Number=ps.Check_Number
 WHERE cl.Am_Customer_Num NOT IN ('BISC01','BISC02','BISC03','BLAC02','CMSP17','EPOC06','GRAF01','PRET01','RDIN01','RSAU01','RSAU02','TOOL01','VENT02') 
 AND CONVERT(DATE,ig.Hold_Release_On)>'03/27/2022'
 AND ps.Check_Number IS NOT NULL
-AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)<'01/12/2023'
+AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)<'01/11/2023'
 
 
 INSERT INTO #tmp
@@ -190,7 +189,7 @@ JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps
 JOIN #tmp_pre_results t ON t.Check_Number=ps.Check_Number
 WHERE cl.Am_Customer_Num NOT IN ('BISC01','BISC02','BISC03','BLAC02','CMSP17','EPOC06','GRAF01','PRET01','RDIN01','RSAU01','RSAU02','TOOL01','VENT02') 
 AND ps.Check_Number IS NOT NULL
-AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)>'01/11/2023'
+AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)>'01/10/2023'
 AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)<'02/01/2023'
 
 
@@ -206,9 +205,8 @@ JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id A
 JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps.Is_Deleted=0
 WHERE cl.Am_Customer_Num IN ('BISC01','BISC02','BISC03','CMSP17','GRAF01') 
 AND ps.Check_Number IS NOT NULL
-AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)>'01/11/2023'
+AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)>'01/10/2023'
 AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)<'02/01/2023'
-
 
 
 INSERT INTO #tmp
@@ -222,7 +220,7 @@ JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id A
 JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps.Is_Deleted=0
 WHERE cl.Am_Customer_Num IN ('BLAC02','EPOC06','RDIN01','RSAU01','RSAU02')
 AND ps.Check_Number IS NOT NULL
-AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)>'01/11/2023'
+AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)>'01/10/2023'
 AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)<'02/01/2023'
 INSERT INTO #tmp
 SELECT DISTINCT ps.Check_Number,'list11' AS folder
@@ -235,7 +233,7 @@ JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id A
 JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps.Is_Deleted=0
 WHERE cl.Am_Customer_Num IN ('PRET01','TOOL01','VENT02') 
 AND ps.Check_Number IS NOT NULL
-AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)>'01/11/2023'
+AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)>'01/10/2023'
 AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)<'02/01/2023'
 
 
@@ -304,4 +302,4 @@ AND DATEADD(d,DATEDIFF(d,0,ig.Hold_Release_On),0)<'03/06/2023'
 
 SELECT COUNT(*) FROM #tmp
 
-SELECT * FROM  #tmp
+--SELECT * FROM  #tmp
