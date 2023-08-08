@@ -52,7 +52,7 @@ import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
-import com.capspay.dto.combo.ProjectTrackingkeysDto;
+import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.BatchResponse;
 import com.capspay.dto.common.MessageDto;
@@ -896,7 +896,9 @@ public class FmsController extends ErrorHandlingController {
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
            return eorEmployeeDataDto;
 		} catch (Exception e) {
-			payrollInput.setException(e.getLocalizedMessage());
+		//	payrollInput.setException(e.getLocalizedMessage());
+			String errorMessage="Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage();
+			payrollInput.setException(errorMessage);
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
 		//	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDataDto.getUpdateUser().toString());
 			throw e;
@@ -1016,7 +1018,9 @@ public class FmsController extends ErrorHandlingController {
 	        payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
 	       	return eorEmployeeW4StateList;
 		} catch (Exception e) {
-			payrollInput.setException(e.getLocalizedMessage());
+			//payrollInput.setException(e.getLocalizedMessage());
+			String errorMessage="Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage();
+			payrollInput.setException(errorMessage);
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
           //commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeW4StateList.get(0).getUpdateUser()+"");
 			throw e;
@@ -1054,7 +1058,9 @@ public class FmsController extends ErrorHandlingController {
 			errorMessage =  "Deduction Information Updated Successfully!";
 			return errorMessage;
 		} catch (Exception e) {
-			payrollInput.setException(e.getLocalizedMessage());
+		//	payrollInput.setException(e.getLocalizedMessage());
+			String errorMessage="Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage();
+			payrollInput.setException(errorMessage);
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDeductionDto.getUpdateUser());
 		//	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDeductionDto.getUpdateUser().toString());
 			throw e;
@@ -1100,7 +1106,9 @@ public class FmsController extends ErrorHandlingController {
 			}
 			return errorMessage;
 		} catch (Exception e) {
-			payrollInput.setException(e.getLocalizedMessage());
+			//payrollInput.setException(e.getLocalizedMessage());
+			String errorMessage="Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage();
+			payrollInput.setException(errorMessage);
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 		//	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDirectDepositDto.get(0).getUpdateUser().toString());
 			throw e;
@@ -1161,7 +1169,9 @@ public class FmsController extends ErrorHandlingController {
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeMinorTrustFundDto.getUpdateUser());
 				return eorEmployeeMinorTrustFundDto;
 			} catch (Exception e) {
-				payrollInput.setException(e.getLocalizedMessage());
+			//	payrollInput.setException(e.getLocalizedMessage());
+				String errorMessage="Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage();
+				payrollInput.setException(errorMessage);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeMinorTrustFundDto.getUpdateUser());
 			//	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeMinorTrustFundDto.getUpdateUser().toString());	
 				throw e;
@@ -3697,17 +3707,17 @@ try {
 			}
 		}
 	 
-	 @RequestMapping(value = "/fmsController/getProjectTrackingKeyDetailsByProjectId", method = RequestMethod.POST,headers = "Accept=application/json")
+	 @RequestMapping(value = "/fmsController/getTrackingKeyDetailsByProjectId", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
-		List<ProjectTrackingkeysDto> getProjectTrackingKeyDetailsByProjectId(Integer projectId) throws Exception {
-			List<ProjectTrackingkeysDto> ProjectTrackingKeyDetailsByProjectId = new ArrayList<ProjectTrackingkeysDto>();
+		List<TrackingkeysDto> getProjectTrackingKeyDetailsByProjectId(Integer projectId) throws Exception {
+			List<TrackingkeysDto> trackingKeyDetails = new ArrayList<TrackingkeysDto>();
 			try {
-				ProjectTrackingKeyDetailsByProjectId = projectDao.getProjectTrackingKeyDetailsByProjectId(projectId);
+				trackingKeyDetails = projectDao.getTrackingKeyDetailsByProjectId(projectId);
 			} catch (Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;
 			}
-			return ProjectTrackingKeyDetailsByProjectId;
+			return trackingKeyDetails;
 		}
 	 
 	 @RequestMapping(value = "/fmsController/getProjectEmpolyeeList", method = RequestMethod.POST,headers = "Accept=application/json")
@@ -3720,6 +3730,7 @@ try {
 				List<EorEmployeeDto> ProjectEmpolyeeSerach = projectDao.getProjectEmpolyeeList(searchProjectEmployeeDto);
 				return ProjectEmpolyeeSerach;
 			} catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;
 			}
 			

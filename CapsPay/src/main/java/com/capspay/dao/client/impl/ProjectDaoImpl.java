@@ -22,7 +22,7 @@ import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
-import com.capspay.dto.combo.ProjectTrackingkeysDto;
+import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.model.client.Project;
@@ -400,10 +400,10 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectList("projectSqlMap.projectDtoList",param);
 	}
 	@Override
-	public List<ProjectTrackingkeysDto> getProjectTrackingKeyDetailsByProjectId(Integer projectId){
+	public List<TrackingkeysDto> getTrackingKeyDetailsByProjectId(Integer projectId){
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
-		return sessionTemplate.selectList("projectSqlMap.getProjectTrackingKeyDetailsByProjectId",param);
+		return sessionTemplate.selectList("projectSqlMap.getTrackingKeyDetailsByProjectId",param);
 	}
 	@Override
 	public List<EorEmployeeDto> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto){

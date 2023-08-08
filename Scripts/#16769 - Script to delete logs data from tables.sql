@@ -20,7 +20,8 @@ BEGIN
                API_Log_Id
         INTO #apilog
         FROM CapsPay.API_Log WITH (NOLOCK)
-        WHERE Created_On < DATEADD(MONTH, -1, GETDATE());
+        WHERE Created_On < DATEADD(MONTH, -1, GETDATE())
+        ORDER BY API_Log_Id;
         SET @rowcount = @rowcount + ISNULL(
                                     (
                                         SELECT COUNT(*)FROM #apilog
@@ -48,7 +49,8 @@ BEGIN
                Gtn_Invoice_Log_Id
         INTO #prgtninvoicelog
         FROM CapsPay.Pr_Gtn_Invoice_Log WITH (NOLOCK)
-        WHERE Process_Start_Time < DATEADD(MONTH, -1, GETDATE());
+        WHERE Process_Start_Time < DATEADD(MONTH, -1, GETDATE())
+        ORDER BY Gtn_Invoice_Log_Id;
         SET @rowcount = @rowcount + ISNULL(
                                     (
                                         SELECT COUNT(*)FROM #prgtninvoicelog
@@ -76,7 +78,8 @@ BEGIN
                Schedule_Error_Log_Id
         INTO #schedulerrrorlog
         FROM CapsPay.Schedule_Error_Log WITH (NOLOCK)
-        WHERE Created_On < DATEADD(MONTH, -1, GETDATE());
+        WHERE Created_On < DATEADD(MONTH, -1, GETDATE())
+        ORDER BY Schedule_Error_Log_Id;
         SET @rowcount = @rowcount + ISNULL(
                                     (
                                         SELECT COUNT(*)FROM #schedulerrrorlog
@@ -104,7 +107,8 @@ BEGIN
                API_Error_Log_Id
         INTO #apierrorlog
         FROM CapsPay.API_Error_Log WITH (NOLOCK)
-        WHERE Created_On < DATEADD(MONTH, -1, GETDATE());
+        WHERE Created_On < DATEADD(MONTH, -1, GETDATE())
+        ORDER BY API_Error_Log_Id;
         SET @rowcount = @rowcount + ISNULL(
                                     (
                                         SELECT COUNT(*)FROM #apierrorlog
@@ -132,7 +136,8 @@ BEGIN
                Schedule_Job_Log_Id
         INTO #schedulejoblog
         FROM CapsPay.Schedule_Job_Log WITH (NOLOCK)
-        WHERE Creation_Time < DATEADD(MONTH, -1, GETDATE());
+        WHERE Creation_Time < DATEADD(MONTH, -1, GETDATE())
+        ORDER BY Schedule_Job_Log_Id ASC;
         SET @rowcount = @rowcount + ISNULL(
                                     (
                                         SELECT COUNT(*)FROM #schedulejoblog
@@ -160,7 +165,8 @@ BEGIN
                Audit_Id
         INTO #schedulecheckstublog
         FROM CapsPay.Schedule_Checkstub_Log WITH (NOLOCK)
-        WHERE Updated_On < DATEADD(MONTH, -1, GETDATE());
+        WHERE Updated_On < DATEADD(MONTH, -1, GETDATE())
+        ORDER BY Audit_Id;
         SET @rowcount = @rowcount + ISNULL(
                                     (
                                         SELECT COUNT(*)FROM #schedulecheckstublog
@@ -188,7 +194,8 @@ BEGIN
                Report_Audit_Id
         INTO #rpsubmitreportaudit
         FROM CapsPay.Rp_Submit_Report_Audit WITH (NOLOCK)
-        WHERE Created_On < DATEADD(MONTH, -3, GETDATE());
+        WHERE Created_On < DATEADD(MONTH, -3, GETDATE())
+        ORDER BY Report_Audit_Id;
         SET @rowcount = @rowcount + ISNULL(
                                     (
                                         SELECT COUNT(*)FROM #rpsubmitreportaudit
@@ -216,7 +223,8 @@ BEGIN
                Report_Audit_Id
         INTO #rpreportaudit
         FROM CapsPay.Rp_Report_Audit WITH (NOLOCK)
-        WHERE Created_On < DATEADD(MONTH, -3, GETDATE());
+        WHERE Created_On < DATEADD(MONTH, -3, GETDATE())
+        ORDER BY Report_Audit_Id;
         SET @rowcount = @rowcount + ISNULL(
                                     (
                                         SELECT COUNT(*)FROM #rpreportaudit
