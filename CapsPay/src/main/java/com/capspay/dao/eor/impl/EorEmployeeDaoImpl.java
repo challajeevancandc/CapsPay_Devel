@@ -984,4 +984,8 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		String ssn = sessionTemplate.selectOne("eorEmployeeSqlMap.getEmployeeSSNByDetails", params);
 		return ssn;
 	}
+	@Override
+	public String getEorEmployeeStatus(Integer empId) {
+		return sessionTemplate.selectOne("eorEmployeeSqlMap.getEorEmployeeStatus", empId);
+	}
 }

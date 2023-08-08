@@ -3785,5 +3785,35 @@ try {
 				throw e;
 			}
 		}
+	 
+	 @RequestMapping(value = "/fmsController/saveEorEmployeeAsDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
+	    public @ResponseBody
+		EorEmployeeDataDto saveEorEmployeeAsDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+			logger.info("FmsController -> saveEorEmployeeDraftDataForCapspayOne");
+			try {
+				if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))) {
+					throw new Exception(ApplicationConstants.EmptySource);
+				}
+				ObjectMapper mapper = new ObjectMapper();		    
+				//capture payload into payrollInput
+				 PayrollInput payrollInput = new PayrollInput();
+				 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));	
+				 payrollInput.setPayrollInputSource(eorEmployeeDataDto.getSource());
+				 payrollInput.setPayrollInputType("DraftData");
+				 payrollInput.setIsErrored(0);
+				 payrollInput.setIsProcessed(0);
+				 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
+				
+				eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
+				eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
+				eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
+				eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);				
+				eorEmployeeDataDto.setEmployeeTypeId(EmployeeType.getEmployeeTypeId(eorEmployeeDataDto.getEmployeeType()));
+				eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeAsDraftData(eorEmployeeDataDto);
+				return eorEmployeeDataDto;
+			} catch (Exception e) {
+				throw e;
+			}
+		}
 	
 } 
