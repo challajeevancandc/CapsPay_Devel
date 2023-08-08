@@ -3727,6 +3727,7 @@ try {
 				List<EorEmployeeDto> ProjectEmpolyeeSerach = projectDao.getProjectEmpolyeeList(searchProjectEmployeeDto);
 				return ProjectEmpolyeeSerach;
 			} catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;
 			}
 			
