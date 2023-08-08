@@ -451,17 +451,19 @@ public class ConsumerProcessService {
 	public void printChecks(List<PrintJobDto> printJobs) throws Exception {
 		//logger.debug("Entered into checks prting into method " + printJobs.get(0).getInvoiceGroupId());
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "PensionOnly", "Entered into checks prting into method "+ printJobs.get(0).getInvoiceGroupId(),null);
+		commonDao.saveAPILog(methodName, "QueueCheck", "Entered into checks prting into method "+ printJobs.get(0).getInvoiceGroupId(),null);
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
 		String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJobs.get(0).getInvoiceGroupId());
 		if(batchType.equalsIgnoreCase(PENSION_BATCH)) {
+			commonDao.saveAPILog(methodName, "QueueCheck", "printing check for pension only batch for invoice group "+ printJobs.get(0).getInvoiceGroupId(),null);
 			gtnCalculationService.updateInvoiceGroupStatus(printJobs.get(0).getInvoiceGroupId(), GtnConstants.PROCESSED);
 			gtnCalculationService.setChecksPrinted(printJobs.get(0).getInvoiceGroupId());
 			return;
 		}
 		String errorMessage = checkPrintService.getLockNotificationEmail(printJobs.get(0).getBankId());
 		if(errorMessage!=null) {
+			commonDao.saveAPILog(methodName, "QueueCheck", "Error for invoice group "+ printJobs.get(0).getInvoiceGroupId()+" - "+errorMessage,null);
 			invoiceService.saveInvoiceMessage(printJobs.get(0).getInvoiceGroupId(), printJobs.get(0).getUserId(), "GTN-CHECK", errorMessage);
 			throw new Exception(errorMessage);
 		}
@@ -469,10 +471,11 @@ public class ConsumerProcessService {
 		for (PrintJobDto printJobDto : printJobs) {
 			gtnCalculationService.updateInvoiceGroupStatus(printJobDto.getInvoiceGroupId(), GtnConstants.RUNNING);
 			//logger.debug("Updated Running Status for " + printJobDto.getInvoiceGroupId());
-			commonDao.saveAPILog(methodName, "PensionOnly", "Updated Running Status for "+printJobDto.getInvoiceGroupId(),null);
+			commonDao.saveAPILog(methodName, "QueueCheck", "Updated Running Status for "+printJobDto.getInvoiceGroupId(),null);
 			printJobDto.setPrintType(PrintType.CHECK);
 			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
 		}
+		commonDao.saveAPILog(methodName, "QueueCheck", "Updateing check print date for invoice groups "+StringUtils.join(invoiceGroupIds, ','),null);
 		checkPrintService.updateChecksPrintedDate(invoiceGroupIds);
 		printJobs = checkPrintService.printChecks(printJobs);
 		//logger.debug("Re-generating Reports after checks printed");
