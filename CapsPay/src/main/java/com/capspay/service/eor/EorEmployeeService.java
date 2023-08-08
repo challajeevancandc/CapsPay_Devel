@@ -159,4 +159,7 @@ public interface EorEmployeeService {
 	void insertW4Fed(EorEmployeeDataDto eorEmployeeDataDto);
 	
 	String getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId);
+
+	EorEmployeeDataDto saveEorEmployeeAsDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
+
 }

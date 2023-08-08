@@ -252,4 +252,6 @@ public interface EorEmployeeDao {
 	List<Integer> getEorEmployeesIdBTypeId(Integer masterId, Integer eorEmplyeeTypeId);
 	
 	String getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId);
+
+	String getEorEmployeeStatus(Integer empId);
 }
