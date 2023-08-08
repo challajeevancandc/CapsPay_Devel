@@ -1,6 +1,6 @@
 package com.capspay.dto.combo;
 
-public class ProjectTrackingkeysDto {
+public class TrackingkeysDto {
 	private Integer projectId;
 	private String tk1Name;
 	private String tk2Name;
