@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON;
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_get_project_Tracking_Key_Set_list]
+CREATE PROCEDURE [CapsPay].[usp_get_tracking_key_set_list]
 (@P_Project_Id INT)
 AS
 SET NOCOUNT ON;
