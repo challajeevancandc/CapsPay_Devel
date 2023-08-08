@@ -2,7 +2,6 @@ package com.capspay.dto.combo;
 
 public class ProjectTrackingkeysDto {
 	private Integer projectId;
-	private String projectName;
 	private String tk1Name;
 	private String tk2Name;
 	private String tk3Name;
@@ -221,12 +220,6 @@ public class ProjectTrackingkeysDto {
 	}
 	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
-	}
-	public String getProjectName() {
-		return projectName;
-	}
-	public void setProjectName(String projectName) {
-		this.projectName = projectName;
 	}
 	
 }

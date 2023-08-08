@@ -309,7 +309,7 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 	    (#{projectId} IS NULL OR Proj.Project_Id = #{projectId})
 	    AND Proj.is_active=1;
     </select>
-    <select id="getProjectTrackingKeyDetailsByProjectId" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ProjectTrackingkeysDto">
+    <select id="getTrackingKeyDetailsByProjectId" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ProjectTrackingkeysDto">
 	    EXEC CapsPay.usp_get_project_Tracking_Key_Set_list #{projectId};
 	 </select>
 	 <select id="getProjectEmpolyeeList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">

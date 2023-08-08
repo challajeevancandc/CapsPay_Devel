@@ -3694,12 +3694,12 @@ try {
 			}
 		}
 	 
-	 @RequestMapping(value = "/fmsController/getProjectTrackingKeyDetailsByProjectId", method = RequestMethod.POST,headers = "Accept=application/json")
+	 @RequestMapping(value = "/fmsController/getTrackingKeyDetailsByProjectId", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
 		List<ProjectTrackingkeysDto> getProjectTrackingKeyDetailsByProjectId(Integer projectId) throws Exception {
 			List<ProjectTrackingkeysDto> ProjectTrackingKeyDetailsByProjectId = new ArrayList<ProjectTrackingkeysDto>();
 			try {
-				ProjectTrackingKeyDetailsByProjectId = projectDao.getProjectTrackingKeyDetailsByProjectId(projectId);
+				ProjectTrackingKeyDetailsByProjectId = projectDao.getTrackingKeyDetailsByProjectId(projectId);
 			} catch (Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;
