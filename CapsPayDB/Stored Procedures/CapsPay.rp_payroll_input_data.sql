@@ -61,6 +61,7 @@ BEGIN
             weekEndingDate DATE,
             ssn VARCHAR(20),
             batchId BIGINT,
+            timecardHeaderId BIGINT,
             clientId INT,
             projectId INT,
             unionId VARCHAR(30),
@@ -371,76 +372,88 @@ BEGIN
                 PayRateOther DECIMAL(32, 6) '$.PayRateOther'
             );
 
+        BEGIN TRY
+            BEGIN TRAN timecardHeader;
+            UPDATE ptd
+            SET ptd.timecardHeaderId = tch.Timecard_Header_Id
+            FROM #payroll_timecardDetail ptd
+                INNER JOIN CapsPay.Tc_Timecard_Header tch
+                    ON ptd.timecardTrackingId = tch.Tc_Automation_Tracking_Id
+                       AND ptd.batchId = tch.Batch_Id
+                       AND tch.Is_Deleted = 0;
+            COMMIT TRAN timecardHeader;
+        END TRY
+        BEGIN CATCH
+            ROLLBACK TRAN timecardHeader;
+            THROW;
+        END CATCH;
+
         SELECT DISTINCT
-               ptd.projectName,
-               ptd.clientName,
-               tch.Timecard_Header_Id AS timecardHeaderId,
-               'xxx-xx-' + SUBSTRING(ptd.ssn, 6, 4) AS ssn,
-               ptd.employeeName,
-               ptd.batchId,
-               ptd.clientId,
-               ptd.projectId,
-               ptd.zipCode,
-               ptd.unionId,
-               ptd.occupationCode,
-               ptd.jobTitle,
-               ptd.negotiationRate,
-               ptd.rateUnit,
-               ptd.guaranteeHours,
-               ptd.guaranteeDays,
-               ptd.weekEndingDate,
-               ptd.earnedDate,
-               ptd.AICPCode,
-               ptd.timeIn,
-               ptd.meal1TimeOut,
-               ptd.meal1TimeIn,
-               ptd.meal2TimeOut,
-               ptd.meal2TimeIn,
-               ptd.timeOut,
-               ptd.Dayrate AS dayRate,
-               ptd.tcDocumentPageNumbers,
-               ptd.taxId,
-               ptd.loanOutCorporation,
-               ptd.timecardTrackingId,
-               ptd.AcctBoxRentalAICP AS acctBoxRentalAICP,
-               ptd.PayRateBoxRental AS payRateBoxRental,
-               ptd.AcctPerdiemNonTaxAICP AS acctPerdiemNonTaxAICP,
-               ptd.PayRatePerdiemNonTax AS payRatePerdiemNonTax,
-               ptd.AcctPerdiemTaxAICP AS acctPerdiemTaxAICP,
-               ptd.PayRatePerdiemTax AS payRatePerdiemTax,
-               ptd.AcctMileageNonTaxAICP AS acctMileageNonTaxAICP,
-               ptd.PayRateMileageNonTax AS payRateMileageNonTax,
-               ptd.AcctMileageTaxAICP AS acctMileageTaxAICP,
-               ptd.PayRateMileageTax AS payRateMileageTax,
-               ptd.AcctKitRentalAICP AS acctKitRentalAICP,
-               ptd.PayRateKitRental AS payRateKitRental,
-               ptd.AcctHazardAICP AS acctHazardAICP,
-               ptd.PayRateHazard AS payRateHazard,
-               ptd.AcctCarAllowanceAICP AS acctCarAllowanceAICP,
-               ptd.PayRateCarAllowance AS payRateCarAllowance,
-               ptd.AcctMultiCamAICP AS acctMultiCamAICP,
-               ptd.PayRateMultiCam AS payRateMultiCam,
-               ptd.AcctPerdiemAdvAICP AS acctPerdiemAdvAICP,
-               ptd.PayRatePerdiemAdv AS payRatePerdiemAdv,
-               ptd.AcctMileageAdvAICP AS acctMileageAdvAICP,
-               ptd.PayRateMileageAdv AS payRateMileageAdv,
-               ptd.AcctMealAllowanceAICP AS acctMealAllowanceAICP,
-               ptd.PayRateMealAllowance AS payRateMealAllowance,
-               ptd.AcctSalAdvAICP AS acctSalAdvAICP,
-               ptd.PayRateSalAdv AS payRateSalAdv,
-               ptd.AcctLodgingNonTaxAICP AS acctLodgingNonTaxAICP,
-               ptd.PayRateLodgingNonTax AS payRateLodgingNonTax,
-               ptd.AcctLodgingTaxAICP AS acctLodgingTaxAICP,
-               ptd.PayRateLodgingTax AS payRateLodgingTax,
-               ptd.AcctOtherAICP AS acctOtherAICP,
-               ptd.PayRateOther AS payRateOther
-        FROM #payroll_timecardDetail ptd WITH (NOLOCK)
-            LEFT JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
-                ON ptd.timecardTrackingId = tch.Tc_Automation_Tracking_Id
-                   AND ptd.batchId = tch.Batch_Id
-                   AND tch.Is_Deleted = 0
-        ORDER BY tch.Timecard_Header_Id,
-                 ptd.earnedDate;
+               projectName,
+               clientName,
+               timecardHeaderId,
+               'xxx-xx-' + SUBSTRING(ssn, 6, 4) AS ssn,
+               employeeName,
+               batchId,
+               clientId,
+               projectId,
+               zipCode,
+               unionId,
+               occupationCode,
+               jobTitle,
+               negotiationRate,
+               rateUnit,
+               guaranteeHours,
+               guaranteeDays,
+               weekEndingDate,
+               earnedDate,
+               AICPCode,
+               timeIn,
+               meal1TimeOut,
+               meal1TimeIn,
+               meal2TimeOut,
+               meal2TimeIn,
+               timeOut,
+               Dayrate AS dayRate,
+               tcDocumentPageNumbers,
+               taxId,
+               loanOutCorporation,
+               timecardTrackingId,
+               AcctBoxRentalAICP AS acctBoxRentalAICP,
+               PayRateBoxRental AS payRateBoxRental,
+               AcctPerdiemNonTaxAICP AS acctPerdiemNonTaxAICP,
+               PayRatePerdiemNonTax AS payRatePerdiemNonTax,
+               AcctPerdiemTaxAICP AS acctPerdiemTaxAICP,
+               PayRatePerdiemTax AS payRatePerdiemTax,
+               AcctMileageNonTaxAICP AS acctMileageNonTaxAICP,
+               PayRateMileageNonTax AS payRateMileageNonTax,
+               AcctMileageTaxAICP AS acctMileageTaxAICP,
+               PayRateMileageTax AS payRateMileageTax,
+               AcctKitRentalAICP AS acctKitRentalAICP,
+               PayRateKitRental AS payRateKitRental,
+               AcctHazardAICP AS acctHazardAICP,
+               PayRateHazard AS payRateHazard,
+               AcctCarAllowanceAICP AS acctCarAllowanceAICP,
+               PayRateCarAllowance AS payRateCarAllowance,
+               AcctMultiCamAICP AS acctMultiCamAICP,
+               PayRateMultiCam AS payRateMultiCam,
+               AcctPerdiemAdvAICP AS acctPerdiemAdvAICP,
+               PayRatePerdiemAdv AS payRatePerdiemAdv,
+               AcctMileageAdvAICP AS acctMileageAdvAICP,
+               PayRateMileageAdv AS payRateMileageAdv,
+               AcctMealAllowanceAICP AS acctMealAllowanceAICP,
+               PayRateMealAllowance AS payRateMealAllowance,
+               AcctSalAdvAICP AS acctSalAdvAICP,
+               PayRateSalAdv AS payRateSalAdv,
+               AcctLodgingNonTaxAICP AS acctLodgingNonTaxAICP,
+               PayRateLodgingNonTax AS payRateLodgingNonTax,
+               AcctLodgingTaxAICP AS acctLodgingTaxAICP,
+               PayRateLodgingTax AS payRateLodgingTax,
+               AcctOtherAICP AS acctOtherAICP,
+               PayRateOther AS payRateOther
+        FROM #payroll_timecardDetail
+        ORDER BY timecardHeaderId,
+                 earnedDate;
 
         DROP TABLE IF EXISTS #payroll_timecardDetail;
 
