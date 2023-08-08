@@ -2930,7 +2930,9 @@ AS
 		   Verbiage2 VARCHAR(100) NULL,
 		   mp1_units INT,
 		   mp2_units INT,
-		   Pay_Type_Code VARCHAR(50)
+		   Pay_Type_Code VARCHAR(50),
+		   Is_Show_MP_Table BIT ,
+		   Pay_Year INT NULL
         );
 
 	  IF (@P_Is_GTN = 1)
@@ -2972,7 +2974,8 @@ AS
 									 Verbiage2,
 									 mp1_units,
 				                     mp2_units,
-				                     Pay_Type_Code
+				                     Pay_Type_Code,									
+									 Is_Show_MP_Table
 									 )
                         EXEC CapsPay.rp_checks_earnings
                           @P_Invoice_Group_Id = @P_Invoice_Group_Id_From,
@@ -3034,7 +3037,8 @@ AS
 									 Verbiage2,
 									 mp1_units,
 									 mp2_units,
-									 Pay_Type_Code
+									 Pay_Type_Code,
+									 Is_Show_MP_Table
 									 )
                         EXEC CapsPay.rp_checks_earnings
 						  @P_Invoice_Group_Id = @P_Invoice_Group_Id_From,
