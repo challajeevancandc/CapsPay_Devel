@@ -893,7 +893,9 @@ public class FmsController extends ErrorHandlingController {
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
            return eorEmployeeDataDto;
 		} catch (Exception e) {
-			payrollInput.setException(e.getLocalizedMessage());
+		//	payrollInput.setException(e.getLocalizedMessage());
+			String errorMessage="Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage();
+			payrollInput.setException(errorMessage);
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
 		//	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDataDto.getUpdateUser().toString());
 			throw e;
@@ -1013,7 +1015,9 @@ public class FmsController extends ErrorHandlingController {
 	        payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
 	       	return eorEmployeeW4StateList;
 		} catch (Exception e) {
-			payrollInput.setException(e.getLocalizedMessage());
+			//payrollInput.setException(e.getLocalizedMessage());
+			String errorMessage="Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage();
+			payrollInput.setException(errorMessage);
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
           //commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeW4StateList.get(0).getUpdateUser()+"");
 			throw e;
@@ -1051,7 +1055,9 @@ public class FmsController extends ErrorHandlingController {
 			errorMessage =  "Deduction Information Updated Successfully!";
 			return errorMessage;
 		} catch (Exception e) {
-			payrollInput.setException(e.getLocalizedMessage());
+		//	payrollInput.setException(e.getLocalizedMessage());
+			String errorMessage="Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage();
+			payrollInput.setException(errorMessage);
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDeductionDto.getUpdateUser());
 		//	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDeductionDto.getUpdateUser().toString());
 			throw e;
@@ -1097,7 +1103,9 @@ public class FmsController extends ErrorHandlingController {
 			}
 			return errorMessage;
 		} catch (Exception e) {
-			payrollInput.setException(e.getLocalizedMessage());
+			//payrollInput.setException(e.getLocalizedMessage());
+			String errorMessage="Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage();
+			payrollInput.setException(errorMessage);
 			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 		//	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDirectDepositDto.get(0).getUpdateUser().toString());
 			throw e;
@@ -1158,7 +1166,9 @@ public class FmsController extends ErrorHandlingController {
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeMinorTrustFundDto.getUpdateUser());
 				return eorEmployeeMinorTrustFundDto;
 			} catch (Exception e) {
-				payrollInput.setException(e.getLocalizedMessage());
+			//	payrollInput.setException(e.getLocalizedMessage());
+				String errorMessage="Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage();
+				payrollInput.setException(errorMessage);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeMinorTrustFundDto.getUpdateUser());
 			//	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeMinorTrustFundDto.getUpdateUser().toString());	
 				throw e;
