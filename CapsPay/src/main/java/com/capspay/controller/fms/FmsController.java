@@ -256,7 +256,10 @@ public class FmsController extends ErrorHandlingController {
     
     @Autowired
     ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
-	
+    
+	@Autowired
+    ProjectDao projectdao;
+    
 	@Bean
 	public RestTemplate restTemplate() {
 	    RestTemplate restTemplate = new RestTemplate();
@@ -3722,53 +3725,32 @@ try {
 			
 		} 
 	 @RequestMapping(value = "/fmsController/getUnionLocalComboList", method = RequestMethod.POST,headers = "Accept=application/json")
-		List<UnionComboDto> getUnionLocalComboList( final Integer projectId, final Integer locationId) throws Exception {
+		List<UnionComboDto> getUnionLocalComboList( final Integer projectId, final Integer projectLocationId) throws Exception {
 			logger.info("UnionController -> getUnionLocalComboList");
-			if(CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(locationId)==0) {
-				throw new Exception("projectId and locationId are required fields "); 
+            try {
+			if(CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(projectLocationId)==0) {
+				throw new Exception("projectId and projectLocationId are required fields "); 
 			}
-			Integer clientId = 0;
-			try {
-			Project project = projectDao.getEntityById(Project.class, projectId);
+			Map<String,Integer> mp= this.projectdao.getProjectInput(projectId, projectLocationId,null);
+			Integer clientId = mp.get("clientId");
+			String contractType = mp.get("contractType")+""; 
+			Integer locationId = mp.get("locationId");
 			
-			if(project != null) {
-				clientId = project.getClientId();
-			}
-			else {
-				throw new Exception("Project details not fround by projectId: " + projectId); 
-			}
+			/*if(CommonUtil.nullCheck(clientId )== 0) {
+				throw new Exception("No Client found with projectId: " + projectId + " projectLocationId: " + projectLocationId); 
+			}else if ("".equals(CommonUtil.nullCheck(contractType))){
+				throw new Exception("No contractType found with projectId: " + projectId + " projectLocationId: " + projectLocationId); 
+			}else if(CommonUtil.nullCheck(locationId )== 0) {
+				throw new Exception("No locationId found with projectId: " + projectId + " projectLocationId: " + projectLocationId);
+			}*/
+			
 			List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
-			
-				unionComboDtoList = this.unionService.getUnionLocalComboList(clientId, projectId, locationId);
+				unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(clientId, projectId, locationId,contractType,0);
 				return unionComboDtoList;
 			} catch (Exception e) {
-				throw e;
-			}
-
-		}
-	 @RequestMapping(value = "/fmsController/getJobTitlesForProject", method = RequestMethod.POST,headers = "Accept=application/json")
-		public @ResponseBody
-		List<TimecardOccupationComboDto> getJobTitlesForProject(Integer projectId, Integer unionId, Integer locationId) throws Exception {
-			logger.info("ContractUnionScheduleOccupationController -> getOccupationComboListForTimecard");
-			if(CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(locationId)==0 || CommonUtil.nullCheck(unionId)==0 ) {
-				throw new Exception("projectId , locationId and unionId are required fields "); 
-			}
-			Integer clientId = 0;
-			try {
-			Project project = projectDao.getEntityById(Project.class, projectId);
-			
-			if(project != null) {
-				clientId = project.getClientId();
-			}
-			else {
-				throw new Exception("Project details not fround by projectId: " + projectId); 
-			}
-			
-			List<TimecardOccupationComboDto>  timecardOccupationComboDto =  new ArrayList<TimecardOccupationComboDto>();
-			timecardOccupationComboDto  = this.contractUnionScheduleOccupationService.getJobTitlesForProject(clientId, projectId, unionId+"", locationId);
-			return timecardOccupationComboDto;}
-			catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;
 			}
 		}
+	
 } 
