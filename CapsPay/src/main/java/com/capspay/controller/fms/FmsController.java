@@ -52,7 +52,7 @@ import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
-import com.capspay.dto.combo.ProjectTrackingkeysDto;
+import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.BatchResponse;
 import com.capspay.dto.common.MessageDto;
@@ -3696,15 +3696,15 @@ try {
 	 
 	 @RequestMapping(value = "/fmsController/getTrackingKeyDetailsByProjectId", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
-		List<ProjectTrackingkeysDto> getProjectTrackingKeyDetailsByProjectId(Integer projectId) throws Exception {
-			List<ProjectTrackingkeysDto> ProjectTrackingKeyDetailsByProjectId = new ArrayList<ProjectTrackingkeysDto>();
+		List<TrackingkeysDto> getProjectTrackingKeyDetailsByProjectId(Integer projectId) throws Exception {
+			List<TrackingkeysDto> trackingKeyDetails = new ArrayList<TrackingkeysDto>();
 			try {
-				ProjectTrackingKeyDetailsByProjectId = projectDao.getTrackingKeyDetailsByProjectId(projectId);
+				trackingKeyDetails = projectDao.getTrackingKeyDetailsByProjectId(projectId);
 			} catch (Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;
 			}
-			return ProjectTrackingKeyDetailsByProjectId;
+			return trackingKeyDetails;
 		}
 	 
 	 @RequestMapping(value = "/fmsController/getProjectEmpolyeeList", method = RequestMethod.POST,headers = "Accept=application/json")
