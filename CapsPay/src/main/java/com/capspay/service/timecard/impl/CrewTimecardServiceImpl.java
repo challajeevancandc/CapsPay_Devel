@@ -140,6 +140,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			Calendar cal = Calendar.getInstance();
 			// reading batch defaults by batch id
 			crewTimecardDto = this.crewTimecardDao.getCrewTimecardDefaultsSettingByBatchId(batchId);
+			if(crewTimecardDto==null) {
+				throw new Exception("Timecard defaults are empty, please check the setup."+batchId+"");
+			}
 			Date tempDate = sdf.parse(crewTimecardDto.getStartOfWeek());
 			tempDate = new Date(tempDate.getTime() + (4 * 3600000));
 			
