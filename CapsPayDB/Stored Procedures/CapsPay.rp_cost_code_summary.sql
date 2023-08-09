@@ -2063,6 +2063,36 @@ AS
       --  --------------------------
       --  final aggregated, sorted output
       --  --------------------------
+	  BEGIN TRY 
+		BEGIN TRANSACTION Invoice_Group_Totals;
+		INSERT INTO CapsPay.Invoice_Group_Totals
+		(
+		    Invoice_Group_Id,
+		    Report_Id,
+		    SP_Name,
+		    Invoice_Total,
+		    Is_Deleted,
+		    Created_On,
+		    Created_By
+		)
+		SELECT 
+		idinvoice_group AS Invoice_Group_Id,
+		878 AS Report_Id,
+		'capspay.rp_cost_code_summary' AS SP_Name,
+		SUM(line_total) AS Invoice_Total,
+		0 AS Is_Deleted,
+		GETDATE() AS Created_On,
+		NULL AS Created_By
+		 FROM #tmp_result
+		 WHERE @P_Is_Gtn=1
+		 GROUP BY idinvoice_group
+		 COMMIT TRANSACTION Invoice_Group_Totals;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION Invoice_Group_Totals;
+        THROW;
+    END CATCH;
+
       SELECT MAX(idclient) AS idClient,
              MAX(am_customer_num) AS am_customer_num,
              REPLACE(client_name, '&amp;', '&') AS client_name,

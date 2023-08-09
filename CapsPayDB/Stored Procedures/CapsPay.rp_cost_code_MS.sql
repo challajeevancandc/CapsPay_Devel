@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON 
 GO
-CREATE PROCEDURE CapsPay.rp_cost_code_MS (  @P_Office_Id        INT,    
+CREATE PROCEDURE CapsPay.rp_cost_code_MS (   @P_Office_Id        INT,    
                                            @P_Client_Id        VARCHAR(MAX),    
                                            @P_Project_Id       VARCHAR(MAX),    
                                            @P_Invoice_Group_Id_From INT,    
@@ -24,11 +24,9 @@ CREATE PROCEDURE CapsPay.rp_cost_code_MS (  @P_Office_Id        INT,
                                            @P_User_Id               INT,    
                                            @P_Report_Id             TINYINT,    
                                            @P_Is_Gtn_Process          BIT,
-										   @P_Is_Gtn				 BIT)    
+										   @P_Is_Gtn				 BIT )
                  
 AS   
-  
-  
 BEGIN  
     SET NOCOUNT ON;  
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;  
@@ -4204,6 +4202,103 @@ concat((CASE
              --#tmpcragg.rownum,  
              --#tmpcragg.tx_sort        
 			 ;  
+
+	    BEGIN TRY 
+		BEGIN TRANSACTION Invoice_Group_Totals;
+		INSERT INTO CapsPay.Invoice_Group_Totals
+		(
+		    Invoice_Group_Id,
+		    Report_Id,
+		    SP_Name,
+		    Invoice_Total,
+		    Is_Deleted,
+		    Created_On,
+		    Created_By
+		)
+		SELECT 
+		Invoice_Group_Id AS Invoice_Group_Id,
+		1092 AS Report_Id,
+		'CapsPay.rp_cost_code_MS' AS SP_Name,
+		SUM(pay+fringe_pay+misc_pay+Vac_Hol_Pay) AS Invoice_Total,
+		0 AS Is_Deleted,
+		GETDATE() AS Created_On,
+		NULL AS Created_By
+		 FROM #pre_result
+		 WHERE @P_Is_Gtn=1
+		 GROUP BY Invoice_Group_Id
+		 COMMIT TRANSACTION Invoice_Group_Totals;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION Invoice_Group_Totals;
+        THROW;
+    END CATCH;
+			 SELECT 
+			 Process_Center_Name,  
+             Addr_Line_1 ,  
+             Addr_Line_2,  
+             City,  
+             State,  
+             Zip,  
+             country,  
+             phone,  
+             fax,  
+             email,  
+             costcodegroup,  
+             category_desc,  
+             cost_code,  
+             cost_code_desc,  
+             idClient,  
+             idPay_sheet,  
+             am_customer_num,  
+             Client_Name,  
+             client_type,  
+             Proj_Name,  
+             job_number,  
+             invoicenum,  
+             batchId,  
+             idProject_employee,  
+             ideor_employee,  
+             ssn,  
+             payee,  
+             corp_name,            
+             fed_id,  
+             Invoice_Group_Id,  
+             invoicedate,  
+             tx_type,  
+             tx_occupation,  
+             wcstate,  
+             tx_union_name,  
+             tx_work_start,  
+             tx_work_end, 
+		     pay_date,
+             [Description] AS Description,  
+             [Hours] AS Hours,  
+             rate,  
+             tx_rate_type,  
+             tx_scale,  
+             pay,  
+             rownum,  
+             totalrownum,  
+             aggregate_by,  
+             Corp_Code, 
+		     crop_name,
+             logo_path,  
+             UserName,  
+             fringe_pay,  
+             Vac_Hol_Pay,  
+             misc_pay,  
+             cl_Addr_Line_1,  
+             cl_Addr_Line_2,  
+             cl_State,  
+             cl_zip  ,
+		     cl_city,
+		     ATTN,
+		     invoice,
+		     Timecard_Header_Id,
+			 payenddate,
+			 work_days,
+			 sortorder
+			 FROM #pre_result
     IF OBJECT_ID('tempdb..#tmpCRKeys') IS NOT NULL  
         DROP TABLE #tmpcrkeys;  
   
