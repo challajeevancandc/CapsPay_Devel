@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_occ_new] (@P_Office_Id        INT,
+CREATE PROCEDURE [CapsPay].[rp_cost_code_occ_new] ( @P_Office_Id        INT,
                                            @P_Client_Id        VARCHAR(MAX),
                                            @P_Project_Id       VARCHAR(MAX),
                                            @P_Invoice_Group_Id_From INT,
@@ -6064,7 +6064,7 @@ SET
                     ccattype,
                     cost_code,
                     employee_name
-              END
+              
         END
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
@@ -6098,6 +6098,6 @@ SET
 
 	  IF OBJECT_ID('tempdb..#t') IS NOT NULL
         DROP TABLE #t
-  END
+  END;
 
 GO
