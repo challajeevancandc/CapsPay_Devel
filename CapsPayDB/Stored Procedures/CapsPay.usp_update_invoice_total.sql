@@ -1,4 +1,4 @@
-CREATE PROCEDURE CapsPay.usp_update_invoice_total
+CREATE PROCEDURE CapsPay.usp_update_invoice_total 
     (
         @P_Invoice_Group_Id BIGINT
     )
@@ -75,16 +75,15 @@ AS
             DROP TABLE #invoice_details;
 
         CREATE TABLE #invoice_details
-            (
+            (invoice_id BIGINT,
                 idinvoice BIGINT ,
+				batch_type VARCHAR(50),
                 category_name VARCHAR(100) ,
                 category TINYINT ,
                 category_order TINYINT ,
                 item_description VARCHAR(1000) ,
                 sort_order INT ,
-                amount DECIMAL(18, 2) ,
-                invoice_id BIGINT ,
-                batch_type VARCHAR(50)
+                amount DECIMAL(18, 2) 
             );
 
         DECLARE @invoice_id BIGINT;
@@ -121,7 +120,8 @@ AS
                         EXEC [CapsPay].[rp_invoice_details] @invoice_id , --@P_Invoice_Id   BIGINT,
                                                             0 ,           --@P_Is_Feedetail SMALLINT,
                                                             0,            --@P_Is_Bmp       SMALLINT
-															0;			  --@P_Is_Gtn		INT
+															0,  		  --@P_Is_Gtn		INT
+															0
                         SET @increment = @increment + 1;
 
                     END;
@@ -138,7 +138,8 @@ AS
                 EXEC [CapsPay].[rp_invoice_details] @invoice_id , --@P_Invoice_Id   BIGINT,
                                                     0 ,           --@P_Is_Feedetail SMALLINT,
                                                     0,            --@P_Is_Bmp       SMALLINT
-													0;			  --@P_Is_Gtn	
+													0,			  --@P_Is_Gtn	
+													0
             END;
 
         -- Update Invoice Amount
