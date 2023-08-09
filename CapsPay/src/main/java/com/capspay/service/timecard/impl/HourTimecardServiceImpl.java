@@ -889,9 +889,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			/*expiry date warning*/
 			List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardDao.checkJobTitleExpiry(hourTimecardDto.getTimecardHeaderId());
 			if(crewTimecardDtoList!=null && !crewTimecardDtoList.isEmpty()) {			
-			for(HourTimecardGrossDto hourTimecardGross : hourTimecardDto.getHourTimecardGrossList()) {
-			if(hourTimecardGross.getOccupationDescription()!=null && hourTimecardGross.getWorkStartDate()!=null) {
-			hourTimecardDto.getMessageList().add(new MessageDto(1, "Job title "+ hourTimecardGross.getOccupationDescription()+" on "+hourTimecardGross.getWorkStartDate()+" is expired. Please select another job title"));
+			for(CrewTimecardHeaderDto crewTimecardHeaderDto : crewTimecardDtoList) {
+			if(crewTimecardHeaderDto.getJobTitle()!=null && crewTimecardHeaderDto.getWorkStartDate()!=null) {
+			hourTimecardDto.getMessageList().add(new MessageDto(1, "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" is expired. Please select another job title"));
 			}
 			}
 			timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
