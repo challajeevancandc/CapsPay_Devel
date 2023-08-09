@@ -4,14 +4,14 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE CapsPay.usp_return_tk1val_by_project_id
-    @P_Project_Id BIGINT,
+    @P_Project_Id INT,
     @P_Tk1_Val VARCHAR(20)
 AS
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 BEGIN
     SELECT DISTINCT
-           ISNULL(cc.Tk1_Val, '') AS tk1Val,
+           ISNULL(cc.Tk1_Val, '') AS tk1Value,
            ISNULL(cc.Description, '') AS description
     FROM CapsPay.Cl_Project proj
         INNER JOIN CapsPay.Cl_Client cl
