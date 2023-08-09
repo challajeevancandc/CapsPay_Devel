@@ -672,6 +672,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			}
 			List<ExpenseDto> expenseList = new ArrayList<ExpenseDto>();
 			ExpenseScaleRateData expenseDefinitions = new ExpenseScaleRateData();
+			BigDecimal milRate = BigDecimal.ZERO;
 			if (expenseCodeList != null && !expenseCodeList.isEmpty()) {
 				
 				ExpenseDto expenseDefinitionDto = new ExpenseDto();
@@ -698,10 +699,17 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 						expenseDefinitionDto.setExpenseCode(expenseCode.getExpenseCode());
 						expenseDefinitionDto.setExpenseQuantity(expenseCode.getUnits());
 						if (expenseCode.getExpenseCode().equals("MIL")) {
+							if(oneDaySagHeaderDto.getMileage()!= null) {
+								milRate = oneDaySagHeaderDto.getMileage().divide(oneDaySagHeaderDto.getMiles(), 3);
+							}
 							if (oneDaySagHeaderDto.getMiles() == null) {
 								expenseDefinitionDto.setExpenseTaxable(oneDaySagHeaderDto.getMileage());
 							} else {
-								expenseDefinitionDto.setExpenseTaxable(oneDaySagHeaderDto.getMiles().multiply(expenseDefinitions.getScaleRate()));
+								if(milRate.compareTo(BigDecimal.ZERO) > 0  &&  milRate.compareTo(expenseDefinitions.getScaleRate()) != 0) {
+									expenseDefinitionDto.setExpenseTaxable(oneDaySagHeaderDto.getMiles().multiply(milRate));
+								}else {
+									expenseDefinitionDto.setExpenseTaxable(oneDaySagHeaderDto.getMiles().multiply(expenseDefinitions.getScaleRate()));
+								}
 							}
 						} else if (expenseCode.getExpenseCode().equals("CAR") && oneDaySagHeaderDto.getIsAuto() == 1 && (oneDaySagHeaderDto.getAuto() == null || oneDaySagHeaderDto.getAuto().compareTo(BigDecimal.ZERO) == 0)) {
 							expenseDefinitionDto.setExpenseTaxable(expenseDefinitions.getScaleRate());
@@ -718,7 +726,13 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 						}
 						
 						if (!expenseCode.getExpenseCode().equals("CAR")) {
-							expenseDefinitionDto.setExpenseRate(expenseDefinitions.getScaleRate());
+							if(expenseCode.getExpenseCode().equals("MIL") && milRate.compareTo(BigDecimal.ZERO) > 0 
+									&& milRate.compareTo(expenseDefinitions.getScaleRate()) != 0) {
+								expenseDefinitionDto.setExpenseRate(milRate);
+							}else {
+								expenseDefinitionDto.setExpenseRate(expenseDefinitions.getScaleRate());
+							}
+							
 						}
 						expenseDefinitionDto.setExpenseDate(timecardHeaderDto.getStartOfWeek());
 						expenseDefinitionDto.setLocationId(oneDaySagHeaderDto.getLocationId());
