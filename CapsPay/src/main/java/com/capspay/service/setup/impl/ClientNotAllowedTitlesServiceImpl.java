@@ -25,9 +25,9 @@ public class ClientNotAllowedTitlesServiceImpl extends ConcurrencyControllServic
 	ClientNotAllowedTitlesDaoImpl clientNotAllowedTitlesDaoImpl = new ClientNotAllowedTitlesDaoImpl();
 	
 	@Override
-	public List<ClientNotAllowedTitlesDto> getClientNotAllowedTitlesList(Integer clientScheduleId,Integer clientId)
+	public List<ClientNotAllowedTitlesDto> getClientNotAllowedTitlesList(ClientNotAllowedTitlesDto clientNotAllowedTitlesDto)
 			throws Exception {
-		List<ClientNotAllowedTitlesDto> clientNotAllowedTitlesList = clientNotAllowedTitlesDao.getClientNotAllowedTitlesList(clientScheduleId,clientId);
+		List<ClientNotAllowedTitlesDto> clientNotAllowedTitlesList = clientNotAllowedTitlesDao.getClientNotAllowedTitlesList(clientNotAllowedTitlesDto);
 		return clientNotAllowedTitlesList;
 	}
 	

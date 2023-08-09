@@ -26,11 +26,11 @@ public class ClientNotAllowedTitlesDaoImpl implements ClientNotAllowedTitlesDao 
 	SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<ClientNotAllowedTitlesDto> getClientNotAllowedTitlesList(final Integer clientScheduleId,Integer clientId) {
+	public List<ClientNotAllowedTitlesDto> getClientNotAllowedTitlesList(ClientNotAllowedTitlesDto clientNotAllowedTitlesDto) {
 		List<ClientNotAllowedTitlesDto> clientNotAllowedTitlesList = new ArrayList<ClientNotAllowedTitlesDto>();
 		Map<String,Object> paramsMap = new HashMap<String,Object>();
-		paramsMap.put("clientId", clientId);
-		paramsMap.put("clientScheduleId", clientScheduleId);
+		paramsMap.put("clientId", clientNotAllowedTitlesDto.getClientId() );
+		paramsMap.put("clientScheduleId", clientNotAllowedTitlesDto.getClientScheduleId() );
 		
 		clientNotAllowedTitlesList = sessionTemplate.selectList("ClientNotAllowedTitlesSqlMap.getClientNotAllowedTitlesList",paramsMap);
 		for(ClientNotAllowedTitlesDto result: clientNotAllowedTitlesList) {
