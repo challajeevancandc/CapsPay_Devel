@@ -20,7 +20,7 @@ CREATE PROCEDURE [CapsPay].[rp_client_batch_entry_audit] @P_Client_Id           
                                                          @P_Eor_Id                 TINYINT,
                                                          @P_User_Id                INT,
                                                          @P_Report_Id              TINYINT,--1 - Batch Entry Audit, 2 - Features, 3 - BMP
-                                                         @P_Is_Gtn_Process         BIT,
+                                                         @P_Is_Gtn_Process         BIT  ,
 														 @P_Is_Gtn				   BIT
 AS
   BEGIN
@@ -55,7 +55,8 @@ AS
         @P_Eor_Id,                
         @P_User_Id ,              
         1,             
-        @P_Is_Gtn_Process               
+        @P_Is_Gtn_Process,
+		@P_Is_Gtn
   END
 
 

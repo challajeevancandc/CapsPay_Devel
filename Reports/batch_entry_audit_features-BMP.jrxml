@@ -103,7 +103,8 @@ $P{peor},
 $P{pUserId},
 3,
 $P{pIsGtnProcess},
-$P{pIsGTN};]]>
+$P{pIsGTN},
+996;]]>
 	</queryString>
 	<field name="eor_name" class="java.lang.String"/>
 	<field name="logo_path" class="java.lang.String"/>
@@ -738,6 +739,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="peor">
 						<subreportParameterExpression><![CDATA[$P{peor}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="ReportId">
+						<subreportParameterExpression><![CDATA[996]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pCPJob_from">
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy}.equals("CPJN") ? $F{prod_job_num} : $P{pCPJob_from}]]></subreportParameterExpression>

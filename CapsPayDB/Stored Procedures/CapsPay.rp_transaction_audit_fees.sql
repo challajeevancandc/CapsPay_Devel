@@ -22,7 +22,8 @@ CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id             
                                                        @P_Eor_Id                 TINYINT,
                                                        @P_User_Id                INT,
 													   @P_Is_Gtn_Process         BIT,
-													   @P_Is_Gtn				 BIT
+													   @P_Is_Gtn				 BIT,
+													   @ReportId				 INT
 AS
   BEGIN
       SET Nocount ON;
@@ -87,6 +88,8 @@ AS
       IF OBJECT_ID('tempdb..#wc_State_effective') IS NOT NULL
         DROP TABLE #wc_state_effective
 
+		DROP TABLE IF EXISTS #tmp_client_id
+
       CREATE TABLE #tmp_client_id
         (
            client_id INT
@@ -98,6 +101,7 @@ AS
       EXEC sp_executesql
         @Sql
 
+		DROP TABLE IF  EXISTS #tmp_project_id
       CREATE TABLE #tmp_project_id
         (
            project_id INT
@@ -109,6 +113,7 @@ AS
       EXEC sp_executesql
         @Sql
 
+		DROP TABLE IF EXISTS #tmp_client_prod_job_num_id
       CREATE TABLE #tmp_client_prod_job_num_id
         (
            client_prod_job_num_id VARCHAR(15)
@@ -229,7 +234,8 @@ AS
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  CAST(0.0000 AS DECIMAL(20, 6)) AS calc_rate,
                  CAST(NULL AS CHAR(50)) AS rate_type,
-                 SUM(isnull(billing.amount, 0)) AS bill_amount
+                 SUM(isnull(billing.amount, 0)) AS bill_amount,
+				 Invoice_group_id
       INTO       #bea2tx
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
@@ -241,7 +247,8 @@ AS
       GROUP      BY
         isnull(dedType.description, ''),
         billing.work_state,
-        dedType.deduction_type_id
+        dedType.deduction_type_id,
+		Invoice_group_id
 
 	  
       --  Union Fringes
@@ -259,7 +266,8 @@ AS
               billed_on,
               calc_rate,
               rate_type,
-              bill_amount)
+              bill_amount,
+			  Invoice_group_id)
       SELECT     'Union Fringes' AS category,
                  2 AS category_order,
                  isnull(frType.fringe_sub_type, '') AS item_description,
@@ -274,7 +282,8 @@ AS
                  SUM(isnull(billing.fringe_quantity, 0)) AS billed_on,
                  isnull(billing.fringe_rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
                  billing.calc_by AS rate_type,
-                 SUM(isnull(billing.fringe_amount, 0)) AS bill_amount
+                 SUM(isnull(billing.fringe_amount, 0)) AS bill_amount,
+				 Invoice_group_id
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -301,7 +310,8 @@ AS
         billing.fringe_rate,
         billing.calc_by,
         billing.fringe_rate,
-        billing.calc_by
+        billing.calc_by,
+		Invoice_group_id
 	    PRINT '01'
       --  Taxes
       INSERT #bea2tx
@@ -318,7 +328,8 @@ AS
               billed_on,
               calc_rate,
               rate_type,
-              bill_amount)
+              bill_amount,
+			  Invoice_group_id)
       SELECT     CAST('Employer Taxes' AS CHAR(50)) AS category,
                  3 AS category_order,
                  isnull(taxType.description, '') AS item_description,
@@ -332,7 +343,8 @@ AS
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  isnull(billing.tax_rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
                  '%' AS rate_type,
-                 SUM(isnull(billing.amount, 0)) AS bill_amount
+                 SUM(isnull(billing.amount, 0)) AS bill_amount,
+				 Invoice_group_id
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -344,7 +356,8 @@ AS
         taxType.sort_order,
         isnull(taxType.description, ''),
         billing.work_state,
-        billing.tax_rate
+        billing.tax_rate,
+		Invoice_group_id
 
       -- -------------------------------------
       --  W/C
@@ -387,7 +400,8 @@ AS
               billed_on,
               calc_rate,
               rate_type,
-              bill_amount)
+              bill_amount,
+			  Invoice_group_id)
       SELECT     CAST('Workers Compensation' AS CHAR(50)) AS category,
                  4 AS category_order,
                  isnull(wcType.description, '') AS item_description,
@@ -402,7 +416,8 @@ AS
                  -- isnull(wc.rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
 				 CASE WHEN SUM(isnull(billing.amount_billed_on, 0)) = 0 THEN 0 ELSE ROUND((100.0 * (SUM(isnull(billing.amount, 0)) / SUM(isnull(billing.amount_billed_on, 0)))), 2) END  AS calc_rate,
                  billing.calc_by AS rate_type,
-                 SUM(isnull(billing.amount, 0)) AS bill_amount
+                 SUM(isnull(billing.amount, 0)) AS bill_amount,
+				 Invoice_group_id
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -430,7 +445,8 @@ AS
         isnull(wcType.description, ''),
         billing.work_state,
         isnull(wc.rate, CONVERT(DECIMAL(20, 6), 0.000000)),
-        billing.calc_by;
+        billing.calc_by,
+		Invoice_group_id;
 
       -- -------------------------------------
       --  Handling Fees
@@ -449,7 +465,8 @@ AS
               billed_on,
               calc_rate,
               rate_type,
-              bill_amount)
+              bill_amount,
+			  Invoice_group_id)
       SELECT     CAST('Handling Fees' AS CHAR(50)) AS category,
                  6 AS category_order,
                  isnull(feeType.description, '') AS item_description,
@@ -463,7 +480,8 @@ AS
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  isnull(feeType.rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
                  billing.calc_by AS rate_type,
-                 SUM(isnull(billing.amount, 0)) AS bill_amount
+                 SUM(isnull(billing.amount, 0)) AS bill_amount,
+				 Invoice_group_id
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -475,7 +493,8 @@ AS
         isnull(feeType.description, ''),
         billing.work_state,
         feeType.rate,
-        billing.calc_by
+        billing.calc_by,
+		Invoice_group_id
 
       --  Batch Fees
       INSERT #bea2tx
@@ -492,7 +511,8 @@ AS
               billed_on,
               calc_rate,
               rate_type,
-              bill_amount)
+              bill_amount,
+			  Invoice_group_id)
       SELECT     CAST('Handling Fees' AS CHAR(50)) AS category,
                  6 AS category_order,
                  COALESCE(billing.description, ISNULL(feeType.description, '')) AS item_description,
@@ -509,15 +529,18 @@ AS
                  --    0.0000 AS calc_rate,
                  billing.calc_by AS rate_type,
                  --    feeType.ratetype,
-                 SUM(ISNULL(billing.amount, 0)) AS bill_amount
-      FROM       (SELECT DISTINCT Batch_id FROM #bea2keys) AS #bea2keys
+                 SUM(ISNULL(billing.amount, 0)) AS bill_amount,
+				 ps.Invoice_Group_Id AS Invoice_group_id
+      FROM       (SELECT DISTINCT Batch_id FROM #bea2keys) AS #bea2keys 
       INNER JOIN Capspay.Pa_Batch_Billing billing ON #bea2keys.batch_id = billing.batch_id
                                                      AND billing.is_deleted = 0
       INNER JOIN Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id -- PS 4/23/12
+	  INNER JOIN CapsPay.Ps_Pay_Sheet ps ON #bea2keys.Batch_id=billing.Batch_Id
       GROUP      BY
         COALESCE(billing.description, ISNULL(feeType.description, '')),
         feeType.rate,
-        billing.calc_by
+        billing.calc_by,
+		ps.Invoice_Group_Id
       ORDER      BY
         category_order,
         sort_order,
@@ -525,6 +548,42 @@ AS
         calc_rate
 		--,
   --      rate_type
+         BEGIN TRY
+         BEGIN TRANSACTION Invoice_Group_Totals;
+         INSERT INTO CapsPay.Invoice_Group_Totals
+         (
+            Invoice_Group_Id,
+            Report_Id,
+            SP_Name,
+            Invoice_Total,
+            Is_Deleted,
+            Created_On,
+            Created_By
+         )
+         SELECT 
+            Invoice_group_id AS Invoice_Group_Id,
+            CASE when @ReportId=391 THEN 391
+				WHEN @ReportId=1069 THEN 1069
+		        when @ReportId=984 THEN 984
+		        WHEN @ReportId=1055 THEN 1055
+		        WHEN @ReportId=996 THEN 996
+				WHEN @ReportId=670 THEN 670
+		   ELSE  985
+		   END AS Report_Id,
+            'CapsPay.rp_transaction_audit_fees' AS SP_Name,
+            SUM(ISNULL(bill_amount,0)) AS Invoice_Total,
+            0 AS Is_Deleted,
+            GETDATE() AS Created_On,
+            @P_User_Id AS Created_By
+         FROM #bea2tx
+         WHERE @P_Is_Gtn=1
+         GROUP BY Invoice_group_id;
+         COMMIT TRANSACTION Invoice_Group_Totals;
+         END TRY
+         BEGIN CATCH
+             ROLLBACK TRANSACTION Invoice_Group_Totals;
+             THROW;
+         END CATCH;
 
       --  final resultset
       SELECT *

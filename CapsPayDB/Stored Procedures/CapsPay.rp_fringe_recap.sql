@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office_Id                 VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_fringe_recap]@P_Office_Id                 VARCHAR(50),
                                             @P_Client_Id              VARCHAR(MAX),
                                             @P_Project_Id             VARCHAR(MAX),
                                             @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
@@ -24,7 +24,7 @@ CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office_Id                 VARCHA
                                             @P_User_Id                BIGINT,
 											@P_Report_id              INT ,--1 for Fringe Recap Report (Fringe Totals by Employee)
 																		  --0 for Fringe Recap Report			
-											@P_Is_Gtn				  BIT
+											@P_Is_Gtn				BIT 
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -2049,6 +2049,36 @@ AS
           ELSE
             eor.logo_path
         END;
+		BEGIN TRY
+	    BEGIN TRANSACTION Invoice_Group_Totals;
+		INSERT INTO CapsPay.Invoice_Group_Totals
+	  (
+	      Invoice_Group_Id,
+	      Report_Id,
+	      SP_Name,
+	      Invoice_Total,
+	      Is_Deleted,
+	      Created_On,
+	      Created_By
+	  )
+	  SELECT 
+	  idinvoice_group AS Invoice_Group_Id,
+	  763 AS  Report_Id,
+	  'CapsPay.rp_fringe_recap' AS SP_Name,
+	  (total_gross+tax_fica+tax_medi+tax_fui+tax_sui+fee_wcomp+fee_phw+fee_vac+fee_adv+fee_other+fee_handling)AS Invoice_Total,
+	  0 AS Is_Deleted,
+	  GETDATE() AS Created_On,
+	  @P_User_Id AS Created_By
+	  FROM #tresult
+	  WHERE @P_Is_Gtn=1;
+
+	  COMMIT TRANSACTION Invoice_Group_Totals;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION Invoice_Group_Totals;
+        THROW;
+    END CATCH;
+
 
       SELECT aggregate_by,
              aggregate_by_value,

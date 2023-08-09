@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.2000000000000006"/>
-	<property name="ireport.x" value="308"/>
+	<property name="ireport.x" value="241"/>
 	<property name="ireport.y" value="45"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -740,6 +740,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 		<band height="14">
 			<subreport>
 				<reportElement uuid="ccf9f551-3de3-46d8-88a7-401133d6fe9c" x="28" y="1" width="511" height="13"/>
+				<subreportParameter name="ReportId">
+					<subreportParameterExpression><![CDATA[992]]></subreportParameterExpression>
+				</subreportParameter>
 				<subreportParameter name="pidInvoice">
 					<subreportParameterExpression><![CDATA[$F{idInvoice}]]></subreportParameterExpression>
 				</subreportParameter>

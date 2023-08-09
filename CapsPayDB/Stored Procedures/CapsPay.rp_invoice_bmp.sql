@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_invoice_bmp] @P_Office                TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_invoice_bmp]  @P_Office                TINYINT,
                                            @P_Client_Id             VARCHAR(Max),
                                            @P_Project_Id            VARCHAR(Max),
                                            @P_Invoice_Group_Id_From BIGINT,
@@ -21,7 +21,7 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_bmp] @P_Office                TINYINT,
                                            @P_Order_By              VARCHAR(50),
                                            @P_Eor_Id                TINYINT,
                                            @P_User_Id               INT,
-										   @P_Is_Gtn				BIT
+										   @P_Is_Gtn				BIT 
 AS
   BEGIN
       SET Nocount ON;
@@ -826,6 +826,35 @@ AS
       WHERE      amount != 0 AND is_adjustment=0
 GROUP      BY
         #tmpinvcr.invoice_id
+
+		BEGIN TRY
+        BEGIN TRANSACTION Invoice_Group_Totals;
+		INSERT INTO CapsPay.Invoice_Group_Totals
+		(
+		    Invoice_Group_Id,
+		    Report_Id,
+		    SP_Name,
+		    Invoice_Total,
+		    Is_Deleted,
+		    Created_On,
+		    Created_By
+		)
+		SELECT 
+		idinvoice_group AS Invoice_Group_Id,
+		995 AS Report_Id,
+		'CapsPay.rp_invoice_bmp' as SP_Name,
+		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday) AS Invoice_Total,
+		0 AS Is_Deleted,
+		GETDATE() AS Created_On,
+		@P_User_Id AS Created_By
+		 FROM #tmpresult
+		 WHERE @P_Is_Gtn=1
+	     COMMIT TRANSACTION Invoice_Group_Totals;
+         END TRY
+         BEGIN CATCH
+             ROLLBACK TRANSACTION Invoice_Group_Totals;
+             THROW;
+         END CATCH;
 
       SELECT    *
       FROM      #tmpresult

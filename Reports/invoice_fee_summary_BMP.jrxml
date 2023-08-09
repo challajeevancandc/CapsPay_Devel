@@ -661,6 +661,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 		<band height="14">
 			<subreport>
 				<reportElement uuid="311f92b6-6713-497d-b801-980815490742" x="28" y="1" width="511" height="13"/>
+				<subreportParameter name="ReportId">
+					<subreportParameterExpression><![CDATA[762]]></subreportParameterExpression>
+				</subreportParameter>
 				<subreportParameter name="pidInvoice">
 					<subreportParameterExpression><![CDATA[$F{idInvoice}]]></subreportParameterExpression>
 				</subreportParameter>

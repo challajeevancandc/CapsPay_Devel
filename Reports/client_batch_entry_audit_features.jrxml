@@ -111,7 +111,9 @@ $P{pAggregateBy},
 $P{peor},
 $P{pUserId},
 2,
-$P{pIsGtnProcess},$P{pIsGTN}]]>
+$P{pIsGtnProcess},
+$P{pIsGTN},
+985]]>
 	</queryString>
 	<field name="eor_name" class="java.lang.String"/>
 	<field name="logo_path" class="java.lang.String"/>
@@ -740,6 +742,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="peor">
 						<subreportParameterExpression><![CDATA[$P{peor}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="ReportId">
+						<subreportParameterExpression><![CDATA[985]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pEmployee_to">
 						<subreportParameterExpression><![CDATA[$P{pSSN_to}]]></subreportParameterExpression>
