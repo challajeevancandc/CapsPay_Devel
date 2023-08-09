@@ -7,7 +7,7 @@ import com.capspay.dto.setup.ClientNotAllowedTitlesDto;
 
 public interface ClientNotAllowedTitlesService {
 	
-	List<ClientNotAllowedTitlesDto> getClientNotAllowedTitlesList(final Integer clientScheduleId,Integer clientId) throws Exception;
+	List<ClientNotAllowedTitlesDto> getClientNotAllowedTitlesList(ClientNotAllowedTitlesDto clientNotAllowedTitlesDto) throws Exception;
 	
 	ClientNotAllowedTitlesDto saveOrUpdateClientNotAllowedTitles(ClientNotAllowedTitlesDto clientNotAllowedTitlesDto) throws Exception;
 	

@@ -9,7 +9,7 @@ import com.capspay.model.setup.ClientNotAllowedTitles;
 public interface ClientNotAllowedTitlesDao {
 
 	
-	List<ClientNotAllowedTitlesDto> getClientNotAllowedTitlesList(Integer clientScheduleId,Integer clientId);
+	List<ClientNotAllowedTitlesDto> getClientNotAllowedTitlesList(ClientNotAllowedTitlesDto clientNotAllowedTitlesDto);
 	
 	ClientNotAllowedTitles saveOrUpdateClientNotAllowedTitles(ClientNotAllowedTitles clientNotAllowedTitles) ;
 	
