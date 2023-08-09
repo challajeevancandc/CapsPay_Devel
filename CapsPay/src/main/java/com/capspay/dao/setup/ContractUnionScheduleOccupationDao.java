@@ -25,7 +25,6 @@ public interface ContractUnionScheduleOccupationDao {
 
 	void deleteContractUnionScheduleOccupation(List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDto);
 
-	List<TimecardOccupationComboDto> getJobTitlesForProject(Integer clientId, Integer projectId, String unionId,
-			Integer locationId);
+
 
 }

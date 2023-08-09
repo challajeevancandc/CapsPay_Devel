@@ -132,16 +132,4 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public void setUnionDao(UnionDao unionDao) {
 		this.unionDao = unionDao;
 	}
-	@Override
-	public List<UnionComboDto> getUnionLocalComboList( Integer clientId, Integer projectId, Integer locationId) throws Exception {
-		logger.info("UnionServiceImpl -> getUnionLocalComboList");
-		try {
-			List<UnionComboDto> unionLocalComboList = unionDao.getUnionLocalComboList(clientId, projectId, locationId);
-			return unionLocalComboList;
-		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			throw e;
-		}
-	}
-
 }

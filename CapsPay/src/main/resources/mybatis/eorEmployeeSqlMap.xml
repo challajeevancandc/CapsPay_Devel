@@ -1394,4 +1394,9 @@
 		AND empm.Last_Name=#{lastName}
 		AND emp.Employee_Type_Id=#{employeeTypeId}
     </select>
+    <select id="getEorEmployeeStatus" parameterType="java.lang.Integer" resultType="java.lang.String" >
+	    SELECT DISTINCT emp.status as status
+		FROM CapsPay.Eo_Eor_Employee emp 
+		WHERE emp.Is_Deleted=0 AND emp.eor_employee_id=#{empId}
+	</select>
 </mapper>

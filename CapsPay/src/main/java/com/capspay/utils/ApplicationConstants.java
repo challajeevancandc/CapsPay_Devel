@@ -184,6 +184,8 @@ public class ApplicationConstants {
 	public static final String Invalid_Project_Name = "Project Name should only contain Aphabates and Numbers along with Hyphen(-),Underscore( _ ) & SPACE";
 	public static final String Empty_Name= " Name can not be empty or null";
 	public static final String Project_Name_Pattern="[^a-zA-Z0-9_\\-\\s]";
+	public static final String ACTIVEtoDRAFT="Employee can not be saved from Active to Draft";
+	
 	
 
 

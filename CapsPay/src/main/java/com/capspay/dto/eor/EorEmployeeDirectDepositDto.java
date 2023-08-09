@@ -34,9 +34,17 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	private String lastName;
 	private Integer employeeTypeId;
 	private Long lastPayrollInputId;
+	
 	// Extra fields for IPCP DD Automation
 	private Integer isDDSkipped;
 	private Integer isDDReviewRequired;
+	private String firstName;
+	private String middleName;
+	private String productionCompany;
+	private String effectiveDate;
+	private String terminationDate;
+	private String comments;
+	private String employeeSignature;
 
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
@@ -229,7 +237,7 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	public void setLastName(String lastName) {
 		this.lastName = lastName;
 	}
-	
+
 	public Integer getEmployeeTypeId() {
 		return employeeTypeId;
 	}
@@ -260,5 +268,61 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 
 	public void setIsDDReviewRequired(Integer isDDReviewRequired) {
 		this.isDDReviewRequired = isDDReviewRequired;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getMiddleName() {
+		return middleName;
+	}
+
+	public void setMiddleName(String middleName) {
+		this.middleName = middleName;
+	}
+
+	public String getProductionCompany() {
+		return productionCompany;
+	}
+
+	public void setProductionCompany(String productionCompany) {
+		this.productionCompany = productionCompany;
+	}
+
+	public String getEffectiveDate() {
+		return effectiveDate;
+	}
+
+	public void setEffectiveDate(String effectiveDate) {
+		this.effectiveDate = effectiveDate;
+	}
+
+	public String getTerminationDate() {
+		return terminationDate;
+	}
+
+	public void setTerminationDate(String terminationDate) {
+		this.terminationDate = terminationDate;
+	}
+
+	public String getComments() {
+		return comments;
+	}
+
+	public void setComments(String comments) {
+		this.comments = comments;
+	}
+
+	public String getEmployeeSignature() {
+		return employeeSignature;
+	}
+
+	public void setEmployeeSignature(String employeeSignature) {
+		this.employeeSignature = employeeSignature;
 	}
 }
