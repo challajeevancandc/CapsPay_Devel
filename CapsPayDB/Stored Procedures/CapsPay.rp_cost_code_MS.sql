@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON 
 GO
-CREATE PROCEDURE CapsPay.rp_cost_code_MS (   @P_Office_Id        INT,    
+CREATE PROCEDURE CapsPay.rp_cost_code_MS (@P_Office_Id        INT,    
                                            @P_Client_Id        VARCHAR(MAX),    
                                            @P_Project_Id       VARCHAR(MAX),    
                                            @P_Invoice_Group_Id_From INT,    
@@ -4144,10 +4144,7 @@ concat((CASE
 			payenddate AS payenddate,
 			IIF(#tmpcragg.tx_work_start IS NOT NULL AND tx_work_state IS NOT NULL ,work_days,'') AS work_days,
 			 #tmpcragg.sortorder
-
-    --INTO #pre_result
-	
-	
+    INTO #pre_result
     FROM #tmpcragg  
         INNER JOIN #tmpcrregister  
             ON #tmpcrregister.invoice_id = #tmpcragg.invoice_id  
