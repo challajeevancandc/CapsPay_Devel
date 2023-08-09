@@ -1923,12 +1923,13 @@ public class FmsController extends ErrorHandlingController {
 	 	 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
 	 	 W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
 	 	 W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
+	 	 ExternalDirectDepositDto ddFormDto = employeeFormDataDto.getDdFormDto();
 	 	 PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
 	 	 EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
 	 	 PayrollInput payrollInput = new PayrollInput();	 	 
 	 	 NoteDto noteDto = new NoteDto();
 	 	 
-	 	 String source = "", ssn = "";
+	 	 String source = "", ssn = "", payrollInputType = "";
 		 Integer user = 0, eorId = 0, employeeTypeId = 0, eorEmployeeId =0;
 		 if(i9FormData != null || w4FormData!=null) {
 			 source= i9FormData != null ? i9FormData.getSource() : w4FormData.getSource();
@@ -1937,6 +1938,7 @@ public class FmsController extends ErrorHandlingController {
 			 user = i9FormData != null ? i9FormData.getUpdateUser() : w4FormData.getUpdateUser();
 			 employeeTypeId = i9FormData != null ? i9FormData.getEmployeeTypeId() : w4FormData.getEmployeeTypeId();	
 			 eorEmployeeId = i9FormData != null ? i9FormData.getEorEmployeeId() : w4FormData.getEorEmployeeId();
+			 payrollInputType = "UPDATE_EMPLOYEE";
 		 }else if(w9FormData != null){
 			 source= w9FormData.getSource();
 			 ssn= w9FormData.getSsn();
@@ -1944,6 +1946,10 @@ public class FmsController extends ErrorHandlingController {
 			 user = w9FormData.getUpdateUser();
 			 employeeTypeId = w9FormData.getEmployeeTypeId();
 			 eorEmployeeId = w9FormData.getEorEmployeeId();
+		 }else if(ddFormDto != null) {
+			 source = ddFormDto.getDirectDeposits().get(0).getUserId(); 
+			 user = ddFormDto.getDirectDeposits().get(0).getUpdateUser();
+			 payrollInputType = "DD_BY_FORM";
 		 }
 		 eorEmployeeDataDto.setUpdateUser(user);
 		 String packageTrackingId = trackingDetailsData != null ? trackingDetailsData.getPackageTrackingId() : ApplicationConstants.EMPTY_STRING;	
@@ -1956,12 +1962,20 @@ public class FmsController extends ErrorHandlingController {
 		 payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(packageTrackingId)) ? "" : packageTrackingId);
 		 payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(childPackageTrackingId) ? "" : childPackageTrackingId);
 		 payrollInput.setPayrollInputSource(source);
-		 payrollInput.setPayrollInputType("UPDATE_EMPLOYEE");
+		 payrollInput.setPayrollInputType(payrollInputType);
 		 payrollInput.setIsErrored(0);
 		 payrollInput.setIsProcessed(0);
 		 // Saving to Payroll_Input Table
 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
-		 		 
+		 try {
+				if(ddFormDto != null) {
+					String message = this.saveOrUpdateDDByForm(ddFormDto, payrollInput);
+					eorEmpMappingDto.setExceptionMessage(message);
+					return eorEmpMappingDto;
+				}
+		 } catch (Exception e) {
+			// TODO: handle exception
+		 }
 		 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
 		 if(eorEmployeeDataDtos.isEmpty()) {
 			 eorEmpMappingDto.setExceptionMessage("EOR Employee with the combination eorId and eorEmployeeId doesn't exist");
@@ -3581,25 +3595,14 @@ try {
 			}
 	 }
 	 
-	 @RequestMapping(value = "/fmsController/saveOrUpdateDDByForm", method = RequestMethod.POST, headers = "Accept=application/json")
-	    public @ResponseBody
-		void saveOrUpdateDDByForm(@RequestBody ExternalDirectDepositDto externalDirectDepositDto) throws Exception {
-			
-			ObjectMapper mapper = new ObjectMapper();		    
-			//logger.info("FMS DD Payload   FMS DD Payload  FMS DD Payload \n"+mapper.writeValueAsString(externalDirectDepositDto));
+	// @RequestMapping(value = "/fmsController/saveOrUpdateDDByForm", method = RequestMethod.POST, headers = "Accept=application/json")
+	    public String saveOrUpdateDDByForm(ExternalDirectDepositDto externalDirectDepositDto, PayrollInput payrollInput) throws Exception {			
+			ObjectMapper mapper = new ObjectMapper();
+			String errorMessage = "";
 			Long batchId = externalDirectDepositDto.getBatchId();				
 			List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto=externalDirectDepositDto.getDirectDeposits();
 			//Updating into File Review Log table
-			automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Started.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
-			//Saving payload into Payroll_Input Table
-			 PayrollInput payrollInput = new PayrollInput();
-			 payrollInput.setPayrollInput(mapper.writeValueAsString(externalDirectDepositDto));	
-			 payrollInput.setPayrollInputSource(externalDirectDepositDto.getDirectDeposits().get(0).getUserId());
-			 payrollInput.setPayrollInputType("saveOrUpdateDDByForm");
-			 payrollInput.setIsErrored(0);
-			 payrollInput.setIsProcessed(0);
-			 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
-			 String errorMessage = "";
+			automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Started.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());			
 			try {				
 				String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
 				if(CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) == 0) {
@@ -3609,15 +3612,14 @@ try {
 					eorEmployeeDao.updateIsDirectDepositFlag(eorEmployeeDirectDepositDto.get(0));
 					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.Inactivating_DD.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Completed.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
-					// errorMessage = ApplicationConstants.Inactivating_DD;
-					return;
+					return errorMessage = ApplicationConstants.Inactivating_DD;					
 				}
 				errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
 				if(!ApplicationConstants.EMPTY_STRING.equals(errorMessage)) {
 					payrollInput.setException(errorMessage);
 					payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Errored.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
-					return;
+					return errorMessage;
 				}else {
 					List<EorEmployeeDirectDepositDto> sortEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
 					for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
@@ -3692,8 +3694,9 @@ try {
 							  break;
 						   }
 						}							
-						//errorMessage = "Direct Deposit information updated successfully";
+						errorMessage = "Direct Deposit information updated successfully";
 						automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Completed.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+						return errorMessage;
 					} else {
 						throw new Exception("Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found");
 					}
@@ -3703,7 +3706,7 @@ try {
 				automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Errored.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
 				payrollInput.setException(errorMessage);
 				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
-				//return "Direct Deposit information is unsuccessful";
+				return errorMessage = "Direct Deposit information is unsuccessful";
 			}
 		}
 	 
