@@ -3,6 +3,7 @@ package com.capspay.dao.setup;
 import java.util.List;
 
 import com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto;
+import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.model.setup.ContractUnionScheduleOccupationScale;
 
 public interface ContractUnionScheduleOccupationScaleDao {
@@ -12,4 +13,6 @@ public interface ContractUnionScheduleOccupationScaleDao {
 	ContractUnionScheduleOccupationScale saveOrUpdateContractUnionScheduleOccupationScale(ContractUnionScheduleOccupationScale occupationScale);
 
 	List<ContractUnionScheduleOccupationScaleDto> getContractScheduleRateByContractId(Integer contractId);
+
+	UnionOccupationDetailsComboDto getUnionOccupationDetails(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception;
 }

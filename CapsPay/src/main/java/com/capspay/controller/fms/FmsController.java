@@ -92,6 +92,7 @@ import com.capspay.dto.projects.ProjectCoordinatorDataDto;
 import com.capspay.dto.projects.ProjectLocationDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
+import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.HourTimecardDto;
@@ -117,6 +118,7 @@ import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.setup.ContractService;
+import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
@@ -260,6 +262,9 @@ public class FmsController extends ErrorHandlingController {
     
 	@Autowired
     ProjectDao projectdao;
+	
+	@Autowired
+	ContractUnionScheduleOccupationScaleService contractUnionScheduleOccupationScaleService;
     
 	@Bean
 	public RestTemplate restTemplate() {
@@ -3834,4 +3839,30 @@ try {
 			}
 	 }
 	
+	 @RequestMapping(value = "/fmsController/getRateDetailsForUnionOccupation", method = RequestMethod.POST,headers = "Accept=application/json")
+	 public @ResponseBody
+	 UnionOccupationDetailsComboDto getUnionOccupationDetails(@RequestBody UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {
+		 String methodName = new Throwable().getStackTrace()[0].getMethodName();	
+		 logger.info("ContractUnionScheduleOccupationController -> getOccupationComboListForTimecard");
+		 try {
+			 if(CommonUtil.nullCheck(unionOccupationDetailsComboDto.getProjectId())==0 || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getJobTitleId())==0 
+					 || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getUnionLocalId())==0 || ""==CommonUtil.nullCheck(unionOccupationDetailsComboDto.getEffectiveDate())) {
+				 throw new Exception("projectId, jobTitleId, unionLocalId and effectiveDate are required fields "); 
+			 }
+			 try {
+				 DateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+				 format.setLenient(false);
+				 Date date = format.parse(unionOccupationDetailsComboDto.getEffectiveDate());
+				 unionOccupationDetailsComboDto.setDate(date);
+			 }catch (Exception e) {
+				 commonDao.saveAPILog(methodName, "parseDate", "Exception - "+e.getMessage(), null);
+				 throw new Exception("Effective date should be in 'yyyy-MM-dd' format");
+			 }
+			 return contractUnionScheduleOccupationScaleService.getUnionOccupationDetails(unionOccupationDetailsComboDto);
+		 } catch (Exception e) {
+			 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			 throw e;
+		 }
+
+	 }
 } 

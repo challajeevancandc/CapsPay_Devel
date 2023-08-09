@@ -1,7 +1,9 @@
 package com.capspay.dao.setup.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractUnionScheduleOccupationScaleDao;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto;
+import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.model.setup.ContractUnionScheduleOccupationScale;
 
 /**
@@ -54,6 +57,19 @@ public class ContractUnionScheduleOccupationScaleDaoImpl implements ContractUnio
 	@Override
 	public List<ContractUnionScheduleOccupationScaleDto> getContractScheduleRateByContractId(Integer contractId) {
 		return sessionTemplate.selectList("contractSqlMap.getContractScheduleRateByContractId", contractId);
+	}
+	
+	@Override
+	public UnionOccupationDetailsComboDto getUnionOccupationDetails(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception{
+		logger.info("ContractUnionScheduleOccupationScaleDaoImpl -> getRateDetailsForUnionOccupation");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("unionLocalId", unionOccupationDetailsComboDto.getUnionLocalId());
+		params.put("projectId", unionOccupationDetailsComboDto.getProjectId());
+		params.put("jobTitleId", unionOccupationDetailsComboDto.getJobTitleId());
+		params.put("effectiveDate", unionOccupationDetailsComboDto.getDate());
+		UnionOccupationDetailsComboDto unionOccupationDetailsCombo;
+		unionOccupationDetailsCombo = sessionTemplate.selectOne("contractSqlMap.getUnionOccupationDetails", params);
+		return unionOccupationDetailsCombo;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

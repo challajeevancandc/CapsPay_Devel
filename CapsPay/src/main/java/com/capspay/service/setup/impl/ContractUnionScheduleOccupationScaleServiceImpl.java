@@ -11,9 +11,12 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.capspay.dao.setup.ContractUnionScheduleOccupationScaleDao;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto;
+import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.model.setup.ContractUnionScheduleOccupationScale;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
@@ -151,6 +154,11 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 		return occupationScaleDao.getContractScheduleRateByContractId(contractId);
 	}
 	
+	@Override
+	public UnionOccupationDetailsComboDto getUnionOccupationDetails(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception{
+		logger.info("ContractUnionScheduleOccupationScaleServiceImpl -> getRateDetailsForUnionOccupation");
+		return occupationScaleDao.getUnionOccupationDetails(unionOccupationDetailsComboDto);
+	}
 	
 
 	public void setOccupationScaleDao(ContractUnionScheduleOccupationScaleDao occupationScaleDao) {
