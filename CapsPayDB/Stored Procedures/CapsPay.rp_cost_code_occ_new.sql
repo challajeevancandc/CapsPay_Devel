@@ -5,8 +5,8 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_occ_new] (@P_Office_Id        INT,
-                                           @P_Client_Id        VARCHAR(Max),
-                                           @P_Project_Id       VARCHAR(Max),
+                                           @P_Client_Id        VARCHAR(MAX),
+                                           @P_Project_Id       VARCHAR(MAX),
                                            @P_Invoice_Group_Id_From INT,
                                            @P_Invoice_Group_Id_To   INT,
                                            @P_Invoice_Number_From   BIGINT,
@@ -26,8 +26,7 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_occ_new] (@P_Office_Id        INT,
                                            @P_User_Id               INT,
                                            @P_Report_Id             TINYINT,
 										   @P_Is_Gtn_Process          BIT,
-										   @P_Is_Gtn				BIT
-										   )
+										   @P_Is_Gtn				BIT)
 AS
 
   BEGIN
@@ -5496,7 +5495,38 @@ SET
                                                                                                ELSE
                                                                                                  concat('|', tk10_val)
                                                                                              END))
-
+ 
+			BEGIN TRY
+            BEGIN TRANSACTION rpInvoice_Group_Totals;
+	    	INSERT INTO CapsPay.Invoice_Group_Totals
+	        (
+	            Invoice_Group_Id,
+	            Report_Id,
+	            SP_Name,
+	            Invoice_Total,
+	            Is_Deleted,
+	            Created_On,
+	            Created_By
+	        )
+	        SELECT 
+	        inv.Invoice_Group_Id AS Invoice_Group_Id,
+	        1095 AS Report_Id,
+	        'CapsPay.rp_cost_code_occ_new' AS SP_Name,
+	        SUM(ISNULL(linetotal,0)) AS Invoice_Total,
+	        0 AS Is_Deleted,
+	        GETDATE() AS Created_On,
+	        @P_User_Id AS Created_By
+	         FROM #tresult
+	         JOIN CapsPay.Pr_Invoice inv ON invoice_number=inv.Invoice_Num AND inv.Is_Deleted=0
+	         WHERE @P_Is_Gtn=1
+	         GROUP BY inv.Invoice_Group_Id
+	         
+	         COMMIT TRANSACTION rpInvoice_Group_Totals;
+             END TRY
+             BEGIN CATCH
+                 ROLLBACK TRANSACTION rpInvoice_Group_Totals;
+                 THROW;
+             END CATCH;
             SELECT caggregate,
                    batch_number,
                    invoice_number,
@@ -5887,12 +5917,45 @@ SET
               pc_addr_zip,
               pc_country,
               pc_phone
+			  BEGIN TRY
+              BEGIN TRANSACTION rpInvoice_Group_Totals;
+		      INSERT INTO CapsPay.Invoice_Group_Totals
+	           (
+	               Invoice_Group_Id,
+	               Report_Id,
+	               SP_Name,
+	               Invoice_Total,
+	               Is_Deleted,
+	               Created_On,
+	               Created_By
+	           )
+	           SELECT 
+	           inv.Invoice_Group_Id AS Invoice_Group_Id,
+	           1095 AS Report_Id,
+	           'CapsPay.rp_cost_code_occ_new' AS SP_Name,
+	           SUM(ISNULL(linetotal,0)) AS Invoice_Total,
+	           0 AS Is_Deleted,
+	           GETDATE() AS Created_On,
+	           @P_User_Id AS Created_By
+	           FROM #tresult
+	           JOIN CapsPay.Pr_Invoice inv ON invoice_number=inv.Invoice_Num AND inv.Is_Deleted=0
+	           WHERE @P_Is_Gtn=1
+	           GROUP BY inv.Invoice_Group_Id
+	           
+	           COMMIT TRANSACTION rpInvoice_Group_Totals;
+               END TRY
+               BEGIN CATCH
+                   ROLLBACK TRANSACTION rpInvoice_Group_Totals;
+                   THROW;
+               END CATCH;
+
 
             IF @V_Report_Id = 2 -- called from another SP, only want tResult, not the resultset (SELECT)
               BEGIN
                 PRINT '@V_Report_Id = 2';
 
             RETURN;
+			
             SELECT caggregate,
                    batch_number,
                    invoice_number,
@@ -5991,7 +6054,7 @@ SET
                      employee_name;
         END
             ELSE
-              BEGIN
+             
                   SELECT *
                   FROM   #tresult
                   ORDER  BY
