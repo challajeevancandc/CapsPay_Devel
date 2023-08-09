@@ -336,6 +336,8 @@ WHERE proj.Project_Id = #{projectId}
       AND proj.Is_Deleted = 0
       AND projloc.Project_Location_Id = #{projectLocationId};
 	</select>
-	
+	<select id="getTKHeaderDetails" parameterType="java.util.Map" resultType="com.capspay.dto.combo.TkOneSearchDto">
+	    EXEC CapsPay.usp_return_tk1val_by_project_id #{projectId},#{tk1Value};
+	 </select>
 </mapper>
 

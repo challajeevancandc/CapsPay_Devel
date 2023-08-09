@@ -8,6 +8,7 @@ import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.combo.TkOneSearchDto;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
@@ -97,4 +98,5 @@ public interface ProjectDao {
 	
 	Map<String,Integer> getProjectInput(Integer projectId, Integer projectLocationId,Integer unionLocalId);
 
+	List<TkOneSearchDto> getTrackingKeyHeaderDetails(Integer projectId,String tk1Value);
 }

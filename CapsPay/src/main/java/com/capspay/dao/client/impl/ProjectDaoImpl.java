@@ -22,6 +22,7 @@ import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.combo.TkOneSearchDto;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
@@ -426,5 +427,11 @@ public class ProjectDaoImpl implements ProjectDao {
 								
 		return map;
 	}
-
+	@Override
+	public List<TkOneSearchDto> getTrackingKeyHeaderDetails(Integer projectId,String tk1Value){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		param.put("tk1Value","".equals(tk1Value)?null: tk1Value);
+		return sessionTemplate.selectList("projectSqlMap.getTKHeaderDetails",param);
+	}
 }

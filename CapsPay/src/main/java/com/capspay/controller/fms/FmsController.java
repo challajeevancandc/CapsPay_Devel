@@ -52,6 +52,7 @@ import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.combo.TkOneSearchDto;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.BatchResponse;
@@ -3818,5 +3819,19 @@ try {
 				throw e;
 			}
 		}
+	 @RequestMapping(value = "/fmsController/getSearchTKOneHeaderByProjectId", method = RequestMethod.POST,headers = "Accept=application/json")
+	    @ResponseBody
+		public List<TkOneSearchDto> getSearchTKOneHeaderByProjectId(Integer projectId, String tk1Value) throws Exception {
+			try {
+				if(CommonUtil.nullCheck(projectId)==0 ){
+					throw new Exception("projectId is a required field");
+				}
+				List<TkOneSearchDto> tkOneSearchDto = projectDao.getTrackingKeyHeaderDetails(projectId,CommonUtil.nullCheck(tk1Value));
+				return tkOneSearchDto;
+			} catch (Exception e) {
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				throw e;
+			}
+	 }
 	
 } 
