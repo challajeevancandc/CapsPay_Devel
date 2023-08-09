@@ -112,7 +112,7 @@ $P{peor},
 $P{pUserId},
 $P{pReportId},
 $P{pIsGtnProcess},
-$P{pIsGTN}
+$P{pIsGTN},670
 ;]]>
 	</queryString>
 	<field name="eor_name" class="java.lang.String"/>
@@ -723,6 +723,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="peor">
 						<subreportParameterExpression><![CDATA[$P{peor}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="ReportId">
+						<subreportParameterExpression><![CDATA[670]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pEmployee_to">
 						<subreportParameterExpression><![CDATA[$P{pSSN_to}]]></subreportParameterExpression>

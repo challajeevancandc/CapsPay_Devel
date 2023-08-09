@@ -5,7 +5,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 
-CREATE PROCEDURE [CapsPay].[rp_invoice_details_by_show_ids] @P_Office                TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_invoice_details_by_show_ids]@P_Office                TINYINT,
                                                             @P_Client_Id             BIGINT,
                                                             @P_Project_Id            BIGINT,
                                                             @P_Invoice_Group_Id_From BIGINT,
@@ -543,12 +543,14 @@ AS
                                                      AND pb.is_deleted = 0
               INNER JOIN      #tmpkeys t ON t.invoice_id = pb.invoice_id
               WHERE           tch.is_deleted = 0) AS a
-
+			
       SELECT t1.invoicenum,
+			 t1.idinvoicegroup,
              t1.tk2_val,
              SUM(pay_amount) AS pay_amount
       INTO   #invoice_shows
       FROM   (SELECT     inv.invoice_num AS invoiceNum,
+						 inv.Invoice_Group_Id AS idinvoicegroup,
                          pcg.tk2_val,
                          ROUND(pcg.pay_amount, 2) AS pay_amount
               FROM       #tmpkeys
@@ -564,6 +566,7 @@ AS
               INNER JOIN #tmp_gross_lines1 pcg ON pcg.timecard_header_id = tch.timecard_header_id
               UNION ALL
               SELECT     inv.invoice_num AS invoiceNum,
+						 inv.Invoice_Group_Id AS idinvoicegroup,
                          tcb.tk2_val,
                          ROUND(tcb.amount, 2) AS pay_amount
               FROM       #tmpkeys
@@ -580,6 +583,7 @@ AS
                                                             AND tcb.is_deleted = 0
               UNION ALL
               SELECT     inv.invoice_num AS invoiceNum,
+						 inv.Invoice_Group_Id AS idinvoicegroup,
                          tcf.tk2_val,
                          ROUND(tcf.fringe_amount, 2) AS pay_amount
               FROM       #tmpkeys
@@ -598,6 +602,7 @@ AS
 														and fline.is_bill_to_client = 1
 			  UNION ALL
 			  SELECT	inv.invoice_num AS invoiceNum,
+						inv.Invoice_Group_Id AS idinvoicegroup,
 						pab.tk2_val,
 						ROUND(pab.amount,2) AS pay_amount
 			  FROM		#tmpkeys
@@ -609,6 +614,7 @@ AS
 														and pab.is_deleted = 0) t1
       GROUP  BY
         t1.invoicenum,
+		t1.idinvoicegroup,
         t1.tk2_val
 
       SELECT     TOP(1) @V_Client_Id = ig.client_id,
@@ -623,6 +629,7 @@ AS
         cl.client_parent_id,
         cl.client_id
 
+		DROP TABLE IF EXISTS  #zz_client_ids
       SELECT cl.client_id
       INTO   #zz_client_ids
       FROM   Capspay.Cl_Client cl
@@ -630,18 +637,57 @@ AS
              AND (cl.client_id = @V_Client_Id
                    OR cl.client_parent_id = @V_Parent_Client_Id
                    OR cl.client_id = @V_Parent_Client_Id)
-
+      
+	   DROP TABLE IF EXISTS #tempresult
       SELECT     t1.invoicenum,
+				 t1.idinvoicegroup,
                  t1.tk2_val,
                  cp.proj_name AS showName,
                  t1.pay_amount
-      FROM       #invoice_shows t1
+	  INTO #tempresult
+     FROM       #invoice_shows t1
       INNER JOIN Capspay.Cl_Project_Show cps ON cps.project_show_id = t1.tk2_val
       INNER JOIN Capspay.Cl_Project cp ON cp.project_id = cps.project_id
       INNER JOIN #zz_client_ids ON #zz_Client_Ids.client_id = cp.client_id
       WHERE      cp.is_deleted = 0
       ORDER      BY
         t1.tk2_val
+
+		BEGIN TRY
+        BEGIN TRANSACTION Invoice_Group_Totals;
+		INSERT INTO CapsPay.Invoice_Group_Totals
+	  (
+	      Invoice_Group_Id,
+	      Report_Id,
+	      SP_Name,
+	      Invoice_Total,
+	      Is_Deleted,
+	      Created_On,
+	      Created_By
+	  )
+	  SELECT 
+	  idinvoicegroup AS Invoice_Group_Id,
+	  1011 AS Report_Id,
+	  'CapsPay.rp_invoice_details_by_show_ids' AS SP_Name,
+	  SUM(ISNULL(pay_amount,0)) AS Invoice_Total,
+	  0 AS Is_Deleted,
+	  GETDATE() AS Created_On,
+	  @P_User_Id AS Created_By
+	   FROM #tempresult
+	   WHERE @P_Is_Gtn=1
+	   GROUP BY idinvoicegroup
+
+	   COMMIT TRANSACTION Invoice_Group_Totals;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION Invoice_Group_Totals;
+        THROW;
+    END CATCH;
+	   SELECT invoiceNum,
+	   tk2_val,
+	   showName,
+	   pay_amount
+	   FROM #tempresult
 
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
         DROP TABLE #tmpkeys;
@@ -661,11 +707,6 @@ AS
       IF OBJECT_ID('tempdb..#invoice_shows') IS NOT NULL
         DROP TABLE #invoice_shows
   END
-
-
-
-
-
 
 GO
 

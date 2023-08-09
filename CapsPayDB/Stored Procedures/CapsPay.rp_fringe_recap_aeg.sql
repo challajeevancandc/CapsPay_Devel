@@ -22,7 +22,7 @@ CREATE PROCEDURE [CapsPay].[rp_fringe_recap_aeg] @P_Office             VARCHAR(5
                                                  @P_Print_Params       SMALLINT,
                                                  @P_Eor                BIGINT,
                                                  @P_User_Id            BIGINT,
-												 @P_Id_Gtn			   BIT
+												 @P_Is_Gtn			   BIT 
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -1257,7 +1257,6 @@ AS
         order_by_1,
         order_by_2,
         #tmpkeys.ssn;
-
       --  ------------------
       --  output table
       --  ------------------
@@ -1271,6 +1270,7 @@ AS
            cjobname       VARCHAR(8000) NULL,
            cpono          VARCHAR(20) NULL,
            cinvno         VARCHAR(20) NULL,
+		   cidinvoicegroup VARCHAR(20) NULL,
            dinvoice       DATETIME NULL,
            dinvworkstart  DATETIME NULL,
            dinvworkend    DATETIME NULL,
@@ -1325,6 +1325,7 @@ AS
                    cjobname,
                    cpono,
                    cinvno,
+				   cidinvoicegroup,
                    dinvoice,
                    dinvworkstart,
                    dinvworkend,
@@ -1376,6 +1377,7 @@ AS
              a_project_name,
              a_prod_job_num AS cpono,
              a_invoice_num,
+			 a_invoice_group,
              a_invoice_date,
              inv_min_work_date,
              inv_max_work_date,
@@ -1492,6 +1494,34 @@ AS
       SET    cinvno = ''
       WHERE  cinvno = 0
 
+	  BEGIN TRY
+      BEGIN TRANSACTION Invoice_Group_Totals;
+	  INSERT INTO CapsPay.Invoice_Group_Totals
+	  (
+	      Invoice_Group_Id,
+	      Report_Id,
+	      SP_Name,
+	      Invoice_Total,
+	      Is_Deleted,
+	      Created_On,
+	      Created_By
+	  )
+	  SELECT 
+	  cidinvoicegroup AS Invoice_Group_Id,
+	  764 AS Report_Id,
+	  'CapsPay.rp_fringe_recap_aeg' AS SP_Name,
+	  (np001paid+np005paid+np010paid+nf001amt+nf005amt+nf010amt+nf015amt+nf020amt+nf030amt+nf035amt+nf045amt+nf060amt) AS Invoice_Total,
+	  0 AS Is_Deleted,
+	  GETDATE() AS Created_On,
+	  @P_User_Id AS Created_By
+	  FROM #treport
+	  WHERE @P_Is_Gtn=1;
+	  COMMIT TRANSACTION Invoice_Group_Totals;
+         END TRY
+         BEGIN CATCH
+             ROLLBACK TRANSACTION Invoice_Group_Totals;
+             THROW;
+         END CATCH;
       --  --------------------------
       --  final, sorted resultset
       --  --------------------------
@@ -1507,7 +1537,7 @@ AS
         sequence,
         cempname,
         cssn;
-
+		
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
         DROP TABLE #tmpkeys;
 

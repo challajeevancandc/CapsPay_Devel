@@ -102,7 +102,10 @@ $P{pAggregateBy},
 $P{peor},
 $P{pUserId},
 2,
-$P{pIsGtnProcess},$P{pIsGTN}
+$P{pIsGtnProcess},
+$P{pIsGTN},
+1055
+
 ;]]>
 	</queryString>
 	<field name="eor_name" class="java.lang.String"/>

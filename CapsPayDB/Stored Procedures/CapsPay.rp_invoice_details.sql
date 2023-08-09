@@ -1,14 +1,12 @@
+SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 
-SET QUOTED_IDENTIFIER ON
-GO
-
-
-CREATE  PROCEDURE [CapsPay].[rp_invoice_details] @P_Invoice_Id   BIGINT,
+CREATE PROCEDURE [CapsPay].[rp_invoice_details]@P_Invoice_Id   BIGINT,
                                                 @P_Is_Feedetail SMALLINT,
                                                 @P_Is_Bmp       SMALLINT,
-												@P_Is_Gtn		BIT
+												@P_Is_Gtn       BIT,
+												@reportId		INT
 AS
   BEGIN
       SET Nocount ON;
@@ -26,6 +24,7 @@ AS
       CREATE TABLE #tmptx
         (
            idinvoice          BIGINT,
+		   idinvoicegroup	  BIGINT,
            category_name      VARCHAR(60),
            category           SMALLINT,
            category_order     SMALLINT,
@@ -54,6 +53,7 @@ AS
       --
       INSERT INTO #tmptx
       SELECT     batch.invoice_id,
+				 sheet.Invoice_Group_Id,
                  'Miscellaneous & Advances' AS category_name,
                  1 AS category,
                  1 AS category_order,
@@ -85,6 +85,7 @@ AS
                  AND deduct.is_deleted = 0
       GROUP      BY
         batch.invoice_id,
+		sheet.Invoice_Group_Id,
         isnull((dedType.description), ''),
         deduct.deduction_type_id
 
@@ -93,6 +94,7 @@ AS
       --
       INSERT INTO #tmptx
                   (idinvoice,
+				   idinvoicegroup,
                    category_name,
                    category,
                    category_order,
@@ -101,6 +103,7 @@ AS
                    sort_order,
                    amount)
       SELECT     batch.invoice_id,
+				 inv.Invoice_Group_Id AS idinvoicegroup,
                  'Miscellaneous & Advances' AS category_name,
                  1 AS category,
                  2 AS category_order,
@@ -109,6 +112,8 @@ AS
                  payType.sort_order AS sort_order,
                  SUM(isnull(tcGross.g_gross, 0)) AS amount
       FROM       Capspay.Pa_Batch batch
+	  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = batch.Invoice_Id	
+											AND inv.Is_Deleted=0
       INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                      AND tcHed.is_deleted = 0
       INNER JOIN CapsPay.vw_tc_timecard_gross tcGross ON tcHed.timecard_header_id = tcGross.timecard_header_id
@@ -120,6 +125,7 @@ AS
                  AND batch.is_deleted = 0
       GROUP      BY
         batch.invoice_id,
+		inv.Invoice_Group_Id,
         payType.description,
         payType.sort_order
 
@@ -128,6 +134,7 @@ AS
       --
       INSERT INTO #tmptx
                   (idinvoice,
+				  idinvoicegroup,
                    category_name,
                    category,
                    category_order,
@@ -136,6 +143,7 @@ AS
                    sort_order,
                    amount)
       SELECT     batch.invoice_id,
+				inv.Invoice_Group_Id AS idinvoicegroup,
                  'Miscellaneous & Advances' AS category_name,
                  1 AS category,
                  2 AS category_order,
@@ -144,6 +152,8 @@ AS
                  tcExpense.sort_order AS sort_order,
                  SUM(isnull(tcExpense.expense_amount, 0)) AS amount
       FROM       Capspay.Pa_Batch batch
+	  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = batch.Invoice_Id
+											AND inv.Is_Deleted=0
       INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                      AND tcHed.is_deleted = 0
       INNER JOIN CapsPay.vw_tc_expense tcExpense ON tcHed.timecard_header_id = tcExpense.timecard_header_id
@@ -155,6 +165,7 @@ AS
                  AND batch.is_deleted = 0
       GROUP      BY
         batch.invoice_id,
+		inv.Invoice_Group_Id,
         expense.expense_description,
         tcExpense.sort_order
 
@@ -163,6 +174,7 @@ AS
       --
       INSERT INTO #tmptx
                   (idinvoice,
+				   idinvoicegroup,
                    category_name,
                    category,
                    category_order,
@@ -171,6 +183,7 @@ AS
                    sort_order,
                    amount)
       SELECT     batch.invoice_id,
+				 inv.Invoice_Group_Id AS idinvoicegroup,
                  'Miscellaneous & Advances' AS category_name,
                  1 AS category,
                  2 AS category_order,
@@ -179,6 +192,8 @@ AS
                  other.sort_order AS sort_order,
                  SUM(isnull(other.other_pay_total_gross, 0)) AS amount
       FROM       Capspay.Pa_Batch batch
+	  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = batch.Invoice_Id
+											AND inv.Is_Deleted=0
       INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                      AND tcHed.is_deleted = 0
       INNER JOIN CapsPay.vw_Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
@@ -190,6 +205,7 @@ AS
                  AND batch.is_deleted = 0
       GROUP      BY
         batch.invoice_id,
+		inv.Invoice_Group_Id,
         other_pay.description,
         other.sort_order
 
@@ -199,7 +215,7 @@ AS
       -- 
       INSERT INTO #tmptx
                   (idinvoice,
-                   category_name,
+				  idinvoicegroup,                   category_name,
                    category,
                    category_order,
                    item_description,
@@ -214,6 +230,7 @@ AS
                    rate_type,
                    amount)
       SELECT     batch.invoice_id,
+				 sheet.Invoice_Group_Id AS idinvoicegroup,
                  'Union Fringes' AS category_name,
                  2 AS category,
                  1 AS category_order,
@@ -273,6 +290,7 @@ AS
                  AND batch.is_deleted = 0
       GROUP      BY
         batch.invoice_id,
+		sheet.Invoice_Group_Id,
         unLocal.union_id,
         unLocal.description,
         contType.contract_type,
@@ -358,6 +376,7 @@ AS
       --
       INSERT INTO #tmptx
                   (idinvoice,
+				   idinvoicegroup,
                    category_name,
                    category,
                    category_order,
@@ -369,6 +388,7 @@ AS
                    rate_type,
                    amount)
       SELECT     batch.invoice_id,
+				 sheet.Invoice_Group_Id AS idinvoicegroup,
                  'Employer Taxes' AS category_name,
                  3 AS category,
                  1 AS category_order,
@@ -391,6 +411,7 @@ AS
                  AND batch.is_deleted = 0
       GROUP      BY
         batch.invoice_id,
+		sheet.Invoice_Group_Id,
         taxType.description,
         isnull(taxes.work_state, ''),
         taxType.sort_order,
@@ -402,6 +423,7 @@ AS
       --
       INSERT INTO #tmptx
                   (idinvoice,
+				   idinvoicegroup,
                    category_name,
                    category,
                    category_order,
@@ -413,6 +435,7 @@ AS
                    rate_type,
                    amount)
       SELECT     batch.invoice_id,
+				 sheet.Invoice_Group_Id AS idinvoicegroup,
                  'Handling Fees' AS category_name,
                  5 AS category,
                  3 AS category_order,
@@ -443,6 +466,7 @@ AS
                  AND batch.is_deleted = 0
       GROUP      BY
         batch.invoice_id,
+		sheet.Invoice_Group_Id,
         feeType.description,
         isnull(fees.work_state, ''),
         feeType.rate_type,
@@ -450,6 +474,7 @@ AS
 
       INSERT INTO #tmptx
                   (idinvoice,
+				  idinvoicegroup,
                    category_name,
                    category,
                    category_order,
@@ -461,6 +486,7 @@ AS
                    rate_type,
                    amount)
       SELECT     batch.invoice_id,
+				 sheet.Invoice_Group_Id,
                  'Workers Compensation' AS category_name,
                  4 AS category,
                  2 AS category_order,
@@ -493,6 +519,7 @@ AS
                  AND batch.is_deleted = 0
       GROUP      BY
         batch.invoice_id,
+		sheet.Invoice_Group_Id,
         concat(iif(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation'), ' ', CONCAT(ISNULL(wcState.sub_wc_code,''),'-',ISNULL(wctype.description, ''))),
         isnull(comp.work_state, ''),
         comp.calc_by
@@ -502,6 +529,7 @@ AS
       --
       INSERT INTO #tmptx
                   (idinvoice,
+				   idinvoicegroup,
                    category_name,
                    category,
                    category_order,
@@ -512,6 +540,7 @@ AS
                    rate_type,
                    amount)
       SELECT     batch.invoice_id,
+				 inv.Invoice_Group_Id AS idinvoicegroup,
                  CASE
                    WHEN ohType.overhead_type IN ('PEN', 'PW') THEN
                      'Union Fringes'
@@ -537,6 +566,8 @@ AS
                  COALESCE(feeType.rate_type, billing.calc_by) AS rate_type,
                  SUM(isnull(billing.amount, 0)) AS amount
       FROM       Capspay.Pa_Batch batch
+	  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = batch.Invoice_Id 
+											AND inv.Is_Deleted=0
       INNER JOIN Capspay.Pa_Batch_Billing billing ON batch.batch_id = billing.batch_id
                                                      AND billing.is_deleted = 0
       LEFT JOIN  Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id
@@ -550,6 +581,7 @@ AS
                  AND batch.is_deleted = 0
       GROUP      BY
         batch.invoice_id,
+		inv.Invoice_Group_Id,
         CASE
           WHEN ohType.overhead_type IN ('PEN', 'PW') THEN
             'Union Fringes'
@@ -622,12 +654,17 @@ AS
         WHERE  UPPER(fee_type) = 'CST'
                 OR UPPER(RTRIM(LTRIM(item_description))) = 'CASTING COMMISSION';
 
+	
+
       -- Invoice level
       -- Invoice Fee Summary aggregated at the Union level
       -- Invoice Fee Summary aggregated at the Union fringe level with actual rates
       IF @P_Is_Feedetail = 0
+	  BEGIN
+	  DROP TABLE IF EXISTS #tmpresults
         SELECT     *
-        FROM       (SELECT #tmptx.idinvoice,
+		INTO #tmpresults
+        FROM       (SELECT #tmptx.idinvoice,idinvoicegroup,
                            #tmptx.category_name,
                            MAX(category) AS category,
                            category_order,
@@ -651,7 +688,7 @@ AS
                            SUM(amount) AS amount
                     FROM   #tmptx
                     GROUP  BY
-                     #tmptx.idinvoice,
+                     #tmptx.idinvoice,#tmptx.idinvoicegroup,
                      #tmptx.category_name,
                      category_order,
                      CASE
@@ -724,6 +761,48 @@ AS
             ELSE
               0
           END;
+
+		BEGIN TRY 
+		BEGIN TRANSACTION Invoice_Group_Totals;
+		INSERT INTO CapsPay.Invoice_Group_Totals
+		(
+		    Invoice_Group_Id,
+		    Report_Id,
+		    SP_Name,
+		    Invoice_Total,
+		    Is_Deleted,
+		    Created_On,
+		    Created_By
+		)
+		SELECT 
+		idinvoicegroup AS Invoice_Group_Id,
+		@reportId AS Report_Id,
+		'CapsPay.rp_invoice_details' AS SP_Name,
+		SUM(ISNULL(amount,0)) AS Invoice_Total,
+		0 AS Is_Deleted,
+		GETDATE() AS Created_On,
+		NULL AS Created_By
+		 FROM #tmpresults
+		 WHERE @P_Is_Gtn=1
+		 GROUP BY idinvoicegroup
+		 COMMIT TRANSACTION Invoice_Group_Totals;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION Invoice_Group_Totals;
+        THROW;
+    END CATCH;
+
+	SELECT Invoice_Id,
+          idinvoice,
+          Batch_Type,
+          category_name,
+          category,
+          category_order,
+          item_description,
+          sort_order,
+          amount
+	FROM #tmpresults;
+   END;
       ELSE IF @P_Is_Feedetail = 1
         BEGIN
             SELECT *
@@ -864,6 +943,35 @@ AS
                     HAVING
                       SUM(isnull(amount, 0)) != 0) sub1;
 
+		BEGIN TRY 
+		BEGIN TRANSACTION sub_Invoice_Group_Totals;
+		INSERT INTO CapsPay.Invoice_Group_Totals
+		(
+		    Invoice_Group_Id,
+		    Report_Id,
+		    SP_Name,
+		    Invoice_Total,
+		    Is_Deleted,
+		    Created_On,
+		    Created_By
+		)
+		SELECT 
+		idinvoicegroup AS Invoice_Group_Id,
+		@reportId AS Report_Id,
+		'CapsPay.rp_invoice_details' AS SP_Name,
+		SUM(ISNULL(amount,0)) AS Invoice_Total,
+		0 AS Is_Deleted,
+		GETDATE() AS Created_On,
+		NULL AS Created_By
+		 FROM #sub1
+		 WHERE @P_Is_Gtn=1
+		 GROUP BY idinvoicegroup
+		 COMMIT TRANSACTION sub_Invoice_Group_Totals;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION sub_Invoice_Group_Totals;
+        THROW;
+    END CATCH;
             -- else
             SELECT idinvoice,
                    category_name,
@@ -915,6 +1023,9 @@ AS
               END;
         END;
       ELSE IF @P_Is_Feedetail = 2
+	  BEGIN
+      
+	  DROP TABLE IF EXISTS #tmpfeddt
         SELECT    idinvoice,
                   category_name,
                   category,
@@ -940,12 +1051,13 @@ AS
                       END
                   END AS effective_rate,
                   ISNULL((MAX(lu.description)), '') AS rate_type,
-                  SUM(amount) AS amount
+                  SUM(amount) AS amount,idinvoicegroup
+				  INTO #tmpfeddt
         FROM      #tmptx
         LEFT JOIN Capspay.Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
                                           AND lu.value = #tmptx.rate_type
         GROUP     BY
-          idinvoice,
+          idinvoice,idinvoicegroup,
           category_name,
           category,
           category_order,
@@ -969,6 +1081,54 @@ AS
           actual_rate,
           rate_type;
 
+		  	  BEGIN TRY 
+		BEGIN TRANSACTION feeInvoice_Group_Totals;
+		INSERT INTO CapsPay.Invoice_Group_Totals
+		(
+		    Invoice_Group_Id,
+		    Report_Id,
+		    SP_Name,
+		    Invoice_Total,
+		    Is_Deleted,
+		    Created_On,
+		    Created_By
+		)
+		SELECT 
+		 idinvoicegroup AS Invoice_Group_Id,
+		@reportId AS Report_Id,
+		'CapsPay.rp_invoice_details' AS SP_Name,
+		SUM(ISNULL(amount,0)) AS Invoice_Total,
+		0 AS Is_Deleted,
+		GETDATE() AS Created_On,
+		NULL AS Created_By
+		 FROM #tmpfeddt
+		 WHERE @P_Is_Gtn=1
+		 GROUP BY idinvoicegroup
+		 COMMIT TRANSACTION feeInvoice_Group_Totals;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION feeInvoice_Group_Totals;
+        THROW;
+    END CATCH;
+	SELECT idinvoice,
+           category_name,
+           category,
+           category_order,
+           item_description,
+           state,
+           union_id,
+           contract_type,
+           contract_name,
+           sort_order,
+           billed_on,
+           actual_rate,
+           is_single_pct_rate,
+           effective_rate,
+           rate_type,
+           amount
+	 FROM #tmpfeddt
+	 END;
+
   ;
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
@@ -985,5 +1145,3 @@ AS
 
 
 GO
-
-

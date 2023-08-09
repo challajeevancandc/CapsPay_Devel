@@ -880,6 +880,9 @@ $F{remit_Country} + "<br>" +
 		<band height="14">
 			<subreport>
 				<reportElement uuid="7aa56b6a-8ce7-433f-8cfc-dbce67e2df7d" x="28" y="1" width="511" height="13"/>
+				<subreportParameter name="ReportId">
+					<subreportParameterExpression><![CDATA[995]]></subreportParameterExpression>
+				</subreportParameter>
 				<subreportParameter name="pidInvoice">
 					<subreportParameterExpression><![CDATA[$F{idInvoice}]]></subreportParameterExpression>
 				</subreportParameter>
