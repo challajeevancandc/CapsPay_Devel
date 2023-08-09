@@ -163,7 +163,7 @@ BEGIN
         OPENJSON(@timecard_current_tk_json)
         WITH
         (
-            Timecard_Header_Id VARCHAR(200) '$.timecardHeaderId',
+            Timecard_Header_Id BIGINT '$.timecardHeaderId',
             tch_tk1_Value VARCHAR(20) '$.tk1Value',
             tch_tk2_Value VARCHAR(20) '$.tk2Value',
             tch_tk3_Value VARCHAR(20) '$.tk3Value',
@@ -214,16 +214,16 @@ BEGIN
         WITH
         (
             Timecard_Day_Id BIGINT '$.timecardDayId',
-            tcd_tk1_Value BIGINT '$.tk1Value',
-            tcd_tk2_Value BIGINT '$.tk2Value',
-            tcd_tk3_Value BIGINT '$.tk3Value',
-            tcd_tk4_Value BIGINT '$.tk4Value',
-            tcd_tk5_Value BIGINT '$.tk5Value',
-            tcd_tk6_Value BIGINT '$.tk6Value',
-            tcd_tk7_Value BIGINT '$.tk7Value',
-            tcd_tk8_Value BIGINT '$.tk8Value',
-            tcd_tk9_Value BIGINT '$.tk9Value',
-            tcd_tk10_Value BIGINT '$.tk10Value'
+            tcd_tk1_Value VARCHAR(20) '$.tk1Value',
+            tcd_tk2_Value VARCHAR(20) '$.tk2Value',
+            tcd_tk3_Value VARCHAR(20) '$.tk3Value',
+            tcd_tk4_Value VARCHAR(20) '$.tk4Value',
+            tcd_tk5_Value VARCHAR(20) '$.tk5Value',
+            tcd_tk6_Value VARCHAR(20) '$.tk6Value',
+            tcd_tk7_Value VARCHAR(20) '$.tk7Value',
+            tcd_tk8_Value VARCHAR(20) '$.tk8Value',
+            tcd_tk9_Value VARCHAR(20) '$.tk9Value',
+            tcd_tk10_Value VARCHAR(20) '$.tk10Value'
         );
 
     INSERT INTO #timecard_expense_tracking_keys
@@ -258,24 +258,18 @@ BEGIN
         OPENJSON(@expense_current_tk_json)
         WITH
         (
-            timecardExpenseTrackingKeysList NVARCHAR(MAX) '$.timecardExpenseTrackingKeysList' AS JSON
-        )
-        CROSS APPLY
-        OPENJSON(timecardExpenseTrackingKeysList)
-        WITH
-        (
-            Timecard_Header_Id VARCHAR(200) '$.timecardHeaderId',
+            Timecard_Header_Id BIGINT '$.timecardHeaderId',
             Timecard_Expense_Id BIGINT '$.timecardExpenseId',
-            tce_tk1_Value BIGINT '$.tk1Value',
-            tce_tk2_Value BIGINT '$.tk2Value',
-            tce_tk3_Value BIGINT '$.tk3Value',
-            tce_tk4_Value BIGINT '$.tk4Value',
-            tce_tk5_Value BIGINT '$.tk5Value',
-            tce_tk6_Value BIGINT '$.tk6Value',
-            tce_tk7_Value BIGINT '$.tk7Value',
-            tce_tk8_Value BIGINT '$.tk8Value',
-            tce_tk9_Value BIGINT '$.tk9Value',
-            tce_tk10_Value BIGINT '$.tk10Value'
+            tce_tk1_Value VARCHAR(20) '$.tk1Value',
+            tce_tk2_Value VARCHAR(20) '$.tk2Value',
+            tce_tk3_Value VARCHAR(20) '$.tk3Value',
+            tce_tk4_Value VARCHAR(20) '$.tk4Value',
+            tce_tk5_Value VARCHAR(20) '$.tk5Value',
+            tce_tk6_Value VARCHAR(20) '$.tk6Value',
+            tce_tk7_Value VARCHAR(20) '$.tk7Value',
+            tce_tk8_Value VARCHAR(20) '$.tk8Value',
+            tce_tk9_Value VARCHAR(20) '$.tk9Value',
+            tce_tk10_Value VARCHAR(20) '$.tk10Value'
         );
 
 		INSERT INTO #timecard_deduction_tracking_keys
@@ -310,27 +304,19 @@ BEGIN
         OPENJSON(@deduction_current_tk_json)
         WITH
         (
-            timecardDeductionTrackingKeysList NVARCHAR(MAX) '$.timecardDeductionTrackingKeysList' AS JSON
-        )
-        CROSS APPLY
-        OPENJSON(timecardDeductionTrackingKeysList)
-        WITH
-        (
-            Timecard_Header_Id VARCHAR(200) '$.timecardHeaderId',
+            Timecard_Header_Id BIGINT '$.timecardHeaderId',
             Timecard_Deduction_Id BIGINT '$.timecardDeductionId',
-            tcded_tk1_Value BIGINT '$.tk1Value',
-            tcded_tk2_Value BIGINT '$.tk2Value',
-            tcded_tk3_Value BIGINT '$.tk3Value',
-            tcded_tk4_Value BIGINT '$.tk4Value',
-            tcded_tk5_Value BIGINT '$.tk5Value',
-            tcded_tk6_Value BIGINT '$.tk6Value',
-            tcded_tk7_Value BIGINT '$.tk7Value',
-            tcded_tk8_Value BIGINT '$.tk8Value',
-            tcded_tk9_Value BIGINT '$.tk9Value',
-            tcded_tk10_Value BIGINT '$.tk10Value'
+            tcded_tk1_Value VARCHAR(20) '$.tk1Value',
+            tcded_tk2_Value VARCHAR(20) '$.tk2Value',
+            tcded_tk3_Value VARCHAR(20) '$.tk3Value',
+            tcded_tk4_Value VARCHAR(20) '$.tk4Value',
+            tcded_tk5_Value VARCHAR(20) '$.tk5Value',
+            tcded_tk6_Value VARCHAR(20) '$.tk6Value',
+            tcded_tk7_Value VARCHAR(20) '$.tk7Value',
+            tcded_tk8_Value VARCHAR(20) '$.tk8Value',
+            tcded_tk9_Value VARCHAR(20) '$.tk9Value',
+            tcded_tk10_Value VARCHAR(20) '$.tk10Value'
         );
-
-    
 
     --Updating Header Table  
 
