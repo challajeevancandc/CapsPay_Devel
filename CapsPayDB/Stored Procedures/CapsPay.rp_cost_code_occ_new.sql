@@ -5918,7 +5918,7 @@ SET
               pc_country,
               pc_phone
 			  BEGIN TRY
-              BEGIN TRANSACTION rpInvoice_Group_Totals;
+              BEGIN TRANSACTION rp1Invoice_Group_Totals;
 		      INSERT INTO CapsPay.Invoice_Group_Totals
 	           (
 	               Invoice_Group_Id,
@@ -5942,10 +5942,10 @@ SET
 	           WHERE @P_Is_Gtn=1
 	           GROUP BY inv.Invoice_Group_Id
 	           
-	           COMMIT TRANSACTION rpInvoice_Group_Totals;
+	           COMMIT TRANSACTION rp1Invoice_Group_Totals;
                END TRY
                BEGIN CATCH
-                   ROLLBACK TRANSACTION rpInvoice_Group_Totals;
+                   ROLLBACK TRANSACTION rp1Invoice_Group_Totals;
                    THROW;
                END CATCH;
 
