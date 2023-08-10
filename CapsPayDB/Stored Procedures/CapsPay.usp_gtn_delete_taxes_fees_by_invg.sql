@@ -94,6 +94,20 @@ AS
       CREATE INDEX Ix_#tmp_timecard_billing_deduction
         ON #tmp_timecard_billing_deductions(timecard_billing_deduction_id);
 
+		--BEGIN TRY 
+		--BEGIN TRANSACTION Invoice_Group_Totals;
+		-- UPDATE invt
+  --     SET    is_deleted = 1
+	 --  FROM   Capspay.Invoice_Group_Totals invt
+  --     WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
+		--  AND Is_Deleted=0
+		--   COMMIT TRANSACTION Invoice_Group_Totals;
+  --  END TRY
+  --  BEGIN CATCH
+  --      ROLLBACK TRANSACTION Invoice_Group_Totals;
+  --      THROW;
+  --  END CATCH;
+
       --Delete the billing taxes and fees
       UPDATE Capspay.Tc_Timecard_Billing_Fee
       SET    is_deleted = 1
@@ -139,11 +153,7 @@ AS
              AND inv.is_deleted = 0
 		
 
-	   UPDATE invt
-       SET    is_deleted = 1
-	   FROM   Capspay.Invoice_Group_Totals invt
-       WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
-		  AND Is_Deleted=0
+	  
 
       ---- Delete Errors and Warnings From pr_Invoice message for this Invoice Group
       --UPDATE inv_msgs
