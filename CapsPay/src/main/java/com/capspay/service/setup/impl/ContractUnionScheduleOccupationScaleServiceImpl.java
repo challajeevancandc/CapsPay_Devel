@@ -155,7 +155,7 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 	}
 	
 	@Override
-	public UnionOccupationDetailsComboDto getUnionOccupationDetails(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception{
+	public List<UnionOccupationDetailsComboDto> getUnionOccupationDetails(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception{
 		logger.info("ContractUnionScheduleOccupationScaleServiceImpl -> getRateDetailsForUnionOccupation");
 		return occupationScaleDao.getUnionOccupationDetails(unionOccupationDetailsComboDto);
 	}

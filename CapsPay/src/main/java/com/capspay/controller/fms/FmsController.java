@@ -3844,10 +3844,12 @@ try {
 	
 	 @RequestMapping(value = "/fmsController/getRateDetailsForUnionOccupation", method = RequestMethod.POST,headers = "Accept=application/json")
 	 public @ResponseBody
-	 UnionOccupationDetailsComboDto getUnionOccupationDetails(@RequestBody UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {
+	 List<UnionOccupationDetailsComboDto> getUnionOccupationDetails(@RequestBody UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {
 		 String methodName = new Throwable().getStackTrace()[0].getMethodName();	
 		 logger.info("ContractUnionScheduleOccupationController -> getOccupationComboListForTimecard");
 		 try {
+			 unionOccupationDetailsComboDto=encodeClass(UnionOccupationDetailsComboDto.class, unionOccupationDetailsComboDto);
+			 
 			 if(CommonUtil.nullCheck(unionOccupationDetailsComboDto.getProjectId())==0 || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getJobTitleId())==0 
 					 || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getUnionLocalId())==0 || ""==CommonUtil.nullCheck(unionOccupationDetailsComboDto.getEffectiveDate())) {
 				 throw new Exception("projectId, jobTitleId, unionLocalId and effectiveDate are required fields "); 

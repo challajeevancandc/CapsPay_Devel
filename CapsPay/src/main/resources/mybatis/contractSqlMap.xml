@@ -274,6 +274,6 @@
 	</select>
 	
 	<select id="getUnionOccupationDetails" parameterType="java.util.Map" resultType="com.capspay.dto.setup.UnionOccupationDetailsComboDto">
-		EXEC CapsPay.usp_get_union_occupation_details #{unionLocalId} #{projectId} #{jobTitleId} #{effectiveDate}
+		EXEC CapsPay.usp_get_union_occupation_details #{unionLocalId}, #{projectId}, #{jobTitleId}, #{effectiveDate}
 	</select>
 </mapper>
