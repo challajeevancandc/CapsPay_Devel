@@ -4,8 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_print_pr_checks]
-    @P_Eor_Id TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_print_pr_checks]  @P_Eor_Id TINYINT,
     @P_User_Id INT,
     @P_Client_Id VARCHAR(MAX),
     @P_Invoice_Group_Id_From BIGINT,
