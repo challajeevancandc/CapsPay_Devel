@@ -746,7 +746,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			fillParameters.put("SUBREPORT_DIR", fileServerReportPath);
 //			fillParameters.put("pIsGtnProcess", true);
-//			fillParameters.put("pIsGTN", true);
+			fillParameters.put("pIsGTN", true);
 
 			Context context = new InitialContext();
 			DataSource dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspaySubmitReport");
