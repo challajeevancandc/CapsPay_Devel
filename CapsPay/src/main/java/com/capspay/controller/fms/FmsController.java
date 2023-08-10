@@ -3736,6 +3736,7 @@ try {
 				if(CommonUtil.nullCheck(searchProjectEmployeeDto.getProjectId())==0){
 					throw new Exception("projectId is a required field");
 				}
+				searchProjectEmployeeDto=encodeClass(SearchProjectEmployeeDto.class, searchProjectEmployeeDto);
 				List<EorEmployeeDto> ProjectEmpolyeeSerach = projectDao.getProjectEmpolyeeList(searchProjectEmployeeDto);
 				return ProjectEmpolyeeSerach;
 			} catch (Exception e) {
