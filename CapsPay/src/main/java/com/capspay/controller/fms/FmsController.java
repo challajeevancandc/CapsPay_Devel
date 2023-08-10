@@ -3798,7 +3798,7 @@ try {
 	 
 	 @RequestMapping(value = "/fmsController/saveEorEmployeeAsDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
 	    public @ResponseBody
-		EorEmployeeDataDto saveEorEmployeeAsDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+		String saveEorEmployeeAsDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 			logger.info("FmsController -> saveEorEmployeeDraftDataForCapspayOne");
 			try {
 				if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))) {
@@ -3817,12 +3817,13 @@ try {
 				eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
 				eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
 				eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
-				eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);				
 				eorEmployeeDataDto.setEmployeeTypeId(EmployeeType.getEmployeeTypeId(eorEmployeeDataDto.getEmployeeType()));
+				eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);				
 				eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeAsDraftData(eorEmployeeDataDto);
-				return eorEmployeeDataDto;
+				return "EorEmployeeId: "+eorEmployeeDataDto.getEorEmployeeId()+"\n Message : Success";
 			} catch (Exception e) {
-				throw e;
+				 return "Message : "+e.getMessage();
+				//throw e;
 			}
 		}
 	 @RequestMapping(value = "/fmsController/getSearchTKOneHeaderByProjectId", method = RequestMethod.POST,headers = "Accept=application/json")
