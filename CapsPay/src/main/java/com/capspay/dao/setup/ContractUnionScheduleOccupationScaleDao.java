@@ -14,5 +14,5 @@ public interface ContractUnionScheduleOccupationScaleDao {
 
 	List<ContractUnionScheduleOccupationScaleDto> getContractScheduleRateByContractId(Integer contractId);
 
-	UnionOccupationDetailsComboDto getUnionOccupationDetails(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception;
+	List<UnionOccupationDetailsComboDto> getUnionOccupationDetails(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception;
 }

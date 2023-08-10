@@ -15,5 +15,5 @@ public interface ContractUnionScheduleOccupationScaleService {
 
 	void saveImportedScaleRates(List<ContractUnionScheduleOccupationScaleDto> occupationScaleDtoList) throws Exception;
 
-	UnionOccupationDetailsComboDto getUnionOccupationDetails(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception;
+	List<UnionOccupationDetailsComboDto> getUnionOccupationDetails(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception;
 }

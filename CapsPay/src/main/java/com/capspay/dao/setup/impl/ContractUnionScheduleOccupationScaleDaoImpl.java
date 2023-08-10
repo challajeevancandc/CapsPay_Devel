@@ -60,15 +60,15 @@ public class ContractUnionScheduleOccupationScaleDaoImpl implements ContractUnio
 	}
 	
 	@Override
-	public UnionOccupationDetailsComboDto getUnionOccupationDetails(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception{
+	public List<UnionOccupationDetailsComboDto> getUnionOccupationDetails(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception{
 		logger.info("ContractUnionScheduleOccupationScaleDaoImpl -> getRateDetailsForUnionOccupation");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("unionLocalId", unionOccupationDetailsComboDto.getUnionLocalId());
 		params.put("projectId", unionOccupationDetailsComboDto.getProjectId());
 		params.put("jobTitleId", unionOccupationDetailsComboDto.getJobTitleId());
-		params.put("effectiveDate", unionOccupationDetailsComboDto.getDate());
-		UnionOccupationDetailsComboDto unionOccupationDetailsCombo;
-		unionOccupationDetailsCombo = sessionTemplate.selectOne("contractSqlMap.getUnionOccupationDetails", params);
+		params.put("effectiveDate", unionOccupationDetailsComboDto.getEffectiveDate());
+		List<UnionOccupationDetailsComboDto> unionOccupationDetailsCombo;
+		unionOccupationDetailsCombo = sessionTemplate.selectList("contractSqlMap.getUnionOccupationDetails", params);
 		return unionOccupationDetailsCombo;
 	}
 
