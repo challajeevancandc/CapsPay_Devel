@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_invoice] @P_Office              TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_invoice]  @P_Office              TINYINT,
                                         @P_Client_Id           VARCHAR(MAX),
                                         @P_Project_Id          VARCHAR(MAX),
                                         @P_Invoice_Group_From  BIGINT,
@@ -21,7 +21,8 @@ CREATE PROCEDURE [CapsPay].[rp_invoice] @P_Office              TINYINT,
                                         @P_Order_By            VARCHAR(50),
                                         @P_Eor                 TINYINT,
                                         @P_User_Id             INT,
-										@P_Is_Gtn			   BIT
+										@P_Is_Gtn			   BIT,
+										@ReportID			  INT
 AS
   BEGIN
       SET Nocount ON;
@@ -290,6 +291,22 @@ AS
       SELECT *
       FROM   #tmpkeys
 
+	  DROP TABLE IF EXISTS #tmp_final
+
+	  ;with coordinator
+	  AS(
+	  Select keys.invoice_id, CONCAT(sysuser.last_name, ' ', sysuser.first_name) AS clientCoordinatorName
+	  From #tmpkeys keys
+	  INNER JOIN CapsPay.pa_batch pb on keys.invoice_id = pb.invoice_id and pb.is_deleted=0
+	  INNER JOIN CapsPay.cl_project proj on proj.project_id = pb.project_id and proj.is_deleted=0
+	  INNER JOIN CapsPay.Cl_Client cl   ON cl.Client_Id = proj.Client_Id
+			                                AND cl.Is_Deleted = 0
+      INNER JOIN CapsPay.Cl_Client_Coordinators co  ON co.Client_Id = cl.Client_Id
+			                                AND co.Is_Deleted = 0 and co.coordinator_type = 'M'
+	  INNER JOIN CapsPay.Sys_Security_User sysuser ON sysuser.Security_User_Id = co.Coordinator_User_Id
+	  AND sysuser.office_id = pb.office_id
+			                                AND sysuser.Is_Deleted = 0)
+
       SELECT     isnull(office_inv.is_virtual_office, 0) AS is_virtual_office,
                  office_inv.process_center_name AS Process_Center_Name,
                  isnull(office_inv.addr_line_1, '') AS Addr_Line_1,
@@ -385,7 +402,10 @@ AS
 					ELSE
 						eor.corp_name
                  END AS eor_name,
-                 invMsg.inv_comment AS COMMENT
+                 invMsg.inv_comment AS COMMENT,
+				 ISNULL(coord.clientCoordinatorName,'') as clientCoordinatorName,
+				 ISNULL(Inv.Credit_Terms,'') AS creditTerms
+	  INTO #tmp_final
       FROM       #tmpkeys
       INNER JOIN Capspay.Pr_Invoice inv ON #tmpkeys.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
@@ -716,6 +736,97 @@ AS
             inv.invoice_num
         END
 
+		BEGIN TRY
+        BEGIN TRANSACTION Invoice_Group_Totals;
+		INSERT INTO CapsPay.Invoice_Group_Totals
+		(
+		    Invoice_Group_Id,
+		    Report_Id,
+		    SP_Name,
+		    Invoice_Total,
+		    Is_Deleted,
+		    Created_On,
+		    Created_By
+		)
+		SELECT 
+		idinvoice_group AS Invoice_Group_Id,
+		@ReportID AS Report_Id,
+		'CapsPay.rp_invoice' as SP_Name,
+		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday) AS Invoice_Total,
+		0 AS Is_Deleted,
+		GETDATE() AS Created_On,
+		@P_User_Id AS Created_By
+		 FROM #tmp_final
+		 WHERE @P_Is_Gtn=1
+	     COMMIT TRANSACTION Invoice_Group_Totals;
+         END TRY
+         BEGIN CATCH
+             ROLLBACK TRANSACTION Invoice_Group_Totals;
+             THROW;
+         END CATCH;
+
+
+		 
+      SELECT     is_virtual_office,
+                 Process_Center_Name,
+                 Addr_Line_1,
+                 Addr_Line_2,
+                 Addr_City,
+                 Addr_State,
+                 Addr_Zip,
+                 Addr_Country,
+                 phone,
+                 fax,
+                 email,
+                 remit_Process_Center_Name,
+                 remit_Addr_Line_1,
+                 remit_Addr_Line_2,
+                 remit_Addr_City,
+                 remit_Addr_State,
+                 remit_Addr_Zip,
+                 remit_Country,
+                 remit_phone,
+                 remit_fax,
+                 remit_email,
+                 idclient,
+                 am_customer_num,
+                 Client_Name,
+                 client_type,
+                 billTo_Addr_Line_1,
+                 billTo_Addr_Line_2,
+                 billTo_Addr_City,
+                 billTo_Addr_State,
+                 billTo_Addr_Zip,
+                 billTo_Addr_Country,
+                 billTo_contact,
+                 Proj_Name,
+                 job_number,
+                 batches,
+                 idinvoice_group,
+                 pay_date,
+                 idinvoice,
+                 invoice_num,
+                 invoice_title,
+                 min_work_date,
+                 max_work_date,
+                 taxable_gross,
+                 taxable_vacation,
+                 taxable_holiday,
+                 corporate_gross,
+                 corporate_vacation,
+                 corporate_holiday,
+                 total_gross,
+                 total_billed,
+                 vacation_paid,
+                 holiday_accrued,
+                 UserName,
+                 aggregate_by,
+                 logo_path,
+                 eor_name,
+                 COMMENT,
+				 clientCoordinatorName,
+				 creditTerms
+	  FROM #tmp_final
       ----------------------------------------------------------------------------------------------------
       -- Drop temp tables
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL

@@ -107,7 +107,7 @@ $P{pRadioButton},
 $P{pOrderBy},
 $P{peor},
 $P{pUserId},
-$P{pIsGTN}
+$P{pIsGTN},716
 ;]]>
 	</queryString>
 	<field name="is_virtual_office" class="java.lang.Long"/>
@@ -991,6 +991,9 @@ $F{remit_Country} + "<br>" +
 				</subreportParameter>
 				<subreportParameter name="pidInvoice">
 					<subreportParameterExpression><![CDATA[$F{idInvoice}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pIsGTN">
+					<subreportParameterExpression><![CDATA[$P{pIsGTN}]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="mainReportTotal">
 					<subreportParameterExpression><![CDATA[$V{subTotal3}]]></subreportParameterExpression>
