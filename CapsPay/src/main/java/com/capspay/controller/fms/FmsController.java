@@ -3831,6 +3831,7 @@ try {
 				if(CommonUtil.nullCheck(projectId)==0 ){
 					throw new Exception("projectId is a required field");
 				}
+				tk1Value = escapeHtml(tk1Value);
 				List<TkOneSearchDto> tkOneSearchDto = projectDao.getTrackingKeyHeaderDetails(projectId,CommonUtil.nullCheck(tk1Value));
 				return tkOneSearchDto;
 			} catch (Exception e) {
