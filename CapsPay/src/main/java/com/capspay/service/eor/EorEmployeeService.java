@@ -27,6 +27,8 @@ import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
+import com.capspay.dto.eor.OnboardingDirectDepositDetailsDto;
+import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
 
 public interface EorEmployeeService {
 
@@ -112,7 +114,7 @@ public interface EorEmployeeService {
 	
 	List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(EorEmployeeDirectDepositDto empDirectDepositDto) throws Exception;
 	
-	void deleteEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception;
+	void deleteEorEmployeeDirectDepositData(String ssn, Integer employeeTypeId, Integer updateUser, Integer isDirectDeposit) throws Exception;
 	
 	String saveEorEmployeeAlternateClientData(EorEmployeeAlternateClientDto eorEmployeeAlternateClientDto) throws Exception;
 	
@@ -161,5 +163,9 @@ public interface EorEmployeeService {
 	String getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId);
 
 	EorEmployeeDataDto saveEorEmployeeAsDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
+	
+	List<OnboardingDirectDepositDetailsDto> getOnboardingEmployeeDDDetailsBySSN(String ssn, Integer employeeTypeId) throws Exception;
+	
+	String validateOnboardingEorEmployeeDirectDepositData(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto) throws Exception;
 
 }

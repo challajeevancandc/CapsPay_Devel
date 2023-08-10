@@ -25,6 +25,7 @@ import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
+import com.capspay.dto.eor.OnboardingDirectDepositDetailsDto;
 import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.model.eor.EorEmployeeClient;
 import com.capspay.model.eor.EorEmployeeClientRehire;
@@ -187,7 +188,7 @@ public interface EorEmployeeDao {
 	
 	List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(EorEmployeeDirectDepositDto empDirectDepositDto);
 	
-	void deleteEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto);
+	void deleteEorEmployeeDirectDepositData(String ssn, Integer employeeTypeId, Integer updateUser, Integer isDirectDeposit);
 	
 	void updateMaryandStateW4Param(Integer eorEmployeeId, Integer updateUser);
 	
@@ -254,4 +255,8 @@ public interface EorEmployeeDao {
 	String getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId);
 
 	String getEorEmployeeStatus(Integer empId);
+	
+	void updateOnboardingIsDirectDepositFlag(String ssn, Integer employeeTypeId, Integer updateUser, Integer isDirectDeposit);
+	
+	List<OnboardingDirectDepositDetailsDto> getOnboardingEmployeeDDDetailsBySSN(String ssn, Integer employeeTypeId);
 }

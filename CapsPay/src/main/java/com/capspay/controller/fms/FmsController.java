@@ -7,7 +7,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -21,18 +20,23 @@ import javax.annotation.Nullable;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
-import org.json.simple.JSONArray;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestTemplate;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.batch.TimecardDao;
@@ -75,6 +79,8 @@ import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.ExternalDirectDepositDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.I9FormDto;
+import com.capspay.dto.eor.OnboardingDirectDepositDetailsDto;
+import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
 import com.capspay.dto.eor.PackageTrackingDetailsDto;
 import com.capspay.dto.eor.PaperlessW2Dto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -85,6 +91,7 @@ import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.TestConsumerInputDto;
+import com.capspay.dto.htgmediaweb.BankDTO;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.CoordinatorDto;
 import com.capspay.dto.projects.LocationDto;
@@ -137,21 +144,9 @@ import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.ResponseList;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.jsonFormatVisitors.JsonArrayFormatVisitor;
 import com.google.gson.Gson;
-
-import springfox.documentation.spring.web.json.Json;
-
-import com.capspay.dto.htgmediaweb.BankDTO;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.context.annotation.Bean;
 
 @RestController
 public class FmsController extends ErrorHandlingController {
@@ -388,7 +383,7 @@ public class FmsController extends ErrorHandlingController {
 				}
 				
 				//deleting all the DD records
-				eorEmployeeService.deleteEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto.get(0));
+				eorEmployeeService.deleteEorEmployeeDirectDepositData(ssn, eorEmployeeDirectDepositDto.get(0).getEmployeeTypeId(), eorEmployeeDirectDepositDto.get(0).getUpdateUser(), eorEmployeeDirectDepositDto.get(0).getIsDirectDeposit());
 				
 				if (!sortEorEmployeeDirectDepositList.isEmpty()) {
 					if (sortEorEmployeeDirectDepositList.size() > 3) {
@@ -1929,7 +1924,7 @@ public class FmsController extends ErrorHandlingController {
 	 	 I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
 	 	 W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
 	 	 W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
-	 	 ExternalDirectDepositDto ddFormDto = employeeFormDataDto.getDdFormDto();
+	 	 OnboardingEmployeeDirectDepositFormDto ddFormDto = employeeFormDataDto.getDdFormDto();
 	 	 PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
 	 	 EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
 	 	 PayrollInput payrollInput = new PayrollInput();	 	 
@@ -1953,8 +1948,8 @@ public class FmsController extends ErrorHandlingController {
 			 employeeTypeId = w9FormData.getEmployeeTypeId();
 			 eorEmployeeId = w9FormData.getEorEmployeeId();
 		 }else if(ddFormDto != null) {
-			 source = ddFormDto.getDirectDeposits().get(0).getUserId(); 
-			 user = ddFormDto.getDirectDeposits().get(0).getUpdateUser();
+			 source = ddFormDto.getUserId(); 
+			 user = ddFormDto.getUpdateUser();
 			 payrollInputType = "DD_BY_FORM";
 		 }
 		 eorEmployeeDataDto.setUpdateUser(user);
@@ -3602,45 +3597,42 @@ try {
 	 }
 	 
 	// @RequestMapping(value = "/fmsController/saveOrUpdateDDByForm", method = RequestMethod.POST, headers = "Accept=application/json")
-	    public String saveOrUpdateDDByForm(ExternalDirectDepositDto externalDirectDepositDto, PayrollInput payrollInput) throws Exception {			
+	 public String saveOrUpdateDDByForm(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto, PayrollInput payrollInput) throws Exception {			
 			ObjectMapper mapper = new ObjectMapper();
 			String errorMessage = "";
-			Long batchId = externalDirectDepositDto.getBatchId();				
-			List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto=externalDirectDepositDto.getDirectDeposits();
+			Long batchId = onBoardingDirectDepositDto.getBatchId();				
+			List<OnboardingDirectDepositDetailsDto> onboardingEmployeeDirectDepositDto = onBoardingDirectDepositDto.getDirectDeposits();
 			//Updating into File Review Log table
-			automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Started.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());			
+			automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Started.getStatus(), onBoardingDirectDepositDto.getUpdateUser());			
 			try {				
-				String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
-				if(CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) == 0) {
+				String ssn = onBoardingDirectDepositDto.getSsn();
+				if(CommonUtil.nullCheck(onBoardingDirectDepositDto.getIsDirectDepositActive()) == 0) {
 					//logger.info("Entering updateIsDirectDepositFlag");
-					eorEmployeeDirectDepositDto.get(0).setIsDirectDeposit(0);
-					eorEmployeeDirectDepositDto.get(0).setUpdateUser(externalDirectDepositDto.getDirectDeposits().get(0).getUpdateUser());
-					eorEmployeeDao.updateIsDirectDepositFlag(eorEmployeeDirectDepositDto.get(0));
-					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.Inactivating_DD.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
-					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Completed.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+					eorEmployeeDao.updateOnboardingIsDirectDepositFlag(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(),0);
+					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.Inactivating_DD.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
+					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Completed.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
 					return errorMessage = ApplicationConstants.Inactivating_DD;					
 				}
-				errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
+				errorMessage = this.eorEmployeeService.validateOnboardingEorEmployeeDirectDepositData(onBoardingDirectDepositDto);
 				if(!ApplicationConstants.EMPTY_STRING.equals(errorMessage)) {
 					payrollInput.setException(errorMessage);
-					payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
-					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Errored.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+					payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
+					automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Errored.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
 					return errorMessage;
 				}else {
-					List<EorEmployeeDirectDepositDto> sortEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
-					for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
+					List<OnboardingDirectDepositDetailsDto> sortEorEmployeeDirectDepositList = new ArrayList<OnboardingDirectDepositDetailsDto>();
+					for (OnboardingDirectDepositDetailsDto ddSortDto : onboardingEmployeeDirectDepositDto) {
 						if (ddSortDto.getDeleted() == 0) {
 							sortEorEmployeeDirectDepositList.add(ddSortDto);
 						}
 					}					
 					//deleting all the DD records
-					eorEmployeeService.deleteEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto.get(0));					
-					
-					List<EorEmployeeDirectDepositDto> eorEmployeeDDDetails = eorEmployeeService.getEorEmployeeDDDetailsBySSN(eorEmployeeDirectDepositDto.get(0));
+					eorEmployeeService.deleteEorEmployeeDirectDepositData(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(), onBoardingDirectDepositDto.getDirectDeposits().get(0).getIsDirectDeposit());					
+					List<OnboardingDirectDepositDetailsDto> eorEmployeeDDDetails = eorEmployeeService.getOnboardingEmployeeDDDetailsBySSN(ssn, onBoardingDirectDepositDto.getEmployeeTypeId());
 					if (!eorEmployeeDDDetails.isEmpty()) {
 						Map<Integer, List<Integer>> eorEmployeePaymentMap = new HashMap<Integer, List<Integer>>();
 						List<Integer> payId = null;
-						for (EorEmployeeDirectDepositDto directDepositDto : eorEmployeeDDDetails) {
+						for (OnboardingDirectDepositDetailsDto directDepositDto : eorEmployeeDDDetails) {
 							if (eorEmployeePaymentMap.containsKey(directDepositDto.getEorEmployeeId())) {
 								payId = eorEmployeePaymentMap.get(directDepositDto.getEorEmployeeId());
 							} else {
@@ -3649,7 +3641,7 @@ try {
 							payId.add(directDepositDto.getEorEmployeePaymentId());
 							eorEmployeePaymentMap.put(directDepositDto.getEorEmployeeId(), payId);
 						}							
-						List<EorEmployeeDirectDepositDto> fmsEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();							
+						List<OnboardingDirectDepositDetailsDto> fmsEorEmployeeDirectDepositList = new ArrayList<OnboardingDirectDepositDetailsDto>();							
 				        Iterator<Map.Entry<Integer, List<Integer>>> itr = eorEmployeePaymentMap.entrySet().iterator();
 						while (itr.hasNext()) {
 				            Map.Entry<Integer, List<Integer>> entry = itr.next();
@@ -3657,7 +3649,7 @@ try {
 							Integer totalPercent = 0;
 							String splitBy = null;
 							for (int i = 0; i < sortEorEmployeeDirectDepositList.size(); i++) {
-								EorEmployeeDirectDepositDto eorEmployeeDirectDeposit = new EorEmployeeDirectDepositDto();
+								OnboardingDirectDepositDetailsDto eorEmployeeDirectDeposit = new OnboardingDirectDepositDetailsDto();
 								BeanUtils.copyProperties(sortEorEmployeeDirectDepositList.get(i), eorEmployeeDirectDeposit);
 								if (sortEorEmployeeDirectDepositList.size() == 1 && eorEmployeeDirectDeposit.getSplitBy().equals("P") && eorEmployeeDirectDeposit.getPercentAmount() == 0) {
 									eorEmployeeDirectDeposit.setPercentAmount(100);
@@ -3690,18 +3682,23 @@ try {
 								throw new Exception("Fail, Check your percentages. Please make sure the percentage amounts add up to 100%");
 							}
 						}
-						eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
-						for(EorEmployeeDirectDepositDto fmsEorDirectDepositList:fmsEorEmployeeDirectDepositList)
+						List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
+						for(OnboardingDirectDepositDetailsDto onboardingDtoList : fmsEorEmployeeDirectDepositList) {
+							EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto = new EorEmployeeDirectDepositDto();
+							BeanUtils.copyProperties(onboardingDtoList, eorEmployeeDirectDepositDto);
+							eorEmployeeDirectDepositList.add(eorEmployeeDirectDepositDto);
+						}
+						
+						eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositList);
+						for(OnboardingDirectDepositDetailsDto fmsEorDirectDepositList:fmsEorEmployeeDirectDepositList)
 						{
-						  if(fmsEorDirectDepositList.getIsDirectDeposit() == 1 
-						  && CommonUtil.nullCheck(externalDirectDepositDto.getIsDirectDepositActive()) !=0
-						  && CommonUtil.nullCheck(fmsEorDirectDepositList.getDeleted())==0){
-							  eorEmployeeDao.updateIsDirectDepositFlag(fmsEorDirectDepositList);									
+						  if(fmsEorDirectDepositList.getIsDirectDeposit() == 1 && onBoardingDirectDepositDto.getIsDirectDepositActive() != 0 && fmsEorDirectDepositList.getDeleted()== 0){
+							  eorEmployeeDao.updateOnboardingIsDirectDepositFlag(ssn,onBoardingDirectDepositDto.getEmployeeTypeId(),onBoardingDirectDepositDto.getUpdateUser(),fmsEorDirectDepositList.getIsDirectDeposit());									
 							  break;
 						   }
 						}							
 						errorMessage = "Direct Deposit information updated successfully";
-						automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Completed.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+						automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Completed.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
 						return errorMessage;
 					} else {
 						throw new Exception("Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found");
@@ -3709,9 +3706,9 @@ try {
 				}	
 			} catch (Exception e) {
 				errorMessage = "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage();
-				automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Errored.getStatus(), eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+				automationTimecardService.updatedReviewLogForBatchFiles(batchId, FileStatusEnum.DD_Errored.getStatus(), onBoardingDirectDepositDto.getUpdateUser());
 				payrollInput.setException(errorMessage);
-				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
 				return errorMessage = "Direct Deposit information is unsuccessful";
 			}
 		}

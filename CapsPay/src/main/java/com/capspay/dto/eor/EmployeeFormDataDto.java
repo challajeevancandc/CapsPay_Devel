@@ -10,7 +10,7 @@ public class EmployeeFormDataDto implements Serializable {
 	private I9FormDto i9FormDto;
 	private W4FormDto w4FormDto;
 	private W9FormDto w9FormDto;
-	private ExternalDirectDepositDto ddFormDto;
+	private OnboardingEmployeeDirectDepositFormDto ddFormDto;
 	
 	public PackageTrackingDetailsDto getPackageTrackingDetailsDto() {
 		return packageTrackingDetailsDto;
@@ -36,10 +36,10 @@ public class EmployeeFormDataDto implements Serializable {
 	public void setW9FormDto(W9FormDto w9FormDto) {
 		this.w9FormDto = w9FormDto;
 	}
-	public ExternalDirectDepositDto getDdFormDto() {
+	public OnboardingEmployeeDirectDepositFormDto getDdFormDto() {
 		return ddFormDto;
 	}
-	public void setDdFormDto(ExternalDirectDepositDto ddFormDto) {
+	public void setDdFormDto(OnboardingEmployeeDirectDepositFormDto ddFormDto) {
 		this.ddFormDto = ddFormDto;
 	}
 }
