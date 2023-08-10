@@ -479,7 +479,8 @@ public class ConsumerProcessService {
 		checkPrintService.updateChecksPrintedDate(invoiceGroupIds);
 		printJobs = checkPrintService.printChecks(printJobs);
 		//logger.debug("Re-generating Reports after checks printed");
-		commonDao.saveAPILog(methodName, "PensionOnly", "Re-generating Reports after checks printed ",null);
+		commonDao.saveAPILog(methodName, "QueueCheck", "Re-generating Reports after checks printed ",null);
+		
 		int count = 0;
 		int copies = 0;
 		String msg= "";
@@ -511,7 +512,7 @@ public class ConsumerProcessService {
 						submitReportService.generateReports(invoiceData, false);
 						//submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
 					} catch (Exception e) {
-						  commonDao.saveAPILog(methodName, "PensionOnly", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+						  commonDao.saveAPILog(methodName, "QueueCheck", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 						//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 					}
 				}
@@ -524,6 +525,7 @@ public class ConsumerProcessService {
 						}
 					}
 				}
+				commonDao.saveAPILog(methodName, "QueueCheck", "Entering Into ptintAutochecks for invoice group "+job.getInvoiceGroupId(),job.getUserId()+"");
 				automateChecksPrintService.processAutoChecksPrint(job.getInvoiceGroupId());
 			} catch (Exception e) {
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);

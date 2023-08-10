@@ -72,7 +72,7 @@ public class AutomateChecksPrintService {
 		paramId=invoiceGroupId == null ? null :invoiceGroupId+"";
 		try {
 			String queueStatus = environment.getProperty("QUEUE_ENABLED");
-			int isCheckIntervalEnabled = 1;
+			int isCheckIntervalEnabled = 0;
 			String scheduleStatus = environment.getProperty("AUTO_CHECKS_PRINT");
 			Integer updateUser = Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim());
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
@@ -80,7 +80,7 @@ public class AutomateChecksPrintService {
 			commonDao.saveScheduleJobLog(paramId, jobType, "Entry into Auto Checks Print process  scheduleStatus : " + scheduleStatus);
 			if(scheduleStatus != null && scheduleStatus.equals("true")) {
 				String scheduleJob = ScheduleErrorLog.AUTO_CHECKS_PRINT_SCHEDULE_JOB;
-				//isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
+				isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
 				if (isCheckIntervalEnabled == 0) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "Schedule is not enabled at "+interval);
 					
@@ -89,7 +89,6 @@ public class AutomateChecksPrintService {
 
 			if(isCheckIntervalEnabled == 1 || invoiceGroupId != null) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "ChecksPrint process START with Schedule job enabled = "+isCheckIntervalEnabled+" and invoice Group Id = "+invoiceGroupId);
-				invoiceGroupId=1045682l;
 				//logger.debug("Retrieving Auto Check list schecduled for the run");
 				List<PreInvoiceAuditDto> autoChecksLsit = preInvoiceAuditDao.getAutoChecksList(invoiceGroupId);
 				commonDao.saveScheduleJobLog(paramId, jobType, "Retrieved total "+autoChecksLsit.size()+" Auto Check list for the run");
