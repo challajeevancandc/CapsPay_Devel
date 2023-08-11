@@ -57,6 +57,7 @@ import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.combo.TkOneSearchDto;
+import com.capspay.dto.combo.TrackingKey;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.BatchResponse;
@@ -3715,15 +3716,26 @@ try {
 	 
 	 @RequestMapping(value = "/fmsController/getTrackingKeyDetailsByProjectId", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
-		List<TrackingkeysDto> getProjectTrackingKeyDetailsByProjectId(Integer projectId) throws Exception {
-			List<TrackingkeysDto> trackingKeyDetails = new ArrayList<TrackingkeysDto>();
+		List<TrackingKey> getProjectTrackingKeyDetailsByProjectId(Integer projectId) throws Exception {
+			TrackingkeysDto trackingKeyDetails = new TrackingkeysDto();
+			List<TrackingKey> tklist=new  ArrayList<TrackingKey>();
 			try {
 				trackingKeyDetails = projectDao.getTrackingKeyDetailsByProjectId(projectId);
+				tklist.add(trackingKeyDetails.getTk1());
+				tklist.add(trackingKeyDetails.getTk2());
+				tklist.add(trackingKeyDetails.getTk3());
+				tklist.add(trackingKeyDetails.getTk4());
+				tklist.add(trackingKeyDetails.getTk5());
+				tklist.add(trackingKeyDetails.getTk6());
+				tklist.add(trackingKeyDetails.getTk7());
+				tklist.add(trackingKeyDetails.getTk8());
+				tklist.add(trackingKeyDetails.getTk9());
+				tklist.add(trackingKeyDetails.getTk10());
 			} catch (Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;
 			}
-			return trackingKeyDetails;
+			return tklist;
 		}
 	 
 	 @RequestMapping(value = "/fmsController/getProjectEmpolyeeList", method = RequestMethod.POST,headers = "Accept=application/json")

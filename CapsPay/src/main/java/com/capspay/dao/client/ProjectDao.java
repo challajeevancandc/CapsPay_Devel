@@ -92,7 +92,7 @@ public interface ProjectDao {
 
 	List<ProjectsSubDto> projectDtoList(Integer clientId, Integer projectId, Integer isExternalUser);
 	
-	List<TrackingkeysDto> getTrackingKeyDetailsByProjectId(Integer projectId);
+	TrackingkeysDto getTrackingKeyDetailsByProjectId(Integer projectId);
 	
 	List<EorEmployeeDto> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto);
 	
