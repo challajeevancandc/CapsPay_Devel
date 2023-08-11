@@ -97,7 +97,7 @@ BEGIN
                                                 'CA WEST HOLLYWOOD COMPENSATED SICK',
                                                 'CA WEST HOLLYWOOD COMPENSATED PTO',
                                                 'CA WEST HOLLYWOOD UNCOMPENSATED LEAVE', 'CA SB 114 VARIABLE',
-                                                'CA SB 114', 'SF PUBLIC HEALTH EMERGENCY LEAVE'
+                                                'CA SB 114', 'SF PUBLIC HEALTH EMERGENCY LEAVE','GENERAL SICK TIME'
                                             );
 END;
 ELSE
