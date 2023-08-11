@@ -537,22 +537,27 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 		if(CommonUtil.nullCheck(batchDto.getLocationId())==0){
 			message += message.length()>0 ? " | 'LocationId' is a required field and can not null/empty" : "'LocationId' is a required field and can not null/empty" ;
+			return message;
 		}
 		
 		if(CommonUtil.nullCheck(batchDto.getBatchDescription()).length() >255){
 			message += message.length()>0 ? " | 'BatchDescription' can accept up to 255 characters" : "'BatchDescription' can accept up to 255 characters" ;
+			return message;
 		}
 		if(StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getWorkStartDate()))){
 			message += message.length()>0 ? " | 'WorkStartDate' is a required field" : "'WorkStartDate' is a required field" ;
+			return message;
 		}
 		List<ProjectLocationComboDto> projectLocationComboDto = projectLocationService.getProjectLocationComboList(batchDto.getProjectId(),batchDto.getIsExternalUser()).stream()
 				.filter(e -> e.getProjectLocationId().equals(batchDto.getProjectLocationId())).collect(Collectors.toList());
 		
 		if(projectLocationComboDto.isEmpty()){
 			message += message.length()>0 ? " |  Location is not avaliable for this batch" : "Location is not avaliable for this batch" ;
+			return message;
 		}
 		if(CommonUtil.nullCheck(batchDto.getProjectId())==0) {
 			message += message.length()>0 ? " |  'ProjectId' is required field" : "'ProjectId' is required field" ;
+			return message;
 		}
 		if(CommonUtil.nullCheck(batchDto.getProjectLocationId())==0) {
 			message += message.length()>0 ? " |  'ProjectLocationId' is required field" : "'ProjectLocationId' is required field" ;
@@ -577,6 +582,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			LocalDate date1 = LocalDate.parse(batchDto.getWorkStartDate());
 			if(date1.isBefore(currentDateMinus6Months)||date1.isAfter(currentDateMaxus6Months)) {
 				message += message.length()>0 ? " |  Work Start Date is 6 months before/after the current date. Please verify." : " Work Start Date is 6 months before/after the current date. Please verify." ;
+				return message;
 			}
 		}
 		List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
