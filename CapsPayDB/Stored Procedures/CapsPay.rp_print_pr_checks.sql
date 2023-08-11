@@ -498,7 +498,9 @@ AS
         holiday_accrual_amount DECIMAL(18, 2),
         fringe_sub_type VARCHAR(100),
         is_bill_to_client BIT,
-        is_display_employer_contributions BIT
+        is_display_employer_contributions BIT,
+		 IAP_display BIT NOT NULL
+            DEFAULT ((0))
     );
 
     CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_#tmp_fringe_working_pay_sheet_id
@@ -4284,6 +4286,34 @@ AS
         ) AS a
             ON a.pay_sheet_id = tp.pay_sheet_id;
 
+			DROP TABLE IF EXISTS #IAP_Display;
+    CREATE TABLE #IAP_Display
+    (
+        [Contract_Id] INT,
+        [Contract_Name] VARCHAR(128)
+    );
+
+    INSERT INTO #IAP_Display
+    (
+        [Contract_Id],
+        [Contract_Name]
+    )
+    SELECT Contract_Id,
+           Contract_Name
+    FROM CapsPay.Hg_Contract
+    WHERE Contract_Name IN ( '399 AICP AT', '399 AICP ATD', '399 AICP ATD - W AREA STANDARDS', '399 AICP LM',
+                             '399 AICP LM W/ AREA STANDARDS SUPP.', '399 AICP TEAMSTERS',
+                             '399 AICP TEAMSTERS - HYPHENATE', '399 AICP TEAMSTERS W/ AREA STANDARDS SUPP.',
+                             '399 AICP TEAMSTERS W/ ASA - HYPHENATE', '399 LOW AT', '399 LOW ATD', '399 LOW LM',
+                             '399 LOW LM W/ AREA STANDARDS SUPP. - LOW', '399 LOW TEAMSTERS',
+                             '399 LOW TEAMSTERS - HYPHENATE', '399 LOW TEAMSTERS W/ AREA STANDARDS SUPP.',
+                             '399 LOW TEAMSTERS W/ ASA- HYPHENATE', '399 PSA-AICP AT', '399 PSA-AICP ATD',
+                             '399 PSA-AICP LM', '399 PSA-AICP LM W/ AREA STANDARDS SUPP. - PSA',
+                             '399 PSA-AICP TEAMSTERS', '399 PSA-AICP TEAMSTERS - HYPHENATE',
+                             '399 PSA-AICP TEAMSTERS W/ AREA STANDARDS SUPP.',
+                             '399 PSA-AICP TEAMSTERS W/ ASA- HYPHENATE'
+                           )
+          AND Is_Deleted = 0;
     -- To Get Fringe Row Count  
     INSERT INTO #tmp_fringe_working
     (
@@ -4295,7 +4325,8 @@ AS
         holiday_accrual_amount,
         fringe_sub_type,
         is_bill_to_client,
-        is_display_employer_contributions
+        is_display_employer_contributions,
+	    IAP_display
     )
     SELECT tcf.tc_fringe_id,
            ps.pay_sheet_id,
@@ -4311,7 +4342,13 @@ AS
            ) AS holiday_accrual_amount,
            frt.fringe_sub_type,
            frl.is_bill_to_client,
-           conr.is_display_employer_contributions
+           conr.is_display_employer_contributions,
+		    IIF(
+                       un.Union_Id = '399'
+                       AND tic.Contract_Id IS NOT NULL
+                       AND frt.Fringe_Sub_Type IN ( 'IAP', 'IAP2' ),
+                       1,
+                       0) AS IAP_display
     FROM CapsPay.Tc_Fringe tcf
         INNER JOIN CapsPay.Tc_Timecard_Day tcd
             ON tcd.timecard_day_id = tcf.timecard_day_id
@@ -4349,8 +4386,13 @@ AS
                AND uncont.is_deleted = 0
         INNER JOIN CapsPay.Hg_Contract conr
             ON conr.contract_id = uncont.contract_id
-               AND conr.is_deleted = 0;
-
+               AND conr.is_deleted = 0
+        INNER JOIN CapsPay.Ax_Union_Local un
+                    ON un.Union_Local_Id = tch.Union_Local_Id
+                       AND un.Is_Deleted = 0
+	    LEFT JOIN #IAP_Display tic
+                    ON tic.Contract_Id = conr.Contract_Id 		   ;
+			 
     UPDATE #tworking
     SET note_vacation_paid = 'Pay'
     FROM #tworking
@@ -4391,6 +4433,8 @@ AS
                AND #tworking.void_status = e.void_status
     WHERE e.holiday_count > 1;
 
+		  IF EXISTS (SELECT 1 FROM #tmp_fringe_working WHERE IAP_display=1)
+		  BEGIN 
     UPDATE #tworking
     SET contributions_rows = rec_count
     FROM #tworking
@@ -4407,6 +4451,7 @@ AS
                 FROM #tmp_fringe_working
                 WHERE is_bill_to_client = 1
                       AND is_display_employer_contributions = 1
+					  AND IAP_display=1
                 GROUP BY pay_sheet_id,
                          ps_payment_id,
                          fringe_sub_type
@@ -4416,6 +4461,36 @@ AS
         ) e
             ON #tworking.pay_sheet_id = e.pay_sheet_id
                AND #tworking.ps_payment_id = e.ps_payment_id;
+			   END 
+			   ELSE 
+			    BEGIN 
+    UPDATE #tworking
+    SET contributions_rows = rec_count
+    FROM #tworking
+        INNER JOIN
+        (
+            SELECT c.pay_sheet_id,
+                   c.ps_payment_id,
+                   COUNT(*) AS rec_count
+            FROM
+            (
+                SELECT pay_sheet_id,
+                       ps_payment_id,
+                       fringe_sub_type
+                FROM #tmp_fringe_working
+                WHERE is_bill_to_client = 1
+                      AND is_display_employer_contributions = 1
+					  AND IAP_display=0
+                GROUP BY pay_sheet_id,
+                         ps_payment_id,
+                         fringe_sub_type
+            ) c
+            GROUP BY c.pay_sheet_id,
+                     c.ps_payment_id
+        ) e
+            ON #tworking.pay_sheet_id = e.pay_sheet_id
+               AND #tworking.ps_payment_id = e.ps_payment_id;
+			   END 
 
     IF @P_Show_Dd_Details = 0
         UPDATE #tworking
