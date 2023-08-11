@@ -1,11 +1,8 @@
-
+SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 
-SET QUOTED_IDENTIFIER ON
-GO
-
- create PROCEDURE [CapsPay].[usp_net_calc_error_validation]( @P_Invoice_Group_Id BIGINT,
+ CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]( @P_Invoice_Group_Id BIGINT=1045745,
         @P_User_Id INT)
 AS
     SET NOCOUNT ON;
@@ -588,6 +585,8 @@ AS
              AND #tmp_Scr.payment_status = 'V'
              AND #tmp_Scr.check_amount = 0
 		     -- AND Payment_type='C'
+
+			
 		   DROP TABLE IF EXISTS #tmp_calc_net
 
 SELECT Idinvoice_group AS invoiceGroupId,
@@ -618,41 +617,22 @@ IIF (((check_amount = null and  deposit_amount= null) or
 	INTO #tmp_calc_net  
  FROM #tmp_scr
 
- SELECT  TOP 1 
+ SELECT  
         invoiceGroupId,
         --batchId,
-        --paymentStatus,
+        paymentStatus,
         paymentType,
-        checkAmount,
-        depositAmount,
-        deductions,
-        netCheck,
-        netPsCalc
+        SUM(checkAmount) AS checkAmount,
+        SUM(depositAmount) AS depositAmount,
+        SUM(deductions) AS deductions,
+        SUM(netCheck) AS netCheck,
+        SUM(netPsCalc) AS netPsCalc
  FROM #tmp_calc_net
- --INSERT INTO CapsPay.Pr_Invoice_Messages
- --(
- --    Invoice_Id,
- --    Invoice_Sheet_Id,
- --    Message_Type,
- --    Message,
- --    Is_Deleted,
- --    Created_On,
- --    Created_By,
- --    Invoice_Group_Id,
- --    Severity
- --)
- --SELECT DISTINCT NULL,    -- Invoice_Id - bigint
- --    NULL,    -- Invoice_Sheet_Id - int
- --    NULL,    -- Message_Type - varchar(50)
- --    CONCAT('Batch #',tcalc.batch_id,' has net calc error(s) and cannot be finalized.'),    -- Message - varchar(255)
- --    0, -- Is_Deleted - bit
- --    GETDATE(), -- Created_On - datetime
- --    10347,    -- Created_By - int
- --    @P_Invoice_Group_Id,    -- Invoice_Group_Id - bigint
- --    'E'     -- Severity - varchar(3)
- --    FROM #tmp_calc_net tcalc
- --WHERE tcalc.check_net!=0 AND tcalc.ps_calc_net!=0
-	
+ GROUP BY invoiceGroupId,
+ paymentType,
+ paymentStatus
+
+
       -- Temp tables
       
         DROP TABLE IF EXISTS #tmp_scr
@@ -668,5 +648,3 @@ IIF (((check_amount = null and  deposit_amount= null) or
   END
 
 GO
-
-
