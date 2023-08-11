@@ -3744,23 +3744,15 @@ try {
 		} 
 	 @RequestMapping(value = "/fmsController/getUnionLocalComboList", method = RequestMethod.POST,headers = "Accept=application/json")
 		List<UnionComboDto> getUnionLocalComboList( final Integer projectId, final Integer projectLocationId) throws Exception {
-			logger.info("UnionController -> getUnionLocalComboList");
+		 logger.info("UnionController -> getUnionLocalComboList projectId: "+ projectId + "projectLocationId: "+ projectLocationId );
             try {
 			if(CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(projectLocationId)==0) {
 				throw new Exception("projectId and projectLocationId are required fields "); 
 			}
-			Map<String,Integer> mp= this.projectdao.getProjectInput(projectId, projectLocationId,null);
-			Integer clientId = mp.get("clientId");
-			String contractType = mp.get("contractType")+""; 
-			Integer locationId = mp.get("locationId");
-			
-			/*if(CommonUtil.nullCheck(clientId )== 0) {
-				throw new Exception("No Client found with projectId: " + projectId + " projectLocationId: " + projectLocationId); 
-			}else if ("".equals(CommonUtil.nullCheck(contractType))){
-				throw new Exception("No contractType found with projectId: " + projectId + " projectLocationId: " + projectLocationId); 
-			}else if(CommonUtil.nullCheck(locationId )== 0) {
-				throw new Exception("No locationId found with projectId: " + projectId + " projectLocationId: " + projectLocationId);
-			}*/
+			Map<String,Integer> inputParams= this.projectdao.getTimecardInput(projectId, projectLocationId,null);
+			Integer clientId = inputParams.get("clientId");
+			String contractType = inputParams.get("contractType")+""; 
+			Integer locationId = inputParams.get("locationId");
 			
 			List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
 				unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(clientId, projectId, locationId,contractType,0);
@@ -3770,28 +3762,7 @@ try {
 				throw e;
 			}
 		}
-	 @RequestMapping(value = "/fmsController/getJobTitlesForProject", method = RequestMethod.POST,headers = "Accept=application/json")
-		public @ResponseBody
-		List<TimecardOccupationComboDto> getJobTitlesForProject(Integer projectId,Integer projectLocationId, Integer unionLocalId) throws Exception {
-			logger.info("ContractUnionScheduleOccupationController -> getOccupationComboListForTimecard");
-         try {
-			if(CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(projectLocationId)==0|| CommonUtil.nullCheck(unionLocalId)==0) {
-				throw new Exception("projectId , locationId and unionLocalId are required fields "); 
-			}
-			Map<String,Integer> mp= this.projectdao.getProjectInput(projectId, projectLocationId,unionLocalId);
-			Integer clientId = mp.get("clientId");
-			Integer locationId=mp.get("locationId");
-			String contractType= mp.get("contractType")+"";
-			String unionId = mp.get("unionId")+"";
-		
-			List<TimecardOccupationComboDto>  timecardOccupationComboDto =  new ArrayList<TimecardOccupationComboDto>();
-			timecardOccupationComboDto  = this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(clientId, projectId,unionId, locationId,contractType,0);
-			return timecardOccupationComboDto;}
-			catch (Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				throw e;
-			}
-		}
+	 
 	 
 	 @RequestMapping(value = "/fmsController/saveEorEmployeeAsDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
 	    public @ResponseBody

@@ -96,7 +96,7 @@ public interface ProjectDao {
 	
 	List<EorEmployeeDto> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto);
 	
-	Map<String,Integer> getProjectInput(Integer projectId, Integer projectLocationId,Integer unionLocalId);
+	Map<String,Integer> getTimecardInput(Integer projectId, Integer projectLocationId,Integer unionLocalId) throws Exception;
 
 	List<TkOneSearchDto> getTrackingKeyHeaderDetails(Integer projectId,String tk1Value);
 }

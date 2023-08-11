@@ -418,7 +418,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 
 	@Override
-	public Map<String, Integer> getProjectInput(Integer projectId, Integer projectLocationId,Integer unionLocalId) {
+	public Map<String, Integer> getTimecardInput(Integer projectId, Integer projectLocationId,Integer unionLocalId) throws Exception {
 		Map<String,Integer> paramsObject = new HashMap<String,Integer>();
 		paramsObject.put("projectId", projectId);
 		paramsObject.put("projectLocationId", projectLocationId);
