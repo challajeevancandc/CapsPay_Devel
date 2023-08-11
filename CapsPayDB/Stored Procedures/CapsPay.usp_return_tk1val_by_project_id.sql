@@ -5,7 +5,8 @@ GO
 
 CREATE PROCEDURE CapsPay.usp_return_tk1val_by_project_id
     @P_Project_Id INT,
-    @P_Tk1_Val VARCHAR(20)
+    @P_Tk1_Val VARCHAR(20),
+	@Search_String VARCHAR(20)
 AS
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -32,6 +33,7 @@ BEGIN
           (
               cc.Tk1_Val = @P_Tk1_Val
               OR @P_Tk1_Val IS NULL
-          );
+          )
+		  AND (@Search_String IS NULL OR ISNULL(cc.Tk1_Val,'') LIKE @Search_String);
 END;
 
