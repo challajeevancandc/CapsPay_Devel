@@ -98,5 +98,5 @@ public interface ProjectDao {
 	
 	Map<String,Integer> getTimecardInput(Integer projectId, Integer projectLocationId,Integer unionLocalId) throws Exception;
 
-	List<TkOneSearchDto> getTrackingKeyHeaderDetails(Integer projectId,String tk1Value);
+	List<TkOneSearchDto> getTrackingKeyHeaderDetails(Integer projectId,String tk1Value,String searchString);
 }

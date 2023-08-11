@@ -3829,13 +3829,14 @@ try {
 		}
 	 @RequestMapping(value = "/fmsController/getSearchTKOneHeaderByProjectId", method = RequestMethod.POST,headers = "Accept=application/json")
 	    @ResponseBody
-		public List<TkOneSearchDto> getSearchTKOneHeaderByProjectId(Integer projectId, String tk1Value) throws Exception {
+		public List<TkOneSearchDto> getSearchTKOneHeaderByProjectId(Integer projectId, String tk1Value,String searchString) throws Exception {
 			try {
+				tk1Value = escapeHtml(tk1Value);
+				searchString = escapeHtml(searchString);
 				if(CommonUtil.nullCheck(projectId)==0 ){
 					throw new Exception("projectId is a required field");
 				}
-				tk1Value = escapeHtml(tk1Value);
-				List<TkOneSearchDto> tkOneSearchDto = projectDao.getTrackingKeyHeaderDetails(projectId,CommonUtil.nullCheck(tk1Value));
+				List<TkOneSearchDto> tkOneSearchDto = projectDao.getTrackingKeyHeaderDetails(projectId,CommonUtil.nullCheck(tk1Value),CommonUtil.nullCheck(searchString));
 				return tkOneSearchDto;
 			} catch (Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
