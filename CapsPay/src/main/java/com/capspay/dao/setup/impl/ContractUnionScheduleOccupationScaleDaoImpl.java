@@ -19,6 +19,7 @@ import com.capspay.dao.setup.ContractUnionScheduleOccupationScaleDao;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto;
 import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.model.setup.ContractUnionScheduleOccupationScale;
+import com.google.gson.Gson;
 
 /**
  * 
@@ -61,12 +62,12 @@ public class ContractUnionScheduleOccupationScaleDaoImpl implements ContractUnio
 	
 	@Override
 	public List<UnionOccupationDetailsComboDto> getUnionOccupationDetails(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception{
-		logger.info("ContractUnionScheduleOccupationScaleDaoImpl -> getRateDetailsForUnionOccupation");
+		String workDateJson = new Gson().toJson(unionOccupationDetailsComboDto.getWorkDates());
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("unionLocalId", unionOccupationDetailsComboDto.getUnionLocalId());
 		params.put("projectId", unionOccupationDetailsComboDto.getProjectId());
 		params.put("jobTitleId", unionOccupationDetailsComboDto.getJobTitleId());
-		params.put("effectiveDate", unionOccupationDetailsComboDto.getEffectiveDate());
+		params.put("workDates", workDateJson);
 		List<UnionOccupationDetailsComboDto> unionOccupationDetailsCombo;
 		unionOccupationDetailsCombo = sessionTemplate.selectList("contractSqlMap.getUnionOccupationDetails", params);
 		return unionOccupationDetailsCombo;

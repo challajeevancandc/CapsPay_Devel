@@ -3843,32 +3843,34 @@ try {
 			}
 	 }
 	
-	 @RequestMapping(value = "/fmsController/getRateDetailsForUnionOccupation", method = RequestMethod.POST,headers = "Accept=application/json")
+	 @RequestMapping(value = "/fmsController/getUnionOccupationDetails", method = RequestMethod.POST,headers = "Accept=application/json")
 	 public @ResponseBody
-	 List<UnionOccupationDetailsComboDto> getUnionOccupationDetails(@RequestBody UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {
-		 String methodName = new Throwable().getStackTrace()[0].getMethodName();	
-		 logger.info("ContractUnionScheduleOccupationController -> getOccupationComboListForTimecard");
+	 List<UnionOccupationDetailsComboDto> getUnionOccupationDetails(@RequestBody UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {	
 		 try {
 			 unionOccupationDetailsComboDto=encodeClass(UnionOccupationDetailsComboDto.class, unionOccupationDetailsComboDto);
-			 
-			 if(CommonUtil.nullCheck(unionOccupationDetailsComboDto.getProjectId())==0 || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getJobTitleId())==0 
-					 || CommonUtil.nullCheck(unionOccupationDetailsComboDto.getUnionLocalId())==0 || ""==CommonUtil.nullCheck(unionOccupationDetailsComboDto.getEffectiveDate())) {
-				 throw new Exception("projectId, jobTitleId, unionLocalId and effectiveDate are required fields "); 
-			 }
-			 try {
-				 DateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-				 format.setLenient(false);
-				 Date date = format.parse(unionOccupationDetailsComboDto.getEffectiveDate());
-				 unionOccupationDetailsComboDto.setDate(date);
-			 }catch (Exception e) {
-				 commonDao.saveAPILog(methodName, "parseDate", "Exception - "+e.getMessage(), null);
-				 throw new Exception("Effective date should be in 'yyyy-MM-dd' format");
-			 }
-			 return contractUnionScheduleOccupationScaleService.getUnionOccupationDetails(unionOccupationDetailsComboDto);
+				if (CommonUtil.nullCheck(unionOccupationDetailsComboDto.getProjectId()) == 0
+						|| CommonUtil.nullCheck(unionOccupationDetailsComboDto.getJobTitleId()) == 0
+						|| CommonUtil.nullCheck(unionOccupationDetailsComboDto.getUnionLocalId()) == 0
+						|| unionOccupationDetailsComboDto.getWorkDates() == null
+						|| unionOccupationDetailsComboDto.getWorkDates().isEmpty()) {
+					throw new Exception("projectId, jobTitleId, unionLocalId and workDates are required fields.");
+				} else if (unionOccupationDetailsComboDto.getWorkDates().size() > 7) {
+					throw new Exception("workDates cannot be more than 7");
+				} else {
+					for (Map<String, Object> map : unionOccupationDetailsComboDto.getWorkDates()) {
+						if (map.containsKey(null) 
+								|| !map.containsKey("workDate") 
+								|| map.containsValue(null)
+								|| "".equals(map.get("workDate"))){
+							throw new Exception("Please enter workDate and its respective value");
+						}
+					}
+				}
+			 List<UnionOccupationDetailsComboDto> unionOccupationDetailsCombo = contractUnionScheduleOccupationScaleService.getUnionOccupationDetails(unionOccupationDetailsComboDto);
+			 return unionOccupationDetailsCombo;
 		 } catch (Exception e) {
 			 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			 throw e;
 		 }
-
 	 }
 } 

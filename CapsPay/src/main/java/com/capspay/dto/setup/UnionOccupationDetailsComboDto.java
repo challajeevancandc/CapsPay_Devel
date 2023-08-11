@@ -1,7 +1,8 @@
 package com.capspay.dto.setup;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
@@ -14,7 +15,7 @@ public class UnionOccupationDetailsComboDto {
 	private BigDecimal negotiatedRate;
 	private String rateUnit;
 	private BigDecimal guaranteeHours;
-	private Date date;
+	private List<Map<String,Object>> workDates;
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -57,10 +58,10 @@ public class UnionOccupationDetailsComboDto {
 	public void setGuaranteeHours(BigDecimal guaranteeHours) {
 		this.guaranteeHours = guaranteeHours;
 	}
-	public Date getDate() {
-		return date;
+	public List<Map<String, Object>> getWorkDates() {
+		return workDates;
 	}
-	public void setDate(Date date) {
-		this.date = date;
+	public void setWorkDates(List<Map<String, Object>> workDates) {
+		this.workDates = workDates;
 	}
 }
