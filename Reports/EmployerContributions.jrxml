@@ -47,7 +47,7 @@
 				<textElement textAlignment="Right">
 					<font fontName="SansSerif" size="8" isBold="true" isItalic="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{IAP_display} == null||$F{IAP_display}.equals(0)? "Cur Amt":"Amt"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{IAP_display} == null||$F{IAP_display}.equals(0)? "Cur Amt":"Amount"]]></textFieldExpression>
 			</textField>
 		</band>
 	</columnHeader>
