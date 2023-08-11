@@ -4311,7 +4311,8 @@ AS
                              '399 PSA-AICP LM', '399 PSA-AICP LM W/ AREA STANDARDS SUPP. - PSA',
                              '399 PSA-AICP TEAMSTERS', '399 PSA-AICP TEAMSTERS - HYPHENATE',
                              '399 PSA-AICP TEAMSTERS W/ AREA STANDARDS SUPP.',
-                             '399 PSA-AICP TEAMSTERS W/ ASA- HYPHENATE'
+                             '399 PSA-AICP TEAMSTERS W/ ASA- HYPHENATE',
+							 '399 AICP AT - W AREA STANDARDS'
                            )
           AND Is_Deleted = 0;
     -- To Get Fringe Row Count  
