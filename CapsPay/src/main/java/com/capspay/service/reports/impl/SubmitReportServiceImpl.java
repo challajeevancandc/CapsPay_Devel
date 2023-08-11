@@ -1906,7 +1906,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 		eorId = eorId != null && eorId != 0 ? eorId : invoiceGroup.getEorId();
 		String invoiceGroupStatus = invoiceGroup.getStatus();
-		invoiceGroupStatus = isAutomated ? InvoiceGroupStatusEnum.Processed.name() : invoiceGroupStatus;
+		//invoiceGroupStatus = isAutomated ? InvoiceGroupStatusEnum.Processed.name() : invoiceGroupStatus;
 		Integer projectId = preInvoiceAudit.getProjectId();
 		projectId = projectId != null ?  projectId : invoiceGroup.getProjectId();
 		Integer reportGroupId = null;
@@ -1921,6 +1921,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			preInvoiceAudit.setInvoiceGroupStatus(invoiceGroupStatus);
 		} else {
 			preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Running.name());
+			if (!isAutomated) {
+                gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.RUNNING);
+            }
 			if (projectId != null) {
 				// Fetch report group
 				if (preInvoiceAudit.getReportGroupId() == null || preInvoiceAudit.getReportGroupId() == 0) {
