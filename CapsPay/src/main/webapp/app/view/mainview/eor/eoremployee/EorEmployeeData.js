@@ -270,6 +270,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						fieldLabel : 'Home Venue',
 						margin : '5 0 0 0',
 						width : 275,
+						maxLength: 10,
 						name : 'homeVenue',
 						tabIndex : 9
 					}, {
@@ -632,6 +633,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						fieldLabel : 'Home Department',
 						margin : '5 0 0 0',
 						width : 295,
+						maxLength: 10,
 						name : 'homeDepartment',
 						tabIndex : 9
 					}, {
