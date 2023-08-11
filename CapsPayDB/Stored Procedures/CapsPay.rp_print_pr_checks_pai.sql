@@ -3092,7 +3092,7 @@ AS
 	  ELSE
 	  BEGIN
       WHILE (@elist <= (SELECT COUNT(*)
-                        FROM   #paysheetlistforearningrows where void_status = 0))
+                        FROM   #paysheetlistforearningrows WHERE void_status = 0))
         BEGIN
             SELECT @earn_pay_sheet_id = pay_sheet_id,
                    @earn_is_sep_exp_check = separate_expense_check_flag,
@@ -3155,7 +3155,8 @@ AS
                              '399 PSA-AICP LM', '399 PSA-AICP LM W/ AREA STANDARDS SUPP. - PSA',
                              '399 PSA-AICP TEAMSTERS', '399 PSA-AICP TEAMSTERS - HYPHENATE',
                              '399 PSA-AICP TEAMSTERS W/ AREA STANDARDS SUPP.',
-                             '399 PSA-AICP TEAMSTERS W/ ASA- HYPHENATE'
+                             '399 PSA-AICP TEAMSTERS W/ ASA- HYPHENATE',
+							 '399 AICP AT - W AREA STANDARDS'
                            )
           AND Is_Deleted = 0;
       -- To Get Fringe Row Count
@@ -4250,7 +4251,7 @@ AS
                          earnings_rows,
                          contributions_rows,
                          check_pages_total,
-                         isnull(check_page,0)+1,
+                         ISNULL(check_page,0)+1,
                          split_payments_flag,
                          direct_deposit_memo_amount,
                          note_vacation_paid,
