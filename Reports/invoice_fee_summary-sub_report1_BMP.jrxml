@@ -15,7 +15,7 @@
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pIsGTN" class="java.lang.Boolean"/>
-	<parameter name="ReportId" class="java.lang.String"/>
+	<parameter name="ReportId" class="java.lang.Integer"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_invoice_details $P{pidInvoice},1,1,$P{pIsGTN},$P{ReportId};]]>
 	</queryString>

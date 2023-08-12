@@ -810,6 +810,7 @@ AS
             FROM   (SELECT     a.*
                     FROM       (SELECT    #tmptx.idinvoice,
                                           MAX(category_name) AS category_name,
+										  #tmptx.idinvoicegroup,
                                           category,
                                           category_order,
                                           item_description,
@@ -844,7 +845,7 @@ AS
                                 LEFT JOIN Capspay.Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
                                                                   AND lu.value = #tmptx.rate_type
                                 GROUP     BY
-                                 category,
+                                 category,idinvoicegroup,
                                  category_order,
                                  sort_order,
                                  item_description,
@@ -892,6 +893,7 @@ AS
                     UNION
                     SELECT    idinvoice,
                               MAX(category_name) AS category_name,
+							  #tmptx.idinvoicegroup,
                               category,
                               category_order,
                               CASE
@@ -929,7 +931,7 @@ AS
                                                         AND #tmptx.union_name = pen_gross.union_name
                     WHERE     category = 2
                     GROUP     BY
-                      idinvoice,
+                      idinvoice,idinvoicegroup,
                       category,
                       category_order,
                       sort_order,

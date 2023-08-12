@@ -5916,7 +5916,8 @@ SET
               pc_addr_state,
               pc_addr_zip,
               pc_country,
-              pc_phone
+              pc_phone;
+
 			  BEGIN TRY
               BEGIN TRANSACTION rp1Invoice_Group_Totals;
 		      INSERT INTO CapsPay.Invoice_Group_Totals
