@@ -22,7 +22,7 @@ CREATE PROCEDURE [CapsPay].[rp_client_batch_entry_audit] @P_Client_Id           
                                                          @P_Report_Id              TINYINT,--1 - Batch Entry Audit, 2 - Features, 3 - BMP
                                                          @P_Is_Gtn_Process         BIT  ,
 														 @P_Is_Gtn				   BIT,
-														 @ReportId				   INT
+														 @ReportId_client		   INT
 AS
   BEGIN
       SET Nocount ON;
@@ -37,6 +37,8 @@ AS
 
 		INSERT INTO #tmp_cba
 		SELECT 'cba';
+		
+		SET @ReportId_client=670
 
       EXECUTE Capspay.rp_batch_entry_audit
         @P_Client_Id,            
@@ -57,7 +59,7 @@ AS
         @P_User_Id ,              
         1,             
         @P_Is_Gtn_Process,
-		@P_Is_Gtn
+		@P_Is_Gtn,@ReportId_client
   END
 
 

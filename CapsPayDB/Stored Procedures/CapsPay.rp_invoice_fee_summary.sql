@@ -4,8 +4,8 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_invoice_fee_summary] @P_Office             TINYINT,
-                                                    @P_Client_Id          VARCHAR(Max),
-                                                    @P_Project_Id         VARCHAR(Max),
+                                                    @P_Client_Id          VARCHAR(MAX),
+                                                    @P_Project_Id         VARCHAR(MAX),
                                                     @P_Invoice_Group_From BIGINT,
                                                     @P_Invoice_Group_To   BIGINT,
                                                     @P_Invoice_Num_From   BIGINT,
@@ -20,9 +20,10 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_fee_summary] @P_Office             TINYIN
                                                     @P_Order_By           VARCHAR(50),
                                                     @P_Eor                TINYINT,
                                                     @P_User_Id            INT,
-													@P_Is_Gtn			  BIT
+													@P_Is_Gtn			  BIT,
+													@ReportID			  INT 
 AS
-    SET Nocount ON;
+    SET NOCOUNT ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
@@ -336,6 +337,7 @@ AS
                          AND inv_grp.is_deleted = 0) k
 	 GROUP BY K.idInvoice_Group, K.idInvoice
 
+	 DROP TABLE IF EXISTS #tmp_final
       --  --------------------------
       --  final resultset
       --  --------------------------
@@ -404,6 +406,7 @@ AS
                      MAX(aeor.logo_path)
                  END AS logo_path,
                  aeor.corp_name AS eor_name
+	  INTO #tmp_final
       FROM       #tmpkeys
       INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON #tmpkeys.idinvoice_group = inv_grp.invoice_group_id
                                                      AND inv_grp.is_deleted = 0
@@ -678,7 +681,72 @@ AS
         aeor.corp_name
       ORDER      BY
         inv.invoice_num
+		BEGIN TRY
+        BEGIN TRANSACTION Invoice_Group_Totals;
+		INSERT INTO CapsPay.Invoice_Group_Totals
+		(
+		    Invoice_Group_Id,
+		    Report_Id,
+		    SP_Name,
+		    Invoice_Total,
+		    Is_Deleted,
+		    Created_On,
+		    Created_By
+		)
+		SELECT 
+		idInvoice_group AS Invoice_Group_Id,
+		@ReportID AS Report_Id,
+		'CapsPay.rp_invoice_fee_summary' as SP_Name,
+		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday) AS Invoice_Total,
+		0 AS Is_Deleted,
+		GETDATE() AS Created_On,
+		@P_User_Id AS Created_By
+		 FROM #tmp_final
+		 WHERE @P_Is_Gtn=1
+	     COMMIT TRANSACTION Invoice_Group_Totals;
+         END TRY
+         BEGIN CATCH
+             ROLLBACK TRANSACTION Invoice_Group_Totals;
+             THROW;
+         END CATCH;
 
+		 SELECT Process_Center_Name,
+                 Addr_Line_1,
+                 Addr_Line_2,
+                 Addr_City,
+                 Addr_State,
+                 Addr_Zip,
+                 Addr_Country,
+                 phone,
+                 fax,
+                 email,
+                 idClient,
+                 am_customer_num,
+                 Client_Name,
+                 client_type,
+                 Proj_Name,
+                 job_number,
+                 batches,
+                 idInvoice_group,
+                 pay_date,
+                 idInvoice,
+                 invoice_num,
+                 min_work_date,
+                 max_work_date,
+                 taxable_gross,
+                 taxable_vacation,
+                 taxable_holiday,
+                 corporate_gross,
+                 corporate_vacation,
+                 corporate_holiday,
+                 total_gross,
+                 total_billed,
+                 UserName,
+                 aggregate_by,
+                 logo_path,
+                 eor_name
+
+		  FROM #tmp_final
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
