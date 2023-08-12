@@ -101,6 +101,7 @@ AS
                                          AND Tchavoid.void_type = 'Void'
       WHERE     ig.invoice_group_id = @P_Invoice_Group_Id
                    AND Ig.is_deleted = 0
+				   AND NOT(isnull(Tcha.is_void_check, 0) = 1)
 				 ORDER BY 1 DESC
 
       --	look for re-issue detail (reissue from...)	
@@ -617,7 +618,7 @@ IIF (((check_amount = null and  deposit_amount= null) or
 	INTO #tmp_calc_net  
  FROM #tmp_scr
 
- SELECT  
+ SELECT  TOP 1
         invoiceGroupId,
         --batchId,
         paymentStatus,
