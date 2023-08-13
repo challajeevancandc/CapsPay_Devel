@@ -111,7 +111,6 @@ INSERT INTO CapsPay.Sick_Time_Data
                         AND std.Eor_Employee_Id   = ps.Eor_Employee_Id
                         AND std.Timecard_Gross_Id = tcg.Timecard_Gross_Id
                 );
->>>>>>> aa5007b1b9 (#12691 sick time changes)
 
 DROP TABLE IF EXISTS #tmprehiredgrossline;
 SELECT
@@ -132,13 +131,6 @@ GROUP BY
         sp.Client_Id,
         sp.Eor_Employee_Id;
 
-<<<<<<< HEAD
-UPDATE sp SET sp.is_expired=1
-FROM CapsPay.Sick_Time_Data sp
-JOIN #tmprehiredgrossline rcg ON rcg.Client_Id = sp.Client_Id
-AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
-AND rcg.Timecard_Gross_Id >= sp.Timecard_Gross_Id;
-=======
 UPDATE
         sp
 SET
@@ -212,4 +204,5 @@ FROM
                AND  dws.Eor_Employee_Id = sp.Eor_Employee_Id
 WHERE
         sp.Day_Work_Start IS NULL;
+
 
