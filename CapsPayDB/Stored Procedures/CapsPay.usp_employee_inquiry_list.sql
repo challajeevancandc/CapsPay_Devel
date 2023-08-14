@@ -165,7 +165,7 @@ SELECT          emp_m.ssn AS Ssn,
 							IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
 							        OR Tcha.is_negative_adjustment = 1)      
 							      AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,     
-							  IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
+							  IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,      
 							  IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
 							  Tcd.timecard_day_id,    
 								Pb.Batch_Type AS batchType    
@@ -280,7 +280,7 @@ SELECT          emp_m.ssn AS Ssn,
                               IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
                                     OR Tcha.is_negative_adjustment = 1)      
                                   AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,      
-                              IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
+                              IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
                               NULL AS timecard_day_id ,    
                               Pb.Batch_Type AS batchType
@@ -392,7 +392,7 @@ SELECT          emp_m.ssn AS Ssn,
                                 IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
                                     OR Tcha.is_negative_adjustment = 1)      
                                   AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,      
-                              IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
+                              IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,      
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
                               Tce.timecard_expense_id ,    
                               Pb.Batch_Type AS batchType    
@@ -506,7 +506,7 @@ SELECT          emp_m.ssn AS Ssn,
                              IIF((Ps.check_number IS NOT NULL OR Ig.Is_Checks_Printed =1      
                                     OR Tcha.is_negative_adjustment = 1)      
                                   AND Ig.is_sent_to_accounting = 1, 'PAID', 'UNPAID') AS Payment_status,      
-                              IIF(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,      
+                              IIF(Ps.check_number IS NOT NULL, 1, IIF(pb.Batch_Description LIKE '%NY IAS RETRO BILLING%' AND ig.Is_Check_Numbers_Assigned=1,1,0)) AS IsCheckNumbersAssigned,      
           IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,      
                               Tco.timecard_other_pay_id  ,    
                              Pb.Batch_Type AS batchType    
