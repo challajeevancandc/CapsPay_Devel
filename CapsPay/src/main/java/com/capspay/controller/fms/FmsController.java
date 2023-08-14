@@ -3858,7 +3858,7 @@ try {
 	
 	 @RequestMapping(value = "/fmsController/getScaleRatebyDates", method = RequestMethod.POST,headers = "Accept=application/json")
 	 public @ResponseBody
-	 List<UnionOccupationDetailsComboDto> getUnionOccupationDetails(@RequestBody UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {	
+	 List<UnionOccupationDetailsComboDto> getScaleRatebyDates(@RequestBody UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {	
 		 try {
 			 unionOccupationDetailsComboDto=encodeClass(UnionOccupationDetailsComboDto.class, unionOccupationDetailsComboDto);
 				if (CommonUtil.nullCheck(unionOccupationDetailsComboDto.getProjectId()) == 0
@@ -3879,7 +3879,7 @@ try {
 						}
 					}
 				}
-			 List<UnionOccupationDetailsComboDto> unionOccupationDetailsCombo = contractUnionScheduleOccupationScaleService.getUnionOccupationDetails(unionOccupationDetailsComboDto);
+			 List<UnionOccupationDetailsComboDto> unionOccupationDetailsCombo = contractUnionScheduleOccupationScaleService.getScaleRatebyDates(unionOccupationDetailsComboDto);
 			 return unionOccupationDetailsCombo;
 		 } catch (Exception e) {
 			 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
