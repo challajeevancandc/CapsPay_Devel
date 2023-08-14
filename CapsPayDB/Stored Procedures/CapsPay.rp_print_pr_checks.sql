@@ -4284,35 +4284,6 @@ AS
         ) AS a
             ON a.pay_sheet_id = tp.pay_sheet_id;
 
-			DROP TABLE IF EXISTS #IAP_Display;
-    CREATE TABLE #IAP_Display
-    (
-        [Contract_Id] INT,
-        [Contract_Name] VARCHAR(128)
-    );
-
-    INSERT INTO #IAP_Display
-    (
-        [Contract_Id],
-        [Contract_Name]
-    )
-    SELECT Contract_Id,
-           Contract_Name
-    FROM CapsPay.Hg_Contract
-    WHERE Contract_Name IN ( '399 AICP AT', '399 AICP ATD', '399 AICP ATD - W AREA STANDARDS', '399 AICP LM',
-                             '399 AICP LM W/ AREA STANDARDS SUPP.', '399 AICP TEAMSTERS',
-                             '399 AICP TEAMSTERS - HYPHENATE', '399 AICP TEAMSTERS W/ AREA STANDARDS SUPP.',
-                             '399 AICP TEAMSTERS W/ ASA - HYPHENATE', '399 LOW AT', '399 LOW ATD', '399 LOW LM',
-                             '399 LOW LM W/ AREA STANDARDS SUPP. - LOW', '399 LOW TEAMSTERS',
-                             '399 LOW TEAMSTERS - HYPHENATE', '399 LOW TEAMSTERS W/ AREA STANDARDS SUPP.',
-                             '399 LOW TEAMSTERS W/ ASA- HYPHENATE', '399 PSA-AICP AT', '399 PSA-AICP ATD',
-                             '399 PSA-AICP LM', '399 PSA-AICP LM W/ AREA STANDARDS SUPP. - PSA',
-                             '399 PSA-AICP TEAMSTERS', '399 PSA-AICP TEAMSTERS - HYPHENATE',
-                             '399 PSA-AICP TEAMSTERS W/ AREA STANDARDS SUPP.',
-                             '399 PSA-AICP TEAMSTERS W/ ASA- HYPHENATE',
-							 '399 AICP AT - W AREA STANDARDS'
-                           )
-          AND Is_Deleted = 0;
     -- To Get Fringe Row Count  
     INSERT INTO #tmp_fringe_working
     (
@@ -4389,8 +4360,9 @@ AS
         INNER JOIN CapsPay.Ax_Union_Local un
                     ON un.Union_Local_Id = tch.Union_Local_Id
                        AND un.Is_Deleted = 0
-	    LEFT JOIN #IAP_Display tic
-                    ON tic.Contract_Id = conr.Contract_Id 		   ;
+	    LEFT JOIN CapsPay.IAP_MP_Contract tic
+                    ON tic.Contract_Id = conr.Contract_Id 
+					AND tic.Is_Deleted=0;
 			 
     UPDATE #tworking
     SET note_vacation_paid = 'Pay'
