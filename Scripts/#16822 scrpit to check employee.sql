@@ -176,8 +176,8 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NULL
       AND ig.Is_Sent_To_Accounting = 1
       AND
       (
-          pay.Is_Sicktime_Accrual = 1
-          OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004', 'sick1', '704' )
+          tcg.Is_Pay_Type_Sick_Time_Accrual = 1
+          OR tcg.is_sick_pay=1
       )
       AND
       (
@@ -327,13 +327,25 @@ FROM #test_sick_data t
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
            AND sr.Rule_Id = t.rule_id
+    LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule csr
+        ON csr.Client_Id = cl.Client_Id
+           AND csr.Sick_Time_Rule_Id = sr.Rule_Id
+           AND csr.Is_Deleted = 0
+           AND csr.Is_Active = 1
+    LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr
+        ON cesr.Client_Id = cl.Client_Id
+           AND cesr.Sick_Time_Rule_Id = sr.Rule_Id
+           AND cesr.Is_Deleted = 0
+           AND cesr.Is_Apply_Sick_Time = 1
 WHERE cl.Client_Sick_Time_Pool_Id IS NULL
+      AND csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
+      AND cesr.Client_Employee_Sick_Time_Accrual_Id IS NULL
       AND tch.Is_Sick_Time_Processed = 1
       AND ig.Is_Sent_To_Accounting = 1
       AND
       (
-          pay.Is_Sicktime_Accrual = 1
-          OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004', 'sick1', '704' )
+          tcg.Is_Pay_Type_Sick_Time_Accrual = 1
+          OR tcg.is_sick_pay=1
       )
       AND ISNULL(sr.City, '') = ''
       AND sr.Rule_Id != 45;
@@ -442,8 +454,7 @@ GROUP BY t.Eor_Employee_Id,
          t.Client_Id,
          t.Rule_Id,
          YEAR(t.Work_Start_Date);
-		 --SELECT * FROM #tempsickhours
-		 --SELECT * FROM #tempsickhourdetails
+
 DROP TABLE IF EXISTS #paidYears;
 CREATE TABLE #paidYears
 (
@@ -605,11 +616,17 @@ SELECT  t.totalWorkedHours-sp.Total_Worked_Hours,
        sr.Balance_Carry_Over_Cap,
        sr.Is_Balance_Carry_Over,
        sp.Rehire_Date,
-       'UPDATE sp SET sp.Total_Worked_Hours=' + CONVERT(VARCHAR(100), t.totalWorkedHours)
+       '--"Total Worked Hours: "'+CONVERT(VARCHAR(100),sp.Total_Worked_Hours)+CHAR(10)+' UPDATE sp SET sp.Total_Worked_Hours=' + CONVERT(VARCHAR(100), t.totalWorkedHours)
        + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
        + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
        + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS workedhoursdiff,
-       'UPDATE sp SET sp.Total_Sick_Time_Taken=' + CONVERT(VARCHAR(100), t.totalSickTakenHours)
+
+       '--"Total Accrued Hours: "'+CONVERT(VARCHAR(100),sp.Total_Sick_Time_Availble)+CHAR(10)+' UPDATE sp SET sp.Total_Sick_Time_Availble=' + CONVERT(VARCHAR(100), t.totalAccruedHours)
+       + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
+       + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
+       + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS AccruedHoursDiff,
+
+       '--"Total Taken Hours: "'+CONVERT(VARCHAR(100),sp.Total_Sick_Time_Taken)+CHAR(10)+' UPDATE sp SET sp.Total_Sick_Time_Taken=' + CONVERT(VARCHAR(100), t.totalSickTakenHours)
        + ', last_run_date=getdate() FROM CapsPay.Sick_Time_Accrual_Processed_Data sp WHERE Client_Id='
        + CONVERT(VARCHAR(100), sp.Client_Id) + ' AND Eor_Employee_Id=' + CONVERT(VARCHAR(100), t.Eor_Employee_Id)
        + ' AND rule_id=' + CONVERT(VARCHAR(100), t.Rule_Id) + CHAR(10) + 'GO' AS takenhoursdiff
@@ -632,16 +649,18 @@ FROM #tempsickhours t
            AND mp.paidYear = t.paidYear
 --WHERE sp.Eor_Employee_Id=1868110
 WHERE --sp.Client_Id IN (15281,13099) AND
-
+t.totalAccruedHours != sp.Total_Sick_Time_Availble
+--t.totalSickTakenHours!=sp.Total_Sick_Time_Taken
+--t.totalWorkedHours!=sp.Total_Worked_Hours
  --(
  --       (
  --           t.PYC != sp.prev_year_sick_time_available
  --           AND (t.PYC - sp.prev_year_sick_time_available) > 0.1
  --       ))
     ----    OR
-        (
-            t.totalAccruedHours != sp.Total_Sick_Time_Availble
-            AND (t.totalAccruedHours - sp.Total_Sick_Time_Availble) > 0.1
-        )
-       OR (t.totalWorkedHours != sp.Total_Worked_Hours
-    );
+    --    (
+    --        t.totalAccruedHours != sp.Total_Sick_Time_Availble
+    --        AND (t.totalAccruedHours - sp.Total_Sick_Time_Availble) > 0.1
+    --    )
+    --   OR (t.totalWorkedHours != sp.Total_Worked_Hours
+    --);
