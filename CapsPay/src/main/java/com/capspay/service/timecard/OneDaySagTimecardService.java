@@ -19,7 +19,6 @@ public interface OneDaySagTimecardService {
 	public List<KeyValuePairDto> getPayDetails(Long timecardHeaderId);
 	
 	public CrewTimecardHeaderDto saveOrUpdateOneDaySagTc(CrewTimecardHeaderDto crewTimecardDto) throws Exception;
-	
-	
-	
+
+	CrewTimecardHeaderDto coiWarningMessage(CrewTimecardHeaderDto crewTimecardDto) throws Exception;
 }

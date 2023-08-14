@@ -66,9 +66,7 @@ import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.model.timecard.TimecardOtherPay;
-import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
-import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.DeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
@@ -111,22 +109,16 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 	FringeDao fringeDao;
 	
 	@Autowired
-	HtgService htgService;
-	
-	@Autowired
 	TimecardDao timecardsDao;
 	
 	@Autowired
-	CrewTimecardDao crewTimecardDao;
+	CommonDao commonDao;
 	
 	@Autowired
-	TimecardService timecardService;
+	private CrewTimecardDao crewTimecardDao;
 	
 	@Autowired
 	TimecardMessageDao timecardMsgeDao;
-	
-	@Autowired
-	CommonDao commonDao;
 	
 	@Override
 	public OneDaySagHeaderDto getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
@@ -1210,45 +1202,6 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			}
 		}
 		
-		try {
-			Map<String,String> result = new HashMap<String,String>();
-			result = crewTimecardDao.getClientCOIErrorMessage(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
-			
-			if(result != null) {
-				String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
-				Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
-				String amCustomerNumb = CommonUtil.nullCheck(result.get("amCustomerNum").toString());
-				if(!"".equalsIgnoreCase(coiWarningMsg)) {
-					commonDao.saveAPILog(methodName, "Computing OneDaySag", "Client COI expired for TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-					if(CommonUtil.nullCheck(crewTimecardDto.getIsClientUser())!=1) {
-						crewTimecardDto.getMessageList().add(new MessageDto(0, coiWarningMsg));
-					}
-					if(0==coiEmailSentOn){
-						commonDao.saveAPILog(methodName, "Computing OneDaySag", "Sending COI expire email will sent on TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-						String emailStatus=crewTimecardService.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId(),amCustomerNumb);
-						if(emailStatus.contains("successfully")) {
-							crewTimecardDao.updateCOIExpireMailSentOn(crewTimecardDto.getTimecardHeaderId());
-							commonDao.saveAPILog(methodName, "Computing OneDaySag", "mail sent and TCHeader table updated fro TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-						}
-						
-					}
-					
-					TimecardMessage timecardMessage = new TimecardMessage();
-					timecardMessage.setBatchId(crewTimecardDto.getBatchId());
-					timecardMessage.setComputeMessage(coiWarningMsg);
-					timecardMessage.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
-					timecardMessage.setSeverity("W");
-					timecardMessage.setUpdateUser(crewTimecardDto.getUpdateUser());
-					timecardMessage.setIsDeleted(0);
-					timecardMessage.setCreatedOn(DateUtil.getFullDate());
-					timecardMessage.setProcessType("HTG");
-					
-					timecardMsgeDao.insertTimecardMessageData(timecardMessage);
-				}
-			}
-		}catch (Exception e) {
-			commonDao.saveAPILog(methodName, "Computing OneDaySag", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-		}
 		/*expiry date warning*/
 		List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardsDao.checkJobTitleExpiry(crewTimecardDto.getTimecardHeaderId());
 		if(crewTimecardDtoList!=null && !crewTimecardDtoList.isEmpty()) {
@@ -1573,6 +1526,52 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 
 	public void setOneDaySagTimecardDao(OneDaySagTimecardDao oneDaySagTimecardDao) {
 		this.oneDaySagTimecardDao = oneDaySagTimecardDao;
+	}
+	
+	@Override
+	public CrewTimecardHeaderDto coiWarningMessage(CrewTimecardHeaderDto crewTimecardDto)throws Exception{
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String updatedUser = crewTimecardDto.getUpdateUser()+"";
+		try {
+			Map<String,String> result = new HashMap<String,String>();
+			result = crewTimecardDao.getClientCOIErrorMessage(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
+			
+			if(result != null) {
+				String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
+				Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
+				String amCustomerNumb = CommonUtil.nullCheck(result.get("amCustomerNum").toString());
+				if(!"".equalsIgnoreCase(coiWarningMsg)) {
+					commonDao.saveAPILog(methodName, "Computing OneDaySag", "Client COI expired for TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+					if(CommonUtil.nullCheck(crewTimecardDto.getIsClientUser())!=1) {
+						crewTimecardDto.getMessageList().add(new MessageDto(0, coiWarningMsg));
+					}
+					if(0==coiEmailSentOn){
+						commonDao.saveAPILog(methodName, "Computing OneDaySag", "Sending COI expire email will sent on TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+						String emailStatus=crewTimecardService.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId(),amCustomerNumb);
+						if(emailStatus.contains("successfully")) {
+							crewTimecardDao.updateCOIExpireMailSentOn(crewTimecardDto.getTimecardHeaderId());
+							commonDao.saveAPILog(methodName, "Computing OneDaySag", "mail sent and TCHeader table updated fro TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+						}
+						
+					}
+					
+					TimecardMessage timecardMessage = new TimecardMessage();
+					timecardMessage.setBatchId(crewTimecardDto.getBatchId());
+					timecardMessage.setComputeMessage(coiWarningMsg);
+					timecardMessage.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+					timecardMessage.setSeverity("W");
+					timecardMessage.setUpdateUser(crewTimecardDto.getUpdateUser());
+					timecardMessage.setIsDeleted(0);
+					timecardMessage.setCreatedOn(DateUtil.getFullDate());
+					timecardMessage.setProcessType("HTG");
+					
+					timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+				}
+			}
+		}catch (Exception e) {
+			commonDao.saveAPILog(methodName, "Computing OneDaySag", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+		}
+		return crewTimecardDto;
 	}
 
 }
