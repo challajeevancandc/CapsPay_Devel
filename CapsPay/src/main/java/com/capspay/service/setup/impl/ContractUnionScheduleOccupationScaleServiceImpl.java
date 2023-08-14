@@ -160,7 +160,7 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 	}
 	
 	@Override
-	public List<UnionOccupationDetailsComboDto> getUnionOccupationDetails(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {
+	public List<UnionOccupationDetailsComboDto> getScaleRatebyDates(UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			for (Map<String, Object> map : unionOccupationDetailsComboDto.getWorkDates()) {
@@ -173,7 +173,7 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 			commonDao.saveAPILog(methodName, "parseDate", "Exception - " + e.getMessage(), null);
 			throw new Exception("workDate should be in 'yyyy-MM-dd' format");
 		}
-		return occupationScaleDao.getUnionOccupationDetails(unionOccupationDetailsComboDto);
+		return occupationScaleDao.getScaleRatebyDates(unionOccupationDetailsComboDto);
 	}
 	
 
