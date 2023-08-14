@@ -37,7 +37,6 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 
 	@Override
 	public List<TimecardOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules) {
-		logger.info("ContractUnionScheduleOccupationDaoImpl -> getOccupationComboListForTimecard");
 		List<TimecardOccupationComboDto> contractUnionScheduleOccupationComboList = new ArrayList<TimecardOccupationComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
