@@ -3856,7 +3856,7 @@ try {
 			}
 	 }
 	
-	 @RequestMapping(value = "/fmsController/getUnionOccupationDetails", method = RequestMethod.POST,headers = "Accept=application/json")
+	 @RequestMapping(value = "/fmsController/getScaleRatebyDates", method = RequestMethod.POST,headers = "Accept=application/json")
 	 public @ResponseBody
 	 List<UnionOccupationDetailsComboDto> getUnionOccupationDetails(@RequestBody UnionOccupationDetailsComboDto unionOccupationDetailsComboDto) throws Exception {	
 		 try {
