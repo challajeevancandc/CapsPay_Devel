@@ -254,7 +254,7 @@ public interface EorEmployeeDao {
 	
 	String getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId);
 
-	String getEorEmployeeStatus(Integer empId);
+	String getEorEmployeeStatus(Integer empMasterId);
 	
 	void updateOnboardingIsDirectDepositFlag(String ssn, Integer employeeTypeId, Integer updateUser, Integer isDirectDeposit);
 	

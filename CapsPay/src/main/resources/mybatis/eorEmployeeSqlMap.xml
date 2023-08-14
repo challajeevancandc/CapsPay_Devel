@@ -1397,7 +1397,7 @@
     <select id="getEorEmployeeStatus" parameterType="java.lang.Integer" resultType="java.lang.String" >
 	    SELECT DISTINCT emp.status as status
 		FROM CapsPay.Eo_Eor_Employee emp 
-		WHERE emp.Is_Deleted=0 AND emp.eor_employee_id=#{empId}
+		WHERE emp.Is_Deleted=0 AND emp.Eor_Employee_Master_Id=#{empMasterId}
 	</select>
 	
 	<select id="getOnboardingEmployeeDDDetailsBySSN" parameterType="java.util.Map" resultType="com.capspay.dto.eor.OnboardingDirectDepositDetailsDto">

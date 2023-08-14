@@ -61,6 +61,7 @@ import com.capspay.dto.combo.TrackingKey;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.BatchResponse;
+import com.capspay.dto.common.DraftEmployeeResponse;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.common.ProjectCoordinatorResponse;
@@ -3799,32 +3800,43 @@ try {
 	 
 	 @RequestMapping(value = "/fmsController/saveEorEmployeeAsDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
 	    public @ResponseBody
-		String saveEorEmployeeAsDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
-			logger.info("FmsController -> saveEorEmployeeDraftDataForCapspayOne");
+	    DraftEmployeeResponse saveEorEmployeeAsDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+		    eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
+			DraftEmployeeResponse draftEmployeeResponse = new DraftEmployeeResponse();
+			PayrollInput payrollInput = new PayrollInput();
 			try {
-				if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))) {
-					throw new Exception(ApplicationConstants.EmptySource);
-				}
 				ObjectMapper mapper = new ObjectMapper();		    
 				//capture payload into payrollInput
-				 PayrollInput payrollInput = new PayrollInput();
+				 
 				 payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));	
 				 payrollInput.setPayrollInputSource(eorEmployeeDataDto.getSource());
 				 payrollInput.setPayrollInputType("DraftData");
 				 payrollInput.setIsErrored(0);
 				 payrollInput.setIsProcessed(0);
-				 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
-				
+				 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());	
+				 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))) {					 
+						throw new Exception(ApplicationConstants.EmptySource);						
+				}
+				 if(CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser())==0) {		 		
+					 throw new Exception(ApplicationConstants.Empty_UserId); 
+				 }
 				eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
 				eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
-				eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
-				eorEmployeeDataDto.setEmployeeTypeId(EmployeeType.getEmployeeTypeId(eorEmployeeDataDto.getEmployeeType()));
-				eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);				
+				eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());		
 				eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeAsDraftData(eorEmployeeDataDto);
-				return "EorEmployeeId: "+eorEmployeeDataDto.getEorEmployeeId()+"\n Message : Success";
+				payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeDataDto));
+				 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());	
+				draftEmployeeResponse.setIsSuccess(1);
+				draftEmployeeResponse.setMessage("Draft Employee Created Successfully");
+				draftEmployeeResponse.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());				
+				return draftEmployeeResponse;
 			} catch (Exception e) {
-				 return "Message : "+e.getMessage();
-				//throw e;
+				draftEmployeeResponse.setIsSuccess(0);
+				draftEmployeeResponse.setMessage(e.getMessage());
+				draftEmployeeResponse.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());	
+				payrollInput.setException(e.getMessage());
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());				
+				return draftEmployeeResponse;				
 			}
 		}
 	 @RequestMapping(value = "/fmsController/getSearchTKOneHeaderByProjectId", method = RequestMethod.POST,headers = "Accept=application/json")

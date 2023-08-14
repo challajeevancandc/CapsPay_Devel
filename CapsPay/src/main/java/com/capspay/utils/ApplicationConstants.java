@@ -185,6 +185,8 @@ public class ApplicationConstants {
 	public static final String Empty_Name= " Name can not be empty or null";
 	public static final String Project_Name_Pattern="[^a-zA-Z0-9_\\-\\s]";
 	public static final String ACTIVEtoDRAFT="Employee can not be saved from Active to Draft";
+	public static final String MODIFY_DRAFT="Draft Employee can not be modified";
+	public static final String INVALID_EMPLOYEETYPEID="employeeTypeId is invalid/not existing";
 	
 	
 
