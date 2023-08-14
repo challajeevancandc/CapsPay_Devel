@@ -125,7 +125,7 @@ $P{pResState},
 $P{pAggregateBy},
 $P{peor},
 $P{pUserId},
-1,$P{pIsGTN}]]>
+1,$P{pIsGTN},974]]>
 	</queryString>
 	<field name="aggregate_by" class="java.lang.String"/>
 	<field name="aggregate_by_value" class="java.lang.String"/>
