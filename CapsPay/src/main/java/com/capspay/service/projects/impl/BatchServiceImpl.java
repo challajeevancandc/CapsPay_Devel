@@ -409,7 +409,12 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			days = cal.get(Calendar.DAY_OF_WEEK)==Calendar.SATURDAY ? 3 : 2;
 		}else {
 			if(arraivalTime>=16) {
-				days = cal.get(Calendar.DAY_OF_WEEK)==Calendar.FRIDAY ? 4 : 2;
+				if(cal.get(Calendar.DAY_OF_WEEK)==Calendar.THURSDAY || cal.get(Calendar.DAY_OF_WEEK)==Calendar.FRIDAY) {
+					days = 4;
+				}else {
+					days = 2;
+				}
+				
 			}else {
 				days = cal.get(Calendar.DAY_OF_WEEK)==Calendar.FRIDAY ? 3 : 1;			
 			}
