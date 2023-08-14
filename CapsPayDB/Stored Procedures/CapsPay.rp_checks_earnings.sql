@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_checks_earnings]  (@P_Invoice_Group_ID BIGINT,
+CREATE PROCEDURE [CapsPay].[rp_checks_earnings]  ( @P_Invoice_Group_ID BIGINT,
 														 @P_Pay_Sheet_Id              BIGINT,
                                                          @P_Is_Separate_Expense_Check BIT,
                                                          @P_Void_Status               INT,
@@ -74,41 +74,7 @@ AS
 		 [Is_Show_MP_Table]  BIT
 		 );
 
-		 DROP TABLE IF EXISTS #tmp_MP_Contract
-
-		 CREATE TABLE #tmp_MP_Contract
-		 (Contract_Id INT,
-		 Contract_Name VARCHAR(128)
-		 )
-
-          INSERT INTO #tmp_MP_Contract ([Contract_Id], [Contract_Name])
-          VALUES
-          ( 422, '399 AICP LM' ), 
-          ( 426, '399 AICP TEAMSTERS' ), 
-          ( 449, '399 AICP AT' ), 
-          ( 486, '399 PSA-AICP LM' ), 
-          ( 488, '399 PSA-AICP TEAMSTERS' ), 
-          ( 489, '399 PSA-AICP AT' ), 
-          ( 522, '399 LOW LM' ), 
-          ( 523, '399 LOW TEAMSTERS' ), 
-          ( 524, '399 LOW AT' ), 
-          ( 1443, '399 AICP LM W/ AREA STANDARDS SUPP.' ), 
-          ( 1445, '399 AICP TEAMSTERS W/ AREA STANDARDS SUPP.' ), 
-          ( 1447, '399 LOW LM W/ AREA STANDARDS SUPP. - LOW' ), 
-          ( 1448, '399 PSA-AICP LM W/ AREA STANDARDS SUPP. - PSA' ), 
-          ( 1451, '399 LOW TEAMSTERS W/ AREA STANDARDS SUPP.' ), 
-          ( 1452, '399 PSA-AICP TEAMSTERS W/ AREA STANDARDS SUPP.' ), 
-          ( 1975, '399 AICP ATD' ), 
-          ( 1976, '399 LOW ATD' ), 
-          ( 1977, '399 PSA-AICP ATD' ), 
-          ( 2179, '399 AICP TEAMSTERS - HYPHENATE' ), 
-          ( 2180, '399 LOW TEAMSTERS - HYPHENATE' ), 
-          ( 2182, '399 PSA-AICP TEAMSTERS - HYPHENATE' ), 
-          ( 2227, '399 AICP TEAMSTERS W/ ASA - HYPHENATE' ), 
-          ( 2231, '399 LOW TEAMSTERS W/ ASA- HYPHENATE' ), 
-          ( 2233, '399 PSA-AICP TEAMSTERS W/ ASA- HYPHENATE' ), 
-          ( 3717, '399 AICP ATD - W AREA STANDARDS' )
-
+		 
       IF (@V_Invoice_Group_Id IS NOT NULL)
 	  BEGIN
       INSERT INTO   #tmp_gross_lines1
@@ -138,14 +104,14 @@ AS
 							 ISNULL(tcg.G_Mp1units,0) AS mp1_units,
 							 ISNULL(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND tmc.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
+							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id AND tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
                                                             AND Tcd.is_deleted = 0
              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON Tcd.timecard_day_id = Tcg.timecard_day_id
                                                                          AND Tcg.is_deleted = 0
-			 LEFT JOIN		#tmp_MP_Contract tmc ON tmc.Contract_Id = tcg.Contract_Id
+			 LEFT JOIN		CapsPay.IAP_MP_Contract IAC ON IAC.Contract_Id = tcg.Contract_Id AND iac.Is_Deleted=0
              INNER JOIN      Capspay.Em_Occupation occ ( NOLOCK ) ON Occ.occupation_id = Tcg.occupation_id
              --   AND occ.is_deleted = 0
              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
@@ -185,12 +151,12 @@ AS
 							 ISNULL(tcg.G_Mp1units,0) AS mp1_units,
 							 ISNULL(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND tmc.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
+							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id AND tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON Tcg.timecard_header_id = Tch.timecard_header_id
                                                                          AND Tcg.is_deleted = 0
-			 LEFT JOIN		#tmp_MP_Contract tmc ON tmc.Contract_Id = tcg.Contract_Id
+			 LEFT JOIN		CapsPay.IAP_MP_Contract IAC ON IAC.Contract_Id = tcg.Contract_Id AND IAC.Is_Deleted=0
              INNER JOIN      Capspay.Em_Occupation occ ( NOLOCK ) ON Occ.occupation_id = Tcg.occupation_id
              --AND occ.is_deleted = 0
              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
@@ -324,15 +290,15 @@ AS
 							 Isnull(tcg.G_Mp1units,0) AS mp1_units,
 							 Isnull(tcg.G_Mp2units,0) AS mp2_units, 
 							 tcg.Pay_Type_Code AS Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND tmc.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
+							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
                                                             AND Tcd.is_deleted = 0
              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON Tcd.timecard_day_id = Tcg.timecard_day_id
                                                                          AND Tcg.is_deleted = 0
-			 LEFT JOIN		#tmp_MP_Contract tmc ON tmc.Contract_Id = tcg.Contract_Id
-             
+			 LEFT JOIN		CapsPay.IAP_MP_Contract IAC ON IAC.Contract_Id = tcg.Contract_Id
+														AND iac.Is_Deleted=0
              INNER JOIN      Capspay.Em_Occupation occ ( NOLOCK ) ON Occ.occupation_id = COALESCE(Tcg.occupation_id, Tcd.occupation_id, Tch.occupation_id)
              --   AND occ.is_deleted = 0
              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
@@ -372,12 +338,12 @@ AS
 							 Isnull(tcg.G_Mp1units,0) AS mp1_units,
 							 Isnull(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code AS Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND tmc.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
+							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON Tcg.timecard_header_id = Tch.timecard_header_id
                                                                          AND Tcg.is_deleted = 0
-			 LEFT JOIN		#tmp_MP_Contract tmc ON tmc.Contract_Id = tcg.Contract_Id
+			 LEFT JOIN		CapsPay.IAP_MP_Contract IAC ON IAC.Contract_Id = tcg.Contract_Id AND IAC.Is_Deleted=0
              INNER JOIN      Capspay.Em_Occupation occ ( NOLOCK ) ON Occ.occupation_id = COALESCE(Tcg.occupation_id, Tch.occupation_id)
              --AND occ.is_deleted = 0
              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
