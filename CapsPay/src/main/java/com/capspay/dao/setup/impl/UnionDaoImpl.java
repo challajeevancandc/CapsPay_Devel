@@ -70,7 +70,6 @@ public class UnionDaoImpl implements UnionDao {
 	
 	@Override
 	public List<UnionComboDto> getUnionLocalComboListForTimecard(Integer clientId, Integer projectId, Integer locationId, String contractType, Integer isHRCSchedules) {
-		logger.info("UnionDaoImpl -> getUnionLocalComboListForTimecard");
 		List<UnionComboDto> unionLocalComboList = new ArrayList<UnionComboDto>();
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("clientId", clientId);

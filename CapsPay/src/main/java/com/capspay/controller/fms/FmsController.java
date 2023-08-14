@@ -3757,14 +3757,13 @@ try {
 			}
 			
 		} 
-	 @RequestMapping(value = "/fmsController/getUnionLocalComboList", method = RequestMethod.POST,headers = "Accept=application/json")
-		List<UnionComboDto> getUnionLocalComboList( final Integer projectId, final Integer projectLocationId) throws Exception {
-		 logger.info("UnionController -> getUnionLocalComboList projectId: "+ projectId + "projectLocationId: "+ projectLocationId );
-            try {
+	 @RequestMapping(value = "/fmsController/getUnionLocalComboListByParams", method = RequestMethod.POST,headers = "Accept=application/json")
+		List<UnionComboDto> getUnionLocalComboListByParams( final Integer projectId, final Integer projectLocationId) throws Exception {
+		    try {
 			if(CommonUtil.nullCheck(projectId)==0 || CommonUtil.nullCheck(projectLocationId)==0) {
 				throw new Exception("projectId and projectLocationId are required fields "); 
 			}
-			Map<String,Integer> inputParams= this.projectdao.getTimecardInput(projectId, projectLocationId,null);
+			Map<String,Integer> inputParams= this.projectdao.getProjectInput(projectId, projectLocationId,null);
 			Integer clientId = inputParams.get("clientId");
 			String contractType = inputParams.get("contractType")+""; 
 			Integer locationId = inputParams.get("locationId");
