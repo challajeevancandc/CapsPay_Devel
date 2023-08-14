@@ -20,7 +20,8 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_fee_summary_bmp] @P_Office               
                                                        @P_Order_By              VARCHAR(50),
                                                        @P_Eor_Id                TINYINT,
                                                        @P_User_Id               INT,
-													   @P_Is_Gtn				BIT
+													   @P_Is_Gtn				BIT,
+													   @ReportId				INT
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
@@ -866,7 +867,7 @@ AS
                      END) AS amount
       INTO       #tmpinvcramt
       FROM       #tmpinvcr
-      INNER JOIN Pa_Batch pb ON pb.invoice_id = #tmpinvcr.invoice_id
+      INNER JOIN CapsPay.Pa_Batch pb ON pb.invoice_id = #tmpinvcr.invoice_id
                                 AND pb.is_deleted = 0
       WHERE      amount != 0
                  AND pb.batch_type != 'Adjustment'
@@ -877,9 +878,42 @@ AS
       SET    amount = 0.00
       WHERE  invoice_id IN ('177644', '189436')
 
+
       SELECT    *
+	  INTO #tmp_final
       FROM      #tmpresult
       LEFT JOIN #tmpinvcramt ON #tmpresult.idinvoice = #tmpinvcramt.invoice_id
+
+	  BEGIN TRY
+        BEGIN TRANSACTION Invoice_Group_Totals;
+		INSERT INTO CapsPay.Invoice_Group_Totals
+		(
+		    Invoice_Group_Id,
+		    Report_Id,
+		    SP_Name,
+		    Invoice_Total,
+		    Is_Deleted,
+		    Created_On,
+		    Created_By
+		)
+		SELECT 
+		idinvoice_group AS Invoice_Group_Id,
+		@reportId AS Report_Id,
+		'CapsPay.rp_invoice_fee_summary_bmp' as SP_Name,
+		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday) AS Invoice_Total,
+		0 AS Is_Deleted,
+		GETDATE() AS Created_On,
+		@P_User_Id AS Created_By
+		 FROM #tmp_final
+		 WHERE @P_Is_Gtn=1
+	     COMMIT TRANSACTION Invoice_Group_Totals;
+         END TRY
+         BEGIN CATCH
+             ROLLBACK TRANSACTION Invoice_Group_Totals;
+             THROW;
+         END CATCH;
+
+		 SELECT * FROM #tmp_final
 
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables

@@ -131,7 +131,7 @@ $P{pAggregateBy},
 $P{pOrderBy},
 $P{peor},
 $P{pUserId},
-$P{pIsGTN},762
+$P{pIsGTN},992
 ;]]>
 	</queryString>
 	<field name="Process_Center_Name" class="java.lang.String"/>
@@ -741,7 +741,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 			<subreport>
 				<reportElement uuid="ccf9f551-3de3-46d8-88a7-401133d6fe9c" x="28" y="1" width="511" height="13"/>
 				<subreportParameter name="ReportId">
-					<subreportParameterExpression><![CDATA[762]]></subreportParameterExpression>
+					<subreportParameterExpression><![CDATA[992]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="pidInvoice">
 					<subreportParameterExpression><![CDATA[$F{idInvoice}]]></subreportParameterExpression>
