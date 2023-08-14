@@ -794,6 +794,8 @@ public class FmsController extends ErrorHandlingController {
 				if(StringUtils.isBlank(eorEmployeeDataDto.getMessage())) {
 					eorEmployeeDataDto.setMessage("Success");
 				}
+				payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeDataDto));
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
 				return eorEmployeeDataDto;
 			} else {
 				if(eorEmployeeDataDto.getEorId() == null && eorEmployeeDataDto.getProjectId() != null && eorEmployeeDataDto.getProjectId() > 0) {
