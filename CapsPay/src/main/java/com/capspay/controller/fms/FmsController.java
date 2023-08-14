@@ -3841,16 +3841,16 @@ try {
 				return draftEmployeeResponse;				
 			}
 		}
-	 @RequestMapping(value = "/fmsController/getSearchTKOneHeaderByProjectId", method = RequestMethod.POST,headers = "Accept=application/json")
+	 @RequestMapping(value = "/fmsController/getCostCodeByParam", method = RequestMethod.POST,headers = "Accept=application/json")
 	    @ResponseBody
-		public List<TkOneSearchDto> getSearchTKOneHeaderByProjectId(Integer projectId, String tk1Value,String searchString) throws Exception {
+		public List<TkOneSearchDto> getCostCodeByParam(Integer projectId, String tk1Value,String searchString) throws Exception {
 			try {
 				tk1Value = escapeHtml(tk1Value);
 				searchString = escapeHtml(searchString);
 				if(CommonUtil.nullCheck(projectId)==0 ){
 					throw new Exception("projectId is a required field");
 				}
-				List<TkOneSearchDto> tkOneSearchDto = projectDao.getTrackingKeyHeaderDetails(projectId,CommonUtil.nullCheck(tk1Value),CommonUtil.nullCheck(searchString));
+				List<TkOneSearchDto> tkOneSearchDto = projectDao.getCostCodeByParam(projectId,CommonUtil.nullCheck(tk1Value),CommonUtil.nullCheck(searchString));
 				return tkOneSearchDto;
 			} catch (Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

@@ -428,11 +428,11 @@ public class ProjectDaoImpl implements ProjectDao {
 		return map;
 	}
 	@Override
-	public List<TkOneSearchDto> getTrackingKeyHeaderDetails(Integer projectId,String tk1Value,String searchString){
+	public List<TkOneSearchDto> getCostCodeByParam(Integer projectId,String tk1Value,String searchString){
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
 		param.put("tk1Value","".equals(tk1Value)?null: tk1Value);
 		param.put("searchString","".equals(searchString)?null: "%"+searchString+"%");
-		return sessionTemplate.selectList("projectSqlMap.getTKHeaderDetails",param);
+		return sessionTemplate.selectList("projectSqlMap.getCostCodeByParam",param);
 	}
 }
