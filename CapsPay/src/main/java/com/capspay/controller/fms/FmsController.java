@@ -10,6 +10,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -61,7 +62,6 @@ import com.capspay.dto.combo.TrackingKey;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.common.BatchResponse;
-import com.capspay.dto.common.DraftEmployeeResponse;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.common.ProjectCoordinatorResponse;
@@ -3802,9 +3802,9 @@ try {
 	 
 	 @RequestMapping(value = "/fmsController/saveEorEmployeeAsDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
 	    public @ResponseBody
-	    DraftEmployeeResponse saveEorEmployeeAsDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
-		    eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
-			DraftEmployeeResponse draftEmployeeResponse = new DraftEmployeeResponse();
+	    Map<String, String> saveEorEmployeeAsDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+		    eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);			
+			Map<String, String> draftEmployeeResponse = new LinkedHashMap<String, String>();
 			PayrollInput payrollInput = new PayrollInput();
 			try {
 				ObjectMapper mapper = new ObjectMapper();		    
@@ -3827,15 +3827,15 @@ try {
 				eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());		
 				eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeAsDraftData(eorEmployeeDataDto);
 				payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeDataDto));
-				 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());	
-				draftEmployeeResponse.setIsSuccess(1);
-				draftEmployeeResponse.setMessage("Draft Employee Created Successfully");
-				draftEmployeeResponse.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());				
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());	
+				draftEmployeeResponse.put("isSuccess", "1");
+				draftEmployeeResponse.put("message","Draft Employee Created Successfully");
+				draftEmployeeResponse.put("eorEmployeeId",eorEmployeeDataDto.getEorEmployeeId().toString());				
 				return draftEmployeeResponse;
 			} catch (Exception e) {
-				draftEmployeeResponse.setIsSuccess(0);
-				draftEmployeeResponse.setMessage(e.getMessage());
-				draftEmployeeResponse.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());	
+				draftEmployeeResponse.put("isSuccess", "0");
+				draftEmployeeResponse.put("message",e.getMessage());
+				draftEmployeeResponse.put("eorEmployeeId",null);	
 				payrollInput.setException(e.getMessage());
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());				
 				return draftEmployeeResponse;				

@@ -989,10 +989,6 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		String ssn = sessionTemplate.selectOne("eorEmployeeSqlMap.getEmployeeSSNByDetails", params);
 		return ssn;
 	}
-	@Override
-	public String getEorEmployeeStatus(Integer empMasterId) {
-		return sessionTemplate.selectOne("eorEmployeeSqlMap.getEorEmployeeStatus", empMasterId);
-	}
 	
 	@Override
     public void updateOnboardingIsDirectDepositFlag(String ssn, Integer employeeTypeId, Integer updateUser, Integer isDirectDeposit) {

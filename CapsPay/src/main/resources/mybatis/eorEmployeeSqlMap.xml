@@ -1236,6 +1236,7 @@
         emp.Eor_Employee_Id AS eorEmployeeId,
         emp.Employee_Type_Id  AS employeeTypeId,
         emp.Eor_Id AS eorId,
+        emp.Status AS status,
         emp.Eor_Loan_Out_Corp_Id AS eorEmployeeCorporationId,
         addr.Eor_Employee_Address_Id AS pEorEmployeeAddressId,
         fed.Eor_Employee_W4_Fed_Id AS eorEmployeeW4FederalId ,
@@ -1394,11 +1395,6 @@
 		AND empm.Last_Name=#{lastName}
 		AND emp.Employee_Type_Id=#{employeeTypeId}
     </select>
-    <select id="getEorEmployeeStatus" parameterType="java.lang.Integer" resultType="java.lang.String" >
-	    SELECT DISTINCT emp.status as status
-		FROM CapsPay.Eo_Eor_Employee emp 
-		WHERE emp.Is_Deleted=0 AND emp.Eor_Employee_Master_Id=#{empMasterId}
-	</select>
 	
 	<select id="getOnboardingEmployeeDDDetailsBySSN" parameterType="java.util.Map" resultType="com.capspay.dto.eor.OnboardingDirectDepositDetailsDto">
     	SELECT DISTINCT emp.Eor_Employee_Id AS eorEmployeeId,

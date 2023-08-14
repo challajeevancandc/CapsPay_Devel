@@ -2178,53 +2178,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	@Override
 	public EorEmployeeDataDto saveEorEmployeeAsDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 
-		logger.info("EorEmployeeServiceImpl -> saveEorEmployeeData");
+
 		try {
-			if(eorEmployeeDataDto.getEorEmployeeMasterId() == null &&  eorEmployeeDataDto.getSsn()!=null) {				
-				Map<String, Integer> mp=this.eorEmployeeDao.getEmployeeMasterIdBySsn(eorEmployeeDataDto.getSsn());
-				if(mp!=null) {
-				eorEmployeeDataDto.setEorEmployeeMasterId(Integer.valueOf(mp.get("masterId")+""));
-				eorEmployeeDataDto.setUpdateCount(Integer.valueOf(mp.get("updateCount")+""));
-				String status=this.eorEmployeeDao.getEorEmployeeStatus(mp.get("masterId"));
-				if("A".equals(CommonUtil.nullCheck(status))) {
-					throw new Exception(ApplicationConstants.ACTIVEtoDRAFT);
-				}else if("D".equals(CommonUtil.nullCheck(status))) {
-					throw new Exception(ApplicationConstants.MODIFY_DRAFT);
-				}
-				}
-			}	
-			Integer employeeId = eorEmployeeDataDto.getEorEmployeeId();
-			Integer masterId=eorEmployeeDataDto.getEorEmployeeMasterId();
-			if(CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId())==0)
-			{
-				throw new Exception(ApplicationConstants.Empty_EmployeeTypeID);
-			}else if(CommonUtil.nullCheck(this.eorEmployeeDao.getEmployeeTypeByEmployeeTypeId(eorEmployeeDataDto.getEmployeeTypeId())).isEmpty()) {
-				throw new Exception(ApplicationConstants.INVALID_EMPLOYEETYPEID);
-			}			
-			Integer eorEmployeeTypeId=eorEmployeeDataDto.getEmployeeTypeId();	
-			
-			List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdBTypeId(masterId,eorEmployeeTypeId);
-			
-			EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
-			EorEmployeeData eorEmployeeData = new EorEmployeeData();
-			
-			// check for Concurrency Control
-			if (eorEmployeeDataDto.getEorEmployeeMasterId() != null && eorEmployeeDataDto.getEorEmployeeMasterId() > 0) {
-				eorEmployeeMaster = getEntityById(EorEmployeeMaster.class, eorEmployeeDataDto.getEorEmployeeMasterId());
-			//	checkConcurrencyControl(eorEmployeeMaster.getUpdateCount(), eorEmployeeDataDto.getUpdateCount());
-			}
-			
-			  if(eorEmployeeDataDto.getProjectId() !=null && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) == 0) { 
-				  Integer eorId =  this.eorEmployeeDao.getEorId(eorEmployeeDataDto.getProjectId());
-			     if(CommonUtil.nullCheck(eorId)==0) { 
-				   throw new Exception(ApplicationConstants.EorId_NULL_BY_ProjectId+" "+eorEmployeeDataDto.getProjectId()); 
-				  } 
-			     eorEmployeeDataDto.setEorId(eorId); 
-			  }
-			
-			if(CommonUtil.nullCheck(eorEmployeeDataDto.getProjectId())==0 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) == 0) {
-				throw new Exception(ApplicationConstants.EorId_validation);
-			} 
 			String errMsg = ApplicationConstants.EMPTY_STRING, emptyString = ApplicationConstants.EMPTY_STRING;
 			if (StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
 				throw new Exception("SSN cannot be empty");
@@ -2239,20 +2194,58 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}else if (eorEmployeeDataDto.getSsn().substring(5, 9).equals("0000")){
 					errMsg += errMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
 				}
-		 }
+		     }
 			 if(!emptyString.equals(errMsg.trim())) {
 				 throw new Exception(errMsg);
 			 }
 			if (StringUtils.isBlank(eorEmployeeDataDto.getFirstName()) || StringUtils.isBlank(eorEmployeeDataDto.getLastName())) {
 				throw new Exception("Last Name and First name cannot be empty");
 			}
-			//commented below code for capspayone
-			/*if (StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
-				throw new Exception("DOB cannot be empty");
+			if(CommonUtil.nullCheck(eorEmployeeDataDto.getProjectId())==0 && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) == 0) {
+				throw new Exception(ApplicationConstants.EorId_validation);
+			} 
+			 if(eorEmployeeDataDto.getProjectId() !=null && CommonUtil.nullCheck(eorEmployeeDataDto.getEorId()) == 0) { 
+				  Integer eorId =  this.eorEmployeeDao.getEorId(eorEmployeeDataDto.getProjectId());
+			     if(CommonUtil.nullCheck(eorId)==0) { 
+				   throw new Exception(ApplicationConstants.EorId_NULL_BY_ProjectId+" "+eorEmployeeDataDto.getProjectId()); 
+				  } 
+			     eorEmployeeDataDto.setEorId(eorId); 
+			  }
+			 if(CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId())==0)
+				{
+					throw new Exception(ApplicationConstants.Empty_EmployeeTypeID);
+				}else if(CommonUtil.nullCheck(this.eorEmployeeDao.getEmployeeTypeByEmployeeTypeId(eorEmployeeDataDto.getEmployeeTypeId())).isEmpty()) {
+					throw new Exception(ApplicationConstants.INVALID_EMPLOYEETYPEID);
+				}
+			if(eorEmployeeDataDto.getEorEmployeeMasterId() == null &&  eorEmployeeDataDto.getSsn()!=null) {	
+				EorEmployeeMappingDataDto eorEmpMappingDtoData = new EorEmployeeMappingDataDto();
+				eorEmpMappingDtoData = getEorEmployeeMappingData(eorEmployeeDataDto.getSsn() ,eorEmployeeDataDto.getEorId(),eorEmployeeDataDto.getEmployeeTypeId());
+				if(eorEmpMappingDtoData!=null) {
+					throw new Exception(ApplicationConstants.EOR_EMPLOYEE_FOUND);
+				}
+				}
+			Map<String, Integer> mp=this.eorEmployeeDao.getEmployeeMasterIdBySsn(eorEmployeeDataDto.getSsn());
+			if(mp!=null) {
+			eorEmployeeDataDto.setEorEmployeeMasterId(Integer.valueOf(mp.get("masterId")+""));
+			eorEmployeeDataDto.setUpdateCount(Integer.valueOf(mp.get("updateCount")+""));
 			}
-			if (StringUtils.isBlank(eorEmployeeDataDto.getGender())) {
-				throw new Exception("Gender cannot be empty");
-			}*/
+		
+		   Integer employeeId = eorEmployeeDataDto.getEorEmployeeId();
+		   Integer masterId=eorEmployeeDataDto.getEorEmployeeMasterId();
+		   Integer eorEmployeeTypeId=eorEmployeeDataDto.getEmployeeTypeId();	
+		
+		   List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdBTypeId(masterId,eorEmployeeTypeId);
+		
+		   EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
+		   EorEmployeeData eorEmployeeData = new EorEmployeeData();
+			
+			// check for Concurrency Control
+			if (eorEmployeeDataDto.getEorEmployeeMasterId() != null && eorEmployeeDataDto.getEorEmployeeMasterId() > 0) {
+				eorEmployeeMaster = getEntityById(EorEmployeeMaster.class, eorEmployeeDataDto.getEorEmployeeMasterId());
+			//	checkConcurrencyControl(eorEmployeeMaster.getUpdateCount(), eorEmployeeDataDto.getUpdateCount());
+			}
+			
+			
 			if (eorEmployeeDataDto.getAlternateEmployeeID() == null) {
 				eorEmployeeDataDto.setAlternateEmployeeID("");
 			}			
