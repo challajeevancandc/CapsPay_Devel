@@ -49,15 +49,25 @@ public class ProjectBatchFeeController extends ErrorHandlingController {
 	public @ResponseBody
 	ProjectBatchFeeDto getProjBatchDetails(final Integer feeTypeId, String effectiveDate) throws Exception {
 		logger.info("ProjectBatchFeeController -> getProjBatchDetails");
-		effectiveDate = escapeHtml(effectiveDate);
-		return projectBatchFeeService.getProjBatchDetails(feeTypeId, effectiveDate);
+		try {
+			effectiveDate = escapeHtml(effectiveDate);
+			return projectBatchFeeService.getProjBatchDetails(feeTypeId, effectiveDate);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
 	} 
 	
-	@RequestMapping(value = "/projectBatchFeeController/getOtRuleEffectiveDateList", method = RequestMethod.GET,headers = "Accept=application/json")
+	@RequestMapping(value = "/projectBatchFeeController/getProjectBatchEffectiveDateList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
-	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Integer feeTypeId) throws Exception {
-		logger.info("ProjectBatchFeeController -> getOtRuleEffectiveDateList");
-		return projectBatchFeeService.getOtRuleEffectiveDateList(feeTypeId);
+	List<RulesEffectiveDateComboDto> getProjectBatchEffectiveDateList(Integer feeTypeId) throws Exception {
+		logger.info("ProjectBatchFeeController -> getProjectBatchEffectiveDateList");
+		try {
+			return projectBatchFeeService.getProjectBatchEffectiveDateList(feeTypeId);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+			}
 	}
 
 }

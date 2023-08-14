@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.client-clientfee-viewctrl',
-	requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow', 'CapsPay.model.rules.FringeRuleLineDetail'],
+	
 	
 	 clientFeeId: null,
 	currentEffectiveDate : null,
@@ -19,9 +19,8 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 	
 	onEffectiveSelectDate : function(combo, record, eOpts) {
 		var me = this;
-		// Helper.showProgressWin('Loading...','Please wait...');
 		me.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
-		me.fetchClientRuleLineDetail(me.feeTypeId, record.get('effectiveDate').toString());
+		me.fetchClientFeeDetail(me.feeTypeId, record.get('effectiveDate').toString());
 	   me.currentEffectiveDate = record.get('effectiveDate');// Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
 	
@@ -37,21 +36,20 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 			// calling me mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 		//	me.enableButtonsOnRecordSelection(me.currentForm);
-			
-			// store fringeLineId
-          me.feeTypeId = selectedRecord.get('feeTypeId');
+		
+		   me.feeTypeId = selectedRecord.get('feeTypeId');
 			me.clientFeeId=selectedRecord.get('clientFeeId');
 			var effectiveDate = selectedRecord.get('effectiveDate');
 			// Load effective dated rows combo store
-			var clientRuleLineEfectiveDateComboStore = me.getStore('clientEfectiveDateComboList');
-			clientRuleLineEfectiveDateComboStore.getProxy().setExtraParams({
+			var clientFeeEfectiveDateComboStore = me.getStore('clientEfectiveDateComboList');
+			clientFeeEfectiveDateComboStore.getProxy().setExtraParams({
 				feeTypeId : selectedRecord.get('feeTypeId')
 			}); 
-			clientRuleLineEfectiveDateComboStore.load(function(records, operation, success) {
+			clientFeeEfectiveDateComboStore.load(function(records, operation, success) {
 				if (success) {
 					if (records.length > 0) {
 						// load change of day rule detail
-						me.fetchClientRuleLineDetail(selectedRecord.get('feeTypeId'), effectiveDate);
+						me.fetchClientFeeDetail(selectedRecord.get('feeTypeId'), effectiveDate);
 					}else{
 						me.lookupReference('effectiveDateList').select();
 					}
@@ -60,7 +58,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 		}
 	},
 	
-	fetchClientRuleLineDetail : function(feeTypeId, effectiveDate) {
+	fetchClientFeeDetail : function(feeTypeId, effectiveDate) {
 		var me = this;
 		var paramsObject = '';
 		if (effectiveDate == null) {
@@ -73,8 +71,9 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 				'effectiveDate' : effectiveDate
 			};
 		}
-	  var clientRuleLineDetailStore = Helper.getStoreObject('clientFeesController/getclientDetails', 'CapsPay.model.client.ClientFee', paramsObject, false);
-	   clientRuleLineDetailStore.load(function(records, operation, success) {
+		//me.showProgressWindow('Updating, please wait...', 'Updating...');
+	  var clientFeeDetailStore = Helper.getStoreObject('clientFeesController/getclientDetails', 'CapsPay.model.client.ClientFee', paramsObject, false);
+	   clientFeeDetailStore.load(function(records, operation, success) {
 			if (success) { 
 				Ext.MessageBox.hide();
 				if (operation._response.responseText != "" && operation._response.responseText != undefined) { 
@@ -200,6 +199,30 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 		}
 		return formValues;
 	},
+	
+	
+	onClearBtnClick : function() {
+		var me = this;
+		me.formFieldValues = '';
+		me.clientFeeId = null;
+		me.currentEffectiveDate = null;
+		// Searching the delete button
+		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.lookupReference('clientFeeForm'))[0];
+		// Searching the duplicate button
+		var duplicateBtn = Ext.ComponentQuery.query('button[text="Duplicate"]', me.lookupReference('clientFeeForm'))[0];
+
+		if (deleteBtn) {
+			// enabling delete button
+			deleteBtn.setDisabled(true);
+		}
+		if (duplicateBtn) {
+			// enabling duplicate button
+			duplicateBtn.setDisabled(true);
+		}
+		me.lookupReference('effectiveDateList').getStore().removeAll();
+		me.lookupReference('clientFeeForm').reset();
+	},	
+	
 	
 	isClientFeeValid : function() {
 		var me = this;

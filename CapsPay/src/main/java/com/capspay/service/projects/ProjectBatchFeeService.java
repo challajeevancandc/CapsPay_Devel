@@ -12,7 +12,7 @@ public interface ProjectBatchFeeService {
 	
 	public ProjectBatchFeeDto saveOrUpdateProjectBatchFee(ProjectBatchFeeDto projectBatchFeeDto) throws Exception;
 
-	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Integer feeTypeId) throws Exception;
+	List<RulesEffectiveDateComboDto> getProjectBatchEffectiveDateList(Integer feeTypeId) throws Exception;
 
 	public ProjectBatchFeeDto getProjBatchDetails(Integer feeTypeId, String effectiveDate)throws Exception;;
 }

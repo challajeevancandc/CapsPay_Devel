@@ -62,7 +62,7 @@ public class ClientFeesDaoImpl implements ClientFeesDao {
 	}
 	
 	@Override
-	public ClientFeesDto getclientDetails(Integer feeTypeId, String effectiveDate) {
+	public ClientFeesDto getclientDetails(Integer feeTypeId, Date effectiveDate) {
 		logger.info("ClientFeesDaoImpl -> getclientDetails");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("feeTypeId", feeTypeId);
@@ -77,7 +77,8 @@ public class ClientFeesDaoImpl implements ClientFeesDao {
 	}	
     
 	@Override
-	public ClientFeesDto getclientExistingEffectiveDate(Integer feeTypeId, String effectiveDate) {		
+	public ClientFeesDto getclientExistingEffectiveDate(Integer feeTypeId, String effectiveDate) {
+		logger.info("ClientFeesDaoImpl -> getclientExistingEffectiveDate");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("feeTypeId", feeTypeId);
 		params.put("effectiveDate", effectiveDate);
@@ -86,7 +87,8 @@ public class ClientFeesDaoImpl implements ClientFeesDao {
 	}
 	
 	@Override
-	public void updateExistingExpDate(Integer feeTypeId, String effectiveDate, String expiryDate) {		
+	public void updateExistingExpDate(Integer feeTypeId, String effectiveDate, String expiryDate) {
+		logger.info("ClientFeesDaoImpl -> updateExistingExpDate");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("feeTypeId", feeTypeId);
 		params.put("effectiveDate", effectiveDate);

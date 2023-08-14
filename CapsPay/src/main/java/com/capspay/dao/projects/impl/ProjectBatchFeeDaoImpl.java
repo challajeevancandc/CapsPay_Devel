@@ -1,5 +1,6 @@
 package com.capspay.dao.projects.impl;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,7 +57,7 @@ public class ProjectBatchFeeDaoImpl implements ProjectBatchFeeDao {
 	}
 	
 	@Override
-	public ProjectBatchFeeDto getProjBatchDetails(Integer feeTypeId, String effectiveDate)throws Exception {
+	public ProjectBatchFeeDto getProjBatchDetails(Integer feeTypeId, Date effectiveDate)throws Exception {
 		logger.info("ProjectBatchFeeDaoImpl -> getclientDetails");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("feeTypeId", feeTypeId);

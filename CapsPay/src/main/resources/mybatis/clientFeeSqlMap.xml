@@ -64,8 +64,7 @@
     		fee_type_id AS feeTypeId,
        		effective_date AS effectiveDate
 		FROM   capspay.Cl_Client_Fee
-		WHERE  is_deleted = 0
-		       AND fee_type_id = #{feeTypeId}
+		WHERE  fee_type_id = #{feeTypeId}
 		       AND is_deleted=0
 		       AND Effective_Date IS NOT NULL
 		ORDER  BY

@@ -75,15 +75,26 @@ public class ClientFeesController extends ErrorHandlingController {
 	public @ResponseBody
 	ClientFeesDto getclientDetails(final Integer feeTypeId, String effectiveDate) throws Exception {
 		logger.info("ClientFeesController -> getclientDetails");
-		effectiveDate = escapeHtml(effectiveDate);
-		return clientFeesService.getclientDetails(feeTypeId, effectiveDate);
+		try {
+			effectiveDate = escapeHtml(effectiveDate);
+			return clientFeesService.getclientDetails(feeTypeId, effectiveDate);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+			
+		}
 	} 
 	
-	@RequestMapping(value = "/clientFeesController/getOtRuleEffectiveDateList", method = RequestMethod.GET,headers = "Accept=application/json")
+	@RequestMapping(value = "/clientFeesController/getClientFeeEffectiveDateList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Integer feeTypeId) throws Exception {
-		logger.info("ClientFeesController -> getOtRuleEffectiveDateList");
-		return clientFeesService.getOtRuleEffectiveDateList(feeTypeId);
+		logger.info("ClientFeesController -> getClientFeeEffectiveDateList");
+		try {
+			return clientFeesService.getClientFeeEffectiveDateList(feeTypeId);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+			}
 	}
 	
 }

@@ -32,7 +32,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'clientFeesController/getOtRuleEffectiveDateList',
+				url : 'clientFeesController/getClientFeeEffectiveDateList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

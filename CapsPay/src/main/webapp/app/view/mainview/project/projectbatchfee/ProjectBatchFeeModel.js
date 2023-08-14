@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeModel',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'projectBatchFeeController/getOtRuleEffectiveDateList',
+				url : 'projectBatchFeeController/getProjectBatchEffectiveDateList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

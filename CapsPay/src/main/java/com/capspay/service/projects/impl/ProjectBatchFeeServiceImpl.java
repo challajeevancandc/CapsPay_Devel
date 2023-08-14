@@ -104,7 +104,7 @@ public class ProjectBatchFeeServiceImpl extends ConcurrencyControllServiceUtilit
 			} else {
 				dbEffectiveDate = new Date();
 			}
-			return projectBatchFeeDao.getProjBatchDetails(feeTypeId, effectiveDate);
+			return projectBatchFeeDao.getProjBatchDetails(feeTypeId, dbEffectiveDate);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -113,9 +113,9 @@ public class ProjectBatchFeeServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	
 	@Override
-	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(final Integer feeTypeId) throws Exception {
+	public List<RulesEffectiveDateComboDto> getProjectBatchEffectiveDateList(final Integer feeTypeId) throws Exception {
 		try {
-			logger.info("ProjectBatchFeeServiceImpl -> getOtRuleEffectiveDateList");
+			logger.info("ProjectBatchFeeServiceImpl -> getProjectBatchEffectiveDateList");
 			return projectBatchFeeDao.getProjBatchEffectiveDateList(feeTypeId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

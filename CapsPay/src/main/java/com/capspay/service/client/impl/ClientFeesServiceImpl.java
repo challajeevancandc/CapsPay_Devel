@@ -114,7 +114,7 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 			} else {
 				dbEffectiveDate = new Date();
 			}
-			return clientFeesDao.getclientDetails(feeTypeId, effectiveDate);
+			return clientFeesDao.getclientDetails(feeTypeId, dbEffectiveDate);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -122,9 +122,9 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 	} 
 	
 	@Override
-	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(final Integer feeTypeId) throws Exception {
+	public List<RulesEffectiveDateComboDto> getClientFeeEffectiveDateList(final Integer feeTypeId) throws Exception {
 		try {
-			logger.info("ClientFeesServiceImpl -> getOtRuleEffectiveDateList");
+			logger.info("ClientFeesServiceImpl -> getClientFeeEffectiveDateList");
 			return clientFeesDao.getClientEffectiveDateList(feeTypeId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

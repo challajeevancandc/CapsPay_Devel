@@ -1,5 +1,6 @@
 package com.capspay.dao.projects;
 
+import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
@@ -14,7 +15,7 @@ public interface ProjectBatchFeeDao {
 
 	public List<RulesEffectiveDateComboDto> getProjBatchEffectiveDateList(Integer feeTypeId)throws Exception;
 
-	ProjectBatchFeeDto getProjBatchDetails(Integer feeTypeId, String effectiveDate)throws Exception;
+	ProjectBatchFeeDto getProjBatchDetails(Integer feeTypeId, Date effectiveDate)throws Exception;
 
 	ProjectBatchFeeDto getProjBatchExistingEffectiveDate(Integer feeTypeId, String effectiveDate);
 
