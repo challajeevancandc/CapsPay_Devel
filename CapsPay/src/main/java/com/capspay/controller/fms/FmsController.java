@@ -3717,13 +3717,13 @@ try {
 			}
 		}
 	 
-	 @RequestMapping(value = "/fmsController/getTrackingKeyDetailsByProjectId", method = RequestMethod.POST,headers = "Accept=application/json")
+	 @RequestMapping(value = "/fmsController/getTrackingKeyDetailsByParam", method = RequestMethod.POST,headers = "Accept=application/json")
 		public @ResponseBody
-		List<TrackingKey> getProjectTrackingKeyDetailsByProjectId(Integer projectId) throws Exception {
+		List<TrackingKey> getTrackingKeyDetailsByParam(Integer projectId) throws Exception {
 			TrackingkeysDto trackingKeyDetails = new TrackingkeysDto();
 			List<TrackingKey> tklist=new  ArrayList<TrackingKey>();
 			try {
-				trackingKeyDetails = projectDao.getTrackingKeyDetailsByProjectId(projectId);
+				trackingKeyDetails = projectDao.getTrackingKeyDetailsByParam(projectId);
 				tklist.add(trackingKeyDetails.getTk1());
 				tklist.add(trackingKeyDetails.getTk2());
 				tklist.add(trackingKeyDetails.getTk3());

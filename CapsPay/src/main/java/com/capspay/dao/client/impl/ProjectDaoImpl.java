@@ -401,10 +401,10 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectList("projectSqlMap.projectDtoList",param);
 	}
 	@Override
-	public TrackingkeysDto getTrackingKeyDetailsByProjectId(Integer projectId){
+	public TrackingkeysDto getTrackingKeyDetailsByParam(Integer projectId){
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
-		return sessionTemplate.selectOne("projectSqlMap.getTrackingKeyDetailsByProjectId",param);
+		return sessionTemplate.selectOne("projectSqlMap.getTrackingKeyDetailsByParam",param);
 	}
 	@Override
 	public List<EorEmployeeDto> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto){
