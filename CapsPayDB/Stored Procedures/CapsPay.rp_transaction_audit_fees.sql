@@ -530,8 +530,8 @@ AS
                  billing.calc_by AS rate_type,
                  --    feeType.ratetype,
                  SUM(ISNULL(billing.amount, 0)) AS bill_amount,
-				 ps.Invoice_Group_Id AS Invoice_group_id
-      FROM       (SELECT DISTINCT Batch_id FROM #bea2keys) AS #bea2keys 
+				 #bea2keys.Invoice_Group_Id AS Invoice_group_id
+      FROM       #bea2keys 
       INNER JOIN Capspay.Pa_Batch_Billing billing ON #bea2keys.batch_id = billing.batch_id
                                                      AND billing.is_deleted = 0
       INNER JOIN Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id -- PS 4/23/12
@@ -540,7 +540,7 @@ AS
         COALESCE(billing.description, ISNULL(feeType.description, '')),
         feeType.rate,
         billing.calc_by,
-		ps.Invoice_Group_Id
+		#bea2keys.Invoice_Group_Id
       ORDER      BY
         category_order,
         sort_order,
