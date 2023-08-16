@@ -131,7 +131,7 @@ $P{pAggregateBy},
 $P{pOrderBy},
 $P{peor},
 $P{pUserId},
-$P{pIsGTN},992
+$P{pIsGTN}
 ;]]>
 	</queryString>
 	<field name="Process_Center_Name" class="java.lang.String"/>

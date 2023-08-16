@@ -23,7 +23,7 @@ CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id             
                                                        @P_User_Id                INT,
 													   @P_Is_Gtn_Process         BIT,
 													   @P_Is_Gtn				 BIT,
-													   @ReportId				 INT
+													   @P_ReportId				 INT
 AS
   BEGIN
       SET Nocount ON;
@@ -562,12 +562,12 @@ AS
          )
          SELECT 
             Invoice_group_id AS Invoice_Group_Id,
-            CASE when @ReportId=391 THEN 391
-				WHEN @ReportId=1069 THEN 1069
-		        when @ReportId=984 THEN 984
-		        WHEN @ReportId=1055 THEN 1055
-		        WHEN @ReportId=996 THEN 996
-				WHEN @ReportId=670 THEN 670
+            CASE when @P_ReportId=391 THEN 391
+				WHEN @P_ReportId=1069 THEN 1069
+		        when @P_ReportId=984 THEN 984
+		        WHEN @P_ReportId=1055 THEN 1055
+		        WHEN @P_ReportId=996 THEN 996
+				WHEN @P_ReportId=670 THEN 670
 		   ELSE  985
 		   END AS Report_Id,
             'CapsPay.rp_transaction_audit_fees' AS SP_Name,

@@ -107,7 +107,7 @@ $P{pRadioButton},
 $P{pOrderBy},
 $P{peor},
 $P{pUserId},
-$P{pIsGTN},716
+$P{pIsGTN}
 ;]]>
 	</queryString>
 	<field name="is_virtual_office" class="java.lang.Long"/>

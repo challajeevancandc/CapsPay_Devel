@@ -21,8 +21,7 @@ CREATE PROCEDURE [CapsPay].[rp_invoice]  @P_Office              TINYINT,
                                         @P_Order_By            VARCHAR(50),
                                         @P_Eor                 TINYINT,
                                         @P_User_Id             INT,
-										@P_Is_Gtn			   BIT,
-										@ReportID			  INT
+										@P_Is_Gtn			   BIT
 AS
   BEGIN
       SET Nocount ON;
@@ -750,7 +749,7 @@ AS
 		)
 		SELECT 
 		idinvoice_group AS Invoice_Group_Id,
-		@ReportID AS Report_Id,
+		716 AS Report_Id,
 		'CapsPay.rp_invoice' as SP_Name,
 		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday) AS Invoice_Total,
 		0 AS Is_Deleted,
