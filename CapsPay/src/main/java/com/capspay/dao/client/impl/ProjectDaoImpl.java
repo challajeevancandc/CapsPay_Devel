@@ -417,7 +417,7 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("lastName", searchProjectEmployeeDto.getLastName());
 		param.put("ssn", searchProjectEmployeeDto.getSsn());
 		param.put("last4ssn", searchProjectEmployeeDto.getLast4ssn());
-		return sessionTemplate.selectList("projectSqlMap.getProjectEmpolyeeList",param);
+		return rptSessionTemplate.selectList("projectSqlMap.getProjectEmpolyeeList",param);
 	}
 
 	@Override
