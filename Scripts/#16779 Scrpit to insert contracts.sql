@@ -1,13 +1,15 @@
 INSERT INTO CapsPay.IAP_MP_Contract
 (
     [Contract_Id],
-    [Contract_Name],
-    [Is_Deleted]
+    [Is_Deleted],
+    [Created_BY],
+	[Updated_By]
 )
 SELECT Contract_Id,
-       Contract_Name,
-       0 as Is_Deleted
-FROM CapsPay.Hg_Contract
+       0 AS Is_Deleted,
+       10347 AS Created_BY,
+	   NULL AS Updated_By
+FROM CapsPay.Hg_Contract con
 WHERE Contract_Name IN ( '399 AICP AT', '399 AICP ATD', '399 AICP ATD - W AREA STANDARDS', '399 AICP LM',
                          '399 AICP LM W/ AREA STANDARDS SUPP.', '399 AICP TEAMSTERS', '399 AICP TEAMSTERS - HYPHENATE',
                          '399 AICP TEAMSTERS W/ AREA STANDARDS SUPP.', '399 AICP TEAMSTERS W/ ASA - HYPHENATE',
@@ -33,4 +35,11 @@ WHERE Contract_Name IN ( '399 AICP AT', '399 AICP ATD', '399 AICP ATD - W AREA S
                          '399 PSA COMM2 HYPHENATE - ALTERNATIVE SUPP', '399 PSA COMM2 LM - ALTERNATIVE SUPP',
                          '399 PSA COMM2 TEAMSTERS - ALTERNATIVE SUPP'
                        )
-      AND Is_Deleted = 0;
+      AND Is_Deleted = 0
+      AND NOT EXISTS
+(
+    SELECT 1
+    FROM CapsPay.IAP_MP_Contract IAP
+    WHERE con.Contract_Id = IAP.Contract_Id
+          AND IAP.Is_Deleted = 0
+);

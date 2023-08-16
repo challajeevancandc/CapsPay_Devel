@@ -2,9 +2,10 @@ CREATE TABLE CapsPay.IAP_MP_Contract
 (
     IAP_MP_Contract_Id INT NOT NULL IDENTITY(1, 1),
     [Contract_Id] INT,
-    [Contract_Name] VARCHAR(128),
     [Is_Deleted] BIT NOT NULL
         DEFAULT ((0)),
+    [Created_By] INT,
+    [Updated_By] INT NULL,
     [Valid_From] [DATETIME2](7) GENERATED ALWAYS AS ROW START NOT NULL,
     [Valid_To] [DATETIME2](7) GENERATED ALWAYS AS ROW END NOT NULL
         CONSTRAINT [PK_IAP_MP_Contract_Id]
