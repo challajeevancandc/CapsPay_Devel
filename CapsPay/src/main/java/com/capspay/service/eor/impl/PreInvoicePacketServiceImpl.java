@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
@@ -47,6 +48,7 @@ import com.capspay.upload.studioplus.StudioPlusUserService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.UploadTypeEnum;
 import com.capspay.utils.reports.ReportUtil;
@@ -114,6 +116,8 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 	@Autowired
 	TimecardService timecardService;
 	
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
@@ -327,6 +331,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 
 	//TODO : add metadata 
 	private FileDataVO prepareUploadMetaData(PreInvoiceAuditDto preInvoiceAuditDto, FileDataVO fileDataVO) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Map<String, Object> map = new HashMap<>();
 		JSONParser parser = new JSONParser();
 		Calendar cal = Calendar.getInstance();
@@ -335,7 +340,9 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 		String day = null;
 		String month = null;
 		Map<String, String> studioPlusMap = new HashMap<>();
-		String metaAttributes = "{\"batchId\" : \"" + preInvoiceAuditDto.getBatchList() + "\"}";
+		String metaAttributes = "{\"batchId\" : \"" + preInvoiceAuditDto.getBatchList()+""+ "\"}";
+		commonDao.saveAPILog(methodName, "MetaData", "metaAttributes"+metaAttributes  ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+		
 		
 		if(fileDataVO.getClientParentName() == null && preInvoiceAuditDto.getClientParentId() != null) {
 			List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(preInvoiceAuditDto.getClientParentId()); //filedatavo do not have it ?
@@ -422,6 +429,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 		}
 		fileDataVO.setInvoiceAuditMetadataMap(map);
 		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
+		commonDao.saveAPILog(methodName, "MetaData", "studioPlusMap"+studioPlusMap.toString()  ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 		return fileDataVO;
 	}
 
