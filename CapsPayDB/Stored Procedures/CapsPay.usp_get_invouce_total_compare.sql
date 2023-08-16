@@ -1,4 +1,4 @@
-CREATE PROCEDURE [CapsPay].[usp_get_invouce_total_compare](
+CREATE PROCEDURE [CapsPay].[usp_get_invoice_total_compare](
 @P_Invoice_Group_Id BIGINT 
 )
 AS

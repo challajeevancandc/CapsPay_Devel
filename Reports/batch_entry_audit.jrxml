@@ -83,7 +83,6 @@
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pIsGTN" class="java.lang.Boolean"/>
-	<parameter name="parameter1" class="java.lang.String"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_batch_entry_audit
 $P{pClient_from},

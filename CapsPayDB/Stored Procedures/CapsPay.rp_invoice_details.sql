@@ -6,7 +6,7 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_details]@P_Invoice_Id   BIGINT,
                                                 @P_Is_Feedetail SMALLINT,
                                                 @P_Is_Bmp       SMALLINT,
 												@P_Is_Gtn       BIT,
-												@reportId		INT
+												@P_ReportId		INT
 AS
   BEGIN
       SET Nocount ON;
@@ -776,7 +776,7 @@ AS
 		)
 		SELECT 
 		idinvoicegroup AS Invoice_Group_Id,
-		@reportId AS Report_Id,
+		@P_ReportId AS Report_Id,
 		'CapsPay.rp_invoice_details' AS SP_Name,
 		SUM(ISNULL(amount,0)) AS Invoice_Total,
 		0 AS Is_Deleted,
@@ -959,7 +959,7 @@ AS
 		)
 		SELECT 
 		idinvoicegroup AS Invoice_Group_Id,
-		@reportId AS Report_Id,
+		@P_ReportId AS Report_Id,
 		'CapsPay.rp_invoice_details' AS SP_Name,
 		SUM(ISNULL(amount,0)) AS Invoice_Total,
 		0 AS Is_Deleted,
@@ -1097,7 +1097,7 @@ AS
 		)
 		SELECT 
 		 idinvoicegroup AS Invoice_Group_Id,
-		@reportId AS Report_Id,
+		@P_ReportId AS Report_Id,
 		'CapsPay.rp_invoice_details' AS SP_Name,
 		SUM(ISNULL(amount,0)) AS Invoice_Total,
 		0 AS Is_Deleted,

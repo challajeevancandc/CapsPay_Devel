@@ -24,8 +24,7 @@ CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office_Id                 VARCHA
                                             @P_User_Id                BIGINT,
 											@P_Report_id              INT ,--1 for Fringe Recap Report (Fringe Totals by Employee)
 																		  --0 for Fringe Recap Report			
-											@P_Is_Gtn				BIT,
-											@reportID				INT
+											@P_Is_Gtn				BIT
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -2064,7 +2063,7 @@ AS
 	  )
 	  SELECT 
 	  idinvoice_group AS Invoice_Group_Id,
-	  @reportID AS  Report_Id,
+	  IIF(@P_Report_id=1,974,763) AS  Report_Id,
 	  'CapsPay.rp_fringe_recap' AS SP_Name,
 	  (total_gross+tax_fica+tax_medi+tax_fui+tax_sui+fee_wcomp+fee_phw+fee_vac+fee_adv+fee_other+fee_handling)AS Invoice_Total,
 	  0 AS Is_Deleted,

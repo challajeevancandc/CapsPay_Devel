@@ -20,8 +20,7 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_fee_summary_bmp] @P_Office               
                                                        @P_Order_By              VARCHAR(50),
                                                        @P_Eor_Id                TINYINT,
                                                        @P_User_Id               INT,
-													   @P_Is_Gtn				BIT,
-													   @ReportId				INT
+													   @P_Is_Gtn				BIT
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
@@ -898,7 +897,7 @@ AS
 		)
 		SELECT 
 		idinvoice_group AS Invoice_Group_Id,
-		@reportId AS Report_Id,
+		762 AS Report_Id,
 		'CapsPay.rp_invoice_fee_summary_bmp' as SP_Name,
 		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday) AS Invoice_Total,
 		0 AS Is_Deleted,
