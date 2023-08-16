@@ -436,6 +436,6 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("projectId", projectId);
 		param.put("tk1Value","".equals(tk1Value)?null: tk1Value);
 		param.put("searchString","".equals(searchString)?null: "%"+searchString+"%");
-		return sessionTemplate.selectList("projectSqlMap.getCostCodeByParam",param);
+		return rptSessionTemplate.selectList("projectSqlMap.getCostCodeByParam",param);
 	}
 }
