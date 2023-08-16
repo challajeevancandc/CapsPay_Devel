@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 
- CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]( @P_Invoice_Group_Id BIGINT=1045745,
+ CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]( @P_Invoice_Group_Id BIGINT,
         @P_User_Id INT)
 AS
     SET NOCOUNT ON;
