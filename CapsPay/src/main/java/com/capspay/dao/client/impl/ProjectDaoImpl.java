@@ -47,6 +47,9 @@ public class ProjectDaoImpl implements ProjectDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 	
+	@Autowired
+	 private SqlSessionTemplate rptSessionTemplate;
+	
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, final Integer isClientUser, final String projectName) {
 		logger.info("ProjectDaoImpl -> getProjectHeaderComboList");
@@ -404,7 +407,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	public TrackingkeysDto getTrackingKeyDetailsByParam(Integer projectId){
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
-		return sessionTemplate.selectOne("projectSqlMap.getTrackingKeyDetailsByParam",param);
+		return rptSessionTemplate.selectOne("projectSqlMap.getTrackingKeyDetailsByParam",param);
 	}
 	@Override
 	public List<EorEmployeeDto> getProjectEmpolyeeList(SearchProjectEmployeeDto searchProjectEmployeeDto){
