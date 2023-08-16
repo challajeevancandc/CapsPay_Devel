@@ -115,6 +115,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private String batchType;
 	
 	private String workStartDate;
+	
+	private String workEndDate;
 
 	private String timecardSOW;
 
@@ -2362,6 +2364,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setSource(String source) {
 		this.source = source;
+	}
+
+	public String getWorkEndDate() {
+		return workEndDate;
+	}
+
+	public void setWorkEndDate(String workEndDate) {
+		this.workEndDate = workEndDate;
 	}
 	
 }

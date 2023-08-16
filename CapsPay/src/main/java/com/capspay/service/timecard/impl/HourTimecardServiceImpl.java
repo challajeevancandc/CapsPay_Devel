@@ -894,11 +894,17 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			/*expiry date warning*/
 			List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardDao.checkJobTitleExpiry(hourTimecardDto.getTimecardHeaderId());
-			if(crewTimecardDtoList!=null && !crewTimecardDtoList.isEmpty()) {			
+			if(crewTimecardDtoList!=null && !crewTimecardDtoList.isEmpty()) {
 			for(CrewTimecardHeaderDto crewTimecardHeaderDto : crewTimecardDtoList) {
 			if(crewTimecardHeaderDto.getJobTitle()!=null && crewTimecardHeaderDto.getWorkStartDate()!=null) {
-			hourTimecardDto.getMessageList().add(new MessageDto(1, "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" is expired. Please select another job title"));
-			}
+				String message = "";
+				if(crewTimecardHeaderDto.getWorkStartDate().equalsIgnoreCase(crewTimecardHeaderDto.getWorkEndDate())) {
+					message =  "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" is expired. Please select another job title";
+				}else {
+					message = "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" to "+crewTimecardHeaderDto.getWorkEndDate()+" is expired. Please select another job title";
+			   }
+				hourTimecardDto.getMessageList().add(new MessageDto(1, message));
+				}
 			}
 			timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
 			}
