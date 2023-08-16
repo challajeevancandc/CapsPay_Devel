@@ -222,7 +222,7 @@ AS
 					   AND ps.Check_Number IS NOT NULL
 					   and ps.FMS_Upload_Initiated_On is null
 					   AND ISNULL(pp.payment_status,'''')!=''V''
-					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 10 rows only';
+					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 1000 rows only';
 
 					   PRINT @sql;
 					   EXEC sp_executesql @sql;
