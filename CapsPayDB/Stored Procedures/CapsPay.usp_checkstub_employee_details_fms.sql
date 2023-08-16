@@ -155,8 +155,7 @@ AS
 			INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
 			INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
             WHERE      ig.Is_Sent_To_Accounting = 1
-                       AND (ps.file_reference_id IS NULL
-                             OR ps.is_override = 1)
+                       AND ps.file_reference_id IS NULL
                        AND ps.is_deleted = 0
                        AND ig.is_deleted = 0
                        AND pp.is_deleted = 0
