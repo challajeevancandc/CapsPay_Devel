@@ -1,4 +1,4 @@
-CREATE PROCEDURE CapsPay.usp_checkstub_employee_details_fms @P_Check_Number varchar(100)
+CREATE PROCEDURE CapsPay.usp_checkstub_employee_details_fms @P_Check_Number VARCHAR(100)
 WITH RECOMPILE
 AS
   BEGIN
@@ -90,8 +90,8 @@ AS
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
             INNER JOIN CapsPay.Cl_Project AS proj ON ig.project_id = proj.project_id
             INNER JOIN CapsPay.Cl_Client AS cl ON cl.client_id = proj.client_id
-			left join capspay.cl_client as pcl on cl.client_parent_id=pcl.client_id and pcl.is_deleted=0
-            LEFT JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
+            left join capspay.cl_client as pcl on cl.client_parent_id=pcl.client_id and pcl.is_deleted=0
+			LEFT JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
 			INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
 			INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
 			LEFT JOIN CapsPay.Ps_Pay_Sheet ops ON ops.Pay_Sheet_Reprint_Id = ps.Pay_Sheet_Id AND ops.Is_Deleted=0
@@ -150,13 +150,12 @@ AS
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
             INNER JOIN CapsPay.Cl_Project AS proj ON ig.project_id = proj.project_id
             INNER JOIN CapsPay.Cl_Client AS cl ON cl.client_id = proj.client_id
-			left join capspay.cl_client as pcl on cl.client_parent_id=pcl.client_id and pcl.is_deleted=0
+            left join capspay.cl_client as pcl on cl.client_parent_id=pcl.client_id and pcl.is_deleted=0
             LEFT JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
 			INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
 			INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
-            WHERE      ps.file_reference_id IS NULL
-                       AND (ig.Is_Sent_To_Accounting = 1
-                             OR ps.is_override = 1)
+            WHERE      ig.Is_Sent_To_Accounting = 1
+                       AND ps.file_reference_id IS NULL
                        AND ps.is_deleted = 0
                        AND ig.is_deleted = 0
                        AND pp.is_deleted = 0
@@ -167,6 +166,65 @@ AS
 					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 1000 rows only';
 
 					   --PRINT @sql;
+					   EXEC sp_executesql @sql;
+
+            SET @sql='INSERT INTO #tmp_results
+            SELECT     DISTINCT 
+                       ps.check_number AS checkNumber,
+                       ig.eor_id AS eorId,
+                       ps.ssn AS ssn,
+                       ps.pay_date AS payDate,
+                       ig.client_id AS clientId,
+                       ig.project_id AS projectId,
+                       ps.updated_by AS updatedBy,
+                       ps.first_name AS firstName,
+                       ps.last_name AS lastName,
+                       CONVERT(DATE, NULL) AS workStartDate,
+                       CONVERT(DATE, NULL) AS workEndDate,
+                       YEAR(ps.pay_date) AS taxYear,
+                       ps.net_amount AS checkAmount,
+                       0.00 AS checkGross,
+                       iif(pp.payment_status = ''V'', ''true'', ''false'') AS isVoided,
+                       ps.eor_employee_id AS employeeId,
+                       ps.pay_sheet_id AS paySheetId,
+                       iif (pp.payment_status IS NULL , '''', pp.payment_status)  AS checkStatus,
+                       tca.production_company_name AS prodcoName,
+                       proj.proj_name AS projectTitle,
+                       CONVERT(DATE, NULL) AS weekEndingDate,
+					   ps.File_Reference_Id AS fileRefId,
+					   ps.Fms_File_Uploaded_On,
+					   ps.Is_Override AS isOverride,
+					   CASE WHEN ps.Is_Do_Not_Display_Checks=1 THEN 0 
+					        WHEN pb.Batch_Type=''Adjustment'' AND ps.Net_Amount=0 THEN 0 ELSE 1 END Is_Display_Check,
+					   ps.ECAD AS Check_Effective_Date,
+					   ig.Is_Sent_To_Accounting AS isSentToGL,
+					   ISNULL(proj.project_org_id,0) AS projectOrgId,
+					   ISNULL(cl.client_org_id,0) AS clientOrgId,
+					   ISNULL(cl.client_parent_id,0) as parentClientId,
+					   CONCAT(COALESCE(cl.client_name, ''''),IIF(cl.Client_Name IS NULL,'''','' - ''), COALESCE(cl.am_customer_num, '''')) AS clientName,
+					   ISNULL(cl.parent_client_org_id,0) as parentClientOrgId,
+					   CONCAT(COALESCE(pcl.Client_Name, ''''), IIF(pcl.Client_Name IS NULL,'''','' - ''), COALESCE(pcl.am_customer_num, '''')) AS parentClientName
+            FROM       CapsPay.Pr_Invoice_Group ig
+            INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
+            INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
+            INNER JOIN CapsPay.Cl_Project AS proj ON ig.project_id = proj.project_id
+            INNER JOIN CapsPay.Cl_Client AS cl ON cl.client_id = proj.client_id
+            left join capspay.cl_client as pcl on cl.client_parent_id=pcl.client_id and pcl.is_deleted=0
+            LEFT JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
+			INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+			INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+            WHERE      ig.Is_Sent_To_Accounting = 1
+                       AND ps.is_override = 1
+                       AND ps.is_deleted = 0
+                       AND ig.is_deleted = 0
+                       AND pp.is_deleted = 0
+					   AND ps.Pay_Date>=''12/05/2019''			   
+					   AND ps.Check_Number IS NOT NULL
+					   and ps.FMS_Upload_Initiated_On is null
+					   AND ISNULL(pp.payment_status,'''')!=''V''
+					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 10 rows only';
+
+					   PRINT @sql;
 					   EXEC sp_executesql @sql;
         END;
 
