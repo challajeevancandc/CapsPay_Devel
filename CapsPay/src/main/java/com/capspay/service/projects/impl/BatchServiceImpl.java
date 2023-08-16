@@ -539,6 +539,15 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		String message = ApplicationConstants.EMPTY_STRING;
 		if(StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getBatchDescription()))){
 			message += message.length()>0 ? " | 'BatchDescription' is a required field and can not null/empty" : "'BatchDescription' is a required field and can not null/empty" ;
+			return message;
+		}
+		if(CommonUtil.nullCheck(batchDto.getProjectId())==0) {
+			message += message.length()>0 ? " |  'ProjectId' is required field" : "'ProjectId' is required field" ;
+			return message;
+		}
+		if(CommonUtil.nullCheck(batchDto.getProjectLocationId())==0) {
+			message += message.length()>0 ? " |  'ProjectLocationId' is required field" : "'ProjectLocationId' is required field" ;
+			return message;
 		}
 		if(CommonUtil.nullCheck(batchDto.getLocationId())==0){
 			message += message.length()>0 ? " | 'LocationId' is a required field and can not null/empty" : "'LocationId' is a required field and can not null/empty" ;
@@ -559,13 +568,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		if(projectLocationComboDto.isEmpty()){
 			message += message.length()>0 ? " |  Location is not avaliable for this batch" : "Location is not avaliable for this batch" ;
 			return message;
-		}
-		if(CommonUtil.nullCheck(batchDto.getProjectId())==0) {
-			message += message.length()>0 ? " |  'ProjectId' is required field" : "'ProjectId' is required field" ;
-			return message;
-		}
-		if(CommonUtil.nullCheck(batchDto.getProjectLocationId())==0) {
-			message += message.length()>0 ? " |  'ProjectLocationId' is required field" : "'ProjectLocationId' is required field" ;
 		}
 		if(batchDto.getWorkStartDate()!=null && batchDto.getWorkStartDate()!=ApplicationConstants.EMPTY_STRING) {
 		Date workStartDate = null;
