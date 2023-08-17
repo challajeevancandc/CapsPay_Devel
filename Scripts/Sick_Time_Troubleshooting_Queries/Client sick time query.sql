@@ -470,6 +470,7 @@ WHERE t.isDeleted = 0
 GROUP BY t.Eor_Employee_Id,
          t.Client_Id,
          t.Rule_Id,
+		  ISNULL(t.isCurrentYear,0),
          YEAR(t.Work_Start_Date);
 
 DROP TABLE IF EXISTS #paidYears;
