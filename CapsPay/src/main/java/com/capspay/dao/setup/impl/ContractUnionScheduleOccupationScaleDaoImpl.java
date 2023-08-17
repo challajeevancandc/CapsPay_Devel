@@ -36,6 +36,9 @@ public class ContractUnionScheduleOccupationScaleDaoImpl implements ContractUnio
 	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@Autowired
+	 private SqlSessionTemplate rptSessionTemplate;
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -69,7 +72,7 @@ public class ContractUnionScheduleOccupationScaleDaoImpl implements ContractUnio
 		params.put("jobTitleId", unionOccupationDetailsComboDto.getJobTitleId());
 		params.put("workDates", workDateJson);
 		List<UnionOccupationDetailsComboDto> unionOccupationDetailsCombo;
-		unionOccupationDetailsCombo = sessionTemplate.selectList("contractSqlMap.getScaleRatebyDates", params);
+		unionOccupationDetailsCombo = rptSessionTemplate.selectList("contractSqlMap.getScaleRatebyDates", params);
 		return unionOccupationDetailsCombo;
 	}
 
