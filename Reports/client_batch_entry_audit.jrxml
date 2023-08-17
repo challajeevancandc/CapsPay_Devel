@@ -112,7 +112,7 @@ $P{peor},
 $P{pUserId},
 $P{pReportId},
 $P{pIsGtnProcess},
-$P{pIsGTN},670
+$P{pIsGTN}
 ;]]>
 	</queryString>
 	<field name="eor_name" class="java.lang.String"/>

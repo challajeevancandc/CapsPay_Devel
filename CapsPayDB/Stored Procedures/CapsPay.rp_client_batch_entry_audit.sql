@@ -30,6 +30,7 @@ AS
       --  variables
       IF isnull(@P_Aggregate_By, '') = ''
         SET @P_Aggregate_By = 'Timecard'
+		DROP TABLE IF EXISTS #tmp_cba
 		CREATE TABLE #tmp_cba(
 		report_name VARCHAR(10)
 		);
@@ -56,7 +57,7 @@ AS
         @P_User_Id ,              
         1,             
         @P_Is_Gtn_Process,
-		@P_Is_Gtn
+		@P_Is_Gtn,670
   END
 
 
