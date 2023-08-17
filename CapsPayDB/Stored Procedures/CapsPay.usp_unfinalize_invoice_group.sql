@@ -36,6 +36,7 @@ AS
       DECLARE @V_Mtf_Credit_Rows INT
       DECLARE @V_Tot_Rows INT
 	  DECLARE @V_Paysheet_Rows INT
+	  DECLARE @V_inv_total INT
 
       BEGIN Try
           IF @P_Invoice_Group_Id IS NULL
@@ -124,6 +125,15 @@ AS
           WHERE  is_finalized = 1
 
           SET @V_Ig_Rows = @@ROWCOUNT
+		  
+		  UPDATE invt
+       SET    is_deleted = 1
+	   FROM   Capspay.Invoice_Group_Totals invt
+       WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
+		  AND Is_Deleted=0
+
+		  SET @V_inv_total =@@ROWCOUNT
+         
 
           -- Delete Garnishment Credits as IG has been unfinalized
           UPDATE Capspay.Eo_Eor_Employee_Garnishment_Credit
@@ -159,7 +169,7 @@ AS
             DROP TABLE #tmp_minor_trust_fund_credit
 
           SET @V_Tot_Rows = @V_Payment_Rows + @V_Ig_Rows
-                            + @V_Bank_Check_Rows+@V_Paysheet_Rows
+                            + @V_Bank_Check_Rows+@V_Paysheet_Rows+ @V_inv_total
           SET @P_Rows_Updated = @V_Tot_Rows
 		  
 
