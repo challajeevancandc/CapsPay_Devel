@@ -959,7 +959,8 @@ AS
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON Ps.eor_loan_out_corp_id = Loan_out.eor_loan_out_corp_id
                                                           AND Loan_out.is_deleted = 0
       WHERE      (isnull(#tmp_Scr_Gross.total_gross, 0) + CASE WHEN Chk.is_negative = #tmp_Scr_Keys.is_negative THEN (Chk.check_amount+Chk.deposit_amount) ELSE 0 END != 0)
-      ORDER      BY
+				 AND #tmp_scr_keys.is_reissued_from = @P_Is_Show_Adjustment 
+	  ORDER      BY
         order_by_1,
         order_by_2,
         payee,
