@@ -245,11 +245,13 @@ AS
               INNER JOIN Capspay.Cl_Project proj ON pb.project_id = Proj.project_id
                                                     AND proj.is_deleted = 0
                                                     AND (@P_Project_Ids IS NULL
-                                                          OR proj.project_id IN (@P_Project_Ids))
+														OR (Proj.project_id IN (SELECT project_id
+                                                        FROM   #tmp_project_id)))
               INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
                                                  AND cl.is_deleted = 0
                                                  AND (@P_Client_Ids IS NULL
-                                                       OR cl.client_id IN (@P_Client_Ids))
+													OR (cl.client_id IN (SELECT client_id
+                                                     FROM   #tmp_client_id)))
               INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = Tch.timecard_header_id
                                                           AND tcg.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
@@ -340,11 +342,13 @@ AS
               INNER JOIN Capspay.Cl_Project proj ON pb.project_id = Proj.project_id
                                                     AND proj.is_deleted = 0
                                                     AND (@P_Project_Ids IS NULL
-                                                          OR proj.project_id IN (@P_Project_Ids))
+													OR (Proj.project_id IN (SELECT project_id
+                                                        FROM   #tmp_project_id)))
               INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
                                                  AND cl.is_deleted = 0
-                                                 AND (@P_Client_Ids IS NULL
-                                                       OR cl.client_id IN (@P_Client_Ids))
+                                                AND (@P_Client_Ids IS NULL
+													OR (cl.client_id IN (SELECT client_id
+                                                     FROM   #tmp_client_id)))
               INNER JOIN Capspay.Tc_Expense tcg ON tcg.timecard_header_id = Tch.timecard_header_id
                                                    AND tcg.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
@@ -437,11 +441,13 @@ AS
               INNER JOIN Capspay.Cl_Project proj ON pb.project_id = Proj.project_id
                                                     AND proj.is_deleted = 0
                                                     AND (@P_Project_Ids IS NULL
-                                                          OR proj.project_id IN (@P_Project_Ids))
+														OR (Proj.project_id IN (SELECT project_id
+                                                        FROM   #tmp_project_id)))
               INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
                                                  AND cl.is_deleted = 0
                                                  AND (@P_Client_Ids IS NULL
-                                                       OR cl.client_id IN (@P_Client_Ids))
+													OR (cl.client_id IN (SELECT client_id
+                                                     FROM   #tmp_client_id)))
               INNER JOIN Capspay.Tc_Other_Pay tcg ON tcg.timecard_header_id = Tch.timecard_header_id
                                                      AND tcg.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
