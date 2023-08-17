@@ -85,7 +85,8 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [IPCP_Assessment_Type] [tinyint] NULL DEFAULT ((0)),
 [Is_White_Listed_In_IPCP] [bit] NULL,
 [IPCP_Project_Id]  [INT] NULL,
-[Last_Payroll_Input_Id] [bigint] NULL
+[Last_Payroll_Input_Id] [bigint] NULL,
+[Estimated_Wrap_Date] [DATE] NULL
  CONSTRAINT PK_Cl_Project PRIMARY KEY CLUSTERED 
 (
 	[Project_Id] ASC
