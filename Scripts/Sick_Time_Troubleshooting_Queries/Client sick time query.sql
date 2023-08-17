@@ -462,7 +462,8 @@ SELECT t.Eor_Employee_Id,
        CONVERT(DECIMAL(18, 6), SUM(t.totalPrevSickTakenHours)) AS totalPrevSickTakenHours,
        CONVERT(DECIMAL(18, 6), 0) AS PYC,
        CONVERT(DECIMAL(18, 6), 0) AS modifiedAccruedHours,
-       SUM(t.workedhours) AS workedhours
+       SUM(t.workedhours) AS workedhours,
+	   ISNULL(t.isCurrentYear,0) AS isCurrentYear
 INTO #tempsickhours
 FROM #tempsickhourdetails t
 WHERE t.isDeleted = 0
@@ -574,8 +575,14 @@ BEGIN
                AND sr.Client_Id = t.Client_Id
         JOIN #paidYears p
             ON p.paidyear = t.paidYear
-    WHERE t.PYC != 0
+			JOIN #tempsickhours cy
+			ON cy.Eor_Employee_Id = t.Eor_Employee_Id
+			AND cy.Client_Id = t.Client_Id
+			AND cy.Rule_Id = t.Rule_Id
+			AND cy.isCurrentYear=1
+		    WHERE t.PYC != 0
           AND sr.Front_Load_All_Employees != 0
+		  AND cy.totalWorkedHours!=0
           AND p.Id = @i;
 
     SET @i = @i + 1;
@@ -610,6 +617,7 @@ FROM #tempsickhours t
     JOIN #paidYears p
         ON p.paidyear = t.paidYear
 WHERE sr.Front_Load_All_Employees!=0
+      AND t.totalWorkedHours!=0
       AND p.paidyear = YEAR(GETDATE());
 
 
@@ -719,16 +727,16 @@ WHERE
 
 --)
 
---(
+(
 
---(t.PYC != sp.prev_year_sick_time_available
---AND (t.PYC - sp.prev_year_sick_time_available)>0.1)
+(t.PYC != sp.prev_year_sick_time_available
+AND (t.PYC - sp.prev_year_sick_time_available)>0.1)
 
---OR
---(t.PYC != sp.prev_year_sick_time_available
---AND (sp.prev_year_sick_time_available - t.PYC)>0.1)
+OR
+(t.PYC != sp.prev_year_sick_time_available
+AND (sp.prev_year_sick_time_available - t.PYC)>0.1)
 
---)
+)
 
 
 
