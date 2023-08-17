@@ -1,7 +1,8 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_production_tax_credit_state]  @P_Res_State          VARCHAR(50),
+--CREATE PROCEDURE [CapsPay].[rp_production_tax_credit_state] 
+DECLARE @P_Res_State          VARCHAR(50),
                                                            @P_Work_State         VARCHAR(50),
                                                            @P_Office             TINYINT,
                                                            @P_Client_Ids         VARCHAR(MAX),
@@ -21,7 +22,7 @@ CREATE PROCEDURE [CapsPay].[rp_production_tax_credit_state]  @P_Res_State       
                                                            @P_Work_Date_To       DATE,
                                                            @P_Eor                TINYINT,
                                                            @P_User_Id            INT
-AS
+--AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
