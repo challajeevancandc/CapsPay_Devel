@@ -1186,7 +1186,7 @@ AS
 		INSERT INTO @V_Error_Msg
 				SELECT CONCAT(
                  'Can not approve the batch. SSN - ',
-                 empm.SSN + ' ' + empm.First_Name + ', ' + empm.Last_Name + ' has invalid pay-frequency - ' + COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
+                 empm.SSN + ' ' + empm.First_Name + ' ' + empm.Last_Name + ' has invalid pay-frequency - ' + COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
              ) AS error_message,
        0
 		FROM     CapsPay.Pa_Batch pb
@@ -1227,7 +1227,7 @@ AS
 		INSERT INTO @V_Error_Msg
 		SELECT CONCAT(
                  'Can not approve the batch. SSN - ',
-                 empm.SSN + ' ' + empm.First_Name + ', ' + empm.Last_Name + ' has invalid pay-frequency - ' + ISNULL(tch.Pay_Freq, '')
+                 empm.SSN + ' ' + empm.First_Name + ' ' + empm.Last_Name + ' has invalid pay-frequency - ' + ISNULL(tch.Pay_Freq, '')
              ) AS error_message,
        0
 		    FROM CapsPay.Tc_Timecard_Header tch
