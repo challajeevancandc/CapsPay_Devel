@@ -738,7 +738,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 			</band>
 			<band height="26">
-				<subreport>
+				<subreport isUsingCache="false">
 					<reportElement uuid="52ef9357-ee84-4527-9b0a-432b24c6f1e2" isPrintRepeatedValues="false" x="43" y="5" width="709" height="18" isRemoveLineWhenBlank="true"/>
 					<subreportParameter name="pProject_from">
 						<subreportParameterExpression><![CDATA[($P{pAggregateBy}.equals("Project") ? $F{project_id} : $P{pProject_from})]]></subreportParameterExpression>
@@ -753,6 +753,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="peor">
 						<subreportParameterExpression><![CDATA[$P{peor}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="ReportId">
+						<subreportParameterExpression><![CDATA[1069]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pCPJob_from">
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy}.equals("CPJN") ?  $F{prod_job_num} : $P{pCPJob_from}]]></subreportParameterExpression>
@@ -790,6 +793,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pAggregateBy">
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pIsGTN">
+						<subreportParameterExpression><![CDATA[$P{pIsGTN}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pInvoiceGroup_from">
 						<subreportParameterExpression><![CDATA[$P{pInvoiceGroup_from}]]></subreportParameterExpression>

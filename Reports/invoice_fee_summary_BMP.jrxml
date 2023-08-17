@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="306"/>
+	<property name="ireport.y" value="258"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -128,7 +128,7 @@ $P{pAggregateBy},
 $P{pOrderBy},
 $P{peor},
 $P{pUserId},
-$P{pIsGTN},762
+$P{pIsGTN}
 ;]]>
 	</queryString>
 	<field name="Process_Center_Name" class="java.lang.String"/>
