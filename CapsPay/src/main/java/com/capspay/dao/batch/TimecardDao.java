@@ -110,4 +110,6 @@ public interface TimecardDao {
 	List<CrewTimecardHeaderDto> checkJobTitleExpiry(Long timecardHeaderId);
 
 	void updateIsCalcError(Long timecardHeaderId);
+
+	List<CrewTimecardHeaderDto> checkJobTitleExpiryForHourCard(Long timecardHeaderId);
 }
