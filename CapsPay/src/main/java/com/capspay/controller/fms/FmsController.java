@@ -3120,7 +3120,8 @@ try {
 					 Integer  costcode =CommonUtil.nullCheck(defaultValues.getUseCostcodeMapping()) ==0 ? 1 :defaultValues.getUseCostcodeMapping();
 					 projectDto.setIsUseCostCodeMapping(costcode);
 					 Integer  noBillingCutOff =CommonUtil.nullCheck(defaultValues.getIsNoBillingCutoffs()) ==0 ? 1 :defaultValues.getIsNoBillingCutoffs();
-					 projectDto.setIsUseCostCodeMapping(noBillingCutOff);
+					 //projectDto.setIsUseCostCodeMapping(noBillingCutOff);
+					 projectDto.setIsNoBillingCutOffs(noBillingCutOff);
 				 }
 				 if(projectDto.getTrackingKeySetId()==null) {
 					 projectDto.setTrackingKeySetId(defaultValues.getTrackingKeySetId()); 
