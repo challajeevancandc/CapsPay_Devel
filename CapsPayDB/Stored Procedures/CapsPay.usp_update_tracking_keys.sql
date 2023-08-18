@@ -28,7 +28,7 @@ BEGIN
                       AND Is_Deleted = 0
             );
 
-	DECLARE @deduction_current_tk_json VARCHAR(MAX) =
+    DECLARE @deduction_current_tk_json VARCHAR(MAX) =
             (
                 SELECT Current_Tk_Json
                 FROM CapsPay.Tc_Timecard_Modified_Tk WITH (NOLOCK)
@@ -55,7 +55,7 @@ BEGIN
                       AND Is_Deleted = 0
             );
 
-			DECLARE @deductionuserId INT =
+    DECLARE @deductionuserId INT =
             (
                 SELECT Created_By
                 FROM CapsPay.Tc_Timecard_Modified_Tk WITH (NOLOCK)
@@ -114,7 +114,7 @@ BEGIN
         tce_tk10_Value VARCHAR(20),
         Created_by INT
     );
-	 DROP TABLE IF EXISTS #timecard_deduction_tracking_keys;
+    DROP TABLE IF EXISTS #timecard_deduction_tracking_keys;
     CREATE TABLE #timecard_deduction_tracking_keys
     (
         Timecard_Deduction_Id BIGINT,
@@ -272,33 +272,33 @@ BEGIN
             tce_tk10_Value VARCHAR(20) '$.tk10Value'
         );
 
-		INSERT INTO #timecard_deduction_tracking_keys
+    INSERT INTO #timecard_deduction_tracking_keys
     (
-		   Timecard_Deduction_Id,
-		   tcded_tk1_Value,
-		   tcded_tk2_Value,
-		   tcded_tk3_Value,
-		   tcded_tk4_Value,
-		   tcded_tk5_Value,
-		   tcded_tk6_Value,
-		   tcded_tk7_Value,
-		   tcded_tk8_Value,
-		   tcded_tk9_Value,
-		   tcded_tk10_Value,
-		   Created_by
+        Timecard_Deduction_Id,
+        tcded_tk1_Value,
+        tcded_tk2_Value,
+        tcded_tk3_Value,
+        tcded_tk4_Value,
+        tcded_tk5_Value,
+        tcded_tk6_Value,
+        tcded_tk7_Value,
+        tcded_tk8_Value,
+        tcded_tk9_Value,
+        tcded_tk10_Value,
+        Created_by
     )
     SELECT DISTINCT
            Timecard_Deduction_Id,
-		   tcded_tk1_Value,
-		   tcded_tk2_Value,
-		   tcded_tk3_Value,
-		   tcded_tk4_Value,
-		   tcded_tk5_Value,
-		   tcded_tk6_Value,
-		   tcded_tk7_Value,
-		   tcded_tk8_Value,
-		   tcded_tk9_Value,
-		   tcded_tk10_Value,
+           tcded_tk1_Value,
+           tcded_tk2_Value,
+           tcded_tk3_Value,
+           tcded_tk4_Value,
+           tcded_tk5_Value,
+           tcded_tk6_Value,
+           tcded_tk7_Value,
+           tcded_tk8_Value,
+           tcded_tk9_Value,
+           tcded_tk10_Value,
            @deductionuserId
     FROM
         OPENJSON(@deduction_current_tk_json)
@@ -402,16 +402,16 @@ BEGIN
     --Updating Gross Table  
 
     UPDATE tcg
-    SET tcg.Tk1_Val = tk.tch_tk1_Value,
-        tcg.Tk2_Val = tk.tch_tk2_Value,
-        tcg.Tk3_Val = tk.tch_tk3_Value,
-        tcg.Tk4_Val = tk.tch_tk4_Value,
-        tcg.Tk5_Val = tk.tch_tk5_Value,
-        tcg.Tk6_Val = tk.tch_tk6_Value,
-        tcg.Tk7_Val = tk.tch_tk7_Value,
-        tcg.Tk8_Val = tk.tch_tk8_Value,
-        tcg.Tk9_Val = tk.tch_tk9_Value,
-        tcg.Tk10_Val = tk.tch_tk10_Value,
+    SET tcg.Tk1_Val = ISNULL(tk.tch_tk1_Value, tdtk.tcd_tk1_Value),
+        tcg.Tk2_Val = ISNULL(tk.tch_tk2_Value, tdtk.tcd_tk2_Value),
+        tcg.Tk3_Val = ISNULL(tk.tch_tk3_Value, tdtk.tcd_tk3_Value),
+        tcg.Tk4_Val = ISNULL(tk.tch_tk4_Value, tdtk.tcd_tk4_Value),
+        tcg.Tk5_Val = ISNULL(tk.tch_tk5_Value, tdtk.tcd_tk5_Value),
+        tcg.Tk6_Val = ISNULL(tk.tch_tk6_Value, tdtk.tcd_tk6_Value),
+        tcg.Tk7_Val = ISNULL(tk.tch_tk7_Value, tdtk.tcd_tk7_Value),
+        tcg.Tk8_Val = ISNULL(tk.tch_tk8_Value, tdtk.tcd_tk8_Value),
+        tcg.Tk9_Val = ISNULL(tk.tch_tk9_Value, tdtk.tcd_tk9_Value),
+        tcg.Tk10_Val = ISNULL(tk.tch_tk10_Value, tdtk.tcd_tk10_Value),
         tcg.Updated_By = tk.Created_by,
         tcg.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Gross tcg
@@ -422,19 +422,19 @@ BEGIN
             ON tdtk.Timecard_Day_Id = tcg.Timecard_Day_Id
                AND tcg.Is_Deleted = 0;
 
-			 --Updating Other Pay Table  
+    --Updating Other Pay Table  
 
     UPDATE tco
-    SET tco.Tk1_Val = tk.tch_tk1_Value,
-        tco.Tk2_Val = tk.tch_tk2_Value,
-        tco.Tk3_Val = tk.tch_tk3_Value,
-        tco.Tk4_Val = tk.tch_tk4_Value,
-        tco.Tk5_Val = tk.tch_tk5_Value,
-        tco.Tk6_Val = tk.tch_tk6_Value,
-        tco.Tk7_Val = tk.tch_tk7_Value,
-        tco.Tk8_Val = tk.tch_tk8_Value,
-        tco.Tk9_Val = tk.tch_tk9_Value,
-        tco.Tk10_Val = tk.tch_tk10_Value,
+    SET tco.Tk1_Val = ISNULL(tk.tch_tk1_Value, tdtk.tcd_tk1_Value),
+        tco.Tk2_Val = ISNULL(tk.tch_tk2_Value, tdtk.tcd_tk2_Value),
+        tco.Tk3_Val = ISNULL(tk.tch_tk3_Value, tdtk.tcd_tk3_Value),
+        tco.Tk4_Val = ISNULL(tk.tch_tk4_Value, tdtk.tcd_tk4_Value),
+        tco.Tk5_Val = ISNULL(tk.tch_tk5_Value, tdtk.tcd_tk5_Value),
+        tco.Tk6_Val = ISNULL(tk.tch_tk6_Value, tdtk.tcd_tk6_Value),
+        tco.Tk7_Val = ISNULL(tk.tch_tk7_Value, tdtk.tcd_tk7_Value),
+        tco.Tk8_Val = ISNULL(tk.tch_tk8_Value, tdtk.tcd_tk8_Value),
+        tco.Tk9_Val = ISNULL(tk.tch_tk9_Value, tdtk.tcd_tk9_Value),
+        tco.Tk10_Val = ISNULL(tk.tch_tk10_Value, tdtk.tcd_tk10_Value),
         tco.Updated_By = tk.Created_by,
         tco.Updated_On = GETDATE()
     FROM CapsPay.Tc_Other_Pay tco
@@ -445,9 +445,9 @@ BEGIN
             ON tdtk.Timecard_Day_Id = tco.Timecard_Day_Id
                AND tco.Is_Deleted = 0;
 
-	---Updating Timecard Deduction Table  
+    ---Updating Timecard Deduction Table  
 
-	UPDATE tcded
+    UPDATE tcded
     SET tcded.Tk1_Val = tk.tcded_tk1_Value,
         tcded.Tk2_Val = tk.tcded_tk2_Value,
         tcded.Tk3_Val = tk.tcded_tk3_Value,
@@ -461,14 +461,14 @@ BEGIN
         tcded.Updated_By = tk.Created_by,
         tcded.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Deduction tcded
-        INNER JOIN #timecard_Deduction_tracking_keys tk
+        INNER JOIN #timecard_deduction_tracking_keys tk
             ON tk.Timecard_Deduction_Id = tcded.Timecard_Deduction_Id
                AND tcded.Is_Deleted = 0;
 
     DROP TABLE IF EXISTS #timecard_header_tracking_keys;
     DROP TABLE IF EXISTS #timecard_day_tracking_keys;
     DROP TABLE IF EXISTS #timecard_expense_tracking_keys;
-	DROP TABLE IF EXISTS #timecard_deduction_tracking_keys;
+    DROP TABLE IF EXISTS #timecard_deduction_tracking_keys;
 
 END;
 
