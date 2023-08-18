@@ -4,8 +4,8 @@ SET QUOTED_IDENTIFIER ON;
 GO
 CREATE PROCEDURE CapsPay.usp_get_client_not_allowed_occupation_list
 (  
-    @P_Schedule_Id INT=12806,
-    @P_Client_Id INT=8289
+    @P_Schedule_Id INT,
+    @P_Client_Id INT
 )
 AS
 BEGIN
