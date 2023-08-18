@@ -844,4 +844,11 @@
   		  AND Is_Deleted=0
   		  AND Invoice_Group_Id in (${invoiceGroupIds});
     </select>
+
+	<select id="getEmployeeHandlingFee" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.EOREmployeeHandlingFeeDto">
+		EXEC CapsPay.usp_get_HandlingFee_ByLocation_Employee #{invoiceGroupId};
+	</select>
+	 <select id="getInvoiceTotalCompare" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC [CapsPay].[usp_get_invoice_total_compare] #{invoiceGroupId},#{userId};
+	 </select>	
     </mapper>

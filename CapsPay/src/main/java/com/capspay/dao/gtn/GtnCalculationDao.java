@@ -2,6 +2,7 @@ package com.capspay.dao.gtn;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.gtn.AdjustmentDto;
@@ -220,4 +221,8 @@ public interface GtnCalculationDao {
 	int updatetFlagsForSkipAutoChecksPrint(Long invoiceGroupId);
 
 	List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds);
+	
+	void getHandlingFeeByTimecard(Long invoiceGroupId);
+
+	List<Map<String, String>> getInvoiceTotalCompare(Long invoiceGroupId,String userId);
 }

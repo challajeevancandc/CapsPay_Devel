@@ -45,6 +45,7 @@ import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
+import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.queue.CommonProducer;
@@ -803,9 +804,19 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
 		preInvoiceAudit.setStatus(PROCESSED);
 		
-		
-		submitReportService.generateReports(preInvoiceAudit, true);		
+		submitReportService.generateReports(preInvoiceAudit, false);		
+		List<Map<String,String>> map = new ArrayList<Map<String,String>>();
+		map = gtnCalculationDao.getInvoiceTotalCompare(invoiceGroupId,preInvoiceAudit.getUserId());
+		if(map!=null) {
+		for(Map<String,String> mp : map) {
+		if(mp!=null) {
+			preInvoiceAuditDao.updateInvoiceTotalMismatch(invoiceGroupId,1);
+			
+		}
 	}
+
+	}
+}
 	
 	private String runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception  {
 		try {
