@@ -888,4 +888,7 @@
 	 <select id="getHandlingFeeByTimecard" parameterType="java.lang.Long">
 		EXEC CapsPay.usp_get_HandlingFee_ByTimecard #{invoiceGroupId};
 	</select>
+	 <select id="getInvoiceTotalCompare" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC [CapsPay].[usp_get_invoice_total_compare] #{invoiceGroupId},#{userId};
+	 </select>	
     </mapper>
