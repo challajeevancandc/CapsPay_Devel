@@ -39,7 +39,7 @@ CREATE NONCLUSTERED INDEX [IX_Hg_Schedule_Occupation_Occ_Code] ON [CapsPay].[Hg_
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Schedule_Occupation_Schedule_Id_Is_Active_Is_Deleted] ON [CapsPay].[Hg_Schedule_Occupation] ([Schedule_Id], [Is_Active], [Is_Deleted]) INCLUDE ([Description], [Occ_Code]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Hg_Schedule_Occupation_Schedule_Id_Is_Deleted] ON [CapsPay].[Hg_Schedule_Occupation] ([Schedule_Id], [Is_Deleted]) INCLUDE ([Description], [Distant_Guarantee_Days], [Distant_Guarantee_Hours], [Guarantee_Days], [Guarantee_Hours], [Is_Active], [Occ_Code], [Schedule_Occupation_Id], [Update_Count], [Updated_By]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Hg_Schedule_Occupation_Schedule_Id_Is_Deleted] ON [CapsPay].[Hg_Schedule_Occupation] ([Schedule_Id], [Is_Deleted]) INCLUDE ([Schedule_Occupation_Id], [Occ_Code], [Description], [Guarantee_Hours], [Distant_Guarantee_Hours], [Guarantee_Days], [Distant_Guarantee_Days], [Is_Active], [Update_Count], [Updated_By]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Schedule_Occupation_Wcomp_Type_Code_Is_Deleted] ON [CapsPay].[Hg_Schedule_Occupation] ([Wcomp_Type_Code], [Is_Deleted]) INCLUDE ([Schedule_Occupation_Id]) ON [PRIMARY]
 GO
