@@ -15,6 +15,8 @@ public class TimecardOccupationComboDto implements Serializable {
 	
 	private String jobTitle;
 	
+	private Long jobTitleId;
+	
 	private Integer isHideDriveTime;
 	
 	private Integer isHideUnpaidTravel;
@@ -176,6 +178,14 @@ public class TimecardOccupationComboDto implements Serializable {
 
 	public void setBenefitHourlyScaleRate(BigDecimal benefitHourlyScaleRate) {
 		this.benefitHourlyScaleRate = benefitHourlyScaleRate;
+	}
+
+	public Long getJobTitleId() {
+		return jobTitleId;
+	}
+
+	public void setJobTitleId(Long jobTitleId) {
+		this.jobTitleId = jobTitleId;
 	}
 
 }

@@ -130,6 +130,7 @@
 		        so.Occ_Code AS occupationCode ,
 		        so.Description AS description ,
 		        so.Description AS jobTitle,
+		        so.Schedule_Occupation_Id AS jobTitleId,
 		        s.Is_Hide_Drive_Time AS isHideDriveTime,
 		        s.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
 		        s.Is_Exempt_Ind AS isExemptIndicator
