@@ -760,6 +760,9 @@ BEGIN
     INTO #tmp_calc_net
     FROM #tmp_scr;
 
+	
+	BEGIN TRY
+        BEGIN TRANSACTION Net_calc_Error;
     INSERT INTO CapsPay.Pr_Invoice_Messages
     (
         Invoice_Id,
@@ -783,7 +786,12 @@ BEGIN
            @P_Invoice_Group_Id AS Invoice_Group_Id,
            'E' AS Severity
     FROM #tmp_calc_net;
-
+	COMMIT TRANSACTION Net_calc_Error;
+         END TRY
+         BEGIN CATCH
+             ROLLBACK TRANSACTION Net_calc_Error;
+             THROW;
+         END CATCH;
 
     SELECT invoiceGroupId,
            --batchId,
