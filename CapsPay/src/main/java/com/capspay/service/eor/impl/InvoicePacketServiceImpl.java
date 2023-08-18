@@ -417,6 +417,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		String weekEnding = null;
 		String day = null;
 		String month = null;
+		Map<String, String> studioPlusMap = new HashMap<>();
+		String metaAttributes = "{\"batchId\" : \"" + preInvoiceAuditDto.getBatchList() + "\"}";
 		
 		if(fileDataVO.getClientParentName() == null && preInvoiceAuditDto.getClientParentId() != null) {
 			List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(preInvoiceAuditDto.getClientParentId());
@@ -453,8 +455,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			if(obj.get("BATCH_ID") != null) {
 				map.put(obj.get("BATCH_ID").toString(), preInvoiceAuditDto.getBatchList());
+				studioPlusMap.put("MetaAttributes", metaAttributes);
 			}
-			
 			if(obj.get("OFC_ID") != null) {
 				map.put(obj.get("OFC_ID").toString(), preInvoiceAuditDto.getOfficeId());
 			}
@@ -498,6 +500,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 		}
 		fileDataVO.setInvoiceAuditMetadataMap(map);
+		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
 		return fileDataVO;
 	}
 	
