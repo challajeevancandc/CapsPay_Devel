@@ -743,9 +743,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<subreportParameter name="peor">
 						<subreportParameterExpression><![CDATA[$P{peor}]]></subreportParameterExpression>
 					</subreportParameter>
-					<subreportParameter name="ReportId">
-						<subreportParameterExpression><![CDATA[985]]></subreportParameterExpression>
-					</subreportParameter>
 					<subreportParameter name="pEmployee_to">
 						<subreportParameterExpression><![CDATA[$P{pSSN_to}]]></subreportParameterExpression>
 					</subreportParameter>
@@ -799,6 +796,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pEmployee_from">
 						<subreportParameterExpression><![CDATA[$P{pSSN_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="P_ReportId">
+						<subreportParameterExpression><![CDATA[985]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pClient_from">
 						<subreportParameterExpression><![CDATA[$P{pClient_from}]]></subreportParameterExpression>

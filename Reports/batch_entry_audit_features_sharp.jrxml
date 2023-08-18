@@ -760,9 +760,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<subreportParameter name="peor">
 						<subreportParameterExpression><![CDATA[$P{peor}]]></subreportParameterExpression>
 					</subreportParameter>
-					<subreportParameter name="ReportId">
-						<subreportParameterExpression><![CDATA[1055]]></subreportParameterExpression>
-					</subreportParameter>
 					<subreportParameter name="pCPJob_from">
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy}.equals("CPJN") ? $F{prod_job_num} : $P{pCPJob_from}]]></subreportParameterExpression>
 					</subreportParameter>
@@ -816,6 +813,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
         :
         $P{pBatch_to}
 )]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="P_ReportId">
+						<subreportParameterExpression><![CDATA[1055]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pClient_from">
 						<subreportParameterExpression><![CDATA[$P{pClient_from}]]></subreportParameterExpression>
