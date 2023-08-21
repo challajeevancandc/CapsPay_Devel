@@ -59,6 +59,7 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.GtnConstants;
+import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.PrintType;
 import com.capspay.utils.ProcessTypeEnum;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -635,6 +636,10 @@ public class ConsumerProcessService {
 					invoiceData.setEorId((int) job.getEorId());
 					try {
 						submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
+						InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceData.getInvoiceGroupId());
+				        if(invoiceGroup.getStatus() != null && !invoiceGroup.getStatus().isEmpty() && (InvoiceGroupStatusEnum.Running.name().equals(invoiceGroup.getStatus()))) {
+				        gtnCalculationService.updateInvoiceGroupStatus(invoiceData.getInvoiceGroupId(), GtnConstants.PROCESSED);
+				        }
 						submitReportService.generateReports(invoiceData, false);
 						//submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
 					} catch (Exception e) {
