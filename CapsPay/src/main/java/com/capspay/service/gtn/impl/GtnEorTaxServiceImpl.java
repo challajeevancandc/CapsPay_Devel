@@ -1,7 +1,6 @@
 package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
-import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -19,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.gtn.CanadaTaxsDto;
 import com.capspay.dto.gtn.EOREmployeeHandlingFeeDto;
@@ -71,16 +71,23 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	@Autowired
 	Environment environment;
 	
+	@Autowired
+	CommonDao commonDao;
+	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, 
 			List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser, int isCalcOnHF) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String updatedUser = updateUser+"";
 		logger.info("processEmployees - Started");
-		
+		commonDao.saveAPILog(methodName, "EORTax", "Process Employee Started for Invoice Group Id : -" +invoiceGroupId,updatedUser);
 		STEPayrollCalculator ste = null;
 		
 		try {
+			
 			ste = steObjectPool.checkOut();
+			commonDao.saveAPILog(methodName, "EORTax", "STE checkedOut for Invoice Group Id : -" +invoiceGroupId,updatedUser);
 			
 			String arch = System.getProperty("os.name", "");
 			if (arch.toLowerCase().contains("win")) {
@@ -99,10 +106,10 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			
 			// Load FCR
 			List<GtnFcrData> eorFcrList = gtnCalculationService.getEorFcrList(payDate);
-			
+			commonDao.saveAPILog(methodName, "EORTax", eorFcrList.size()+" EOR FCR loaded  for Invoice Group Id : -" +invoiceGroupId,updatedUser);
 			// Load Taxable gross list
 			List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, type);
-			
+			commonDao.saveAPILog(methodName, "EORTax", grossList.size()+" Taxable gross loaded  for Invoice Group Id : -" +invoiceGroupId,updatedUser);
 			if (grossList != null && !grossList.isEmpty()) {								
 				Iterator<TaxableGrossDto> listIteror = grossList.iterator();
 				
@@ -112,14 +119,16 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 				
 				// Load EOR Tax list
 				Map<String, String> eorTaxList = gtnCalculationService.getEorTaxes();
-				
+				commonDao.saveAPILog(methodName, "EORTax", eorTaxList.size()+" EOR Tax loaded  for Invoice Group Id : -" +invoiceGroupId,updatedUser);
 				//Set State Unemployment info
 				Map<String, BigDecimal> eorSutaRates = gtnCalculationService.getEorStateUnemploymentRates(eorId, invoiceGroupId, payDate);
-				
+				commonDao.saveAPILog(methodName, "EORTax", eorSutaRates.size()+" State Unemployment rates loaded  for Invoice Group Id : -" +invoiceGroupId,updatedUser);
 				// Load EOR non symmetry taxes
 				List<GtnNonSymmetryTaxDataDto> eorNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.EOR, isCalcOnHF);
-
+				commonDao.saveAPILog(methodName, "EORTax", eorNonSymmetryTaxList.size()+" EOR non symmetry taxes loaded  for Invoice Group Id : -" +invoiceGroupId,updatedUser);
+				
 				List<EOREmployeeHandlingFeeDto> eorEmployeeHandlingFeeList = gtnCalculationService.getEmployeeHandlingFee(invoiceGroupId);
+				commonDao.saveAPILog(methodName, "EORTax", eorEmployeeHandlingFeeList.size()+" EOR Employee Handling Fee loaded  for Invoice Group Id : -" +invoiceGroupId,updatedUser);
 				
 				for (GtnNonSymmetryTaxDataDto eorNonSymmetryTaxDto : eorNonSymmetryTaxList)
 		        {
@@ -589,6 +598,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			logger.info("processEmployees - Completed");
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "EORTax"," Exception While processing Employee for Invoice Group Id : -" +invoiceGroupId+" with exceotion message "+e.getMessage(),updatedUser);
 			return false;			
 		} finally {
 			if (ste != null) {
