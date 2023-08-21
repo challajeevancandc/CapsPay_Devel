@@ -192,7 +192,7 @@ public class FringeDaoImpl implements FringeDao {
 	public OneDayPayAssignmentDto fetchOneDayPayAssignmentData(OneDayPayAssignmentDto oneDayPayAssignmentDto) {
 		logger.info("FringeDaoImpl -> fetchOneDayPayAssignmentData");
 		OneDayPayAssignmentDto result;
-
+		try {
 		oneDayPayAssignmentDto.setDayNumber(oneDayPayAssignmentDto.getDayNumber() == null ? 0 : oneDayPayAssignmentDto.getDayNumber());
 		oneDayPayAssignmentDto.setMultiplier(oneDayPayAssignmentDto.getMultiplier());
 		result = sessionTemplate.selectOne("fringeSqlMap.getBatchOneDayPayAssignmentList", oneDayPayAssignmentDto);
@@ -211,6 +211,9 @@ public class FringeDaoImpl implements FringeDao {
 			oneDayPayAssignmentDto.setTk8Value(result.getTk8Value());
 			oneDayPayAssignmentDto.setTk9Value(result.getTk9Value());
 			oneDayPayAssignmentDto.setTk10Value(result.getTk10Value());
+		}
+		}catch(Exception e) {
+	logger.error("FringeDaoImpl -> fetchOneDayPayAssignmentData -> Trackingkeys not found");
 		}
 		return oneDayPayAssignmentDto;
 	}
