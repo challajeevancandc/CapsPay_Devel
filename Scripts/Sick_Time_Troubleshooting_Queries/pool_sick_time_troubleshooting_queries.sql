@@ -181,7 +181,7 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
       AND
       (
           pay.Is_Sicktime_Accrual = 1
-          OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004', 'sick1', '704' )
+          OR tcg.Is_Sick_Pay=1
       )
       AND
       (
@@ -348,7 +348,7 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
       AND
       (
           pay.Is_Sicktime_Accrual = 1
-          OR pay.Pay_Type IN ( 'SICK', '91', '432', '328', '004' )
+          OR tcg.Is_Sick_Pay=1
       )
       AND sr.Rule_Id != 45
       AND ISNULL(sr.City, '') = '';
@@ -449,13 +449,16 @@ SELECT t.Eor_Employee_Id,
        CONVERT(DECIMAL(18, 6), SUM(t.totalPrevSickTakenHours)) AS totalPrevSickTakenHours,
        CONVERT(DECIMAL(18, 6), 0) AS PYC,
        CONVERT(DECIMAL(18, 6), 0) AS modifiedAccruedHours,
-       SUM(t.workedhours) AS workedhours
+       SUM(t.workedhours) AS workedhours,
+	   ISNULL(t.isCurrentYear,0) AS isCurrentYear
+
 INTO #tempsickhours
 FROM #tempsickhourdetails t
 WHERE t.isDeleted = 0
 GROUP BY t.Eor_Employee_Id,
          t.Client_Sick_Time_Pool_Id,
          t.Rule_Id,
+		   ISNULL(t.isCurrentYear,0),
          YEAR(t.Pay_Date);
 
 
@@ -480,6 +483,7 @@ DECLARE @i INT = 1;
 WHILE (@i <= (SELECT COUNT(*)FROM #paidYears))
 BEGIN
 
+
     UPDATE t
     SET t.PYC = tp.PYC
     FROM #tempsickhours t
@@ -489,18 +493,70 @@ BEGIN
             ON tp.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
                AND tp.Eor_Employee_Id = t.Eor_Employee_Id
                AND tp.Rule_Id = t.Rule_Id
+			   AND tp.paidYear<t.paidYear
     WHERE p.Id = @i
           AND tp.paidYear = p.paidyear - 1;
 
-    UPDATE t
-    SET t.PYC = IIF(sr.Balance_Carry_Over_Cap>0,
-				IIF(sr.Balance_Carry_Over_Cap>(t.PYC + CONVERT(DECIMAL(18, 6), t.totalPrevAccruedHours - t.totalPrevSickTakenHours)),(t.PYC + CONVERT(DECIMAL(18, 6), t.totalPrevAccruedHours - t.totalPrevSickTakenHours)),sr.Balance_Carry_Over_Cap),(t.PYC + CONVERT(DECIMAL(18, 6), t.totalPrevAccruedHours - t.totalPrevSickTakenHours)))
+	UPDATE t SET t.PYC=0
+	FROM #tempsickhours t
+	WHERE t.PYC IS NULL
+
+
+
+	UPDATE t
+		SET t.totalPrevAccruedHours=IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
+									IIF(sr.Max_Accrual_Per_Year<=(t.totalPrevAccruedHours+t.PYC),(sr.Max_Accrual_Per_Year-t.PYC),t.totalPrevAccruedHours))
     FROM #tempsickhours t
         JOIN #paidYears p
             ON p.paidyear = t.paidYear
-		JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr ON sr.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
-		AND t.Rule_Id=sr.Sick_Time_Rule_Id AND sr.Is_Deleted=0 AND sr.Is_Active=1
-    WHERE p.Id = @i AND sr.Is_Balance_Carry_Over=1;
+        JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr
+            ON sr.Sick_Time_Rule_Id = t.Rule_Id
+			AND sr.Client_Sick_Time_Pool_Id=t.Client_Sick_Time_Pool_Id
+				AND sr.Is_Deleted=0
+			    AND sr.Is_Active=1
+    WHERE p.Id = @i;
+
+    UPDATE t
+    SET t.PYC = IIF(sr.Balance_Carry_Over_Cap > 0,
+                    IIF(
+                        sr.Balance_Carry_Over_Cap > (t.PYC
+                                                     + IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
+													   IIF(sr.Max_Accrual_Per_Year<=t.totalPrevAccruedHours,sr.Max_Accrual_Per_Year,																  
+													   IIF(sr.Max_Accrual_Per_Year<=(t.totalPrevAccruedHours+t.PYC),sr.Max_Accrual_Per_Year-t.PYC,t.totalPrevAccruedHours)))
+													   - t.totalPrevSickTakenHours
+                                                    ),
+                        (t.PYC + CONVERT(DECIMAL(18, 6), IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
+													   IIF(sr.Max_Accrual_Per_Year<=t.totalPrevAccruedHours,sr.Max_Accrual_Per_Year,																  
+													   IIF(sr.Max_Accrual_Per_Year<=(t.totalPrevAccruedHours+t.PYC),sr.Max_Accrual_Per_Year-t.PYC,t.totalPrevAccruedHours))) - t.totalPrevSickTakenHours)),
+                        sr.Balance_Carry_Over_Cap),
+                    (t.PYC + CONVERT(DECIMAL(18, 6), IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
+													   IIF(sr.Max_Accrual_Per_Year<=t.totalPrevAccruedHours,sr.Max_Accrual_Per_Year,																  
+													   IIF(sr.Max_Accrual_Per_Year<=(t.totalPrevAccruedHours+t.PYC),sr.Max_Accrual_Per_Year-t.PYC,t.totalPrevAccruedHours))) - t.totalPrevSickTakenHours))),
+		t.totalPrevAccruedHours=IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
+													   IIF(sr.Max_Accrual_Per_Year<=t.totalPrevAccruedHours,sr.Max_Accrual_Per_Year,																  
+													   IIF(sr.Max_Accrual_Per_Year<=(t.totalPrevAccruedHours+t.PYC),sr.Max_Accrual_Per_Year-t.PYC,t.totalPrevAccruedHours)))
+    FROM #tempsickhours t
+        JOIN #paidYears p
+            ON p.paidyear = t.paidYear
+        JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr
+            ON sr.Sick_Time_Rule_Id = t.Rule_Id
+			AND sr.Client_Sick_Time_Pool_Id=t.Client_Sick_Time_Pool_Id
+			AND sr.Is_Deleted=0
+			AND sr.Is_Active=1
+    WHERE p.Id = @i;
+
+	UPDATE t
+		SET t.totalPrevAccruedHours=IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
+									IIF(sr.Max_Accrual_Per_Year<=(t.totalPrevAccruedHours+t.PYC),(sr.Max_Accrual_Per_Year-t.PYC),t.totalPrevAccruedHours))
+    FROM #tempsickhours t
+        JOIN #paidYears p
+            ON p.paidyear = t.paidYear
+        JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr
+            ON sr.Sick_Time_Rule_Id = t.Rule_Id
+			AND sr.Client_Sick_Time_Pool_Id=t.Client_Sick_Time_Pool_Id
+				AND sr.Is_Deleted=0
+			    AND sr.Is_Active=1
+    WHERE p.Id = @i;
 
     UPDATE t
     SET t.PYC = 0
@@ -512,31 +568,51 @@ BEGIN
                AND sr.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
         JOIN #paidYears p
             ON p.paidyear = t.paidYear
-    WHERE t.PYC != 0
+			JOIN #tempsickhours cy
+			ON cy.Eor_Employee_Id = t.Eor_Employee_Id
+			AND cy.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
+			AND cy.Rule_Id = t.Rule_Id
+			AND cy.isCurrentYear=1
+		    WHERE t.PYC != 0
           AND sr.Front_Load_All_Employees != 0
+		  AND cy.totalWorkedHours!=0
           AND p.Id = @i;
 
     SET @i = @i + 1;
 END;
 
-    UPDATE t
-    SET t.totalAccruedHours = (sr.Max_Accrual_Per_Year - t.PYC)
-    FROM #tempsickhours t
-        JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
-            ON sp.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
-               AND sp.Eor_Employee_Id = t.Eor_Employee_Id
-               AND sp.rule_id = t.Rule_Id
-        JOIN #test_sick_data ts
-            ON ts.Pool_Accrual_Id = sp.Pool_Accrual_Id
-        JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr
-            ON sr.Sick_Time_Rule_Id = sp.rule_id
-               AND sr.Is_Deleted = 0
-               AND sr.Is_Active = 1
-        JOIN #paidYears p
-            ON p.paidyear = t.paidYear
-    WHERE sr.Max_Accrual_Per_Year > 0
-          AND sr.Max_Accrual_Per_Year < (t.totalAccruedHours + t.PYC)
-          AND p.paidyear=YEAR(GETDATE())
+ UPDATE t
+SET t.totalAccruedHours = IIF(sr.Max_Accrual_Per_Year<=t.PYC,0,
+													   IIF(sr.Max_Accrual_Per_Year<=t.totalAccruedHours,sr.Max_Accrual_Per_Year,																  
+													   IIF(sr.Max_Accrual_Per_Year<=(t.totalAccruedHours+t.PYC),sr.Max_Accrual_Per_Year-t.PYC,t.totalAccruedHours)))
+FROM #tempsickhours t
+    JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr
+        ON sr.Sick_Time_Rule_Id = t.rule_id
+		AND t.Client_Sick_Time_Pool_Id=sr.Client_Sick_Time_Pool_Id
+           AND sr.Is_Deleted = 0
+           AND sr.Is_Active = 1
+    JOIN #paidYears p
+        ON p.paidyear = t.paidYear
+WHERE sr.Max_Accrual_Per_Year > 0
+      AND (sr.Max_Accrual_Per_Year <= (t.totalAccruedHours + t.PYC)
+	  OR sr.Max_Accrual_Per_Year<=t.totalAccruedHours
+	  OR sr.Max_Accrual_Per_Year<=t.PYC)
+      AND p.paidyear = YEAR(GETDATE());
+
+UPDATE t
+SET t.totalAccruedHours = sr.Front_Load_All_Employees,t.PYC=0
+FROM #tempsickhours t
+ JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr
+        ON sr.Sick_Time_Rule_Id = t.rule_id
+		AND sr.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
+           AND sr.Is_Deleted = 0
+           AND sr.Is_Active = 1
+    JOIN #paidYears p
+        ON p.paidyear = t.paidYear
+WHERE sr.Front_Load_All_Employees!=0
+      AND t.totalWorkedHours!=0
+      AND p.paidyear = YEAR(GETDATE());
+
 
 
 DROP TABLE IF EXISTS #maxpaidyear;
@@ -568,7 +644,13 @@ SELECT
        sr.Is_Balance_Carry_Over,
        sp.Rehire_Date,
 	   'UPDATE sp SET sp.Total_Worked_Hours='+CONVERT(VARCHAR(100),t.totalWorkedHours)+', last_run_date=getdate() FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp WHERE Client_Sick_Time_Pool_Id='+CONVERT(VARCHAR(100),sp.Client_Sick_Time_Pool_Id)+' AND Eor_Employee_Id='+CONVERT(VARCHAR(100),t.Eor_Employee_Id)+' AND rule_id='+CONVERT(VARCHAR(100),t.rule_id)+CHAR(10)+'GO'
-AS workedhoursdiff
+AS workedhoursdiff,
+	   'UPDATE sp SET sp.Total_Sick_Time_Availble='+CONVERT(VARCHAR(100),t.totalAccruedHours)+', last_run_date=getdate() FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp WHERE Client_Sick_Time_Pool_Id='+CONVERT(VARCHAR(100),sp.Client_Sick_Time_Pool_Id)+' AND Eor_Employee_Id='+CONVERT(VARCHAR(100),t.Eor_Employee_Id)+' AND rule_id='+CONVERT(VARCHAR(100),t.rule_id)+CHAR(10)+'GO'
+AS AccruedHoursDiff,
+	   'UPDATE sp SET sp.prev_year_sick_time_available='+CONVERT(VARCHAR(100),t.PYC)+', last_run_date=getdate() FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp WHERE Client_Sick_Time_Pool_Id='+CONVERT(VARCHAR(100),sp.Client_Sick_Time_Pool_Id)+' AND Eor_Employee_Id='+CONVERT(VARCHAR(100),t.Eor_Employee_Id)+' AND rule_id='+CONVERT(VARCHAR(100),t.rule_id)+CHAR(10)+'GO'
+AS pychoursdiff,
+	   'UPDATE sp SET sp.Total_Sick_Time_Taken='+CONVERT(VARCHAR(100),t.totalSickTakenHours)+', last_run_date=getdate() FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp WHERE Client_Sick_Time_Pool_Id='+CONVERT(VARCHAR(100),sp.Client_Sick_Time_Pool_Id)+' AND Eor_Employee_Id='+CONVERT(VARCHAR(100),t.Eor_Employee_Id)+' AND rule_id='+CONVERT(VARCHAR(100),t.rule_id)+CHAR(10)+'GO'
+AS takenhoursdif
 FROM #tempsickhours t
 
     JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
@@ -587,7 +669,61 @@ FROM #tempsickhours t
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
 WHERE
-((t.PYC!=sp.prev_year_sick_time_available
-AND (t.PYC-sp.prev_year_sick_time_available)>0.1) OR
-(t.totalAccruedHours!=sp.Total_Sick_Time_Availble AND (t.totalAccruedHours-sp.Total_Sick_Time_Availble)>0.1) OR
-T.totalWorkedHours!=SP.Total_Worked_Hours)
+--t.totalAccruedHours != sp.Total_Sick_Time_Availble 
+--AND
+--(
+
+--(t.totalAccruedHours != sp.Total_Sick_Time_Availble
+--AND (t.totalAccruedHours - sp.Total_Sick_Time_Availble)>0.1)
+
+--OR
+--(t.totalAccruedHours != sp.Total_Sick_Time_Availble
+--AND (sp.Total_Sick_Time_Availble - t.totalAccruedHours)>0.1)
+
+--)
+
+--(
+
+--(t.totalSickTakenHours != sp.Total_Sick_Time_Taken
+--AND (t.totalSickTakenHours - sp.Total_Sick_Time_Taken)>0.1)
+
+--OR
+--(t.totalSickTakenHours != sp.Total_Sick_Time_Taken
+--AND (sp.Total_Sick_Time_Taken - t.totalSickTakenHours)>0.1)
+
+--)
+
+--(
+
+--(t.totalWorkedHours != sp.Total_Worked_Hours
+--AND (t.totalWorkedHours - sp.Total_Worked_Hours)>0.1)
+
+--OR
+--(t.totalWorkedHours != sp.Total_Worked_Hours
+--AND (sp.Total_Worked_Hours - t.totalWorkedHours)>0.1)
+
+--)
+
+(
+
+(t.PYC != sp.prev_year_sick_time_available
+AND (t.PYC - sp.prev_year_sick_time_available)>0.1)
+
+OR
+(t.PYC != sp.prev_year_sick_time_available
+AND (sp.prev_year_sick_time_available - t.PYC)>0.1)
+
+)
+
+
+
+--(sp.Total_Worked_Hours!=t.totalWorkedHours
+--OR sp.Total_Sick_Time_Taken!=t.totalSickTakenHours
+--OR t.totalAccruedHours != sp.Total_Sick_Time_Availble
+--OR ((t.PYC!=sp.prev_year_sick_time_available
+--AND (t.PYC-sp.prev_year_sick_time_available)>0.1) 
+--))
+
+ORDER BY sr.Client_Sick_Time_Pool_Id,
+         sp.Eor_Employee_Id,
+         sp.rule_id;
