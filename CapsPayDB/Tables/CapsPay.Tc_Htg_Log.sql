@@ -9,8 +9,9 @@ CREATE TABLE CapsPay.Tc_Htg_Log
     [Msg] [VARCHAR](MAX),
     [Creation_On] [DATETIME] NOT NULL
         DEFAULT GETDATE(),
-    [Created_By] INT
-);
+    [Created_By] INT,
+	[Step] VARCHAR(50)
+	);
   -- Constraints and Indexes
 
 ALTER TABLE [CapsPay].[Tc_Htg_Log] ADD CONSTRAINT [PK_Tc_Htg_Log] PRIMARY KEY CLUSTERED ([Tc_Htg_Log]) ON [PRIMARY]
