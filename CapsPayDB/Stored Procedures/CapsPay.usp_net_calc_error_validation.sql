@@ -4,7 +4,7 @@ GO
 
 CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]
 (
-    @P_Invoice_Group_Id BIGINT,
+	@P_Invoice_Group_Id BIGINT,
     @P_User_Id INT
 )
 AS
@@ -760,6 +760,25 @@ BEGIN
     INTO #tmp_calc_net
     FROM #tmp_scr;
 
+	DROP TABLE IF EXISTS #tmpResults
+	SELECT invoiceGroupId,
+           --batchId,
+           Ssn_masked,
+           Payee,
+           paymentType,
+           SUM(checkAmount) AS checkAmount,
+           SUM(depositAmount) AS depositAmount,
+           SUM(deductions) AS deductions,
+           SUM(netCheck) AS netCheck,
+           SUM(netPsCalc) AS netPsCalc
+		   INTO #tmpResults
+    FROM #tmp_calc_net
+    GROUP BY invoiceGroupId,
+             paymentType,
+             Ssn_masked,
+             Payee
+	HAVING SUM(netCheck)!= SUM(netPsCalc) ;
+
 	
 	BEGIN TRY
         BEGIN TRANSACTION Net_calc_Error;
@@ -785,7 +804,12 @@ BEGIN
            @P_User_Id AS Created_By,
            @P_Invoice_Group_Id AS Invoice_Group_Id,
            'E' AS Severity
-    FROM #tmp_calc_net;
+    FROM #tmpResults;
+
+
+	UPDATE CapsPay.Pr_Invoice_Group
+	SET is_net_calc_error=1
+	WHERE Invoice_Group_Id=@P_Invoice_Group_Id
 	COMMIT TRANSACTION Net_calc_Error;
          END TRY
          BEGIN CATCH
@@ -793,21 +817,7 @@ BEGIN
              THROW;
          END CATCH;
 
-    SELECT invoiceGroupId,
-           --batchId,
-           Ssn_masked,
-           Payee,
-           paymentType,
-           SUM(checkAmount) AS checkAmount,
-           SUM(depositAmount) AS depositAmount,
-           SUM(deductions) AS deductions,
-           SUM(netCheck) AS netCheck,
-           SUM(netPsCalc) AS netPsCalc
-    FROM #tmp_calc_net
-    GROUP BY invoiceGroupId,
-             paymentType,
-             Ssn_masked,
-             Payee;
+    
 
 
     -- Temp tables
@@ -825,4 +835,8 @@ BEGIN
 END;
 
 GO
+
+
+
+
 
