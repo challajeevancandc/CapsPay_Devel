@@ -803,38 +803,33 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody 
 	public JSONObject uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "URTF","UploadReviewTimecardFile : " +batchId , createdBy.toString());
-		final JSONObject jsonVo = new JSONObject();
-		String fileName = file.getOriginalFilename();
-		fileName = escapeHtml(fileName);
+		logger.info("timecardController -> uploadReviewTimecardFile" + batchId);
+		JSONObject jsonVo = new JSONObject();
+		String fileName=file.getOriginalFilename();
 		String newFileName = null;
-		final String rndchars = RandomStringUtils.randomAlphanumeric(8);
-		if (fileName.indexOf(".") > 0) {
+		String rndchars = RandomStringUtils.randomAlphanumeric(8);
+		if(fileName.indexOf(".")>0){
 			newFileName = fileName.substring(0, fileName.lastIndexOf("."));
-			newFileName += "_" + batchId + "_" + rndchars;
-		}
+			newFileName+="_"+batchId+"_"+rndchars;
+		}	
 		try {
-			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , createdBy.toString());
-			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
-			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
+			timecardService.uploadReviewTimecardFile(newFileName,batchId, createdBy,ApplicationConstants.EMPTY_STRING);			
+			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
 			resultFile.createNewFile();
-			final FileOutputStream fos = new FileOutputStream(resultFile);
+			FileOutputStream fos = new FileOutputStream(resultFile);
 			fos.write(file.getBytes());
 			fos.close();
-			automationTimecardService.updatedReviewLogByFileName(newFileName,
-					FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
-			commonDao.saveAPILog(methodName, "URTF","File uploaded to CapsPay : " +newFileName , createdBy.toString());
-			jsonVo.put("status", "Success");
+			automationTimecardService.updatedReviewLogByFileName(newFileName, FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
+			jsonVo.put("status", "Success" );
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
-
-		} catch (final Exception e) {
+			
+		} catch (Exception e) {
 			jsonVo.put("status", "Error");
 			jsonVo.put("msg", e.getMessage());
-			throw new Exception("Error while uploading file for " + batchId + "\n" + e.getMessage());
-		}
+			throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
+	  }
 		return jsonVo;
-		}
+	}
 	
 	@RequestMapping(value = "/timecardController/getWarningListForBatch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -916,234 +911,7 @@ public class TimecardController extends ErrorHandlingController {
 			return jsonVo;
 		}	
 	}
-<<<<<<< HEAD
 	
-=======
-
-	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET,headers = "Accept=application/json")
-	public @ResponseBody List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId,
-			String batchType, Long batchId) throws Exception {
-		logger.info("TimecardController -> getTargetBatchList");
-		try {
-			batchType = escapeHtml(batchType);
-			return timecardService.getTargetBatchList(projectId, lockedClientId, batchType, batchId);
-		} catch (final Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-
-	@RequestMapping(value = "/timecardController/getTimecardHeaderDetails", method = RequestMethod.GET,headers = "Accept=application/json")
-	public @ResponseBody TimecardDto getTimecardHeaderDetails(Long batchId, Integer isClientUser) throws Exception {
-		logger.info("TimecardController -> getTimecardHeaderDetails");
-		try {
-			return timecardService.getTimecardHeaderDetails(batchId, isClientUser);
-		} catch (final Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-
-	@RequestMapping(value = "/timecardController/getTimecardsList", method = RequestMethod.GET, headers = "Accept=application/json")
-	public @ResponseBody ResponseList<List<TimecardDto>> getTimecardsList(Long batchId, String lastName,
-			Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn,
-			String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
-		logger.info("TimecardController -> getTimecardsList");
-		Integer totalRecords = 0;
-		try {
-			filter = escapeHtml(filter);
-			filter = unescapeHtml(filter);
-			lastName = escapeHtml(lastName);
-			lastName = unescapeHtml(lastName);
-			sortColumn = escapeHtml(sortColumn);
-			sortColumn = unescapeHtml(sortColumn);
-			sortOrder = escapeHtml(sortOrder);
-			sortOrder = unescapeHtml(sortOrder);
-			List<TimecardDto> timecardsList = new ArrayList<TimecardDto>();
-			TimecardDto timecardDto = new TimecardDto();
-			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored,
-					isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filter);
-			timecardDto = timecardsList.get(timecardsList.size() - 1);
-			timecardsList.remove(timecardsList.size() - 1);
-			totalRecords = timecardDto.getOffsetRecordCount();
-			final ResponseList<List<TimecardDto>> responseTimecardList = new ResponseList<List<TimecardDto>>(
-					timecardsList, totalRecords, true);
-			return responseTimecardList;
-		} catch (final Exception e) {
-			e.printStackTrace();
-			return new ResponseList<List<TimecardDto>>(null, 0, false);
-		}
-	}
-
-	@RequestMapping(value = "/timecardController/getUnmatchedTimecardsList", method = RequestMethod.GET,headers = "Accept=application/json")
-	public @ResponseBody ResponseList<List<TimecardDto>> getUnmatchedTimecardsList(Long batchId, String lastName,
-			Integer eorEmployeeId, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes,
-			Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize)
-			throws Exception {
-		logger.info("TimecardController -> getUnmatchedTimecardsList");
-		Integer totalRecords = 0;
-		final String filter = null;
-		try {
-			lastName = escapeHtml(lastName);
-			sortColumn = escapeHtml(sortColumn);
-			sortOrder = escapeHtml(sortOrder);
-			List<TimecardDto> timecardsList = new ArrayList<TimecardDto>();
-			TimecardDto timecardDto = new TimecardDto();
-			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored,
-					isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filter);
-			timecardDto = timecardsList.get(timecardsList.size() - 1);
-			for (final TimecardDto timecard : timecardsList) {
-				if (timecard.getEorEmployeeId() == 0
-						|| eorEmployeeId != null && eorEmployeeId.equals(timecard.getEorEmployeeId())) {
-					continue;
-				}
-				timecardsList.remove(timecard);
-			}
-			timecardsList.remove(timecardsList.size() - 1);
-			totalRecords = timecardDto.getOffsetRecordCount();
-			final ResponseList<List<TimecardDto>> responseTimecardList = new ResponseList<List<TimecardDto>>(
-					timecardsList, totalRecords, true);
-			return responseTimecardList;
-		} catch (final Exception e) {
-			e.printStackTrace();
-			return new ResponseList<List<TimecardDto>>(null, 0, false);
-		}
-	}
-
-	@RequestMapping(value = "/timecardController/matchEorEmployee", method = RequestMethod.GET,headers = "Accept=application/json")
-	public @ResponseBody String matchEorEmployee(int eorId, Long batchId, Long timecardHeaderId,
-			Integer projectEmployeeId, Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser)
-			throws Exception {
-		logger.info("TimecardController -> matchEorEmployee");
-		try {
-			return timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projectEmployeeId,
-					clientEmployeeId, newEorEmployeeId, updateUser);
-		} catch (final Exception e) {
-			e.printStackTrace();
-			logger.error(e.getLocalizedMessage());
-			throw new Exception("Error in match eor employee");
-		}
-	}
-
-	@RequestMapping(value = "/timecardController/moveTimecardsToOtherBatch", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody String moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId,
-			Long targetBatchId, Integer updateUser) throws Exception {
-		logger.info("TimecardController -> moveTimecardsToOtherBatch");
-		try {
-			timecardHeaderIds = escapeHtml(timecardHeaderIds);
-			return timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId,
-					updateUser);
-		} catch (final Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-
-	@RequestMapping(produces = "application/xls", value = "/timecardController/pointZeroReport", method = RequestMethod.GET)
-	@ResponseBody
-	public FileSystemResource pointZeroReport(int batchId, HttpServletResponse response) throws Exception {
-		logger.info("TimecardController -> pointZeroReport");
-		final File report = submitReportService.pointZeroReport(batchId, response);
-		final FileSystemResource fileSystemResource = new FileSystemResource(report);
-		response.setHeader("Content-Disposition", "attachment;filename=\"" + report.getName() + "\";");
-		return fileSystemResource;
-	}
-
-	@RequestMapping(value = "/timecardController/saveOrUpdateLookupEmployeeDetails", method = RequestMethod.POST, headers = "Accept=application/json")
-	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId,
-			Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId,
-			Integer eorEmployeeId, Integer timecardTypeId, Integer isSickTimeAccrual) throws Exception {
-		logger.info("TimecardController -> saveOrUpdateLookupEmployeeDetails");
-		try {
-			timecardService.saveOrUpdateLookupEmployeeDetails(batchId, projectEmployeeId, occupationId,
-					timecardHeaderId, checkMemo, updateUser, contractId, unionLocalId, eorEmployeeId, timecardTypeId,
-					isSickTimeAccrual);
-		} catch (final Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-
-	@RequestMapping(value = "/timecardController/saveOrUpdateProjectEmployeeDetails", method = RequestMethod.POST, headers = "Accept=application/json")
-	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId,
-			Long timecardHeaderId, String checkMemo, Integer updateUser) throws Exception {
-		logger.info("TimecardController -> saveOrUpdateProjectEmployeeDetails");
-		try {
-			timecardService.saveOrUpdateProjectEmployeeDetails(batchId, projectEmployeeId, occupationId,
-					timecardHeaderId, checkMemo, updateUser);
-		} catch (final Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-
-	@RequestMapping(value = "/timecardController/ssnCloneTimecardSearch", method = RequestMethod.GET,headers = "Accept=application/json")
-	@ResponseBody
-	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sscn) throws Exception {
-		logger.info("TimecardController -> ssnCloneTimecardSearch");
-		sscn = escapeHtml(sscn);
-		List<EorEmployeeCloneSSNListDto> eorEmployeeCloneSSNList = null;
-		eorEmployeeCloneSSNList = timecardService.ssnCloneTimecardSearch(eorId, sscn);
-		return eorEmployeeCloneSSNList;
-	}
-
-	@RequestMapping(value = "/timecardController/updateBatch", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody TimecardDto updateBatch(Long batchId, Integer updateUser, String batchStatus,
-			Integer isFlagged, Integer isErrored, Integer isContainTimecards, Integer isZeroGross, String action,
-			String text) throws Exception {
-		logger.info("TimecardController -> updateBatch");
-		try {
-			batchStatus = escapeHtml(batchStatus);
-			action = escapeHtml(action);
-			text = escapeHtml(text);
-			final List<Long> batchIdList = new ArrayList<Long>();
-			batchIdList.add(batchId);
-			return timecardService.updateBatch(batchIdList.get(0), updateUser, batchStatus, isFlagged, isErrored,
-					isContainTimecards, isZeroGross, action, text);
-		} catch (final Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-
-	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody JSONObject uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file,
-			HttpServletResponse response, @RequestParam("batchId") Long batchId,
-			@RequestParam("createdBy") Integer createdBy) throws Exception {
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "URTF","UploadReviewTimecardFile : " +batchId , createdBy.toString());
-		final JSONObject jsonVo = new JSONObject();
-		String fileName = file.getOriginalFilename();
-		fileName = escapeHtml(fileName);
-		String newFileName = null;
-		final String rndchars = RandomStringUtils.randomAlphanumeric(8);
-		if (fileName.indexOf(".") > 0) {
-			newFileName = fileName.substring(0, fileName.lastIndexOf("."));
-			newFileName += "_" + batchId + "_" + rndchars;
-		}
-		try {
-			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , createdBy.toString());
-			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
-			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
-			resultFile.createNewFile();
-			final FileOutputStream fos = new FileOutputStream(resultFile);
-			fos.write(file.getBytes());
-			fos.close();
-			automationTimecardService.updatedReviewLogByFileName(newFileName,
-					FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
-			commonDao.saveAPILog(methodName, "URTF","File uploaded to CapsPay : " +newFileName , createdBy.toString());
-			jsonVo.put("status", "Success");
-			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
-
-		} catch (final Exception e) {
-			jsonVo.put("status", "Error");
-			jsonVo.put("msg", e.getMessage());
-			throw new Exception("Error while uploading file for " + batchId + "\n" + e.getMessage());
-		}
-		return jsonVo;
-	}
-
->>>>>>> d2f75ae15e... #16784 - Implement logs and escaping the file while upload.
 	@RequestMapping(value = "/timecardController/tcReviewBatchFilesToZip", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	String tcReviewBatchFilesToZip(Long batchId, String userId, Integer securityUserId) throws Exception {
