@@ -2073,7 +2073,8 @@ AS
 		    Invoice_Total,
 		    Is_Deleted,
 		    Created_On,
-		    Created_By
+		    Created_By,
+			Sub_Report_Id
 		)
 		SELECT 
 		idinvoice_group AS Invoice_Group_Id,
@@ -2082,7 +2083,8 @@ AS
 		SUM(line_total) AS Invoice_Total,
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
-		NULL AS Created_By
+		@P_User_Id AS Created_By,
+		NULL AS Sub_Report_Id
 		 FROM #tmp_result
 		 WHERE @P_Is_Gtn=1
 		 GROUP BY idinvoice_group

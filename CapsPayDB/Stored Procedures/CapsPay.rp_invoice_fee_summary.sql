@@ -690,7 +690,8 @@ AS
 		    Invoice_Total,
 		    Is_Deleted,
 		    Created_On,
-		    Created_By
+		    Created_By,
+			Sub_Report_Id
 		)
 		SELECT 
 		idInvoice_group AS Invoice_Group_Id,
@@ -699,7 +700,8 @@ AS
 		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday) AS Invoice_Total,
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
-		@P_User_Id AS Created_By
+		@P_User_Id AS Created_By,
+		NULL AS Sub_Report_Id
 		 FROM #tmp_final
 		 WHERE @P_Is_Gtn=1
 	     COMMIT TRANSACTION Invoice_Group_Totals;
