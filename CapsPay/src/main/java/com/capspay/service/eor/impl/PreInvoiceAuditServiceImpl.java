@@ -810,7 +810,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if(map!=null) {
 		for(Map<String,String> mp : map) {
 		if(mp!=null) {
-			preInvoiceAuditDao.updateInvoiceTotalMismatch(invoiceGroupId,1);
+			gtnCalculationService.saveInvoiceLog(invoiceGroupId, preInvoiceAudit.getUpdateUser(), "Invoice Totals mismatch");
+		//	preInvoiceAuditDao.updateInvoiceTotalMismatch(invoiceGroupId,1);
 			
 		}
 	}
