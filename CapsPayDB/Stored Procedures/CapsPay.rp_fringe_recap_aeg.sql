@@ -1504,7 +1504,8 @@ AS
 	      Invoice_Total,
 	      Is_Deleted,
 	      Created_On,
-	      Created_By
+	      Created_By,
+		  Sub_Report_Id
 	  )
 	  SELECT 
 	  cidinvoicegroup AS Invoice_Group_Id,
@@ -1513,7 +1514,8 @@ AS
 	  (np001paid+np005paid+np010paid+nf001amt+nf005amt+nf010amt+nf015amt+nf020amt+nf030amt+nf035amt+nf045amt+nf060amt) AS Invoice_Total,
 	  0 AS Is_Deleted,
 	  GETDATE() AS Created_On,
-	  @P_User_Id AS Created_By
+	  @P_User_Id AS Created_By,
+	  NULL AS Sub_Report_Id
 	  FROM #treport
 	  WHERE @P_Is_Gtn=1;
 	  COMMIT TRANSACTION Invoice_Group_Totals;

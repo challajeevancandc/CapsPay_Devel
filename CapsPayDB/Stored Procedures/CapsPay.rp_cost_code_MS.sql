@@ -4210,7 +4210,8 @@ concat((CASE
 		    Invoice_Total,
 		    Is_Deleted,
 		    Created_On,
-		    Created_By
+		    Created_By,
+			Sub_Report_Id
 		)
 		SELECT 
 		Invoice_Group_Id AS Invoice_Group_Id,
@@ -4219,7 +4220,8 @@ concat((CASE
 		SUM(pay+fringe_pay+misc_pay+Vac_Hol_Pay) AS Invoice_Total,
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
-		NULL AS Created_By
+		@P_User_Id AS Created_By,
+		NULL AS Sub_Report_Id
 		 FROM #pre_result
 		 WHERE @P_Is_Gtn=1
 		 GROUP BY Invoice_Group_Id

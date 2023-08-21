@@ -2059,7 +2059,8 @@ AS
 	      Invoice_Total,
 	      Is_Deleted,
 	      Created_On,
-	      Created_By
+	      Created_By,
+		  Sub_Report_Id
 	  )
 	  SELECT 
 	  idinvoice_group AS Invoice_Group_Id,
@@ -2068,7 +2069,8 @@ AS
 	  (total_gross+tax_fica+tax_medi+tax_fui+tax_sui+fee_wcomp+fee_phw+fee_vac+fee_adv+fee_other+fee_handling)AS Invoice_Total,
 	  0 AS Is_Deleted,
 	  GETDATE() AS Created_On,
-	  @P_User_Id AS Created_By
+	  @P_User_Id AS Created_By,
+	  NULL AS Sub_Report_Id
 	  FROM #tresult
 	  WHERE @P_Is_Gtn=1;
 
