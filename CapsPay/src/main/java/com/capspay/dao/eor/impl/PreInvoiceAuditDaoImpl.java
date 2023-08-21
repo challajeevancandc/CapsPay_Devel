@@ -153,12 +153,12 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	
 	@Override
 	public String getCapsInvoiceSequenceNumber() {
-		return rptSessionTemplate.selectOne("preInvoiceAuditSqlMap.getCapsInvoiceSequenceNumber");
+		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.getCapsInvoiceSequenceNumber");
 	}
 
 	@Override
 	public String getPaiInvoiceSequenceNumber() {
-		return rptSessionTemplate.selectOne("preInvoiceAuditSqlMap.getPaiInvoiceSequenceNumber");
+		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.getPaiInvoiceSequenceNumber");
 	}
 	
 	@Override
