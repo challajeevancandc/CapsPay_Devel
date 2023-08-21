@@ -1,5 +1,4 @@
-CREATE PROCEDURE [CapsPay].[usp_get_invoice_total_compare](
- @P_Invoice_Group_Id BIGINT ,
+CREATE PROCEDURE [CapsPay].[usp_get_invoice_total_compare]( @P_Invoice_Group_Id BIGINT ,
         @P_User_Id INT
 )
 AS
@@ -140,7 +139,9 @@ BEGIN
 	SELECT Report_Id,
            Report_Name,
            #tmpfinal.invoice_total,
-           compare_total
+           compare_total,
+		   Ssn_masked,
+		   Payee
 		   INTO #tmpresult
     FROM #tmpfinal
     WHERE compare_total != #tmpfinal.invoice_total;
