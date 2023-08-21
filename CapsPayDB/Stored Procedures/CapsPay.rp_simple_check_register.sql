@@ -21,7 +21,8 @@ CREATE PROCEDURE [CapsPay].[rp_simple_check_register] @P_Office                T
                                                       @P_Aggregate_By          VARCHAR(50),
                                                       @P_Is_Show_Adjustment    BIT,
                                                       @P_Eor_Id                TINYINT,
-                                                      @P_User_Id               INT
+                                                      @P_User_Id               INT,
+													  @P_Is_Reissue_Detail    BIT
 AS
     SET NOCOUNT ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
@@ -72,6 +73,11 @@ AS
       IF OBJECT_ID('tempdb..#tmp_min_max_work_dates') IS NOT NULL
         DROP TABLE #tmp_min_max_work_dates
 
+		DROP TABLE IF EXISTS #tmp_client_id
+		DROP TABLE IF EXISTS #tmp_project_id
+		DROP TABLE IF EXISTS #tmp_bank_id
+
+
       CREATE TABLE #tmp_scr_keys
         (
            table_id              BIGINT IDENTITY,
@@ -107,6 +113,8 @@ AS
         ON #tmp_scr_keys_ps(pay_sheet_id_coalesced)
 
       SET @P_Is_Show_Adjustment = isnull(@P_Is_Show_Adjustment, 0)
+      SET @P_Is_Reissue_Detail = isnull(@P_Is_Reissue_Detail, 0)
+
       SET @V_User_Name = (SELECT isnull(Usr.first_name, '') + ' '
                                  + isnull(Usr.last_name, '')
                           FROM   Capspay.Sys_Security_User usr
@@ -250,6 +258,16 @@ AS
                                                                               ELSE
                                                                                 'No'
                                                                             END, ';    ')
+
+		IF @P_Is_Reissue_Detail IS NOT NULL
+        SET @V_Print_Params = concat(@V_Print_Params, 'Show Reissue Detail: ', CASE @P_Is_Reissue_Detail
+                                                                              WHEN 0 THEN
+                                                                                'No'
+                                                                              WHEN 1 THEN
+                                                                                'Yes'
+                                                                              ELSE
+                                                                                'No'
+                                                                            END, ';    ')
       IF @P_Eor_Id IS NOT NULL
         SET @V_Print_Params = concat(@V_Print_Params, 'Corp : ', (SELECT corp_name
                                                                   FROM   Capspay.Aa_Eor
@@ -346,6 +364,14 @@ AS
                             OR (@P_Invoice_Num_From IS NOT NULL
                                 AND @P_Invoice_Num_From = @P_Invoice_Num_To)))
 			  AND NOT(isnull(Tcha.is_void_check, 0) = 1)
+			     AND ((@P_Is_Show_Adjustment = 0
+                       AND pb.batch_type != 'Adjustment') 
+                       OR (@P_Is_Show_Adjustment = 1)
+                     )
+					 AND ((@P_Is_Reissue_Detail = 0
+                       AND pb.batch_type != 'Reissue-Checks') 
+                       OR (@P_Is_Reissue_Detail = 1)
+                     )
                  --AND (NOT(isnull(Tcha.is_void_check, 0) = 1
                  --         AND ((@P_Invoice_Group_Id_From IS NOT NULL
                  --               AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
@@ -1060,6 +1086,11 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_min_max_work_dates') IS NOT NULL
         DROP TABLE #tmp_min_max_work_dates
+
+		DROP TABLE IF EXISTS #tmp_client_id
+		DROP TABLE IF EXISTS #tmp_project_id
+		DROP TABLE IF EXISTS #tmp_bank_id
+
   END
 
 GO
