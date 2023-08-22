@@ -1300,23 +1300,23 @@ onSaveAutoClick : function() {
 		me.PostToTarget(paramsObject, "pdfiframe", serviceUrl);
 		return;
 	},
-	onFinalizeBtnClick : function(btn) {
+	onFinalizeBtnClick: function(btn) {
 		var me = this;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 		if (selectedRecord.invoiceGroupId != null) {
-			if (selectedRecord.invoiceGroupStatus.toUpperCase() == 'ERRORED' 
+			if (selectedRecord.invoiceGroupStatus.toUpperCase() == 'ERRORED'
 				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith('QUEUE')
 				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith('RUNNING')) {
-				Helper.showMessage('', 'Invoice Group status is '+ selectedRecord.invoiceGroupStatus + ', Finalize request rejected');
+				Helper.showMessage('', 'Invoice Group status is ' + selectedRecord.invoiceGroupStatus + ', Finalize request rejected');
 				return;
 			} else if (selectedRecord.warnings > 0) {
 				// Helper.showConfirmation('Invoice Group has Warnings - Are you sure you want to finalize ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
 				Ext.Msg.show({
-					title : 'Confirm',
-					msg : 'Invoice Group has Warnings - Are you sure you want to finalize ' + selectedRecord.invoiceGroupId + ' ?',
-					buttons : Ext.Msg.YESNO,
-					icon : Ext.Msg.QUESTION,
-					fn : function(btn) {
+					title: 'Confirm',
+					msg: 'Invoice Group has Warnings - Are you sure you want to finalize ' + selectedRecord.invoiceGroupId + ' ?',
+					buttons: Ext.Msg.YESNO,
+					icon: Ext.Msg.QUESTION,
+					fn: function(btn) {
 						if (btn === 'yes') {
 							Helper.showMessage('', 'Invoice Group ' + selectedRecord.invoiceGroupId + ' has been submitted for finalization. When the process is completed the Invoice Group will appear in Invoicing.');
 							me.finalizeInvoice();
@@ -1329,31 +1329,46 @@ onSaveAutoClick : function() {
 			} else {
 				// Helper.showConfirmation('Are you sure you want to finalize Invoice Group ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
 				Ext.Msg.show({
-					title : 'Confirm',
-					msg : 'Are you sure you want to finalize Invoice Group ' + selectedRecord.invoiceGroupId + ' ?',
-					buttons : Ext.Msg.YESNO,
-					icon : Ext.Msg.QUESTION,
-					fn : function(btn) {
+					title: 'Confirm',
+					msg: 'Are you sure you want to finalize Invoice Group ' + selectedRecord.invoiceGroupId + ' ?',
+					buttons: Ext.Msg.YESNO,
+					icon: Ext.Msg.QUESTION,
+					fn: function(btn) {
 						if (btn === 'yes') {
-							 if(selectedRecord.isNetCalcError==1){
+							if (selectedRecord.isNetCalcError == 1) {
 								msg = "Batch has net calc error(s) and cannot be finalized.";
 								Ext.Msg.show({
-							title : 'Error',
-							msg : msg,
-							buttons : Ext.Msg.OK,
-							icon : null,
-							fn : function(btn) {
-								if (btn === 'ok') {
-									return;					
-								} else {
-									return;
-								}
-							}
-						});
-					}else{
-							Helper.showMessage('', 'Invoice Group ' + selectedRecord.invoiceGroupId + ' has been submitted for finalization. When the process is completed the Invoice Group will appear in Invoicing.');
-							me.finalizeInvoice();
-							me.enableDisablebuttons(null);
+									title: 'Error',
+									msg: msg,
+									buttons: Ext.Msg.OK,
+									icon: null,
+									fn: function(btn) {
+										if (btn === 'ok') {
+											return;
+										} else {
+											return;
+										}
+									}
+								});
+							} else if (selectedRecord.isInvoiceTotalMismatch == 1) {
+								msg = "Batch has Invoice Total Mismatch error and cannot be finalized.";
+								Ext.Msg.show({
+									title: 'Error',
+									msg: msg,
+									buttons: Ext.Msg.OK,
+									icon: null,
+									fn: function(btn) {
+										if (btn === 'ok') {
+											return;
+										} else {
+											return;
+										}
+									}
+								});
+							} else {
+								Helper.showMessage('', 'Invoice Group ' + selectedRecord.invoiceGroupId + ' has been submitted for finalization. When the process is completed the Invoice Group will appear in Invoicing.');
+								me.finalizeInvoice();
+								me.enableDisablebuttons(null);
 							}
 						} else {
 							return;
