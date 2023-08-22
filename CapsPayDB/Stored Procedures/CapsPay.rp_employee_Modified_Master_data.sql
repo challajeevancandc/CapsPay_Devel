@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_employee_Modified_Master_data]
+CREATE PROCEDURE [CapsPay].[rp_employee_Modified_Master_data] 
     @P_Batch_Id INT
 AS
 BEGIN
@@ -1592,7 +1592,7 @@ BEGIN
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
            'Employee Address' AS TableName,
-           'AddrLine2' AS modifiedFieldName,
+		   'AddrLine2' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Addr_Line_2, hemp.Addr_Line_2)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Addr_Line_2) AS PreviousfieldValue
     FROM #previousEffectiveDate_address p
@@ -1852,32 +1852,10 @@ BEGIN
             ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
                AND e.Updated_On = cemp.Updated_On
     WHERE (ISNULL(hemp.Is_Deleted, '') != COALESCE(cemp.Is_Deleted, hemp.Is_Deleted, ''))
-    UNION ALL
-    SELECT 
-			   p.SSN,
-		       p.Last_Name,
-			   p.First_Name,
-			   p.Eor_Employee_Id AS eorEmployeeId,
-           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
-           p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
-           'Is Latest' AS modifiedFieldName,
-           CONVERT(VARCHAR, ISNULL(cemp.Is_Latest, hemp.Is_Latest)) AS CurrentfieldValue,
-           CONVERT(VARCHAR, hemp.Is_Latest) AS PreviousfieldValue
-    FROM #previousEffectiveDate_address p
-        JOIN CapsPay.Eo_Eor_Employee_Address hemp
-            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
-               AND hemp.Updated_On = p.Updated_On
-        JOIN #effectivedate_address e
-            ON e.Eor_Employee_Id = p.Eor_Employee_Id
-        JOIN CapsPay.Eo_Eor_Employee_Address cemp
-            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
-               AND e.Updated_On = cemp.Updated_On
-    WHERE (ISNULL(hemp.Is_Latest, '') != COALESCE(cemp.Is_Latest, hemp.Is_Latest, ''))
 
 	DROP TABLE IF EXISTS #tmp_w4fed;
     SELECT pb.Batch_Id,
-           ISNULL(jsonarray.i9eorEmployeeId, jsonarray.w4eorEmployeeId) AS eor_employee_id,
+            jsonarray.w4eorEmployeeId AS eor_employee_id,
            cpinp.Payroll_Input_Id
     INTO #tmp_w4fed
     FROM CapsPay.Pa_Batch pb
@@ -1890,8 +1868,7 @@ BEGIN
         OPENJSON(cpinp.Payroll_Input)
         WITH
         (
-            w4eorEmployeeId INT '$.w4FormDto.eorEmployeeId',
-            i9eorEmployeeId INT '$.i9FormDto.eorEmployeeId'
+            w4eorEmployeeId INT '$.w4FormDto.eorEmployeeId'
         ) AS jsonarray
     WHERE pb.Is_Deleted = 0
           AND cpinp.Payroll_Input_Type = 'UPDATE_EMPLOYEE'
@@ -2038,7 +2015,7 @@ SELECT
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Additional Wh' AS TableName,
+           'Employee W4Fed' AS TableName,
            'Is Fwt Exempt' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Is_Fwt_Exempt, hemp.Is_Fwt_Exempt)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Is_Fwt_Exempt) AS PreviousfieldValue
