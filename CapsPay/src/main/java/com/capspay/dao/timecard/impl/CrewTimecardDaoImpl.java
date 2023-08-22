@@ -29,6 +29,7 @@ import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
+import com.capspay.model.common.TcHtgLog;
 
 @Repository
 public class CrewTimecardDaoImpl implements CrewTimecardDao {
@@ -321,5 +322,9 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	public String getMainCoordinator(Long batchId) {
 		commonDao.saveAPILog("getMainCoordinator", "Client COI Warning"," For BatchId - " +batchId, null);
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getMainCoordinator", batchId);
+	}
+	@Override
+	public void saveHtgLog(TcHtgLog tcHtgLog) {
+		 entityManager.merge(tcHtgLog);
 	}
 }
