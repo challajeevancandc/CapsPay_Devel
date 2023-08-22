@@ -54,6 +54,6 @@ public interface PreInvoiceAuditService {
 
 	PreInvoiceAuditDto ProcressPensionBatch(Long batchId, Integer updateUser) throws Exception;
 	
-	PreInvoiceAuditDto checkNetCalcError(PreInvoiceAuditDto preInvoiceAuditDto);
+	//PreInvoiceAuditDto checkNetCalcError(PreInvoiceAuditDto preInvoiceAuditDto);
 
 	}
