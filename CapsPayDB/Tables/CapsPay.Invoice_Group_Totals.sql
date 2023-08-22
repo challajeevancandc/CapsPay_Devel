@@ -6,4 +6,5 @@ CREATE TABLE [CapsPay].[Invoice_Group_Totals]
 [Invoice_Total] DECIMAL(18,2),
 [Is_Deleted] BIT NOT NULL DEFAULT((0)),
 [Created_On] DATETIME NOT NULL DEFAULT GETDATE(),
-[Created_By] INT NULL)
+[Created_By] INT NULL,
+[Sub_Report_Id] INT)

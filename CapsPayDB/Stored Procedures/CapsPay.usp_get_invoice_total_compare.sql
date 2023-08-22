@@ -1,4 +1,5 @@
-CREATE PROCEDURE [CapsPay].[usp_get_invoice_total_compare]( @P_Invoice_Group_Id BIGINT ,
+CREATE PROCEDURE [CapsPay].[usp_get_invoice_total_compare](
+@P_Invoice_Group_Id BIGINT ,
         @P_User_Id INT
 )
 AS
@@ -39,7 +40,8 @@ BEGIN
         Report_Name VARCHAR(100),
         inv_total DECIMAL(18, 2),
         Ssn_masked VARCHAR(12),
-        Payee VARCHAR(100)
+        Payee VARCHAR(100),
+		Invoice_Group_Id BIGINT
     );
     INSERT INTO #tmp
     (
@@ -48,7 +50,8 @@ BEGIN
         Report_Name,
         inv_total,
         Ssn_masked,
-        Payee
+        Payee,
+		Invoice_Group_Id
     )
     SELECT rpt.Report_Id,
            igt.SP_Name,
@@ -56,7 +59,8 @@ BEGIN
            igt.Invoice_Total AS inv_total,
            'xxx-xx-' + SUBSTRING(ps.Ssn, 6, 4) AS Ssn_masked,
            (ISNULL(CONCAT(ps.Last_Name, ', '), '')) + ISNULL((ps.First_Name), '')
-           + (ISNULL(CONCAT(' ', ps.Middle_Initial), '')) AS Payee
+           + (ISNULL(CONCAT(' ', ps.Middle_Initial), '')) AS Payee,
+		   igt.Invoice_Group_Id
     FROM CapsPay.Invoice_Group_Totals AS igt WITH (NOLOCK)
         JOIN CapsPay.Rp_Report rpt
             ON rpt.Report_Id = igt.Report_Id
@@ -74,7 +78,8 @@ BEGIN
              'xxx-xx-' + SUBSTRING(ps.Ssn, 6, 4),
              (ISNULL(CONCAT(ps.Last_Name, ', '), '')) + ISNULL((ps.First_Name), '')
              + (ISNULL(CONCAT(' ', ps.Middle_Initial), '')),
-             igt.Sub_Report_Id;
+             igt.Sub_Report_Id,
+			 igt.Invoice_Group_Id;
 
     INSERT INTO #tmp
     (
@@ -83,7 +88,8 @@ BEGIN
         Report_Name,
         inv_total,
         Ssn_masked,
-        Payee
+        Payee,
+		Invoice_Group_Id
     )
     SELECT rpt.Report_Id,
            #tmpbatch.SP_Name,
@@ -91,7 +97,8 @@ BEGIN
            inv_total AS inv_total,
            'xxx-xx-' + SUBSTRING(ps.Ssn, 6, 4) AS Ssn_masked,
            (ISNULL(CONCAT(ps.Last_Name, ', '), '')) + ISNULL((ps.First_Name), '')
-           + (ISNULL(CONCAT(' ', ps.Middle_Initial), '')) AS Payee
+           + (ISNULL(CONCAT(' ', ps.Middle_Initial), '')) AS Payee,
+		   #tmpbatch.Invoice_Group_Id
     FROM #tmpbatch
         JOIN CapsPay.Rp_Report rpt
             ON rpt.Report_Id = #tmpbatch.Report_Id
@@ -107,33 +114,38 @@ BEGIN
              #tmpbatch.SP_Name,
              'xxx-xx-' + SUBSTRING(ps.Ssn, 6, 4),
              (ISNULL(CONCAT(ps.Last_Name, ', '), '')) + ISNULL((ps.First_Name), '')
-             + (ISNULL(CONCAT(' ', ps.Middle_Initial), ''));
+             + (ISNULL(CONCAT(' ', ps.Middle_Initial), '')),
+			 #tmpbatch.Invoice_Group_Id;
     DROP TABLE IF EXISTS #tmpinvoicetotal;
     SELECT Report_Id,
            Report_Name,
            SUM(inv_total) AS invoice_total,
            Ssn_masked,
-           Payee
+           Payee,
+		   Invoice_Group_Id
     INTO #tmpinvoicetotal
     FROM #tmp
     GROUP BY Report_Id,
              Report_Name,
              Ssn_masked,
-             Payee;
+             Payee,
+			 Invoice_Group_Id;
     DROP TABLE IF EXISTS #tmpfinal;
     SELECT Report_Id,
            Report_Name,
            invoice_total,
            ISNULL(LEAD(SUM(invoice_total)) OVER (ORDER BY Report_Id), invoice_total) AS compare_total,
            Ssn_masked,
-           Payee
+           Payee,
+		   Invoice_Group_Id
     INTO #tmpfinal
     FROM #tmpinvoicetotal
     GROUP BY Report_Id,
              Report_Name,
              invoice_total,
              Ssn_masked,
-             Payee;
+             Payee,
+			 Invoice_Group_Id;
 
 	DROP TABLE IF EXISTS #tmpresult;
 	SELECT Report_Id,
@@ -141,7 +153,8 @@ BEGIN
            #tmpfinal.invoice_total,
            compare_total,
 		   Ssn_masked,
-		   Payee
+		   Payee,
+		   Invoice_Group_Id
 		   INTO #tmpresult
     FROM #tmpfinal
     WHERE compare_total != #tmpfinal.invoice_total;
@@ -172,9 +185,16 @@ BEGIN
                'E'                                                                       -- Severity - varchar(3)
         FROM #tmpresult;
 
-		 UPDATE CapsPay.Pr_Invoice_Group
-		  SET Is_Invoice_Total_Mismatch=1
+		 UPDATE ig
+		  SET ig.Is_Invoice_Total_Mismatch=1
+		   FROM CapsPay.Pr_Invoice_Group ig
 		  WHERE Invoice_Group_Id=@P_Invoice_Group_Id
+		  AND EXISTS
+		  (
+		  SELECT DISTINCT t1.Invoice_Group_Id
+        FROM #tmpresult t1
+		WHERE t1.Invoice_Group_Id=ig.Invoice_Group_Id
+		  )
 
         COMMIT TRANSACTION Invoice_Group_Totals;
     END TRY
