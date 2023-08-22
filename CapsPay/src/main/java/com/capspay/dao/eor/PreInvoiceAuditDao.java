@@ -79,4 +79,6 @@ public interface PreInvoiceAuditDao {
 	void updateNetCalcError(Long invoiceGrpId, int flag);
 	
 	void updateInvoiceTotalMismatch(Long invoiceGrpId, int flag);
+
+	void netCalcErrorValidation(Long invoiceGroupId, Integer userId);
 }
