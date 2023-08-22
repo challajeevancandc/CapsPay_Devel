@@ -805,18 +805,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		preInvoiceAudit.setStatus(PROCESSED);
 		
 		submitReportService.generateReports(preInvoiceAudit, false);		
-		List<Map<String,String>> map = new ArrayList<Map<String,String>>();
-		map = gtnCalculationDao.getInvoiceTotalCompare(invoiceGroupId,preInvoiceAudit.getUserId());
-		if(map!=null) {
-		for(Map<String,String> mp : map) {
-		if(mp!=null) {
-			gtnCalculationService.saveInvoiceLog(invoiceGroupId, preInvoiceAudit.getUpdateUser(), "Invoice Totals mismatch");
-		//	preInvoiceAuditDao.updateInvoiceTotalMismatch(invoiceGroupId,1);
-			
-		}
-	}
-
-	}
+		
 }
 	
 	private String runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception  {
