@@ -823,11 +823,7 @@ BEGIN
              ROLLBACK TRANSACTION Net_calc_Error;
              THROW;
          END CATCH;
-		  
 
-	DECLARE @v_returnValue BIT=0
-    SELECT @v_returnValue=1 FROM #tmpResults
-	SELECT @v_returnValue
 
     -- Temp tables
 
