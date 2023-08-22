@@ -54,9 +54,6 @@ BEGIN
         JOIN CapsPay.Rp_Report rpt
             ON rpt.Report_Id = igt.Report_Id
                AND rpt.Is_Deleted = 0
-        JOIN CapsPay.Ps_Pay_Sheet ps
-            ON ps.Invoice_Group_Id = igt.Invoice_Group_Id
-               AND ps.Is_Deleted = 0
     WHERE igt.Invoice_Group_Id = @P_Invoice_Group_Id
           AND igt.Is_Deleted = 0
           AND rpt.Report_Id NOT IN ( 391, 670 )
@@ -96,12 +93,10 @@ BEGIN
         JOIN CapsPay.Rp_Report rpt
             ON rpt.Report_Id = igt.Report_Id
                AND rpt.Is_Deleted = 0
-        JOIN CapsPay.Ps_Pay_Sheet ps
-            ON ps.Invoice_Group_Id = igt.Invoice_Group_Id
-               AND ps.Is_Deleted = 0
     WHERE igt.Invoice_Group_Id = @P_Invoice_Group_Id
           AND igt.Is_Deleted = 0
           AND rpt.Report_Id  IN ( 391, 670 )
+		  AND t.rownum=1
     GROUP BY rpt.Report_Id,
              igt.SP_Name,
              rpt.Report_Name,
@@ -195,7 +190,9 @@ BEGIN
         THROW;
     END CATCH;
 
-
+	DECLARE @V_returnvalue BIT=0
+    SELECT @V_returnvalue=1 FROM #tmpresult
+	SELECT @V_returnvalue
     
 END;
 GO
