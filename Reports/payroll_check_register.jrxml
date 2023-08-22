@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.8150000000000004"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="164"/>
+	<property name="ireport.y" value="203"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -24,11 +24,11 @@
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[new Boolean(true)]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_from" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pInvoiceGroup_from" class="java.lang.Long">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_to" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pInvoiceGroup_to" class="java.lang.Long">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -48,11 +48,11 @@
 		<parameterDescription><![CDATA[Bank Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_from" class="java.lang.String">
+	<parameter name="pSSN_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_to" class="java.lang.String">
+	<parameter name="pSSN_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -89,7 +89,7 @@
 		<parameterDescription><![CDATA[Bank Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pReissueDetail" class="java.lang.Boolean"/>
+	<parameter name="pShowReissueDetail" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_simple_check_register
 $P{pOffice},
@@ -110,7 +110,7 @@ $P{pAggregateBy},
 $P{pShowAdjustment},
 $P{peor},
 $P{pUserId},
-$P{pReissueDetail}]]>
+$P{pShowReissueDetail}]]>
 	</queryString>
 	<field name="idPay_sheet" class="java.lang.Long"/>
 	<field name="is_negative" class="java.lang.Integer"/>
