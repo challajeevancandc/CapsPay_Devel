@@ -365,11 +365,11 @@ AS
                                 AND @P_Invoice_Num_From = @P_Invoice_Num_To)))
 			  AND NOT(isnull(Tcha.is_void_check, 0) = 1)
 			     AND ((@P_Is_Show_Adjustment = 0
-                       AND pb.batch_type != 'Adjustment') 
+                       AND ISNULL(pb.batch_type,'') != 'Adjustment') 
                        OR (@P_Is_Show_Adjustment = 1)
                      )
 					 AND ((@P_Is_Reissue_Detail = 0
-                       AND pb.batch_type != 'Reissue-Checks') 
+                       AND ISNULL(pb.batch_type,'') != 'Reissue-Checks') 
                        OR (@P_Is_Reissue_Detail = 1)
                      )
                  --AND (NOT(isnull(Tcha.is_void_check, 0) = 1
