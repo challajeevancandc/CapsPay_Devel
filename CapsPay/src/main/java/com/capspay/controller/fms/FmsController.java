@@ -3725,16 +3725,26 @@ try {
 			List<TrackingKey> tklist=new  ArrayList<TrackingKey>();
 			try {
 				trackingKeyDetails = projectDao.getTrackingKeyDetailsByParam(projectId);
-				tklist.add(trackingKeyDetails.getTk1());
-				tklist.add(trackingKeyDetails.getTk2());
-				tklist.add(trackingKeyDetails.getTk3());
-				tklist.add(trackingKeyDetails.getTk4());
-				tklist.add(trackingKeyDetails.getTk5());
-				tklist.add(trackingKeyDetails.getTk6());
-				tklist.add(trackingKeyDetails.getTk7());
-				tklist.add(trackingKeyDetails.getTk8());
-				tklist.add(trackingKeyDetails.getTk9());
-				tklist.add(trackingKeyDetails.getTk10());
+				if(!"".equals(trackingKeyDetails.getTk1().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk1());}
+				if(!"".equals(trackingKeyDetails.getTk2().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk2());}
+				if(!"".equals(trackingKeyDetails.getTk3().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk3());}
+				if(!"".equals(trackingKeyDetails.getTk4().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk4());}
+				if(!"".equals(trackingKeyDetails.getTk5().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk5());}
+				if(!"".equals(trackingKeyDetails.getTk6().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk6());}
+				if(!"".equals(trackingKeyDetails.getTk7().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk7());}
+				if(!"".equals(trackingKeyDetails.getTk8().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk8());}
+				if(!"".equals(trackingKeyDetails.getTk9().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk9());}
+				if(!"".equals(trackingKeyDetails.getTk10().getHeader())) {
+				tklist.add(trackingKeyDetails.getTk10());}
 			} catch (Exception e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;
