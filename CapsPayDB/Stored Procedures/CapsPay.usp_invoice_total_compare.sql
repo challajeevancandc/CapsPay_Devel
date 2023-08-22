@@ -7,9 +7,8 @@ BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     DROP TABLE IF EXISTS #tmpbatch;
-     DROP TABLE IF EXISTS #tmpbatch;
     SELECT 
-	igt.Invoice_Group_Totals_Id,sp_name,
+	igt.Invoice_Group_Totals_Id,
 	ROW_NUMBER()OVER(PARTITION BY igt.Report_Id,igt.Sub_Report_Id ORDER BY igt.Invoice_Group_Totals_Id)
 	AS rownum
    INTO #tmpbatch
@@ -54,9 +53,6 @@ BEGIN
         JOIN CapsPay.Rp_Report rpt
             ON rpt.Report_Id = igt.Report_Id
                AND rpt.Is_Deleted = 0
-        JOIN CapsPay.Ps_Pay_Sheet ps
-            ON ps.Invoice_Group_Id = igt.Invoice_Group_Id
-               AND ps.Is_Deleted = 0
     WHERE igt.Invoice_Group_Id = @P_Invoice_Group_Id
           AND igt.Is_Deleted = 0
           AND rpt.Report_Id NOT IN ( 391, 670 )
@@ -96,12 +92,10 @@ BEGIN
         JOIN CapsPay.Rp_Report rpt
             ON rpt.Report_Id = igt.Report_Id
                AND rpt.Is_Deleted = 0
-        JOIN CapsPay.Ps_Pay_Sheet ps
-            ON ps.Invoice_Group_Id = igt.Invoice_Group_Id
-               AND ps.Is_Deleted = 0
     WHERE igt.Invoice_Group_Id = @P_Invoice_Group_Id
           AND igt.Is_Deleted = 0
           AND rpt.Report_Id  IN ( 391, 670 )
+		  AND t.rownum=1
     GROUP BY rpt.Report_Id,
              igt.SP_Name,
              rpt.Report_Name,
@@ -180,7 +174,7 @@ BEGIN
 		 UPDATE ig
 		  SET ig.Is_Invoice_Total_Mismatch=1
 		   FROM CapsPay.Pr_Invoice_Group ig
-		  WHERE Invoice_Group_Id=@P_Invoice_Group_Id
+		  WHERE Invoice_Group_Id=@P_Invoice_Group_Id AND ig.Is_Deleted=0
 		  AND EXISTS
 		  (
 		  SELECT DISTINCT t1.Invoice_Group_Id
@@ -195,8 +189,8 @@ BEGIN
         THROW;
     END CATCH;
 
-
     
+	
 END;
 GO
 
