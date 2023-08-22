@@ -4,7 +4,7 @@ GO
 
 CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]
 (
-	@P_Invoice_Group_Id BIGINT,
+	 @P_Invoice_Group_Id BIGINT,
     @P_User_Id INT
 )
 AS
@@ -807,17 +807,22 @@ BEGIN
     FROM #tmpResults;
 
 
-	UPDATE CapsPay.Pr_Invoice_Group
-	SET is_net_calc_error=1
-	WHERE Invoice_Group_Id=@P_Invoice_Group_Id
+	UPDATE ig
+	SET ig.is_net_calc_error=1
+	FROM CapsPay.Pr_Invoice_Group ig
+	WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id
+	AND EXISTS
+		  (
+		  SELECT 1
+        FROM #tmpResults t1
+		WHERE t1.invoiceGroupId=ig.Invoice_Group_Id
+		  )
 	COMMIT TRANSACTION Net_calc_Error;
          END TRY
          BEGIN CATCH
              ROLLBACK TRANSACTION Net_calc_Error;
              THROW;
          END CATCH;
-
-    
 
 
     -- Temp tables
@@ -835,8 +840,6 @@ BEGIN
 END;
 
 GO
-
-
 
 
 
