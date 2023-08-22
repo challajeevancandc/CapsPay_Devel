@@ -171,7 +171,7 @@ public class GtnController  extends ErrorHandlingController {
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(invoiceGroupDto),ApplicationConstants.QUEUE_TYPE_RERUNGTN, Priority.HIGH, String.valueOf(invoiceGroupDto.getInvoiceGroupId()));
 			if (!status) {
 				invoiceGroupDto = preInvoiceAuditService.performRerunGtnProcess(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
-			}
+				}
 		} else {
 			invoiceGroupDto = preInvoiceAuditService.performRerunGtnProcess(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 		}
@@ -298,7 +298,7 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("GtnController -> finalizeInvoiceGroup");
 		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
-		invoiceGroupDto=preInvoiceAuditService.checkNetCalcError(invoiceGroupDto);
+		//invoiceGroupDto=preInvoiceAuditService.checkNetCalcError(invoiceGroupDto);
 		if(invoiceGroupDto.getIsNetCalcError()==1) {
 			return invoiceGroupDto;
 		}else {

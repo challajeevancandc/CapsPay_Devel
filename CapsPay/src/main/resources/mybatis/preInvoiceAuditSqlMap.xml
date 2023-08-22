@@ -246,5 +246,9 @@
 	<update id="updateInvoiceTotalMismatch" parameterType="java.util.Map">
 		UPDATE CapsPay.Pr_Invoice_Group SET Is_Invoice_Total_Mismatch=#{flag} WHERE Invoice_Group_Id=#{invoiceGrpId}
 	</update>
+	
+	<select id="netCalcErrorValidation" parameterType="java.util.Map" resultType="java.lang.Integer">
+		EXEC Capspay.usp_net_calc_error_validation #{invoiceGroupId}, #{userId}
+	</select>
 
 </mapper>
