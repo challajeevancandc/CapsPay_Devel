@@ -1335,9 +1335,26 @@ onSaveAutoClick : function() {
 					icon : Ext.Msg.QUESTION,
 					fn : function(btn) {
 						if (btn === 'yes') {
+							 if(selectedRecord.isNetCalcError==1){
+								msg = "Batch has net calc error(s) and cannot be finalized.";
+								Ext.Msg.show({
+							title : 'Error',
+							msg : msg,
+							buttons : Ext.Msg.OK,
+							icon : null,
+							fn : function(btn) {
+								if (btn === 'ok') {
+									return;					
+								} else {
+									return;
+								}
+							}
+						});
+					}else{
 							Helper.showMessage('', 'Invoice Group ' + selectedRecord.invoiceGroupId + ' has been submitted for finalization. When the process is completed the Invoice Group will appear in Invoicing.');
 							me.finalizeInvoice();
 							me.enableDisablebuttons(null);
+							}
 						} else {
 							return;
 						}
@@ -1358,8 +1375,7 @@ onSaveAutoClick : function() {
 			isAdjustment : selectedInvoiceGrp.isAdjustment,
 			eorId : eorId,
 			updateUser : Helper.getLoginUserId(),
-			date : payDate,
-			isNetCalcError : selectedInvoiceGrp.isNetCalcError,
+			date : payDate,				
 			batchList : selectedInvoiceGrp.batchList
 		};
 		var rec = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0];
@@ -1402,22 +1418,6 @@ onSaveAutoClick : function() {
 							msg = "Batch " + batchId + " is in Running state, Cannot be Finalize";	
 						}
 						Ext.Msg.show({
-							title : 'Warning',
-							msg : msg,
-							buttons : Ext.Msg.OK,
-							icon : null,
-							fn : function(btn) {
-								if (btn === 'ok') {
-									me.onRefreshBtnClick();
-									me.finalizePreInvoiceComplete(result.invoiceGroupId, selectedInvoiceGrp.batchList);
-								} else {
-									return;
-								}
-							}
-						});
-					}else if(result.isNetCalcError==1){
-								msg = "Batch " + result.batchList + " has net calc error(s) and cannot be finalized.";
-								Ext.Msg.show({
 							title : 'Warning',
 							msg : msg,
 							buttons : Ext.Msg.OK,
