@@ -3863,7 +3863,7 @@ try {
 		 try {
 			 unionOccupationDetailsComboDto=encodeClass(UnionOccupationDetailsComboDto.class, unionOccupationDetailsComboDto);
 				if (CommonUtil.nullCheck(unionOccupationDetailsComboDto.getProjectId()) == 0
-						|| CommonUtil.nullCheck(unionOccupationDetailsComboDto.getJobTitleId()) == 0
+						|| "".equals(CommonUtil.nullCheck(unionOccupationDetailsComboDto.getOccupationCode()))
 						|| CommonUtil.nullCheck(unionOccupationDetailsComboDto.getUnionLocalId()) == 0
 						|| unionOccupationDetailsComboDto.getWorkDates() == null
 						|| unionOccupationDetailsComboDto.getWorkDates().isEmpty()) {

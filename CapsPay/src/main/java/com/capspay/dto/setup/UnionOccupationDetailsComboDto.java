@@ -11,6 +11,7 @@ public class UnionOccupationDetailsComboDto {
 	private Integer projectId;
 	private Integer unionLocalId;
 	private Integer jobTitleId;
+	private String occupationCode;
 	private String effectiveDate;
 	private BigDecimal negotiatedRate;
 	private String rateUnit;
@@ -63,5 +64,11 @@ public class UnionOccupationDetailsComboDto {
 	}
 	public void setWorkDates(List<Map<String, Object>> workDates) {
 		this.workDates = workDates;
+	}
+	public String getOccupationCode() {
+		return occupationCode;
+	}
+	public void setOccupationCode(String occupationCode) {
+		this.occupationCode = occupationCode;
 	}
 }

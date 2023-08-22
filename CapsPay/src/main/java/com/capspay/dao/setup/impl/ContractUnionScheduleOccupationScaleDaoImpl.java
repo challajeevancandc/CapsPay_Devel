@@ -69,7 +69,7 @@ public class ContractUnionScheduleOccupationScaleDaoImpl implements ContractUnio
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("unionLocalId", unionOccupationDetailsComboDto.getUnionLocalId());
 		params.put("projectId", unionOccupationDetailsComboDto.getProjectId());
-		params.put("jobTitleId", unionOccupationDetailsComboDto.getJobTitleId());
+		params.put("occupationCode", unionOccupationDetailsComboDto.getOccupationCode());
 		params.put("workDates", workDateJson);
 		List<UnionOccupationDetailsComboDto> unionOccupationDetailsCombo;
 		unionOccupationDetailsCombo = rptSessionTemplate.selectList("contractSqlMap.getScaleRatebyDates", params);
