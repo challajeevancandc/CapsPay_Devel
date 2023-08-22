@@ -777,8 +777,8 @@ BEGIN
              paymentType,
              Ssn_masked,
              Payee
-	HAVING SUM(netCheck)!= SUM(netPsCalc) ;
-
+			 HAVING SUM(netCheck)!=0
+			 AND SUM(netPsCalc)!=0
 	
 	BEGIN TRY
         BEGIN TRANSACTION Net_calc_Error;
