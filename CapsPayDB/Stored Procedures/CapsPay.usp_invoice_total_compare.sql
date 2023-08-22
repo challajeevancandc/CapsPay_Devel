@@ -7,9 +7,8 @@ BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     DROP TABLE IF EXISTS #tmpbatch;
-     DROP TABLE IF EXISTS #tmpbatch;
     SELECT 
-	igt.Invoice_Group_Totals_Id,sp_name,
+	igt.Invoice_Group_Totals_Id,
 	ROW_NUMBER()OVER(PARTITION BY igt.Report_Id,igt.Sub_Report_Id ORDER BY igt.Invoice_Group_Totals_Id)
 	AS rownum
    INTO #tmpbatch
@@ -175,7 +174,7 @@ BEGIN
 		 UPDATE ig
 		  SET ig.Is_Invoice_Total_Mismatch=1
 		   FROM CapsPay.Pr_Invoice_Group ig
-		  WHERE Invoice_Group_Id=@P_Invoice_Group_Id
+		  WHERE Invoice_Group_Id=@P_Invoice_Group_Id AND ig.Is_Deleted=0
 		  AND EXISTS
 		  (
 		  SELECT DISTINCT t1.Invoice_Group_Id
@@ -190,10 +189,8 @@ BEGIN
         THROW;
     END CATCH;
 
-	DECLARE @V_returnvalue BIT=0
-    SELECT @V_returnvalue=1 FROM #tmpresult
-	SELECT @V_returnvalue
     
+	
 END;
 GO
 
