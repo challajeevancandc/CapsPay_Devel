@@ -841,12 +841,11 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		
 	}
 	@Override
-	public List<Map<String,String>> getInvoiceTotalCompare(Long invoiceGroupId,String userId) {
-		List<Map<String,String>> map =new  ArrayList<Map<String,String>>();
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void getInvoiceTotalCompare(Long invoiceGroupId,Integer updateUser) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId",invoiceGroupId);
-		params.put("userId",userId);
-		map= sessionTemplate.selectList("gtnCalculationSqlMap.getInvoiceTotalCompare", params);
-		return map;
+		params.put("updateUser",updateUser);
+		sessionTemplate.selectOne("gtnCalculationSqlMap.getInvoiceTotalCompare", params);
 	}
 }
