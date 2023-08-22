@@ -15,7 +15,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.gtn.AdjustmentDto;
@@ -65,6 +68,10 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@PersistenceContext
     private EntityManager entityManager;
+	
+	
+	@Autowired
+	CommonDao commonDao;
 	
 	@Override
 	public GtnBatchInfoDto getBatchInfo(final Long batchId) {
@@ -832,6 +839,11 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		
 	}
 	@Override
+	public List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId) {
+		logger.info("GtnCalculationDaoImpl -> getEmployeeHandlingFee");
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEmployeeHandlingFee", invoiceGroupId);
+	}
+	@Override
 	public List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds){
 		logger.info("GtnCalculationDaoImpl -> getInvoiceGroupIdsByProcessStatus");
 		String inParam=StringUtils.join(invoiceGroupIds, ',');
@@ -839,6 +851,11 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("invoiceGroupIds",inParam );
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getInvoiceGroupIdsByProcessStatus", params);
 		
+	}
+	
+	@Override
+	public void getHandlingFeeByTimecard(Long invoiceGroupId) {
+		sessionTemplate.selectOne("gtnCalculationSqlMap.getHandlingFeeByTimecard", invoiceGroupId);		
 	}
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
