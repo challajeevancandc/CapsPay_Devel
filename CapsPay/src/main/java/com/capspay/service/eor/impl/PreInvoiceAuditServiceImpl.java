@@ -804,7 +804,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
 		preInvoiceAudit.setStatus(PROCESSED);
 		
-		submitReportService.generateReports(preInvoiceAudit, false);		
+		submitReportService.generateReports(preInvoiceAudit, true);		
 		
 }
 	
