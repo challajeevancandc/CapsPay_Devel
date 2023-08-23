@@ -749,7 +749,10 @@ onSaveAutoClick : function() {
 	        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'), eorId, selectedRecord[i].get('invoiceGroupId'));
 	        	var isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
 	        	var isAchDebit = selectedRecord[i].get('isAchDebit');
-	        	
+	        	var isInvoiceTotalMismatch = selectedRecord[i].get('isInvoiceTotalMismatch');
+	        	if(isInvoiceTotalMismatch == 1){
+		             message.push("Batch "+ selectedRecord[i].get('batchList')+" has Invoice Total Mismatch error and cannot be finalized.");
+	             }
 	        	if(isAutoModeFlag =='Y' && ( bankId==null || bankId == '') ){
 	        		message.push(selectedRecord[i].get('invoiceGroupId') + " - Bank is not mapped to selected record's office location");
 	        	}
