@@ -35,6 +35,10 @@ public class InvoiceDataVO {
 	
 	private BigDecimal invoiceTotal;
 	
+	private Integer isNetCalcError=0;
+	
+	private Integer isInvoiceTotalMismatch=0;
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -129,6 +133,22 @@ public class InvoiceDataVO {
 
 	public void setInvoiceTotal(BigDecimal invoiceTotal) {
 		this.invoiceTotal = invoiceTotal;
+	}
+
+	public Integer getIsNetCalcError() {
+		return isNetCalcError;
+	}
+
+	public void setIsNetCalcError(Integer isNetCalcError) {
+		this.isNetCalcError = isNetCalcError;
+	}
+
+	public Integer getIsInvoiceTotalMismatch() {
+		return isInvoiceTotalMismatch;
+	}
+
+	public void setIsInvoiceTotalMismatch(Integer isInvoiceTotalMismatch) {
+		this.isInvoiceTotalMismatch = isInvoiceTotalMismatch;
 	}
 	
 }
