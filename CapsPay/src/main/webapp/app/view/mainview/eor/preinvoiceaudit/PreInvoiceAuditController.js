@@ -1309,6 +1309,7 @@ onSaveAutoClick : function() {
 	},
 	onFinalizeBtnClick: function(btn) {
 		var me = this;
+		var msg=[];
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 		if (selectedRecord.invoiceGroupId != null) {
 			if (selectedRecord.invoiceGroupStatus.toUpperCase() == 'ERRORED'
@@ -1316,7 +1317,22 @@ onSaveAutoClick : function() {
 				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith('RUNNING')) {
 				Helper.showMessage('', 'Invoice Group status is ' + selectedRecord.invoiceGroupStatus + ', Finalize request rejected');
 				return;
-			} else if (selectedRecord.warnings > 0) {
+			} else if (selectedRecord.errors > 0) {
+				if (selectedRecord.isNetCalcError == 1) {
+						msg.push("Batch has net calc error(s) and cannot be finalized.");								
+				}if (selectedRecord.isInvoiceTotalMismatch == 1) {								
+						msg.push("Batch has Invoice Total Mismatch error and cannot be finalized.");								
+				}
+				if(msg.length > 0){
+	         	var conslodatedMsg='';
+	         	var index;
+	         	for (var i = 0; i < msg.length; i++ ) {
+	         		conslodatedMsg += msg[i]+'</br>';         		
+	         	}
+	         	Ext.Msg.alert('Error',  conslodatedMsg);
+				return;
+	         }
+			}else if (selectedRecord.warnings > 0) {
 				// Helper.showConfirmation('Invoice Group has Warnings - Are you sure you want to finalize ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
 				Ext.Msg.show({
 					title: 'Confirm',
@@ -1341,42 +1357,10 @@ onSaveAutoClick : function() {
 					buttons: Ext.Msg.YESNO,
 					icon: Ext.Msg.QUESTION,
 					fn: function(btn) {
-						if (btn === 'yes') {
-							if (selectedRecord.isNetCalcError == 1) {
-								msg = "Batch has net calc error(s) and cannot be finalized.";
-								Ext.Msg.show({
-									title: 'Error',
-									msg: msg,
-									buttons: Ext.Msg.OK,
-									icon: null,
-									fn: function(btn) {
-										if (btn === 'ok') {
-											return;
-										} else {
-											return;
-										}
-									}
-								});
-							} else if (selectedRecord.isInvoiceTotalMismatch == 1) {
-								msg = "Batch has Invoice Total Mismatch error and cannot be finalized.";
-								Ext.Msg.show({
-									title: 'Error',
-									msg: msg,
-									buttons: Ext.Msg.OK,
-									icon: null,
-									fn: function(btn) {
-										if (btn === 'ok') {
-											return;
-										} else {
-											return;
-										}
-									}
-								});
-							} else {
+						if (btn === 'yes') {							 
 								Helper.showMessage('', 'Invoice Group ' + selectedRecord.invoiceGroupId + ' has been submitted for finalization. When the process is completed the Invoice Group will appear in Invoicing.');
 								me.finalizeInvoice();
-								me.enableDisablebuttons(null);
-							}
+								me.enableDisablebuttons(null);							
 						} else {
 							return;
 						}
