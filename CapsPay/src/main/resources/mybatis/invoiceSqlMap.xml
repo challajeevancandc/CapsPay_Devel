@@ -210,7 +210,9 @@
                      ig.Cl_Batch_Entry_Rpt_Name as clientBatchEntryRptName,
                      ig.Office_Id,
                      ig.Client_Id,
-                     ig.Invoice_Amount as invoiceTotal
+                     ig.Invoice_Amount as invoiceTotal,
+                     ig.Is_Invoice_Total_Mismatch as isInvoiceTotalMismatch,
+                     ig.is_net_calc_error as isNetCalcError
                FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
                      LEFT JOIN Capspay.Aa_bank_check_num_audit chkaud ON Chkaud.Invoice_group_id = ig.Invoice_group_id
                      AND Chkaud.Is_deleted = 0
