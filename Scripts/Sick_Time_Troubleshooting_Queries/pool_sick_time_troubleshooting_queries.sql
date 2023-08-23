@@ -624,12 +624,12 @@ SELECT cl.Client_Id,
 	   mp.Rule_Id,
        cl.Client_Name,
        cl.Am_Customer_Num,
-	   sr.Rule_Name,
+	   sru.Rule_Name,
 	   em.First_Name,
        em.Last_Name,
        RIGHT(em.SSN, 4) AS last4ssn,
-	   sr.State,
-	   sr.City,
+	   sru.State,
+	   sru.City,
        t.paidYear,
        sp.Pool_Accrual_Id,
        sp.Client_Sick_Time_Pool_Id,
@@ -673,6 +673,10 @@ FROM #tempsickhours t
         ON sr.Sick_Time_Rule_Id = t.Rule_Id
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
+   JOIN CapsPay.Sick_Time_Accrual_Rule sru
+   ON sr.Sick_Time_Rule_Id=sru.Rule_Id
+   AND sru.Is_Deleted=0
+   AND sru.Is_Active=1
          JOIN CapsPay.Cl_Client cl
         ON cl.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
            AND cl.Is_Deleted = 0
