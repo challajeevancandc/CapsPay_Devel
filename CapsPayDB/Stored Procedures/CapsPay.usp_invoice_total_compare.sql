@@ -142,7 +142,8 @@ BEGIN
 		   Batch_Id
 		   INTO #tmpresult
     FROM #tmpfinal
-    WHERE compare_total != #tmpfinal.invoice_total;
+    WHERE compare_total != 0
+	AND #tmpfinal.invoice_total!=0;
 
 	
     BEGIN TRY
