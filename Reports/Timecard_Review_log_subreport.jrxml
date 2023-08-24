@@ -22,21 +22,21 @@
 		<groupHeader>
 			<band height="12">
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-					<reportElement uuid="9f328954-bdab-4f5b-a202-f0dc157004c6" x="110" y="0" width="356" height="12"/>
+					<reportElement uuid="9f328954-bdab-4f5b-a202-f0dc157004c6" x="110" y="0" width="363" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="false" isItalic="true" isUnderline="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{Upload_File_Name}]]></textFieldExpression>
 				</textField>
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-					<reportElement uuid="1d7c7378-55fc-4356-bf8e-c81829098ab9" x="70" y="0" width="40" height="12"/>
+					<reportElement uuid="1d7c7378-55fc-4356-bf8e-c81829098ab9" x="68" y="0" width="42" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true" isItalic="true" isUnderline="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA["File Name : "]]></textFieldExpression>
 				</textField>
 				<line>
-					<reportElement uuid="256b604a-aa3d-41ab-938f-68679bebaf7a" x="70" y="0" width="399" height="1"/>
+					<reportElement uuid="256b604a-aa3d-41ab-938f-68679bebaf7a" x="68" y="0" width="405" height="1"/>
 				</line>
 			</band>
 		</groupHeader>
@@ -47,7 +47,7 @@
 	<pageHeader>
 		<band height="69" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="5fb06ccc-69f1-4fd3-be1e-552fb2d2b4f3" x="262" y="46" width="65" height="23"/>
+				<reportElement uuid="5fb06ccc-69f1-4fd3-be1e-552fb2d2b4f3" x="260" y="46" width="72" height="23"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="true"/>
 					<paragraph rightIndent="2"/>
@@ -55,7 +55,7 @@
 				<text><![CDATA[ Start Time]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="c7273a5d-8da3-4127-bb50-41a2bd5f86ab" x="327" y="46" width="73" height="23"/>
+				<reportElement uuid="c7273a5d-8da3-4127-bb50-41a2bd5f86ab" x="332" y="46" width="75" height="23"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="true"/>
 					<paragraph rightIndent="2"/>
@@ -70,7 +70,7 @@
 				<text><![CDATA[TimeCard Review Details]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="ac87e121-cdc8-408c-a18b-79ef3ca53c93" x="400" y="46" width="66" height="23"/>
+				<reportElement uuid="ac87e121-cdc8-408c-a18b-79ef3ca53c93" x="407" y="46" width="66" height="23"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="true"/>
 					<paragraph rightIndent="2"/>
@@ -79,14 +79,14 @@
 (In Seconds)]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="85aea42d-34d1-4bd4-871f-06b958e6f581" x="190" y="46" width="72" height="23"/>
+				<reportElement uuid="85aea42d-34d1-4bd4-871f-06b958e6f581" x="188" y="46" width="72" height="23"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Created By]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="a18b950d-0fa2-4207-9af9-fe5e47a8697c" x="98" y="46" width="92" height="23"/>
+				<reportElement uuid="a18b950d-0fa2-4207-9af9-fe5e47a8697c" x="96" y="46" width="92" height="23"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
@@ -97,14 +97,14 @@
 	<detail>
 		<band height="12" splitType="Stretch">
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="e7b83dc1-cec5-43fa-829c-eb5788f56b60" x="70" y="0" width="120" height="12"/>
+				<reportElement uuid="e7b83dc1-cec5-43fa-829c-eb5788f56b60" x="68" y="0" width="120" height="12"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{step}]]></textFieldExpression>
 			</textField>
 			<textField pattern="MM/dd/yyyy h.mm a" isBlankWhenNull="true">
-				<reportElement uuid="0c68665f-8512-4cd4-8c94-cd48bce61f65" x="327" y="0" width="73" height="12"/>
+				<reportElement uuid="0c68665f-8512-4cd4-8c94-cd48bce61f65" x="332" y="0" width="75" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -112,21 +112,21 @@
 				<textFieldExpression><![CDATA[$F{process_End_time}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="4c3c04c0-3446-48ac-81d0-219c086db563" x="190" y="0" width="72" height="12"/>
+				<reportElement uuid="4c3c04c0-3446-48ac-81d0-219c086db563" x="188" y="0" width="72" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{User_Id}]]></textFieldExpression>
 			</textField>
 			<textField pattern="" isBlankWhenNull="true">
-				<reportElement uuid="f6e024a8-db1a-46db-8986-9392f686550f" x="400" y="0" width="66" height="12"/>
+				<reportElement uuid="f6e024a8-db1a-46db-8986-9392f686550f" x="407" y="0" width="66" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{elapsedTimeInSec}]]></textFieldExpression>
 			</textField>
 			<textField pattern="MM/dd/yyyy h.mm a" isBlankWhenNull="true">
-				<reportElement uuid="5397ddd4-1901-4b09-a764-1bc37438814f" x="262" y="0" width="65" height="12"/>
+				<reportElement uuid="5397ddd4-1901-4b09-a764-1bc37438814f" x="260" y="0" width="72" height="12"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
@@ -137,24 +137,24 @@
 	<summary>
 		<band height="71" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="ae444b43-a042-4082-be60-b6c839ed6af9" x="327" y="4" width="73" height="11"/>
+				<reportElement uuid="ae444b43-a042-4082-be60-b6c839ed6af9" x="332" y="4" width="75" height="11"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Total Time Taken:]]></text>
 			</staticText>
 			<line>
-				<reportElement uuid="83a023d7-b7af-4ec5-af0d-bb7a02c8235c" x="70" y="1" width="399" height="1"/>
+				<reportElement uuid="83a023d7-b7af-4ec5-af0d-bb7a02c8235c" x="68" y="1" width="405" height="1"/>
 			</line>
 			<textField>
-				<reportElement uuid="a629776c-ddf8-429b-9d9b-476e47359514" x="400" y="4" width="66" height="11"/>
+				<reportElement uuid="a629776c-ddf8-429b-9d9b-476e47359514" x="407" y="4" width="66" height="11"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{elapsedTimeInSec_1}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="c362b590-3a44-4c6d-a01d-f89584b74b93" x="327" y="15" width="73" height="24"/>
+				<reportElement uuid="c362b590-3a44-4c6d-a01d-f89584b74b93" x="332" y="15" width="75" height="24"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
@@ -162,7 +162,7 @@
 (In Minutes):]]></text>
 			</staticText>
 			<textField pattern="###0.00;-###0.00">
-				<reportElement uuid="e08f3a8f-11f5-4abd-ac06-4bde38cad7fe" x="400" y="15" width="66" height="24"/>
+				<reportElement uuid="e08f3a8f-11f5-4abd-ac06-4bde38cad7fe" x="407" y="15" width="66" height="24"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
