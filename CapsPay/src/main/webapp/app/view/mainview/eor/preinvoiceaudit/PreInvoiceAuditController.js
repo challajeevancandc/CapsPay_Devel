@@ -1634,6 +1634,8 @@ onSaveAutoClick : function() {
 					var batchEntryRptName = data[j].batchEntryRptName;
 					var index = store.findExact('invoiceGroupId', invoiceGrpId);
 					var invoiceTotal = data[j].invoiceTotal;
+					var isNetCalcError = data[j].isNetCalcError;
+					var isInvoiceTotalMismatch = data[j].isInvoiceTotalMismatch;
 					if(index >= 0) {
 						//var selectRecord = store.getAt(index);
 						store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
@@ -1641,6 +1643,8 @@ onSaveAutoClick : function() {
 						store.getAt(index).set('clientBatchEntryRptName', clientBatchEntryRptName);
 						store.getAt(index).set('batchEntryRptName', batchEntryRptName);
 						store.getAt(index).set('invoiceTotal', invoiceTotal);
+						store.getAt(index).set('isNetCalcError', isNetCalcError);
+						store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
 						store.getAt(index).commit();
 						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
 								invoiceStatus.toUpperCase() == 'ERRORED' ) {
