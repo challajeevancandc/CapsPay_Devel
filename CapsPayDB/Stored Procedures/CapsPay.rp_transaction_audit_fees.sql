@@ -535,7 +535,6 @@ AS
       INNER JOIN Capspay.Pa_Batch_Billing billing ON #bea2keys.batch_id = billing.batch_id
                                                      AND billing.is_deleted = 0
       INNER JOIN Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id -- PS 4/23/12
-	  INNER JOIN CapsPay.Ps_Pay_Sheet ps ON #bea2keys.Batch_id=billing.Batch_Id
       GROUP      BY
         COALESCE(billing.description, ISNULL(feeType.description, '')),
         feeType.rate,
