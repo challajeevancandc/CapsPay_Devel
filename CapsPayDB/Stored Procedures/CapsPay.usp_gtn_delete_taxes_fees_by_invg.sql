@@ -97,7 +97,7 @@ AS
 		BEGIN TRY 
 		BEGIN TRANSACTION Invoice_Group_Totals;
 		 UPDATE invt
-			SET    is_deleted = 1
+			SET    is_deleted = 1 , Updated_On=GETDATE()
 	   FROM   Capspay.Invoice_Group_Totals invt
        WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
 		  AND Is_Deleted=0

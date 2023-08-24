@@ -1203,12 +1203,12 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		}
 		
 		/*expiry date warning*/
-		List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardsDao.checkJobTitleExpiry(crewTimecardDto.getTimecardHeaderId());
+		List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardsDao.checkJobTitleExpiry(oneDaySagHeaderDto.getTimecardHeaderId());
 		if(crewTimecardDtoList!=null && !crewTimecardDtoList.isEmpty()) {
 		for(CrewTimecardHeaderDto crewTimecardHeaderDto: crewTimecardDtoList) {
 		if(crewTimecardHeaderDto.getJobTitle()!=null && crewTimecardHeaderDto.getWorkStartDate()!=null) {
 			oneDaySagHeaderDto.getMessageList().add(new MessageDto(1, "Job title "+ crewTimecardHeaderDto.getJobTitle()+" on "+crewTimecardHeaderDto.getWorkStartDate()+" is expired. Please select another job title"));
-			timecardsDao.updateIsCalcError(crewTimecardDto.getTimecardHeaderId());
+			timecardsDao.updateIsCalcError(oneDaySagHeaderDto.getTimecardHeaderId());
 		}
 		}
 		}

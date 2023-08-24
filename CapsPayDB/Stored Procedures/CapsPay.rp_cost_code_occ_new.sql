@@ -5506,7 +5506,8 @@ SET
 	            Invoice_Total,
 	            Is_Deleted,
 	            Created_On,
-	            Created_By
+	            Created_By,
+				Sub_Report_Id
 	        )
 	        SELECT 
 	        inv.Invoice_Group_Id AS Invoice_Group_Id,
@@ -5515,7 +5516,8 @@ SET
 	        SUM(ISNULL(linetotal,0)) AS Invoice_Total,
 	        0 AS Is_Deleted,
 	        GETDATE() AS Created_On,
-	        @P_User_Id AS Created_By
+	        @P_User_Id AS Created_By,
+			NULL AS Sub_Report_Id
 	         FROM #tresult
 	         JOIN CapsPay.Pr_Invoice inv ON invoice_number=inv.Invoice_Num AND inv.Is_Deleted=0
 	         WHERE @P_Is_Gtn=1
@@ -5928,7 +5930,8 @@ SET
 	               Invoice_Total,
 	               Is_Deleted,
 	               Created_On,
-	               Created_By
+	               Created_By,
+				   Sub_Report_Id
 	           )
 	           SELECT 
 	           inv.Invoice_Group_Id AS Invoice_Group_Id,
@@ -5937,7 +5940,8 @@ SET
 	           SUM(ISNULL(linetotal,0)) AS Invoice_Total,
 	           0 AS Is_Deleted,
 	           GETDATE() AS Created_On,
-	           @P_User_Id AS Created_By
+	           @P_User_Id AS Created_By,
+			   NULL AS Sub_Report_Id
 	           FROM #tresult
 	           JOIN CapsPay.Pr_Invoice inv ON invoice_number=inv.Invoice_Num AND inv.Is_Deleted=0
 	           WHERE @P_Is_Gtn=1

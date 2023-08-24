@@ -11,11 +11,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.BankAccountDao;
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.combo.BankAccountComboDto;
 import com.capspay.dto.eor.EorDto;
 import com.capspay.dto.eor.PositivePayAutomationFileDto;
+import com.capspay.model.common.ScheduleJobLog;
 import com.capspay.model.eor.Eor;
 import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.service.eor.DirectDepositAutomationService;
@@ -50,63 +52,63 @@ public class AutomatePositivePayService {
 	@Autowired
 	SubmitReportService submitReportService;
 	
+	@Autowired
+	CommonDao commonDao;
 	
+
 	public void processPositivePayDataAutomation() {
-		String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
+
+		String jobType  = "posPay";
+		String scheduleStatus =  environment.getProperty("DD_POS_SCHEDULE_JOB");
 		String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
 		String ccEmail = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
-		ScheduleErrorLog posPayErrorLog = new ScheduleErrorLog();
-		posPayErrorLog.setDeleted(0);
-		posPayErrorLog.setUpdateDatetime(new Date());
 		List<EorDto> eorList = null;
-		EorDto eorLogDto = null;
+		String params="";
 		try {
 			eorList = eorDao.getEorList();
-			posPayErrorLog.setKeyValue(eorList.size()+"");
-			posPayErrorLog.setErrorMessage("Entry into processPositivePayDataAutomation scheduleStatus : " + scheduleStatus);
-			submitReportService.saveErrorLogData(posPayErrorLog, ScheduleErrorLog.AUTO_POSITIVE_PAY_JOB);
-			for (EorDto eorDto : eorList) {
-				eorLogDto = eorDto;
+			commonDao.saveScheduleJobLog(params, jobType, "Entry into processPositivePayDataAutomation scheduleStatus : " + scheduleStatus);
+				for (EorDto eorDto : eorList) {
 				if(scheduleStatus != null && scheduleStatus.equals("true")) {
-					posPayErrorLog.setKeyValue(eorLogDto.getEorId()+"");
-					posPayErrorLog.setErrorMessage("Started process for automate POS " + new Date().toString());
-					submitReportService.saveErrorLogData(posPayErrorLog, ScheduleErrorLog.AUTO_POSITIVE_PAY_JOB);
+					String message  = "Started process for automate POS "; // + new Date().toString();
+					params =eorDto.getEorId()+"";
+					commonDao.saveScheduleJobLog(params, jobType, message);
 					List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(eorDto.getEorId(), ApplicationConstants.EMPTY_STRING);
-					posPayErrorLog.setKeyValue(eorLogDto.getEorId()+"");
-					posPayErrorLog.setErrorMessage("Bank account list size  : " + bankAccountList.size());
-					submitReportService.saveErrorLogData(posPayErrorLog, ScheduleErrorLog.AUTO_POSITIVE_PAY_JOB);
+					 message = "Bank account list size  : "+ bankAccountList.size();
+					commonDao.saveScheduleJobLog(params, jobType, message);
 					if(bankAccountList != null && !bankAccountList.isEmpty()) {
 						for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
 							List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
 							if(positivePayAutomationFileDtoList != null && !positivePayAutomationFileDtoList.isEmpty()) {
+							// todp capture list size 
+						
 								List<PositivePayAutomationFileDto> updatedPositivePayAutomationFileDtoList  = new ArrayList<PositivePayAutomationFileDto>();
 								for(PositivePayAutomationFileDto positivePayAutomationFileDto : positivePayAutomationFileDtoList) {
+									// null check for banknumber
 									positivePayAutomationFileDto.setBankName(bankAccountComboDto.getBankNumber());
 									updatedPositivePayAutomationFileDtoList.add(positivePayAutomationFileDto);
 								}
-								posPayErrorLog.setKeyValue(eorDto.getEorId()+"");
-								posPayErrorLog.setErrorMessage("Data pay checks generation  found " + positivePayAutomationFileDtoList.size());
-								submitReportService.saveErrorLogData(posPayErrorLog, ScheduleErrorLog.AUTO_POSITIVE_PAY_JOB);
+								String messge = "Data pay checks generation  found " + positivePayAutomationFileDtoList.size();
+								commonDao.saveScheduleJobLog(params, jobType, message);
 								this.generatePositivePayFile(updatedPositivePayAutomationFileDtoList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail);
 								Thread.sleep(2000);
-							} else {
-								posPayErrorLog.setKeyValue(eorDto.getEorId()+"");
-								posPayErrorLog.setErrorMessage("Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
-								submitReportService.saveErrorLogData(posPayErrorLog, ScheduleErrorLog.AUTO_POSITIVE_PAY_JOB);
+							
+								commonDao.saveScheduleJobLog(params, jobType, "Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
 								
-							}
+							
+						}
 						}
 					} else {
-						posPayErrorLog.setKeyValue(eorDto.getEorId()+"");
-						posPayErrorLog.setErrorMessage("No Checks found to generate to paychecks");
-						submitReportService.saveErrorLogData(posPayErrorLog, ScheduleErrorLog.AUTO_POSITIVE_PAY_JOB);
+						commonDao.saveScheduleJobLog(params, jobType, "No Checks found to generate to paychecks");
+						
 					}
 				}
 			}
 		} catch (Exception e) {
-			posPayErrorLog.setKeyValue(eorLogDto.getEorId()+"");
-			posPayErrorLog.setErrorMessage("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			submitReportService.saveErrorLogData(posPayErrorLog, ScheduleErrorLog.AUTO_POSITIVE_PAY_JOB);
+			commonDao.saveScheduleJobLog(params, jobType,"Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage() );
+		//	posPayErrorLog.setKeyValue(eorLogDto.getEorId()+"");
+		//	posPayErrorLog.setErrorMessage("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		//	submitReportService.saveErrorLogData(posPayErrorLog, ScheduleErrorLog.AUTO_POSITIVE_PAY_JOB);
+			
 		}
 
 	}

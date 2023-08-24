@@ -29,16 +29,17 @@ BEGIN
     FROM CapsPay.Cl_Client_Not_Allowed_Title clt WITH (NOLOCK)
         JOIN CapsPay.Hg_Union_Contract unc WITH (NOLOCK)
             ON unc.Union_Contract_Id = clt.Union_Contract_Id
-               AND unc.Is_Deleted = 0
+               AND unc.Is_Deleted = 0 
         JOIN CapsPay.Hg_Schedule sched WITH (NOLOCK)
             ON sched.Union_Contract_Id = unc.Union_Contract_Id
-               AND sched.Is_Deleted = 0
+               AND sched.Is_Deleted = 0 
         JOIN CapsPay.Hg_Schedule_Occupation sched_occ WITH (NOLOCK)
             ON sched_occ.Schedule_Id = sched.Schedule_Id
                AND sched_occ.Schedule_Occupation_Id = clt.Schedule_Occupation_Id
                AND sched_occ.Is_Deleted = 0
     WHERE sched.Schedule_Id = @P_Schedule_Id
           AND clt.Client_Id = @P_Client_Id
+		  AND sched_occ.Is_Active=1
     UNION ALL
 SELECT DISTINCT
        0 AS clientNotAllowedTitleId,
@@ -58,7 +59,7 @@ SELECT DISTINCT
 FROM CapsPay.Hg_Union_Contract unc WITH (NOLOCK)
     JOIN CapsPay.Hg_Schedule sched WITH (NOLOCK)
         ON sched.Union_Contract_Id = unc.Union_Contract_Id
-           AND sched.Is_Deleted = 0
+           AND sched.Is_Deleted = 0 
     JOIN CapsPay.Hg_Schedule_Occupation sched_occ WITH (NOLOCK)
         ON sched_occ.Schedule_Id = sched.Schedule_Id
            AND sched_occ.Is_Deleted = 0
@@ -76,6 +77,7 @@ FROM CapsPay.Hg_Union_Contract unc WITH (NOLOCK)
            AND cl.Is_Deleted = 0
 WHERE sched_occ.Schedule_Id=@P_Schedule_Id
  AND ISNULL(cl_con.Client_Id,cl.Client_Id) = @P_Client_Id
+ AND sched_occ.Is_Active=1
       AND NOT EXISTS
 (
     SELECT 1

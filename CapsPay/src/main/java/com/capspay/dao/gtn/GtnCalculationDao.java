@@ -225,5 +225,5 @@ public interface GtnCalculationDao {
 	
 	void getHandlingFeeByTimecard(Long invoiceGroupId);
 
-	List<Map<String, String>> getInvoiceTotalCompare(Long invoiceGroupId,String userId);
+	void getInvoiceTotalCompare(Long invoiceGroupId,Integer updateUser);
 }

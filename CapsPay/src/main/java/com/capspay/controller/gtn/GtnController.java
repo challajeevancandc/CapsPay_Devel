@@ -158,7 +158,7 @@ public class GtnController  extends ErrorHandlingController {
 				logger.debug("After Send To Queue Invoice Group Id: " +invoiceGroupDto.getInvoiceGroupId() +" Status :"+status);
 				if (!status) {
 				invoiceGroupDto = preInvoiceAuditService.performRerunGtnProcess(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
-			}
+				}
 		} else {
 			invoiceGroupDto = preInvoiceAuditService.performRerunGtnProcess(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 		}
@@ -286,16 +286,16 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("GtnController -> finalizeInvoiceGroup");
 		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
-		invoiceGroupDto=preInvoiceAuditService.checkNetCalcError(invoiceGroupDto);
+		/*invoiceGroupDto=preInvoiceAuditService.checkNetCalcError(invoiceGroupDto);
 		if(invoiceGroupDto.getIsNetCalcError()==1) {
 			return invoiceGroupDto;
-		}else {
+		}else {*/
 			if (queueStatus != null && queueStatus.equals("true")) {
 				submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
 			}
 			invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
 			return invoiceGroupDto;
-		}
+		//}
 	}
 	
 	@RequestMapping(value = "/gtnController/generateReports", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -1115,11 +1115,11 @@ public class GtnController  extends ErrorHandlingController {
 		
 		for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
 			
-			preInvoiceAuditDto=preInvoiceAuditService.checkNetCalcError(preInvoiceAuditDto);
-			if(preInvoiceAuditDto.getIsNetCalcError()==1) {
-				calcErrorLst.add(preInvoiceAuditDto);
-				continue;
-			}
+			/*
+			 * preInvoiceAuditDto=preInvoiceAuditService.checkNetCalcError(
+			 * preInvoiceAuditDto); if(preInvoiceAuditDto.getIsNetCalcError()==1) {
+			 * calcErrorLst.add(preInvoiceAuditDto); continue; }
+			 */
 			
 			if(preInvoiceAuditDto.getIsAutoMode().equalsIgnoreCase("Y")) {
 				

@@ -1,5 +1,6 @@
 package com.capspay.dao.timecard;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -14,6 +15,7 @@ import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
+import com.capspay.model.common.TcHtgLog;
 
 public interface CrewTimecardDao {
 
@@ -78,5 +80,6 @@ public interface CrewTimecardDao {
 	void updateCOIExpireMailSentOn(Long timecardHeaderId);
 
 	String getMainCoordinator(Long batchId);
+	void saveHtgLog(TcHtgLog tcHtgLog);
 	
 }

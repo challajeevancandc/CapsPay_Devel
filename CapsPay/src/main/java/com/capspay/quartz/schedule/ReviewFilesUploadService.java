@@ -130,6 +130,7 @@ public class ReviewFilesUploadService {
 						long batchId=batchFileUploadDto.getBatchId();
 						//batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
 						batchLst=batchDao.getFileInputIds(batchId);
+						commonDao.saveAPILog(methodName, step,"Batch List Size "+batchLst.size(), updateUser+"");
 						for(int fileInputId : batchLst) {
 							commonDao.saveAPILog(methodName, step,"File uploaded to Studio+ for Batch "+batchId, updateUser+"");
 							batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.UploadedToStudioPlus.getStatus(),
@@ -162,9 +163,8 @@ public class ReviewFilesUploadService {
 					msg.setLength(0);
 					batchMap.put(batchFileUploadDto.getBatchId(), 0);
 				}
-			}
-			commonDao.saveAPILog(methodName, step,uploadCount+" Batch File Uploaded to Studio+ and "+failCount+" Batch File Failed to Upload out of total "+uploadBatchLst.size()+" Batch(es)", updateUser.toString()); 
-			
+				commonDao.saveAPILog(methodName, step,uploadCount+" Batch File Uploaded to Studio+ and "+failCount+" Batch File Failed to Upload out of total "+uploadBatchLst.size()+" Batch(es)", updateUser.toString());
+			}			
 			commonDao.saveAPILog(methodName, step,uploadCount+" Batch(es) Timecard started to Send to IPCP", updateUser.toString());
 			uploadCount=0;
 			failCount=0;
@@ -180,8 +180,9 @@ public class ReviewFilesUploadService {
 						
 						commonDao.saveAPILog(methodName, step,"Json for Batch "+batchId+ " is - "+jsonObj, updateUser.toString());
 						auth = counter % 10 == 0 ? null : auth;
+						commonDao.saveAPILog(methodName, step,"send batch timecards to IPCP started "+batchId, updateUser.toString());
 						response = automationTimecardService.sendBatchTimecardsToIpcp(auth, obj, retryCount, batchId, updateUser);
-
+						commonDao.saveAPILog(methodName, step,"response after batch timecards To IPCP completed "+batchId+"|"+response.getResult(), updateUser.toString());
 						if (response != null & response.getResult().length() > 0 && response.getIsSuccess()) {
 							final AutomationInput input = new AutomationInput();
 							input.setPackageTrackingId(response.getResult());
@@ -189,7 +190,7 @@ public class ReviewFilesUploadService {
 							input.setSource(2);
 							input.setIpcpUser(updateUser);
 							payrollInputId = automationTimecardService.saveAutomationPayload(input, 0);
-							
+							commonDao.saveAPILog(methodName, step,"Automation Payload Saved", updateUser.toString());
 							batchDao.updateReviewBatchDetails(batchId, payrollInputId,
 									BatchStatus.SubmittedING.getStatus(), updateUser);
 							

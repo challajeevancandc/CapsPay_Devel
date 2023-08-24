@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.security.UserDao;
+import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
@@ -59,6 +60,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Autowired
 	ProjectLocationService projectLocationService;
 
+	@Autowired
+	ExpenseDao expenseDao;
+	
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
 		logger.info("BatchServiceImpl -> getBatchHeaderComboList");
@@ -537,6 +541,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, batchDto.getSource(), "Batch Screen Validations ", batchDto.getUpdateUser().toString());
 		String message = ApplicationConstants.EMPTY_STRING;
+		
+		Integer locationId=expenseDao.getLocationId(batchDto.getProjectLocationId());
+		
 		if(StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getBatchDescription()))){
 			message += message.length()>0 ? " | 'BatchDescription' is a required field and can not null/empty" : "'BatchDescription' is a required field and can not null/empty" ;
 			return message;
@@ -549,8 +556,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			message += message.length()>0 ? " |  'ProjectLocationId' is required field" : "'ProjectLocationId' is required field" ;
 			return message;
 		}
-		if(CommonUtil.nullCheck(batchDto.getLocationId())==0){
-			message += message.length()>0 ? " | 'LocationId' is a required field and can not null/empty" : "'LocationId' is a required field and can not null/empty" ;
+		else {
+			batchDto.setLocationId(locationId);
+		}
+		if(CommonUtil.nullCheck(locationId)==0){
+			message += message.length()>0 ? " | 'locationId' is not found by projectLocationId :"+batchDto.getProjectLocationId() : "'locationId' is not found by projectLocationId :"+batchDto.getProjectLocationId() ;
 			return message;
 		}
 		

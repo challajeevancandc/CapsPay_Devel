@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_preinvoice_list] (@P_Eor_Id           TINYINT,
+create PROCEDURE [CapsPay].[usp_preinvoice_list] (@P_Eor_Id           TINYINT,
                                                   @P_Invoice_Group_Id BIGINT,
                                                   @P_Invoice_Num      BIGINT,
                                                   @P_Batch_Id         BIGINT,
@@ -359,7 +359,8 @@ AS
 					 isnull(inv.Credit_Terms, '') as creditTerms,
 					 pb.Batch_Type AS batchlistType,
 					 ig.Invoice_Amount as invoiceTotal,
-					 ig.Is_net_Calc_Error AS isNetCalcError
+					 ig.Is_net_Calc_Error AS isNetCalcError,
+					 ig.Is_Invoice_Total_Mismatch  AS isInvoiceTotalMismatch
 		 FROM            #tmp_ig_list tig
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON Tig.invoice_group_id = Ig.invoice_group_id
                                                          AND Ig.is_deleted = 0

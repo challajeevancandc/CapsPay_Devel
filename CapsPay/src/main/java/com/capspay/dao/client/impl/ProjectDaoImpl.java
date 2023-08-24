@@ -24,6 +24,7 @@ import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.combo.TkOneSearchDto;
 import com.capspay.dto.combo.TrackingkeysDto;
+import com.capspay.dto.common.ProjectSettingResponseDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.model.client.Project;
@@ -437,5 +438,10 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("tk1Value","".equals(tk1Value)?null: tk1Value);
 		param.put("searchString","".equals(searchString)?null: "%"+searchString+"%");
 		return rptSessionTemplate.selectList("projectSqlMap.getCostCodeByParam",param);
+	}
+
+	@Override
+	public ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId) {
+		return rptSessionTemplate.selectOne("projectSqlMap.getProjectSettingByProjectId",projectId);
 	}
 }

@@ -133,5 +133,8 @@ Ext.define('CapsPay.model.eor.PreInvoice', {
 	}, {
 		name : 'isNetCalcError',
 		type : 'int'
+	},{
+		name : 'isInvoiceTotalMismatch',
+		type : 'int'
 	}]
 });

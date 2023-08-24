@@ -1,11 +1,10 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_employee_Modified_Master_data]
+CREATE PROCEDURE [CapsPay].[rp_employee_Modified_Master_data] 
     @P_Batch_Id INT
 AS
 BEGIN
-
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	
@@ -31,24 +30,50 @@ BEGIN
         WHERE pb.Is_Deleted = 0
               AND cpinp.Payroll_Input_Type = 'UPDATE_EMPLOYEE'
               AND pb.Batch_Id = @P_Batch_Id;
+			
+			DROP TABLE IF EXISTS #effectivedate
 
+			  CREATE TABLE #effectivedate
+			  (Eor_Employee_Id INT,
+			   SSN VARCHAR(20),
+			   Last_Name VARCHAR(55),
+			   First_Name VARCHAR(55),
+               Updated_On DATETIME)
 
-        DROP TABLE IF EXISTS #effectivedate;
+	  INSERT INTO #effectivedate
         SELECT DISTINCT
                emp.Eor_Employee_Id,
 			   mas.SSN,
 			   mas.Last_Name,
 			   mas.First_Name,
-               ISNULL(hemp.Updated_On, emp.Updated_On) AS Updated_On
-        INTO #effectivedate
+               emp.Updated_On AS Updated_On
         FROM #tmp t
             JOIN CapsPay.Eo_Eor_Employee emp
                 ON emp.Eor_Employee_Id = t.eor_employee_id
-            LEFT JOIN HIST.Eo_Eor_Employee hemp
-                ON hemp.Eor_Employee_Id = t.eor_employee_id
-               AND t.Payroll_Input_Id = ISNULL(hemp.Last_Payroll_Input_Id, emp.Last_Payroll_Input_Id)
-			   LEFT JOIN CapsPay.Eo_Eor_Employee_Master mas 
+				AND t.Payroll_Input_Id=emp.Last_Payroll_Input_Id
+			   JOIN CapsPay.Eo_Eor_Employee_Master mas 
 			   ON mas.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id;
+			
+	  INSERT INTO #effectivedate
+        SELECT DISTINCT
+               emp.Eor_Employee_Id,
+			   mas.SSN,
+			   mas.Last_Name,
+			   mas.First_Name,
+               hemp.Updated_On AS Updated_On
+        FROM #tmp t
+            JOIN CapsPay.Eo_Eor_Employee emp
+                ON emp.Eor_Employee_Id = t.eor_employee_id
+				AND t.Payroll_Input_Id=emp.Last_Payroll_Input_Id
+            JOIN HIST.Eo_Eor_Employee hemp
+                ON hemp.Eor_Employee_Id = t.eor_employee_id
+               AND t.Payroll_Input_Id = hemp.Last_Payroll_Input_Id
+			   JOIN CapsPay.Eo_Eor_Employee_Master mas 
+			   ON mas.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+			   WHERE NOT EXISTS(SELECT 1
+			   FROM #effectivedate e
+			   WHERE t.eor_employee_id=e.eor_employee_id);
+		
 
         DROP TABLE IF EXISTS #previousEffectiveDate;
         SELECT t.Eor_Employee_Id,
@@ -801,21 +826,60 @@ BEGIN
 
 
         DROP TABLE IF EXISTS #effectivedate_master;
+		
+			  CREATE TABLE #effectivedate_master
+			  (Eor_Employee_Master_Id INT,
+			   SSN VARCHAR(20),
+			   Last_Name VARCHAR(55),
+			   First_Name VARCHAR(55),
+               Updated_On DATETIME)
+
+			   INSERT INTO #effectivedate_master
         SELECT DISTINCT
                emp.Eor_Employee_Master_Id,
 			   emp.SSN,
 			   emp.Last_Name,
 			   emp.First_Name,
-               ISNULL(hemp.Updated_On, emp.Updated_On) AS Updated_On
-        INTO #effectivedate_master
+                emp.Updated_On AS Updated_On
         FROM #tmp_master t
             INNER JOIN CapsPay.Eo_Eor_Employee em
                 ON em.Eor_Employee_Master_Id = t.Eor_Employee_Master_Id
             JOIN CapsPay.Eo_Eor_Employee_Master emp
                 ON emp.Eor_Employee_Master_Id = em.Eor_Employee_Master_Id
-            LEFT JOIN HIST.Eo_Eor_Employee_Master hemp
+                   AND t.Payroll_Input_Id =  emp.Last_Payroll_Input_Id;
+
+				      INSERT INTO #effectivedate_master
+        SELECT DISTINCT
+               emp.Eor_Employee_Master_Id,
+			   emp.SSN,
+			   emp.Last_Name,
+			   emp.First_Name,
+                emp.Updated_On AS Updated_On
+        FROM #tmp_master t
+            INNER JOIN CapsPay.Eo_Eor_Employee em
+                ON em.Eor_Employee_Master_Id = t.Eor_Employee_Master_Id
+            JOIN CapsPay.Eo_Eor_Employee_Master emp
+                ON emp.Eor_Employee_Master_Id = em.Eor_Employee_Master_Id
+                   AND t.Payroll_Input_Id =  emp.Last_Payroll_Input_Id;
+
+				      INSERT INTO #effectivedate_master
+				      SELECT DISTINCT
+               emp.Eor_Employee_Master_Id,
+			   emp.SSN,
+			   emp.Last_Name,
+			   emp.First_Name,
+               hemp.Updated_On AS Updated_On
+        FROM #tmp_master t
+            INNER JOIN CapsPay.Eo_Eor_Employee em
+                ON em.Eor_Employee_Master_Id = t.Eor_Employee_Master_Id
+            JOIN CapsPay.Eo_Eor_Employee_Master emp
+                ON emp.Eor_Employee_Master_Id = em.Eor_Employee_Master_Id
+             JOIN HIST.Eo_Eor_Employee_Master hemp
                 ON hemp.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
-                   AND t.Payroll_Input_Id = ISNULL(hemp.Last_Payroll_Input_Id, emp.Last_Payroll_Input_Id);
+                   AND t.Payroll_Input_Id = hemp.Last_Payroll_Input_Id
+				      WHERE NOT EXISTS(SELECT 1
+			   FROM #effectivedate_master e
+			   WHERE t.Eor_Employee_Master_Id = E.Eor_Employee_Master_Id);
 
         DROP TABLE IF EXISTS #previousEffectiveDate_master;
         SELECT t.Eor_Employee_Master_Id,
@@ -1077,7 +1141,6 @@ BEGIN
                p.Updated_On AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Birth Date' AS modifiedFieldName,
-               --cemp.Birth_Date, hcemp.Birth_Date
                CONVERT(VARCHAR, COALESCE(cemp.Birth_Date, '')) AS CurrentfieldValue,
                CONVERT(VARCHAR, COALESCE(hemp.Birth_Date, '')) AS PreviousfieldValue
         FROM #previousEffectiveDate_master p
@@ -1473,20 +1536,25 @@ BEGIN
           AND pb.Batch_Id = @P_Batch_Id;
 
     DROP TABLE IF EXISTS #effectivedate_address;
+
+			  CREATE TABLE #effectivedate_address
+			  (Eor_Employee_Id INT,
+			   SSN VARCHAR(20),
+			   Last_Name VARCHAR(55),
+			   First_Name VARCHAR(55),
+               Updated_On DATETIME)
+
+			   INSERT INTO #effectivedate_address
     SELECT DISTINCT
 			   emp.Eor_Employee_Id,
 			   mas.SSN,
 			   mas.Last_Name,
 			   mas.First_Name,
-           ISNULL(hemp.Updated_On,emp.Updated_On) AS Updated_On
-    INTO #effectivedate_address
+          emp.Updated_On AS Updated_On
     FROM #tmp_address t
         JOIN CapsPay.Eo_Eor_Employee_Address emp
             ON emp.Eor_Employee_Id = t.eor_employee_id
-			LEFT JOIN CapsPay.Eo_Eor_Employee_Address hemp 
-			ON hemp.Eor_Employee_Id = emp.Eor_Employee_Id AND hemp.Is_Deleted = 0
-			AND hemp.Effective_Date < emp.Effective_Date
-			AND t.Payroll_Input_Id = ISNULL(hemp.Last_Payroll_Input_Id,emp.Last_Payroll_Input_Id)
+			AND t.Payroll_Input_Id = emp.Last_Payroll_Input_Id
 			    LEFT JOIN CapsPay.Eo_Eor_Employee eor 
 			   ON emp.Eor_Employee_Id = eor.eor_employee_id  
 			    LEFT JOIN CapsPay.Eo_Eor_Employee_Master mas
@@ -1592,7 +1660,7 @@ BEGIN
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
            'Employee Address' AS TableName,
-           'AddrLine2' AS modifiedFieldName,
+		   'AddrLine2' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Addr_Line_2, hemp.Addr_Line_2)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Addr_Line_2) AS PreviousfieldValue
     FROM #previousEffectiveDate_address p
@@ -1852,32 +1920,10 @@ BEGIN
             ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
                AND e.Updated_On = cemp.Updated_On
     WHERE (ISNULL(hemp.Is_Deleted, '') != COALESCE(cemp.Is_Deleted, hemp.Is_Deleted, ''))
-    UNION ALL
-    SELECT 
-			   p.SSN,
-		       p.Last_Name,
-			   p.First_Name,
-			   p.Eor_Employee_Id AS eorEmployeeId,
-           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
-           p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
-           'Is Latest' AS modifiedFieldName,
-           CONVERT(VARCHAR, ISNULL(cemp.Is_Latest, hemp.Is_Latest)) AS CurrentfieldValue,
-           CONVERT(VARCHAR, hemp.Is_Latest) AS PreviousfieldValue
-    FROM #previousEffectiveDate_address p
-        JOIN CapsPay.Eo_Eor_Employee_Address hemp
-            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
-               AND hemp.Updated_On = p.Updated_On
-        JOIN #effectivedate_address e
-            ON e.Eor_Employee_Id = p.Eor_Employee_Id
-        JOIN CapsPay.Eo_Eor_Employee_Address cemp
-            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
-               AND e.Updated_On = cemp.Updated_On
-    WHERE (ISNULL(hemp.Is_Latest, '') != COALESCE(cemp.Is_Latest, hemp.Is_Latest, ''))
 
 	DROP TABLE IF EXISTS #tmp_w4fed;
     SELECT pb.Batch_Id,
-           ISNULL(jsonarray.i9eorEmployeeId, jsonarray.w4eorEmployeeId) AS eor_employee_id,
+            jsonarray.w4eorEmployeeId AS eor_employee_id,
            cpinp.Payroll_Input_Id
     INTO #tmp_w4fed
     FROM CapsPay.Pa_Batch pb
@@ -1890,8 +1936,7 @@ BEGIN
         OPENJSON(cpinp.Payroll_Input)
         WITH
         (
-            w4eorEmployeeId INT '$.w4FormDto.eorEmployeeId',
-            i9eorEmployeeId INT '$.i9FormDto.eorEmployeeId'
+            w4eorEmployeeId INT '$.w4FormDto.eorEmployeeId'
         ) AS jsonarray
     WHERE pb.Is_Deleted = 0
           AND cpinp.Payroll_Input_Type = 'UPDATE_EMPLOYEE'
@@ -1903,7 +1948,7 @@ BEGIN
 			   mas.SSN,
 			   mas.Last_Name,
 			   mas.First_Name,
-           ISNULL(hemp.Updated_On,emp.Updated_On) AS Updated_On
+           emp.Updated_On AS Updated_On
     INTO #effectivedate_w4fed
     FROM #tmp_w4fed t
         JOIN CapsPay.Eo_Eor_Employee_W4_Fed emp
@@ -1911,7 +1956,7 @@ BEGIN
 			LEFT JOIN CapsPay.Eo_Eor_Employee_W4_Fed hemp 
 			ON hemp.Eor_Employee_Id = emp.Eor_Employee_Id AND hemp.Is_Deleted = 0
 			AND hemp.Effective_Date < emp.Effective_Date
-			AND t.Payroll_Input_Id = ISNULL(hemp.Last_Payroll_Input_Id,emp.Last_Payroll_Input_Id)
+			AND t.Payroll_Input_Id = emp.Last_Payroll_Input_Id
 			    LEFT JOIN CapsPay.Eo_Eor_Employee eor 
 			   ON emp.Eor_Employee_Id = eor.eor_employee_id  
 			    LEFT JOIN CapsPay.Eo_Eor_Employee_Master mas
@@ -2038,7 +2083,7 @@ SELECT
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Additional Wh' AS TableName,
+           'Employee W4Fed' AS TableName,
            'Is Fwt Exempt' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Is_Fwt_Exempt, hemp.Is_Fwt_Exempt)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Is_Fwt_Exempt) AS PreviousfieldValue

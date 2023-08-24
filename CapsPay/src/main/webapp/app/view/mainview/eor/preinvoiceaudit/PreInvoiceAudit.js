@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 				if (record.get('isAchDebitApproved') === 1) {
 					return 'bw-grid-adjustment-cpg';
 				}
-				if (record.get('isNetCalcError')===1) {
+				if (record.get('isNetCalcError')===1 || record.get('isInvoiceTotalMismatch')===1) {
                     return 'bw-grid-adjustment-cp';
                 }
 				if (record.get('isAdjustment') === 1) {
@@ -458,6 +458,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			width : 40,
 			hidden : true,
 			dataIndex : 'isNetCalcError'
+		}, {
+			text : 'Invoice Total Mismatch',
+			width : 40,
+			hidden : true,
+			dataIndex : 'isInvoiceTotalMismatch'
 		}],
 		bind : {
 			store : '{preInvoiceGroupList}'

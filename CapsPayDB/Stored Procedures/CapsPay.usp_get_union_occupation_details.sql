@@ -7,7 +7,7 @@ CREATE PROCEDURE CapsPay.usp_get_union_occupation_details
 (
     @P_Union_Local_Id INT,
     @P_Project_Id BIGINT,
-    @P_Schedule_Occupation_Id INT,
+    @P_Occ_code VARCHAR(100),
     @P_Work_Dates VARCHAR(500)
 )
 AS
@@ -64,7 +64,7 @@ BEGIN
             ON 1 = 1
     WHERE projem.Project_Id = @P_Project_Id
           AND ax.Union_Local_Id = @P_Union_Local_Id
-          AND hg.Schedule_Occupation_Id = @P_Schedule_Occupation_Id
+          AND hg.Occ_Code = @P_Occ_code
           AND (hgsca.Scale_Rate_Id =
               (
                   SELECT TOP (1)

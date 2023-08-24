@@ -4,8 +4,8 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_invoice_bmp]  @P_Office                TINYINT,
-                                           @P_Client_Id             VARCHAR(Max),
-                                           @P_Project_Id            VARCHAR(Max),
+                                           @P_Client_Id             VARCHAR(MAX),
+                                           @P_Project_Id            VARCHAR(MAX),
                                            @P_Invoice_Group_Id_From BIGINT,
                                            @P_Invoice_Group_Id_To   BIGINT,
                                            @P_Invoice_Id_From       BIGINT,
@@ -837,16 +837,18 @@ GROUP      BY
 		    Invoice_Total,
 		    Is_Deleted,
 		    Created_On,
-		    Created_By
+		    Created_By,
+			Sub_Report_Id
 		)
 		SELECT 
 		idinvoice_group AS Invoice_Group_Id,
 		995 AS Report_Id,
 		'CapsPay.rp_invoice_bmp' as SP_Name,
-		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday) AS Invoice_Total,
+		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday+amount) AS Invoice_Total,
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
-		@P_User_Id AS Created_By
+		@P_User_Id AS Created_By,
+		NULL AS Sub_Report_Id
 		 FROM #tmpresult
 		 WHERE @P_Is_Gtn=1
 	     COMMIT TRANSACTION Invoice_Group_Totals;

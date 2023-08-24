@@ -803,33 +803,37 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody 
 	public JSONObject uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy) throws Exception {
-		logger.info("timecardController -> uploadReviewTimecardFile" + batchId);
-		JSONObject jsonVo = new JSONObject();
-		String fileName=file.getOriginalFilename();
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "URTF","UploadReviewTimecardFile : " +batchId , createdBy.toString());
+		final JSONObject jsonVo = new JSONObject();
+		String fileName = file.getOriginalFilename();
+		fileName = escapeHtml(fileName);
 		String newFileName = null;
-		String rndchars = RandomStringUtils.randomAlphanumeric(8);
-		if(fileName.indexOf(".")>0){
+		final String rndchars = RandomStringUtils.randomAlphanumeric(8);
+		if (fileName.indexOf(".") > 0) {
 			newFileName = fileName.substring(0, fileName.lastIndexOf("."));
-			newFileName+="_"+batchId+"_"+rndchars;
-		}	
+			newFileName += "_" + batchId + "_" + rndchars;
+		}
 		try {
-			timecardService.uploadReviewTimecardFile(newFileName,batchId, createdBy,ApplicationConstants.EMPTY_STRING);			
-			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
+			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , createdBy.toString());
+			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
+			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
 			resultFile.createNewFile();
-			FileOutputStream fos = new FileOutputStream(resultFile);
+			final FileOutputStream fos = new FileOutputStream(resultFile);
 			fos.write(file.getBytes());
 			fos.close();
-			automationTimecardService.updatedReviewLogByFileName(newFileName, FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
-			jsonVo.put("status", "Success" );
+			automationTimecardService.updatedReviewLogByFileName(newFileName,
+					FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
+			commonDao.saveAPILog(methodName, "URTF","File uploaded to CapsPay : " +newFileName , createdBy.toString());
+			jsonVo.put("status", "Success");
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
-			
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			jsonVo.put("status", "Error");
 			jsonVo.put("msg", e.getMessage());
-			throw new Exception("Error while uploading file for "+ batchId +"\n"+e.getMessage());
-	  }
+			throw new Exception("Error while uploading file for " + batchId + "\n" + e.getMessage());
+		}
 		return jsonVo;
-	}
+}
 	
 	@RequestMapping(value = "/timecardController/getWarningListForBatch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody

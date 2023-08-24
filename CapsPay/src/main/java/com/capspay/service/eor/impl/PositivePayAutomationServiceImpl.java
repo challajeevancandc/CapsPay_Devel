@@ -17,6 +17,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.ResourceBundle;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
@@ -161,10 +162,28 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 						+ StringUtils.leftPad(totalChecksAmount.toString().replace(STR_PERIOD, EMPTY_STRING), 10, STR_ZERO); 
 				
 				bfw.write(StringUtils.rightPad(positivePayFooterRecord, 316, EMPTY_STRING));
-				
+		if (!sourceFileName.exists()) {
+			throw new IOException("File doesn't exist");
+		} else if(sourceFileName.exists()&& sourceFileName.length()==0) {
+			throw new IOException("File  exist but no data in it ");
+		}
 				isSuccess = true;
 			} catch (IOException e) {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
+				Date date = new Date();
+				String email = "ravi.maddoju@castandcrew.com"; //environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
+				String ccEmail = "sasealu@capspayroll.com";//environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
+				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+				String serverEnvironment = resource.getString("serverEnvironment");
+				String enivironment = "";
+				if(!"PROD".equals(serverEnvironment)) {
+					enivironment = serverEnvironment;
+				}
+				String subject = "Error : Positive Pay Files generated with no data "+ enivironment + "" + format.format(date) ;
+				String message = sourceFileName+" has no data in it";
+				emailService.sendEmail(email, ccEmail, subject, message);
+				
 			} finally {
 				IOUtils.closeQuietly(bfw);
 			}

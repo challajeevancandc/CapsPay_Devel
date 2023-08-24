@@ -220,7 +220,7 @@
 		SELECT 
 			File_Input_Id, Batch_Id, 'Batch', #{status}, GETDATE(), #{updatedBy}  
 		FROM CapsPay.File_Input 
-		WHERE Upload_File_Name=#{fileName} 
+		WHERE <![CDATA[Upload_File_Name=#{fileName}]]> 		 
 		AND ISNULL(Is_Reviewed, 0)=0
 		AND File_Reference_Id IS NULL
 		AND Batch_Id=#{batchId}

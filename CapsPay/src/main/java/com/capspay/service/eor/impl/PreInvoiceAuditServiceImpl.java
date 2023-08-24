@@ -498,7 +498,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if(result.getStatus().equals(PROCESSED)) {
 			gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(batchInfo.getInvoiceGroupId());
 		}
-		
+		preInvoiceAuditDao.netCalcErrorValidation(batchInfo.getInvoiceGroupId(), updateUser);
+		gtnCalculationDao.getInvoiceTotalCompare(batchInfo.getInvoiceGroupId(),updateUser);
 		return result;
 	}
 	
@@ -824,23 +825,17 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		preInvoiceAudit.setEorId(eorId);
 		preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
 		preInvoiceAudit.setStatus(PROCESSED);
+		preInvoiceAudit.setIsGtnContinuation(1);
 		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
-        if(invoiceGroup.getStatus() != null && !invoiceGroup.getStatus().isEmpty() && (InvoiceGroupStatusEnum.Running.name().equals(invoiceGroup.getStatus()))) {
-        gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.PROCESSED);
-        }
+		/*
+		 * if(invoiceGroup.getStatus() != null && !invoiceGroup.getStatus().isEmpty() &&
+		 * (InvoiceGroupStatusEnum.Running.name().equals(invoiceGroup.getStatus()))) {
+		 * gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId,
+		 * GtnConstants.PROCESSED); }
+		 */
 		
 		submitReportService.generateReports(preInvoiceAudit, false);		
-		List<Map<String,String>> map = new ArrayList<Map<String,String>>();
-		map = gtnCalculationDao.getInvoiceTotalCompare(invoiceGroupId,preInvoiceAudit.getUserId());
-		if(map!=null) {
-		for(Map<String,String> mp : map) {
-		if(mp!=null) {
-			preInvoiceAuditDao.updateInvoiceTotalMismatch(invoiceGroupId,1);
-			
-		}
-	}
-
-	}
+		
 }
 	
 	private String runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception  {
@@ -1079,22 +1074,20 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 	
 	
-	@Override
-	public PreInvoiceAuditDto checkNetCalcError(PreInvoiceAuditDto preInvoiceAuditDto) {
-		NetCalcDetailsDto calcDetailsDto = preInvoiceAuditDao.getNetCalcDetails(preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getUpdateUser());
-		if(calcDetailsDto.getNetCheck().compareTo(BigDecimal.ZERO)!=0 
-				&& calcDetailsDto.getNetPsCalc().compareTo(BigDecimal.ZERO)!=0) {
-			if(preInvoiceAuditDto.getIsNetCalcError()==0) {
-				preInvoiceAuditDao.updateNetCalcError(preInvoiceAuditDto.getInvoiceGroupId(), 1);
-				preInvoiceAuditDto.setIsNetCalcError(1);
-			}
-		}else {
-			if(preInvoiceAuditDto.getIsNetCalcError()==1) {
-				preInvoiceAuditDao.updateNetCalcError(preInvoiceAuditDto.getInvoiceGroupId(), 0);
-				preInvoiceAuditDto.setIsNetCalcError(0);
-			}
-		}
-		
-		return preInvoiceAuditDto;
-	}
+	/*
+	 * @Override public PreInvoiceAuditDto checkNetCalcError(PreInvoiceAuditDto
+	 * preInvoiceAuditDto) { NetCalcDetailsDto calcDetailsDto =
+	 * preInvoiceAuditDao.getNetCalcDetails(preInvoiceAuditDto.getInvoiceGroupId(),
+	 * preInvoiceAuditDto.getUpdateUser());
+	 * if(calcDetailsDto.getNetCheck().compareTo(BigDecimal.ZERO)!=0 &&
+	 * calcDetailsDto.getNetPsCalc().compareTo(BigDecimal.ZERO)!=0) {
+	 * if(preInvoiceAuditDto.getIsNetCalcError()==0) {
+	 * preInvoiceAuditDao.updateNetCalcError(preInvoiceAuditDto.getInvoiceGroupId(),
+	 * 1); preInvoiceAuditDto.setIsNetCalcError(1); } }else {
+	 * if(preInvoiceAuditDto.getIsNetCalcError()==1) {
+	 * preInvoiceAuditDao.updateNetCalcError(preInvoiceAuditDto.getInvoiceGroupId(),
+	 * 0); preInvoiceAuditDto.setIsNetCalcError(0); } }
+	 * 
+	 * return preInvoiceAuditDto; }
+	 */
 }

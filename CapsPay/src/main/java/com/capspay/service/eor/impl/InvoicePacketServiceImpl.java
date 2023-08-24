@@ -455,7 +455,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			if(obj.get("BATCH_ID") != null) {
 				map.put(obj.get("BATCH_ID").toString(), preInvoiceAuditDto.getBatchList());
-				studioPlusMap.put("MetaAttributes", metaAttributes);
+					studioPlusMap.put("MetaAttributes", metaAttributes);
 			}
 			if(obj.get("OFC_ID") != null) {
 				map.put(obj.get("OFC_ID").toString(), preInvoiceAuditDto.getOfficeId());
@@ -500,7 +500,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 		}
 		fileDataVO.setInvoiceAuditMetadataMap(map);
-		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
+			fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
 		return fileDataVO;
 	}
 	
@@ -611,7 +611,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetails.setClientParentOrgId(projectInfoVO.getParentClientOrgId());
 			fileDetails.setClientParentName(projectInfoVO.getParentClientName());
 			fileDetails.setFileExtn("xls");
-		
+			fileDetails.setStudioPlusRequest(false);
+			
 			if(fileDetails.getProjectOrganizationId() == null || fileDetails.getProjectOrganizationId() == 0) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Started for batch "+batchId);
 				fileDetails = createOrgServiceV2.createOrg(fileDetails,authResponse);

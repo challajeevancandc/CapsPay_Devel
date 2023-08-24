@@ -772,7 +772,8 @@ AS
 		    Invoice_Total,
 		    Is_Deleted,
 		    Created_On,
-		    Created_By
+		    Created_By,
+			Sub_Report_Id
 		)
 		SELECT 
 		idinvoicegroup AS Invoice_Group_Id,
@@ -781,7 +782,8 @@ AS
 		SUM(ISNULL(amount,0)) AS Invoice_Total,
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
-		NULL AS Created_By
+		NULL AS Created_By,
+		NULL AS Sub_Report_Id
 		 FROM #tmpresults
 		 WHERE @P_Is_Gtn=1
 		 GROUP BY idinvoicegroup
@@ -955,7 +957,8 @@ AS
 		    Invoice_Total,
 		    Is_Deleted,
 		    Created_On,
-		    Created_By
+		    Created_By,
+			Sub_Report_Id
 		)
 		SELECT 
 		idinvoicegroup AS Invoice_Group_Id,
@@ -964,7 +967,8 @@ AS
 		SUM(ISNULL(amount,0)) AS Invoice_Total,
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
-		NULL AS Created_By
+		NULL AS Created_By,
+		NULL AS Sub_Report_Id
 		 FROM #sub1
 		 WHERE @P_Is_Gtn=1
 		 GROUP BY idinvoicegroup
@@ -1093,7 +1097,8 @@ AS
 		    Invoice_Total,
 		    Is_Deleted,
 		    Created_On,
-		    Created_By
+		    Created_By,
+			Sub_Report_Id
 		)
 		SELECT 
 		 idinvoicegroup AS Invoice_Group_Id,
@@ -1102,7 +1107,8 @@ AS
 		SUM(ISNULL(amount,0)) AS Invoice_Total,
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
-		NULL AS Created_By
+		NULL AS Created_By,
+		NULL AS Sub_Report_Id
 		 FROM #tmpfeddt
 		 WHERE @P_Is_Gtn=1
 		 GROUP BY idinvoicegroup

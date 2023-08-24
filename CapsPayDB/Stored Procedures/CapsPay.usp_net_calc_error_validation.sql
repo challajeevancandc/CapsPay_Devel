@@ -4,7 +4,7 @@ GO
 
 CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]
 (
-    @P_Invoice_Group_Id BIGINT,
+	 @P_Invoice_Group_Id BIGINT,
     @P_User_Id INT
 )
 AS
@@ -760,6 +760,25 @@ BEGIN
     INTO #tmp_calc_net
     FROM #tmp_scr;
 
+	DROP TABLE IF EXISTS #tmpResults
+	SELECT invoiceGroupId,
+           --batchId,
+           Ssn_masked,
+           Payee,
+           paymentType,
+           SUM(checkAmount) AS checkAmount,
+           SUM(depositAmount) AS depositAmount,
+           SUM(deductions) AS deductions,
+           SUM(netCheck) AS netCheck,
+           SUM(netPsCalc) AS netPsCalc
+		   INTO #tmpResults
+    FROM #tmp_calc_net
+    GROUP BY invoiceGroupId,
+             paymentType,
+             Ssn_masked,
+             Payee
+			 HAVING SUM(netCheck)!=0
+			 AND SUM(netPsCalc)!=0
 	
 	BEGIN TRY
         BEGIN TRANSACTION Net_calc_Error;
@@ -785,29 +804,25 @@ BEGIN
            @P_User_Id AS Created_By,
            @P_Invoice_Group_Id AS Invoice_Group_Id,
            'E' AS Severity
-    FROM #tmp_calc_net;
+    FROM #tmpResults;
+
+
+	UPDATE ig
+	SET ig.is_net_calc_error=1
+	FROM CapsPay.Pr_Invoice_Group ig
+	WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id
+	AND EXISTS
+		  (
+		  SELECT 1
+        FROM #tmpResults t1
+		WHERE t1.invoiceGroupId=ig.Invoice_Group_Id
+		  )
 	COMMIT TRANSACTION Net_calc_Error;
          END TRY
          BEGIN CATCH
              ROLLBACK TRANSACTION Net_calc_Error;
              THROW;
          END CATCH;
-
-    SELECT invoiceGroupId,
-           --batchId,
-           Ssn_masked,
-           Payee,
-           paymentType,
-           SUM(checkAmount) AS checkAmount,
-           SUM(depositAmount) AS depositAmount,
-           SUM(deductions) AS deductions,
-           SUM(netCheck) AS netCheck,
-           SUM(netPsCalc) AS netPsCalc
-    FROM #tmp_calc_net
-    GROUP BY invoiceGroupId,
-             paymentType,
-             Ssn_masked,
-             Payee;
 
 
     -- Temp tables
@@ -825,4 +840,6 @@ BEGIN
 END;
 
 GO
+
+
 

@@ -122,6 +122,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String batchEntryFileRefId;
 	private String costCodeFileRefId;
 	private Integer isNetCalcError=0;
+	private Integer isInvoiceTotalMismatch=0;
+	private Integer isGtnContinuation;
 	
 	public String getBatchListType() {
 		return batchListType;
@@ -921,5 +923,22 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setIsNetCalcError(Integer isNetCalcError) {
 		this.isNetCalcError = isNetCalcError;
 	}
-	
+
+	public Integer getIsInvoiceTotalMismatch() {
+		return isInvoiceTotalMismatch;
+	}
+
+	public void setIsInvoiceTotalMismatch(Integer isInvoiceTotalMismatch) {
+		this.isInvoiceTotalMismatch = isInvoiceTotalMismatch;
+	}
+
+	public Integer getIsGtnContinuation() {
+		return isGtnContinuation;
+	}
+
+	public void setIsGtnContinuation(Integer isGtnContinuation) {
+		this.isGtnContinuation = isGtnContinuation;
+	}
+
+		
 }
