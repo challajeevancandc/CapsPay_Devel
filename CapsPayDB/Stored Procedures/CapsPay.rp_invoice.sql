@@ -418,6 +418,7 @@ AS
                                                              AND clAddr.is_deleted = 0
       INNER JOIN Capspay.Cl_Project pj ON pj.project_id = inv_grp.project_id
                                           AND pj.is_deleted = 0
+	  LEFT JOIN coordinator coord on coord.invoice_id = inv.invoice_id
       LEFT JOIN  Capspay.Cl_Client_Billing_Contact pjAddr ON pj.client_billing_contact_id = pjAddr.client_billing_contact_id
       LEFT JOIN  (SELECT invoice_id AS Invoice_Id,
                          MIN(min_work_date) AS min_work_date,
@@ -665,6 +666,8 @@ AS
           ELSE
             cli.client_name
         END,
+		ISNULL(coord.clientCoordinatorName,''),
+		ISNULL(Inv.Credit_Terms,''),
         hg.contract_type,
         COALESCE(pjAddr.addr_line_1, clAddr.addr_line_1, ''),
         COALESCE(pjAddr.addr_line_2, clAddr.addr_line_2, ''),
