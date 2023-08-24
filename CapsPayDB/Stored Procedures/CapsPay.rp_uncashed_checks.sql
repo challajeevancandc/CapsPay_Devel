@@ -21,8 +21,9 @@ CREATE PROCEDURE [CapsPay].[rp_uncashed_checks] @pProductLine_from varchar(50),
 									@pInvoiceDate_to varchar(50),
 									@pCheckDate_from varchar(50),
 									@pCheckDate_to varchar(50),
+									@pShowSSN VARCHAR(50),
 									@pCheckType varchar(50),
-									@P_Rpt_Fmt varchar(10),-- Report Format      	
+									@P_Rpt_Fmt varchar(10),-- Report Format   									                                  
 									@pUserId bigint,
 									@peor bigint
 AS
@@ -544,9 +545,11 @@ GO
     Address1 varchar(900),
     Address2 varchar(900),
     City varchar(700),
-    State varchar(100)
+    State varchar(100),
+	Zip_Code varchar(30)
   );
 
+   
   INSERT INTO #tresult
     SELECT
       'BankCode',
@@ -566,7 +569,8 @@ GO
       'Address1',
       'Address2',
       'City',
-      'State'
+      'State',
+	  'Zip_code'
 
   INSERT INTO #tresult
     SELECT
@@ -574,7 +578,7 @@ GO
       pay.Check_Number,
       pay.Ps_Payment_Id AS CheckSequence,
       pay.Amount,
-      pay.Created_On,
+       FORMAT(pay.Created_On , 'MM/dd/yyyy') ,
       ISNULL(CONVERT(varchar(10), CAST(pay.Cleared_Datetime AS date), 101), '') AS Cleared_Datetime,
       CASE
         WHEN pay.Cleared_Datetime IS NULL THEN 'N'
@@ -589,7 +593,7 @@ GO
         ELSE 'Y'
       END AS Cashable,
       CASE
-        WHEN ISNULL(pay.SSN, '') != '' THEN 'XXX-XX-' + RIGHT(pay.SSN, 4)
+        WHEN ISNULL(pay.SSN, '') != '' THEN CASE WHEN ltrim(rtrim(upper(@pShowSSN))) ='TRUE' THEN pay.SSN ELSE'XXX-XX-' + RIGHT(pay.SSN, 4) END
         ELSE ''
       END AS SSN,
       CASE
@@ -633,7 +637,12 @@ GO
         WHEN pay.Eor_Loan_Out_Corp_Id IS NOT NULL AND
           corp.Is_Same_As_Permanent_Address = 1 THEN corp.State
         ELSE addr.State
-      END AS State
+      END AS State,
+	    CASE
+        WHEN pay.Eor_Loan_Out_Corp_Id IS NOT NULL AND
+          corp.Is_Same_As_Permanent_Address = 1 THEN corp.Zip
+        ELSE addr.Zip
+      END AS Zip_Code
     FROM #Payment pay WITH (NOLOCK)
     JOIN CapsPay.Aa_Bank bnk WITH (NOLOCK)
       ON bnk.Bank_Id = pay.Bank_Id
@@ -664,7 +673,8 @@ GO
     replace(Address1,@Field_Delimiter,''), @Field_Delimiter,
     replace(Address2,@Field_Delimiter,''), @Field_Delimiter,
     replace(City,@Field_Delimiter,''), @Field_Delimiter,
-    State)
+	replace(State,@Field_Delimiter,''), @Field_Delimiter,
+    Zip_Code)
   FROM #tresult
   ORDER BY id;
 
