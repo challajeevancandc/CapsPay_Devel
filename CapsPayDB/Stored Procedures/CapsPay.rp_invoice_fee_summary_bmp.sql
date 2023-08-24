@@ -900,7 +900,7 @@ AS
 		idinvoice_group AS Invoice_Group_Id,
 		762 AS Report_Id,
 		'CapsPay.rp_invoice_fee_summary_bmp' as SP_Name,
-		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday) AS Invoice_Total,
+		(taxable_gross+taxable_vacation+taxable_holiday+corporate_gross+corporate_vacation+corporate_holiday+amount) AS Invoice_Total,
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
 		@P_User_Id AS Created_By,
