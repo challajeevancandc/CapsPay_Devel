@@ -1040,8 +1040,7 @@ public class FmsController extends ErrorHandlingController {
 		public @ResponseBody String updateBatchStatus(@RequestBody UpdateBatchDto updateBatchDto ) throws Exception
 		 {			
 		 String methodName = new Throwable().getStackTrace()[0].getMethodName();
-         commonDao.saveAPILog(methodName,"Updating Batch Status", "fmsController->updateBatchStatus" + updateBatchDto.getBatchId(), null);
-				
+         commonDao.saveAPILog(methodName,"Updating Batch Status", "fmsController->updateBatchStatus" + updateBatchDto.getBatchId()+" and Batch Status Recieved " +updateBatchDto.getBatchStatus()+" and update Status Recieved :"+updateBatchDto.getUpdateStatus(), null);		
  			 Long batchId=updateBatchDto.getBatchId();
 			 String batchStatus=updateBatchDto.getBatchStatus();
 			 String userId=updateBatchDto.getUserId();
