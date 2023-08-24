@@ -59,7 +59,7 @@ public class AutomatePositivePayService {
 	public void processPositivePayDataAutomation() {
 
 		String jobType  = "posPay";
-		String scheduleStatus =  "true";//environment.getProperty("DD_POS_SCHEDULE_JOB");
+		String scheduleStatus =  environment.getProperty("DD_POS_SCHEDULE_JOB");
 		String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
 		String ccEmail = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
 		List<EorDto> eorList = null;
