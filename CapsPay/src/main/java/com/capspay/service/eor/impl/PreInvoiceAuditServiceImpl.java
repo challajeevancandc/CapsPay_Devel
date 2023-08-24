@@ -482,7 +482,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if(result.getStatus().equals(PROCESSED)) {
 			gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(batchInfo.getInvoiceGroupId());
 		}
-		
+		preInvoiceAuditDao.netCalcErrorValidation(batchInfo.getInvoiceGroupId(), updateUser);		
 		return result;
 	}
 	
