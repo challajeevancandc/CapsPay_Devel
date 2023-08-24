@@ -339,5 +339,10 @@ WHERE proj.Project_Id = #{projectId}
 	<select id="getCostCodeByParam" parameterType="java.util.Map" resultType="com.capspay.dto.combo.TkOneSearchDto">
 	    EXEC CapsPay.usp_return_tk1val_by_project_id #{projectId},#{tk1Value},#{searchString};
 	 </select>
+	 
+	 <select id="getProjectSettingByProjectId" parameterType="java.util.Map" resultType="com.capspay.dto.common.ProjectSettingResponseDto">
+	  	EXEC CapsPay.usp_get_project_settings_by_project_id #{projectId};
+	 </select>
+	 
 </mapper>
 
