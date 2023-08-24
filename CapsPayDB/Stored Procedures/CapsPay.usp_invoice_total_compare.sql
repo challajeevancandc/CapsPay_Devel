@@ -163,7 +163,7 @@ BEGIN
                NULL,                                                                     -- Invoice_Id - bigint
                NULL,                                                                     -- Invoice_Sheet_Id - int
                'GTN',                                                                    -- Message_Type - varchar(50)
-               CONCAT('Batch ', ' - ', Batch_Id, 'HAS AN INVOICE TOTAL MISMATCH'), -- Message - varchar(255)
+               CONCAT('Batch ', ' - ', Batch_Id, ' HAS AN INVOICE TOTAL MISMATCH'), -- Message - varchar(255)
                0,                                                                        -- Is_Deleted - bit
                GETDATE(),                                                                -- Created_On - datetime
                @P_User_Id,                                                               -- Created_By - int
