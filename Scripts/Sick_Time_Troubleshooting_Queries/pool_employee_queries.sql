@@ -71,7 +71,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Pay_Type_Sick_Time_Accrual, 0) = 0 THEN
+                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -102,7 +102,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Pay_Type_Sick_Time_Accrual, 0) = 0 THEN
+                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -228,7 +228,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Pay_Type_Sick_Time_Accrual, 0) = 0 THEN
+                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -259,7 +259,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Pay_Type_Sick_Time_Accrual, 0) = 0 THEN
+                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0

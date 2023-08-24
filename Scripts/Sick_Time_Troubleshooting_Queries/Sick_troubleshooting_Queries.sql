@@ -68,7 +68,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Pay_Type_Sick_Time_Accrual, 0) = 0 THEN
+                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -101,7 +101,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Id,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Pay_Type_Sick_Time_Accrual, 0) = 0 THEN
+                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -242,7 +242,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Pay_Type_Sick_Time_Accrual, 0) = 0 THEN
+                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -275,7 +275,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY ps.Pay_Date,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Pay_Type_Sick_Time_Accrual, 0) = 0 THEN
+                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -649,9 +649,7 @@ FROM #tempsickhours t
 --WHERE sp.Eor_Employee_Id=1868110
 WHERE --sp.Client_Id IN (15281,13099) AND
 
- (
-        (
-            t.PYC != sp.prev_year_sick_time_available
+ ( (  t.PYC != sp.prev_year_sick_time_available
             AND (t.PYC - sp.prev_year_sick_time_available) > 0.1
         ))
     --    OR

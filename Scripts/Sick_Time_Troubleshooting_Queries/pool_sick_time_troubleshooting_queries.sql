@@ -76,7 +76,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 0 THEN
+                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -107,7 +107,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 0 THEN
+                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -243,7 +243,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) = YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Pay_Type_Sick_Time_Accrual, 0) = 0 THEN
+                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -274,7 +274,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
        CONVERT(   DECIMAL(18, 6),
                   CASE
                       WHEN YEAR(tcg.Work_Start_Date) < YEAR(GETDATE())
-                           AND ISNULL(tcg.Is_Pay_Type_Sick_Time_Accrual, 0) = 0 THEN
+                           AND ISNULL(tcg.Is_Sick_Pay, 0) = 1 THEN
                           tcg.Sick_Time_Hours
                       ELSE
                           0
@@ -353,8 +353,8 @@ UPDATE t
 SET t.rehireDate = Work_Start_Date,
     t.rehire = 1
 FROM #tempsickhourdetails t
-    JOIN CapsPay.Sick_Time_Accrual_Rule sr
-        ON sr.Rule_Id = t.Rule_Id
+    JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr
+        ON sr.Sick_Time_Rule_Id = t.Rule_Id
            AND sr.Is_Carry_On_Rehire = 1
            AND sr.Rehired_Days > 0
            AND Days_Gap > sr.Rehired_Days;
@@ -391,8 +391,8 @@ SELECT t.Client_Sick_Time_Pool_Id,
        MAX(t.Work_End_Date) AS lastWorkedDate
 INTO #rehiredList2
 FROM #tempsickhourdetails t
-    JOIN CapsPay.Sick_Time_Accrual_Rule sr
-        ON sr.Rule_Id = t.Rule_Id
+    JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr
+        ON sr.Sick_Time_Rule_Id = t.Rule_Id
 WHERE t.isDeleted = 0
 GROUP BY t.Client_Sick_Time_Pool_Id,
          t.Eor_Employee_Id,
