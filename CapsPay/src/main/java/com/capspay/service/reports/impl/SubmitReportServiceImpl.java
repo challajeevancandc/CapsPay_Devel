@@ -1929,8 +1929,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		boolean isEdit = invoiceGroup.getIsFinalized()==1?false:true;
 		// update invoice group status if it is generate report from the application
 		
-		if (!isAutomated && preInvoiceAudit.getIsSubmitReport() == 0) {
+		if (!isAutomated) {
+			if(!(GtnConstants.RUNNING).equalsIgnoreCase(CommonUtil.nullCheck(invoiceGroup.getStatus()))) {
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.RUNNING);
+			}
 		}
 	
 		eorId = eorId != null && eorId != 0 ? eorId : invoiceGroup.getEorId();
@@ -1945,14 +1947,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String collatedName;
 		boolean splitReportsByCPJN = false;
 		List<String> cpjnList = null;
-		if (invoiceGroupStatus != null && !invoiceGroupStatus.isEmpty() && (InvoiceGroupStatusEnum.Running.name().equals(invoiceGroupStatus))) {
+		if (invoiceGroupStatus != null && !invoiceGroupStatus.isEmpty() && (InvoiceGroupStatusEnum.Running.name().equals(invoiceGroupStatus)) && CommonUtil.nullCheck(preInvoiceAudit.getIsGtnContinuation())!=1) {
 			preInvoiceAudit.setErrorMessage("ERROR: Invoice group " + invoiceGroupId + " is " + invoiceGroupStatus + " and cannot be re-run.");
 			preInvoiceAudit.setInvoiceGroupStatus(invoiceGroupStatus);
 		} else {
 			preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Running.name());
 			if (!isAutomated) {
-                gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.RUNNING);
-            }
+				if(!(GtnConstants.RUNNING).equalsIgnoreCase(CommonUtil.nullCheck(invoiceGroup.getStatus()))) {
+				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.RUNNING);
+				}
+			}
 			if (projectId != null) {
 				// Fetch report group
 				if (preInvoiceAudit.getReportGroupId() == null || preInvoiceAudit.getReportGroupId() == 0) {

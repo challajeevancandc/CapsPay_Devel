@@ -853,10 +853,14 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		preInvoiceAudit.setEorId(eorId);
 		preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
 		preInvoiceAudit.setStatus(PROCESSED);
+		preInvoiceAudit.setIsGtnContinuation(1);
 		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
-        if(invoiceGroup.getStatus() != null && !invoiceGroup.getStatus().isEmpty() && (InvoiceGroupStatusEnum.Running.name().equals(invoiceGroup.getStatus()))) {
-        gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.PROCESSED);
-        }
+		/*
+		 * if(invoiceGroup.getStatus() != null && !invoiceGroup.getStatus().isEmpty() &&
+		 * (InvoiceGroupStatusEnum.Running.name().equals(invoiceGroup.getStatus()))) {
+		 * gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId,
+		 * GtnConstants.PROCESSED); }
+		 */
 		
 		submitReportService.generateReports(preInvoiceAudit, false);		
 	}

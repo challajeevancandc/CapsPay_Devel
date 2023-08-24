@@ -130,6 +130,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer isInvoiceTotalMismatch=0;
 	private String rpName;
 	private Long reportId;
+    private Integer isGtnContinuation;
 
 	private String parentClientId;
 	private String parentClientName;
@@ -946,4 +947,14 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.reportId = reportId;
 	}
 
+
+	public Integer getIsGtnContinuation() {
+		return isGtnContinuation;
+	}
+
+	public void setIsGtnContinuation(Integer isGtnContinuation) {
+		this.isGtnContinuation = isGtnContinuation;
+	}
+
+		
 }
