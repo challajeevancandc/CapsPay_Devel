@@ -823,8 +823,9 @@
         AND tcg.Is_Deleted=0
         AND tcg.Pay_Type_Code NOT LIKE 'FR%'
         AND (occ.Expiry_Date <![CDATA[<]]> tcg.Work_Start_Date
-		OR occ.Expiry_Date BETWEEN tcg.Work_Start_Date AND tcg.Work_End_Date
-		AND (occ.Expiry_Date != tcg.Work_Start_Date AND occ.Expiry_Date != tcg.Work_End_Date));
+		OR (occ.Expiry_Date BETWEEN tcg.Work_Start_Date AND tcg.Work_End_Date
+        AND tcg.Work_Start_Date!=tcg.Work_End_Date
+        AND occ.Expiry_Date<![CDATA[<]]>tcg.Work_End_Date));
     </select>
     <select id="checkJobTitleExpiry" parameterType = "java.lang.Long" resultType = "com.capspay.dto.timecard.CrewTimecardHeaderDto">
     	SELECT  DISTINCT 
