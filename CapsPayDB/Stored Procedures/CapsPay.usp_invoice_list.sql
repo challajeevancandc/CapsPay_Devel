@@ -1,5 +1,4 @@
 
-
 SET ANSI_NULLS ON
 GO
 
@@ -199,9 +198,36 @@ AS
                         )
 					--GROUP BY Ig.Invoice_group_id;
 		END;
-		 
 
-		  CREATE INDEX Ix_tmp_ig_list_all ON #tmp_ig_list_all(Invoice_group_id);
+			DROP TABLE IF EXISTS #batches;
+			SELECT ig.Invoice_group_id,
+			       STUFF(
+			       (
+			           SELECT DISTINCT
+			                  CONCAT(',', pb.Batch_Id)
+			           FROM CapsPay.Pr_Invoice inv
+			               JOIN CapsPay.Pa_Batch pb
+			                   ON pb.Invoice_Id = inv.Invoice_Id
+			                      AND pb.Is_Deleted = 0
+			           WHERE inv.Invoice_Group_Id = ig.Invoice_Group_Id
+			           FOR XML PATH('')
+			       ),
+			       1,
+			       1,
+			       ''
+			            ) AS batchList
+			INTO #batches
+			FROM #tmp_ig_list_all ig
+			WHERE @Is_Fms_Request = 1;
+			
+			UPDATE ig
+			SET ig.Batch_Id = b.batchList
+			FROM #tmp_ig_list_all ig
+			JOIN #batches b
+	        ON b.Invoice_group_id = ig.Invoice_group_id;
+	
+	
+			  CREATE INDEX Ix_tmp_ig_list_all ON #tmp_ig_list_all(Invoice_group_id);
 
 		  SELECT  @V_Total_Ig_Count = Count(DISTINCT Invoice_group_id) FROM #tmp_ig_list_all;
 
@@ -605,6 +631,9 @@ AS
 
             IF OBJECT_ID('tempdb..#tmp_ig_batch_invoice') IS NOT NULL
                 DROP TABLE #tmp_ig_batch_invoice;
+
+			DROP TABLE IF EXISTS #batches
+
       ---------------------------------------------------
         END TRY
 
