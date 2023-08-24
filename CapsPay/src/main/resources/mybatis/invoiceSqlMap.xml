@@ -313,7 +313,7 @@
                      AND usr.Office_Id=ig.Office_Id
                      GROUP BY ig.invoiceGroupId)
                      SELECT ig.invoiceGroupId,ig.status,ig.ddEffectiveDate,ig.processState,ig.bankNo,ig.fromCheckNum,ig.toCheckNum,ig.invoiceRptName,
-                      ig.batchEntryRptName,ig.clientBatchEntryRptName,ISNULL(clientCoordinatorName,'') AS clientCoordinatorName,IIF(Status='Running',0,ISNULL(invoiceTotal,0)) as invoiceTotal
+                      ig.batchEntryRptName,ig.clientBatchEntryRptName,ISNULL(clientCoordinatorName,'') AS clientCoordinatorName,IIF(Status='Running',0,ISNULL(invoiceTotal,0)) as invoiceTotal,
 					  ISNULL(isInvoiceTotalMismatch,0) AS isInvoiceTotalMismatch,
 					  ISNULL(isNetCalcError,0) AS isNetCalcError
                FROM invoicegroupdetails ig
