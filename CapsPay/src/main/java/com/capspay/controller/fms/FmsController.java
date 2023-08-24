@@ -67,6 +67,7 @@ import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.common.ProjectCoordinatorResponse;
 import com.capspay.dto.common.ProjectLocationResponse;
 import com.capspay.dto.common.ProjectResponse;
+import com.capspay.dto.common.ProjectSettingResponseDto;
 import com.capspay.dto.eor.EmployeeFormDataDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
@@ -3890,6 +3891,22 @@ try {
 			 return unionOccupationDetailsCombo;
 		 } catch (Exception e) {
 			 logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			 throw e;
+		 }
+	 }
+	 
+	 @RequestMapping(value = "/fmsController/getProjectSettingByProjectId", method = RequestMethod.POST, headers = "Accept=application/json")
+	 public @ResponseBody ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId)throws Exception {
+		 if (CommonUtil.nullCheck(projectId) == 0) {
+			 throw new Exception("projectId is required field");
+		 }
+		 try {
+			 ProjectSettingResponseDto projectSettingResponseDto = new ProjectSettingResponseDto();
+			 projectSettingResponseDto = projectService.getProjectSettingByProjectId(projectId);
+			 return projectSettingResponseDto;
+
+		 } catch (Exception e) {
+			 logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			 throw e;
 		 }
 	 }

@@ -41,6 +41,7 @@ import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.common.ProjectCoordinatorResponse;
+import com.capspay.dto.common.ProjectSettingResponseDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserRolesMappingDto;
@@ -1376,6 +1377,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 				
 		//return message;
+	}
+
+	@Override
+	public ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId) {
+		return projectDao.getProjectSettingByProjectId(projectId);
 	}
 	
 }
