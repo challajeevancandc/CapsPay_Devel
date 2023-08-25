@@ -12,10 +12,25 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 BEGIN
-    --	Development
-    SET NOCOUNT ON;
 
-    --  Variables/Temp tables 
+	INSERT INTO CapsPay.Pr_Gtn_Invoice_Log
+	(
+	    Invoice_Group_Id,
+	    Process_Type,
+	    Process_Start_Time,
+	    Updated_By,
+	    Check_Print_Date,
+	    Approval_Status
+	)
+	VALUES
+	(   @P_Invoice_Group_Id, -- Invoice_Group_Id - bigint
+	    'Netcalcvalidation -Start', -- Process_Type - varchar(30)
+	    GETDATE(), -- Process_Start_Time - datetime
+	    @P_User_Id, -- Updated_By - int
+	    NULL, -- Check_Print_Date - date
+	    NULL  -- Approval_Status - tinyint
+	    )
+
     -- Temp tables
     DROP TABLE IF EXISTS #tmp_scr;
     DROP TABLE IF EXISTS #tmp_scr_keys;
@@ -271,7 +286,7 @@ BEGIN
                   END
               ) AS Max_work_date,
            SUM(   CASE
-                      WHEN emp_type.Employee_Type_Id != 2
+                      WHEN ISNULL(emp_type.Employee_Type_Id,0) != 2
                            AND ISNULL(tcg.Is_Taxable, 1) = 1 THEN
                           tcg.Pay_amount
                       ELSE
@@ -483,8 +498,8 @@ BEGIN
            Check_number,
            Payment_status AS Payment_status,
            Payment_type AS Payment_type,
-           SUM(Check_amount) AS Check_amount,
-           SUM(Deposit_amount) AS Deposit_amount,
+           SUM(ISNULL(Check_amount,0)) AS Check_amount,
+           SUM(ISNULL(Deposit_amount,0)) AS Deposit_amount,
            Void_type AS Void_type
     INTO #tmp_scr_chk_dep
     FROM #tmp_scr_chk
@@ -574,8 +589,8 @@ BEGIN
                    Payment_status AS Payment_status,
                    Payment_number,
                    Check_number AS Check_number,
-                   SUM(Check_amount) AS Check_amount,
-                   SUM(Deposit_amount) AS Deposit_amount,
+                   SUM(ISNULL(Check_amount,0)) AS Check_amount,
+                   SUM(ISNULL(Deposit_amount,0)) AS Deposit_amount,
                    Payment_type AS Payment_type
             FROM #tmp_scr_chk_dep
             GROUP BY pay_sheet_id,
@@ -667,7 +682,7 @@ BEGIN
                AND ps.Is_Deleted = 0
     WHERE (ISNULL(#tmp_scr_gross.Total_gross, 0) + CASE
                                                        WHEN chk.Is_negative = #tmp_scr_keys.is_negative THEN
-        (chk.Check_amount + chk.Deposit_amount)
+        (ISNULL(chk.Check_amount,0) + ISNULL(chk.Deposit_amount,0))
                                                        ELSE
                                                            0
                                                    END != 0
@@ -766,19 +781,19 @@ BEGIN
            Ssn_masked,
            Payee,
            paymentType,
-           SUM(checkAmount) AS checkAmount,
-           SUM(depositAmount) AS depositAmount,
-           SUM(deductions) AS deductions,
-           SUM(netCheck) AS netCheck,
-           SUM(netPsCalc) AS netPsCalc
+           SUM(isnull(checkAmount,0)) AS checkAmount,
+           SUM(isnull(depositAmount,0)) AS depositAmount,
+           SUM(isnull(deductions,0)) AS deductions,
+           SUM(isnull(netCheck,0)) AS netCheck,
+           SUM(isnull(netPsCalc,0)) AS netPsCalc
 		   INTO #tmpResults
     FROM #tmp_calc_net
     GROUP BY invoiceGroupId,
              paymentType,
              Ssn_masked,
              Payee
-			 HAVING SUM(netCheck)!=0
-			 AND SUM(netPsCalc)!=0
+			 HAVING SUM(ISNULL(netCheck,0))!=0
+			 AND SUM(ISNULL(netPsCalc,0))!=0
 	
 	BEGIN TRY
         BEGIN TRANSACTION Net_calc_Error;
@@ -823,6 +838,24 @@ BEGIN
              ROLLBACK TRANSACTION Net_calc_Error;
              THROW;
          END CATCH;
+
+	INSERT INTO CapsPay.Pr_Gtn_Invoice_Log
+	(
+	    Invoice_Group_Id,
+	    Process_Type,
+	    Process_Start_Time,
+	    Updated_By,
+	    Check_Print_Date,
+	    Approval_Status
+	)
+	VALUES
+	(   @P_Invoice_Group_Id, -- Invoice_Group_Id - bigint
+	    'Netcalcvalidation -End', -- Process_Type - varchar(30)
+	    GETDATE(), -- Process_Start_Time - datetime
+	    @P_User_Id, -- Updated_By - int
+		NULL, -- Check_Print_Date - date
+		NULL  -- Approval_Status - tinyint
+    )
 
 
     -- Temp tables
