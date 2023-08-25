@@ -1207,13 +1207,12 @@ public class GtnController  extends ErrorHandlingController {
 					}
 				}
 			}	
-		if(calcErrorLst.size()>0) {
-			String msg="";
-			for(PreInvoiceAuditDto obj : calcErrorLst) {
-				msg=msg.concat("Batch "+obj.getBatchList()+" has net calc error(s) and cannot be finalized."+"\n");
-			}
-			throw new Exception(msg);
-		}
+			/*
+			 * if(calcErrorLst.size()>0) { String msg=""; for(PreInvoiceAuditDto obj :
+			 * calcErrorLst) { msg=msg.concat("Batch "+obj.getBatchList()
+			 * +" has net calc error(s) and cannot be finalized."+"\n"); } throw new
+			 * Exception(msg); }
+			 */
 		
 		return "Success";
 	}
