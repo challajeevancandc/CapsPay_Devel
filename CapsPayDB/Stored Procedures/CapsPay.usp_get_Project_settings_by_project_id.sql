@@ -19,7 +19,8 @@ BEGIN
         JOIN CapsPay.Cl_Client cl
             ON cl.Client_Id = proj.Client_Id
                AND cl.Is_Deleted = 0
-    WHERE proj.Project_Id = @P_Project_Id;
+    WHERE proj.Project_Id = @P_Project_Id
+          AND proj.Is_Deleted = 0;
 END;
 
 
