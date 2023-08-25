@@ -298,14 +298,22 @@
                      ig.Invoice_Amount as invoiceTotal,
                      ig.Is_Invoice_Total_Mismatch as isInvoiceTotalMismatch,
                      ig.is_net_calc_error as isNetCalcError,
-                     inv_msg.invoice_messages_id as errors
+                     Count(inv_msg.invoice_messages_id) AS errors
                FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
                      LEFT JOIN Capspay.Aa_bank_check_num_audit chkaud ON Chkaud.Invoice_group_id = ig.Invoice_group_id
                      AND Chkaud.Is_deleted = 0
                      LEFT JOIN Capspay.Aa_bank bnk ON Bnk.Bank_id = Chkaud.Bank_id
-                     LEFT JOIN Capspay.Pr_Invoice_Messages inv_msg ON ig.invoice_group_id = Inv_msg.invoice_group_id AND Inv_msg.is_deleted = 0
+                     JOIN Capspay.Pr_Invoice_Messages inv_msg ON ig.invoice_group_id = Inv_msg.invoice_group_id AND Inv_msg.is_deleted = 0 AND inv_msg.Severity = 'E'
                WHERE ig.invoice_group_id IN (${invoiceGroups})
-                     AND ig.is_deleted = 0),
+                     AND ig.is_deleted = 0
+                     GROUP BY IIF(ig.Status = 'Processed', IIF(ig.Is_Sent_To_Accounting = 1, 'SENT TO GL', IIF( ig.Is_checks_printed = 1 AND 
+                     Is_Sent_To_Accounting = 0 AND is_on_hold = 1, status + '-cp(H)', IIF( ig.Is_checks_printed = 1 AND 
+                     Is_Sent_To_Accounting = 0 AND is_on_hold = 0, status + '-cp', IIF(ig.Is_Ready_To_Print = 1, 'READY TO PRINT', status)))), status), ISNULL(bnk.Bank_No, ''), 
+                     ISNULL(chkaud.From_Check_Num, 0), ISNULL(chkaud.To_Check_Num, 0), ig.Invoice_Group_Id, ig.Dd_Effective_Date, ig.Process_Status, 
+                     ig.Invoice_Rpt_Name, ig.Batch_Entry_Rpt_Name, ig.Cl_Batch_Entry_Rpt_Name, ig.Office_Id, ig.Client_Id, ig.Invoice_Amount, 
+                     ig.Is_Invoice_Total_Mismatch, ig.is_net_calc_error
+                     ),
+                     
                      coordinators
                      AS(
                      SELECT ig.invoiceGroupId,STRING_AGG(CONCAT(usr.last_name, ' ', usr.first_name),', ') AS clientCoordinatorName
