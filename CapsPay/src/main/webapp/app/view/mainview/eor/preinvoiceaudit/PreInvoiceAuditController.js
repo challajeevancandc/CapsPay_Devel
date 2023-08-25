@@ -1636,6 +1636,7 @@ onSaveAutoClick : function() {
 					var invoiceTotal = data[j].invoiceTotal;
 					var isNetCalcError = data[j].isNetCalcError;
 					var isInvoiceTotalMismatch = data[j].isInvoiceTotalMismatch;
+					var errors = data[j].errors;
 					if(index >= 0) {
 						//var selectRecord = store.getAt(index);
 						store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
@@ -1645,6 +1646,7 @@ onSaveAutoClick : function() {
 						store.getAt(index).set('invoiceTotal', invoiceTotal);
 						store.getAt(index).set('isNetCalcError', isNetCalcError);
 						store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
+						store.getAt(index).set('errors', errors);
 						store.getAt(index).commit();
 						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
 								invoiceStatus.toUpperCase() == 'ERRORED' ) {
