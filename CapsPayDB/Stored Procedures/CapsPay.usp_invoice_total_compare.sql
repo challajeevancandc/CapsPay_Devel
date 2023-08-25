@@ -1,3 +1,6 @@
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
+GO
 CREATE PROCEDURE [CapsPay].[usp_invoice_total_compare](
         @P_Invoice_Group_Id BIGINT ,
         @P_User_Id INT
@@ -6,6 +9,25 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+		INSERT INTO CapsPay.Pr_Gtn_Invoice_Log
+	(
+	    Invoice_Group_Id,
+	    Process_Type,
+	    Process_Start_Time,
+	    Updated_By,
+	    Check_Print_Date,
+	    Approval_Status
+	)
+	VALUES
+	(   @P_Invoice_Group_Id, -- Invoice_Group_Id - bigint
+	    'Invoicetotalcompare - Start', -- Process_Type - varchar(30)
+	    GETDATE(), -- Process_Start_Time - datetime
+	    @P_User_Id, -- Updated_By - int
+		NULL, -- Check_Print_Date - date
+		NULL  -- Approval_Status - tinyint
+    )
+
     DROP TABLE IF EXISTS #tmpbatch;
     SELECT 
 	igt.Invoice_Group_Totals_Id,
@@ -189,6 +211,29 @@ BEGIN
         THROW;
     END CATCH;
 
+		INSERT INTO CapsPay.Pr_Gtn_Invoice_Log
+	(
+	    Invoice_Group_Id,
+	    Process_Type,
+	    Process_Start_Time,
+	    Updated_By,
+	    Check_Print_Date,
+	    Approval_Status
+	)
+	VALUES
+	(   @P_Invoice_Group_Id, -- Invoice_Group_Id - bigint
+	    'Invoicetotalcompare - End', -- Process_Type - varchar(30)
+	    GETDATE(), -- Process_Start_Time - datetime
+	    @P_User_Id, -- Updated_By - int
+		NULL, -- Check_Print_Date - date
+		NULL  -- Approval_Status - tinyint
+    )
+
+		DROP TABLE IF EXISTS #tmpbatch;
+		DROP TABLE IF EXISTS #tmp;
+		DROP TABLE IF EXISTS #tmpinvoicetotal;
+		DROP TABLE IF EXISTS #tmpfinal;
+		DROP TABLE IF EXISTS #tmpresult;
     
 	
 END;
