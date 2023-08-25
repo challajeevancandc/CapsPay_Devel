@@ -402,48 +402,46 @@ BEGIN
     --Updating Gross Table  
 
     UPDATE tcg
-    SET tcg.Tk1_Val = ISNULL(tk.tch_tk1_Value, tdtk.tcd_tk1_Value),
-        tcg.Tk2_Val = ISNULL(tk.tch_tk2_Value, tdtk.tcd_tk2_Value),
-        tcg.Tk3_Val = ISNULL(tk.tch_tk3_Value, tdtk.tcd_tk3_Value),
-        tcg.Tk4_Val = ISNULL(tk.tch_tk4_Value, tdtk.tcd_tk4_Value),
-        tcg.Tk5_Val = ISNULL(tk.tch_tk5_Value, tdtk.tcd_tk5_Value),
-        tcg.Tk6_Val = ISNULL(tk.tch_tk6_Value, tdtk.tcd_tk6_Value),
-        tcg.Tk7_Val = ISNULL(tk.tch_tk7_Value, tdtk.tcd_tk7_Value),
-        tcg.Tk8_Val = ISNULL(tk.tch_tk8_Value, tdtk.tcd_tk8_Value),
-        tcg.Tk9_Val = ISNULL(tk.tch_tk9_Value, tdtk.tcd_tk9_Value),
-        tcg.Tk10_Val = ISNULL(tk.tch_tk10_Value, tdtk.tcd_tk10_Value),
+    SET tcg.Tk1_Val = ISNULL(tdtk.tcd_tk1_Value, tk.tch_tk1_Value),
+        tcg.Tk2_Val = ISNULL(tdtk.tcd_tk2_Value, tk.tch_tk2_Value),
+        tcg.Tk3_Val = ISNULL(tdtk.tcd_tk3_Value, tk.tch_tk3_Value),
+        tcg.Tk4_Val = ISNULL(tdtk.tcd_tk4_Value, tk.tch_tk4_Value),
+        tcg.Tk5_Val = ISNULL(tdtk.tcd_tk5_Value, tk.tch_tk5_Value),
+        tcg.Tk6_Val = ISNULL(tdtk.tcd_tk6_Value, tk.tch_tk6_Value),
+        tcg.Tk7_Val = ISNULL(tdtk.tcd_tk7_Value, tk.tch_tk7_Value),
+        tcg.Tk8_Val = ISNULL(tdtk.tcd_tk8_Value, tk.tch_tk8_Value),
+        tcg.Tk9_Val = ISNULL(tdtk.tcd_tk9_Value, tk.tch_tk9_Value),
+        tcg.Tk10_Val = ISNULL(tdtk.tcd_tk10_Value, tk.tch_tk10_Value),
         tcg.Updated_By = tk.Created_by,
         tcg.Updated_On = GETDATE()
     FROM CapsPay.Tc_Timecard_Gross tcg
-        INNER JOIN #timecard_header_tracking_keys tk
-            ON tk.Timecard_Header_Id = tcg.Timecard_Header_Id
-               AND tcg.Is_Deleted = 0
         INNER JOIN #timecard_day_tracking_keys tdtk
             ON tdtk.Timecard_Day_Id = tcg.Timecard_Day_Id
-               AND tcg.Is_Deleted = 0;
+               AND tcg.Is_Deleted = 0
+        LEFT JOIN #timecard_header_tracking_keys tk
+            ON tk.Timecard_Header_Id = tcg.Timecard_Header_Id;
 
     --Updating Other Pay Table  
 
     UPDATE tco
-    SET tco.Tk1_Val = ISNULL(tk.tch_tk1_Value, tdtk.tcd_tk1_Value),
-        tco.Tk2_Val = ISNULL(tk.tch_tk2_Value, tdtk.tcd_tk2_Value),
-        tco.Tk3_Val = ISNULL(tk.tch_tk3_Value, tdtk.tcd_tk3_Value),
-        tco.Tk4_Val = ISNULL(tk.tch_tk4_Value, tdtk.tcd_tk4_Value),
-        tco.Tk5_Val = ISNULL(tk.tch_tk5_Value, tdtk.tcd_tk5_Value),
-        tco.Tk6_Val = ISNULL(tk.tch_tk6_Value, tdtk.tcd_tk6_Value),
-        tco.Tk7_Val = ISNULL(tk.tch_tk7_Value, tdtk.tcd_tk7_Value),
-        tco.Tk8_Val = ISNULL(tk.tch_tk8_Value, tdtk.tcd_tk8_Value),
-        tco.Tk9_Val = ISNULL(tk.tch_tk9_Value, tdtk.tcd_tk9_Value),
-        tco.Tk10_Val = ISNULL(tk.tch_tk10_Value, tdtk.tcd_tk10_Value),
+    SET tco.Tk1_Val = ISNULL(tdtk.tcd_tk1_Value, tk.tch_tk1_Value),
+        tco.Tk2_Val = ISNULL(tdtk.tcd_tk2_Value, tk.tch_tk2_Value),
+        tco.Tk3_Val = ISNULL(tdtk.tcd_tk3_Value, tk.tch_tk3_Value),
+        tco.Tk4_Val = ISNULL(tdtk.tcd_tk4_Value, tk.tch_tk4_Value),
+        tco.Tk5_Val = ISNULL(tdtk.tcd_tk5_Value, tk.tch_tk5_Value),
+        tco.Tk6_Val = ISNULL(tdtk.tcd_tk6_Value, tk.tch_tk6_Value),
+        tco.Tk7_Val = ISNULL(tdtk.tcd_tk7_Value, tk.tch_tk7_Value),
+        tco.Tk8_Val = ISNULL(tdtk.tcd_tk8_Value, tk.tch_tk8_Value),
+        tco.Tk9_Val = ISNULL(tdtk.tcd_tk9_Value, tk.tch_tk9_Value),
+        tco.Tk10_Val = ISNULL(tdtk.tcd_tk10_Value, tk.tch_tk10_Value),
         tco.Updated_By = tk.Created_by,
         tco.Updated_On = GETDATE()
     FROM CapsPay.Tc_Other_Pay tco
-        INNER JOIN #timecard_header_tracking_keys tk
-            ON tk.Timecard_Header_Id = tco.Timecard_Header_Id
-               AND tco.Is_Deleted = 0
         INNER JOIN #timecard_day_tracking_keys tdtk
             ON tdtk.Timecard_Day_Id = tco.Timecard_Day_Id
-               AND tco.Is_Deleted = 0;
+               AND tco.Is_Deleted = 0
+        LEFT JOIN #timecard_header_tracking_keys tk
+            ON tk.Timecard_Header_Id = tco.Timecard_Header_Id;
 
     ---Updating Timecard Deduction Table  
 
