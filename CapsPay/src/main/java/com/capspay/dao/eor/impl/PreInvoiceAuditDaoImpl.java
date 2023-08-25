@@ -17,6 +17,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
@@ -443,6 +445,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void netCalcErrorValidation(Long invoiceGroupId, Integer userId) {
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("invoiceGroupId", invoiceGroupId);
