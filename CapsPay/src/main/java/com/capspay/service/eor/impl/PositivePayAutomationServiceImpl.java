@@ -102,7 +102,6 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 	
 	@Override
 	public PositivePayAutomationFileDto generatePositivePayFile(List<PositivePayAutomationFileDto> positivePayFileData) throws Exception {
-		logger.info("PositivePayAutomationServiceImpl -> generatePositivePayFile");
 		
 		PositivePayAutomationFileDto positivePayFileDto = new PositivePayAutomationFileDto();
 		List<PaymentRecordUpdateDto> paymentList = new ArrayList<PaymentRecordUpdateDto>();
@@ -184,7 +183,12 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 				String message = sourceFileName+" has no data in it";
 				emailService.sendEmail(email, ccEmail, subject, message);
 				
-			} finally {
+			}
+			catch(Exception e){
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				throw e;
+				
+			}finally {
 				IOUtils.closeQuietly(bfw);
 			}
 			
