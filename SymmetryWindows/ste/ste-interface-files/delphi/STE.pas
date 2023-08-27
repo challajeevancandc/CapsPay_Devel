@@ -52,6 +52,7 @@ const
 	ste_WAGE_Health_Service_Fund		= 27;
 	ste_WAGE_Overtime					= 28;
 	ste_WAGE_QPIP_bonus					= 29;
+	ste_WAGE_Quebec_Labour_Standards	= 30;
 
 	ste_CALC_Method_Annualized			= 1;
 	ste_CALC_Method_Cumulative			= 2;
@@ -142,6 +143,7 @@ const
 	ste_OPTION_Local_Courtesy_OH_City_Override_Nexus = 38;
 	ste_OPTION_Simple_IRA_Employer_Auto_Adjust = 39;
 	ste_OPTION_FUTA_SUTA_Limit_By_YTD_Wages = 40;
+	ste_OPTION_Allow_Pre_2023_R5_YTD_Wage_Limiting = 41;
 
 	ste_CUSTOM_Regular_Wage 			= 1;
 	ste_CUSTOM_Supplemental_Wage 		= 2;
@@ -333,8 +335,9 @@ type
 	ste_JEDD_Turtlecreek_Monroe_2022 = 146,
 	ste_JEDD_Perry_Canton = 147,
 	ste_JEDD_Deer_Park_Sycamore_Township = 148,
-	ste_JEDD_Valley_View = 149
-
+	ste_JEDD_Valley_View = 149,
+	ste_JEDD_Jerome_Township = 150,
+	ste_JEDD_Fairfield_Township = 151
 
 );
 

@@ -308,37 +308,48 @@
 		".LocationCodeRequest": {
 			"type": "object",
 			"properties": {
+				"locations": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/locationType"
+					}
+				},
+				"serviceUrl": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"verbose": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"locations"
+			],
+			"additionalProperties": false
+		},							
+		"locationType": {
+			"type": "object",
+			"properties": {
+				"locationId": {
+					"type": [
+						"string"
+					]
+				},
+				"streetAddress1": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"streetAddress2": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
 				"city": {
-					"type": [
-						"string",
-						"null"
-					]
-				},
-				"latitude": {
-					"type": [
-						"string",
-						"null"
-					]
-				},
-				"longitude": {
-					"type": [
-						"string",
-						"null"
-					]
-				},
-				"password": {
-					"type": [
-						"string",
-						"null"
-					]
-				},
-				"proxyURL": {
-					"type": [
-						"string",
-						"null"
-					]
-				},
-				"serviceURL": {
 					"type": [
 						"string",
 						"null"
@@ -350,39 +361,27 @@
 						"null"
 					]
 				},
-				"streetAddress": {
+				"zipCode": {
 					"type": [
 						"string",
 						"null"
 					]
 				},
-				"streetAddressSecondLine": {
+				"latitude": {
 					"type": [
-						"string",
+						"number",
 						"null"
 					]
 				},
-				"subaccount": {
+				"longitude": {
 					"type": [
-						"string",
-						"null"
-					]
-				},
-				"username": {
-					"type": [
-						"string",
-						"null"
-					]
-				},
-				"zip": {
-					"type": [
-						"string",
+						"number",
 						"null"
 					]
 				}
 			},
 			"required": [
-				"streetAddress"
+				"locationId"
 			],
 			"additionalProperties": false
 		},
@@ -1464,6 +1463,9 @@
 				"act32TaxDistribution": {
 					"type": "boolean"
 				},
+				"allowPre2023R5YtdWageLimiting": {
+					"type": "boolean"
+				},
 				"autoAdjust": {
 					"type": "boolean"
 				},
@@ -2421,7 +2423,8 @@
 				"CanadaGroupBenefits",
 				"CanadaHealthServiceFund",
 				"Overtime",
-				"CanadaQPIP_Bonus"
+				"CanadaQPIP_Bonus",
+				"CanadaQuebecLabourStandards"
 			]
 		}
 	}

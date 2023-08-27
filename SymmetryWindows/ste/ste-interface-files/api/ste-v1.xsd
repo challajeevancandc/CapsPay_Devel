@@ -598,6 +598,7 @@
 			<xsd:element name="supplementalTips" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="simpleIRAEmployerAutoAdjust" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="futaSutaLimitByYtdWages" type="xsd:boolean" default="false" minOccurs="0"/>
+			<xsd:element name="allowPre2023R5YtdWageLimiting" type="xsd:boolean" default="false" minOccurs="0"/>
 		</xsd:all>
 	</xsd:complexType>
 	<xsd:simpleType name="uniqueTaxIDType">
@@ -641,6 +642,7 @@
 			<xsd:enumeration value="CanadaHealthServiceFund"/>
 			<xsd:enumeration value="Overtime"/>
 			<xsd:enumeration value="CanadaQPIP_Bonus"/>
+			<xsd:enumeration value="CanadaQuebecLabourStandards"/>
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="calcMethodValues">

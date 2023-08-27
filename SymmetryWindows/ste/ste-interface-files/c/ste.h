@@ -114,7 +114,8 @@ enum ste_wages {
 	ste_WAGE_HEALTH_SERVICE_FUND = 27, /**<  Funded Quebec Employer Health Service Fund (Canada only) - used for the \a wageType parameter in the #ste_set_wages function . */
 	ste_WAGE_Overtime = 28, /**< Overtime wages code - used for the \a wageType parameter in the #ste_set_wages function. */
 	ste_WAGE_QPIP_bonus = 29, /**< QPIP bonus wages (Canada only) - used for the \a wageType parameter in the #ste_set_wages function. */
-
+	ste_WAGE_Quebec_Labour_Standards = 30, /**< Funded employer Quebec Labour Standards wages (Canada only) - used for the \a wageType parameter in the #ste_set_wages function . */
+	
 };
 
 enum ste_calc_method {
@@ -225,7 +226,8 @@ enum ste_option {
 	ste_OPTION_Supplemental_Tips = 37,  /**< Supplemental Tips.  Setting to true will calculate tips as supplemental wage */
 	ste_OPTION_Local_Courtesy_OH_City_Override_Nexus = 38,	/**< Allows the Ohio City courtesy withholding to be turned off despite nexus existing for the resident location */
 	ste_OPTION_Simple_IRA_Employer_Auto_Adjust = 39,	/**< Allows employer auto adjust against employee YTD contributions with a maximum of 3 percent of all current annual wages. */
-	ste_OPTION_FUTA_SUTA_Limit_By_YTD_Wages = 40	/**< Allows ER_SUTA and ER_FUTA tax calculations to limit the tax by year-to-date wages rather than year-to-date withholding. */
+	ste_OPTION_FUTA_SUTA_Limit_By_YTD_Wages = 40,	/**< Allows ER_SUTA and ER_FUTA tax calculations to limit the tax by year-to-date wages rather than year-to-date withholding. */
+	ste_OPTION_Allow_Pre_2023_R5_YTD_Wage_Limiting = 41	/**< Reverts the wage limiting logic changes from 2023-R5. */
 	
 };
 
@@ -654,7 +656,8 @@ enum JEDD {
 	ste_JEDD_Turtlecreek_Monroe_2022 = 146,
 	ste_JEDD_Perry_Canton = 147,
 	ste_JEDD_Deer_Park_Sycamore_Township = 148,
-	ste_JEDD_Valley_View = 149
+	ste_JEDD_Valley_View = 149,
+	ste_JEDD_Jerome_Township = 150
 
 };
 
