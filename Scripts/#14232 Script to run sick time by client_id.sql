@@ -162,10 +162,9 @@ WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
       (
           tcg.Is_Pay_Type_Sick_Time_Accrual = 1
           OR tcg.Is_Sick_Pay = 1
-      );
---AND ps.Eor_Employee_Id=577265
---AND
---sr.Rule_Id=47
+      )
+--AND ps.Eor_Employee_Id=1752665
+AND sr.Rule_Id=47
 --AND ps.Eor_Employee_Id=1801100
 
 
