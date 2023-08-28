@@ -225,4 +225,6 @@ public interface GtnCalculationDao {
 	void getHandlingFeeByTimecard(Long invoiceGroupId);
 
 	void getInvoiceTotalCompare(Long invoiceGroupId,Integer updateUser);
+	
+	void deleteInvoiceGroupDetails(Long invoiceGroupId);
 }
