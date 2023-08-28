@@ -858,7 +858,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		sessionTemplate.selectOne("gtnCalculationSqlMap.getHandlingFeeByTimecard", invoiceGroupId);		
 	}
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional (propagation = Propagation.REQUIRED)
 	public void getInvoiceTotalCompare(Long invoiceGroupId,Integer updateUser) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId",invoiceGroupId);
@@ -866,7 +866,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		sessionTemplate.selectOne("gtnCalculationSqlMap.getInvoiceTotalCompare", params);
 	}
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional (propagation = Propagation.REQUIRED)
 	public void deleteInvoiceGroupDetails(Long invoiceGroupId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId",invoiceGroupId);
