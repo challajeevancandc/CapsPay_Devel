@@ -51,6 +51,7 @@ public class DeductionDto implements Serializable {
 	private Integer isActive;
 	private Integer isExcludeVacation;
 	private Integer isExcludeHoliday;
+	private Integer isCalculatedOnPresumedSalary;
 	private Integer isDateRangeUsed;
 	private BigDecimal calculatedDeduction;
 	private Integer unionLocalId;
@@ -942,6 +943,14 @@ public class DeductionDto implements Serializable {
 
 	public void setIsLastCanadaDeduction(int isLastCanadaDeduction) {
 		this.isLastCanadaDeduction = isLastCanadaDeduction;
+	}
+
+	public Integer getIsCalculatedOnPresumedSalary() {
+		return isCalculatedOnPresumedSalary;
+	}
+
+	public void setIsCalculatedOnPresumedSalary(Integer isCalculatedOnPresumedSalary) {
+		this.isCalculatedOnPresumedSalary = isCalculatedOnPresumedSalary;
 	}
 	
 }
