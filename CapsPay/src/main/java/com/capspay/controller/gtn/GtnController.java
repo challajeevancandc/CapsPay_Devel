@@ -1,9 +1,9 @@
 package com.capspay.controller.gtn;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
-import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 
 import java.awt.PrintJob;
 import java.io.File;
@@ -49,12 +49,14 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
+import com.capspay.quartz.schedule.AutomateChecksPrintService;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.eor.InvoiceService;
@@ -149,6 +151,12 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@Autowired
 	PreInvoiceAuditDao preInvoiceAuditDao;
+	
+	@Autowired
+	AutomateChecksPrintService automateChecksPrintService;
+	
+	@Autowired
+	CommonDao commonDao;
 	
 	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -403,6 +411,9 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(value = "/gtnController/printChecks", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public List<PrintJobDto> printChecks(@RequestBody List<PrintJobDto> printJobs) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String step="manually";
+		commonDao.saveAPILog(methodName, step, "",null);
 		logger.info("gtnController -> printChecks");
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
@@ -414,6 +425,7 @@ public class GtnController  extends ErrorHandlingController {
 			if(CommonUtil.nullCheck(prntJbdto.getIsReprintChecks())!=1)
 			invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
 		}
+		commonDao.saveAPILog(methodName, step, "Entered in to Check print with invoiceGroups "+StringUtils.join(invoiceGroupIds, ','),printJobs.get(0).getUserId()+"");
 		try {
 			if(!invoiceGroupIds.isEmpty()) {
 			excludedinvoiceGrpIds = submitReportService.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
@@ -440,6 +452,7 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		
 		}catch(Exception e){
+			commonDao.saveAPILog(methodName, step, "Exception  "+e.getMessage(),printJobs.get(0).getUserId()+"");
 			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			//throw e;
 		}
@@ -449,18 +462,23 @@ public class GtnController  extends ErrorHandlingController {
 				return printJobs2;
 				}else {
 					for(PrintJobDto prtnJob:printJobs2) {
+						commonDao.saveAPILog(methodName, step, "Updating Invoice status for invoicegroup "+prtnJob.getInvoiceGroupId()+" as CHKPRINT",prtnJob.getUserId()+"");
 						gtnCalculationService.updateInvoiceProcesStatus(prtnJob.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
 						
 					}
 				}
-			
+			commonDao.saveAPILog(methodName, step, "Updating Invoice status for invoicegroups "+StringUtils.join(excludedinvoiceGrpIds, ',')+" as running",null);
 			submitReportService.updateInvoiceStatusAsRunning(excludedinvoiceGrpIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.CHKPRINT);
 		//	logger.info("The Updated Invoice Status For Invoice Group Id : " + invoiceGroupIds);
 			for(PrintJobDto PrintJobDto : printJobs2) {
 				List<PrintJobDto> updatedPrintJobs = Arrays.asList(PrintJobDto);
+				commonDao.saveAPILog(methodName, step, "Sending to Queue for InvoiceGroup "+PrintJobDto.getInvoiceGroupId()+" for check Print",PrintJobDto.getUserId()+"");
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(updatedPrintJobs), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, PrintJobDto.getInvoiceGroupId()+"");
 			//	logger.info("The Message Send Status : " + status);
+
+				commonDao.saveAPILog(methodName, step, "Status from Queue for InvoiceGroup "+PrintJobDto.getInvoiceGroupId()+" is "+status,PrintJobDto.getUserId()+"");
 				if (!status) {
+					commonDao.saveAPILog(methodName, step, "Sending for print check when queue fail for InvoiceGroup "+PrintJobDto.getInvoiceGroupId()+" is "+status,PrintJobDto.getUserId()+"");
 					return this.printChecksWhenQueueFail(updatedPrintJobs, queueStatus);
 				}
 			}
@@ -480,17 +498,20 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(value = "/gtnController/autoPrintChecks", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public List<PrintJobDto> autoPrintChecks(@RequestBody List<PrintJobDto> printJobs) throws Exception {
+
 		logger.info("gtnController -> autoPrintChecks");
 	//	logger.info("autoPrintChecks has started " + printJobs.get(0).getInvoiceGroupId());
+
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String step = "AutoCheck";
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		List<PrintJobDto> printJobs2=new ArrayList<PrintJobDto>();
-	//	logger.info("Invoice Group Id is :" + printJobs.get(0).getInvoiceGroupId());
 		logger.info("Invoice Group Id is :" + printJobs.get(0).getInvoiceGroupId());
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		for (PrintJobDto printJobDto : printJobs) {
 			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
 		}
-	
+		commonDao.saveAPILog(methodName, step, "Auto check Print Started with  InvoiceGroups "+StringUtils.join(invoiceGroupIds,','),printJobs.get(0).getUserId()+"");
 		try {
 			invoiceGroupIds =submitReportService.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
 			for(Long grpIds:invoiceGroupIds)
@@ -504,27 +525,38 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			
 		}catch(Exception e){
+			commonDao.saveAPILog(methodName, step, "Exception  "+e.getMessage(),printJobs.get(0).getUserId()+"");
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			//throw e;
 		}
 		if(!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && !"NULLPRINTER".equalsIgnoreCase(printJobs.get(0).getPrinter().getPrinterName().toString())) {
 		//	logger.info("Entered Into If Condition" + printJobs.get(0).getInvoiceGroupId());
+			commonDao.saveAPILog(methodName, step, "Entered to print checks for filtered printJobs2 invoices",printJobs.get(0).getUserId()+"");
+
 			try {
 			//	logger.info("Entered Into try block");
 				for(PrintJobDto printJob : printJobs2) {
+					commonDao.saveAPILog(methodName, step, "Started for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
 				//	logger.info("Entered Into For Each Loop" + printJob.getInvoiceGroupId());
 					if(gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())){
-					//	logger.info("IsBankMappingValid Condition is True");
+						commonDao.saveAPILog(methodName, step, "IsBankMappingValid Condition is True for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
+						//logger.info("IsBankMappingValid Condition is True");
 						printJob.setPrintType(PrintType.CHECK);
-					//	logger.info("Entering Into ptintAutochecks" + printJob.getInvoiceGroupId());
+						//logger.info("Entering Into ptintAutochecks" + printJob.getInvoiceGroupId());
+						commonDao.saveAPILog(methodName, step, "Entering Into ptintAutochecks for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
+
 						printJob = gtnCheckPrintService.printAutochecks(printJob);
+						commonDao.saveAPILog(methodName, step, "Entering Into automate chekcs print service with invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
+						automateChecksPrintService.processAutoChecksPrint(printJob.getInvoiceGroupId());
 					}else {
+						commonDao.saveAPILog(methodName, step,"Bank Account Mapping is incorrectly done for invoice group - " + printJob.getInvoiceGroupId(),printJob.getUserId()+"");
 						logger.error("Bank Account Mapping is incorrectly done for record - " + printJob.getInvoiceGroupId());
 					}
 						
 				}
 			}catch (Exception e) {
-				logger.info("Entered Into catch block");
+			//	logger.info("Entered Into catch block");
+				commonDao.saveAPILog(methodName, step,"exception "+e.getMessage(),null);
 				throw new Exception(e.getMessage().contains(":") ? e.getMessage().split(":")[1] : e.getMessage());
 			}
 			
@@ -533,8 +565,10 @@ public class GtnController  extends ErrorHandlingController {
 			logger.info("Entered Into else Condition");
 			for(Long invcGrpIds : invoiceGroupIds) {
 				logger.info("updatingInvoiceProcessStatus as 'QUEUE_TYPE_CHKPRINT'" + invcGrpIds);
+				commonDao.saveAPILog(methodName, step,"updatingInvoiceProcessStatus as 'QUEUE_TYPE_CHKPRINT' for invoice group "+invcGrpIds,null);
 				gtnCalculationService.updateInvoiceProcesStatus(invcGrpIds, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
 				logger.info("Entered into updatetFlagsForSkipAutoChecksPrint" + invcGrpIds);
+				commonDao.saveAPILog(methodName, step,"Entered into updatetFlagsForSkipAutoChecksPrint" + invcGrpIds,null);
 				gtnCalculationService.updatetFlagsForSkipAutoChecksPrint(invcGrpIds);
 			}
 		}

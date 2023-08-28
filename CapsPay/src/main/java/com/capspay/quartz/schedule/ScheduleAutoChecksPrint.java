@@ -12,7 +12,7 @@ public class ScheduleAutoChecksPrint extends QuartzJobBean{
 	@Override
 	protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
 		try {
-			automateChecksPrintService.processAutoChecksPrint();
+			automateChecksPrintService.processAutoChecksPrint(null);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		} finally {
