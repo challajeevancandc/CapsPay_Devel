@@ -109,7 +109,7 @@ AS
           LEFT JOIN       CapsPay.Pr_Tax_Non_Symmetry_Employee_Type tax_e_type ON tax_e_type.tax_non_symmetry_id = tax.tax_non_symmetry_id
                                                                                   AND tax_e_type.is_deleted = 0
           WHERE           tax.is_billing_tax = 1
-						  AND ISNULL(tax.Is_Calc_On_HF, 0) = @P_Calc_On_HF
+						  --AND ISNULL(tax.Is_Calc_On_HF, 0) = @P_Calc_On_HF
                           AND (cl.eor_id IS NULL
                                 OR cl.eor_id = ig.eor_id)
                           AND (non_sym_cl.client_id IS NULL
