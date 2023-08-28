@@ -303,7 +303,7 @@
                      LEFT JOIN Capspay.Aa_bank_check_num_audit chkaud ON Chkaud.Invoice_group_id = ig.Invoice_group_id
                      AND Chkaud.Is_deleted = 0
                      LEFT JOIN Capspay.Aa_bank bnk ON Bnk.Bank_id = Chkaud.Bank_id
-                     JOIN Capspay.Pr_Invoice_Messages inv_msg ON ig.invoice_group_id = Inv_msg.invoice_group_id AND Inv_msg.is_deleted = 0 AND inv_msg.Severity = 'E'
+                     LEFT JOIN Capspay.Pr_Invoice_Messages inv_msg ON ig.invoice_group_id = Inv_msg.invoice_group_id AND Inv_msg.is_deleted = 0 AND inv_msg.Severity = 'E'
                WHERE ig.invoice_group_id IN (${invoiceGroups})
                      AND ig.is_deleted = 0
                      GROUP BY IIF(ig.Status = 'Processed', IIF(ig.Is_Sent_To_Accounting = 1, 'SENT TO GL', IIF( ig.Is_checks_printed = 1 AND 
