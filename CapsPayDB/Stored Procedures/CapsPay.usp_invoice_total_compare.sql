@@ -31,13 +31,13 @@ BEGIN
     DROP TABLE IF EXISTS #tmpbatch;
     SELECT 
 	igt.Invoice_Group_Totals_Id,
-	ROW_NUMBER()OVER(PARTITION BY igt.Report_Id,igt.Sub_Report_Id ORDER BY igt.Invoice_Group_Totals_Id)
+	ROW_NUMBER()OVER(PARTITION BY igt.Report_Id,igt.Sub_Report_Id ORDER BY igt.Invoice_Group_Totals_Id desc)
 	AS rownum
    INTO #tmpbatch
    FROM CapsPay.Invoice_Group_Totals AS igt WITH (NOLOCK)
     WHERE igt.Invoice_Group_Id = @P_Invoice_Group_Id
           AND igt.Is_Deleted = 0
-          AND igt.Report_Id IN ( 391, 670 )
+          --AND igt.Report_Id IN ( 391, 670 )
 
 
     DROP TABLE IF EXISTS #tmp;
@@ -50,41 +50,41 @@ BEGIN
 		Invoice_Group_Id BIGINT,
 		Batch_Id BIGINT
     );
-    INSERT INTO #tmp
-    (
-        Report_Id,
-        SP_Name,
-        Report_Name,
-        inv_total,
-		Invoice_Group_Id,
-		Batch_Id
-    )
-    SELECT rpt.Report_Id,
-           igt.SP_Name,
-           rpt.Report_Name,
-           igt.Invoice_Total AS inv_total,
-		   igt.Invoice_Group_Id,
-		   pb.Batch_Id
-    FROM CapsPay.Invoice_Group_Totals AS igt WITH (NOLOCK)
-		JOIN CapsPay.Pr_Invoice inv	
-			ON inv.Invoice_Group_Id = igt.Invoice_Group_Id
-				AND inv.Is_Deleted=0
-		JOIN CapsPay.Pa_Batch pb
-			ON pb.Invoice_Id = inv.Invoice_Id
-				AND pb.Is_Deleted=0
-        JOIN CapsPay.Rp_Report rpt
-            ON rpt.Report_Id = igt.Report_Id
-               AND rpt.Is_Deleted = 0
-    WHERE igt.Invoice_Group_Id = @P_Invoice_Group_Id
-          AND igt.Is_Deleted = 0
-          AND rpt.Report_Id NOT IN ( 391, 670 )
-    GROUP BY rpt.Report_Id,
-             igt.SP_Name,
-             rpt.Report_Name,
-             igt.Invoice_Total,
-             igt.Sub_Report_Id,
-			 igt.Invoice_Group_Id,
-			 pb.Batch_Id;
+  --  INSERT INTO #tmp
+  --  (
+  --      Report_Id,
+  --      SP_Name,
+  --      Report_Name,
+  --      inv_total,
+		--Invoice_Group_Id,
+		--Batch_Id
+  --  )
+  --  SELECT rpt.Report_Id,
+  --         igt.SP_Name,
+  --         rpt.Report_Name,
+  --         igt.Invoice_Total AS inv_total,
+		--   igt.Invoice_Group_Id,
+		--   pb.Batch_Id
+  --  FROM CapsPay.Invoice_Group_Totals AS igt WITH (NOLOCK)
+		--JOIN CapsPay.Pr_Invoice inv	
+		--	ON inv.Invoice_Group_Id = igt.Invoice_Group_Id
+		--		AND inv.Is_Deleted=0
+		--JOIN CapsPay.Pa_Batch pb
+		--	ON pb.Invoice_Id = inv.Invoice_Id
+		--		AND pb.Is_Deleted=0
+  --      JOIN CapsPay.Rp_Report rpt
+  --          ON rpt.Report_Id = igt.Report_Id
+  --             AND rpt.Is_Deleted = 0
+  --  WHERE igt.Invoice_Group_Id = @P_Invoice_Group_Id
+  --        AND igt.Is_Deleted = 0
+  --        AND rpt.Report_Id NOT IN ( 391, 670 )
+  --  GROUP BY rpt.Report_Id,
+  --           igt.SP_Name,
+  --           rpt.Report_Name,
+  --           igt.Invoice_Total,
+  --           igt.Sub_Report_Id,
+		--	 igt.Invoice_Group_Id,
+		--	 pb.Batch_Id;
 
     INSERT INTO #tmp
     (
@@ -116,7 +116,7 @@ BEGIN
                AND rpt.Is_Deleted = 0
     WHERE igt.Invoice_Group_Id = @P_Invoice_Group_Id
           AND igt.Is_Deleted = 0
-          AND rpt.Report_Id  IN ( 391, 670 )
+          --AND rpt.Report_Id  IN ( 391, 670 )
 		  AND t.rownum=1
     GROUP BY rpt.Report_Id,
              igt.SP_Name,
