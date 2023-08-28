@@ -3,6 +3,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @P_Client_Id INT = 7867; --8499
 
+DECLARE @P_Client_Sick_Time_Pool_Id INT =(SELECT cl.Client_Sick_Time_Pool_Id FROM CapsPay.Cl_Client cl WHERE cl.Client_Id=@P_Client_Id AND cl.Is_Deleted=0)
 DROP TABLE IF EXISTS #tempsickhourdetails;
 SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
                                        ps.Eor_Employee_Id,
@@ -11,7 +12,6 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
                           ORDER BY tcg.Work_End_Date
                          ) AS rowNum,
        ps.Eor_Employee_Id,
-       cl.Client_Id,
        cl.Client_Sick_Time_Pool_Id,
        47 AS Rule_Id,
        tcg.Timecard_Gross_Id,
@@ -154,7 +154,7 @@ FROM CapsPay.Ps_Pay_Sheet ps
            AND sr.Effective_Date <= tcg.Work_End_Date
 WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
       --AND tch.Is_Sick_Time_Processed=1
-      AND cl.Client_Id = @P_Client_Id
+      AND cl.Client_Sick_Time_Pool_Id=@P_Client_Sick_Time_Pool_Id
       --AND ps.Eor_Employee_Id=559934
       AND ig.Is_Sent_To_Accounting = 1
       --AND sr.Rule_Id=1
@@ -219,24 +219,8 @@ GROUP BY t.Client_Sick_Time_Pool_Id,
          t.Eor_Employee_Id,
          t.Rule_Id
 HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/03/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days)
-       AND 1 = 2;
+     
 
-
---SELECT t.Client_Sick_Time_Pool_Id,
---       t.Eor_Employee_Id,
---       t.Rule_Id,
---       MAX(t.Work_End_Date) AS lastWorkedDate,
---	   DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/03/', YEAR(GETDATE())))),
---	    MAX(sr.Rehired_Days)
-----INTO #rehiredList2
---FROM #tempsickhourdetails t
---    JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr
---        ON sr.Sick_Time_Rule_Id = t.Rule_Id
---WHERE t.isDeleted = 0
---GROUP BY t.Client_Sick_Time_Pool_Id,
---         t.Eor_Employee_Id,
---         t.Rule_Id
---HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/03/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
 
 UPDATE t
 SET t.rehireDate = lastWorkedDate,
@@ -275,7 +259,6 @@ DROP TABLE IF EXISTS #tempsickhours;
 SELECT t.Eor_Employee_Id,
        t.Client_Sick_Time_Pool_Id,
        t.Rule_Id,
-       t.Client_Id,
        YEAR(t.Pay_Date) AS paidYear,
        CONVERT(DECIMAL(18, 6), SUM(t.totalWorkedHours)) AS totalWorkedHours,
        CONVERT(DECIMAL(18, 6), SUM(t.totalAccruedHours)) AS totalAccruedHours,
@@ -292,7 +275,6 @@ WHERE t.isDeleted = 0
 GROUP BY t.Eor_Employee_Id,
          t.Client_Sick_Time_Pool_Id,
          t.Rule_Id,
-         t.Client_Id,
          ISNULL(t.isCurrentYear, 0),
          YEAR(t.Pay_Date);
 
@@ -477,19 +459,19 @@ WHERE sr.Max_Accrual_Per_Year > 0
       )
       AND p.paidyear = YEAR(GETDATE());
 
---UPDATE t
---SET t.totalAccruedHours = sr.Front_Load_All_Employees,t.PYC=0
---FROM #tempsickhourdetails t
--- JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr
---        ON sr.Sick_Time_Rule_Id = t.rule_id
---		AND sr.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
---           AND sr.Is_Deleted = 0
---           AND sr.Is_Active = 1
---    JOIN #paidYears p
---        ON p.paidyear = t.paidYear
---WHERE sr.Front_Load_All_Employees!=0
---      AND t.totalWorkedHours!=0
---      AND p.paidyear = YEAR(GETDATE());
+UPDATE t
+SET t.totalAccruedHours = sr.Front_Load_All_Employees,t.PYC=0
+FROM #tempsickhourdetails t
+ JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr
+        ON sr.Sick_Time_Rule_Id = t.rule_id
+		AND sr.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
+           AND sr.Is_Deleted = 0
+           AND sr.Is_Active = 1
+    JOIN #paidYears p
+        ON p.paidyear = t.paidYear
+WHERE sr.Front_Load_All_Employees!=0
+      AND t.totalWorkedHours!=0
+      AND p.paidyear = YEAR(GETDATE());
 
 
 DROP TABLE IF EXISTS #maxpaidyear;
@@ -534,18 +516,14 @@ SELECT
        t.Rule_Id,
        cl.Client_Name,
        cl.Am_Customer_Num,
-       NULL AS Rule_Name,
        em.First_Name,
        em.Last_Name,
        RIGHT(em.SSN, 4) AS last4ssn,
-       NULL AS State,
-       NULL AS City,
        t.paidYear,
        t.totalWorkedHours,
        t.totalAccruedHours,
        t.totalSickTakenHours,
        t.PYC,
-       t.Rule_Id,
 	   rehi.rehireDate 
 --SELECT 1,t.Client_Sick_Time_Pool_Id
 FROM #tempsickhours t
@@ -565,8 +543,8 @@ FROM #tempsickhours t
     --       AND sru.Is_Active = 1
     JOIN CapsPay.Cl_Client cl
         ON cl.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
-           AND cl.Client_Id = t.Client_Id
-           AND cl.Is_Deleted = 0
+		AND cl.Client_Id=@P_Client_Id
+                 AND cl.Is_Deleted = 0
     JOIN CapsPay.Eo_Eor_Employee ee
         ON ee.Eor_Employee_Id = t.Eor_Employee_Id
            AND ee.Is_Deleted = 0
