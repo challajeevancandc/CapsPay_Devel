@@ -403,7 +403,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	}
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional (propagation = Propagation.REQUIRED)
 	public void netCalcErrorValidation(Long invoiceGroupId, Integer userId) {
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("invoiceGroupId", invoiceGroupId);
