@@ -23,6 +23,8 @@ import com.capspay.dto.timecard.HtgDeductionDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.service.gtn.impl.DeductionHelperService;
 import com.capspay.service.timecard.HtgDeductionService;
+import com.capspay.utils.CommonUtil;
+
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.HYPHEN;
 import com.symmetry.ste.BenefitType;
@@ -403,7 +405,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		} 
 		
 		//Reduce CalculatedOnAmount by Employee Fringes vacation / Holiday
-		if (deductionDto.getIsExcludeVacation() == 1 && deductionDto.getPeriodVac().compareTo(BigDecimal.ZERO) > 0) {
+		if (deductionDto.getIsExcludeVacation() == 1 && deductionDto.getPeriodVac().compareTo(BigDecimal.ZERO) > 0 && CommonUtil.nullCheck(deductionDto.getIsCalculatedOnPresumedSalary())==0) {
 			
 			if (deductionDto.getPeriodVac().compareTo(deductionDto.getAmountCalculatedOn()) <= 0) {
 				deductionDto.setAmountCalculatedOn(deductionDto.getAmountCalculatedOn().subtract(deductionDto.getPeriodVac()));
@@ -412,7 +414,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			}
 		}
 		
-		if (deductionDto.getIsExcludeHoliday() == 1 && deductionDto.getPeriodHol().compareTo(BigDecimal.ZERO) > 0) {
+		if (deductionDto.getIsExcludeHoliday() == 1 && deductionDto.getPeriodHol().compareTo(BigDecimal.ZERO) > 0 && CommonUtil.nullCheck(deductionDto.getIsCalculatedOnPresumedSalary())==0) {
 			if (deductionDto.getPeriodHol().compareTo(deductionDto.getAmountCalculatedOn()) <= 0) {
 				deductionDto.setAmountCalculatedOn(deductionDto.getAmountCalculatedOn().subtract(deductionDto.getPeriodHol()));
 			} else {
