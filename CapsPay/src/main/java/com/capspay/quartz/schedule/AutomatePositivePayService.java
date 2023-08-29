@@ -60,8 +60,8 @@ public class AutomatePositivePayService {
 
 		String jobType  = "posPay";
 		String scheduleStatus =  environment.getProperty("DD_POS_SCHEDULE_JOB");
-		String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
-		String ccEmail = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
+		String email = "ravi.maddoju@castandcrew.com"; //environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
+		String ccEmail = "sasealu@capspayroll.com";//environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
 		List<EorDto> eorList = null;
 		String params="";
 		try {
@@ -79,7 +79,7 @@ public class AutomatePositivePayService {
 						for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
 							List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
 							if(positivePayAutomationFileDtoList != null && !positivePayAutomationFileDtoList.isEmpty()) {
-							// todp capture list size 
+								// todp capture list size  
 						
 								List<PositivePayAutomationFileDto> updatedPositivePayAutomationFileDtoList  = new ArrayList<PositivePayAutomationFileDto>();
 								for(PositivePayAutomationFileDto positivePayAutomationFileDto : positivePayAutomationFileDtoList) {
@@ -93,9 +93,7 @@ public class AutomatePositivePayService {
 								Thread.sleep(2000);
 							
 								commonDao.saveScheduleJobLog(params, jobType, "Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
-								
-							
-						}
+							}
 						}
 					} else {
 						commonDao.saveScheduleJobLog(params, jobType, "No Checks found to generate to paychecks");
@@ -117,18 +115,42 @@ public class AutomatePositivePayService {
 			Integer bankAccountId, String email, String ccEmail) throws Exception {
 		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 		PositivePayAutomationFileDto positivePayAutomationFileDto = positivePayAutomationService.generatePositivePayFile(positivePayAutomationFileDtoList);
-		if (positivePayAutomationFileDto != null) {
-			//update ps_payment
-			int status = directDepositAutomationService.updateChecksAsSentToBank(positivePayAutomationFileDto.getCheckNumbers());
-			logger.debug("status :" + status);
-			if(positivePayAutomationFileDto.getGeneratedFileName() != null && status > 0) {
-				String message = "File " + positivePayAutomationFileDto.getGeneratedFileName() + " is generated successfully with " + positivePayAutomationFileDto.getCheckCount() + " no. of Checks and total amount of $" + positivePayAutomationFileDto.getTotalChecksAmount();
-				Date date  = new Date();
-				String subject = "Positive Pay Files Generated  ON - " + format.format(date); 
-				emailService.sendEmail(email, ccEmail, subject, message);
-			}
+		try {
+			if( positivePayAutomationFileDto.getSize() != null && positivePayAutomationFileDto.getSize() != 0  ) {
+				if (positivePayAutomationFileDto != null) {
+					//update ps_payment
+					int status = directDepositAutomationService.updateChecksAsSentToBank(positivePayAutomationFileDto.getCheckNumbers());
+					logger.debug("status :" + status);
+					if(positivePayAutomationFileDto.getGeneratedFileName() != null && status > 0) {
+						String message = "File " + positivePayAutomationFileDto.getGeneratedFileName() + " is generated successfully with " + positivePayAutomationFileDto.getCheckCount() + " no. of Checks and total amount of $" + positivePayAutomationFileDto.getTotalChecksAmount();
+						Date date  = new Date();
+						String subject = "Positive Pay Files Generated  ON - " + format.format(date); 
+						emailService.sendEmail(email, ccEmail, subject, message);
+					}
+				  }
+				}
+				else {
+					throw new Exception("File has no data");
+				}
 		}
+		 catch(Exception e) {
+	        	
+	        	logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				//SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
+				Date date = new Date();
+	            String file = positivePayAutomationFileDto.getGeneratedFileName();
+				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+				String serverEnvironment = resource.getString("serverEnvironment");
+				String enivironment = "";
+				if(!"PROD".equals(serverEnvironment)) {
+					enivironment = serverEnvironment;
+				}
+				String subject = "Error : Positive Pay Files generated with no data "+ enivironment + "" + format.format(date) ;
+				String message = file+"File ABC has no data in it";
+				emailService.sendEmail(email, ccEmail, subject, message);
+	        
+	        }
+
 	}
-
-
+       
 }
