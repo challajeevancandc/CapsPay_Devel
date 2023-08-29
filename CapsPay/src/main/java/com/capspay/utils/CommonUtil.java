@@ -6,7 +6,11 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.Period;
+import java.util.Date;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.zip.ZipEntry;
@@ -247,13 +251,36 @@ public class CommonUtil {
 		fis.close();
 	}
 	
-	public static Boolean dateCheck (String dateCheck) {
+	public static Boolean dateCheck (String date) {
 		boolean valid = true;        
 		try {
-			LocalDate.parse(dateCheck);
+			LocalDate.parse(date);
 		}catch (Exception e) {
             valid = false;
         }        
         return valid;        
-	}	
+	}
+	
+	public static Boolean birthDateCheckForHundredYears (String birthDate) {
+		boolean validBirthDate = false;        
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		Date dob;
+		try {
+			dob = sdf.parse(birthDate);
+			String dOfBirth=sdf.format(dob);			
+			String currentDate = sdf.format(new Date());
+			LocalDate todayDate = LocalDate.parse(currentDate);
+			LocalDate birthday = LocalDate.parse(dOfBirth);
+			Period p = Period.between(birthday, todayDate);
+			if(p.getYears()>100 || (p.getYears()==100 && (p.getMonths()>0||p.getDays()>0))) {
+				validBirthDate = true; 
+			} else if(birthday.isAfter(todayDate)) {
+				validBirthDate = true; 
+			} 
+		} catch (ParseException e) {
+			// TODO Auto-generated catch block
+			validBirthDate = true;
+		}		  
+        return validBirthDate;        
+	}
 }

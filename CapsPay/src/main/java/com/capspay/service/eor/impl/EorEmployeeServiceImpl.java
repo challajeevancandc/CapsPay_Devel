@@ -2258,16 +2258,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		if(StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
 			errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;		  
 		}else {
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-			Date dob =sdf.parse(eorEmployeeDataDto.getBirthDate()); 
-			String dOfBirth=sdf.format(dob);			
-			String currentDate = sdf.format(new Date());
-			LocalDate today=LocalDate.parse(currentDate);
-			LocalDate birthday = LocalDate.parse(dOfBirth);
-			Period p = Period.between(birthday, today);
-			if(p.getYears()>100 || (p.getYears()==100 && (p.getMonths()>0||p.getDays()>0))) {
-				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
-			} else if(birthday.isAfter(today)) {
+			boolean validBirthDate = CommonUtil.birthDateCheckForHundredYears(eorEmployeeDataDto.getBirthDate());
+			if(validBirthDate){
 				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
 			}
 		}		
@@ -2930,16 +2922,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			 String strDate = sdf.format(nextYear);
 			 eorEmployeeDataDto.setBirthDate(strDate);
 		}else if(dobCheck) {
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-			Date dob =sdf.parse(eorEmployeeDataDto.getBirthDate()); 
-			String dOfBirth=sdf.format(dob);			
-			String currentDate = sdf.format(new Date());
-			LocalDate today=LocalDate.parse(currentDate);
-			LocalDate birthday = LocalDate.parse(dOfBirth);
-			Period p = Period.between(birthday, today);
-			if(p.getYears()>100 || (p.getYears()==100 && (p.getMonths()>0||p.getDays()>0))) {
-				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
-			} else if(birthday.isAfter(today)) {
+			boolean validBirthDate = CommonUtil.birthDateCheckForHundredYears(eorEmployeeDataDto.getBirthDate());
+			if(validBirthDate) {
 				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
 			}
 		} 		 
