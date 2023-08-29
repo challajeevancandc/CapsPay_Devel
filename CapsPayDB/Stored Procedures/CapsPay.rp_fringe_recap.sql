@@ -2066,13 +2066,14 @@ AS
 	  idinvoice_group AS Invoice_Group_Id,
 	  IIF(@P_Report_id=1,974,763) AS  Report_Id,
 	  'CapsPay.rp_fringe_recap' AS SP_Name,
-	  (total_gross+tax_fica+tax_medi+tax_fui+tax_sui+fee_wcomp+fee_phw+fee_vac+fee_adv+fee_other+fee_handling)AS Invoice_Total,
+	  sum(total_gross+tax_fica+tax_medi+tax_fui+tax_sui+fee_wcomp+fee_phw+fee_vac+fee_adv+fee_other+fee_handling)AS Invoice_Total,
 	  0 AS Is_Deleted,
 	  GETDATE() AS Created_On,
 	  @P_User_Id AS Created_By,
 	  NULL AS Sub_Report_Id
 	  FROM #tresult
-	  WHERE @P_Is_Gtn=1;
+	  WHERE @P_Is_Gtn=1
+	  GROUP BY idinvoice_group;
 
 	  COMMIT TRANSACTION Invoice_Group_Totals;
     END TRY
@@ -2080,7 +2081,7 @@ AS
         ROLLBACK TRANSACTION Invoice_Group_Totals;
         THROW;
     END CATCH;
-
+	
 
       SELECT aggregate_by,
              aggregate_by_value,
