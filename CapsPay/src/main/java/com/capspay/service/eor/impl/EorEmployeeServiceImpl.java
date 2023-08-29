@@ -245,7 +245,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			Integer masterId=eorEmployeeDataDto.getEorEmployeeMasterId();
 			Integer eorEmployeeTypeId=eorEmployeeDataDto.getEmployeeTypeId();	
 			
-			List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdBTypeId(masterId,eorEmployeeTypeId);
+			List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdByTypeId(masterId,eorEmployeeTypeId);
 			
 			EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
 			EorEmployeeData eorEmployeeData = new EorEmployeeData();
@@ -1660,7 +1660,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			Integer masterId=eorEmployeeDataDto.getEorEmployeeMasterId();
 			Integer eorEmployeeTypeId=eorEmployeeDataDto.getEmployeeTypeId();	
 			
-			List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdBTypeId(masterId,eorEmployeeTypeId);
+			List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdByTypeId(masterId,eorEmployeeTypeId);
 			
 			EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
 			EorEmployeeData eorEmployeeData = new EorEmployeeData();
@@ -2234,7 +2234,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		   Integer masterId=eorEmployeeDataDto.getEorEmployeeMasterId();
 		   Integer eorEmployeeTypeId=eorEmployeeDataDto.getEmployeeTypeId();	
 		
-		   List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdBTypeId(masterId,eorEmployeeTypeId);
+		   List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdByTypeId(masterId,eorEmployeeTypeId);
 		
 		   EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
 		   EorEmployeeData eorEmployeeData = new EorEmployeeData();

@@ -3694,7 +3694,7 @@ try {
 							if(mp!=null) {
 								masterId=Integer.valueOf(mp.get("masterId")+"");
 							}
-							List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdBTypeId(masterId,employeeFormDataDto.getDdFormDto().getEmployeeTypeId());
+							List<Integer> eorEmployeeIds=this.eorEmployeeDao.getEorEmployeesIdByTypeId(masterId,employeeFormDataDto.getDdFormDto().getEmployeeTypeId());
 						List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
 						for(Integer empId:eorEmployeeIds)
 						{
