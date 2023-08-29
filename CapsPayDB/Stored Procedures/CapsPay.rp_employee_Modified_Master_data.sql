@@ -8,6 +8,7 @@ BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	
+	---'Employee' Table Logic-----
 
         DROP TABLE IF EXISTS #tmp;
         SELECT pb.Batch_Id,
@@ -801,7 +802,8 @@ BEGIN
                    AND e.Updated_On = hcemp.Updated_On
         WHERE ISNULL(hemp.Corporation_Type_Id, '') != COALESCE(cemp.Corporation_Type_Id, hcemp.Corporation_Type_Id, '');
 
-        
+        --'Employee Master' Table Logic---
+
         DROP TABLE IF EXISTS #tmp_master;
         SELECT pb.Batch_Id,
                ISNULL(jsonarray.i9eorEmployeeMasterId, jsonarray.w4eorEmployeeMasterId) AS Eor_Employee_Master_Id,
@@ -1512,7 +1514,8 @@ BEGIN
                                                                          ''
                                                                      );
 
-	
+           --'Employee Permanant Address' Table Logic---
+
     DROP TABLE IF EXISTS #tmp_address;
     SELECT pb.Batch_Id,
            ISNULL(jsonarray.i9eorEmployeeId, jsonarray.w4eorEmployeeId) AS eor_employee_id,
@@ -1536,21 +1539,13 @@ BEGIN
           AND pb.Batch_Id = @P_Batch_Id;
 
     DROP TABLE IF EXISTS #effectivedate_address;
-
-			  CREATE TABLE #effectivedate_address
-			  (Eor_Employee_Id INT,
-			   SSN VARCHAR(20),
-			   Last_Name VARCHAR(55),
-			   First_Name VARCHAR(55),
-               Updated_On DATETIME)
-
-			   INSERT INTO #effectivedate_address
     SELECT DISTINCT
 			   emp.Eor_Employee_Id,
 			   mas.SSN,
 			   mas.Last_Name,
 			   mas.First_Name,
           emp.Updated_On AS Updated_On
+		 INTO #effectivedate_address
     FROM #tmp_address t
         JOIN CapsPay.Eo_Eor_Employee_Address emp
             ON emp.Eor_Employee_Id = t.eor_employee_id
@@ -1559,21 +1554,55 @@ BEGIN
 			   ON emp.Eor_Employee_Id = eor.eor_employee_id  
 			    LEFT JOIN CapsPay.Eo_Eor_Employee_Master mas
 			   ON mas.Eor_Employee_Master_Id = eor.Eor_Employee_Master_Id
+			   WHERE emp.Addr_Type = 'P'
 
-    DROP TABLE IF EXISTS #previousEffectiveDate_address;
+			   DROP TABLE IF EXISTS #previousEffectiveDate_address
     SELECT t.Eor_Employee_Id,
 			   t.SSN,
 			   t.Last_Name,
 			   t.First_Name,
-           MAX(ISNULL(hemp.Updated_On, emp.Updated_On)) AS Updated_On
-    INTO #previousEffectiveDate_address
+           MAX(hemp.Updated_On) AS Updated_On
+		   INTO	 #previousEffectiveDate_address
     FROM #effectivedate_address t
+			 JOIN CapsPay.Eo_Eor_Employee_Address hemp 
+		ON hemp.Eor_Employee_Id = t.Eor_Employee_Id AND hemp.Is_Deleted = 0
+			   and hemp.Addr_Type = 'P' AND hemp.Is_Latest = 0
+			AND hemp.Updated_On  < t.Updated_On 
+    GROUP BY t.Eor_Employee_Id,
+				 t.SSN,
+				 t.Last_Name,
+			     t.First_Name;
+
+	    DROP TABLE IF EXISTS #effectivedate_address_mailing;
+    SELECT DISTINCT
+			   emp.Eor_Employee_Id,
+			   mas.SSN,
+			   mas.Last_Name,
+			   mas.First_Name,
+          emp.Updated_On AS Updated_On
+		 INTO #effectivedate_address_mailing
+    FROM #tmp_address t
         JOIN CapsPay.Eo_Eor_Employee_Address emp
-            ON emp.Eor_Employee_Id = t.Eor_Employee_Id
-			LEFT JOIN CapsPay.Eo_Eor_Employee_Address hemp 
-		ON hemp.Eor_Employee_Id = emp.Eor_Employee_Id AND hemp.Is_Deleted = 0
-		AND hemp.Effective_Date < emp.Effective_Date
-    WHERE t.Updated_On > ISNULL(hemp.Updated_On,emp.Updated_On)
+            ON emp.Eor_Employee_Id = t.eor_employee_id
+			AND t.Payroll_Input_Id = emp.Last_Payroll_Input_Id
+			    LEFT JOIN CapsPay.Eo_Eor_Employee eor 
+			   ON emp.Eor_Employee_Id = eor.eor_employee_id  
+			    LEFT JOIN CapsPay.Eo_Eor_Employee_Master mas
+			   ON mas.Eor_Employee_Master_Id = eor.Eor_Employee_Master_Id
+			   WHERE emp.Addr_Type = 'M'
+
+			   DROP TABLE IF EXISTS #previousEffectiveDate_address_mailing
+    SELECT t.Eor_Employee_Id,
+			   t.SSN,
+			   t.Last_Name,
+			   t.First_Name,
+           MAX(hemp.Updated_On) AS Updated_On
+		   INTO	 #previousEffectiveDate_address_mailing
+    FROM #effectivedate_address_mailing t
+			 JOIN CapsPay.Eo_Eor_Employee_Address hemp 
+		ON hemp.Eor_Employee_Id = t.Eor_Employee_Id AND hemp.Is_Deleted = 0
+			   and hemp.Addr_Type = 'M' AND hemp.Is_Latest = 0
+			AND hemp.Updated_On  < t.Updated_On 
     GROUP BY t.Eor_Employee_Id,
 				 t.SSN,
 				 t.Last_Name,
@@ -1615,7 +1644,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
+           'Employee Permanant Address' AS TableName,
            'Address Type' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Addr_Type, hemp.Addr_Type)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Addr_Type) AS PreviousfieldValue
@@ -1637,7 +1666,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
+           'Employee Permanant Address' AS TableName,
            'Addr Line1' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Addr_Line_1, hemp.Addr_Line_1)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Addr_Line_1) AS PreviousfieldValue
@@ -1659,7 +1688,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
+           'Employee Permanant Address' AS TableName,
 		   'AddrLine2' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Addr_Line_2, hemp.Addr_Line_2)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Addr_Line_2) AS PreviousfieldValue
@@ -1681,7 +1710,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
+           'Employee Permanant Address' AS TableName,
            'City' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.City, hemp.City)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.City) AS PreviousfieldValue
@@ -1703,7 +1732,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
+           'Employee Permanant Address' AS TableName,
            'STATE' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.State, hemp.State)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.State) AS PreviousfieldValue
@@ -1725,7 +1754,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
+           'Employee Permanant Address' AS TableName,
            'Zip' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Zip, hemp.Zip)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Zip) AS PreviousfieldValue
@@ -1747,7 +1776,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
+           'Employee Permanant Address' AS TableName,
            'Country' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Country, hemp.Country)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Country) AS PreviousfieldValue
@@ -1769,7 +1798,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
+           'Employee Permanant Address' AS TableName,
            'Phone' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Phone, hemp.Phone)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Phone) AS PreviousfieldValue
@@ -1791,7 +1820,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
+           'Employee Permanant Address' AS TableName,
            'Address Geocode' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Addr_Geocode, hemp.Addr_Geocode)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Addr_Geocode) AS PreviousfieldValue
@@ -1813,7 +1842,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
+           'Employee Permanant Address' AS TableName,
            'Municipality Code' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Municipality_Code, hemp.Municipality_Code)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Municipality_Code) AS PreviousfieldValue
@@ -1835,7 +1864,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
+           'Employee Permanant Address' AS TableName,
            'School District Code' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.School_District_Code, hemp.School_District_Code)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.School_District_Code) AS PreviousfieldValue
@@ -1857,7 +1886,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
+           'Employee Permanant Address' AS TableName,
            'Transit District Code' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Transit_District_Code, hemp.Transit_District_Code)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Transit_District_Code) AS PreviousfieldValue
@@ -1884,7 +1913,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
+           'Employee Permanant Address' AS TableName,
            'Is Mailing Active' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Is_Mailing_Active, hemp.Is_Mailing_Active)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Is_Mailing_Active) AS PreviousfieldValue
@@ -1906,7 +1935,7 @@ BEGIN
 			   p.Eor_Employee_Id AS eorEmployeeId,
            ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
            p.Updated_On AS PreviousRecordTimeStamp,
-           'Employee Address' AS TableName,
+           'Employee Permanant Address' AS TableName,
            'Is Deleted' AS modifiedFieldName,
            CONVERT(VARCHAR, ISNULL(cemp.Is_Deleted, hemp.Is_Deleted)) AS CurrentfieldValue,
            CONVERT(VARCHAR, hemp.Is_Deleted) AS PreviousfieldValue
@@ -1920,6 +1949,337 @@ BEGIN
             ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
                AND e.Updated_On = cemp.Updated_On
     WHERE (ISNULL(hemp.Is_Deleted, '') != COALESCE(cemp.Is_Deleted, hemp.Is_Deleted, ''))
+
+	--'Employee mailing Address' Table Logic---
+	
+    INSERT INTO #modifications_address
+    (
+			ssn,
+			lastName,
+			firstName,
+        eorEmployeeId,
+        currentRecordTimeStamp,
+        PreviousRecordTimeStamp,
+        TableName,
+        modifiedFieldName,
+        CurrentfieldValue,
+        PreviousfieldValue
+    )
+
+    SELECT 
+	           p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+			   p.Eor_Employee_Id AS eorEmployeeId,
+           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
+           p.Updated_On AS PreviousRecordTimeStamp,
+           'Employee Mailing Address' AS TableName,
+           'Address Type' AS modifiedFieldName,
+           CONVERT(VARCHAR, ISNULL(cemp.Addr_Type, hemp.Addr_Type)) AS CurrentfieldValue,
+           CONVERT(VARCHAR, hemp.Addr_Type) AS PreviousfieldValue
+    FROM #previousEffectiveDate_address_mailing p
+        JOIN CapsPay.Eo_Eor_Employee_Address hemp
+            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
+               AND hemp.Updated_On = p.Updated_On
+        JOIN #effectivedate_address_mailing e
+            ON e.Eor_Employee_Id = p.Eor_Employee_Id
+        JOIN CapsPay.Eo_Eor_Employee_Address cemp
+            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
+               AND e.Updated_On = cemp.Updated_On
+    WHERE (ISNULL(hemp.Addr_Type, '') != COALESCE(cemp.Addr_Type, hemp.Addr_Type, ''))
+    UNION ALL
+    SELECT 
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+			   p.Eor_Employee_Id AS eorEmployeeId,
+           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
+           p.Updated_On AS PreviousRecordTimeStamp,
+           'Employee Mailing Address' AS TableName,
+           'Addr Line1' AS modifiedFieldName,
+           CONVERT(VARCHAR, ISNULL(cemp.Addr_Line_1, hemp.Addr_Line_1)) AS CurrentfieldValue,
+           CONVERT(VARCHAR, hemp.Addr_Line_1) AS PreviousfieldValue
+    FROM #previousEffectiveDate_address_mailing p
+        JOIN CapsPay.Eo_Eor_Employee_Address hemp
+            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
+               AND hemp.Updated_On = p.Updated_On
+        JOIN #effectivedate_address_mailing e
+            ON e.Eor_Employee_Id = p.Eor_Employee_Id
+        JOIN CapsPay.Eo_Eor_Employee_Address cemp
+            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
+               AND e.Updated_On = cemp.Updated_On
+    WHERE (ISNULL(hemp.Addr_Line_1, '') != COALESCE(cemp.Addr_Line_1, hemp.Addr_Line_1, ''))
+    UNION ALL
+    SELECT 
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+			   p.Eor_Employee_Id AS eorEmployeeId,
+           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
+           p.Updated_On AS PreviousRecordTimeStamp,
+           'Employee Mailing Address' AS TableName,
+		   'AddrLine2' AS modifiedFieldName,
+           CONVERT(VARCHAR, ISNULL(cemp.Addr_Line_2, hemp.Addr_Line_2)) AS CurrentfieldValue,
+           CONVERT(VARCHAR, hemp.Addr_Line_2) AS PreviousfieldValue
+    FROM #previousEffectiveDate_address_mailing p
+        JOIN CapsPay.Eo_Eor_Employee_Address hemp
+            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
+               AND hemp.Updated_On = p.Updated_On
+        JOIN #effectivedate_address_mailing e
+            ON e.Eor_Employee_Id = p.Eor_Employee_Id
+        JOIN CapsPay.Eo_Eor_Employee_Address cemp
+            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
+               AND e.Updated_On = cemp.Updated_On
+    WHERE (ISNULL(hemp.Addr_Line_2, '') != COALESCE(cemp.Addr_Line_2, hemp.Addr_Line_2, ''))
+    UNION ALL
+    SELECT 
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+			   p.Eor_Employee_Id AS eorEmployeeId,
+           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
+           p.Updated_On AS PreviousRecordTimeStamp,
+           'Employee Mailing Address' AS TableName,
+           'City' AS modifiedFieldName,
+           CONVERT(VARCHAR, ISNULL(cemp.City, hemp.City)) AS CurrentfieldValue,
+           CONVERT(VARCHAR, hemp.City) AS PreviousfieldValue
+    FROM #previousEffectiveDate_address_mailing p
+        JOIN CapsPay.Eo_Eor_Employee_Address hemp
+            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
+               AND hemp.Updated_On = p.Updated_On
+        JOIN #effectivedate_address_mailing e
+            ON e.Eor_Employee_Id = p.Eor_Employee_Id
+        JOIN CapsPay.Eo_Eor_Employee_Address cemp
+            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
+               AND e.Updated_On = cemp.Updated_On
+    WHERE (ISNULL(hemp.City, '') != COALESCE(cemp.City, hemp.City, ''))
+    UNION ALL
+    SELECT 
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+			   p.Eor_Employee_Id AS eorEmployeeId,
+           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
+           p.Updated_On AS PreviousRecordTimeStamp,
+           'Employee Mailing Address' AS TableName,
+           'STATE' AS modifiedFieldName,
+           CONVERT(VARCHAR, ISNULL(cemp.State, hemp.State)) AS CurrentfieldValue,
+           CONVERT(VARCHAR, hemp.State) AS PreviousfieldValue
+    FROM #previousEffectiveDate_address_mailing p
+        JOIN CapsPay.Eo_Eor_Employee_Address hemp
+            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
+               AND hemp.Updated_On = p.Updated_On
+        JOIN #effectivedate_address_mailing e
+            ON e.Eor_Employee_Id = p.Eor_Employee_Id
+        JOIN CapsPay.Eo_Eor_Employee_Address cemp
+            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
+               AND e.Updated_On = cemp.Updated_On
+    WHERE (ISNULL(hemp.State, '') != COALESCE(cemp.State, hemp.State, ''))
+    UNION ALL
+    SELECT 
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+			   p.Eor_Employee_Id AS eorEmployeeId,
+           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
+           p.Updated_On AS PreviousRecordTimeStamp,
+           'Employee Mailing Address' AS TableName,
+           'Zip' AS modifiedFieldName,
+           CONVERT(VARCHAR, ISNULL(cemp.Zip, hemp.Zip)) AS CurrentfieldValue,
+           CONVERT(VARCHAR, hemp.Zip) AS PreviousfieldValue
+    FROM #previousEffectiveDate_address_mailing p
+        JOIN CapsPay.Eo_Eor_Employee_Address hemp
+            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
+               AND hemp.Updated_On = p.Updated_On
+        JOIN #effectivedate_address_mailing e
+            ON e.Eor_Employee_Id = p.Eor_Employee_Id
+        JOIN CapsPay.Eo_Eor_Employee_Address cemp
+            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
+               AND e.Updated_On = cemp.Updated_On
+    WHERE (ISNULL(hemp.Zip, '') != COALESCE(cemp.Zip, hemp.Zip, ''))
+    UNION ALL
+    SELECT 
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+			   p.Eor_Employee_Id AS eorEmployeeId,
+           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
+           p.Updated_On AS PreviousRecordTimeStamp,
+           'Employee Mailing Address' AS TableName,
+           'Country' AS modifiedFieldName,
+           CONVERT(VARCHAR, ISNULL(cemp.Country, hemp.Country)) AS CurrentfieldValue,
+           CONVERT(VARCHAR, hemp.Country) AS PreviousfieldValue
+    FROM #previousEffectiveDate_address_mailing p
+        JOIN CapsPay.Eo_Eor_Employee_Address hemp
+            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
+               AND hemp.Updated_On = p.Updated_On
+        JOIN #effectivedate_address_mailing e
+            ON e.Eor_Employee_Id = p.Eor_Employee_Id
+        JOIN CapsPay.Eo_Eor_Employee_Address cemp
+            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
+               AND e.Updated_On = cemp.Updated_On
+    WHERE (ISNULL(hemp.Country, '') != COALESCE(cemp.Country, hemp.Country, ''))
+    UNION ALL
+    SELECT 
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+			   p.Eor_Employee_Id AS eorEmployeeId,
+           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
+           p.Updated_On AS PreviousRecordTimeStamp,
+           'Employee Mailing Address' AS TableName,
+           'Phone' AS modifiedFieldName,
+           CONVERT(VARCHAR, ISNULL(cemp.Phone, hemp.Phone)) AS CurrentfieldValue,
+           CONVERT(VARCHAR, hemp.Phone) AS PreviousfieldValue
+    FROM #previousEffectiveDate_address_mailing p
+        JOIN CapsPay.Eo_Eor_Employee_Address hemp
+            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
+               AND hemp.Updated_On = p.Updated_On
+        JOIN #effectivedate_address_mailing e
+            ON e.Eor_Employee_Id = p.Eor_Employee_Id
+        JOIN CapsPay.Eo_Eor_Employee_Address cemp
+            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
+               AND e.Updated_On = cemp.Updated_On
+    WHERE (ISNULL(hemp.Phone, '') != COALESCE(cemp.Phone, hemp.Phone, ''))
+    UNION ALL
+    SELECT 
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+			   p.Eor_Employee_Id AS eorEmployeeId,
+           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
+           p.Updated_On AS PreviousRecordTimeStamp,
+           'Employee Mailing Address' AS TableName,
+           'Address Geocode' AS modifiedFieldName,
+           CONVERT(VARCHAR, ISNULL(cemp.Addr_Geocode, hemp.Addr_Geocode)) AS CurrentfieldValue,
+           CONVERT(VARCHAR, hemp.Addr_Geocode) AS PreviousfieldValue
+    FROM #previousEffectiveDate_address_mailing p
+        JOIN CapsPay.Eo_Eor_Employee_Address hemp
+            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
+               AND hemp.Updated_On = p.Updated_On
+        JOIN #effectivedate_address_mailing e
+            ON e.Eor_Employee_Id = p.Eor_Employee_Id
+        JOIN CapsPay.Eo_Eor_Employee_Address cemp
+            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
+               AND e.Updated_On = cemp.Updated_On
+    WHERE (ISNULL(hemp.Addr_Geocode, '') != COALESCE(cemp.Addr_Geocode, hemp.Addr_Geocode, ''))
+    UNION ALL
+    SELECT 
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+			   p.Eor_Employee_Id AS eorEmployeeId,
+           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
+           p.Updated_On AS PreviousRecordTimeStamp,
+           'Employee Mailing Address' AS TableName,
+           'Municipality Code' AS modifiedFieldName,
+           CONVERT(VARCHAR, ISNULL(cemp.Municipality_Code, hemp.Municipality_Code)) AS CurrentfieldValue,
+           CONVERT(VARCHAR, hemp.Municipality_Code) AS PreviousfieldValue
+    FROM #previousEffectiveDate_address_mailing p
+        JOIN CapsPay.Eo_Eor_Employee_Address hemp
+            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
+               AND hemp.Updated_On = p.Updated_On
+        JOIN #effectivedate_address_mailing e
+            ON e.Eor_Employee_Id = p.Eor_Employee_Id
+        JOIN CapsPay.Eo_Eor_Employee_Address cemp
+            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
+               AND e.Updated_On = cemp.Updated_On
+    WHERE (ISNULL(hemp.Municipality_Code, '') != COALESCE(cemp.Municipality_Code, hemp.Municipality_Code, ''))
+    UNION ALL
+    SELECT 
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+			   p.Eor_Employee_Id AS eorEmployeeId,
+           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
+           p.Updated_On AS PreviousRecordTimeStamp,
+           'Employee Mailing Address' AS TableName,
+           'School District Code' AS modifiedFieldName,
+           CONVERT(VARCHAR, ISNULL(cemp.School_District_Code, hemp.School_District_Code)) AS CurrentfieldValue,
+           CONVERT(VARCHAR, hemp.School_District_Code) AS PreviousfieldValue
+    FROM #previousEffectiveDate_address_mailing p
+        JOIN CapsPay.Eo_Eor_Employee_Address hemp
+            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
+               AND hemp.Updated_On = p.Updated_On
+        JOIN #effectivedate_address_mailing e
+            ON e.Eor_Employee_Id = p.Eor_Employee_Id
+        JOIN CapsPay.Eo_Eor_Employee_Address cemp
+            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
+               AND e.Updated_On = cemp.Updated_On
+    WHERE (ISNULL(hemp.School_District_Code, '') != COALESCE(cemp.School_District_Code, hemp.School_District_Code, ''))
+    UNION ALL
+    SELECT 
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+			   p.Eor_Employee_Id AS eorEmployeeId,
+           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
+           p.Updated_On AS PreviousRecordTimeStamp,
+           'Employee Mailing Address' AS TableName,
+           'Transit District Code' AS modifiedFieldName,
+           CONVERT(VARCHAR, ISNULL(cemp.Transit_District_Code, hemp.Transit_District_Code)) AS CurrentfieldValue,
+           CONVERT(VARCHAR, hemp.Transit_District_Code) AS PreviousfieldValue
+    FROM #previousEffectiveDate_address_mailing p
+        JOIN CapsPay.Eo_Eor_Employee_Address hemp
+            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
+               AND hemp.Updated_On = p.Updated_On
+        JOIN #effectivedate_address_mailing e
+            ON e.Eor_Employee_Id = p.Eor_Employee_Id
+        JOIN CapsPay.Eo_Eor_Employee_Address cemp
+            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
+               AND e.Updated_On = cemp.Updated_On
+    WHERE (ISNULL(hemp.Transit_District_Code, '') != COALESCE(
+                                                                 cemp.Transit_District_Code,
+                                                                 hemp.Transit_District_Code,
+                                                                 ''
+                                                             )
+          )
+    UNION ALL
+    SELECT 
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+			   p.Eor_Employee_Id AS eorEmployeeId,
+           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
+           p.Updated_On AS PreviousRecordTimeStamp,
+           'Employee Mailing Address' AS TableName,
+           'Is Mailing Active' AS modifiedFieldName,
+           CONVERT(VARCHAR, ISNULL(cemp.Is_Mailing_Active, hemp.Is_Mailing_Active)) AS CurrentfieldValue,
+           CONVERT(VARCHAR, hemp.Is_Mailing_Active) AS PreviousfieldValue
+    FROM #previousEffectiveDate_address_mailing p
+        JOIN CapsPay.Eo_Eor_Employee_Address hemp
+            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
+               AND hemp.Updated_On = p.Updated_On
+        JOIN #effectivedate_address_mailing e
+            ON e.Eor_Employee_Id = p.Eor_Employee_Id
+        JOIN CapsPay.Eo_Eor_Employee_Address cemp
+            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
+               AND e.Updated_On = cemp.Updated_On
+    WHERE (ISNULL(hemp.Is_Mailing_Active, '') != COALESCE(cemp.Is_Mailing_Active, hemp.Is_Mailing_Active, ''))
+    UNION ALL
+    SELECT 
+			   p.SSN,
+		       p.Last_Name,
+			   p.First_Name,
+			   p.Eor_Employee_Id AS eorEmployeeId,
+           ISNULL(cemp.Updated_On, hemp.Updated_On) AS currentRecordTimeStamp,
+           p.Updated_On AS PreviousRecordTimeStamp,
+           'Employee Mailing Address' AS TableName,
+           'Is Deleted' AS modifiedFieldName,
+           CONVERT(VARCHAR, ISNULL(cemp.Is_Deleted, hemp.Is_Deleted)) AS CurrentfieldValue,
+           CONVERT(VARCHAR, hemp.Is_Deleted) AS PreviousfieldValue
+    FROM #previousEffectiveDate_address_mailing p
+        JOIN CapsPay.Eo_Eor_Employee_Address hemp
+            ON hemp.Eor_Employee_Id = p.Eor_Employee_Id
+               AND hemp.Updated_On = p.Updated_On
+        JOIN #effectivedate_address_mailing e
+            ON e.Eor_Employee_Id = p.Eor_Employee_Id
+        JOIN CapsPay.Eo_Eor_Employee_Address cemp
+            ON cemp.Eor_Employee_Id = e.Eor_Employee_Id
+               AND e.Updated_On = cemp.Updated_On
+    WHERE (ISNULL(hemp.Is_Deleted, '') != COALESCE(cemp.Is_Deleted, hemp.Is_Deleted, ''))
+
+	--'Employee w4' Table Logic---
 
 	DROP TABLE IF EXISTS #tmp_w4fed;
     SELECT pb.Batch_Id,
@@ -1953,10 +2313,10 @@ BEGIN
     FROM #tmp_w4fed t
         JOIN CapsPay.Eo_Eor_Employee_W4_Fed emp
             ON emp.Eor_Employee_Id = t.eor_employee_id
+			AND t.Payroll_Input_Id = emp.Last_Payroll_Input_Id
 			LEFT JOIN CapsPay.Eo_Eor_Employee_W4_Fed hemp 
 			ON hemp.Eor_Employee_Id = emp.Eor_Employee_Id AND hemp.Is_Deleted = 0
 			AND hemp.Effective_Date < emp.Effective_Date
-			AND t.Payroll_Input_Id = emp.Last_Payroll_Input_Id
 			    LEFT JOIN CapsPay.Eo_Eor_Employee eor 
 			   ON emp.Eor_Employee_Id = eor.eor_employee_id  
 			    LEFT JOIN CapsPay.Eo_Eor_Employee_Master mas
@@ -2484,6 +2844,9 @@ SELECT
     DROP TABLE IF EXISTS #effectivedate_address;
     DROP TABLE IF EXISTS #previousEffectiveDate_address;
     DROP TABLE IF EXISTS #modifications_address;
+	DROP TABLE IF EXISTS #previousEffectiveDate_address_mailing;
+	DROP TABLE IF EXISTS #effectivedate_address_mailing;
+
 
 END;
 GO
