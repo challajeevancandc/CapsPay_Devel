@@ -4,7 +4,7 @@ GO
 
 CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]
 (
-	 @P_Invoice_Group_Id BIGINT,
+ @P_Invoice_Group_Id BIGINT,
     @P_User_Id INT
 )
 AS
@@ -794,7 +794,7 @@ BEGIN
              Payee
 			 HAVING SUM(ISNULL(netCheck,0))!=0
 			 AND SUM(ISNULL(netPsCalc,0))!=0
-	
+
 	BEGIN TRY
         BEGIN TRANSACTION Net_calc_Error;
     INSERT INTO CapsPay.Pr_Invoice_Messages
@@ -819,7 +819,15 @@ BEGIN
            @P_User_Id AS Created_By,
            @P_Invoice_Group_Id AS Invoice_Group_Id,
            'E' AS Severity
-    FROM #tmpResults;
+    FROM #tmpResults
+	where not EXISTS
+    (
+        SELECT 1
+        FROM CapsPay.Pr_Invoice_Messages invt
+        WHERE invt.Invoice_Group_Id= invoiceGroupId
+		AND invt.Message LIKE '%HAS A NET CALC ERROR%'
+		AND invt.Is_Deleted=0
+    );
 
 
 	UPDATE ig
@@ -857,8 +865,8 @@ BEGIN
 		NULL  -- Approval_Status - tinyint
     )
 
-
-    -- Temp tables
+	
+    ---- Temp tables
 
     DROP TABLE IF EXISTS #tmp_scr;
     DROP TABLE IF EXISTS #tmp_scr_keys;
@@ -869,10 +877,10 @@ BEGIN
     DROP TABLE IF EXISTS #tmp_scr_chk_dep;
     DROP TABLE IF EXISTS #tmp_scr_chk_seq;
     DROP TABLE IF EXISTS #tmp_wd;
-    DROP TABLE IF EXISTS #tmp_min_max_work_dates;
+    DROP TABLE IF EXISTS #tmp_min_max_work_dates
+	
 END;
 
 GO
-
 
 

@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
 CREATE PROCEDURE [CapsPay].[usp_invoice_total_compare](
-        @P_Invoice_Group_Id BIGINT ,
+       @P_Invoice_Group_Id BIGINT ,
         @P_User_Id INT
 )
 AS
@@ -191,7 +191,16 @@ BEGIN
                @P_User_Id,                                                               -- Created_By - int
                @P_Invoice_Group_Id,                                                      -- Invoice_Group_Id - bigint
                'E'                                                                       -- Severity - varchar(3)
-        FROM #tmpresult;
+        FROM #tmpresult
+		where not EXISTS
+    (
+        SELECT 1
+        FROM CapsPay.Pr_Invoice_Messages invt
+        WHERE invt.Invoice_Group_Id=#tmpresult. Invoice_Group_Id
+		AND invt.Message LIKE '%HAS AN INVOICE TOTAL MISMATCH%'
+		AND invt.Is_Deleted=0
+    );
+		
 
 		 UPDATE ig
 		  SET ig.Is_Invoice_Total_Mismatch=1
@@ -239,3 +248,5 @@ BEGIN
 END;
 GO
 
+
+--
