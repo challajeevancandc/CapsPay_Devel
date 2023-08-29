@@ -750,13 +750,17 @@ onSaveAutoClick : function() {
 	        	var isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
 	        	var isAchDebit = selectedRecord[i].get('isAchDebit');
 	        	var isInvoiceTotalMismatch = selectedRecord[i].get('isInvoiceTotalMismatch');
-	        	var isNetCalcError = selectedRecord[i].get('isNetCalcError');	        	
+	        	var isNetCalcError = selectedRecord[i].get('isNetCalcError');
+	        	var errors = selectedRecord[i].get('errors');
+	        	if(errors > 0){	        	
 	        	if(isInvoiceTotalMismatch == 1){
 		             message.push("Batch "+ selectedRecord[i].get('batchList')+" has Invoice Total Mismatch error and cannot be finalized.");
 	             }
 	             if(isNetCalcError == 1){
 		             message.push("Batch "+ selectedRecord[i].get('batchList') +" has net calc error(s) and cannot be finalized.");
-	             }	        	
+	             }
+	             return;	 
+	            }    	
 	        	if(isAutoModeFlag =='Y' && ( bankId==null || bankId == '') ){
 	        		message.push(selectedRecord[i].get('invoiceGroupId') + " - Bank is not mapped to selected record's office location");
 	        	}
