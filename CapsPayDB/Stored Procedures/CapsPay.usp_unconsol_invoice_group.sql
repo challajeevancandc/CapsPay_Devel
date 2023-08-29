@@ -225,9 +225,9 @@ AS
           SET @V_Ing_Rows = @@ROWCOUNT
 
 
-		  UPDATE invt
+		  UPDATE unconso_igt
        SET    is_deleted = 1
-	   FROM   Capspay.Invoice_Group_Totals invt
+	   FROM   Capspay.Invoice_Group_Totals uncons0_igt
        WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
 		  AND Is_Deleted=0
 
