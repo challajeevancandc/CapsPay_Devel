@@ -498,7 +498,7 @@
     </update> 
 
 
-	<select id="getTimecardTrackingKeys" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardTrackingKeysDto">
+	<select id="getTimecardTrackingKeys" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto">
 		EXEC CapsPay.usp_get_timecard_tracking_keys #{timecardHeaderId}, #{changeType} ;
 	</select> 
 

@@ -2551,6 +2551,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var contractType = Helper.getCurrentProjectData().contractType;
 		var clientType = Helper.getClientType();
 		me.modifiedRecords = [];
+		me.modifiedHourscardTk = [];
 		me.lookupReference('sickTimeHoursField').hide();
 		me.lookupReference('payAmountField').disable();
 		me.lookupReference('updateButton').disable();
@@ -2982,34 +2983,55 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	onUpdateCCBtnClick : function(btn){
 		var me = this;
 		var formValue = me.lookupReference('hourcardForm').getValues();
+		var hourcardGross = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 		if(me.lookupReference('hourcardGrid').getSelection()[0] == undefined){
 			Helper.showMessage('Warning', "Please Select a record to update", null, Ext.MessageBox.WARNING);
 			return;
 		} 
-		var tcDayId = me.lookupReference('hourcardGrid').getSelection()[0].data.timecardDayId;
+		//var tcDayId = me.lookupReference('hourcardGrid').getSelection()[0].data.timecardDayId;
 		var tcGrossId = me.lookupReference('hourcardGrid').getSelection()[0].data.timecardGrossId;
 		if(me.modifiedHourscardTk.length>0){
 			for(var i = 0; i< me.modifiedHourscardTk.length; i++){
-				if(me.modifiedHourscardTk[i].timecardDayId==tcDayId){
-					me.modifiedHourscardTk[i].flush();
+				if(me.modifiedHourscardTk[i].timecardGrossId==tcGrossId){
+					me.modifiedHourscardTk.splice(i,1);
 				}
 			}
-		}		
+		}
+		
+		me.lookupReference('hourcardGrid').getSelection()[0].set('tk1Value',formValue.tk1Value);
+		me.lookupReference('hourcardGrid').getSelection()[0].set('tk2Value',formValue.tk2Value);
+		me.lookupReference('hourcardGrid').getSelection()[0].set('tk3Value',formValue.tk3Value);
+		me.lookupReference('hourcardGrid').getSelection()[0].set('tk4Value',formValue.tk4Value);
+		me.lookupReference('hourcardGrid').getSelection()[0].set('tk5Value',formValue.tk5Value);
+		me.lookupReference('hourcardGrid').getSelection()[0].set('tk6Value',formValue.tk6Value);
+		me.lookupReference('hourcardGrid').getSelection()[0].set('tk7Value',formValue.tk7Value);
+		me.lookupReference('hourcardGrid').getSelection()[0].set('tk8Value',formValue.tk8Value);
+		me.lookupReference('hourcardGrid').getSelection()[0].set('tk9Value',formValue.tk9Value);
+		me.lookupReference('hourcardGrid').getSelection()[0].set('tk10Value',formValue.tk10Value);
+		
+		
+		var hourcardHeaderDetail = Ext.create('CapsPay.model.timecard.HourTimecard');
+		if (hourcardHeaderDetail.get('timecardHeaderOverridenFromId')) {
+			tcHeaderId = me.hourcardHeaderDetail.get('timecardHeaderOverridenFromId');
+			me.unDeleteTimecardWhenRevertToCrew(timecardHeaderId);
+		} else {
+			tcHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
+		}
 		
 		var modifiedTk={
 			
-			timecardDayId : tcDayId,
 			timecardGrossId : tcGrossId,
-			tk1Value : formValue.tk1Value,
-			tk2Value : formValue.tk2Value,
-			tk3Value : formValue.tk3Value,
-			tk4Value : formValue.tk4Value,
-			tk5Value : formValue.tk5Value,
-			tk6Value : formValue.tk6Value,
-			tk7Value : formValue.tk7Value,
-			tk8Value : formValue.tk8Value,
-			tk9Value : formValue.tk9Value,
-			tk10Value : formValue.tk10Value,
+			timecardHeaderId : tcHeaderId,
+			tk1Value : formValue.tk1Value != "" ? formValue.tk1Value : null,
+			tk2Value : formValue.tk2Value != "" ? formValue.tk2Value : null,
+			tk3Value : formValue.tk3Value != "" ? formValue.tk3Value : null,
+			tk4Value : formValue.tk4Value != "" ? formValue.tk4Value : null,
+			tk5Value : formValue.tk5Value != "" ? formValue.tk5Value : null,
+			tk6Value : formValue.tk6Value != "" ? formValue.tk6Value : null,
+			tk7Value : formValue.tk7Value != "" ? formValue.tk7Value : null,
+			tk8Value : formValue.tk8Value != "" ? formValue.tk8Value : null,
+			tk9Value : formValue.tk9Value != "" ? formValue.tk9Value : null,
+			tk10Value : formValue.tk10Value != "" ? formValue.tk10Value : null,
 			userId : Helper.getLoginUserId()
 					
 		};
@@ -3025,28 +3047,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			Helper.showMessage('Warning', "Please Update any record to Save", null, Ext.MessageBox.WARNING);
 			return;
 		}
-		var hourcardHeaderDetail = Ext.create('CapsPay.model.timecard.HourTimecard');
-		if (hourcardHeaderDetail.get('timecardHeaderOverridenFromId')) {
-			tcHeaderId = me.hourcardHeaderDetail.get('timecardHeaderOverridenFromId');
-			me.unDeleteTimecardWhenRevertToCrew(timecardHeaderId);
-		} else {
-			tcHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
-		}
 		var paramsObject = {
-			timecardHeaderId : tcHeaderId,	
-			tk1Value : null,
-			tk2Value : null,
-	    	tk3Value : null,
-	    	tk4Value : null,
-	    	tk5Value : null,
-	    	tk6Value : null,
-	    	tk7Value : null,
-	    	tk8Value : null,
-	    	tk9Value : null,
-	    	tk10Value : null,	
-			timecardDayTrackingKeysList : me.modifiedHourscardTk
-			
-			};
+			hourTimecardTrackingKeys : me.modifiedHourscardTk			
+		};
 		
 		Ext.Ajax.request({
 				url : "hourTimecardController/saveModifiedTkValues",

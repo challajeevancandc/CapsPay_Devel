@@ -28,10 +28,12 @@ import com.capspay.dto.timecard.AutomateIngestionTimecardDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
+import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDayTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.model.common.TcHtgLog;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.dao.common.CommonDao;
 
@@ -230,7 +232,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
 	@Override
-	public List<TimecardTrackingKeysDto> getTimecardTrackingKeys(Long timecardHeaderId, String changeType) {
+	public List<ModifiedTimecardTrackingKeysDto> getTimecardTrackingKeys(Long timecardHeaderId, String changeType) {
 		commonDao.saveAPILog("getTimecardTrackingKeys", "retrieving tracking keys", "TimecardDaoImpl -> getTimecardTrackingKeys|"+timecardHeaderId, null);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);

@@ -18,8 +18,9 @@ public class TimecardTrackingKeysDto {
     
     private String recordType;
     
-    List<TimecardDayTrackingKeysDto> timecardDayTrackingKeysList;
-    List<TimecardExpenseTrackingKeysDto> timecardExpenseTrackingKeysList;
+	List<HourTimecardTrackingKeysDto> hourTimecardTrackingKeys;
+    
+	List<TimecardDayTrackingKeysDto> timecardDayTrackingKeysList;
     
 	public long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -93,12 +94,6 @@ public class TimecardTrackingKeysDto {
 	public void setTimecardDayTrackingKeysList(List<TimecardDayTrackingKeysDto> timecardDayTrackingKeysList) {
 		this.timecardDayTrackingKeysList = timecardDayTrackingKeysList;
 	}
-	public List<TimecardExpenseTrackingKeysDto> getTimecardExpenseTrackingKeysList() {
-		return timecardExpenseTrackingKeysList;
-	}
-	public void setTimecardExpenseTrackingKeysList(List<TimecardExpenseTrackingKeysDto> timecardExpenseTrackingKeysList) {
-		this.timecardExpenseTrackingKeysList = timecardExpenseTrackingKeysList;
-	}
 	public String getRecordType() {
 		return recordType;
 	}
@@ -111,5 +106,11 @@ public class TimecardTrackingKeysDto {
 	public void setUserId(Integer userId) {
 		this.userId = userId;
 	}
-
+	
+	public List<HourTimecardTrackingKeysDto> getHourTimecardTrackingKeys() {
+		return hourTimecardTrackingKeys;
+	}
+	public void setHourTimecardTrackingKeys(List<HourTimecardTrackingKeysDto> hourTimecardTrackingKeys) {
+		this.hourTimecardTrackingKeys = hourTimecardTrackingKeys;
+	}
 }
