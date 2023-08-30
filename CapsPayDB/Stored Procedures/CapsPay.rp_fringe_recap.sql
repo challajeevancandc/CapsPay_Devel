@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office_Id                 VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_fringe_recap]  @P_Office_Id                 VARCHAR(50),
                                             @P_Client_Id              VARCHAR(MAX),
                                             @P_Project_Id             VARCHAR(MAX),
                                             @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
@@ -885,7 +885,7 @@ AS
               FROM       #tmpkeys
               INNER JOIN Capspay.Tc_Timecard_Header tched ON #tmpkeys.idtimecard_header = tched.timecard_header_id
                                                              AND tched.is_deleted = 0
-              INNER JOIN CapsPay.vw_tc_expense tce ON #tmpkeys.idtimecard_header = tce.timecard_header_id
+              left JOIN CapsPay.vw_tc_expense tce ON #tmpkeys.idtimecard_header = tce.timecard_header_id
                                                    AND ISNULL(#tmpkeys.idclient_prod_job_num, 0) = ISNULL(tce.client_prod_job_num_id, 0)
                                                    --AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tce.Schedule_Occupation_Id,0)
                                                    AND tce.is_deleted = 0
@@ -923,7 +923,7 @@ AS
               FROM       #tmpkeys
               INNER JOIN Capspay.Tc_Timecard_Header tched ON #tmpkeys.idtimecard_header = tched.timecard_header_id
                                                              AND tched.is_deleted = 0
-              INNER JOIN CapsPay.vw_Tc_Other_Pay tco ON #tmpkeys.idtimecard_header = tco.timecard_header_id
+              left JOIN CapsPay.vw_Tc_Other_Pay tco ON #tmpkeys.idtimecard_header = tco.timecard_header_id
                                                      AND ISNULL(#tmpkeys.idclient_prod_job_num, 0) = ISNULL(tched.client_prod_job_num_id, 0)
                                                      --AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tco.Schedule_Occupation_Id,0)
                                                      AND tco.is_deleted = 0

@@ -411,14 +411,13 @@ AS
       INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
                                                      AND inv_grp.is_deleted = 0
       INNER JOIN #tmptotals ON #tmpkeys.invoice_id = #tmptotals.invoice_id
-      INNER JOIN Capspay.Cl_Client cli ON #tmpkeys.client_id = cli.client_id
+	  INNER JOIN Capspay.Cl_Client cli ON #tmpkeys.client_id = cli.client_id
                                           AND cli.is_deleted = 0
       LEFT JOIN  Capspay.Cl_Client_Billing_Contact clAddr ON cli.client_id = clAddr.client_id
                                                              AND clAddr.addr_type = 'P'
                                                              AND clAddr.is_deleted = 0
       INNER JOIN Capspay.Cl_Project pj ON pj.project_id = inv_grp.project_id
                                           AND pj.is_deleted = 0
-	  LEFT JOIN coordinator coord on coord.invoice_id = inv.invoice_id
       LEFT JOIN  Capspay.Cl_Client_Billing_Contact pjAddr ON pj.client_billing_contact_id = pjAddr.client_billing_contact_id
       LEFT JOIN  (SELECT invoice_id AS Invoice_Id,
                          MIN(min_work_date) AS min_work_date,
@@ -613,6 +612,7 @@ AS
                                            AND batch.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
                                             AND proj.is_deleted = 0
+	  LEFT JOIN coordinator coord on coord.invoice_id = inv.invoice_id
       INNER JOIN Capspay.Hg_Contract_Type hg ON proj.contract_type_id = hg.contract_type_id
       INNER JOIN Capspay.Ax_Office office_remit ON batch.office_id = office_remit.office_id
                                                    AND office_remit.is_deleted = 0
@@ -666,8 +666,6 @@ AS
           ELSE
             cli.client_name
         END,
-		ISNULL(coord.clientCoordinatorName,''),
-		ISNULL(Inv.Credit_Terms,''),
         hg.contract_type,
         COALESCE(pjAddr.addr_line_1, clAddr.addr_line_1, ''),
         COALESCE(pjAddr.addr_line_2, clAddr.addr_line_2, ''),
@@ -731,7 +729,9 @@ AS
 		  ELSE
 			eor.corp_name
         END,
-        invMsg.inv_comment
+        invMsg.inv_comment,
+		ISNULL(coord.clientCoordinatorName,''),
+		ISNULL(Inv.Credit_Terms,'')
       ORDER      BY
         CASE
           WHEN @P_Order_By = 'Invoice' THEN
@@ -759,7 +759,7 @@ AS
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
 		@P_User_Id AS Created_By,
-		NULL AS Sub_Report_Id
+		1 AS Sub_Report_Id
 		 FROM #tmp_final
 		 WHERE @P_Is_Gtn=1
 	     COMMIT TRANSACTION Invoice_Group_Totals;

@@ -701,7 +701,7 @@ AS
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
 		@P_User_Id AS Created_By,
-		NULL AS Sub_Report_Id
+		1 AS Sub_Report_Id
 		 FROM #tmp_final
 		 WHERE @P_Is_Gtn=1
 	     COMMIT TRANSACTION Invoice_Group_Totals;

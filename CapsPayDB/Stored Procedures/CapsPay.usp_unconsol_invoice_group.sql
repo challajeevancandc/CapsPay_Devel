@@ -209,7 +209,7 @@ AS
 				 Batch_Entry_File_Reference_Id = NULL,
 				 Client_Batch_Entry_File_Reference_Id = NULL,
 				 Cost_Code_File_Reference_Id = NULL,
-                             Approval_Status=NULL,
+				 Approval_Status=NULL,
 				 Check_Print_Date=NULL,
 				 Is_Auto_Mode=0,
 				 Auto_Fields_Updated_On=NULL,
@@ -225,9 +225,9 @@ AS
           SET @V_Ing_Rows = @@ROWCOUNT
 
 
-		  UPDATE invt
+		  UPDATE unconso_igt
        SET    is_deleted = 1
-	   FROM   Capspay.Invoice_Group_Totals invt
+	   FROM   Capspay.Invoice_Group_Totals unconso_igt
        WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
 		  AND Is_Deleted=0
 
