@@ -54,6 +54,7 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.HomeStateDto;
+import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
 import com.capspay.dto.timecard.OverlapingDaysDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
@@ -2635,7 +2636,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			TimecardTrackingKeysDto timecardTrackingKeys = gson.fromJson(timecardTK , TimecardTrackingKeysDto.class);
 	
-			List<TimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(), "Timecard");
+			List<ModifiedTimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(), "Timecard");
 			if(trackingKeys != null) {
 				previousTkJson = gson.toJson(trackingKeys);
 			}

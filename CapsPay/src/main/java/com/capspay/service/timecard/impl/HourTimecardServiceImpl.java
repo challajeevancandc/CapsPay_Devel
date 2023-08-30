@@ -10,7 +10,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.ResourceBundle;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,16 +26,16 @@ import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.common.MessageDto;
-import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
+import com.capspay.dto.timecard.HourTimecardTrackingKeysDto;
+import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardDayDto;
-import com.capspay.dto.timecard.TimecardDayTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
@@ -1093,30 +1092,26 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		Long tcHeader=0L;
 		String updateUser="";
 		try {
-			TimecardTrackingKeysDto timecardTrackingKeys = gson.fromJson(timecardTK , TimecardTrackingKeysDto.class);
-			tcHeader=timecardTrackingKeys.getTimecardHeaderId();
-			updateUser=timecardTrackingKeys.getUserId()+"";
-			if(timecardTrackingKeys.getTimecardDayTrackingKeysList().size()<7) {
-				int limit= 7-timecardTrackingKeys.getTimecardDayTrackingKeysList().size();
-				for(int i =0; i<limit; i++) {
-					timecardTrackingKeys.getTimecardDayTrackingKeysList().add(new TimecardDayTrackingKeysDto());
-				}
-			}
-			currentTkJson=mapper.writeValueAsString(timecardTrackingKeys);
 			
-			List<TimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(), "Timecard");
+			TimecardTrackingKeysDto timecardTrackingKeys = gson.fromJson(timecardTK , TimecardTrackingKeysDto.class);
+			
+			List<HourTimecardTrackingKeysDto> hourTimecardTrackingKeys = timecardTrackingKeys.getHourTimecardTrackingKeys();
+			tcHeader=hourTimecardTrackingKeys.get(0).getTimecardHeaderId();
+			updateUser=hourTimecardTrackingKeys.get(0).getUserId()+"";
+			
+			List<ModifiedTimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(tcHeader, "HourTc");
 			if(trackingKeys != null) {
 				previousTkJson = gson.toJson(trackingKeys);
 			}
 
-			if(crewTimecardDao.getTimecardModifiedTkId(timecardTrackingKeys.getTimecardHeaderId(),"Timecard") != null){
-				fieldChanged = crewTimecardDao.updateTimecardModifiedTk(timecardTrackingKeys.getTimecardHeaderId(), currentTkJson, previousTkJson, timecardTrackingKeys.getUserId(), "Timecard");
+			if(crewTimecardDao.getTimecardModifiedTkId(tcHeader,"HourTc") != null){
+				fieldChanged = crewTimecardDao.updateTimecardModifiedTk(tcHeader, currentTkJson, previousTkJson, hourTimecardTrackingKeys.get(0).getUserId(), "HourTc");
 			} else {
-				fieldChanged = crewTimecardDao.insertTimecardModifiedTk(timecardTrackingKeys.getTimecardHeaderId(), currentTkJson, previousTkJson, timecardTrackingKeys.getUserId(), "Timecard");
+				fieldChanged = crewTimecardDao.insertTimecardModifiedTk(tcHeader, currentTkJson, previousTkJson, hourTimecardTrackingKeys.get(0).getUserId(), "HourTc");
 			}
 			if(fieldChanged == 1) {
 				commonDao.saveAPILog("saveModifiedTkValues", "Invoking DB to update keys", "prev - "+previousTkJson+"|"+"current - "+currentTkJson, updateUser);
-				crewTimecardDao.updateTrackingKeys(timecardTrackingKeys.getTimecardHeaderId());
+				crewTimecardDao.updateTrackingKeys(tcHeader);
 			}else {
 				return "Fail";
 			}
