@@ -226,5 +226,4 @@ public interface GtnCalculationDao {
 
 	void getInvoiceTotalCompare(Long invoiceGroupId,Integer updateUser);
 	
-	void deleteInvoiceGroupDetails(Long invoiceGroupId);
 }

@@ -824,10 +824,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if (returnCode < 0 ) {
 				throw new Exception("PRE GTN Error");
 			}
-			
-			//Delete invoiceGroupDetails Total
-			gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId);
-
 			// Delete Fees, EOR/Billing Taxes, Workers Comp, Billable Deductions
 			gtnService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser, invGrpDetails);			//sp
 			
