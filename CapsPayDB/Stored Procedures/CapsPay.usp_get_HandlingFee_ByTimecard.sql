@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[usp_Insert_HandlingFee_ByTimecard] @P_Invoice_Group_Id BIGINT
+CREATE PROCEDURE CapsPay.usp_get_HandlingFee_ByTimecard @P_Invoice_Group_Id BIGINT
 AS
 BEGIN
       SET NOCOUNT ON;
