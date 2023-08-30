@@ -796,7 +796,17 @@ BEGIN
 			 AND SUM(ISNULL(netPsCalc,0))!=0
 
 	BEGIN TRY
-        BEGIN TRANSACTION Net_calc_Error;
+	BEGIN TRANSACTION preDelete;
+
+	UPDATE CapsPay.Pr_Invoice_Messages
+	SET Is_Deleted=1
+	WHERE Message LIKE '%HAS A NET CALC ERROR%'
+	AND Is_Deleted=0
+
+	COMMIT TRANSACTION preDelete;
+
+
+    BEGIN TRANSACTION Net_calc_Error;
     INSERT INTO CapsPay.Pr_Invoice_Messages
     (
         Invoice_Id,
@@ -819,12 +829,12 @@ BEGIN
            @P_User_Id AS Created_By,
            @P_Invoice_Group_Id AS Invoice_Group_Id,
            'E' AS Severity
-    FROM #tmpResults
+    FROM #tmpResults t
 	where not EXISTS
     (
         SELECT 1
         FROM CapsPay.Pr_Invoice_Messages invt
-        WHERE invt.Invoice_Group_Id= invoiceGroupId
+        WHERE invt.Invoice_Group_Id= t.invoiceGroupId
 		AND invt.Message LIKE '%HAS A NET CALC ERROR%'
 		AND invt.Is_Deleted=0
     );
@@ -840,9 +850,22 @@ BEGIN
         FROM #tmpResults t1
 		WHERE t1.invoiceGroupId=ig.Invoice_Group_Id
 		  )
+
+	UPDATE ig
+	SET ig.is_net_calc_error=0
+	FROM CapsPay.Pr_Invoice_Group ig
+	WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id
+	AND NOT EXISTS
+		  (
+		  SELECT 1
+        FROM #tmpResults t1
+		WHERE t1.invoiceGroupId=ig.Invoice_Group_Id
+		  )
 	COMMIT TRANSACTION Net_calc_Error;
+	
          END TRY
          BEGIN CATCH
+			 ROLLBACK TRANSACTION preDelete;
              ROLLBACK TRANSACTION Net_calc_Error;
              THROW;
          END CATCH;

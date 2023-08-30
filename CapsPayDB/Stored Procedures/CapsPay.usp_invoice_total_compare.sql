@@ -3,7 +3,7 @@ SET ANSI_NULLS ON;
 GO
 CREATE PROCEDURE [CapsPay].[usp_invoice_total_compare](
        @P_Invoice_Group_Id BIGINT ,
-        @P_User_Id INT
+       @P_User_Id INT
 )
 AS
 BEGIN
@@ -168,6 +168,22 @@ BEGIN
 
 	
     BEGIN TRY
+
+	BEGIN TRANSACTION preDelete;
+
+	UPDATE invgt
+	SET invgt.Is_Deleted=1,invgt.Updated_On=GETDATE()
+	FROM CapsPay.Invoice_Group_Totals invgt
+	WHERE invgt.Invoice_Group_Id=@P_Invoice_Group_Id
+
+	UPDATE invmsg
+	SET invmsg.Is_Deleted=1
+	FROM CapsPay.Pr_Invoice_Messages invmsg
+	WHERE invmsg.Message LIKE '%HAS AN INVOICE TOTAL MISMATCH%'
+	AND invmsg.Is_Deleted=0
+
+	COMMIT TRANSACTION preDelete;
+
         BEGIN TRANSACTION Invoice_Group_Totals;
         INSERT INTO CapsPay.Pr_Invoice_Messages
         (
@@ -191,12 +207,12 @@ BEGIN
                @P_User_Id,                                                               -- Created_By - int
                @P_Invoice_Group_Id,                                                      -- Invoice_Group_Id - bigint
                'E'                                                                       -- Severity - varchar(3)
-        FROM #tmpresult
+        FROM #tmpresult t
 		where not EXISTS
     (
         SELECT 1
         FROM CapsPay.Pr_Invoice_Messages invt
-        WHERE invt.Invoice_Group_Id=#tmpresult. Invoice_Group_Id
+        WHERE invt.Invoice_Group_Id=t. Invoice_Group_Id
 		AND invt.Message LIKE '%HAS AN INVOICE TOTAL MISMATCH%'
 		AND invt.Is_Deleted=0
     );
@@ -213,9 +229,21 @@ BEGIN
 		WHERE t1.Invoice_Group_Id=ig.Invoice_Group_Id
 		  )
 
+		 UPDATE ig
+		  SET ig.Is_Invoice_Total_Mismatch=0
+		   FROM CapsPay.Pr_Invoice_Group ig
+		  WHERE Invoice_Group_Id=@P_Invoice_Group_Id AND ig.Is_Deleted=0
+		  AND NOT EXISTS
+		  (
+		  SELECT DISTINCT t1.Invoice_Group_Id
+        FROM #tmpresult t1
+		WHERE t1.Invoice_Group_Id=ig.Invoice_Group_Id
+		  )
+
         COMMIT TRANSACTION Invoice_Group_Totals;
     END TRY
     BEGIN CATCH
+		ROLLBACK TRANSACTION preDelete;
         ROLLBACK TRANSACTION Invoice_Group_Totals;
         THROW;
     END CATCH;
