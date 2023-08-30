@@ -373,17 +373,16 @@ public class UploadAPIService {
 		.addParameter("fileKey", fileDataVO.getFileRefId());
 		headers.put("Authorization", "Bearer " + token);
 		httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
-		
+		responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 		//LOGGER.debug( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
 		if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
-			commonDao.saveScheduleJobLog(paramId, jobType, "Replace File in FMS success.");
-			responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
+			commonDao.saveScheduleJobLog(paramId, jobType, "Replace File in FMS success.");			
 			// Call save IS_OVERRIDE flag to 0
 			gtnCalculationDao.updatePaySheetForFMSIsOverride(fileDataVO.getPaySheetId());
 			result = "success";
 			//LOGGER.debug(httpResponse.getStatusLine().getStatusCode() + " ");
 		}else {
-			commonDao.saveScheduleJobLog(paramId, jobType, "Replace File in FMS FAILED with status code " +httpResponse.getStatusLine().getStatusCode()+" Reason: "+httpResponse.getStatusLine().getReasonPhrase());
+			commonDao.saveScheduleJobLog(paramId, jobType, "Replace File in FMS FAILED with status code " +httpResponse.getStatusLine().getStatusCode()+" Reason: "+httpResponse.getStatusLine().getReasonPhrase()+" Error Message: "+responseVO.getError().getMessage());
 		}
 		commonDao.saveScheduleJobLog(paramId, jobType, "UploadAPIService -->  replaceFileInFMS method ENDS");
 		return result;
