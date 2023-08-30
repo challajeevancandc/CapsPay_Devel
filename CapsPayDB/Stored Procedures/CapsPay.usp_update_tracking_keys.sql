@@ -406,9 +406,6 @@ BEGIN
             htc_tk10_Value VARCHAR(20) '$.tk10Value'
         );
 
-    SELECT TOP 20
-           *
-    FROM #timecard_hourTc_tracking_keys;
     --Updating Header Table  
 
 
