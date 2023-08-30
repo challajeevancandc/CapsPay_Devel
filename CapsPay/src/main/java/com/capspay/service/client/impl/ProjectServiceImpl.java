@@ -66,12 +66,14 @@ import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.RemoveMemberToOrgResponse;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ibm.icu.util.Calendar;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.LookupComboDto;
@@ -329,9 +331,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					BeanUtils.copyProperties(projectDto, project);
 					// save new project
 					//project.setIsOnboardedToStudioPlus(projectDao.getIsOnboardedToStudioPlusByClientId(projectDto.getClientId()));
+					Date wrapDate =DateUtil.parseDate(projectDto.getEstimatedWrapDate());
 					project.setProjectId(null);
 					project.setUpdateCount(0);
 					project.setUpdateDatetime(new Date());
+					project.setEstimatedWrapDate(wrapDate);
 					
 					project = this.projectDao.saveOrUpdateProject(project);
 					if (projectDto.getIsExternalUser().equals(1)) {
@@ -895,8 +899,22 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					}
 					//else {return message = "Project not Avaliable";}
 				}
-				
-		
+				//estimate wrap date validation 
+				if(!"".equals(CommonUtil.nullCheck(projectDto.getEstimatedWrapDate()+""))) {
+					try {	
+						DateUtil.parseDate(projectDto.getEstimatedWrapDate());
+						}catch(Exception e) {
+						message += message.length()>0 ? " | EstimatedWrapDate should be in 'yyyy-MM-dd' format" : "EstimatedWrapDate should be in 'yyyy-MM-dd' format" ;
+						return message;
+						}
+					
+				}else
+				if("".equals(CommonUtil.nullCheck(projectDto.getEstimatedWrapDate()+""))) {
+					 Calendar cal = Calendar.getInstance();  
+				      cal.add(Calendar.MONTH, 6);  
+				      Date projectWrapDate = cal.getTime();  				      			     
+				      projectDto.setEstimatedWrapDate(projectWrapDate+"");
+				}
 		if(projectDto.getProjectId()== null && projectDto.getIsActive()==0) {
 			message += message.length()>0 ? " | 'isActive' can not be '0' while creating a new project" : "'isActive' can not be '0' while creating a new project" ;
 			
@@ -1250,6 +1268,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					securityUserDto.setDeleted(0);
 					securityUserDto.setUpdateUser(projectUser.getUpdateUser());
 					securityUserDto.setIsExternalUser(1);
+					securityUserDto.setSource(projectUser.getSource());
 					List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
 					UserRolesMappingDto userRoles = new UserRolesMappingDto();
 					userRoles.setSecurityRoleId(7);
@@ -1258,7 +1277,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					userRolesMappingList.add(userRoles);
 
 					securityUserDto.setUserRolesMappingDtoList(userRolesMappingList);
-						
+					
 					securityUserDto = userService.saveOrUpdateUserRoles(securityUserDto);
 				
 					if(securityUserDto.getSecurityUserId() != null &&  securityUserDto.getSecurityUserId() > 0) {

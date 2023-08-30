@@ -2,6 +2,7 @@ package com.capspay.dto.client;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.projects.CoordinatorDto;
@@ -9,6 +10,7 @@ import com.capspay.dto.projects.LocationDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.ProjectCoordinatorDto;
 import com.capspay.dto.security.SecurityUserDto;
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 public class ProjectDto implements Serializable {
 
@@ -171,6 +173,7 @@ public class ProjectDto implements Serializable {
 	private Integer eorId;
 	private Long lastPayrollInputId;
 	private Integer isFMSRequest=0;
+	private String  estimatedWrapDate;
 	
 	private List<CoordinatorDto> projectCoordinatorList;
 	private List<LocationDto> projectLocationList;
@@ -1343,6 +1346,14 @@ public class ProjectDto implements Serializable {
 
 	public void setIsFMSRequest(Integer isFMSRequest) {
 		this.isFMSRequest = isFMSRequest;
+	}
+
+	public String getEstimatedWrapDate() {
+		return estimatedWrapDate;
+	}
+
+	public void setEstimatedWrapDate(String estimatedWrapDate) {
+		this.estimatedWrapDate = estimatedWrapDate;
 	}
 	
 }

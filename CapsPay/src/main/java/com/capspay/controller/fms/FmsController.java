@@ -1505,6 +1505,7 @@ public class FmsController extends ErrorHandlingController {
 						}
 						user.setUpdateUser(projectDto.getUpdateUser());
 						user.setProjectId(projectDto.getProjectId());
+						user.setSource(projectDto.getSource());
 						ProjectCoordinatorResponse response = new ProjectCoordinatorResponse();
 						String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
 						projectCoordinatorValidations =  projectService.projectCoordinatorValidations(user);
@@ -2838,6 +2839,7 @@ public class FmsController extends ErrorHandlingController {
 			 SecurityUserDto user = new SecurityUserDto();
 			 user.setUpdateUser(projectUserList.getUpdateUser());
 			 user.setProjectId(projectUserList.getProjectId());
+			 user.setSource(projectUserList.getSource());
 			 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(list.getIsActive()+""))) {
 				 user.setIsActive(1);
 			}
