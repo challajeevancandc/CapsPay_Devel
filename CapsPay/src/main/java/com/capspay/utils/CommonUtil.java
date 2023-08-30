@@ -262,25 +262,25 @@ public class CommonUtil {
 	}
 	
 	public static Boolean birthDateCheckForHundredYears (String birthDate) {
-		boolean validBirthDate = false;        
+		boolean invalidBirthDate = false;        
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		Date dob;
 		try {
 			dob = sdf.parse(birthDate);
-			String dOfBirth=sdf.format(dob);			
+			String dtOfBirth=sdf.format(dob);			
 			String currentDate = sdf.format(new Date());
 			LocalDate todayDate = LocalDate.parse(currentDate);
-			LocalDate birthday = LocalDate.parse(dOfBirth);
+			LocalDate birthday = LocalDate.parse(dtOfBirth);
 			Period p = Period.between(birthday, todayDate);
 			if(p.getYears()>100 || (p.getYears()==100 && (p.getMonths()>0||p.getDays()>0))) {
-				validBirthDate = true; 
+				invalidBirthDate = true; 
 			} else if(birthday.isAfter(todayDate)) {
-				validBirthDate = true; 
+				invalidBirthDate = true; 
 			} 
 		} catch (ParseException e) {
 			// TODO Auto-generated catch block
-			validBirthDate = true;
+			invalidBirthDate = true;
 		}		  
-        return validBirthDate;        
+        return invalidBirthDate;        
 	}
 }
