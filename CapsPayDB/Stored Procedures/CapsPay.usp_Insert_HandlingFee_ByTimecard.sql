@@ -1,7 +1,6 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-
 CREATE PROCEDURE [CapsPay].[usp_Insert_HandlingFee_ByTimecard] @P_Invoice_Group_Id BIGINT
 AS
 BEGIN
@@ -58,7 +57,8 @@ SELECT
        --TAX.Updated_On,
        TAX.Updated_By,
        TAX.Temp_Id,
-       TAX.Is_Tax_Relief 
+       TAX.Is_Tax_Relief ,
+	   PTNS.Tax_Non_Symmetry_Id
 INTO #handling_fee_Keys
 FROM CapsPay.Ps_Pay_Sheet ps
     JOIN CapsPay.Tc_Timecard_Header tch
@@ -79,7 +79,7 @@ WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
 	  AND PTNS.Is_Calc_On_HF = 1
       AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
 
-   --SELECT * FROM #handling_fee_Keys
+
 	/* Mark as Deleted */
 	UPDATE TAX
 	SET TAX.Is_deleted = 1 
@@ -128,10 +128,14 @@ WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
 	JOIN CapsPay.Pr_Tax_Non_Symmetry pls ON pls.Tax_Non_Symmetry_Id = PRTL.Tax_Non_Symmetry_Id
 				AND pls.Is_Deleted = 0
 	JOIN #HandlingFees HF ON HF.Timecard_Header_Id = tcg.Timecard_Header_Id
+	JOIN #handling_fee_Keys HFK ON HF.Timecard_Header_Id = HFK.Timecard_Header_Id
+									AND HFK.Tax_Non_Symmetry_Id =  pls.Tax_Non_Symmetry_Id
 	WHERE  ps.Invoice_Group_Id = @P_Invoice_Group_Id
 			AND pls.Is_Calc_On_HF = 1
 	GROUP BY tch.Timecard_Header_Id , tcg.Work_State , tcg.Location_Id , HF.Amount,pls.Tax_Type_Id,pls.Tax_Rate,HF.Work_Date
+	   
 
+	--SELECT * FROM #handling_fee_Keys
 	
 	DROP TABLE IF EXISTS #TCGGRoss
 	SELECT GL.Timecard_Header_Id ,GL.Work_Date,SUM(GL.LocationTotalGross) AS TotalGross 
@@ -139,16 +143,50 @@ WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
 	FROM #GrossLocationid GL
 	GROUP BY GL.Timecard_Header_Id , GL.Work_Date
 
+
 	DROP TABLE IF EXISTS #FinalGross
-	SELECT GL.*,TCG.TotalGross , --CONVERT(DECIMAL(20, 6),GL.LocationTotalGross)/CONVERT(DECIMAL(20, 6) ,TCG.TotalGross ) AS Rate,
-								(CONVERT(DECIMAL(20, 6),GL.LocationTotalGross)/CONVERT(DECIMAL(20, 6) ,TCG.TotalGross )) * GL.HandlingFee AS Amount_billed_on,
-								(CONVERT(DECIMAL(20, 6),GL.LocationTotalGross)/CONVERT(DECIMAL(20, 6) ,TCG.TotalGross )) * GL.HandlingFee * (GL.Tax_Rate/100) AS Amount
+	SELECT GL.*,TCG.TotalGross , 
+		--CONVERT(DECIMAL(20, 6),GL.LocationTotalGross)/CONVERT(DECIMAL(20, 6) ,TCG.TotalGross ) AS Rate,
+		--(CONVERT(DECIMAL(20, 6),GL.LocationTotalGross)/CONVERT(DECIMAL(20, 6) ,TCG.TotalGross )) * GL.HandlingFee AS Amount_billed_on,
+		--(CONVERT(DECIMAL(20, 6),GL.LocationTotalGross)/CONVERT(DECIMAL(20, 6) ,TCG.TotalGross )) * GL.HandlingFee * (GL.Tax_Rate/100) AS Amount
+			ROUND(CONVERT(DECIMAL(20, 6),GL.LocationTotalGross),2) * 0.02 AS Amount_billed_on, 
+			ROUND(CONVERT(DECIMAL(20, 6),GL.LocationTotalGross) * 0.02 * (GL.Tax_Rate/100),2) AS Amount
 	INTO #FinalGross
 	FROM #GrossLocationid GL
 	INNER JOIN #TCGGRoss TCG ON TCG.Timecard_Header_Id = GL.Timecard_Header_Id
 								AND TCG.Work_Date = GL.Work_Date
 
 
+	/*
+	OLD CODE
+
+	SELECT * From #FinalGross
+
+	SELECT hfk.*,tcg.*
+	FROM #handling_fee_Keys hfk
+	JOIN #FinalGross TCG ON TCG.Timecard_Header_Id = hfk.Timecard_Header_Id
+							AND TCG.Work_State = hfk.Work_State
+							AND tcg.Tax_Type_Id = hfk.Tax_Type_Id
+
+	*/
+
+	/* Calculate Handling Fees */
+
+	--UPDATE hfk
+	--SET hfk.Amount_Billed_On = CASE WHEN hfk.Amount_Billed_On <> CONVERT(DECIMAL(16, 2) ,Taxable_Amount * 0.02) -- 0.02 ph derive
+	--								THEN CONVERT(DECIMAL(16, 2) ,Taxable_Amount * 0.02)
+	--								ELSE hfk.Amount_Billed_On 
+	--								END, 
+	--				  Amount = CASE WHEN hfk.Amount <> CONVERT(DECIMAL(16, 2) ,Taxable_Amount * 0.02) * (PTNS1.Tax_Rate)/100 
+	--								THEN CONVERT(DECIMAL(16, 2) ,Taxable_Amount * 0.02) * (PTNS1.Tax_Rate)/100 
+	--								ELSE hfk.Amount 
+	--								END
+
+	--FROM #handling_fee_Keys hfk
+	--JOIN CapsPay.Pr_Tax_Non_Symmetry PTNS1 ON PTNS1.Tax_Type_Id =hfk.Tax_Type_Id
+	--	 AND PTNS1.Is_Deleted = 0
+	--WHERE  PTNS1.Is_Active = 1
+	--  AND PTNS1.Is_Calc_On_HF = 1
 
 /* Insert Final Records into Billing Tax */
 	INSERT INTO CapsPay.Tc_Timecard_Billing_Tax
