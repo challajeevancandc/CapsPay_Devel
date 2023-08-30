@@ -36,6 +36,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.security.UserService;
 import com.capspay.utils.AES;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
@@ -212,13 +213,16 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 					}
 				}
 			}
-			if (securityUserDto.getIsExternalUser() == 1) {
+			if(!ApplicationConstants.CapsPayOneSource.equalsIgnoreCase(CommonUtil.nullCheck(securityUserDto.getSource()))) {
+			if (securityUserDto.getIsExternalUser() == 1 ) {
 				sendMailForExternalUser(securityUserDto.getUserId(), securityUserDto.getClientId(), securityUserDto.getProjectId(), securityUserDto.getEmail());
 				
 			}
 			// Sending mail
-			if (otp != null) {
+			
+			if (otp != null  ) {
 				sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), otp, securityUserDto.getClientId(), securityUserDto.getIsOktaExternal());
+			}
 			}
 
 			BeanUtils.copyProperties(user, securityUserDto);

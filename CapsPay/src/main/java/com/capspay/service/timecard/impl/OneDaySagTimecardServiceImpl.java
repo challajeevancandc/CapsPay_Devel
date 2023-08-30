@@ -306,7 +306,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses " + inActiveExpenses + " is inactive."));
 		}
 		
-		htgResultDetails = crewTimecardService.computeTimecard(crewTimecardDto);
+		htgResultDetails = crewTimecardService.computeTimecard(crewTimecardDto,null);
 		if (htgResultDetails != null) {
 			
 			messageList = crewTimecardDto.getMessageList();

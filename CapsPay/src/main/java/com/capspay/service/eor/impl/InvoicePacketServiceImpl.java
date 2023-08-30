@@ -611,7 +611,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetails.setClientParentOrgId(projectInfoVO.getParentClientOrgId());
 			fileDetails.setClientParentName(projectInfoVO.getParentClientName());
 			fileDetails.setFileExtn("xls");
-			fileDetails.setStudioPlusRequest(false);
+			fileDetails.setDestinationSourceId(null);
 			
 			if(fileDetails.getProjectOrganizationId() == null || fileDetails.getProjectOrganizationId() == 0) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Started for batch "+batchId);

@@ -18,6 +18,7 @@ import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.HomeStateDto;
+import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.timecard.Expense;
@@ -216,7 +217,7 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			TimecardExpenseTrackingKeysDto timecardTrackingKeys = gson.fromJson(params , TimecardExpenseTrackingKeysDto.class);
 	
-			List<TimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(),"Expense");
+			List<ModifiedTimecardTrackingKeysDto> trackingKeys = crewTimecardDao.getTimecardTrackingKeys(timecardTrackingKeys.getTimecardHeaderId(),"Expense");
 			if(trackingKeys != null) {
 				previousTkJson = gson.toJson(trackingKeys);
 			}

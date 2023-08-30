@@ -26,9 +26,9 @@ import com.capspay.dto.timecard.AutomationProjectEmployeeDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
+import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
-import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.common.TcHtgLog;
 
 @Repository
@@ -243,7 +243,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
 	@Override
-	public List<TimecardTrackingKeysDto> getTimecardTrackingKeys(Long timecardHeaderId, String changeType) {
+	public List<ModifiedTimecardTrackingKeysDto> getTimecardTrackingKeys(Long timecardHeaderId, String changeType) {
 		commonDao.saveAPILog("getTimecardTrackingKeys", "retrieving tracking keys", "TimecardDaoImpl -> getTimecardTrackingKeys|"+timecardHeaderId, null);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
@@ -324,6 +324,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getMainCoordinator", batchId);
 	}
 	@Override
+	@Transactional
 	public void saveHtgLog(TcHtgLog tcHtgLog) {
 		 entityManager.merge(tcHtgLog);
 	}

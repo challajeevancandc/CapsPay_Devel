@@ -264,6 +264,8 @@ public class Project implements Serializable {
 	 * 
 	 * @Column(name = "IPCP_Assessment_Type") private Integer ipcpAssessmentType;
 	 */
+	 @Column(name = "Estimated_Wrap_Date")
+	 private Date estimatedWrapDate;
 	
 	public Integer getExtrasProjectTypeId() {
 		return extrasProjectTypeId;
@@ -907,4 +909,14 @@ public class Project implements Serializable {
 	 * public void setIpcpAssessmentType(Integer ipcpAssessmentType) {
 	 * this.ipcpAssessmentType = ipcpAssessmentType; }
 	 */
+
+	public Date getEstimatedWrapDate() {
+		return estimatedWrapDate;
+	}
+
+	public void setEstimatedWrapDate(Date estimatedWrapDate) {
+		this.estimatedWrapDate = estimatedWrapDate;
+	}
+
+	
 }

@@ -37,6 +37,15 @@ BEGIN
                       AND Is_Deleted = 0
             );
 
+    DECLARE @hourTc_current_tk_json VARCHAR(MAX) =
+            (
+                SELECT Current_Tk_Json
+                FROM CapsPay.Tc_Timecard_Modified_Tk WITH (NOLOCK)
+                WHERE Timecard_Header_Id = @P_Timecard_Header_Id
+                      AND Change_Type = 'HourTc'
+                      AND Is_Deleted = 0
+            );
+
     DECLARE @userId INT =
             (
                 SELECT Created_By
@@ -64,6 +73,14 @@ BEGIN
                       AND Is_Deleted = 0
             );
 
+    DECLARE @hourTCuserId INT =
+            (
+                SELECT Created_By
+                FROM CapsPay.Tc_Timecard_Modified_Tk WITH (NOLOCK)
+                WHERE Timecard_Header_Id = @P_Timecard_Header_Id
+                      AND Change_Type = 'HourTc'
+                      AND Is_Deleted = 0
+            );
 
     DROP TABLE IF EXISTS #timecard_header_tracking_keys;
     CREATE TABLE #timecard_header_tracking_keys
@@ -128,6 +145,24 @@ BEGIN
         tcded_tk8_Value VARCHAR(20),
         tcded_tk9_Value VARCHAR(20),
         tcded_tk10_Value VARCHAR(20),
+        Created_by INT
+    );
+
+    DROP TABLE IF EXISTS #timecard_hourTc_tracking_keys;
+    CREATE TABLE #timecard_hourTc_tracking_keys
+    (
+        Timecard_Header_Id BIGINT,
+        Timecard_Gross_Id BIGINT,
+        htc_tk1_Value VARCHAR(20),
+        htc_tk2_Value VARCHAR(20),
+        htc_tk3_Value VARCHAR(20),
+        htc_tk4_Value VARCHAR(20),
+        htc_tk5_Value VARCHAR(20),
+        htc_tk6_Value VARCHAR(20),
+        htc_tk7_Value VARCHAR(20),
+        htc_tk8_Value VARCHAR(20),
+        htc_tk9_Value VARCHAR(20),
+        htc_tk10_Value VARCHAR(20),
         Created_by INT
     );
 
@@ -317,8 +352,62 @@ BEGIN
             tcded_tk9_Value VARCHAR(20) '$.tk9Value',
             tcded_tk10_Value VARCHAR(20) '$.tk10Value'
         );
+    INSERT INTO #timecard_hourTc_tracking_keys
+    (
+        Timecard_Header_Id,
+        Timecard_Gross_Id,
+        htc_tk1_Value,
+        htc_tk2_Value,
+        htc_tk3_Value,
+        htc_tk4_Value,
+        htc_tk5_Value,
+        htc_tk6_Value,
+        htc_tk7_Value,
+        htc_tk8_Value,
+        htc_tk9_Value,
+        htc_tk10_Value,
+        Created_by
+    )
+    SELECT DISTINCT
+           Timecard_Header_Id,
+           Timecard_Gross_Id,
+           htc_tk1_Value,
+           htc_tk2_Value,
+           htc_tk3_Value,
+           htc_tk4_Value,
+           htc_tk5_Value,
+           htc_tk6_Value,
+           htc_tk7_Value,
+           htc_tk8_Value,
+           htc_tk9_Value,
+           htc_tk10_Value,
+           @hourTCuserId
+    FROM
+        OPENJSON(@hourTc_current_tk_json)
+        WITH
+        (
+            hourTimecardTrackingKeys NVARCHAR(MAX) '$.hourTimecardTrackingKeys' AS JSON
+        )
+        CROSS APPLY
+        OPENJSON(hourTimecardTrackingKeys)
+        WITH
+        (
+            Timecard_Header_Id BIGINT '$.timecardHeaderId',
+            Timecard_Gross_Id BIGINT '$.timecardGrossId',
+            htc_tk1_Value VARCHAR(20) '$.tk1Value',
+            htc_tk2_Value VARCHAR(20) '$.tk2Value',
+            htc_tk3_Value VARCHAR(20) '$.tk3Value',
+            htc_tk4_Value VARCHAR(20) '$.tk4Value',
+            htc_tk5_Value VARCHAR(20) '$.tk5Value',
+            htc_tk6_Value VARCHAR(20) '$.tk6Value',
+            htc_tk7_Value VARCHAR(20) '$.tk7Value',
+            htc_tk8_Value VARCHAR(20) '$.tk8Value',
+            htc_tk9_Value VARCHAR(20) '$.tk9Value',
+            htc_tk10_Value VARCHAR(20) '$.tk10Value'
+        );
 
     --Updating Header Table  
+
 
     MERGE CapsPay.Tc_Timecard_Header_Tk AS tchtk
     USING #timecard_header_tracking_keys AS tk
@@ -421,6 +510,27 @@ BEGIN
         LEFT JOIN #timecard_header_tracking_keys tk
             ON tk.Timecard_Header_Id = tcg.Timecard_Header_Id;
 
+    --Updating Gross Table for hour card--
+
+    UPDATE tcg
+    SET tcg.Tk1_Val = tdtk.htc_tk1_Value,
+        tcg.Tk2_Val = tdtk.htc_tk2_Value,
+        tcg.Tk3_Val = tdtk.htc_tk3_Value,
+        tcg.Tk4_Val = tdtk.htc_tk4_Value,
+        tcg.Tk5_Val = tdtk.htc_tk5_Value,
+        tcg.Tk6_Val = tdtk.htc_tk6_Value,
+        tcg.Tk7_Val = tdtk.htc_tk7_Value,
+        tcg.Tk8_Val = tdtk.htc_tk8_Value,
+        tcg.Tk9_Val = tdtk.htc_tk9_Value,
+        tcg.Tk10_Val = tdtk.htc_tk10_Value,
+        tcg.Updated_By = tdtk.Created_by,
+        tcg.Updated_On = GETDATE()
+    FROM CapsPay.Tc_Timecard_Gross tcg
+        INNER JOIN #timecard_hourTc_tracking_keys tdtk
+            ON tdtk.Timecard_Gross_Id = tcg.Timecard_Gross_Id
+               AND tdtk.Timecard_Header_Id = tcg.Timecard_Header_Id
+               AND tcg.Is_Deleted = 0;
+
     --Updating Other Pay Table  
 
     UPDATE tco
@@ -467,6 +577,9 @@ BEGIN
     DROP TABLE IF EXISTS #timecard_day_tracking_keys;
     DROP TABLE IF EXISTS #timecard_expense_tracking_keys;
     DROP TABLE IF EXISTS #timecard_deduction_tracking_keys;
+    DROP TABLE IF EXISTS #timecard_hourTc_tracking_keys;
+
+
 
 END;
 

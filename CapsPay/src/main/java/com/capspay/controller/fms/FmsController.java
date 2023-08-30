@@ -1505,6 +1505,7 @@ public class FmsController extends ErrorHandlingController {
 						}
 						user.setUpdateUser(projectDto.getUpdateUser());
 						user.setProjectId(projectDto.getProjectId());
+						user.setSource(projectDto.getSource());
 						ProjectCoordinatorResponse response = new ProjectCoordinatorResponse();
 						String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
 						projectCoordinatorValidations =  projectService.projectCoordinatorValidations(user);
@@ -1825,17 +1826,12 @@ public class FmsController extends ErrorHandlingController {
 					if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
 						String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
 						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
-					}else {
-						String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
+					}else {						
 						boolean valid = CommonUtil.dateCheck(i9FormData.getBirthDate());
-				        if(!valid) {				        	
+				        if(!valid) {
+				        	String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
 							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);		        
-						}else {
-				        	boolean validBirthDate = CommonUtil.birthDateCheckForHundredYears(i9FormData.getBirthDate());
-				        	if(validBirthDate) {
-								this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
-				        	}
-				        }			        
+						}			        
 					}
 					if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
 						String msg = "I9 employer signature not provided in Batch:"+capspayTrackingId;
@@ -1848,17 +1844,12 @@ public class FmsController extends ErrorHandlingController {
 					if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
 						String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
 						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
-					}else {
-						String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
+					}else {						
 						boolean valid = CommonUtil.dateCheck(i9FormData.getBirthDate());
 				        if(!valid) {
+				        	String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
 							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);		        
-						}else {
-				        	boolean validBirthDate = CommonUtil.birthDateCheckForHundredYears(i9FormData.getBirthDate());
-				        	if(validBirthDate) {
-								this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
-				        	}
-				        }		        
+						}		        
 					}
 					if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
 						String msg = "I9 employer signature not provided in Batch:"+capspayTrackingId;
@@ -1869,17 +1860,12 @@ public class FmsController extends ErrorHandlingController {
 					if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
 						String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
 						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
-					}else {
-						String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
+					}else {						
 						boolean valid = CommonUtil.dateCheck(i9FormData.getBirthDate());
-				        if(!valid) {				        	
+				        if(!valid) {
+				        	String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
 							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);		        
-						}else {
-				        	boolean validBirthDate = CommonUtil.birthDateCheckForHundredYears(i9FormData.getBirthDate());
-				        	if(validBirthDate) {
-								this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
-				        	}
-				        }		        
+						}		        
 					}
 					if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
 						String msg = "I9 employer signature not provided in Batch:"+capspayTrackingId;
@@ -2373,12 +2359,6 @@ public class FmsController extends ErrorHandlingController {
 					if(!valid) {
 			        	eorEmployeeDataDto.setEmployeeStatus("A");
 						eorEmployeeDataDto.setBirthDate(ApplicationConstants.EMPTY_STRING);
-			        }else {
-			        	boolean validBirthDate = CommonUtil.birthDateCheckForHundredYears(eorEmployeeDataDto.getBirthDate());
-			        	if(validBirthDate) {
-			        		eorEmployeeDataDto.setEmployeeStatus("A");
-			        		eorEmployeeDataDto.setBirthDate(ApplicationConstants.EMPTY_STRING);
-			        	}
 			        }
 				}
 				if(eorEmployeeDataDto.getIsCompletedI9Received() == 0) {
@@ -2859,6 +2839,7 @@ public class FmsController extends ErrorHandlingController {
 			 SecurityUserDto user = new SecurityUserDto();
 			 user.setUpdateUser(projectUserList.getUpdateUser());
 			 user.setProjectId(projectUserList.getProjectId());
+			 user.setSource(projectUserList.getSource());
 			 if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(list.getIsActive()+""))) {
 				 user.setIsActive(1);
 			}

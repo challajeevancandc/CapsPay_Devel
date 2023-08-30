@@ -177,6 +177,7 @@ public class ApplicationConstants {
 	public static final String Us_Email_REGEX="^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,20}([,]([a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,20}))*$";
 	public static final String PhoneNumber_REGEX="^[0-9]{8,15}";
 	public static final String CapsPaySource = "CapsPay";
+	public static final String CapsPayOneSource = "CapsPayOne";
 	public static final String ExternalUserDeletion = "Record can not be deleted for external User";
 	public static final Integer ClProject_AllowDuplicateJobNumbers = 368;
 	public static final String job_Num_REGEX="^[a-z\\\\sA-Z0-9_&;.:'\\\\\\\\-]*$";
@@ -188,7 +189,7 @@ public class ApplicationConstants {
 	public static final String MODIFY_DRAFT="Draft Employee can not be modified";
 	public static final String INVALID_EMPLOYEETYPEID="employeeTypeId is invalid/not existing";
 	public static final String EOR_EMPLOYEE_FOUND=" EOR Employee with the combination ssn,eorId and employeeTypeId already exists";
-	
+	public static final String invalidDateFormat = "EstimatedWrapDate should be in 'yyyy-MM-dd' format";
 	
 
 

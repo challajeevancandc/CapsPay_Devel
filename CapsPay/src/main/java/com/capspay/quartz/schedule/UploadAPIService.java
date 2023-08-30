@@ -431,7 +431,7 @@ public class UploadAPIService {
 			fileDataVO.setMetadata(meta);
 			
 			// Upload Batch Cover Sheet
-			if(fileDataVO.getFileName().contains("Batch Cover Sheet")){
+			if(fileDataVO.getFileName().startsWith("Batch Cover Sheet")){
 				String batchCoverSheetRefId = null;
 				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Cover Sheet Started");
 				batchCoverSheetRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
