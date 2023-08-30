@@ -227,7 +227,7 @@ AS
 
 		  UPDATE unconso_igt
        SET    is_deleted = 1
-	   FROM   Capspay.Invoice_Group_Totals uncons0_igt
+	   FROM   Capspay.Invoice_Group_Totals unconso_igt
        WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
 		  AND Is_Deleted=0
 
