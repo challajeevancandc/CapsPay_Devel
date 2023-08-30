@@ -331,11 +331,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					BeanUtils.copyProperties(projectDto, project);
 					// save new project
 					//project.setIsOnboardedToStudioPlus(projectDao.getIsOnboardedToStudioPlusByClientId(projectDto.getClientId()));
-					Date wrapDate =DateUtil.parseDate(projectDto.getEstimatedWrapDate());
 					project.setProjectId(null);
 					project.setUpdateCount(0);
 					project.setUpdateDatetime(new Date());
-					project.setEstimatedWrapDate(wrapDate);
 					
 					project = this.projectDao.saveOrUpdateProject(project);
 					if (projectDto.getIsExternalUser().equals(1)) {
