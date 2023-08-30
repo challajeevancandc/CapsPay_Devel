@@ -324,6 +324,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getMainCoordinator", batchId);
 	}
 	@Override
+	@Transactional
 	public void saveHtgLog(TcHtgLog tcHtgLog) {
 		 entityManager.merge(tcHtgLog);
 	}

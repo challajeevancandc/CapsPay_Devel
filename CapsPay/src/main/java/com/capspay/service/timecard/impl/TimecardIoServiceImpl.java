@@ -38,6 +38,7 @@ import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
+import com.capspay.model.common.TcHtgLog;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.Expense;
@@ -81,9 +82,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void saveTimecard(CrewTimecardHeaderDto crewTimecardDto, boolean isExempt, boolean isShowDailyRate, boolean isPaidFullWeek) throws Exception {
-
-		logger.info("TimecardIoServiceImpl -> saveTimecard");
+	public void saveTimecard(CrewTimecardHeaderDto crewTimecardDto, boolean isExempt, boolean isShowDailyRate, boolean isPaidFullWeek,Map<String,TcHtgLog> htgLog) throws Exception {
+		try {
+		//logger.info("TimecardIoServiceImpl -> saveTimecard");
 		TimecardHeader timecardHeader = new TimecardHeader();
 		NoteDto noteDto = new NoteDto(); 
 		noteDto.setNote(crewTimecardDto.getNotes());
@@ -858,6 +859,21 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 		crewTimecardDto.setTotalGross(timecardHeader.getTotalGross());
 		crewTimecardDto.setTotalEmployeeGross(totalEmployeeGross.setScale(2, RoundingMode.HALF_UP));
+	}catch(Exception e) {
+		TcHtgLog logs=new TcHtgLog();
+		logs.setBatchId(crewTimecardDto.getBatchId());
+		logs.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));		
+		logs.setHeaderId(crewTimecardDto.getTimecardHeaderId());
+		logs.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
+		logs.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
+		logs.setMessage("Exception - "+e.getLocalizedMessage()+" and cause"+e.getCause());
+		logs.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
+		logs.setStep(e.getStackTrace()[0].getMethodName());
+		logs.setCreatedOn(new Date());
+		htgLog.put(logs.getStep(),logs);
+		throw e;
+		
+	}
 	}
 
 	@Override

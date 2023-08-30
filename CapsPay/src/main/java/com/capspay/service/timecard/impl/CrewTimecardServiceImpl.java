@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -60,6 +61,7 @@ import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.common.Note;
+import com.capspay.model.common.TcHtgLog;
 import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.setup.Contract;
 import com.capspay.model.timecard.TimecardDay;
@@ -476,13 +478,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	@Transactional(propagation = Propagation.SUPPORTS)
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
-		
+		Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String updatedUser =crewTimecardDto.getUpdateUser()+"";
 		commonDao.saveAPILog(methodName, "Computing CrewTimecard", "CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 		logger.info("CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard");
 		crewTimecardDto.setIsSucces(1);
 		HomeStateDto homeStateDto = new HomeStateDto();
+		try {
 		try {
 			if (crewTimecardDto.getIsHomeState() == 1) {
 				HomeStateDto homeState = new HomeStateDto();
@@ -513,7 +516,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			throw e;
 		}
 		
-		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
+		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto,htgLog);
 		if(!crewTimecardDto.getMessageList().isEmpty()) {
 			if(crewTimecardDto.getMessageList().get(0).getMessage().equals("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES")) {
 				return crewTimecardDto;
@@ -567,7 +570,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			boolean isExempt = crewTimeCardHtgDetails.getIsExemptIndicator() == 1;
 			crewTimecardDto.setSumToTotal(crewTimeCardHtgDetails.getSumToTotal());
 			crewTimecardDto.setTotalWeeklyMps(crewTimeCardHtgDetails.getTotalWeeklyMPs());
-			timecardIoService.saveTimecard(crewTimecardDto, isExempt, crewTimeCardHtgDetails.getIsShowDailyRate() == 1, crewTimeCardHtgDetails.getIsPaidFullWeek() == 1);
+			timecardIoService.saveTimecard(crewTimecardDto, isExempt, crewTimeCardHtgDetails.getIsShowDailyRate() == 1, crewTimeCardHtgDetails.getIsPaidFullWeek() == 1,htgLog);
 			// update pay codes from payment type mapping setup
 			timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
 			// update sick time hours for previous tc, if 1 pay unit on same date
@@ -689,7 +692,31 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		}
 		}
-		return crewTimecardDto;
+		
+	}catch(Exception e) {
+		Long headerId=null;
+		if(CommonUtil.nullCheck(crewTimecardDto.getTimecardHeaderId())==0) {
+		for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+			TcHtgLog log=entry.getValue();
+			headerId=log.getHeaderId();
+			if(CommonUtil.nullCheck(headerId)!=0)
+				break;
+			else
+				continue;
+		}
+		}
+		else {
+			headerId=crewTimecardDto.getTimecardHeaderId();	
+		}		
+			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
+				TcHtgLog log=entry.getValue();
+				log.setHeaderId(headerId);
+				this.crewTimecardDao.saveHtgLog(log);
+			}
+		
+		throw e;
+	}
+	return crewTimecardDto;
 	}
 	
 	@Override
@@ -1387,8 +1414,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch) throws Exception {
-		
+	public CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch,Map<String,TcHtgLog> htgLog) throws Exception {
+		try {
 		// Fix null values for BigDecimal
 		resetNullsForTcHeader(tch);
 //		HomeStateDto homeStateDto = new HomeStateDto();
@@ -1548,6 +1575,20 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardComputeService.processNonExemptTimecard(tch, crewTimeCardHtgDetails);
 		}		
 		return crewTimeCardHtgDetails;
+	}catch(Exception e) {
+		TcHtgLog logs=new TcHtgLog();
+		logs.setBatchId(tch.getBatchId());
+		logs.setFirstName(CommonUtil.nullCheck(tch.getFirstName()));
+				logs.setHeaderId(tch.getTimecardHeaderId());
+		logs.setLast4Ssn(CommonUtil.nullCheck(tch.getSsn().substring(tch.getSsn().length()-4,tch.getSsn().length())));
+		logs.setLastName(CommonUtil.nullCheck(tch.getLastName()));
+		logs.setMessage("Exception - "+e.getLocalizedMessage()+" and Cause - "+e.getCause());
+		logs.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
+		logs.setStep(e.getStackTrace()[0].getMethodName());
+		logs.setCreatedOn(new Date());
+		htgLog.put(logs.getStep(),logs);
+		throw e;
+	}
 	}
 	
 	@Override
