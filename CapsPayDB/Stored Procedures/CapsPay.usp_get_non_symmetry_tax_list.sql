@@ -7,11 +7,8 @@ BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-    SELECT DISTINCT
-           t1.Tax_Non_Symmetry_Id AS nonSymmetryTaxId,
-           t1.Tax_Type_Id AS taxTypeId,
-           t1.Tax_Type_To_Replace_Id AS taxTypeToReplaceId,
-           t1.Is_All_Employee_Types_Except_Corps AS isAllEmployeeTypesExceptCorporation,
+    DROP TABLE IF EXISTS #tmp;
+	SELECT t1.Tax_Non_Symmetry_Id,
            STUFF(
            (
                SELECT DISTINCT
@@ -46,7 +43,17 @@ BEGIN
            1,
            1,
            ''
-                ) AS employeeType,
+                ) AS employeeType
+				INTO #tmp
+    FROM CapsPay.Pr_Tax_Non_Symmetry t1
+
+    SELECT DISTINCT
+           t1.Tax_Non_Symmetry_Id AS nonSymmetryTaxId,
+           t1.Tax_Type_Id AS taxTypeId,
+           t1.Tax_Type_To_Replace_Id AS taxTypeToReplaceId,
+           t1.Is_All_Employee_Types_Except_Corps AS isAllEmployeeTypesExceptCorporation,
+		   t.employeeTypeIdList AS employeeTypeIdList,
+		   t.employeeType AS employeeType,
            t1.Effective_Date AS effectiveDate,
            t1.Calc_On AS calculateOn,
            t1.Calc_By AS calculateBy,
@@ -79,7 +86,7 @@ BEGIN
            t1.State AS state,
            t1.Wcomp_Type_Code AS workersCompensationTypeCode,
            t1.Exclude_Wcomp_Type_Code AS excludeWorkersCompensationTypeCode,
-           CONCAT(prtt.Description, IIF(eor.Corp_Code IS NOT NULL, ' - ', ''), ISNULL(eor.Corp_Code, '')) AS taxTypeDescription,
+           IIF(ISNULL(eor.Corp_Code,'')='',prtt.Description,CONCAT(prtt.Description,' - ',eor.Corp_Code)) AS taxTypeDescription,
            prtt.Tax_Type AS taxType,
            COALESCE(prtt2.Tax_Type, '') AS replaceTaxType,
            t1.Is_Exclude_Client AS isExcludeClient,
@@ -126,6 +133,7 @@ BEGIN
         LEFT JOIN CapsPay.Aa_Eor eor
             ON eor.Eor_Id = t1.Eor_Id
                AND eor.Is_Deleted = 0
+		LEFT JOIN #tmp t ON t.Tax_Non_Symmetry_Id = t1.Tax_Non_Symmetry_Id
     WHERE t1.Is_Deleted = 0
     ORDER BY prtt.Sort_Order,
              t1.Effective_Date;
