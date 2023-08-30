@@ -382,7 +382,7 @@ public class UploadAPIService {
 			result = "success";
 			//LOGGER.debug(httpResponse.getStatusLine().getStatusCode() + " ");
 		}else {
-			commonDao.saveScheduleJobLog(paramId, jobType, "Replace File in FMS FAILED with status code " +httpResponse.getStatusLine().getStatusCode()+" Reason: "+httpResponse.getStatusLine().getReasonPhrase());
+			commonDao.saveScheduleJobLog(paramId, jobType, "Replace File in FMS FAILED with status code " +httpResponse.getStatusLine().getStatusCode()+" Reason: "+CommonUtil.nullCheck(httpResponse.getStatusLine().getReasonPhrase()));
 			if(responseVO!=null && responseVO.getError()!=null && responseVO.getError().getMessage()!=null) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Replace File in FMS FAILED with Error Message "+responseVO.getError().getMessage());
 			}			
