@@ -2997,8 +2997,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		if(StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
 			errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;		  
 		}else {
-			boolean validBirthDate = CommonUtil.birthDateCheckForHundredYears(eorEmployeeDataDto.getBirthDate());
-			if(validBirthDate){
+			boolean invalidBirthDate = CommonUtil.birthDateCheckForHundredYears(eorEmployeeDataDto.getBirthDate());
+			if(invalidBirthDate){
 				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
 			}
 		}		
@@ -3682,8 +3682,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			 String strDate = sdf.format(nextYear);
 			 eorEmployeeDataDto.setBirthDate(strDate);
 		}else if(dobCheck) {
-			boolean validBirthDate = CommonUtil.birthDateCheckForHundredYears(eorEmployeeDataDto.getBirthDate());
-			if(validBirthDate) {
+			boolean invalidBirthDate = CommonUtil.birthDateCheckForHundredYears(eorEmployeeDataDto.getBirthDate());
+			if(invalidBirthDate) {
 				errorMsg += errorMsg.length()>0 ? " | Please enter a valid 'birthDate'" : "Please enter a valid 'birthDate'" ;
 			}
 		} 		 
