@@ -871,32 +871,16 @@ AS
         END;
 
 
-		IF EXISTS (SELECT 1 FROM  #tmp_gross_lines tcg
-	  INNER JOIN CapsPay.Hg_Contract hg ON hg.Contract_Id = tcg.Contract_Id
-	  AND hg.Is_Deleted=0
-	  INNER JOIN CapsPay.Hg_Union_Contract hguc ON hguc.Contract_Id = hg.Contract_Id
-	  AND hguc.Union_Local_Id = tcg.Union_Local_Id AND hguc.is_deleted=0 	  
-	  INNER JOIN CapsPay.Cl_Client_Not_Allowed_Title clnoall 
-	  ON  clnoall.Union_Contract_Id = hguc.Union_Contract_Id
-	  AND clnoall.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id 
-	  AND clnoall.Schedule_Id=tcg.Schedule_Id
-	  AND clnoall.Is_Deleted=0
-	  	  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = tcg.Project_Id
-	  AND proj.Client_Id = clnoall.Client_Id AND proj.Is_Deleted=0 )
-	  BEGIN 
             INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
-                 CONCAT('SSN # ', emp_m.ssn, 'NEW being paid as a Corp with an incompatible occupation ', occ.occ_code) AS Compute_Msg,
+                 CONCAT('SSN # ', emp_m.ssn, ' being paid as a Corp with an incompatible occupation ', occ.occ_code) AS Compute_Msg,
                  0
       FROM       #tmp_gross_lines tcg
-	  INNER JOIN CapsPay.Hg_Contract hg ON hg.Contract_Id = tcg.Contract_Id
-	  AND hg.Is_Deleted=0
-	  INNER JOIN CapsPay.Hg_Union_Contract hguc ON hguc.Contract_Id = hg.Contract_Id
+	  INNER JOIN CapsPay.Hg_Union_Contract hguc ON hguc.Contract_Id = tcg.Contract_Id
 	  AND hguc.Union_Local_Id = tcg.Union_Local_Id AND hguc.is_deleted=0 	  
 	  INNER JOIN CapsPay.Cl_Client_Not_Allowed_Title clnoall 
 	  ON  clnoall.Union_Contract_Id = hguc.Union_Contract_Id
 	  AND clnoall.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id 
-	  AND clnoall.Schedule_Id=tcg.Schedule_Id
 	  AND clnoall.Is_Deleted=0 AND clnoall.Is_Allowed_For_Corp=0
 	  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = tcg.Project_Id
 	  AND proj.Client_Id = clnoall.Client_Id AND proj.Is_Deleted=0 
@@ -920,10 +904,7 @@ AS
 
             RETURN;
         END;
-		END 
-		ELSE
-         BEGIN
-		 
+			 
       INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
                  CONCAT('SSN # ', emp_m.ssn, ' being paid as a Corp with an incompatible occupation ', occ.occ_code) AS Compute_Msg,
@@ -938,7 +919,19 @@ AS
                                                    AND occ.is_allowed_for_corp = 0
                                                    AND etype.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                                                         AND emp_m.is_deleted = 0;
+                                                         AND emp_m.is_deleted = 0
+     WHERE NOT EXISTS 
+	 				( SELECT 1 
+      FROM  CapsPay.Hg_Union_Contract hguc   
+	  INNER JOIN CapsPay.Cl_Client_Not_Allowed_Title clnoall 
+	  ON  clnoall.Union_Contract_Id = hguc.Union_Contract_Id
+	  AND clnoall.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id 
+	  AND clnoall.Is_Deleted=0 --AND clnoall.Is_Allowed_For_Corp=0
+	  AND  hguc.Contract_Id = tcg.Contract_Id
+	  AND hguc.Union_Local_Id = tcg.Union_Local_Id AND hguc.is_deleted=0 	
+	  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = tcg.Project_Id
+	  AND proj.Client_Id = clnoall.Client_Id AND proj.Is_Deleted=0 )
+
 
       IF EXISTS (SELECT 1
                  FROM   @V_Error_Msg
@@ -949,7 +942,7 @@ AS
 
             RETURN;
         END;
-		 END 
+		  
       INSERT INTO @V_Error_Msg
       SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has inactive contracts') AS error_message,
              0
