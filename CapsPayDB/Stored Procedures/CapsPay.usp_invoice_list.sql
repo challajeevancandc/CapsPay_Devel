@@ -88,7 +88,7 @@ AS
             (
                 Invoice_group_id BIGINT,
 				Invoice_Num BIGINT,
-				Batch_Id VARCHAR(1000),
+				Batch_Id VARCHAR(100),
 				Client_Name VARCHAR(100),
 				Am_Customer_Num VARCHAR(15),
 				Proj_Name VARCHAR(45),
