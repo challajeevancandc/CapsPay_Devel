@@ -1,5 +1,5 @@
-SET QUOTED_IDENTIFIER ON;
-SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_net_calc_error_validation]
@@ -802,6 +802,7 @@ BEGIN
 	SET Is_Deleted=1
 	WHERE Message LIKE '%HAS A NET CALC ERROR%'
 	AND Is_Deleted=0
+	AND Invoice_Group_Id=@P_Invoice_Group_Id
 
 	COMMIT TRANSACTION preDelete;
 
@@ -905,5 +906,3 @@ BEGIN
 END;
 
 GO
-
-
