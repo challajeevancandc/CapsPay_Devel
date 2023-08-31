@@ -189,6 +189,7 @@
 		SELECT file_reference_id
 		FROM   CapsPay.Pr_Invoice_Group WITH (NOLOCK)
 		WHERE  invoice_group_id = #{invoiceGroupId}
+		AND is_deleted = 0
 	</select>
 	
 	<select id="getInvoiceDataByInvoiceNumber" parameterType="java.util.Map" resultType="com.capspay.dto.setup.InvoiceDataVO">
@@ -215,10 +216,10 @@
                      ig.is_net_calc_error as isNetCalcError,
                      Count(inv_msg.invoice_messages_id) AS errors
                FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
-                     LEFT JOIN Capspay.Aa_bank_check_num_audit chkaud ON Chkaud.Invoice_group_id = ig.Invoice_group_id
+                     LEFT JOIN Capspay.Aa_bank_check_num_audit chkaud WITH (NOLOCK) ON Chkaud.Invoice_group_id = ig.Invoice_group_id
                      AND Chkaud.Is_deleted = 0
-                     LEFT JOIN Capspay.Aa_bank bnk ON Bnk.Bank_id = Chkaud.Bank_id
-                     LEFT JOIN Capspay.Pr_Invoice_Messages inv_msg ON ig.invoice_group_id = Inv_msg.invoice_group_id AND Inv_msg.is_deleted = 0 AND inv_msg.Severity = 'E'
+                     LEFT JOIN Capspay.Aa_bank bnk WITH (NOLOCK) ON Bnk.Bank_id = Chkaud.Bank_id and bnk.is_deleted = 0
+                     LEFT JOIN Capspay.Pr_Invoice_Messages inv_msg WITH (NOLOCK) ON ig.invoice_group_id = Inv_msg.invoice_group_id AND Inv_msg.is_deleted = 0 AND inv_msg.Severity = 'E'
                WHERE ig.invoice_group_id IN (${invoiceGroups})
                      AND ig.is_deleted = 0
                      GROUP BY IIF(ig.Status = 'Processed', IIF(ig.Is_Sent_To_Accounting = 1, 'SENT TO GL', IIF( ig.Is_checks_printed = 1 AND 
@@ -233,8 +234,8 @@
                      AS(
                      SELECT ig.invoiceGroupId,STRING_AGG(CONCAT(usr.last_name, ' ', usr.first_name),', ') AS clientCoordinatorName
                FROM invoicegroupdetails ig
-                     JOIN CapsPay.Cl_Client_Coordinators co ON co.Client_Id = ig.Client_Id AND co.Is_Deleted=0 AND co.Coordinator_Type='M'
-                     JOIN CapsPay.Sys_Security_User usr ON usr.Security_User_Id = co.Coordinator_User_Id AND usr.Is_Deleted=0
+                     JOIN CapsPay.Cl_Client_Coordinators co WITH (NOLOCK) ON co.Client_Id = ig.Client_Id AND co.Is_Deleted=0 AND co.Coordinator_Type='M'
+                     JOIN CapsPay.Sys_Security_User usr WITH (NOLOCK) ON usr.Security_User_Id = co.Coordinator_User_Id AND usr.Is_Deleted=0
                      AND usr.Office_Id=ig.Office_Id
                      GROUP BY ig.invoiceGroupId)
                      SELECT ig.invoiceGroupId,ig.status,ig.ddEffectiveDate,ig.processState,ig.bankNo,ig.fromCheckNum,ig.toCheckNum,ig.invoiceRptName,
@@ -243,10 +244,10 @@
 					  ISNULL(isNetCalcError,0) AS isNetCalcError,
 					  ISNULL(errors,0) AS errors
                FROM invoicegroupdetails ig
-                     JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.invoiceGroupId AND inv.Is_Deleted=0
-                     JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
-                     JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
-                     JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
+                     JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK) ON inv.Invoice_Group_Id = ig.invoiceGroupId AND inv.Is_Deleted=0
+                     JOIN CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
+                     JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+                     JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
                      LEFT JOIN coordinators co ON co.invoiceGroupId = ig.invoiceGroupId
 	</select>
 	
@@ -322,6 +323,7 @@
 		WHERE  invoice_group_id IN (${invoiceGroupIds}) AND
 		Is_Sent_To_Accounting = 1 AND 
  		File_Reference_Id IS NOT NULL
+		AND is_deleted = 0;
 	</select>
 	
 	<select id="getReportNameByInvoiceGrpId" parameterType="java.util.Map" 
