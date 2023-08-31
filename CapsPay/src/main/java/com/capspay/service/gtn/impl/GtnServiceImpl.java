@@ -1185,7 +1185,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void getHandlingFeeByTimecard(Long invoiceGroupId) throws Exception {
-		gtnCalculationDao.getHandlingFeeByTimecard(invoiceGroupId);
+	public void calculateHandlingFeeByTimecard(Long invoiceGroupId) throws Exception {
+		gtnCalculationDao.calculateHandlingFeeByTimecard(invoiceGroupId);
 	}
 }
