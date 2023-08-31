@@ -1,5 +1,5 @@
-SET QUOTED_IDENTIFIER ON;
-SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[usp_invoice_total_compare](
        @P_Invoice_Group_Id BIGINT ,
@@ -169,22 +169,35 @@ BEGIN
 	
     BEGIN TRY
 
-	BEGIN TRANSACTION preDelete;
+	--BEGIN TRANSACTION preDelete;
 
-	UPDATE invgt
-	SET invgt.Is_Deleted=1,invgt.Updated_On=GETDATE()
-	FROM CapsPay.Invoice_Group_Totals invgt
-	WHERE invgt.Invoice_Group_Id=@P_Invoice_Group_Id
+	--UPDATE invgt
+	--SET invgt.Is_Deleted=1,invgt.Updated_On=GETDATE()
+	--FROM CapsPay.Invoice_Group_Totals invgt
+	--WHERE invgt.Invoice_Group_Id=@P_Invoice_Group_Id
+
+	--UPDATE invmsg
+	--SET invmsg.Is_Deleted=1
+	--FROM CapsPay.Pr_Invoice_Messages invmsg
+	--WHERE invmsg.Message LIKE '%HAS AN INVOICE TOTAL MISMATCH%'
+	--AND invmsg.Is_Deleted=0
+
+	--COMMIT TRANSACTION preDelete;
+
+        BEGIN TRANSACTION Invoice_Group_Totals;
+
+	--UPDATE invgt
+	--SET invgt.Is_Deleted=1,invgt.Updated_On=GETDATE()
+	--FROM CapsPay.Invoice_Group_Totals invgt
+	--WHERE invgt.Invoice_Group_Id=@P_Invoice_Group_Id
+	--AND invgt.Is_Deleted=0
 
 	UPDATE invmsg
 	SET invmsg.Is_Deleted=1
 	FROM CapsPay.Pr_Invoice_Messages invmsg
 	WHERE invmsg.Message LIKE '%HAS AN INVOICE TOTAL MISMATCH%'
-	AND invmsg.Is_Deleted=0
+	AND invmsg.Is_Deleted=0 AND invmsg.Invoice_Group_Id=@P_Invoice_Group_Id
 
-	COMMIT TRANSACTION preDelete;
-
-        BEGIN TRANSACTION Invoice_Group_Totals;
         INSERT INTO CapsPay.Pr_Invoice_Messages
         (
             Invoice_Id,
@@ -243,7 +256,7 @@ BEGIN
         COMMIT TRANSACTION Invoice_Group_Totals;
     END TRY
     BEGIN CATCH
-		ROLLBACK TRANSACTION preDelete;
+		--ROLLBACK TRANSACTION preDelete;
         ROLLBACK TRANSACTION Invoice_Group_Totals;
         THROW;
     END CATCH;
@@ -275,6 +288,3 @@ BEGIN
 	
 END;
 GO
-
-
---

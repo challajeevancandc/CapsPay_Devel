@@ -763,7 +763,7 @@ AS
           END;
 
 		BEGIN TRY 
-		BEGIN TRANSACTION Invoice_Group_Totals;
+		BEGIN TRANSACTION IGT_Invoice_Details;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 		(
 		    Invoice_Group_Id,
@@ -787,10 +787,10 @@ AS
 		 FROM #tmpresults
 		 WHERE @P_Is_Gtn=1
 		 GROUP BY idinvoicegroup
-		 COMMIT TRANSACTION Invoice_Group_Totals;
+		 COMMIT TRANSACTION IGT_Invoice_Details;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION Invoice_Group_Totals;
+        ROLLBACK TRANSACTION IGT_Invoice_Details;
         THROW;
     END CATCH;
 
@@ -948,7 +948,7 @@ AS
                       SUM(isnull(amount, 0)) != 0) sub1;
 
 		BEGIN TRY 
-		BEGIN TRANSACTION sub_Invoice_Group_Totals;
+		BEGIN TRANSACTION sub_IGT_Invoice_Details;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 		(
 		    Invoice_Group_Id,
@@ -972,10 +972,10 @@ AS
 		 FROM #sub1
 		 WHERE @P_Is_Gtn=1
 		 GROUP BY idinvoicegroup
-		 COMMIT TRANSACTION sub_Invoice_Group_Totals;
+		 COMMIT TRANSACTION sub_IGT_Invoice_Details;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION sub_Invoice_Group_Totals;
+        ROLLBACK TRANSACTION sub_IGT_Invoice_Details;
         THROW;
     END CATCH;
             -- else
@@ -1088,7 +1088,7 @@ AS
           rate_type;
 
 		  	  BEGIN TRY 
-		BEGIN TRANSACTION feeInvoice_Group_Totals;
+		BEGIN TRANSACTION fee_IGT_Invoice_Details;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 		(
 		    Invoice_Group_Id,
@@ -1112,10 +1112,10 @@ AS
 		 FROM #tmpfeddt
 		 WHERE @P_Is_Gtn=1
 		 GROUP BY idinvoicegroup
-		 COMMIT TRANSACTION feeInvoice_Group_Totals;
+		 COMMIT TRANSACTION fee_IGT_Invoice_Details;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION feeInvoice_Group_Totals;
+        ROLLBACK TRANSACTION fee_IGT_Invoice_Details;
         THROW;
     END CATCH;
 	SELECT idinvoice,
