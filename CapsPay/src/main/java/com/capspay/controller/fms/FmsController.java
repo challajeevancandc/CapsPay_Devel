@@ -2371,7 +2371,7 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setEmployeeStatus("D");
 					eorEmployeeDataDto.setIsCompletedI9Received(0);
 					eorEmployeeDataDto.setMessage(errMsg);
-				}else if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
+				}else if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0 || CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 1) {
 					eorEmployeeDataDto.setEmployeeStatus("A");
 					eorEmployeeDataDto.setIsCompletedI9Received(1);
 				}
