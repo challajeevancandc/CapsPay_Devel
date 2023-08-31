@@ -225,13 +225,13 @@ AS
           SET @V_Ing_Rows = @@ROWCOUNT
 
 
-		  UPDATE unconso_igt
-       SET    is_deleted = 1
-	   FROM   Capspay.Invoice_Group_Totals unconso_igt
-       WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
-		  AND Is_Deleted=0
+		  --UPDATE unconso_igt
+    --   SET    is_deleted = 1
+	   --FROM   Capspay.Invoice_Group_Totals unconso_igt
+    --   WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
+		  --AND Is_Deleted=0
 
-		  SET @V_inv_total =@@ROWCOUNT
+		  --SET @V_inv_total =@@ROWCOUNT
           --
           UPDATE Capspay.Rp_Report_Audit
           SET    remove_datetime = GETDATE(),
