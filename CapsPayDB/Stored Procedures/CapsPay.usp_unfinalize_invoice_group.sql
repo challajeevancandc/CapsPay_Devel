@@ -126,13 +126,13 @@ AS
 
           SET @V_Ig_Rows = @@ROWCOUNT
 		  
-		  UPDATE unfin_igt
-       SET    is_deleted = 1
-	   FROM   Capspay.Invoice_Group_Totals unfin_igt
-       WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
-		  AND Is_Deleted=0
+		  --UPDATE unfin_igt
+    --   SET    is_deleted = 1
+	   --FROM   Capspay.Invoice_Group_Totals unfin_igt
+    --   WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
+		  --AND Is_Deleted=0
 
-		  SET @V_inv_total =@@ROWCOUNT
+		  --SET @V_inv_total =@@ROWCOUNT
          
 
           -- Delete Garnishment Credits as IG has been unfinalized
