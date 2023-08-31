@@ -13,9 +13,9 @@ CREATE TABLE [CapsPay].[Invoice_Group_Totals]
 GO
 ALTER TABLE [CapsPay].[Invoice_Group_Totals] ADD CONSTRAINT [PK_Invoice_Group_Totals] PRIMARY KEY CLUSTERED  ([Invoice_Group_Totals_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Invoice_Group_Totals_Invoice_Group_Totals_Id] ON [CapsPay].[Invoice_Group_Totals] ([Invoice_Group_Totals_Id]) INCLUDE ([Invoice_Group_Id], [Invoice_Group_Totals_Id], [Is_Deleted], [Report_Id], [SP_Name]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Invoice_Group_Totals_Invoice_Group_Totals_Id] ON [CapsPay].[Invoice_Group_Totals] ([Invoice_Group_Totals_Id]) INCLUDE ([Invoice_Group_Id], [Is_Deleted], [Report_Id], [SP_Name]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Invoice_Group_Totals_Is_Deleted] ON [CapsPay].[Invoice_Group_Totals] ([Is_Deleted]) INCLUDE ([Invoice_Group_Totals_Id],[Invoice_Group_Id],[Report_Id], [SP_Name]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Invoice_Group_Totals_Invoice_Group_Id] ON [CapsPay].[Invoice_Group_Totals] ([Invoice_Group_Id]) INCLUDE ([Invoice_Group_Totals_Id],[Invoice_Group_Id],[Report_Id], [SP_Name]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Invoice_Group_Totals_Invoice_Group_Id] ON [CapsPay].[Invoice_Group_Totals] ([Invoice_Group_Id]) INCLUDE ([Invoice_Group_Totals_Id],[Report_Id], [SP_Name]) ON [PRIMARY]
 GO
