@@ -923,8 +923,8 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
-	public void getHandlingFeeByTimecard(Long invoiceGroupId) {
-		sessionTemplate.selectOne("gtnCalculationSqlMap.getHandlingFeeByTimecard", invoiceGroupId);		
+	public void calculateHandlingFeeByTimecard(Long invoiceGroupId) {
+		sessionTemplate.selectOne("gtnCalculationSqlMap.calculateHandlingFeeByTimecard", invoiceGroupId);		
 	}
 	@Override
 	@Transactional (propagation = Propagation.REQUIRED)

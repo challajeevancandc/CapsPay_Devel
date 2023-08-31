@@ -133,5 +133,5 @@ public interface GtnService {
 	
 	Integer updateInvoiceTotalByInvoiceGroup(Long invoiceGroupId, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
 	
-	void getHandlingFeeByTimecard(Long invoiceGroupId) throws Exception;
+	void calculateHandlingFeeByTimecard(Long invoiceGroupId) throws Exception;
 }

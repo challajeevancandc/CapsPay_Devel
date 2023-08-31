@@ -885,8 +885,8 @@
       AND ig.Is_Sent_To_Accounting = 0
       AND ig.Is_Deleted = 0;
 	 </select>
-	 <select id="getHandlingFeeByTimecard" parameterType="java.lang.Long">
-		EXEC CapsPay.usp_get_HandlingFee_ByTimecard #{invoiceGroupId};
+	 <select id="calculateHandlingFeeByTimecard" parameterType="java.lang.Long">
+		EXEC CapsPay.usp_Insert_HandlingFee_ByTimecard #{invoiceGroupId};
 	</select>
 	 <select id="getInvoiceTotalCompare" parameterType="java.util.Map">
 		EXEC CapsPay.usp_invoice_total_compare #{invoiceGroupId},#{updateUser};

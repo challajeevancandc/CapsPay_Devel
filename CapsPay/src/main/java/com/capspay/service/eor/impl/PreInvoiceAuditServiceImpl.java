@@ -918,7 +918,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			
 			//Calling Handling Fee SP getHandlingFeeByTimecard
-			gtnService.getHandlingFeeByTimecard(invoiceGroupId);
+			gtnService.calculateHandlingFeeByTimecard(invoiceGroupId);
 			
 			// Update Tax Id for PS_EOR_TAX AND TC_TIMECARD_BILLING_TAX
 			gtnService.updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);

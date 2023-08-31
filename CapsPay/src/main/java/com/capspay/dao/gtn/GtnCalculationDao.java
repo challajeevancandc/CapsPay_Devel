@@ -223,7 +223,7 @@ public interface GtnCalculationDao {
 	List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId);
 	List<Long> getInvoiceGroupIdsByProcessStatus(List<Long> invoiceGroupIds);
 	
-	void getHandlingFeeByTimecard(Long invoiceGroupId);
+	void calculateHandlingFeeByTimecard(Long invoiceGroupId);
 
 	void getInvoiceTotalCompare(Long invoiceGroupId,Integer updateUser);
 	
