@@ -1811,9 +1811,7 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setBirthDate(ApplicationConstants.EMPTY_STRING);
 			        }
 				}
-				if(eorEmployeeDataDto.getIsCompletedI9Received() == 0) {
-					eorEmployeeDataDto.setEmployeeStatus("D");
-				}
+				//Checking I9 Employee Validation
 				if(i9FormData != null) {
 					errMsg = eorEmployeeService.i9EmployeeValidation(eorEmployeeDataDto);
 				}				 
@@ -1821,7 +1819,10 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setEmployeeStatus("D");
 					eorEmployeeDataDto.setIsCompletedI9Received(0);
 					eorEmployeeDataDto.setMessage(errMsg);
-				}else if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0 || CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 1) {
+				}else if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
+					eorEmployeeDataDto.setEmployeeStatus("A");
+					eorEmployeeDataDto.setIsCompletedI9Received(0);
+				}else if(CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 1){
 					eorEmployeeDataDto.setEmployeeStatus("A");
 					eorEmployeeDataDto.setIsCompletedI9Received(1);
 				}
@@ -1911,7 +1912,7 @@ public class FmsController extends ErrorHandlingController {
 					String noteMsg = "The Address has been modified in the batch : " + capspayTrackingId;
 					this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
 				}
-				// I9 Validation
+				//Checking I9 Employee Validation
 				if(i9FormData != null) {
 					errMsg = eorEmployeeService.i9EmployeeValidation(eorEmployeeDataDto);
 				}
