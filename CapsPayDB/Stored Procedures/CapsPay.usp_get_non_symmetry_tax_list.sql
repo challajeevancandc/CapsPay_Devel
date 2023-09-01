@@ -46,6 +46,7 @@ BEGIN
                 ) AS employeeType
 				INTO #tmp
     FROM CapsPay.Pr_Tax_Non_Symmetry t1
+    WHERE t1.Is_Deleted = 0
 
     SELECT DISTINCT
            t1.Tax_Non_Symmetry_Id AS nonSymmetryTaxId,
