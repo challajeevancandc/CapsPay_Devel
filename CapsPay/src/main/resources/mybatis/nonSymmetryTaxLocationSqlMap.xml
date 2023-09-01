@@ -6,28 +6,7 @@
     
     <select id="getNonSymmetryTaxLocationList" resultType="com.capspay.dto.system.NonSymmetryTaxLocationDto">
     
-	SELECT t1.tax_non_symmetry_location_id AS nonSymmetryTaxLocationId,
-			t1.tax_non_symmetry_id AS nonSymmetryTaxId,
-			t1.location_id AS locationId,
-			t1.location_level AS locationLevel,
-			prtt.description AS taxTypeDescription,
-			sul.loc_code AS locationCode,
-			sul.loc_name AS locationName,
-			sul.loc_state AS locationState,
-			t1.is_deleted AS deleted,
-			t1.update_count AS updateCount,
-			t1.updated_on AS updateDatetime,
-			t1.updated_by AS updateUser,
-			t2.user_id AS userId
-	FROM capspay.pr_tax_non_symmetry_location t1
-	LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
-		INNER JOIN capspay.pr_tax_non_symmetry prtns ON prtns.tax_non_symmetry_id = t1.tax_non_symmetry_id
-		INNER JOIN capspay.pr_tax_type prtt ON prtns.tax_type_id = prtt.tax_type_id
-		INNER JOIN capspay.su_location sul ON sul.location_id = t1.location_id
-	WHERE t1.is_deleted = 0
-	ORDER BY
-		sul.loc_state,
-		sul.loc_name 
+          EXEC Capspay.usp_get_non_symmetry_tax_location_list 
     </select>
 </mapper>
 
