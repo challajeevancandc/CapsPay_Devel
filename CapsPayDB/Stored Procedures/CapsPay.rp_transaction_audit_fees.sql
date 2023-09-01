@@ -548,7 +548,7 @@ AS
 		--,
   --      rate_type
          BEGIN TRY
-         BEGIN TRANSACTION Invoice_Group_Totals;
+         BEGIN TRANSACTION IGT_transaction_audit_fees;
          INSERT INTO CapsPay.Invoice_Group_Totals
          (
             Invoice_Group_Id,
@@ -579,10 +579,10 @@ AS
          FROM #bea2tx
          WHERE @P_Is_Gtn=1
          GROUP BY Invoice_group_id;
-         COMMIT TRANSACTION Invoice_Group_Totals;
+         COMMIT TRANSACTION IGT_transaction_audit_fees;
          END TRY
          BEGIN CATCH
-             ROLLBACK TRANSACTION Invoice_Group_Totals;
+             ROLLBACK TRANSACTION IGT_transaction_audit_fees;
              THROW;
          END CATCH;
 

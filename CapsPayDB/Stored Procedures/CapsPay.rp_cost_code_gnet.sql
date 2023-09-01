@@ -8207,7 +8207,7 @@ AS
                                                                                            '|' + tk10_val
                                                                                        END)
 			BEGIN TRY
-            BEGIN TRANSACTION Invoice_Group_Totals;
+            BEGIN TRANSACTION IGT_cost_code_gnet;
 		    INSERT INTO CapsPay.Invoice_Group_Totals
 	        (
 	            Invoice_Group_Id,
@@ -8233,10 +8233,10 @@ AS
 	         WHERE @P_Is_Gtn=1
 	         GROUP BY inv.Invoice_Group_Id
 	         
-	         COMMIT TRANSACTION Invoice_Group_Totals;
+	         COMMIT TRANSACTION IGT_cost_code_gnet;
              END TRY
              BEGIN CATCH
-                 ROLLBACK TRANSACTION Invoice_Group_Totals;
+                 ROLLBACK TRANSACTION IGT_cost_code_gnet;
                  THROW;
              END CATCH;
             SELECT caggregate,
@@ -8629,7 +8629,7 @@ AS
               pc_country,
               pc_phone
 			  BEGIN TRY
-            BEGIN TRANSACTION rpInvoice_Group_Totals;
+            BEGIN TRANSACTION Sub_IGT_cost_code_gnet;
 		    INSERT INTO CapsPay.Invoice_Group_Totals
 	        (
 	            Invoice_Group_Id,
@@ -8655,10 +8655,10 @@ AS
 	         WHERE @P_Is_Gtn=1
 	         GROUP BY inv.Invoice_Group_Id
 	         
-	         COMMIT TRANSACTION rpInvoice_Group_Totals;
+	         COMMIT TRANSACTION Sub_IGT_cost_code_gnet;
              END TRY
              BEGIN CATCH
-                 ROLLBACK TRANSACTION rpInvoice_Group_Totals;
+                 ROLLBACK TRANSACTION Sub_IGT_cost_code_gnet;
                  THROW;
              END CATCH;
             IF @P_Report_Id = 2 -- called from another SP, only want tResult, not the resultset (SELECT)

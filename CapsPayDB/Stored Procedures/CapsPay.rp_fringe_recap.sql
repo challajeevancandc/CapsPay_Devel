@@ -2050,7 +2050,7 @@ AS
             eor.logo_path
         END;
 		BEGIN TRY
-	    BEGIN TRANSACTION Invoice_Group_Totals;
+	    BEGIN TRANSACTION IGT_fringe_recap;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 	  (
 	      Invoice_Group_Id,
@@ -2075,10 +2075,10 @@ AS
 	  WHERE @P_Is_Gtn=1
 	  GROUP BY idinvoice_group;
 
-	  COMMIT TRANSACTION Invoice_Group_Totals;
+	  COMMIT TRANSACTION IGT_fringe_recap;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION Invoice_Group_Totals;
+        ROLLBACK TRANSACTION IGT_fringe_recap;
         THROW;
     END CATCH;
 	

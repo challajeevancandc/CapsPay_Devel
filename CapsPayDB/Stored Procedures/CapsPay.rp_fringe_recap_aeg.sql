@@ -1495,7 +1495,7 @@ AS
       WHERE  cinvno = 0
 
 	  BEGIN TRY
-      BEGIN TRANSACTION Invoice_Group_Totals;
+      BEGIN TRANSACTION IGT_fringe_recap_aeg;
 	  INSERT INTO CapsPay.Invoice_Group_Totals
 	  (
 	      Invoice_Group_Id,
@@ -1518,10 +1518,10 @@ AS
 	  NULL AS Sub_Report_Id
 	  FROM #treport
 	  WHERE @P_Is_Gtn=1;
-	  COMMIT TRANSACTION Invoice_Group_Totals;
+	  COMMIT TRANSACTION IGT_fringe_recap_aeg;
          END TRY
          BEGIN CATCH
-             ROLLBACK TRANSACTION Invoice_Group_Totals;
+             ROLLBACK TRANSACTION IGT_fringe_recap_aeg;
              THROW;
          END CATCH;
       --  --------------------------

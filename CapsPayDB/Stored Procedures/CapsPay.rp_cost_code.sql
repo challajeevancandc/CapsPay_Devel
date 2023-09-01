@@ -4956,7 +4956,7 @@ AS
                                                                                              END))
  
 			BEGIN TRY
-            BEGIN TRANSACTION rp1Invoice_Group_Totals;
+            BEGIN TRANSACTION IGT_cost_code;
 		    INSERT INTO CapsPay.Invoice_Group_Totals
 	        (
 	            Invoice_Group_Id,
@@ -4982,10 +4982,10 @@ AS
 	        WHERE @P_Is_Gtn=1
 	        GROUP BY inv.Invoice_Group_Id
 	        
-	        COMMIT TRANSACTION rp1Invoice_Group_Totals;
+	        COMMIT TRANSACTION IGT_cost_code;
             END TRY
             BEGIN CATCH
-                ROLLBACK TRANSACTION rp1Invoice_Group_Totals;
+                ROLLBACK TRANSACTION IGT_cost_code;
                 THROW;
             END CATCH;
             SELECT caggregate,
@@ -5374,7 +5374,7 @@ AS
               pc_phone
 			 
 			 BEGIN TRY
-            BEGIN TRANSACTION rp2Invoice_Group_Totals;
+            BEGIN TRANSACTION sub_IGT_cost_code;
 		    INSERT INTO CapsPay.Invoice_Group_Totals
 	        (
 	            Invoice_Group_Id,
@@ -5400,10 +5400,10 @@ AS
 	        WHERE @P_Is_Gtn=1
 	        GROUP BY inv.Invoice_Group_Id
 	        
-	        COMMIT TRANSACTION rp2Invoice_Group_Totals;
+	        COMMIT TRANSACTION sub_IGT_cost_code;
             END TRY
             BEGIN CATCH
-                ROLLBACK TRANSACTION rp2Invoice_Group_Totals;
+                ROLLBACK TRANSACTION sub_IGT_cost_code;
                 THROW;
             END CATCH;
 

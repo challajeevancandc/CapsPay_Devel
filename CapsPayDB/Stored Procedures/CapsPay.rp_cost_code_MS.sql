@@ -4201,7 +4201,7 @@ concat((CASE
 			 ;  
 
 	    BEGIN TRY 
-		BEGIN TRANSACTION Invoice_Group_Totals;
+		BEGIN TRANSACTION IGT_cost_code_MS;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 		(
 		    Invoice_Group_Id,
@@ -4225,10 +4225,10 @@ concat((CASE
 		 FROM #pre_result
 		 WHERE @P_Is_Gtn=1
 		 GROUP BY Invoice_Group_Id
-		 COMMIT TRANSACTION Invoice_Group_Totals;
+		 COMMIT TRANSACTION IGT_cost_code_MS;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION Invoice_Group_Totals;
+        ROLLBACK TRANSACTION IGT_cost_code_MS;
         THROW;
     END CATCH;
 			 SELECT 

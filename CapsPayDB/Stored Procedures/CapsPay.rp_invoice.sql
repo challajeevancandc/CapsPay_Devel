@@ -739,7 +739,7 @@ AS
         END
 
 		BEGIN TRY
-        BEGIN TRANSACTION Invoice_Group_Totals;
+        BEGIN TRANSACTION IGT_invoice;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 		(
 		    Invoice_Group_Id,
@@ -762,10 +762,10 @@ AS
 		1 AS Sub_Report_Id
 		 FROM #tmp_final
 		 WHERE @P_Is_Gtn=1
-	     COMMIT TRANSACTION Invoice_Group_Totals;
+	     COMMIT TRANSACTION IGT_invoice;
          END TRY
          BEGIN CATCH
-             ROLLBACK TRANSACTION Invoice_Group_Totals;
+             ROLLBACK TRANSACTION IGT_invoice;
              THROW;
          END CATCH;
 

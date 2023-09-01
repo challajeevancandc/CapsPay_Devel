@@ -828,7 +828,7 @@ GROUP      BY
         #tmpinvcr.invoice_id
 
 		BEGIN TRY
-        BEGIN TRANSACTION Invoice_Group_Totals;
+        BEGIN TRANSACTION IGT_invoice_bmp;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 		(
 		    Invoice_Group_Id,
@@ -851,10 +851,10 @@ GROUP      BY
 		1 AS Sub_Report_Id
 		 FROM #tmpresult
 		 WHERE @P_Is_Gtn=1
-	     COMMIT TRANSACTION Invoice_Group_Totals;
+	     COMMIT TRANSACTION IGT_invoice_bmp;
          END TRY
          BEGIN CATCH
-             ROLLBACK TRANSACTION Invoice_Group_Totals;
+             ROLLBACK TRANSACTION IGT_invoice_bmp;
              THROW;
          END CATCH;
 
