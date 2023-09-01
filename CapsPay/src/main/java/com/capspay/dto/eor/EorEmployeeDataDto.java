@@ -181,7 +181,6 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer isRetainMasterData;
 	private String addressMessage = ApplicationConstants.EMPTY_STRING;
 	private Integer isCurrentW4Federal;
-	private Long lastPayrollInputId;
 	
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
@@ -1417,13 +1416,5 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setIsCurrentW4Federal(Integer isCurrentW4Federal) {
 		this.isCurrentW4Federal = isCurrentW4Federal;
-	}
-
-	public Long getLastPayrollInputId() {
-		return lastPayrollInputId;
-	}
-
-	public void setLastPayrollInputId(Long lastPayrollInputId) {
-		this.lastPayrollInputId = lastPayrollInputId;
 	}
 }

@@ -1307,7 +1307,7 @@ public class FmsController extends ErrorHandlingController {
 			try {
 				if(i9FormData!=null) {
 					eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto);
-					eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
+					//eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
 					eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 					if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
 						String msg = "DOB invalid or not provided in Batch:"+capspayTrackingId;
