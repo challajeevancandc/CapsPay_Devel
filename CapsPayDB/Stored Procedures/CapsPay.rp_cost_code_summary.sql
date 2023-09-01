@@ -2063,6 +2063,18 @@ AS
       --  --------------------------
       --  final aggregated, sorted output
       --  --------------------------
+
+	  DECLARE @V_Is_Finalize BIT=0;
+		 SELECT
+				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
+		 FROM CapsPay.Pr_Invoice_Group ig
+		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_From
+		 AND @P_Is_Gtn=1
+		 AND ig.Is_Deleted=0;
+
+	  IF(@V_Is_Finalize=0)
+	  BEGIN
+      
 	  BEGIN TRY 
 		BEGIN TRANSACTION IGT_cost_code_summary;
 		INSERT INTO CapsPay.Invoice_Group_Totals
@@ -2080,13 +2092,12 @@ AS
 		idinvoice_group AS Invoice_Group_Id,
 		878 AS Report_Id,
 		'capspay.rp_cost_code_summary' AS SP_Name,
-		SUM(line_total) AS Invoice_Total,
+		SUM(t.line_total) AS Invoice_Total,
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
 		@P_User_Id AS Created_By,
 		NULL AS Sub_Report_Id
-		 FROM #tmp_result
-		 WHERE @P_Is_Gtn=1
+		 FROM #tmp_result t
 		 GROUP BY idinvoice_group
 		 COMMIT TRANSACTION IGT_cost_code_summary;
     END TRY
@@ -2094,6 +2105,8 @@ AS
         ROLLBACK TRANSACTION IGT_cost_code_summary;
         THROW;
     END CATCH;
+	END;
+
 
       SELECT MAX(idclient) AS idClient,
              MAX(am_customer_num) AS am_customer_num,

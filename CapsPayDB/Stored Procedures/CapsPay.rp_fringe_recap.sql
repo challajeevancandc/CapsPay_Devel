@@ -2049,6 +2049,17 @@ AS
           ELSE
             eor.logo_path
         END;
+
+		DECLARE @V_Is_Finalize BIT=0;
+		SELECT @V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
+		 FROM CapsPay.Pr_Invoice_Group ig
+		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
+		 AND @P_Is_Gtn=1
+		 AND ig.Is_Deleted=0
+
+        
+		IF(@V_Is_Finalize=0)
+		Begin
 		BEGIN TRY
 	    BEGIN TRANSACTION IGT_fringe_recap;
 		INSERT INTO CapsPay.Invoice_Group_Totals
@@ -2063,7 +2074,7 @@ AS
 		  Sub_Report_Id
 	  )
 	  SELECT 
-	  idinvoice_group AS Invoice_Group_Id,
+	  #tresult.idinvoice_group AS Invoice_Group_Id,
 	  IIF(@P_Report_id=1,974,763) AS  Report_Id,
 	  'CapsPay.rp_fringe_recap' AS SP_Name,
 	  sum(total_gross+tax_fica+tax_medi+tax_fui+tax_sui+fee_wcomp+fee_phw+fee_vac+fee_adv+fee_other+fee_handling)AS Invoice_Total,
@@ -2072,8 +2083,7 @@ AS
 	  @P_User_Id AS Created_By,
 	  NULL AS Sub_Report_Id
 	  FROM #tresult
-	  WHERE @P_Is_Gtn=1
-	  GROUP BY idinvoice_group;
+	  GROUP BY #tresult.idinvoice_group;
 
 	  COMMIT TRANSACTION IGT_fringe_recap;
     END TRY
@@ -2081,6 +2091,7 @@ AS
         ROLLBACK TRANSACTION IGT_fringe_recap;
         THROW;
     END CATCH;
+	END ;
 	
 
       SELECT aggregate_by,

@@ -643,6 +643,14 @@ AS
                          union_id) RC ON #tmptx.category = RC.category
                                          AND #tmptx.union_id = RC.union_id
                                          AND rate_types = '%';
+		 DECLARE @V_Is_Finalize BIT=0;
+		 SELECT
+				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
+		 FROM CapsPay.Pr_Invoice_Group ig
+		 JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0
+		 WHERE inv.Invoice_Id=@P_Invoice_Id
+		 AND @P_Is_Gtn=1
+		 AND ig.Is_Deleted=0
 
       --
       --	casting commission gets it's own category for the Invoice
@@ -762,6 +770,8 @@ AS
               0
           END;
 
+		IF(@V_Is_Finalize=0)
+		Begin
 		BEGIN TRY 
 		BEGIN TRANSACTION IGT_Invoice_Details;
 		INSERT INTO CapsPay.Invoice_Group_Totals
@@ -779,13 +789,12 @@ AS
 		idinvoicegroup AS Invoice_Group_Id,
 		@P_ReportId AS Report_Id,
 		'CapsPay.rp_invoice_details' AS SP_Name,
-		SUM(ISNULL(amount,0)) AS Invoice_Total,
+		SUM(ISNULL(tr.amount,0)) AS Invoice_Total,
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
 		NULL AS Created_By,
 		2 AS Sub_Report_Id
-		 FROM #tmpresults
-		 WHERE @P_Is_Gtn=1
+		 FROM #tmpresults tr
 		 GROUP BY idinvoicegroup
 		 COMMIT TRANSACTION IGT_Invoice_Details;
     END TRY
@@ -793,6 +802,7 @@ AS
         ROLLBACK TRANSACTION IGT_Invoice_Details;
         THROW;
     END CATCH;
+	END;
 
 	SELECT Invoice_Id,
           idinvoice,
@@ -947,6 +957,8 @@ AS
                     HAVING
                       SUM(isnull(amount, 0)) != 0) sub1;
 
+		IF(@V_Is_Finalize=0)
+		Begin
 		BEGIN TRY 
 		BEGIN TRANSACTION sub_IGT_Invoice_Details;
 		INSERT INTO CapsPay.Invoice_Group_Totals
@@ -964,13 +976,12 @@ AS
 		idinvoicegroup AS Invoice_Group_Id,
 		@P_ReportId AS Report_Id,
 		'CapsPay.rp_invoice_details' AS SP_Name,
-		SUM(ISNULL(amount,0)) AS Invoice_Total,
+		SUM(ISNULL(#sub1.amount,0)) AS Invoice_Total,
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
 		NULL AS Created_By,
 		2 AS Sub_Report_Id
 		 FROM #sub1
-		 WHERE @P_Is_Gtn=1
 		 GROUP BY idinvoicegroup
 		 COMMIT TRANSACTION sub_IGT_Invoice_Details;
     END TRY
@@ -978,6 +989,7 @@ AS
         ROLLBACK TRANSACTION sub_IGT_Invoice_Details;
         THROW;
     END CATCH;
+	END;
             -- else
             SELECT idinvoice,
                    category_name,
@@ -1087,7 +1099,9 @@ AS
           actual_rate,
           rate_type;
 
-		  	  BEGIN TRY 
+		IF(@V_Is_Finalize=0)
+		Begin
+		BEGIN TRY 
 		BEGIN TRANSACTION fee_IGT_Invoice_Details;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 		(
@@ -1104,13 +1118,12 @@ AS
 		 idinvoicegroup AS Invoice_Group_Id,
 		@P_ReportId AS Report_Id,
 		'CapsPay.rp_invoice_details' AS SP_Name,
-		SUM(ISNULL(amount,0)) AS Invoice_Total,
+		SUM(ISNULL(#tmpfeddt.amount,0)) AS Invoice_Total,
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
 		NULL AS Created_By,
 		2 AS Sub_Report_Id
 		 FROM #tmpfeddt
-		 WHERE @P_Is_Gtn=1
 		 GROUP BY idinvoicegroup
 		 COMMIT TRANSACTION fee_IGT_Invoice_Details;
     END TRY
@@ -1118,6 +1131,8 @@ AS
         ROLLBACK TRANSACTION fee_IGT_Invoice_Details;
         THROW;
     END CATCH;
+	END;
+
 	SELECT idinvoice,
            category_name,
            category,

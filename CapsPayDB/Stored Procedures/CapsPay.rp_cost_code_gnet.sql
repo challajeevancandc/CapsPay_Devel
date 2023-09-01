@@ -5977,7 +5977,16 @@ AS
                          AND frLine.is_pay_to_employee = 0
               GROUP      BY
                i.pay_card_id) hol
-      WHERE  hol.holiday_accrued_amount != 0
+      WHERE  hol.holiday_accrued_amount != 0;
+
+	  DECLARE @V_Is_Finalize BIT=0;
+		 SELECT
+				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
+		 FROM CapsPay.Pr_Invoice_Group ig
+		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
+		 AND @P_Is_Gtn=1
+		 AND ig.Is_Deleted=0;
+
 
       IF @P_Report_Id = 1
         BEGIN
@@ -8206,6 +8215,9 @@ AS
                                                                                          ELSE
                                                                                            '|' + tk10_val
                                                                                        END)
+
+			IF(@V_Is_Finalize=0)
+		 BEGIN
 			BEGIN TRY
             BEGIN TRANSACTION IGT_cost_code_gnet;
 		    INSERT INTO CapsPay.Invoice_Group_Totals
@@ -8239,6 +8251,8 @@ AS
                  ROLLBACK TRANSACTION IGT_cost_code_gnet;
                  THROW;
              END CATCH;
+			 END;
+
             SELECT caggregate,
                    batch_number,
                    invoice_number,
@@ -8627,7 +8641,10 @@ AS
               pc_addr_state,
               pc_addr_zip,
               pc_country,
-              pc_phone
+              pc_phone;
+
+		IF(@V_Is_Finalize=0)
+		 BEGIN
 			  BEGIN TRY
             BEGIN TRANSACTION Sub_IGT_cost_code_gnet;
 		    INSERT INTO CapsPay.Invoice_Group_Totals
@@ -8661,6 +8678,9 @@ AS
                  ROLLBACK TRANSACTION Sub_IGT_cost_code_gnet;
                  THROW;
              END CATCH;
+			 END;
+
+
             IF @P_Report_Id = 2 -- called from another SP, only want tResult, not the resultset (SELECT)
               RETURN
                 SELECT caggregate,
