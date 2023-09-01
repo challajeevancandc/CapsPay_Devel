@@ -94,9 +94,9 @@ public interface GtnCalculationDao {
 
 	List<GtnTaxTypeDto> getEorTaxList();
 
-	List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate, int isCalcOnHF);
+	List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate);
 
-	List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate, int isCalcOnHF);
+	List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate);
 
 	List<CompableGrossDto> getCompableGrossList(Long invoiceGroupId);
 

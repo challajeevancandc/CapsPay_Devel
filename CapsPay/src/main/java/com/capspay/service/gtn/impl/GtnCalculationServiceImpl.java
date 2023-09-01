@@ -751,12 +751,12 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
-	public List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type, int isCalcOnHF) {
+	public List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type) {
 		logger.info("getNonSymmetryTaxList - Started");
 		if (GtnConstants.EOR.equals(type)) {
-			return gtnCalculationDao.getEorNonSymmetryTaxList(invoiceGroupId, payDate, isCalcOnHF);
+			return gtnCalculationDao.getEorNonSymmetryTaxList(invoiceGroupId, payDate);
 		} 
-		return gtnCalculationDao.getBillingNonSymmetryTaxList(invoiceGroupId, payDate, isCalcOnHF);
+		return gtnCalculationDao.getBillingNonSymmetryTaxList(invoiceGroupId, payDate);
 	}
 	
 	@Override
