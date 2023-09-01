@@ -159,11 +159,11 @@
 	</update>
 	
 	<select id="getEorNonSymmetryTaxList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto">
-		EXEC CapsPay.usp_gtn_get_non_symmetry_tax_list #{invoiceGroupId}, #{payDate}, #{isCalcOnHF};
+		EXEC CapsPay.usp_gtn_get_non_symmetry_tax_list #{invoiceGroupId}, #{payDate};
 	</select>
 	
 	<select id="getNonSymmetryBillingTaxList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto">
-		EXEC CapsPay.usp_gtn_get_non_symmetry_billing_tax_list #{invoiceGroupId}, #{payDate}, #{isCalcOnHF};
+		EXEC CapsPay.usp_gtn_get_non_symmetry_billing_tax_list #{invoiceGroupId}, #{payDate};
 	</select> 
 	
 	<select id="getOriginalPayDate" parameterType="java.util.Map" resultType="java.lang.String">

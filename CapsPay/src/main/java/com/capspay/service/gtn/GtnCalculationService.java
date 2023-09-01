@@ -73,7 +73,7 @@ public interface GtnCalculationService {
 
 	Map<String, String> getEorTaxes();
 
-	List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type, int isCalcOnHF);
+	List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type);
 
 	List<CompableGrossDto> getCompableGrossList(Long invoiceGroupId);
 
