@@ -36,7 +36,7 @@ AS
       DECLARE @V_Mtf_Credit_Rows INT
       DECLARE @V_Tot_Rows INT
 	  DECLARE @V_Paysheet_Rows INT
-	  DECLARE @V_inv_total INT
+	  --DECLARE @V_inv_total INT
 
       BEGIN Try
           IF @P_Invoice_Group_Id IS NULL
@@ -169,7 +169,8 @@ AS
             DROP TABLE #tmp_minor_trust_fund_credit
 
           SET @V_Tot_Rows = @V_Payment_Rows + @V_Ig_Rows
-                            + @V_Bank_Check_Rows+@V_Paysheet_Rows+ @V_inv_total
+                            + @V_Bank_Check_Rows+@V_Paysheet_Rows
+							--+ @V_inv_total
           SET @P_Rows_Updated = @V_Tot_Rows
 		  
 
