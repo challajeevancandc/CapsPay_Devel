@@ -883,7 +883,17 @@ AS
       FROM      #tmpresult
       LEFT JOIN #tmpinvcramt ON #tmpresult.idinvoice = #tmpinvcramt.invoice_id
 
-	  BEGIN TRY
+	  DECLARE @V_Is_Finalize BIT=0;
+		 SELECT
+				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
+		 FROM CapsPay.Pr_Invoice_Group ig
+		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id_From
+		 AND @P_Is_Gtn=1
+		 AND ig.Is_Deleted=0;
+		 
+		IF(@V_Is_Finalize=0)
+		Begin
+		BEGIN TRY
         BEGIN TRANSACTION IGT_inv_fee_summary_bmp;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 		(
@@ -897,22 +907,22 @@ AS
 			Sub_Report_Id
 		)
 		SELECT 
-		idinvoice_group AS Invoice_Group_Id,
+		t1.idinvoice_group AS Invoice_Group_Id,
 		762 AS Report_Id,
 		'CapsPay.rp_invoice_fee_summary_bmp' as SP_Name,
-		(ISNULL(taxable_gross,0)+ISNULL(taxable_vacation,0)+ISNULL(taxable_holiday,0)+ISNULL(corporate_gross,0)+ISNULL(corporate_vacation,0)+ISNULL(corporate_holiday,0)+ISNULL(amount,0)) AS Invoice_Total,
+		(ISNULL(t1.taxable_gross,0)+ISNULL(t1.taxable_vacation,0)+ISNULL(t1.taxable_holiday,0)+ISNULL(t1.corporate_gross,0)+ISNULL(t1.corporate_vacation,0)+ISNULL(t1.corporate_holiday,0)+ISNULL(t1.amount,0)) AS Invoice_Total,
 		0 AS Is_Deleted,
 		GETDATE() AS Created_On,
 		@P_User_Id AS Created_By,
 		1 AS Sub_Report_Id
-		 FROM #tmp_final
-		 WHERE @P_Is_Gtn=1
+		 FROM #tmp_final t1
 	     COMMIT TRANSACTION IGT_inv_fee_summary_bmp;
          END TRY
          BEGIN CATCH
              ROLLBACK TRANSACTION IGT_inv_fee_summary_bmp;
              THROW;
          END CATCH;
+		 END;
 
 		 SELECT * FROM #tmp_final
 

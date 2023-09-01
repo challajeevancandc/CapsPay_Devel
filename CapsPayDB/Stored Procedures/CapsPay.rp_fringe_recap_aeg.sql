@@ -1494,6 +1494,16 @@ AS
       SET    cinvno = ''
       WHERE  cinvno = 0
 
+	  DECLARE @V_Is_Finalize BIT=0;
+		 SELECT
+				@V_Is_Finalize=ISNULL(ig.Is_Finalized,0) 
+		 FROM CapsPay.Pr_Invoice_Group ig
+		 WHERE ig.Invoice_Group_Id=@P_Invoice_Group_From
+		 AND @P_Is_Gtn=1
+		 AND ig.Is_Deleted=0;
+
+	  IF(@V_Is_Finalize=0)
+	  Begin
 	  BEGIN TRY
       BEGIN TRANSACTION IGT_fringe_recap_aeg;
 	  INSERT INTO CapsPay.Invoice_Group_Totals
@@ -1508,22 +1518,23 @@ AS
 		  Sub_Report_Id
 	  )
 	  SELECT 
-	  cidinvoicegroup AS Invoice_Group_Id,
+	  #treport.cidinvoicegroup AS Invoice_Group_Id,
 	  764 AS Report_Id,
 	  'CapsPay.rp_fringe_recap_aeg' AS SP_Name,
-	  (np001paid+np005paid+np010paid+nf001amt+nf005amt+nf010amt+nf015amt+nf020amt+nf030amt+nf035amt+nf045amt+nf060amt) AS Invoice_Total,
+	  (ISNULL(#treport.np001paid,0)+ISNULL(#treport.np005paid,0)+ISNULL(#treport.np010paid,0)+ISNULL(#treport.nf001amt,0)+ISNULL(#treport.nf005amt,0)+ISNULL(#treport.nf010amt,0)+ISNULL(#treport.nf015amt,0)+ISNULL(#treport.nf020amt,0)+ISNULL(#treport.nf030amt,0)+ISNULL(#treport.nf035amt,0)+ISNULL(#treport.nf045amt,0)+ISNULL(#treport.nf060amt,0)) AS Invoice_Total,
 	  0 AS Is_Deleted,
 	  GETDATE() AS Created_On,
 	  @P_User_Id AS Created_By,
 	  NULL AS Sub_Report_Id
 	  FROM #treport
-	  WHERE @P_Is_Gtn=1;
 	  COMMIT TRANSACTION IGT_fringe_recap_aeg;
          END TRY
          BEGIN CATCH
              ROLLBACK TRANSACTION IGT_fringe_recap_aeg;
              THROW;
          END CATCH;
+		 END;
+
       --  --------------------------
       --  final, sorted resultset
       --  --------------------------
