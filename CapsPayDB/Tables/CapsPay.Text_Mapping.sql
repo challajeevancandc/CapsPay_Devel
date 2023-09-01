@@ -1,0 +1,22 @@
+CREATE TABLE CapsPay.Text_Mapping
+(
+    Text_Mapping_id INT NOT NULL IDENTITY(1, 1)NOT FOR REPLICATION,
+    Client_Id INT,
+    Project_Id INT,
+    Interface_Id INT NOT NULL,
+    EntityType_Id INT NOT NULL,
+    OriginalValue VARCHAR(100),
+    MappedValue VARCHAR(100),
+    IS_Active BIT NOT NULL
+        DEFAULT ((0)),
+    [Valid_From] [DATETIME2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+    [Valid_To] [DATETIME2](7) GENERATED ALWAYS AS ROW END NOT NULL
+        CONSTRAINT [PK_Text_Mapping_id]
+        PRIMARY KEY CLUSTERED ([Text_Mapping_id] ASC)
+        WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON,
+              ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF
+             ) ON [PRIMARY],
+    PERIOD FOR SYSTEM_TIME([Valid_From], [Valid_To])
+) ON [PRIMARY]
+WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].[Text_Mapping]));
+GO
