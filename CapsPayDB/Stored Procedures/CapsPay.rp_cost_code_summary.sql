@@ -2064,7 +2064,7 @@ AS
       --  final aggregated, sorted output
       --  --------------------------
 	  BEGIN TRY 
-		BEGIN TRANSACTION Invoice_Group_Totals;
+		BEGIN TRANSACTION IGT_cost_code_summary;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 		(
 		    Invoice_Group_Id,
@@ -2088,10 +2088,10 @@ AS
 		 FROM #tmp_result
 		 WHERE @P_Is_Gtn=1
 		 GROUP BY idinvoice_group
-		 COMMIT TRANSACTION Invoice_Group_Totals;
+		 COMMIT TRANSACTION IGT_cost_code_summary;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION Invoice_Group_Totals;
+        ROLLBACK TRANSACTION IGT_cost_code_summary;
         THROW;
     END CATCH;
 

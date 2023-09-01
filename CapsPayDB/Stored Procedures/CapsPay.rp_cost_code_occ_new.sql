@@ -5497,7 +5497,7 @@ SET
                                                                                              END))
  
 			BEGIN TRY
-            BEGIN TRANSACTION rpInvoice_Group_Totals;
+            BEGIN TRANSACTION IGT_cost_code_occ_new;
 	    	INSERT INTO CapsPay.Invoice_Group_Totals
 	        (
 	            Invoice_Group_Id,
@@ -5523,10 +5523,10 @@ SET
 	         WHERE @P_Is_Gtn=1
 	         GROUP BY inv.Invoice_Group_Id
 	         
-	         COMMIT TRANSACTION rpInvoice_Group_Totals;
+	         COMMIT TRANSACTION IGT_cost_code_occ_new;
              END TRY
              BEGIN CATCH
-                 ROLLBACK TRANSACTION rpInvoice_Group_Totals;
+                 ROLLBACK TRANSACTION IGT_cost_code_occ_new;
                  THROW;
              END CATCH;
             SELECT caggregate,
@@ -5921,7 +5921,7 @@ SET
               pc_phone;
 
 			  BEGIN TRY
-              BEGIN TRANSACTION rp1Invoice_Group_Totals;
+              BEGIN TRANSACTION Sub_IGT_cost_code_occ_new;
 		      INSERT INTO CapsPay.Invoice_Group_Totals
 	           (
 	               Invoice_Group_Id,
@@ -5947,10 +5947,10 @@ SET
 	           WHERE @P_Is_Gtn=1
 	           GROUP BY inv.Invoice_Group_Id
 	           
-	           COMMIT TRANSACTION rp1Invoice_Group_Totals;
+	           COMMIT TRANSACTION Sub_IGT_cost_code_occ_new;
                END TRY
                BEGIN CATCH
-                   ROLLBACK TRANSACTION rp1Invoice_Group_Totals;
+                   ROLLBACK TRANSACTION Sub_IGT_cost_code_occ_new;
                    THROW;
                END CATCH;
 

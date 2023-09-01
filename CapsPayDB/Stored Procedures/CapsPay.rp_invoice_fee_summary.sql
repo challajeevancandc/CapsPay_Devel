@@ -681,7 +681,7 @@ AS
       ORDER      BY
         inv.invoice_num
 		BEGIN TRY
-        BEGIN TRANSACTION Invoice_Group_Totals;
+        BEGIN TRANSACTION IGT_Invoice_fee_Summary;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 		(
 		    Invoice_Group_Id,
@@ -704,10 +704,10 @@ AS
 		1 AS Sub_Report_Id
 		 FROM #tmp_final
 		 WHERE @P_Is_Gtn=1
-	     COMMIT TRANSACTION Invoice_Group_Totals;
+	     COMMIT TRANSACTION IGT_Invoice_fee_Summary;
          END TRY
          BEGIN CATCH
-             ROLLBACK TRANSACTION Invoice_Group_Totals;
+             ROLLBACK TRANSACTION IGT_Invoice_fee_Summary;
              THROW;
          END CATCH;
 

@@ -654,7 +654,7 @@ AS
         t1.tk2_val
 
 		BEGIN TRY
-        BEGIN TRANSACTION Invoice_Group_Totals;
+        BEGIN TRANSACTION IGT_invoice_details_by_show_ids;
 		INSERT INTO CapsPay.Invoice_Group_Totals
 	  (
 	      Invoice_Group_Id,
@@ -679,10 +679,10 @@ AS
 	   WHERE @P_Is_Gtn=1
 	   GROUP BY idinvoicegroup
 
-	   COMMIT TRANSACTION Invoice_Group_Totals;
+	   COMMIT TRANSACTION IGT_invoice_details_by_show_ids;
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION Invoice_Group_Totals;
+        ROLLBACK TRANSACTION IGT_invoice_details_by_show_ids;
         THROW;
     END CATCH;
 	   SELECT invoiceNum,
