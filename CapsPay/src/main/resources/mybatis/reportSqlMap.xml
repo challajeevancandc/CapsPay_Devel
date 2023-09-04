@@ -267,7 +267,7 @@
     </update>
     
     <select id="adjestmentConsolidatedReportInfo" parameterType="java.util.Map" resultType="java.lang.Object">
-		EXEC CapsPay.usp_Adjestment_Consolidated_Report_Info #{invoiceGroupId};
+		EXEC CapsPay.usp_Adjustment_consolidated_report_info #{invoiceGroupId};
     </select>
     <insert id="saveScheduleErrorLog" parameterType="java.util.Map">
 	    INSERT INTO CapsPay.Schedule_Error_Log
