@@ -353,7 +353,12 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		logger.info("SubmitReportDaoImpl -> adjestmentConsolidatedReportInfo" + " Invoice Group Id " + invoiceGroupId);
 		Map<String, Object> map = new HashMap<String, Object>();
 		map.put("invoiceGroupId", invoiceGroupId);
-		return sessionTemplate.selectList("reportSqlMap.adjestmentConsolidatedReportInfo", invoiceGroupId);
+		try {
+		return rptSessionTemplate.selectList("reportSqlMap.adjestmentConsolidatedReportInfo", invoiceGroupId);
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), null);
+			throw e;
+		}
 	}
 	
 	@Override
