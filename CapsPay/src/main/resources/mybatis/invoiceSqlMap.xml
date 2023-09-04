@@ -524,16 +524,22 @@
 	
 	<update id="updateFmsFlagForInterruptedInvoice">
 	<![CDATA[
-		UPDATE ing 
-		SET ing.Is_Ready_To_Push_Fms=1
-		FROM CapsPay.pr_Invoice_Group ing
-		WHERE ing.Is_deleted=0 
-		AND ing.Is_Sent_To_Accounting = 1
-		AND ing.Is_Ready_To_Push_Fms=0 
-		AND DATEDIFF(HOUR,ing.Hold_Release_On,GETDATE())>=2
-		AND ing.File_Reference_Id IS NULL
-		AND DATEDIFF(DAY,ing.Hold_Release_On,GETDATE())<=2
-		AND ing.Hold_Release_On >= DATEADD(DAY,-7,GETDATE())
+			;WITH pendingInvoices 
+			AS 
+			(SELECT ing.Invoice_Group_Id 
+			FROM CapsPay.pr_Invoice_Group ing WITH (NOLOCK) 
+			WHERE ing.Is_deleted=0 
+			AND ing.Is_Sent_To_Accounting = 1 
+			AND ing.Is_Ready_To_Push_Fms=0 
+			AND DATEDIFF(HOUR,ing.Hold_Release_On,GETDATE())>=2 
+			AND ing.File_Reference_Id IS NULL 
+			AND DATEDIFF(DAY,ing.Hold_Release_On,GETDATE())<=2 
+			AND ing.Hold_Release_On >= DATEADD(DAY,-7,GETDATE())) 
+			UPDATE ing 
+			SET ing.Is_Ready_To_Push_Fms=1 
+			FROM pendingInvoices 
+			JOIN CapsPay.pr_Invoice_Group ing 
+			ON ing.Invoice_Group_Id=pendingInvoices.Invoice_Group_Id
 		]]>
 	</update>
 
