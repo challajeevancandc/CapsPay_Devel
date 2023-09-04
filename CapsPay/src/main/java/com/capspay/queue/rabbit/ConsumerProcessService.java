@@ -246,7 +246,7 @@ public class ConsumerProcessService {
 				PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
 				invoiceGroupId = preInvoiceBatchDataVO.getResult().getInvoiceGroupId();
 				//Delete invoiceGroupDetails Total
-				gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId);
+				//gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId);
 
 				//logger.debug("Invoice Group Id in the GTN Process " + invoiceGroupId);
 				commonDao.saveAPILog(methodName, "GTN", "Invoice Group Id in the GTN Process"+invoiceGroupId , preInvoiceBatchDataVO.getUpdatedUser().toString());
@@ -273,10 +273,10 @@ public class ConsumerProcessService {
 				commonDao.saveAPILog(methodName, "RPT", "Invoice Group Id in the Report Process " + invoiceGroupId,  preInvoice.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
 				//new dao call
 				Integer isfinalized = gtnCalculationDao.checkFinalizeStatus(invoiceGroupId);
-				if(CommonUtil.nullCheck(isfinalized)==0) {
-					//Delete invoiceGroupDetails Total
-					gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId);
-				}
+				/*
+				 * if(CommonUtil.nullCheck(isfinalized)==0) { //Delete invoiceGroupDetails Total
+				 * gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId); }
+				 */
 				if(preInvoice.getProcessState() == 1) {
 					gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_GTN));
 				} else {
@@ -297,7 +297,7 @@ public class ConsumerProcessService {
 				invoiceGroupId = invoiceGroupDto.getInvoiceGroupId();
 
 				//Delete invoiceGroupDetails Total
-				gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId);
+				//gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupId);
 				//logger.debug("Invoice Group Id in the Rerun Process " + invoiceGroupId);
 				commonDao.saveAPILog(methodName, "RERUNGTN", "Invoice Group Id in the Rerun Process " + invoiceGroupId,  invoiceGroupDto.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
 			//	gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RERUNGTN));
