@@ -920,12 +920,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				return ERRORED;
 			}
 			
-			//Calling Handling Fee SP getHandlingFeeByTimecard
-			gtnService.calculateHandlingFeeByTimecard(invoiceGroupId);
-			
 			// Update Tax Id for PS_EOR_TAX AND TC_TIMECARD_BILLING_TAX
 			gtnService.updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
 			
+			//Calling Handling Fee SP getHandlingFeeByTimecard
+			gtnService.calculateHandlingFeeByTimecard(invoiceGroupId);
+
 			// Delete old employee payments if any
 			gtnService.deleteEmployeeCheckPayments(invoiceGroupId);
 
