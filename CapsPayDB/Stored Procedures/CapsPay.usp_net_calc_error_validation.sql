@@ -798,18 +798,12 @@ BEGIN
 	BEGIN TRY
 	BEGIN TRANSACTION preDelete;
 
-	UPDATE CapsPay.Pr_Invoice_Messages
-	SET Is_Deleted=1
-	WHERE Message LIKE '%HAS A NET CALC ERROR%'
-	AND Is_Deleted=0
-	AND Invoice_Group_Id=@P_Invoice_Group_Id
-
-	UPDATE CapsPay.Pr_Invoice_Messages
-	SET Is_Deleted=1
-	WHERE Message LIKE '%REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT%'
-	AND Is_Deleted=0
-	AND Invoice_Group_Id=@P_Invoice_Group_Id
-
+	UPDATE invm
+	SET invm.Is_Deleted=1
+	FROM CapsPay.Pr_Invoice_Messages invm
+	WHERE (invm.Message LIKE '%HAS A NET CALC ERROR%' OR invm.Message LIKE '%REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT%')
+	AND invm.Is_Deleted=0
+	AND invm.Invoice_Group_Id=@P_Invoice_Group_Id;
 
 	COMMIT TRANSACTION preDelete;
 
@@ -827,16 +821,6 @@ BEGIN
         Invoice_Group_Id,
         Severity
     )
-    SELECT DISTINCT  a.Invoice_Id,
-            a.Invoice_Sheet_Id,
-            a.Message_Type,
-            a.Message,
-            a.Is_Deleted,
-            a.Created_On,
-            a.Created_By,
-            a.Invoice_Group_Id,
-            a.Severity
-	  FROM (
 	SELECT DISTINCT
            NULL AS Invoice_Id,
            NULL AS Invoice_Sheet_Id,
@@ -857,7 +841,18 @@ BEGIN
 		AND invt.Is_Deleted=0
 		AND invt.Invoice_Group_Id=@P_Invoice_Group_Id
     )
-		UNION ALL
+		 INSERT INTO CapsPay.Pr_Invoice_Messages
+    (
+        Invoice_Id,
+        Invoice_Sheet_Id,
+        Message_Type,
+        Message,
+        Is_Deleted,
+        Created_On,
+        Created_By,
+        Invoice_Group_Id,
+        Severity
+    )
 		SELECT NULL AS  Invoice_Id ,
                NULL AS Invoice_Sheet_Id,
                'GTN' as Message_Type ,
@@ -875,7 +870,7 @@ BEGIN
         WHERE invt.Message LIKE 'REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT'
 		AND invt.Is_Deleted=0 AND invt.Invoice_Group_Id=t1.invoiceGroupId
 		AND invt.Invoice_Group_Id=@P_Invoice_Group_Id
-    )) AS a
+    )
 
 
 
