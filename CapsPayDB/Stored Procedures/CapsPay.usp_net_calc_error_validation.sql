@@ -804,6 +804,13 @@ BEGIN
 	AND Is_Deleted=0
 	AND Invoice_Group_Id=@P_Invoice_Group_Id
 
+	UPDATE CapsPay.Pr_Invoice_Messages
+	SET Is_Deleted=1
+	WHERE Message LIKE '%REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT%'
+	AND Is_Deleted=0
+	AND Invoice_Group_Id=@P_Invoice_Group_Id
+
+
 	COMMIT TRANSACTION preDelete;
 
 
@@ -820,7 +827,17 @@ BEGIN
         Invoice_Group_Id,
         Severity
     )
-    SELECT DISTINCT
+    SELECT DISTINCT  a.Invoice_Id,
+            a.Invoice_Sheet_Id,
+            a.Message_Type,
+            a.Message,
+            a.Is_Deleted,
+            a.Created_On,
+            a.Created_By,
+            a.Invoice_Group_Id,
+            a.Severity
+	  FROM (
+	SELECT DISTINCT
            NULL AS Invoice_Id,
            NULL AS Invoice_Sheet_Id,
            'GTN' AS Message_Type,
@@ -838,7 +855,28 @@ BEGIN
         WHERE invt.Invoice_Group_Id= t.invoiceGroupId
 		AND invt.Message LIKE '%HAS A NET CALC ERROR%'
 		AND invt.Is_Deleted=0
-    );
+		AND invt.Invoice_Group_Id=@P_Invoice_Group_Id
+    )
+		UNION ALL
+		SELECT NULL AS  Invoice_Id ,
+               NULL AS Invoice_Sheet_Id,
+               'GTN' as Message_Type ,
+              'REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT' AS Message,
+               0 AS  Is_Deleted ,
+               GETDATE() AS   Created_On ,
+               @P_User_Id  AS  Created_By ,
+               @P_Invoice_Group_Id AS  Invoice_Group_Id,
+               'E' AS  Severity 
+			   FROM #tmpResults t1
+	where not EXISTS
+    (
+        SELECT 1
+        FROM CapsPay.Pr_Invoice_Messages invt
+        WHERE invt.Message LIKE 'REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT'
+		AND invt.Is_Deleted=0 AND invt.Invoice_Group_Id=t1.invoiceGroupId
+		AND invt.Invoice_Group_Id=@P_Invoice_Group_Id
+    )) AS a
+
 
 
 	UPDATE ig
