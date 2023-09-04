@@ -543,6 +543,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRED)
 	public Integer updateAutoInvoiceReportSent(Integer invoiceGroupId, Integer status) {
 		logger.info("InvoiceDaoImpl -> updateAutoInvoiceReportSent");
 		Map<String, Object> parameters = new HashMap<String, Object>();
@@ -568,6 +569,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 
 	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateFmsFlagForInterruptedInvoice() {
 		sessionTemplate.update("invoiceSqlMap.updateFmsFlagForInterruptedInvoice");
 	}	
