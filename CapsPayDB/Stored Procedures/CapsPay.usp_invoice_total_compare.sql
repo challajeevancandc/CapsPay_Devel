@@ -195,14 +195,10 @@ BEGIN
 	UPDATE invmsg
 	SET invmsg.Is_Deleted=1
 	FROM CapsPay.Pr_Invoice_Messages invmsg
-	WHERE invmsg.Message LIKE '%HAS AN INVOICE TOTAL MISMATCH%'
+	WHERE (invmsg.Message LIKE '%HAS AN INVOICE TOTAL MISMATCH%' OR invmsg.Message LIKE '%REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT%')
 	AND invmsg.Is_Deleted=0 AND invmsg.Invoice_Group_Id=@P_Invoice_Group_Id
 
-	UPDATE CapsPay.Pr_Invoice_Messages
-	SET Is_Deleted=1
-	WHERE Message LIKE '%REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT%'
-	AND Is_Deleted=0
-	AND Invoice_Group_Id=@P_Invoice_Group_Id;
+
 
 
         INSERT INTO CapsPay.Pr_Invoice_Messages
@@ -217,17 +213,7 @@ BEGIN
             Invoice_Group_Id,
             Severity
         )
-        SELECT DISTINCT  a.Invoice_Id,
-            a.Invoice_Sheet_Id,
-            a.Message_Type,
-            a.Message,
-            a.Is_Deleted,
-            a.Created_On,
-            a.Created_By,
-            a.Invoice_Group_Id,
-            a.Severity
-	  FROM (
-	SELECT DISTINCT
+	  SELECT DISTINCT
                NULL AS  Invoice_Id ,
                NULL AS Invoice_Sheet_Id,
                'GTN' as Message_Type ,
@@ -239,14 +225,25 @@ BEGIN
                'E' AS  Severity 
         FROM #tmpresult t
 		where not EXISTS
-    (
+     (
         SELECT 1
         FROM CapsPay.Pr_Invoice_Messages invt
         WHERE invt.Invoice_Group_Id=t.Invoice_Group_Id
 		AND invt.Message LIKE '%HAS AN INVOICE TOTAL MISMATCH%'
 		AND invt.Is_Deleted=0 AND invt.Invoice_Group_Id=@P_Invoice_Group_Id
-    )
-		UNION ALL
+     )
+		 INSERT INTO CapsPay.Pr_Invoice_Messages
+        (
+            Invoice_Id,
+            Invoice_Sheet_Id,
+            Message_Type,
+            Message,
+            Is_Deleted,
+            Created_On,
+            Created_By,
+            Invoice_Group_Id,
+            Severity
+        )
 		SELECT NULL AS  Invoice_Id ,
                NULL AS Invoice_Sheet_Id,
                'GTN' as Message_Type ,
@@ -258,14 +255,14 @@ BEGIN
                'E' AS  Severity 
 			   FROM #tmpresult t1
 	where not EXISTS
-    (
+     (
         SELECT 1
         FROM CapsPay.Pr_Invoice_Messages invt
         WHERE invt.Invoice_Group_Id=t1.Invoice_Group_Id
 		 AND invt.Message LIKE 'REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT'
 		AND invt.Is_Deleted=0
 		AND invt.Invoice_Group_Id=@P_Invoice_Group_Id
-    )) AS a
+     )
 		
 		
 
