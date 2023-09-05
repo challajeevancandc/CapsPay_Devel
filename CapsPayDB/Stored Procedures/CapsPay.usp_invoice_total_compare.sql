@@ -195,9 +195,15 @@ BEGIN
 	UPDATE invmsg
 	SET invmsg.Is_Deleted=1
 	FROM CapsPay.Pr_Invoice_Messages invmsg
-	WHERE (invmsg.Message LIKE '%HAS AN INVOICE TOTAL MISMATCH%' OR invmsg.Message LIKE '%REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT%')
+	WHERE invmsg.Message LIKE '%HAS AN INVOICE TOTAL MISMATCH%' 
 	AND invmsg.Is_Deleted=0 AND invmsg.Invoice_Group_Id=@P_Invoice_Group_Id
 
+	UPDATE invm
+	SET invm.Is_Deleted=1
+	FROM CapsPay.Pr_Invoice_Messages invm
+	WHERE invm.Message LIKE '%REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT%'
+	AND invm.Is_Deleted=0
+	AND invm.Invoice_Group_Id=@P_Invoice_Group_Id;
 
 
 
@@ -244,7 +250,8 @@ BEGIN
             Invoice_Group_Id,
             Severity
         )
-		SELECT NULL AS  Invoice_Id ,
+		SELECT DISTINCT
+		NULL AS  Invoice_Id ,
                NULL AS Invoice_Sheet_Id,
                'GTN' as Message_Type ,
               'REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT' AS Message,
