@@ -853,7 +853,7 @@ BEGIN
         Invoice_Group_Id,
         Severity
     )
-		SELECT NULL AS  Invoice_Id ,
+		SELECT  DISTINCT NULL AS  Invoice_Id ,
                NULL AS Invoice_Sheet_Id,
                'GTN' as Message_Type ,
               'REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT' AS Message,
