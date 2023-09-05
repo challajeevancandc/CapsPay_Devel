@@ -266,7 +266,7 @@ FROM #handling_fee_Keys hfk
 	JOIN #FinalGross TCG ON TCG.Timecard_Header_Id = hfk.Timecard_Header_Id
 							AND TCG.Work_State = hfk.Work_State
 							AND tcg.Tax_Type_Id = hfk.Tax_Type_Id
-							AND hfk.Work_Date = TCG.Work_Date
+							--AND hfk.Work_Date = TCG.Work_Date
 
 	  	END TRY
 
