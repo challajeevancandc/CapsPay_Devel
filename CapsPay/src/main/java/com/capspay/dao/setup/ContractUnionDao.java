@@ -26,4 +26,6 @@ public interface ContractUnionDao {
 	List<ContractUnionComboDto> getContractUnionComboListByContractId(Integer contractId);
 
 	void deleteContractUnion(List<ContractUnionDto> contractUnionDto);
+
+	Integer checkContractInUse(Integer contractUnionId)throws Exception ;
 }
