@@ -1,9 +1,15 @@
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-DECLARE @P_Client_Id INT = 7867; --8499
+DECLARE @P_Client_Id INT = 8499; -- 7867; --8499
 
-DECLARE @P_Client_Sick_Time_Pool_Id INT =(SELECT cl.Client_Sick_Time_Pool_Id FROM CapsPay.Cl_Client cl WHERE cl.Client_Id=@P_Client_Id AND cl.Is_Deleted=0)
+DECLARE @P_Client_Sick_Time_Pool_Id INT =
+        (
+            SELECT cl.Client_Sick_Time_Pool_Id
+            FROM CapsPay.Cl_Client cl
+            WHERE cl.Client_Id IN ( @P_Client_Id )
+                  AND cl.Is_Deleted = 0
+        );
 DROP TABLE IF EXISTS #tempsickhourdetails;
 SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
                                        ps.Eor_Employee_Id,
@@ -13,7 +19,7 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
                          ) AS rowNum,
        ps.Eor_Employee_Id,
        cl.Client_Sick_Time_Pool_Id,
-       47 AS Rule_Id,
+       sr.Rule_Id AS Rule_Id,
        tcg.Timecard_Gross_Id,
        ISNULL(   LAG(tcg.Work_End_Date) OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
                                                            ps.Eor_Employee_Id,
@@ -104,7 +110,6 @@ SELECT ROW_NUMBER() OVER (PARTITION BY cl.Client_Sick_Time_Pool_Id,
                   END
               ) AS totalPrevSickTakenHours,
        CONVERT(DECIMAL(18, 6), 0) AS PYC,
-       CONVERT(DECIMAL(18, 6), 0) AS modifiedAccruedHours,
        tcg.G_Hours AS workedhours,
        0 AS rehire,
        CONVERT(DATE, NULL) AS rehireDate,
@@ -136,36 +141,28 @@ FROM CapsPay.Ps_Pay_Sheet ps
         ON projloc.Project_Location_Id = tcg.Project_Location_Id
            AND projloc.Is_Deleted = 0
            AND projloc.Project_Id = proj.Project_Id
-    JOIN CapsPay.Pr_Pay_Type pay
-        ON pay.Pay_Type_Id = tcg.Pay_Type_Id
-           AND pay.Is_Deleted = 0
     JOIN CapsPay.Sick_Time_Accrual_Rule sr
         ON 1 = 1
            ----    ON sr.State = tcg.Work_State
-           --AND sr.Effective_Date <= tcg.Work_Start_Date
+           AND '07-01-2015' <= tcg.Work_Start_Date
            --AND sr.Effective_Date <= tcg.Work_End_Date
            AND sr.Is_Deleted = 0
-    --AND sr.Is_Active = 1
+    AND sr.Is_Active = 1
     JOIN CapsPay.Pool_Sick_Time_Accrual_Rule psr
         ON psr.Client_Sick_Time_Pool_Id = cl.Client_Sick_Time_Pool_Id
            AND psr.Is_Deleted = 0
            AND psr.Is_Active = 1
            AND sr.Effective_Date <= tcg.Work_Start_Date
-           AND sr.Effective_Date <= tcg.Work_End_Date
 WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
-      --AND tch.Is_Sick_Time_Processed=1
-      AND cl.Client_Sick_Time_Pool_Id=@P_Client_Sick_Time_Pool_Id
+        AND cl.Client_Sick_Time_Pool_Id = @P_Client_Sick_Time_Pool_Id
       --AND ps.Eor_Employee_Id=559934
       AND ig.Is_Sent_To_Accounting = 1
-      --AND sr.Rule_Id=1
       AND
       (
           tcg.Is_Pay_Type_Sick_Time_Accrual = 1
           OR tcg.Is_Sick_Pay = 1
       )
---AND ps.Eor_Employee_Id=1752665
-AND sr.Rule_Id=47
---AND ps.Eor_Employee_Id=1801100
+        AND sr.Rule_Id = 47;
 
 
 
@@ -178,11 +175,7 @@ FROM #tempsickhourdetails t
            AND sr.Is_Carry_On_Rehire = 1
            AND sr.Rehired_Days > 0
            AND Days_Gap > sr.Rehired_Days;
-
-
-
-
-
+		   
 DROP TABLE IF EXISTS #rehiredate;
 SELECT t.Client_Sick_Time_Pool_Id,
        t.Eor_Employee_Id,
@@ -217,8 +210,8 @@ WHERE t.isDeleted = 0
 GROUP BY t.Client_Sick_Time_Pool_Id,
          t.Eor_Employee_Id,
          t.Rule_Id
-HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/03/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days)
-     
+HAVING DATEDIFF(DAY, MAX(t.Work_End_Date), CONVERT(DATE, CONCAT('01/03/', YEAR(GETDATE())))) > MAX(sr.Rehired_Days);
+
 
 
 UPDATE t
@@ -265,7 +258,6 @@ SELECT t.Eor_Employee_Id,
        CONVERT(DECIMAL(18, 6), SUM(t.totalPrevAccruedHours)) AS totalPrevAccruedHours,
        CONVERT(DECIMAL(18, 6), SUM(t.totalPrevSickTakenHours)) AS totalPrevSickTakenHours,
        CONVERT(DECIMAL(18, 6), 0) AS PYC,
-       CONVERT(DECIMAL(18, 6), 0) AS modifiedAccruedHours,
        SUM(t.workedhours) AS workedhours,
        ISNULL(t.isCurrentYear, 0) AS isCurrentYear
 INTO #tempsickhours
@@ -277,7 +269,6 @@ GROUP BY t.Eor_Employee_Id,
          ISNULL(t.isCurrentYear, 0),
          YEAR(t.Pay_Date);
 
---SELECT * FROM #tempsickhourdetails WHERE isDeleted=1
 
 DROP TABLE IF EXISTS #paidYears;
 CREATE TABLE #paidYears
@@ -459,17 +450,18 @@ WHERE sr.Max_Accrual_Per_Year > 0
       AND p.paidyear = YEAR(GETDATE());
 
 UPDATE t
-SET t.totalAccruedHours = sr.Front_Load_All_Employees,t.PYC=0
+SET t.totalAccruedHours = sr.Front_Load_All_Employees,
+    t.PYC = 0
 FROM #tempsickhourdetails t
- JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr
-        ON sr.Sick_Time_Rule_Id = t.rule_id
-		AND sr.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
+    JOIN CapsPay.Pool_Sick_Time_Accrual_Rule sr
+        ON sr.Sick_Time_Rule_Id = t.Rule_Id
+           AND sr.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
            AND sr.Is_Deleted = 0
            AND sr.Is_Active = 1
     JOIN #paidYears p
         ON p.paidyear = t.paidYear
-WHERE sr.Front_Load_All_Employees!=0
-      AND t.totalWorkedHours!=0
+WHERE sr.Front_Load_All_Employees != 0
+      AND t.totalWorkedHours != 0
       AND p.paidyear = YEAR(GETDATE());
 
 
@@ -509,8 +501,7 @@ GROUP BY Client_Sick_Time_Pool_Id,
 --    First_Worked_Date
 --)
 
-SELECT  
-       cl.Client_Id,
+SELECT cl.Client_Id,
        t.Eor_Employee_Id,
        t.Rule_Id,
        cl.Client_Name,
@@ -523,7 +514,7 @@ SELECT
        t.totalAccruedHours,
        t.totalSickTakenHours,
        t.PYC,
-	   rehi.rehireDate 
+       rehi.rehireDate
 --SELECT 1,t.Client_Sick_Time_Pool_Id
 FROM #tempsickhours t
     JOIN #maxpaidyear mp
@@ -542,16 +533,17 @@ FROM #tempsickhours t
     --       AND sru.Is_Active = 1
     JOIN CapsPay.Cl_Client cl
         ON cl.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
-		AND cl.Client_Id=@P_Client_Id
-                 AND cl.Is_Deleted = 0
+           AND cl.Client_Id IN ( @P_Client_Id )
+           AND cl.Is_Deleted = 0
     JOIN CapsPay.Eo_Eor_Employee ee
         ON ee.Eor_Employee_Id = t.Eor_Employee_Id
            AND ee.Is_Deleted = 0
     JOIN CapsPay.Eo_Eor_Employee_Master em
         ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id
            AND em.Is_Deleted = 0
-    LEFT JOIN #rehiredate2 rehi ON rehi.Eor_Employee_Id = ee.Eor_Employee_Id
-	AND rehi.Rule_Id = t.Rule_Id 
+    LEFT JOIN #rehiredate2 rehi
+        ON rehi.Eor_Employee_Id = ee.Eor_Employee_Id
+           AND rehi.Rule_Id = t.Rule_Id
 --AND ee.Eor_Employee_Id=559934
 ORDER BY t.Client_Sick_Time_Pool_Id,
          t.Eor_Employee_Id,
