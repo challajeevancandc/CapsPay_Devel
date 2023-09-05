@@ -801,9 +801,16 @@ BEGIN
 	UPDATE invm
 	SET invm.Is_Deleted=1
 	FROM CapsPay.Pr_Invoice_Messages invm
-	WHERE (invm.Message LIKE '%HAS A NET CALC ERROR%' OR invm.Message LIKE '%REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT%')
+	WHERE invm.Message LIKE '%HAS A NET CALC ERROR%' 
 	AND invm.Is_Deleted=0
 	AND invm.Invoice_Group_Id=@P_Invoice_Group_Id;
+
+	UPDATE invmg
+	SET invmg.Is_Deleted=1
+	FROM CapsPay.Pr_Invoice_Messages invmg
+	WHERE  invmg.Message LIKE '%REGENERATE REPORTS TO DISPLAY NET CALC MESSAGE IN BATCH ENTRY AUDIT%'
+	AND invmg.Is_Deleted=0
+	AND invmg.Invoice_Group_Id=@P_Invoice_Group_Id;
 
 	COMMIT TRANSACTION preDelete;
 
@@ -856,7 +863,7 @@ BEGIN
 		SELECT  DISTINCT NULL AS  Invoice_Id ,
                NULL AS Invoice_Sheet_Id,
                'GTN' as Message_Type ,
-              'REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT' AS Message,
+              'REGENERATE REPORTS TO DISPLAY NET CALC MESSAGE IN BATCH ENTRY AUDIT' AS Message,
                0 AS  Is_Deleted ,
                GETDATE() AS   Created_On ,
                @P_User_Id  AS  Created_By ,
@@ -867,7 +874,7 @@ BEGIN
     (
         SELECT 1
         FROM CapsPay.Pr_Invoice_Messages invt
-        WHERE invt.Message LIKE 'REGENERATE REPORTS TO DISPLAY ERROR MESSAGE ON BATCH ENTRY AUDIT'
+        WHERE invt.Message LIKE 'REGENERATE REPORTS TO DISPLAY NET CALC MESSAGE IN BATCH ENTRY AUDIT'
 		AND invt.Is_Deleted=0 AND invt.Invoice_Group_Id=t1.invoiceGroupId
 		AND invt.Invoice_Group_Id=@P_Invoice_Group_Id
     )
