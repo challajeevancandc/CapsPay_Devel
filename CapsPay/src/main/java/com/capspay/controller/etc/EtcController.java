@@ -44,6 +44,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeAlternateClientDto;
 import com.capspay.dto.etc.EtcAddressVerficationDto;
@@ -53,6 +54,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.model.projects.PayrollInput;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.batch.TimecardService;
@@ -123,6 +125,9 @@ public class EtcController extends ErrorHandlingController {
 	
 	@Autowired
 	CommonDao commonDao;
+	
+	@Autowired
+	PayrollInputDao payrollInputDao;
 	
 	@RequestMapping(value = "/etcController/getGeocodeByAddress", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody AddressVerificationData getGeocodeByAddress(@RequestBody EtcAddressVerficationDto etcAddress) throws STEException {
@@ -491,12 +496,20 @@ public class EtcController extends ErrorHandlingController {
 	public @ResponseBody
 	CrewTimecardHeaderDto computeTimeCard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
 
-		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
+		//logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
 		
-		logger.info("Printing crewTimecardHeaderDto obeject values");
-		/*ObjectMapper objectMapper = new ObjectMapper(); 
+		PayrollInput payrollInput = new PayrollInput();
+		//logger.info("Printing crewTimecardHeaderDto obeject values");
+		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-		logger.info(objectMapper.writeValueAsString(crewTimecardHeaderDto));*/
+		//logger.info(objectMapper.writeValueAsString(crewTimecardHeaderDto));
+		
+		payrollInput.setPayrollInput(objectMapper.writeValueAsString(crewTimecardHeaderDto));	
+		 payrollInput.setPayrollInputSource(crewTimecardHeaderDto.getUpdateUser()+"");
+		 payrollInput.setPayrollInputType("EtcComputeTC");
+		 payrollInput.setIsErrored(0);
+		 payrollInput.setIsProcessed(0);
+		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, crewTimecardHeaderDto.getUpdateUser());
 
 		crewTimecardHeaderDto = encodeClass(CrewTimecardHeaderDto.class, crewTimecardHeaderDto);
 		List<CrewTimecardDayDto> timecardDayList = crewTimecardHeaderDto.getTimecardDayList();
